@@ -1,0 +1,38 @@
+# For CHEPTA-Lab's next phase (collected by the CHEPTA coordinator)
+
+Send this to Lab's coordinator together with the next release's notes. Keep adding to it until then.
+
+## 1. Agent toolkit v2: tools for Lab's side
+
+Code: `reports/agent-toolkit-v2/` on branch `claude/trusting-euler-2prvu8` of FaireDose/CHEPTA. Review:
+`reports/agent-toolkit-v2-review.md`. They belong in Lab's repository. Lab decides where and how to add them.
+
+| Tool | Use | Before adopting |
+|---|---|---|
+| `audit.py` | Check a paper's stream table: fraction sums, component and element balances per block, removal claims, all with the printed rounding as intervals | **Fix:** a fraction printed as a bare "0" gets ±0.5 as its rounding, which hides any imbalance. Treat a bare integer fraction as exact, or warn, unless `fraction_rounding_cap` is set. |
+| `unknowns.py` | Ranges of unknown flows from linear balances, or one conflicting set of observations | Needs numpy and scipy. |
+| `find_chepta_runs.py` | Find earlier runs by unit, component, method and outcome, so nothing is re-run | — |
+| `chepta_agent.py` | `case`: a case's files in short; `diff`: the JSON differences between two results | A diff is a diagnostic, not acceptance. |
+| `screen_paper.py` | Keyword index of a paper's pages and lines (optional; low value) | Needs `pdftotext` for PDFs. |
+
+Tools that went into CHEPTA instead, and that Lab uses from CHEPTA once released:
+- `chepta section` makes a small reproducible case from a plant result. Use it for every request to CHEPTA.
+- `validation/python/fit_job.py` (CHEPTA data work).
+- The faster exchanger duty search and the run summary's commit fix (CHEPTA's own commit, not Lab's).
+
+## 2. Answers and corrections already sent or due
+
+- Sent 2026-12-01: "column 15" in the 0.6.3 notes meant SCDS15 of the ethyl acetate plant (request 19), not the
+  methanol column. Lab records any change it made to the methanol column because of it.
+- Due: the maintainer's decision on ethylene oxide at 199-203 °C. That is above ethylene oxide's critical temperature,
+  468.92 K (195.8 °C, CoolProp record), so CHEPTA's refusal of liquid ethylene oxide there is physical. The
+  coordinator's recommendation: (a) Lab runs at 195 °C as a *stated* deviation for now; (b) CHEPTA treats ethylene
+  oxide there as a dissolved gas (PR + MHV1 with a set fitted to measured data), if open data exist.
+- Due: whether triethylene glycol has been added (Lab's component request, PR #41). Until it is, the ethylene glycol
+  plant is not run (the maintainer's rule of 2026-11-27).
+
+## 3. Lab's findings on 0.6.3 being worked on in CHEPTA 0.6.4
+
+M7 and M8 (PR + MHV1 flashes), M9 (column specs that time out; a bottoms/feed ratio is solved as a flow),
+plant-vl-boilup, ethylene glycol (triethylene glycol, ethylene oxide + water), and the butyl acetate watch list. Each
+item's state goes into the 0.6.4 notes.
