@@ -1,0 +1,7 @@
+{
+  "components":{"water":{"mw_kg_kmol":"18.015"},"ethanol":{"mw_kg_kmol":"46.07"}},
+  "streams":[
+    {"id":"in","unit":"kg/h","basis":"mass","flow":"100.0","fractions":{"water":"0.750","ethanol":"0.250"},"source":"Synthetic example, feed row"},
+    {"id":"out","unit":"t/h","basis":"mass","flow":"0.1000","fractions":{"water":"0.750","ethanol":"0.250"},"source":"Synthetic example, outlet row"}],
+  "blocks":[{"id":"pipe","kind":"nonreacting","in":["in"],"out":["out"]}]
+}

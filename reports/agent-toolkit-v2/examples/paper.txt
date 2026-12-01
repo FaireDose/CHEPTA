@@ -1,0 +1,4 @@
+Synthetic example for the screening tool.
+Table 1. Stream table for a two-product separator.
+The simulation reports outlet flows. Reflux ratio was not reported.
+See the supporting information for the experimental data.

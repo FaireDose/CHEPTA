@@ -1,0 +1,85 @@
+{
+  "chepta_commit": "b6598a5187f933a0c1a5e373f33badc61ede17aa",
+  "node": "v24.22.3",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "arch": "x86_64",
+  "cases": [
+    {
+      "request": "plant-pr-warm-B4581.request.json",
+      "sha256": "b9e05d9f12de25f6506e996772469ab8190205c7fd3a5281b009c03de72c350d",
+      "runs": {
+        "baseline": [
+          {
+            "outcome": "ok",
+            "seconds": 79.544,
+            "whole_solve_s": 242.451,
+            "block_calls": 16,
+            "duty_kW": 93680.60866205704,
+            "pinch_K": 2.000006148935995,
+            "zone_min_K": 2.277161375783237,
+            "UA_kW_K": 7049.412337885364,
+            "partial_worker_log_first_call": {
+              "approach_calls_all_blocks": 1,
+              "ph": 1180,
+              "profiles": 12,
+              "predictorTP": 0,
+              "accepted": 0
+            }
+          }
+        ],
+        "candidate": [
+          {
+            "outcome": "ok",
+            "seconds": 8.32,
+            "whole_solve_s": 168.488,
+            "block_calls": 16,
+            "duty_kW": 93680.6156724772,
+            "pinch_K": 2.0000000590533773,
+            "zone_min_K": 2.2771557363724355,
+            "UA_kW_K": 7049.419015556433,
+            "partial_worker_log_first_call": {
+              "approach_calls_all_blocks": 1,
+              "ph": 108,
+              "profiles": 1,
+              "predictorTP": 122,
+              "accepted": 1
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "passed": true,
+          "failed_fields": [],
+          "max_abs_difference": {
+            "duty_kW": 0.007010420158621855,
+            "pinch_K": 6.0898826177435694e-06,
+            "UA_kW_K": 0.006677671069155622,
+            "pinch_location_kW": 0.006058385974029079,
+            "T_K": 6.7875324134547554e-06,
+            "P_kPa": 0,
+            "H_kW": 0.007010998917394318,
+            "VF": 6.58882317594589e-08,
+            "component_flow_kmol_h": 2.68228177446872e-08,
+            "phase_fraction": 6.58882317594589e-08,
+            "phase_composition": 2.6005697262299066e-08,
+            "energy_kW": 7.907583494670689e-07,
+            "material_kmol_h": 1.3543058230425231e-08
+          }
+        }
+      ],
+      "median_seconds": {
+        "baseline": 79.544,
+        "candidate": 8.32
+      },
+      "median_plant_seconds": {
+        "baseline": 242.451,
+        "candidate": 168.488
+      }
+    }
+  ],
+  "lab_commit": "8e5ef705768ee8852b582e55b9aae88a35a1bf08",
+  "passed": true,
+  "first_variant": "baseline",
+  "counter_capture": "The original worker log retained only the first approach call. Block and whole-solve timers cover all 16 calls. Use warm-plant-repeat.json for complete counters."
+}

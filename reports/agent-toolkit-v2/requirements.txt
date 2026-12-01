@@ -1,0 +1,3 @@
+# Only unknowns.py and fit_job.py need these. Versions used for the bundled tests.
+numpy==2.3.5
+scipy==1.17.0

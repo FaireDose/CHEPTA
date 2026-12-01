@@ -1,0 +1,21 @@
+{
+  "material": {
+    "feed-stream-id": {
+      "source": "Illustrative only; replace with the paper, page, table and column.",
+      "spec": {
+        "flow_kmol_h": {
+          "1-butanol": 50,
+          "1-pentanol": 50
+        },
+        "T_K": 390,
+        "P_kPa": 101
+      }
+    }
+  },
+  "energy": {
+    "heat-stream-id": {
+      "source": "Illustrative only; replace with a cited duty at the receiving block.",
+      "duty_kW": 5
+    }
+  }
+}

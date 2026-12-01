@@ -1,0 +1,46 @@
+{
+  "components": {
+    "oxygen": {},
+    "ethylene": {},
+    "water": {},
+    "ethylene_oxide": {},
+    "carbon_dioxide": {},
+    "MEG": {},
+    "DEG": {},
+    "TEG": {}
+  },
+  "fraction_rounding_cap": "0.00005",
+  "blocks": [
+    {
+      "id": "water recycle",
+      "kind": "nonreacting",
+      "in": [
+        "WATER REC"
+      ],
+      "out": [
+        "11"
+      ]
+    },
+    {
+      "id": "purification tower",
+      "kind": "nonreacting",
+      "in": [
+        "MEG Column FEED"
+      ],
+      "out": [
+        "DEG+TEG",
+        "MEG"
+      ]
+    }
+  ],
+  "removal_claims": [
+    {
+      "id": "water removal in three evaporators",
+      "component": "water",
+      "feed": "4",
+      "remaining": "1",
+      "reported_as_printed": "about 75%",
+      "source": "Shehata et al. 2024, p.8, as transcribed in CHEPTA-Lab STREAM_AUDIT.md"
+    }
+  ]
+}

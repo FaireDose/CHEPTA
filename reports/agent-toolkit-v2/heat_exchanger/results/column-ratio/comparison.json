@@ -1,0 +1,14 @@
+{
+  "original_request": "col-mhv1-BF0.48672.request.json",
+  "original_sha256": "ed5234d93f09cc19cb4749116a4a1f6f26aed263a0afb5e24c5d514b61324746",
+  "engine_head": "b6598a5187f933a0c1a5e373f33badc61ede17aa",
+  "target_ratio": 0.48672,
+  "fixed_bottoms_kmol_h": 4581.00864,
+  "outcome": "ok",
+  "passed": true,
+  "actual_ratio": 0.48672,
+  "ratio_residual": 0.0,
+  "solver_seconds": 15.352,
+  "material_residual_kmol_h": 1.1823431123048067e-11,
+  "energy_residual_kW": -1.4202669262886047e-08
+}

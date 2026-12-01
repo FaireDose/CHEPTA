@@ -1,0 +1,8 @@
+{
+  "capability":"solve_flowsheet",
+  "input":{"flowsheet":{"components":["1-butanol","1-pentanol"],"thermo":{"model":"NRTL"},
+    "blocks":[{"id":"F","type":"feed","spec":{"flow_kmol_h":{"1-butanol":50,"1-pentanol":50},"T_K":390,"P_kPa":101}},
+              {"id":"V","type":"flash","spec":{"T_K":401,"P_kPa":101}},
+              {"id":"L","type":"product"},{"id":"G","type":"product"}],
+    "streams":[{"id":"feed-stream-id","from":"F.out","to":"V.in"},{"id":"liquid","from":"V.liquid","to":"L.in"},{"id":"vapour","from":"V.vapour","to":"G.in"}]}}
+}

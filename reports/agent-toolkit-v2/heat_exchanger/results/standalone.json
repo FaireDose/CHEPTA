@@ -1,0 +1,435 @@
+{
+  "chepta_commit": "b6598a5187f933a0c1a5e373f33badc61ede17aa",
+  "node": "v24.22.3",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "arch": "x86_64",
+  "cases": [
+    {
+      "request": "u-he5-dTmin2-pr.request.json",
+      "sha256": "fce684d6e348184aeaca6801e5464440e8bd93f8643d6744e309949396eff72a",
+      "runs": {
+        "baseline": [
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 950,
+            "profiles": 14,
+            "predictorTP": 0,
+            "accepted": 0,
+            "seconds": 5.059,
+            "whole_solve_s": 5.082,
+            "block_calls": 1,
+            "duty_kW": 113942.40336919177,
+            "pinch_K": 2.0000000021715323,
+            "zone_min_K": 2.486473987617103,
+            "UA_kW_K": 9020.071958613706
+          },
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 950,
+            "profiles": 14,
+            "predictorTP": 0,
+            "accepted": 0,
+            "seconds": 5.031,
+            "whole_solve_s": 5.086,
+            "block_calls": 1,
+            "duty_kW": 113942.40336919177,
+            "pinch_K": 2.0000000021715323,
+            "zone_min_K": 2.486473987617103,
+            "UA_kW_K": 9020.071958613706
+          },
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 950,
+            "profiles": 14,
+            "predictorTP": 0,
+            "accepted": 0,
+            "seconds": 4.999,
+            "whole_solve_s": 5.02,
+            "block_calls": 1,
+            "duty_kW": 113942.40336919177,
+            "pinch_K": 2.0000000021715323,
+            "zone_min_K": 2.486473987617103,
+            "UA_kW_K": 9020.071958613706
+          }
+        ],
+        "candidate": [
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 76,
+            "profiles": 1,
+            "predictorTP": 122,
+            "accepted": 1,
+            "seconds": 0.553,
+            "whole_solve_s": 0.573,
+            "block_calls": 1,
+            "duty_kW": 113942.4033691986,
+            "pinch_K": 2.00000000216545,
+            "zone_min_K": 2.4864739876126123,
+            "UA_kW_K": 9020.07195862262
+          },
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 76,
+            "profiles": 1,
+            "predictorTP": 122,
+            "accepted": 1,
+            "seconds": 0.566,
+            "whole_solve_s": 0.591,
+            "block_calls": 1,
+            "duty_kW": 113942.4033691986,
+            "pinch_K": 2.00000000216545,
+            "zone_min_K": 2.4864739876126123,
+            "UA_kW_K": 9020.07195862262
+          },
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 76,
+            "profiles": 1,
+            "predictorTP": 122,
+            "accepted": 1,
+            "seconds": 0.549,
+            "whole_solve_s": 0.569,
+            "block_calls": 1,
+            "duty_kW": 113942.4033691986,
+            "pinch_K": 2.00000000216545,
+            "zone_min_K": 2.4864739876126123,
+            "UA_kW_K": 9020.07195862262
+          }
+        ]
+      },
+      "checks": [
+        {
+          "passed": true,
+          "failed_fields": [],
+          "max_abs_difference": {
+            "duty_kW": 6.8248482421040535e-09,
+            "pinch_K": 6.0822458181064576e-12,
+            "UA_kW_K": 8.914867066778243e-09,
+            "pinch_location_kW": 5.966285243630409e-09,
+            "T_K": 7.048583938740194e-12,
+            "P_kPa": 0,
+            "H_kW": 7.240487320814282e-09,
+            "VF": 6.483702463810914e-14,
+            "component_flow_kmol_h": 0,
+            "phase_fraction": 6.483702463810914e-14,
+            "phase_composition": 2.1835311336815266e-13,
+            "energy_kW": 8.731149137020111e-10,
+            "material_kmol_h": 0
+          }
+        },
+        {
+          "passed": true,
+          "failed_fields": [],
+          "max_abs_difference": {
+            "duty_kW": 6.8248482421040535e-09,
+            "pinch_K": 6.0822458181064576e-12,
+            "UA_kW_K": 8.914867066778243e-09,
+            "pinch_location_kW": 5.966285243630409e-09,
+            "T_K": 7.048583938740194e-12,
+            "P_kPa": 0,
+            "H_kW": 7.240487320814282e-09,
+            "VF": 6.483702463810914e-14,
+            "component_flow_kmol_h": 0,
+            "phase_fraction": 6.483702463810914e-14,
+            "phase_composition": 2.1835311336815266e-13,
+            "energy_kW": 8.731149137020111e-10,
+            "material_kmol_h": 0
+          }
+        },
+        {
+          "passed": true,
+          "failed_fields": [],
+          "max_abs_difference": {
+            "duty_kW": 6.8248482421040535e-09,
+            "pinch_K": 6.0822458181064576e-12,
+            "UA_kW_K": 8.914867066778243e-09,
+            "pinch_location_kW": 5.966285243630409e-09,
+            "T_K": 7.048583938740194e-12,
+            "P_kPa": 0,
+            "H_kW": 7.240487320814282e-09,
+            "VF": 6.483702463810914e-14,
+            "component_flow_kmol_h": 0,
+            "phase_fraction": 6.483702463810914e-14,
+            "phase_composition": 2.1835311336815266e-13,
+            "energy_kW": 8.731149137020111e-10,
+            "material_kmol_h": 0
+          }
+        }
+      ],
+      "median_seconds": {
+        "baseline": 5.031,
+        "candidate": 0.553
+      }
+    },
+    {
+      "request": "u-he5-a6streams-dTmin2-pr.request.json",
+      "sha256": "6d10dd3938a11dbb6d0cd735de02aff23b96d04dfc46f0b0e60cc65e1897ca17",
+      "runs": {
+        "baseline": [
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 1180,
+            "profiles": 12,
+            "predictorTP": 0,
+            "accepted": 0,
+            "seconds": 5.266,
+            "whole_solve_s": 5.285,
+            "block_calls": 1,
+            "duty_kW": 93483.03708698327,
+            "pinch_K": 2.0000088790790187,
+            "zone_min_K": 2.2651814586029673,
+            "UA_kW_K": 7054.028176358613
+          },
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 1180,
+            "profiles": 12,
+            "predictorTP": 0,
+            "accepted": 0,
+            "seconds": 5.007,
+            "whole_solve_s": 5.026,
+            "block_calls": 1,
+            "duty_kW": 93483.03708698327,
+            "pinch_K": 2.0000088790790187,
+            "zone_min_K": 2.2651814586029673,
+            "UA_kW_K": 7054.028176358613
+          },
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 1180,
+            "profiles": 12,
+            "predictorTP": 0,
+            "accepted": 0,
+            "seconds": 5.229,
+            "whole_solve_s": 5.249,
+            "block_calls": 1,
+            "duty_kW": 93483.03708698327,
+            "pinch_K": 2.0000088790790187,
+            "zone_min_K": 2.2651814586029673,
+            "UA_kW_K": 7054.028176358613
+          }
+        ],
+        "candidate": [
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 108,
+            "profiles": 1,
+            "predictorTP": 122,
+            "accepted": 1,
+            "seconds": 0.658,
+            "whole_solve_s": 0.677,
+            "block_calls": 1,
+            "duty_kW": 93483.04717771953,
+            "pinch_K": 2.0000001258636075,
+            "zone_min_K": 2.265173342578578,
+            "UA_kW_K": 7054.037805114697
+          },
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 108,
+            "profiles": 1,
+            "predictorTP": 122,
+            "accepted": 1,
+            "seconds": 0.735,
+            "whole_solve_s": 0.755,
+            "block_calls": 1,
+            "duty_kW": 93483.04717771953,
+            "pinch_K": 2.0000001258636075,
+            "zone_min_K": 2.265173342578578,
+            "UA_kW_K": 7054.037805114697
+          },
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 108,
+            "profiles": 1,
+            "predictorTP": 122,
+            "accepted": 1,
+            "seconds": 0.688,
+            "whole_solve_s": 0.708,
+            "block_calls": 1,
+            "duty_kW": 93483.04717771953,
+            "pinch_K": 2.0000001258636075,
+            "zone_min_K": 2.265173342578578,
+            "UA_kW_K": 7054.037805114697
+          }
+        ]
+      },
+      "checks": [
+        {
+          "passed": true,
+          "failed_fields": [],
+          "max_abs_difference": {
+            "duty_kW": 0.010090736264828593,
+            "pinch_K": 8.753215411161364e-06,
+            "UA_kW_K": 0.009628756084566703,
+            "pinch_location_kW": 0.008717427626834251,
+            "T_K": 9.665979121109558e-06,
+            "P_kPa": 0,
+            "H_kW": 0.010090736619531526,
+            "VF": 9.486839025463212e-08,
+            "component_flow_kmol_h": 0,
+            "phase_fraction": 9.486839025463212e-08,
+            "phase_composition": 3.743325105443063e-08,
+            "energy_kW": 2.0372681319713593e-10,
+            "material_kmol_h": 0
+          }
+        },
+        {
+          "passed": true,
+          "failed_fields": [],
+          "max_abs_difference": {
+            "duty_kW": 0.010090736264828593,
+            "pinch_K": 8.753215411161364e-06,
+            "UA_kW_K": 0.009628756084566703,
+            "pinch_location_kW": 0.008717427626834251,
+            "T_K": 9.665979121109558e-06,
+            "P_kPa": 0,
+            "H_kW": 0.010090736619531526,
+            "VF": 9.486839025463212e-08,
+            "component_flow_kmol_h": 0,
+            "phase_fraction": 9.486839025463212e-08,
+            "phase_composition": 3.743325105443063e-08,
+            "energy_kW": 2.0372681319713593e-10,
+            "material_kmol_h": 0
+          }
+        },
+        {
+          "passed": true,
+          "failed_fields": [],
+          "max_abs_difference": {
+            "duty_kW": 0.010090736264828593,
+            "pinch_K": 8.753215411161364e-06,
+            "UA_kW_K": 0.009628756084566703,
+            "pinch_location_kW": 0.008717427626834251,
+            "T_K": 9.665979121109558e-06,
+            "P_kPa": 0,
+            "H_kW": 0.010090736619531526,
+            "VF": 9.486839025463212e-08,
+            "component_flow_kmol_h": 0,
+            "phase_fraction": 9.486839025463212e-08,
+            "phase_composition": 3.743325105443063e-08,
+            "energy_kW": 2.0372681319713593e-10,
+            "material_kmol_h": 0
+          }
+        }
+      ],
+      "median_seconds": {
+        "baseline": 5.229,
+        "candidate": 0.688
+      }
+    },
+    {
+      "request": "u-he5-dTmin2-mhv1.request.json",
+      "sha256": "1c548b1e3d32229ccb943e3113f8c76b32b9687085f15b0737bca108639743a0",
+      "runs": {
+        "baseline": [
+          {
+            "outcome": "not_converged",
+            "approach_calls_all_blocks": 1,
+            "ph": 1,
+            "profiles": 0,
+            "predictorTP": 0,
+            "accepted": 0,
+            "code": "NO_CONVERGENCE"
+          },
+          {
+            "outcome": "not_converged",
+            "approach_calls_all_blocks": 1,
+            "ph": 1,
+            "profiles": 0,
+            "predictorTP": 0,
+            "accepted": 0,
+            "code": "NO_CONVERGENCE"
+          },
+          {
+            "outcome": "not_converged",
+            "approach_calls_all_blocks": 1,
+            "ph": 1,
+            "profiles": 0,
+            "predictorTP": 0,
+            "accepted": 0,
+            "code": "NO_CONVERGENCE"
+          }
+        ],
+        "candidate": [
+          {
+            "outcome": "not_converged",
+            "approach_calls_all_blocks": 1,
+            "ph": 2,
+            "profiles": 0,
+            "predictorTP": 122,
+            "accepted": 0,
+            "code": "NO_CONVERGENCE"
+          },
+          {
+            "outcome": "not_converged",
+            "approach_calls_all_blocks": 1,
+            "ph": 2,
+            "profiles": 0,
+            "predictorTP": 122,
+            "accepted": 0,
+            "code": "NO_CONVERGENCE"
+          },
+          {
+            "outcome": "not_converged",
+            "approach_calls_all_blocks": 1,
+            "ph": 2,
+            "profiles": 0,
+            "predictorTP": 122,
+            "accepted": 0,
+            "code": "NO_CONVERGENCE"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "passed": true,
+          "scope": "failure outcome and error code"
+        },
+        {
+          "passed": true,
+          "scope": "failure outcome and error code"
+        },
+        {
+          "passed": true,
+          "scope": "failure outcome and error code"
+        }
+      ],
+      "median_seconds": {}
+    }
+  ],
+  "lab_commit": "8e5ef705768ee8852b582e55b9aae88a35a1bf08",
+  "upstream_tests": {
+    "files": [
+      "test/heat-exchange.test.js",
+      "test/energy-streams.test.js",
+      "test/rating.test.js"
+    ],
+    "exit": 0,
+    "tail": [
+      "\u2714 the flowsheet heater rated (A_m2 with its sizing): designed for an outlet, then rated with that area, U and utility flow, gives the outlet back (724.225698ms)",
+      "\u2714 the flowsheet's Rate this exchanger: a design solved, then rated with its area and U, gives the same outlets; back to the design (902.938375ms)",
+      "\u2139 tests 34",
+      "\u2139 suites 0",
+      "\u2139 pass 34",
+      "\u2139 fail 0",
+      "\u2139 cancelled 0",
+      "\u2139 skipped 0",
+      "\u2139 todo 0",
+      "\u2139 duration_ms 9447.624648"
+    ]
+  },
+  "passed": true
+}

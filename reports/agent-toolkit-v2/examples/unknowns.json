@@ -1,0 +1,7 @@
+{
+  "variables": {
+    "distillate": {"unit":"kmol/h","bounds":[0,null],"measure":"Measure one product flow or supply a separate component balance."},
+    "bottoms": {"unit":"kmol/h","bounds":[0,null]}
+  },
+  "observations":[{"id":"overall","coefficients":{"distillate":1,"bottoms":1},"value":100,"unit":"kmol/h","source":"Illustrative feed of 100 kmol/h, no reaction."}]
+}

@@ -1,0 +1,35 @@
+--- a/src/units/heat-exchange.js
++++ b/src/units/heat-exchange.js
+@@ -45,6 +45,7 @@
+  * Utilities: saturated steam and water from IAPWS-IF97 (src/thermo/iapws/steam.js).
+  * Units: K, kPa, kW, m², W/(m² K); the interface converts.
+  */
++import { predictDuty } from "./duty-predictor.js";
+ import data from "../data/heat-transfer.json" with { type: "json" };
+ import { fail } from "../util/errors.js";
+ import { strictRanges, noteExtrapolation } from "../util/ranges.js";
+@@ -541,6 +542,24 @@
+   // the largest duty: each stream brought to the other's inlet temperature
+   const qMax = Math.min(hot.H_kW - stream(sh, { flow_kmol_h: hot.flows, T_K: cold.T_K, P_kPa: Ph }).H_kW,
+     stream(sc, { flow_kmol_h: cold.flows, T_K: hot.T_K, P_kPa: Pc }).H_kW - cold.H_kW);
++  // Experimental shortcut. The conventional search remains the fallback.
++  if ((o.arrangement ?? "counterflow") === "counterflow" && !(H.dP_kPa || C.dP_kPa)) {
++    try {
++      const heatAt = (side, T_K) => {
++        const s = side === "hot" ? hot : cold;
++        return stream(side === "hot" ? sh : sc, { flow_kmol_h: s.flows, T_K, P_kPa: s.P_kPa }).H_kW;
++      };
++      const guess = predictDuty(hot, cold, dT, heatAt);
++      if (guess !== null && guess <= qMax) {
++        const checked = exchangerArea(sys, { ...rest, duty_kW: guess });
++        if (Math.abs(checked.dT_min_K - dT) <= 1e-4 * dT) return checked;
++      }
++    } catch (e) {
++      // A domain failure at a speculative state may be outside the true path.
++      // Propagate programming errors and cancellation or time limits.
++      if (!["BAD_INPUT", "OUT_OF_RANGE", "PHASE_SPLIT", "NO_CONVERGENCE", "MISSING_DATA", "NOT_AVAILABLE"].includes(e.code) && !(e instanceof RangeError)) throw e;
++    }
++  }
+   // 10 zones while searching, to a duty within 1e-5 of the largest; the result is sized with the full zones and reports
+   // its own dT_min; a duty the arrangement cannot reach counts as a temperature cross: the search stays below it.
+   // Where the full zones find a tighter pinch than the 10 (a condensing hot side against a boiling cold side), the

@@ -1,0 +1,88 @@
+{
+  "chepta_commit": "b6598a5187f933a0c1a5e373f33badc61ede17aa",
+  "node": "v24.22.3",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "arch": "x86_64",
+  "cases": [
+    {
+      "request": "control-hot-drop-10-kPa.request.json",
+      "sha256": "ce0045c7089ac73cb1c8807a76d9a3aaa08291a0baeea0b1d840b1b34161fc12",
+      "runs": {
+        "baseline": [
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 950,
+            "profiles": 14,
+            "predictorTP": 0,
+            "accepted": 0,
+            "seconds": 5.195,
+            "whole_solve_s": 5.224,
+            "block_calls": 1,
+            "duty_kW": 113929.40083093235,
+            "pinch_K": 2.0000000846678176,
+            "zone_min_K": 2.48551353102107,
+            "UA_kW_K": 9020.431350621728,
+            "saved_result": "01-control-hot-drop-10-kPa.request-baseline-1.json"
+          }
+        ],
+        "candidate": [
+          {
+            "outcome": "ok",
+            "approach_calls_all_blocks": 1,
+            "ph": 950,
+            "profiles": 14,
+            "predictorTP": 0,
+            "accepted": 0,
+            "seconds": 4.978,
+            "whole_solve_s": 4.998,
+            "block_calls": 1,
+            "duty_kW": 113929.40083093235,
+            "pinch_K": 2.0000000846678176,
+            "zone_min_K": 2.48551353102107,
+            "UA_kW_K": 9020.431350621728,
+            "saved_result": "01-control-hot-drop-10-kPa.request-candidate-1.json"
+          }
+        ]
+      },
+      "checks": [
+        {
+          "passed": true,
+          "failed_fields": [],
+          "max_abs_difference": {
+            "duty_kW": 0,
+            "pinch_K": 0,
+            "UA_kW_K": 0,
+            "pinch_location_kW": 0,
+            "T_K": 0,
+            "P_kPa": 0,
+            "H_kW": 0,
+            "VF": 0,
+            "component_flow_kmol_h": 0,
+            "phase_fraction": 0,
+            "phase_composition": 0,
+            "energy_kW": 0,
+            "material_kmol_h": 0
+          },
+          "first_numeric_failure": {},
+          "balance_residuals": {
+            "material_kmol_h": {
+              "baseline": 0,
+              "candidate": 0
+            },
+            "energy_kW": {
+              "baseline": -8.483766578137875e-09,
+              "candidate": -8.483766578137875e-09
+            }
+          }
+        }
+      ],
+      "median_seconds": {
+        "baseline": 5.195,
+        "candidate": 4.978
+      }
+    }
+  ],
+  "lab_commit": "8e5ef705768ee8852b582e55b9aae88a35a1bf08",
+  "passed": true
+}
