@@ -10,6 +10,12 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Three agent tools, for 0.6.4** (docs/decisions/2026-12-01-02-agent-tools-section.md): `chepta section` (a plant's
+  blocks as a small request, its inlets at the saved T-P or P-H state, `--verify` to 1e-8 + 1e-7), `fit_job.py` (a
+  pair's sets, hits and fit definitions; `--run` refits in a clone of HEAD, an experiment, not a data change), and the
+  run summary's commit read only from CHEPTA's own clone (Lab's report). To decide: P-H boundaries as a feed and a
+  heater (recommended: keep); `section` as an MCP tool (recommended: after Lab's M7 and M8); `fit_job.py` listing
+  the working tree and running in a clone of HEAD (recommended: keep).
 - **A short run summary from the command line** (docs/decisions/2026-11-27-02-cli-run-summary.md): built:
   `chepta request FILE --summary [--out FULL.json]` writes the full result unchanged to a file and prints a short
   summary; `chepta summary RESULT.json` summarises a saved one. Lab's 379,266-byte result gives a 17,222-byte summary
