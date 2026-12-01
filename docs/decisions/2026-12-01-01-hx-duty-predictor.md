@@ -67,7 +67,7 @@ validation/python/reference_heat_exchange.py.
 | u-he5-dTmin2-mhv1 (PR + MHV1) | NO_CONVERGENCE | NO_CONVERGENCE (same message) | – | – | – |
 | plant-pr-warm-B4581, whole solve | 218.1 s | 151.3 s | HE5: 0.0070 kW of 93,681 | HE5: 6.1e-6 K | 6.8e-6 K (stream 22) |
 | plant-pr-warm-B4581, HE5 (16 calls) | 68.8 s | 6.7 s (16 accepted) | | | |
-| ethyl acetate new-plant-ds-ethanol0.0004 | ETHYL_OLD | ETHYL_NEW | (no dTmin exchanger) | | |
+| ethyl acetate new-plant-ds-ethanol0.0004 (Lab, requests-main-415da41-new; 249 s on v0.6.3 on Lab's machine) | 148.8 s | 148.5 s | no exchanger given by dTmin_K: every stream, check and record identical | | |
 
 On the plant both paths converge in 16 recycle iterations, with the same qualifications, the same block notes and the
 same 8 range records. Their temperatures differ by 1e-6 K, the stream difference. The other blocks' times move by

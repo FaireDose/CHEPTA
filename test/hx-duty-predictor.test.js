@@ -124,10 +124,15 @@ test("a guess the profile rejects (steam condensing against water, the pinch at 
 test("the predictor applies only to counterflow with no pressure drop; elsewhere the search alone, unchanged", () => {
   const hot = stream(water, { flow_kmol_h: [50], T_K: 360, P_kPa: 300 }), cold = stream(water, { flow_kmol_h: [100], T_K: 300, P_kPa: 300 });
   for (const extra of [{ arrangement: "shell-and-tube" }, { arrangement: "cocurrent" }, { hot: { stream: hot, dP_kPa: 10 } }, { cold: { stream: cold, dP_kPa: 5 } }]) {
-    const o = { hot: { stream: hot }, cold: { stream: cold }, dTmin_K: 8, ...extra };
-    const n = exchangerApproach(water, o), s = exchangerApproach(water, { ...o, predictor: false });
-    assert.equal(n.approach.predictor, "not-applicable", JSON.stringify(extra));
-    assert.deepEqual(without(n), without(s), JSON.stringify(extra));
+    // 8 K, and 20 K (which a one-shell exchanger can reach): the same answer, or the same refusal
+    for (const dTmin_K of [8, 20]) {
+      const o = { hot: { stream: hot }, cold: { stream: cold }, dTmin_K, ...extra };
+      const at = p => { try { return exchangerApproach(water, { ...o, predictor: p }); } catch (e) { return `${e.code}: ${e.message}`; } };
+      const n = at(undefined), s = at(false);
+      if (typeof s === "string") { assert.equal(n, s, JSON.stringify(extra)); continue; }
+      assert.equal(n.approach.predictor, "not-applicable", JSON.stringify(extra));
+      assert.deepEqual(without(n), without(s), JSON.stringify(extra));
+    }
   }
 });
 
@@ -174,5 +179,5 @@ test("solver.exchangerPredictor: a flowsheet option, true or false; withExchange
   assert.equal(withExchangerPredictor(false, () => withExchangerPredictor(undefined, () => exchangerApproach(water, o))).approach.predictor, "off");
   assert.equal(exchangerApproach(water, o).approach.predictor, "accepted");
   // a duty or an outlet given: no approach, nothing recorded
-  assert.equal(exchangerArea(water, { ...o, dTmin_K: undefined, duty_kW: 100 }).approach, undefined);
+  assert.equal(exchangerArea(water, { ...o, dTmin_K: undefined, duty_kW: 20 }).approach, undefined);
 });
