@@ -10,6 +10,14 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **A first guess of an exchanger's duty from its minimum approach, for 0.6.4**
+  (docs/decisions/2026-12-01-01-hx-duty-predictor.md): built. In counterflow with no pressure drop, the duty is guessed by
+  the two-stream composite-curve construction and kept only when the full-zone profile meets the approach within
+  1e-4 ΔT. Otherwise the search of 0.6.3 runs unchanged. `solver.exchangerPredictor: false` turns it off, and
+  `sizing.approach.predictor` says which path gave the duty. On Lab's warm methanol plant, HE5 went from 68.8 s to
+  6.7 s and the solve from 218 s to 151 s, with the same answer (HE5's duty within 0.007 kW of 93,681 kW). To decide: keep it on
+  by default (recommended). The open source for the pinch construction is a Wikipedia revision. The NRCan guide could
+  not be opened.
 - **A short run summary from the command line** (docs/decisions/2026-11-27-02-cli-run-summary.md): built:
   `chepta request FILE --summary [--out FULL.json]` writes the full result unchanged to a file and prints a short
   summary; `chepta summary RESULT.json` summarises a saved one. Lab's 379,266-byte result gives a 17,222-byte summary
