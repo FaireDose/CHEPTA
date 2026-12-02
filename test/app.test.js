@@ -224,7 +224,9 @@ test("selection helpers: toggle, rotate, search", () => {
       // "5-(Ethoxymethyl)furfural")
       "dimethyl-fdca", "bhmf", "emf",
       // added 2026-10-21 ("Methylcyclohexane")
-      "methylcyclohexane"].sort());
+      "methylcyclohexane",
+      // added 2026-12-02 ("2,2'-(ethylenedioxy)diethanol", an alias of triethylene glycol)
+      "triethylene-glycol"].sort());
   assert.deepEqual(filterComponents(all, "7732-18-5").map(c => c.id), ["water"]);
   assert.deepEqual(filterComponents(all, "chcl3").map(c => c.id), ["chloroform"]);
   assert.deepEqual(filterComponents(all, "zzz"), []);

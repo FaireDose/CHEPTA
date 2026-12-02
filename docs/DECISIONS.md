@@ -10,6 +10,16 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Triethylene glycol and ethylene oxide + water, CHEPTA-Lab's ethylene glycol plant, for 0.6.4**
+  (docs/decisions/2026-12-02-04-teg-eo-water.md): TEG added from ChemSep, taken as it is (no gaps; Mod. UNIFAC 2.0
+  groups as DDBST's). Water + TEG **held**: the three open sets disagree (Mostafazadeh 2009 lies 22 K mean from the
+  pooled curve). It keeps the Modified UNIFAC 2.0 estimate, which predicts a false split at x_water 0.81-0.96. DEG + TEG
+  not fitted (Yang 2014's ends are 1.5-1.85 K off the records) and keeps the estimate (1.1 K from the data). MEG + TEG
+  and EO + TEG: no open data. Ethylene oxide + water: no NRTL set; the 9 quoted points (Huang et al. 2012) are 6
+  measured, 3 interpolated, and a fit to them also splits below 320 K. EO in water above 468.92 K: no open data. To
+  decide: water + TEG (recommended: the 2015 and 2018 sets, leaving out 2009, with the quality warning); DEG + TEG
+  (recommended: keep the estimate); EO + water (recommended: Wilson, ChemSep's set). To check: the ChemSep values and
+  the set numbers listed in the file.
 - **Column specifications that ran out of time, CHEPTA-Lab M9, for 0.6.4** (docs/decisions/2026-12-01-04-column-specs-m9.md):
   built. A ratio of the bottoms, the distillate or a side draw to the feed is solved as that flow, from the column's
   feed at every call (as distillate_to_feed), the ratio kept in the result with its residual. The search for one free
