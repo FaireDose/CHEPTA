@@ -75,10 +75,14 @@ noise. The column (112-115 s) is now about 74 % of the solve. The plant command:
 `node bin/chepta.mjs request FILE --summary --time-ms 3500000`, with `solver.exchangerPredictor` set to false and to
 true in a copy of the request.
 
-## Open (for the maintainer)
+## The maintainer's answer (2026-12-02, through the coordinator)
 
-- Keep the predictor on by default (recommended: every accepted answer passes the same full-zone check as the search,
-  within 1e-4 ΔT, at least 100 times tighter than the 0.05 K or 1 % that the search's own `near` check accepts).
+- "yes, turn the new search by default": the predictor is on by default. Every accepted answer passes the same
+  full-zone check as the search, within 1e-4 ΔT, at least 100 times tighter than the 0.05 K or 1 % that the search's
+  own `near` check accepts. `solver.exchangerPredictor: false` keeps the 0.6.3 path.
+
+## Still open
+
 - Pressure drop and multipass exchangers keep the search. A guess there would need the local pressure along the
   exchanger, which depends on the duty.
 - A rejected guess costs its samples, about 60 to 120 T-P states and one full-zone profile, before the search.
