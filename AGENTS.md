@@ -200,6 +200,8 @@ python validation/python/gap_report.py --batch N --chemsep ... --cache DIR   # b
 python validation/python/open_copy.py DOI ... --cache DIR --all               # every legal free copy (Unpaywall, OpenAlex, CORE); --fetch DIR checks it is a PDF
 python validation/python/fulltext_search.py --cache DIR --out FILE          # open articles that name a missing property in their full text
 python validation/python/fit_properties.py --chemsep ... --only ID ...       # fit only a batch while building it
+python validation/python/fit_job.py --pair A B --model NRTL [--run DIR --request R.json]   # a pair's sets, hits, fit definitions; --run: an experimental refit in a clone (not a data change)
+node bin/chepta.mjs section --request R --result F --block ID ... --verify   # a plant's blocks as a small reproducible request
 ```
 
 - New experimental data: `validation/data/<system>.json` with a `source` block (citation,

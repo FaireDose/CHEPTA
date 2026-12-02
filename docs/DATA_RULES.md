@@ -556,3 +556,22 @@ it against the article before it is added (AGENTS.md rule 4).
   articles found and read per index, the passages, and what they held, in one line ("none of the pure compound" when
   the passages name the component as a reactant, product, solvent or ligand, or give a value of a mixture). It also
   says which indexes were asked and which were not, and why. `missing_properties.py` shows it next to the gaps.
+
+**`fit_job.py`: a pair's fitting job, as an experiment** (release 0.6.4; decision
+[2026-12-01-02](decisions/2026-12-01-02-agent-tools-section.md)).
+
+- `python validation/python/fit_job.py --pair A B --model NRTL|UNIQUAC|WILSON [--temperature-k T --pressure-kpa P]`
+  lists, from the working tree and without the network: the pair's installed sets of that model (tier, default,
+  recorded range and whether T lies in it, quality warning), the DOIs of the ThermoML index hits
+  (`validation/data/vle/index.json`, `archive_index.json`) and the fit definitions `fit_parameters.py` would use (with
+  the data files, their sources and hashes; needs numpy and scipy, else it says so).
+- `--run DIR [--request R.json --quantity /json/pointer] [--replay-time-ms N] [--prepare-data CACHE]` refits that pair
+  with `fit_parameters.py --models M --only A+B --write` in a temporary clone of HEAD (never the working tree), and
+  replays the request before and after, each with CHEPTA's time limit (default 300 s) and a process limit a minute
+  longer. DIR receives the hits, the sets before and after, `fit.log`, both results, `job.json` and
+  `experiment.patch`. `--prepare-data` runs `vle_batch.py` for the pair first, which reads the ThermoML Archive.
+- **It is an experiment, not a data change.** Only the fitter runs: the other scripts of section 9 do not, the tests
+  do not, and nothing is reviewed or approved. Use it to see whether a refit would help a case; a change to a pair
+  still goes through a pull request by sections 5 and 9, with the person checking the data (AGENTS.md rule 4).
+- The fitter's flags it uses are checked against `fit_parameters.py` before every run (`FITTER_FLAGS`;
+  `test/fit-job.test.js`).
