@@ -115,32 +115,35 @@ test("design specifications and sensitivity tables are refused, with what to do 
   assert.throws(() => buildSection(sens, { blocks: ["V1"], boundaries: {} }), /sensitivity table/);
 });
 
-test("P-H boundaries: a feed at the saved T-P and a heater to the saved enthalpy; from the result and cited", () => {
+test("P-H boundaries: a feed given by P and H_kW (no heater, since 0.6.4); from the result and cited", () => {
   const { request: sec, cuts } = sectionOf(["V1", "SP1"], { state: "PH" });
   const f = cuts.feeds[0];
   assert.equal(f.state, "PH");
-  const heater = sec.input.flowsheet.blocks.find(b => b.id === f.heater);
-  assert.equal(heater.type, "heater");
-  assert.equal(heater.spec.P_kPa, plant.value.streams.S2.P_kPa);
-  assert.ok(Math.abs(heater.spec.duty_kW) < 1e-6, `the T-P state has the saved enthalpy: duty ${heater.spec.duty_kW}`);
-  assert.equal(sec.input.flowsheet.streams.find(s => s.id === "S2").from, `${f.heater}.out`);
+  assert.ok(!("heater" in f), "no heater: the feed takes the enthalpy");
+  assert.ok(!sec.input.flowsheet.blocks.some(b => b.type === "heater" && /^BoundaryHeater/.test(b.id)));
+  const feed = sec.input.flowsheet.blocks.find(b => b.id === f.block);
+  assert.equal(feed.type, "feed");
+  assert.deepEqual(Object.keys(feed.spec).sort(), ["H_kW", "P_kPa", "flow_kmol_h"]);
+  assert.equal(feed.spec.P_kPa, plant.value.streams.S2.P_kPa);
+  assert.equal(feed.spec.H_kW, plant.value.streams.S2.H_kW);
+  assert.equal(sec.input.flowsheet.streams.find(s => s.id === "S2").from, `${f.block}.out`);
   const replay = run(sec);
   assert.equal(replay.outcome, "ok", replay.error?.message);
   assert.ok(close(replay.value.streams.S2.H_kW, plant.value.streams.S2.H_kW));
   assert.deepEqual(compareSection(plant, replay, { request: sec, blocks: ["V1", "SP1"] }).differences, []);
-  // cited: a feed at 300 K brought by the heater to the plant's enthalpy of S2 (the heater does the work)
+  // cited: the plant's pressure and enthalpy of S2
   const s2 = plant.value.streams.S2;
-  const b = { material: { S2: { source: "a cited table", spec: { flow_kmol_h: s2.flow_kmol_h, P_kPa: s2.P_kPa, H_kW: s2.H_kW, T_K: 300 } } } };
+  const b = { material: { S2: { source: "a cited table", spec: { flow_kmol_h: s2.flow_kmol_h, P_kPa: s2.P_kPa, H_kW: s2.H_kW } } } };
   const cited = buildSection(request, { blocks: ["V1"], boundaries: b, state: "PH" });
-  const h2 = cited.request.input.flowsheet.blocks.find(x => x.id === cited.cuts.feeds[0].heater);
-  assert.ok(h2.spec.duty_kW > 100, `heats from 300 K to ${s2.T_K} K: ${h2.spec.duty_kW} kW`);
   const r2 = run(cited.request);
   assert.equal(r2.outcome, "ok", r2.error?.message);
   assert.ok(close(r2.value.streams.S2.H_kW, s2.H_kW));
   assert.ok(Math.abs(r2.value.streams.S2.T_K - s2.T_K) < 1e-6);
-  // a P-H boundary without its starting temperature is refused
-  delete b.material.S2.spec.T_K;
-  assert.throws(() => buildSection(request, { blocks: ["V1"], boundaries: b }), /P-H boundary needs flow_kmol_h, P_kPa, H_kW and T_K/);
+  // a cited temperature with the enthalpy is one specification too many: the feed refuses it
+  b.material.S2.spec.T_K = 300;
+  const over = run(buildSection(request, { blocks: ["V1"], boundaries: b }).request);
+  assert.notEqual(over.outcome, "ok");
+  assert.match(JSON.stringify(over), /T_K cannot go with H_kW/);
 });
 
 test("an energy stream from a block outside becomes an energy feed of the duty it carried; heat sent outside is dropped", () => {

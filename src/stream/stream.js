@@ -8,6 +8,7 @@
  *
  *   CHEPTA.stream(sys, { flow_kmol_h: { ethanol: 40, water: 60 }, T_K: 351, P_kPa: 101.325 })
  *   CHEPTA.stream(sys, { flow_kmol_h, P_kPa, H_kW })     // given enthalpy flow (P-H flash)
+ *   CHEPTA.stream(sys, { flow_kmol_h, P_kPa, S_kW_K })   // given entropy flow (P-S flash)
  *   CHEPTA.stream(sys, { flow_kmol_h, P_kPa, VF })       // given vapour fraction
  *   CHEPTA.stream(sys, { flow_kmol_h, T_K, VF })
  *
@@ -74,8 +75,9 @@ export function componentFlows(sys, flows, unit = "kmol/h") {
 /**
  * A stream: the flash of the given flows at the given conditions.
  * @param {object} sys   a system (property package)
- * @param {object} spec  flow_kmol_h or flow_kg_h, and two of T_K, P_kPa, H_kW, VF
- *   (T_K + P_kPa, P_kPa + H_kW, P_kPa + VF or T_K + VF); `id` and `name` are kept
+ * @param {object} spec  flow_kmol_h or flow_kg_h, and two of T_K, P_kPa, H_kW, S_kW_K, VF
+ *   (T_K + P_kPa, P_kPa + H_kW, P_kPa + S_kW_K, P_kPa + VF or T_K + VF; S_kW_K is the entropy flow in kW/K, release 0.6.4);
+ *   `id` and `name` are kept
  * @returns {object} frozen stream (see the file header); throws a CheptaError naming the problem
  */
 export function stream(sys, spec = {}) {
@@ -84,10 +86,10 @@ export function stream(sys, spec = {}) {
   if (spec.flow_kmol_h != null && spec.flow_kg_h != null) throw fail("BAD_INPUT", "stream: give flow_kmol_h or flow_kg_h, not both.");
   const flows = spec.flow_kg_h != null ? componentFlows(sys, spec.flow_kg_h, "kg/h") : componentFlows(sys, spec.flow_kmol_h);
   const has = k => spec[k] !== undefined && spec[k] !== null;
-  const keys = ["T_K", "P_kPa", "H_kW", "VF"].filter(has);
+  const keys = ["T_K", "P_kPa", "H_kW", "S_kW_K", "VF"].filter(has);
   const kind = keys.slice().sort().join("+");
-  const KINDS = { "P_kPa+T_K": "TP", "H_kW+P_kPa": "PH", "P_kPa+VF": "PVF", "T_K+VF": "TVF" };
-  if (!KINDS[kind]) throw fail("BAD_INPUT", `stream: give two of T_K, P_kPa, H_kW, VF as T_K + P_kPa, P_kPa + H_kW, P_kPa + VF or T_K + VF (got ${keys.join(", ") || "none"}).`);
+  const KINDS = { "P_kPa+T_K": "TP", "H_kW+P_kPa": "PH", "P_kPa+S_kW_K": "PS", "P_kPa+VF": "PVF", "T_K+VF": "TVF" };
+  if (!KINDS[kind]) throw fail("BAD_INPUT", `stream: give two of T_K, P_kPa, H_kW, S_kW_K, VF as T_K + P_kPa, P_kPa + H_kW, P_kPa + S_kW_K, P_kPa + VF or T_K + VF (got ${keys.join(", ") || "none"}).`);
   const F = flows.reduce((a, v) => a + v, 0);
   const MW = molarMasses(sys);
   const base = {
@@ -100,6 +102,7 @@ export function stream(sys, spec = {}) {
   if (!(F > 0)) {
     if (!has("T_K") || !has("P_kPa")) {
       if (has("P_kPa") && has("H_kW") && finite(spec.H_kW, "H_kW") !== 0) throw fail("BAD_INPUT", `stream: a stream without flow cannot carry an enthalpy flow (H_kW = ${spec.H_kW}).`);
+      if (has("P_kPa") && has("S_kW_K") && finite(spec.S_kW_K, "S_kW_K") !== 0) throw fail("BAD_INPUT", `stream: a stream without flow cannot carry an entropy flow (S_kW_K = ${spec.S_kW_K}).`);
     }
     return remember(Object.freeze({
       ...base, z: flows.map(() => 0), T_K: has("T_K") ? finite(spec.T_K, "T_K") : null, P_kPa: has("P_kPa") ? finite(spec.P_kPa, "P_kPa") : null,
@@ -112,6 +115,7 @@ export function stream(sys, spec = {}) {
   if (has("P_kPa")) fspec.P = finite(spec.P_kPa, "P_kPa");
   if (has("VF")) fspec.VF = finite(spec.VF, "VF");
   if (has("H_kW")) fspec.H = finite(spec.H_kW, "H_kW") / (F * KW_PER);
+  if (has("S_kW_K")) fspec.S = finite(spec.S_kW_K, "S_kW_K") / (F * KW_PER);
   const r = sys.flash(fspec);
   const phases = r.phases.map(p => Object.freeze({
     type: p.type, ...(p.equilibrium ? { equilibrium: true } : {}), fraction: p.fraction, composition: p.composition.slice(), h_J_mol: p.h_J_mol,

@@ -1,7 +1,7 @@
 // The duty predictor of a minimum approach (decision 2026-12-01-01; src/units/heat-exchange.js, approachDutyGuess):
 // the two-stream form of the composite-curve construction, checked by the full-zone profile, with the search of
-// 0.6.3 as its fallback. Every case is compared with the search alone (predictor: false, or solver.exchangerPredictor
-// false in a flowsheet), which is the path of 0.6.3; the analytical cases also with the closed form C_min (ΔT_inlets − ΔT).
+// 0.6.3 as its fallback. Every case is compared with the search alone (the internal option predictor: false of exchangerApproach; the flowsheet has no switch since
+// 2026-12-02), which is the path of 0.6.3; the analytical cases also with the closed form C_min (ΔT_inlets − ΔT).
 // Methods (docs/METHOD_SELECTION.md): water alone, a pure liquid or steam at 300 kPa: an activity model reduces to its
 // vapour pressure (NRTL, ideal-gas vapour); n-butane alone, a hydrocarbon at 300-1500 kPa: Peng-Robinson (the CoolProp
 // case of test/heat-exchange.test.js); the Lab request keeps Lab's own method (Peng-Robinson, as in heat-exchange.test.js).
@@ -9,11 +9,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { system, stream } from "../src/index.js";
-import { exchangerArea, exchangerApproach, approachDutyGuess, predictorFallsBack, withExchangerPredictor } from "../src/units/heat-exchange.js";
+import { exchangerArea, exchangerApproach, approachDutyGuess, predictorFallsBack } from "../src/units/heat-exchange.js";
 import { fail, failRange } from "../src/util/errors.js";
 import { collectExtrapolations, withRangePolicy } from "../src/util/ranges.js";
 import { solveFlowsheet } from "../src/flowsheet/flowsheet.js";
 import { run } from "../src/api/dispatcher.js";
+import { flowsheetRun } from "../src/flowsheet/document.js";
 
 const water = system({ components: ["water"], model: "NRTL" });
 const ref = JSON.parse(readFileSync(new URL("../validation/fixtures/heat-exchange.json", import.meta.url)));
@@ -153,31 +154,32 @@ test("the existing exchanger cases of test/: the predictor against the search, i
   assert.equal(strictOutcome(undefined), strictOutcome(false));
 });
 
-test("CHEPTA-Lab M4 (HE5, the plant's streams 20 and 28, 2 K inside): solver.exchangerPredictor true and false give the same answer", () => {
+test("CHEPTA-Lab M4 (HE5, the plant's streams 20 and 28, 2 K inside): the plant's answer is the predictor's, and the search alone (predictor: false) gives the same", () => {
   const req = JSON.parse(readFileSync(new URL("../validation/data/heat-exchange/lab-requests/he5-a6streams-dTmin2.request.json", import.meta.url)));
-  const at = on => run({ ...req, input: { ...req.input, flowsheet: { ...req.input.flowsheet, solver: { ...(req.input.flowsheet.solver ?? {}), exchangerPredictor: on } } } });
-  const n = at(true), s = at(false);
-  assert.equal(n.outcome, "ok", n.error?.message);
-  assert.equal(s.outcome, "ok", s.error?.message);
-  const a = n.value.blocks.HE5.sizing, b = s.value.blocks.HE5.sizing;
-  assert.equal(a.approach.predictor, "accepted");
-  assert.equal(b.approach.predictor, "off");
-  assert.ok(Math.abs(a.duty_kW - b.duty_kW) <= 1e-6 * b.duty_kW, `duty ${a.duty_kW} vs ${b.duty_kW}`);
-  assert.ok(Math.abs(a.dT_min_K - b.dT_min_K) <= 1e-4 * 2, `dT_min ${a.dT_min_K} vs ${b.dT_min_K}`);
-  for (const [id, st] of Object.entries(s.value.streams)) assert.ok(Math.abs(n.value.streams[id].T_K - st.T_K) < 1e-4, `stream ${id}`);
-  assert.deepEqual(n.value.extrapolations, s.value.extrapolations);
-  assert.deepEqual(n.qualifications, s.qualifications);
-  assert.deepEqual(a.notes, b.notes);
+  const plant = run(req);
+  assert.equal(plant.outcome, "ok", plant.error?.message);
+  assert.equal(plant.value.blocks.HE5.sizing.approach.predictor, "accepted");
+  // the exchanger's own two inlets, from the plant's result, through both paths of the internal option
+  const { sys } = flowsheetRun(req.input.flowsheet);
+  const inlet = id => { const st = plant.value.streams[id]; return stream(sys, { flow_kmol_h: st.flow_kmol_h, T_K: st.T_K, P_kPa: st.P_kPa }); };
+  const r = both(sys, { hot: { stream: inlet("in0-20") }, cold: { stream: inlet("in1-28") }, dTmin_K: 2 });
+  assert.equal(r.n.approach.predictor, "accepted");
+  sameAnswer(r, "HE5", { dT: 1e-4 });
+  const a = plant.value.blocks.HE5.sizing;
+  assert.ok(Math.abs(a.duty_kW - r.s.duty_kW) <= 1e-6 * r.s.duty_kW, `duty ${a.duty_kW} vs ${r.s.duty_kW}`);
 });
 
-test("solver.exchangerPredictor: a flowsheet option, true or false; withExchangerPredictor nests", () => {
-  const fs = { blocks: [], streams: [], solver: { exchangerPredictor: "no" } };
-  assert.throws(() => solveFlowsheet(water, fs), /solver\.exchangerPredictor must be true or false/);
+test("predictor: false is an internal option of exchangerApproach (tests only; the flowsheet has no switch)", () => {
   const hot = stream(water, { flow_kmol_h: [50], T_K: 360, P_kPa: 300 }), cold = stream(water, { flow_kmol_h: [100], T_K: 300, P_kPa: 300 });
   const o = { hot: { stream: hot }, cold: { stream: cold }, dTmin_K: 8 };
-  assert.equal(withExchangerPredictor(false, () => exchangerApproach(water, o)).approach.predictor, "off");
-  assert.equal(withExchangerPredictor(false, () => withExchangerPredictor(undefined, () => exchangerApproach(water, o))).approach.predictor, "off");
+  assert.equal(exchangerApproach(water, { ...o, predictor: false }).approach.predictor, "off");
   assert.equal(exchangerApproach(water, o).approach.predictor, "accepted");
+  // a flowsheet key of the removed switch changes nothing: the predictor is on, with its fallback
+  const fs = { components: ["water"], thermo: { model: "NRTL" }, solver: { exchangerPredictor: false },
+    blocks: [{ id: "H", type: "feed", spec: { flow_kmol_h: { water: 50 }, T_K: 360, P_kPa: 300 } }, { id: "C", type: "feed", spec: { flow_kmol_h: { water: 100 }, T_K: 300, P_kPa: 300 } },
+      { id: "X", type: "hx", spec: { dTmin_K: 8 } }, { id: "P1", type: "product" }, { id: "P2", type: "product" }],
+    streams: [{ id: "s1", from: "H.out", to: "X.hot" }, { id: "s2", from: "C.out", to: "X.cold" }, { id: "s3", from: "X.hot", to: "P1.in" }, { id: "s4", from: "X.cold", to: "P2.in" }] };
+  assert.equal(flowsheetRun(fs).result.blocks.X.sizing.approach.predictor, "accepted");
   // a duty or an outlet given: no approach, nothing recorded
   assert.equal(exchangerArea(water, { ...o, dTmin_K: undefined, duty_kW: 20 }).approach, undefined);
 });

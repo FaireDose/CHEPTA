@@ -10,8 +10,8 @@
  * What it does:
  *   - keeps the chosen blocks and the streams between them;
  *   - a stream cut on its way in becomes a boundary feed, at the state of that stream in the saved result (state "TP":
- *     T_K and P_kPa; state "PH": P_kPa and H_kW, made as a feed at the saved T-P followed by a heater whose duty brings
- *     it to the saved enthalpy, since a feed block takes T, P or VF but no enthalpy), or at a cited state from a
+ *     T_K and P_kPa; state "PH": P_kPa and H_kW, a feed given by pressure and enthalpy,
+ *     which a feed block takes since release 0.6.4: decision 2026-12-02-01), or at a cited state from a
  *     boundaries file ({ material: { <stream>: { source, spec } }, energy: { <energy stream>: { source, duty_kW } } });
  *   - a stream cut on its way out ends in a boundary product; the stream keeps its id, so the two results compare;
  *   - an energy stream from a block outside into a chosen block becomes an energy feed of the duty it carried; an
@@ -27,7 +27,6 @@
 import { fail } from "../util/errors.js";
 import { hash64 } from "./hash.js";
 import { readProject } from "../ui/project.js";
-import { flowsheetRun } from "../flowsheet/document.js";
 
 export const SECTION_TOLERANCE = Object.freeze({ abs: 1e-8, rel: 1e-7 });
 
@@ -69,19 +68,14 @@ function boundaryState(id, { result, boundaries, state }) {
     if (!isObj(e) || typeof e.source !== "string" || !e.source.trim() || !isObj(e.spec))
       bad(`Boundaries: stream ${id} is cut on its way into the section; give material.${id} with a source (the paper, page, table) and a spec (flow_kmol_h and the state).`);
     const s = e.spec;
-    if (s.H_kW != null) {
-      if (!Number.isFinite(s.H_kW) || !Number.isFinite(s.P_kPa) || !Number.isFinite(s.T_K) || !isObj(s.flow_kmol_h))
-        bad(`Boundaries: material.${id} gives H_kW; a P-H boundary needs flow_kmol_h, P_kPa, H_kW and T_K (the temperature the boundary feed starts at; a heater then brings it to H_kW).`);
-      return { ph: true, flow_kmol_h: s.flow_kmol_h, T_K: s.T_K, P_kPa: s.P_kPa, H_kW: s.H_kW, source: e.source };
-    }
-    return { ph: false, spec: s, source: e.source };
+    return { spec: s, source: e.source };
   }
   const s = result.value?.streams?.[id];
-  if (!isObj(s) || !isObj(s.flow_kmol_h) || !Number.isFinite(s.P_kPa) || !Number.isFinite(s.T_K) || (state === "PH" && !Number.isFinite(s.H_kW)))
-    bad(`The saved result has no complete state for stream ${id} (flow_kmol_h, T_K, P_kPa${state === "PH" ? ", H_kW" : ""}).`);
+  if (!isObj(s) || !isObj(s.flow_kmol_h) || !Number.isFinite(s.P_kPa) || (state === "PH" ? !Number.isFinite(s.H_kW) : !Number.isFinite(s.T_K)))
+    bad(`The saved result has no complete state for stream ${id} (flow_kmol_h, P_kPa and ${state === "PH" ? "H_kW" : "T_K"}).`);
   const source = `the saved result, stream ${id} (${state === "PH" ? "P-H" : "T-P"})`;
-  if (state === "PH") return { ph: true, flow_kmol_h: { ...s.flow_kmol_h }, T_K: s.T_K, P_kPa: s.P_kPa, H_kW: s.H_kW, source };
-  return { ph: false, spec: { flow_kmol_h: { ...s.flow_kmol_h }, T_K: s.T_K, P_kPa: s.P_kPa }, source };
+  if (state === "PH") return { spec: { flow_kmol_h: { ...s.flow_kmol_h }, P_kPa: s.P_kPa, H_kW: s.H_kW }, source };
+  return { spec: { flow_kmol_h: { ...s.flow_kmol_h }, T_K: s.T_K, P_kPa: s.P_kPa }, source };
 }
 
 /**
@@ -116,12 +110,10 @@ export function buildSection(request, { blocks, result = null, boundaries = null
 
   const used = new Set([...byId.keys(), ...fs.streams.map(s => s?.id), ...(fs.energyStreams ?? []).map(q => q?.id)]);
   const fresh = prefix => { let n = 1; while (used.has(`${prefix}${n}`)) n++; used.add(`${prefix}${n}`); return `${prefix}${n}`; };
-  const freshStream = base => { let id = base, n = 1; while (used.has(id)) id = `${base}${++n}`; used.add(id); return id; };
 
   const outBlocks = fs.blocks.filter(b => ids.has(b.id)).map(b => ({ ...b }));
   const streams = [];
   const cuts = { feeds: [], products: [], energy: [], tears_removed: [] };
-  const ph = [];
   for (const edge of fs.streams) {
     const from = blockOf(edge.from), to = blockOf(edge.to);
     const inFrom = ids.has(from), inTo = ids.has(to);
@@ -132,22 +124,9 @@ export function buildSection(request, { blocks, result = null, boundaries = null
     if (inTo) {
       const st = boundaryState(edge.id, { result, boundaries, state });
       const feed = fresh("BoundaryFeed");
-      if (st.ph) {
-        // a feed at the given T-P, then a heater to the saved enthalpy at the saved pressure (its duty set below)
-        const heater = fresh("BoundaryHeater");
-        const link = freshStream(`${edge.id}-boundary`);
-        outBlocks.push({ id: feed, type: "feed", spec: { flow_kmol_h: st.flow_kmol_h, T_K: st.T_K, P_kPa: st.P_kPa } });
-        const hb = { id: heater, type: "heater", spec: { P_kPa: st.P_kPa, duty_kW: 0 } };
-        outBlocks.push(hb);
-        streams.push({ id: link, from: `${feed}.out`, to: `${heater}.in` });
-        cut.from = `${heater}.out`;
-        ph.push({ feed, heater: hb, H_kW: st.H_kW });
-        cuts.feeds.push({ stream: edge.id, block: feed, heater, state: "PH", source: st.source });
-      } else {
-        outBlocks.push({ id: feed, type: "feed", spec: st.spec });
-        cut.from = `${feed}.out`;
-        cuts.feeds.push({ stream: edge.id, block: feed, state: boundaries ? "cited" : "TP", source: st.source });
-      }
+      outBlocks.push({ id: feed, type: "feed", spec: st.spec });
+      cut.from = `${feed}.out`;
+      cuts.feeds.push({ stream: edge.id, block: feed, state: boundaries ? "cited" : state, source: st.source });
       if (edge.tear) cuts.tears_removed.push(edge.id);
     } else {
       const product = fresh("BoundaryProduct");
@@ -202,19 +181,6 @@ export function buildSection(request, { blocks, result = null, boundaries = null
   if (fs.energyStreams != null || energyStreams.length) section.energyStreams = energyStreams;
   if (!energyStreams.length) delete section.energyStreams;
 
-  // P-H boundaries: the heater's duty is the saved enthalpy less the feed's at its T-P, by the same property package
-  if (ph.length) {
-    const mini = { components: fs.components, thermo: fs.thermo, ...(fs.solver ? { solver: fs.solver } : {}),
-      blocks: [...ph.map(p => outBlocks.find(b => b.id === p.feed)), ...ph.map(p => ({ id: `${p.feed}-end`, type: "product" }))],
-      streams: ph.map(p => ({ id: `${p.feed}-H`, from: `${p.feed}.out`, to: `${p.feed}-end.in` })) };
-    const { result: r } = flowsheetRun(mini, src.userData);
-    for (const p of ph) {
-      const H0 = r.streams[`${p.feed}-H`].H_kW;
-      p.heater.spec.duty_kW = p.H_kW - H0;
-      cuts.feeds.find(f => f.block === p.feed).heater_duty_kW = p.heater.spec.duty_kW;
-    }
-  }
-
   const input2 = { flowsheet: section };
   if (src.userData != null) input2.user_data = src.userData;
   for (const [k, v] of Object.entries(input)) if (!["flowsheet", "project", "user_data", "sensitivity"].includes(k)) input2[k] = v;
@@ -242,7 +208,7 @@ export function compareSection(original, replay, { request, blocks }, tol = SECT
   let streams = 0;
   for (const { id } of fs.streams) {
     const a = O.streams?.[id], b = R.streams?.[id];
-    if (!a) continue;                       // a stream the section adds (a P-H boundary's link)
+    if (!a) continue;                       // a stream the plant does not have
     streams++;
     if (!b) { diffs.push({ at: `streams.${id}`, original: "present", replay: "missing" }); continue; }
     for (const k of ["T_K", "P_kPa", "H_kW", "VF"]) num(a[k], b[k], `streams.${id}.${k}`);
