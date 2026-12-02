@@ -25,6 +25,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   6.7 s and the solve from 218 s to 151 s, with the same answer (HE5's duty within 0.007 kW of 93,681 kW). On by
   default (the maintainer, 2026-12-02). The open source for the pinch construction is a Wikipedia revision. The NRCan guide could
   not be opened.
+- **Flashes on PR + gE (MHV1), CHEPTA-Lab M7 and M8, for 0.6.4** (docs/decisions/2026-12-01-03-mhv1-flash-m7-m8.md):
+  M7 fixed (a P-H flash no longer starts from a "bubble point" at 31-84 K where MHV1's activity coefficients
+  overflow); M8 decided: PR + MHV1 does predict two liquids at 300 K and 7000 kPa (checked with an independent Python
+  reference and against King et al.'s measured CO2 + water solubilities), and the refusal now says so with both
+  liquids; the compressor's P-S search no longer stops at that 300 K start. Lab's plant on PR + MHV1 now stops at loop
+  iteration 7 on a Broyden step that makes CP1's inlet flow negative. Decided (the maintainer, 2026-12-02): an equation of state
+  that returns two liquids, with the "vapour" label of a liquid CO2 phase found here, waits for a proposal after the
+  plant runs; the loop's accelerated step is kept non-negative in 0.6.4. To check: the
+  four measured values against Appendix A, p. 42, of the open report.
 - **A short run summary from the command line** (docs/decisions/2026-11-27-02-cli-run-summary.md): built:
   `chepta request FILE --summary [--out FULL.json]` writes the full result unchanged to a file and prints a short
   summary; `chepta summary RESULT.json` summarises a saved one. Lab's 379,266-byte result gives a 17,222-byte summary

@@ -30,6 +30,8 @@
  * the same NRTL parameters (test/eos-mhv1.test.js).
  */
 
+import { failRange } from "../../util/errors.js";
+
 const R = 8.314462618;
 /** The reduced reference volume u = v / b of PSRK (thermo.eos_mix.PSRKMixingRules.u). */
 export const MHV1_U = 1.1;
@@ -69,6 +71,11 @@ export function mhv1Mix(ctx, gammas) {
     const a = b * pure + (b * R / A) * (hT + T * L);
     const da = b * dpure + (b * R / A) * (dh + L);
     const d2a = b * d2pure + (b * R / A) * d2h;
+    // far below the temperatures of the NRTL parameters (CHEPTA-Lab M7: 31-84 K for H2 + CO2 + water) the activity
+    // coefficients overflow and the energy parameter is not a number: say so, instead of "no physical root"
+    if (!Number.isFinite(a) || !Number.isFinite(da) || !Number.isFinite(d2a)) {
+      throw failRange("OUT_OF_RANGE", `MHV1: the NRTL activity coefficients are not finite at ${T} K (sum x ln gamma = ${gRT}); the temperature is far outside the range of the rule's NRTL parameters.`, { T, x });
+    }
     const alpha = a / (b * RT);
     const sumA = new Array(n);
     for (let i = 0; i < n; i++) {

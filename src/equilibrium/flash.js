@@ -777,6 +777,26 @@ function checkedVapour(sys, z, T, P, x, iterations) {
 }
 
 /**
+ * PHASE_SPLIT for an equation-of-state split whose two phases are both liquids (CHEPTA-Lab M8): the method predicts
+ * two liquids here. The message names both, with their share of the feed and their main components; details carry
+ * the compositions (liquids, in the order of the components) and the tangent-plane distance of the feed.
+ */
+function twoEosLiquids(sys, z, T, P, r, st) {
+  const names = sys.eos.comps.map(c => c.name);
+  const method = sys.info?.method ?? sys.model;
+  const liquids = [{ fraction: Math.min(Math.max(r.V, 0), 1), composition: r.y }, { fraction: Math.min(Math.max(1 - r.V, 0), 1), composition: r.x }]
+    .sort((a, b) => b.fraction - a.fraction);
+  const pct = f => (f >= 0.001 ? `${(100 * f).toFixed(2)} %` : `${(100 * f).toExponential(2)} %`);
+  const describe = L => {
+    const order = L.composition.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+    const main = order.slice(0, 3).filter(([v]) => v >= 1e-4).map(([v, i]) => `${names[i]} ${v.toFixed(4)}`).join(", ");
+    return `a liquid rich in ${names[order[0][1]]} (${pct(L.fraction)} of the feed; mole fractions ${main})`;
+  };
+  return fail("PHASE_SPLIT", `${method} flash at ${T.toFixed(2)} K and ${P.toFixed(2)} kPa: the method predicts two liquid phases here and no vapour (tangent-plane distance of the feed ${st.tm.toFixed(4)}): ${describe(liquids[0])} and ${describe(liquids[1])}. Two liquids are not supported yet with an equation of state, so no result is returned.`,
+    { z, T, P, two_liquids: liquids, tm: st.tm });
+}
+
+/**
  * Isothermal flash, no enthalpy: { V, x, y, single: "liquid"|"vapour"|null, iterations }.
  * Throws PHASE_SPLIT when the liquid is not stable as one liquid.
  * ctx (optional, for loops over T or P): ctx.K warm-starts the K-values and is updated with
@@ -792,12 +812,25 @@ function tpCore(sys, z, T, P, ctx = {}) {
     if (st.stable) return { V: root === "vapour" ? 1 : 0, x: z, y: z, single: root, iterations: 0 };
     let r = ctx.K ? splitEos(sys, z, T, P, ctx.K) : null;
     if (!r || !(r.V > 0 && r.V < 1)) r = splitEos(sys, z, T, P, wilsonLnK(sys.eos.comps, T, P).map(Math.exp));
+    const inRange = q => q && q.V >= -1e-9 && q.V <= 1 + 1e-9;
+    const trialK = () => z.map((v, i) => (v > 0 ? (st.trialRoot?.startsWith("vapour") ? st.trial[i] / v : v / Math.max(st.trial[i], 1e-300)) : 1));
     if (!r && st.trial) {
       // start from the trial phase of the stability test
-      const K = z.map((v, i) => (v > 0 ? (st.trialRoot?.startsWith("vapour") ? st.trial[i] / v : v / Math.max(st.trial[i], 1e-300)) : 1));
-      r = splitEos(sys, z, T, P, K);
+      r = splitEos(sys, z, T, P, trialK());
+    } else if (!inRange(r) && st.trial && st.trialRoot?.startsWith("liquid")) {
+      // Wilson's start converged to a split outside 0 <= V <= 1 (a negative flash) and the trial phase is a liquid:
+      // the split from that trial phase only decides what the refusal says (CHEPTA-Lab M8, liquid CO2 with water and
+      // methanol, whose trial phase is a water-rich liquid). When both of its phases are liquid-like (one root each,
+      // below the pseudo-critical volume), the method itself predicts two liquids, which the equation-of-state flash
+      // does not return yet: the refusal names them. Otherwise the refusal below stands, as before.
+      let rt = null;
+      try { rt = splitEos(sys, z, T, P, trialK()); } catch (e) { if (!(e && e.code === "NO_CONVERGENCE")) throw e; }
+      if (rt && rt.V > 0 && rt.V < 1) {
+        const ys = sys.eos.state(T, P, rt.y, "vapour"), xs = sys.eos.state(T, P, rt.x, "liquid");
+        if (ys.rootType === "liquid-like" && xs.rootType.startsWith("liquid")) throw twoEosLiquids(sys, z, T, P, rt, st);
+      }
     }
-    if (!r || !(r.V >= -1e-9 && r.V <= 1 + 1e-9)) {
+    if (!inRange(r)) {
       // a liquid trial phase of the stability test: the feed splits into two liquids (PHASE_SPLIT)
       throw fail(st.trialRoot?.startsWith("liquid") ? "PHASE_SPLIT" : "NO_CONVERGENCE", `${what}: the feed is not stable as one phase (tangent-plane distance ${st.tm.toFixed(4)}), but no vapour-liquid split was found; it may split into two liquids, which is not supported yet with an equation of state.`, { z, T, P });
     }
@@ -1261,9 +1294,17 @@ function phFast(sys, z, P, H, key = "H") {
   // An equation of state can put the "bubble point" of a gas-rich feed where its liquid is unstable and
   // splits into two liquids (nitrogen + heavier hydrocarbons, K-values near 1): that is not a vapour-liquid
   // boundary, and the search does not start from it (tangent-plane test of the liquid at Tb)
+  // A gE mixing rule (MHV1) can also put it far below the temperatures of its activity parameters (CHEPTA-Lab M7:
+  // H2 + CO2 + water at 100 kPa, "bubble point" 31 K, vapour pure hydrogen), where a trial phase's activity
+  // coefficients overflow (OUT_OF_RANGE from the rule): the method has no state there to start from, and the search
+  // starts from 300 K as without a bubble point
   if (Tb !== null && isEos(sys)) {
-    const st = tpdStability(sys.eos, Tb, P, z, "liquid");
-    if (!st.stable && st.trialRoot && st.trialRoot.startsWith("liquid")) Tb = null;
+    let st = null;
+    try { st = tpdStability(sys.eos, Tb, P, z, "liquid"); } catch (e) {
+      if (!(e && e.code === "OUT_OF_RANGE")) throw e;
+      Tb = null;
+    }
+    if (st && !st.stable && st.trialRoot && st.trialRoot.startsWith("liquid")) Tb = null;
   }
   if (Tb === null) return fromRoomTemperature();
   try {
@@ -1283,8 +1324,22 @@ function phFast(sys, z, P, H, key = "H") {
   function fromRoomTemperature() {
     // without a (usable) vapour-liquid bubble point: T-P flashes stepped out from 300 K
     const f = memo(Tq => enthalpyAt(sys, z, Tq, P, ctx, E)[key] - H);
-    const f300 = f(300);
-    const br = stepBracket(f, 300, f300 < 0 ? +1 : -1, f300 < 0 ? T_CEIL : T_FLOOR);
+    let T0 = 300, f300;
+    try { f300 = f(T0); } catch (e) {
+      // 300 K is only the start of the search: where the method predicts two liquids there, which an equation of state
+      // does not return (CHEPTA-Lab M8: compressor CP3's isentropic outlet at 7000 kPa on PR + MHV1, a vapour near 390 K),
+      // step up to the first temperature with a state. Below the target there, the answer lies above it (H and S rise
+      // with T) and the search goes on from it; above the target, the answer may lie among the two liquids, and the
+      // refusal at 300 K stands.
+      if (!(isSplitError(e) && isEos(sys))) throw e;
+      let up = null;
+      for (let Tq = 310; Tq <= 600 && up === null; Tq += 10) {
+        try { up = [Tq, f(Tq)]; } catch (e2) { if (!isSplitError(e2)) throw e2; }
+      }
+      if (!up || up[1] >= 0) throw e;
+      [T0, f300] = up;
+    }
+    const br = stepBracket(f, T0, f300 < 0 ? +1 : -1, f300 < 0 ? T_CEIL : T_FLOOR);
     if (!br) throw failRange("OUT_OF_RANGE", `${what}: no temperature between ${T_FLOOR} K and ${T_CEIL} K gives the ${w.prop} ${w.val}.`, { z, P, H });
     return finish(brent(f, br[0], br[1], { xtol: 1e-9 }));
   }
