@@ -438,6 +438,31 @@ a.fa-mini{text-decoration:none}
 .fa-dof{font-size:12px; border-radius:6px; padding:6px 8px; margin:6px 0; display:flex; gap:6px; align-items:flex-start}
 .fa-dof.is-ok{background:color-mix(in srgb, var(--fa-ok) 14%, transparent); color:inherit}
 .fa-dof.is-bad{background:color-mix(in srgb, var(--fa-mark) 16%, transparent); color:inherit}
+/* the flowsheet's Design specs page, a main view (design-specs-view.js; decision 2026-12-02-02) */
+.fa-ds{padding:4px 2px 12px; max-width:1040px; min-width:0}
+.fa-ds-head{display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:0 0 12px}
+.fa-ds-head h2{font-size:14px; font-weight:600; margin:0; display:flex; align-items:center; gap:8px}
+.fa-ds-count{font-size:11.5px; font-weight:600; min-width:20px; text-align:center; padding:1px 6px; border-radius:10px; background:var(--fa-panel); color:var(--fug-fg2); border:1px solid var(--fug-rule)}
+.fa-ds-manual{margin-left:auto; font-size:12px; color:var(--fug-accent)}
+.fa-ds-list{display:grid; grid-template-columns:minmax(0,1fr); gap:12px}
+.fa-ds-card{border:1px solid var(--fug-rule); border-radius:8px; background:var(--fug-bg); padding:10px 12px 8px; min-width:0}
+.fa-ds-card-head{display:flex; align-items:center; gap:8px; margin-bottom:6px}
+.fa-ds-id{font-size:13px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.fa-ds-name{flex:1; min-width:0; max-width:24em; font:inherit; font-size:13px; padding:3px 6px; border:1px solid transparent; border-radius:4px; background:transparent; color:var(--fug-fg)}
+.fa-ds-name:hover,.fa-ds-name:focus{border-color:var(--fug-rule); background:var(--fug-bg)}
+.fa-ds-status{margin-left:auto; font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:10px; color:var(--fug-fg2); background:var(--fa-panel); white-space:nowrap}
+.fa-ds-status.is-ok{background:color-mix(in srgb, var(--fa-ok) 18%, transparent); color:var(--fug-fg)}
+.fa-ds-status.is-bad{background:color-mix(in srgb, var(--fa-mark) 20%, transparent); color:var(--fug-fg)}
+.fa-ds-cols{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px 20px}
+.fug-app[data-size="narrow"] .fa-ds-cols{grid-template-columns:minmax(0,1fr)}
+.fa-ds-col{border:0; margin:0; padding:0; min-width:0}
+.fa-ds-col legend{font-size:11.5px; font-weight:600; text-transform:none; color:var(--fug-muted); padding:0; margin:6px 0 6px}
+.fa-ds .fa-field,.fa-ds .fa-field.fa-field-stack{display:grid; grid-template-columns:minmax(0,9em) minmax(0,1fr); align-items:center; gap:8px; margin-bottom:6px}
+.fa-ds .fa-field > span small{display:block; color:var(--fug-muted); font-size:11px}
+.fa-ds .fa-field > input,.fa-ds .fa-field > select{width:100% !important; min-width:0; box-sizing:border-box}
+.fa-ds .fa-seg{margin:2px 0 8px calc(min(9em, 40%) + 8px)}
+.fug-app[data-size="narrow"] .fa-ds .fa-seg{margin-left:0}
+.fa-ds .fa-dof{margin:8px 0 2px}
 .fa-dof-list{margin:4px 0 0; padding-left:18px; font-size:12px; display:grid; gap:3px}
 .fa-link{background:none; border:0; padding:0; color:var(--fug-accent); text-decoration:underline; cursor:pointer; font:inherit}
 .fa-frac-row{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0}

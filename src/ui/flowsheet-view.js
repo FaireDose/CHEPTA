@@ -42,7 +42,7 @@ import { extractionTernary, extractionTable } from "./extraction-view.js";
 import pkg from "../../package.json" with { type: "json" };
 import { parseP, parseT, fmtTemp, fmtP, userOverlay, calculatedFlowsheet, setsLabel } from "./app-logic.js";
 import { explainFailure, coldRun, setSolver, phasesPatch, feedSecondLiquidPatch, FEED_SECOND_LIQUID_LIMIT } from "./design-specs-logic.js";
-import { designSpecSections, failureBox, answerLine, targetText } from "./design-specs-view.js";
+import { designSpecPage, failureBox, answerLine, targetText } from "./design-specs-view.js";
 
 // the user's own data of the workbench being drawn (proposal 0012), set by each entry point below from its state;
 // the drawing is synchronous, so it never mixes two workbenches
@@ -250,7 +250,7 @@ export function restartColumn(state, ui, set, column) {
 // Ribbon
 
 /** The toolbar groups of the Flowsheet workspace (helpers from app.js: group, bigButton, smallButton). */
-export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabel = "Blocks" }) {
+export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabel = "Blocks", openTab = null }) {
   enter(state);
   const f = ensureUi(ui), fs = state.flowsheet;
   const ready = fs.components.length > 0;
@@ -270,7 +270,12 @@ export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabe
     return b;
   };
   const method = fs.thermo.model + (fs.thermo.mixing ? " + gE (MHV1)" : "") + (["PR", "SRK"].includes(fs.thermo.model) || fs.thermo.vapour === "ideal" ? "" : ` + ${fs.thermo.vapour}`);
+  // the Design specs are a main view of their own: the canvas's Design specs tab in the new layout (openTab), the
+  // canvas itself in the classic one (decision 2026-12-02-02)
   const setupBtn = (ico, label, page, fk, title) => {
+    if (page === "design" && openTab) {
+      return smallButton({ ico, label, fk, title, pressed: ui.canvasTab === "design", onClick: () => { openTab("design"); set({}); } });
+    }
     const b = smallButton({ ico, label, fk, title, pressed: !f.sel && (f.setup ?? "components") === page, onClick: () => { f.sel = null; f.setup = page; set({}); } });
     return b;
   };
@@ -313,7 +318,7 @@ export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabe
       setupBtn("flask", `Components${ready ? ` (${fs.components.length})` : ""}`, "components", "fs-setup", "1. Choose the components of the simulation (and see the status of the flowsheet)"),
       setupBtn("cubic", `Method: ${method}`, "method", "fs-method", "2. The property method of the whole flowsheet, and the recycle solver"),
       setupBtn("spark", `Reactions${fs.reactions?.length ? ` (${fs.reactions.length})` : ""}`, "reactions", "fs-reactions", "3. The reactions of the process, written once for every reactor: stoichiometry, balance check, heat of reaction and K"),
-      setupBtn("gauge", `Design specs${fs.designSpecs?.length ? ` (${fs.designSpecs.length})` : ""}`, "design", "fs-design", "4. Design specifications: hold a result at a value by varying one input of a block between bounds (as Aspen Plus's Design Spec or HYSYS's Adjust)"))),
+      setupBtn("gauge", `Design specs${fs.designSpecs?.length ? ` (${fs.designSpecs.length})` : ""}`, "design", "fs-design", "4. Design specifications: vary an input to meet a target"))),
     group(blocksLabel, rows2(blockBtn("feed"), energyBtn, ...blocks.filter(t => t !== "feed").map(blockBtn), (() => {
       // one button for the separators (proposal 0015, Part I, section 4: "In one Separator button, so the palette stays
       // short"), as the Reactor button
@@ -1144,12 +1149,10 @@ export function outletName(block, port) {
  *  now, once, with this column started from its own first estimate (solver.coldColumns); the other columns keep their
  *  last answers. An action, not a setting (no solver switches for users). */
 function restartSection({ state, ui, set, inputsSection, b }) {
-  const f = ensureUi(ui), c = f.cache?.key === flowsheetKey(state) ? f.cache : null;
   return inputsSection("Restart",
     h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": `fs-restart-${b.id}`,
       title: `Solve again with ${b.id} from its first estimate; the other columns keep their last answers`,
-      on: { click: () => restartColumn(state, ui, set, b.id) } }, icon("rotate", 14), "Restart from the beginning")),
-    c?.cold === b.id ? h("p", { class: "fa-in-hint", "data-fk": `fs-restart-note-${b.id}` }, "Solved with this column restarted.") : null);
+      on: { click: () => restartColumn(state, ui, set, b.id) } }, icon("rotate", 14), "Restart from the beginning")));
 }
 
 /** The column's configuration (proposal 0015, M3): distillation, absorber or stripper. Switching keeps the stages, the
@@ -1330,10 +1333,10 @@ function setupSections({ state, set, ui, uid, inputsSection, st }) {
   };
   if (f.setup === "reactions") return reactionSections({ state, fs, f, set, uid, inputsSection });
   if (f.setup === "design") {
-    // the Design specifications page (proposal 0022): the list, each one's answer, the refusals in plain words
-    const c = f.cache?.key === flowsheetKey(state) ? f.cache : null;
-    return designSpecSections({ fs, put: next => set({ flowsheet: next }), f, set, uid, inputsSection, u: state.units, result: c?.result ?? null,
-      failure: c?.failure ? explainFailure(c.failure, fs) : null, kit: { numberField, selectField, segRow }, nameOf });
+    // the classic layout: the Design specs page fills the canvas; here, the way back to the drawing
+    return [inputsSection("Design specifications",
+      h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": "fs-ds-back",
+        on: { click: () => { f.setup = "components"; set({}); } } }, "Back to the drawing")))];
   }
   if (f.setup === "method") {
     // the Method page: the property method and the recycle solver
@@ -1690,10 +1693,12 @@ export function flowsheetView(ctx) {
   enter(state);
   const f = ensureUi(ui), fs = state.flowsheet, u = state.units;
   feedSel(f, fs);
+  const tabs = ctx.tabs ?? null;
   // nothing written before the components are chosen: the Components page is open in the Inputs panel
   if (!fs.components.length) {
     plot.replaceChildren();
     side.replaceChildren();
+    tabs?.design?.replaceChildren(h("div", { class: "fa-empty" }, "Choose the components first."));
     return { data: "Setup: choose the components" };
   }
   // solved in a Web Worker where the page allows one; when its result comes, the canvas is drawn again
@@ -1706,10 +1711,14 @@ export function flowsheetView(ctx) {
   else if (sol.error && sol.failure && explainFailure(sol.failure, fs)) {
     // a design specification's refusal or the time limit: in plain words, with "Use as start" where there is a best
     // point, and the engine's own message under it
+    // (it stays above the tabs, so the Design specs tab shows it too; its button opens that tab from the others)
+    const onPage = tabs ? tabs.at() === "design" : f.setup === "design" && !f.sel;
     notes.append(failureBox(explainFailure(sol.failure, fs), { fs, put: next => set({ flowsheet: next }), f, set, message: sol.error,
-      open: f.setup === "design" && !f.sel ? null : () => { f.sel = null; f.setup = "design"; set({}); } }));
+      open: onPage ? null : tabs ? () => { tabs.open("design"); ui.drawnKey = null; set({}); } : () => { f.sel = null; f.setup = "design"; set({}); } }));
   } else if (sol.error) notes.append(warning(sol.error, { title: `Not solved: ${summaryOf(sol.error)}`, attrs: { role: "alert" },
     details: [sol.loop ? h("p", { class: "fa-in-hint" }, "The blocks of that recycle are outlined in red. The solver settings are on the Method page (Setup, Method): Recycle solver.") : null] }));
+  // a column's Restart: said on the canvas, drawn after the solve (the Inputs panel may be drawn before it)
+  if (sol.cold && !sol.error) notes.append(h("div", { class: "fa-in-hint", role: "status", "data-fk": `fs-restart-note-${sol.cold}` }, `${sol.cold} restarted from the beginning; the other columns from their last answers.`));
   if (sol.stale) notes.append(warning("The results are not up to date: press Solve.", { attrs: { role: "note" } }));
   // records used outside their range, once per component and property, with the farthest distance and the blocks
   // (the maintainer, 2026-11-13): one line each in the Warnings tab, the whole text when opened
@@ -2067,6 +2076,12 @@ export function flowsheetView(ctx) {
       ...(ext?.profile ? [extractionPanel({ fs, b: fs.blocks.find(x => x.id === f.sel.id), r: ext, res })] : []),
       streamTable({ fs, res, u, state }), ...(kin?.profile ? [toggle("Show the profiles")] : []), ...csvTools(ctx, fs, res, u));
   }
+  // ---- the Design specs page (decision 2026-12-02-02): a main view, the canvas's own tab in the new layout, the canvas
+  // itself in the classic one while its Setup button is pressed; the refusal above it stays on the canvas (notes)
+  const page = () => designSpecPage({ fs, put: next => set({ flowsheet: next }), f, set, uid: ctx.uid, u, result: res ?? null, failure: null,
+    kit: { numberField, selectField, segRow }, nameOf });
+  if (tabs?.design) tabs.design.replaceChildren(page());
+  else if (!tabs && f.setup === "design" && !f.sel) { plot.replaceChildren(page()); below.replaceChildren(); }
   const it = res?.loops?.reduce((a, l) => a + l.iterations, 0);
   if (sol.error) return { data: "Not solved: see the message above the drawing" };
   return { data: res ? `Solved${res.loops.length ? `, ${res.loops.length} recycle${res.loops.length > 1 ? "s" : ""} in ${it} iterations` : ""}` : sol.status.message };

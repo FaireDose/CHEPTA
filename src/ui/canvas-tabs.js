@@ -24,15 +24,24 @@ export const CANVAS_TABS = [
 ];
 /** The workspaces whose Plot is a drawing of blocks and streams. */
 const DRAWINGS = ["flowsheet"];
+/** The tabs a workspace adds after the Table: the flowsheet's Design specs, a main view of its own (decision
+ *  2026-12-02-02). */
+const OWN_TABS = { flowsheet: [{ id: "design", label: "Design specs" }] };
+
+/** The tabs of a view, in order: Plot, Table, its own tabs, Data, Warnings. */
+export function tabsOf(view) {
+  const own = OWN_TABS[view] ?? [];
+  return [CANVAS_TABS[0], CANVAS_TABS[1], ...own, ...CANVAS_TABS.slice(2)];
+}
 
 /** The label of a tab in a view: "Drawing" for the flowsheet's Plot. */
 export function tabLabel(id, view) {
   if (id === "plot" && DRAWINGS.includes(view)) return "Drawing";
-  return CANVAS_TABS.find(t => t.id === id)?.label ?? id;
+  return tabsOf(view).find(t => t.id === id)?.label ?? CANVAS_TABS.find(t => t.id === id)?.label ?? id;
 }
 
-/** A known tab id, else "plot" (the tab that is open is not saved in a project: a page starts on the Plot). */
-export const tabOf = id => (CANVAS_TABS.some(t => t.id === id) ? id : "plot");
+/** A tab id the view has, else "plot" (the tab that is open is not saved in a project: a page starts on the Plot). */
+export const tabOf = (id, view = null) => (tabsOf(view).some(t => t.id === id) ? id : "plot");
 
 /**
  * Move between the tabs with the keys (WAI-ARIA tabs pattern): Right and Left to the next and the previous (round),
