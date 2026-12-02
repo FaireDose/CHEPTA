@@ -192,6 +192,14 @@ a short summary is printed: outcome, timing, the error, design specifications, l
 qualification verbatim. Open the full file only to accept a result (its streams and blocks) or to diagnose a failure.
 For a result saved earlier: `node bin/chepta.mjs summary result.json`. Details: docs/models/tools.md.
 
+**A small reproducible case from a plant.** When one unit of a large flowsheet fails, is slow or looks wrong, cut it out
+instead of sending the whole plant: `node bin/chepta.mjs section --request plant.json --result plant.result.json
+--block ID [--block ID ...] --verify --out section.json`. The cut inlets become feeds at the plant's converged state
+(`--state PH` for a stream at saturation), the cut outlets products; `--verify` replays the section and checks that every
+stream matches the plant (exit 2 if not). The result must be the full result of that same request (its input hash is
+checked). Design specifications are refused: fix the varied value at its converged value first. Details:
+docs/models/tools.md, "A section of a plant".
+
 ## Calculate numbers directly
 
 When the user wants values rather than a diagram, use the calculation functions

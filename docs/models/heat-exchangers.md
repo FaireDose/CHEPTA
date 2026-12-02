@@ -23,7 +23,11 @@ Code: [`src/units/heat-exchange.js`](../../src/units/heat-exchange.js) (the calc
   approximate (≃).
 - **Two process streams** (the Process exchanger of the workspace) never mix, so each side may have its own
   system: `hot: { stream, sys }` (its components and method). The flowsheet block uses the flowsheet's one system.
-  The minimum approach (`exchangerApproach`): the duty by bisection and regula falsi.
+  The minimum approach (`exchangerApproach`): the duty by bisection and regula falsi. In counterflow with no pressure
+  drop the duty is first guessed by the two-stream composite-curve construction (decision 2026-12-01-01: the smallest
+  over T of H_hot,in − H_hot(T + ΔT) + H_cold(T) − H_cold,in) and kept when the full-zone profile meets the approach
+  within 1e-4 ΔT; `predictor: false` (or `solver.exchangerPredictor: false` in a flowsheet) skips the guess. The
+  result's `approach.predictor` says which path gave it.
 - **U.** One of:
   - a service of Table 2.2 (typical ranges), the low end by default (the larger, safer area);
   - film coefficients (Table 1.1), fouling resistances (Table 2.3, the high end by default) and a plane wall:
