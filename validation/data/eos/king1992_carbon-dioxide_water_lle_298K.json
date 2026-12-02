@@ -1,0 +1,21 @@
+{
+ "_about": "Carbon dioxide (1) + water (2) at 25 degC above the saturation pressure of CO2: the mutual solubilities of the CO2-rich liquid and the water-rich liquid measured by King et al. (1992), as printed in Appendix A of the open report of Spycher, Pruess and Ennis-King (LBNL-50991), which names King et al. as their source (reference 1 of the appendix). Only King et al.'s rows near the CHEPTA-Lab M8 state (300 K, 7000 kPa) are taken. Values as printed: the water content of the CO2-rich phase in mole per mil, the CO2 content of the water-rich phase in mole per cent. Used by test/mhv1-flash-m7-m8.test.js for the decision on CHEPTA-Lab's finding M8 (docs/decisions/2026-12-01-03-mhv1-flash-m7-m8.md).",
+ "components": ["carbon-dioxide", "water"],
+ "kind": "lle",
+ "source": {
+  "citation": "N. Spycher, K. Pruess, J. Ennis-King, CO2-H2O mixtures in the geological sequestration of CO2. I. Assessment and calculation of mutual solubilities from 12 to 100 degC and up to 600 bar, Geochim. Cosmochim. Acta 67 (2003) 3015-3031",
+  "doi": "10.1016/S0016-7037(03)00273-4",
+  "open_copy": "https://www.osti.gov/servlets/purl/821638",
+  "access": "The authors' preprint LBNL-50991 (July 2002, the version submitted to the journal, not the peer-reviewed text) is free to read on OSTI, the U.S. Department of Energy's public repository; read 2026-12-01",
+  "tables": "Appendix A, 'Mutual Solubilities of CO2 and H2O, Reviewed Experimental Data from 12 to 110 degC and from 1 to 700 bar', p. 42, rows T = 25 degC, P = 65.9, 70.9 and 76.0 bar, reference 1",
+  "original": "M. B. King, A. Mubarak, J. D. Kim, T. R. Bott, The mutual solubilities of water with supercritical and liquid carbon dioxide, J. Supercrit. Fluids 5 (1992) 296-302, doi 10.1016/0896-8446(92)90021-B (subscription; its numbers are read in the open report)",
+  "transcription": "Read from the text layer of the report's PDF (pdftotext), not checked against the page image. The person checking compares each row with Appendix A, p. 42."
+ },
+ "columns": ["T_C", "P_bar", "y_H2O_permil", "x_CO2_percent"],
+ "rows": [
+  [25, 65.9, 3.00, null],
+  [25, 70.9, 3.07, null],
+  [25, 76.0, 3.09, 2.445]
+ ],
+ "notes": "y_H2O_permil: mole fraction of water in the CO2-rich phase x 1000 (the report's 'y H2O (per mil)'); x_CO2_percent: mole fraction of CO2 in the water-rich phase x 100. At 25 degC these pressures lie above the saturation pressure of CO2 (the report, Figures 2 to 4), so the CO2-rich phase is a liquid: the rows are two coexisting liquids."
+}

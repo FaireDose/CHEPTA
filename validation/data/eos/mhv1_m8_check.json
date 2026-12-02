@@ -1,0 +1,233 @@
+{
+ "_about": "Reference values for CHEPTA-Lab M8 from validation/python/reference_mhv1_m8.py (CHEPTA's Python cubic with the MHV1 rule for n components, thermo's NRTL, Michelsen's tangent plane and a successive-substitution split written there); test/mhv1-flash-m7-m8.test.js compares the engine.",
+ "points": [
+  {
+   "case": "CHEPTA-Lab M8, CP3",
+   "model": "PR",
+   "ids": [
+    "carbon-dioxide",
+    "hydrogen",
+    "carbon-monoxide",
+    "methanol",
+    "water",
+    "nitrogen"
+   ],
+   "z": [
+    0.9819458298000001,
+    0.0016241502999999999,
+    8.94522e-05,
+    0.0116639911,
+    0.004390136,
+    0.0002864406
+   ],
+   "T_K": 300.0,
+   "P_kPa": 7000.0,
+   "pairs": [
+    [
+     "carbon-dioxide",
+     "hydrogen",
+     "none (g^E = 0)"
+    ],
+    [
+     "carbon-dioxide",
+     "carbon-monoxide",
+     "none (g^E = 0)"
+    ],
+    [
+     "carbon-dioxide",
+     "methanol",
+     "mhv1.json"
+    ],
+    [
+     "carbon-dioxide",
+     "water",
+     "mhv1.json"
+    ],
+    [
+     "carbon-dioxide",
+     "nitrogen",
+     "none (g^E = 0)"
+    ],
+    [
+     "hydrogen",
+     "carbon-monoxide",
+     "none (g^E = 0)"
+    ],
+    [
+     "hydrogen",
+     "methanol",
+     "mhv1.json"
+    ],
+    [
+     "hydrogen",
+     "water",
+     "mhv1.json"
+    ],
+    [
+     "hydrogen",
+     "nitrogen",
+     "none (g^E = 0)"
+    ],
+    [
+     "carbon-monoxide",
+     "methanol",
+     "mhv1.json"
+    ],
+    [
+     "carbon-monoxide",
+     "water",
+     "mhv1.json"
+    ],
+    [
+     "carbon-monoxide",
+     "nitrogen",
+     "none (g^E = 0)"
+    ],
+    [
+     "methanol",
+     "water",
+     "binaries.json, set fitted-zhang2019-etal"
+    ],
+    [
+     "methanol",
+     "nitrogen",
+     "mhv1.json"
+    ],
+    [
+     "water",
+     "nitrogen",
+     "mhv1.json"
+    ]
+   ],
+   "tm": -0.6173717043329767,
+   "trial": [
+    0.017206558712893238,
+    6.83951776468024e-06,
+    2.591902546523442e-07,
+    0.04959761950403791,
+    0.9331878054330003,
+    9.176420492009462e-07
+   ],
+   "liquids": [
+    {
+     "fraction": 0.9978127619959591,
+     "composition": [
+      0.9840216389024442,
+      0.0016276761067405968,
+      8.964687505003183e-05,
+      0.011493526660229188,
+      0.002480448950602824,
+      0.00028706250493314416
+     ],
+     "Z": 0.1807532117839701,
+     "v_over_b": 2.404456957534413
+    },
+    {
+     "fraction": 0.002187238004040826,
+     "composition": [
+      0.034966667011280844,
+      1.5685672190900208e-05,
+      6.419063762096344e-07,
+      0.08942946205266887,
+      0.8755848143050573,
+      2.72905242578038e-06
+     ],
+     "Z": 0.06702177778984673,
+     "v_over_b": 1.128777862295592
+    }
+   ]
+  },
+  {
+   "case": "CO2 + water",
+   "model": "PR",
+   "ids": [
+    "carbon-dioxide",
+    "water"
+   ],
+   "z": [
+    0.99,
+    0.01
+   ],
+   "T_K": 298.15,
+   "P_kPa": 7090.0,
+   "pairs": [
+    [
+     "carbon-dioxide",
+     "water",
+     "mhv1.json"
+    ]
+   ],
+   "tm": -2.499526076713782,
+   "trial": [
+    0.0064835595240631365,
+    0.9935164404759368
+   ],
+   "liquids": [
+    {
+     "fraction": 0.9921955716691883,
+     "composition": [
+      0.9975846772748236,
+      0.002415322725176477
+     ],
+     "Z": 0.18417664874735964,
+     "v_over_b": 2.4166230656604455
+    },
+    {
+     "fraction": 0.007804428330811704,
+     "composition": [
+      0.02574190374592624,
+      0.9742580962540738
+     ],
+     "Z": 0.06150185579917059,
+     "v_over_b": 1.121820204763649
+    }
+   ]
+  },
+  {
+   "case": "CO2 + water",
+   "model": "PR",
+   "ids": [
+    "carbon-dioxide",
+    "water"
+   ],
+   "z": [
+    0.99,
+    0.01
+   ],
+   "T_K": 298.15,
+   "P_kPa": 7600.0,
+   "pairs": [
+    [
+     "carbon-dioxide",
+     "water",
+     "mhv1.json"
+    ]
+   ],
+   "tm": -2.3745910726967345,
+   "trial": [
+    0.006779365124735868,
+    0.9932206348752642
+   ],
+   "liquids": [
+    {
+     "fraction": 0.9922983428564137,
+     "composition": [
+      0.997482525505881,
+      0.0025174744941190226
+     ],
+     "Z": 0.19028791587969107,
+     "v_over_b": 2.3293299682012263
+    },
+    {
+     "fraction": 0.007701657143586275,
+     "composition": [
+      0.025935056385910944,
+      0.9740649436140891
+     ],
+     "Z": 0.06592829935246143,
+     "v_over_b": 1.1217753139028939
+    }
+   ]
+  }
+ ]
+}
