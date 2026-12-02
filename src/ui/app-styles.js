@@ -340,6 +340,7 @@ export const APP_CSS = `
 .fa-in-sec{padding:4px 12px 10px}
 .fa-in-sec + .fa-in-sec{border-top:1px solid var(--fug-rule); padding-top:10px}
 .fa-in-sec h3{font-size:12px; font-weight:600; margin:0 0 6px; color:var(--fug-fg)}
+.fa-in-sec h4.fa-in-sub{font-size:12px; font-weight:600; margin:12px 0 4px; color:var(--fug-fg2)}
 .fa-in-hint{font-size:11.5px; color:var(--fug-fg2); margin:0 0 8px; line-height:1.4}
 .fa-in-sec .fa-in-hint:last-child{margin-bottom:0}
 .fa-slots{display:grid; gap:8px}

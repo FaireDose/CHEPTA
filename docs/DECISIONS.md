@@ -10,6 +10,12 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **The workbench caught up with the engine, for 0.6.4** (docs/decisions/2026-12-02-02-workbench-catch-up.md): a
+  Design specifications page (vary, until, tolerance; each answer; the refusals in plain words; Use as start), the
+  column's Restart from the beginning, two-liquid stage model and feed's second liquid, and the solve settings (where
+  columns start, the time limit, where it stopped and the best point). No new project format. Open: restart per column
+  (recommended: keep the run-wide restart the engine has); no control for the design specifications' solve limits
+  (recommended).
 - **Three agent tools, for 0.6.4** (docs/decisions/2026-12-01-02-agent-tools-section.md): `chepta section` (a plant's
   blocks as a small request, its inlets at the saved T-P or P-H state, `--verify` to 1e-8 + 1e-7), `fit_job.py` (a
   pair's sets, hits and fit definitions; `--run` refits in a clone of HEAD, an experiment, not a data change), and the
@@ -624,8 +630,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 - **0022, design specifications in the flowsheet** (accepted 2026-11-13 with its five recommended answers;
   docs/decisions/2026-11-13-02-splitter-flow.md): steps 1-3 built on 2026-11-14 (docs/decisions/2026-11-14-04-design-specs.md;
-  project format 10). Still to do: 4. the workbench form; the variables of a column (reflux, distillate) that CHEPTA-Lab's
-  request 15 names, after the column work now running is merged (agreed 2026-11-14). Tolerance: a default the person
+  project format 10). Step 4, the workbench form, built for 0.6.4 (docs/decisions/2026-12-02-02-workbench-catch-up.md);
+  a column's numbers can be varied (decision 2026-11-26-08). Tolerance: a default the person
   may change (decided 2026-11-14, built); a splitter outlet's `index` from 0 (agreed).
 - **0023, sensitivity tables** (accepted 2026-11-14 with its five recommended answers; CHEPTA-Lab's request 15): to
   build by its steps, and to show the maintainer on worked examples in `examples/` that open in the workbench.

@@ -179,6 +179,9 @@ are wanted as products, the flash drum's liquid2 outlet already does it.
   not include heating or vaporizing the bypassed liquid (with a decanter, its condenser duty includes bringing it to the
   decanter's temperature). Refused above the limit (`BAD_INPUT`), naming a decanter, `"stages"`, top and bottom.
   `state.feed_second_liquid` lists each feed's second liquid and what was bypassed.
+  In the workbench (release 0.6.4): the rigorous distillation column's form has "A feed's second liquid goes: onto the
+  stages / to the top / to the bottom" and, for the top or the bottom, the largest share that may go around
+  (`feed_second_liquid_limit`, empty: 0.01).
 - *The smooth two-liquid stage,* `two_liquid_stage: "smooth"` (`"split"`, the default, is the stage above). On each
   stage the second liquid's fraction β and the tangent-plane distance s of a trial liquid W are complementary,
   0 ≤ β ⊥ s ≥ 0, smoothed as β + s − √((β − s)² + ε²) = 0 (Dabadghao et al., AIChE J. 2023, doi:10.1002/aic.18029,
@@ -190,7 +193,9 @@ are wanted as products, the flash drum's liquid2 outlet already does it.
   one liquid if its liquid is stable, else the split above. After convergence every stage on the one-liquid side
   (β ≤ s) is checked stable by the tangent-plane test (`solver.two_liquid_stage.check`). It matches every
   independent reference as `"split"` does, but is not the default: with it CHEPTA-Lab's column 5 does not converge
-  (see the decision).
+  (see the decision). In the workbench (release 0.6.4): "Two-liquid stage model: Split / Smooth" in the rigorous
+  column's form, shown with "Look for two liquids"; going back to one liquid removes it, since the engine refuses it
+  without `phases: "VLL"`.
 - *The continuation's mean* (2026-11-17): as the column's very last attempt (no `max_iterations`), the continuation in
   the relative volatilities is tried again with the mean of ln K weighted by each stage's liquid. With the plain mean a
   trace component weighs as much as the main ones: 0.001 mass % of acetic acid stopped CHEPTA-Lab's column 11 at

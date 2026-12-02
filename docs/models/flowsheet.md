@@ -131,7 +131,13 @@ sequential modular:
    the solve with `OUT_OF_TIME` once it has passed (checked before every block and between a column's Newton
    iterations), naming the block, the loop's iteration and its last change, the design specification's solve, its
    varied value, the bracket and the best point so far (`error.details.best`, to give as `vary.guess`), and where the
-   time went. No partial answer is returned. A request's own `limits.time_ms`, which ends the worker from outside,
+   time went. No partial answer is returned.
+   In the workbench (release 0.6.4): the Method page's **Solve settings** has "Columns start from: their last answer /
+   the beginning" (`columnRestart`; the default is not written into the project) and the **Time limit** in seconds
+   (empty: none). When the limit passes, the drawing shows where the solve stopped (the block, the recycle and its pass,
+   the design specification's solve and its value) and the best point so far, with **Use as start**. Each rigorous
+   column's form has **Restart from the beginning**: it solves the flowsheet again at once with `columnRestart: "cold"`
+   for that one run (the engine sets it for the whole run, so every column restarts), and the Results panel says so. A request's own `limits.time_ms`, which ends the worker from outside,
    reports the same design-specification progress in its `OUT_OF_TIME` message (CHEPTA-Lab's request 18).
 8. **The exchangers' duty predictor** (decision 2026-12-01-01), `solver.exchangerPredictor`: `true` (the default) lets
    a heat exchanger given by its minimum approach (`dTmin_K`), in counterflow with no pressure drop on either side,
@@ -197,6 +203,23 @@ Checked in [`test/design-specs.test.js`](../../test/design-specs.test.js): the m
 closed form and against `scipy.optimize.brentq` and `root` ([`validation/python/reference_design_spec.py`](../../validation/python/reference_design_spec.py));
 two specifications together; a ratio; a heater duty that meets the bubble point against the heater given VF = 0; an
 ethanol feed that holds an ethyl acetate product's purity inside an NRTL recycle (CHEPTA-Lab's request 15); every failure.
+
+**In the workbench** (release 0.6.4, [decision](../decisions/2026-12-02-02-workbench-catch-up.md)): the Flowsheet
+workspace's Setup group has a **Design specs** page (with nothing selected; [`src/ui/design-specs-view.js`](../../src/ui/design-specs-view.js),
+its logic in [`src/ui/design-specs-logic.js`](../../src/ui/design-specs-logic.js)), the one place to add, edit and remove
+them, as the Design Spec of Aspen Plus or the Adjust of HYSYS. Each specification has: a name (optional); **Vary**: the
+block, the input (only those the engine takes: a number the block's specification gives, a feed's flow of one component
+or its total flow, a splitter's outlet that is not the rest, a column's numbers of its mode, a side draw or a stage duty
+by its entry; not a duty that comes from an energy stream), the lowest and highest values and the start (empty: the
+block's own value); **Until**: the stream or block, the quantity, the component where it needs one, a value or a ratio
+to another quantity, and the value to reach; and the tolerance (empty: the default). Temperatures, pressures and duties
+are in the workbench's units; flows in kmol/h or kg/h. A block or stream that was deleted, an input the block no longer
+gives, or reversed bounds are named on the page before the solve. After a solve, each specification shows whether it is
+met, the value reached and asked, the varied value and the number of solves, on its page and in the Results panel. A
+refusal (out of reach, with the nearest value and the target at both bounds; the limit; no value; a jump; an input with
+no effect; two inputs alike; stalled) is put into plain words above the drawing, with what to do and the engine's own
+message under it; where the solve has a best point, **Use as start** gives it to each specification as its start. A
+project file keeps the list (format 10).
 
 A worked example to open in the workbench (File > Project):
 [`examples/design-spec-ethyl-acetate.chepta.json`](../../examples/design-spec-ethyl-acetate.chepta.json): ethyl acetate
