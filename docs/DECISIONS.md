@@ -10,6 +10,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Column specifications that ran out of time, CHEPTA-Lab M9, for 0.6.4** (docs/decisions/2026-12-01-04-column-specs-m9.md):
+  built. A ratio of the bottoms, the distillate or a side draw to the feed is solved as that flow, from the column's
+  feed at every call (as distillate_to_feed), the ratio kept in the result with its residual. The search for one free
+  variable no longer steps again and again into a band of unsolved columns, and a trial column there gets the stage
+  solver's full path at once. A time-out carries the closest column in `error.details.best`. Lab's six cases converge:
+  0.48672 in 20 s (693 s on main), the recoveries in 179 and 101 s, the methanol/water ratios in 398 and 237 s (611 to
+  1,369 s on main); Lab's ethyl acetate case unchanged (220 s against 222 s). plant-vl-boilup converges on main and on
+  the proposal 0029 branch's last commit, the same answer, so it is no longer open under proposal 0029. To decide: whether 398 s for the ratio of
+  1.5e-4 is acceptable for 0.6.4 (recommended: yes; faster needs the stage solver itself, later).
 - **A short run summary from the command line** (docs/decisions/2026-11-27-02-cli-run-summary.md): built:
   `chepta request FILE --summary [--out FULL.json]` writes the full result unchanged to a file and prints a short
   summary; `chepta summary RESULT.json` summarises a saved one. Lab's 379,266-byte result gives a 17,222-byte summary
@@ -41,7 +50,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   closed plant runs with PR (with #270's exchanger fix); with PR + MHV1 the closed plant stops before the column (MIXER1,
   CP3). Steps 2-7: reflux flow, distillate share, subcooling, end temperatures, side heaters, draws by
   share or found among the MESH equations, pumparounds, stage temperature and two ratios among the MESH equations, the
-  workbench and project format 12. Open: plant-vl-boilup; the correction that the end temperatures fix a composition
+  workbench and project format 12. Open: the correction that the end temperatures fix a composition
   (a purity's path, not MESH cold).
 - **CHEPTA-Lab's request 16: a design specification varies a column's numbers**
   (docs/decisions/2026-11-26-08-column-design-specs.md): built. The numbers are the distillate or bottoms flow, the

@@ -23,12 +23,19 @@ export function setProgressSink(fn) {
  *  setProgressContext (a design specification's evaluation) goes with every report. */
 export function reportProgress(p) {
   if (!sink) return;
-  try { sink(context ? { ...p, ...context } : p); } catch { /* a progress report never stops a calculation */ }
+  try { sink(context || column ? { ...p, ...(context ?? {}), ...(column ? { column } : {}) } : p); } catch { /* a progress report never stops a calculation */ }
 }
 
-let context = null;
+let context = null, column = null;
 /** What every later report also carries (e.g. { designSpec: { solve, at, bracket, best } }); null clears. */
 export function setProgressContext(c) { context = c && typeof c === "object" ? c : null; }
+/** A rigorous column's search for its design specifications (CHEPTA-Lab M9): its closest column so far, carried by
+ *  every later report as `column` (and sent at once), so that a run stopped by limits.time_ms can say how far the
+ *  search got (error.details.best); null clears. */
+export function setColumnProgress(c) {
+  column = c && typeof c === "object" ? c : null;
+  if (column && sink) reportProgress({ kind: "column" });
+}
 
 /** True when someone listens (so a caller can skip building a report). */
 export const progressWanted = () => sink !== null;
