@@ -452,6 +452,8 @@ const summary = hx => ({
   dT_min_K: hx.dT_min_K, dT_min_zones_K: hx.dT_min_zones_K, pinch: hx.pinch, F: hx.F, arrangement: hx.arrangement, shells: hx.shells, zones: hx.zones, hot: hx.hot, cold: hx.cold, notes: hx.notes,
   ...(hx.hot.kind !== "process" ? { utility: hx.hot } : hx.cold.kind !== "process" ? { utility: hx.cold } : {}),
   ...(hx.rating ? { rating: hx.rating } : {}),
+  // a minimum approach: whether its duty came from the first guess or the search (decision 2026-12-01-01)
+  ...(hx.approach ? { approach: hx.approach } : {}),
 });
 
 // ---------------------------------------------------------------------------------------

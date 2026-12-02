@@ -43,11 +43,22 @@
  * least outer radius is R' = R √((A + P) / (A - P)); A is the allowable stress times the joint efficiency, both the
  * user's (no open table of allowable stresses: proposal 0013, section 4); a corrosion allowance is added.
  * Utilities: saturated steam and water from IAPWS-IF97 (src/thermo/iapws/steam.js).
+ * The duty of a minimum approach (exchangerApproach), first guess (decision 2026-12-01-01): the two-stream form of the
+ * composite-curve construction of pinch analysis, where the hot and cold curves on a temperature-heat diagram come
+ * closest at the pinch and a minimum temperature difference is demanded there (Wikipedia, "Pinch analysis", revision
+ * 1369961574, CC BY-SA 4.0, https://en.wikipedia.org/w/index.php?title=Pinch_analysis&oldid=1369961574, lead and
+ * "Weaknesses"; the primary sources it cites, Linnhoff et al. 1982 and Kemp 2006, are not open). For two streams in
+ * counterflow at constant pressures, a point where the cold side is at T and the hot side at T + ΔT splits the duty
+ * into the heat the hot side gives from its inlet to T + ΔT and the heat the cold side takes from its inlet to T
+ * (the energy balance of each part, Lienhard and Lienhard § 3.2), so the largest duty with ΔT everywhere is
+ *   min over T in [T_cold,in, T_hot,in − ΔT] of  H_hot,in − H_hot(T + ΔT) + H_cold(T) − H_cold,in   (enthalpy flows);
+ * with constant heat capacities it is C_min (T_hot,in − T_cold,in − ΔT). It is only a guess, kept when the full-zone
+ * profile at that duty (exchangerArea, profileMinimum) gives the approach within 1e-4 ΔT, the search's own tolerance.
  * Units: K, kPa, kW, m², W/(m² K); the interface converts.
  */
 import data from "../data/heat-transfer.json" with { type: "json" };
-import { fail } from "../util/errors.js";
-import { strictRanges, noteExtrapolation } from "../util/ranges.js";
+import { fail, CheptaError, ERROR_CODES } from "../util/errors.js";
+import { strictRanges, noteExtrapolation, quietly, collectExtrapolations, noteAgain } from "../util/ranges.js";
 import { stream } from "../stream/stream.js";
 import { steam, steamSat } from "../thermo/iapws/steam.js";
 
@@ -525,15 +536,75 @@ export function exchangerArea(sys, o = {}) {
   };
 }
 
+/** The predictor's own failure: an enthalpy that is not a finite number at a sampled temperature. */
+class NonFiniteHeat extends Error {}
+
+/**
+ * True when an error thrown while the duty is guessed or checked sends the exchanger to the search: the predictor's own
+ * non-finite heat, or a refusal of the solver (a code of ERROR_CODES: a state its flash cannot solve, a record outside
+ * its range in the strict mode, a temperature cross). A time limit or a cancellation (OUT_OF_TIME, CANCELLED) and a
+ * programming error (any other error, a RangeError without a code included) go on up.
+ */
+export function predictorFallsBack(e) {
+  return e instanceof NonFiniteHeat || (e instanceof CheptaError && ERROR_CODES.includes(e.code));
+}
+
+/**
+ * The first guess of exchangerApproach's duty (see the file header): the smallest over T in [T_cold,in, T_hot,in − ΔT]
+ * of H_hot,in − H_hot(T + ΔT) + H_cold(T) − H_cold,in, at 17 equally spaced temperatures and refined by golden-section
+ * search (20 steps, to 1e-5 K) around every sampled valley, the two end intervals included (an end may limit, and a
+ * phase boundary makes a corner). hot and cold: { T_K, H_kW }; heatAt(side, T_K) gives that side's enthalpy flow (kW)
+ * at its inlet pressure. Returns the duty (kW), or null when the inlets are not more than ΔT apart or the smallest
+ * value is not positive. A non-finite enthalpy throws NonFiniteHeat. The caller checks the guess.
+ */
+export function approachDutyGuess(hot, cold, dT, heatAt) {
+  const low = cold.T_K, high = hot.T_K - dT;
+  if (!(high > low)) return null;
+  const at = T => {
+    const q = hot.H_kW - heatAt("hot", T + dT) + heatAt("cold", T) - cold.H_kW;
+    if (!Number.isFinite(q)) throw new NonFiniteHeat(`a non-finite heat at ${T} K`);
+    return q;
+  };
+  const steps = 16;
+  const Ts = Array.from({ length: steps + 1 }, (_, i) => low + (high - low) * i / steps);
+  const vs = Ts.map(at);
+  let best = Math.min(...vs);
+  const g = (Math.sqrt(5) - 1) / 2;
+  for (let i = 0; i <= steps; i++) {
+    if ((i > 0 && vs[i] > vs[i - 1]) || (i < steps && vs[i] > vs[i + 1])) continue;
+    let a = Ts[Math.max(0, i - 1)], b = Ts[Math.min(steps, i + 1)];
+    let x = b - g * (b - a), y = a + g * (b - a), fx = at(x), fy = at(y);
+    for (let k = 0; k < 20 && b - a > 1e-5; k++) {
+      if (fx <= fy) { b = y; y = x; fy = fx; x = b - g * (b - a); fx = at(x); }
+      else { a = x; x = y; fx = fy; y = a + g * (b - a); fy = at(y); }
+    }
+    best = Math.min(best, fx, fy);
+  }
+  return best > 0 ? best : null;
+}
+
+// solver.exchangerPredictor (src/flowsheet/flowsheet.js): false sends every minimum approach through the search alone
+let predictorOn = true;
+/** Run fn with the exchangers' duty predictor on or off (undefined keeps the setting in force). */
+export function withExchangerPredictor(on, fn) {
+  if (on === undefined) return fn();
+  const before = predictorOn;
+  predictorOn = !!on;
+  try { return fn(); } finally { predictorOn = before; }
+}
+
 /**
  * The exchanger whose smallest temperature difference is dTmin_K, between two process streams: the duty by bisection
  * and the Illinois variant of regula falsi (the smallest difference falls as the duty grows). o: as exchangerArea, with
  * `dTmin_K` instead of an outlet or the duty; each side may carry its own `sys`. A target the arrangement cannot reach
  * (a shell-and-tube or crossflow exchanger stops the duty first) is an error, never a wrong approach.
+ * In counterflow with no pressure drop on either side the duty is first guessed (approachDutyGuess) and kept when the
+ * full-zone profile meets the approach within 1e-4 dTmin_K; otherwise, or with `predictor: false`, the search below.
+ * The result says which: `approach: { predictor: "accepted" | "rejected" | "off" | "not-applicable" }`.
  */
 export function exchangerApproach(sys, o = {}) {
   const dT = finite(o.dTmin_K, "dTmin_K", { positive: true });
-  const { dTmin_K, ...rest } = o;
+  const { dTmin_K, predictor, ...rest } = o;
   const H = o.hot, C = o.cold;
   if (!H?.stream || !C?.stream) throw fail("BAD_INPUT", "The minimum approach needs two process streams.");
   const hot = H.stream, cold = C.stream, sh = H.sys ?? sys, sc = C.sys ?? sys;
@@ -541,6 +612,29 @@ export function exchangerApproach(sys, o = {}) {
   // the largest duty: each stream brought to the other's inlet temperature
   const qMax = Math.min(hot.H_kW - stream(sh, { flow_kmol_h: hot.flows, T_K: cold.T_K, P_kPa: Ph }).H_kW,
     stream(sc, { flow_kmol_h: cold.flows, T_K: hot.T_K, P_kPa: Pc }).H_kW - cold.H_kW);
+  // the first guess (decision 2026-12-01-01): counterflow, no pressure drop (the pressure along a side would depend on
+  // the duty guessed). Its samples note no extrapolation; the check notes its own only when it is kept, so a result
+  // carries the notes of the calculation it comes from, and a rejected guess leaves the search's path as it was. Only
+  // the solver's refusals (codes) and the guess's own non-finite heat send it to the search; a time limit, a
+  // cancellation or a programming error goes on up.
+  const usePredictor = (predictor ?? predictorOn) !== false;
+  let used = usePredictor ? "rejected" : "off";
+  if ((o.arrangement ?? "counterflow") !== "counterflow" || (H.dP_kPa ?? 0) !== 0 || (C.dP_kPa ?? 0) !== 0) used = "not-applicable";
+  else if (usePredictor) {
+    try {
+      const heatAt = (side, T_K) => (side === "hot" ? stream(sh, { flow_kmol_h: hot.flows, T_K, P_kPa: Ph }) : stream(sc, { flow_kmol_h: cold.flows, T_K, P_kPa: Pc })).H_kW;
+      const guess = quietly(() => approachDutyGuess(hot, cold, dT, heatAt));
+      if (guess !== null && guess <= qMax) {
+        const { value: hx, extrapolations } = quietly(() => collectExtrapolations(() => exchangerArea(sys, { ...rest, duty_kW: guess })));
+        if (Math.abs(hx.dT_min_K - dT) <= 1e-4 * dT) {
+          noteAgain(extrapolations);
+          return { ...hx, approach: { predictor: "accepted" } };
+        }
+      }
+    } catch (e) {
+      if (!predictorFallsBack(e)) throw e;
+    }
+  }
   // 10 zones while searching, to a duty within 1e-5 of the largest; the result is sized with the full zones and reports
   // its own dT_min; a duty the arrangement cannot reach counts as a temperature cross: the search stays below it.
   // Where the full zones find a tighter pinch than the 10 (a condensing hot side against a boiling cold side), the
@@ -584,7 +678,7 @@ export function exchangerApproach(sys, o = {}) {
     const cure = a === "counterflow" ? "Give a larger minimum approach, or more zones (zones) if the temperature-heat curves bend sharply." : a === "cocurrent" ? "Use counterflow, or give a larger minimum approach." : "Put more shells in series, use counterflow, or give a larger minimum approach.";
     throw fail("BAD_INPUT", `Heat exchanger: a ${arr} reaches its limit at ${+hx.duty_kW.toPrecision(4)} kW, where the smallest temperature difference is still ${+hx.dT_min_K.toFixed(2)} K: it cannot approach ${dT} K. ${cure}`);
   }
-  return hx;
+  return { ...hx, approach: { predictor: used } };
 }
 
 /**
