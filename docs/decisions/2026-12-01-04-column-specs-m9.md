@@ -111,8 +111,11 @@ the flow given (benzene + toluene, PR, every stage temperature within 1e-6 K); a
 purity; the ratio inside a recycle (the column's feed 10 % and more above the fresh feed, the ratio met to 1e-6); the
 refusal of a ratio of 1.2; a ratio of the reflux to the feed unchanged; a time-out of the column's search with its
 closest column (the engine with a time limit that passes after the second column); a worker time-out with the column's
-progress; Lab's col-mhv1-BF0.48672, -BF0.485 and -BF0.488. Slow, with `CHEPTA_SLOW_TESTS=1`: Lab's two recoveries, two
-ratios and plant-vl-boilup. `npm test`: TEST_COUNTS. No existing test or validation data was changed.
+progress; Lab's col-mhv1-B4581, -BF0.48672, -BF0.485 and -BF0.488. Slow, with `CHEPTA_SLOW_TESTS=1`, all passing on
+this branch: Lab's recoveries 0.96115 (177 s), 0.965 (100 s) and 0.955 (63 s; 72 s on 0.6.3), the ratios 1.5e-4
+(413 s), 5e-4 (238 s) and 5e-5 (80 s; 289 s on 0.6.3), and plant-vl-boilup (311 s). `npm test`: 1,924 tests, 1,911 pass, 0 fail, 12 skipped (the slow ones), 1 todo (a known one). No
+existing test or validation data was changed; one existing test (EA-13, its stand-in solver) led to removing an attempt
+that did not help (see the times).
 
 ## For the maintainer
 

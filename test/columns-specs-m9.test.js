@@ -134,6 +134,12 @@ test("M9: Lab's col-mhv1-BF0.48672, the bottoms as 0.48672 of the feed, converge
   assert.ok(Math.abs(r.value.blocks.COLUMN.state.condenser_T_K - 326.15) < 1e-6);
 });
 
+test("M9: Lab's col-mhv1-B4581, the bottoms flow given, the neighbour the ratios are compared with, converges", () => {
+  const r = run(load("col-mhv1-B4581"));
+  assert.equal(r.outcome, "ok", r.error?.message);
+  assert.ok(Math.abs(r.value.streams["30-WATER"].F_kmol_h - 4581) < 1e-6);
+});
+
 for (const name of ["col-mhv1-BF0.485", "col-mhv1-BF0.488"]) {
   test(`M9: Lab's ${name} converges as the bottoms flow`, () => {
     const req = load(name), r = run(req);
@@ -143,7 +149,8 @@ for (const name of ["col-mhv1-BF0.485", "col-mhv1-BF0.488"]) {
   });
 }
 
-for (const [name, kind] of [["col-mhv1-recMeOH0.96115", "recovery"], ["col-mhv1-recMeOH0.965", "recovery"], ["col-mhv1-ratioB0.00015", "component_ratio"], ["col-mhv1-ratioB0.0005", "component_ratio"]]) {
+for (const [name, kind] of [["col-mhv1-recMeOH0.96115", "recovery"], ["col-mhv1-recMeOH0.965", "recovery"], ["col-mhv1-ratioB0.00015", "component_ratio"], ["col-mhv1-ratioB0.0005", "component_ratio"],
+  ["col-mhv1-recMeOH0.955", "recovery"], ["col-mhv1-ratioB5e-05", "component_ratio"]]) {
   test(`M9: Lab's ${name} converges (slow; CHEPTA_SLOW_TESTS=1)`, slow, () => {
     const req = load(name), r = run(req);
     assert.equal(r.outcome, "ok", r.error?.message);
