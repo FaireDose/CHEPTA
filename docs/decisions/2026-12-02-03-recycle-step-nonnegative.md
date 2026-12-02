@@ -88,7 +88,9 @@ same block with the same message. Two separate defects were found:
   balance closed.
 - `test/mhv1-stability-overflow.test.js` (new): the CP1 state. `tpdStability` at 92.46 K and 412 kPa refuses with
   OUT_OF_RANGE. The isentropic flash gives a vapour within 3 K of CoolProp's pure CO2.
-- Every other test unchanged. `npm test`: TEST_COUNTS.
+- Every other test unchanged. `npm test` (commit 4fa033f, main 8189455 merged): 1962 tests, 1948 pass, 12 skipped, 1 todo,
+  1 failure: "M9: Lab's col-mhv1-BF0.485 converges as the bottoms flow", which fails on main too (#282 was tested
+  without #279; the coordinator, 2026-12-02: a known failure, fixed by another worker).
 
 ## The plant on PR + MHV1, once (Lab's `plant-mhv1.request.json`, not tuned)
 
@@ -114,7 +116,11 @@ time on this cloud machine:
 | #279 (6b5bbd5), no bound | ok | 32 iterations; rejected at 5, Jacobian at 29 | 186 s |
 | the bound without the trace rule | ok | 31 iterations, 7 bounded steps of factor 1e-6 to 2e-3 | 443 s |
 | the bound with the trace rule (before merging main) | ok | 32 iterations, the same safeguards as without the bound, 8 passes with traces zeroed (largest 2.9e-6 kmol/h); every stream identical to the run without the bound | 197 s |
-| this branch, final | EA_FINAL |
+| main (8189455) | ok | | 195 s |
+| this branch, final (4fa033f) | ok | 32 iterations, the same safeguards, every stream identical to #279's run | 202 s |
+
+The path is the same as without the bound. The 3 % between main and this branch is within run-to-run variation on
+this machine (#279's code alone: 186 s).
 
 ## Open
 
