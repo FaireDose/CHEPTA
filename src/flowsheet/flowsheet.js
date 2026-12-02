@@ -446,7 +446,7 @@ export function outOfTime(ctx, extra = "", details = {}) {
   const w = ctx.where;
   const at = w ? ` It was calculating ${w.block}${w.loop ? ` in the loop through ${w.loop.join(", ")}, at iteration ${w.iteration}${w.residual != null ? ` (the tear streams changing by ${Number(w.residual).toExponential(2)} per iteration, tolerance ${w.tolerance})` : ""}` : ""}.` : "";
   const went = slow.length ? ` The time went to ${slow.map(([id, b]) => `${id} ${b.s} s (${b.calls} calculation${b.calls === 1 ? "" : "s"})`).join(", ")}, of ${t.total_s} s in all.` : "";
-  return fail("OUT_OF_TIME", `The time limit of ${ctx.limit_s} s (solver.timeLimit_s) passed.${at}${extra}${went} Raise solver.timeLimit_s, or start from values closer to the answer (the tear streams' guesses${details.best ? ", vary.guess" : ""}).`,
+  return fail("OUT_OF_TIME", `The time limit of ${ctx.limit_s} s (solver.timeLimit_s) passed.${at}${extra}${went} Raise solver.timeLimit_s, or start from values closer to the answer (the tear streams' guesses${details.best && details.best.kind !== "column_design_specifications" ? ", vary.guess" : ""}).`,
     { timing: t, ...(w ? { where: { ...w } } : {}), ...details });
 }
 
@@ -525,7 +525,11 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       timed();
     } catch (e) {
       timed();
-      if (timeUp() || e?.code === "OUT_OF_TIME") throw outOfTime(ctx);
+      // (a rigorous column's search for its design specifications says how far it got: details.best; CHEPTA-Lab M9)
+      if (timeUp() || e?.code === "OUT_OF_TIME") {
+        const cb = e?.details?.best?.kind === "column_design_specifications" ? e.details.best : null;
+        throw outOfTime(ctx, cb ? ` ${b.unit.label} ${b.id} was searching for its design specifications: ${cb.column_solves} columns tried in ${+cb.elapsed_s.toPrecision(3)} s; the closest ${cb.specifications.map(q => `${q.label} ${+q.reached.toPrecision(6)} (asked ${+q.asked.toPrecision(6)})`).join(", ")}, at ${Object.entries(cb.at).map(([k, v]) => `${k} ${+v.toPrecision(6)}`).join(", ")} (details.best).` : "", cb ? { best: { block: b.id, ...cb } } : {});
+      }
       e.message = `${b.unit.label} ${b.id}: ${e.message.replace(new RegExp(`^${b.unit.label}: `), "")}`;
       throw e;
     }

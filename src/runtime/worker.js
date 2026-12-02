@@ -25,7 +25,9 @@ import { checkLimits, LIMIT_DEFAULTS, newRun, endRun } from "./envelope.js";
 export function unfinishedResult(request, run, outcome, message, progress = null) {
   const code = outcome === "out_of_time" ? "OUT_OF_TIME" : outcome === "cancelled" ? "CANCELLED" : "WORKER_FAILED";
   return { chepta_result: 1, capability: request?.capability ?? null, outcome,
-    error: { code, message: progress ? `${message} ${progressText(progress)}` : message, where: [], ...(progress ? { details: { progress } } : {}) },
+    // (a rigorous column's search for its design specifications: its closest column so far, as details.best; CHEPTA-Lab M9)
+    error: { code, message: progress ? `${message} ${progressText(progress)}` : message, where: [],
+      ...(progress ? { details: { progress, ...(progress.column ? { best: progress.column } : {}) } } : {}) },
     reproduction: { library: pkg.version, input_hash: run.input_hash }, run: endRun(run, outcome === "cancelled" ? "cancelled" : "failed") };
 }
 
@@ -40,7 +42,9 @@ export function progressText(p) {
   const d = p?.designSpec;
   const ds = d ? `When it was stopped, design specification${d.ids?.length > 1 ? "s" : ""} ${(d.ids ?? []).join(", ")} ${d.ids?.length > 1 ? "were" : "was"} in solve ${d.solve}, at ${d.at}${d.bracket ? `; the target bracketed between ${+Number(d.bracket[0]).toPrecision(6)} and ${+Number(d.bracket[1]).toPrecision(6)}` : ""}${d.best ? `; the best so far at ${Object.entries(d.best.at).map(([id, v]) => `${id} ${+Number(v).toPrecision(6)}`).join(", ")}, reaching ${Object.entries(d.best.reached).map(([id, v]) => `${+Number(v).toPrecision(6)} (asked ${+Number(d.best.asked[id]).toPrecision(6)})`).join(", ")}` : ""}.` : "";
   const loopText = progressLoops(p);
-  return ds ? `${ds}${loopText ? ` ${loopText.replace(/^When it was stopped, /, "In that solve, ")}` : ""}` : loopText;
+  const c = p?.column;
+  const colText = c ? ` A rigorous column was searching for its design specifications: ${c.column_solves} columns tried in ${+Number(c.elapsed_s).toPrecision(3)} s; the closest so far ${c.specifications.map(q => `${q.label} ${+Number(q.reached).toPrecision(6)} (asked ${+Number(q.asked).toPrecision(6)})`).join(", ")}, at ${Object.entries(c.at).map(([k, v]) => `${k} ${+Number(v).toPrecision(6)}`).join(", ")} (error.details.best).` : "";
+  return (ds ? `${ds}${loopText ? ` ${loopText.replace(/^When it was stopped, /, "In that solve, ")}` : ""}` : loopText) + colText;
 }
 
 function progressLoops(p) {
