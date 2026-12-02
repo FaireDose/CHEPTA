@@ -40,7 +40,14 @@ named in `solver.tried`; in the strict range mode the same refusal ends the colu
 ends it; a column whose every start is refused ends in NO_CONVERGENCE naming the refusal. Two of the three fail without
 the change. No existing test or validation data was changed.
 
-TIMINGS
+`CHEPTA_SLOW_TESTS=1 node --test test/columns-specs-m9.test.js`: 18 of 18 pass (the file alone, 4 cores). Times on this
+branch, with #282's own in brackets: BF0.48672 20 s (20), BF0.485 59 s (54), recMeOH0.96115 195 s (179), recMeOH0.965
+121 s (101), ratioB0.00015 445 s (398), ratioB0.0005 254 s (237); B4581 19 s, BF0.488 12 s, recMeOH0.955 73 s,
+ratioB5e-05 80 s, plant-vl-boilup 152 s. The slow cases take 7 to 20 % longer than on #282's head. These were
+measured on another machine and run, so the difference may be partly noise. Part of it may be the start a model now
+refuses and records: before #279 it ended as NO_CONVERGENCE on the same path, so the path itself is the one #282 was
+timed on. `npm test` (main 41a9b36 with this change): 1,972 tests, 1,959 pass, 0 fail, 12 skipped (the slow ones),
+1 todo (a known one).
 
 ## For the maintainer
 
