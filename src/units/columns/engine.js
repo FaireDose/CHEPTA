@@ -133,6 +133,7 @@
  */
 import { fail } from "../../util/errors.js";
 import { checkTime } from "../../util/progress.js";
+import { strictRanges } from "../../util/ranges.js";
 import { anyBubbleT } from "../../equilibrium/bubble-any.js";
 import { liquidTangentPlane } from "../../equilibrium/stability.js";
 import { tpdStability } from "../../equilibrium/eos-stability.js";
@@ -1057,11 +1058,14 @@ export function solveCascade(opts = {}) {
       // (PATIENCE) that hands a slow attempt on to the next start or to the continuation (EA-12, 2026-11-14)
       const a = { dTmax: 20, maxIt: cap < Infinity ? cap : 50, patient: cap === Infinity };
       // a start whose own bubble points fail (a stage composition with no bubble point in the records' range) is
-      // recorded and the next start tried, not the column ended (2026-11-18: water + ethanol + cyclohexane, 40 stages)
+      // recorded and the next start tried, not the column ended (2026-11-18: water + ethanol + cyclohexane, 40 stages).
+      // So is a start that a model refuses as outside its range (OUT_OF_RANGE): a start value is a trial state, not the
+      // answer (2026-12-02: PR + MHV1, whose NRTL activity coefficients overflow at a start sweep's 42 K bubble point);
+      // the answer's own states are not touched by this, and the strict range mode still refuses at once
       let c;
       try { c = hasCondenser ? bubblePointStart(th, inpStart, fJ, HF, { R0 }) : sumRatesStart(th, inpStart, fJ, HF, { temperatures: R0 }); }
       catch (e) {
-        if (e?.code !== "NO_CONVERGENCE") throw e;
+        if (e?.code !== "NO_CONVERGENCE" && !(e?.code === "OUT_OF_RANGE" && !strictRanges())) throw e;
         tried.push(`the ${hasCondenser ? "bubble-point" : "sum-rates"} start${R0 != null ? ` (${hasCondenser ? "a start reflux ratio of " : "temperatures "}${R0})` : ""} failed: ${e.message} (${took()})`);
         continue;
       }
