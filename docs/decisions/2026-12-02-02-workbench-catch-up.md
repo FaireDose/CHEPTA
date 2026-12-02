@@ -82,6 +82,22 @@ written, so a project that uses none of them is unchanged. PR #280 (format 13) d
    in `test/workbench-catch-up.test.js`.
 4. **Recorded:** no control for the design specifications' solve limits (`solver.designSpecIterations`): the
    maintainer agreed. The restart is per column (item 3).
+5. **Explanations to the manual** (the Flowsheet workspace's forms; labels, units and messages kept). Moved, or
+   already there and removed from the form:
+   - the block description at the top of every block's form (kept as the toolbar button's tooltip);
+   - the column form: the rigorous column's note (stages, pressure, two liquids, its own method), the specifications
+     note, the vapour + liquid condenser note, the shortcut's note, the absorber and stripper's note, the two-liquid
+     stage model's and the feed's second liquid's notes, the first round's Restart note: to `docs/models/columns.md`,
+     "The column's form in the workbench" (the two-liquid ones were already in "Two liquids on the stages");
+   - how to connect blocks (drag from an outlet dot to an inlet ring): to `docs/models/flowsheet.md`, "Drawing the
+     flowsheet in the workbench";
+   - the extraction's note (stages, given or adiabatic temperature): already in `docs/models/extraction.md`;
+   - the column sizing note (Fair's flooding, weeping): already in `docs/models/sizing.md`;
+   - the Method page: the recycle methods' notes, "Columns start from" and the time limit's notes: already in
+     `docs/models/flowsheet.md`, solver items 3, 6 and 7;
+   - the Design specs page's intro and per-specification notes: already in `docs/models/flowsheet.md`, "Design
+     specifications".
+   Not yet done (other workspaces): the long notes of the heat exchanger, pipe and My data forms and of File > Project.
 
 ## Open
 

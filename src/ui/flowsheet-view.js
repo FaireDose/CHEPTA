@@ -397,7 +397,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
   if (f.sel.kind === "stream" && !feed) return streamSections({ fs, put, sel, f, inputsSection, back, set });
   const b = feed ?? sel, bst = st?.blocks?.[b.id];
   const [streamHead, streamActions] = feed ? streamSections({ fs, put, sel, f, inputsSection, back, set, badge: dofBadge(bst) }) : [];
-  const secs = [feed ? streamHead : inputsSection(`${LABEL[b.type]} ${blockName(b)}`, h("p", { class: "fa-in-hint" }, HINT[b.type] ?? ""),
+  const secs = [feed ? streamHead : inputsSection(`${LABEL[b.type]} ${blockName(b)}`,
     nameField(b, `${LABEL[b.type].toLowerCase()} ${b.id}`, v => put(setBlockLabel(fs, b.id, v))), dofBadge(bst))];
   const spec = b.spec ?? {};
   const setS = patch => put(setSpec(fs, b.id, patch));
@@ -507,8 +507,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       }, { id: `${b.id}-stage_duties`, uid, unit: `stage: ${u.duty ?? "kW"}, …`, placeholder: "4: -100" }),
       P("P_kPa", "Column pressure"),
       selectField("Property method of the column", [["", "The flowsheet's"], ["NRTL", "NRTL"], ["UNIQUAC", "UNIQUAC"], ["MOD-UNIFAC-2", "Modified UNIFAC 2.0"], ["ideal", "Ideal solution"], ["PR", "Peng–Robinson"], ["SRK", "SRK"], ...MHV1_CHOICES],
-        equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid),
-      h("p", { class: "fa-in-hint" }, `Every stage is an equilibrium stage, counted from the top${reb ? "; the last is the reboiler" : ""}. The first inlet enters the top stage (the liquid), the second the bottom stage (the ${stripper ? "stripping gas, such as live steam" : "gas"}); the gas leaves by “gas out” at the top, the liquid by “liquid out” at the bottom. ${reb ? "The reboiler takes one specification. " : "Nothing else is specified: what leaves follows from the feeds and the stages. "}Heat added to stages: for example “4: -100” removes 100 ${u.duty ?? "kW"} from stage 4; the other stages are adiabatic. Empty pressure: the first feed's; no pressure drop. Gases in water: with an activity model, H₂, N₂, O₂, CH₄, C₂H₆, Ar, CO, CO₂, H₂S and ethylene dissolve by Henry's law (water the only solvent); Peng–Robinson or SRK needs a k_ij for each gas with a polar liquid; sour water and amines are refused until electrolyte models.`)),
+        equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid)),
       restartSection({ state, ui, set, inputsSection, b }));
   } else if (b.type === "column" && spec.mode === "rigorous") {
     // the rigorous column (proposal 0015, M2a): stages, the feed stage, two specifications from six
@@ -670,7 +669,6 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
             t => { const v = num(t); if (v === undefined || (v != null && !(v > 0))) return false; setS({ vapour_distillate_kmol_h: v }); }, { id: `${b.id}-vapour_distillate_kmol_h`, uid, unit: "kmol/h" })
           : numberField("Vapour share of the distillate", spec.vapour_share == null ? "" : String(spec.vapour_share),
             t => { const v = num(t); if (v === undefined || (v != null && !(v > 0 && v < 1))) return false; setS({ vapour_share: v }); }, { id: `${b.id}-vapour_share`, uid, unit: "V / (V + liquid distillate), 0 to 1", placeholder: "0.1" }),
-      h("p", { class: "fa-in-hint" }, "The condenser is an equilibrium stage at the column's pressure: its vapour leaves as the vapour distillate, its liquid is split into the reflux and the liquid distillate. Fix it by one of its temperature, the vapour distillate's flow or the vapour's share of the distillate, besides the column's two specifications. The reflux ratio is the reflux over the liquid distillate; the distillate flow is both distillates. A temperature at which the top vapour does not split (at or above its dew point, at or below its bubble point) is refused with the range. A second liquid in the condenser is refused: add a decanter (a flash drum with two liquids) on the liquid distillate."),
     ];
     secs.push(inputsSection("Rigorous column (stage by stage)",
       columnConfigurationRow(b, spec, setSc, done),
@@ -684,26 +682,19 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         setS({ feed_stage: v.length === 1 ? v[0] : v });
       }, { id: `${b.id}-feed_stage`, uid, unit: nIn > 1 ? "one per feed, in order" : "from the top", placeholder: "10" }),
       ...pick.flatMap((_, k) => specField(k)), ...design.flatMap((_, k) => designField(k)),
-      h("p", { class: "fa-in-hint" }, `The column takes ${slots === 1 ? "one specification" : `${slots} specifications`}. In place of a ratio, a flow or a duty you can ask for a result: a purity, a recovery, a component's flow in a product, or a stage's temperature; the column then finds the reflux ratio, the distillate flow or the boil-up ratio you left open, and says how closely each is met. A specification no column can meet (beyond an azeotrope, too few stages, too little reflux) is refused with what the column reaches.`),
       ...sideDrawRows,
       h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": `fs-addside-${b.id}`, on: { click: () => put(addSideDraw(fs, b.id)) } }, icon("plus", 14), "Side draw")),
       segRow("Liquids on the stages", [["VL", "One liquid"], ["VLL", "Look for two liquids"]], vll ? "VLL" : "VL",
         v => setS(v === "VLL" ? phasesPatch(spec, "VLL") : { ...phasesPatch(spec, "VL"), ...(spec.condenser === "decanter" ? { condenser: null, reflux_liquid: null, reflux_ratio: spec.reflux_ratio ?? 2 } : {}) }), `fs-phases-${b.id}`),
       // proposal 0024, (c): the formulation of a stage with two liquids (two_liquid_stage; docs/models/columns.md)
       ...(vll ? [segRow("Two-liquid stage model", [["split", "Split"], ["smooth", "Smooth"]], spec.two_liquid_stage ?? "split",
-        v => setS({ two_liquid_stage: v === "split" ? null : v }), `fs-tls-${b.id}`),
-      h("p", { class: "fa-in-hint" }, (spec.two_liquid_stage ?? "split") === "split"
-        ? "Split (the default): each stage's liquid is tested and split into two liquids where it is unstable."
-        : "Smooth: on every stage the second liquid's amount and the stability test are solved together with the stage, the smoothing lowered in steps; every stage is checked stable afterwards. It matches the references as Split does, but is not the default: some columns do not converge with it.")] : []),
+        v => setS({ two_liquid_stage: v === "split" ? null : v }), `fs-tls-${b.id}`)] : []),
       // proposal 0024, (b): where a feed's small second liquid goes (feed_second_liquid; decision 2026-11-17-01)
       segRow("A feed's second liquid goes", [["stages", "Onto the stages"], ["top", "To the top"], ["bottom", "To the bottom"]], spec.feed_second_liquid ?? "stages",
         v => setS(feedSecondLiquidPatch(v)), `fs-fsl-${b.id}`),
       ...((spec.feed_second_liquid ?? "stages") !== "stages" ? [numberField("Largest second liquid that may go around", spec.feed_second_liquid_limit == null ? "" : String(spec.feed_second_liquid_limit),
         t => { const v = num(t); if (v === undefined || (v != null && !(v >= 0 && v < 1))) return false; setS({ feed_second_liquid_limit: v }); },
         { id: `${b.id}-fsl-limit`, uid, unit: "share of the column's feed in mol", placeholder: String(FEED_SECOND_LIQUID_LIMIT) })] : []),
-      h("p", { class: "fa-in-hint" }, (spec.feed_second_liquid ?? "stages") === "stages"
-        ? "Onto the stages (the default): a feed that holds two liquids at its own temperature and pressure enters its stage whole. Above 1 % of the column's feed a warning recommends a decanter before the column."
-        : `To the ${spec.feed_second_liquid === "top" ? "top" : "bottom"}: a small second liquid of a feed goes around the stages into the ${spec.feed_second_liquid === "top" ? (spec.condenser === "decanter" ? "decanter" : "distillate") : "bottoms"}; above the share given (empty: ${FEED_SECOND_LIQUID_LIMIT * 100} %) the column refuses and asks for a decanter before it.`),
       segRow("Condenser", [["total", "Total"], ["partial", "Partial"], ...(vll ? [["decanter", "Decanter"]] : []), ["vapour_liquid", "Vapour + liquid"]], spec.condenser ?? "total", v => {
         if (v === (spec.condenser ?? "total")) return;
         // to or from the vapour + liquid condenser (proposal 0026): its vapour distillate's stream is added or removed
@@ -721,8 +712,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       ...(decanter ? [segRow("Refluxed liquid", [["light", "Light refluxed"], ["heavy", "Heavy refluxed"]], spec.reflux_liquid ?? "light", v => setS({ reflux_liquid: v === "light" ? null : v }), `fs-reflux-${b.id}`)] : []),
       P("P_kPa", "Column pressure"),
       selectField("Property method of the column", [["", "The flowsheet's"], ["NRTL", "NRTL"], ["UNIQUAC", "UNIQUAC"], ["WILSON", "Wilson"], ["MOD-UNIFAC-2", "Modified UNIFAC 2.0"], ["ideal", "Ideal solution"], ["PR", "Peng–Robinson"], ["SRK", "SRK"], ...MHV1_CHOICES],
-        equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid),
-      h("p", { class: "fa-in-hint" }, `Stages are counted from the top: 1 is the condenser, the last the reboiler. Empty pressure: the feed's; no pressure drop. Every stage's balances are solved together, and a stage that runs dry is warned. ${vll ? "Two liquids are looked for on every stage (activity models only); a decanter refluxes one liquid and sends the other out as the distillate." : "A stage where a second liquid would form is refused; choose \u201cLook for two liquids\u201d to allow two liquids (activity models)."} ${spec.method?.model ? "With its own method, each stream that enters or leaves the column keeps its flows, pressure and enthalpy, and its temperature is found again in the receiving method (the change is in the results)." : ""}`)),
+        equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid)),
       restartSection({ state, ui, set, inputsSection, b }));
   } else if (b.type === "column") {
     const comps = fs.components.map(c => [c, nameOf(c)]);
@@ -739,8 +729,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       segRow("Reflux", [["m", "× minimum"], ["R", "Ratio"]], R, m => setS(m === "m" ? { reflux_ratio: null, reflux_over_minimum: spec.reflux_over_minimum ?? 1.3 } : { reflux_over_minimum: null, reflux_ratio: spec.reflux_ratio ?? 2 }), `fs-rmode-${b.id}`),
       R === "m" ? plain("reflux_over_minimum", "Reflux over the minimum", "R / R_min", "1.3") : plain("reflux_ratio", "Reflux ratio", "L / D", "2"),
       segRow("Condenser", [["total", "Total"], ["partial", "Partial"]], spec.condenser ?? "total", v => setS({ condenser: v }), `fs-cond-${b.id}`),
-      P("P_kPa", "Column pressure"),
-      h("p", { class: "fa-in-hint" }, "Empty pressure: the feed's. The relative volatilities are taken at the feed's bubble point and held constant; the column refuses keys that form an azeotrope and a reflux below the minimum, and warns when the volatility changes along the column. The rigorous method solves every stage; switching to it takes the shortcut's stages, feed stage, reflux and distillate as a start.")));
+      P("P_kPa", "Column pressure")));
   } else if (b.type === "extraction") {
     // proposal 0015, M3, step 8: countercurrent equilibrium stages at one temperature
     secs.push(inputsSection("Extraction (countercurrent stages)",
@@ -748,7 +737,6 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         { id: `${b.id}-stages`, uid, unit: "1 to 100", placeholder: "5" }),
       segRow("Temperature", [["given", "Given"], ["adiabatic", "Adiabatic"]], spec.adiabatic ? "adiabatic" : "given", v => setS(v === "adiabatic" ? { adiabatic: true, T_K: null } : { adiabatic: null }), `fs-exad-${b.id}`),
       ...(spec.adiabatic ? [] : [T("T_K", "Stage temperature")]), P("P_kPa", "Outlet pressure"),
-      h("p", { class: "fa-in-hint" }, "The feed enters stage 1 and the solvent the last stage; the extract leaves stage 1 and the raffinate the last. Given: every stage at that temperature (empty: the feed's), the duty keeps them there. Adiabatic: one temperature for all stages, found so that the outlets carry the inlets' enthalpy (duty zero). Pressure empty: the feed's. The block refuses a temperature at which its liquids boil at that pressure, and condenses a little vapour in a feed (with a warning)."),
       h("p", { class: "fa-in-hint" }, done?.state?.sets
         ? `Liquid method: ${done.state.model} with the sets ${[...new Set(Object.values(done.state.sets))].join(", ")}.`
         : "Liquid method: the flowsheet's activity model; for a ternary with sets fitted jointly to its tie lines, those sets.")));
@@ -1062,8 +1050,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       h("p", { class: "fa-in-hint" }, connected.length ? `In: ${connected.join(", ")}.` : "No stream comes in yet."),
       open.length ? h("button", { type: "button", class: "fa-mini", "data-fk": `fs-feed-${b.id}`, on: { click: () => {
         const r = addFeedTo(fs, open[0]); f.sel = { kind: "stream", id: r.stream }; put(r.fs);
-      } } }, icon("feed", 14), "Add a feed to this inlet") : null,
-      h("p", { class: "fa-in-hint" }, "To connect: drag from an outlet dot (●, where a stream leaves a block) to an inlet ring (○ on the left of a block). The rings that can take the stream light up while you drag. A recycle is the same: drag a later block's outlet back to an earlier block, usually a mixer.")));
+      } } }, icon("feed", 14), "Add a feed to this inlet") : null));
   }
   if (feed) { secs.push(streamActions); return secs; }
   secs.push(inputsSection("Block", h("div", { class: "fa-in-actions" }, back,
@@ -1188,7 +1175,6 @@ function columnSizingSection({ b, spec, setS, inputsSection, uid, done }) {
       field("tray_spacing_m", "Tray spacing", "m, 0.15 to 0.9", "0.6", v => v >= 0.15 && v <= 0.9),
       field("design_fraction", "Design fraction of flooding", "%", "80", v => v > 0 && v <= 100, 100),
       selectField("Trays", [["sieve", "Sieve"], ["valve", "Valve"], ["bubble-cap", "Bubble cap"]], z.tray ?? "sieve", v => putZ({ tray: v }), `${b.id}-csz-tray`, uid),
-      h("p", { class: "fa-in-hint" }, "Fair's flooding velocity on every tray (University of Trieste course slides); the diameter from the tray that needs the largest area, 10 % of it for the downcomer. Above the design fraction: a flooding warning; below 1/2 of flooding (sieve), 1/4 (valve) or 1/5 (bubble cap): a weeping warning. Holes, foaming and the downcomer share: the solve_column capability."),
     ] : []));
 }
 
@@ -1511,11 +1497,7 @@ function solverSection({ fs, set, uid, inputsSection }) {
   const sv = { method: "broyden", tolerance: 1e-8, maxIterations: 50, ...(fs.solver ?? {}) };
   const put = patch => set({ flowsheet: { ...fs, solver: { ...(fs.solver ?? {}), ...patch } } });
   return [inputsSection("Recycle solver",
-    h("p", { class: "fa-in-hint" }, "Recycles are solved by tearing them: the solver picks the fewest streams that break every loop (or the ones you mark as tear streams), guesses them (no flow at first), and calculates around the loop until they stop changing."),
     segRow("Method", [["broyden", "Broyden"], ["wegstein", "Wegstein"], ["direct", "Direct substitution"]], sv.method, m => put({ method: m }), "fs-solver-method"),
-    h("p", { class: "fa-in-hint" }, sv.method === "broyden" ? "Broyden: a quasi-Newton method that learns how the recycles act on each other. The fastest and most reliable on the flowsheet test suite."
-      : sv.method === "wegstein" ? "Wegstein: two plain steps, then each flow is extrapolated from its last two values (bounded). Fast on simple loops; can oscillate when recycles interact."
-      : "Direct substitution: the next guess is the last result. Slowest, but it never overshoots."),
     numberField("Tolerance", String(sv.tolerance), t => { const v = num(t); if (!(v > 0 && v < 0.1)) return false; put({ tolerance: v }); },
       { id: "solver-tol", uid, unit: "relative", title: "Converged when every flow and temperature of the tear streams changes by less than this, relative" }),
     numberField("Maximum iterations", String(sv.maxIterations), t => { const v = num(t); if (!(Number.isInteger(v) && v >= 1 && v <= 1000)) return false; put({ maxIterations: v }); },
@@ -1525,14 +1507,10 @@ function solverSection({ fs, set, uid, inputsSection }) {
   inputsSection("Solve settings",
     segRow("Columns start from", [["previous", "Their last answer"], ["cold", "The beginning"]], fs.solver?.columnRestart ?? "previous",
       v => set({ flowsheet: setSolver(fs, { columnRestart: v }) }), "fs-solver-restart"),
-    h("p", { class: "fa-in-hint" }, (fs.solver?.columnRestart ?? "previous") === "previous"
-      ? "Their last answer (the default): in the next pass of a recycle and the next step of a design specification, each rigorous column starts from its own last profile, which is much faster; where it does not converge from there, it starts again from the beginning by itself."
-      : "The beginning: each rigorous column starts from its own first estimate every time it is calculated. Slower; use it to check that an answer does not depend on where the column started. A column's form also has a button to do this once."),
     numberField("Time limit", fs.solver?.timeLimit_s == null ? "" : String(fs.solver.timeLimit_s), t => {
       const v = num(t); if (v === undefined || (v != null && !(v > 0))) return false;
       set({ flowsheet: setSolver(fs, { timeLimit_s: v }) });
-    }, { id: "solver-time", uid, unit: "s; empty: none", placeholder: "none", title: "The solve stops once this time has passed, saying where it was and the best point of a design specification so far" }),
-    h("p", { class: "fa-in-hint" }, "The solve stops once the time limit has passed, saying where it was and, in a design specification, the best value so far, which you can take as the start of the next solve."))];
+    }, { id: "solver-time", uid, unit: "s; empty: none", placeholder: "none", title: "The solve stops once this time has passed, saying where it was and the best point of a design specification so far" }))];
 }
 
 /** A Name field for a stream or a block: a label shown instead of its id, which stays. */

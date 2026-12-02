@@ -94,6 +94,13 @@ components, the method (`thermo`), the blocks with positions, the streams and th
   for the flowsheet's model (`calculatedFlowsheet` in [`src/ui/app-logic.js`](../../src/ui/app-logic.js)). Sets the
   document names itself win. Changing the choice calculates the flowsheet again; its results name the choice.
 
+### Drawing the flowsheet in the workbench
+
+To connect two blocks, drag from an outlet dot (a filled dot, where a stream leaves a block) to an inlet ring (a ring on
+the left of a block); the rings that can take the stream light up while you drag. A recycle is the same: drag a later
+block's outlet back to an earlier block, usually a mixer. A block's form lists the streams that come in, and **Add a
+feed to this inlet** places a feed on an open inlet. (Moved from the block form, decision 2026-12-02-02.)
+
 ## Flowsheet solver (layer 5)
 
 [`src/flowsheet/flowsheet.js`](../../src/flowsheet/flowsheet.js) (proposal 0006, step 3). It is
