@@ -10,11 +10,18 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Three agent tools, for 0.6.4** (docs/decisions/2026-12-01-02-agent-tools-section.md): `chepta section` (a plant's
+  blocks as a small request, its inlets at the saved T-P or P-H state, `--verify` to 1e-8 + 1e-7), `fit_job.py` (a
+  pair's sets, hits and fit definitions; `--run` refits in a clone of HEAD, an experiment, not a data change), and the
+  run summary's commit read only from CHEPTA's own clone (Lab's report). Decided (the maintainer, 2026-12-02):
+  `fit_job.py` lists the working tree and runs in a clone of HEAD. Next: feeds by pressure and enthalpy (and entropy), as
+  in DWSIM and OMChemSim, replace the P-H boundary's feed and heater. Open: `section` as an MCP tool (recommended:
+  after Lab's M7 and M8).
 - **A first guess of an exchanger's duty from its minimum approach, for 0.6.4**
   (docs/decisions/2026-12-01-01-hx-duty-predictor.md): built. In counterflow with no pressure drop, the duty is guessed by
   the two-stream composite-curve construction and kept only when the full-zone profile meets the approach within
-  1e-4 ΔT. Otherwise the search of 0.6.3 runs unchanged. `solver.exchangerPredictor: false` turns it off, and
-  `sizing.approach.predictor` says which path gave the duty. On Lab's warm methanol plant, HE5 went from 68.8 s to
+  1e-4 ΔT. Otherwise the search of 0.6.3 runs unchanged. `solver.exchangerPredictor: false` turns it off (to be removed: the maintainer, 2026-12-02, "no switching
+  solvers there in the simulator"; the search stays as the automatic fallback), and `sizing.approach.predictor` says which path gave the duty. On Lab's warm methanol plant, HE5 went from 68.8 s to
   6.7 s and the solve from 218 s to 151 s, with the same answer (HE5's duty within 0.007 kW of 93,681 kW). On by
   default (the maintainer, 2026-12-02). The open source for the pinch construction is a Wikipedia revision. The NRCan guide could
   not be opened.
