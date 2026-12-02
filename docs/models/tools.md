@@ -91,6 +91,10 @@ node bin/chepta.mjs summary saved-result.json [--input request.json]   # the sum
 - `chepta summary RESULT.json` makes the same summary from a saved result (exit code 0 when the summary is made).
   `--input FILE` names the input file in it. The engine's commit is known only when the run itself was made from a
   clone, so a summary of a saved result has `commit: null`.
+- The commit is read with git in CHEPTA's own folder (`bin/..`), never in the caller's, and only when that folder is
+  itself the top of a git clone of CHEPTA (its `package.json` names `chepta`). A CHEPTA copied or vendored inside
+  another project's clone, or installed from npm, gives `commit: null` and `local_changes: null`, not that project's
+  commit (reported by CHEPTA-Lab, fixed in 0.6.4; `test/cli-section.test.js`).
 - The summary changes no result: it only reads one (`src/api/summary.js`, `summarizeResult(result, options)`).
 
 What the summary holds (`chepta_summary: 1`):
@@ -113,6 +117,54 @@ What the summary holds (`chepta_summary: 1`):
 A value the result does not hold stays missing (`null`, or the key is absent), never 0. The keys keep the engine's
 units (`T_K`, `duty_kW`, `flow_kmol_h`). No warning is dropped or shortened: `test/cli-summary.test.js` checks that
 every warning of the full result is in the summary, verbatim or in the de-duplicated list.
+
+### A section of a plant (`chepta section`)
+
+The way to make a small, reproducible case from a plant: a unit that fails, is slow or looks wrong inside a large
+flowsheet is cut out with its inlets at the plant's converged state, and the small request is run, shared and fixed on
+its own (decision [2026-12-01-02](../decisions/2026-12-01-02-agent-tools-section.md); `src/api/section.js`).
+
+```
+node bin/chepta.mjs request plant.request.json --summary --out plant.result.json      # the plant, solved once
+node bin/chepta.mjs section --request plant.request.json --result plant.result.json \
+     --block HE5 --block V2 [--state TP|PH] [--verify] [--out section.request.json]
+node bin/chepta.mjs request section.request.json --summary                             # the section alone
+```
+
+- `--request` is the plant's `solve_flowsheet` request (with `input.flowsheet` or `input.project`) or a project file;
+  `--result` is the **full** result that this very request produced: its input hash (`reproduction.input_hash`,
+  `src/api/hash.js`) must match the request's, and its outcome must be `ok`. Any change to the request changes the
+  hash: re-run the plant first.
+- `--block ID` (repeated) names the blocks to keep. Streams between them are kept as they are.
+- **A stream cut on its way in** becomes a boundary feed (`BoundaryFeed1`, ...) at that stream's state in the result:
+  with `--state TP` (default) its component flows, `T_K` and `P_kPa`; with `--state PH` its flows, `P_kPa` and `H_kW`,
+  made as a feed at the saved T-P followed by a heater (`BoundaryHeater1`, ...) at the saved pressure whose duty brings
+  it to the saved enthalpy (a feed block takes T, P or VF, not an enthalpy). P-H is the safer choice for a stream at
+  or near saturation, where T and P do not fix the vapour fraction. The duty is the saved enthalpy less the feed's,
+  both by the flowsheet's property method, so a block with its own method sees the plant's enthalpy at its inlet.
+- **A stream cut on its way out** ends in a boundary product (`BoundaryProduct1`, ...). Every cut stream keeps its id.
+- **Energy streams**: one from a block outside into a chosen block becomes an energy feed of the duty it carried; an
+  energy feed into a chosen block (an external duty) is kept; heat from a chosen block to a block outside is dropped,
+  and that block still reports its own duty.
+- **Tear flags** (and their guesses) stay only on a stream that still closes a cycle of the section; a cut stream and
+  a stream left without a cycle lose theirs. A recycle loop inside the section is solved again, from its own tear.
+- **Refused**, with what to do instead: design specifications and sensitivity tables (they couple a varied block to a
+  target that may lie outside the section). Make a variant of the plant with each varied value fixed at its converged
+  value, solve it, and cut the section from that.
+- `--boundaries FILE` instead of `--result`: cited inlet states, for a section of a plant that was not solved, or to
+  start from a paper's stream table:
+  `{ "material": { "<stream>": { "source": "paper, page, table", "spec": { "flow_kmol_h": {...}, "T_K": ..., "P_kPa": ... } } }, "energy": { "<energy stream>": { "source": "...", "duty_kW": ... } } }`.
+  A spec with `H_kW` (and `P_kPa`, and a starting `T_K`) is made as a P-H boundary. Every entry needs its source.
+- `--verify` (with `--result`) runs the section (with `--time-ms`) and compares every stream of the section that the
+  plant has, `T_K`, `P_kPa`, `H_kW`, `VF`, each component flow and the phases (number, type, fraction, composition),
+  and the duties of the chosen blocks and kept energy streams, each to **1e-8 absolute + 1e-7 relative**. It says
+  "verified" on standard error and exits 0; a difference is listed with its path and exits **2**; a replay that does
+  not succeed exits with its outcome's code. A difference means the boundary state does not reproduce the plant (try
+  `--state PH`) or the section's loop converged to another point within its tolerance.
+- The section's request is printed on standard output, or written to `--out FILE`; a line on standard error lists the
+  cuts. Exit codes: 0 done; 2 the section cannot be made (with the reason) or the replay differs; 1 the arguments.
+  In code: `buildSection(request, { blocks, result | boundaries, state })` and `compareSection(original, replay,
+  { request, blocks })` (`src/api/section.js`). Tests: `test/cli-section.test.js`.
 
 ## The MCP server
 
