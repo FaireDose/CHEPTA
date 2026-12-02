@@ -13,14 +13,23 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 - **A feed given by P and enthalpy or P and entropy, section without its heater, no solver switches, for 0.6.4**
   (docs/decisions/2026-12-02-01-feed-ph-ps.md): built: a feed takes `P_kPa` with `H_kW`/`h_J_mol` or
   `S_kW_K`/`s_J_molK` (the five pairs of DWSIM's Material Stream and OMChemSim), project format 13, the workbench form,
-  and `chepta section --state PH` as such a feed. Pending: removing `solver.exchangerPredictor` once PR #278 is
-  merged (nothing to remove before; the decision file says what to keep and what changes). To decide: nothing; to
+  and `chepta section --state PH` as such a feed; `solver.exchangerPredictor` removed. To decide: nothing; to
   check: the two simulators' pages, the key names (total `H_kW`, `S_kW_K`; molar `h_J_mol`, `s_J_molK`).
 - **Three agent tools, for 0.6.4** (docs/decisions/2026-12-01-02-agent-tools-section.md): `chepta section` (a plant's
   blocks as a small request, its inlets at the saved T-P or P-H state, `--verify` to 1e-8 + 1e-7), `fit_job.py` (a
   pair's sets, hits and fit definitions; `--run` refits in a clone of HEAD, an experiment, not a data change), and the
-  run summary's commit read only from CHEPTA's own clone (Lab's report). To decide (the P-H boundary is a feed given by P and H since 2026-12-02-01, no heater): `section` as an MCP tool (recommended: after Lab's M7 and M8); `fit_job.py` listing
-  the working tree and running in a clone of HEAD (recommended: keep).
+  run summary's commit read only from CHEPTA's own clone (Lab's report). Decided (the maintainer, 2026-12-02):
+  `fit_job.py` lists the working tree and runs in a clone of HEAD. Built (2026-12-02-01): feeds by pressure and enthalpy (and entropy), as
+  in DWSIM and OMChemSim, replace the P-H boundary's feed and heater. Open: `section` as an MCP tool (recommended:
+  after Lab's M7 and M8).
+- **A first guess of an exchanger's duty from its minimum approach, for 0.6.4**
+  (docs/decisions/2026-12-01-01-hx-duty-predictor.md): built. In counterflow with no pressure drop, the duty is guessed by
+  the two-stream composite-curve construction and kept only when the full-zone profile meets the approach within
+  1e-4 ΔT. Otherwise the search of 0.6.3 runs unchanged. The user switch `solver.exchangerPredictor` was removed (the maintainer, 2026-12-02, "no switching solvers there in the
+  simulator"; the search stays as the automatic fallback; the internal option `predictor: false` of `exchangerApproach` is for the tests), and `sizing.approach.predictor` says which path gave the duty. On Lab's warm methanol plant, HE5 went from 68.8 s to
+  6.7 s and the solve from 218 s to 151 s, with the same answer (HE5's duty within 0.007 kW of 93,681 kW). On by
+  default (the maintainer, 2026-12-02). The open source for the pinch construction is a Wikipedia revision. The NRCan guide could
+  not be opened.
 - **A short run summary from the command line** (docs/decisions/2026-11-27-02-cli-run-summary.md): built:
   `chepta request FILE --summary [--out FULL.json]` writes the full result unchanged to a file and prints a short
   summary; `chepta summary RESULT.json` summarises a saved one. Lab's 379,266-byte result gives a 17,222-byte summary

@@ -134,6 +134,15 @@ sequential modular:
    varied value, the bracket and the best point so far (`error.details.best`, to give as `vary.guess`), and where the
    time went. No partial answer is returned. A request's own `limits.time_ms`, which ends the worker from outside,
    reports the same design-specification progress in its `OUT_OF_TIME` message (CHEPTA-Lab's request 18).
+8. **The exchangers' duty predictor** (decision 2026-12-01-01; always on, with no user switch: decision 2026-12-02-01) lets
+   a heat exchanger given by its minimum approach (`dTmin_K`), in counterflow with no pressure drop on either side,
+   guess its duty first, as the two-stream form of the composite-curve (pinch) construction: the smallest over T in
+   [T_cold,in, T_hot,in − ΔT] of H_hot,in − H_hot(T + ΔT) + H_cold(T) − H_cold,in, from the two inlets' T-P states.
+   The guess is kept only when the full-zone profile at that duty gives the approach within 1e-4 ΔT; otherwise the
+   duty search of 0.6.3 runs unchanged (the automatic fallback). The block's
+   `sizing.approach.predictor` says which path gave the answer: `"accepted"`, `"rejected"` (the search),
+   `"off"` or `"not-applicable"`. The guess's samples record no range warnings; a kept result carries those of its own
+   full-zone profile.
 
 ## Design specifications (proposal 0022)
 

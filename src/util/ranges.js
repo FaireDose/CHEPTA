@@ -110,6 +110,22 @@ export function quietly(fn) {
   try { return fn(); } finally { collectors.push(...saved); }
 }
 
+/**
+ * Record notes gathered earlier (by collectExtrapolations inside `quietly`) in the collectors now in force, as if they
+ * had been noted here: a calculation that is tried aside and kept only when it passes (the exchanger's duty predictor,
+ * src/units/heat-exchange.js) notes nothing when it is dropped, and exactly its own notes when it is kept.
+ */
+export function noteAgain(notes) {
+  for (const n of notes ?? []) {
+    const { message, ...note } = n;
+    for (const c of collectors) {
+      const key = `${note.component}|${note.property}|${note.side}`;
+      const had = c.get(key);
+      if (!had || note.distance > had.distance) c.set(key, note);
+    }
+  }
+}
+
 const withMessage = n => ({ ...n, message: extrapolationMessage({ ...n, lo: n.range[0], hi: n.range[1], value: n.at }) });
 
 /**
