@@ -81,6 +81,9 @@ No engine file of the stage solver (engine.js), no exchanger and no flash code w
 
 ## Times (this cloud machine, `node bin/chepta.mjs request FILE --summary --time-ms 3500000`, one run at a time)
 
+Measured before `main`'s exchanger duty predictor (#278) was merged into this branch: "main" is b6598a5. #278 makes HE5
+faster, so the plant's time on today's `main` is lower; the columns alone do not use it.
+
 | Lab's request | main b6598a5 | this branch | result |
 |---|---:|---:|---|
 | col-mhv1-BF0.48672 (bottoms/feed 0.48672) | 693 s | 20 s | ok, bottoms 4,581.009 kmol/h |
@@ -113,7 +116,7 @@ refusal of a ratio of 1.2; a ratio of the reflux to the feed unchanged; a time-o
 closest column (the engine with a time limit that passes after the second column); a worker time-out with the column's
 progress; Lab's col-mhv1-B4581, -BF0.48672, -BF0.485 and -BF0.488. Slow, with `CHEPTA_SLOW_TESTS=1`, all passing on
 this branch: Lab's recoveries 0.96115 (177 s), 0.965 (100 s) and 0.955 (63 s; 72 s on 0.6.3), the ratios 1.5e-4
-(413 s), 5e-4 (238 s) and 5e-5 (80 s; 289 s on 0.6.3), and plant-vl-boilup (311 s). `npm test`: 1,924 tests, 1,911 pass, 0 fail, 12 skipped (the slow ones), 1 todo (a known one). No
+(413 s), 5e-4 (238 s) and 5e-5 (80 s; 289 s on 0.6.3), and plant-vl-boilup (311 s). `npm test`, with `main` merged (dd72384, #277 and #278): 1,951 tests, 1,938 pass, 0 fail, 12 skipped (the slow ones), 1 todo (a known one). No
 existing test or validation data was changed; one existing test (EA-13, its stand-in solver) led to removing an attempt
 that did not help (see the times).
 
