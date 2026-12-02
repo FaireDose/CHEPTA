@@ -39,6 +39,9 @@
  *     sends the iteration back to the last accepted pass with a shorter step; Broyden rejects a pass ten times worse
  *     than the last accepted one, and replaces its approximation by a finite-difference Jacobian when the change
  *     stalls. A loop that converges without them takes the same steps as before; what they did is in loops[].safeguards.
+ *     An accelerated step that would make a component flow negative is shortened toward g(x) until every such flow
+ *     keeps at least 1 % of its value in g(x) (the fraction-to-the-boundary rule; decision 2026-12-02-03), and the
+ *     loop's safeguards record it; the temperature and pressure of a tear are never extrapolated.
  *  4. A loop that does not converge throws NO_CONVERGENCE naming the loop, the tear streams,
  *     the remaining change and what usually helps; no numbers are returned.
  *  5. Energy streams (proposal 0013, section 6): an energy feed (no `from`, a given duty_kW) or the heat one block
@@ -617,7 +620,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
     const safeguards = [];   // what the safeguards below did: { iteration, action, reason }
     const stop = (why, extra = {}, sp = strictPass(seq)) => fail("NO_CONVERGENCE",
       `The loop through ${seq.join(", ")} did not converge${why}.${sp.text} What usually helps: a purge or a smaller recycle fraction (a recycle with no way out keeps growing), a guess for the tear stream${tears.length > 1 ? "s" : ""} (${tears.map(e => e.id).join(", ")}) close to the answer, another tear stream, another convergence method, or more iterations.`,
-      { loop: comp, tears: tears.map(e => e.id), history, ...(safeguards.length ? { safeguards } : {}), ...sp.details, ...extra });
+      { loop: comp, tears: tears.map(e => e.id), history, ...(safeguards.length ? { safeguards } : {}), ...(negligible.passes ? { negligibleNegative: { ...negligible } } : {}), ...sp.details, ...extra });
     const sizes = x.map(v => v.length);   // material tears: n flows each; energy tears: one duty
     const isFlow = tears.flatMap((e, k) => new Array(sizes[k]).fill(!e.energy));
     const unflat = f => { let at = 0; return sizes.map(n => { const part = f.slice(at, at + n); at += n; return part; }); };
@@ -687,12 +690,34 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
      *     `loops[].warnings`) that the products and purges, as specified, do not take what the loop receives (the
      *     maintainer, 2026-11-18); a refusal (a block that fails, too many iterations) names the components whose net
      *     change was nearly steady for REFUSE_PASSES accepted passes; no simulator read documents this, and it changes
-     *     no number.
+     *     no number;
+     *  6. the step to the boundary (decision 2026-12-02-03; CHEPTA-Lab's methanol plant on PR + MHV1, where a Broyden
+     *     step at iteration 3 put five of the six flows of a tear stream below zero, down to -615 kmol/h of CO2, and they
+     *     were set to zero without a word): an accelerated guess v (Broyden's, Wegstein's, or a shortened retry of rule 2)
+     *     in which a component flow would be negative is moved back toward the pass's result g, which the blocks computed
+     *     and which is never negative, as w = g + f (v - g), with one factor f for all the tear variables, so that the
+     *     step keeps its direction: f is the largest value at most 1 that keeps every such flow at least (1 - TAU) of its
+     *     g, f_i = TAU g_i / (g_i - v_i), the fraction-to-the-boundary rule of interior-point methods (IPOPT's option
+     *     tau_min, default 0.99, coin-or.github.io/Ipopt/OPTIONS.html, read 2026-12-02; DWSIM's simultaneous adjust
+     *     shortens its Newton step the same way, by ten until |step_i| <= x_i, DWSIM.FlowsheetSolver/FlowsheetSolver.vb,
+     *     commit 1abf72d). A flow that g gives as zero takes zero (g's own value; no positive f keeps it non-negative)
+     *     and does not shorten the step of the others; nor does a negative flow smaller than NEGLIGIBLE times the
+     *     tolerance of its tear's total flow (a trace: CHEPTA-Lab's ethyl acetate plant puts 1e-13 kmol/h of acetic
+     *     acid in a tear and Broyden's step takes it to -1e-9, which would shorten every step to 1e-6 of its length and
+     *     lose the acceleration): it takes zero, a change of the guess far below what the convergence test sees, and
+     *     the loop counts these in `negligibleNegative` (passes, largest). Each bounded step is listed in `safeguards` (action "bounded",
+     *     the factor, the flows that would have been negative). Only the path changes: the loop is still converged on
+     *     the change of an unmodified pass and the flowsheet's balance is checked as before. The temperature and
+     *     pressure of a tear are not iterated variables (the tear takes those of the pass's result) and an energy
+     *     tear's duty may be negative, so only component flows are bounded.
      * Every action is listed in the loop's `safeguards`. The numbers are this project's choices, set on a hard
      * two-tear test loop (test/flowsheet-safeguards.test.js), not a published standard.
      */
     const REJECT = 10, STALL = 8, MAX_RETRIES = 4, SHRINK = 4, FD_STEP = 1e-7, LIMIT_RESTART = 1e-3;
     const NET_SHARE = 1e-5, ACC_PASSES = 30, STEADY = 0.95, REFUSE_PASSES = 10;   // rule 5, and the refusal's naming of what accumulates
+    const TAU = 0.99;         // rule 6: a bounded flow keeps at least 1 - TAU of its value in g (IPOPT's tau_min default)
+    const NEGLIGIBLE = 0.1;   // rule 6: a negative flow below this times the tolerance of its tear's flow is a trace
+    const negligible = { passes: 0, largest_kmol_h: 0 };   // rule 6's traces set to zero
     let good = null;          // the last accepted pass: { x, g, after, err, pt }
     let limit = Infinity;     // the largest extrapolation beyond g, relative to the tears' size
     let retries = 0;          // consecutive failed or rejected trials since the last accepted pass
@@ -705,11 +730,37 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       const gf = ok.g.flat(), sz = sizeOf(ok.x, ok.g);
       return Math.max(0, ...xf.map((v, i) => Math.abs(v - gf[i]) / sz[i]));
     };
-    /** A guess limited to `lim` beyond the accepted pass's result (scaled along its direction), flows non-negative. */
-    const limited = (xf, ok, lim) => {
+    /** Rule 6: the guess xf (flat) moved back toward gf, the flat result of the pass it extrapolates from, so that no
+     *  component flow is negative; recorded in `safeguards` when it acts. */
+    const tearVar = tears.flatMap((e, k) => new Array(sizes[k]).fill(0).map((_, i) => ({ tear: e.id, component: e.energy ? null : sys.ids[i] })));
+    const toBoundary = (xf, gf, how) => {
+      const neg = [], trace = new Set();
+      const sz = sizeOf(unflat(gf), unflat(gf));
+      let f = 1;
+      xf.forEach((v, i) => {
+        if (!isFlow[i] || !(v < 0)) return;
+        if (-v <= NEGLIGIBLE * opt.tolerance * sz[i]) { trace.add(i); return; }
+        neg.push(i);
+        if (gf[i] > 0) f = Math.min(f, TAU * gf[i] / (gf[i] - v));
+      });
+      if (trace.size) {
+        negligible.passes++;
+        for (const i of trace) negligible.largest_kmol_h = Math.max(negligible.largest_kmol_h, -xf[i]);
+      }
+      if (!neg.length) return trace.size ? xf.map((v, i) => (trace.has(i) ? 0 : v)) : xf;
+      const out = xf.map((v, i) => (trace.has(i) || (isFlow[i] && !(gf[i] > 0) && v < 0) ? 0 : gf[i] + f * (v - gf[i])));
+      const worst = neg.slice().sort((a, b) => xf[a] - xf[b]).slice(0, 5);
+      safeguards.push({ iteration: it + 1, action: "bounded", fraction: f,
+        reason: `the ${how} step would make ${neg.length} component flow${neg.length > 1 ? "s" : ""} negative (${worst.map(i => `${tearVar[i].component} in ${tearVar[i].tear}: ${+xf[i].toPrecision(3)} kmol/h, the pass gave ${+gf[i].toPrecision(3)}`).join("; ")}${neg.length > worst.length ? "; ..." : ""}); the step beyond the pass's result was shortened to ${+f.toPrecision(3)} of its length`,
+        negative: neg.map(i => ({ tear: tearVar[i].tear, component: tearVar[i].component, step_kmol_h: xf[i], pass_kmol_h: gf[i], bounded_kmol_h: out[i] })) });
+      return out;
+    };
+    /** A guess limited to `lim` beyond the accepted pass's result (scaled along its direction), flows non-negative
+     *  (rule 6). */
+    const limited = (xf, ok, lim, how) => {
       const gf = ok.g.flat(), m = beyond(xf, ok);
       const f = m > lim ? lim / m : 1;
-      return xf.map((v, i) => { const w = gf[i] + f * (v - gf[i]); return isFlow[i] ? Math.max(0, w) : w; });
+      return toBoundary(xf.map((v, i) => gf[i] + f * (v - gf[i])), gf, how);
     };
     /** Set the tear streams to the guess xs (per tear); `base` the streams whose T and P the material tears take. */
     const setTears = (xs, base, isG) => {
@@ -739,7 +790,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       const m = beyond(tried, good);
       limit = retries >= MAX_RETRIES || !(m > 0) ? 0 : Math.min(limit, m / SHRINK);
       safeguards.push({ iteration: it + 1, action: limit === 0 ? `${action}; direct substitution` : action, reason, limit });
-      const next = limited(candidate, good, limit);
+      const next = limited(candidate, good, limit, `${opt.method} retry`);
       x = setTears(unflat(next), good.after, limit === 0);
     };
     /** The Jacobian of F = g(x) - x at the accepted point x (tear streams `base`), by forward differences, one pass per
@@ -895,7 +946,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
         }
         let next = broydenFrom(bPrev);
         if (!next) { H = null; bPrev = null; next = g.flat(); }
-        const xs = limit === Infinity ? next.map((v, i) => (isFlow[i] ? Math.max(0, v) : v)) : limited(next, good, limit);
+        const xs = limit === Infinity ? toBoundary(next, g.flat(), "Broyden") : limited(next, good, limit, "Broyden");
         xPrev = x; gPrev = g;
         x = setTears(unflat(xs), after, xs.every((v, i) => v === good.g.flat()[i]));
         continue;
@@ -913,6 +964,8 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
           return q * x[k][i] + (1 - q) * gi;
         }));
       }
+      // rule 6 for Wegstein: its per-flow extrapolation (q < 0) can make a flow negative too
+      if (xNew !== g) xNew = unflat(toBoundary(xNew.flat(), g.flat(), "Wegstein"));
       xPrev = x; gPrev = g;
       x = setTears(xNew, after, xNew === g);
     }
@@ -930,7 +983,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       throw fail("BAD_INPUT", `${blocks.get(id).unit.label} ${id}: in the converged loop through ${seq.join(", ")} its outlets asked take ${+asked.toPrecision(6)} ${st.by}, more than its inlet's ${+st.inlet.toPrecision(6)} ${st.by}; lower the asked flow or give fractions.`,
         { block: id, asked, available: st.inlet, unit: st.by, loop: comp });
     }
-    loops.push({ blocks: seq, tears: tears.map(e => e.id), iterations: it, residual: err, tolerance: opt.tolerance, ...(safeguards.length ? { safeguards } : {}), ...(warnings.length ? { warnings } : {}) });
+    loops.push({ blocks: seq, tears: tears.map(e => e.id), iterations: it, residual: err, tolerance: opt.tolerance, ...(safeguards.length ? { safeguards } : {}), ...(negligible.passes ? { negligibleNegative: { ...negligible } } : {}), ...(warnings.length ? { warnings } : {}) });
   }
 
   // overall balances: feeds in, products out
