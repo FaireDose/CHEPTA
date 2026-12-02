@@ -36,3 +36,15 @@ Tools that went into CHEPTA instead, and that Lab uses from CHEPTA once released
 M7 and M8 (PR + MHV1 flashes), M9 (column specs that time out; a bottoms/feed ratio is solved as a flow),
 plant-vl-boilup, ethylene glycol (triethylene glycol, ethylene oxide + water), and the butyl acetate watch list. Each
 item's state goes into the 0.6.4 notes.
+
+## 4. Design specifications: a test campaign (the maintainer, 2026-12-02)
+
+The maintainer wants the design specifications tested a lot by an agent. Proposed for Lab's next phase: on each of
+Lab's closed plants, and on a few textbook cases, set design specs of every kind the engine allows:
+- a feed flow, a splitter fraction, a heater duty or temperature, and a column's numbers;
+- targets on purity, flow, temperature and ratio;
+- one spec, and two or three together;
+- reachable, unreachable and badly bounded targets.
+Record for each: met or refused, the message, the number of solves, the time, and whether a fixed-input re-run gives
+the same plant. Report the cases where the answer or the message is wrong or unclear. Use the workbench's Design
+specs page for some of them, to test the interface too.
