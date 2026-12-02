@@ -91,14 +91,30 @@ test("a hard two-tear loop converges at the default tolerance where Broyden's st
 });
 
 test("a block that fails on an accelerated guess stops the loop at once, named, with what to check", () => {
-  // the maintainer, 2026-11-18: early messages, and a loop that does not converge points to the specifications
-  assert.throws(() => solveFlowsheet(sys, hardLoop({ k: 8, guess: 0.3, min: 1e-3 })), e => {
+  // the maintainer, 2026-11-18: early messages, and a loop that does not converge points to the specifications.
+  // The loop input changed on 2026-12-02 (decision 2026-12-02-03): the old one ({ k: 8, guess: 0.3, min: 1e-3 }) failed
+  // only because Broyden's negative flows were set to zero without a record; with the bounded step it converges (the
+  // next test). Here the separators need 5 % of each component, and the accelerated guess falls below that.
+  assert.throws(() => solveFlowsheet(sys, hardLoop({ k: 20, guess: 1, min: 0.05 })), e => {
     assert.equal(e.code, "NO_CONVERGENCE");
     assert.match(e.message, /at iteration 4, Sharp separator [AB]: needs every component/);
     assert.match(e.message, /on an accelerated guess, broyden, [0-9.]+ % of the tear flows beyond the last pass's result/);
     assert.match(e.message, /Check the specifications and the start values/);
     return true;
   });
+});
+
+test("the loop that failed on a silently clipped guess now converges, its bounded steps recorded", () => {
+  // decision 2026-12-02-03: before, Broyden's guess at iteration 4 had flows below zero set to zero without a record,
+  // and a separator refused the inlet that lacked a component; the bounded step keeps every flow at least 1 % of the
+  // pass's result, and says so
+  const r = solveFlowsheet(sys, hardLoop({ k: 8, guess: 0.3, min: 1e-3 }));
+  const loop = r.loops[0];
+  assert.ok(loop.residual < 1e-8, `residual ${loop.residual}`);
+  const bounded = loop.safeguards.filter(s => s.action === "bounded");
+  assert.ok(bounded.length > 0, JSON.stringify(loop.safeguards));
+  for (const s of bounded) for (const n of s.negative) assert.ok(n.step_kmol_h < 0 && n.bounded_kmol_h >= 0, JSON.stringify(n));
+  for (const d of Object.values(r.balance.material_kmol_h)) assert.ok(Math.abs(d) < 1e-6 * 100, `balance ${d}`);
 });
 
 test("fail loudly: a block that fails on the direct-substitution step itself still stops the loop with its error", () => {
