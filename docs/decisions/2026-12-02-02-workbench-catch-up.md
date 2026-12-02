@@ -2,13 +2,13 @@
 
 Branch `claude/workbench-catch-up`, for release 0.6.4. Asked by the maintainer (2026-12-02, through the coordinator):
 the workbench (`src/ui/`) is behind the engine; catch it up, "easy for users but powerful", with no solver switches
-for users. Only `src/ui/`, its test and the documentation change; no engine number changes.
+for users. Only `src/ui/`, its test and the documentation change; no engine number changes. Second round below: one engine key, `solver.coldColumns`.
 
 ## What was built
 
-1. **A Design specifications page** (CHEPTA-Lab's request 15; the maintainer: "like in Aspen or HYSYS, a master tab
-   where you set fixed targets and the variables to vary"). A fourth Setup button, **Design specs (n)**, opens the page
-   in the Inputs panel (`src/ui/design-specs-view.js`, logic in `src/ui/design-specs-logic.js`). Each specification:
+1. **A Design specifications page** (CHEPTA-Lab's request 15; the maintainer: "a master tab where you set fixed
+   targets and the variables to vary"). A fourth Setup button, **Design specs (n)**, opens the page (first in the Inputs
+   panel; a main view since the second round, below) (`src/ui/design-specs-view.js`, logic in `src/ui/design-specs-logic.js`). Each specification:
    name; Vary (block, input, component or outlet/entry, lowest, highest, start); Until (stream or block, quantity,
    component, a value or a ratio to another quantity, the value to reach); tolerance. Only what the engine takes is
    offered (`VARIABLES` of `src/flowsheet/design-specs.js`, a column's numbers from `variableColumnKeys`, decision
@@ -18,8 +18,8 @@ for users. Only `src/ui/`, its test and the documentation change; no engine numb
    target at both bounds, `limit`, `undefined`, `discontinuous`, `no_effect`, `singular`, `stalled`) are put into plain
    words above the drawing, with what to do and the engine's message under it.
 2. **The column form**: **Restart from the beginning** (a button on every rigorous column, absorber and stripper):
-   solves again once with `solver.columnRestart: "cold"`. The engine allows this per run only, not per column, so every
-   column restarts, and the hint says so; the Results panel says the shown results were solved that way. The
+   solves again once with that column started cold (second round, item 3; first built with `solver.columnRestart:
+   "cold"` for every column). The
    **two-liquid stage model** (`two_liquid_stage`: Split, the default, or Smooth), shown with "Look for two liquids";
    one liquid removes it (the engine refuses it without `phases: "VLL"`). **Where a feed's second liquid goes**
    (`feed_second_liquid`: onto the stages, the default; to the top; to the bottom; decision 2026-11-17-01), with the
@@ -54,9 +54,39 @@ written, so a project that uses none of them is unchanged. PR #280 (format 13) d
   with a 0.25 s time limit (stopped, best point shown). No page errors, no sideways scroll. Screenshots (half size) in
   `docs/ui-review/2026-12-02-workbench-catch-up/`.
 
-## To decide (the maintainer)
+## Second round (the maintainer, 2026-12-02, through the coordinator; worker T)
 
-- Restart per column: the engine restarts every column of the run. Recommended: keep it so (one button, plain
-  words); a per-column restart needs an engine change, for a later release if Lab asks for it.
-- The design specifications' solve limits (`solver.designSpecIterations`) have no control. Recommended: leave them out
-  (the defaults are enough; "no solver switches").
+1. **Design specs, a main view.** The page left the Inputs panel: it is the flowsheet canvas's own tab, **Design
+   specs**, between the Table and the Data (`tabsOf` in `src/ui/canvas-tabs.js`), as roomy as the drawing; the Setup
+   group's Design specs button and a refusal's button open it. One card per specification: its id, name, status (Met,
+   Not met, Not solved, Check) and Remove; **Vary** and **Until** side by side (stacked on a phone); its answer. No
+   Aspen or HYSYS wording, no explanations: short labels, the manual (`docs/models/flowsheet.md`, Design
+   specifications) linked once. Every function of the first round is kept (vary within bounds, several specifications,
+   value or ratio, tolerance, the answers, the refusals in plain words, Use as start). In the classic layout of
+   `CHEPTA.app` (no tabs) the button shows the page in place of the drawing, with "Back to the drawing" in the Inputs
+   panel.
+2. **The new layout is the website's.** `site/index.html` opens it (`layout: "next"`); the old layout is no longer on
+   the website. `site/next.html` stays as a page that sends to `./`, so links to it keep working; the Pages workflow no
+   longer stamps it, the README's preview line is gone, the testers' checklist names the new addresses. No test checks
+   the site pages, so none was changed. `CHEPTA.app(el)` without `layout` (the chat artefacts, `use.md`) still opens the
+   classic layout: not changed here (open item below).
+3. **Restart per column.** The engine takes `solver.coldColumns`: a list of block ids started from their own start
+   every time in the run; every other column follows `solver.columnRestart` (unchanged; default "previous"). An id that
+   is not a block is refused (BAD_INPUT); `run.timing.coldColumns` says which were cold. A column's **Restart from the
+   beginning** sends that one column for one run, written nowhere in the project; the canvas says "C2 restarted from
+   the beginning; the other columns from their last answers", the Results panel's flowsheet summary "Restarted: C2".
+   An action, not a setting. Note: the engine keeps the last answers within one run (recycle passes, design-specification
+   solves), not from one workbench solve to the next; so a restart changes the path only where a column is calculated
+   more than once in the run. Tests: `test/column-cold-start.test.js` (two columns in one recycle: the named one cold,
+   the other from its last answer, the same streams as all cold; the request path; refusals) and the workbench's path
+   in `test/workbench-catch-up.test.js`.
+4. **Recorded:** no control for the design specifications' solve limits (`solver.designSpecIterations`): the
+   maintainer agreed. The restart is per column (item 3).
+
+## Open
+
+- For the next column work: solve small purity or ratio specifications on the logarithm of the impurity, so that the
+  steps approach 0 by factors (the maintainer's idea, after the 1.5e-4 bottoms-ratio case took 398 s).
+- Whether `CHEPTA.app(el)` without `layout` should open the new layout too (the chat artefacts).
+- The Method page still has "Columns start from: their last answer / the beginning" (`columnRestart`), a solver switch
+  from the first round; with the per-column restart it could go.
