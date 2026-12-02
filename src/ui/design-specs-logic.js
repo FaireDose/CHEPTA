@@ -351,9 +351,9 @@ export function setSolver(fs, patch) {
   return out;
 }
 
-/** The flowsheet of a run started with every column from its own start ("Restart from the beginning"): the same
- *  flowsheet with solver.columnRestart "cold" for this run only. */
-export const coldRun = fs => ({ ...fs, solver: { ...(fs.solver ?? {}), columnRestart: "cold" } });
+/** The flowsheet of a run with one column started from its own start (its "Restart from the beginning"): the same
+ *  flowsheet with that column in solver.coldColumns for this run only; the other columns keep their last answers. */
+export const coldRun = (fs, column) => ({ ...fs, solver: { ...(fs.solver ?? {}), coldColumns: [...new Set([...(fs.solver?.coldColumns ?? []), column])] } });
 
 /** The patch of a column's spec for its liquids on the stages: one liquid drops the two-liquid stage model with "VLL". */
 export const phasesPatch = (spec, phases) => (phases === "VLL" ? { phases: "VLL" } : { phases: null, two_liquid_stage: null });

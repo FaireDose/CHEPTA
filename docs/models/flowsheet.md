@@ -125,6 +125,9 @@ sequential modular:
    cold path, unchanged. `"cold"` starts every column from its own start every time (the path of 0.6.2). As Aspen
    Plus, which by default "use[s] any available previous results as an initial guess" (User Guide 10, ch. 5,
    "Reinitializing Calculations"). The last answers are kept for the run only, not in the project file.
+   `solver.coldColumns` (decision 2026-12-02-02) names the columns that start from their own start every time in that
+   run, the others following `columnRestart`: the workbench's **Restart from the beginning** of one column sends it for
+   one run. A name that is not a block of the flowsheet is refused.
 7. **Timing and a time limit** (proposal 0027, (b) and (c)). Every solve has its timing, in seconds: per block (the
    calculations and their time), per pass of each loop (its time and its slowest block) and per design-specification
    solve (the varied value, the passes, the time, the outcome); `result.timing` (not enumerable: not part of the
@@ -137,8 +140,9 @@ sequential modular:
    the beginning" (`columnRestart`; the default is not written into the project) and the **Time limit** in seconds
    (empty: none). When the limit passes, the drawing shows where the solve stopped (the block, the recycle and its pass,
    the design specification's solve and its value) and the best point so far, with **Use as start**. Each rigorous
-   column's form has **Restart from the beginning**: it solves the flowsheet again at once with `columnRestart: "cold"`
-   for that one run (the engine sets it for the whole run, so every column restarts), and the Results panel says so. A request's own `limits.time_ms`, which ends the worker from outside,
+   column's form has **Restart from the beginning**: it solves the flowsheet again at once with that column in
+   `coldColumns` for that one run; the other columns start from their last answers as before, and the Results panel
+   says which column was restarted. A request's own `limits.time_ms`, which ends the worker from outside,
    reports the same design-specification progress in its `OUT_OF_TIME` message (CHEPTA-Lab's request 18).
 8. **The exchangers' duty predictor** (decision 2026-12-01-01; always on, with no user switch: decision 2026-12-02-01) lets
    a heat exchanger given by its minimum approach (`dTmin_K`), in counterflow with no pressure drop on either side,

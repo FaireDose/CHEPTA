@@ -397,7 +397,17 @@ export function solveFlowsheet(sys, fs) {
   if (!COLUMN_RESTARTS.includes(restart)) throw fail("BAD_INPUT", `solver.columnRestart must be ${COLUMN_RESTARTS.map(v => `"${v}"`).join(" or ")} (got ${JSON.stringify(fs.solver.columnRestart)}).`);
   const limit = fs?.solver?.timeLimit_s;
   if (limit !== undefined && !(typeof limit === "number" && limit > 0 && Number.isFinite(limit))) throw fail("BAD_INPUT", `solver.timeLimit_s must be a positive number of seconds (got ${JSON.stringify(limit)}).`);
-  const ctx = newRunContext(restart, limit ?? null);
+  // solver.coldColumns (decision 2026-12-02-02): the columns named start from their own start every time in this run,
+  // as with "cold" but for them only; every other column follows solver.columnRestart. The workbench's Restart button
+  // of one column sends it for one run; it is not a setting of the project.
+  const cold = fs?.solver?.coldColumns;
+  if (cold !== undefined) {
+    if (!Array.isArray(cold) || !cold.every(id => typeof id === "string")) throw fail("BAD_INPUT", `solver.coldColumns must be a list of block ids (got ${JSON.stringify(cold)}).`);
+    const ids = new Set((fs.blocks ?? []).map(b => b.id));
+    const unknown = cold.filter(id => !ids.has(id));
+    if (unknown.length) throw fail("BAD_INPUT", `solver.coldColumns names ${unknown.join(", ")}, which ${unknown.length === 1 ? "is not a block" : "are not blocks"} of the flowsheet.`);
+  }
+  const ctx = newRunContext(restart, limit ?? null, cold ?? []);
   // design specifications (proposal 0022): an outer loop of whole solves around the sequential solver
   const ds = fs?.designSpecs;
   const withDs = ds != null && !(Array.isArray(ds) && ds.length === 0);
@@ -418,8 +428,8 @@ const secs = ms => +(ms / 1000).toFixed(3);
 
 /** What one run keeps between the solves of its design specifications: the blocks' last answers, the timing, and where
  *  the calculation is (for an OUT_OF_TIME). */
-function newRunContext(restart, limit_s) {
-  return { restart, limit_s, restarts: new Map(), t0: clockNow(), blocks: new Map(), loops: [], evaluations: null, where: null };
+function newRunContext(restart, limit_s, cold = []) {
+  return { restart, limit_s, cold: new Set(cold), restarts: new Map(), t0: clockNow(), blocks: new Map(), loops: [], evaluations: null, where: null };
 }
 
 /** The run's timing (proposal 0027, (b)), in seconds: not part of the answer (it differs from run to run). */
@@ -430,7 +440,7 @@ export function timingOf(ctx) {
     loops: ctx.loops.map(l => ({ blocks: l.blocks, tears: l.tears, passes: l.passes.map(p => ({ iteration: p.iteration, s: secs(p.ms),
       ...(p.slowest ? { slowest: { block: p.slowest, s: secs(p.slowestMs) } } : {}), ...(p.jacobian ? { jacobian_passes: p.jacobian } : {}) })) })),
     ...(ctx.evaluations ? { designSpecs: { evaluations: ctx.evaluations.map(({ ms, ...e }) => ({ ...e, s: secs(ms) })) } } : {}),
-    columnRestart: ctx.restart, ...(ctx.limit_s != null ? { timeLimit_s: ctx.limit_s } : {}),
+    columnRestart: ctx.restart, ...(ctx.cold?.size ? { coldColumns: [...ctx.cold] } : {}), ...(ctx.limit_s != null ? { timeLimit_s: ctx.limit_s } : {}),
   };
 }
 
@@ -492,6 +502,8 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   const outGraph = id => graph.filter(e => e.from === id);
   for (const e of energyEdges) if (!e.from) qvals.set(e.id, e.duty_kW);
 
+  // a block starts from its last answer in the run unless the run is "cold" or names it in solver.coldColumns
+  const warm = id => ctx.restart === "previous" && !ctx.cold?.has(id);
   /** Calculate one block from the streams known now, and store its outlet streams. */
   const calc = (id, iterating = false) => {
     const b = blocks.get(id);
@@ -514,9 +526,9 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
     try {
       // a block's own last answer in this run (proposal 0027, (a): the rigorous column's profile)
       const got = collectExtrapolations(() => runUnit(b.type, { sys, inlets, spec: b.qin ? withEnergy(b, qvals.get(b.qin.id)) : b.spec, outletCount, reactions, iterating,
-        restart: ctx.restart === "previous" ? ctx.restarts.get(id) ?? null : null }));
+        restart: warm(id) ? ctx.restarts.get(id) ?? null : null }));
       r = got.value; noted = got.extrapolations;
-      if (r.restart && ctx.restart === "previous") ctx.restarts.set(id, r.restart);
+      if (r.restart && warm(id)) ctx.restarts.set(id, r.restart);
       timed();
     } catch (e) {
       timed();

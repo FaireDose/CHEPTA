@@ -4,7 +4,7 @@
  * document, that the engine takes it, and the project file round trip.
  *  - the Design specifications page: what may be varied (the engine's own rules), add, edit, remove; the answer;
  *    the refusals and the time limit in plain words, with "Use as start";
- *  - the column form: "Restart from the beginning" (solver.columnRestart "cold" for one run), the two-liquid stage model
+ *  - the column form: "Restart from the beginning" (that column in solver.coldColumns for one run), the two-liquid stage model
  *    (two_liquid_stage), where a feed's second liquid goes (feed_second_liquid);
  *  - the solve settings: solver.columnRestart and solver.timeLimit_s.
  * Method (docs/METHOD_SELECTION.md): benzene + toluene with Peng-Robinson, as the Column workspace's own example
@@ -19,6 +19,7 @@ import { runFlowsheet, flowsheetDocStatus } from "../src/index.js";
 import { run } from "../src/api/dispatcher.js";
 import { emptyFlowsheet } from "../src/flowsheet/document.js";
 import { addBlock, addFeedTo, setSpec, streamsOf } from "../src/ui/flowsheet-logic.js";
+import { solution, restartColumn } from "../src/ui/flowsheet-view.js";
 import {
   varyChoices, varyBlocks, targetChoices, addDesignSpec, updateDesignSpec, setVaried, setTargetOf, setTargetQuantity, removeDesignSpec,
   specProblems, specResult, explainFailure, useAsStart, setSolver, coldRun, phasesPatch, feedSecondLiquidPatch, defaultBounds, nextSpecId,
@@ -170,15 +171,16 @@ test("the solve settings: columns start from their last answer (default, not wri
   assert.equal(r.run.timing.timeLimit_s, 30);
 });
 
-test("Restart from the beginning: one run with every column from its own start, the same answer", () => {
+test("Restart from the beginning: one run with this column from its own start (solver.coldColumns), the same answer", () => {
   const fs = withPurity();
-  const once = coldRun(fs);
-  assert.equal(once.solver.columnRestart, "cold");
-  assert.equal(fs.solver?.columnRestart, undefined, "the flowsheet itself is unchanged");
+  const once = coldRun(fs, "C1");
+  assert.deepEqual(once.solver.coldColumns, ["C1"]);
+  assert.equal(once.solver.columnRestart, undefined, "the run-wide setting is not touched");
+  assert.equal(fs.solver?.coldColumns, undefined, "the flowsheet itself is unchanged");
   const warm = run({ capability: "solve_flowsheet", input: { flowsheet: fs } });
   const coldR = run({ capability: "solve_flowsheet", input: { flowsheet: once } });
-  assert.equal(warm.run.timing.columnRestart, "previous");
-  assert.equal(coldR.run.timing.columnRestart, "cold");
+  assert.equal(warm.run.timing.coldColumns, undefined);
+  assert.deepEqual(coldR.run.timing.coldColumns, ["C1"]);
   assert.ok(Math.abs(warm.value.designSpecs[0].varied.value - coldR.value.designSpecs[0].varied.value) < 1e-4, "the same reflux ratio either way");
 });
 
@@ -224,4 +226,44 @@ test("the project file keeps every new control: design specifications, the solve
   const plain = projectOf({ ...state, flowsheet: columnFlowsheet() }, { version: "test" });
   assert.ok(plain.fugacity_project < 10);
   assert.ok(!("solver" in plain.flowsheet) || !("columnRestart" in plain.flowsheet.solver));
+});
+
+test("a column's Restart button (the workbench's path): only that column from its own start, the other keeps its last answer", () => {
+  // two rigorous columns in one recycle (methanol + water, NRTL with an ideal vapour: polar liquids at low pressure,
+  // docs/METHOD_SELECTION.md rules 3 and 7), solved by the workspace as on the page
+  const fs = {
+    components: ["methanol", "water"], thermo: { model: "NRTL", vapour: "ideal" },
+    blocks: [
+      { id: "F1", type: "feed", x: 0, y: 0, spec: { flow_kmol_h: { methanol: 40, water: 60 }, T_K: 340, P_kPa: 101.325 } },
+      { id: "M1", type: "mixer", x: 100, y: 0 },
+      { id: "C1", type: "column", x: 200, y: 0, spec: { mode: "rigorous", stages: 10, feed_stage: 5, P_kPa: 101.325, condenser: "total", reflux_ratio: 2, distillate_kmol_h: 50 } },
+      { id: "C2", type: "column", x: 300, y: 0, spec: { mode: "rigorous", stages: 8, feed_stage: 4, P_kPa: 101.325, condenser: "total", reflux_ratio: 2, distillate_kmol_h: 35 } },
+      { id: "S1", type: "splitter", x: 400, y: 0, spec: { fractions: [0.4, "rest"] } },
+      { id: "P1", type: "product", x: 500, y: 0 }, { id: "P2", type: "product", x: 300, y: 100 }, { id: "P3", type: "product", x: 400, y: 100 },
+    ],
+    streams: [
+      { id: "A", from: "F1.out", to: "M1.in" }, { id: "B", from: "M1.out", to: "C1.in" }, { id: "D", from: "C1.distillate", to: "C2.in" },
+      { id: "W", from: "C1.bottoms", to: "P2.in" }, { id: "D2", from: "C2.distillate", to: "S1.in" }, { id: "W2", from: "C2.bottoms", to: "P3.in" },
+      { id: "R", from: "S1.out", to: "M1.in", tear: true }, { id: "E", from: "S1.out", to: "P1.in" },
+    ],
+  };
+  const state = { ...initialState(), workspace: "flowsheet", flowsheet: fs }, ui = {};
+  const WARM = "previous solution";
+  const before = solution(state, ui);
+  assert.equal(before.error, null);
+  assert.equal(before.cold, null);
+  assert.equal(before.result.blocks.C2.state.solver.start, WARM);
+  restartColumn(state, ui, () => {}, "C2");
+  const after = solution(state, ui);
+  assert.equal(after.error, null);
+  assert.equal(after.cold, "C2", "the Results panel can say which column was restarted");
+  assert.deepEqual(after.timing.coldColumns, ["C2"]);
+  assert.equal(after.result.blocks.C1.state.solver.start, WARM, "the other column keeps its last answer");
+  assert.notEqual(after.result.blocks.C2.state.solver.start, WARM, "the restarted column from its own start");
+  assert.equal(state.flowsheet.solver, undefined, "nothing written into the project");
+  // the next solve (a change) is as before: no column cold
+  const changed = { ...state, flowsheet: { ...fs, blocks: fs.blocks.map(b => (b.id === "C1" ? { ...b, spec: { ...b.spec, reflux_ratio: 2.1 } } : b)) } };
+  const next = solution(changed, ui);
+  assert.equal(next.cold, null);
+  assert.equal(next.timing.coldColumns, undefined);
 });

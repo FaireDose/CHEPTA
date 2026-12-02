@@ -177,7 +177,7 @@ export function stepFlowsheet(state, set, ui, dir) {
 export const flowsheetKey = state => JSON.stringify(state.userData ? [calculatedFlowsheet(state), state.userData] : calculatedFlowsheet(state));
 
 /** What the cache keeps of a request's result. */
-const cacheOf = (key, r, ms, cold = false) => (r.outcome === "ok"
+const cacheOf = (key, r, ms, cold = null) => (r.outcome === "ok"
   ? { key, result: r.value, error: null, ms, reproduction: r.reproduction, timing: r.run?.timing ?? null, cold }
   // the error's code and details too: a design specification's refusal and the time limit are put into plain words,
   // with the best point to start from (design-specs-logic.js, explainFailure)
@@ -205,12 +205,12 @@ export function solution(state, ui, redraw = null) {
   if (f.cache?.key !== key) {
     const t0 = typeof performance !== "undefined" ? performance.now() : 0;
     const ms = () => (typeof performance !== "undefined" ? performance.now() : 0) - t0;
-    // "Restart from the beginning" (a column's form): this one run with every column from its own start
-    // (solver.columnRestart "cold"; proposal 0027, (a)); the next change solves as the settings say
-    const cold = f.coldKey === key;
-    f.coldKey = null;
+    // a column's "Restart from the beginning": this one run with that column from its own start (solver.coldColumns;
+    // decision 2026-12-02-02), the others from their last answers; the next change solves as before
+    const cold = f.cold?.key === key ? f.cold.column : null;
+    f.cold = null;
     // through the request path (proposal 0015, section 9, contract 6), as the command line and the assistants call it
-    const request = { capability: "solve_flowsheet", input: { flowsheet: cold ? coldRun(fs) : fs, user_data: ud } };
+    const request = { capability: "solve_flowsheet", input: { flowsheet: cold ? coldRun(fs, cold) : fs, user_data: ud } };
     if (redraw && workerStatus().worker) {
       if (f.pending?.key !== key) {
         f.pending?.cancel("A newer version of the flowsheet replaced this calculation.");
@@ -231,17 +231,17 @@ export function solution(state, ui, redraw = null) {
     f.cache = cacheOf(key, run(request), ms(), cold);
   }
   return { status, result: f.cache.result, error: f.cache.error, loop: f.cache.loop, ms: f.cache.ms, timing: f.cache.timing ?? null, stale: false,
-    failure: f.cache.failure ?? null, cold: !!f.cache.cold };
+    failure: f.cache.failure ?? null, cold: f.cache.cold ?? null };
 }
 
-/** "Restart from the beginning": solve the flowsheet again now, once, with every rigorous column started from its own
- *  start instead of its last answer (solver.columnRestart "cold" for this run; proposal 0027, (a)). */
-export function restartColumns(state, ui, set) {
+/** A column's "Restart from the beginning": solve the flowsheet again now, once, with that column started from its own
+ *  start every time in the run (solver.coldColumns; decision 2026-12-02-02); every other column keeps its last answer. */
+export function restartColumn(state, ui, set, column) {
   const f = ensureUi(ui), key = flowsheetKey(state);
-  f.pending?.cancel("Restarted with the columns from the beginning.");
+  f.pending?.cancel(`Restarted with ${column} from the beginning.`);
   f.pending = null;
   f.cache = null;
-  f.coldKey = key;
+  f.cold = { key, column };
   f.solveKey = key;
   set({});
 }
@@ -1140,19 +1140,16 @@ export function outletName(block, port) {
   return { distillate: "gas out", bottoms: "liquid out" }[port] ?? null;
 }
 
-/** "Restart from the beginning" (the maintainer, 2026-12-02: "the user can press the button to restart the column from
- *  the beginning"): solves the flowsheet again now, once, with every rigorous column started from its own first estimate
- *  (solver.columnRestart "cold" for that run; proposal 0027, (a)). The engine sets this for the whole run, so every
- *  column of the flowsheet restarts, not only this one; the setting for every solve is on the Method page. */
+/** "Restart from the beginning" (the maintainer, 2026-12-02: "for each independent column"): solves the flowsheet again
+ *  now, once, with this column started from its own first estimate (solver.coldColumns); the other columns keep their
+ *  last answers. An action, not a setting (no solver switches for users). */
 function restartSection({ state, ui, set, inputsSection, b }) {
   const f = ensureUi(ui), c = f.cache?.key === flowsheetKey(state) ? f.cache : null;
   return inputsSection("Restart",
     h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": `fs-restart-${b.id}`,
-      title: "Solve again now with every column started from its own first estimate, not from its last answer",
-      on: { click: () => restartColumns(state, ui, set) } }, icon("rotate", 14), "Restart from the beginning")),
-    h("p", { class: "fa-in-hint", "data-fk": `fs-restart-note-${b.id}` }, c?.cold
-      ? "The results shown were solved with every column started from the beginning."
-      : "Solves the flowsheet again with every column (this one and the others) started from its own first estimate, as when it was first calculated, instead of from its last answer. Useful when a column was left in a poor state, or to check that its answer does not depend on where it started."));
+      title: `Solve again with ${b.id} from its first estimate; the other columns keep their last answers`,
+      on: { click: () => restartColumn(state, ui, set, b.id) } }, icon("rotate", 14), "Restart from the beginning")),
+    c?.cold === b.id ? h("p", { class: "fa-in-hint", "data-fk": `fs-restart-note-${b.id}` }, "Solved with this column restarted.") : null);
 }
 
 /** The column's configuration (proposal 0015, M3): distillation, absorber or stripper. Switching keeps the stages, the
@@ -2310,7 +2307,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ["Recycles", res.loops.length ? res.loops.map(l => `${l.tears.join(", ")}: ${l.iterations} iterations`).join("; ") : "none"],
         // the time of the solve and where it went (proposal 0027, (b))
         sol.timing ? ["Solve time", timingText(sol.timing)] : null,
-        sol.cold ? ["Columns", "restarted from the beginning for this solve"] : null,
+        sol.cold ? ["Restarted", `${sol.cold}, from the beginning`] : null,
         ["Heat in", kWText(qin, u, 5)], ["Heat out", kWText(-qout, u, 5)],
         wk ? ["Work (pumps and compressors in, expanders out)", `${wk >= 0 ? "+" : "−"}${kWText(Math.abs(wk), u)}`] : null,
         inner ? ["Heat recovered (energy streams)", kWText(inner, u, 5)] : null,
