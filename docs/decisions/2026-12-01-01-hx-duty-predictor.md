@@ -25,7 +25,7 @@ CHEPTA, with the fixes, tests for each limiting end and for an internal pinch, a
   3. The result says which path gave it, without changing a number: `approach: { predictor: "accepted" | "rejected"
      | "off" | "not-applicable" }`, and in a flowsheet `blocks[id].sizing.approach`.
 - The switch: `solver.exchangerPredictor: false` (a flowsheet option, checked as a boolean; docs/models/flowsheet.md,
-  item 8), or `predictor: false` in `exchangerApproach`. Default on.
+  item 8), or `predictor: false` in `exchangerApproach`. Default on. **Removed (the maintainer, 2026-12-02, "no switching solvers there in the simulator"; decision 2026-12-02-01):** the flowsheet option is gone and the search stays as the automatic fallback; `predictor: false` of `exchangerApproach` stays as an internal option for the tests that compare the two paths.
 
 ## Source
 
@@ -79,7 +79,7 @@ true in a copy of the request.
 
 - "yes, turn the new search by default": the predictor is on by default. Every accepted answer passes the same
   full-zone check as the search, within 1e-4 ΔT, at least 100 times tighter than the 0.05 K or 1 % that the search's
-  own `near` check accepts. `solver.exchangerPredictor: false` keeps the 0.6.3 path.
+  own `near` check accepts. `solver.exchangerPredictor: false` kept the 0.6.3 path (the switch was removed on 2026-12-02 by the maintainer's decision; the search is the automatic fallback).
 
 ## Still open
 

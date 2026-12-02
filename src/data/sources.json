@@ -5492,6 +5492,19 @@
         "validation/data/vle/2-propanol_glycerol_10-1016-j-fluid-2015-09-052_94.93kPa_tx.json"
       ]
     },
+    "spycher2003-carbon-dioxide-water": {
+      "title": "CO2-H2O mixtures in the geological sequestration of CO2. I. Assessment and calculation of mutual solubilities from 12 to 100 degC and up to 600 bar",
+      "authors": "N. Spycher, K. Pruess, J. Ennis-King",
+      "year": 2003,
+      "published": "Geochim. Cosmochim. Acta 67 (2003) 3015-3031",
+      "kind": "free copy",
+      "doi": "10.1016/S0016-7037(03)00273-4",
+      "url": "https://www.osti.gov/servlets/purl/821638",
+      "access": "The authors' preprint LBNL-50991 (July 2002, the version submitted to the journal, not the peer-reviewed text) is free to read on OSTI, the U.S. Department of Energy's public repository; read 2026-12-01",
+      "files": [
+        "validation/data/eos/king1992_carbon-dioxide_water_lle_298K.json"
+      ]
+    },
     "submuth2010-ethylene-oxide-n-dodecane": {
       "title": "Vapor-Liquid Equilibria of Binary Systems of Ethene Oxide + Dodecane, Ethene Oxide + 1-Decanol, and Ethene Oxide + 1-Dodecanol and Prediction with the Predictive Soave-Redlich-Kwong (PSRK) Equation of State",
       "authors": "M. Submuth, H. Fitzner, S. Degenkolbe, W. Witt",

@@ -70,7 +70,6 @@ import { withRangePolicy, collectExtrapolations, mergeExtrapolations, strictRang
 import { stream } from "../stream/stream.js";
 import { reportProgress, progressWanted, withTimeLimit, timeUp } from "../util/progress.js";
 import { runUnit, unitType, specStatus } from "../units/units.js";
-import { withExchangerPredictor } from "../units/heat-exchange.js";
 import "../units/reactors.js";   // registers the conversion and yield reactors
 import "../units/kinetic-reactors.js";
 import "../units/columns/column.js";
@@ -398,17 +397,13 @@ export function solveFlowsheet(sys, fs) {
   if (!COLUMN_RESTARTS.includes(restart)) throw fail("BAD_INPUT", `solver.columnRestart must be ${COLUMN_RESTARTS.map(v => `"${v}"`).join(" or ")} (got ${JSON.stringify(fs.solver.columnRestart)}).`);
   const limit = fs?.solver?.timeLimit_s;
   if (limit !== undefined && !(typeof limit === "number" && limit > 0 && Number.isFinite(limit))) throw fail("BAD_INPUT", `solver.timeLimit_s must be a positive number of seconds (got ${JSON.stringify(limit)}).`);
-  // solver.exchangerPredictor (decision 2026-12-01-01): false sends every minimum approach through the duty search
-  // alone, the path of 0.6.3 (to compare); true or absent, the first guess where it applies
-  const predictor = fs?.solver?.exchangerPredictor;
-  if (predictor !== undefined && typeof predictor !== "boolean") throw fail("BAD_INPUT", `solver.exchangerPredictor must be true or false (got ${JSON.stringify(predictor)}).`);
   const ctx = newRunContext(restart, limit ?? null);
   // design specifications (proposal 0022): an outer loop of whole solves around the sequential solver
   const ds = fs?.designSpecs;
   const withDs = ds != null && !(Array.isArray(ds) && ds.length === 0);
-  const result = withTimeLimit(limit ?? null, () => withRangePolicy({ strictRanges: strict }, () => withExchangerPredictor(predictor, () => (withDs
+  const result = withTimeLimit(limit ?? null, () => withRangePolicy({ strictRanges: strict }, () => (withDs
     ? solveDesignSpecs(sys, fs, (s2, f2) => solveCore(s2, f2, ctx), inspectFlowsheet(fs), SOLVER_DEFAULTS.tolerance, ctx)
-    : solveCore(sys, fs, ctx)))));
+    : solveCore(sys, fs, ctx))));
   // the timing is not part of the answer (it differs from run to run): not enumerable, so that an answer compared or
   // saved is the same; a request's result carries it in run.timing (src/api/dispatcher.js)
   Object.defineProperty(result, "timing", { value: timingOf(ctx), enumerable: false, configurable: true });
@@ -446,7 +441,7 @@ export function outOfTime(ctx, extra = "", details = {}) {
   const w = ctx.where;
   const at = w ? ` It was calculating ${w.block}${w.loop ? ` in the loop through ${w.loop.join(", ")}, at iteration ${w.iteration}${w.residual != null ? ` (the tear streams changing by ${Number(w.residual).toExponential(2)} per iteration, tolerance ${w.tolerance})` : ""}` : ""}.` : "";
   const went = slow.length ? ` The time went to ${slow.map(([id, b]) => `${id} ${b.s} s (${b.calls} calculation${b.calls === 1 ? "" : "s"})`).join(", ")}, of ${t.total_s} s in all.` : "";
-  return fail("OUT_OF_TIME", `The time limit of ${ctx.limit_s} s (solver.timeLimit_s) passed.${at}${extra}${went} Raise solver.timeLimit_s, or start from values closer to the answer (the tear streams' guesses${details.best ? ", vary.guess" : ""}).`,
+  return fail("OUT_OF_TIME", `The time limit of ${ctx.limit_s} s (solver.timeLimit_s) passed.${at}${extra}${went} Raise solver.timeLimit_s, or start from values closer to the answer (the tear streams' guesses${details.best && details.best.kind !== "column_design_specifications" ? ", vary.guess" : ""}).`,
     { timing: t, ...(w ? { where: { ...w } } : {}), ...details });
 }
 
@@ -525,7 +520,11 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       timed();
     } catch (e) {
       timed();
-      if (timeUp() || e?.code === "OUT_OF_TIME") throw outOfTime(ctx);
+      // (a rigorous column's search for its design specifications says how far it got: details.best; CHEPTA-Lab M9)
+      if (timeUp() || e?.code === "OUT_OF_TIME") {
+        const cb = e?.details?.best?.kind === "column_design_specifications" ? e.details.best : null;
+        throw outOfTime(ctx, cb ? ` ${b.unit.label} ${b.id} was searching for its design specifications: ${cb.column_solves} columns tried in ${+cb.elapsed_s.toPrecision(3)} s; the closest ${cb.specifications.map(q => `${q.label} ${+q.reached.toPrecision(6)} (asked ${+q.asked.toPrecision(6)})`).join(", ")}, at ${Object.entries(cb.at).map(([k, v]) => `${k} ${+v.toPrecision(6)}`).join(", ")} (details.best).` : "", cb ? { best: { block: b.id, ...cb } } : {});
+      }
       e.message = `${b.unit.label} ${b.id}: ${e.message.replace(new RegExp(`^${b.unit.label}: `), "")}`;
       throw e;
     }

@@ -8,6 +8,9 @@
  * carry `results`, the stream table of the flash as it was at save time, so the mass balance
  * can be read without CHEPTA (it is a record and is never read back into a calculation).
  *
+ * Format 13 is the lowest format that holds a feed given by pressure and enthalpy or entropy (release 0.6.4, decision
+ * 2026-12-02-01): a feed block with P_kPa and one of H_kW, h_J_mol, S_kW_K, s_J_molK. A format-12 reader would read the
+ * file and fail only at the solve, so the format is raised and the older version says "format 13". It is written only then.
  * Format 12 is the lowest format that holds the full set of column specifications (proposal 0029, 2026-11-26): a column
  * block with reflux_kmol_h, distillate_to_feed, reboiler_T_K, subcooling_K, pumparounds, a total or partial condenser's
  * condenser_T_K, stage_duties_kW on a distillation column, a side draw given by its share, or a design specification
@@ -77,7 +80,7 @@ import { checkUserData } from "../thermo/user-data.js";
 /** The newest format this library writes; it reads this one and every older one. Format 3 adds the user's own data
  *  (proposal 0012) and is written only when there is some; format 2 adds the flowsheet (proposal 0006, step 4); a
  *  format 1 file is a format 2 file without it. */
-export const PROJECT_FORMAT = 12;
+export const PROJECT_FORMAT = 13;
 /** The flowsheet block types that need format 4 (proposal 0013). */
 const FORMAT_4_BLOCKS = ["hx", "valve", "pump", "compressor", "expander"];
 /** The flowsheet block types that need format 8 (proposal 0020). */
@@ -115,6 +118,11 @@ const usesColumnSpecs0029 = fs => !!fs?.blocks?.some(b => {
     || (Array.isArray(sp.side_draws) && sp.side_draws.some(d => d?.share != null))
     || (Array.isArray(sp.specifications) && sp.specifications.some(d => ["component_ratio", "flow_ratio"].includes(d?.kind)));
 });
+
+/** Does a flowsheet document have a feed given by pressure and enthalpy or entropy (H_kW, h_J_mol, S_kW_K, s_J_molK; release
+ *  0.6.4, decision 2026-12-02-01)? Such a project needs format 13. */
+const FEED_ENERGY_KEYS = ["H_kW", "h_J_mol", "S_kW_K", "s_J_molK"];
+const hasEnergyFeed = fs => !!fs?.blocks?.some(b => b?.type === "feed" && FEED_ENERGY_KEYS.some(k => b.spec?.[k] != null));
 
 /** The keys of `workbench`, in the order they are written. */
 const KEYS = ["view", "diagram", "model", "eos", "mixing", "vapour", "P_kPa", "T_K", "units", "basis", "inputs", "z", "flash", "sets", "prefer",
@@ -163,7 +171,8 @@ export function projectOf(state, { version = "", results, now = new Date() } = {
   const needs10 = hasDesignSpecs(flowsheet) || hasDesignSpecs(state.reactor) || hasDesignSpecs(state.column);
   const needs11 = hasVapourLiquidCondenser(flowsheet) || hasVapourLiquidCondenser(state.reactor) || hasVapourLiquidCondenser(state.column);
   const needs12 = usesColumnSpecs0029(flowsheet) || usesColumnSpecs0029(state.reactor) || usesColumnSpecs0029(state.column);
-  const doc = { fugacity_project: needs12 ? 12 : needs11 ? 11 : needs10 ? 10 : needs9 ? 9 : needs8 ? 8 : needs7 ? 7 : needs6 ? 6 : w.chart ? 5 : needs4 ? 4 : state.userData ? 3 : 2, saved_with: `chepta ${version}`.trim(), saved_at: now.toISOString() };
+  const needs13 = hasEnergyFeed(flowsheet) || hasEnergyFeed(state.reactor) || hasEnergyFeed(state.column);
+  const doc = { fugacity_project: needs13 ? 13 : needs12 ? 12 : needs11 ? 11 : needs10 ? 10 : needs9 ? 9 : needs8 ? 8 : needs7 ? 7 : needs6 ? 6 : w.chart ? 5 : needs4 ? 4 : state.userData ? 3 : 2, saved_with: `chepta ${version}`.trim(), saved_at: now.toISOString() };
   if (state.title) doc.title = String(state.title);
   doc.workbench = w;
   if (flowsheet) doc.flowsheet = flowsheet;
@@ -224,6 +233,7 @@ export function readProject(input) {
   if ((hasDesignSpecs(doc.flowsheet) || hasDesignSpecs(doc.reactor) || hasDesignSpecs(doc.column)) && f < 10) throw new Error(`Design specifications (flowsheet.designSpecs) need format 10 (this file says format ${f}).`);
   if ((hasVapourLiquidCondenser(doc.flowsheet) || hasVapourLiquidCondenser(doc.reactor) || hasVapourLiquidCondenser(doc.column)) && f < 11) throw new Error(`The column's vapour + liquid condenser (condenser "vapour_liquid", its vapour distillate) needs format 11 (this file says format ${f}).`);
   if ((usesColumnSpecs0029(doc.flowsheet) || usesColumnSpecs0029(doc.reactor) || usesColumnSpecs0029(doc.column)) && f < 12) throw new Error(`The column's specifications of proposal 0029 (a reflux flow, the distillate's share of the feed, an end temperature, subcooling, pumparounds, side heaters, a draw by share, a ratio of two components or flows) need format 12 (this file says format ${f}).`);
+  if ((hasEnergyFeed(doc.flowsheet) || hasEnergyFeed(doc.reactor) || hasEnergyFeed(doc.column)) && f < 13) throw new Error(`A feed given by pressure and enthalpy or entropy (H_kW, h_J_mol, S_kW_K, s_J_molK) needs format 13 (this file says format ${f}).`);
   if (w.chart != null && f < 5) throw new Error(`workbench.chart needs format 5 (this file says format ${f}).`);
   if ((hasBlock(doc.flowsheet, FORMAT_6_BLOCKS) || hasBlock(doc.reactor, FORMAT_6_BLOCKS)) && f < 6) throw new Error(`The flowsheet's column, crystallizer, evaporator, extraction and membrane blocks need format 6 (this file says format ${f}).`);
   if (doc.column != null && f < 6) throw new Error(`The Column workspace needs format 6 (this file says format ${f}).`);

@@ -420,7 +420,11 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
   };
   const fieldFor = key => key === "T_K" ? T("T_K") : key === "P_kPa" ? P("P_kPa") : key === "VF" ? plain("VF", "Vapour fraction", "mol/mol", "0 to 1")
     : key === "duty_kW" ? numberField("Duty", spec.duty_kW == null ? "" : String(+dutyToDisplay(spec.duty_kW, u).toPrecision(8)),
-      t => { const v = num(t); if (v === undefined) return false; setS({ duty_kW: v == null ? null : dutyFromDisplay(v, u) }); }, { id: `${b.id}-duty_kW`, uid, unit: u.duty ?? "kW", placeholder: "+ heat in" }) : null;
+      t => { const v = num(t); if (v === undefined) return false; setS({ duty_kW: v == null ? null : dutyFromDisplay(v, u) }); }, { id: `${b.id}-duty_kW`, uid, unit: u.duty ?? "kW", placeholder: "+ heat in" })
+    // a feed given by P and its total enthalpy flow (in the duty unit, the reference of the stream table) or entropy flow
+    : key === "H_kW" ? numberField("Enthalpy flow", spec.H_kW == null ? "" : String(+dutyToDisplay(spec.H_kW, u).toPrecision(10)),
+      t => { const v = num(t); if (v === undefined) return false; setS({ H_kW: v == null ? null : dutyFromDisplay(v, u) }); }, { id: `${b.id}-H_kW`, uid, unit: u.duty ?? "kW", placeholder: "total of the feed" })
+    : key === "S_kW_K" ? plain("S_kW_K", "Entropy flow", "kW/K", "total of the feed") : null;
 
   if (b.type === "feed") {
     const mass = spec.flow_kg_h != null;
@@ -436,8 +440,10 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         const next = { ...flows }; if (v == null) delete next[c]; else next[c] = v;
         setS({ [key]: next });
       }, { id: `${b.id}-f-${c}`, uid, unit: mass ? "kg/h" : "kmol/h", placeholder: "0" }))));
-    const modes = [["T_K+P_kPa", "T, P"], ["P_kPa+VF", "P, VF"], ["T_K+VF", "T, VF"]];
-    secs.push(inputsSection("State", modeSeg(modes, ["T_K", "P_kPa", "VF"]), ...shown(modes, ["T_K", "P_kPa", "VF"]).map(fieldFor)));
+    const modes = [["T_K+P_kPa", "T, P"], ["P_kPa+H_kW", "P, H"], ["P_kPa+S_kW_K", "P, S"], ["P_kPa+VF", "P, VF"], ["T_K+VF", "T, VF"]];
+    const fk = ["T_K", "P_kPa", "VF", "H_kW", "S_kW_K"];
+    secs.push(inputsSection("State", modeSeg(modes, fk), ...shown(modes, fk).map(fieldFor),
+      h("p", { class: "fa-in-hint" }, "P, H and P, S: the total enthalpy or entropy flow of the feed (the Enthalpy column of the stream table, with the same reference); the temperature and the phases follow.")));
   } else if (b.type === "flash" && energyOf(fs, b.id)?.role === "in") {
     secs.push(inputsSection("Conditions", P("P_kPa"), h("p", { class: "fa-in-hint" }, `The duty comes from the energy stream ${energyOf(fs, b.id).stream.id}; the drum calculates its temperature.`)));
   } else if (b.type === "heater" && energyOf(fs, b.id)?.role === "in") {

@@ -22,6 +22,7 @@ The toolkit's code was read as code to review; nothing was copied without a chec
    Changes from the toolkit's `section.mjs`:
    - a stream without `phases` no longer crashes the comparison (a missing list on one side is a difference);
    - design specifications and sensitivity tables are refused with what to do instead (fix the varied value first);
+   - (Replaced on 2026-12-02: the feed now takes P and H itself, and the heater below is gone; [2026-12-02-01](2026-12-02-01-feed-ph-ps.md).)
    - **the toolkit's P-H mode could not have worked**: it gave a feed `P_kPa` and `H_kW`, and a feed block takes T, P
      or VF only (`src/units/units.js`, `flashConditions`), so the engine refused it. Here a P-H boundary is a feed at
      the saved T-P followed by a heater at the saved pressure whose duty brings it to the saved enthalpy (the duty is

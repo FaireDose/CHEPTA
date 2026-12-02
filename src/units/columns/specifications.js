@@ -72,11 +72,20 @@
  *    ChemSep Book, section 13.2.4). Where that does not converge, the paths below, their `tried` starting with this
  *    attempt. The cold first call (no profile) keeps the outer loop: the continuation that solves it cannot hold a
  *    purity (above);
+ *  - a ratio of the distillate, the bottoms or a side draw without a rate to the feed (flow_ratio, denominator "feed"):
+ *    that flow, r F from the column's feed at this call, as distillate_to_feed (productFlows; CHEPTA-Lab M9, decision
+ *    2026-12-01-04); the other design specifications of the column, if any, then by the paths below;
  *  - every other design specification (every column without a decanter, a distillate purity with a decanter, two
  *    specifications, a recovery, a component flow, a stage temperature, side draws): the outer loop, unchanged. A
  *    distillate purity with a decanter was tried among the MESH equations too and not kept: the decanter's distillate
  *    is a liquid of a three-phase state and hardly moves along a column's branch, so its purity hardly fixes the
  *    column (asked for F9's own distillate water, it converged to another column, 3.2 mol/s apart in the bottoms).
+ *
+ * With one free variable (CHEPTA-Lab M9, decision 2026-12-01-04): Newton's method stops where two steps in a row were cut
+ * short by trial columns that failed; the scan then goes outward from the closest column to the first change of sign and
+ * searches that bracket, each of its trial columns by the stage solver's full path (from the neighbour, then cold);
+ * only where that finds nothing, the whole range as before. While the search runs its closest column goes with the
+ * progress reports, so that a time-out carries it (error.details.best).
  *
  * Fail loudly (AGENTS.md, "Rules for code"). Refused before anything is solved (BAD_INPUT): a purity or a recovery
  * outside 0 to 1, a component that is not in the feed, a component flow above its feed, purities of one product that
@@ -93,7 +102,7 @@
  * SPEC_TOLERANCE; `specifications` lists each with the value asked, the value reached and the difference, and
  * `adjusted` the variables found.
  */
-import { checkTime } from "../../util/progress.js";
+import { checkTime, setColumnProgress } from "../../util/progress.js";
 import { fail } from "../../util/errors.js";
 import { findAzeotrope, binaryAzeotropes } from "../../equilibrium/azeotrope.js";
 
@@ -298,7 +307,15 @@ function checkAzeotrope({ design, feed, F, MW }, th, opts) {
 }
 
 /** Solve a column with design specifications; `solve` is the stage solver (solveCascade), `th` its adapter. */
+let depth = 0;
 export function solveSpecified(opts, solve, th) {
+  // (the closest column so far goes with the progress reports while the search runs, and no longer: setColumnProgress)
+  depth += 1;
+  try { return searchSpecified(opts, solve, th); } finally { depth -= 1; if (!depth) setColumnProgress(null); }
+}
+function searchSpecified(opts, solve, th) {
+  // a ratio of a product's flow to the feed: that product's flow, from this call's feed (see productFlows)
+  if (!opts.__flows) { const pf = productFlows(opts, solve, th); if (pf) return pf; }
   // a restart (the block's last answer in a flowsheet; proposal 0027, (a)): the search from the last answer's free
   // variables first; where it does not meet the specifications, the search exactly as without a restart
   if (Array.isArray(opts.startAdjusted) && !opts.restarted) {
@@ -431,19 +448,20 @@ export function solveSpecified(opts, solve, th) {
   // ---- one column for a set of free variables; a failure is a failed trial point, kept for the report
   let anySolved = false;
   let solves = 0, innerIterations = 0, warm = opts.start ?? null, firstError = null, lastError = null;
-  const columnAt = values => {
+  const columnAt = (values, full = false) => {
     const specs = [...base, ...vars.map((v, k) => (v.name === "draw_rate" ? null : { kind: v.name, value: values[k] })).filter(Boolean)];
     const ds = draws.map((d, k) => { const { free, ...rest } = d; return free ? { ...rest, rate: values[vars.findIndex(v => v.draw === k + 1)] } : rest; });
     solves += 1;
-    checkTime();   // a flowsheet's time limit (solver.timeLimit_s; proposal 0027)
+    try { checkTime(); } catch (e) { throw withBest(e); }   // a flowsheet's time limit (solver.timeLimit_s; proposal 0027)
     try {
       // after the first column, each is started from a solved neighbour, then from the bubble-point start; the
       // continuation is left to the first
-      const r = solve({ ...opts, specs, draws: ds, start: warm, sensitivity: true, quick: !!warm && anySolved });
+      const r = solve({ ...opts, specs, draws: ds, start: warm, sensitivity: true, quick: !!warm && anySolved && !full });
       anySolved = true;
       innerIterations += r.iterations ?? 0;
       return r;
     } catch (e) {
+      if (e?.code === "OUT_OF_TIME") throw withBest(e);
       if (!e?.code || ["NOT_AVAILABLE", "MISSING_DATA"].includes(e.code)) throw e;
       firstError = firstError ?? e; lastError = e;
       return null;
@@ -453,15 +471,18 @@ export function solveSpecified(opts, solve, th) {
   const achieved = (r, d) => achievedIn(r, d, feed, MW);
   const scaled = scaledOf;
   // (a point is solved once: a second call with the same variables returns the first answer, a failure included)
-  const seen = new Map();
-  const point = (p, cold = false) => {
+  const seen = new Map(), fullFailed = new Set();
+  // (full: from the neighbour, then every cold path of the stage solver in the same call, rather than a quick trial
+  // column that gives up early: CHEPTA-Lab M9)
+  const point = (p, cold = false, full = false) => {
     const key = p.join(",");
-    if (seen.has(key) && !(cold && seen.get(key) === null)) return seen.get(key);
+    if (seen.has(key) && !((cold || full) && !fullFailed.has(key) && seen.get(key) === null)) return seen.get(key);
     if (cold) warm = null;   // a column from the bubble-point start and the continuation, not from a neighbour
-    const values = vars.map((v, k) => v.to(p[k])), r = columnAt(values);
+    const values = vars.map((v, k) => v.to(p[k])), r = columnAt(values, full);
     let q = null;
     if (r) { const a = design.map(d => achieved(r, d)), g = design.map((d, k) => scaled(d, a[k])); q = { p: p.slice(), values, r, a, g, norm: Math.hypot(...g) }; }
     seen.set(key, q);
+    if (!q && (full || cold)) fullFailed.add(key);
     return q;
   };
   const met = q => q.g.every(v => Math.abs(v) <= SPEC_TOLERANCE);
@@ -472,7 +493,26 @@ export function solveSpecified(opts, solve, th) {
     : v.name === "draw_rate" ? 0.1 * F : v.name === "reflux_ratio" ? R0 : Math.max(R0, 1)));
   const tried = meshNote ? [meshNote] : [];
   let best = null;
-  const keep = q => { if (q && (!best || q.norm < best.norm)) best = q; return q; };
+  const t0Search = Date.now();
+  const keep = q => { if (q && (!best || q.norm < best.norm)) { best = q; setColumnProgress(bestReport()); } return q; };
+  /** The closest column so far, as a time-out reports it (error.details.best; CHEPTA-Lab M9, decision 2026-11-25-03):
+   *  each specification asked and reached, and the free variables there, in the units of the column's block. */
+  function bestReport() {
+    if (!best) return null;
+    const toUser = (d, x) => (d.kind === "component_flow" ? x * 3600 / (d.basis === "mass" ? 1 : 1000) : x);
+    return { kind: "column_design_specifications",
+      specifications: design.map((d, k) => ({ label: d.label, asked: toUser(d, d.value), reached: toUser(d, best.a[k]), unit: d.kind === "component_flow" ? (d.basis === "mass" ? "kg/h" : "kmol/h") : d.unit, scaled_residual: best.g[k] })),
+      at: Object.fromEntries(vars.map((v, k) => (v.name === "distillate_rate" ? ["distillate_kmol_h", best.values[k] * 3.6] : v.name === "draw_rate" ? [`side_draw_${v.draw}_kmol_h`, best.values[k] * 3.6] : [v.name, best.values[k]]))),
+      column_solves: solves, elapsed_s: (Date.now() - t0Search) / 1000 };
+  }
+  /** An OUT_OF_TIME inside the search: no partial answer, the closest column in details.best and in words. */
+  function withBest(e) {
+    const b = bestReport();
+    if (!b || e.details?.best) return e;
+    e.message = `${e.message} The column's search for its design specifications had tried ${b.column_solves} columns in ${fmt(b.elapsed_s)} s; the closest: ${b.specifications.map(q => `${q.label} ${fmt6(q.reached)} (asked ${fmt6(q.asked)})`).join(", ")}, at ${Object.entries(b.at).map(([k, v]) => `${k} ${fmt6(v)}`).join(", ")}.`;
+    e.details = { ...(e.details ?? {}), best: b };
+    return e;
+  }
 
   const limits = q => vars.map((v, k) => (q.p[k] >= v.hi - 1e-9 ? "upper" : q.p[k] <= v.lo + 1e-9 ? "lower" : null));
   const limitText = q => { const at = limits(q); return at.some(Boolean) ? vars.map((v, k) => (at[k] ? `${varName(v)} reached its ${at[k]} limit (${fmt(v.to(q.p[k]))})` : null)).filter(Boolean).join(" and ") : null; };
@@ -540,6 +580,7 @@ export function solveSpecified(opts, solve, th) {
     let q = q0, J = null, iterations = 0;
     const jacobian = () => exact(q) ?? differences(q);
     const history = [];
+    let blocked = 0;
     for (; iterations < MAX_OUTER; iterations++) {
       if (met(q)) return { q, iterations, converged: true };
       // Newton's method converges fast near a solution: a residual that has not halved in six steps is far from one
@@ -552,14 +593,21 @@ export function solveSpecified(opts, solve, th) {
       // at most a factor of e^1.5 in a ratio or a flow per step, and inside the variables' ranges
       const big = Math.max(...dp.map(Math.abs));
       if (big > 1.5) dp = dp.map(v => v * 1.5 / big);
-      let next = null, lam = 1;
+      let next = null, lam = 1, failed = 0;
       for (let h = 0; h < 8; h++, lam /= 2) {
         const p = clamp(q.p.map((v, k) => v + lam * dp[k]));
         if (p.every((v, k) => v === q.p[k])) break;
         warm = q.r;
         const t = keep(point(p));
+        if (!t) failed += 1;
         if (t && t.norm < q.norm) { next = t; break; }
       }
+      // one free variable: a step cut short twice in a row by columns that could not be solved is a wall of unsolved
+      // columns between this point and the answer (CHEPTA-Lab M9, 2026-12-01: past the distillate flow that holds all
+      // the methanol, each step went on halving into it, eight failed columns of 9 to 15 s each per step); the scan and
+      // the bracketing search below reach the answer from the other side, or from a cold start
+      blocked = next && failed ? blocked + 1 : 0;
+      if (m === 1 && blocked >= 2) return { q: next, iterations: iterations + 1, converged: met(next), blocked: true, why: `twice in a row the step was cut short by columns that could not be solved (${failed} on the last step)` };
       if (!next) {
         return { q, iterations, converged: false, atLimit: limits(q), why: limitText(q) ?? "no step lowered the specifications' residual" };
       }
@@ -569,14 +617,16 @@ export function solveSpecified(opts, solve, th) {
   }
 
   /** One free variable: scan its range, then a bracketing secant search (Illinois) where the residual changes sign. */
-  function scan(near) {
-    const v = vars[0], pts = [];
+  function scan(near, early = false) {
+    const v = vars[0], pts = early && best ? [best] : [];
+    const crossed = () => { const o = pts.slice().sort((a, b) => a.p[0] - b.p[0]); return o.some((q, k) => k > 0 && o[k - 1].g[0] * q.g[0] <= 0); };
     const order = v.grid.map(x => v.from(x)).filter(p => p >= v.lo && p <= v.hi).sort((a, b) => Math.abs(a - near) - Math.abs(b - near));
     // each column is started from the solved one nearest to it; where that fails, by way of the point halfway
     const solved = best ? [best] : [];
     const reach = (p, from, depth = 0) => {
       warm = from?.r ?? warm;
-      const t = keep(point([p]));
+      // (early: the grid point itself by the stage solver's full path, as in the bracketing search below)
+      const t = keep(point([p], false, early && depth === 0));
       if (t || !from || depth >= 3) return t;
       const mid = reach((from.p[0] + p) / 2, from, depth + 1);
       return mid ? reach(p, mid, depth + 1) : null;
@@ -585,6 +635,8 @@ export function solveSpecified(opts, solve, th) {
       const nb = solved.slice().sort((a, b) => Math.abs(a.p[0] - p) - Math.abs(b.p[0] - p))[0];
       const t = reach(p, nb);
       if (t && !pts.includes(t)) { solved.push(t); pts.push(t); }
+      // (early: stop at the first change of sign, the bracket nearest the start; CHEPTA-Lab M9)
+      if (early && crossed()) break;
     }
     pts.sort((a, b) => a.p[0] - b.p[0]);
     const brackets = [], unsolved = [];
@@ -592,7 +644,7 @@ export function solveSpecified(opts, solve, th) {
     // no sign change, and the column nearest to the value asked is the grid's first or last: the value may lie beyond
     // the grid, toward the variable's own limit (EA-19, 2026-11-20: a feed nearly free of organics, whose water purity
     // is met only below 1 % of the feed as distillate). Go on toward that limit, each column from the last one solved
-    if (!brackets.length && pts.length >= 2 && v.edge) {
+    if (!brackets.length && pts.length >= 2 && v.edge && !early) {
       const k = pts.reduce((a, q, e) => (Math.abs(q.g[0]) < Math.abs(pts[a].g[0]) ? e : a), 0);
       const side = k === 0 ? "low" : k === pts.length - 1 ? "high" : null;
       let last = pts[k], complete = true;
@@ -614,7 +666,7 @@ export function solveSpecified(opts, solve, th) {
       edgeScan = side ? { side, complete } : null;
       pts.sort((a, b) => a.p[0] - b.p[0]);
     }
-    if (!brackets.length && pts.length >= 3) {
+    if (!brackets.length && pts.length >= 3 && !early) {
       // no sign change on the grid: the specification may still pass its value between two grid points, at an
       // extremum. Close in on the point nearest to the value asked, by halving the intervals next to it
       let k = pts.reduce((a, q, e) => (Math.abs(q.g[0]) < Math.abs(pts[a].g[0]) ? e : a), 0);
@@ -645,8 +697,13 @@ export function solveSpecified(opts, solve, th) {
         // column the outer loop cannot reach inside a bracket must not end the search unseen (EA-13, 2026-11-14)
         const nearer = Math.abs(pc - pa) < Math.abs(pc - pb) ? a : b;
         // and, last, from the bubble-point start (EA-19, 2026-11-20: a column with a trace of distillate)
-        let c = reach(pc, nearer);
-        if (!c) { c = reach((pa + pb) / 2, nearer) ?? keep(point([pc], true)); if (!c) { unsolved.push([a, b]); break; } }
+        // (CHEPTA-Lab M9, 2026-12-01: the trial column from its neighbour and then, in the same call, every cold path of
+        // the stage solver, before the points halfway: inside a narrow band of a product flow, near the flow that holds
+        // all of a component, every quick trial column started from outside it failed, 9 to 18 s each, and the cold
+        // path reached it in one; the columns next to it then start from it. The bubble-point start is not run twice)
+        warm = nearer.r;
+        let c = keep(point([pc], false, true)) ?? reach(pc, nearer);
+        if (!c) { c = reach((pa + pb) / 2, nearer); if (!c) { unsolved.push([a, b]); break; } }
         if (c.g[0] * b.g[0] > 0) { b = c; fb = c.g[0]; if (kept === "a") fa /= 2; kept = "a"; }
         else { a = c; fa = c.g[0]; if (kept === "b") fb /= 2; kept = "b"; }
         if (Math.abs(a.p[0] - b.p[0]) < 1e-13) break;
@@ -688,8 +745,13 @@ export function solveSpecified(opts, solve, th) {
   }
   let scanned = null;
   if (!done && m === 1) {
-    scanned = scan(best.p[0]);
-    tried.push(`a scan of ${varName(vars[0])} from ${fmt(Math.min(vars[0].grid[0], scanned.pts[0]?.values[0] ?? Infinity))} to ${fmt(Math.max(vars[0].grid.at(-1), scanned.pts.at(-1)?.values[0] ?? -Infinity))} (${scanned.pts.length} columns solved)${scanned.q ? ", then a bracketing secant search" : scanned.unsolved?.length ? `: the specification is crossed between ${scanned.unsolved.map(([a, b]) => `${fmt(a.values[0])} and ${fmt(b.values[0])}`).join(", ")}, but the columns between could not be solved` : ": no value meets the specification"}`);
+    // first the grid outward from the closest column, up to the first change of sign, and the bracketing search there
+    // (CHEPTA-Lab M9, 2026-12-01); where that finds no answer, the whole range as before (the columns already solved
+    // are not solved again)
+    const near = best.p[0], first = scan(near, true);
+    if (first.q) { scanned = first; tried.push(`a scan of ${varName(vars[0])} outward from ${varText(vars[0], vars[0].to(near))} to the first change of sign (${first.pts.length} columns), then a bracketing secant search`); }
+    else scanned = scan(near);
+    if (scanned !== first) tried.push(`a scan of ${varName(vars[0])} from ${fmt(Math.min(vars[0].grid[0], scanned.pts[0]?.values[0] ?? Infinity))} to ${fmt(Math.max(vars[0].grid.at(-1), scanned.pts.at(-1)?.values[0] ?? -Infinity))} (${scanned.pts.length} columns solved)${scanned.q ? ", then a bracketing secant search" : scanned.unsolved?.length ? `: the specification is crossed between ${scanned.unsolved.map(([a, b]) => `${fmt(a.values[0])} and ${fmt(b.values[0])}`).join(", ")}, but the columns between could not be solved` : ": no value meets the specification"}`);
     if (scanned.q) done = scanned.q;
   }
   if (!done) throw refusal();
@@ -825,6 +887,86 @@ export function solveSpecified(opts, solve, th) {
       return ` By this method the mixture has an azeotrope at ${names.map((nm, i) => `${nm} ${fmt(a.x[i])}`).join(", ")} (${fmt(a.T)} K at ${fmt(P)} kPa), near the ${product} reached (${names.map((nm, i) => `${nm} ${fmt(x[i])}`).join(", ")}): distillation does not cross an azeotrope.`;
     } catch { return ""; }
   }
+}
+
+/**
+ * A ratio of a product's flow to the feed is a flow (CHEPTA-Lab M9, 2026-12-01; docs/decisions/2026-12-01-04-column-
+ * specs-m9.md): flow_ratio { numerator: "distillate" | "bottoms" | a side draw without a rate, denominator: "feed",
+ * value r } is solved as that product's flow r F, F the column's feed at this call, as distillate_to_feed is
+ * (engine.js; proposal 0029, step 2; DWSIM's Feed_Recovery). The column's feed is known at each call, so the flow is
+ * recomputed at every call and the specification holds inside a recycle too. The outer loop would otherwise search
+ * the distillate flow for a value it can compute: CHEPTA-Lab's col-mhv1-BF0.48672 ran out of its 300 s that way, and
+ * the same column with its bottoms flow given converged in 15 to 21 s. The ratio asked stays in the result
+ * (`specifications`), with the ratio reached in the solved column and its residual, checked against SPEC_TOLERANCE.
+ * Returns null when no specification is of this kind, or where the flow is already given (the count of the
+ * specifications then refuses it as before).
+ */
+function productFlows(opts, solve, th) {
+  const specs = Array.isArray(opts.specs) ? opts.specs : [];
+  const term = t => (typeof t === "string" ? { flow: t } : t ?? {});
+  const has = k => specs.some(s => s?.kind === k);
+  const draws = Array.isArray(opts.draws) ? opts.draws.map(d => ({ ...d })) : [];
+  let endFlow = has("distillate_rate") || has("bottoms_rate") || has("distillate_to_feed");
+  const replaced = new Map();
+  for (const [k, s] of specs.entries()) {
+    if (s?.kind !== "flow_ratio" || term(s.denominator).flow !== "feed") continue;
+    const num = term(s.numerator), v = Number(s.value);
+    if (!(Number.isFinite(v) && v > 0)) continue;   // normalize() refuses it with its reason
+    if (num.flow === "distillate" || num.flow === "bottoms") {
+      if (endFlow) continue;
+      endFlow = true;
+      replaced.set(k, { num, v });
+    } else if (num.flow === "side_draw") {
+      const j = Number(num.draw ?? 1) - 1, d = draws[j];
+      if (!d || d.rate != null || d.share != null) continue;
+      replaced.set(k, { num, v, draw: j });
+    }
+  }
+  if (!replaced.size) return null;
+  // the checks of every specification as given (the ratio's own wording), before any is replaced
+  const prob = normalize(opts, th);
+  const F = prob.F;
+  for (const { num, v } of replaced.values()) {
+    if (!(v < 1)) throw fail("BAD_INPUT", `Column: the ratio of ${num.flow === "side_draw" ? `side draw ${num.draw ?? 1}` : `the ${num.flow}`} to the feed is a share of the feed, below 1 (got ${v}).`);
+  }
+  const newSpecs = [];
+  for (const [k, s] of specs.entries()) {
+    const q = replaced.get(k);
+    if (!q) { newSpecs.push(s); continue; }
+    if (q.draw != null) { draws[q.draw] = { ...draws[q.draw], rate: q.v * F }; continue; }
+    newSpecs.push({ kind: q.num.flow === "distillate" ? "distillate_rate" : "bottoms_rate", value: q.v * F });
+  }
+  const t0 = Date.now();
+  const r = solveSpecified({ ...opts, specs: newSpecs, ...(draws.length ? { draws } : {}), __flows: true }, solve, th);
+  // the ratios asked, as reached in the solved column, in the order of the design specifications given
+  const rest = r.specifications ?? [];
+  let e = 0, worst = 0;
+  const entries = [];
+  const designIdx = specs.map((s, k) => (DESIGN_SPECS.includes(s?.kind) ? k : -1)).filter(k => k >= 0);
+  for (const [n, k] of designIdx.entries()) {
+    if (!replaced.has(k)) { entries.push(rest[e++]); continue; }
+    const d = prob.design[n];
+    const a = achievedIn(r, d, prob.feed, prob.MW), g = scaledOf(d, a);
+    if (!(Math.abs(g) <= SPEC_TOLERANCE)) {
+      throw fail("NO_CONVERGENCE", `Column: ${d.label} was asked to be ${fmt6(d.value)} and solved as that flow, ${fmt6(d.value * F)} mol/s of a feed of ${fmt6(F)} mol/s, but the solved column gives ${fmt6(a)} (a scaled residual of ${fmt(g)}, tolerance ${SPEC_TOLERANCE}).`,
+        { asked: d.value, reached: a, scaled_residual: g });
+    }
+    worst = Math.max(worst, Math.abs(g));
+    entries.push(specEntry(d, a, g, th.names));
+  }
+  const note = `${[...replaced.values()].map(q => `the ratio of ${q.num.flow === "side_draw" ? `side draw ${q.num.draw ?? 1}` : `the ${q.num.flow}`} to the feed, ${fmt6(q.v)}, solved as that flow, ${fmt6(q.v * F)} mol/s of this call's feed of ${fmt6(F)} mol/s`).join("; ")} (as distillate_to_feed; ${Date.now() - t0} ms)`;
+  const sp = r.solver?.specifications;
+  const { sensitivities: _s, ...column } = r;
+  return {
+    ...column,
+    specifications: entries,
+    adjusted: r.adjusted ?? [],
+    residuals: { ...r.residuals, design_specifications: Math.max(worst, r.residuals?.design_specifications ?? 0) },
+    tolerances: { ...r.tolerances, design_specifications: SPEC_TOLERANCE, units: { ...r.tolerances?.units, design_specifications: "scaled (logit of a fraction, logarithm of a flow, K / 10)" } },
+    solver: { ...r.solver, specifications: sp
+      ? { ...sp, method: `${note}; then ${sp.method}`, tried: [note, ...(sp.tried ?? [])] }
+      : { method: note, column_solves: 1, column_iterations: r.iterations, tried: [note], tolerance: SPEC_TOLERANCE } },
+  };
 }
 
 /** A first distillate flow from the specifications' own material balance (only a start). */
