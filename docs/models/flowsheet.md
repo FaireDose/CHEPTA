@@ -16,6 +16,7 @@ As elsewhere, the header comment of each file is the authoritative statement.
 ```js
 CHEPTA.stream(sys, { flow_kmol_h: { ethanol: 40, water: 60 }, T_K: 351, P_kPa: 101.325 })
 CHEPTA.stream(sys, { flow_kmol_h, P_kPa, H_kW })   // given enthalpy flow (P-H flash)
+CHEPTA.stream(sys, { flow_kmol_h, P_kPa, S_kW_K }) // given entropy flow (P-S flash, release 0.6.4)
 CHEPTA.stream(sys, { flow_kmol_h, P_kPa, VF })     // given vapour fraction
 ```
 
@@ -38,7 +39,7 @@ with the same shape, `registerUnit({ type, inlets, outlets, checkSpec, solve })`
 
 | Block | What it does |
 |---|---|
-| `feed` | A stream given by the user |
+| `feed` | A stream given by the user: `flow_kmol_h` or `flow_kg_h` and its state, as T and P, P and VF, T and VF, or (release 0.6.4, project format 13) **P with an enthalpy or an entropy**, which DWSIM's Material Stream and OMChemSim's streams also take (the maintainer, 2026-12-02): `P_kPa` with one of `H_kW` (total enthalpy flow, kW: the number a stream reports), `h_J_mol` (per mole), `S_kW_K` (total entropy flow, kW/K) or `s_J_molK` (per mole). A P-H or P-S flash (`phFlash`, src/equilibrium/flash.js), the same as for any stream with `H_kW`; the reference of the enthalpy is the stream's (ideal gas at 298.15 K, h = 0). The total and the molar forms are the same number (the total is the molar value times the feed's flow); any other pair, more than one energy value, `T_K` or `VF` with one, a missing `P_kPa` and a molar value on a feed without flow are refused (BAD_INPUT, or the status "too many specifications") |
 | `mixer` | Adds streams; the outlet is flashed at the lowest inlet pressure (or a given one) |
 | `splitter` | The same composition in every outlet, split by fractions, or by flow: `flow_kmol_h` or `flow_kg_h`, one total flow per outlet and exactly one `"rest"` (e.g. `[12, "rest"]`); negative flows and flows above the inlet are refused (BAD_INPUT). In a recycle, an inlet short of the asked flow is allowed while the loop iterates (the asked outlets share the inlet, the rest outlet is empty) and refused if the converged loop is still short |
 | `separator` | Component splitter: a split fraction per component and outlet |

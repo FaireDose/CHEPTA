@@ -193,14 +193,38 @@ function mixed(sys, ins, P_kPa = null) {
 // ---------------------------------------------------------------------------------------
 // The first blocks
 
+/**
+ * A feed's state (release 0.6.4; the maintainer, 2026-12-02: follow other simulators, whose material streams take
+ * T-P, P-H, P-S, P-VF and T-VF: DWSIM "Material Stream", OMChemSim streams). The two the flashes already had (T and P,
+ * P and VF, T and VF) and now P with an enthalpy or an entropy, given as the TOTAL of the flow (H_kW in kW, the key a
+ * stream reports; S_kW_K in kW/K) or per mole (h_J_mol in J/mol, s_J_molK in J/(mol K), the keys of a stream's phases and
+ * of the properties, and the "specific" value of the other simulators). One of the four, with P_kPa and nothing else;
+ * the molar value is turned into the total with the feed's flow, so the flash sees one number.
+ */
+const FEED_ENERGY = ["H_kW", "h_J_mol", "S_kW_K", "s_J_molK"];
+function feedState(spec, flows) {
+  const has = k => spec[k] !== undefined && spec[k] !== null;
+  const given = FEED_ENERGY.filter(has);
+  if (!given.length) return flashConditions(spec, "Feed", { duty: false });
+  const others = ["T_K", "P_kPa", "VF"].filter(has);
+  if (given.length > 1) throw fail("BAD_INPUT", `Feed: give one of H_kW (total enthalpy flow), h_J_mol (per mole), S_kW_K (total entropy flow) or s_J_molK (per mole), not ${given.join(" and ")}.`);
+  if (!others.includes("P_kPa") || others.length > 1) throw fail("BAD_INPUT", `Feed: ${given[0]} goes with the pressure only: give P_kPa and ${given[0]}, nothing else of T_K and VF (got ${[...others, ...given].join(", ")}).`);
+  const F = flows.reduce((a, v) => a + v, 0);
+  const key = given[0], v = num(spec[key], `Feed: ${key}`);
+  const molar = key === "h_J_mol" || key === "s_J_molK";
+  if (molar && !(F > 0)) throw fail("BAD_INPUT", `Feed: ${key} is per mole, and the feed has no flow; give the total ${key === "h_J_mol" ? "H_kW" : "S_kW_K"} (0 for an empty feed).`);
+  const total = molar ? v * F / 3600 : v;            // J/mol × kmol/h = kW × 3600
+  return { P_kPa: num(spec.P_kPa, "Feed: P_kPa", { positive: true }), ...(key[0].toLowerCase() === "h" ? { H_kW: total } : { S_kW_K: total }) };
+}
+
 registerUnit({
   type: "feed", label: "Feed", inlets: [], outlets: [{ port: "out" }],
-  specKeys: ["flow_kmol_h", "flow_kg_h", "T_K", "P_kPa", "VF"],
+  specKeys: ["flow_kmol_h", "flow_kg_h", "T_K", "P_kPa", "VF", ...FEED_ENERGY],
   checkSpec(spec, { sys }) {
     if (spec.flow_kmol_h == null && spec.flow_kg_h == null) throw fail("BAD_INPUT", "Feed: give the flows, flow_kmol_h or flow_kg_h, e.g. { water: 60, ethanol: 40 }.");
     if (spec.flow_kmol_h != null && spec.flow_kg_h != null) throw fail("BAD_INPUT", "Feed: give flow_kmol_h or flow_kg_h, not both.");
     const flows = spec.flow_kg_h != null ? componentFlows(sys, spec.flow_kg_h, "kg/h") : componentFlows(sys, spec.flow_kmol_h);
-    return { flows, ...flashConditions(spec, "Feed", { duty: false }) };
+    return { flows, ...feedState(spec, flows) };
   },
   solve({ sys, spec }) {
     const { flows, ...c } = spec;
@@ -677,7 +701,12 @@ const DOF = {
   feed(spec, { sys }) {
     const n = sys?.n ?? 0;
     const flows = hasKey(spec, "flow_kmol_h") || hasKey(spec, "flow_kg_h");
-    const st = twoOf(spec, ["T_K", "P_kPa", "VF"], "the feed's state");
+    const en = FEED_ENERGY.filter(k => hasKey(spec, k));
+    // P with an enthalpy or an entropy (one of four keys): two given, the pair checked by the feed's checkSpec
+    const st = en.length ? { given: Math.min(1, en.length) + (hasKey(spec, "P_kPa") ? 1 : 0) + ["T_K", "VF"].filter(k => hasKey(spec, k)).length,
+      missing: hasKey(spec, "P_kPa") ? [] : [`the pressure P_kPa (with ${en[0]})`],
+      extra: [...(en.length > 1 ? [`only one of ${listOf(FEED_ENERGY)} can be given (now ${en.join(", ")})`] : []), ...["T_K", "VF"].filter(k => hasKey(spec, k)).map(k => `${k} cannot go with ${en[0]}: give P_kPa and ${en[0]}`)] }
+      : twoOf(spec, ["T_K", "P_kPa", "VF"], "the feed's state");
     return {
       needed: n + 2, given: (flows ? n : 0) + st.given,
       missing: [...(flows ? [] : [`the flows of the ${n} components (flow_kmol_h or flow_kg_h)`]), ...st.missing],

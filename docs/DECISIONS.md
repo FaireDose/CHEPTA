@@ -10,11 +10,16 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **A feed given by P and enthalpy or P and entropy, section without its heater, no solver switches, for 0.6.4**
+  (docs/decisions/2026-12-02-01-feed-ph-ps.md): built: a feed takes `P_kPa` with `H_kW`/`h_J_mol` or
+  `S_kW_K`/`s_J_molK` (the five pairs of DWSIM's Material Stream and OMChemSim), project format 13, the workbench form,
+  and `chepta section --state PH` as such a feed. Pending: removing `solver.exchangerPredictor` once PR #278 is
+  merged (nothing to remove before; the decision file says what to keep and what changes). To decide: nothing; to
+  check: the two simulators' pages, the key names (total `H_kW`, `S_kW_K`; molar `h_J_mol`, `s_J_molK`).
 - **Three agent tools, for 0.6.4** (docs/decisions/2026-12-01-02-agent-tools-section.md): `chepta section` (a plant's
   blocks as a small request, its inlets at the saved T-P or P-H state, `--verify` to 1e-8 + 1e-7), `fit_job.py` (a
   pair's sets, hits and fit definitions; `--run` refits in a clone of HEAD, an experiment, not a data change), and the
-  run summary's commit read only from CHEPTA's own clone (Lab's report). To decide: P-H boundaries as a feed and a
-  heater (recommended: keep); `section` as an MCP tool (recommended: after Lab's M7 and M8); `fit_job.py` listing
+  run summary's commit read only from CHEPTA's own clone (Lab's report). To decide (the P-H boundary is a feed given by P and H since 2026-12-02-01, no heater): `section` as an MCP tool (recommended: after Lab's M7 and M8); `fit_job.py` listing
   the working tree and running in a clone of HEAD (recommended: keep).
 - **A short run summary from the command line** (docs/decisions/2026-11-27-02-cli-run-summary.md): built:
   `chepta request FILE --summary [--out FULL.json]` writes the full result unchanged to a file and prints a short
@@ -748,6 +753,12 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 ## Standing rules from the maintainer
 
 These apply to every piece of work, on top of [AGENTS.md](../AGENTS.md).
+
+- **Users get no solver switches (2026-12-02):** "No switching solvers there in the simulator." A user does not choose
+  between solving methods or solver tricks; the engine picks the right one and falls back by itself (an internal
+  option for tests that compare two paths is allowed). Choices that are engineering decisions stay, for example
+  restarting a column from its beginning (`solver.columnRestart`) and the two-liquid stage model (`two_liquid_stage`).
+  [Decision 2026-12-02-01](decisions/2026-12-02-01-feed-ph-ps.md).
 
 - **Pull requests:**
   - Every change goes through a pull request that the maintainer reviews and merges. The
