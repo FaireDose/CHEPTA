@@ -84,7 +84,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
       feedCell[b.id] = {};
       const mass = spec.flow_kg_h != null, flows = (mass ? spec.flow_kg_h : spec.flow_kmol_h) ?? {};
       comps.forEach((c, i) => { feedCell[b.id][c] = { r: I.length, mass, i }; I.push([nameOf(c), null, inp(Number(flows[c] ?? 0))]); });
-      for (const [k, label] of [["T_K", "Temperature, K"], ["P_kPa", "Pressure, kPa"], ["VF", "Vapour fraction"]]) if (spec[k] != null) I.push([label, null, inp(spec[k])]);
+      for (const [k, label] of [["T_K", "Temperature, K"], ["P_kPa", "Pressure, kPa"], ["VF", "Vapour fraction"], ["H_kW", "Enthalpy flow, kW"], ["h_J_mol", "Molar enthalpy, J/mol"], ["S_kW_K", "Entropy flow, kW/K"], ["s_J_molK", "Molar entropy, J/(mol K)"]]) if (spec[k] != null) I.push([label, null, inp(spec[k])]);
       I.push([]);
     } else if (b.type === "splitter") {
       const outs = fs.streams.filter(s => s.from === `${b.id}.out`);
