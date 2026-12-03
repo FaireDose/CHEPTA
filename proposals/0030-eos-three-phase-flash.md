@@ -1,6 +1,7 @@
 # 0030: Vapour + two liquids with Peng–Robinson and SRK (and their gE rule, MHV1)
 
-- **Status:** Draft (2026-12-02)
+- **Status:** Accepted (the maintainer, 2026-12-03: answers 1-5 yes, and "To make it clear we should get liquid 1,
+  liquid 2 and vapour phase"); built, see docs/decisions/2026-12-02-06-eos-three-phase-flash.md
 - **Author(s):** worker U (Claude Code), for the maintainer's task of 2026-12-02 (release 0.6.4: "proposal then build")
 - **Discussion:** through the coordinator
 - **Roadmap item:** layer 2, phase stability and flash ("the flash finds two liquids for NRTL and UNIQUAC, for PR/SRK
@@ -174,6 +175,16 @@ will be timed before and after.
 `liquid2` with an equation of state, in the same form as with activity models; pages already read it.
 
 ## Decisions for the maintainer
+
+**Answered (the maintainer, 2026-12-03, through the coordinator): 1 yes, 2 yes, 3 yes, 4 yes, 5 yes.** And: "To make it
+clear we should get liquid 1, liquid 2 and vapour phase": every phase of a flash result is named `vapour`, `liquid`, or
+`liquid 1` and `liquid 2`, with the activity models too, in the stream's phases, the flash table and the results views.
+The standing rule of 2026-10-09 is reworded (DECISIONS.md): "No two liquids chosen with a plain cubic equation: the
+method guide does not choose the classical mixing rule where a second liquid forms; the engine computes what the method
+predicts and warns." What the build changed against the text below (each in the decision file): answer 3's "PIP later
+if a case disagrees" was needed at once, and with Kay's pseudo-critical temperature beside it (a near-critical vapour of
+methane + ethane); with an equation of state, liquid 1 is the lighter of the two (the activity models keep their order);
+a Gibbs-energy minimisation is the fallback where substitution ends on an unstable state.
 
 1. **The standing rule "No two liquids with a plain cubic equation" (2026-10-09; DECISIONS.md) and DECISIONS.md
    Engineering item 7 ("only with CPA").** The task asks for PR and SRK as well as MHV1. Recommended: the engine returns
