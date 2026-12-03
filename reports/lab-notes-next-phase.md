@@ -15,6 +15,23 @@ Code: `reports/agent-toolkit-v2/` on branch `claude/trusting-euler-2prvu8` of Fa
 | `chepta_agent.py` | `case`: a case's files in short; `diff`: the JSON differences between two results | A diff is a diagnostic, not acceptance. |
 | `screen_paper.py` | Keyword index of a paper's pages and lines (optional; low value) | Needs `pdftotext` for PDFs. |
 
+The toolkit's README (`reports/agent-toolkit-v2/README.md`) also gives a way of working for Lab's sessions,
+summarised:
+1. Record the paper and supplement identities once (locators, printed digits, basis, assumptions), with the case.
+2. Run the audit; list the unresolved quantities; send an inconsistency to its source or to named scenarios. Keep the
+   first attempt, the bounds and the failed solves.
+3. Start from an existing request. Compare a unit on the paper's inlet with the same unit on the plant's inlet; build up
+   by sections, then close the recycle.
+4. Send CHEPTA a small reproducible case (`chepta section`) or a named data gap, never a held-out evaluation case.
+   Compare the returned result with the case's original targets.
+5. Read the short JSON (`--summary`) first; open full results only for unexpected differences or acceptance.
+
+**Already found by the audit on Lab's own case** (the toolkit author's worked example, on Lab's Table 3 transcription
+of Shehata 2024, ethylene glycol): 32 checks, 5 outside the printed rounding. Two fraction sums are off; the water
+recycle's printed total differs by 3 kmol/h; two equipment water balances exceed rounding. The three evaporators remove
+about 29.8 % of the water, against the paper's "about 75 %". Lab should re-check these against the paper before the
+ethylene glycol runs (a transcription error, or the paper's own).
+
 Tools that went into CHEPTA instead, and that Lab uses from CHEPTA once released:
 - `chepta section` makes a small reproducible case from a plant result. Use it for every request to CHEPTA.
 - `validation/python/fit_job.py` (CHEPTA data work).
