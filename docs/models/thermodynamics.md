@@ -121,6 +121,9 @@ library documentation:
   a = ΣΣ x_i x_j (1 − k_ij) √(a_i a_j), b = Σ x_i b_i.
 - The header gives ln φ_i, H^R, S^R and Cp^R. Root selection: the smallest root is the liquid and
   the largest the vapour. A single root is labelled liquid-like or vapour-like.
+- Each state also has the phase identification parameter `pip` (Venkatarathnam and Oellrich 2011, as in thermo):
+  above 1 liquid-like, below 1 vapour-like. The flash uses it, with Kay's pseudo-critical temperature, to say which
+  phase of a split is the vapour ([equilibrium.md](equilibrium.md), Flash; proposal 0030).
 - k_ij: [src/data/kij.json](../../src/data/kij.json). They come from ChemSep (Artistic License 2.0)
   or are fitted to open data. A pair without one uses 0 and is reported in `info.missingPairs`.
   - The fits for polar pairs (proposal 0004) are labelled "not recommended" once pull request

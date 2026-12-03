@@ -215,7 +215,11 @@ test("the P-H boundary in a recycle: part of the distillate back to the feed, th
   assert.ok(Math.abs(c.balance.energy_kW) < 1e-6);
 });
 
-test("the receiving method cannot represent the state: a feed of two liquids into a column in Peng-Robinson is refused, the feed named", () => {
+test("a feed of two liquids into a column in Peng-Robinson: the feed crosses (PR returns two liquids), and the column refuses the second liquid on its stages, named", () => {
+  // Until proposal 0030 the refusal came at the P-H boundary ("the feed cannot cross into the column's method (PR)"),
+  // because PR could not return two liquids. Now the feed crosses, and the column, which holds one liquid per stage with
+  // an equation of state (phases "VLL" needs an activity model), refuses at its stages: the same outcome, PHASE_SPLIT
+  // and no value (the maintainer, 2026-12-03, proposal 0030, answer 4).
   const sys = system({ components: f1.components, model: "NRTL" });
   const fs = ownMethodFlowsheet("NRTL", { reflux_ratio: 2, distillate_kmol_h: 30, method: { model: "PR" } }, { flow_kmol_h: { "1-butanol": 30, water: 70 }, T_K: 300, P_kPa: 101.325 });
   assert.equal(solveFlowsheet.length >= 2, true);
@@ -223,7 +227,7 @@ test("the receiving method cannot represent the state: a feed of two liquids int
   try { solveFlowsheet(sys, fs); } catch (e) { err = e; }
   assert.ok(err, "refused");
   assert.equal(err.code, "PHASE_SPLIT");
-  assert.match(err.message, /the feed cannot cross into the column's method \(PR\)[\s\S]*cannot represent this state/);
+  assert.match(err.message, /Column C1: a second liquid would form on stages 1, 2, 3[\s\S]*With phases "VL" the column holds one liquid on each stage/);
   const r = run({ capability: "solve_flowsheet", input: { flowsheet: fs } });
   assert.equal(r.outcome, "unsupported");
   assert.equal(r.value, undefined);
