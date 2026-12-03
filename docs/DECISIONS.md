@@ -10,6 +10,16 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
+  (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
+  with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed
+  to NaN at a 92 K "bubble point". The test now refuses that with OUT_OF_RANGE, and the flash drops that start (as for
+  M7). Broyden's step had also put five flows of a tear below zero, clipped without a record. A Broyden or Wegstein step
+  is now shortened toward the pass's result so that every flow keeps at least 1 % of it (IPOPT's fraction to the
+  boundary), recorded as "bounded"; negative traces below 0.1 × tolerance are zeroed and counted. The plant now
+  **converges** (51 iterations, 323 s), not yet compared with the paper. Lab's ethyl acetate case takes the same path
+  as before. One test's loop input changed, its assertions kept (the coordinator, 2026-12-02): its trigger was the
+  silent clip itself. To decide: τ = 0.99 and the trace threshold (recommended: keep both).
 - **Column specifications that ran out of time, CHEPTA-Lab M9, for 0.6.4** (docs/decisions/2026-12-01-04-column-specs-m9.md):
   built. A ratio of the bottoms, the distillate or a side draw to the feed is solved as that flow, from the column's
   feed at every call (as distillate_to_feed), the ratio kept in the result with its residual. The search for one free
@@ -48,8 +58,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   M7 fixed (a P-H flash no longer starts from a "bubble point" at 31-84 K where MHV1's activity coefficients
   overflow); M8 decided: PR + MHV1 does predict two liquids at 300 K and 7000 kPa (checked with an independent Python
   reference and against King et al.'s measured CO2 + water solubilities), and the refusal now says so with both
-  liquids; the compressor's P-S search no longer stops at that 300 K start. Lab's plant on PR + MHV1 now stops at loop
-  iteration 7 on a Broyden step that makes CP1's inlet flow negative. Decided (the maintainer, 2026-12-02): an equation of state
+  liquids; the compressor's P-S search no longer stops at that 300 K start. Lab's plant on PR + MHV1 then stopped at loop
+  iteration 7 in CP1 (solved by 2026-12-02-03, below). Decided (the maintainer, 2026-12-02): an equation of state
   that returns two liquids, with the "vapour" label of a liquid CO2 phase found here, waits for a proposal after the
   plant runs; the loop's accelerated step is kept non-negative in 0.6.4. To check: the
   four measured values against Appendix A, p. 42, of the open report.
