@@ -139,9 +139,10 @@ export function runFlash(sys, f) {
   return { result: sys.flash(spec, opts), request: { spec, opts }, z };
 }
 
-/** The name of a phase column: "Vapour", "Liquid", or "Liquid (water-rich)" with two liquids. */
+/** The name of a phase column: "Vapour", "Liquid", or "Liquid 1 (water-rich)" and "Liquid 2 (...)" with two liquids
+ *  (the result's phase name, the maintainer, 2026-12-03). */
 export function phaseName(p) {
-  const base = p.type === "vapour" ? "Vapour" : "Liquid";
+  const base = p.name ? p.name[0].toUpperCase() + p.name.slice(1) : p.type === "vapour" ? "Vapour" : "Liquid";
   return p.label ? `${base} (${p.label[0].toLowerCase()}${p.label.slice(1)})` : base;
 }
 

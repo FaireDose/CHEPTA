@@ -80,7 +80,7 @@ import { checkComposition, checkPressure, checkTemperature } from "../util/input
 import { bubbleTCore } from "./bubble.js";
 import { dewP, dewT } from "./dew.js";
 import { liquidTangentPlane } from "./stability.js";
-import { tpdStability } from "./eos-stability.js";
+import { tpdStability, lnPhiMinG } from "./eos-stability.js";
 import { wilsonLnK, eosBubbleT, eosDewT, eosBubbleP, eosDewP } from "./phi-phi.js";
 
 const K_TOL = 1e-11;   // max |ln K_new - ln K| at convergence
@@ -333,7 +333,7 @@ function checkLiquid(sys, x, T, lead, P = null) {
   if (isEos(sys)) {
     const st = tpdStability(sys.eos, T, P, x, "liquid");
     if (!st.stable && st.trialRoot && st.trialRoot.startsWith("liquid")) {
-      throw fail("PHASE_SPLIT", `${lead} splits into two liquid phases (tangent-plane distance ${st.tm.toFixed(3)}); two liquids are not supported yet with an equation of state (only with NRTL and UNIQUAC).`, { x, T });
+      throw fail("PHASE_SPLIT", `${lead} splits into two liquid phases (tangent-plane distance ${st.tm.toFixed(3)}); the three-phase flash finds them.`, { x, T, trial: st.trial });
     }
     return;
   }
@@ -356,16 +356,36 @@ function minGRoot(eos, T, P, z) {
 const richLabel = (sys, x) => `${sys.names[x.indexOf(Math.max(...x))]}-rich`;
 
 /**
+ * ln K of the two other phases of a three-phase state relative to the reference phase x1, as a function
+ * (x1, y, x2) -> { lv, l2 }. Activity models: lv = ln K of the vapour, sys.lnKValues(x1, y) (or the acid chemical
+ * theory's), l2 = ln gamma(x1) - ln gamma(x2). Equations of state (proposal 0030): every phase's ln phi from the root of
+ * lower Gibbs energy at its composition (lnPhiMinG, as the stability test takes it), lv = ln phi(x1) - ln phi(y),
+ * l2 = ln phi(x1) - ln phi(x2); y and x2 are only "phase 2" and "phase 3" here, and which is the vapour is decided
+ * afterwards (eosCore).
+ */
+function threeLnK(sys, T, P) {
+  if (isEos(sys)) {
+    const f = w => lnPhiMinG(sys.eos, T, P, w).lnPhi;
+    return (x1, y, x2) => { const a = f(x1), b = f(y), c = f(x2); return { lv: a.map((v, i) => v - b[i]), l2: a.map((v, i) => v - c[i]) }; };
+  }
+  return (x1, y, x2) => {
+    const g1 = sys.gammas(x1, T), g2 = sys.gammas(x2, T);
+    return { lv: vapourLnK(sys)(x1, y, T, P), l2: g1.map((v, i) => Math.log(v / g2[i])) };
+  };
+}
+
+/**
  * Newton's method on the vapour + two liquids equations (used by splitThree once successive
  * substitution has a rough answer). Unknowns: ln K of the vapour and of liquid 2 relative to
  * liquid 1, and the fractions of vapour and liquid 2; equations: the compositions of the
  * vapour and of liquid 2 sum to that of liquid 1 (mass balance through x1 = z / (1 + bV (KV - 1)
- * + b2 (KL2 - 1))), ln KV = sys.lnKValues(x1, y), ln KL2 = ln gamma(x1) - ln gamma(x2).
+ * + b2 (KL2 - 1))), and ln KV, ln KL2 from threeLnK.
  * Jacobian by finite differences. Returns { KV, KL2, beta: [b1, bV, b2] } or null.
  */
 function newtonThree(sys, z, T, P, KV, KL2, bV, b2) {
   const n = z.length, m = 2 * n + 2;
   const on = z.map(v => v > 0);
+  const lnKs = threeLnK(sys, T, P);
   const resid = u => {
     const lv = u.slice(0, n), l2 = u.slice(n, 2 * n), BV = u[2 * n], B2 = u[2 * n + 1];
     const kv = lv.map(Math.exp), k2 = l2.map(Math.exp);
@@ -375,9 +395,9 @@ function newtonThree(sys, z, T, P, KV, KL2, bV, b2) {
     const sum = a => a.reduce((q, v) => q + v, 0);
     const s1 = sum(x1), sy = sum(y), s2 = sum(x2);
     const n1 = x1.map(v => v / s1), ny = y.map(v => v / sy), n2 = x2.map(v => v / s2);
-    const lk = vapourLnK(sys)(n1, ny, T, P), g1 = sys.gammas(n1, T), g2 = sys.gammas(n2, T);
+    const k = lnKs(n1, ny, n2);
     const r = new Array(m).fill(0);
-    for (let i = 0; i < n; i++) if (on[i]) { r[i] = lv[i] - lk[i]; r[n + i] = l2[i] - Math.log(g1[i] / g2[i]); }
+    for (let i = 0; i < n; i++) if (on[i]) { r[i] = lv[i] - k.lv[i]; r[n + i] = l2[i] - k.l2[i]; }
     r[2 * n] = sy - s1; r[2 * n + 1] = s2 - s1;
     return r;
   };
@@ -431,19 +451,19 @@ function newtonThree(sys, z, T, P, KV, KL2, bV, b2) {
  * vapour + liquid or two liquids. Returns a core, or null if the two liquids became one.
  */
 function splitThree(sys, z, T, P, KV, KL2) {
-  const n = z.length;
+  const n = z.length, eos = isEos(sys);
+  const lnKs = threeLnK(sys, T, P);
   let prev = null; // the previous step in ln K, for the acceleration
   let edge = null;  // the last step's phases and change in ln K, for the end of the iteration (below)
   for (let it = 1; it <= MAX_IT; it++) {
     const { x, beta: b0 } = multiphaseRR(z, [z.map(() => 1), KV, KL2]);
     const [x1, y, x2] = x;
-    const KVn = vapourLnK(sys)(x1, y, T, P).map(Math.exp);
-    const g1 = sys.gammas(x1, T), g2 = sys.gammas(x2, T);
-    const KL2n = g1.map((v, i) => v / g2[i]);
-    let d = 0, triv = 0;
+    const lk = lnKs(x1, y, x2);
+    const KVn = lk.lv.map(Math.exp), KL2n = lk.l2.map(Math.exp);
+    let d = 0, triv = 0, trivV = 0;
     for (let i = 0; i < n; i++) if (z[i] > 0) {
       d = Math.max(d, Math.abs(Math.log(KVn[i] / KV[i])), Math.abs(Math.log(KL2n[i] / KL2[i])));
-      triv += Math.log(KL2n[i]) ** 2;
+      triv += Math.log(KL2n[i]) ** 2; trivV += Math.log(KVn[i]) ** 2;
     }
     // Dominant-eigenvalue acceleration of successive substitution (Crowe and Nishio, AIChE J.
     // 21 (1975) 528; as used by Michelsen for the flash): every fifth step, extrapolate ln K
@@ -460,7 +480,8 @@ function splitThree(sys, z, T, P, KV, KL2) {
     prev = step;
     edge = { b: b0, x, d, Ks: { KV: KVn, KL2: KL2n }, it };
     KV = KVn; KL2 = KL2n;
-    if (triv < 1e-10) return null;
+    // an equation of state's phase 2 can fall onto the reference phase too (both are phases of one equation)
+    if (triv < 1e-10 || (eos && trivV < 1e-10)) return null;
     // Newton from the substitution's estimate (kept if all three phases stay present): early,
     // where substitution is slow, and as the final polish, which also closes the mass balance
     let f = null;
@@ -499,7 +520,7 @@ function splitThree(sys, z, T, P, KV, KL2) {
       const nz = a => { const t = a.reduce((q, v) => q + v, 0); return a.map(v => v / t); };
       return { V: nt.beta[1], x: nz(x1), y: nz(x1.map((v, i) => v * nt.KV[i])), liquid2: { fraction: nt.beta[2], x: nz(x1.map((v, i) => v * nt.KL2[i])) }, single: null, iterations: edge.it, K: null, Ks: { KV: nt.KV, KL2: nt.KL2 } };
     }
-    if (bV < EDGE_BETA && b1 >= EDGE_BETA && b2 >= EDGE_BETA) {
+    if (eos) { /* equations of state: Newton's method above only */ } else if (bV < EDGE_BETA && b1 >= EDGE_BETA && b2 >= EDGE_BETA) {
       // two liquids, the vapour at its first bubble: the liquid-liquid split polished from the last K-values
       const ll = splitLL(sys, z, T, edge.Ks.KL2.slice());
       if (ll && ll.beta > 0 && ll.beta < 1) return { ...llCore(sys, ll, edge.it + ll.iterations), Ks: edge.Ks };
@@ -777,23 +798,108 @@ function checkedVapour(sys, z, T, P, x, iterations) {
 }
 
 /**
- * PHASE_SPLIT for an equation-of-state split whose two phases are both liquids (CHEPTA-Lab M8): the method predicts
- * two liquids here. The message names both, with their share of the feed and their main components; details carry
- * the compositions (liquids, in the order of the components) and the tangent-plane distance of the feed.
+ * The phases of an equation-of-state result (proposal 0030, section 2), as a core. phases: [{ x, fraction }], two or
+ * three, each at the root of lower Gibbs energy at its composition (lnPhiMinG). At most one phase is the vapour: the one
+ * of the lowest molar density (the largest Z at the same T and P), unless it is a liquid by both of two criteria of the
+ * thermo library (thermo.phase_identification, MIT): its phase identification parameter above 1 (Venkatarathnam and
+ * Oellrich, Fluid Phase Equilib. 301 (2011) 225; vapor_score_PIP, src/thermo/eos/cubic.js) and T below its
+ * pseudo-critical temperature by Kay's rule, sum_i x_i Tc_i (vapor_score_Tpc). Every other phase is a liquid. Why two:
+ * the proposal's rule, the cubic's pseudo-critical volume, and the PIP alone each call the dense vapour of methane +
+ * ethane near their mixture critical point (6428 kPa, 225-227 K; test/charts.test.js) a liquid, which makes the vapour
+ * fraction jump inside a vapour-liquid region; Kay's temperature alone calls a light, low-density CO2 + n-hexane vapour
+ * a liquid (thermo's own example). Liquid CO2 at 298.15 K (PIP 7.6, Kay 305 K) is a liquid by both. Two liquids are liquid 1, the lighter (larger Z), and liquid 2, the denser; each is also
+ * labelled by the component it is richest in. Three liquids are refused (PHASE_SPLIT). A phase below 1e-12 of the feed
+ * is dropped.
  */
-function twoEosLiquids(sys, z, T, P, r, st) {
-  const names = sys.eos.comps.map(c => c.name);
-  const method = sys.info?.method ?? sys.model;
-  const liquids = [{ fraction: Math.min(Math.max(r.V, 0), 1), composition: r.y }, { fraction: Math.min(Math.max(1 - r.V, 0), 1), composition: r.x }]
-    .sort((a, b) => b.fraction - a.fraction);
-  const pct = f => (f >= 0.001 ? `${(100 * f).toFixed(2)} %` : `${(100 * f).toExponential(2)} %`);
-  const describe = L => {
-    const order = L.composition.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
-    const main = order.slice(0, 3).filter(([v]) => v >= 1e-4).map(([v, i]) => `${names[i]} ${v.toFixed(4)}`).join(", ");
-    return `a liquid rich in ${names[order[0][1]]} (${pct(L.fraction)} of the feed; mole fractions ${main})`;
+function eosCore(sys, T, P, phases, iterations, lead) {
+  const ps = phases.filter(p => p.fraction > 1e-12).map(p => ({ ...p, f: lnPhiMinG(sys.eos, T, P, p.x) }))
+    .sort((a, b) => b.f.Z - a.f.Z);
+  const tot = ps.reduce((q, p) => q + p.fraction, 0);
+  ps.forEach(p => { p.fraction /= tot; });
+  if (ps.length === 1) return { V: ps[0].f.root.startsWith("vapour") ? 1 : 0, x: ps[0].x, y: ps[0].x, single: ps[0].f.root.startsWith("vapour") ? "vapour" : "liquid", iterations };
+  const kay = x => x.reduce((a, v, i) => a + v * sys.eos.comps[i].Tc_K, 0);
+  const vap = ps[0].f.state.pip > 1 && T < kay(ps[0].x) ? null : ps[0];
+  const liq = ps.filter(p => p !== vap);
+  if (liq.length > 2) {
+    throw fail("PHASE_SPLIT", `${lead}: the method predicts three liquid phases here; more than two liquids are not supported.`, { T, P, liquids: liq.map(p => ({ fraction: p.fraction, composition: p.x })) });
+  }
+  if (liq.length === 1) return { V: vap.fraction, x: liq[0].x, y: vap.x, single: null, iterations };
+  return {
+    V: vap ? vap.fraction : 0, x: liq[0].x, y: vap ? vap.x : null, liquid2: { fraction: liq[1].fraction, x: liq[1].x }, single: null, iterations,
+    labels: [richLabel(sys, liq[0].x), richLabel(sys, liq[1].x)],
   };
-  return fail("PHASE_SPLIT", `${method} flash at ${T.toFixed(2)} K and ${P.toFixed(2)} kPa: the method predicts two liquid phases here and no vapour (tangent-plane distance of the feed ${st.tm.toFixed(4)}): ${describe(liquids[0])} and ${describe(liquids[1])}. Two liquids are not supported yet with an equation of state, so no result is returned.`,
-    { z, T, P, two_liquids: liquids, tm: st.tm });
+}
+
+/**
+ * Vapour + two liquids (or two liquids) with an equation of state, from a reference phase x1 and the K-values of two
+ * other phases relative to it (splitThree with threeLnK's ln phi; proposal 0030, section 1, step 4); null when the
+ * iteration falls back to one or two phases that the caller already has. ctx.threeEos warm-starts it in loops.
+ */
+function threeEos(sys, z, T, P, KV, KL2, ctx) {
+  let r = null;
+  if (ctx.threeEos) {
+    try { r = splitThree(sys, z, T, P, ctx.threeEos.KV.slice(), ctx.threeEos.KL2.slice()); } catch (e) { if (!(e && e.code === "NO_CONVERGENCE")) throw e; }
+    if (r && !r.liquid2) r = null;
+  }
+  if (!r) r = splitThree(sys, z, T, P, KV, KL2);
+  if (r && r.liquid2) ctx.threeEos = r.Ks;
+  return r;
+}
+
+/**
+ * The T-P flash of an equation of state (proposal 0030, section 1): the stability test of the feed; the vapour-liquid
+ * split (successive substitution, then Newton's method; from warm K-values, Wilson's, or the trial phase of the test);
+ * the stability test of the split's liquid (at a converged split both phases share one tangent plane, so one test
+ * decides); where it is unstable, three phases (threeEos), whose reference liquid is tested once more: unstable, a
+ * further phase would form, which is refused. The phases are named by eosCore (at most one vapour).
+ */
+function tpEos(sys, z, T, P, ctx, what, check) {
+  const root = minGRoot(sys.eos, T, P, z);
+  const st = tpdStability(sys.eos, T, P, z, root);
+  if (st.stable) return { V: root === "vapour" ? 1 : 0, x: z, y: z, single: root, iterations: 0 };
+  const inRange = q => q && q.V > 0 && q.V < 1;
+  const trialK = () => z.map((v, i) => (v > 0 ? (st.trialRoot?.startsWith("vapour") ? st.trial[i] / v : v / Math.max(st.trial[i], 1e-300)) : 1));
+  const tryEos = K => { try { return splitEos(sys, z, T, P, K); } catch (e) { if (!(e && e.code === "NO_CONVERGENCE")) throw e; return null; } };
+  let r = ctx.K ? tryEos(ctx.K) : null;
+  if (!inRange(r)) r = tryEos(wilsonLnK(sys.eos.comps, T, P).map(Math.exp));
+  // Wilson's start gives no split, or one outside 0 < V < 1 (a negative flash): the split from the trial phase of the
+  // stability test (CHEPTA-Lab M8: liquid CO2 with water, whose trial phase is a water-rich liquid)
+  if (!inRange(r) && st.trial) r = tryEos(trialK());
+  if (!inRange(r)) {
+    // no two-phase split: three phases from the feed, the trial phase and Wilson's vapour
+    let r3 = null;
+    if (st.trial) {
+      const lnKw = wilsonLnK(sys.eos.comps, T, P);
+      try { r3 = threeEos(sys, z, T, P, lnKw.map(Math.exp), z.map((v, i) => (v > 0 ? Math.max(st.trial[i], 1e-300) / v : 1)), ctx); } catch (e) { if (!(e && e.code === "NO_CONVERGENCE")) throw e; }
+    }
+    if (r3 && r3.liquid2) return checkedThree(sys, z, T, P, r3, what);
+    throw fail("NO_CONVERGENCE", `${what}: the feed is not stable as one phase (tangent-plane distance ${st.tm.toFixed(4)}), but no split into two or three phases was found.`, { z, T, P, tm: st.tm });
+  }
+  ctx.K = r.K;
+  if (!check) return eosCore(sys, T, P, [{ x: r.x, fraction: 1 - r.V }, { x: r.y, fraction: r.V }], r.iterations, what);
+  // the stability of the split: a negative tangent-plane distance of its liquid, whatever the trial phase
+  const sx = tpdStability(sys.eos, T, P, r.x, "liquid");
+  if (sx.stable) return eosCore(sys, T, P, [{ x: r.x, fraction: 1 - r.V }, { x: r.y, fraction: r.V }], r.iterations, what);
+  const KV = r.x.map((v, i) => Math.max(r.y[i], 1e-300) / Math.max(v, 1e-300));
+  const KL2 = r.x.map((v, i) => Math.max(sx.trial[i], 1e-300) / Math.max(v, 1e-300));
+  const r3 = threeEos(sys, z, T, P, KV, KL2, ctx);
+  if (!r3) throw fail("NO_CONVERGENCE", `${what}: the liquid of the vapour-liquid split is not stable (tangent-plane distance ${sx.tm.toFixed(4)}), but the three-phase split converged back to two phases.`, { z, T, P });
+  if (!r3.liquid2) {
+    // the three-phase iteration ended with two phases (one fraction went to zero): those two, named
+    return eosCore(sys, T, P, [{ x: r3.x, fraction: 1 - r3.V }, { x: r3.y, fraction: r3.V }], r.iterations + r3.iterations, what);
+  }
+  return checkedThree(sys, z, T, P, r3, what, r.iterations);
+}
+
+/** A three-phase result of an equation of state: its reference liquid tested once more (a fourth phase is refused), then named. */
+function checkedThree(sys, z, T, P, r3, what, it0 = 0) {
+  const s1 = tpdStability(sys.eos, T, P, r3.x, "liquid");
+  if (!s1.stable) {
+    const near = [r3.x, r3.y, r3.liquid2.x].some(w => w.reduce((a, v, i) => a + (v > 0 && s1.trial[i] > 0 ? Math.log(s1.trial[i] / v) ** 2 : 0), 0) < 1e-4);
+    if (!near) throw fail("PHASE_SPLIT", `${what}: even with a vapour and two liquids a further phase would form (tangent-plane distance ${s1.tm.toFixed(4)}); more than three phases are not supported.`, { z, T, P });
+  }
+  const b2 = r3.liquid2.fraction, bV = r3.V;
+  return eosCore(sys, T, P, [{ x: r3.x, fraction: 1 - bV - b2 }, { x: r3.y, fraction: bV }, { x: r3.liquid2.x, fraction: b2 }], it0 + r3.iterations, what);
 }
 
 /**
@@ -806,38 +912,7 @@ function twoEosLiquids(sys, z, T, P, r, st) {
 function tpCore(sys, z, T, P, ctx = {}) {
   const what = `${sys.model} flash at ${T.toFixed(2)} K and ${P.toPrecision(6)} kPa`;
   const check = ctx.check !== false;
-  if (isEos(sys)) {
-    const root = minGRoot(sys.eos, T, P, z);
-    const st = tpdStability(sys.eos, T, P, z, root);
-    if (st.stable) return { V: root === "vapour" ? 1 : 0, x: z, y: z, single: root, iterations: 0 };
-    let r = ctx.K ? splitEos(sys, z, T, P, ctx.K) : null;
-    if (!r || !(r.V > 0 && r.V < 1)) r = splitEos(sys, z, T, P, wilsonLnK(sys.eos.comps, T, P).map(Math.exp));
-    const inRange = q => q && q.V >= -1e-9 && q.V <= 1 + 1e-9;
-    const trialK = () => z.map((v, i) => (v > 0 ? (st.trialRoot?.startsWith("vapour") ? st.trial[i] / v : v / Math.max(st.trial[i], 1e-300)) : 1));
-    if (!r && st.trial) {
-      // start from the trial phase of the stability test
-      r = splitEos(sys, z, T, P, trialK());
-    } else if (!inRange(r) && st.trial && st.trialRoot?.startsWith("liquid")) {
-      // Wilson's start converged to a split outside 0 <= V <= 1 (a negative flash) and the trial phase is a liquid:
-      // the split from that trial phase only decides what the refusal says (CHEPTA-Lab M8, liquid CO2 with water and
-      // methanol, whose trial phase is a water-rich liquid). When both of its phases are liquid-like (one root each,
-      // below the pseudo-critical volume), the method itself predicts two liquids, which the equation-of-state flash
-      // does not return yet: the refusal names them. Otherwise the refusal below stands, as before.
-      let rt = null;
-      try { rt = splitEos(sys, z, T, P, trialK()); } catch (e) { if (!(e && e.code === "NO_CONVERGENCE")) throw e; }
-      if (rt && rt.V > 0 && rt.V < 1) {
-        const ys = sys.eos.state(T, P, rt.y, "vapour"), xs = sys.eos.state(T, P, rt.x, "liquid");
-        if (ys.rootType === "liquid-like" && xs.rootType.startsWith("liquid")) throw twoEosLiquids(sys, z, T, P, rt, st);
-      }
-    }
-    if (!inRange(r)) {
-      // a liquid trial phase of the stability test: the feed splits into two liquids (PHASE_SPLIT)
-      throw fail(st.trialRoot?.startsWith("liquid") ? "PHASE_SPLIT" : "NO_CONVERGENCE", `${what}: the feed is not stable as one phase (tangent-plane distance ${st.tm.toFixed(4)}), but no vapour-liquid split was found; it may split into two liquids, which is not supported yet with an equation of state.`, { z, T, P });
-    }
-    if (check) checkLiquid(sys, r.x, T, `${what}: the liquid`, P);
-    ctx.K = r.K;
-    return { ...r, V: Math.min(Math.max(r.V, 0), 1), single: null };
-  }
+  if (isEos(sys)) return tpEos(sys, z, T, P, ctx, what, check);
   // activity models: compare P with the bubble pressure of the feed
   const bub = sys.equilibrium(z, T);
   if (P >= bub.P) {
@@ -937,6 +1012,10 @@ function withEnthalpy(sys, core, T, P, entropy = false) {
     if (core.liquid2) add("liquid", f2, core.liquid2.x);
     if (core.labels) phases.filter(p => p.type === "liquid").forEach((p, k) => { p.label = core.labels[k]; });
   }
+  // the names of the phases (the maintainer, 2026-12-03: "liquid 1, liquid 2 and vapour"): "vapour", and "liquid", or
+  // "liquid 1" and "liquid 2" when there are two liquids
+  const liquids = phases.filter(p => p.type === "liquid");
+  for (const p of phases) p.name = p.type === "vapour" ? "vapour" : liquids.length === 2 ? `liquid ${liquids.indexOf(p) + 1}` : "liquid";
   return { phases, H: available ? H : null, S: available && entropy ? S : null, notes };
 }
 
@@ -960,7 +1039,11 @@ function result(sys, spec, z, T, P, core, extra = {}, entropy = false) {
   const liq = e.phases.filter(ph => ph.type === "liquid");
   const two = liq.length === 2 && sys.ids ? twoLiquidStatements(sys, liq[0].composition, liq[1].composition, T, P) : [];
   if (sys.model === "WILSON") for (const ph of liq) refuseWilsonInsideMeasuredSplit(sys, ph.composition, T);
-  const warnings = [...new Set([...(sys.warnings ? sys.warnings(T, P) : []), ...e.notes, ...two.map(t => t.message)])];
+  // an equation of state with the classical (van der Waals) mixing rule and two liquids: computed, with the method
+  // guide's caution (rule 7; the maintainer, 2026-12-03, proposal 0030, decision 1)
+  const classical = isEos(sys) && liq.length === 2 && sys.info?.mixing !== "MHV1"
+    ? [`${sys.model} with the classical mixing rule (k_ij) predicts two liquids here; the classical rule is not reliable for the compositions of two liquids (docs/METHOD_SELECTION.md, rule 7). For water with hydrocarbons or a gas with a polar liquid, ${sys.model} + gE (MHV1) with an NRTL pair fitted to liquid-liquid data is the better choice.`] : [];
+  const warnings = [...new Set([...(sys.warnings ? sys.warnings(T, P) : []), ...e.notes, ...two.map(t => t.message), ...classical])];
   return {
     spec, T, P, VF: V, H_J_mol: e.H, ...(e.S !== null ? { S_J_molK: e.S } : {}), phases: e.phases,
     iterations: core.iterations, warnings, sources: sourcesOf(sys), ...(two.length ? { two_liquids: two } : {}), ...extra,
@@ -1008,7 +1091,6 @@ function eosVfFromDew(sys, z, P, VF, why) {
   }
   const T = brent(Tq => V(Tq) - VF, b, a, { xtol: 1e-9 });
   const core = tpCore(sys, z, T, P);
-  checkLiquid(sys, core.x, T, `${sys.model} flash at ${P.toPrecision(6)} kPa, VF = ${VF}: the liquid`, P);
   return { T, core };
 }
 
@@ -1049,7 +1131,7 @@ const T_FLOOR = 30, T_CEIL = 2000; // K: limits of the temperature search of a P
 // ------------------------------------------------------------------ specifications across two liquids
 
 /** Activity models can resolve two liquids (splitThree), with the acid chemical theory too (vapourLnK). */
-const canThree = sys => !isEos(sys) && sys.n >= 2 && !!vapourLnK(sys);
+const canThree = sys => sys.n >= 2 && (isEos(sys) || !!vapourLnK(sys));
 const isSplitError = e => e && e.code === "PHASE_SPLIT";
 
 /**
@@ -1148,7 +1230,9 @@ function searchSpec(sys, z, o) {
  * method). Null otherwise, or when the liquid-liquid split fails on the way.
  */
 function boilingOfLiquids(sys, z, o, a, b, lo, hi) {
-  if (!canThree(sys)) return null;
+  // activity models only (two liquids independent of P, their bubble pressure P3): with an equation of state the
+  // search finds a binary's three-phase point by Brent's method on the jump, and threeFromSides splits the feed there
+  if (!canThree(sys) || isEos(sys)) return null;
   const binary = z.filter(v => v > 0).length === 2;
   const isLL = c => !!c.liquid2 && !(c.V > 0);
   const hasV = c => c.single === "vapour" || (c.single === null && c.V > 0 && (!binary || !c.liquid2));
@@ -1324,21 +1408,7 @@ function phFast(sys, z, P, H, key = "H") {
   function fromRoomTemperature() {
     // without a (usable) vapour-liquid bubble point: T-P flashes stepped out from 300 K
     const f = memo(Tq => enthalpyAt(sys, z, Tq, P, ctx, E)[key] - H);
-    let T0 = 300, f300;
-    try { f300 = f(T0); } catch (e) {
-      // 300 K is only the start of the search: where the method predicts two liquids there, which an equation of state
-      // does not return (CHEPTA-Lab M8: compressor CP3's isentropic outlet at 7000 kPa on PR + MHV1, a vapour near 390 K),
-      // step up to the first temperature with a state. Below the target there, the answer lies above it (H and S rise
-      // with T) and the search goes on from it; above the target, the answer may lie among the two liquids, and the
-      // refusal at 300 K stands.
-      if (!(isSplitError(e) && isEos(sys))) throw e;
-      let up = null;
-      for (let Tq = 310; Tq <= 600 && up === null; Tq += 10) {
-        try { up = [Tq, f(Tq)]; } catch (e2) { if (!isSplitError(e2)) throw e2; }
-      }
-      if (!up || up[1] >= 0) throw e;
-      [T0, f300] = up;
-    }
+    const T0 = 300, f300 = f(T0);
     const br = stepBracket(f, T0, f300 < 0 ? +1 : -1, f300 < 0 ? T_CEIL : T_FLOOR);
     if (!br) throw failRange("OUT_OF_RANGE", `${what}: no temperature between ${T_FLOOR} K and ${T_CEIL} K gives the ${w.prop} ${w.val}.`, { z, P, H });
     return finish(brent(f, br[0], br[1], { xtol: 1e-9 }));
@@ -1406,16 +1476,26 @@ function phFlash(sys, z, P, H, key = "H") {
   try { out = phFast(sys, z, P, H, key); } catch (e) { if (!(isSplitError(e) || (e && e.code === "NO_CONVERGENCE"))) throw e; }
   if (out) {
     const [T, Pq, core] = out;
-    if (!core.liquid2 && Math.abs(coreH(sys, core, T, Pq, key) - H) <= (key === "S" ? 1e-4 : 0.05)) return out;
+    // an equation of state's fast path ends with a fully checked T-P flash (finish), so its two liquids stand
+    if ((isEos(sys) || !core.liquid2) && Math.abs(coreH(sys, core, T, Pq, key) - H) <= (key === "S" ? 1e-4 : 0.05)) return out;
   }
   return phSearch(sys, z, P, H, out ? out[0] : bubbleStart(sys, z, P), key);
+}
+
+/** A start for the T-VF search: the bubble pressure of the feed as one liquid (activity models), or an equation of
+ *  state's own bubble pressure, else 101.325 kPa. */
+function startPressure(sys, z, T) {
+  try { return isEos(sys) ? eosBubbleP(sys, z, T, { stability: false }).P : sys.equilibrium(z, T).P; } catch (e) {
+    if (!(e && (e.code === "NO_CONVERGENCE" || e.code === "OUT_OF_RANGE" || e.code === "PHASE_SPLIT"))) throw e;
+    return 101.325;
+  }
 }
 
 /** A start for the searches: the bubble temperature of the feed as one liquid, else 300 K. */
 function bubbleStart(sys, z, P) {
   let T0 = 300;
   if (onlyNonvolatile(sys, z)) return T0;
-  try { T0 = bubbleTCore(sys, z, P).T; } catch (e) { if (!(e && (e.code === "NO_CONVERGENCE" || e.code === "OUT_OF_RANGE"))) throw e; }
+  try { T0 = (isEos(sys) ? eosBubbleT(sys, z, P, { stability: false }) : bubbleTCore(sys, z, P)).T; } catch (e) { if (!(e && (e.code === "NO_CONVERGENCE" || e.code === "OUT_OF_RANGE" || e.code === "PHASE_SPLIT"))) throw e; }
   return Math.min(Math.max(T0, T_FLOOR), T_CEIL);
 }
 
@@ -1528,7 +1608,7 @@ export function flash(sys, spec = {}, opts = {}) {
       try { r = fast(); } catch (e) { if (!isSplitError(e)) throw e; r = null; }
       return r ?? slow();
     };
-    const splits = Tq => canThree(sys) && VF < 1 && !liquidTangentPlane(sys, z, Tq).stable;
+    const splits = Tq => canThree(sys) && !isEos(sys) && VF < 1 && !liquidTangentPlane(sys, z, Tq).stable;
     if (kind === "PVF") {
       let bd = null;
       out = run(() => {
@@ -1577,7 +1657,7 @@ export function flash(sys, spec = {}, opts = {}) {
         }
         if (core.single !== "vapour" && !core.liquid2) checkLiquid(sys, core.x, T, `${sys.model} flash at ${T.toFixed(2)} K, VF = ${VF}: the liquid`, Psol);
         return result(sys, "TVF", z, T, Psol, core, { incipient: incipient(VF, bd) });
-      }, () => general(vfSearch(sys, z, VF, { T }, Math.log(bd ? bd.Pd : sys.equilibrium(z, T).P))));
+      }, () => general(vfSearch(sys, z, VF, { T }, Math.log(bd ? bd.Pd : startPressure(sys, z, T)))));
     }
   } else {
     // P-H or P-S flash

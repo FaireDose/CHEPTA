@@ -24,13 +24,14 @@ import { wilsonLnK } from "./phi-phi.js";
 const TRIAL_TOL = 1e-11;
 const MAX_IT = 300;
 
-/** ln phi of the lower-Gibbs-energy root for composition w. */
-function lnPhiMinG(eos, T, P, w) {
+/** ln phi of the lower-Gibbs-energy root for composition w, with that root's Z and type (also used by the three-phase
+ *  flash of src/equilibrium/flash.js, proposal 0030). */
+export function lnPhiMinG(eos, T, P, w) {
   const L = eos.state(T, P, w, "liquid");
-  if (L.roots === 1) return { lnPhi: L.lnPhi, Z: L.Z, root: L.rootType };
+  if (L.roots === 1) return { lnPhi: L.lnPhi, Z: L.Z, root: L.rootType, state: L };
   const V = eos.state(T, P, w, "vapour");
   const g = s => w.reduce((a, v, i) => a + (v > 0 ? v * s.lnPhi[i] : 0), 0);
-  return g(L) <= g(V) ? { lnPhi: L.lnPhi, Z: L.Z, root: "liquid" } : { lnPhi: V.lnPhi, Z: V.Z, root: "vapour" };
+  return g(L) <= g(V) ? { lnPhi: L.lnPhi, Z: L.Z, root: "liquid", state: L } : { lnPhi: V.lnPhi, Z: V.Z, root: "vapour", state: V };
 }
 
 /**
