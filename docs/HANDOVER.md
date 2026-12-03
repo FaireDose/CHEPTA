@@ -601,3 +601,4 @@ continuation only if needed; dehydration case by purity. Running: K (0026 engine
   - #281, #283, #284 CI red = only the known M9 test (logs checked). Merging main into #283 myself (wt283, test running). S and T merge main into #284 and #281.
   - Footer "CHEPTA 0.6.2": the site/app read package.json on main; publish.yml sets the version only in its own checkout from the tag, so main stays 0.6.2. FIX AT RELEASE PREP: a PR running `node scripts/set-version.mjs 0.6.4` on main before tagging (and consider making publish keep main in step).
   - Running: U (build), S (water+TEG). Queue: V (tip), T (#281 three items), W (butyl acetate).
+- 12-03 Merged main (b12372b) into #283 myself: head f271af1, npm test 1964 pass 0 fail, clean vs main. #283 ready.
