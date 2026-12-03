@@ -237,7 +237,14 @@ export function cubicEos(model, comps, kij, kijB, opts = {}) {
     const dPdT = R / (v - m.b) - m.da / (q1 * q2);
     const dPdv = -RT / ((v - m.b) * (v - m.b)) + m.a * (2 * v + s * m.b) / (q1 * q1 * q2 * q2);
     const cpR = cvR + T * dPdT * dPdT / (-dPdv) - R;
-    return { Z, v_m3_mol: v, phase: ph, rootType, roots: roots.length, lnPhi, hR_J_mol: hR, sR_J_molK: sR, cpR_J_molK: cpR, A, B };
+    // the phase identification parameter (Venkatarathnam and Oellrich, Fluid Phase Equilib. 301 (2011) 225, doi
+    // 10.1016/j.fluid.2010.12.001; as thermo.phase_identification, MIT): PIP = v (d2P/dTdv / (dP/dT) - d2P/dv2 / (dP/dv)),
+    // above 1 liquid-like, below 1 vapour-like (proposal 0030, section 2)
+    const D = q1 * q2, sq = q1 + q2;
+    const d2Pdv2 = 2 * RT / ((v - m.b) ** 3) + m.a * (2 / (D * D) - 2 * sq * sq / (D * D * D));
+    const d2PdTdv = -R / ((v - m.b) * (v - m.b)) + m.da * sq / (D * D);
+    const pip = v * (d2PdTdv / dPdT - d2Pdv2 / dPdv);
+    return { Z, v_m3_mol: v, phase: ph, rootType, roots: roots.length, lnPhi, hR_J_mol: hR, sR_J_molK: sR, cpR_J_molK: cpR, A, B, pip };
   }
 
   /**

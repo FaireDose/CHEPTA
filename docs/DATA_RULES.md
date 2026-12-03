@@ -170,7 +170,8 @@ finite), and the result carries a warning naming the component, the property, th
 how it was continued ("This is an extrapolation, not data."). It still refuses a physically impossible state (a liquid
 or saturation property at or above the critical temperature, a value the continuation makes negative or non-finite), a
 property with no record at all, and a solver that does not converge. The strict range mode (`strictRanges: true`, in a
-flowsheet's `solver` or a request's `options`) refuses outside every range, as before 2026-11-13. With a measured
+flowsheet's `solver` or a request's `options`) refuses outside every range, as before 2026-11-13. A rigorous column whose start is refused there says so, with the tip that the default mode calculates it with
+the records extrapolated and lists them in the warnings. With a measured
 critical point, the vapour-pressure curve runs to the critical point and says where only the critical point holds it.
 **A pure component below its triple point** (the melting temperature where no triple point is recorded;
 `pure().props`, `pure().saturation`) carries the warning that the stable phase there is the solid and the liquid value

@@ -40496,6 +40496,47 @@
         "nist-thermoml-archive"
       ],
       "tier": "fitted"
+    },
+    {
+      "model": "NRTL",
+      "i": "water",
+      "j": "triethylene-glycol",
+      "set": "fitted-mostafazadeh2009-etal",
+      "default": true,
+      "a_ij": 0.0,
+      "a_ji": 0.0,
+      "b_ij": -907.8310833371427,
+      "b_ji": 588.0355622956789,
+      "alpha": 0.3,
+      "quality_warning": "Outside the main limits of the fits (0.5 K, 0.012 in y, 1.5 % in P) but within the wider ones (2.5 K, 0.02, 3 %): AAD 1.59 K, 0.0081 in y (limits 0.5 K, 0.012). Use with care; a better data set would replace it.",
+      "source": "Fitted to the bubble temperatures, with the vapour compositions where they pass the point test (53.33, 66.66 and 79.99 kPa), at 53.33-95.99 kPa and 50-100 kPa; Mostafazadeh et al., J. Chem. Eng. Data 54 (2009) 876-881 left out and the 1 K end-point rule waived for Aniya et al. 2015 (its pure triethylene glycol boils 2.0-2.4 K above the vapour-pressure record), both by the maintainer's decision (2026-12-03, docs/decisions/2026-12-02-04-teg-eo-water.md; the 2009 set lies 21.6 K on average off the curve pooled with the two other sets, against its stated 2.7 K, and is a check only). Data from Aniya et al., Fluid Phase Equilib. 405 (2015) 132-140 and Chouireb et al., J. Chem. Eng. Data 63 (2018) 2394-2401 (data public in the NIST TRC ThermoML Archive; validation/data/water_triethylene-glycol_aniya2015_*.json, water_triethylene-glycol_chouireb2018_*.json). AAD 1.59 K in T, 0.0081 in y (max 13.38 K, 0.0870). Check against water_triethylene-glycol_mostafazadeh2009_85kPa.json: AAD 22.72 K in T, 0.0196 in y (max 69.94 K, 0.1271). Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.004 (passes, < 0.01).",
+      "source_ids": [
+        "mostafazadeh2009-water-triethylene-glycol",
+        "aniya2015-water-triethylene-glycol",
+        "chouireb2018-water-triethylene-glycol",
+        "nist-thermoml-archive"
+      ],
+      "tier": "fitted"
+    },
+    {
+      "model": "WILSON",
+      "i": "water",
+      "j": "triethylene-glycol",
+      "set": "fitted-mostafazadeh2009-etal",
+      "default": true,
+      "a_ij": 2.005570228456638,
+      "a_ji": -2.005570228456638,
+      "b_ij": -1454.9054980252263,
+      "b_ji": 1730.7426857620112,
+      "quality_warning": "Outside the main limits of the fits (0.5 K, 0.012 in y, 1.5 % in P) but within the wider ones (2.5 K, 0.02, 3 %): AAD 1.47 K, 0.0080 in y (limits 0.5 K, 0.012). Use with care; a better data set would replace it.",
+      "source": "Fitted to the bubble temperatures, with the vapour compositions where they pass the point test (53.33, 66.66 and 79.99 kPa), at 53.33-95.99 kPa and 50-100 kPa; Mostafazadeh et al., J. Chem. Eng. Data 54 (2009) 876-881 left out and the 1 K end-point rule waived for Aniya et al. 2015 (its pure triethylene glycol boils 2.0-2.4 K above the vapour-pressure record), both by the maintainer's decision (2026-12-03, docs/decisions/2026-12-02-04-teg-eo-water.md; the 2009 set lies 21.6 K on average off the curve pooled with the two other sets, against its stated 2.7 K, and is a check only). Data from Aniya et al., Fluid Phase Equilib. 405 (2015) 132-140 and Chouireb et al., J. Chem. Eng. Data 63 (2018) 2394-2401 (data public in the NIST TRC ThermoML Archive; validation/data/water_triethylene-glycol_aniya2015_*.json, water_triethylene-glycol_chouireb2018_*.json). AAD 1.47 K in T, 0.0080 in y (max 14.59 K, 0.0913). Check against water_triethylene-glycol_mostafazadeh2009_85kPa.json: AAD 22.62 K in T, 0.0191 in y (max 71.14 K, 0.1293). Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.004 (passes, < 0.01).",
+      "source_ids": [
+        "mostafazadeh2009-water-triethylene-glycol",
+        "aniya2015-water-triethylene-glycol",
+        "chouireb2018-water-triethylene-glycol",
+        "nist-thermoml-archive"
+      ],
+      "tier": "fitted"
     }
   ]
 }
