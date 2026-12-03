@@ -41,7 +41,7 @@ import { profilePanel } from "./reactor-charts.js";
 import { extractionTernary, extractionTable } from "./extraction-view.js";
 import pkg from "../../package.json" with { type: "json" };
 import { parseP, parseT, fmtTemp, fmtP, userOverlay, calculatedFlowsheet, setsLabel } from "./app-logic.js";
-import { explainFailure, coldRun, setSolver, phasesPatch, feedSecondLiquidPatch, FEED_SECOND_LIQUID_LIMIT } from "./design-specs-logic.js";
+import { explainFailure, coldRun, columnStartsFor, keepColumnStarts, setSolver, phasesPatch, feedSecondLiquidPatch, FEED_SECOND_LIQUID_LIMIT } from "./design-specs-logic.js";
 import { designSpecPage, failureBox, answerLine, targetText } from "./design-specs-view.js";
 
 // the user's own data of the workbench being drawn (proposal 0012), set by each entry point below from its state;
@@ -210,7 +210,11 @@ export function solution(state, ui, redraw = null) {
     const cold = f.cold?.key === key ? f.cold.column : null;
     f.cold = null;
     // through the request path (proposal 0015, section 9, contract 6), as the command line and the assistants call it
-    const request = { capability: "solve_flowsheet", input: { flowsheet: cold ? coldRun(fs, cold) : fs, user_data: ud } };
+    // each column starts from its last answer of an earlier solve where it still fits (kept here, in memory, not in
+    // the project; decision 2026-12-02-02); the column restarted now from its own start
+    const starts = columnStartsFor(fs, f.profiles, cold);
+    const request = { capability: "solve_flowsheet", input: { flowsheet: cold ? coldRun(fs, cold) : fs, user_data: ud, ...(starts ? { column_starts: starts } : {}) } };
+    const keep = r => { if (r.outcome === "ok" && r.run?.column_starts) f.profiles = keepColumnStarts(fs, f.profiles, r.run.column_starts); };
     if (redraw && workerStatus().worker) {
       if (f.pending?.key !== key) {
         f.pending?.cancel("A newer version of the flowsheet replaced this calculation.");
@@ -222,13 +226,16 @@ export function solution(state, ui, redraw = null) {
           if (f.pending !== pending) return;
           f.pending = null;
           if (!f.gate.accept(gateRun) && r.outcome !== "cancelled") return;
+          keep(r);
           f.cache = cacheOf(key, r, ms(), cold);
           redraw();
         });
       }
       return { status, result: null, error: null, pending: true, stale: false };
     }
-    f.cache = cacheOf(key, run(request), ms(), cold);
+    const r = run(request);
+    keep(r);
+    f.cache = cacheOf(key, r, ms(), cold);
   }
   return { status, result: f.cache.result, error: f.cache.error, loop: f.cache.loop, ms: f.cache.ms, timing: f.cache.timing ?? null, stale: false,
     failure: f.cache.failure ?? null, cold: f.cache.cold ?? null };
@@ -241,6 +248,8 @@ export function restartColumn(state, ui, set, column) {
   f.pending?.cancel(`Restarted with ${column} from the beginning.`);
   f.pending = null;
   f.cache = null;
+  // its kept profile is dropped: from now on it starts from what this run gives
+  if (f.profiles) { const { [column]: _dropped, ...rest } = f.profiles; f.profiles = rest; }
   f.cold = { key, column };
   f.solveKey = key;
   set({});
@@ -1502,11 +1511,10 @@ function solverSection({ fs, set, uid, inputsSection }) {
       { id: "solver-tol", uid, unit: "relative", title: "Converged when every flow and temperature of the tear streams changes by less than this, relative" }),
     numberField("Maximum iterations", String(sv.maxIterations), t => { const v = num(t); if (!(Number.isInteger(v) && v >= 1 && v <= 1000)) return false; put({ maxIterations: v }); },
       { id: "solver-iter", uid })),
-  // proposal 0027: where the rigorous columns start inside a recycle or a design specification, and the solve's own
-  // time limit (solver.columnRestart, solver.timeLimit_s; docs/models/flowsheet.md, solver items 6 and 7)
+  // the solve's own time limit (proposal 0027, (c); docs/models/flowsheet.md, solver item 7). Where the columns start is
+  // no setting (decision 2026-12-02-02: no solver switches): each column keeps its last answer, and its form has
+  // "Restart from the beginning"; solver.columnRestart stays for project files and the API
   inputsSection("Solve settings",
-    segRow("Columns start from", [["previous", "Their last answer"], ["cold", "The beginning"]], fs.solver?.columnRestart ?? "previous",
-      v => set({ flowsheet: setSolver(fs, { columnRestart: v }) }), "fs-solver-restart"),
     numberField("Time limit", fs.solver?.timeLimit_s == null ? "" : String(fs.solver.timeLimit_s), t => {
       const v = num(t); if (v === undefined || (v != null && !(v > 0))) return false;
       set({ flowsheet: setSolver(fs, { timeLimit_s: v }) });

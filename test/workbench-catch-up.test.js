@@ -267,3 +267,52 @@ test("a column's Restart button (the workbench's path): only that column from it
   assert.equal(next.cold, null);
   assert.equal(next.timing.coldColumns, undefined);
 });
+
+test("the workbench keeps each column's last profile between solves: reused, dropped for the column restarted, not for a changed column", () => {
+  // two rigorous columns in series, no recycle: each is calculated once per solve, so only a kept profile can start it
+  // warm (methanol + water, NRTL with an ideal vapour: docs/METHOD_SELECTION.md rules 3 and 7)
+  const fs0 = {
+    components: ["methanol", "water"], thermo: { model: "NRTL", vapour: "ideal" },
+    blocks: [
+      { id: "F1", type: "feed", x: 0, y: 0, spec: { flow_kmol_h: { methanol: 50, water: 50 }, T_K: 340, P_kPa: 101.325 } },
+      { id: "C1", type: "column", x: 150, y: 0, spec: { mode: "rigorous", stages: 12, feed_stage: 6, P_kPa: 101.325, condenser: "total", reflux_ratio: 3, distillate_kmol_h: 60 } },
+      { id: "C2", type: "column", x: 300, y: 0, spec: { mode: "rigorous", stages: 10, feed_stage: 5, P_kPa: 101.325, condenser: "total", reflux_ratio: 2, distillate_kmol_h: 40 } },
+      { id: "P1", type: "product", x: 450, y: 0 }, { id: "P2", type: "product", x: 300, y: 100 }, { id: "P3", type: "product", x: 450, y: 100 },
+    ],
+    streams: [
+      { id: "S1", from: "F1.out", to: "C1.in" }, { id: "S2", from: "C1.distillate", to: "C2.in" }, { id: "S3", from: "C1.bottoms", to: "P2.in" },
+      { id: "S4", from: "C2.distillate", to: "P1.in" }, { id: "S5", from: "C2.bottoms", to: "P3.in" },
+    ],
+  };
+  const WARM = "previous solution";
+  const withSpec = (fs, id, patch) => ({ ...fs, blocks: fs.blocks.map(b => (b.id === id ? { ...b, spec: { ...b.spec, ...patch } } : b)) });
+  const ui = {};
+  const solve = fs => solution({ ...initialState(), workspace: "flowsheet", flowsheet: fs }, ui);
+  const starts = s => [s.result.blocks.C1.state.solver.start === WARM, s.result.blocks.C2.state.solver.start === WARM];
+  const first = solve(fs0);
+  assert.equal(first.error, null);
+  assert.deepEqual(starts(first), [false, false], "a first solve: each column from its own start");
+  assert.ok(ui.fs.profiles.C1 && ui.fs.profiles.C2, "both profiles kept, in memory");
+  // a change of a number: both columns start from their last answers
+  const fs1 = withSpec(fs0, "C1", { reflux_ratio: 3.2 });
+  const second = solve(fs1);
+  assert.equal(second.error, null);
+  assert.deepEqual(starts(second), [true, true]);
+  // the same answer as from their own starts
+  const fresh = solution({ ...initialState(), workspace: "flowsheet", flowsheet: fs1 }, {});
+  assert.ok(Math.abs(second.result.streams.S4.flows[0] - fresh.result.streams.S4.flows[0]) < 1e-6 * fresh.result.streams.S4.F_kmol_h);
+  // C2's Restart: only C2 from its own start, C1 from its last answer
+  const state1 = { ...initialState(), workspace: "flowsheet", flowsheet: fs1 };
+  restartColumn(state1, ui, () => {}, "C2");
+  const restarted = solution(state1, ui);
+  assert.deepEqual(starts(restarted), [true, false]);
+  // C2 keeps the profile of that run: the next change starts both warm again
+  const third = solve(withSpec(fs1, "C1", { reflux_ratio: 3.1 }));
+  assert.deepEqual(starts(third), [true, true]);
+  // a changed column (more stages) does not reuse its profile: its own start, no error; the other keeps its own
+  const fourth = solve(withSpec(withSpec(fs1, "C1", { reflux_ratio: 3.1 }), "C2", { stages: 12, feed_stage: 6 }));
+  assert.equal(fourth.error, null);
+  assert.deepEqual(starts(fourth), [true, false]);
+  // nothing written into the project
+  assert.equal(fs1.solver, undefined);
+});

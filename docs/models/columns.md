@@ -386,8 +386,9 @@ Notes that the Flowsheet workspace's column form showed under its fields until 0
   CH4, C2H6, Ar, CO, CO2, H2S and ethylene dissolve by Henry's law (water the only solvent); Peng-Robinson or SRK needs a
   k_ij for each gas with a polar liquid; sour water and amines are refused until electrolyte models.
 - **Restart from the beginning** (a button on each rigorous column, absorber and stripper): solves the flowsheet again
-  with that column started from its own first estimate every time in the run; the other columns start from their last
-  answers ([flowsheet.md](flowsheet.md), solver item 6, `solver.coldColumns`).
+  with that column started from its own first estimate every time in the run, and drops the profile the workbench
+  kept for it; the other columns start from their last answers, also those of the previous solve
+  ([flowsheet.md](flowsheet.md), solver item 6, `solver.coldColumns` and `column_starts`).
 - **Diameter and flooding** (optional sizing): [sizing.md](sizing.md), "Column diameter, flooding and weeping".
 
 ## The Column workspace and McCabe-Thiele

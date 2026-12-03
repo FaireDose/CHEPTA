@@ -11,14 +11,14 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 ### Waiting for the maintainer
 
 - **The workbench caught up with the engine, for 0.6.4** (docs/decisions/2026-12-02-02-workbench-catch-up.md): a
-  Design specs main view (the flowsheet canvas's own tab: vary, until, tolerance; each answer; the refusals in plain
-  words; Use as start), the column's two-liquid options, the solve settings, and the new layout as the website's entry
-  page (`next.html` sends to it). Restart per column: `solver.coldColumns` in the engine, a column's button restarts only
-  that column. Decided: no control for the design specifications' solve limits (the maintainer agreed); the restart is
-  per column. Open: for the next column work, solve small purity or ratio specifications on the logarithm of the
-  impurity (the 1.5e-4 bottoms ratio took 398 s); whether `CHEPTA.app(el)` without `layout` opens the new layout too
-  (recommended: yes, in its own pull request); whether the Method page's "Columns start from" switch goes (recommended:
-  yes, now that each column has its restart).
+  Design specs main view (the flowsheet canvas's own tab), the column's two-liquid options, the time limit, and the new
+  layout as the default of `CHEPTA.app` and of the website (`layout: "classic"` for the earlier one; `next.html` sends
+  to the home page). Restart per column (`solver.coldColumns`); each column's last profile carried from one solve to the
+  next (`column_starts` in, `run.column_starts` out; kept by the workbench in memory, not in the project), dropped by
+  its Restart; the Method page's "Columns start from" switch removed (`columnRestart` stays for files and the API).
+  Decided (the maintainer, 2026-12-02 and 03): no control for the design specifications' solve limits; all of the
+  above. Open: for the next column work, solve small purity or ratio specifications on the logarithm of the impurity
+  (the 1.5e-4 bottoms ratio took 398 s).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed

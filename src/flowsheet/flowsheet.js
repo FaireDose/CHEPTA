@@ -389,7 +389,7 @@ function chooseTears(nodes, edges) {
  * @param {object} sys  the system (components and method) every stream uses
  * @param {object} fs   { blocks, streams, solver }
  */
-export function solveFlowsheet(sys, fs) {
+export function solveFlowsheet(sys, fs, { columnStarts = null } = {}) {
   // solver.strictRanges (the maintainer, 2026-11-13; src/util/ranges.js): true refuses outside a record's range, as
   // before; false or absent (the default) continues the record with a warning, gathered in result.extrapolations
   const strict = fs?.solver?.strictRanges;
@@ -411,6 +411,18 @@ export function solveFlowsheet(sys, fs) {
     if (unknown.length) throw fail("BAD_INPUT", `solver.coldColumns names ${unknown.join(", ")}, which ${unknown.length === 1 ? "is not a block" : "are not blocks"} of the flowsheet.`);
   }
   const ctx = newRunContext(restart, limit ?? null, cold ?? []);
+  // columnStarts (decision 2026-12-02-02): a rigorous column's profile from an earlier run (run.column_starts of a
+  // request), used as its start in this one as its own last answer would be; one that does not fit the column now (its
+  // stages, its components) is left out, and the column starts from its own start: a start, never part of the answer
+  if (columnStarts != null) {
+    if (typeof columnStarts !== "object" || Array.isArray(columnStarts)) throw fail("BAD_INPUT", "column_starts must be an object: a column's id to its profile.");
+    const nc = sys?.names?.length ?? fs?.components?.length ?? null;
+    for (const [id, start] of Object.entries(columnStarts)) {
+      const b = (fs.blocks ?? []).find(x => x.id === id);
+      if (!b || b.type !== "column" || restart !== "previous" || ctx.cold.has(id) || !fitsColumn(start, b.spec, nc)) continue;
+      ctx.restarts.set(id, start);
+    }
+  }
   // design specifications (proposal 0022): an outer loop of whole solves around the sequential solver
   const ds = fs?.designSpecs;
   const withDs = ds != null && !(Array.isArray(ds) && ds.length === 0);
@@ -420,6 +432,8 @@ export function solveFlowsheet(sys, fs) {
   // the timing is not part of the answer (it differs from run to run): not enumerable, so that an answer compared or
   // saved is the same; a request's result carries it in run.timing (src/api/dispatcher.js)
   Object.defineProperty(result, "timing", { value: timingOf(ctx), enumerable: false, configurable: true });
+  // each column's last profile in this run, to start the next run from (columnStarts); not part of the answer
+  if (ctx.answers.size) Object.defineProperty(result, "columnStarts", { value: Object.fromEntries(ctx.answers), enumerable: false, configurable: true });
   return result;
 }
 
@@ -431,8 +445,17 @@ const secs = ms => +(ms / 1000).toFixed(3);
 
 /** What one run keeps between the solves of its design specifications: the blocks' last answers, the timing, and where
  *  the calculation is (for an OUT_OF_TIME). */
+/** Whether a profile from an earlier run fits a column as it is now: one entry per stage, each with a liquid and a
+ *  vapour of every component and a temperature. */
+function fitsColumn(start, spec, nc) {
+  const N = spec?.stages;
+  if (!start || !Array.isArray(start.stages) || !Number.isInteger(N) || start.stages.length !== N) return false;
+  return start.stages.every(st => st && Number.isFinite(st.T_K) && Array.isArray(st.l) && Array.isArray(st.v)
+    && (nc == null || (st.l.length === nc && st.v.length === nc)) && st.l.every(Number.isFinite) && st.v.every(Number.isFinite));
+}
+
 function newRunContext(restart, limit_s, cold = []) {
-  return { restart, limit_s, cold: new Set(cold), restarts: new Map(), t0: clockNow(), blocks: new Map(), loops: [], evaluations: null, where: null };
+  return { restart, limit_s, cold: new Set(cold), restarts: new Map(), answers: new Map(), t0: clockNow(), blocks: new Map(), loops: [], evaluations: null, where: null };
 }
 
 /** The run's timing (proposal 0027, (b)), in seconds: not part of the answer (it differs from run to run). */
@@ -532,6 +555,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
         restart: warm(id) ? ctx.restarts.get(id) ?? null : null }));
       r = got.value; noted = got.extrapolations;
       if (r.restart && warm(id)) ctx.restarts.set(id, r.restart);
+      if (r.restart) ctx.answers.set(id, r.restart);
       timed();
     } catch (e) {
       timed();

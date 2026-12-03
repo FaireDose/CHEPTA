@@ -145,6 +145,17 @@ sequential modular:
    `solver.coldColumns` (decision 2026-12-02-02) names the columns that start from their own start every time in that
    run, the others following `columnRestart`: the workbench's **Restart from the beginning** of one column sends it for
    one run. A name that is not a block of the flowsheet is refused.
+   **From one solve to the next** (decision 2026-12-02-02): a request's result gives each rigorous column's last
+   profile in `run.column_starts` (outside the answer); given back as `input.column_starts` of `solve_flowsheet`
+   (`solveFlowsheet(sys, fs, { columnStarts })`), each is that column's start in the next solve, as its last answer in a
+   recycle would be. A profile that does not fit the column now (another number of stages or of components) is left
+   out, and the column starts from its own start; a column named in `coldColumns`, or a run with `columnRestart:
+   "cold"`, ignores it. A start only: the answer is the same within the tolerances, and `column_starts` is not in the
+   reproduction's input hash. The workbench keeps these profiles in memory (not in the project file, so a file stays
+   small and an answer never depends on a hidden start), one per column, with a key of what it was solved for: the
+   components, the flowsheet's method, the column's mode, configuration, stages, feed stage, condenser, reboiler,
+   liquids and its own method. A column whose key changed starts from its own start; one whose numbers changed (reflux,
+   flows, specifications) starts from its kept profile, which is when it saves time.
 7. **Timing and a time limit** (proposal 0027, (b) and (c)). Every solve has its timing, in seconds: per block (the
    calculations and their time), per pass of each loop (its time and its slowest block) and per design-specification
    solve (the varied value, the passes, the time, the outcome); `result.timing` (not enumerable: not part of the
@@ -153,13 +164,12 @@ sequential modular:
    iterations), naming the block, the loop's iteration and its last change, the design specification's solve, its
    varied value, the bracket and the best point so far (`error.details.best`, to give as `vary.guess`), and where the
    time went. No partial answer is returned.
-   In the workbench (release 0.6.4): the Method page's **Solve settings** has "Columns start from: their last answer /
-   the beginning" (`columnRestart`; the default is not written into the project) and the **Time limit** in seconds
-   (empty: none). When the limit passes, the drawing shows where the solve stopped (the block, the recycle and its pass,
+   In the workbench (release 0.6.4): the Method page's **Solve settings** has the **Time limit** in seconds (empty:
+   none); where the columns start is no setting there (`columnRestart` stays for project files and the API). When the limit passes, the drawing shows where the solve stopped (the block, the recycle and its pass,
    the design specification's solve and its value) and the best point so far, with **Use as start**. Each rigorous
    column's form has **Restart from the beginning**: it solves the flowsheet again at once with that column in
-   `coldColumns` for that one run; the other columns start from their last answers as before, and the Results panel
-   says which column was restarted. A request's own `limits.time_ms`, which ends the worker from outside,
+   `coldColumns` for that one run and drops the profile kept for it; the other columns start from their last answers,
+   and the canvas and the Results panel say which column was restarted. A request's own `limits.time_ms`, which ends the worker from outside,
    reports the same design-specification progress in its `OUT_OF_TIME` message (CHEPTA-Lab's request 18).
 8. **The exchangers' duty predictor** (decision 2026-12-01-01; always on, with no user switch: decision 2026-12-02-01) lets
    a heat exchanger given by its minimum approach (`dTmin_K`), in counterflow with no pressure drop on either side,

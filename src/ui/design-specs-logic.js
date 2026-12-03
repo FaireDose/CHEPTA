@@ -360,3 +360,32 @@ export const phasesPatch = (spec, phases) => (phases === "VLL" ? { phases: "VLL"
 
 /** The patch for where a feed's small second liquid goes: "stages" (the default) is not written, nor its limit. */
 export const feedSecondLiquidPatch = mode => (mode === "stages" ? { feed_second_liquid: null, feed_second_liquid_limit: null } : { feed_second_liquid: mode });
+
+/**
+ * What a column's kept profile must still match to be its next start (decision 2026-12-02-02): the components and the
+ * flowsheet's method, and the column's mode, configuration, stages, feed stages, condenser, reboiler, liquids and its
+ * own method. A change of any of them drops the profile: the column starts from its own start. Its numbers (reflux,
+ * flows, duties, specifications) may change: that is when a kept profile helps.
+ */
+export const columnProfileKey = (fs, b) => JSON.stringify([fs.components, fs.thermo ?? null, b.spec?.mode ?? null, b.spec?.configuration ?? null,
+  b.spec?.stages ?? null, b.spec?.feed_stage ?? null, b.spec?.condenser ?? null, b.spec?.reboiler ?? null, b.spec?.phases ?? null, b.spec?.method ?? null]);
+
+/** The columns' kept profiles that still fit, as a request's column_starts, or null; never the one restarted now. */
+export function columnStartsFor(fs, kept, cold = null) {
+  const out = {};
+  for (const b of fs.blocks ?? []) {
+    const k = kept?.[b.id];
+    if (b.type === "column" && b.id !== cold && k && k.key === columnProfileKey(fs, b)) out[b.id] = k.start;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** The kept profiles after a solve: each column's new one (run.column_starts) with its key; the others as they were. */
+export function keepColumnStarts(fs, kept, given) {
+  const next = { ...(kept ?? {}) };
+  for (const [id, start] of Object.entries(given ?? {})) {
+    const b = (fs.blocks ?? []).find(x => x.id === id);
+    if (b) next[id] = { key: columnProfileKey(fs, b), start };
+  }
+  return next;
+}

@@ -24,6 +24,7 @@ whole page:
 </script>
 ```
 
+From 0.6.4 it opens in the Flowsheet | Calculations layout (`layout: "classic"`: the earlier one, only when asked).
 The page loads the library from jsdelivr (pinned version) when it opens. Do not download,
 read, inline, count or test `chepta.js` (about 850 KB) first, and do not check components
 or models in a code sandbox before building the page: the workbench has the component

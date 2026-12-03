@@ -99,10 +99,29 @@ written, so a project that uses none of them is unchanged. PR #280 (format 13) d
      specifications".
    Not yet done (other workspaces): the long notes of the heat exchanger, pipe and My data forms and of File > Project.
 
+## Third round (the maintainer's answers on #281, 2026-12-03, through the coordinator; worker T)
+
+1. **Column profiles from one solve to the next** (answer to (c): yes, in 0.6.4). The engine: `solve_flowsheet` takes
+   `input.column_starts` (`solveFlowsheet(sys, fs, { columnStarts })`), each rigorous column's profile used as its
+   start as its last answer in a recycle would be; a profile that does not fit (another number of stages or of
+   components) is left out silently, and a column in `coldColumns` or a run with `columnRestart: "cold"` ignores it.
+   Every column's last profile comes back in `run.column_starts`, outside the answer; `column_starts` is not in the
+   reproduction's input hash. The workbench keeps them **in memory, per column id, not in the project file** (chosen:
+   a file stays small and portable, and an answer never depends on a start hidden in it), each with a key of what it
+   was solved for: the components, the flowsheet's method, the column's mode, configuration, stages, feed stage,
+   condenser, reboiler, liquids and own method. A changed key: the column's own start, silently. A column's **Restart
+   from the beginning** drops only its profile and runs it cold; the other columns keep theirs. Tests: engine
+   (`test/column-cold-start.test.js`: a kept profile is used and gives the same streams as the column's own start, the
+   same input hash; one that does not fit is left out; a cold column ignores it) and the workbench
+   (`test/workbench-catch-up.test.js`: two columns in series, no recycle: the second solve starts both from their
+   profiles, the same answer as fresh; a restart drops one; a column with more stages starts from its own start).
+2. **The Method page's "Columns start from" switch is removed** (answer to (b)); `solver.columnRestart` stays for
+   project files and the API. Screenshots `*-solver.png` replaced.
+3. **`CHEPTA.app(el)` opens the new layout** (answer to (a)): `layout` defaults to `"next"`; `layout: "classic"` opens
+   the earlier one (any other value is an error). `use.md` and the chepta skill say so (from 0.6.4, the version they
+   pin when it is released); the preview script and `examples/app-next.html` follow.
+
 ## Open
 
 - For the next column work: solve small purity or ratio specifications on the logarithm of the impurity, so that the
   steps approach 0 by factors (the maintainer's idea, after the 1.5e-4 bottoms-ratio case took 398 s).
-- Whether `CHEPTA.app(el)` without `layout` should open the new layout too (the chat artefacts).
-- The Method page still has "Columns start from: their last answer / the beginning" (`columnRestart`), a solver switch
-  from the first round; with the per-column restart it could go.

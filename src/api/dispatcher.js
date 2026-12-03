@@ -72,7 +72,9 @@ export function run(request) {
     const runRec0 = theRun ? endRun(theRun, status) : null;
     // a flowsheet's timing per block, loop pass and design-specification evaluation (proposal 0027, (b)): how the run
     // went, not part of the answer, so in the run record
-    const runRec = runRec0 && body.timing ? { ...runRec0, timing: body.timing } : runRec0;
+    // and each rigorous column's last profile (decision 2026-12-02-02), to give back as input.column_starts next time
+    const runRec = runRec0 && (body.timing || body.columnStarts) ? { ...runRec0, ...(body.timing ? { timing: body.timing } : {}),
+      ...(body.columnStarts ? { column_starts: body.columnStarts } : {}) } : runRec0;
     const outcome = runRec?.status === "cancelled" ? "cancelled" : body.outcome;
     return { chepta_result: RESULT_FORMAT, capability, outcome, ...(outcome === "cancelled" ? {} : body.rest),
       reproduction: { ...reproduction, ...(body.reproduction ?? {}) }, ...(runRec ? { run: runRec } : {}) };
@@ -90,14 +92,16 @@ export function run(request) {
     const cap = CAPS.get(capability);
     if (!cap) throw fail("BAD_INPUT", `No capability "${capability}". Known: ${[...CAPS.keys()].join(", ")}.`, { where: [{ field: "request.capability" }] });
     const input = request.input ?? {};
-    reproduction.input_hash = hash64({ capability, input });
+    // (a flowsheet's column_starts change where its columns start, not the answer: not in the hash)
+    const { column_starts: _starts, ...hashed } = input && typeof input === "object" ? input : {};
+    reproduction.input_hash = hash64({ capability, input: input && typeof input === "object" && !Array.isArray(input) ? hashed : input });
     theRun = newRun(reproduction.input_hash, checkLimits(request.limits));
     if (cap.status === "unsupported") {
       return finish("failed", { outcome: "unsupported", rest: { error: { code: "NOT_AVAILABLE", message: `${cap.summary}: not available yet${cap.planned ? ` (${cap.planned})` : ""}.`, where: [] } } });
     }
     checkSchema(cap.input, input);
     const r = withRangePolicy({ strictRanges: options.strictRanges ?? false }, () => cap.run(input));
-    return finish("done", { outcome: "ok", reproduction: r.reproduction, ...(r.timing ? { timing: r.timing } : {}),
+    return finish("done", { outcome: "ok", reproduction: r.reproduction, ...(r.timing ? { timing: r.timing } : {}), ...(r.columnStarts ? { columnStarts: r.columnStarts } : {}),
       rest: { value: r.value, ...(r.checks ? { checks: r.checks } : {}), ...(r.qualifications ? { qualifications: r.qualifications } : {}) } });
   } catch (e) {
     if (!isCheptaError(e)) {
@@ -217,9 +221,9 @@ registerCapability({
 const rangeNotes = v => ({ rangeMode: v.rangeMode, extrapolations: v.extrapolations ?? [] });
 
 /** A solved flowsheet as a request's result: the value, the checks, the qualifications and the reproduction. */
-function solvedFlowsheet(flowsheet, userData) {
+function solvedFlowsheet(flowsheet, userData, options = {}) {
   normalizeFlowsheet(flowsheet, userData);
-  const { sys, result } = flowsheetRun(flowsheet, userData);
+  const { sys, result } = flowsheetRun(flowsheet, userData, options);
   const blocks = Object.fromEntries(Object.entries(result.blocks).map(([id, b]) => [id, { material: b.balance?.material ?? null, energy_kW: b.balance?.energy_kW ?? null }]));
   const material = Object.values(result.balance.material_kmol_h).reduce((a, v) => Math.max(a, Math.abs(v)), 0);
   const notes = Object.entries(result.blocks).flatMap(([id, b]) => (b.notes ?? []).map(n => ({ block: id, note: n })));
@@ -232,6 +236,7 @@ function solvedFlowsheet(flowsheet, userData) {
   return {
     value: result,
     ...(result.timing ? { timing: result.timing } : {}),
+    ...(result.columnStarts ? { columnStarts: result.columnStarts } : {}),
     checks: {
       material_kmol_h: material, energy_kW: result.balance.energy_kW, blocks,
       // the limit each component's imbalance is held to: balance_tolerance times the fresh feed (decision 2026-11-18-02)
@@ -268,10 +273,11 @@ function solvedFlowsheet(flowsheet, userData) {
 
 registerCapability({
   name: "solve_flowsheet", summary: "Solve a flowsheet: every stream, block, duty and balance", status: "available",
-  input: FLOWSHEET_INPUT,
+  input: { ...FLOWSHEET_INPUT, properties: { ...FLOWSHEET_INPUT.properties,
+    column_starts: { type: "object", description: "optional: rigorous columns' profiles from an earlier solve (its run.column_starts), by block id, each used as that column's start (as its last answer in a recycle); one that does not fit the column now (another number of stages or of components) is left out and the column starts from its own start. A start only: the answer is the same within the tolerances. Not in the reproduction hash." } } },
   run: input => {
     const { flowsheet, userData } = flowsheetOf(input);
-    return solvedFlowsheet(flowsheet, userData);
+    return solvedFlowsheet(flowsheet, userData, input.column_starts != null ? { columnStarts: input.column_starts } : {});
   },
 });
 
