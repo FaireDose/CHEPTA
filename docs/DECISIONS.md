@@ -18,7 +18,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   false split at 273-323 K only, stays the default. Liquid heat capacities of 1,4-butanediol above 353 K, 1-butanol above
   391 K and acetic acid above 400 K: no open measured values; the engine's warned continuation stays. To decide: keep the
   databank NRTL set of 1,4-butanediol + water (recommended), and whether a person opens `TO_DOWNLOAD.md` row 9 (Seo et
-  al. 2024, possibly open on the society's site; recommended: yes).
+  al. 2024: CC BY-NC 3.0 by the society's page, but no free PDF found by script; recommended: yes), and whether a
+  CC BY-NC article's tables may be used (recommended: yes).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed

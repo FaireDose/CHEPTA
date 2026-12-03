@@ -16,7 +16,7 @@ the three heat-capacity extensions. The pairs keep what they have today.
 | Acetic acid + 1-butanol | no open data; the Modified UNIFAC 2.0 estimate stays | not in the ThermoML Archive (search index and the whole 2020 bulk file). Lab's lead, Muñoz and Krähenbühl, J. Chem. Eng. Data 46 (2001), doi 10.1021/je000033u, is paywalled, not in the archive (404) and has no free copy or supplement. Lladosa et al. 2008 (doi 10.1021/je700411p, archive record opened) measured the reactive four-component system but its record has no acetic acid + 1-butanol binary: the pair esterifies. |
 | Acetic acid + 1,4-butanediol | no open data; estimate stays | no archive record with both; no article found (OpenAlex, web). The pair esterifies. |
 | n-Butyl acetate + 1,4-butanediol | no open data; estimate stays | no archive record with both; no article found. |
-| 1,4-Butanediol + water | no open vapour-liquid data; the ChemSep NRTL set stays the default, with its known issue | the archive has only excess enthalpies (298-343 K) and osmotic coefficients (298 K) for the pair. Two vapour-liquid articles exist, both paywalled with no free copy: Seo et al., Korean J. Chem. Eng. 41 (2024) 1457 (40-101 kPa) and Fluid Phase Equilib. (2020) 112518 (353-373 K). |
+| 1,4-Butanediol + water | no open vapour-liquid data; the ChemSep NRTL set stays the default, with its known issue | the archive has only excess enthalpies (298-343 K) and osmotic coefficients (298 K) for the pair. Two vapour-liquid articles exist with no free copy found: Seo et al., Korean J. Chem. Eng. 41 (2024) 1457 (40-101 kPa; openly licensed, CC BY-NC 3.0, by the society's page, but no free PDF found) and Fluid Phase Equilib. (2020) 112518 (353-373 K; paywalled). |
 | Liquid heat capacity, 1,4-butanediol above 353.15 K | none open | archive values stop at 353.15 K; the WebBook names Petit and Ter-Minassian (1974; 297-470 K), no open copy. Polyols are excluded from the group-contribution prediction (DATA_RULES section 10). |
 | Liquid heat capacity, 1-butanol above 390.81 K (ChemSep record) | none open | archive values stop at 353.15 K; the WebBook names Grigor'ev et al. (1979; to 462 K) and others, no open copy. |
 | Liquid heat capacity, acetic acid above 400 K (ChemSep record) | none open | archive values stop at 333.15 K; the WebBook names Martin and Andon (1982; to 450 K), no open copy. |
@@ -42,10 +42,12 @@ Outside the records the engine continues the heat capacities linearly from the r
 
 ## What a person can do
 
-- Open https://www.kiche.or.kr/journal/kjche/view/all/41/5/1457 (Seo et al. 2024; `TO_DOWNLOAD.md` row 9). A web search
-  summary said the society's page carries an open-access notice; the page did not answer scripts here, so this is not
-  confirmed. If the page states an open licence, the T-x-y tables of water + 1,4-butanediol at 40-101 kPa can be fitted
-  by the rules, and the fitted set becomes the default (section 5). If it asks to pay or log in, it is not open.
+- Open https://www.kiche.or.kr/journal/kjche/view/all/41/5/1457 in a browser (Seo et al. 2024; `TO_DOWNLOAD.md` row 9).
+  The page states that the article is "an Open-Access article distributed under the terms of the Creative Commons
+  Attribution Non-Commercial License (http://creativecommons.org/licenses/bync/3.0)", but to a script it shows only the
+  abstract and references, with no PDF link; Springer sells the PDF and Korea University's repository has no file. If
+  a browser gets a free PDF from either page, its T-x-y tables of water + 1,4-butanediol at 40-101 kPa can be fitted by
+  the rules, and the fitted set becomes the default (section 5). Do not buy it.
 - The other articles are listed under "Paywalled, no free copy found" in `TO_DOWNLOAD.md`, so they are not searched
   again.
 
@@ -56,5 +58,7 @@ Outside the records the engine continues the heat capacities linearly from the r
    coefficients, would be a rule exception, and the experiment above shows it would be worse.
 2. **Whether row 9 of `TO_DOWNLOAD.md` should be opened by a person** (recommended: yes, it is the one lead that could
    give the plant a fitted set).
+3. **Whether a CC BY-NC article's tables may be used** if a free copy is found (recommended: yes, as for the CC BY-NC 4.0
+   supplement of doi 10.1021/es302276t already used for levoglucosan; measured values are recorded with their source).
 
 No rule exception was applied.
