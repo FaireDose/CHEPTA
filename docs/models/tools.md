@@ -137,11 +137,11 @@ node bin/chepta.mjs request section.request.json --summary                      
   hash: re-run the plant first.
 - `--block ID` (repeated) names the blocks to keep. Streams between them are kept as they are.
 - **A stream cut on its way in** becomes a boundary feed (`BoundaryFeed1`, ...) at that stream's state in the result:
-  with `--state TP` (default) its component flows, `T_K` and `P_kPa`; with `--state PH` its flows, `P_kPa` and `H_kW`,
-  made as a feed at the saved T-P followed by a heater (`BoundaryHeater1`, ...) at the saved pressure whose duty brings
-  it to the saved enthalpy (a feed block takes T, P or VF, not an enthalpy). P-H is the safer choice for a stream at
-  or near saturation, where T and P do not fix the vapour fraction. The duty is the saved enthalpy less the feed's,
-  both by the flowsheet's property method, so a block with its own method sees the plant's enthalpy at its inlet.
+  with `--state TP` (default) its component flows, `T_K` and `P_kPa`; with `--state PH` its flows, `P_kPa` and `H_kW`, as a
+  feed given by pressure and enthalpy (the feed block takes it since release 0.6.4; decision
+  [2026-12-02-01](../decisions/2026-12-02-01-feed-ph-ps.md)). P-H is the safer choice for a stream at or near
+  saturation, where T and P do not fix the vapour fraction. The enthalpy is flashed by the flowsheet's property method,
+  so a block with its own method sees the plant's enthalpy at its inlet.
 - **A stream cut on its way out** ends in a boundary product (`BoundaryProduct1`, ...). Every cut stream keeps its id.
 - **Energy streams**: one from a block outside into a chosen block becomes an energy feed of the duty it carried; an
   energy feed into a chosen block (an external duty) is kept; heat from a chosen block to a block outside is dropped,
@@ -154,7 +154,7 @@ node bin/chepta.mjs request section.request.json --summary                      
 - `--boundaries FILE` instead of `--result`: cited inlet states, for a section of a plant that was not solved, or to
   start from a paper's stream table:
   `{ "material": { "<stream>": { "source": "paper, page, table", "spec": { "flow_kmol_h": {...}, "T_K": ..., "P_kPa": ... } } }, "energy": { "<energy stream>": { "source": "...", "duty_kW": ... } } }`.
-  A spec with `H_kW` (and `P_kPa`, and a starting `T_K`) is made as a P-H boundary. Every entry needs its source.
+  A spec is a feed block's: `flow_kmol_h` and two of `T_K`, `P_kPa`, `VF`, or `P_kPa` with `H_kW` (a P-H boundary; no `T_K`). Every entry needs its source.
 - `--verify` (with `--result`) runs the section (with `--time-ms`) and compares every stream of the section that the
   plant has, `T_K`, `P_kPa`, `H_kW`, `VF`, each component flow and the phases (number, type, fraction, composition),
   and the duties of the chosen blocks and kept energy streams, each to **1e-8 absolute + 1e-7 relative**. It says

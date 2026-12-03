@@ -116,7 +116,8 @@ project with a flowsheet and open it in the workbench's Flowsheet tab:
 ```
 
 - Blocks and their specifications (SI units: K, kPa, kmol/h or kg/h, kW):
-  `feed` (flow_kmol_h or flow_kg_h, and two of T_K, P_kPa, VF), `mixer` (P_kPa optional),
+  `feed` (flow_kmol_h or flow_kg_h, and the state: two of T_K, P_kPa, VF, or P_kPa with one of H_kW
+  (total enthalpy flow, kW), S_kW_K (total entropy flow, kW/K), h_J_mol or s_J_molK (per mole); project format 13), `mixer` (P_kPa optional),
   `splitter` (fractions, one per outlet, one may be "rest"), `separator` (fractions per
   component, e.g. `{ ethanol: [0.95, "rest"], water: [0.1, "rest"] }`), `flash` (two of T_K,
   P_kPa, VF, duty_kW), `heater` (one of T_K, duty_kW, VF, or A_m2 with its sizing to rate it; P_kPa or dP_kPa optional; optional

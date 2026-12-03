@@ -29,18 +29,28 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   1,369 s on main); Lab's ethyl acetate case unchanged (220 s against 222 s). plant-vl-boilup converges on main and on
   the proposal 0029 branch's last commit, the same answer, so it is no longer open under proposal 0029. To decide: whether 398 s for the ratio of
   1.5e-4 is acceptable for 0.6.4 (recommended: yes; faster needs the stage solver itself, later).
+- **A column start refused as out of range, main red on Lab's col-mhv1-BF0.485, for 0.6.4**
+  (docs/decisions/2026-12-02-05-column-mhv1-trial-range.md): fixed. #279 made MHV1 refuse (OUT_OF_RANGE) a state
+  where its NRTL activity coefficients overflow; a column's bubble-point start met one at 42 K and the run ended. A
+  start refused as out of range is now a failed start, as one that does not converge was; the strict range mode, the
+  answer's own states and every other error are unchanged. To decide: nothing.
+- **A feed given by P and enthalpy or P and entropy, section without its heater, no solver switches, for 0.6.4**
+  (docs/decisions/2026-12-02-01-feed-ph-ps.md): built: a feed takes `P_kPa` with `H_kW`/`h_J_mol` or
+  `S_kW_K`/`s_J_molK` (the five pairs of DWSIM's Material Stream and OMChemSim), project format 13, the workbench form,
+  and `chepta section --state PH` as such a feed; `solver.exchangerPredictor` removed. To decide: nothing; to
+  check: the two simulators' pages, the key names (total `H_kW`, `S_kW_K`; molar `h_J_mol`, `s_J_molK`).
 - **Three agent tools, for 0.6.4** (docs/decisions/2026-12-01-02-agent-tools-section.md): `chepta section` (a plant's
   blocks as a small request, its inlets at the saved T-P or P-H state, `--verify` to 1e-8 + 1e-7), `fit_job.py` (a
   pair's sets, hits and fit definitions; `--run` refits in a clone of HEAD, an experiment, not a data change), and the
   run summary's commit read only from CHEPTA's own clone (Lab's report). Decided (the maintainer, 2026-12-02):
-  `fit_job.py` lists the working tree and runs in a clone of HEAD. Next: feeds by pressure and enthalpy (and entropy), as
+  `fit_job.py` lists the working tree and runs in a clone of HEAD. Built (2026-12-02-01): feeds by pressure and enthalpy (and entropy), as
   in DWSIM and OMChemSim, replace the P-H boundary's feed and heater. Open: `section` as an MCP tool (recommended:
   after Lab's M7 and M8).
 - **A first guess of an exchanger's duty from its minimum approach, for 0.6.4**
   (docs/decisions/2026-12-01-01-hx-duty-predictor.md): built. In counterflow with no pressure drop, the duty is guessed by
   the two-stream composite-curve construction and kept only when the full-zone profile meets the approach within
-  1e-4 ΔT. Otherwise the search of 0.6.3 runs unchanged. `solver.exchangerPredictor: false` turns it off (to be removed: the maintainer, 2026-12-02, "no switching
-  solvers there in the simulator"; the search stays as the automatic fallback), and `sizing.approach.predictor` says which path gave the duty. On Lab's warm methanol plant, HE5 went from 68.8 s to
+  1e-4 ΔT. Otherwise the search of 0.6.3 runs unchanged. The user switch `solver.exchangerPredictor` was removed (the maintainer, 2026-12-02, "no switching solvers there in the
+  simulator"; the search stays as the automatic fallback; the internal option `predictor: false` of `exchangerApproach` is for the tests), and `sizing.approach.predictor` says which path gave the duty. On Lab's warm methanol plant, HE5 went from 68.8 s to
   6.7 s and the solve from 218 s to 151 s, with the same answer (HE5's duty within 0.007 kW of 93,681 kW). On by
   default (the maintainer, 2026-12-02). The open source for the pinch construction is a Wikipedia revision. The NRCan guide could
   not be opened.
@@ -785,6 +795,12 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 ## Standing rules from the maintainer
 
 These apply to every piece of work, on top of [AGENTS.md](../AGENTS.md).
+
+- **Users get no solver switches (2026-12-02):** "No switching solvers there in the simulator." A user does not choose
+  between solving methods or solver tricks; the engine picks the right one and falls back by itself (an internal
+  option for tests that compare two paths is allowed). Choices that are engineering decisions stay, for example
+  restarting a column from its beginning (`solver.columnRestart`) and the two-liquid stage model (`two_liquid_stage`).
+  [Decision 2026-12-02-01](decisions/2026-12-02-01-feed-ph-ps.md).
 
 - **Pull requests:**
   - Every change goes through a pull request that the maintainer reviews and merges. The

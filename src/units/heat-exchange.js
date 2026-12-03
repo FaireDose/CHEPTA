@@ -583,16 +583,6 @@ export function approachDutyGuess(hot, cold, dT, heatAt) {
   return best > 0 ? best : null;
 }
 
-// solver.exchangerPredictor (src/flowsheet/flowsheet.js): false sends every minimum approach through the search alone
-let predictorOn = true;
-/** Run fn with the exchangers' duty predictor on or off (undefined keeps the setting in force). */
-export function withExchangerPredictor(on, fn) {
-  if (on === undefined) return fn();
-  const before = predictorOn;
-  predictorOn = !!on;
-  try { return fn(); } finally { predictorOn = before; }
-}
-
 /**
  * The exchanger whose smallest temperature difference is dTmin_K, between two process streams: the duty by bisection
  * and the Illinois variant of regula falsi (the smallest difference falls as the duty grows). o: as exchangerArea, with
@@ -617,7 +607,7 @@ export function exchangerApproach(sys, o = {}) {
   // carries the notes of the calculation it comes from, and a rejected guess leaves the search's path as it was. Only
   // the solver's refusals (codes) and the guess's own non-finite heat send it to the search; a time limit, a
   // cancellation or a programming error goes on up.
-  const usePredictor = (predictor ?? predictorOn) !== false;
+  const usePredictor = predictor !== false;
   let used = usePredictor ? "rejected" : "off";
   if ((o.arrangement ?? "counterflow") !== "counterflow" || (H.dP_kPa ?? 0) !== 0 || (C.dP_kPa ?? 0) !== 0) used = "not-applicable";
   else if (usePredictor) {
