@@ -115,6 +115,16 @@ sequential modular:
      scipy.optimize.broyden1);
    - `wegstein`: Wegstein per flow with q bounded to [−5, 0] (as pyomo.network);
    - `direct`: direct substitution.
+
+   **The accelerated step keeps every component flow non-negative** (decision 2026-12-02-03). A Broyden or Wegstein
+   guess in which a tear's component flow would be negative is moved back toward the pass's result, along the same
+   direction, until every such flow keeps at least 1 % of its value in that result (the fraction-to-the-boundary rule
+   of interior-point solvers, IPOPT's `tau_min` 0.99; DWSIM's simultaneous adjust shortens its step the same way). A
+   flow the pass gives as zero, or a negative trace below 0.1 times the tolerance of its tear's flow, takes zero
+   without shortening the step. Each bounded step is in the loop's `safeguards` (action `"bounded"`, the factor, the
+   flows that would have been negative); traces are counted in `negligibleNegative`. Convergence is still judged on an
+   unmodified pass, and the balance is checked as before. Only component flows are bounded: a tear's temperature and
+   pressure are those of the pass's result, never extrapolated, and duties and enthalpies keep their sign.
 4. **Fail loudly.** A loop that does not converge throws NO_CONVERGENCE, naming the loop, its tear
    streams and what usually helps. So does:
    - a recycle that grows without bound;
