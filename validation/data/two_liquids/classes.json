@@ -23384,6 +23384,35 @@
      ]
     }
    }
+  },
+  "triethylene-glycol+water": {
+   "class": "miscible below the measured temperature, not known above it",
+   "predictions": [],
+   "evidence": [
+    {
+     "kind": "one-liquid",
+     "doi": "10.1016/j.fluid.2015.07.030",
+     "citation": "V. Aniya, A. Singh, D. De, R. Reddy, B. Satyavathi, Experimental isobaric vapor-liquid equilibrium at sub-atmospheric and local atmospheric pressures, volumetric properties and molar refractivity from 293.15 to 313.15 K of water + triethylene glycol., Fluid Phase Equilib. 405 (2015) 132-140",
+     "sets": [
+      9
+     ],
+     "T_K": [
+      293.15,
+      313.15
+     ],
+     "P_kPa": [
+      95.99,
+      95.99
+     ],
+     "x": [
+      0.0,
+      1.0
+     ],
+     "points": 125
+    }
+   ],
+   "one_liquid_up_to_K": 313.15,
+   "note": "Added by the maintainer's decision of 2026-12-03 (docs/decisions/2026-12-02-04-teg-eo-water.md) from the record's liquid densities (one liquid over the whole composition range), read with thermoml_read.py; not yet from a run of two_liquid_survey.py --classes. The Modified UNIFAC 2.0 estimate predicted two liquids at x_water 0.81-0.96 here."
   }
  }
 }

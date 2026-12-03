@@ -17,3 +17,8 @@
   to optimise the flowsheet with cost and rules of thumb. Added to the proposal: "Architecture: three layers" (engine
   numbers only, workbench a view, agents design networks in a later proposal), what the engine exposes for agents
   (`matches` with `cross_pinch_kW`), and the rules of thumb with their sources or "to be sourced".
+- **The maintainer's answers, 2026-12-03 (through the coordinator):** decisions 1-8 yes, as recommended. Added as #9
+  (yes): a manual network design in the workbench (Part C of the proposal): exchangers drawn on the composite curves
+  themselves and placed on a grid diagram, every number from the engine (`evaluateNetwork`, layer 5), the design saved
+  in the project and reopened the same, study only first (writing back to the flowsheet later). Steps A5 and A6 add
+  about 4.5 days. Status: Accepted.

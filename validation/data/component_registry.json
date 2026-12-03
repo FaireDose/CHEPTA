@@ -167,6 +167,10 @@
    "components": [
     {"id": "biphenyl", "name": "Biphenyl", "coolprop": null, "aliases": ["diphenyl", "phenylbenzene", "1,1'-biphenyl"], "cas": "92-52-4", "thermoml": ["biphenyl", "1,1'-biphenyl", "diphenyl"]},
     {"id": "cumene-hydroperoxide", "name": "Cumene hydroperoxide", "coolprop": null, "aliases": ["cumyl hydroperoxide", "chp", "2-phenylpropan-2-yl hydroperoxide", "alpha,alpha-dimethylbenzyl hydroperoxide"], "cas": "80-15-9", "thermoml": ["cumene hydroperoxide", "cumyl hydroperoxide"]}
+   ]},
+  {"number": 13, "proposal": "0010", "note": "the heavy by-product of the ethylene glycol plant of Shehata et al. 2024 (Sci. Rep. 14, 28375; CHEPTA-Lab's case): from ChemSep, taken as it is (gap_report.py --new: ChemSep file 1 has every property); the maintainer, 2026-12-01",
+   "components": [
+    {"id": "triethylene-glycol", "name": "Triethylene glycol", "coolprop": null, "aliases": ["teg", "triglycol", "2,2'-(ethylenedioxy)diethanol", "2,2'-[1,2-ethanediylbis(oxy)]bisethanol"], "cas": "112-27-6", "thermoml": ["triethylene glycol", "2,2'-(ethylenedioxy)diethanol", "2-[2-(2-hydroxyethoxy)ethoxy]ethanol"]}
    ]}
  ]
 }

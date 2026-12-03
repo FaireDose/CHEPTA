@@ -153,6 +153,23 @@
         "validation/data/pure/formation/article_levoglucosenone_andreeva2021_thesis.json"
       ]
     },
+    "aniya2015-water-triethylene-glycol": {
+      "title": "Experimental isobaric vapor-liquid equilibrium at sub-atmospheric and local atmospheric pressures, volumetric properties and molar refractivity from 293.15 to 313.15 K of water + triethylene glycol.",
+      "authors": "V. Aniya, A. Singh, D. De, R. Reddy, B. Satyavathi",
+      "year": 2015,
+      "published": "Fluid Phase Equilib. 405 (2015) 132-140",
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2015.07.030",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2015.07.030.html",
+      "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
+      "via": "the NIST TRC ThermoML Archive",
+      "files": [
+        "validation/data/water_triethylene-glycol_aniya2015_53.33kPa.json",
+        "validation/data/water_triethylene-glycol_aniya2015_66.66kPa.json",
+        "validation/data/water_triethylene-glycol_aniya2015_79.99kPa.json",
+        "validation/data/water_triethylene-glycol_aniya2015_95.99kPa.json"
+      ]
+    },
     "anugraha2017-diethyl-carbonate-isooctane": {
       "title": "Measurement and Correlation of Isothermal Binary Vapor Liquid Equilibrium for Diethyl Carbonate + Isooctane/n-Heptane/Toluene Systems",
       "authors": "R. P. Anugraha, A. Altway, G. Wibawa",
@@ -1035,6 +1052,22 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/vle/ethylene-carbonate_water_10-1021-je700689w_tpx.json"
+      ]
+    },
+    "chouireb2018-water-triethylene-glycol": {
+      "title": "Measurement and Modeling of Isobaric Vapor-Liquid Equilibrium of Water + Glycols",
+      "authors": "N. Chouireb, E. A. Crespo, L. M. C. Pereira, O. Tafat-Igoudjilene, L. F. Vega, J. A. P. Coutinho, P. J. Carvalho",
+      "year": 2018,
+      "published": "J. Chem. Eng. Data 63 (2018) 2394-2401",
+      "kind": "thermoml",
+      "doi": "10.1021/acs.jced.7b00945",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/acs.jced.7b00945.html",
+      "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
+      "via": "the NIST TRC ThermoML Archive",
+      "files": [
+        "validation/data/water_triethylene-glycol_chouireb2018_100kPa.json",
+        "validation/data/water_triethylene-glycol_chouireb2018_50kPa.json",
+        "validation/data/water_triethylene-glycol_chouireb2018_70kPa.json"
       ]
     },
     "chua2022-article-fructose": {
@@ -4047,6 +4080,20 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/vle/1-pentanol_n-hexane_10-1016-j-fluid-2016-05-031_313.15K.json"
+      ]
+    },
+    "mostafazadeh2009-water-triethylene-glycol": {
+      "title": "Vapor-Liquid Equilibria of Water + Triethylene Glycol (TEG) and Water + TEG + Toluene at 85 kPa",
+      "authors": "A. K. Mostafazadeh, M. R. Rahimpour, A. Shariati",
+      "year": 2009,
+      "published": "J. Chem. Eng. Data 54 (2009) 876-881",
+      "kind": "thermoml",
+      "doi": "10.1021/je800675u",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je800675u.html",
+      "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
+      "via": "the NIST TRC ThermoML Archive",
+      "files": [
+        "validation/data/water_triethylene-glycol_mostafazadeh2009_85kPa.json"
       ]
     },
     "munoz2005-dmf-isobutanol": {

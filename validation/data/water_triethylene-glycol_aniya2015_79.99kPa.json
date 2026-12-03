@@ -1,0 +1,99 @@
+{
+ "_about": "Water (1) + Triethylene glycol (2): isobaric T-x-y at 79.99 kPa. Rows: liquid mole fraction of water, boiling temperature in K, vapour mole fraction of water, as stored in the ThermoML Archive record (mole fractions of the other component converted with x_1 = 1 - x_2).",
+ "source": {
+  "citation": "V. Aniya, A. Singh, D. De, R. Reddy, B. Satyavathi, Experimental isobaric vapor-liquid equilibrium at sub-atmospheric and local atmospheric pressures, volumetric properties and molar refractivity from 293.15 to 313.15 K of water + triethylene glycol., Fluid Phase Equilib. 405 (2015) 132-140",
+  "doi": "10.1016/j.fluid.2015.07.030",
+  "open_copy": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2015.07.030.html",
+  "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license).",
+  "tables": "ThermoML record, PureOrMixtureData 7, 8. The table number in the article was not checked."
+ },
+ "components": [
+  "water",
+  "triethylene-glycol"
+ ],
+ "kind": "isobaric-txy",
+ "P_kPa": 79.99,
+ "columns": [
+  "x_1",
+  "T_K",
+  "y_1"
+ ],
+ "rows": [
+  [
+   0.0,
+   551.33,
+   0.0
+  ],
+  [
+   0.05,
+   529.77,
+   0.4583
+  ],
+  [
+   0.099,
+   497.35,
+   0.81078
+  ],
+  [
+   0.151,
+   468.35,
+   0.93812
+  ],
+  [
+   0.2001,
+   449.0,
+   0.98114
+  ],
+  [
+   0.3003,
+   421.06,
+   0.99211
+  ],
+  [
+   0.4011,
+   403.47,
+   0.99585
+  ],
+  [
+   0.5002,
+   391.45,
+   0.99664
+  ],
+  [
+   0.5998,
+   383.63,
+   0.99786
+  ],
+  [
+   0.7529,
+   375.38,
+   0.99883
+  ],
+  [
+   0.8009,
+   373.25,
+   0.99923
+  ],
+  [
+   0.8594,
+   370.99,
+   0.99952
+  ],
+  [
+   0.8959,
+   369.63,
+   0.99959
+  ],
+  [
+   0.9541,
+   368.09,
+   0.99998
+  ],
+  [
+   1.0,
+   366.73,
+   1.0
+  ]
+ ],
+ "notes": "Written by validation/python/water_teg_files.py from the record. Fitted (docs/decisions/2026-12-02-04-teg-eo-water.md). Consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.0023 (passes). To be checked by a person against the record (AGENTS.md rule 4)."
+}

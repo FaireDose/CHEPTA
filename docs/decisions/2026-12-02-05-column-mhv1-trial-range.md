@@ -52,3 +52,12 @@ timed on. `npm test` (main 41a9b36 with this change): 1,972 tests, 1,959 pass, 0
 ## For the maintainer
 
 To check: nothing against a source (no new number). To decide: nothing.
+
+## Decided (the maintainer, 2026-12-03), and the tip
+
+The strict range mode keeps refusing at a column start, "but add a tip somewhere to use the expanded extrapolated
+version". Built on branch `claude/strict-start-tip`: in the strict range mode, a column start refused as OUT_OF_RANGE
+ends the column as before, its message followed by one sentence: without the strict range mode (`strictRanges` false,
+the default, in the flowsheet's solver or the request's options) the column is calculated there with the records
+extrapolated, and the extrapolations are listed in the warnings. The same line in docs/DATA_RULES.md, section 3, where
+the strict mode is described. `test/columns-start-range.test.js` checks the tip in the strict refusal.

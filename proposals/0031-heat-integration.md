@@ -1,6 +1,6 @@
 # 0031: Plant utility targets (pinch analysis) and tube-side rating of exchangers
 
-- **Status:** Draft
+- **Status:** Accepted (the maintainer, 2026-12-03: decisions 1-8 as recommended, and #9, the manual network design step, added)
 - **Author(s):** CHEPTA maintainers (drafted with an AI assistant, worker session of 2026-12-03)
 - **Discussion:** this pull request
 - **Roadmap item:** not on the roadmap yet. Proposed as **A6c** (unit operations, after proposal 0013) and as input
@@ -32,11 +32,14 @@ use this pinch, optimize then the worksheet with the cost and rules of thumb". S
 1. **Engine (layer 5 for the targets, layer 4 for the tube side).** Numbers and curve data through the API
    (`utilityTargets`, `tubeSide`); no design decisions: it never adds, removes or matches an exchanger, never changes
    the flowsheet. The tube side is a calculation like any other U.
-2. **Workbench: a view only.** The composite and grand composite curves, the targets against current use, the pinch,
-   the stream list; short labels, the manual explains.
+2. **Workbench: the view, and a manual network design** (the maintainer, 2026-12-03, Part C). The composite and grand
+   composite curves, the targets against current use, the pinch, the stream list; and a skilled engineer or graduate
+   places exchangers on the curves and on a grid diagram, sees the consequences, saves the design. Every number comes
+   from the engine; the view draws. Short labels, the manual explains.
 3. **Agents (CHEPTA-Lab, roadmap track G, with the cost track E; proposal 0032 in preparation).** They read the targets,
    propose and compare exchanger networks and changes to the flowsheet, optimise with cost, and apply rules of thumb.
-   **Not built in this proposal**: a later proposal, network design by agents.
+   They start from a design saved by a person (Part C) or from nothing. **Not built in this proposal**: a later
+   proposal, network design by agents.
 
 **What the engine exposes for the agents** (all in the result of `utilityTargets`, recomputable on any variant of the
 flowsheet, with stable stream ids `<block>:<side>`): each stream's segments (T, duty); the cascade and the grand
@@ -214,6 +217,64 @@ Nu_D = C Re_D^n Pr^(1/3) form, Lienhard and Lienhard section 7.6, eqn. (7.69), p
 and bypass corrections and would over-predict a real shell. **Meanwhile the user gives the shell-side h** (their own,
 or Table 1.1 as today), and the result says the U is "tube side calculated, shell side given".
 
+### Part C. Manual network design on the curves (the maintainer, 2026-12-03)
+
+"The interface should have also possibility for a skilled engineer or graduate because you learn this in university
+to add on the curves the heat exchangers so you have a feeling how it works and present to your manager. after that
+you can optimize with an agent. this should be of course be possible to save in the document ... be sure you add also
+the build of the HE s on the curves themselves."
+
+**a. Where the person places exchangers: both views, because they show different things.**
+- **On the composite curves themselves** (asked explicitly): each placed exchanger is drawn as the matched segment of
+  its hot stream and of its cold stream, a band over the duty it takes, labelled with its id; utility exchangers as
+  bands against the hot or cold utility. This is what gives the feeling for the method and what one shows a manager:
+  how much of the overlap is used, where the heaters and coolers sit against the pinch.
+- **On the grid diagram** (the standard network editor: hot streams left to right at the top, cold streams right to
+  left below, the pinch as a vertical line, an exchanger as two circles joined across a hot and a cold stream). The
+  composite curves merge the streams, so on them one cannot pick which stream meets which, nor show a split, nor the
+  order of exchangers along a stream; the grid can. Placing is done on the grid (pick a hot stream, a cold stream,
+  the duty or one outlet temperature, the position along each stream); the curves follow. Dragging a band on the
+  curves to change a duty is a convenience of the same model.
+
+**b. What the engine computes for each placed exchanger, and the view shows** (layer 5,
+`CHEPTA.evaluateNetwork(targets, network)`, on the streams' own segmented T-H curves of Part A):
+- duty, inlet and outlet temperatures of both sides (from each stream's curve at the exchanger's position);
+- the minimum approach along the exchanger (zones, as 0013), with a warning below ΔTmin and an error at a temperature
+  cross (never a silent result);
+- the heat it moves across the pinch;
+- for the network: the utilities that remain (the parts of streams no exchanger covers) against the targets; the
+  number of units against the minimum. The minimum-units formula is still "to be sourced" (Architecture table): until
+  an open source is found, the count is shown alone, without a minimum;
+- optionally the area of each exchanger with a U (0013's routes), for the cost track.
+
+```js
+network: {
+  dTmin_K: 10,
+  exchangers: [
+    { id: "X1", hot: "E3:hot", cold: "E1:cold", duty_kW: 1200, hot_after: null, cold_after: null },
+    { id: "X2", hot: "E3:hot", cold: "R2:cold", T_hot_out_K: 380.0, hot_after: "X1" },   // sequence along E3
+    { id: "C1", hot: "E3:hot", utility: "cold", hot_after: "X2" }                       // the rest to cooling
+  ],
+  splits: [{ stream: "C4:cold", branches: [0.6, 0.4] }]
+}
+→ { exchangers: [{ id, duty_kW, hot: { T_in_K, T_out_K }, cold: {...}, dT_min_K, cross_pinch_kW, warnings }],
+    remaining: { hot_utility_kW, cold_utility_kW }, targets: { ... }, units: { count }, uncovered: [...] }
+```
+
+**c. Saved in the project.** The flowsheet's `heatIntegration.network` (the object above) is saved with the project
+and reopens the same: the streams are matched by their stable ids (`<block>:<side>`); a stream that has disappeared
+after a flowsheet change makes its exchangers "unplaced", with the reason, never silently moved. New key, so a new
+project format (14 if it ships with step A3, else 15), written only when a network is drawn; an older version names
+the format. An agent (later proposal) reads and writes the same object.
+
+**d. Study only, first.** Recommended for the first step: the network stays a study on the curves; the flowsheet does
+not change. Writing it back as `hx`, heater and cooler blocks changes the flowsheet's topology (new recycles through
+exchangers, a new tear, splits as splitters), which is a flowsheet edit to be checked by its own step and solve; it is
+a later step ("Write to flowsheet"), with the solve's results compared with the study's.
+
+**e. Short labels**; the pinch design method (where to start, the CP rules at the pinch) goes in the manual
+(`docs/models/heat-exchangers.md`), not on the page.
+
 ## Engineering basis
 
 ### Sources (all opened in this session, 2026-12-03)
@@ -306,6 +367,8 @@ Each a pull request with its tests; effort in working days of one session.
 | A3 | Workbench Energy tab (numbers, two charts, stream checkboxes), project format 14, manual section | 1.5 |
 | B1 | `tubeSide`: Gnielinski, laminar, transition, property corrections, friction and returns; Mason-Saxena; the liquid-conductivity source search (or the refusal); Lienhard Example 7.3; `ht`/`fluids` checks | 2 |
 | B2 | The `tubeSide` route in `exchangerArea` / `exchangerRating` zone by zone, design and rating; workspace fields; methanol plant demonstration | 1.5 |
+| A5 | `evaluateNetwork` (layer 5): placed exchangers on the segmented curves, temperatures, approach, cross-pinch heat, remaining utilities, unit count; Python reference of a network on the Northwestern example (its printed network: 2900 kW of heaters, 600 kW of cooler) | 1.5 |
+| A6 | Workbench network design: the grid editor, the exchangers drawn on the composite curves, saving in the project (format 14 or 15), the manual's method section | 3 |
 | A4 (0.7.x) | Several utilities on the grand composite curve (steam levels from IAPWS-IF97, cooling water, refrigeration) | 1.5 |
 
 **Risks.** Segment count on wide-boiling mixtures (many flashes per stream: bounded by a maximum depth, with a
@@ -320,6 +383,9 @@ condensation and boiling inside tubes; rough-tube h (Lienhard eqn. 7.49); dense-
 
 ## Decisions for the maintainer
 
+Answered by the maintainer on 2026-12-03: **1-9 yes, as recommended.**
+
+
 1. **Default ΔTmin 10 K** (the Linnhoff et al. 1982 example; inside the 5-30 °C range quoted by the Northwestern wiki).
    Recommended.
 2. **Existing process-to-process exchangers taken in** (targets for the process, not the current network).
@@ -330,5 +396,8 @@ condensation and boiling inside tubes; rough-tube h (Lienhard eqn. 7.49); dense-
    Recommended (the other choice, a mole-fraction average, would be an unsourced rule).
 6. **Shell side: user-given h** now; a search for Bell's 1963 report as a free copy before anything else. Recommended.
 7. **Layer:** targets in layer 5 (`src/flowsheet/`), not the unstarted layer 7. Recommended.
-8. **Three layers:** the engine gives numbers and curves only, the workbench shows them, network design and
+8. **Three layers:** the engine gives numbers and curves only, the workbench shows them (and, by #9, lets a person draw a network), network design and
    optimisation are left to agents (a later proposal, with 0032's cost work). Recommended, as the maintainer asked.
+9. **Manual network design in the workbench (Part C).** Both views (exchangers drawn on the composite curves, placed
+   on the grid), numbers from the engine, saved in the project, study only first. Recommended: yes. It adds steps A5
+   and A6, about 4.5 days to the 9.5 of A1-B2 and A4 (roughly half again), most of it the grid editor.
