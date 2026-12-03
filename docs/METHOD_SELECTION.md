@@ -82,7 +82,7 @@ Read on 2026-10-09:
      the column refuses to look for two liquids (phases "VLL") with Wilson (proposal 0016).
    - A cubic equation of state with the classical mixing rule is not chosen where a second liquid
      forms. Since proposal 0030 (the maintainer, 2026-12-03) the engine computes two liquids with it too, and the result
-     warns that the rule is not reliable for their compositions (CO2 + water at 25 °C on PR with its fitted k_ij: 7-8
+     warns that the rule is not reliable for their compositions (CO2 + water at 25 °C on PR with its fitted k_ij: 6.9-7.8
      times the measured water in liquid CO2; test/eos-three-phase.test.js). For water + hydrocarbons and a gas with a
      polar liquid: PR or SRK + gE (MHV1) with an NRTL pair fitted to two-liquid data (rule 4); CPA later (roadmap M3).
 8. **Physical sense:** no temperature below the melting point of a component that is present
