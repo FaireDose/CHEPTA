@@ -1,0 +1,167 @@
+{
+  "commits": {
+    "core": {
+      "head": "41a9b3640185503144bdb7bf375c2dd52776dd7d",
+      "dirty": true
+    },
+    "lab": {
+      "head": "8e5ef705768ee8852b582e55b9aae88a35a1bf08",
+      "dirty": false
+    }
+  },
+  "runs": {
+    "mini-ph-H2-CO2-H2O-mhv1": {
+      "pass": true,
+      "outcome": "ok",
+      "observations": {
+        "T_out_minus_T_in_K": {
+          "residual": -1.1368683772161603e-13,
+          "abs_tolerance": 1e-06,
+          "pass": true
+        },
+        "VF_minus_one": {
+          "residual": 0.0,
+          "abs_tolerance": 1e-09,
+          "pass": true
+        },
+        "material_kmol_h": {
+          "residual": 0.0,
+          "abs_tolerance": 0.01,
+          "pass": true
+        },
+        "energy_kW": {
+          "residual": 0.0,
+          "abs_tolerance": 1.0,
+          "pass": true
+        }
+      },
+      "extrapolations": 0,
+      "basis": "numerical regression; full native qualifications are in the raw output",
+      "input_sha256": "783eb75e7967387d982b851710c8c7abb314f070029b0a121fc730500a8c25e8",
+      "output_sha256": "c4d14f6614fa9d8bd25cc2c8de9830891c7232ffed1b3817e23fca4ae53cff52",
+      "exit_code": 0
+    },
+    "col-mhv1-BF0.48672": {
+      "pass": true,
+      "outcome": "ok",
+      "observations": {
+        "bottoms_over_feed_minus_target": {
+          "residual": 0.0,
+          "abs_tolerance": 1e-08,
+          "pass": true
+        },
+        "COLUMN_material": {
+          "residual": 7.844391802791507e-10,
+          "abs_tolerance": 2.614444444444445e-07,
+          "pass": true
+        },
+        "COLUMN_equilibrium": {
+          "residual": 5.0737192225369654e-14,
+          "abs_tolerance": 1e-10,
+          "pass": true
+        },
+        "COLUMN_summation": {
+          "residual": 2.220446049250313e-16,
+          "abs_tolerance": 1e-10,
+          "pass": true
+        },
+        "COLUMN_energy": {
+          "residual": 6.677210330963135e-05,
+          "abs_tolerance": 0.002614444444444445,
+          "pass": true
+        },
+        "COLUMN_specifications": {
+          "residual": 0.0,
+          "abs_tolerance": 1e-10,
+          "pass": true
+        },
+        "COLUMN_design_specifications": {
+          "residual": 0.0,
+          "abs_tolerance": 1e-06,
+          "pass": true
+        },
+        "material_kmol_h": {
+          "residual": 1.1823431123048067e-11,
+          "abs_tolerance": 0.01,
+          "pass": true
+        },
+        "energy_kW": {
+          "residual": -1.4202669262886047e-08,
+          "abs_tolerance": 1.0,
+          "pass": true
+        }
+      },
+      "extrapolations": 3,
+      "basis": "numerical regression; full native qualifications are in the raw output",
+      "input_sha256": "ed5234d93f09cc19cb4749116a4a1f6f26aed263a0afb5e24c5d514b61324746",
+      "output_sha256": "9c66d0ebacbebf4a1e7f670bdea9ecbd72bcb561d0ec405765b5c8e1b2cfdffd",
+      "exit_code": 0
+    },
+    "plant-mhv1": {
+      "pass": true,
+      "outcome": "ok",
+      "observations": {
+        "loop_0_residual": {
+          "residual": 1.1052923155579832e-08,
+          "abs_tolerance": 1e-07,
+          "pass": true
+        },
+        "condenser_temperature_K": {
+          "residual": -1.48929757415317e-11,
+          "abs_tolerance": 1e-05,
+          "pass": true
+        },
+        "reboiler_temperature_K": {
+          "residual": -5.684341886080802e-14,
+          "abs_tolerance": 1e-05,
+          "pass": true
+        },
+        "COLUMN_material": {
+          "residual": 3.637978807091713e-12,
+          "abs_tolerance": 2.542701646920195e-07,
+          "pass": true
+        },
+        "COLUMN_equilibrium": {
+          "residual": 2.885469641000782e-13,
+          "abs_tolerance": 1e-10,
+          "pass": true
+        },
+        "COLUMN_summation": {
+          "residual": 2.220446049250313e-16,
+          "abs_tolerance": 1e-10,
+          "pass": true
+        },
+        "COLUMN_energy": {
+          "residual": 5.088746547698975e-05,
+          "abs_tolerance": 0.002542701646920195,
+          "pass": true
+        },
+        "COLUMN_specifications": {
+          "residual": 0.0,
+          "abs_tolerance": 1e-10,
+          "pass": true
+        },
+        "COLUMN_design_specifications": {
+          "residual": 0.0,
+          "abs_tolerance": 1e-06,
+          "pass": true
+        },
+        "material_kmol_h": {
+          "residual": 0.0002748279611068938,
+          "abs_tolerance": 0.01,
+          "pass": true
+        },
+        "energy_kW": {
+          "residual": -1.363933552056551e-05,
+          "abs_tolerance": 1.0,
+          "pass": true
+        }
+      },
+      "extrapolations": 9,
+      "basis": "numerical regression; full native qualifications are in the raw output",
+      "input_sha256": "8f15aa328884ae0c56639f696f178a547052b4c8ccf3febd118c144d5a161a66",
+      "output_sha256": "7c4fe71af620696505ead7fceb17ea84f6134486b216391459ed4d42d87bd414",
+      "exit_code": 0
+    }
+  }
+}

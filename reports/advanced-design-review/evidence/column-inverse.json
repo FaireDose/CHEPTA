@@ -1,0 +1,94 @@
+{
+  "case": "M9 bottoms methanol/water molar ratio",
+  "input_sha256": "e1aaa45bb2d37bd2e97ce8d56862d0ff4cffa5c1554dbc0067f7b4111dbfdf61",
+  "solver": {
+    "setting": 4581.47453578504,
+    "reached": 0.00014999999999976583,
+    "target": 0.00015,
+    "residual": -2.341605642025568e-16,
+    "trials": [
+      {
+        "setting": 4581.0,
+        "value": 7.529397174216835e-05
+      },
+      {
+        "setting": 4583.04,
+        "value": 0.00048376156693181755
+      },
+      {
+        "setting": 4581.373102540913,
+        "value": 0.00012993061038741186
+      },
+      {
+        "setting": 4581.502378835977,
+        "value": 0.00015562187539923557
+      },
+      {
+        "setting": 4581.474090029545,
+        "value": 0.00014991032520709227
+      },
+      {
+        "setting": 4581.4745341809175,
+        "value": 0.00014999967727258472
+      },
+      {
+        "setting": 4581.47453578504,
+        "value": 0.00014999999999976583
+      },
+      {
+        "setting": 4581.474535785319,
+        "value": 0.0001500000000570734
+      }
+    ]
+  },
+  "checks": [
+    {
+      "bottoms_kmol_h": 4581.0,
+      "component_closure_kmol_h": 8.185452315956354e-12,
+      "run": "run-mx7msy14-1",
+      "native_input_hash": "bdaa967f348f39db"
+    },
+    {
+      "bottoms_kmol_h": 4583.04,
+      "component_closure_kmol_h": 3.637978807091713e-12,
+      "run": "run-mx7mtaxf-1",
+      "native_input_hash": "6dbe982acf2bfaf1"
+    },
+    {
+      "bottoms_kmol_h": 4581.373102540913,
+      "component_closure_kmol_h": 1.8189894035458565e-12,
+      "run": "run-mx7mtjep-1",
+      "native_input_hash": "e44a940d855ebac9"
+    },
+    {
+      "bottoms_kmol_h": 4581.502378835977,
+      "component_closure_kmol_h": 3.637978807091713e-12,
+      "run": "run-mx7mtudk-1",
+      "native_input_hash": "c66327496887e0ff"
+    },
+    {
+      "bottoms_kmol_h": 4581.474090029545,
+      "component_closure_kmol_h": 1.8189894035458565e-12,
+      "run": "run-mx7mu3f9-1",
+      "native_input_hash": "bce26801504ca88c"
+    },
+    {
+      "bottoms_kmol_h": 4581.4745341809175,
+      "component_closure_kmol_h": 6.366462912410498e-12,
+      "run": "run-mx7muebu-1",
+      "native_input_hash": "43357e7cae41246b"
+    },
+    {
+      "bottoms_kmol_h": 4581.47453578504,
+      "component_closure_kmol_h": 6.366462912410498e-12,
+      "run": "run-mx7mupe1-1",
+      "native_input_hash": "8a5d7a8dfae3f815"
+    },
+    {
+      "bottoms_kmol_h": 4581.474535785319,
+      "component_closure_kmol_h": 1.8189894035458565e-12,
+      "run": "run-mx7mv0vk-1",
+      "native_input_hash": "4f233d768fb45fa4"
+    }
+  ]
+}

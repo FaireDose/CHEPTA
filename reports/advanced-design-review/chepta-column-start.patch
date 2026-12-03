@@ -1,0 +1,37 @@
+diff --git a/src/thermo/eos/mhv1.js b/src/thermo/eos/mhv1.js
+index 7815bd1..3751672 100644
+--- a/src/thermo/eos/mhv1.js
++++ b/src/thermo/eos/mhv1.js
+@@ -74,7 +74,7 @@ export function mhv1Mix(ctx, gammas) {
+     // far below the temperatures of the NRTL parameters (CHEPTA-Lab M7: 31-84 K for H2 + CO2 + water) the activity
+     // coefficients overflow and the energy parameter is not a number: say so, instead of "no physical root"
+     if (!Number.isFinite(a) || !Number.isFinite(da) || !Number.isFinite(d2a)) {
+-      throw failRange("OUT_OF_RANGE", `MHV1: the NRTL activity coefficients are not finite at ${T} K (sum x ln gamma = ${gRT}); the temperature is far outside the range of the rule's NRTL parameters.`, { T, x });
++      throw failRange("OUT_OF_RANGE", `MHV1: the NRTL activity coefficients are not finite at ${T} K (sum x ln gamma = ${gRT}); the temperature is far outside the range of the rule's NRTL parameters.`, { T, x, reason: "mhv1_nonfinite" });
+     }
+     const alpha = a / (b * RT);
+     const sumA = new Array(n);
+diff --git a/src/units/columns/engine.js b/src/units/columns/engine.js
+index d2dd29d..6071aca 100644
+--- a/src/units/columns/engine.js
++++ b/src/units/columns/engine.js
+@@ -1549,8 +1549,18 @@ const TRACE = 1e-3;
+  *  start value only, proposal 0029, step 1: CHEPTA-Lab's methanol column with PR + MHV1, whose first sweeps put a
+  *  CO2-rich liquid on the condenser, at 185 K). The answer's own stability test of every stage is not changed. */
+ function startBubbleT(th) {
++  let lastTemperature = null;
+   return x => {
+-    try { return th.bubbleT(x); } catch (e) {
++    try {
++      lastTemperature = th.bubbleT(x);
++      return lastTemperature;
++    } catch (e) {
++      // Only a starting profile: where an MHV1 trial at a trace component's
++      // bubble point overflows, keep the last evaluable temperature for this
++      // column start. The MESH equations still use every component.
++      if (e?.code === "OUT_OF_RANGE" && e.details?.reason === "mhv1_nonfinite" && lastTemperature !== null) {
++        return lastTemperature;
++      }
+       if (e?.code === "PHASE_SPLIT" && th.bubbleTUnchecked) return th.bubbleTUnchecked(x);
+       if (e?.code !== "NO_CONVERGENCE") throw e;
+       const kept = x.map(v => (v >= TRACE ? v : 0)), s = sum(kept);

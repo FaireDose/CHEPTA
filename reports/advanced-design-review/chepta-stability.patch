@@ -1,0 +1,74 @@
+diff --git a/src/equilibrium/eos-stability.js b/src/equilibrium/eos-stability.js
+index 7476ad6..2ed57cf 100644
+--- a/src/equilibrium/eos-stability.js
++++ b/src/equilibrium/eos-stability.js
+@@ -19,6 +19,7 @@
+  * Starting guesses: one near-pure trial phase per component (liquid-liquid splits) and
+  * the Wilson vapour-like and liquid-like guesses z_i K_i and z_i / K_i.
+  */
++import { fail } from "../util/errors.js";
+ import { wilsonLnK } from "./phi-phi.js";
+ 
+ const TRIAL_TOL = 1e-11;
+@@ -52,11 +53,22 @@ export function tpdStability(eos, T, P, z, phase = "liquid", opts = {}) {
+   const lnKw = wilsonLnK(eos.comps, T, P);
+   guesses.push(z.map((v, i) => v * Math.exp(lnKw[i])), z.map((v, i) => v * Math.exp(-lnKw[i])));
+ 
++  // The unnormalised Michelsen weights can overflow or all underflow at a
++  // trial temperature. A verdict here needs a representable modified TPD,
++  // tm = 1 - sum(W). Refuse that probe before normalising its weights.
++  // The P-H/P-S search already handles a bubble seed outside this range.
++  const trialSum = W => {
++    const total = W.reduce((a, b) => a + b, 0);
++    if (!Number.isFinite(total) || total <= 0) {
++      throw fail("OUT_OF_RANGE", `EOS stability trial weights outside numerical range at ${T} K and ${P} kPa.`);
++    }
++    return total;
++  };
+   let best = { tm: 0, trial: null, trialRoot: null };
+   for (const g0 of guesses) {
+     let W = g0.slice(), tm = null, root = null, w = null;
+     for (let it = 0; it < MAX_IT; it++) {
+-      const S = W.reduce((a, b) => a + b, 0);
++      const S = trialSum(W);
+       w = W.map(v => v / S);
+       const f = lnPhiMinG(eos, T, P, w);
+       root = f.root;
+@@ -68,7 +80,7 @@ export function tpdStability(eos, T, P, z, phase = "liquid", opts = {}) {
+       const triv = w.reduce((a, v, i) => a + (z[i] > 0 && v > 0 ? Math.log(v / z[i]) ** 2 : 0), 0);
+       if (triv < 1e-8 && it > 3) break;
+     }
+-    const S = W.reduce((a, b) => a + b, 0);
++    const S = trialSum(W);
+     w = W.map(v => v / S);
+     const trivial = w.reduce((a, v, i) => a + (z[i] > 0 && v > 0 ? Math.log(v / z[i]) ** 2 : 0), 0) < 1e-4;
+     if (trivial) continue;
+diff --git a/test/eos-stability-range.test.js b/test/eos-stability-range.test.js
+new file mode 100644
+index 0000000..73cd17f
+--- /dev/null
++++ b/test/eos-stability-range.test.js
+@@ -0,0 +1,23 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { system } from "../src/index.js";
++import { tpdStability } from "../src/equilibrium/eos-stability.js";
++
++// CP1 inlet, direct substitution pass 4, Campos public plant on 41a9b36.
++// This gas-rich mixture has a trace-water MHV1 bubble-point probe near 92 K.
++const ids = ["carbon-dioxide","hydrogen","carbon-monoxide","methanol","water","nitrogen"];
++const z = [0.9743107703127201,0.0077363292946912715,0.000351540989949095,
++  0.0097702889262756,0.006003208023952747,0.0018278624524111391];
++const sys = system({components:ids,model:"PR",mixing:"MHV1"});
++test("an unrepresentable trial does not produce a stability verdict", () => {
++  assert.throws(() => tpdStability(sys.eos,92.17358176817555,412,z,"liquid"),
++    e => e.code === "OUT_OF_RANGE" && /trial weights/.test(e.message));
++});
++test("CP1 pressure-entropy at physical feed returns a closed vapour state", () => {
++  const S = 1.339113721983284;
++  const r = sys.flash({z,P:412,S});
++  assert.equal(r.VF,1);
++  assert.ok(r.T > 298.556 && r.T < 550);
++  const out = sys.phase("vapour",r.T,412,z,{entropy:true});
++  assert.ok(Math.abs(out.s_J_molK-S)<1e-6);
++});
