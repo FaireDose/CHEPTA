@@ -30,6 +30,13 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **A release replay through the command line, for 0.6.4** (docs/decisions/2026-12-03-01-release-replay.md): built.
+  `npm run replay` (not in `npm test`) replays seven public requests through `chepta request --summary` and
+  `chepta section --verify` with a time limit each: an analytic recycle, Cavett, an expected refusal, a P-H flash, a
+  column, a section with `--verify`, Lab's closed methanol plant. A recycle case that fails on the accelerated method is
+  run again with direct substitution as the control; the table, `replay.json` (commit, tolerances, extrapolations) and
+  every result are archived; `--compare` lists differences from an earlier replay. To decide: the list of cases, and that
+  a failed replay blocks a release (recommended: keep the list, yes).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed

@@ -45,6 +45,37 @@ coordinator's session id with the PR link, what to check and what to decide.
 - Version numbers are not copied here: the version on `main` is in [package.json](../package.json), the published
   ones are the [GitHub releases](https://github.com/FaireDose/CHEPTA/releases) and npm.
 
+## The release replay
+
+`npm run replay` (script `scripts/replay.mjs`; decision [2026-12-03-01](decisions/2026-12-03-01-release-replay.md)) is a
+step of release prep, **not** part of `npm test`. Run it (1) when the release candidate is on `main` and before the
+version is tagged, and (2) again before a release is handed to CHEPTA-Lab, so that what Lab would find is found here
+first. It replays a small list of public requests of this repository through the ordinary command line
+(`chepta request ... --summary`, and `chepta section ... --verify`), each with a time limit, and takes about 4 minutes.
+It is for the problems that single tests miss: a unit that fails inside a recycle plant, or two changes that each pass
+and fail together.
+
+- **Cases:** a limiting case with an analytic answer (recycle of a splitter), the Cavett problem against the independent
+  reference and VMGSim, an expected refusal (strict range mode), a unit (a P-H flash on PR), a column (PR + MHV1, Lab's
+  methanol column), a section cut from a saved plant with `--verify`, and Lab's closed CO2-to-methanol plant (PR, five
+  tears). `npm run replay -- --list` names them; `--only NAME` runs one. Each case says what it checks.
+- **How to read it:** the table has one row per case: outcome, time, the key number against its expected value and
+  tolerance (✓ or ✗), whether the material and energy balances are closed, and the counts of warnings and of records
+  used outside their ranges (extrapolations; their messages are in `replay.json`). The first line gives the engine's
+  commit and whether the tree had local changes: a replay of a tree with local changes is not a replay of the commit.
+  **A case that fails with the default (accelerated) method is run again with direct substitution as the control**
+  and the table shows both: the control ok means the accelerated step is the problem, the control also failing means
+  the model or a block is. The cheap recycle cases are always run both ways and must agree.
+- **Exit code:** 0 when every case passes its check; 1 otherwise. A failure blocks the release until it is explained in
+  a decision file.
+- **Archive:** `--out DIR` (default `replay/<UTC time>/`, git-ignored) holds the requests as run, the full results, the
+  summaries, `replay.json` (commit, tolerances, extrapolations, per-run input hashes) and `replay.md`. Keep the folder
+  with the release notes. `--compare DIR` lists the differences from an earlier replay: outcome, key numbers, balances,
+  warning and extrapolation counts, a case more than 1.5 times slower, a changed request.
+- **Adding a case:** only a public request that is in this repository (never a CHEPTA-Lab file that is not copied here
+  under its README), with an expected outcome, a key number from an independent source (a reference, a published value,
+  an analytic result, or the specification itself) and a tolerance set before the run.
+
 ## The state of an item: four separate states
 
 Say which of these an item has reached, each with its evidence; one does not imply the next.
