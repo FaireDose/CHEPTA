@@ -10,6 +10,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **The workbench caught up with the engine, for 0.6.4** (docs/decisions/2026-12-02-02-workbench-catch-up.md): a
+  Design specs main view (the flowsheet canvas's own tab), the column's two-liquid options, the time limit, and the new
+  layout as the default of `CHEPTA.app` and of the website (`layout: "classic"` for the earlier one; `next.html` sends
+  to the home page). Restart per column (`solver.coldColumns`); each column's last profile carried from one solve to the
+  next (`column_starts` in, `run.column_starts` out; kept by the workbench in memory, not in the project), dropped by
+  its Restart; the Method page's "Columns start from" switch removed (`columnRestart` stays for files and the API).
+  Decided (the maintainer, 2026-12-02 and 03): no control for the design specifications' solve limits; all of the
+  above. Open: for the next column work, solve small purity or ratio specifications on the logarithm of the impurity
+  (the 1.5e-4 bottoms ratio took 398 s).
 - **Vapour + two liquids with PR and SRK (and MHV1), proposal 0030, for 0.6.4**
   (docs/decisions/2026-12-02-06-eos-three-phase-flash.md): built. Proposal accepted (the maintainer, 2026-12-03:
   answers 1-5 yes, "liquid 1, liquid 2 and vapour"). The T-P, P-H, P-S and vapour-fraction flashes of an equation of
@@ -687,8 +696,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 - **0022, design specifications in the flowsheet** (accepted 2026-11-13 with its five recommended answers;
   docs/decisions/2026-11-13-02-splitter-flow.md): steps 1-3 built on 2026-11-14 (docs/decisions/2026-11-14-04-design-specs.md;
-  project format 10). Still to do: 4. the workbench form; the variables of a column (reflux, distillate) that CHEPTA-Lab's
-  request 15 names, after the column work now running is merged (agreed 2026-11-14). Tolerance: a default the person
+  project format 10). Step 4, the workbench form, built for 0.6.4 (docs/decisions/2026-12-02-02-workbench-catch-up.md);
+  a column's numbers can be varied (decision 2026-11-26-08). Tolerance: a default the person
   may change (decided 2026-11-14, built); a splitter outlet's `index` from 0 (agreed).
 - **0023, sensitivity tables** (accepted 2026-11-14 with its five recommended answers; CHEPTA-Lab's request 15): to
   build by its steps, and to show the maintainer on worked examples in `examples/` that open in the workbench.

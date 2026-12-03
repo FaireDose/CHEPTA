@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CHEPTA workbench, reorganized layout (prototype, proposal 0021)</title>
+<title>CHEPTA workbench, layout of proposal 0021</title>
 <style>
   body { margin: 0; padding: 16px; background: #e4e8ec; font-family: system-ui, sans-serif; }
   @media (prefers-color-scheme: dark) { body { background: #0b0e11; } }
@@ -13,7 +13,7 @@
      <script src="https://cdn.jsdelivr.net/npm/chepta@0.2/dist/chepta.js"></script> -->
 <script src="../dist/chepta.js"></script>
 <script>
-  // The reorganized layout (proposal 0021): a prototype beside the workbench of app.html, not a replacement.
+  // The layout of proposal 0021, the default of CHEPTA.app since 0.6.4 (app.html opens it too).
   // ?start=steam&components=water,ethanol opens another view (for trying it out)
   const q = new URLSearchParams(location.search);
   CHEPTA.app("#app", {
@@ -21,7 +21,7 @@
     components: q.get("components") ? q.get("components").split(",") : ["methanol", "acetone", "chloroform"],
     model: "NRTL",
     P_kPa: 101.325,
-    layout: q.get("layout") || "next"   // the prototype of proposal 0021; ?layout=classic shows the workbench as it is
+    layout: q.get("layout") || "next"   // ?layout=classic shows the earlier layout
   });
 </script>
 </body>

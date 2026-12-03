@@ -1,5 +1,6 @@
 /**
- * PROTOTYPE of the reorganized workbench (proposal 0021): CHEPTA.app(target, { layout: "next" }).
+ * The reorganized workbench (proposal 0021): CHEPTA.app(target), the default layout since 0.6.4 (decision
+ * 2026-12-02-02; before, a prototype behind { layout: "next" }).
  *
  * It is a shell around the workbench of app.js, not a second workbench: the engine, the views, the Inputs and
  * Results panels, the drawers and the project files are the ones of app.js, mounted inside the shell. The shell
@@ -254,7 +255,7 @@ export function appNext(target, cfg = {}) {
   const { layout: _layout, ...inner } = cfg;
   // the workbench with its canvas in tabs (Plot, Table, Data, Warnings: proposal 0021, step 2); it injects its
   // styles, the shell's come after them
-  const api = app(host, { ...inner, canvasTabs: true, unitSteps: true, nextNames: true });
+  const api = app(host, { ...inner, layout: "classic", canvasTabs: true, unitSteps: true, nextNames: true });
   injectNextStyles(doc);
 
   const ui = { pane: "results", menu: null, lastWs: null, auto: true, popup: null, lastCalc: null };

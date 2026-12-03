@@ -162,11 +162,11 @@ export function runFlowsheet(input, userData = null) {
 
 /** runFlowsheet, with the property package it built ({ sys, result }): for the request path (src/api/), which reports
  *  the method and parameter sets a result was calculated with. */
-export function flowsheetRun(input, userData = null) {
+export function flowsheetRun(input, userData = null, options = {}) {
   const isProject = input && typeof input === "object" && "fugacity_project" in input;
   const doc = isProject ? input.flowsheet : input;
   const ud = checkUserData(userData ?? (isProject ? input.user_data : null));
   const d = normalizeFlowsheet(doc, ud);
   const sys = flowsheetSystem(d, ud);
-  return { sys, userData: ud, result: solveFlowsheet(sys, withReactions(d, ud)) };
+  return { sys, userData: ud, result: solveFlowsheet(sys, withReactions(d, ud), options) };
 }
