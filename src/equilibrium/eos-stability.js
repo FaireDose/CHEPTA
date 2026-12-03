@@ -18,8 +18,18 @@
  *
  * Starting guesses: one near-pure trial phase per component (liquid-liquid splits) and
  * the Wilson vapour-like and liquid-like guesses z_i K_i and z_i / K_i.
+ *
+ * A trial phase whose mole numbers overflow (W_i = exp(d_i - ln phi_i(w)) infinite, so w is not a composition) makes
+ * the test refuse with OUT_OF_RANGE, naming T and P: the method has no state there to test, and the phase is neither
+ * stable nor unstable as far as the test can tell (decision 2026-12-02-03; CHEPTA-Lab's methanol plant on PR + MHV1:
+ * the compressor CP1's isentropic flash of a 97.5 % CO2 gas at 412 kPa tested its "bubble point" at 92 K, far below
+ * the temperatures of the gE rule's parameters). Before, the overflow reached the equation of state as a composition
+ * of NaN and was refused there as BAD_INPUT ("Mole fractions must be non-negative"). Callers that can do without the
+ * test at that state (the PH and PS flashes' bubble-point start, as for the rule's own OUT_OF_RANGE) drop it; the
+ * others stop with the reason.
  */
 import { wilsonLnK } from "./phi-phi.js";
+import { failRange } from "../util/errors.js";
 
 const TRIAL_TOL = 1e-11;
 const MAX_IT = 300;
@@ -58,6 +68,9 @@ export function tpdStability(eos, T, P, z, phase = "liquid", opts = {}) {
     let W = g0.slice(), tm = null, root = null, w = null;
     for (let it = 0; it < MAX_IT; it++) {
       const S = W.reduce((a, b) => a + b, 0);
+      if (!(S > 0 && Number.isFinite(S))) {
+        throw failRange("OUT_OF_RANGE", `Phase stability (tangent plane) at ${+T.toPrecision(6)} K and ${+P.toPrecision(6)} kPa: a trial phase's mole numbers ${Number.isFinite(S) ? "vanished" : "overflowed"} (the fugacity coefficients of the method are extreme here); the test has no answer at this state.`, { T, P, z });
+      }
       w = W.map(v => v / S);
       const f = lnPhiMinG(eos, T, P, w);
       root = f.root;
@@ -70,6 +83,9 @@ export function tpdStability(eos, T, P, z, phase = "liquid", opts = {}) {
       if (triv < 1e-8 && it > 3) break;
     }
     const S = W.reduce((a, b) => a + b, 0);
+    if (!(S > 0 && Number.isFinite(S))) {
+      throw failRange("OUT_OF_RANGE", `Phase stability (tangent plane) at ${+T.toPrecision(6)} K and ${+P.toPrecision(6)} kPa: a trial phase's mole numbers ${Number.isFinite(S) ? "vanished" : "overflowed"} (the fugacity coefficients of the method are extreme here); the test has no answer at this state.`, { T, P, z });
+    }
     w = W.map(v => v / S);
     const trivial = w.reduce((a, v, i) => a + (z[i] > 0 && v > 0 ? Math.log(v / z[i]) ** 2 : 0), 0) < 1e-4;
     if (trivial) continue;
