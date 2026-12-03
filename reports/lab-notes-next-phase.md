@@ -37,6 +37,13 @@ Tools that went into CHEPTA instead, and that Lab uses from CHEPTA once released
 - `validation/python/fit_job.py` (CHEPTA data work).
 - The faster exchanger duty search and the run summary's commit fix (CHEPTA's own commit, not Lab's).
 
+**From the advanced design review (2026-12-03, `reports/advanced-design-review/`, verdict in
+`reports/advanced-design-review-verdict.md`):** Lab's side of the handoff. Replay the released pin independently on
+Lab's own runner; judge a product flow, a trace composition and an upstream recycle or duty, not only "converged";
+keep measurements, paper simulations and fitted inputs identified apart; carry an unresolved case forward as a named
+limitation; keep held-out evaluation cases out of what is sent to CHEPTA. Its `case_checks.py`, `column_case.py` and
+`preflight.py` are Lab-side diagnostics (Python; ThermoPack optional).
+
 ## 2. Answers and corrections already sent or due
 
 - Sent 2026-12-01: "column 15" in the 0.6.3 notes meant SCDS15 of the ethyl acetate plant (request 19), not the
