@@ -3458,6 +3458,18 @@
    "file": "vle/acetic-acid_cyclohexane_10-1021-je900669t_101.3kPa.json",
    "check": [],
    "describe": "Fitted to 14 T-x-y points at 101.3 kPa from Yang et al., J. Chem. Eng. Data 55 (2010) 1527-1531 (data public in the NIST TRC ThermoML Archive; validation/data/vle/acetic-acid_cyclohexane_10-1021-je900669t_101.3kPa.json)."
+  },
+  {
+   "key": "triethylene-glycol+water",
+   "pair": [
+    "water",
+    "triethylene-glycol"
+   ],
+   "file": "water_triethylene-glycol_aniya2015_53.33kPa.json",
+   "check": [
+    "water_triethylene-glycol_mostafazadeh2009_85kPa.json"
+   ],
+   "describe": "Fitted to the bubble temperatures, with the vapour compositions where they pass the point test (53.33, 66.66 and 79.99 kPa), at 53.33-95.99 kPa and 50-100 kPa; Mostafazadeh et al., J. Chem. Eng. Data 54 (2009) 876-881 left out and the 1 K end-point rule waived for Aniya et al. 2015 (its pure triethylene glycol boils 2.0-2.4 K above the vapour-pressure record), both by the maintainer's decision (2026-12-03, docs/decisions/2026-12-02-04-teg-eo-water.md; the 2009 set lies 21.6 K on average off the curve pooled with the two other sets, against its stated 2.7 K, and is a check only). Data from Aniya et al., Fluid Phase Equilib. 405 (2015) 132-140 and Chouireb et al., J. Chem. Eng. Data 63 (2018) 2394-2401 (data public in the NIST TRC ThermoML Archive; validation/data/water_triethylene-glycol_aniya2015_*.json, water_triethylene-glycol_chouireb2018_*.json)."
   }
  ]
 }

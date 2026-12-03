@@ -1,5 +1,5 @@
 {
- "_about": "Records of the NIST TRC ThermoML Archive (https://trc.nist.gov/ThermoML/; open data, free to read even where the article is not) with binary vapour-liquid data of each pair, found by validation/python/scan_pairs.py. Set numbers and point counts as stored in each record; the values themselves are read from the record when a pair is fitted.",
+ "_about": "Records of the NIST TRC ThermoML Archive (https://trc.nist.gov/ThermoML/; open data, free to read even where the article is not) with binary vapour-liquid data of each pair, found by validation/python/scan_pairs.py. Set numbers and point counts as stored in each record; the values themselves are read from the record when a pair is fitted. The pairs of triethylene glycol were added on 2026-12-02 by a search of the archive for that component only (scan_pairs.py's search_all and open_records; docs/decisions/2026-12-02-04-teg-eo-water.md).",
  "scanned": "2026-10-13",
  "pairs": {
   "acetic-acid+water": [
@@ -17231,6 +17231,355 @@
       "number": 6,
       "kind": "isobaric-txy",
       "points": 10
+     }
+    ]
+   }
+  ],
+  "triethylene-glycol+water": [
+   {
+    "doi": "10.1016/j.fluid.2015.07.030",
+    "year": "2015",
+    "journal": "Fluid Phase Equilib.",
+    "first_author": "Aniya, V.[Vineet]",
+    "sets": [
+     {
+      "number": 7,
+      "kind": "tpx-varying",
+      "points": 60
+     }
+    ]
+   },
+   {
+    "doi": "10.1021/acs.jced.7b00945",
+    "year": "2018",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Chouireb, Naima",
+    "sets": [
+     {
+      "number": 6,
+      "kind": "tpx-varying",
+      "points": 51
+     }
+    ]
+   },
+   {
+    "doi": "10.1021/je800675u",
+    "year": "2009",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Mostafazadeh, A. K.[Ali Khosravanipour]",
+    "sets": [
+     {
+      "number": 1,
+      "kind": "isobaric-tx",
+      "points": 18
+     },
+     {
+      "number": 2,
+      "kind": "isobaric-txy",
+      "points": 18
+     }
+    ]
+   }
+  ],
+  "n-pentane+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 28,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   }
+  ],
+  "n-hexane+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 29,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   }
+  ],
+  "n-heptane+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 30,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   },
+   {
+    "doi": "10.1021/je020196d",
+    "year": "2003",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Sun, P.-P.[Ping-Ping]",
+    "sets": [
+     {
+      "number": 22,
+      "kind": "gamma",
+      "points": 8
+     }
+    ]
+   }
+  ],
+  "n-octane+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 31,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   },
+   {
+    "doi": "10.1021/je020196d",
+    "year": "2003",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Sun, P.-P.[Ping-Ping]",
+    "sets": [
+     {
+      "number": 23,
+      "kind": "gamma",
+      "points": 8
+     }
+    ]
+   }
+  ],
+  "n-nonane+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 32,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   },
+   {
+    "doi": "10.1021/je020196d",
+    "year": "2003",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Sun, P.-P.[Ping-Ping]",
+    "sets": [
+     {
+      "number": 24,
+      "kind": "gamma",
+      "points": 8
+     }
+    ]
+   }
+  ],
+  "cyclohexane+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 41,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   }
+  ],
+  "methanol+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 44,
+      "kind": "gamma",
+      "points": 2
+     }
+    ]
+   }
+  ],
+  "ethanol+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 45,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   }
+  ],
+  "1-propanol+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 46,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   }
+  ],
+  "2-propanol+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 47,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   }
+  ],
+  "benzene+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 48,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   },
+   {
+    "doi": "10.1021/je020196d",
+    "year": "2003",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Sun, P.-P.[Ping-Ping]",
+    "sets": [
+     {
+      "number": 19,
+      "kind": "gamma",
+      "points": 8
+     }
+    ]
+   }
+  ],
+  "toluene+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 49,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   },
+   {
+    "doi": "10.1021/je020196d",
+    "year": "2003",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Sun, P.-P.[Ping-Ping]",
+    "sets": [
+     {
+      "number": 20,
+      "kind": "gamma",
+      "points": 8
+     }
+    ]
+   }
+  ],
+  "ethylbenzene+triethylene-glycol": [
+   {
+    "doi": "10.1016/j.jct.2013.05.011",
+    "year": "2013",
+    "journal": "J. Chem. Thermodyn.",
+    "first_author": "Williams-Wynn, M. D.[Mark D.]",
+    "sets": [
+     {
+      "number": 50,
+      "kind": "gamma",
+      "points": 3
+     }
+    ]
+   },
+   {
+    "doi": "10.1021/je020196d",
+    "year": "2003",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Sun, P.-P.[Ping-Ping]",
+    "sets": [
+     {
+      "number": 21,
+      "kind": "gamma",
+      "points": 8
+     }
+    ]
+   }
+  ],
+  "n-decane+triethylene-glycol": [
+   {
+    "doi": "10.1021/je020196d",
+    "year": "2003",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Sun, P.-P.[Ping-Ping]",
+    "sets": [
+     {
+      "number": 25,
+      "kind": "gamma",
+      "points": 8
+     }
+    ]
+   }
+  ],
+  "diethylene-glycol+triethylene-glycol": [
+   {
+    "doi": "10.1021/je401020e",
+    "year": "2014",
+    "journal": "J. Chem. Eng. Data",
+    "first_author": "Yang, C.[Changsheng]",
+    "sets": [
+     {
+      "number": 19,
+      "kind": "tpx-varying",
+      "points": 38
      }
     ]
    }

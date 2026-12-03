@@ -20,6 +20,17 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   **converges** (51 iterations, 323 s), not yet compared with the paper. Lab's ethyl acetate case takes the same path
   as before. One test's loop input changed, its assertions kept (the coordinator, 2026-12-02): its trigger was the
   silent clip itself. To decide: τ = 0.99 and the trace threshold (recommended: keep both).
+- **Triethylene glycol and ethylene oxide + water, CHEPTA-Lab's ethylene glycol plant, for 0.6.4**
+  (docs/decisions/2026-12-02-04-teg-eo-water.md): TEG added from ChemSep, taken as it is (no gaps; Mod. UNIFAC 2.0
+  groups as DDBST's).
+  - Water + TEG fitted by the maintainer's decision (2026-12-03, "fit it"): the 2015 and 2018 sets, with Mostafazadeh
+    2009 left out (21.6 K mean off the pooled curve) and the 1 K end-point rule waived for the 2015 set. NRTL AAD
+    1.59 K, Wilson 1.47 K, both with the quality warning. UNIQUAC was rejected (6.2 K). The pair is classed "miscible
+    below 313 K", and neither set predicts a split from 273 to 573 K.
+  - Decided: DEG + TEG keeps the estimate; ethylene oxide + water is ChemSep's Wilson set for Lab; ethylene oxide
+    above its critical temperature has no open data, and Lab's 195 °C stands.
+  - MEG + TEG and EO + TEG: no open data.
+  - To check: the ChemSep values, the data files and the set numbers listed in the decision file.
 - **Column specifications that ran out of time, CHEPTA-Lab M9, for 0.6.4** (docs/decisions/2026-12-01-04-column-specs-m9.md):
   built. A ratio of the bottoms, the distillate or a side draw to the feed is solved as that flow, from the column's
   feed at every call (as distillate_to_feed), the ratio kept in the result with its residual. The search for one free

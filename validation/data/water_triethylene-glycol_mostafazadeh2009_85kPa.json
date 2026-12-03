@@ -1,0 +1,114 @@
+{
+ "_about": "Water (1) + Triethylene glycol (2): isobaric T-x-y at 85.0 kPa. Rows: liquid mole fraction of water, boiling temperature in K, vapour mole fraction of water, as stored in the ThermoML Archive record (mole fractions of the other component converted with x_1 = 1 - x_2).",
+ "source": {
+  "citation": "A. K. Mostafazadeh, M. R. Rahimpour, A. Shariati, Vapor-Liquid Equilibria of Water + Triethylene Glycol (TEG) and Water + TEG + Toluene at 85 kPa, J. Chem. Eng. Data 54 (2009) 876-881",
+  "doi": "10.1021/je800675u",
+  "open_copy": "https://trc.nist.gov/ThermoML/10.1021/je800675u.html",
+  "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license).",
+  "tables": "ThermoML record, PureOrMixtureData 1, 2. The table number in the article was not checked."
+ },
+ "components": [
+  "water",
+  "triethylene-glycol"
+ ],
+ "kind": "isobaric-txy",
+ "P_kPa": 85.0,
+ "columns": [
+  "x_1",
+  "T_K",
+  "y_1"
+ ],
+ "rows": [
+  [
+   0.117,
+   421.25,
+   0.9829
+  ],
+  [
+   0.14,
+   417.15,
+   0.978
+  ],
+  [
+   0.161,
+   416.25,
+   0.9833
+  ],
+  [
+   0.176,
+   414.75,
+   0.9908
+  ],
+  [
+   0.182,
+   413.65,
+   0.9872
+  ],
+  [
+   0.242,
+   413.25,
+   0.993
+  ],
+  [
+   0.251,
+   412.55,
+   0.9945
+  ],
+  [
+   0.325,
+   403.95,
+   0.9965
+  ],
+  [
+   0.373,
+   400.85,
+   0.9978
+  ],
+  [
+   0.41,
+   397.95,
+   0.998
+  ],
+  [
+   0.543,
+   390.45,
+   0.9992
+  ],
+  [
+   0.704,
+   380.15,
+   0.9997
+  ],
+  [
+   0.781,
+   376.65,
+   0.9998
+  ],
+  [
+   0.826,
+   374.95,
+   0.9998
+  ],
+  [
+   0.856,
+   373.95,
+   0.9999
+  ],
+  [
+   0.877,
+   372.95,
+   0.9999
+  ],
+  [
+   0.893,
+   372.35,
+   0.9999
+  ],
+  [
+   0.915,
+   371.55,
+   0.9999
+  ]
+ ],
+ "notes": "Written by validation/python/water_teg_files.py from the record. Left out of the fit by the maintainer's decision; a check only (docs/decisions/2026-12-02-04-teg-eo-water.md). Consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.0026 (passes). To be checked by a person against the record (AGENTS.md rule 4)."
+}
