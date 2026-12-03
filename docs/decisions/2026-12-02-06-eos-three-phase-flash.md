@@ -80,6 +80,11 @@ three-phase points and the first bubbles by root. Stored: `validation/data/eos/t
 | the PIP | PR, SRK, MHV1 | numerical derivatives of the reference's P(T, v) | within 0.1 % |
 | a flash drum with its liquid2 outlet | PR + MHV1 | balance | liquid 1 by `liquid`, liquid 2 by `liquid2`, balanced to 1e-8 |
 
+**Cross-checks from an outside review** (relayed by the coordinator, 2026-12-03; computed again here): CO2 + water at
+298.15 K and 70.9 bar, feed 99:1, on PR + MHV1: water in the CO2-rich liquid 0.2415 mol % (the review: 0.242 %;
+−21.3 % against King's 0.307 %); Lab's M8 case: the water-rich liquid 0.00218724 of the feed (the review and the stored
+reference: 0.00218724).
+
 The reference itself needed two corrections on the way, recorded here: its Gibbs minimisation missed the three-phase
 state of water + ethanol + cyclohexane at 339.5 K (it found a vapour + liquid of higher G, -0.96152 against the
 engine's -0.98038), and its first bubble of line 6 first rested on a near-trivial split (330.59 K); the first bubbles
@@ -104,8 +109,21 @@ A stable feed or a stable vapour + liquid split costs what it did: the stability
 ran. Two liquids and three-phase states cost one more test per phase (the test from one phase can miss a vapour of two
 liquids, found at 339-341 K on water + ethanol + cyclohexane), and the three-phase iteration. Typical T-P flashes with
 three phases: 2-25 ms; vapour-fraction flashes at a binary's three-phase point: 40-300 ms; the first bubble of the
-ternary's two liquids: 100-600 ms. Full suite: TIMING_SUITE. Lab's plant on PR + MHV1 (`plant-mhv1.request.json`):
-TIMING_PLANT.
+ternary's two liquids: 100-600 ms. Full suite (after merging main with #283): 1986 tests, 0 failures, 12 skipped,
+332 s (main before this branch, on the same machine: 1972 tests, 311 s).
+
+Lab's methanol plant on PR + MHV1 (`plant-mhv1.request.json`, sent by the coordinator, not committed), run one after
+the other on the same machine with `node bin/chepta.mjs request FILE --summary --time-ms 3500000`:
+
+| Code | Outcome | Iterations | Last change | Time |
+|---|---|---|---|---|
+| main 38a9aff (#283 merged) | ok | 51 | 9.31e-10 | 309 s (308.3 s solve) |
+| this branch 0cc2a37 | ok | 51 | 9.31e-10 | 322 s (322.0 s solve) |
+
+Every stream of the two results agrees to 1.8e-12 (relative: T, H, VF and every component flow), and no stream of the
+converged plant holds two liquids: the plant's answer is unchanged. The 4 % more time is spread over the blocks (HE5
+64.9 to 69.1 s, HE2 61.0 to 62.5 s, the column 51.4 to 54.7 s), within the run-to-run spread seen on this machine; no
+block took a three-phase path at the solution.
 
 ## Open
 
