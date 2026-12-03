@@ -33,7 +33,9 @@ test("a start that a model refuses as out of range is a failed start: the column
 });
 
 test("the strict range mode still refuses at once; other refusals still end the column", () => {
-  assert.throws(() => withRangePolicy({ strictRanges: true }, () => solveCascade(column(refusing(1)))), e => e.code === "OUT_OF_RANGE" && /test: this state is refused/.test(e.message));
+  // with the tip that the default mode goes on there (the maintainer, 2026-12-03)
+  assert.throws(() => withRangePolicy({ strictRanges: true }, () => solveCascade(column(refusing(1)))),
+    e => e.code === "OUT_OF_RANGE" && /test: this state is refused/.test(e.message) && /Tip: without the strict range mode \(strictRanges false, the default/.test(e.message) && /extrapolations are listed in the warnings/.test(e.message));
   assert.throws(() => solveCascade(column(refusing(1, "BAD_INPUT"))), e => e.code === "BAD_INPUT");
 });
 

@@ -33,7 +33,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   (docs/decisions/2026-12-02-05-column-mhv1-trial-range.md): fixed. #279 made MHV1 refuse (OUT_OF_RANGE) a state
   where its NRTL activity coefficients overflow; a column's bubble-point start met one at 42 K and the run ended. A
   start refused as out of range is now a failed start, as one that does not converge was; the strict range mode, the
-  answer's own states and every other error are unchanged. To decide: nothing.
+  answer's own states and every other error are unchanged. Decided (the maintainer, 2026-12-03): strict mode keeps
+  refusing at a start, with a tip to run without it (extrapolated, with warnings); built. To decide: nothing.
 - **A feed given by P and enthalpy or P and entropy, section without its heater, no solver switches, for 0.6.4**
   (docs/decisions/2026-12-02-01-feed-ph-ps.md): built: a feed takes `P_kPa` with `H_kW`/`h_J_mol` or
   `S_kW_K`/`s_J_molK` (the five pairs of DWSIM's Material Stream and OMChemSim), project format 13, the workbench form,
