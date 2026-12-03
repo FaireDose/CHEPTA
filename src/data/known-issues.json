@@ -5876,6 +5876,32 @@
         "chapoy2004-nitrogen-water",
         "muromachi2017-nitrogen-water"
       ]
+    },
+    {
+      "components": [
+        "water",
+        "triethylene-glycol"
+      ],
+      "model": "NRTL",
+      "kind": "fit-quality",
+      "message": "These NRTL parameters are fitted to open data but follow them less closely than the other fitted sets: AAD 1.59 K, 0.0081 in y (limits 0.5 K, 0.012) (the main limits are 0.5 K, 0.012 in y and 1.5 % in P). Use with care.",
+      "reference": "validation/data/water_triethylene-glycol_aniya2015_53.33kPa.json (Aniya et al., Fluid Phase Equilib. 405)",
+      "source_ids": [
+        "aniya2015-water-triethylene-glycol"
+      ]
+    },
+    {
+      "components": [
+        "water",
+        "triethylene-glycol"
+      ],
+      "model": "WILSON",
+      "kind": "fit-quality",
+      "message": "These WILSON parameters are fitted to open data but follow them less closely than the other fitted sets: AAD 1.47 K, 0.0080 in y (limits 0.5 K, 0.012) (the main limits are 0.5 K, 0.012 in y and 1.5 % in P). Use with care.",
+      "reference": "validation/data/water_triethylene-glycol_aniya2015_53.33kPa.json (Aniya et al., Fluid Phase Equilib. 405)",
+      "source_ids": [
+        "aniya2015-water-triethylene-glycol"
+      ]
     }
   ]
 }

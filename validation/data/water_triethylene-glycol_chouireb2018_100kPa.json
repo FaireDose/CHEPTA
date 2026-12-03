@@ -1,0 +1,95 @@
+{
+ "_about": "Water (1) + Triethylene glycol (2): isobaric T-x at 100.0 kPa. Rows: liquid mole fraction of water, boiling temperature in K, as stored in the ThermoML Archive record (mole fractions of the other component converted with x_1 = 1 - x_2).",
+ "source": {
+  "citation": "N. Chouireb, E. A. Crespo, L. M. C. Pereira, O. Tafat-Igoudjilene, L. F. Vega, J. A. P. Coutinho, P. J. Carvalho, Measurement and Modeling of Isobaric Vapor-Liquid Equilibrium of Water + Glycols, J. Chem. Eng. Data 63 (2018) 2394-2401",
+  "doi": "10.1021/acs.jced.7b00945",
+  "open_copy": "https://trc.nist.gov/ThermoML/10.1021/acs.jced.7b00945.html",
+  "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license).",
+  "tables": "ThermoML record, PureOrMixtureData 6. The table number in the article was not checked."
+ },
+ "components": [
+  "water",
+  "triethylene-glycol"
+ ],
+ "kind": "isobaric-tx",
+ "P_kPa": 100.0,
+ "columns": [
+  "x_1",
+  "T_K"
+ ],
+ "rows": [
+  [
+   0.354,
+   420.64
+  ],
+  [
+   0.405,
+   411.58
+  ],
+  [
+   0.491,
+   401.01
+  ],
+  [
+   0.55,
+   396.85
+  ],
+  [
+   0.6,
+   392.66
+  ],
+  [
+   0.621,
+   390.44
+  ],
+  [
+   0.692,
+   386.87
+  ],
+  [
+   0.746,
+   383.25
+  ],
+  [
+   0.777,
+   381.73
+  ],
+  [
+   0.826,
+   379.18
+  ],
+  [
+   0.849,
+   378.31
+  ],
+  [
+   0.871,
+   377.91
+  ],
+  [
+   0.921,
+   375.88
+  ],
+  [
+   0.924,
+   375.7
+  ],
+  [
+   0.94,
+   375.25
+  ],
+  [
+   0.965,
+   374.47
+  ],
+  [
+   0.969,
+   373.9
+  ],
+  [
+   0.984,
+   373.62
+  ]
+ ],
+ "notes": "Written by validation/python/water_teg_files.py from the record. Fitted (docs/decisions/2026-12-02-04-teg-eo-water.md). No vapour compositions: bubble temperatures only (Barker's method). To be checked by a person against the record (AGENTS.md rule 4)."
+}

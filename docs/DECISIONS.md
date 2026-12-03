@@ -12,14 +12,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 - **Triethylene glycol and ethylene oxide + water, CHEPTA-Lab's ethylene glycol plant, for 0.6.4**
   (docs/decisions/2026-12-02-04-teg-eo-water.md): TEG added from ChemSep, taken as it is (no gaps; Mod. UNIFAC 2.0
-  groups as DDBST's). Water + TEG **held**: the three open sets disagree (Mostafazadeh 2009 lies 22 K mean from the
-  pooled curve). It keeps the Modified UNIFAC 2.0 estimate, which predicts a false split at x_water 0.81-0.96. DEG + TEG
-  not fitted (Yang 2014's ends are 1.5-1.85 K off the records) and keeps the estimate (1.1 K from the data). MEG + TEG
-  and EO + TEG: no open data. Ethylene oxide + water: no NRTL set; the 9 quoted points (Huang et al. 2012) are 6
-  measured, 3 interpolated, and a fit to them also splits below 320 K. EO in water above 468.92 K: no open data. To
-  decide: water + TEG (recommended: the 2015 and 2018 sets, leaving out 2009, with the quality warning); DEG + TEG
-  (recommended: keep the estimate); EO + water (recommended: Wilson, ChemSep's set). To check: the ChemSep values and
-  the set numbers listed in the file.
+  groups as DDBST's).
+  - Water + TEG fitted by the maintainer's decision (2026-12-03, "fit it"): the 2015 and 2018 sets, with Mostafazadeh
+    2009 left out (21.6 K mean off the pooled curve) and the 1 K end-point rule waived for the 2015 set. NRTL AAD
+    1.59 K, Wilson 1.47 K, both with the quality warning. UNIQUAC was rejected (6.2 K). The pair is classed "miscible
+    below 313 K", and neither set predicts a split from 273 to 573 K.
+  - Decided: DEG + TEG keeps the estimate; ethylene oxide + water is ChemSep's Wilson set for Lab; ethylene oxide
+    above its critical temperature has no open data, and Lab's 195 °C stands.
+  - MEG + TEG and EO + TEG: no open data.
+  - To check: the ChemSep values, the data files and the set numbers listed in the decision file.
 - **Column specifications that ran out of time, CHEPTA-Lab M9, for 0.6.4** (docs/decisions/2026-12-01-04-column-specs-m9.md):
   built. A ratio of the bottoms, the distillate or a side draw to the feed is solved as that flow, from the column's
   feed at every call (as distillate_to_feed), the ratio kept in the result with its residual. The search for one free
