@@ -13,3 +13,7 @@
   exchangers taken in; reactors excluded by default; several utilities as step A4; liquid mixtures without an open
   conductivity rule refused; shell-side h given by the user; targets in layer 5). The number 0031 may need changing if
   another open proposal takes it first.
+- **The maintainer, 2026-12-03 (through the coordinator):** the pinch is a view inside the simulator; agents use it
+  to optimise the flowsheet with cost and rules of thumb. Added to the proposal: "Architecture: three layers" (engine
+  numbers only, workbench a view, agents design networks in a later proposal), what the engine exposes for agents
+  (`matches` with `cross_pinch_kW`), and the rules of thumb with their sources or "to be sourced".

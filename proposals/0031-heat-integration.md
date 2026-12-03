@@ -24,6 +24,40 @@ pinch of that exchanger, the area from a U, rating of a given area. Two things a
    properties and the geometry (Lienhard and Lienhard, chapters 7-9) are "proposed for later". This is that proposal
    for the tube side; the shell side is stated as not covered, with the reason.
 
+## Architecture: three layers
+
+The maintainer (2026-12-03): "this will be only a visual for the pinch method inside the simulator ... then the agent can
+use this pinch, optimize then the worksheet with the cost and rules of thumb". So the work is split:
+
+1. **Engine (layer 5 for the targets, layer 4 for the tube side).** Numbers and curve data through the API
+   (`utilityTargets`, `tubeSide`); no design decisions: it never adds, removes or matches an exchanger, never changes
+   the flowsheet. The tube side is a calculation like any other U.
+2. **Workbench: a view only.** The composite and grand composite curves, the targets against current use, the pinch,
+   the stream list; short labels, the manual explains.
+3. **Agents (CHEPTA-Lab, roadmap track G, with the cost track E; proposal 0032 in preparation).** They read the targets,
+   propose and compare exchanger networks and changes to the flowsheet, optimise with cost, and apply rules of thumb.
+   **Not built in this proposal**: a later proposal, network design by agents.
+
+**What the engine exposes for the agents** (all in the result of `utilityTargets`, recomputable on any variant of the
+flowsheet, with stable stream ids `<block>:<side>`): each stream's segments (T, duty); the cascade and the grand
+composite curve; for each utility block its duty above and below the pinch; for each process-to-process exchanger
+(`matches`) its duty, its hot side's and cold side's position against the pinch, and the heat it transfers across the
+pinch (`cross_pinch_kW`, zero for a match entirely on one side); the per-exchanger minimum approach from 0013's zones.
+
+**Rules of thumb the agent layer will need** (for the later proposal; sources found in this session, or marked):
+
+| Rule | Source |
+|---|---|
+| Do not transfer heat across the pinch: no cooler above it, no heater below it, no match across it | Northwestern wiki, "Pinch technology"; it also says "in some cases transfer across the pinch is necessary to produce the optimal network" (cost trade-off) |
+| ΔTmin per match typically 5-30 °C, chosen by the capital-energy trade-off | Northwestern wiki (quoting Towler and Sinnott 2013) |
+| At the pinch, a match above it needs CP_hot ≤ CP_cold, below it CP_hot ≥ CP_cold; split a stream when no match fits | Northwestern wiki, worked example ("Above Pinch CPh ≤ CPc", "Below Pinch CPh ≥ CPc") |
+| Few exchangers: "minimizing the size and quantity of heat exchangers plays a large role in decreasing capital costs" | Northwestern wiki, "Pinch technology" |
+| Limit stream splits and loops ("lest an unfeasible amount of stream splits and loops be generated") | Northwestern wiki, "Computer tools for HEN design" |
+| Minimum number of units (streams + utilities − 1 per side of the pinch) | engineering judgment, to be sourced |
+| A minimum duty or area per exchanger; no chains of very small exchangers on one stream | engineering judgment, to be sourced |
+| Keep degrees of freedom for control: a bypass on a process-process exchanger, a trim utility exchanger after a recovery exchanger, a margin on the area | engineering judgment, to be sourced |
+| A minimum approach in each match not below the plant's ΔTmin (each exchanger's internal pinch, 0013) | follows from the targets' definition; checked by the engine already |
+
 ## Proposal
 
 ### Part A. Utility targets of a solved flowsheet
@@ -43,6 +77,7 @@ CHEPTA.utilityTargets(result, {          // result: a solved flowsheet (runFlows
   composite: { hot: [[H_kW, T_K], ...], cold: [[H_kW, T_K], ...] },     // the cold curve shifted to touch at dTmin
   grand: [[H_kW, T_shifted_K], ...],
   blocks: [{ block, duty_kW, above_pinch_kW, below_pinch_kW, note }],  // where each utility block sits
+  matches: [{ block, duty_kW, hot_side: "above" | "below" | "across", cold_side: ..., cross_pinch_kW, dT_min_K }],
   notes, warnings
 }
 ```
@@ -96,7 +131,9 @@ the shifted temperature is the grand composite curve). The workbench draws them.
 
 **5. Where each utility block sits.** For every heater, cooler, condenser and reboiler: the part of its duty above and
 below the pinch (on the shifted scale). A heater below the pinch or a cooler above it is marked ("energy should not be
-transferred across the pinch", Northwestern wiki, "Pinch technology"). It is information, not a redesign.
+transferred across the pinch", Northwestern wiki, "Pinch technology"). The same for each process-to-process
+exchanger (`matches`): the heat it carries across the pinch. It is information for the user and the agents, not a
+redesign.
 
 **6. Several utilities (steam levels, cooling water, refrigeration): a later step of this proposal, recommended for
 0.7.x after steps A1-A2.** The grand composite curve gives, for a utility at a given temperature, the most it can
@@ -275,7 +312,8 @@ Each a pull request with its tests; effort in working days of one session.
 warning); column condenser and reboiler curves depend on the profile's keys (to check in A2); low-pressure transport
 records in high-pressure gas loops (warned); liquid-mixture conductivity may stay without an open rule (then refused).
 
-**Left for later:** heat-exchanger network synthesis and design (matches, splits, the pinch design method); area
+**Left for later:** heat-exchanger network synthesis and design (matches, splits, the pinch design method), by agents
+with the rules of thumb above and the cost track (a later proposal); area
 targets (Bath formula) and cost targets with track E (supertargeting the ΔTmin); per-stream ΔT contributions;
 keeping existing exchangers fixed (retrofit targets); the shell side (an open Bell-Delaware, or the ideal tube bank);
 condensation and boiling inside tubes; rough-tube h (Lienhard eqn. 7.49); dense-gas transport properties.
@@ -292,3 +330,5 @@ condensation and boiling inside tubes; rough-tube h (Lienhard eqn. 7.49); dense-
    Recommended (the other choice, a mole-fraction average, would be an unsourced rule).
 6. **Shell side: user-given h** now; a search for Bell's 1963 report as a free copy before anything else. Recommended.
 7. **Layer:** targets in layer 5 (`src/flowsheet/`), not the unstarted layer 7. Recommended.
+8. **Three layers:** the engine gives numbers and curves only, the workbench shows them, network design and
+   optimisation are left to agents (a later proposal, with 0032's cost work). Recommended, as the maintainer asked.
