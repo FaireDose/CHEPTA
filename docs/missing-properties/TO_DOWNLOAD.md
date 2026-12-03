@@ -20,6 +20,7 @@ The assistant then reads it, takes the values it holds under DATA_RULES.md, and 
 | 5 | Turk. J. Eng. Environ. Sci. 25 (2001): esterification of acetic acid with ethanol on Amberlyst-15 | https://aj.tubitak.gov.tr/engineering/issues/muh-01-25-6/muh-25-6-2-0001-12.pdf | the rate equation and its constants (k, activation energy, K) | the esterification kinetics example (proposal 0010, step 8) |
 | 6 | Su, Zheng, Suga, Watanabe, J. Supercrit. Fluids 218 (2024) 106497: solubility of terephthalic acid in water under hydrothermal conditions (open access, CC BY-NC-ND, on the publisher's site) | https://doi.org/10.1016/j.supflu.2024.106497 | the table of measured solubilities, 423.15-623.15 K at 10 and 20 MPa, and its comparison with earlier data | which of the two archive sets of TPA in water is right (Takebayashi 2012, used now, or Sunsandee 2013, 50 times lower; docs/decisions/2026-11-05-02-solids-everywhere.md), and TPA's curve up to 623 K |
 | 7 | Hydraulic Institute, "What types of pumps are used in the mining industry?" (Pumps & Systems, the Hydraulic Institute's FAQ; free to read) | https://www.pumpsandsystems.com/what-types-pumps-are-used-mining-industry | any solids limit for centrifugal slurry pumps (a solids fraction by weight or volume), and what it is based on | a pumped slurry's warning: today the pump warns on every slurry without a number (the maintainer, 2026-11-06; docs/decisions/2026-11-05-04-slurry-and-curves.md). The server refused scripts (403) |
+| 9 | Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41 (2024) 1457-1466: isobaric vapour-liquid equilibrium of water + 2,3-butanediol and water + 1,4-butanediol at 40-101 kPa, doi 10.1007/s11814-024-00039-y. A web search summary said the Korean Institute of Chemical Engineers' page carries an open-access notice; the page did not answer scripts on 2026-12-03 and Springer's copy is paywalled, so this is not confirmed | https://www.kiche.or.kr/journal/kjche/view/all/41/5/1457 | first the licence line on the page (open access, which licence); only if it is open: the T-x-y tables of water + 1,4-butanediol | an NRTL set for 1,4-butanediol + water fitted to measured vapour-liquid data, to replace the ChemSep default that predicts a false liquid split at 273-323 K (CHEPTA-Lab's n-butyl acetate plant, columns T-102 and T-103; docs/decisions/2026-12-03-02-butyl-acetate-pairs.md) |
 
 ## For your decision, not a download
 
@@ -38,6 +39,11 @@ Listed so they are not searched again. Do not download them for use: a paywalled
 | doi:10.1016/j.jct.2018.07.029 | methyl lactate: formation | yes (mmc1.docx); read on 2026-10-27 (the value is held: it is marked "this work" without saying how it was obtained) |
 | Clague and Bernstein (1969) | propionic and butyric acid: dimerization | none found |
 | Epshtein, Durynina and Pashinkin, Zh. Prikl. Khim. 37 (1964) 2543 | levoglucosan: liquid vapour pressure | none found |
+| Muñoz and Krähenbühl, J. Chem. Eng. Data 46 (2001) 120, doi:10.1021/je000033u (not in the ThermoML Archive) | acetic acid + 1-butanol: isobaric VLE at 26.65 and 53.33 kPa | none (figshare); checked 2026-12-03 |
+| Fluid Phase Equilib. (2020) 112518, doi:10.1016/j.fluid.2020.112518 (after the archive's bulk file) | 1,4-butanediol + water: isothermal VLE at 353-373 K | none (no mmc file); checked 2026-12-03 |
+| Petit and Ter-Minassian (1974), as the NIST WebBook names it, no DOI found | 1,4-butanediol: liquid heat capacity 297-470 K | not searched (no DOI) |
+| Grigor'ev, Yanin et al. (1979), as the NIST WebBook names it, no DOI found | 1-butanol: liquid heat capacity 303-462 K | not searched (no DOI) |
+| Martin and Andon, J. Chem. Thermodyn. (1982), as the NIST WebBook names it, no DOI found | acetic acid: liquid heat capacity 13-450 K | not searched (no DOI) |
 
 ## Done
 

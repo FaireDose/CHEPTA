@@ -10,6 +10,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **The n-butyl acetate plant's missing pairs and heat capacities, for 0.6.4**
+  (docs/decisions/2026-12-03-02-butyl-acetate-pairs.md): searched, nothing open to fit, no data change. Acetic acid +
+  1-butanol, acetic acid + 1,4-butanediol and n-butyl acetate + 1,4-butanediol: no open data (the one lead, Muñoz and
+  Krähenbühl 2001, is paywalled and not in the ThermoML Archive); the Modified UNIFAC 2.0 estimate stays. 1,4-Butanediol
+  + water: no open vapour-liquid data (two paywalled articles, 2020 and 2024); the ChemSep NRTL set, which predicts a
+  false split at 273-323 K only, stays the default. Liquid heat capacities of 1,4-butanediol above 353 K, 1-butanol above
+  391 K and acetic acid above 400 K: no open measured values; the engine's warned continuation stays. To decide: keep the
+  databank NRTL set of 1,4-butanediol + water (recommended), and whether a person opens `TO_DOWNLOAD.md` row 9 (Seo et
+  al. 2024, possibly open on the society's site; recommended: yes).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed
