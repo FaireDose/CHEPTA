@@ -86,7 +86,10 @@ test("stream table: the engine's numbers, balanced, in display units", () => {
   const t = flashTable(r, { names: sys.names, MW: MW(ids), z, units: { T: "C", P: "bar" } });
   assert.deepEqual(t.columns, ["Feed", ...r.phases.map(phaseName)]);
   assert.equal(r.phases.length, 2);
-  assert.ok(t.columns.every(c => c === "Feed" || /^Liquid \(/.test(c)), "two liquids, named by what they are rich in");
+  // "Liquid 1 (...)" and "Liquid 2 (...)" since proposal 0030 (the maintainer, 2026-12-03: "liquid 1, liquid 2 and vapour");
+  // before, "Liquid (...)" twice
+  assert.deepEqual(t.columns.slice(1).map(c => c.replace(/ \(.*/, "")), ["Liquid 1", "Liquid 2"], "two liquids, numbered");
+  assert.ok(t.columns.every(c => c === "Feed" || /^Liquid [12] \(/.test(c)), "two liquids, named by what they are rich in");
   const row = key => t.rows.find(x => x.key === key).values;
   assert.ok(Math.abs(row("T")[1] - (343 - 273.15)) < 1e-12);
   assert.ok(Math.abs(row("P")[1] - 1.01325) < 1e-12);

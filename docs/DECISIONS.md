@@ -10,6 +10,17 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Vapour + two liquids with PR and SRK (and MHV1), proposal 0030, for 0.6.4**
+  (docs/decisions/2026-12-02-06-eos-three-phase-flash.md): built. Proposal accepted (the maintainer, 2026-12-03:
+  answers 1-5 yes, "liquid 1, liquid 2 and vapour"). The T-P, P-H, P-S and vapour-fraction flashes of an equation of
+  state return two liquids, or vapour + two liquids, instead of PHASE_SPLIT; every flash result names its phases
+  `vapour`, `liquid`, `liquid 1`, `liquid 2`. Lab's CP3 feed gives its two liquids (as the stored M8 reference to
+  1e-6); liquid CO2 is no longer labelled vapour. The vapour is named by the PIP and Kay's temperature together (the
+  proposal's volume rule failed near the methane + ethane critical point). Checked against thermo's FlashVLN and a new
+  Python reference (the Gibbs minimum over three phases); against data: water + cyclohexane's three-phase temperature
+  0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
+  in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
+  models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
 - **Cost estimation from free information, proposal 0032, for 0.7** (docs/decisions/2026-12-03-04-cost-estimation-proposal.md):
   proposal only, with a recorded search (validation/data/searches/2026-12-03-cost-sources.json). The open equipment
   source is DOE/NETL's Process Equipment Cost Estimation (Loh et al. 2002, 1998 dollars, tables of purchased and
@@ -50,7 +61,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   (docs/decisions/2026-12-02-05-column-mhv1-trial-range.md): fixed. #279 made MHV1 refuse (OUT_OF_RANGE) a state
   where its NRTL activity coefficients overflow; a column's bubble-point start met one at 42 K and the run ended. A
   start refused as out of range is now a failed start, as one that does not converge was; the strict range mode, the
-  answer's own states and every other error are unchanged. To decide: nothing.
+  answer's own states and every other error are unchanged. Decided (the maintainer, 2026-12-03): strict mode keeps
+  refusing at a start, with a tip to run without it (extrapolated, with warnings); built. To decide: nothing.
 - **A feed given by P and enthalpy or P and entropy, section without its heater, no solver switches, for 0.6.4**
   (docs/decisions/2026-12-02-01-feed-ph-ps.md): built: a feed takes `P_kPa` with `H_kW`/`h_J_mol` or
   `S_kW_K`/`s_J_molK` (the five pairs of DWSIM's Material Stream and OMChemSim), project format 13, the workbench form,
@@ -78,7 +90,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   liquids; the compressor's P-S search no longer stops at that 300 K start. Lab's plant on PR + MHV1 then stopped at loop
   iteration 7 in CP1 (solved by 2026-12-02-03, below). Decided (the maintainer, 2026-12-02): an equation of state
   that returns two liquids, with the "vapour" label of a liquid CO2 phase found here, waits for a proposal after the
-  plant runs; the loop's accelerated step is kept non-negative in 0.6.4. To check: the
+  plant runs (done: proposal 0030, docs/decisions/2026-12-02-06-eos-three-phase-flash.md, above); the loop's
+  accelerated step is kept non-negative in 0.6.4. To check: the
   four measured values against Appendix A, p. 42, of the open report.
 - **A short run summary from the command line** (docs/decisions/2026-11-27-02-cli-run-summary.md): built:
   `chepta request FILE --summary [--out FULL.json]` writes the full result unchanged to a file and prints a short
@@ -664,15 +677,16 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
    of the Cavett problem (no published values to compare with).
 5. A "measured solubility" option next to the model, for a future crystallizer block.
 6. Grow the flowsheet suite: more seeds, P-H drums, and reactive cases once proposal 0010 exists.
-7. Two liquids with an equation of state: low priority. Only with a proper method such as CPA,
-   never a plain cubic equation (decision of 2026-10-09).
+7. Two liquids with an equation of state: the flash done (proposal 0030, 2026-12-03: PR and SRK, classical with a
+   warning or + gE (MHV1); docs/decisions/2026-12-02-06-eos-three-phase-flash.md). Still open: CPA (roadmap M3), two
+   liquids on equation-of-state column stages, and in the reactors (below).
    - **The real fix of the P-H flash failure** (the maintainer, 2026-10-28: "do only the real fix later", kept in this
      list, not a proposal): with Peng–Robinson, the P-H search of a reactor's outlet (ethanol, water and diethyl ether)
      tries 300 K, where the cubic predicts two liquids, and the flash refuses ("no vapour-liquid split"), so the whole
      search fails. The fix is the vapour-liquid-liquid flash for equations of state, then two liquids in the
-     equilibrium reactor, the CSTR and the PFR. By the decision above, with CPA or another method that describes two
-     liquids properly, not the plain cubic; until then the refusal stays, and NRTL or UNIQUAC is the method for such
-     liquids (docs/METHOD_SELECTION.md). The proposal for the separation units (proposal 0015) lists the liquid-liquid
+     equilibrium reactor, the CSTR and the PFR. The flash part is done (proposal 0030: the P-H search now finds two
+     liquids at 300 K a state like any other); two liquids inside the reactors are not. NRTL or UNIQUAC remains the
+     method for such liquids (docs/METHOD_SELECTION.md). The proposal for the separation units (proposal 0015) lists the liquid-liquid
      thermodynamics it needs.
 
 ### After the proposals are accepted
@@ -834,8 +848,10 @@ These apply to every piece of work, on top of [AGENTS.md](../AGENTS.md).
 - **Components, not reactions (2026-10-09):** the simulator ships components; users write the
   reactions of their own process, and Fugacity checks them. Reaction routes in green chemistry
   only guide which intermediates and products to add as components.
-- **No two liquids with a plain cubic equation (2026-10-09):** if nobody uses it, Fugacity
-  doesn't either.
+- **No two liquids chosen with a plain cubic equation (2026-10-09; reworded 2026-12-03, proposal 0030):** the method
+  guide does not choose the classical mixing rule where a second liquid forms; the engine computes what the method
+  predicts (two liquids with PR or SRK, classical or + gE (MHV1)) and warns with the classical rule
+  (docs/decisions/2026-12-02-06-eos-three-phase-flash.md). Before: "if nobody uses it, Fugacity doesn't either".
 - **Strict data, lenient use (2026-11-13):** "our software does not allow calculations because we are too strict with
   the data ... this does not allow the simulation to flow". Records keep their sources, fits, tiers and stated ranges;
   outside a range the engine calculates and warns ("This is an extrapolation, not data."), once per component and

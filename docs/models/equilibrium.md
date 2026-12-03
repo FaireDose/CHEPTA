@@ -11,7 +11,7 @@ How CHEPTA finds the phases. Every algorithm here takes a system from
 The algorithms never read the parameters (NRTL a, b and α, or the k_ij) and never repeat a
 model's equations. They do check which family the system belongs to, activity model or
 equation of state, because the two need different steps. For example, an equation of state
-uses Michelsen's stability test and has no two-liquid flash yet. So a fix to NRTL, or a new
+uses Michelsen's stability test on the feed and on its split. So a fix to NRTL, or a new
 parameter set, needs no change here, and a new activity model works with these algorithms once
 it answers the same questions. Each file's header comment
 states its method and open references; this page maps them. Errors carry codes
@@ -43,12 +43,31 @@ step 6: the P-H search on the entropy), `{ z, P, VF }` and `{ z, T, VF }`, with 
   - activity models: the feed's bubble and dew pressures, plus tangent-plane checks;
   - equations of state: Michelsen's test on the feed.
   - Every liquid returned is tested against a second liquid.
-- **Two liquids and vapour + two liquids:** activity models only.
-  - Liquid-liquid by successive substitution.
-  - Three phases by the phase-fraction function of Okuno, Johns and Sepehrnoori, then Newton.
-  - Refused with PHASE_SPLIT: two liquids with an equation of state or with the acid chemical
-    theory, and a third liquid. This follows the selection rules: a plain cubic equation is not
-    used where a second liquid forms.
+- **Two liquids and vapour + two liquids:** activity models (NRTL, UNIQUAC, with the acid chemical theory too) and,
+  since [proposal 0030](../../proposals/0030-eos-three-phase-flash.md), equations of state (PR, SRK, classical or
+  + gE (MHV1)).
+  - Activity models: liquid-liquid by successive substitution.
+  - Equations of state (`tpEos`): the feed's stability test; the vapour-liquid split (successive substitution, then
+    Newton); the stability test of that split's liquid (one test decides: both phases share one tangent plane), where
+    any negative distance counts, whatever the trial phase; unstable, three phases from the split and the trial phase;
+    the three-phase result's liquid tested once more. Where Wilson's start finds no stable split, the split from the
+    feed's trial phase (each phase at its root of lower Gibbs energy), then three phases from the feed.
+  - Three phases by the phase-fraction function of Okuno, Johns and Sepehrnoori, then Newton (one code path for both
+    families: ln γ or ln φ).
+  - **Which phase is the vapour** (equations of state): at most one, the lightest phase, unless it is a liquid by both
+    the phase identification parameter (PIP > 1; Venkatarathnam and Oellrich 2011) and Kay's pseudo-critical
+    temperature (T < Σ x_i Tc_i), the two criteria of the thermo library. Liquid CO₂ with water at 25 °C is a liquid;
+    the dense vapour of methane + ethane near its critical point stays the vapour.
+  - **Names:** every phase of a result has `name`: `"vapour"`, `"liquid"`, or `"liquid 1"` and `"liquid 2"` when
+    there are two liquids (the maintainer, 2026-12-03), and two liquids a `label` ("Water-rich"). With an equation of
+    state, liquid 1 is the lighter.
+  - A binary with an equation of state has vapour + two liquids at one temperature (at given P): the P-H, P-S and
+    vapour-fraction searches find that point exactly (Newton on the equal fugacities of the three phases) and split the
+    feed by the lever rule.
+  - With the **classical mixing rule** (k_ij), a result with two liquids carries a warning: the rule is not reliable for
+    the compositions of two liquids (METHOD_SELECTION.md, rule 7).
+  - Refused with PHASE_SPLIT: a third liquid (a fourth phase). The column stages with an equation of state hold one
+    liquid (phases "VLL" needs an activity model).
 - **Enthalpy and vapour-fraction specifications:** Brent's method on T (or ln P), bracketed by the
   bubble and dew points.
 - **Equations of state, convergence:**
@@ -62,7 +81,10 @@ step 6: the P-H search on the entropy), `{ z, P, VF }` and `{ z, T, VF }`, with 
     - enthalpy memoized within a search, so the tolerance workaround is no longer needed.
   - Its check: `validation/python/reference_flash_hard.py`
     covers hard cases near the critical region and the cricondenbar.
-- **Tests:** [test/flash.test.js](../../test/flash.test.js), [test/three-phase.test.js](../../test/three-phase.test.js).
+- **Tests:** [test/flash.test.js](../../test/flash.test.js), [test/three-phase.test.js](../../test/three-phase.test.js),
+  [test/eos-three-phase.test.js](../../test/eos-three-phase.test.js) (equations of state, against
+  [validation/python/reference_eos_three_phase.py](../../validation/python/reference_eos_three_phase.py): the Gibbs
+  minimum over three phases, thermo's `FlashVLN`, and open data).
 
 ## Phase stability
 

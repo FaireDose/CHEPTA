@@ -118,7 +118,7 @@ export function stream(sys, spec = {}) {
   if (has("S_kW_K")) fspec.S = finite(spec.S_kW_K, "S_kW_K") / (F * KW_PER);
   const r = sys.flash(fspec);
   const phases = r.phases.map(p => Object.freeze({
-    type: p.type, ...(p.equilibrium ? { equilibrium: true } : {}), fraction: p.fraction, composition: p.composition.slice(), h_J_mol: p.h_J_mol,
+    type: p.type, ...(p.name ? { name: p.name } : {}), ...(p.label ? { label: p.label } : {}), ...(p.equilibrium ? { equilibrium: true } : {}), fraction: p.fraction, composition: p.composition.slice(), h_J_mol: p.h_J_mol,
     F_kmol_h: F * p.fraction,
     flow_kmol_h: Object.fromEntries(sys.ids.map((id, i) => [id, F * p.fraction * p.composition[i]])),
   }));
