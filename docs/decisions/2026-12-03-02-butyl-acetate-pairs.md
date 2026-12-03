@@ -58,7 +58,7 @@ Outside the records the engine continues the heat capacities linearly from the r
    coefficients, would be a rule exception, and the experiment above shows it would be worse.
 2. **Whether row 9 of `TO_DOWNLOAD.md` should be opened by a person** (recommended: yes, it is the one lead that could
    give the plant a fitted set).
-3. **Whether a CC BY-NC article's tables may be used** if a free copy is found (recommended: yes, as for the CC BY-NC 4.0
-   supplement of doi 10.1021/es302276t already used for levoglucosan; measured values are recorded with their source).
+3. **Whether a CC BY-NC article's tables may be used** if a free copy is found (recommended: yes; the measured values
+   would be recorded with their source and licence, and the licence listed in `src/data/LICENSES.md`).
 
 No rule exception was applied.
