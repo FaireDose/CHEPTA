@@ -8,7 +8,8 @@
 //   M8  a T-P flash on PR + MHV1 at 300 K and 7000 kPa of a liquid of 98 % CO2 was refused as "may split into two
 //       liquids". The method does predict two liquids there (a water-rich liquid of 0.22 % of the feed), checked
 //       independently (validation/python/reference_mhv1_m8.py) and against measured mutual solubilities of CO2 + water
-//       (King et al. 1992, open in Spycher et al.'s report): the refusal now says so, with both liquids.
+//       (King et al. 1992, open in Spycher et al.'s report): the refusal said so, with both liquids; since proposal 0030
+//       (decision docs/decisions/2026-12-02-06-eos-three-phase-flash.md) the flash returns them.
 // Methods: PR + gE (MHV1), the method the maintainer chose for Lab's plant comparison, on purpose (the defects are in
 // that method's flash); PR (k_ij) as Lab's control runs, as in docs/METHOD_SELECTION.md.
 import { test } from "node:test";
@@ -16,6 +17,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { run } from "../src/api/dispatcher.js";
 import { system } from "../src/index.js";
+import { tpdStability } from "../src/equilibrium/eos-stability.js";
 
 const load = name => JSON.parse(readFileSync(new URL(`../validation/data/lab-requests-063-mhv1/${name}.request.json`, import.meta.url)));
 const json = p => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url)));
@@ -58,19 +60,25 @@ test("M7: Lab's units on the paper's inlets solve through their P-H flashes on P
   }
 });
 
-test("M8: CP3's liquid at 300 K and 7000 kPa: PR + MHV1 predicts two liquids, and the refusal says so with both", () => {
+test("M8: CP3's liquid at 300 K and 7000 kPa: PR + MHV1 returns the two liquids it predicts, liquid 1 rich in CO2 and liquid 2 rich in water, as the independent reference", () => {
+  // Until proposal 0030 (the maintainer, 2026-12-03, answer 2) this flash was refused (PHASE_SPLIT) with both liquids
+  // named in the message; the same liquids are now the result, checked against the same stored reference
   const r = run(load("mini-tp-cp3-300K-7000kPa-mhv1"));
-  assert.equal(r.outcome, "unsupported");
-  assert.equal(r.error.code, "PHASE_SPLIT");
-  assert.match(r.error.message, /PR \+ gE \(MHV1\) flash at 300\.00 K and 7000\.00 kPa: the method predicts two liquid phases here and no vapour \(tangent-plane distance of the feed -0\.6174\): a liquid rich in Carbon dioxide \(99\.78 % of the feed;.*\) and a liquid rich in Water \(0\.22 % of the feed; mole fractions Water 0\.8756, Methanol 0\.0894, Carbon dioxide 0\.0350\)\. Two liquids are not supported yet with an equation of state/);
-  // against the independent reference: Python cubic with the rule, thermo's NRTL, its own tangent plane and split
+  assert.equal(r.outcome, "ok", r.error?.message);
   const R = ref.find(p => p.case === "CHEPTA-Lab M8, CP3");
-  const d = r.error.details;
-  assert.ok(Math.abs(d.tm - R.tm) < 1e-3, `tm ${d.tm} vs ${R.tm}`);
-  d.two_liquids.forEach((L, k) => {
-    assert.ok(Math.abs(L.fraction - R.liquids[k].fraction) < 1e-5, `liquid ${k}: ${L.fraction} vs ${R.liquids[k].fraction}`);
-    L.composition.forEach((v, i) => assert.ok(Math.abs(v - R.liquids[k].composition[i]) < 1e-5, `liquid ${k}, component ${i}: ${v} vs ${R.liquids[k].composition[i]}`));
+  assert.ok(!(r.value.streams.S2.F_kmol_h > 0), "no vapour");
+  const L = r.value.streams.S3.phases;
+  assert.deepEqual(L.map(p => [p.type, p.name]), [["liquid", "liquid 1"], ["liquid", "liquid 2"]]);
+  assert.deepEqual(L.map(p => p.label), ["Carbon dioxide-rich", "Water-rich"]);
+  // the reference lists the liquids by their share of the feed, the larger first: here liquid 1, the lighter
+  L.forEach((ph, k) => {
+    assert.ok(Math.abs(ph.fraction - R.liquids[k].fraction) < 1e-5, `liquid ${k + 1}: ${ph.fraction} vs ${R.liquids[k].fraction}`);
+    ph.composition.forEach((v, i) => assert.ok(Math.abs(v - R.liquids[k].composition[i]) < 1e-5, `liquid ${k + 1}, component ${i}: ${v} vs ${R.liquids[k].composition[i]}`));
   });
+  // the feed's tangent-plane distance, as the reference's
+  const s = system({ components: R.ids, model: "PR", mixing: "MHV1" });
+  const st = tpdStability(s.eos, R.T_K, R.P_kPa, R.z, "liquid");
+  assert.ok(Math.abs(st.tm - R.tm) < 1e-3, `tm ${st.tm} vs ${R.tm}`);
   // PR (k_ij), Lab's control: one liquid
   const p = run(load("mini-tp-cp3-300K-7000kPa-pr"));
   assert.equal(p.outcome, "ok");
@@ -81,14 +89,15 @@ test("M8: the two liquids of CO2 + water at 25 degC on PR + MHV1 against the mea
   // and 76.0 bar, CO2 in water 2.445 % at 76.0 bar. The rule gives the split, with about 20 % less water in the CO2-rich
   // liquid than measured (0.242 and 0.252 %) and 6 % more CO2 in the water (2.594 %): recorded here, not tuned
   // The binary's flash takes another path than CP3's (Wilson's start gives no split, so the split starts from the
-  // stability test's trial phase) and returns the two phases as it did before this change: the CO2-rich liquid labelled
-  // "vapour". That label is not tested here (an open item of the decision); only the compositions are, by their phase.
+  // stability test's trial phase). Until proposal 0030 it labelled the CO2-rich liquid "vapour"; it is now liquid 1.
   const s = system({ components: ["carbon-dioxide", "water"], model: "PR", mixing: "MHV1" });
   for (const [, Pbar, yPermil, xPct] of king.rows.filter(row => row[1] > 70)) {
     const P = Math.round(Pbar * 100);
     const r = s.flash({ z: [0.99, 0.01], T: 298.15, P });
     assert.equal(r.phases.length, 2, `${P} kPa`);
-    const [co2Rich, waterRich] = [...r.phases].sort((a, b) => b.composition[0] - a.composition[0]);
+    assert.deepEqual(r.phases.map(p => [p.type, p.name, p.label]), [["liquid", "liquid 1", "Carbon dioxide-rich"], ["liquid", "liquid 2", "Water-rich"]], `${P} kPa`);
+    assert.equal(r.VF, 0);
+    const [co2Rich, waterRich] = r.phases;
     // the CO2-rich phase is a liquid by its volume (one root, below the pseudo-critical volume)
     assert.equal(s.eos.state(298.15, P, co2Rich.composition, "vapour").rootType, "liquid-like");
     const R = ref.find(p => p.case === "CO2 + water" && p.P_kPa === P);
@@ -110,7 +119,9 @@ test("M8: the two liquids of CO2 + water at 25 degC on PR + MHV1 against the mea
 test("M8 in the plant: compressor CP3's isentropic outlet at 7000 kPa is found past the two liquids at 300 K", () => {
   // CP3's inlet when the plant stopped (CHEPTA's stream at loop iteration 3 of Lab's plant-mhv1, run on this branch),
   // a vapour at 318.15 K and 1698 kPa. The P-S search started at 300 K, where PR + MHV1 predicts two liquids (refused),
-  // and stopped there although the outlet is a vapour near 439 K; it now steps up to the first state it can evaluate
+  // and stopped there although the outlet is a vapour near 439 K. Decision 2026-12-01-03 made the search step up past the
+  // refusal; since proposal 0030 the two liquids at 300 K are a state like any other, below the target, and the search
+  // goes on up from there
   const z = [0.97054902062499, 0.007284769161677244, 0.0005757329195382727, 0.015256274148442639, 0.003929788825240608, 0.0024044143201111595];
   const c = ["carbon-dioxide", "hydrogen", "carbon-monoxide", "methanol", "water", "nitrogen"];
   const flowsheet = method => ({

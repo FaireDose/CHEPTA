@@ -426,7 +426,15 @@ FITS = [
 # al. 2013, from the accepted manuscripts the maintainer supplied
 EXTRA_FILES = {"1-butanol+water": ["1-butanol_water_azeotrope_garcia-cano2020_101.3kPa.json",
                                    "1-butanol_water_lle_garcia-cano2020_365.73K.json",
-                                   "1-butanol_water_azeotrope_gomis2013_101.3kPa.json"]}
+                                   "1-butanol_water_azeotrope_gomis2013_101.3kPa.json"],
+               # water + triethylene glycol (the maintainer, 2026-12-03; docs/decisions/2026-12-02-04-teg-eo-water.md): the
+               # 2015 and 2018 sets together, one file per isobar (validation/python/water_teg_files.py)
+               "triethylene-glycol+water": ["water_triethylene-glycol_aniya2015_66.66kPa.json",
+                                            "water_triethylene-glycol_aniya2015_79.99kPa.json",
+                                            "water_triethylene-glycol_aniya2015_95.99kPa.json",
+                                            "water_triethylene-glycol_chouireb2018_50kPa.json",
+                                            "water_triethylene-glycol_chouireb2018_70kPa.json",
+                                            "water_triethylene-glycol_chouireb2018_100kPa.json"]}
 EXTRA_DESCRIBE = {
     "1-butanol_water_azeotrope_garcia-cano2020_101.3kPa.json": " Also fitted to the binary vapor-liquid-liquid point of J. Garcia-Cano and M. D. Saquete, Fluid Phase Equilib. (2020) 112617, DOI 10.1016/j.fluid.2020.112617 (accepted manuscript; validation/data/1-butanol_water_azeotrope_garcia-cano2020_101.3kPa.json and validation/data/1-butanol_water_lle_garcia-cano2020_365.73K.json)",
     "1-butanol_water_azeotrope_gomis2013_101.3kPa.json": " and to the azeotrope of V. Gomis et al., J. Chem. Eng. Data (2013), DOI 10.1021/je400501z (accepted manuscript; validation/data/1-butanol_water_azeotrope_gomis2013_101.3kPa.json)."}
