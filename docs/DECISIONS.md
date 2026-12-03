@@ -10,6 +10,12 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Cost estimation from free information, proposal 0032, for 0.7** (docs/decisions/2026-12-03-04-cost-estimation-proposal.md):
+  proposal only, with a recorded search (validation/data/searches/2026-12-03-cost-sources.json). The open equipment
+  source is DOE/NETL's Process Equipment Cost Estimation (Loh et al. 2002, 1998 dollars, tables of purchased and
+  installed cost); the index is the BLS producer price indexes; plant factors from NREL's design report; prices are the
+  user's. No open data: crystallizer, membrane, pipe, plate exchangers, reactors as such, alloy factors. To decide: the
+  seven questions at the end of the proposal (recommended: the answers given there).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed
