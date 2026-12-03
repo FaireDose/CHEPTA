@@ -1065,7 +1065,9 @@ export function solveCascade(opts = {}) {
       let c;
       try { c = hasCondenser ? bubblePointStart(th, inpStart, fJ, HF, { R0 }) : sumRatesStart(th, inpStart, fJ, HF, { temperatures: R0 }); }
       catch (e) {
-        if (e?.code !== "NO_CONVERGENCE" && !(e?.code === "OUT_OF_RANGE" && !strictRanges())) throw e;
+        // (in the strict range mode the refusal stands, with a tip: the maintainer, 2026-12-03, decision 2026-12-02-05)
+        if (e?.code === "OUT_OF_RANGE" && strictRanges()) throw strictStartTip(e);
+        if (e?.code !== "NO_CONVERGENCE" && e?.code !== "OUT_OF_RANGE") throw e;
         tried.push(`the ${hasCondenser ? "bubble-point" : "sum-rates"} start${R0 != null ? ` (${hasCondenser ? "a start reflux ratio of " : "temperatures "}${R0})` : ""} failed: ${e.message} (${took()})`);
         continue;
       }
@@ -1544,6 +1546,13 @@ function condenserRange(th, P, cspec, missing, lim = null, lastIterate = false) 
   const asked = cspec.kind === "T_K" ? `a condenser temperature of ${fmt(cspec.value)} K` : cspec.kind === "vapour_rate" ? `a vapour distillate of ${fmt(cspec.value)} mol/s` : `a vapour share of ${fmt(cspec.value)}`;
   return fail("OUT_OF_RANGE", `Column: with ${asked} the vapour + liquid condenser has no ${missing} distillate${lastIterate ? " (on the solver's last iterate)" : ""}: the top vapour (${th.names.map((nm, i) => `${nm} ${fmt(P[1].y[i])}`).join(", ")}) splits into a vapour and a liquid only at a condenser temperature ${range}, at the column's pressure. For no vapour use a total condenser, for no liquid distillate a partial one.`,
     { missing, bubble_K: lim.bubble, dew_K: lim.dew, condenser_spec: cspec });
+}
+
+/** A column start refused in the strict range mode: the same refusal, with the tip that the default mode goes on. */
+const STRICT_START_TIP = " Tip: without the strict range mode (strictRanges false, the default, in the flowsheet's solver or the request's options) the column is calculated here with the records extrapolated, and the extrapolations are listed in the warnings.";
+function strictStartTip(e) {
+  if (!e.message.includes(STRICT_START_TIP)) e.message += STRICT_START_TIP;
+  return e;
 }
 
 /** Below this mole fraction a component is a trace, for the start values of a column only. */

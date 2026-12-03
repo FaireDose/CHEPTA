@@ -94,6 +94,10 @@ BATCHES = {
 #   acetic-acid+cyclohexane: the only open binary set (Yang et al. 2010); point test 0.0118 (limit 0.01), no pure-component
 #   rows to check the boiling points (the maintainer, 2026-11-13, docs/decisions/2026-11-13-04-acetic-acid-cyclohexane.md)
 WAIVED = {"acetic-acid+cyclohexane": "10.1021/je900669t"}
+# Pairs whose fit definition in fits.json the maintainer decided (several sets pooled, one left out): a run leaves the
+# entry as it is. water + triethylene glycol: the 2015 and 2018 sets, Mostafazadeh et al. 2009 left out (the maintainer,
+# 2026-12-03; docs/decisions/2026-12-02-04-teg-eo-water.md; the files by validation/python/water_teg_files.py)
+DECIDED = {"triethylene-glycol+water"}
 
 
 def pair_key(a, b):
@@ -519,6 +523,9 @@ def main():
     report = []
     for i, j in pairs:
         k = pair_key(i, j)
+        if k in DECIDED:
+            report.append((i, j, "fit definition decided by the maintainer (DECIDED); left as it is"))
+            continue
         if k in existing_fitted and not any(f["key"] == k for f in fits["fits"]):
             report.append((i, j, "already fitted (fit_parameters.FITS); left as it is"))
             continue
