@@ -38,9 +38,15 @@ Listed so they are not searched again. Do not download them for use: a paywalled
 | doi:10.1016/j.jct.2018.07.029 | methyl lactate: formation | yes (mmc1.docx); read on 2026-10-27 (the value is held: it is marked "this work" without saying how it was obtained) |
 | Clague and Bernstein (1969) | propionic and butyric acid: dimerization | none found |
 | Epshtein, Durynina and Pashinkin, Zh. Prikl. Khim. 37 (1964) 2543 | levoglucosan: liquid vapour pressure | none found |
+| Muñoz and Krähenbühl, J. Chem. Eng. Data 46 (2001) 120, doi:10.1021/je000033u (not in the ThermoML Archive) | acetic acid + 1-butanol: isobaric VLE at 26.65 and 53.33 kPa | none (figshare); checked 2026-12-03 |
+| Fluid Phase Equilib. (2020) 112518, doi:10.1016/j.fluid.2020.112518 (after the archive's bulk file) | 1,4-butanediol + water: isothermal VLE at 353-373 K | none (no mmc file); checked 2026-12-03 |
+| Petit and Ter-Minassian (1974), as the NIST WebBook names it, no DOI found | 1,4-butanediol: liquid heat capacity 297-470 K | not searched (no DOI) |
+| Grigor'ev, Yanin et al. (1979), as the NIST WebBook names it, no DOI found | 1-butanol: liquid heat capacity 303-462 K | not searched (no DOI) |
+| Martin and Andon, J. Chem. Thermodyn. (1982), as the NIST WebBook names it, no DOI found | acetic acid: liquid heat capacity 13-450 K | not searched (no DOI) |
 
 ## Done
 
 | # | Document | Read | What it gave |
 |---|---|---|---|
+| 9 | Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41 (2024) 1457-1466, doi 10.1007/s11814-024-00039-y (CC BY-NC 3.0 by the Korean Institute of Chemical Engineers' page) | downloaded free by the maintainer from the Springer page; Table 3 transcribed by the coordinating session, 2026-12-03 | water + 1,4-butanediol T-x-y at 101, 80, 60 and 40 kPa (validation/data/water_bdo_seo2024_*.json). No set written: no NRTL or UNIQUAC fit meets the limits of DATA_RULES section 5, and the temperature-dependent ones predict two liquids inside the data; held for the maintainer (docs/decisions/2026-12-03-02-butyl-acetate-pairs.md). Water + 2,3-butanediol (Table 2) not used: the levo (R,R) form, not CHEPTA's 2,3-butanediol |
 | 8 | Privat and Jaubert, "The state of the art of cubic equations of state with temperature-dependent binary interaction coefficients: From correlation to prediction", Fluid Phase Equilib. 567 (2023) 113697, doi 10.1016/j.fluid.2022.113697 (open access, CC BY 4.0, stated on p. 1) | read by the maintainer and the coordinating session, 2026-11-07 (pp. 1-3 and 6-8) | Eq. (15), p. 6: the k_ij(T) family behind k_ij = a + b/T (docs/decisions/2026-11-06-01); section 3.4 and eqs. (25)-(27), p. 8: k_ij(T) falls short for polar and associating mixtures and water traces, and EoS/gE rules such as MHV1 are equivalent to a k_ij(T, z): the case for proposal 0018 |
