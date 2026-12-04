@@ -95,3 +95,18 @@ numbers from there. the 2002 and 1998 are not enough, it's insane".
   - De Tommaso et al. 2024's database description;
   - the 2025 gasification CHP article's quote sentence;
   - the NETL 2023, sCO₂ cooling and INL 2024 passages.
+
+## The maintainer's answers, 2026-12-04
+
+Verbatim (relayed by the coordinator): "ok to all except 2, you don't need to make important curves for these
+estimates. maybe some are from different materials and will have many outliers. i say we judge after we have the data
+and we see what we have".
+
+- **Accepted as recommended:** decisions 1 and 3-10. These are the real-case rule; DEA and SDE++ unit costs for energy
+  units; Loh 2002 as a labelled fallback only; indexes by the place of the cost (Eurostat, BLS, ECB); no factors
+  adopted from paywalled sources; no default prices; plant-level sources as cross-checks only; steps 1-6 for v0.7 with
+  the real-case collection as background work; and a person's help with downloads and known cases.
+- **Not accepted, deferred:** decision 2, the curve rule. No curve rule is fixed now. Real-case points are collected
+  and stored as records (material, pressure, scope, currency, year, place, source). Until the maintainer decides how to
+  use them (curves, pooling, outliers by material), once the data are in, a point is shown as a point.
+- **Proposal 0032:** Accepted, except decision 2 (deferred).

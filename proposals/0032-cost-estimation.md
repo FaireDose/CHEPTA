@@ -1,6 +1,7 @@
 # 0032: Cost estimation from free information: recent European sources, real-case costs, and their year and range
 
-- **Status:** Draft, revised 2026-12-04 after the maintainer's answer
+- **Status:** Accepted (2026-12-04), except decision 2 (a fixed curve rule), which is deferred until the data are in;
+  see docs/decisions/2026-12-03-04-cost-estimation-proposal.md
 - **Author(s):** worker Z (Claude Code)
 - **Discussion:** the pull request of this file (#291)
 - **Roadmap item:** Cost engineering track E2, E3, E4, E6; release plan **P5 Cost, bounded** (v0.7); workstream W4 of
@@ -93,7 +94,7 @@ size. Where a newer source exists, as for boilers, electric boilers, heat pumps 
 vessels, columns, exchangers, pumps and compressors nothing newer and open was found, so dropping Loh would leave those
 families with no cost at all. Each such result says "1998 table, escalated 27 years, range unquantified".
 
-### 2. Real-case cost points: the rule, the record, the curve
+### 2. Real-case cost points: the rule and the record
 
 **Inclusion rule** (proposed for DATA_RULES.md, like its rule for measured values in modelling papers):
 
@@ -126,23 +127,18 @@ file:
 `scope` is one of `purchased`, `installed`, `total`, and a record says what is included (agitator, instruments,
 foundations). A point with no size or no year is not taken.
 
-**From points to a curve** (as section 3 of DATA_RULES.md does for vapour-pressure sets):
+**How the points are used: deferred** (decision 2 not accepted). The maintainer, 2026-12-04: "you don't need to
+make important curves for these estimates. maybe some are from different materials and will have many outliers. i say
+we judge after we have the data and we see what we have". No curve rule is fixed now:
 
-1. Points are converted to one currency and year before fitting:
-   - the year by the producer price index **of the point's country**: Eurostat (EU and national series), BLS (US),
-     each shipped as a table;
-   - the currency by the ECB's annual reference rate of the cost year;
-   - the conversion is stored with the point.
-2. A family is fitted as ln C = ln a + n ln S only with **at least five points from at least two sources** over a size
-   range of at least a factor of 3. Points of different material or pressure are fitted separately, or not pooled.
-3. **Pool only where sets agree:** each source's mean deviation from the pooled curve must lie within the pooled
-   scatter. Otherwise the fit stops and the sets are listed, as for property sets.
-4. The record states the **scatter** (the standard deviation of ln C), the **size range the points cover** and the
-   cost year. The range given with a result is this scatter (±2σ in ln C), not a borrowed class.
-5. **Outside the points' size range** the curve is continued and the result warns (`COST_OUT_OF_RANGE`); the strict
-   range mode refuses.
-6. With fewer points than rule 2 asks, the points are shown next to the fallback as **evidence**, not fitted. A point
-   that falls within the fallback's 1998 range after escalation is a check of that table, and the result says so.
+1. Real-case points are collected and stored as records (above), with material, pressure, scope, currency, year and
+   place, so that they can later be grouped by material or set aside as outliers.
+2. Until the maintainer decides how to use them, **a point is shown as a point**, next to the unit's size, with its
+   own cost, year, currency, place and source. It is converted to the target year and currency only for display: by
+   the index of the point's country, then the ECB rate, with the conversion shown. No curve, pooling or range is drawn
+   from points.
+3. When a family has data, the maintainer judges what it supports (a curve, groups by material, outliers, or points
+   only). That decision is recorded in docs/decisions/.
 
 ### 3. Unit-level European costs (DEA, SDE++)
 
@@ -191,7 +187,7 @@ lenient mode continued at the same specific cost with a warning. No scaling expo
   - a missing cost is never zero;
   - a partial total is "at least" and never ranks routes;
   - the comparison guard (same currency, year, place, capacity, boundary);
-  - every item shows its kind: `european unit cost`, `real-case curve`, `real-case points`, `1998 fallback`,
+  - every item shows its kind: `european unit cost`, `real-case points`, `1998 fallback`,
     `your value`.
 
 ### 6. Interface
@@ -199,9 +195,9 @@ lenient mode continued at the same specific cost with a warning. No scaling expo
 ```js
 CHEPTA.costUnit(block, { sys, place: "NL", year: 2025, currency: "EUR", myData })
 // → { purchased, installed, currency, year, place,
-//     basis: { kind: "european unit cost" | "real-case curve" | "real-case points" | "1998 fallback" | "your value",
+//     basis: { kind: "european unit cost" | "real-case points" | "1998 fallback" | "your value",
 //              source, size, source_year, index: { series, from, to, factor }, fx },
-//     range: { low, high, from: "source range" | "scatter of 7 points" } | { unquantified: reason },
+//     range: { low, high, from: "source range" } | { unquantified: reason },
 //     points: [ ... the real-case points near this size, for display ],
 //     status, warnings }
 CHEPTA.costFlowsheet(project, result, { place, year, currency, factors, prices, economics })
@@ -224,7 +220,6 @@ CHEPTA.run({ capability: "cost_flowsheet", input: { project, cost: { ... } } })
 | `validation/data/cost/units/dea-process-heat-2026.json`, `.../sde-2026.json` | the unit-level values as printed, with the source's notes |
 | `validation/data/cost/loh2002/<family>.json` | the fallback tables (Appendix B) as printed |
 | `src/data/cost/indexes.json` | Eurostat, BLS and ECB series, refreshed at release by `validation/python/fetch_cost_indexes.py` |
-| `validation/python/fit_costs.py` | the curve fits by the rules of section 2, writing `src/data/cost/curves.json` with scatter and range |
 | `validation/python/cost_case_search.py` | the real-case search: OpenAlex and CORE queries, open copies via `open_copy.py`, a candidates file for a person to read (as `fulltext_search.py` does for properties) |
 | `src/cost/` | `costUnit`, `costFlowsheet`, economics |
 
@@ -239,10 +234,9 @@ CHEPTA.run({ capability: "cost_flowsheet", input: { project, cost: { ... } } })
   - Eurostat `sts_inppd_a`; ECB exchange rates;
   - real-case articles as found (first: Humbird et al. 2017).
 - **Validation:**
-  1. An independent Python recomputation of every conversion (index, exchange rate) and every fit (numpy), within 1e-9.
+  1. An independent Python recomputation of every conversion (index, exchange rate), within 1e-9.
   2. Every stored value reproduced exactly from its table.
-  3. **Leave-one-source-out:** each real-case curve predicts the points of the source left out, and the test states the
-     error. This is the honest measure of a curve's accuracy, and it is what the result's range reports.
+  3. How the points are checked once they are used (curves, groups, outliers) is decided with decision 2.
   4. **Cross-checks, reported but not used as data:**
      - the 1998 fallback, escalated, against real-case points of the same family (NREL's 2014 vessel quotes against the
        vertical-vessel table, with the material difference stated);
@@ -253,7 +247,7 @@ CHEPTA.run({ capability: "cost_flowsheet", input: { project, cost: { ... } } })
 ## Effect on existing work
 
 - A new layer, `src/cost/`, above `src/sizing/`. A new data folder, `validation/data/cost/`.
-- A new section in DATA_RULES.md for cost data: the real-case rule and the fitting rules.
+- A new section in DATA_RULES.md for cost data: the real-case rule and the point record.
 - Project files gain an optional `cost` section.
 - Nothing existing changes.
 
@@ -261,7 +255,7 @@ CHEPTA.run({ capability: "cost_flowsheet", input: { project, cost: { ... } } })
 
 - **Drop the 1998 tables now:** vessels, columns, exchangers, pumps and compressors would have no cost until enough
   real cases are found. Rejected: P5 asks for a cost or a stated "no open data", and an old, labelled cost beside the
-  real-case points is more useful than nothing. It is dropped family by family as real-case curves replace it.
+  real-case points is more useful than nothing. It is dropped family by family once the maintainer judges a family's real-case data sufficient.
 - **Textbook correlations, CEPCI:** paywalled. Copies are reprints.
 - **Aspen/APEA outputs printed in open articles and EU deliverables (CEMCAP D4.4):** model outputs of a commercial
   database. Rejected by the real-case rule, as model results are rejected as property data.
@@ -278,14 +272,14 @@ CHEPTA.run({ capability: "cost_flowsheet", input: { project, cost: { ... } } })
 | 4 | The fallback tables (Loh 2002, Appendix B) and `costUnit` for process equipment, with the points shown beside them | every point reproduced; the fallback against real-case points (reported) | 1 session + check |
 | 5 | `costFlowsheet`, utilities, economics, the `cost_flowsheet` capability | EPA chapter 2 example; Davis 2013 capital summary; never zero | 1-2 sessions |
 | 6 | Workbench Cost tab and `docs/models/cost.md` | UI guide checks | 1 session |
-| ongoing | Real-case collection per family, like the VLE data: searches recorded, points added, `fit_costs.py` run when a family reaches five points from two sources | leave-one-source-out | a session per batch of ~20 candidates read |
+| ongoing | Real-case collection per family, like the VLE data: searches recorded, points added; how a family's points are used is the maintainer's decision once its data are in (decision 2, deferred) | records against their sources | a session per batch of ~20 candidates read |
 
 **Size of the work:**
 
 - Steps 1-6 take about 6-7 sessions plus a person's checks, and make every family costed (European unit cost,
   fallback, or "no open data").
 - The real-case collection is open-ended. The pilot's yield was about 4 usable points per 20 candidates (9 readable).
-  Five points from two sources for each of about ten process-equipment families means a few hundred candidates, with a
+  A useful set of points for each of about ten process-equipment families means a few hundred candidates, with a
   person downloading the copies publishers refuse to scripts.
 - That is a background task over several releases, as the pair data were, not a v0.7 item.
 
@@ -317,14 +311,17 @@ CHEPTA.run({ capability: "cost_flowsheet", input: { project, cost: { ... } } })
 
 ## Decisions for the maintainer
 
+Answered 2026-12-04: 1 and 3-10 accepted as recommended; 2 not accepted (deferred).
+
 1. **Real-case rule** (section 2) for cost data, as for measured values: quotes, built plants, tenders, applications
    taken; Aspen, CAPCOST, textbook and H2A outputs never. Recommended: **yes**, written into DATA_RULES.md at step 3.
 2. **Curve rule:** at least five points from two sources over a factor of 3 in size; pooling only where sets agree;
-   the range from the scatter and the leave-one-source-out test. Recommended: **yes**.
+   the range from the scatter and the leave-one-source-out test. Recommended: yes. **Not accepted** (2026-12-04):
+   no curve rule now; points are collected and shown as points, and their use is judged once the data are in.
 3. **European unit-level sources** (DEA CC BY 4.0, SDE++ with attribution) for energy units, with their year, range and
    notes. Recommended: **yes**.
 4. **Loh 2002 as a labelled fallback** only for families with nothing newer (vessels, columns, exchangers, pumps,
-   compressors, turbines), dropped family by family as real-case curves arrive. Recommended: **yes** (the alternative
+   compressors, turbines), dropped family by family once the real-case data suffice. Recommended: **yes** (the alternative
    is no cost for those families in v0.7).
 5. **Index by the place of the cost:** Eurostat (EU-27 and national), BLS, ECB rates; the user's own index allowed.
    Recommended: **yes**.
