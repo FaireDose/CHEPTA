@@ -5412,6 +5412,22 @@
         "validation/data/vle/2-propanol_n-hexane_10-1021-je025604s_483.15K.json"
       ]
     },
+    "seo2024-water-bdo": {
+      "title": "Isobaric Vapor-Liquid Equilibrium Data of Binary Mixtures of [Water + 2,3-butanediol] and [Water + 1,4-butanediol] at 40, 50, 60, 66.7, 80, and 101 kPa",
+      "authors": "W.-W. Seo, J.-H. Yim, J. W. Kang, J. S. Lim",
+      "year": 2024,
+      "published": "Korean J. Chem. Eng. 41 (2024) 1457-1466",
+      "kind": "open-access article",
+      "doi": "10.1007/s11814-024-00039-y",
+      "url": "https://www.kiche.or.kr/journal/kjche/view/all/41/5/1457",
+      "access": "The Korean Institute of Chemical Engineers' page for the article states (read 2026-12-03): \"This is an Open-Access article distributed under the terms of the Creative Commons Attribution Non-Commercial License (http://creativecommons.org/licenses/bync/3.0)\". The maintainer downloaded the PDF free from the Springer page (https://doi.org/10.1007/s11814-024-00039-y) without institutional access (2026-12-03). Conflicting statements, recorded: the PDF prints \"© The Author(s), under exclusive licence to Korean Institute of Chemical Engineers\" and Springer Nature's exclusive rights, and from a script (2026-12-03) Springer's page metadata says Open Access N and OpenAlex says closed. Treated as open on the journal owner's licence statement and the free download. CC BY-NC 3.0",
+      "files": [
+        "validation/data/water_bdo_seo2024_101kPa.json",
+        "validation/data/water_bdo_seo2024_40kPa.json",
+        "validation/data/water_bdo_seo2024_60kPa.json",
+        "validation/data/water_bdo_seo2024_80kPa.json"
+      ]
+    },
     "serpa2013-carbon-dioxide-water": {
       "title": "Solubility of Carbon Dioxide in Ethane-1,2-diol Water Mixtures",
       "authors": "F. S. Serpa, R. S. Vidal, J. H. B. A. Filho, J. F. D. Nascimento, J. R. P. Ciambelli, C. M. S. Figueiredo, G. R. Salazar-Banda, A. F. Santos, M. Fortuny, E. Franceschi, C. Dariva",

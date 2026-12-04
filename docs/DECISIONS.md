@@ -11,15 +11,14 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 ### Waiting for the maintainer
 
 - **The n-butyl acetate plant's missing pairs and heat capacities, for 0.6.4**
-  (docs/decisions/2026-12-03-02-butyl-acetate-pairs.md): searched, nothing open to fit, no data change. Acetic acid +
-  1-butanol, acetic acid + 1,4-butanediol and n-butyl acetate + 1,4-butanediol: no open data (the one lead, Muñoz and
-  Krähenbühl 2001, is paywalled and not in the ThermoML Archive); the Modified UNIFAC 2.0 estimate stays. 1,4-Butanediol
-  + water: no open vapour-liquid data (two paywalled articles, 2020 and 2024); the ChemSep NRTL set, which predicts a
-  false split at 273-323 K only, stays the default. Liquid heat capacities of 1,4-butanediol above 353 K, 1-butanol above
-  391 K and acetic acid above 400 K: no open measured values; the engine's warned continuation stays. To decide: keep the
-  databank NRTL set of 1,4-butanediol + water (recommended), and whether a person opens `TO_DOWNLOAD.md` row 9 (Seo et
-  al. 2024: CC BY-NC 3.0 by the society's page, but no free PDF found by script; recommended: yes), and whether a
-  CC BY-NC article's tables may be used (recommended: yes).
+  (docs/decisions/2026-12-03-02-butyl-acetate-pairs.md). Acetic acid + 1-butanol, acetic acid + 1,4-butanediol, n-butyl
+  acetate + 1,4-butanediol: no open data, the Modified UNIFAC 2.0 estimate stays. Liquid heat capacities beyond the
+  records: no open measured values. 1,4-Butanediol + water: Seo et al. 2024 (CC BY-NC 3.0) is in
+  `validation/data/water_bdo_seo2024_*.json`, the 1 K rule waived by the maintainer; no NRTL or UNIQUAC set meets section
+  5 (temperature-dependent sets split inside the data; constant sets miss by 3.8-3.9 K, wider limit 2.5 K), so nothing
+  was written and the ChemSep NRTL default stays, though it misses these data by about 42 K. Water + 2,3-butanediol: not
+  fitted (levo form). To decide: write the constant UNIQUAC and NRTL sets as the default with a quality warning, a rule
+  exception (recommended: yes).
 - **Vapour + two liquids with PR and SRK (and MHV1), proposal 0030, for 0.6.4**
   (docs/decisions/2026-12-02-06-eos-three-phase-flash.md): built. Proposal accepted (the maintainer, 2026-12-03:
   answers 1-5 yes, "liquid 1, liquid 2 and vapour"). The T-P, P-H, P-S and vapour-fraction flashes of an equation of

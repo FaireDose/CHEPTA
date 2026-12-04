@@ -51,7 +51,12 @@
      "checked": "after the archive's bulk file of 2020-09-30 is not indexed; open_copy.py --all: 0 copies; --supplements: no mmc file under PII S0378381220300649; OpenAlex: closed"
     }
    ],
-   "experiment_not_written": "An NRTL set (tau = a + b/T, alpha 0.2, 0.3 or 0.47) fitted in a scratch directory to the open excess enthalpies and osmotic coefficients alone misses the enthalpies by up to 277-339 J/mol (about 30 % of the largest, -916 J/mol) and, at alpha 0.3 and 0.47, predicts two liquids over 273-473 K or 313-473 K. Such data are not a fitting route of DATA_RULES section 5 either; nothing was written."
+   "experiment_not_written": "An NRTL set (tau = a + b/T, alpha 0.2, 0.3 or 0.47) fitted in a scratch directory to the open excess enthalpies and osmotic coefficients alone misses the enthalpies by up to 277-339 J/mol (about 30 % of the largest, -916 J/mol) and, at alpha 0.3 and 0.47, predicts two liquids over 273-473 K or 313-473 K. Such data are not a fitting route of DATA_RULES section 5 either; nothing was written.",
+   "follow_up_2026-12-03": "Seo et al. 2024 obtained (the maintainer's free download; CC BY-NC 3.0 by the society's page); Table 3 written to validation/data/water_bdo_seo2024_{101,80,60,40}kPa.json by the coordinating session. Fitted in this session with fit_parameters.py's own functions (not written): see docs/decisions/2026-12-03-02-butyl-acetate-pairs.md, 'Seo et al. 2024: the fit'."
+  },
+  "water+2-3-butanediol": {
+   "result": "not fitted",
+   "why": "Seo et al. 2024, Table 2, measured levo-2,3-butanediol, CAS 24347-58-8, the (R,R) form; CHEPTA's 2-3-butanediol is CAS 513-85-9, stereo form not specified. DATA_RULES section 3: diastereomers (meso and chiral 2,3-butanediol) may not share data."
   }
  },
  "liquid_heat_capacity": {
