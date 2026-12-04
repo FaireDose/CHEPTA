@@ -22,11 +22,14 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
 - **Cost estimation from free information, proposal 0032, for 0.7** (docs/decisions/2026-12-03-04-cost-estimation-proposal.md):
-  proposal only, with a recorded search (validation/data/searches/2026-12-03-cost-sources.json). The open equipment
-  source is DOE/NETL's Process Equipment Cost Estimation (Loh et al. 2002, 1998 dollars, tables of purchased and
-  installed cost); the index is the BLS producer price indexes; plant factors from NREL's design report; prices are the
-  user's. No open data: crystallizer, membrane, pipe, plate exchangers, reactors as such, alloy factors. To decide: the
-  seven questions at the end of the proposal (recommended: the answers given there).
+  proposal only. Revised 2026-12-04 after the maintainer's answer ("look into european countries ... scan literature
+  with real cases ... the 2002 and 1998 are not enough"). European sources were searched and opened
+  (validation/data/searches/2026-12-04-cost-europe-and-cases.json): DEA's process heat catalogue (CC BY 4.0, 2025 €),
+  PBL's SDE++ 2026 (costs from real applications), IEAGHG 2020-07, Eurostat producer price indexes and ECB rates. They
+  are recent but per MW or per plant, with no equipment curves. A pilot of 20 real-case candidates found 1 article that
+  passes, 3 partial and 5 that fail; 11 could not be read by script. Loh 2002 stays only as a labelled fallback for
+  vessels, columns, exchangers, pumps and compressors. To decide: the ten questions at the end of the proposal
+  (recommended: the answers given there).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed
