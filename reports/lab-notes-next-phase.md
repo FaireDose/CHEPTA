@@ -55,11 +55,30 @@ limitation; keep held-out evaluation cases out of what is sent to CHEPTA. Its `c
 - Due: whether triethylene glycol has been added (Lab's component request, PR #41). Until it is, the ethylene glycol
   plant is not run (the maintainer's rule of 2026-11-27).
 
-## 3. Lab's findings on 0.6.3 being worked on in CHEPTA 0.6.4
+## 3. Lab's findings on 0.6.3: their state in CHEPTA 0.6.4
 
-M7 and M8 (PR + MHV1 flashes), M9 (column specs that time out; a bottoms/feed ratio is solved as a flow),
-plant-vl-boilup, ethylene glycol (triethylene glycol, ethylene oxide + water), and the butyl acetate watch list. Each
-item's state goes into the 0.6.4 notes.
+| Lab's item | State in 0.6.4 | Pull request |
+|---|---|---|
+| M7, M8: flashes with PR + MHV1 | Fixed; the P-H flash of H2 + CO2 + water gives back its feed temperature (a replay case) | FaireDose/CHEPTA#279 |
+| CP1 on PR + MHV1 (methanol plant) | The stability test refuses an overflowing trial phase, so the P-S search restarts; the plant on PR + MHV1 closes (51 iterations, 323 s) | FaireDose/CHEPTA#283 |
+| M9: column specs that ran out of time | A bottoms, distillate or side-draw ratio to the feed is solved as that flow; any start refused as out of range is a failed start, the next start is tried | FaireDose/CHEPTA#282, FaireDose/CHEPTA#285 |
+| plant-vl-boilup | Closes on the default accelerated method (a replay case, about 3 minutes) | FaireDose/CHEPTA#282, FaireDose/CHEPTA#283 |
+| Recycle steps that went below zero | The accelerated step is bounded so no tear flow goes negative (it was clipped silently) | FaireDose/CHEPTA#283 |
+| Ethylene glycol plant | Triethylene glycol added (ChemSep); water + TEG fitted to measured data (NRTL, Wilson, with a quality warning); ethylene oxide + water: ChemSep's Wilson set; ethylene oxide at 199-203 °C is above its critical temperature (195.8 °C) and has no open data, so Lab's 195 °C stands as a stated deviation; MEG + TEG and EO + TEG: no open data | FaireDose/CHEPTA#284 |
+| Butyl acetate plant | Acetic acid + 1-butanol: no open vapour-liquid data, the existing set stays. 1,4-butanediol + water: NRTL, UNIQUAC and Wilson fitted to Seo et al. 2024 (40-101 kPa) with a quality warning (3.6-3.9 K), the new defaults; the ChemSep sets (29-44 K off these data, and a false liquid split at 273-323 K) stay as alternatives | FaireDose/CHEPTA#289, FaireDose/CHEPTA#292 |
+| Liquid CO2 labelled vapour; two liquids with an equation of state | PR and SRK (and MHV1) flashes give vapour + liquid 1 + liquid 2; liquid 1 is the lighter (to be confirmed by the maintainer) | FaireDose/CHEPTA#286 |
+
+Also new in 0.6.4, useful to Lab:
+- `chepta section` (a small reproducible case cut from a plant result, with `--verify`): use it for every request;
+- feeds given by pressure and enthalpy or entropy (project format 13);
+- the exchanger duty search for a minimum approach is faster and on by default;
+- strict range mode's refused start says how to go on (the lenient, extrapolated mode);
+- the workbench keeps each column's last profile between solves (Restart per column), and `CHEPTA.app` opens the new
+  layout (`layout: "classic"` for the earlier one);
+- `npm run replay`: the seven-case release check; Lab's own replay of the released pin is still Lab's (section 1).
+
+Please also check, on Lab's plants: save a project from the workbench and open it again; report anything that does not
+come back the same (the maintainer asked whether project files still keep the entire work, 2026-12-03).
 
 ## 4. Design specifications: a test campaign (the maintainer, 2026-12-02)
 
