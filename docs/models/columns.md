@@ -179,6 +179,9 @@ are wanted as products, the flash drum's liquid2 outlet already does it.
   not include heating or vaporizing the bypassed liquid (with a decanter, its condenser duty includes bringing it to the
   decanter's temperature). Refused above the limit (`BAD_INPUT`), naming a decanter, `"stages"`, top and bottom.
   `state.feed_second_liquid` lists each feed's second liquid and what was bypassed.
+  In the workbench (release 0.6.4): the rigorous distillation column's form has "A feed's second liquid goes: onto the
+  stages / to the top / to the bottom" and, for the top or the bottom, the largest share that may go around
+  (`feed_second_liquid_limit`, empty: 0.01).
 - *The smooth two-liquid stage,* `two_liquid_stage: "smooth"` (`"split"`, the default, is the stage above). On each
   stage the second liquid's fraction β and the tangent-plane distance s of a trial liquid W are complementary,
   0 ≤ β ⊥ s ≥ 0, smoothed as β + s − √((β − s)² + ε²) = 0 (Dabadghao et al., AIChE J. 2023, doi:10.1002/aic.18029,
@@ -190,7 +193,9 @@ are wanted as products, the flash drum's liquid2 outlet already does it.
   one liquid if its liquid is stable, else the split above. After convergence every stage on the one-liquid side
   (β ≤ s) is checked stable by the tangent-plane test (`solver.two_liquid_stage.check`). It matches every
   independent reference as `"split"` does, but is not the default: with it CHEPTA-Lab's column 5 does not converge
-  (see the decision).
+  (see the decision). In the workbench (release 0.6.4): "Two-liquid stage model: Split / Smooth" in the rigorous
+  column's form, shown with "Look for two liquids"; going back to one liquid removes it, since the engine refuses it
+  without `phases: "VLL"`.
 - *The continuation's mean* (2026-11-17): as the column's very last attempt (no `max_iterations`), the continuation in
   the relative volatilities is tried again with the mean of ln K weighted by each stage's liquid. With the plain mean a
   trace component weighs as much as the main ones: 0.001 mass % of acetic acid stopped CHEPTA-Lab's column 11 at
@@ -341,6 +346,50 @@ pressure, as with a total condenser, and the vapour distillate is not changed (t
 constant-alpha column H1 with each of the three specifications, which give the same column; the limits of the share
 (H2, against the total and partial condensers); CHEPTA-Lab's methanol column H3 (Peng-Robinson, 53 °C, reflux ratio 2)
 within the tolerances of case A3. The workbench: `test/columns-vapour-liquid-workbench.test.js`.
+
+## The column's form in the workbench
+
+Notes that the Flowsheet workspace's column form showed under its fields until 0.6.4; they moved here (decision
+2026-12-02-02: labels in the interface, explanations in the manual).
+
+- **Rigorous distillation.** Stages are counted from the top: 1 is the condenser, the last the reboiler. Empty pressure:
+  the feed's; no pressure drop. Every stage's balances are solved together, and a stage that runs dry is warned. With
+  "Look for two liquids", two liquids are looked for on every stage (activity models only); a decanter refluxes one
+  liquid and sends the other out as the distillate. Without it, a stage where a second liquid would form is refused.
+  With its own method, each stream that enters or leaves the column keeps its flows, pressure and enthalpy, and its
+  temperature is found again in the receiving method (the change is in the results).
+- **Specifications.** The column takes two specifications (one with a reboiled stripper). In place of a ratio, a flow
+  or a duty you can ask for a result: a purity, a recovery, a component's flow in a product, or a stage's temperature;
+  the column then finds the reflux ratio, the distillate flow or the boil-up ratio you left open, and says how closely
+  each is met. A specification no column can meet (beyond an azeotrope, too few stages, too little reflux) is refused
+  with what the column reaches.
+- **Two liquids**: the two-liquid stage model (Split, the default, or Smooth) and where a feed's second liquid goes
+  (onto the stages, the default; to the top; to the bottom, with the largest share that may go around) are described
+  in "Two liquids on the stages" above.
+- **The vapour + liquid condenser.** The condenser is an equilibrium stage at the column's pressure: its vapour leaves
+  as the vapour distillate, its liquid is split into the reflux and the liquid distillate. Fix it by one of its
+  temperature, the vapour distillate's flow or the vapour's share of the distillate, besides the column's two
+  specifications. The reflux ratio is the reflux over the liquid distillate; the distillate flow is both distillates. A
+  temperature at which the top vapour does not split (at or above its dew point, at or below its bubble point) is
+  refused with the range. A second liquid in the condenser is refused: add a decanter (a flash drum with two liquids) on
+  the liquid distillate.
+- **Shortcut.** Empty pressure: the feed's. The relative volatilities are taken at the feed's bubble point and held
+  constant; the column refuses keys that form an azeotrope and a reflux below the minimum, and warns when the
+  volatility changes along the column. The rigorous method solves every stage; switching to it takes the shortcut's
+  stages, feed stage, reflux and distillate as a start.
+- **Absorber and stripper.** Every stage is an equilibrium stage, counted from the top (with a reboiler, the last is
+  the reboiler). The first inlet enters the top stage (the liquid), the second the bottom stage (the gas; for a
+  stripper, the stripping gas, such as live steam); the gas leaves by "gas out" at the top, the liquid by "liquid out"
+  at the bottom. The reboiler takes one specification; without one, nothing else is specified: what leaves follows from
+  the feeds and the stages. Heat added to stages: for example "4: -100" removes 100 kW from stage 4; the other stages
+  are adiabatic. Empty pressure: the first feed's; no pressure drop. Gases in water: with an activity model, H2, N2, O2,
+  CH4, C2H6, Ar, CO, CO2, H2S and ethylene dissolve by Henry's law (water the only solvent); Peng-Robinson or SRK needs a
+  k_ij for each gas with a polar liquid; sour water and amines are refused until electrolyte models.
+- **Restart from the beginning** (a button on each rigorous column, absorber and stripper): solves the flowsheet again
+  with that column started from its own first estimate every time in the run, and drops the profile the workbench
+  kept for it; the other columns start from their last answers, also those of the previous solve
+  ([flowsheet.md](flowsheet.md), solver item 6, `solver.coldColumns` and `column_starts`).
+- **Diameter and flooding** (optional sizing): [sizing.md](sizing.md), "Column diameter, flooding and weeping".
 
 ## The Column workspace and McCabe-Thiele
 

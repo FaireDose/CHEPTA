@@ -1,0 +1,161 @@
+{
+  "capability": "solve_flowsheet",
+  "input": {
+    "flowsheet": {
+      "components": [
+        "nitrogen",
+        "carbon-dioxide",
+        "hydrogen-sulfide",
+        "methane",
+        "ethane",
+        "propane",
+        "isobutane",
+        "n-butane",
+        "isopentane",
+        "n-pentane",
+        "n-hexane",
+        "n-heptane",
+        "n-octane",
+        "n-nonane",
+        "n-decane",
+        "n-undecane"
+      ],
+      "thermo": {
+        "model": "PR"
+      },
+      "blocks": [
+        {
+          "id": "FEED",
+          "type": "feed",
+          "spec": {
+            "flow_kmol_h": [
+              358.2,
+              4965.6,
+              339.4,
+              2995.5,
+              2395.5,
+              2291,
+              604.1,
+              1539.9,
+              790.4,
+              1129.9,
+              1764.7,
+              2606.7,
+              1844.5,
+              1669,
+              831.7,
+              1214.5
+            ],
+            "T_K": 322.0388888888889,
+            "P_kPa": 1861.5844691554576
+          }
+        },
+        {
+          "id": "AD1",
+          "type": "mixer"
+        },
+        {
+          "id": "AD2",
+          "type": "mixer"
+        },
+        {
+          "id": "FL1",
+          "type": "flash",
+          "spec": {
+            "T_K": 310.92777777777775,
+            "P_kPa": 5515.805834534689
+          }
+        },
+        {
+          "id": "FL2",
+          "type": "flash",
+          "spec": {
+            "T_K": 322.0388888888889,
+            "P_kPa": 1861.5844691554576
+          }
+        },
+        {
+          "id": "FL3",
+          "type": "flash",
+          "spec": {
+            "T_K": 308.7055555555555,
+            "P_kPa": 337.8431073652497
+          }
+        },
+        {
+          "id": "FL4",
+          "type": "flash",
+          "spec": {
+            "T_K": 302.59444444444443,
+            "P_kPa": 89.6318448111887
+          }
+        },
+        {
+          "id": "PR1",
+          "type": "product"
+        },
+        {
+          "id": "PR2",
+          "type": "product"
+        }
+      ],
+      "streams": [
+        {
+          "id": "F",
+          "from": "FEED.out",
+          "to": "AD1.in"
+        },
+        {
+          "id": "Z1",
+          "from": "AD1.out",
+          "to": "FL2.in"
+        },
+        {
+          "id": "S1",
+          "from": "FL2.vapour",
+          "to": "FL1.in"
+        },
+        {
+          "id": "P1",
+          "from": "FL1.vapour",
+          "to": "PR1.in"
+        },
+        {
+          "id": "R1",
+          "from": "FL1.liquid",
+          "to": "AD1.in"
+        },
+        {
+          "id": "S2",
+          "from": "FL2.liquid",
+          "to": "AD2.in"
+        },
+        {
+          "id": "Z2",
+          "from": "AD2.out",
+          "to": "FL3.in"
+        },
+        {
+          "id": "R2",
+          "from": "FL3.vapour",
+          "to": "AD1.in"
+        },
+        {
+          "id": "S3",
+          "from": "FL3.liquid",
+          "to": "FL4.in"
+        },
+        {
+          "id": "R3",
+          "from": "FL4.vapour",
+          "to": "AD2.in"
+        },
+        {
+          "id": "P2",
+          "from": "FL4.liquid",
+          "to": "PR2.in"
+        }
+      ]
+    }
+  }
+}

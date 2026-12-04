@@ -1,0 +1,69 @@
+{
+  "capability": "solve_flowsheet",
+  "input": {
+    "flowsheet": {
+      "components": [
+        "ethanol",
+        "water"
+      ],
+      "thermo": {
+        "model": "NRTL",
+        "vapour": "ideal"
+      },
+      "blocks": [
+        {
+          "id": "F1",
+          "type": "feed",
+          "spec": {
+            "flow_kmol_h": {
+              "ethanol": 30,
+              "water": 70
+            },
+            "T_K": 298.15,
+            "P_kPa": 101.325
+          }
+        },
+        {
+          "id": "M1",
+          "type": "mixer"
+        },
+        {
+          "id": "SP1",
+          "type": "splitter",
+          "spec": {
+            "fractions": [
+              0.5,
+              "rest"
+            ]
+          }
+        },
+        {
+          "id": "P1",
+          "type": "product"
+        }
+      ],
+      "streams": [
+        {
+          "id": "S1",
+          "from": "F1.out",
+          "to": "M1.in"
+        },
+        {
+          "id": "S2",
+          "from": "M1.out",
+          "to": "SP1.in"
+        },
+        {
+          "id": "S3",
+          "from": "SP1.out",
+          "to": "M1.in"
+        },
+        {
+          "id": "S4",
+          "from": "SP1.out",
+          "to": "P1.in"
+        }
+      ]
+    }
+  }
+}
