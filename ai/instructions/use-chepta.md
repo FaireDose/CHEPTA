@@ -31,6 +31,9 @@ That is the whole page. It loads the library itself when it opens, so:
 - do not write your own interface around it: the workbench has the component pickers,
   examples, models, pressure, units and parameter sources.
 
+From version 0.6.4 the workbench opens in its Flowsheet | Calculations layout; `layout: "classic"` opens the earlier
+one, only if I ask for it.
+
 With `components: []` the workbench opens empty and I choose the components in it. If I
 name components, a diagram or conditions, pass them:
 

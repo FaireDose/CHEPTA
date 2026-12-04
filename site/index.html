@@ -27,7 +27,6 @@
   <a href="https://github.com/FaireDose/CHEPTA">Source Project</a>
   <a href="https://github.com/FaireDose/CHEPTA/blob/main/ROADMAP.md">Roadmap</a>
   <a href="https://github.com/FaireDose/CHEPTA-Lab">Powered by CHEPTA-Lab</a>
-  <a href="next.html" style="opacity:.75;font-size:.9rem">Try the new layout (preview)</a>
 </header>
 <div id="app"></div>
 <!-- ?v= is replaced by the commit when the site is published (.github/workflows/pages.yml), so a browser never pairs
@@ -35,7 +34,8 @@
 <script src="chepta.js?v=dev"></script>
 <script>
   // opens empty: choose components in Inputs, or load one of the Examples. The workbench first: the logo must never stop it.
-  CHEPTA.app("#app", { components: [] });
+  // the layout of proposal 0021, the site's only one since 0.6.4 (decision 2026-12-02-02)
+  CHEPTA.app("#app", { components: [], layout: "next" });
   try { document.getElementById("chepta-brand").replaceChildren(CHEPTA.brandLogo()); } catch { /* the word CHEPTA stays */ }
 </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9c08ee7b8beb4e559b8f50d047060233"}'></script><!-- End Cloudflare Web Analytics -->

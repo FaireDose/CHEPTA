@@ -57,7 +57,7 @@ import pkg from "../../package.json" with { type: "json" };
 import { appNext } from "./app-next.js";
 import { shellContext, sourcesOf, statusOf, setsRuleOf, unitsOf, isBlank, OWN_METHOD, dataOf, missingOf } from "./shell-contract.js";
 import { STEP_WORKSPACES, stepOpen, stepSections } from "./unit-steps.js";
-import { CANVAS_TABS, tabLabel, tabOf, tabMove, staysOnCanvas, warningCount, exportTables, dataPane, warningList, twoStepWarning } from "./canvas-tabs.js";
+import { tabsOf, tabLabel, tabOf, tabMove, staysOnCanvas, warningCount, exportTables, dataPane, warningList, twoStepWarning } from "./canvas-tabs.js";
 
 const PROPERTY_GLYPHS = [
   ["density", () => "ρ", "Density"], ["enthalpy", () => "h", "Enthalpy"], ["cp", () => ["c", h("sub", {}, "p")], "Heat capacity"],
@@ -129,8 +129,9 @@ const needsOf = (view, model) => (isEosModel(model) ? NEEDS_EOS : NEEDS_ACTIVITY
  *   (update({ sets }) merges; a null set name, or sets: null, goes back to the default)
  * @param {"best"|"fitted"|"databank"|string[]} [cfg.prefer]  global rule (Library panel) or a list of tiers
  * @param {object|string} [cfg.project]  start from a project file (src/ui/project.js) instead of the keys above
- * @param {"next"} [cfg.layout]  "next": the prototype of the reorganized layout (proposal 0021, app-next.js): the same
- *   workbench inside another navigation; left out, the workbench as it is
+ * @param {"next"|"classic"} [cfg.layout]  "next" (the default since 0.6.4, decision 2026-12-02-02): the layout of
+ *   proposal 0021 (app-next.js), this workbench inside its navigation; "classic": the earlier layout, kept for pages
+ *   that ask for it by name
  * @param {(project:object)=>void} [cfg.onSave]  also called with the project when the person saves it in the
  *   Project panel, so the page can keep it (browser or chat storage)
  * @returns {{state:object, update:(patch:object)=>void, save:()=>object, load:(project:object|string)=>void}}  `update` takes any configuration key and
@@ -142,8 +143,11 @@ const needsOf = (view, model) => (isEosModel(model) ? NEEDS_EOS : NEEDS_ACTIVITY
  * CHEPTA.app("#app", { start: "ternary", components: ["methanol", "acetone", "chloroform"] });
  */
 export function app(target, cfg = {}) {
-  // the prototype of the reorganized layout (proposal 0021): a shell around this same workbench (app-next.js)
-  if (cfg.layout === "next") return appNext(target, cfg);
+  // the layout of proposal 0021, the default since 0.6.4 (decision 2026-12-02-02): a shell around this same workbench
+  // (app-next.js), which calls this function back with layout "classic"
+  const layout = cfg.layout ?? "next";
+  if (layout !== "next" && layout !== "classic") throw new Error(`CHEPTA.app: layout must be "next" or "classic" (got ${JSON.stringify(cfg.layout)}).`);
+  if (layout === "next") return appNext(target, cfg);
   const root = typeof target === "string" ? document.querySelector(target) : target;
   if (!root) throw new Error(`CHEPTA.app: no element matches "${target}".`);
   const doc = root.ownerDocument;
@@ -212,8 +216,9 @@ export function app(target, cfg = {}) {
   const dataOwn = h("div", { class: "fa-tab-own" });    // the measured sets of a binary diagram, the user's data note
   const dataBox = h("div");
   const warnBox = h("div", { class: "fa-tab-warn" });
+  const designBox = h("div", { class: "fa-tab-own" });  // the flowsheet's Design specs page (tabsOf), filled by its view
   const tabPanel = (id, ...kids) => h("div", { class: "fa-tabpanel", role: "tabpanel", id: `fa-tp-${id}-${uid}`, "aria-labelledby": `fa-tab-${id}-${uid}`, "data-tab": id }, ...kids);
-  const panels = tabbed ? { plot: tabPanel("plot", plot), table: tabPanel("table", below, canvasFoot, tableOwn, tableGen), data: tabPanel("data", dataBox), warnings: tabPanel("warnings", warnBox) } : null;
+  const panels = tabbed ? { plot: tabPanel("plot", plot), table: tabPanel("table", below, canvasFoot, tableOwn, tableGen), design: tabPanel("design", designBox), data: tabPanel("data", dataBox), warnings: tabPanel("warnings", warnBox) } : null;
   const canvas = h("main", { class: "fa-canvas" }, canvasBar, notes, ...(tabbed ? [tabBar, ...Object.values(panels)] : [plot, below, canvasFoot]));
   const side = h("div", { class: "fug-side fa-readout", "aria-live": "polite" });
   const inspectorExtra = h("div", { class: "fa-inspector-extra" });
@@ -489,7 +494,7 @@ export function app(target, cfg = {}) {
           group("Energy basis", seg("Energy basis", UNIT_CHOICES.basis, u.basis, b => set({ units: { basis: b } }))),
         ];
       }
-      case "flowsheet": return flowsheetRibbon({ state, set, ui, group, bigButton, smallButton, blocksLabel });
+      case "flowsheet": return flowsheetRibbon({ state, set, ui, group, bigButton, smallButton, blocksLabel, openTab: tabbed ? id => showTab(id) : null });
       case "reactor": return reactorRibbon({ state, set, ui, group, smallButton });
       case "column": return columnRibbon({ state, set, ui, group, smallButton });
       case "steam": return [
@@ -1328,7 +1333,7 @@ export function app(target, cfg = {}) {
       v === "flash" ? state.flash : null,
       v === "hx" ? state.hx : null,
       v === "pipe" ? state.pipe : null,
-      v === "flowsheet" ? [state.flowsheet, state.userData, ensureUi(ui).sel, ui.fs.auto, ui.fs.solveKey, ui.fs.zoom] : null,
+      v === "flowsheet" ? [state.flowsheet, state.userData, ensureUi(ui).sel, ui.fs.auto, ui.fs.solveKey, ui.fs.zoom, tabbed ? null : ui.fs.setup === "design"] : null,
       v === "reactor" ? reactorKey(state, ui) : null,
       v === "column" ? columnKey(state, ui) : null]);
   };
@@ -1345,7 +1350,7 @@ export function app(target, cfg = {}) {
       const v = state.view, check = viewCheck(state, v);
       let info = null, error = null;
       notes.replaceChildren(); below.replaceChildren(); inspectorExtra.replaceChildren(); provenance.replaceChildren(); side.hidden = false;
-      if (tabbed) { tableOwn.replaceChildren(); dataOwn.replaceChildren(); ui.tabsFilled = {}; }
+      if (tabbed) { tableOwn.replaceChildren(); dataOwn.replaceChildren(); designBox.replaceChildren(); ui.tabsFilled = {}; }
       canvasFoot.hidden = true; exportNote.textContent = "";
       delete plot.dataset.view;
       if (!check.ok) {
@@ -1355,7 +1360,7 @@ export function app(target, cfg = {}) {
         try {
           const viewState = { ...state, components: check.use, z: state.z[v] ?? null };
           info = renderView(v, { state: viewState, set, plot, side, notes, below, extra: inspectorExtra, compact: ui.size === "narrow", uid, badge, ui,
-            tabs: tabbed ? { table: tableOwn, data: dataOwn } : null });
+            tabs: tabbed ? { table: tableOwn, data: dataOwn, design: designBox, open: id => showTab(id), at: () => tabOf(ui.canvasTab, state.view) } : null });
           if (info?.record?.flash) ui.records.flash = { key: flashKey(), record: info.record.flash };
           userDataNote(v === "flowsheet" ? state.flowsheet.components : check.use);
           provenance.append(h("button", { type: "button", class: "fa-mini", "data-fk": "src-here",
@@ -1403,16 +1408,16 @@ export function app(target, cfg = {}) {
   }
   function renderTabs() {
     if (!tabbed) return;
-    const at = tabOf(ui.canvasTab);
-    tabBar.replaceChildren(...CANVAS_TABS.map((t, i) => {
+    const tabs = tabsOf(state.view), at = tabOf(ui.canvasTab, state.view);
+    tabBar.replaceChildren(...tabs.map((t, i) => {
       const on = t.id === at, n = t.id === "warnings" ? ui.warnCount ?? 0 : 0;
       return h("button", { type: "button", class: "fa-tab", role: "tab", id: `fa-tab-${t.id}-${uid}`, "aria-controls": `fa-tp-${t.id}-${uid}`,
         "aria-selected": String(on), tabindex: on ? "0" : "-1", "data-fk": `tab-${t.id}`,
         "aria-label": n ? `${tabLabel(t.id, state.view)}: ${n}` : undefined,
         on: { click: () => showTab(t.id), keydown: ev => {
-          const to = tabMove(ev.key, i);
+          const to = tabMove(ev.key, i, tabs.length);
           if (to == null) return;
-          ev.preventDefault(); showTab(CANVAS_TABS[to].id); tabBar.querySelector(`[data-fk="tab-${CANVAS_TABS[to].id}"]`)?.focus();
+          ev.preventDefault(); showTab(tabs[to].id); tabBar.querySelector(`[data-fk="tab-${tabs[to].id}"]`)?.focus();
         } } },
       tabLabel(t.id, state.view), n ? h("span", { class: "fa-tab-count", "aria-hidden": "true" }, String(n)) : null);
     }));
@@ -1420,7 +1425,7 @@ export function app(target, cfg = {}) {
     fillTab(at);
   }
   /** Show a canvas tab; the Table and the Data are built when first opened after a calculation. */
-  function showTab(id) { ui.canvasTab = tabOf(id); renderTabs(); }
+  function showTab(id) { ui.canvasTab = tabOf(id, state.view); renderTabs(); }
   function fillTab(id) {
     if (ui.tabsFilled[id] || ui.status.busy) return;
     ui.tabsFilled[id] = true;
@@ -1510,7 +1515,7 @@ export function app(target, cfg = {}) {
       set({ panels: { left: true } });
     },
     /** Open a canvas tab ("plot", "table", "data", "warnings"; the new layout's canvas only) and say which is open. */
-    tab(id) { if (tabbed && id != null) showTab(id); return tabbed ? tabOf(ui.canvasTab) : null; },
+    tab(id) { if (tabbed && id != null) showTab(id); return tabbed ? tabOf(ui.canvasTab, state.view) : null; },
     /** Be told after every change the workbench shows (state, size, calculation); returns a function that stops it. */
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   }) });

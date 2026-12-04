@@ -2,7 +2,7 @@
 // tabs themselves are checked on screenshots (docs/ui-review/2026-11-12-0021-canvas-tabs/).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CANVAS_TABS, tabLabel, tabOf, tabMove, staysOnCanvas, warningCount, tablePreview, cellText, warningsHeading, allLabel } from "../src/ui/canvas-tabs.js";
+import { CANVAS_TABS, tabsOf, tabLabel, tabOf, tabMove, staysOnCanvas, warningCount, tablePreview, cellText, warningsHeading, allLabel } from "../src/ui/canvas-tabs.js";
 
 test("four tabs, in the proposal's order; the flowsheet's Plot is its Drawing", () => {
   assert.deepEqual(CANVAS_TABS.map(t => t.id), ["plot", "table", "data", "warnings"]);
@@ -83,4 +83,14 @@ test("an opened warning reads its first sentence once (openHead)", async () => {
     { line: "Not calculated", text: "The solver did not converge in 50 steps." });
   // nothing in common: both as they are
   assert.deepEqual(openHead("2 problems: a", "Something else."), { line: "2 problems: a", text: "Something else." });
+});
+
+test("the flowsheet's own tab: Design specs after the Table, a main view of its own (decision 2026-12-02-02)", () => {
+  assert.deepEqual(tabsOf("flowsheet").map(t => t.id), ["plot", "table", "design", "data", "warnings"]);
+  assert.deepEqual(tabsOf("txy").map(t => t.id), CANVAS_TABS.map(t => t.id));
+  assert.equal(tabLabel("design", "flowsheet"), "Design specs");
+  assert.equal(tabOf("design", "flowsheet"), "design");
+  // another workspace has no such tab: back to its Plot
+  assert.equal(tabOf("design", "flash"), "plot");
+  assert.equal(tabOf("design"), "plot");
 });

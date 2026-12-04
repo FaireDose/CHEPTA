@@ -94,6 +94,13 @@ components, the method (`thermo`), the blocks with positions, the streams and th
   for the flowsheet's model (`calculatedFlowsheet` in [`src/ui/app-logic.js`](../../src/ui/app-logic.js)). Sets the
   document names itself win. Changing the choice calculates the flowsheet again; its results name the choice.
 
+### Drawing the flowsheet in the workbench
+
+To connect two blocks, drag from an outlet dot (a filled dot, where a stream leaves a block) to an inlet ring (a ring on
+the left of a block); the rings that can take the stream light up while you drag. A recycle is the same: drag a later
+block's outlet back to an earlier block, usually a mixer. A block's form lists the streams that come in, and **Add a
+feed to this inlet** places a feed on an open inlet. (Moved from the block form, decision 2026-12-02-02.)
+
 ## Flowsheet solver (layer 5)
 
 [`src/flowsheet/flowsheet.js`](../../src/flowsheet/flowsheet.js) (proposal 0006, step 3). It is
@@ -135,6 +142,20 @@ sequential modular:
    cold path, unchanged. `"cold"` starts every column from its own start every time (the path of 0.6.2). As Aspen
    Plus, which by default "use[s] any available previous results as an initial guess" (User Guide 10, ch. 5,
    "Reinitializing Calculations"). The last answers are kept for the run only, not in the project file.
+   `solver.coldColumns` (decision 2026-12-02-02) names the columns that start from their own start every time in that
+   run, the others following `columnRestart`: the workbench's **Restart from the beginning** of one column sends it for
+   one run. A name that is not a block of the flowsheet is refused.
+   **From one solve to the next** (decision 2026-12-02-02): a request's result gives each rigorous column's last
+   profile in `run.column_starts` (outside the answer); given back as `input.column_starts` of `solve_flowsheet`
+   (`solveFlowsheet(sys, fs, { columnStarts })`), each is that column's start in the next solve, as its last answer in a
+   recycle would be. A profile that does not fit the column now (another number of stages or of components) is left
+   out, and the column starts from its own start; a column named in `coldColumns`, or a run with `columnRestart:
+   "cold"`, ignores it. A start only: the answer is the same within the tolerances, and `column_starts` is not in the
+   reproduction's input hash. The workbench keeps these profiles in memory (not in the project file, so a file stays
+   small and an answer never depends on a hidden start), one per column, with a key of what it was solved for: the
+   components, the flowsheet's method, the column's mode, configuration, stages, feed stage, condenser, reboiler,
+   liquids and its own method. A column whose key changed starts from its own start; one whose numbers changed (reflux,
+   flows, specifications) starts from its kept profile, which is when it saves time.
 7. **Timing and a time limit** (proposal 0027, (b) and (c)). Every solve has its timing, in seconds: per block (the
    calculations and their time), per pass of each loop (its time and its slowest block) and per design-specification
    solve (the varied value, the passes, the time, the outcome); `result.timing` (not enumerable: not part of the
@@ -142,7 +163,13 @@ sequential modular:
    the solve with `OUT_OF_TIME` once it has passed (checked before every block and between a column's Newton
    iterations), naming the block, the loop's iteration and its last change, the design specification's solve, its
    varied value, the bracket and the best point so far (`error.details.best`, to give as `vary.guess`), and where the
-   time went. No partial answer is returned. A request's own `limits.time_ms`, which ends the worker from outside,
+   time went. No partial answer is returned.
+   In the workbench (release 0.6.4): the Method page's **Solve settings** has the **Time limit** in seconds (empty:
+   none); where the columns start is no setting there (`columnRestart` stays for project files and the API). When the limit passes, the drawing shows where the solve stopped (the block, the recycle and its pass,
+   the design specification's solve and its value) and the best point so far, with **Use as start**. Each rigorous
+   column's form has **Restart from the beginning**: it solves the flowsheet again at once with that column in
+   `coldColumns` for that one run and drops the profile kept for it; the other columns start from their last answers,
+   and the canvas and the Results panel say which column was restarted. A request's own `limits.time_ms`, which ends the worker from outside,
    reports the same design-specification progress in its `OUT_OF_TIME` message (CHEPTA-Lab's request 18).
 8. **The exchangers' duty predictor** (decision 2026-12-01-01; always on, with no user switch: decision 2026-12-02-01) lets
    a heat exchanger given by its minimum approach (`dTmin_K`), in counterflow with no pressure drop on either side,
@@ -208,6 +235,25 @@ Checked in [`test/design-specs.test.js`](../../test/design-specs.test.js): the m
 closed form and against `scipy.optimize.brentq` and `root` ([`validation/python/reference_design_spec.py`](../../validation/python/reference_design_spec.py));
 two specifications together; a ratio; a heater duty that meets the bubble point against the heater given VF = 0; an
 ethanol feed that holds an ethyl acetate product's purity inside an NRTL recycle (CHEPTA-Lab's request 15); every failure.
+
+**In the workbench** (release 0.6.4, [decision](../decisions/2026-12-02-02-workbench-catch-up.md)): the Flowsheet
+workspace has a **Design specs** view of its own: the canvas's Design specs tab, beside the Drawing and the Table, also
+opened by the Setup group's Design specs button ([`src/ui/design-specs-view.js`](../../src/ui/design-specs-view.js), its
+logic in [`src/ui/design-specs-logic.js`](../../src/ui/design-specs-logic.js)); in the classic layout of
+`CHEPTA.app` the button shows it in place of the drawing. It is the one place to add, edit and remove them, one card
+per specification. Each specification has: a name (optional); **Vary**: the
+block, the input (only those the engine takes: a number the block's specification gives, a feed's flow of one component
+or its total flow, a splitter's outlet that is not the rest, a column's numbers of its mode, a side draw or a stage duty
+by its entry; not a duty that comes from an energy stream), the lowest and highest values and the start (empty: the
+block's own value); **Until**: the stream or block, the quantity, the component where it needs one, a value or a ratio
+to another quantity, and the value to reach; and the tolerance (empty: the default). Temperatures, pressures and duties
+are in the workbench's units; flows in kmol/h or kg/h. A block or stream that was deleted, an input the block no longer
+gives, or reversed bounds are named on the page before the solve. After a solve, each specification shows whether it is
+met, the value reached and asked, the varied value and the number of solves, on its page and in the Results panel. A
+refusal (out of reach, with the nearest value and the target at both bounds; the limit; no value; a jump; an input with
+no effect; two inputs alike; stalled) is put into plain words above the canvas's tabs, with what to do and the engine's own
+message under it; where the solve has a best point, **Use as start** gives it to each specification as its start. A
+project file keeps the list (format 10).
 
 A worked example to open in the workbench (File > Project):
 [`examples/design-spec-ethyl-acetate.chepta.json`](../../examples/design-spec-ethyl-acetate.chepta.json): ethyl acetate

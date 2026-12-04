@@ -44,12 +44,12 @@ Everything runs in this page; nothing is sent anywhere. Report what looks wrong 
 <div id="app"></div>
 <script>${js}</script>
 <script>
-  // ?layout=next shows the prototype of the reorganized layout (proposal 0021); without it, the workbench as it is
-  const next = new URLSearchParams(location.search).get("layout") === "next";
-  document.getElementById("layout-link").innerHTML = next
-    ? 'This is the <b>reorganized layout</b> (prototype, proposal 0021). <a href="?">Show the workbench as it is</a>.'
-    : '<a href="?layout=next">Try the reorganized layout</a> (prototype, proposal 0021).';
-  ${global}.app("#app", next ? { components: [], layout: "next" } : { components: [] });
+  // the layout of proposal 0021 is the default since 0.6.4 (decision 2026-12-02-02); ?layout=classic shows the earlier one
+  const classic = new URLSearchParams(location.search).get("layout") === "classic";
+  document.getElementById("layout-link").innerHTML = classic
+    ? 'This is the <b>classic layout</b>. <a href="?">Show the default layout</a>.'
+    : '<a href="?layout=classic">Show the classic layout</a>.';
+  ${global}.app("#app", classic ? { components: [], layout: "classic" } : { components: [] });
 </script>
 </body>
 </html>

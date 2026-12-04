@@ -41,6 +41,8 @@ import { profilePanel } from "./reactor-charts.js";
 import { extractionTernary, extractionTable } from "./extraction-view.js";
 import pkg from "../../package.json" with { type: "json" };
 import { parseP, parseT, fmtTemp, fmtP, userOverlay, calculatedFlowsheet, setsLabel } from "./app-logic.js";
+import { explainFailure, coldRun, columnStartsFor, keepColumnStarts, setSolver, phasesPatch, feedSecondLiquidPatch, FEED_SECOND_LIQUID_LIMIT } from "./design-specs-logic.js";
+import { designSpecPage, failureBox, answerLine, targetText } from "./design-specs-view.js";
 
 // the user's own data of the workbench being drawn (proposal 0012), set by each entry point below from its state;
 // the drawing is synchronous, so it never mixes two workbenches
@@ -175,9 +177,11 @@ export function stepFlowsheet(state, set, ui, dir) {
 export const flowsheetKey = state => JSON.stringify(state.userData ? [calculatedFlowsheet(state), state.userData] : calculatedFlowsheet(state));
 
 /** What the cache keeps of a request's result. */
-const cacheOf = (key, r, ms) => (r.outcome === "ok"
-  ? { key, result: r.value, error: null, ms, reproduction: r.reproduction, timing: r.run?.timing ?? null }
-  : { key, result: null, error: r.error?.message ?? r.outcome, loop: r.error?.details?.loop ?? null });
+const cacheOf = (key, r, ms, cold = null) => (r.outcome === "ok"
+  ? { key, result: r.value, error: null, ms, reproduction: r.reproduction, timing: r.run?.timing ?? null, cold }
+  // the error's code and details too: a design specification's refusal and the time limit are put into plain words,
+  // with the best point to start from (design-specs-logic.js, explainFailure)
+  : { key, result: null, error: r.error?.message ?? r.outcome, loop: r.error?.details?.loop ?? null, failure: r.error?.details ? { code: r.error.code, details: r.error.details } : null, cold });
 
 /**
  * The status and, when it can be had, the solution of the flowsheet in the state (with the project's own data).
@@ -201,8 +205,16 @@ export function solution(state, ui, redraw = null) {
   if (f.cache?.key !== key) {
     const t0 = typeof performance !== "undefined" ? performance.now() : 0;
     const ms = () => (typeof performance !== "undefined" ? performance.now() : 0) - t0;
+    // a column's "Restart from the beginning": this one run with that column from its own start (solver.coldColumns;
+    // decision 2026-12-02-02), the others from their last answers; the next change solves as before
+    const cold = f.cold?.key === key ? f.cold.column : null;
+    f.cold = null;
     // through the request path (proposal 0015, section 9, contract 6), as the command line and the assistants call it
-    const request = { capability: "solve_flowsheet", input: { flowsheet: fs, user_data: ud } };
+    // each column starts from its last answer of an earlier solve where it still fits (kept here, in memory, not in
+    // the project; decision 2026-12-02-02); the column restarted now from its own start
+    const starts = columnStartsFor(fs, f.profiles, cold);
+    const request = { capability: "solve_flowsheet", input: { flowsheet: cold ? coldRun(fs, cold) : fs, user_data: ud, ...(starts ? { column_starts: starts } : {}) } };
+    const keep = r => { if (r.outcome === "ok" && r.run?.column_starts) f.profiles = keepColumnStarts(fs, f.profiles, r.run.column_starts); };
     if (redraw && workerStatus().worker) {
       if (f.pending?.key !== key) {
         f.pending?.cancel("A newer version of the flowsheet replaced this calculation.");
@@ -214,22 +226,40 @@ export function solution(state, ui, redraw = null) {
           if (f.pending !== pending) return;
           f.pending = null;
           if (!f.gate.accept(gateRun) && r.outcome !== "cancelled") return;
-          f.cache = cacheOf(key, r, ms());
+          keep(r);
+          f.cache = cacheOf(key, r, ms(), cold);
           redraw();
         });
       }
       return { status, result: null, error: null, pending: true, stale: false };
     }
-    f.cache = cacheOf(key, run(request), ms());
+    const r = run(request);
+    keep(r);
+    f.cache = cacheOf(key, r, ms(), cold);
   }
-  return { status, result: f.cache.result, error: f.cache.error, loop: f.cache.loop, ms: f.cache.ms, timing: f.cache.timing ?? null, stale: false };
+  return { status, result: f.cache.result, error: f.cache.error, loop: f.cache.loop, ms: f.cache.ms, timing: f.cache.timing ?? null, stale: false,
+    failure: f.cache.failure ?? null, cold: f.cache.cold ?? null };
+}
+
+/** A column's "Restart from the beginning": solve the flowsheet again now, once, with that column started from its own
+ *  start every time in the run (solver.coldColumns; decision 2026-12-02-02); every other column keeps its last answer. */
+export function restartColumn(state, ui, set, column) {
+  const f = ensureUi(ui), key = flowsheetKey(state);
+  f.pending?.cancel(`Restarted with ${column} from the beginning.`);
+  f.pending = null;
+  f.cache = null;
+  // its kept profile is dropped: from now on it starts from what this run gives
+  if (f.profiles) { const { [column]: _dropped, ...rest } = f.profiles; f.profiles = rest; }
+  f.cold = { key, column };
+  f.solveKey = key;
+  set({});
 }
 
 // ---------------------------------------------------------------------------------------
 // Ribbon
 
 /** The toolbar groups of the Flowsheet workspace (helpers from app.js: group, bigButton, smallButton). */
-export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabel = "Blocks" }) {
+export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabel = "Blocks", openTab = null }) {
   enter(state);
   const f = ensureUi(ui), fs = state.flowsheet;
   const ready = fs.components.length > 0;
@@ -249,7 +279,12 @@ export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabe
     return b;
   };
   const method = fs.thermo.model + (fs.thermo.mixing ? " + gE (MHV1)" : "") + (["PR", "SRK"].includes(fs.thermo.model) || fs.thermo.vapour === "ideal" ? "" : ` + ${fs.thermo.vapour}`);
+  // the Design specs are a main view of their own: the canvas's Design specs tab in the new layout (openTab), the
+  // canvas itself in the classic one (decision 2026-12-02-02)
   const setupBtn = (ico, label, page, fk, title) => {
+    if (page === "design" && openTab) {
+      return smallButton({ ico, label, fk, title, pressed: ui.canvasTab === "design", onClick: () => { openTab("design"); set({}); } });
+    }
     const b = smallButton({ ico, label, fk, title, pressed: !f.sel && (f.setup ?? "components") === page, onClick: () => { f.sel = null; f.setup = page; set({}); } });
     return b;
   };
@@ -291,7 +326,8 @@ export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabe
     group("Setup", rows2(
       setupBtn("flask", `Components${ready ? ` (${fs.components.length})` : ""}`, "components", "fs-setup", "1. Choose the components of the simulation (and see the status of the flowsheet)"),
       setupBtn("cubic", `Method: ${method}`, "method", "fs-method", "2. The property method of the whole flowsheet, and the recycle solver"),
-      setupBtn("spark", `Reactions${fs.reactions?.length ? ` (${fs.reactions.length})` : ""}`, "reactions", "fs-reactions", "3. The reactions of the process, written once for every reactor: stoichiometry, balance check, heat of reaction and K"))),
+      setupBtn("spark", `Reactions${fs.reactions?.length ? ` (${fs.reactions.length})` : ""}`, "reactions", "fs-reactions", "3. The reactions of the process, written once for every reactor: stoichiometry, balance check, heat of reaction and K"),
+      setupBtn("gauge", `Design specs${fs.designSpecs?.length ? ` (${fs.designSpecs.length})` : ""}`, "design", "fs-design", "4. Design specifications: vary an input to meet a target"))),
     group(blocksLabel, rows2(blockBtn("feed"), energyBtn, ...blocks.filter(t => t !== "feed").map(blockBtn), (() => {
       // one button for the separators (proposal 0015, Part I, section 4: "In one Separator button, so the palette stays
       // short"), as the Reactor button
@@ -370,7 +406,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
   if (f.sel.kind === "stream" && !feed) return streamSections({ fs, put, sel, f, inputsSection, back, set });
   const b = feed ?? sel, bst = st?.blocks?.[b.id];
   const [streamHead, streamActions] = feed ? streamSections({ fs, put, sel, f, inputsSection, back, set, badge: dofBadge(bst) }) : [];
-  const secs = [feed ? streamHead : inputsSection(`${LABEL[b.type]} ${blockName(b)}`, h("p", { class: "fa-in-hint" }, HINT[b.type] ?? ""),
+  const secs = [feed ? streamHead : inputsSection(`${LABEL[b.type]} ${blockName(b)}`,
     nameField(b, `${LABEL[b.type].toLowerCase()} ${b.id}`, v => put(setBlockLabel(fs, b.id, v))), dofBadge(bst))];
   const spec = b.spec ?? {};
   const setS = patch => put(setSpec(fs, b.id, patch));
@@ -480,8 +516,8 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       }, { id: `${b.id}-stage_duties`, uid, unit: `stage: ${u.duty ?? "kW"}, …`, placeholder: "4: -100" }),
       P("P_kPa", "Column pressure"),
       selectField("Property method of the column", [["", "The flowsheet's"], ["NRTL", "NRTL"], ["UNIQUAC", "UNIQUAC"], ["MOD-UNIFAC-2", "Modified UNIFAC 2.0"], ["ideal", "Ideal solution"], ["PR", "Peng–Robinson"], ["SRK", "SRK"], ...MHV1_CHOICES],
-        equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid),
-      h("p", { class: "fa-in-hint" }, `Every stage is an equilibrium stage, counted from the top${reb ? "; the last is the reboiler" : ""}. The first inlet enters the top stage (the liquid), the second the bottom stage (the ${stripper ? "stripping gas, such as live steam" : "gas"}); the gas leaves by “gas out” at the top, the liquid by “liquid out” at the bottom. ${reb ? "The reboiler takes one specification. " : "Nothing else is specified: what leaves follows from the feeds and the stages. "}Heat added to stages: for example “4: -100” removes 100 ${u.duty ?? "kW"} from stage 4; the other stages are adiabatic. Empty pressure: the first feed's; no pressure drop. Gases in water: with an activity model, H₂, N₂, O₂, CH₄, C₂H₆, Ar, CO, CO₂, H₂S and ethylene dissolve by Henry's law (water the only solvent); Peng–Robinson or SRK needs a k_ij for each gas with a polar liquid; sour water and amines are refused until electrolyte models.`)));
+        equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid)),
+      restartSection({ state, ui, set, inputsSection, b }));
   } else if (b.type === "column" && spec.mode === "rigorous") {
     // the rigorous column (proposal 0015, M2a): stages, the feed stage, two specifications from six
     // proposal 0026: with the vapour + liquid condenser the reflux ratio is over the liquid distillate (L1 / U1) and the
@@ -642,7 +678,6 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
             t => { const v = num(t); if (v === undefined || (v != null && !(v > 0))) return false; setS({ vapour_distillate_kmol_h: v }); }, { id: `${b.id}-vapour_distillate_kmol_h`, uid, unit: "kmol/h" })
           : numberField("Vapour share of the distillate", spec.vapour_share == null ? "" : String(spec.vapour_share),
             t => { const v = num(t); if (v === undefined || (v != null && !(v > 0 && v < 1))) return false; setS({ vapour_share: v }); }, { id: `${b.id}-vapour_share`, uid, unit: "V / (V + liquid distillate), 0 to 1", placeholder: "0.1" }),
-      h("p", { class: "fa-in-hint" }, "The condenser is an equilibrium stage at the column's pressure: its vapour leaves as the vapour distillate, its liquid is split into the reflux and the liquid distillate. Fix it by one of its temperature, the vapour distillate's flow or the vapour's share of the distillate, besides the column's two specifications. The reflux ratio is the reflux over the liquid distillate; the distillate flow is both distillates. A temperature at which the top vapour does not split (at or above its dew point, at or below its bubble point) is refused with the range. A second liquid in the condenser is refused: add a decanter (a flash drum with two liquids) on the liquid distillate."),
     ];
     secs.push(inputsSection("Rigorous column (stage by stage)",
       columnConfigurationRow(b, spec, setSc, done),
@@ -656,11 +691,19 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         setS({ feed_stage: v.length === 1 ? v[0] : v });
       }, { id: `${b.id}-feed_stage`, uid, unit: nIn > 1 ? "one per feed, in order" : "from the top", placeholder: "10" }),
       ...pick.flatMap((_, k) => specField(k)), ...design.flatMap((_, k) => designField(k)),
-      h("p", { class: "fa-in-hint" }, `The column takes ${slots === 1 ? "one specification" : `${slots} specifications`}. In place of a ratio, a flow or a duty you can ask for a result: a purity, a recovery, a component's flow in a product, or a stage's temperature; the column then finds the reflux ratio, the distillate flow or the boil-up ratio you left open, and says how closely each is met. A specification no column can meet (beyond an azeotrope, too few stages, too little reflux) is refused with what the column reaches.`),
       ...sideDrawRows,
       h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": `fs-addside-${b.id}`, on: { click: () => put(addSideDraw(fs, b.id)) } }, icon("plus", 14), "Side draw")),
       segRow("Liquids on the stages", [["VL", "One liquid"], ["VLL", "Look for two liquids"]], vll ? "VLL" : "VL",
-        v => setS(v === "VLL" ? { phases: "VLL" } : { phases: null, ...(spec.condenser === "decanter" ? { condenser: null, reflux_liquid: null, reflux_ratio: spec.reflux_ratio ?? 2 } : {}) }), `fs-phases-${b.id}`),
+        v => setS(v === "VLL" ? phasesPatch(spec, "VLL") : { ...phasesPatch(spec, "VL"), ...(spec.condenser === "decanter" ? { condenser: null, reflux_liquid: null, reflux_ratio: spec.reflux_ratio ?? 2 } : {}) }), `fs-phases-${b.id}`),
+      // proposal 0024, (c): the formulation of a stage with two liquids (two_liquid_stage; docs/models/columns.md)
+      ...(vll ? [segRow("Two-liquid stage model", [["split", "Split"], ["smooth", "Smooth"]], spec.two_liquid_stage ?? "split",
+        v => setS({ two_liquid_stage: v === "split" ? null : v }), `fs-tls-${b.id}`)] : []),
+      // proposal 0024, (b): where a feed's small second liquid goes (feed_second_liquid; decision 2026-11-17-01)
+      segRow("A feed's second liquid goes", [["stages", "Onto the stages"], ["top", "To the top"], ["bottom", "To the bottom"]], spec.feed_second_liquid ?? "stages",
+        v => setS(feedSecondLiquidPatch(v)), `fs-fsl-${b.id}`),
+      ...((spec.feed_second_liquid ?? "stages") !== "stages" ? [numberField("Largest second liquid that may go around", spec.feed_second_liquid_limit == null ? "" : String(spec.feed_second_liquid_limit),
+        t => { const v = num(t); if (v === undefined || (v != null && !(v >= 0 && v < 1))) return false; setS({ feed_second_liquid_limit: v }); },
+        { id: `${b.id}-fsl-limit`, uid, unit: "share of the column's feed in mol", placeholder: String(FEED_SECOND_LIQUID_LIMIT) })] : []),
       segRow("Condenser", [["total", "Total"], ["partial", "Partial"], ...(vll ? [["decanter", "Decanter"]] : []), ["vapour_liquid", "Vapour + liquid"]], spec.condenser ?? "total", v => {
         if (v === (spec.condenser ?? "total")) return;
         // to or from the vapour + liquid condenser (proposal 0026): its vapour distillate's stream is added or removed
@@ -678,8 +721,8 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       ...(decanter ? [segRow("Refluxed liquid", [["light", "Light refluxed"], ["heavy", "Heavy refluxed"]], spec.reflux_liquid ?? "light", v => setS({ reflux_liquid: v === "light" ? null : v }), `fs-reflux-${b.id}`)] : []),
       P("P_kPa", "Column pressure"),
       selectField("Property method of the column", [["", "The flowsheet's"], ["NRTL", "NRTL"], ["UNIQUAC", "UNIQUAC"], ["WILSON", "Wilson"], ["MOD-UNIFAC-2", "Modified UNIFAC 2.0"], ["ideal", "Ideal solution"], ["PR", "Peng–Robinson"], ["SRK", "SRK"], ...MHV1_CHOICES],
-        equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid),
-      h("p", { class: "fa-in-hint" }, `Stages are counted from the top: 1 is the condenser, the last the reboiler. Empty pressure: the feed's; no pressure drop. Every stage's balances are solved together, and a stage that runs dry is warned. ${vll ? "Two liquids are looked for on every stage (activity models only); a decanter refluxes one liquid and sends the other out as the distillate." : "A stage where a second liquid would form is refused; choose \u201cLook for two liquids\u201d to allow two liquids (activity models)."} ${spec.method?.model ? "With its own method, each stream that enters or leaves the column keeps its flows, pressure and enthalpy, and its temperature is found again in the receiving method (the change is in the results)." : ""}`)));
+        equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid)),
+      restartSection({ state, ui, set, inputsSection, b }));
   } else if (b.type === "column") {
     const comps = fs.components.map(c => [c, nameOf(c)]);
     const R = spec.reflux_over_minimum != null ? "m" : "R";
@@ -695,8 +738,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       segRow("Reflux", [["m", "× minimum"], ["R", "Ratio"]], R, m => setS(m === "m" ? { reflux_ratio: null, reflux_over_minimum: spec.reflux_over_minimum ?? 1.3 } : { reflux_over_minimum: null, reflux_ratio: spec.reflux_ratio ?? 2 }), `fs-rmode-${b.id}`),
       R === "m" ? plain("reflux_over_minimum", "Reflux over the minimum", "R / R_min", "1.3") : plain("reflux_ratio", "Reflux ratio", "L / D", "2"),
       segRow("Condenser", [["total", "Total"], ["partial", "Partial"]], spec.condenser ?? "total", v => setS({ condenser: v }), `fs-cond-${b.id}`),
-      P("P_kPa", "Column pressure"),
-      h("p", { class: "fa-in-hint" }, "Empty pressure: the feed's. The relative volatilities are taken at the feed's bubble point and held constant; the column refuses keys that form an azeotrope and a reflux below the minimum, and warns when the volatility changes along the column. The rigorous method solves every stage; switching to it takes the shortcut's stages, feed stage, reflux and distillate as a start.")));
+      P("P_kPa", "Column pressure")));
   } else if (b.type === "extraction") {
     // proposal 0015, M3, step 8: countercurrent equilibrium stages at one temperature
     secs.push(inputsSection("Extraction (countercurrent stages)",
@@ -704,7 +746,6 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         { id: `${b.id}-stages`, uid, unit: "1 to 100", placeholder: "5" }),
       segRow("Temperature", [["given", "Given"], ["adiabatic", "Adiabatic"]], spec.adiabatic ? "adiabatic" : "given", v => setS(v === "adiabatic" ? { adiabatic: true, T_K: null } : { adiabatic: null }), `fs-exad-${b.id}`),
       ...(spec.adiabatic ? [] : [T("T_K", "Stage temperature")]), P("P_kPa", "Outlet pressure"),
-      h("p", { class: "fa-in-hint" }, "The feed enters stage 1 and the solvent the last stage; the extract leaves stage 1 and the raffinate the last. Given: every stage at that temperature (empty: the feed's), the duty keeps them there. Adiabatic: one temperature for all stages, found so that the outlets carry the inlets' enthalpy (duty zero). Pressure empty: the feed's. The block refuses a temperature at which its liquids boil at that pressure, and condenses a little vapour in a feed (with a warning)."),
       h("p", { class: "fa-in-hint" }, done?.state?.sets
         ? `Liquid method: ${done.state.model} with the sets ${[...new Set(Object.values(done.state.sets))].join(", ")}.`
         : "Liquid method: the flowsheet's activity model; for a ternary with sets fitted jointly to its tie lines, those sets.")));
@@ -1018,8 +1059,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       h("p", { class: "fa-in-hint" }, connected.length ? `In: ${connected.join(", ")}.` : "No stream comes in yet."),
       open.length ? h("button", { type: "button", class: "fa-mini", "data-fk": `fs-feed-${b.id}`, on: { click: () => {
         const r = addFeedTo(fs, open[0]); f.sel = { kind: "stream", id: r.stream }; put(r.fs);
-      } } }, icon("feed", 14), "Add a feed to this inlet") : null,
-      h("p", { class: "fa-in-hint" }, "To connect: drag from an outlet dot (●, where a stream leaves a block) to an inlet ring (○ on the left of a block). The rings that can take the stream light up while you drag. A recycle is the same: drag a later block's outlet back to an earlier block, usually a mixer.")));
+      } } }, icon("feed", 14), "Add a feed to this inlet") : null));
   }
   if (feed) { secs.push(streamActions); return secs; }
   secs.push(inputsSection("Block", h("div", { class: "fa-in-actions" }, back,
@@ -1101,6 +1141,16 @@ export function outletName(block, port) {
   return { distillate: "gas out", bottoms: "liquid out" }[port] ?? null;
 }
 
+/** "Restart from the beginning" (the maintainer, 2026-12-02: "for each independent column"): solves the flowsheet again
+ *  now, once, with this column started from its own first estimate (solver.coldColumns); the other columns keep their
+ *  last answers. An action, not a setting (no solver switches for users). */
+function restartSection({ state, ui, set, inputsSection, b }) {
+  return inputsSection("Restart",
+    h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": `fs-restart-${b.id}`,
+      title: `Solve again with ${b.id} from its first estimate; the other columns keep their last answers`,
+      on: { click: () => restartColumn(state, ui, set, b.id) } }, icon("rotate", 14), "Restart from the beginning")));
+}
+
 /** The column's configuration (proposal 0015, M3): distillation, absorber or stripper. Switching keeps the stages, the
  *  pressure and the method, and clears what the other configuration does not take. */
 function columnConfigurationRow(b, spec, setS, done) {
@@ -1134,7 +1184,6 @@ function columnSizingSection({ b, spec, setS, inputsSection, uid, done }) {
       field("tray_spacing_m", "Tray spacing", "m, 0.15 to 0.9", "0.6", v => v >= 0.15 && v <= 0.9),
       field("design_fraction", "Design fraction of flooding", "%", "80", v => v > 0 && v <= 100, 100),
       selectField("Trays", [["sieve", "Sieve"], ["valve", "Valve"], ["bubble-cap", "Bubble cap"]], z.tray ?? "sieve", v => putZ({ tray: v }), `${b.id}-csz-tray`, uid),
-      h("p", { class: "fa-in-hint" }, "Fair's flooding velocity on every tray (University of Trieste course slides); the diameter from the tray that needs the largest area, 10 % of it for the downcomer. Above the design fraction: a flooding warning; below 1/2 of flooding (sieve), 1/4 (valve) or 1/5 (bubble cap): a weeping warning. Holes, foaming and the downcomer share: the solve_column capability."),
     ] : []));
 }
 
@@ -1278,6 +1327,12 @@ function setupSections({ state, set, ui, uid, inputsSection, st }) {
     set({ flowsheet: { ...fs, thermo } });
   };
   if (f.setup === "reactions") return reactionSections({ state, fs, f, set, uid, inputsSection });
+  if (f.setup === "design") {
+    // the classic layout: the Design specs page fills the canvas; here, the way back to the drawing
+    return [inputsSection("Design specifications",
+      h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": "fs-ds-back",
+        on: { click: () => { f.setup = "components"; set({}); } } }, "Back to the drawing")))];
+  }
   if (f.setup === "method") {
     // the Method page: the property method and the recycle solver
     return [methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, problem: methodProblem(fs.components, fs.thermo) }),
@@ -1451,15 +1506,19 @@ function solverSection({ fs, set, uid, inputsSection }) {
   const sv = { method: "broyden", tolerance: 1e-8, maxIterations: 50, ...(fs.solver ?? {}) };
   const put = patch => set({ flowsheet: { ...fs, solver: { ...(fs.solver ?? {}), ...patch } } });
   return [inputsSection("Recycle solver",
-    h("p", { class: "fa-in-hint" }, "Recycles are solved by tearing them: the solver picks the fewest streams that break every loop (or the ones you mark as tear streams), guesses them (no flow at first), and calculates around the loop until they stop changing."),
     segRow("Method", [["broyden", "Broyden"], ["wegstein", "Wegstein"], ["direct", "Direct substitution"]], sv.method, m => put({ method: m }), "fs-solver-method"),
-    h("p", { class: "fa-in-hint" }, sv.method === "broyden" ? "Broyden: a quasi-Newton method that learns how the recycles act on each other. The fastest and most reliable on the flowsheet test suite."
-      : sv.method === "wegstein" ? "Wegstein: two plain steps, then each flow is extrapolated from its last two values (bounded). Fast on simple loops; can oscillate when recycles interact."
-      : "Direct substitution: the next guess is the last result. Slowest, but it never overshoots."),
     numberField("Tolerance", String(sv.tolerance), t => { const v = num(t); if (!(v > 0 && v < 0.1)) return false; put({ tolerance: v }); },
       { id: "solver-tol", uid, unit: "relative", title: "Converged when every flow and temperature of the tear streams changes by less than this, relative" }),
     numberField("Maximum iterations", String(sv.maxIterations), t => { const v = num(t); if (!(Number.isInteger(v) && v >= 1 && v <= 1000)) return false; put({ maxIterations: v }); },
-      { id: "solver-iter", uid }))];
+      { id: "solver-iter", uid })),
+  // the solve's own time limit (proposal 0027, (c); docs/models/flowsheet.md, solver item 7). Where the columns start is
+  // no setting (decision 2026-12-02-02: no solver switches): each column keeps its last answer, and its form has
+  // "Restart from the beginning"; solver.columnRestart stays for project files and the API
+  inputsSection("Solve settings",
+    numberField("Time limit", fs.solver?.timeLimit_s == null ? "" : String(fs.solver.timeLimit_s), t => {
+      const v = num(t); if (v === undefined || (v != null && !(v > 0))) return false;
+      set({ flowsheet: setSolver(fs, { timeLimit_s: v }) });
+    }, { id: "solver-time", uid, unit: "s; empty: none", placeholder: "none", title: "The solve stops once this time has passed, saying where it was and the best point of a design specification so far" }))];
 }
 
 /** A Name field for a stream or a block: a label shown instead of its id, which stays. */
@@ -1620,10 +1679,12 @@ export function flowsheetView(ctx) {
   enter(state);
   const f = ensureUi(ui), fs = state.flowsheet, u = state.units;
   feedSel(f, fs);
+  const tabs = ctx.tabs ?? null;
   // nothing written before the components are chosen: the Components page is open in the Inputs panel
   if (!fs.components.length) {
     plot.replaceChildren();
     side.replaceChildren();
+    tabs?.design?.replaceChildren(h("div", { class: "fa-empty" }, "Choose the components first."));
     return { data: "Setup: choose the components" };
   }
   // solved in a Web Worker where the page allows one; when its result comes, the canvas is drawn again
@@ -1633,8 +1694,17 @@ export function flowsheetView(ctx) {
     h("button", { type: "button", class: "fa-mini", "data-fk": "fs-stop", on: { click: () => f.pending?.cancel("Stopped from the workbench.") } }, "Stop")));
   if (sol.method) notes.append(warning(sol.error, { title: summaryOf(sol.error), attrs: { role: "alert", "data-fk": "fs-canvas-method" }, open: true,
     details: [usePR(state, set)] }));
-  else if (sol.error) notes.append(warning(sol.error, { title: `Not solved: ${summaryOf(sol.error)}`, attrs: { role: "alert" },
-    details: [sol.loop ? h("p", { class: "fa-in-hint" }, "The blocks of that recycle are outlined in red. The solver settings are in the Inputs panel (with nothing selected): 4. Recycle solver.") : null] }));
+  else if (sol.error && sol.failure && explainFailure(sol.failure, fs)) {
+    // a design specification's refusal or the time limit: in plain words, with "Use as start" where there is a best
+    // point, and the engine's own message under it
+    // (it stays above the tabs, so the Design specs tab shows it too; its button opens that tab from the others)
+    const onPage = tabs ? tabs.at() === "design" : f.setup === "design" && !f.sel;
+    notes.append(failureBox(explainFailure(sol.failure, fs), { fs, put: next => set({ flowsheet: next }), f, set, message: sol.error,
+      open: onPage ? null : tabs ? () => { tabs.open("design"); ui.drawnKey = null; set({}); } : () => { f.sel = null; f.setup = "design"; set({}); } }));
+  } else if (sol.error) notes.append(warning(sol.error, { title: `Not solved: ${summaryOf(sol.error)}`, attrs: { role: "alert" },
+    details: [sol.loop ? h("p", { class: "fa-in-hint" }, "The blocks of that recycle are outlined in red. The solver settings are on the Method page (Setup, Method): Recycle solver.") : null] }));
+  // a column's Restart: said on the canvas, drawn after the solve (the Inputs panel may be drawn before it)
+  if (sol.cold && !sol.error) notes.append(h("div", { class: "fa-in-hint", role: "status", "data-fk": `fs-restart-note-${sol.cold}` }, `${sol.cold} restarted from the beginning; the other columns from their last answers.`));
   if (sol.stale) notes.append(warning("The results are not up to date: press Solve.", { attrs: { role: "note" } }));
   // records used outside their range, once per component and property, with the farthest distance and the blocks
   // (the maintainer, 2026-11-13): one line each in the Warnings tab, the whole text when opened
@@ -1992,6 +2062,12 @@ export function flowsheetView(ctx) {
       ...(ext?.profile ? [extractionPanel({ fs, b: fs.blocks.find(x => x.id === f.sel.id), r: ext, res })] : []),
       streamTable({ fs, res, u, state }), ...(kin?.profile ? [toggle("Show the profiles")] : []), ...csvTools(ctx, fs, res, u));
   }
+  // ---- the Design specs page (decision 2026-12-02-02): a main view, the canvas's own tab in the new layout, the canvas
+  // itself in the classic one while its Setup button is pressed; the refusal above it stays on the canvas (notes)
+  const page = () => designSpecPage({ fs, put: next => set({ flowsheet: next }), f, set, uid: ctx.uid, u, result: res ?? null, failure: null,
+    kit: { numberField, selectField, segRow }, nameOf });
+  if (tabs?.design) tabs.design.replaceChildren(page());
+  else if (!tabs && f.setup === "design" && !f.sel) { plot.replaceChildren(page()); below.replaceChildren(); }
   const it = res?.loops?.reduce((a, l) => a + l.iterations, 0);
   if (sol.error) return { data: "Not solved: see the message above the drawing" };
   return { data: res ? `Solved${res.loops.length ? `, ${res.loops.length} recycle${res.loops.length > 1 ? "s" : ""} in ${it} iterations` : ""}` : sol.status.message };
@@ -2032,7 +2108,8 @@ const timingText = t => {
 
 function kvList(rows) {
   return h("table", { class: "fa-kv" }, h("tbody", {}, ...rows.filter(Boolean).map(([k, v]) =>
-    h("tr", {}, h("th", { scope: "row" }, k), h("td", { class: "fug-num" }, v ?? "–")))));
+    // a long value (the solve time with its design-specification solves) wraps, so the panel keeps its width
+    h("tr", {}, h("th", { scope: "row" }, k), h("td", { class: "fug-num", ...(typeof v === "string" && v.length > 28 ? { style: "white-space:normal" } : {}) }, v ?? "–")))));
 }
 
 /** A flash drum's size with the defaults of src/sizing/sizing.js (proposal 0015, M1), once per result: rows and notes. */
@@ -2231,13 +2308,18 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ["Recycles", res.loops.length ? res.loops.map(l => `${l.tears.join(", ")}: ${l.iterations} iterations`).join("; ") : "none"],
         // the time of the solve and where it went (proposal 0027, (b))
         sol.timing ? ["Solve time", timingText(sol.timing)] : null,
+        sol.cold ? ["Restarted", `${sol.cold}, from the beginning`] : null,
         ["Heat in", kWText(qin, u, 5)], ["Heat out", kWText(-qout, u, 5)],
         wk ? ["Work (pumps and compressors in, expanders out)", `${wk >= 0 ? "+" : "−"}${kWText(Math.abs(wk), u)}`] : null,
         inner ? ["Heat recovered (energy streams)", kWText(inner, u, 5)] : null,
         res.balance.reaction_kW != null ? ["Heat of the reactions", kWText(res.balance.reaction_kW, u, 5)] : null,
         ["Material balance", Object.values(res.balance.material_kmol_h).every(v => Math.abs(v) < 1e-6) ? "closed" : "check"],
         ["Energy balance", kWText(res.balance.energy_kW, u, 3)],
-      ]), h("div", { class: "fug-foot" }, `Model: ${fs.thermo.model}${fs.thermo.mixing ? " + gE (MHV1)" : ""}${["PR", "SRK"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour} vapour`}${PAIR_MODELS.includes(fs.thermo.model) ? `; parameter sets (Library): ${setsLabel(state)}` : ""}. Model predictions, not measurements; the parameter sources are in Sources.`));
+      ]),
+      // the design specifications: each asked, reached, and its varied value (proposal 0022)
+      ...(res.designSpecs?.length ? [h("div", { class: "fug-eyebrow", "data-fk": "fs-ds-results" }, "Design specifications"),
+        ...res.designSpecs.map(d => h("p", { class: `fa-dof ${d.met === false ? "is-bad" : "is-ok"}` }, h("span", { style: "min-width:0; overflow-wrap:anywhere" }, h("strong", {}, d.id), ` ${targetText(d.target, nameOf)}: `, answerLine(d, u, nameOf))))] : []),
+      h("div", { class: "fug-foot" }, `Model: ${fs.thermo.model}${fs.thermo.mixing ? " + gE (MHV1)" : ""}${["PR", "SRK"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour} vapour`}${PAIR_MODELS.includes(fs.thermo.model) ? `; parameter sets (Library): ${setsLabel(state)}` : ""}. Model predictions, not measurements; the parameter sources are in Sources.`));
     }
   }
   return out;

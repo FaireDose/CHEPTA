@@ -13,8 +13,8 @@ here is new.
 
 | | Address |
 |---|---|
-| **Current layout** (what everybody gets today) | <https://cheptasim.org/> |
-| **New layout** (preview) | <https://cheptasim.org/next.html> |
+| **New layout** (the website's only one since 0.6.4, decision 2026-12-02-02) | <https://cheptasim.org/> |
+| Its old preview address (now sends to the page above) | <https://cheptasim.org/next.html> |
 
 The website is at <https://cheptasim.org/>; the older address `fairedose.github.io/CHEPTA` redirects there.
 

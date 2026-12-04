@@ -57,6 +57,7 @@ function timingSummary(t) {
       s: (l.passes ?? []).reduce((a, q) => a + (q.s ?? 0), 0) })),
     ...(t.designSpecs ? { design_spec_evaluations: (t.designSpecs.evaluations ?? []).length } : {}),
     ...(has(t, "columnRestart") ? { columnRestart: t.columnRestart } : {}),
+    ...(has(t, "coldColumns") ? { coldColumns: t.coldColumns } : {}),
     ...(has(t, "timeLimit_s") ? { timeLimit_s: t.timeLimit_s } : {}),
   };
 }

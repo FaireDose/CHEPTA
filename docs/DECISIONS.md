@@ -10,6 +10,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **The workbench caught up with the engine, for 0.6.4** (docs/decisions/2026-12-02-02-workbench-catch-up.md): a
+  Design specs main view (the flowsheet canvas's own tab), the column's two-liquid options, the time limit, and the new
+  layout as the default of `CHEPTA.app` and of the website (`layout: "classic"` for the earlier one; `next.html` sends
+  to the home page). Restart per column (`solver.coldColumns`); each column's last profile carried from one solve to the
+  next (`column_starts` in, `run.column_starts` out; kept by the workbench in memory, not in the project), dropped by
+  its Restart; the Method page's "Columns start from" switch removed (`columnRestart` stays for files and the API).
+  Decided (the maintainer, 2026-12-02 and 03): no control for the design specifications' solve limits; all of the
+  above. Open: for the next column work, solve small purity or ratio specifications on the logarithm of the impurity
+  (the 1.5e-4 bottoms ratio took 398 s).
 - **The n-butyl acetate plant's missing pairs and heat capacities, for 0.6.4**
   (docs/decisions/2026-12-03-02-butyl-acetate-pairs.md). Acetic acid + 1-butanol, acetic acid + 1,4-butanediol, n-butyl
   acetate + 1,4-butanediol: no open data, the Modified UNIFAC 2.0 estimate stays. Liquid heat capacities beyond the
@@ -30,6 +39,13 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **A release replay through the command line, for 0.6.4** (docs/decisions/2026-12-03-01-release-replay.md): built.
+  `npm run replay` (not in `npm test`) replays seven public requests through `chepta request --summary` and
+  `chepta section --verify` with a time limit each: an analytic recycle, Cavett, an expected refusal, a P-H flash, a
+  column, a section with `--verify`, Lab's closed methanol plant. A recycle case that fails on the accelerated method is
+  run again with direct substitution as the control; the table, `replay.json` (commit, tolerances, extrapolations) and
+  every result are archived; `--compare` lists differences from an earlier replay. To decide: the list of cases, and that
+  a failed replay blocks a release (recommended: keep the list, yes).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed
@@ -696,8 +712,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 - **0022, design specifications in the flowsheet** (accepted 2026-11-13 with its five recommended answers;
   docs/decisions/2026-11-13-02-splitter-flow.md): steps 1-3 built on 2026-11-14 (docs/decisions/2026-11-14-04-design-specs.md;
-  project format 10). Still to do: 4. the workbench form; the variables of a column (reflux, distillate) that CHEPTA-Lab's
-  request 15 names, after the column work now running is merged (agreed 2026-11-14). Tolerance: a default the person
+  project format 10). Step 4, the workbench form, built for 0.6.4 (docs/decisions/2026-12-02-02-workbench-catch-up.md);
+  a column's numbers can be varied (decision 2026-11-26-08). Tolerance: a default the person
   may change (decided 2026-11-14, built); a splitter outlet's `index` from 0 (agreed).
 - **0023, sensitivity tables** (accepted 2026-11-14 with its five recommended answers; CHEPTA-Lab's request 15): to
   build by its steps, and to show the maintainer on worked examples in `examples/` that open in the workbench.
