@@ -10,6 +10,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): the version set to 0.6.4 on `main` by a pull
+  request before the release (the footer said 0.6.2: the 0.6.3 `version-0.6.3` pull request was never opened);
+  `docs/history` exempt from the version script. Tests and the seven-case replay pass. To do: merge, publish `v0.6.4`,
+  approve on npmjs.com; delete the branch `version-0.6.3`.
 - **Water + 1,4-butanediol: Wilson fitted to Seo et al. 2024, for 0.6.4**
   (docs/decisions/2026-12-04-01-water-bdo-wilson.md): built, as the maintainer asked on 2026-12-04 ("if we get better
   answers"). The constant Wilson set follows the four isobars within 3.61 K against 20.9 K for ChemSep's Wilson set, and
