@@ -3313,21 +3313,6 @@
     },
     {
       "components": [
-        "bdo",
-        "water"
-      ],
-      "model": "WILSON",
-      "kind": "phase-split",
-      "message": "Wilson cannot show two liquids, but the NRTL set \"chemsep\" predicts two liquids (273.15-323.15 K) where the pair was measured as one liquid (doi 10.1016/j.fluid.2013.06.041, doi 10.1016/j.jct.2005.06.018, doi 10.1021/acs.jced.6b00526, doi 10.1021/je0340755, ...): the split is probably wrong; choose another set or another model.",
-      "reference": "validation/data/two_liquids/classes.json (proposal 0019): the evidence of the pair, from the NIST TRC ThermoML Archive",
-      "source_ids": [
-        "chemsep-ipd",
-        "nist-thermoml-archive"
-      ],
-      "origin": "two_liquid_labels.py"
-    },
-    {
-      "components": [
         "benzene",
         "methanol"
       ],
@@ -5911,7 +5896,10 @@
       "model": "NRTL",
       "kind": "fit-quality",
       "message": "These NRTL parameters are fitted to open data but follow them less closely than the other fitted sets: AAD 3.92 K, 0.0315 in y (limits 2.5 K, 0.02); written by the maintainer's exception: the maintainer, 2026-12-04 (\"ok to all\", to writing the constant NRTL and UNIQUAC sets of Seo et al. 2024 as the default with a quality warning), and 2026-12-03 on the 1 K end-point rule (\"for this case the differences in pressure for K are very small, let's overrule and accept the multiple pressures so we can have something nice in the database\"); docs/decisions/2026-12-03-02-butyl-acetate-pairs.md (the main limits are 0.5 K, 0.012 in y and 1.5 % in P). Use with care.",
-      "reference": "validation/data/water_bdo_seo2024_101kPa.json, water_bdo_seo2024_80kPa.json, water_bdo_seo2024_60kPa.json, water_bdo_seo2024_40kPa.json (Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41)"
+      "reference": "validation/data/water_bdo_seo2024_101kPa.json, water_bdo_seo2024_80kPa.json, water_bdo_seo2024_60kPa.json, water_bdo_seo2024_40kPa.json (Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41)",
+      "source_ids": [
+        "seo2024-water-bdo"
+      ]
     },
     {
       "components": [
@@ -5921,7 +5909,10 @@
       "model": "UNIQUAC",
       "kind": "fit-quality",
       "message": "These UNIQUAC parameters are fitted to open data but follow them less closely than the other fitted sets: AAD 3.84 K, 0.0287 in y (limits 2.5 K, 0.02); written by the maintainer's exception: the maintainer, 2026-12-04 (\"ok to all\", to writing the constant NRTL and UNIQUAC sets of Seo et al. 2024 as the default with a quality warning), and 2026-12-03 on the 1 K end-point rule (\"for this case the differences in pressure for K are very small, let's overrule and accept the multiple pressures so we can have something nice in the database\"); docs/decisions/2026-12-03-02-butyl-acetate-pairs.md (the main limits are 0.5 K, 0.012 in y and 1.5 % in P). Use with care.",
-      "reference": "validation/data/water_bdo_seo2024_101kPa.json, water_bdo_seo2024_80kPa.json, water_bdo_seo2024_60kPa.json, water_bdo_seo2024_40kPa.json (Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41)"
+      "reference": "validation/data/water_bdo_seo2024_101kPa.json, water_bdo_seo2024_80kPa.json, water_bdo_seo2024_60kPa.json, water_bdo_seo2024_40kPa.json (Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41)",
+      "source_ids": [
+        "seo2024-water-bdo"
+      ]
     }
   ]
 }

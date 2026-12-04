@@ -22,12 +22,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 - **The n-butyl acetate plant's missing pairs and heat capacities, for 0.6.4**
   (docs/decisions/2026-12-03-02-butyl-acetate-pairs.md). Acetic acid + 1-butanol, acetic acid + 1,4-butanediol, n-butyl
   acetate + 1,4-butanediol: no open data, the Modified UNIFAC 2.0 estimate stays. Liquid heat capacities beyond the
-  records: no open measured values. 1,4-Butanediol + water: Seo et al. 2024 (CC BY-NC 3.0) is in
-  `validation/data/water_bdo_seo2024_*.json`, the 1 K rule waived by the maintainer; no NRTL or UNIQUAC set meets section
-  5 (temperature-dependent sets split inside the data; constant sets miss by 3.8-3.9 K, wider limit 2.5 K), so nothing
-  was written and the ChemSep NRTL default stays, though it misses these data by about 42 K. Water + 2,3-butanediol: not
-  fitted (levo form). To decide: write the constant UNIQUAC and NRTL sets as the default with a quality warning, a rule
-  exception (recommended: yes).
+  records: no open measured values. 1,4-Butanediol + water: constant NRTL and UNIQUAC sets fitted to Seo et al. 2024
+  (CC BY-NC 3.0) are the default by the maintainer's exception (2026-12-04): AAD 3.92 K (NRTL) and 3.84 K (UNIQUAC)
+  against the 2.5 K wider limit, with a quality warning and a fit-quality known issue; one liquid at 263-523 K; ChemSep
+  sets kept as alternatives. Water + 2,3-butanediol: not fitted (levo form). Built, waiting for review and merge.
 - **Vapour + two liquids with PR and SRK (and MHV1), proposal 0030, for 0.6.4**
   (docs/decisions/2026-12-02-06-eos-three-phase-flash.md): built. Proposal accepted (the maintainer, 2026-12-03:
   answers 1-5 yes, "liquid 1, liquid 2 and vapour"). The T-P, P-H, P-S and vapour-fraction flashes of an equation of

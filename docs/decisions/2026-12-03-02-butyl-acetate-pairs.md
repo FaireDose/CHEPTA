@@ -157,6 +157,8 @@ alternatives.
   non-default sets; on the same data they miss by 42.5 K (NRTL) and 30.0 K (UNIQUAC).
 - `test/water-bdo.test.js`: the defaults against each isobar (CHEPTA's engine gives the same 3.92 K and 3.84 K as the
   Python reference), the ChemSep sets still selectable and far off, and one liquid with both defaults from 273 to 523 K.
-- The false split: the new defaults predict one liquid everywhere from 263 to 523 K. The ChemSep NRTL set, now an
-  alternative, still predicts two liquids at 273-323 K, and keeps its "predicted-contradicted" label
-  (`two_liquid_labels.py`).
+- The false split: the new defaults predict one liquid everywhere from 263 to 523 K. `two_liquid_labels.py --write`
+  then removed the ChemSep Wilson set's borrowed label and its "phase-split" known issue, which came from the ChemSep
+  NRTL default. The ChemSep NRTL set, now an alternative, still predicts two liquids at 273-323 K, so it keeps its
+  "predicted-contradicted" label and known issue. Then `make_sources.py` named the sets `fitted-seo2024`, and
+  `make_fixtures.py` changed no fixture.

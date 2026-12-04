@@ -18878,6 +18878,7 @@
       "model": "NRTL",
       "i": "water",
       "j": "bdo",
+      "set": "fitted-seo2024",
       "default": true,
       "a_ij": 0.0,
       "a_ji": 0.0,
@@ -18886,6 +18887,9 @@
       "alpha": 0.3,
       "quality_warning": "Outside the limits of the fits (main 0.5 K, 0.012 in y; wider 2.5 K, 0.02): AAD 3.92 K, 0.0315 in y (limits 2.5 K, 0.02). Written by the maintainer's exception: the maintainer, 2026-12-04 (\"ok to all\", to writing the constant NRTL and UNIQUAC sets of Seo et al. 2024 as the default with a quality warning), and 2026-12-03 on the 1 K end-point rule (\"for this case the differences in pressure for K are very small, let's overrule and accept the multiple pressures so we can have something nice in the database\"); docs/decisions/2026-12-03-02-butyl-acetate-pairs.md",
       "source": "Fitted to 40 T-x-y points (the pure-component rows left out) at 101, 80, 60 and 40 kPa from Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41 (2024) 1457, Table 3 (open access, CC BY-NC 3.0, by the Korean Institute of Chemical Engineers' page; validation/data/water_bdo_seo2024_*.json), with constant parameters (temperature-dependent ones predict two liquids inside the data). The 1 K end-point rule is waived by the maintainer: the set's pure boiling points differ from CHEPTA's records by up to 1.40 K (water, 80 kPa) and 2.45 K (1,4-butanediol, 40 kPa). AAD 3.92 K in T, 0.0315 in y (max 9.27 K, 0.1760). Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.015 (fails, >= 0.01).",
+      "source_ids": [
+        "seo2024-water-bdo"
+      ],
       "tier": "fitted"
     },
     {
@@ -18954,6 +18958,7 @@
       "model": "UNIQUAC",
       "i": "water",
       "j": "bdo",
+      "set": "fitted-seo2024",
       "default": true,
       "a_ij": 0.0,
       "a_ji": 0.0,
@@ -18961,6 +18966,9 @@
       "b_ji": -238.99535733409365,
       "quality_warning": "Outside the limits of the fits (main 0.5 K, 0.012 in y; wider 2.5 K, 0.02): AAD 3.84 K, 0.0287 in y (limits 2.5 K, 0.02). Written by the maintainer's exception: the maintainer, 2026-12-04 (\"ok to all\", to writing the constant NRTL and UNIQUAC sets of Seo et al. 2024 as the default with a quality warning), and 2026-12-03 on the 1 K end-point rule (\"for this case the differences in pressure for K are very small, let's overrule and accept the multiple pressures so we can have something nice in the database\"); docs/decisions/2026-12-03-02-butyl-acetate-pairs.md",
       "source": "Fitted to 40 T-x-y points (the pure-component rows left out) at 101, 80, 60 and 40 kPa from Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41 (2024) 1457, Table 3 (open access, CC BY-NC 3.0, by the Korean Institute of Chemical Engineers' page; validation/data/water_bdo_seo2024_*.json), with constant parameters (temperature-dependent ones predict two liquids inside the data). The 1 K end-point rule is waived by the maintainer: the set's pure boiling points differ from CHEPTA's records by up to 1.40 K (water, 80 kPa) and 2.45 K (1,4-butanediol, 40 kPa). AAD 3.84 K in T, 0.0287 in y (max 9.25 K, 0.1674). Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.015 (fails, >= 0.01).",
+      "source_ids": [
+        "seo2024-water-bdo"
+      ],
       "tier": "fitted"
     },
     {
@@ -26512,53 +26520,7 @@
         "chemsep-ipd"
       ],
       "tier": "databank",
-      "data_wanted": "open experimental data to fit (proposal 0004 step 3; the databank set is used until then).",
-      "two_liquids": {
-        "class": "miscible",
-        "evidence": "predicted-contradicted",
-        "splits": [
-          [
-            273.15,
-            0.8167,
-            0.9811
-          ],
-          [
-            283.15,
-            0.8205,
-            0.9758
-          ],
-          [
-            293.15,
-            0.8258,
-            0.969
-          ],
-          [
-            303.15,
-            0.8344,
-            0.9603
-          ],
-          [
-            313.15,
-            0.8466,
-            0.9492
-          ],
-          [
-            323.15,
-            0.8669,
-            0.9265
-          ]
-        ],
-        "sources": [
-          "10.1016/j.fluid.2013.06.041",
-          "10.1016/j.jct.2005.06.018",
-          "10.1021/acs.jced.6b00526",
-          "10.1021/je0340755",
-          "10.1021/je0341918"
-        ],
-        "fitted": false,
-        "wilson": true,
-        "predicted_by": "NRTL set \"chemsep\""
-      }
+      "data_wanted": "open experimental data to fit (proposal 0004 step 3; the databank set is used until then)."
     },
     {
       "model": "WILSON",
