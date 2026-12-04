@@ -139,3 +139,24 @@ of a miscible pair (never written), and the constant sets, which predict one liq
 
 The fitted numbers above are from a scratch run of the repository's scripts, not stored data; nothing in
 `src/data/binaries.json` changed. No rule exception was applied.
+
+## The maintainer's answer (2026-12-04) and what was written
+
+The maintainer, through the coordinator, 2026-12-04: "ok to all", to writing the constant NRTL and UNIQUAC sets of Seo
+et al. 2024 as the default, with a quality warning and a "fit-quality" known issue, the ChemSep sets kept as
+alternatives.
+
+- `fit_parameters.py`: a FITS entry for water + 1,4-butanediol (the four isobars, constant parameters, no Wilson). A
+  hand fit may now carry `exception`, the maintainer's dated and quoted decision. It is still checked for a liquid split
+  in the data range, and against the wider limits. Where it misses them, it is written with a `quality_warning` and a
+  "fit-quality" known issue, both naming the deviations and the exception. `wilson: False` leaves Wilson out of a
+  spec: the exception covers NRTL and UNIQUAC, and the ChemSep Wilson set stays the Wilson default.
+- Written (`fit_parameters.py --only water+bdo --write`): NRTL alpha 0.3, b_ij 496.497 K, b_ji -303.868 K, AAD 3.92 K
+  and 0.0315 in y (max 9.27 K); UNIQUAC b_ij 122.728 K, b_ji -238.995 K, AAD 3.84 K and 0.0287 in y (max 9.25 K); i
+  water, j 1,4-butanediol, a_ij = a_ji = 0. Both default, tier fitted. The ChemSep NRTL and UNIQUAC sets stay as
+  non-default sets; on the same data they miss by 42.5 K (NRTL) and 30.0 K (UNIQUAC).
+- `test/water-bdo.test.js`: the defaults against each isobar (CHEPTA's engine gives the same 3.92 K and 3.84 K as the
+  Python reference), the ChemSep sets still selectable and far off, and one liquid with both defaults from 273 to 523 K.
+- The false split: the new defaults predict one liquid everywhere from 263 to 523 K. The ChemSep NRTL set, now an
+  alternative, still predicts two liquids at 273-323 K, and keeps its "predicted-contradicted" label
+  (`two_liquid_labels.py`).

@@ -415,6 +415,18 @@ FITS = [
          check=["water_ethyl-acetate_lle_xu2017.json"],
          wanted="open finite-concentration VLE data (isobaric T-x-y near 101.3 kPa, isothermal P-x-y, or VLLE); the 1-atm VLE target is a handbook azeotrope. Excess enthalpies (in the ThermoML Archive, Brandt et al., Fluid Phase Equilib. 376 (2014) 48) could also constrain the temperature dependence.",
          describe=f"Fitted to mutual solubilities at 298-333 K (Grande, Marschoff, J. Chem. Eng. Data 50 (2005) 1324; Cehreli, Ozmen, Dramur, Fluid Phase Equilib. 239 (2006) 156), activity coefficients of ethyl acetate at infinite dilution in water at 273-343 K (Fenclova et al., Fluid Phase Equilib. 375 (2014) 347; Atik et al., J. Chem. Eng. Data 49 (2004) 1429), both {MAC}, and the heterogeneous azeotrope at 101.325 kPa, 70.4 degC and 91.9 wt % ethyl acetate (handbook value, Wikipedia 'Azeotrope tables', from Lange's 10th ed. and CRC 44th ed.); files validation/data/water_ethyl-acetate_*.json. No open finite-concentration VLE data was found for this pair."),
+    # Water + 1,4-butanediol (the maintainer, 2026-12-03 and 2026-12-04; docs/decisions/2026-12-03-02-butyl-acetate-pairs.md):
+    # the four isobars of Seo et al. 2024 together, with the 1 K end-point rule of DATA_RULES section 5 waived for this set
+    # (pure end points up to 1.40 K for water and 2.45 K for 1,4-butanediol from the records). Constant parameters: the
+    # temperature-dependent sets predict two liquids at 414-492 K, inside the data of this miscible pair. The constant sets
+    # miss the data by about 3.9 K, outside the wider limits; written by the maintainer's exception, as the default in place
+    # of the ChemSep sets (which miss these data by 29-44 K and, for NRTL, predict two liquids at 273-323 K).
+    # Wilson left out: the exception covers NRTL and UNIQUAC; the ChemSep Wilson set stays the Wilson default
+    dict(pair=("water", "bdo"), data="txy-file", temperature_dependent=False, new_set=True, wilson=False,
+         files=["water_bdo_seo2024_101kPa.json", "water_bdo_seo2024_80kPa.json",
+                "water_bdo_seo2024_60kPa.json", "water_bdo_seo2024_40kPa.json"],
+         exception="the maintainer, 2026-12-04 (\"ok to all\", to writing the constant NRTL and UNIQUAC sets of Seo et al. 2024 as the default with a quality warning), and 2026-12-03 on the 1 K end-point rule (\"for this case the differences in pressure for K are very small, let's overrule and accept the multiple pressures so we can have something nice in the database\"); docs/decisions/2026-12-03-02-butyl-acetate-pairs.md",
+         describe="Fitted to 40 T-x-y points (the pure-component rows left out) at 101, 80, 60 and 40 kPa from Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41 (2024) 1457, Table 3 (open access, CC BY-NC 3.0, by the Korean Institute of Chemical Engineers' page; validation/data/water_bdo_seo2024_*.json), with constant parameters (temperature-dependent ones predict two liquids inside the data). The 1 K end-point rule is waived by the maintainer: the set's pure boiling points differ from CHEPTA's records by up to 1.40 K (water, 80 kPa) and 2.45 K (1,4-butanediol, 40 kPa)."),
 ]
 
 
@@ -632,7 +644,8 @@ def wilson_ok(spec):
 def spec_models(spec):
     """The models fitted for a spec: its "models", else NRTL and UNIQUAC, and Wilson where wilson_ok."""
     base = list(spec.get("models", ["NRTL", "UNIQUAC"]))
-    return base + (["WILSON"] if "WILSON" not in base and wilson_ok(spec) else [])
+    # "wilson": False leaves Wilson out (a hand fit the maintainer accepted for the other models only)
+    return base + (["WILSON"] if "WILSON" not in base and spec.get("wilson", True) and wilson_ok(spec) else [])
 
 
 def make_params(model, i, j, p, alpha=0.3):
@@ -1108,6 +1121,18 @@ def main(write, only=None, models_only=None):
                 params, _ = fit(spec, model)
                 if spec["data"] == "txy-file":
                     check_phase_splits(spec, model, params)
+                if spec.get("exception"):
+                    # a hand fit the maintainer accepted outside the limits of DATA_RULES section 5 (a dated, quoted
+                    # exception): checked against the wider limits like a generated fit, and written with a quality
+                    # warning and a "fit-quality" known issue that name the deviations and the exception
+                    why_hand = gate(spec, model, params, WIDE_GATE)
+                    if why_hand:
+                        params["quality_warning"] = (
+                            "Outside the limits of the fits (main %g K, %g in y; wider %g K, %g): %s. Written by the "
+                            "maintainer's exception: %s" % (GATE["T_K"], GATE["y"], WIDE_GATE["T_K"], WIDE_GATE["y"],
+                                                            why_hand, spec["exception"]))
+                        warned.append((spec, model, why_hand + "; written by the maintainer's exception: " + spec["exception"]))
+                    done.append(tuple(sorted(spec["pair"])))
             else:
                 # NRTL: alpha 0.3, else the other usual values 0.2 and 0.47 (a set that predicts a
                 # spurious liquid split with one alpha may not with another)
@@ -1238,8 +1263,9 @@ def main(write, only=None, models_only=None):
                                 "message": "These %s parameters are fitted to open data but follow them less closely than the "
                                            "other fitted sets: %s (the main limits are %g K, %g in y and %g %% in P). Use with "
                                            "care." % (model, why, GATE["T_K"], GATE["y"], GATE["P_pct"]),
-                                "reference": "validation/data/%s (%s)" % (spec["file"], spec["describe"].split(" from ")[-1].split(" (")[0]
-                                                                          if " from " in spec["describe"] else spec["file"])})
+                                "reference": "validation/data/%s (%s)" % (spec.get("file") or ", ".join(spec["files"]),
+                                                                          spec["describe"].split(" from ", 1 if "files" in spec else -1)[-1].split(" (")[0]
+                                                                          if " from " in spec["describe"] else spec.get("file") or spec["files"][0])})
         KNOWN_FILE.write_text(json.dumps(K, indent=2, ensure_ascii=False) + "\n")
         print(f"updated {KNOWN_FILE}: {len(warned)} fit-quality entries")
 
