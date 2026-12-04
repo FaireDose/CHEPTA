@@ -421,11 +421,14 @@ FITS = [
     # temperature-dependent sets predict two liquids at 414-492 K, inside the data of this miscible pair. The constant sets
     # miss the data by about 3.9 K, outside the wider limits; written by the maintainer's exception, as the default in place
     # of the ChemSep sets (which miss these data by 29-44 K and, for NRTL, predict two liquids at 273-323 K).
-    # Wilson left out: the exception covers NRTL and UNIQUAC; the ChemSep Wilson set stays the Wilson default
-    dict(pair=("water", "bdo"), data="txy-file", temperature_dependent=False, new_set=True, wilson=False,
+    # Wilson (the maintainer, 2026-12-04, second answer): fitted to the same data and written as the default because the
+    # constant set follows them more closely than ChemSep's Wilson set (3.61 K against 20.9 K); the temperature-dependent
+    # Wilson set (2.46 K) is not used: its excess enthalpy at 298-343 K is about 21.5 kJ/mol off the measured values
+    # (Nagamachi and Francesconi 2006, at most -0.92 kJ/mol), an unphysical temperature dependence
+    dict(pair=("water", "bdo"), data="txy-file", temperature_dependent=False, new_set=True,
          files=["water_bdo_seo2024_101kPa.json", "water_bdo_seo2024_80kPa.json",
                 "water_bdo_seo2024_60kPa.json", "water_bdo_seo2024_40kPa.json"],
-         exception="the maintainer, 2026-12-04 (\"ok to all\", to writing the constant NRTL and UNIQUAC sets of Seo et al. 2024 as the default with a quality warning), and 2026-12-03 on the 1 K end-point rule (\"for this case the differences in pressure for K are very small, let's overrule and accept the multiple pressures so we can have something nice in the database\"); docs/decisions/2026-12-03-02-butyl-acetate-pairs.md",
+         exception="the maintainer, 2026-12-04 (\"ok to all\", to writing the constant NRTL and UNIQUAC sets of Seo et al. 2024 as the default with a quality warning; for Wilson, the same day: \"do also the Wilson refitting with the same data if we get better answers\"), and 2026-12-03 on the 1 K end-point rule (\"for this case the differences in pressure for K are very small, let's overrule and accept the multiple pressures so we can have something nice in the database\"); docs/decisions/2026-12-03-02-butyl-acetate-pairs.md",
          describe="Fitted to 40 T-x-y points (the pure-component rows left out) at 101, 80, 60 and 40 kPa from Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41 (2024) 1457, Table 3 (open access, CC BY-NC 3.0, by the Korean Institute of Chemical Engineers' page; validation/data/water_bdo_seo2024_*.json), with constant parameters (temperature-dependent ones predict two liquids inside the data). The 1 K end-point rule is waived by the maintainer: the set's pure boiling points differ from CHEPTA's records by up to 1.40 K (water, 80 kPa) and 2.45 K (1,4-butanediol, 40 kPa)."),
 ]
 

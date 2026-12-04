@@ -71,3 +71,25 @@ test("water + 1,4-butanediol: one liquid from 273 to 523 K with the defaults (me
   const cs = system({ components: ["water", "bdo"], model: "NRTL", sets: { "water+bdo": "chemsep" } });
   assert.ok(!cs.isLiquidStable([0.1, 0.9], 298.15), "the ChemSep NRTL set still splits there, as recorded");
 });
+
+test("water + 1,4-butanediol: Wilson fitted to the same data (the maintainer, 2026-12-04), closer than ChemSep's Wilson", () => {
+  // constant parameters: 3.61 K over the 40 points against 20.9 K for ChemSep's Wilson set (kept as an alternative);
+  // the temperature-dependent Wilson set (2.46 K) was not used, its excess enthalpy being about 21.5 kJ/mol off the
+  // measured values at 298-343 K (docs/decisions/2026-12-04-01-water-bdo-wilson.md)
+  const rec = pairs.filter(p => p.model === "WILSON" && [p.i, p.j].includes("water") && [p.i, p.j].includes("bdo"));
+  const def = rec.filter(r => r.default !== false);
+  assert.equal(def.length, 1);
+  assert.equal(def[0].tier, "fitted");
+  assert.match(def[0].quality_warning, /if we get better answers/);
+  assert.ok(rec.some(r => r.set === "chemsep" && r.default === false), "ChemSep Wilson kept");
+  const s = system({ components: ["water", "bdo"], model: "WILSON" });
+  const cs = system({ components: ["water", "bdo"], model: "WILSON", sets: { "water+bdo": "chemsep" } });
+  let sum = 0, sumCs = 0, n = 0;
+  for (const P of ISOBARS) {
+    const d = deviations(s, isobar(P)), c = deviations(cs, isobar(P));
+    assert.ok(d.aad < 4.7 && d.max < 9.5, `WILSON ${P} kPa: AAD ${d.aad.toFixed(2)} K, max ${d.max.toFixed(2)} K`);
+    assert.ok(d.aad < c.aad, `WILSON ${P} kPa closer than ChemSep's`);
+    sum += d.aad * d.n; sumCs += c.aad * c.n; n += d.n;
+  }
+  assert.ok(sum / n < 3.7 && sumCs / n > 15, `WILSON ${(sum / n).toFixed(2)} K, ChemSep ${(sumCs / n).toFixed(2)} K`);
+});
