@@ -1,0 +1,139 @@
+{
+ "date": "2026-12-04",
+ "task": "Proposal 0032, revision after the maintainer's answer of 2026-12-03 (relayed by the coordinator, verbatim): 'for the cost estimation look into european countries who have potential for cost stuff. then we will look and scan literature with real cases and take some numbers from there. the 2002 and 1998 are not enough, it's insane'. Two parts: (1) European open sources of cost data and a European cost index; (2) a pilot scan of open literature for the costs of REAL items and plants. Continues validation/data/searches/2026-12-03-cost-sources.json.",
+ "rules_applied": [
+  "AGENTS.md rules 1 and 2: only sources free to read legally, opened in this session; the licence or reuse terms recorded.",
+  "Real-case rule proposed for cost (as DATA_RULES.md 'Measured values in articles'): a cost is taken only when it is the cost of a real item or plant (a vendor quote, a built plant's cost, a tender, a purchase, a subsidy application) with its size, year, currency and place; a cost an article computed from a textbook correlation, Aspen's economic analyzer (APEA/ACCE), CAPCOST, H2A or a scaling rule is a model output and is never taken (it may be named as a cross-check); a quoted cost is taken only with its original named; costs that the article escalated with a paywalled index (CEPCI, Richardson) are taken only in their original year and currency."
+ ],
+ "european_sources_opened": [
+  {
+   "id": "dea-process-heat-2026",
+   "citation": "Danish Energy Agency and Energinet, Technology Data for Industrial Process Heat, version 0006 (January 2026; catalogue updated April 2026), and its datasheet (updated 5 January 2026)",
+   "open_copy": "https://ens.dk/en/analyses-and-statistics/technology-data-industrial-process-heat (catalogue https://ens.dk/media/8517/download, datasheet https://ens.dk/media/7758/download)",
+   "access": "Creative Commons Attribution 4.0 International (stated on the catalogue)",
+   "covers": "Unit level, per MW of heat: traditional and high-temperature heat pumps, steam-generating heat pumps, mechanical vapour recompression, electric boilers (steam, hot water), gas/oil, biomass and coal boilers, direct firing; nominal investment in M EUR/MW with the share of equipment and installation, fixed and variable O&M, lifetime, for 2025 to 2050, with lower and upper values.",
+   "cost_year": "2025 EUR (datasheet change log of 2026-01-05: 'Adjusted all prices to be 2025 Euro, instead of 2019'); the guideline text still says 'fixed 2015 prices' in one place and '2025 price level' in another: the datasheet is taken as the record.",
+   "values_read": {
+    "MVR (5 K lift), 20 MW unit, 2025": "0.41 M EUR/MW, 60 % equipment, 40 % installation; range of unit sizes 5-50 MW; references: Viegand Maagoe 2018 and 2019, EPCON 2019, 'EPCON investment cost offer, 2017'",
+    "Boiler, gas and oil, 5 MW steam, 2025": "0.09 M EUR/MW total (boiler, firing equipment, pumps, economiser, water treatment, chimney, installation), 66 % equipment; references include Bosch Industrial and Viessmann 'personal correspondence & product catalogue, 2025'",
+    "Direct firing, natural gas, 2.5 MW, 2025": "0.0176 M EUR/MW; note B: 'based on Miton Megatherms 2.5 MW burner, installed price assessed by Viegand Maagoe. The assessment is an experience based guess as no concrete data was retrieved.'"
+   },
+   "level": "unit/plant level (per MW), not equipment curves",
+   "recent": true,
+   "verdict": "Open and recent. Usable for the heat-supply units CHEPTA models (heater with a fuel, boiler, MVR evaporator, heat pump) as unit-level costs with their range. Each value's own origin differs (vendor offer, correspondence, 'experience based guess'): each record keeps the datasheet's note."
+  },
+  {
+   "id": "pbl-sde-2026",
+   "citation": "S. Lensink, E. Eggink (eds.), Advies basisbedragen SDE++ 2026, PBL publication 5698, 13 February 2026 (with TNO and DNV; market consultation 17 March 2025 onwards)",
+   "open_copy": "https://www.pbl.nl/downloads/pbl-2026-eindadvies-sde-plus-plus-2026-5698pdf",
+   "access": "(c) PBL; 'Delen uit deze publicatie mogen worden overgenomen op voorwaarde van bronvermelding' (parts may be reproduced with attribution)",
+   "covers": "Reference installations of each subsidised category in the Netherlands, with investment costs per kW from SDE++ applications of earlier years and a market consultation: electric boilers, heat pumps, biomass boilers, gasification, geothermal, CCS and CCU, hydrogen, and others; price level of an investment decision in 2027.",
+   "values_read": {
+    "large-scale electric boiler (section 13.2.2, Table 13.4)": "boiler, instrumentation and control, installation 259 EUR/kW; electrical, piping, pumps, civil, engineering, supervision, other 55 EUR/kW; grid connection extension 92 EUR/kW; total 407 EUR/kW; 'vastgesteld op basis van SDE++-aanvragen uit voorgaande jaren' (set from SDE++ applications of earlier years), adjusted to an investment decision in 2027"
+   },
+   "level": "unit/category level (per kW), from real applications, aggregated",
+   "recent": true,
+   "verdict": "Open with attribution, recent, and based on real projects (aggregated, not single cases). Usable as unit-level reference costs for the Netherlands, each with its category's text."
+  },
+  {
+   "id": "midden-dow-2022",
+   "citation": "H. Eerens, D. van Dam, Decarbonisation options for large volume organic chemicals production, DOW Chemical Terneuzen, MIDDEN (PBL publication 4883, TNO 2021 P11711), 15 February 2022",
+   "open_copy": "https://pbl.nl/downloads/pbl-2022-decarbonisation-options-for-large-volume-organic-chemicals-production-dow-terneuzen-4883pdf",
+   "access": "(c) PBL, (c) TNO; free to read",
+   "covers": "One Dutch chemical site: its processes and decarbonisation options with investment costs taken from literature: electric cracking furnaces 3.5-5 M EUR2018/MWth (Table 26), electric boilers 115 (80-250) kEUR/MWth (Table 27), converting a furnace to hydrogen 50-150 kEUR/MWth, capture costs in M EUR2020 per Mt CO2.",
+   "level": "option/plant level, compiled from literature; 'the decarbonisation options and parameters are explicitly not verified by the company' (MIDDEN series)",
+   "recent": true,
+   "verdict": "Open to read; values are second-hand: each is taken only from its cited original, if that is open."
+  },
+  {
+   "id": "ieaghg-2020-07",
+   "citation": "IEAGHG, Update techno-economic benchmarks for fossil fuel-fired power plants with CO2 capture, Technical Report 2020-07, July 2020 (Wood)",
+   "open_copy": "https://publications.ieaghg.org/technicalreports/2020-07%20Update%20techno-economic%20benchmarks%20for%20fossil%20fuel-fired%20power%20plants%20with%20CO2%20capture.pdf",
+   "access": "Copyright IEA Environmental Projects Ltd. 2020, all rights reserved; free to download",
+   "covers": "Power plants with and without capture, Netherlands location, 3Q2018 EUR; total plant cost per process unit split into direct materials, construction, EPC services, other costs and contingency; 'Overall estimate accuracy is in the range of +35%/-15% (AACE Class 4)'.",
+   "level": "plant and process-unit level (contractor estimate)",
+   "recent": "2018 cost basis",
+   "verdict": "Free to read; a contractor's estimate (an engineering estimate, not a real case). Useful as a European plant-level cross-check and for its split of direct materials and construction; not equipment curves."
+  },
+  {
+   "id": "cemcap-d44-2018",
+   "citation": "CEMCAP (Horizon 2020, grant 641185), D4.4 Cost of critical components in CO2 capture processes, 2018",
+   "open_copy": "https://zenodo.org/records/2593219",
+   "access": "CC BY 4.0 (Zenodo)",
+   "covers": "EUR 2014 basis; 'standard' equipment (pumps, heat exchangers, packed columns, vessels, compressors, expanders, blowers, vacuum pump) costed with Aspen Process Economic Analyzer; escalation by CEPCI; membrane 40 EUR2014/m2 'based on cost update and currency conversion of 50 $2010/m2 adopted by Zhai and Rubin'; SNCR total direct cost 0.5-1.0 M EUR2017 (no source on that line).",
+   "verdict": "Open, but its equipment costs are model outputs (APEA) and its membrane cost is a converted assumption from another article: not taken (cross-check only). A typical case: an open EU deliverable whose numbers are not data."
+  },
+  {
+   "id": "element-energy-2014",
+   "citation": "Element Energy et al. for DECC and BIS, Demonstrating CO2 capture in the UK cement, chemicals, iron and steel and oil refining sectors by 2025: A Techno-economic Study, final report for DECC and BIS, dated 30/04/14 on its cover",
+   "open_copy": "https://assets.publishing.service.gov.uk/media/5a7dcd39ed915d2ac884da37/Element_Energy_DECC_BIS_Industrial_CCS_and_CCU_final_report_14052014.pdf",
+   "access": "UK government publication, free (Open Government Licence is the gov.uk default; not stated on the PDF)",
+   "covers": "Abatement costs in GBP per t CO2 by sector (for example 'levelised costs of 22 - 74 GBP/tCO2 abated'); no equipment-level costs found in the text.",
+   "verdict": "Plant/abatement level, 2014: not used for equipment."
+  },
+  {
+   "id": "eurostat-sts-inppd-a",
+   "citation": "Eurostat, Producer prices in industry, domestic market - annual data (sts_inppd_a), EU27_2020, unadjusted, index 2021 = 100, dataset updated 2026-10-08",
+   "open_copy": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_a?geo=EU27_2020&nace_r2=C28&nace_r2=C25&nace_r2=C2511&unit=I21&indic_bt=PRC_PRR_DOM&format=JSON",
+   "access": "Eurostat data, free reuse with acknowledgement (Eurostat copyright and reuse policy)",
+   "values_read": {
+    "C28 Manufacture of machinery and equipment n.e.c.": {"2000": 73.4, "2010": 87.5, "2015": 92.7, "2018": 95.5, "2020": 97.9, "2021": 100.0, "2022": 108.8, "2023": 115.5, "2024": 117.6, "2025": 119.3},
+    "C25 Manufacture of fabricated metal products, except machinery and equipment": {"2000": 70.4, "2010": 86.3, "2015": 88.5, "2018": 92.3, "2020": 93.6, "2021": 100.0, "2022": 114.5, "2023": 117.1, "2024": 116.2, "2025": 117.0},
+    "C2511 Manufacture of metal structures and parts of structures": {"2010": 81.1, "2015": 84.1, "2018": 87.7, "2020": 89.9, "2021": 100.0, "2022": 117.5, "2023": 117.2, "2024": 115.5, "2025": 117.0}
+   },
+   "note": "EU27 series start in 2000 (C28, C25) and 2010 (C2511): none reaches 1998. National series (Germany, France, Netherlands, ...) are in the same dataset by geo code.",
+   "derived": "2018 to 2025 annual averages: C28 x1.249, C25 x1.268. For comparison, BLS WPU114 rose x1.575 from January 2018 to December 2025 (monthly, not annual averages: not the same basis; indicative only). The EU and US machinery indexes moved differently over the same years, which is why the index must match the place of the cost."
+  },
+  {
+   "id": "ecb-exr-usd-eur",
+   "citation": "European Central Bank, euro foreign exchange reference rates, annual average, USD per EUR (series EXR.A.USD.EUR.SP00.A)",
+   "open_copy": "https://data-api.ecb.europa.eu/service/data/EXR/A.USD.EUR.SP00.A?format=csvdata&startPeriod=2015",
+   "access": "ECB statistics, free reuse with source",
+   "values_read": {"2015": 1.1095, "2018": 1.1810, "2020": 1.1422, "2021": 1.1827, "2022": 1.0530, "2023": 1.0813, "2024": 1.0824, "2025": 1.1300}
+  }
+ ],
+ "european_seen_not_opened": [
+  {"what": "JRC, ETRI 2014 Energy Technology Reference Indicator projections for 2010-2050 (EUR 26950; JRC92496), and JRC dataset jrc-etri-10003", "why": "CORE's copy answered 403; the JRC repository was not tried. Power and energy technologies, 2013 cost basis: plant level."},
+  {"what": "UBA TEXTE 161/2023 'CO2-neutrale Prozesswaermeerzeugung' (Fraunhofer ISI, RWTH Aachen)", "why": "the PDF address from the search answered 404; the landing page not tried."},
+  {"what": "Swiss BFE (Wuensch, March 2025), electrification of high-temperature process heat, with technology fact sheets", "url": "https://pubdb.bfe.admin.ch/de/publication/download/12369", "why": "not opened (time)."},
+  {"what": "SINTEF, Strengthening Industrial Heat Pump Innovation (2020 white paper)", "why": "not opened (time)."},
+  {"what": "Energimyndigheten (Sweden), ADEME (France)", "why": "an English web search found no cost tables of theirs; searches in Swedish and French not done."},
+  {"what": "CORDIS deliverables other than CEMCAP's", "why": "not searched systematically: Horizon deliverables are found through Zenodo and project sites; CEMCAP shows the usual pattern (APEA outputs)."},
+  {"what": "PBL SDE++ category cost reports and earlier editions (2014: ECN-E--13-051, opened in the pilot; reference costs 'from market consultation')", "why": "the 2026 edition was opened and supersedes them for current values; earlier editions hold earlier years of the same categories."}
+ ],
+ "pilot_real_cases": {
+  "method": "OpenAlex search (open-access works, 2012-2026) with six queries on vendor quotes, actual investment costs, built plants, tenders; 20 candidates picked by title for possible real-case costs; full texts fetched directly, then with validation/python/open_copy.py --all --fetch (Unpaywall, OpenAlex, CORE). fulltext_search.py was not used: it searches components' property gaps, not cost terms. CORE's API was not queried separately; its download links answered 403 to the script.",
+  "queries": [
+   "\"vendor quote\" equipment cost plant",
+   "\"actual investment cost\" plant built chemical",
+   "\"total investment\" \"was built\" plant cost euro case study biogas upgrading",
+   "\"purchased\" \"vendor quotation\" heat exchanger cost",
+   "real plant capital cost data \"as built\" chemical plant cost database",
+   "\"tender\" price \"heat pump\" industrial installed cost case"
+  ],
+  "candidates": [
+   {"n": 1, "title": "Learning Curve for Seawater Reverse Osmosis Desalination Plants: Capital Cost Trend of the Past, Present, and Future", "doi": "10.1002/2017wr021402", "read": false, "why": "Wiley answered 403; no other copy"},
+   {"n": 2, "title": "Total Capital Investment of plastic recycling plants correlates with energy losses and capacity (De Tommaso et al., ChemSusChem 2024)", "doi": "10.1002/cssc.202301172", "read": true, "copy": "https://publications.polymtl.ca/57279/1/2024_DeTommaso_Total_Capital_Investment_plastic_recycling.pdf (submitted manuscript)", "result": "PARTIAL: a database of 169 chemical recycling plants 'built or planned' with their total capital investment mined from press releases, grants, reports and company documents (Supporting Information); plant level; the article escalates them with CEPCI and the Richardson location factor (both paywalled). Usable only for built plants, in each original's year and currency, once the Supporting Information is checked; planned plants are announcements, not costs."},
+   {"n": 3, "title": "Capital cost estimation of CO2 capture plant using Enhanced Detailed Factor (EDF) method (IJGGC 2021)", "doi": "10.1016/j.ijggc.2021.103394", "read": false, "why": "Elsevier and CORE answered 403; the NTNU handle answered an HTML page"},
+   {"n": 4, "title": "Aeration costs in stirred-tank and bubble column bioreactors (Humbird, Davis, McMillan, Biochem. Eng. J. 2017)", "doi": "10.1016/j.bej.2017.08.006", "read": true, "copy": "https://www.osti.gov/servlets/purl/1392775 (accepted manuscript)", "result": "PASS: Table 1, four vendor/EPC quotes for bare vessels, 2014 $, with size, material and pressure: a 1 MMgal 304SS anaerobic fermentor, 55 ft diameter x 53 ft, atmospheric, $907,000; a 200 m3 304SS STR, 15 ft x 40 ft, -0.5 to 1 psig, $356,000; a 300 m3 316SS STR, 2.7:1 H/D, atmospheric, internal cooling coil, $442,000; a 670 m3 316SS bubble column, 6:1 H/D, vacuum to 45 psig, jacketed, $1,900,000. Place not stated per quote (NREL, US). The ACCE values beside them are model outputs (cross-check)."},
+   {"n": 5, "title": "Biomass Derived Combined Heat and Power from Decentralized Small-Scale Gasification: Updated Cost Considerations (Waste and Biomass Valorization 16 (2025) 4009-4025)", "doi": "10.1007/s12649-025-02948-3", "read": true, "result": "PARTIAL: 'sample commercial quotations collected by the authors indicated an average 2022 cost of approximately 8,200 EUR/kWel' for small gasification CHP (Italy, South Tyrol context); an average without each quote's size; Basso et al. (their ref. 42) surveyed real costs at 6,500 EUR/kWel (the original to be opened)."},
+   {"n": 6, "title": "Cost analysis of hydrogen production by high-temperature solid oxide electrolysis (INL, 2024)", "doi": "10.1016/j.ijhydene.2023.07.084", "read": true, "result": "FAIL: vendor quotes for stack-manufacturing equipment, 'we are not able to provide full quote details or even vendor identity'; costs are a manufacturing-cost model (DFMA)."},
+   {"n": 7, "title": "Hydrogen Production Cost with Alkaline Electrolysis (DOE/NETL, October 2023)", "doi": "10.2172/2203367", "read": true, "result": "FAIL: H2A model and Aspen balance of plant: model outputs."},
+   {"n": 8, "title": "Development of Total Capital Investment Estimation Module for Waste Heat Power Plant (Energies 2019)", "doi": "10.3390/en12081492", "read": false, "why": "MDPI answered 403 to the script"},
+   {"n": 9, "title": "Economic Analysis of Pellet Production in Co-Digestion Biogas Plants (Energies 2018)", "doi": "10.3390/en11051135", "read": false, "why": "MDPI and CORE answered 403"},
+   {"n": 10, "title": "System studies of the use of industrial excess heat (Linkoping dissertation 2015)", "doi": "10.3384/diss.diva-120500", "read": false, "why": "DiVA closed the connection"},
+   {"n": 11, "title": "From Waste to Traffic Fuel -projects Final report (Luke, 2012)", "read": false, "why": "the repository answered an HTML page"},
+   {"n": 12, "title": "Membrane based biogas upgrading processes (RWTH Aachen thesis 2014)", "read": false, "why": "RWTH answered 503"},
+   {"n": 13, "title": "Production and Feasibility of Biogas: Case Company Osuuskauppa KPO (Theseus thesis 2018)", "read": false, "why": "Theseus answered 403"},
+   {"n": 14, "title": "Combined heat and power (CHP) retrofit for supplemental on-site power generation at Engen oil refinery (UKZN thesis 2019)", "read": true, "result": "FAIL: boiler operating data; no cost of a real item found in the text."},
+   {"n": 15, "title": "Cost of Capturing CO2 from Industrial Sources (DOE/NETL-2023/3907, March 2023)", "doi": "10.2172/2007619", "read": true, "result": "FAIL as data: vendor quotes used (for example a five-stage reciprocating CO2 compressor, 17.4 psia suction, 2,200 psia discharge, 1.72 MW) but the quoted prices are not printed; costs scaled and escalated to December 2018 with CEPCI."},
+   {"n": 16, "title": "Cooling system cost and performance models for economic sCO2 plant optimization (2019)", "doi": "10.17185/duepublico/48915", "read": true, "result": "FAIL: 'The cost of each cooler bay is determined from the vendor quote' but the quote is not printed; converted with CEPCI."},
+   {"n": 17, "title": "Conceptual Design of a Manufacturing Process for an Automotive Microchannel Heat Exchanger (Purdue 2018)", "read": false, "why": "answered 403"},
+   {"n": 18, "title": "Final advice base rates SDE+ 2014 (ECN-E--13-051, September 2013)", "read": true, "result": "PARTIAL (category level): reference costs of Dutch renewable categories from a market consultation; superseded for current values by SDE++ 2026 (opened)."},
+   {"n": 19, "title": "A techno-economic assessment of the generation and usage of biogenic gases in Chile (KIT 2013)", "doi": "10.5445/ir/1000038622", "read": false, "why": "KIT closed the connection"},
+   {"n": 20, "title": "Recent Development in Physical, Chemical, Biological and Hybrid Biogas Upgradation Techniques (Sustainability 2022)", "doi": "10.3390/su15010476", "read": false, "why": "MDPI answered 403"}
+  ],
+  "yield": "20 candidates; 9 read (11 refused to the script: Wiley, Elsevier, MDPI, DiVA, KIT, Theseus, RWTH, Purdue, CORE downloads); of the 9: 1 pass (4 real vendor quotes with full specifications), 3 partial (a plant database to check in its Supporting Information; an average of quotes without sizes; Dutch category costs from applications), 5 fail (model outputs, or quotes used but not printed). About 4 usable equipment points per 20 candidates; at that rate tens of points per equipment family need hundreds of candidates and a person to download the refused copies.",
+  "lesson": "Real quotes are mostly used and not printed (NETL, sCO2 cooling, INL). The productive kinds are: NREL/national-lab reports that compare quotes with estimates; agency programmes that cost real applications (SDE++); plant databases built from public announcements; theses of company cases (not reached by script here)."
+ }
+}

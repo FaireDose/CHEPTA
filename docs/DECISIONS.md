@@ -37,6 +37,19 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   run again with direct substitution as the control; the table, `replay.json` (commit, tolerances, extrapolations) and
   every result are archived; `--compare` lists differences from an earlier replay. To decide: the list of cases, and that
   a failed replay blocks a release (recommended: keep the list, yes).
+- **Cost estimation from free information, proposal 0032, for 0.7** (docs/decisions/2026-12-03-04-cost-estimation-proposal.md):
+  **accepted 2026-12-04**, except decision 2. Decisions 1 and 3-10 were accepted as recommended:
+  - the real-case rule;
+  - DEA and SDE++ unit costs for energy units;
+  - Loh 2002 as a labelled fallback only;
+  - indexes by the place of the cost (Eurostat, BLS, ECB);
+  - no factors adopted from paywalled sources and no default prices;
+  - plant-level sources as cross-checks only;
+  - steps 1-6 for v0.7, with the real-case collection as background work.
+
+  Decision 2 (a fixed curve rule) is deferred: points are collected as records and shown as points. Open: how to use
+  them (curves, pooling, outliers by material), for the maintainer to judge once the data are in. Next: step 1
+  (indexes and exchange rates).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed
