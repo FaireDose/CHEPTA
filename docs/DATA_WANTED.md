@@ -6886,7 +6886,7 @@ chloroform); liquid-liquid data for them is welcome too.
 - Phenol + Methylcyclohexane (NRTL, UNIQUAC)
 - Aniline + p-Cymene (NRTL, WILSON)
 
-## Fitted, but the fit still lacks data (142)
+## Fitted, but the fit still lacks data (141)
 
 - Ethyl acetate + Water: open experimental data to fit (proposal 0004 step 3; the databank set is used until then).
 - Ethanol + Acetic acid: consistent open vapour-liquid data at 1 atm (the 1-atm set fails the point test, and it disagrees with the static P-x data at 298-323 K).
@@ -7018,7 +7018,6 @@ chloroform); liquid-liquid data for them is welcome too.
 - Acetone + Benzene: open experimental data to fit (proposal 0004 step 3; the databank set is used until then).
 - Acetone + Water: open experimental data to fit (proposal 0004 step 3; the databank set is used until then).
 - Aniline + Toluene: open experimental data to fit (proposal 0004 step 3; the databank set is used until then).
-- 1,4-Butanediol + Water: open experimental data to fit (proposal 0004 step 3; the databank set is used until then).
 - Benzene + Biphenyl: open experimental data to fit (proposal 0004 step 3; the databank set is used until then).
 - Benzene + Chloroform: open experimental data to fit (proposal 0004 step 3; the databank set is used until then).
 - Benzene + Sulfolane: open experimental data to fit (proposal 0004 step 3; the databank set is used until then).

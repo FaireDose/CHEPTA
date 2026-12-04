@@ -10,6 +10,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Water + 1,4-butanediol: Wilson fitted to Seo et al. 2024, for 0.6.4**
+  (docs/decisions/2026-12-04-01-water-bdo-wilson.md): built, as the maintainer asked on 2026-12-04 ("if we get better
+  answers"). The constant Wilson set follows the four isobars within 3.61 K against 20.9 K for ChemSep's Wilson set, and
+  is the default with a quality warning; ChemSep's is kept as an alternative. The temperature-dependent set (2.46 K) was
+  not used: its excess enthalpy is about 21.5 kJ/mol off the measured values. Waiting for review and merge.
 - **The workbench caught up with the engine, for 0.6.4** (docs/decisions/2026-12-02-02-workbench-catch-up.md): a
   Design specs main view (the flowsheet canvas's own tab), the column's two-liquid options, the time limit, and the new
   layout as the default of `CHEPTA.app` and of the website (`layout: "classic"` for the earlier one; `next.html` sends
