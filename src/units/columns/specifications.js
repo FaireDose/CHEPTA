@@ -387,6 +387,13 @@ function searchSpecified(opts, solve, th) {
   ].filter(Boolean).slice(0, need - base.length);
   const fixedDraws = sum(draws.filter(d => !d.free).map(d => Number(d.rate) || 0)), Dmax = F - fixedDraws;
   const ln = Math.log;
+  // the largest rate a side draw found by the search can have: the feed less the side draws of given rate and the
+  // product flows given (a distillate or a bottoms flow), the bottoms or distillate left to a trace (CHEPTA-Lab R3,
+  // decision 2026-12-09-03: the MEG column's glycol side draw is 97 % of its feed; the search stopped at 98 % of the
+  // feed as Newton's limit and 80 % as its scan's, whatever the other products took)
+  const givenFlow = k => { const s = base.find(q => q.kind === k); return s ? Math.max(Number(s.value) || 0, 0) : 0; };
+  const drawMax = Math.max(Dmax - givenFlow("distillate_rate") - givenFlow("bottoms_rate"), 1e-9 * F);
+  const DRAW_HIGH = [0.9, 0.95, 0.98, 0.99, 0.995, 0.999];
   const vars = [
     ...candidates.map(name => (name === "distillate_rate"
       ? { name, unit: "mol/s", lo: -LOGIT_MAX, hi: LOGIT_MAX, to: p => Dmax / (1 + Math.exp(-p)), from: v => logit(v / Dmax), grid: [0.01, 0.03, 0.06, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.94, 0.97, 0.99].map(f => f * Dmax),
@@ -394,8 +401,10 @@ function searchSpecified(opts, solve, th) {
           limit: [logit(1e-6) - 1e-9, logit(0.999999) + 1e-9] } }
       : { name, unit: "", lo: ln(RATIO_RANGE[0]), hi: ln(RATIO_RANGE[1]), to: Math.exp, from: ln, grid: [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 4, 8, 15, 30, 60, 120, 250],
         edge: { low: [0.01, 0.005, 0.002, 1.01e-3], high: [500, 990] } })),
-    ...freeDraws.map(k => ({ name: "draw_rate", draw: k + 1, unit: "mol/s", lo: ln(1e-6), hi: ln(0.98), to: p => F * Math.exp(p), from: v => ln(v / F),
-      grid: [0.001, 0.003, 0.01, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8].map(f => f * F) })),
+    ...freeDraws.map(k => ({ name: "draw_rate", draw: k + 1, unit: "mol/s", lo: ln(1e-6), hi: ln(0.999 * drawMax / F), to: p => F * Math.exp(p), from: v => ln(v / F),
+      grid: [0.001, 0.003, 0.01, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8].map(f => f * F).filter(v => v < 0.999 * drawMax),
+      // beyond the grid, toward the largest rate (as for the distillate, EA-19): to 99.9 % of it
+      max: drawMax, edgeSecant: true, edge: { high: DRAW_HIGH.map(f => f * drawMax) } })),
   ];
   const m = vars.length;   // = design.length
   const varName = v => (v.name === "draw_rate" ? `the rate of side draw ${v.draw}` : v.name === "distillate_rate" ? "the distillate flow" : v.name === "reflux_ratio" ? "the reflux ratio" : "the boil-up ratio");
@@ -647,23 +656,48 @@ function searchSpecified(opts, solve, th) {
     if (!brackets.length && pts.length >= 2 && v.edge && !early) {
       const k = pts.reduce((a, q, e) => (Math.abs(q.g[0]) < Math.abs(pts[a].g[0]) ? e : a), 0);
       const side = k === 0 ? "low" : k === pts.length - 1 ? "high" : null;
-      let last = pts[k], complete = true;
-      for (const x of side ? v.edge[side] : []) {
-        const p = v.from(x);
-        // the edge may go beyond the range Newton's method takes (a distillate of 1e-4 to 0.9999 of the feed), to
-        // the variable's own `limit` where it has one
-        if (p < (v.edge.limit?.[0] ?? v.lo) || p > (v.edge.limit?.[1] ?? v.hi) || (side === "low" ? p >= last.p[0] : p <= last.p[0])) continue;
+      let last = pts[k], prev = pts[side === "low" ? k + 1 : k - 1], complete = true;
+      const beyond = (p, q) => (side === "low" ? p < q.p[0] : p > q.p[0]);
+      // where the specification falls steeply near the end of the range, the next edge point may lie past the columns
+      // that can be solved (CHEPTA-Lab R3, decision 2026-12-09-03: the glycol in the bottoms falls with the side draw
+      // as the material balance says, about one mole for one, until the bottoms hold only the heavy glycols; past that
+      // the column cannot be solved). The value asked is first tried where the line through the last two columns (the
+      // value reached against the variable) meets it, if that lies before the next edge point
+      const secant = () => {
+        if (!v.edgeSecant || !prev || prev.a[0] === last.a[0]) return null;
+        const x = last.values[0] + (design[0].value - last.a[0]) * (last.values[0] - prev.values[0]) / (last.a[0] - prev.a[0]);
+        return Number.isFinite(x) && x > 0 ? v.from(x) : null;
+      };
+      const step = p => {
         // from the last column solved, else from the bubble-point start: a column with a trace of distillate is
         // often easier from nothing than from a neighbour (EA-19)
         const t = reach(p, last) ?? keep(point([p], true));
-        if (!t) { complete = false; break; }
+        if (!t) return null;
         if (!pts.includes(t)) pts.push(t);
-        const crossed = t.g[0] * last.g[0] <= 0;
+        const crossed = t.g[0] * last.g[0] <= 0 || met(t);
         if (crossed) brackets.push(side === "low" ? [t, last] : [last, t]);
-        last = t;
-        if (crossed) break;
+        prev = last; last = t;
+        return { crossed };
+      };
+      for (const x of side ? v.edge[side] ?? [] : []) {
+        const p = v.from(x);
+        // the edge may go beyond the range Newton's method takes (a distillate of 1e-4 to 0.9999 of the feed), to
+        // the variable's own `limit` where it has one
+        if (p < (v.edge.limit?.[0] ?? v.lo) || p > (v.edge.limit?.[1] ?? v.hi) || !beyond(p, last)) continue;
+        let hit = false;
+        for (let e = 0; e < 4 && !hit; e++) {
+          const ps = secant();
+          if (ps == null || !beyond(ps, last) || !beyond(p, { p: [ps] })) break;
+          const s = step(ps);
+          if (!s) break;
+          hit = s.crossed;
+        }
+        if (hit) break;
+        const s = step(p);
+        if (!s) { complete = false; break; }
+        if (s.crossed) break;
       }
-      edgeScan = side ? { side, complete } : null;
+      edgeScan = side && v.edge[side] ? { side, complete } : null;
       pts.sort((a, b) => a.p[0] - b.p[0]);
     }
     if (!brackets.length && pts.length >= 3 && !early) {
@@ -743,6 +777,28 @@ function searchSpecified(opts, solve, th) {
     if (firstError?.code && firstError.code !== "NO_CONVERGENCE") throw firstError;
     throw fail("NO_CONVERGENCE", `Column: no column could be solved to start the search for the specifications (${design.map(d => `${d.label} = ${d.value}`).join("; ")}). Tried: ${tried.join("; ")}. The stage solver said: ${firstError?.message ?? "nothing"}`, { tried });
   }
+  // one side draw's rate, Newton's method stopped: a secant step on the rate itself, through the two closest columns
+  // (the value reached against the rate), at most four columns, before the scan (CHEPTA-Lab R3, decision 2026-12-09-03:
+  // Newton's steps toward the MEG column's draw were cut short twice by columns past the rate where the bottoms hold
+  // only the heavy glycols, and the scan then solved columns down to 0.1 % of the feed, 35 s of the 65 s; the glycol in
+  // the bottoms falls with the draw nearly one mole for one, as the material balance says)
+  if (!done && m === 1 && vars[0].edgeSecant) {
+    const t0 = Date.now();
+    let [a, b] = [...seen.values()].filter(Boolean).sort((u, w) => u.norm - w.norm), k = 0;
+    for (; a && b && k < 4 && !done; k++) {
+      if (a.a[0] === b.a[0]) break;
+      const x = a.values[0] + (design[0].value - a.a[0]) * (a.values[0] - b.values[0]) / (a.a[0] - b.a[0]);
+      if (!(x > 0)) break;
+      const p = clamp([vars[0].from(x)]);
+      if (p[0] === a.p[0] || p[0] === b.p[0]) break;
+      warm = a.r;
+      const t = keep(point(p));
+      if (!t) { k += 1; break; }
+      if (met(t)) done = t;
+      [a, b] = [t, a];
+    }
+    if (k) tried.push(`a secant step on ${varName(vars[0])} through the two closest columns (${k} column${k > 1 ? "s" : ""}, ${Date.now() - t0} ms${done ? ": met" : ""})`);
+  }
   let scanned = null;
   if (!done && m === 1) {
     // first the grid outward from the closest column, up to the first change of sign, and the bracketing search there
@@ -802,7 +858,16 @@ function searchSpecified(opts, solve, th) {
           // more than asked even at the end of the range, which in a plant usually means a feed nearly free of what
           // the specification limits
           const end = edgeScan && edgeScan.side === (lo === pts[0] ? "low" : lo === pts.at(-1) ? "high" : null);
-          const edgeText = end ? (edgeScan.complete ? `, the end of the range the search takes` : ` (the columns beyond it could not be solved)`) : "";
+          if (end && !edgeScan.complete) {
+            // the search stopped at columns it could not solve before the end of the variable's range: the value asked
+            // may lie beyond them, so this is not shown to be exceeded (CHEPTA-Lab R3, decision 2026-12-09-03: "the
+            // columns beyond it could not be solved: the specification is exceeded, not out of reach" contradicted
+            // itself; the answer was a larger side draw)
+            const endText = v.max ? `the largest rate the side draw can take, ${fmt(v.max)} ${v.unit} (the feed less the other products given)` : "the end of its range";
+            return fail("NO_CONVERGENCE", `Column: ${d.label} = ${fmt6(d.value)}${fixedText} was not reached in the range searched: over ${varName(v)} from ${fmt(pts[0].values[0])} to ${fmt(pts.at(-1).values[0])}${v.unit ? ` ${v.unit}` : ""} (${pts.length} columns solved) it stays between ${fmtReach(lo.a[0])} (at ${fmt(lo.values[0])}) and ${fmtReach(hi.a[0])} (at ${fmt(hi.values[0])}). Every column solved is ${what} than asked, the least at ${varText(v, lo.values[0])}, and the columns beyond it, toward ${endText}, could not be solved: the value asked lies outside the searched range, so this is not a statement that the specification is exceeded at every feasible ${v.name === "draw_rate" ? "rate" : "value"}. Tried: ${tried.join("; ")}. The stage solver said: ${lastError?.message?.slice(0, 400) ?? "nothing"} What may help: give ${varName(v).replace(/^the /, "")} a little beyond ${fmt(lo.values[0])}${v.unit ? ` ${v.unit}` : ""} as a specification first and use that column's result as a start, more iterations (max_iterations), or a specification nearer the range above.`,
+              { ...details, range: { variable: v.name, lowest: { value: lo.a[0], at: lo.values[0] }, highest: { value: hi.a[0], at: hi.values[0] } }, searched_to: lo.values[0], ...(v.max ? { largest_rate: v.max } : {}) });
+          }
+          const edgeText = end ? (v.max ? `, 99.9 % of the largest rate the side draw can take (${fmt(v.max)} ${v.unit}, the feed less the other products given)` : `, the end of the range the search takes`) : "";
           // a product cannot be made less pure than the feed by a column that sends the other components to the
           // other product: say so when the feed itself is already purer than asked
           let feedText = "";
@@ -810,7 +875,7 @@ function searchSpecified(opts, solve, th) {
             const z = d.basis === "mass" ? feed[d.i] * MW[d.i] / sum(feed.map((f, k) => f * MW[k])) : feed[d.i] / F;
             if (z >= d.value) feedText = ` The column's feed itself is ${fmtReach(z)} ${names[d.i]} (${d.basis ?? "mole"} fraction), already purer than asked: a column that sends the other components ${d.product === "bottoms" ? "up" : "down"} cannot make its ${d.product} less pure than that.`;
           }
-          why = `Every column solved is ${what} than asked; the least at ${varText(v, lo.values[0])}${edgeText}: the specification is exceeded, not out of reach.${feedText}`;
+          why = `Every column solved is ${what} than asked; the least at ${varText(v, lo.values[0])}${edgeText}: the specification is exceeded${end && v.max ? " at every feasible rate" : ""}, not out of reach.${feedText}`;
           cure = feedText ? `a purity above the feed's (within the range above), or a flow specification (distillate or bottoms flow) in place of this one; in a flowsheet, a feed this pure is the state of the loop, so check what feeds the column`
             : base.length
             ? `${d.kind === "purity" ? "a purer specification (above the range), " : "a specification within the range above, "}${base.map(q => q.kind).includes("reflux_ratio") ? "a smaller reflux_ratio, " : ""}fewer stages, or a flow specification (distillate or bottoms flow) in place of this one; in a flowsheet, check the column's feed: one nearly free of the other components makes any purity near 1 met by a trace of distillate`

@@ -1,0 +1,3 @@
+{"capability":"solve_flowsheet","input":{"flowsheet":{"components":["ethylene-oxide","triethylene-glycol"],"thermo":{"model":"WILSON"},
+"blocks":[{"id":"EO","type":"feed","spec":{"flow_kmol_h":{"ethylene-oxide":1160},"P_kPa":3534,"VF":0}},{"id":"P","type":"product"}],
+"streams":[{"id":"s","from":"EO.out","to":"P.in"}]}}}
