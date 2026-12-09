@@ -16,6 +16,11 @@ with AI assistants.
    changing data; `docs/METHOD_SELECTION.md` for a model choice, tests or numerical changes;
    `docs/UI_GUIDE.md` for workbench views. Combine them when a task overlaps, and read the
    next one when the task grows into another kind.
+   For development work in a clone, take the skill for the kind of task too:
+   `ai/skills/fitting-model-parameters` (a fit, a refit, a rejection, a missing measurement),
+   `ai/skills/building-a-process-simulator` (a failing or suspect simulator result) and
+   `ai/skills/developing-process-options` (an unclear target or competing explanations); online at
+   https://github.com/FaireDose/CHEPTA/tree/main/ai/skills.
 2. Follow them exactly. In short: open sources only, tried in the order AGENTS.md gives
    (standards, CoolProp, NIST WebBook, ChemSep and the open libraries, taken as they are,
    then the ThermoML Archive and open articles only for what those do not have, free books;

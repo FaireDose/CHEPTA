@@ -41,7 +41,8 @@ jobs:
           # a new chepta.js for every commit: the page asks for chepta.js?v=<commit>, so no cached older copy is used
           sed -i "s/chepta\.js?v=dev/chepta.js?v=${GITHUB_SHA}/" _site/index.html
           grep -q "chepta.js?v=${GITHUB_SHA}" _site/index.html
-          (cd ai/skills && zip -qr ../../_site/skill.zip chepta && zip -qr ../../_site/contributor-skill.zip chepta-contributor)
+          (cd ai/skills && zip -qr ../../_site/skill.zip chepta && zip -qr ../../_site/contributor-skill.zip chepta-contributor \
+            && for n in fitting-model-parameters building-a-process-simulator developing-process-options; do zip -qr "../../_site/$n.zip" "$n"; done)
           cp dist/chepta.js _site/chepta.js
           cp ai/instructions/use-chepta.md _site/use.md
           cp AGENTS.md _site/agents.md

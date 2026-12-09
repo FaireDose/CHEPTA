@@ -15,6 +15,22 @@ by hand; the script is named at the top of each.
 | [../proposals/README.md](../proposals/README.md) | Design proposals and their status |
 | [../AGENTS.md](../AGENTS.md), [../CONTRIBUTING.md](../CONTRIBUTING.md) | Rules for contributors and their AI assistants; how to start |
 
+The map of how these pages fit together, and which page answers which question: the root
+[README, "Start here"](../README.md#start-here-how-the-projects-documents-fit-together). This page is the maintained
+directory: the directory is for finding things, the decision record is the authority, and a skill or guide holds the
+instruction.
+
+## Skills for agents, by task
+
+Each skill points to the passage of the guide its task needs; the guide and the dated decisions stay the authority.
+
+| Task | Skill | Its guides and evidence |
+|---|---|---|
+| Properties or data: a fit, a refit, a rejection, or the exact missing measurement | [fitting-model-parameters](../ai/skills/fitting-model-parameters/SKILL.md) | [DATA_RULES.md](DATA_RULES.md), [METHOD_SELECTION.md](METHOD_SELECTION.md); `validation/data/`, `validation/python/` |
+| Solver, model or interface: a failing or suspect result, reduced to its smallest failing operation | [building-a-process-simulator](../ai/skills/building-a-process-simulator/SKILL.md) | [METHOD_SELECTION.md](METHOD_SELECTION.md), [UI_GUIDE.md](UI_GUIDE.md) for browser behaviour; `test/`, the release replay in [HANDOVER.md](HANDOVER.md) |
+| An unclear target, or several mechanisms that could explain a result (shared with CHEPTA-Lab) | [developing-process-options](../ai/skills/developing-process-options/SKILL.md) | [decisions/](decisions/), [proposals/](../proposals/README.md) |
+| Contributing from a chat (data packages, proposals) | [chepta-contributor](../ai/skills/chepta-contributor/SKILL.md) | [../AGENTS.md](../AGENTS.md), [../ai/README.md](../ai/README.md) |
+
 ## Models, by topic
 
 | Page | Covers |
