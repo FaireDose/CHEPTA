@@ -19,7 +19,11 @@
  * (vapour = liquid). The solver then scans the unknown for a sign change of f, with the
  * incipient phase converged by successive substitution at each fixed value, and finishes
  * with Brent's method. If neither finds a non-trivial solution it throws ("no two-phase
- * solution found": the state is at or above the mixture's critical region).
+ * solution found"), and says why only where the search showed it: a bubble temperature whose
+ * liquid has sum K x > 1 at every temperature scanned (light gases dissolved in a solvent: the
+ * bubble pressure has a minimum above P, found by golden-section search and given in the message
+ * and in details.min_bubble_P_kPa; decision 2026-12-09-09), or states where only the trivial
+ * solution was found (at or above the mixture's critical region).
  *
  * Liquid stability: at the solution, the liquid (the given one at a bubble point, the
  * incipient one at a dew point) is checked with Michelsen's tangent-plane test
@@ -133,7 +137,7 @@ function solve(sys, z, given, kind, opts = {}) {
     let u = u0, w = wilsonW(u0);
     for (let it = 1; it <= MAX_IT; it++) {
       const r = resid(u, w);
-      if (!Number.isFinite(r.f)) { note = "non-finite residual"; break; }
+      if (!Number.isFinite(r.f)) { note = `non-finite residual at ${varP ? `${Math.exp(u).toPrecision(4)} kPa` : `${u.toFixed(1)} K`}`; break; }
       if (r.trivial) { note = "converged to the trivial solution"; break; }
       const dw = Math.max(...r.wNew.map((v, i) => Math.abs(v - w[i])));
       if (Math.abs(r.f) < 1e-11 && dw < 1e-10) return result(u, r, it, "Newton");
@@ -157,14 +161,15 @@ function solve(sys, z, given, kind, opts = {}) {
   // 2. Fallback (near the critical region): scan u for a sign change of f, where f is
   //    evaluated with the incipient phase converged by successive substitution at fixed u;
   //    then Brent's method on u.
-  let warm = null, evals = 0;
+  let warm = null, evals = 0, trivialSeen = 0;
   function inner(u) {
     let w = warm || wilsonW(u);
     for (let k = 0; k < 2000; k++) {
       evals++;
       let r;
       try { r = resid(u, w); } catch (e) { return null; }
-      if (!Number.isFinite(r.f) || r.trivial) return null;
+      if (r.trivial) { trivialSeen++; return null; }
+      if (!Number.isFinite(r.f)) return null;
       const dw = Math.max(...r.wNew.map((v, i) => Math.abs(v - w[i])));
       w = r.wNew;
       if (dw < 1e-12) { warm = w; return r; }
@@ -229,8 +234,51 @@ function solve(sys, z, given, kind, opts = {}) {
       }
     }
   }
+  // A liquid whose bubble pressure is above P at every temperature (CHEPTA-Lab T3-1, decision 2026-12-09-09): every
+  // temperature of the scan has a converged incipient vapour with sum K x > 1, so the liquid releases vapour at P
+  // whatever its temperature, and has no bubble temperature there. Dissolved light gases do this: their K-values grow
+  // as the temperature falls, while the solvent's grow as it rises, so the bubble pressure has a minimum. Said with
+  // that minimum, found here by golden-section search on the bubble pressure, and not called critical.
+  if (bubble && !varP) {
+    const ok = grid.filter(g => g.r), nu = grid.map(g => (g.r ? g.r.f : Infinity));
+    const k = nu.indexOf(Math.min(...nu));
+    // the least sum K x at an interior point of the scan, with its neighbours converged too: a minimum, not an edge
+    if (ok.length && ok.every(g => g.r.f > 0) && k > 0 && k < N && grid[k - 1].r && grid[k + 1].r) {
+      const details = { reason: "bubble_pressure_above_P", P_kPa: given, searched_K: [lo, hi] };
+      const bp = T => { try { return solve(sys, z, T, "bubbleP", { stability: false }).P; } catch { return NaN; } };
+      let a = grid[Math.max(0, k - 2)].u, b = grid[Math.min(N, k + 2)].u;
+      const gr = (Math.sqrt(5) - 1) / 2;
+      let c = b - gr * (b - a), d = a + gr * (b - a), fc = bp(c), fd = bp(d);
+      for (let it = 0; it < 40 && Number.isFinite(fc) && Number.isFinite(fd) && b - a > 1e-3; it++) {
+        if (fc < fd) { b = d; d = c; fd = fc; c = b - gr * (b - a); fc = bp(c); }
+        else { a = c; c = d; fc = fd; d = a + gr * (b - a); fd = bp(d); }
+      }
+      const Tm = (a + b) / 2, Pm = bp(Tm);
+      const light = comps.map((c2, i) => ({ c: c2, x: z[i] })).filter(({ c: c2, x }) => x > 0 && c2.Tc_K < (Number.isFinite(Pm) ? Tm : grid[k].u));
+      const parts = light.map(({ c: c2, x }) => `${c2.name} (x = ${x.toPrecision(3)}, Tc = ${c2.Tc_K} K)`);
+      const named = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts.join("");
+      let minimum;
+      if (Number.isFinite(Pm) && Pm > given) {
+        details.min_bubble_P_kPa = Pm; details.at_T_K = Tm;
+        minimum = `its ${sys.model} bubble pressure has a minimum of ${Pm.toPrecision(5)} kPa near ${Tm.toFixed(1)} K, above ${+given.toFixed(4)} kPa`;
+      } else {
+        minimum = `the sum of K x stays above 1 at every temperature searched (its least value, ${Math.exp(nu[k]).toPrecision(5)}, near ${grid[k].u.toFixed(1)} K)`;
+      }
+      const span = ok.length === grid.length ? `at every temperature between ${searched}`
+        : `at every temperature searched where vapour and liquid differ (${ok.length} of ${grid.length} states between ${searched}; at the others only the trivial solution, vapour = liquid, was found)`;
+      const err = fail("NO_CONVERGENCE", `${what}: this liquid has no bubble temperature at ${+given.toFixed(4)} kPa: it releases vapour ${span}, and ${minimum}.` +
+        (named ? (light.length > 1
+          ? ` The dissolved light components ${named} keep it there: as the temperature falls their K-values rise, as it rises the solvent's do.`
+          : ` The dissolved light component ${named} keeps it there: as the temperature falls its K-value rises, as it rises the solvent's do.`) : "") +
+        ` At this pressure the liquid cannot be saturated (vapour fraction 0); give a higher pressure${details.min_bubble_P_kPa ? ` (above ${details.min_bubble_P_kPa.toPrecision(5)} kPa)` : ""}, less of the dissolved gas, or the temperature instead of the vapour fraction (a flash at T and P). The result depends on ${sys.model} and its k_ij (the system's pairs).${gasHint}`, details);
+      throw err;
+    }
+  }
+  const critical = trivialSeen > 0
+    ? ` At some of the states searched only the trivial solution (vapour = liquid) was found, as happens at or above the mixture's critical region.`
+    : "";
   throw fail("NO_CONVERGENCE", `${what}: no two-phase solution found (${note || "no convergence"} from Wilson's K-values, and no sign change found between ` +
-    `${searched}).${gasHint || " The state is probably at or above the mixture's critical region, where only the trivial solution (vapour = liquid) exists."}`);
+    `${searched}).${gasHint || critical}`);
 }
 
 function normalize(v) {

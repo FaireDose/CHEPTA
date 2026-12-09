@@ -1,0 +1,472 @@
+{
+ "about": "validation/python/reference_bubble_light_gases.py (decision 2026-12-09-09): bubble temperatures at 250 kPa and least bubble pressures of toluene liquids with dissolved H2 and CH4, SRK and PR with CHEPTA's k_ij (0 where it has no pair: hydrogen + benzene).",
+ "thermo_version": "0.6.1",
+ "kij": {
+  "SRK": {
+   "ids": [
+    "hydrogen",
+    "methane",
+    "benzene",
+    "toluene"
+   ],
+   "k": [
+    [
+     0.0,
+     -0.0459,
+     0.0,
+     0.39
+    ],
+    [
+     -0.0459,
+     0.0,
+     0.08,
+     0.0978
+    ],
+    [
+     0.0,
+     0.08,
+     0.0,
+     0.003
+    ],
+    [
+     0.39,
+     0.0978,
+     0.003,
+     0.0
+    ]
+   ]
+  },
+  "PR": {
+   "ids": [
+    "hydrogen",
+    "methane",
+    "benzene",
+    "toluene"
+   ],
+   "k": [
+    [
+     0.0,
+     -0.0044,
+     0.0,
+     0.3989
+    ],
+    [
+     -0.0044,
+     0.0,
+     0.0807,
+     0.097
+    ],
+    [
+     0.0,
+     0.0807,
+     0.0,
+     -0.0003
+    ],
+    [
+     0.3989,
+     0.097,
+     -0.0003,
+     0.0
+    ]
+   ]
+  }
+ },
+ "cases": [
+  {
+   "model": "SRK",
+   "name": "request",
+   "flows_kmol_h": {
+    "hydrogen": 0.03,
+    "methane": 0.559,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "fails",
+   "P_kPa": 250.0,
+   "z": [
+    0.0002120306172211267,
+    0.0039508371675536615,
+    0.9958371322152252
+   ],
+   "bubble_T_roots_K": [],
+   "bubble_T_K": null,
+   "min_ln_sum_Kx_150_600K": 0.009483569359783435,
+   "min_bubble_P_kPa": 252.40033002589098,
+   "min_bubble_P_at_K": 278.9501275329985,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "error": "UnboundLocalError: cannot access local variable 'const_phase' where it is not associated with a value"
+   }
+  },
+  {
+   "model": "SRK",
+   "name": "H2 0.03 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.03,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "ok",
+   "P_kPa": 250.0,
+   "z": [
+    0.00021287163840204355,
+    0.999787128361598
+   ],
+   "bubble_T_roots_K": [
+    196.0655611619301,
+    413.4071258243469
+   ],
+   "bubble_T_K": 413.4071258243469,
+   "min_ln_sum_Kx_150_600K": -1.2545053191274922,
+   "min_bubble_P_kPa": 70.90992192311676,
+   "min_bubble_P_at_K": 321.5057080079117,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "T_K": 413.4071258246176
+   }
+  },
+  {
+   "model": "SRK",
+   "name": "CH4 0.559 + toluene",
+   "flows_kmol_h": {
+    "methane": 0.559,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "ok",
+   "P_kPa": 250.0,
+   "z": [
+    0.003951675043652224,
+    0.9960483249563478
+   ],
+   "bubble_T_roots_K": [
+    360.6977858556136
+   ],
+   "bubble_T_K": 360.6977858556136,
+   "min_ln_sum_Kx_150_600K": -2.072653492078809,
+   "min_bubble_P_kPa": 61.06514140759769,
+   "min_bubble_P_at_K": 180.00000708251685,
+   "min_at_bound": true,
+   "thermo_flash_VF0": {
+    "T_K": 360.6977858567773
+   }
+  },
+  {
+   "model": "SRK",
+   "name": "H2 0.03 + benzene 1 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.03,
+    "benzene": 1,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "ok",
+   "P_kPa": 250.0,
+   "z": [
+    0.0002113718030014796,
+    0.007045726766715986,
+    0.9927429014302825
+   ],
+   "bubble_T_roots_K": [
+    195.4530054684016,
+    413.09838364571874
+   ],
+   "bubble_T_K": 413.09838364571874,
+   "min_ln_sum_Kx_150_600K": -1.2593640552275789,
+   "min_bubble_P_kPa": 70.56398092756199,
+   "min_bubble_P_at_K": 321.039752347911,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "T_K": 413.0983836459773
+   }
+  },
+  {
+   "model": "SRK",
+   "name": "H2 0.003 + CH4 0.559 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.003,
+    "methane": 0.559,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "ok",
+   "P_kPa": 250.0,
+   "z": [
+    2.1207108622810364e-05,
+    0.003951591240050331,
+    0.9960272016513267
+   ],
+   "bubble_T_roots_K": [
+    358.0950184099785
+   ],
+   "bubble_T_K": 358.0950184099785,
+   "min_ln_sum_Kx_150_600K": -0.9985847974919152,
+   "min_bubble_P_kPa": 94.56047153230416,
+   "min_bubble_P_at_K": 180.00000708251685,
+   "min_at_bound": true,
+   "thermo_flash_VF0": {
+    "T_K": 358.09501841033745
+   }
+  },
+  {
+   "model": "SRK",
+   "name": "H2 0.3 + CH4 0.559 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.3,
+    "methane": 0.559,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "fails",
+   "P_kPa": 250.0,
+   "z": [
+    0.0021162677501957543,
+    0.003943312241198089,
+    0.993940420008606
+   ],
+   "bubble_T_roots_K": [],
+   "bubble_T_K": null,
+   "min_ln_sum_Kx_150_600K": 0.9842341282146606,
+   "min_bubble_P_kPa": 678.3023945817698,
+   "min_bubble_P_at_K": 380.62324830702266,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "T_K": 418.6225091673091
+   }
+  },
+  {
+   "model": "SRK",
+   "name": "H2 0.03 + CH4 0.559 + benzene 1 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.03,
+    "methane": 0.559,
+    "benzene": 1,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "fails",
+   "P_kPa": 250.0,
+   "z": [
+    0.00021054256819824687,
+    0.0039231098540940005,
+    0.007018085606608229,
+    0.9888482619710995
+   ],
+   "bubble_T_roots_K": [],
+   "bubble_T_K": null,
+   "min_ln_sum_Kx_150_600K": 0.002029419004821698,
+   "min_bubble_P_kPa": 250.51109855831115,
+   "min_bubble_P_at_K": 278.3822350823029,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "error": "UnboundLocalError: cannot access local variable 'const_phase' where it is not associated with a value"
+   }
+  },
+  {
+   "model": "PR",
+   "name": "request",
+   "flows_kmol_h": {
+    "hydrogen": 0.03,
+    "methane": 0.559,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "fails",
+   "P_kPa": 250.0,
+   "z": [
+    0.0002120306172211267,
+    0.0039508371675536615,
+    0.9958371322152252
+   ],
+   "bubble_T_roots_K": [
+    227.98753848978004,
+    314.789496810208
+   ],
+   "bubble_T_K": 314.789496810208,
+   "min_ln_sum_Kx_150_600K": -0.04188219255187709,
+   "min_bubble_P_kPa": 239.66567316507977,
+   "min_bubble_P_at_K": 265.4699767341537,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "T_K": 314.789496810474
+   }
+  },
+  {
+   "model": "PR",
+   "name": "H2 0.03 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.03,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "ok",
+   "P_kPa": 250.0,
+   "z": [
+    0.00021287163840204355,
+    0.999787128361598
+   ],
+   "bubble_T_roots_K": [
+    189.4076983118292,
+    413.2631982808022
+   ],
+   "bubble_T_K": 413.2631982808022,
+   "min_ln_sum_Kx_150_600K": -1.2449825493463822,
+   "min_bubble_P_kPa": 71.58912102515764,
+   "min_bubble_P_at_K": 319.37952206747497,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "T_K": 413.2631982811835
+   }
+  },
+  {
+   "model": "PR",
+   "name": "CH4 0.559 + toluene",
+   "flows_kmol_h": {
+    "methane": 0.559,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "ok",
+   "P_kPa": 250.0,
+   "z": [
+    0.003951675043652224,
+    0.9960483249563478
+   ],
+   "bubble_T_roots_K": [
+    362.8665241873095
+   ],
+   "bubble_T_K": 362.8665241873095,
+   "min_ln_sum_Kx_150_600K": -2.1847469986326002,
+   "min_bubble_P_kPa": 54.88059738801109,
+   "min_bubble_P_at_K": 180.00000708251685,
+   "min_at_bound": true,
+   "thermo_flash_VF0": {
+    "T_K": 362.8665241899466
+   }
+  },
+  {
+   "model": "PR",
+   "name": "H2 0.03 + benzene 1 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.03,
+    "benzene": 1,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "ok",
+   "P_kPa": 250.0,
+   "z": [
+    0.0002113718030014796,
+    0.007045726766715986,
+    0.9927429014302825
+   ],
+   "bubble_T_roots_K": [
+    188.70522293003026,
+    412.9785583591185
+   ],
+   "bubble_T_K": 412.9785583591185,
+   "min_ln_sum_Kx_150_600K": -1.2509154538655856,
+   "min_bubble_P_kPa": 71.16492058483149,
+   "min_bubble_P_at_K": 318.8964854543134,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "T_K": 412.97855835948235
+   }
+  },
+  {
+   "model": "PR",
+   "name": "H2 0.003 + CH4 0.559 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.003,
+    "methane": 0.559,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "ok",
+   "P_kPa": 250.0,
+   "z": [
+    2.1207108622810364e-05,
+    0.003951591240050331,
+    0.9960272016513267
+   ],
+   "bubble_T_roots_K": [
+    360.4736864384509
+   ],
+   "bubble_T_K": 360.4736864384509,
+   "min_ln_sum_Kx_150_600K": -1.1327537323123376,
+   "min_bubble_P_kPa": 84.19636209415651,
+   "min_bubble_P_at_K": 180.00000708251685,
+   "min_at_bound": true,
+   "thermo_flash_VF0": {
+    "T_K": 360.47368643953683
+   }
+  },
+  {
+   "model": "PR",
+   "name": "H2 0.3 + CH4 0.559 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.3,
+    "methane": 0.559,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "fails",
+   "P_kPa": 250.0,
+   "z": [
+    0.0021162677501957543,
+    0.003943312241198089,
+    0.993940420008606
+   ],
+   "bubble_T_roots_K": [],
+   "bubble_T_K": null,
+   "min_ln_sum_Kx_150_600K": 0.9985918560346131,
+   "min_bubble_P_kPa": 688.1723082210449,
+   "min_bubble_P_at_K": 378.71096554903556,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "error": "UnboundLocalError: cannot access local variable 'const_phase' where it is not associated with a value"
+   }
+  },
+  {
+   "model": "PR",
+   "name": "H2 0.03 + CH4 0.559 + benzene 1 + toluene",
+   "flows_kmol_h": {
+    "hydrogen": 0.03,
+    "methane": 0.559,
+    "benzene": 1,
+    "toluene": 140.9
+   },
+   "lab_0_6_4": "fails",
+   "P_kPa": 250.0,
+   "z": [
+    0.00021054256819824687,
+    0.0039231098540940005,
+    0.007018085606608229,
+    0.9888482619710995
+   ],
+   "bubble_T_roots_K": [
+    224.83049946913962,
+    318.3279276315641
+   ],
+   "bubble_T_K": 318.3279276315641,
+   "min_ln_sum_Kx_150_600K": -0.04988151283396903,
+   "min_bubble_P_kPa": 237.74248454253345,
+   "min_bubble_P_at_K": 264.90613756490035,
+   "min_at_bound": false,
+   "thermo_flash_VF0": {
+    "T_K": 318.3279276316724
+   }
+  }
+ ],
+ "cubic_spot_check": [
+  {
+   "model": "SRK",
+   "T_K": 278.9501275329985,
+   "P_kPa": 252.40033002589098,
+   "max_abs_diff_lnphi_liquid": 1.3750492300346195e-08
+  },
+  {
+   "model": "PR",
+   "T_K": 265.4699767341537,
+   "P_kPa": 239.66567316507977,
+   "max_abs_diff_lnphi_liquid": 2.1848196141149856e-08
+  }
+ ],
+ "toluene_250kPa": {
+  "record_T_K": 418.9362329303605,
+  "record": "DIPPR 101 vapourPressure of src/data/components.json",
+  "record_range_K": [
+   250,
+   540
+  ],
+  "SRK_T_K": 418.9000352489616,
+  "PR_T_K": 419.10364339787344
+ }
+}
