@@ -21,6 +21,9 @@ Use it when:
 
 Do not use it for:
 
+- **A routine fit.** Use [fitting-model-parameters](../fitting-model-parameters/SKILL.md).
+- **A clearly diagnosed defect with one plausible cause.** Reduce it and fix it with
+  [building-a-process-simulator](../building-a-process-simulator/SKILL.md).
 - **A routine fit.** Use the `fitting-model-parameters` skill (`ai/skills/fitting-model-parameters/`).
 - **A clearly diagnosed defect with one plausible cause.** Reduce it and fix it with the `building-a-process-simulator`
   skill (`ai/skills/building-a-process-simulator/`).

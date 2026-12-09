@@ -21,8 +21,8 @@ Not this skill:
 
 | The question is really | Go to |
 |---|---|
-| The parameters are right, but a flash, a column or an interface gives a wrong or no answer | ai/skills/building-a-process-simulator/SKILL.md |
-| The same case has been tuned again and again with nothing new learned, or several causes could explain the result | ai/skills/developing-process-options/SKILL.md |
+| The parameters are right, but a flash, a column or an interface gives a wrong or no answer | [building-a-process-simulator](../building-a-process-simulator/SKILL.md) |
+| The same case has been tuned again and again with nothing new learned, or several causes could explain the result | [developing-process-options](../developing-process-options/SKILL.md) |
 | Measured sets of a **pure-component** property disagree with a record or with each other | [refit-or-not.md](../chepta-contributor/cards/refit-or-not.md) |
 | A property is missing and the question is what still works without it | [missing-property.md](../chepta-contributor/cards/missing-property.md) |
 

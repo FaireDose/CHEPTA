@@ -18,6 +18,8 @@ Numbers below are quoted from the linked records; never use a number from memory
   jumped after an update.
 - A CHEPTA-Lab plant fails and the failure must become a small request that CHEPTA can reproduce.
 
+Not for: whether a parameter set is good enough ([fitting-model-parameters](../fitting-model-parameters/SKILL.md)); choosing between several
+plausible explanations or process options ([developing-process-options](../developing-process-options/SKILL.md)).
 Not for: whether a parameter set is good enough (fitting-model-parameters); choosing between several plausible
 explanations or process options (developing-process-options).
 
@@ -174,6 +176,7 @@ records.
 ## What the engine already does (0.6.3-0.6.4)
 
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
+"The state of an item"). Source: section 5 of [decision 2026-12-09-01](../../../docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md).
 "The state of an item"). Source: section 5 of decision 2026-12-09-01 (scope of 0.7 and Lab's requests; PR #294).
 
 | Lesson | Rule or test on `main` | Merged | Released | Lab-observed (0.6.4) |
