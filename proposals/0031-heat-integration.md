@@ -4,7 +4,7 @@
 - **Author(s):** CHEPTA maintainers (drafted with an AI assistant, worker session of 2026-12-03)
 - **Discussion:** this pull request
 - **Roadmap item:** not on the roadmap yet. Proposed as **A6c** (unit operations, after proposal 0013) and as input
-  to **E1/E3** of the cost track (exchanger area, utilities); release 0.7 (the maintainer, 2026-12-03). It answers gap 7
+  to **E1/E3** of the cost track (exchanger area, utilities); release 0.7 (the maintainer, 2026-12-03), moved to 0.8 (the maintainer, 2026-12-08; decision 2026-12-09-01). It answers gap 7
   of the outside design review (`reports/advanced-design-review/REVIEW.md` on the coordinator's branch): "(a) plant hot
   and cold utility targets by the heat cascade (pinch analysis) over all heaters and coolers; (b) tube-side film
   coefficient (Gnielinski) and pressure drop (Colebrook)".
