@@ -174,9 +174,10 @@ sources, assumptions) that anyone can re-run and check.
 | **G5** | Benchmarks: published open case studies with known answers (for example textbook processes and open techno-economic reports), used to measure how well agents do before anyone trusts them. Starts with G1 and G2 on small reviewed cases (the ethanol reactor, the benzene + toluene column), checking valid tool calls, numerical reproduction, missing information, unsupported capabilities and the reading of warnings; route-comparison benchmarks are added once G4 exists. Development and regression cases are kept apart from held-out evaluation cases, with related papers and process variants in the same group (Astra 6 review, 2026-11-04) | G1, G2 | **In CHEPTA-Lab** (2026-11-04; section "CHEPTA and CHEPTA-Lab"): **Open** |
 | **G6** | Design-study view: routes, flowsheets, costs and sources in one page an engineer can review, change and sign off | G4, A11, E6 | **Open** |
 
-## The next gate: 0.6.3, then Lab's 4 complete plants, then 0.7.0
+## The next gate: Lab's 4 complete plants and the skills, then 0.7.0
 
-The current plan (the maintainer, 2026-11-13, 2026-11-20 and 2026-11-27). The dated sections below are kept as
+The current plan (the maintainer, 2026-11-13, 2026-11-20, 2026-11-27, 2026-12-08 and 2026-12-09;
+[decision 2026-12-09-01](docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md)). The dated sections below are kept as
 history; where they differ, this section holds. The working rules for agent sessions: [docs/HANDOVER.md](docs/HANDOVER.md).
 
 1. **0.6.3**, the release before CHEPTA-Lab's next phase. It holds Lab's requests of 2026-11-20 (the maintainer,
@@ -196,21 +197,28 @@ history; where they differ, this section holds. The working rules for agent sess
 3. **Later, a faster target** (the maintainer, 2026-11-27: "we should aim later for even faster solutions"): open; the
    number is to be set (DECISIONS.md, open items).
 4. **Lab's phase: its 4 complete plants**, each simulated from its paper and compared stream by stream (the
-   maintainer, 2026-11-13). The plants and their status: Lab's case table,
-   [CANDIDATE_PROCESSES.md](https://github.com/FaireDose/CHEPTA-Lab/blob/main/docs/CANDIDATE_PROCESSES.md).
-5. **0.7.0**, only after the 4 plants pass.
-6. **After Lab's 4 plants: skills and manual** (the maintainer, 2026-11-27: "the learnings things we do after
-   CHEPTA-lab 4 plants check ok, but mark it somewhere"):
-   - a `fitting-model-parameters` skill in `ai/skills`;
-   - a `building-a-process-simulator` skill;
+   maintainer, 2026-11-13), and **one comparable fifth case** (the maintainer, 2026-12-08), whose selection and
+   expected results stay private to Lab. The plants' dispositions: Lab's case table,
+   [CANDIDATE_PROCESSES.md](https://github.com/FaireDose/CHEPTA-Lab/blob/main/docs/CANDIDATE_PROCESSES.md), and Lab's
+   turn handoffs.
+5. **Skills before 0.7** (the maintainer, 2026-12-08): `fitting-model-parameters`, `building-a-process-simulator` and
+   the shared `developing-process-options`, in `ai/skills/`, reached from the ordinary worker route (AGENTS.md,
+   CLAUDE.md, the HANDOVER brief template) and from a navigation map on the README; used on the remaining cases and the
+   fifth case. With them, the engine requests Lab's cases need (Turn 1: R1, R2, R3).
+6. **0.7.0** after Lab's four dispositions, the fifth case and the skills; the maintainer decides. The criterion stays
+   four complete plants: a plant left partial counts only by a clear release decision of the maintainer.
+7. **Separate items, each decided on its own** (from the old list "after Lab's 4 plants"):
    - a public user manual (first run, flowsheet, warnings and failed solves, own data, save and share), checked in
-     the browser;
-   - a browser test of the workbench on a large plant (time, cancel, retry);
-   - a property-value cache, measured for hit rate and memory first;
-   - Lab's side, in Lab's phase: property-method, slow-flowsheet and review entries in Lab's skills, its
-     knowledge-rule corrections and its reading queue;
-   - two more guidance cards: "find the exact missing measurement" and "explain what an update changes in engineering
-     units".
+     the browser: after the skills; in 0.7 only if 0.7 is to be the public release;
+   - a browser test of the workbench on a large plant (time, cancel, retry), together with the fix of the 60 s browser
+     limit (Lab's W1);
+   - a property-value cache, after 0.7, measured for hit rate and memory first;
+   - the two guidance cards "find the exact missing measurement" and "explain what an update changes in engineering
+     units": folded into the fitting and simulator skills, not separate cards;
+   - Lab's side (its skills, knowledge rules, reading queue): Lab's phase;
+   - a faster solve target: set only when a plant or a user names a time that matters.
+8. **0.7 → 0.8:** new heat-exchanger development, heat integration (proposal 0031), equipment sizing and cost, and
+   process costing (proposal 0032, PR 291). Their accepted decisions stand; only the release moves.
 
 ## The program after M4 (v0.7 onward)
 
@@ -223,7 +231,8 @@ agent sessions" of 2026-11-04), so no single track holds the others back.
 
 | Phase | Release | What | Done when |
 |---|---|---|---|
-| **P5 Cost, bounded** | v0.7 | E2 purchased and installed cost of every sized unit, E3 utilities, E4 capital, operating cost and cost of production, E6 the cost view | every unit sized in E1 has a cost or a stated "no open data"; a flowsheet shows its cost of production with the accuracy range |
+| **P4b Plants verified, skills** | v0.7 | Lab's four plant dispositions and one comparable fifth case; the three skills; the engine requests those cases need (the maintainer, 2026-12-08) | the maintainer's 0.7 decision on Lab's results (ROADMAP "The next gate") |
+| **P5 Cost, bounded** | v0.8 | E2 purchased and installed cost of every sized unit, E3 utilities, E4 capital, operating cost and cost of production, E6 the cost view | every unit sized in E1 has a cost or a stated "no open data"; a flowsheet shows its cost of production with the accuracy range |
 | **P6 Agentic design with CHEPTA-Lab** | v0.8 | G1 frozen as a versioned tool contract; G6 the design-study view; E5 CO2 and safety indicators; Lab's capability requests (below) | one reviewed reaction-separation case of CHEPTA-Lab runs through the supported interface in a released CHEPTA, meets the product and operating constraints declared before the run (purity, impurities, recovery, limits), closes its material and energy balances, keeps its warnings and sources, and can be reproduced from its saved inputs; any substituted unit, opened recycle or relaxed target is recorded. Costs are shown with their coverage and missing items; a missing cost does not hold back the engineering demonstration |
 | **P7 Advanced thermodynamics** | v0.9 | the methods track M2 to M6 (M2 PR/SRK + gE (MHV1), built, PSRK and MHV2 parameters not available; CPA, PC-SAFT, electrolytes, ionic liquids) | each method has its proposal, open parameters, My data for the rest, and tests against an independent implementation |
 | **P8 Stability and bridges** | v0.10 and later | A12 frozen interfaces and deprecation rules; A2 data packs; A3 the tier on every result; A9 speed and size budgets; B3 ThermoML import; B5 notebooks and spreadsheets; B6 other simulators; C2 to C6 | the public interface is frozen and documented; old project files open; then the maintainer decides on an official release |
@@ -274,6 +283,11 @@ the cases, the training examples and the evaluations (the maintainer, 2026-11-04
    reported with who reviewed its cases. No Claude session that writes CHEPTA code sees the held-out cases; development
    and regression cases may be shared. A review by another model is recorded with the model's name and date, and
    counts as a second opinion, never as the person's check of numbers (AGENTS.md rule 4).
+
+8. **The coordinators talk directly** (the maintainer, 2026-12-09): the CHEPTA and CHEPTA-Lab coordinators exchange
+   public technical questions, saved evidence and routine handoffs without the maintainer carrying them; each owns
+   its own repository's changes and workers; the fifth case's selection and expected results stay private to Lab
+   ([docs/HANDOVER.md](docs/HANDOVER.md), rule 3).
 
 **Next, in this order** (the Astra 6 review, accepted by the maintainer, 2026-11-04): agree the study record and the
 release Lab pins; run the ethanol and benzene + toluene cases through the same supported interface, keeping actual
@@ -388,18 +402,28 @@ Needs A13 and D8.
 - [x] The Wilson activity model (M1; [proposal 0016](proposals/0016-wilson.md), with fits to ThermoML data)
 - [x] Reactive systems in flowsheets, with heat of reaction in the energy balance (proposal 0010, steps 3-8)
 
-### v0.7 – Cost engineering
+### v0.7 – Four plants verified, and skills
 
-Needs E1–E4, E6. Released only after CHEPTA-Lab's 4 complete plants (section "The next gate").
+Released only after CHEPTA-Lab's four plant dispositions, one comparable fifth case and the skills (section "The next
+gate"; the maintainer, 2026-12-08). Cost engineering moved to v0.8.
 
-- [ ] Equipment sizing and cost for the units of v0.4 to v0.6
-- [ ] Operating cost and cost of production of a flowsheet; cost view
 - [x] A cubic equation of state with an activity model in its mixing rule (M2): PR/SRK + gE (MHV1), built and in the
       interface (#216); PSRK and MHV2 not available (their parameters are not open)
+- [ ] The skills `fitting-model-parameters`, `building-a-process-simulator`, `developing-process-options`, and the
+      README navigation map
+- [ ] Lab's Turn 1 engine requests: R2 (dilute ethylene oxide above its critical temperature; proposal 0033), R3 and R1
+      (column searches) ([decision 2026-12-09-01](docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md))
+- [ ] Lab's four plant dispositions and the fifth case (Lab)
 
-### v0.8 – Agentic process design
+### v0.8 – Cost engineering, heat integration and agentic process design
 
-Needs G1–G4, E5.
+Needs E1–E4, E6, G1–G4, E5.
+
+- [ ] Heat integration: plant utility targets and tube-side rating ([proposal 0031](proposals/0031-heat-integration.md),
+      accepted 2026-12-03; the proposal merged in PR 290), and new heat-exchanger development
+- [ ] Equipment sizing and cost for the units of v0.4 to v0.6
+- [ ] Operating cost and cost of production of a flowsheet; cost view (proposal 0032, PR 291, accepted 2026-12-04
+      except its decision 2, deferred)
 
 - [ ] An assistant turns a short literature list into two or three flowsheets and compares them
 - [ ] First benchmark case studies (G5)
