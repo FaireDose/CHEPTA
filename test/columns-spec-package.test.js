@@ -119,7 +119,7 @@ test("the Column block: the new keys in a flowsheet, the energy balance closed w
 test("project files: a column with a key of proposal 0029 is written in format 12, read back, and refused by format 11 naming format 12", async () => {
   const { projectOf, readProject, stateFromProject, PROJECT_FORMAT } = await import("../src/ui/project.js");
   const { initialState } = await import("../src/ui/app-logic.js");
-  assert.equal(PROJECT_FORMAT, 13);   // 13 since the feed given by P and H or S (release 0.6.4); this project has no such feed and stays in format 12 below
+  assert.equal(PROJECT_FORMAT, 14);   // 13 since the feed given by P and H or S (release 0.6.4), 14 since the shortcut's pressure drop (decision 2026-12-09-11); this project has neither and stays in format 12 below
   const fs = { components: ["benzene", "toluene"], thermo: { model: "PR" },
     blocks: [{ id: "F", type: "feed", spec: { flow_kmol_h: { benzene: 21.15, toluene: 21.15 }, T_K: 368, P_kPa: 111.4575 } },
       { id: "C", type: "column", spec: { mode: "rigorous", stages: 10, feed_stage: 5, reflux_ratio: 3, distillate_kmol_h: 20.88, pumparounds: [{ from_stage: 6, to_stage: 3, flow_kmol_h: 28.8, duty_kW: -80 }] } },
