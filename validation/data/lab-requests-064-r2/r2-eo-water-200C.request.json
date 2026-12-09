@@ -1,0 +1,3 @@
+{"capability":"solve_flowsheet","input":{"flowsheet":{"components":["water","ethylene-oxide"],"thermo":{"model":"WILSON"},
+"blocks":[{"id":"F","type":"feed","spec":{"flow_kmol_h":{"water":90,"ethylene-oxide":10},"T_K":473.15,"P_kPa":3480}},{"id":"P","type":"product"}],
+"streams":[{"id":"s","from":"F.out","to":"P.in"}]}}}

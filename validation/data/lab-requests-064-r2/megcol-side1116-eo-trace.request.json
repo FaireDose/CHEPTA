@@ -1,0 +1,103 @@
+{
+ "capability": "solve_flowsheet",
+ "input": {
+  "flowsheet": {
+   "components": [
+    "water",
+    "ethylene-oxide",
+    "ethylene-glycol",
+    "diethylene-glycol",
+    "triethylene-glycol"
+   ],
+   "thermo": {
+    "model": "WILSON"
+   },
+   "blocks": [
+    {
+     "id": "FD",
+     "type": "feed",
+     "spec": {
+      "flow_kmol_h": {
+       "water": 2.6059,
+       "ethylene-oxide": 1.2904e-11,
+       "ethylene-glycol": 1110.56,
+       "diethylene-glycol": 11.109,
+       "triethylene-glycol": 8.7285
+      },
+      "T_K": 422.4288,
+      "P_kPa": 20.0
+     }
+    },
+    {
+     "id": "VLV104",
+     "type": "valve",
+     "spec": {
+      "P_kPa": 13.0
+     }
+    },
+    {
+     "id": "MEGCOL",
+     "type": "column",
+     "spec": {
+      "mode": "rigorous",
+      "stages": 28,
+      "feed_stage": 14,
+      "P_kPa": 13.0,
+      "condenser": "total",
+      "distillate_kmol_h": 5.0,
+      "condenser_duty_kW": 21513.56,
+      "side_draws": [
+       {
+        "stage": 4,
+        "phase": "liquid",
+        "flow_kmol_h": 1116.0
+       }
+      ]
+     }
+    },
+    {
+     "id": "TOP",
+     "type": "product"
+    },
+    {
+     "id": "HEAVY",
+     "type": "product"
+    },
+    {
+     "id": "MEG",
+     "type": "product"
+    }
+   ],
+   "streams": [
+    {
+     "id": "feed",
+     "from": "FD.out",
+     "to": "VLV104.in"
+    },
+    {
+     "id": "fv",
+     "from": "VLV104.out",
+     "to": "MEGCOL.in"
+    },
+    {
+     "id": "top",
+     "from": "MEGCOL.distillate",
+     "to": "TOP.in"
+    },
+    {
+     "id": "heavy",
+     "from": "MEGCOL.bottoms",
+     "to": "HEAVY.in"
+    },
+    {
+     "id": "meg",
+     "from": "MEGCOL.side",
+     "to": "MEG.in"
+    }
+   ]
+  }
+ },
+ "limits": {
+  "time_ms": 400000
+ }
+}

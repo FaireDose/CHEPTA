@@ -1,0 +1,98 @@
+{
+ "about": "Independent reference for a dilute component above its critical temperature in an activity-model liquid (proposal 0033): validation/python/reference_supercritical_dilute.py.",
+ "r2": {
+  "z": [
+   0.9,
+   0.1
+  ],
+  "T_K": 473.15,
+  "P_kPa": 3480.0,
+  "VF": 0.10398453869450425,
+  "x": [
+   0.9547569897113303,
+   0.04524301028866968
+  ],
+  "y": [
+   0.42816918734389714,
+   0.5718308126561029
+  ],
+  "h_liquid_J_mol": -28858.52060811677,
+  "h_vapour_J_mol": 8592.228795550127,
+  "h_J_mol": -24964.22170761299,
+  "psat_kPa": [
+   1554.59344088078,
+   7756.142245775857
+  ],
+  "gamma_inf_EO": 6.717044820884577,
+  "implied_henry_EO_kPa": 52098.355102032794
+ },
+ "liquid": [
+  {
+   "x": [
+    0.99,
+    0.01
+   ],
+   "T_K": 460.0,
+   "P_kPa": 3480.0,
+   "h_J_mol": -31296.236526570352
+  },
+  {
+   "x": [
+    0.99,
+    0.01
+   ],
+   "T_K": 468.0,
+   "P_kPa": 3480.0,
+   "h_J_mol": -30609.349936819024
+  },
+  {
+   "x": [
+    0.99,
+    0.01
+   ],
+   "T_K": 470.0,
+   "P_kPa": 3480.0,
+   "h_J_mol": -30420.147966123062
+  },
+  {
+   "x": [
+    0.99,
+    0.01
+   ],
+   "T_K": 480.0,
+   "P_kPa": 3480.0,
+   "h_J_mol": -29609.652125308043
+  },
+  {
+   "x": [
+    0.99,
+    0.01
+   ],
+   "T_K": 500.0,
+   "P_kPa": 3480.0,
+   "h_J_mol": -27956.96074529238
+  }
+ ],
+ "crosscheck_simulation_not_data": [
+  {
+   "T_K": 350.0,
+   "gamma_inf_psat_MPa": 5.179508893069418,
+   "huang2012_simulation_MPa": 6.9
+  },
+  {
+   "T_K": 400.0,
+   "gamma_inf_psat_MPa": 15.492863575003993,
+   "huang2012_simulation_MPa": 14.9
+  },
+  {
+   "T_K": 450.0,
+   "gamma_inf_psat_MPa": 36.75748751556846,
+   "huang2012_simulation_MPa": 23.7
+  },
+  {
+   "T_K": 500.0,
+   "gamma_inf_psat_MPa": 75.8708070592823,
+   "huang2012_simulation_MPa": 32.1
+  }
+ ]
+}

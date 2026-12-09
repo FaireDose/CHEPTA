@@ -10,6 +10,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **CHEPTA-Lab's R2: dilute ethylene oxide above its critical temperature, proposal 0033** (docs/decisions/2026-12-09-02-r2-dilute-supercritical.md):
+  proposed, option (b) built on its branch. A component above T_c, dilute (≤ 0.05) in an activity-model liquid with
+  an ideal-gas vapour, up to 1.2 T_c, is a hypothetical liquid with a warning; refused outside. R2 and the MEG column's
+  start (which met the refusal through EO's trace, and through the column's 1e-30 floor even at zero flow) now solve.
+  To decide: accept 0033; the bounds 0.05 and 1.2 T_c; no "predicted" Henry records; the 195 °C cap.
 - **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): the version set to 0.6.4 on `main` by a pull
   request before the release (the footer said 0.6.2: the 0.6.3 `version-0.6.3` pull request was never opened);
   `docs/history` exempt from the version script. Tests and the seven-case replay pass. To do: merge, publish `v0.6.4`,
