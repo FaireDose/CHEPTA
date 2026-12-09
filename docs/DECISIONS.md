@@ -149,6 +149,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   - the `fitting-model-parameters`, `building-a-process-simulator` and shared `developing-process-options` skills;
   - the README navigation map.
 
+  Built in Turn 2 (2026-12-09; decisions 2026-12-09-04, -05, -06 and -07, all in pull requests waiting for review):
+  the three skills, the README map and their registration in the worker route and the plugin. The two guidance cards
+  are folded into the fitting skill (check 6, "the exact missing measurement") and the simulator skill (step 3,
+  "explain a fix in engineering units"); no separate cards.
+
   These are separate items, each decided on its own:
   - **the public user manual:** after the skills; in 0.7 only if 0.7 is to be the public release;
   - **the browser test on a large plant:** with the W1 fix;

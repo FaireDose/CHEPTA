@@ -21,9 +21,9 @@ Use it when:
 
 Do not use it for:
 
-- **A routine fit.** Use the `fitting-model-parameters` skill (`ai/skills/fitting-model-parameters/`).
-- **A clearly diagnosed defect with one plausible cause.** Reduce it and fix it with the `building-a-process-simulator`
-  skill (`ai/skills/building-a-process-simulator/`).
+- **A routine fit.** Use [fitting-model-parameters](../fitting-model-parameters/SKILL.md).
+- **A clearly diagnosed defect with one plausible cause.** Reduce it and fix it with
+  [building-a-process-simulator](../building-a-process-simulator/SKILL.md).
 - **Successive fixes to different, well-evidenced defects.** These can be real progress. For example, Lab's methanol
   plant on PR + MHV1 stopped at MIXER1, then at CP3, then at CP1, and then converged
   ([decision 2026-12-01-03](../../../docs/decisions/2026-12-01-03-mhv1-flash-m7-m8.md),
