@@ -125,11 +125,14 @@ test("errors: phase name, above the critical temperature", () => {
   code(() => s.phase("solid", 300, 101.325, [0.5, 0.5]), "BAD_INPUT", /Phase must be/);
   // beyond ethanol's heat-of-vaporization record (to 488.97 K) but below its critical temperature: continued with a
   // warning (the maintainer, 2026-11-13; this line changed from "refused"), refused in the strict range mode; above the
-  // critical temperature of the record (514.71 K) the heat of vaporization has no value, in either mode
+  // critical temperature of the record (514.71 K) the heat of vaporization has no value, in either mode. Since proposal
+  // 0033 (decision 2026-12-09-02) a component above its critical temperature is a hypothetical liquid when it is dilute
+  // (at most 0.05 in mole fraction); this liquid holds 0.5 ethanol, so it is still refused, now for that reason (the
+  // regular expression at 520 K changed from /Ethanol, heat of vaporization.*critical temperature/)
   assert.ok(Number.isFinite(s.enthalpy("liquid", 500, 101.325, [0.5, 0.5])));
   assert.ok(s.warnings(500, 101.325).some(w => /^Ethanol: heat of vaporization at 500 K is 11\.03 K above its range \(159\.11-488\.97 K\)/.test(w)));
   code(() => withRangePolicy({ strictRanges: true }, () => s.enthalpy("liquid", 500, 101.325, [0.5, 0.5])), "OUT_OF_RANGE", /Ethanol, heat of vaporization/);
-  code(() => s.enthalpy("liquid", 520, 101.325, [0.5, 0.5]), "OUT_OF_RANGE", /Ethanol, heat of vaporization.*critical temperature/);
+  code(() => s.enthalpy("liquid", 520, 101.325, [0.5, 0.5]), "OUT_OF_RANGE", /^Ethanol \(critical temperature 514\.71 K\) is above its critical temperature at 520\.00 K, and the liquid holds 0\.5000 of it in mole fraction, more than the dilute limit 0\.05/);
   const p = system({ components: ["ethanol", "water"], model: "NRTL", vapour: "PR" });
   code(() => p.enthalpy("liquid", 520, 5000, [0.5, 0.5]), "OUT_OF_RANGE", /above its critical temperature/);
   // a vapour above the critical temperature is fine
