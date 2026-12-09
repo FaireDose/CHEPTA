@@ -23,7 +23,10 @@ It shares no code with the JavaScript engine:
 The toluene sanity check: toluene's boiling point at 250 kPa from its DIPPR 101 vapour-pressure record of
 src/data/components.json (reference_model.psat_kpa), and from pure toluene on each equation of state.
 
-Cases: Lab's request (H2 0.03 + CH4 0.559 + toluene 140.9 kmol/h at 250 kPa, VF 0) and its six controls.
+Cases: Lab's request (H2 0.03 + CH4 0.559 + toluene 140.9 kmol/h at 250 kPa, VF 0) and its six controls; and the
+request specified by temperature and vapour fraction instead (the maintainer, 2026-12-09, "make it boil"): its bubble
+pressure (VF 0) and dew pressure (VF 1) at 278.95, 300 and 350 K, by Brent's method on ln P (the dew pressure with
+the incipient liquid converged by successive substitution), and thermo's FlashVL at T and VF 0, 0.5 and 1.
 """
 import json
 import math
@@ -95,6 +98,34 @@ class Model:
             y_out[:] = y
         return math.log(S)
 
+    def f_dew(self, T, P_kPa, z):
+        """ln sum y/K, with the incipient liquid converged by successive substitution from Wilson's K-values."""
+        Tc, Pc, w = map(np.array, (self.Tc, self.Pc, self.w))
+        K = Pc / 1000 / P_kPa * np.exp(5.37 * (1 + w) * (1 - Tc / T))
+        x = (z / K) / np.sum(z / K)
+        lnV = self.lnphi(T, P_kPa, z, "vapour")
+        S = 1.0
+        for _ in range(2000):
+            t = z / np.exp(self.lnphi(T, P_kPa, x, "liquid") - lnV)
+            S = t.sum()
+            xn = t / S
+            if np.max(np.abs(xn - x)) < 1e-14:
+                x = xn
+                break
+            x = xn
+        return math.log(S)
+
+    def dew_P(self, T, z):
+        g = lambda lp: self.f_dew(T, math.exp(lp), z)
+        grid = np.linspace(math.log(0.01), math.log(5000), 160)
+        a, fa = grid[0], g(grid[0])
+        for b in grid[1:]:
+            fb = g(b)
+            if fa < 0 and fb > 0:
+                return math.exp(brentq(g, a, b, xtol=1e-13))
+            a, fa = b, fb
+        raise ValueError(f"no dew pressure at {T} K")
+
     def bubble_P(self, T, z):
         g = lambda lp: self.f(T, math.exp(lp), z)
         grid = np.linspace(math.log(10), math.log(5000), 120)
@@ -134,6 +165,22 @@ def flash_vf0(model, ids, z, P_kPa):
         return out
     except Exception as e:  # noqa: BLE001 - its outcome is what is recorded
         return {"error": f"{type(e).__name__}: {str(e)[:200]}"}
+
+
+def thermo_TVF(model, ids, z, T, VF):
+    """The pressure (kPa) of thermo's VL flash at T and VF, or its error."""
+    from thermo import CEOSGas, CEOSLiquid, ChemicalConstantsPackage, FlashVL, HeatCapacityGas
+    cls = SRKMIX if model == "SRK" else PRMIX
+    consts = ChemicalConstantsPackage(Tcs=[COMPS[i]["Tc_K"] for i in ids], Pcs=[COMPS[i]["Pc_Pa"] for i in ids],
+                                      omegas=[COMPS[i]["omega"] for i in ids], MWs=[COMPS[i]["MW"] for i in ids],
+                                      CASs=[COMPS[i]["cas"] for i in ids])
+    cps = [HeatCapacityGas(poly_fit=(50.0, 1500.0, [0, 0, 0, 0, 0, 0, 0, 0, 35.0])) for _ in ids]
+    kw = dict(Tcs=consts.Tcs, Pcs=consts.Pcs, omegas=consts.omegas, kijs=kmatrix(model, ids).tolist())
+    fl = FlashVL(consts, None, liquid=CEOSLiquid(cls, kw, HeatCapacityGases=cps), gas=CEOSGas(cls, kw, HeatCapacityGases=cps))
+    try:
+        return float(fl.flash(T=T, VF=VF, zs=list(z)).P) / 1000
+    except Exception as e:  # noqa: BLE001 - its outcome is what is recorded
+        return f"{type(e).__name__}: {str(e)[:200]}"
 
 
 def toluene_sanity():
@@ -180,6 +227,15 @@ def main():
         b = np.array(m.lnphi(T, P, z, "liquid"))
         spot.append({"model": model, "T_K": T, "P_kPa": P, "max_abs_diff_lnphi_liquid": float(np.max(np.abs(a - b)))})
         print("spot", spot[-1])
+    # "make it boil" (the maintainer, 2026-12-09): the request specified by T and VF instead of P. VF 0 is the bubble
+    # pressure, VF 1 the dew pressure, at each T; thermo's FlashVL at (T, VF) as a cross-check, VF 0.5 from it alone
+    tvf = []
+    m = Model("SRK", ids)
+    for T in (278.95, 300.0, 350.0):
+        row = {"T_K": T, "bubble_P_kPa": m.bubble_P(T, z), "dew_P_kPa": m.dew_P(T, z)}
+        row["thermo_flash_kPa"] = {str(VF): thermo_TVF("SRK", ids, z, T, VF) for VF in (0, 0.5, 1)}
+        tvf.append(row)
+        print("T+VF", row)
     tol = toluene_sanity()
     print("toluene at 250 kPa", tol)
     OUT.write_text(json.dumps({
@@ -189,7 +245,7 @@ def main():
         "thermo_version": thermo.__version__,
         "kij": {model: {"ids": ["hydrogen", "methane", "benzene", "toluene"],
                         "k": kmatrix(model, ["hydrogen", "methane", "benzene", "toluene"]).tolist()} for model in ("SRK", "PR")},
-        "cases": cases, "cubic_spot_check": spot, "toluene_250kPa": tol,
+        "cases": cases, "cubic_spot_check": spot, "request_T_VF": tvf, "toluene_250kPa": tol,
     }, indent=1) + "\n")
     print("wrote", OUT.relative_to(ROOT))
 

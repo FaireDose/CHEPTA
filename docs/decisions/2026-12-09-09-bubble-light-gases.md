@@ -86,7 +86,7 @@ changes:
 
    The code stays `NO_CONVERGENCE` (outcome `not_converged`, exit 5, as before). `error.details` carries
    `reason: "bubble_pressure_above_P"`, `min_bubble_P_kPa`, `at_T_K` and `searched_K`. The request now reads:
-   "Feed F: SRK bubble temperature at P = 250 kPa: this liquid has no bubble temperature at 250 kPa: it releases vapour at every temperature searched where vapour and liquid differ (70 of 121 states between 103.4 and 861.9 K; at the others only the trivial solution, vapour = liquid, was found), and its SRK bubble pressure has a minimum of 252.40 kPa near 278.9 K, above 250 kPa. The dissolved light components Hydrogen (x = 0.000212, Tc = 33.1443 K) and Methane (x = 0.00395, Tc = 190.564 K) keep it there: ... give a higher pressure (above 252.40 kPa), less of the dissolved gas, or the temperature instead of the vapour fraction (a flash at T and P). The result depends on SRK and its k_ij (the system's pairs)."
+   "Feed F: SRK bubble temperature at P = 250 kPa: this liquid has no bubble temperature at 250 kPa: it releases vapour at every temperature searched where vapour and liquid differ (70 of 121 states between 103.4 and 861.9 K; at the others only the trivial solution, vapour = liquid, was found), and its SRK bubble pressure has a minimum of 252.40 kPa near 278.95 K, above 250 kPa. The dissolved light components Hydrogen (x = 0.000212, Tc = 33.1443 K) and Methane (x = 0.00395, Tc = 190.564 K) keep it there: ... To make it boil, specify its temperature and VF = 0 instead of the pressure ... (the remedy as updated after the maintainer's answers, below). The result depends on SRK and its k_ij (the system's pairs)."
 2. **"Critical" only where the search showed it.** The generic refusal says "at some of the states searched only the
    trivial solution (vapour = liquid) was found, as happens at or above the mixture's critical region" only when the
    scan met the trivial solution. Otherwise it makes no claim. The gas hint for a gas-rich "liquid" is unchanged.
@@ -96,7 +96,7 @@ The column-feed path: a column fed by this liquid at VF 0 stops at the feed with
 
 ## Tests
 
-`test/bubble-light-gases.test.js` has 5 tests:
+`test/bubble-light-gases.test.js` has 7 tests (5 here, 2 after the maintainer's answers, below):
 
 - the request through the dispatcher: outcome, message, no "critical region", and the least bubble pressure (within
   1e-4 kPa) and its temperature (within 0.05 K) as the reference;
@@ -125,7 +125,38 @@ the same cases.
 - A pure component's bubble temperature through `bubbleT([1], P)` on an equation of state ends with the trivial
   solution (K = 1). `boilingPoints(P)` is the method for it. This is unchanged here.
 
-## For the maintainer to decide
+## The maintainer's answers (2026-12-09, through the engine coordinator)
+
+1. **"Make it boil."** The maintainer, verbatim: "try the bubble point, you said it exists but needs another pressure.
+   i know that in other simulators i can use as specification the vapor fraction so if i chose 1 it goes directly to
+   the vapor pressure at the certain temperature, easy peasy. you want to boil, make it boil." The error code stays
+   `NO_CONVERGENCE` for 0.7.
+   - **Already in CHEPTA:** a feed and a flash drum specified by `T_K` and `VF` (without `P_kPa`) return the pressure
+     at which the stream has that vapour fraction: VF 0 gives the bubble pressure, VF 1 the dew pressure, and a VF in
+     between the pressure at that fraction (`sys.flash({ z, T, VF })`; the feed's `TVF` spec; the flash drum's
+     `flashConditions`). Nothing was added to the engine for it.
+   - **Proved on Lab's liquid with SRK**, against the reference (Brent on ln P, and thermo's FlashVL at T and VF), to
+     1e-8 relative:
+
+     | T (K) | VF 0: bubble P (kPa) | VF 0.5 (kPa) | VF 1: dew P (kPa) |
+     |---|---|---|---|
+     | 278.95 | 252.4003 | 1.26445 | 1.25916 |
+     | 300 | 254.2134 | 4.07214 | 4.05508 |
+     | 350 | 280.7574 | 34.3771 | 34.2315 |
+
+   - **The refusal now hands over the working alternative, with numbers:** "To make it boil, specify its temperature and
+     VF = 0 instead of the pressure (T_K and VF, without P_kPa): that gives its bubble pressure at that temperature,
+     252.40 kPa at 278.95 K and more at any other (VF = 1 gives the dew pressure). Or give a pressure above 252.40 kPa,
+     or less of the dissolved gas, or T and P for a flash (part vapour)."
+   - Tests 6 and 7 of `test/bubble-light-gases.test.js`: the feed at T + VF 0 and VF 1 at 278.95, 300 and 350 K; the
+     flash drum at 300 K with VF 0, 0.5 and 1.
+2. **The hydrogen + toluene k_ij: accepted** as a separate data task (hydrogen + aromatics, against open solubility
+   data; another worker). No data change here.
+3. **The column start: not in this pull request.** The maintainer: carrying non-condensable gases into a column's
+   condensate is normal. The column should not fail; it should warn the user to add a vapour distillate (a partial
+   condenser). Another worker does this. The column request that fails here was passed on to the coordinator.
+
+## What was open before the answers (kept as written)
 
 1. **The error code.** "No bubble temperature exists at this pressure" is not a solver failure. It stays
    `NO_CONVERGENCE` (exit 5), so the interface is unchanged. Should it become a specification refusal (for example

@@ -14,12 +14,17 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   (docs/decisions/2026-12-09-09-bubble-light-gases.md): not a solver failure. On SRK with CHEPTA's k_ij, Lab's toluene
   liquid (H2 0.03 + CH4 0.559 + toluene 140.9 kmol/h) has a bubble pressure above 250 kPa at every temperature, at
   least 252.40 kPa near 278.95 K, so it has no bubble temperature at 250 kPa. Lab's seven cases all match the
-  independent reference (thermo's SRKMIX and PRMIX). The refusal now says this, with the minimum, and calls a state
-  critical only where the search met the trivial solution. No passing result changes. To decide: whether this refusal
-  keeps `NO_CONVERGENCE` (recommended for 0.7) or becomes a specification refusal; whether to check the hydrogen +
-  toluene k_ij (0.39, ChemSep) against open solubility data, since 0.30 would give a bubble point. Open: a column start
-  whose condensate holds non-condensable gases (found with a column built here; Lab's column case needed). Waiting for
-  review and merge.
+  independent reference (thermo's SRKMIX and PRMIX). The refusal now says this, calls a state critical only where the
+  search met the trivial solution, and hands over the working alternative with numbers: T + VF 0 gives the bubble
+  pressure, which feeds and flash drums already support (proved on Lab's liquid against the reference). No passing
+  result changes. Decided (the maintainer, 2026-12-09):
+  - "make it boil": T + VF, as above; the code stays `NO_CONVERGENCE` for 0.7;
+  - the hydrogen + toluene k_ij (0.39, ChemSep) is checked against open solubility data in a separate data task
+    (hydrogen + aromatics, another worker);
+  - a column whose condensate holds non-condensable gases should warn the user to add a vapour distillate, not fail
+    (another worker).
+
+  Waiting for review and merge.
 - **CHEPTA-Lab's R2: dilute ethylene oxide above its critical temperature, proposal 0033** (docs/decisions/2026-12-09-02-r2-dilute-supercritical.md):
   **accepted** (the maintainer, 2026-12-09) and merged (#296): option (b). A component above T_c, dilute (≤ 0.05) in an activity-model liquid with
   an ideal-gas vapour, up to 1.2 T_c, is a hypothetical liquid with a warning; refused outside. R2 and the MEG column's

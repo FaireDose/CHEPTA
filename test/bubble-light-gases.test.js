@@ -34,9 +34,11 @@ test("T3-1: Lab's request on SRK is refused as a liquid with no bubble temperatu
   assert.equal(r.error.code, "NO_CONVERGENCE");
   const m = r.error.message;
   assert.match(m, /^Feed F: SRK bubble temperature at P = 250 kPa: this liquid has no bubble temperature at 250 kPa: it releases vapour at every temperature searched/);
-  assert.match(m, /its SRK bubble pressure has a minimum of 252\.40 kPa near 27[89]\.\d K, above 250 kPa/);
+  assert.match(m, /its SRK bubble pressure has a minimum of 252\.40 kPa near 278\.9\d K, above 250 kPa/);
   assert.match(m, /Hydrogen \(x = 0\.000212, Tc = 33\.1443 K\) and Methane \(x = 0\.00395, Tc = 190\.564 K\)/);
-  assert.match(m, /give a higher pressure \(above 252\.40 kPa\)/);
+  // the working alternative, with numbers (the maintainer, 2026-12-09: "you want to boil, make it boil")
+  assert.match(m, /To make it boil, specify its temperature and VF = 0 instead of the pressure \(T_K and VF, without P_kPa\): that gives its bubble pressure at that temperature, 252\.40 kPa at 278\.9\d K and more at any other \(VF = 1 gives the dew pressure\)/);
+  assert.match(m, /Or give a pressure above 252\.40 kPa/);
   assert.doesNotMatch(m, /critical region/);
   // the least bubble pressure and its temperature, as the independent reference
   const ref = REF.cases.find(c => c.model === "SRK" && c.name === "request");
@@ -113,4 +115,54 @@ test("T3-1 sanity: toluene's boiling point at 250 kPa from its vapour-pressure r
   }
   // dissolved gases and a little benzene only lower the bubble point of toluene
   for (const c of REF.cases.filter(c => c.bubble_T_K != null)) assert.ok(c.bubble_T_K < Tb, `${c.model} ${c.name}`);
+});
+
+// "Make it boil" (the maintainer, 2026-12-09): the same liquid specified by its temperature and vapour fraction, without
+// the pressure. The feed and the flash drum already take T_K + VF (the pressure is the answer); these tests prove it on
+// Lab's liquid with SRK, against the reference (Brent on ln P for VF 0 and 1, thermo's FlashVL for VF 0, 0.5 and 1).
+const withTVF = (T, VF) => {
+  const r = load("t3-1-h2-ch4-toluene-250kPa");
+  const spec = r.input.flowsheet.blocks[0].spec;
+  delete spec.P_kPa;
+  Object.assign(spec, { T_K: T, VF });
+  return r;
+};
+
+test("T3-1, make it boil: Lab's feed at T and VF = 0 gives its bubble pressure, at VF = 1 its dew pressure, as the reference", () => {
+  assert.equal(REF.request_T_VF.length, 3);
+  for (const row of REF.request_T_VF) {
+    for (const [VF, Pref] of [[0, row.bubble_P_kPa], [1, row.dew_P_kPa]]) {
+      const r = run(withTVF(row.T_K, VF));
+      assert.equal(r.outcome, "ok", r.error?.message);
+      const s = r.value.streams.s;
+      assert.equal(s.T_K, row.T_K);
+      assert.ok(Math.abs(s.VF - VF) < 1e-9, `VF ${s.VF}`);
+      assert.ok(Math.abs(s.P_kPa - Pref) < 1e-8 * Pref, `${row.T_K} K, VF ${VF}: ${s.P_kPa} against ${Pref}`);
+      // thermo's own flash at (T, VF) agrees
+      assert.ok(Math.abs(s.P_kPa - row.thermo_flash_kPa[String(VF)]) < 1e-8 * Pref);
+    }
+  }
+  // at the temperature of the least bubble pressure, the bubble pressure is that minimum: above 250 kPa
+  const low = run(withTVF(278.95, 0)).value.streams.s;
+  assert.ok(low.P_kPa > 250 && Math.abs(low.P_kPa - 252.400) < 1e-3);
+});
+
+test("T3-1, make it boil: a flash drum at T and VF (0, 0.5, 1) on the same liquid gives the reference's pressure", () => {
+  const row = REF.request_T_VF.find(q => q.T_K === 300);
+  for (const VF of [0, 0.5, 1]) {
+    const r = run({ capability: "solve_flowsheet", input: { flowsheet: {
+      components: ["hydrogen", "methane", "toluene"], thermo: { model: "SRK" },
+      blocks: [
+        { id: "F", type: "feed", spec: { flow_kmol_h: { hydrogen: 0.03, methane: 0.559, toluene: 140.9 }, T_K: 300, P_kPa: 300 } },
+        { id: "V1", type: "flash", spec: { T_K: 300, VF } },
+        { id: "PV", type: "product", spec: {} }, { id: "PL", type: "product", spec: {} }],
+      streams: [{ id: "f", from: "F.out", to: "V1.in" }, { id: "v", from: "V1.vapour", to: "PV.in" }, { id: "l", from: "V1.liquid", to: "PL.in" }] } } });
+    assert.equal(r.outcome, "ok", r.error?.message);
+    const Pref = row.thermo_flash_kPa[String(VF)];
+    assert.equal(typeof Pref, "number");
+    const P = r.value.blocks.V1.state.P_kPa;
+    assert.ok(Math.abs(P - Pref) < 1e-8 * Pref, `VF ${VF}: ${P} against ${Pref}`);
+    const v = r.value.streams.v.F_kmol_h, l = r.value.streams.l.F_kmol_h;
+    assert.ok(Math.abs(v / (v + l) - VF) < 1e-8, `VF ${VF}: vapour ${v}, liquid ${l}`);
+  }
 });

@@ -260,7 +260,7 @@ function solve(sys, z, given, kind, opts = {}) {
       let minimum;
       if (Number.isFinite(Pm) && Pm > given) {
         details.min_bubble_P_kPa = Pm; details.at_T_K = Tm;
-        minimum = `its ${sys.model} bubble pressure has a minimum of ${Pm.toPrecision(5)} kPa near ${Tm.toFixed(1)} K, above ${+given.toFixed(4)} kPa`;
+        minimum = `its ${sys.model} bubble pressure has a minimum of ${Pm.toPrecision(5)} kPa near ${Tm.toFixed(2)} K, above ${+given.toFixed(4)} kPa`;
       } else {
         minimum = `the sum of K x stays above 1 at every temperature searched (its least value, ${Math.exp(nu[k]).toPrecision(5)}, near ${grid[k].u.toFixed(1)} K)`;
       }
@@ -270,7 +270,7 @@ function solve(sys, z, given, kind, opts = {}) {
         (named ? (light.length > 1
           ? ` The dissolved light components ${named} keep it there: as the temperature falls their K-values rise, as it rises the solvent's do.`
           : ` The dissolved light component ${named} keeps it there: as the temperature falls its K-value rises, as it rises the solvent's do.`) : "") +
-        ` At this pressure the liquid cannot be saturated (vapour fraction 0); give a higher pressure${details.min_bubble_P_kPa ? ` (above ${details.min_bubble_P_kPa.toPrecision(5)} kPa)` : ""}, less of the dissolved gas, or the temperature instead of the vapour fraction (a flash at T and P). The result depends on ${sys.model} and its k_ij (the system's pairs).${gasHint}`, details);
+        ` At this pressure the liquid cannot be saturated (vapour fraction 0). To make it boil, specify its temperature and VF = 0 instead of the pressure (T_K and VF, without P_kPa): that gives its bubble pressure at that temperature${details.min_bubble_P_kPa ? `, ${details.min_bubble_P_kPa.toPrecision(5)} kPa at ${Tm.toFixed(2)} K and more at any other` : ""} (VF = 1 gives the dew pressure). Or give a pressure${details.min_bubble_P_kPa ? ` above ${details.min_bubble_P_kPa.toPrecision(5)} kPa` : " higher"}, or less of the dissolved gas, or T and P for a flash (part vapour). The result depends on ${sys.model} and its k_ij (the system's pairs).${gasHint}`, details);
       throw err;
     }
   }
