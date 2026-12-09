@@ -15,10 +15,33 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   an ideal-gas vapour, up to 1.2 T_c, is a hypothetical liquid with a warning; refused outside. R2 and the MEG column's
   start (which met the refusal through EO's trace, and through the column's 1e-30 floor even at zero flow) now solve.
   To decide: accept 0033; the bounds 0.05 and 1.2 T_c; no "predicted" Henry records; the 195 °C cap.
+- **CHEPTA-Lab R1 and R3, the ethylene glycol plant on 0.6.4** (docs/decisions/2026-12-09-03-column-searches-r1-r3.md):
+  a bubble or dew point is bracketed by the components present, not by every listed one (ethylene oxide at 3534 kPa
+  with triethylene glycol listed: 422.686 K, as alone); a free side draw is searched up to the feed less the other
+  products, its restart from the last answer keeps the bottoms specification on the draw's row, and a refusal tells
+  "not reached in the range searched" from "exceeded at every feasible rate". Lab's R3 loop converges (side draw
+  1113.02 kmol/h, about 32 s). Waiting for review and merge; the whole plant also needs R2 (another pull request).
 - **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): the version set to 0.6.4 on `main` by a pull
   request before the release (the footer said 0.6.2: the 0.6.3 `version-0.6.3` pull request was never opened);
   `docs/history` exempt from the version script. Tests and the seven-case replay pass. To do: merge, publish `v0.6.4`,
   approve on npmjs.com; delete the branch `version-0.6.3`.
+- **The 0.6.4 → 0.7 scope, the coordinators' channel and Lab's Turn 1 requests**
+  (docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md). Recorded:
+  - the maintainer's order of 2026-12-08: 0.7 holds the three skills, the README map, Lab's four dispositions and a
+    fifth case; heat integration (0031) and costing (0032) move to 0.8;
+  - the corrected methanol attribution: the plant result accepted is PR with k_ij, with the bottoms fixed at
+    4,581 kmol/h; PR + MHV1 is a capability demonstration;
+  - the direct channel between the two coordinators (2026-12-09);
+  - the triage of Lab's requests: R2 and R3 + R1 are in work; W1, L1 and BA-CR1 stay open; BA-CR2 is a data request.
+
+  To decide:
+  - a written pass criterion for each plant, before the fifth case and the release closeout;
+  - BA-CR3 (switch off the acetic acid vapour dimer): accept in principle and build after 0.7 (recommended), or build
+    it in 0.7;
+  - W1 and the 0.7 workbench scope (the manual, the browser test).
+- **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): released 2026-12-04 (`v0.6.4`, `53769a5`, npm
+  `chepta@0.6.4`). Still to do: delete the branch `version-0.6.3`. Branch clean-up waits until the incoming work no
+  longer depends on the log and evidence branches.
 - **Water + 1,4-butanediol: Wilson fitted to Seo et al. 2024, for 0.6.4**
   (docs/decisions/2026-12-04-01-water-bdo-wilson.md): built, as the maintainer asked on 2026-12-04 ("if we get better
   answers"). The constant Wilson set follows the four isobars within 3.61 K against 20.9 K for ChemSep's Wilson set, and
@@ -136,14 +159,22 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   in docs/history/); ROADMAP.md's section "The next gate"; two guidance cards in the contributor skill. To check:
   that the new HANDOVER.md states the rules as the maintainer meant them (the decision file lists two places where an
   older rule differs).
-- **After Lab's 4 plants: skills and manual** (the maintainer, 2026-11-27: "the learnings things we do after
-  CHEPTA-lab 4 plants check ok, but mark it somewhere"; ROADMAP.md, "The next gate", item 6): a
-  `fitting-model-parameters` skill in ai/skills; a `building-a-process-simulator` skill; a public user manual (first
-  run, flowsheet, warnings and failed solves, own data, save and share), checked in the browser; a browser test of the
-  workbench on a large plant (time, cancel, retry); a property-value cache, measured for hit rate and memory first;
-  Lab's side (property-method, slow-flowsheet and review entries in Lab's skills, its knowledge-rule corrections and
-  its reading queue, in Lab's phase); two more cards, "find the exact missing measurement" and "explain what an update
-  changes in engineering units". Not started before the 4 plants pass.
+- **Skills and manual, split** (the maintainer, 2026-11-27, reordered on 2026-12-08: decision 2026-12-09-01; ROADMAP.md,
+  "The next gate", items 5 and 7). These come **before 0.7**:
+  - the `fitting-model-parameters`, `building-a-process-simulator` and shared `developing-process-options` skills;
+  - the README navigation map.
+
+  Built in Turn 2 (2026-12-09; decisions 2026-12-09-04, -05, -06 and -07, all in pull requests waiting for review):
+  the three skills, the README map and their registration in the worker route and the plugin. The two guidance cards
+  are folded into the fitting skill (check 6, "the exact missing measurement") and the simulator skill (step 3,
+  "explain a fix in engineering units"); no separate cards.
+
+  These are separate items, each decided on its own:
+  - **the public user manual:** after the skills; in 0.7 only if 0.7 is to be the public release;
+  - **the browser test on a large plant:** with the W1 fix;
+  - **the property-value cache:** after 0.7, measured first;
+  - **the two guidance cards:** folded into the fitting and simulator skills;
+  - **Lab's side:** Lab's phase.
 - **A faster solve target, later** (the maintainer, 2026-11-27: "we should aim later for even faster solutions"): the
   0.6.3 target is Lab's ethanol design-specification case under 10 minutes on the cloud machine, run alone, with a
   fixed-feed re-run that agrees within the case's tolerances (ROADMAP.md, "The next gate", item 2): met today (about

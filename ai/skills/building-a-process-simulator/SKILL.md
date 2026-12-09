@@ -1,0 +1,206 @@
+---
+name: building-a-process-simulator
+description: Diagnose and fix a failing or suspect CHEPTA result (a flash, a unit, a column, a recycle loop or a whole plant that refuses, times out, converges somewhere odd or disagrees with a reference), for CHEPTA engine workers and for CHEPTA-Lab workers who reduce a plant failure into a small request. Use when a solve fails or looks wrong and the cause is not yet known. It keeps the smallest failing operation, sorts the cause into one of four kinds (the specification, properties and data, a search failure, an unsupported state), and explains a fix in engineering units. A parameter set to fit, refit or judge goes to ai/skills/fitting-model-parameters/SKILL.md; tuning that repeats without new information, or a result that more than one mechanism could explain, goes to ai/skills/developing-process-options/SKILL.md.
+---
+
+# Building a process simulator: diagnosing a failing result
+
+This skill is the **method** for one failing or suspect result. The **rules** stay where they are, and they win where
+this page differs: [AGENTS.md](../../../AGENTS.md), the property method by
+[docs/METHOD_SELECTION.md](../../../docs/METHOD_SELECTION.md), the dated decision files in
+[docs/decisions/](../../../docs/decisions/), and the tests. This page points to the passage; it does not restate it.
+Numbers below are quoted from the linked records; never use a number from memory (AGENTS.md rule 2).
+
+## When to use it
+
+- A flash, a unit, a column or a recycle loop refuses, stops at its time limit, or ends with `not_converged`.
+- A result converges but looks wrong: a phase that should not be there, a purity on the wrong side, a flow that
+  jumped after an update.
+- A CHEPTA-Lab plant fails and the failure must become a small request that CHEPTA can reproduce.
+
+Not for: whether a parameter set is good enough ([fitting-model-parameters](../fitting-model-parameters/SKILL.md)); choosing between several
+plausible explanations or process options ([developing-process-options](../developing-process-options/SKILL.md)).
+Not for: whether a parameter set is good enough (fitting-model-parameters); choosing between several plausible
+explanations or process options (developing-process-options).
+
+## Step 1: keep the smallest failing operation
+
+Before any change, save the case that fails, exactly as it failed:
+
+| Keep | Why | How |
+|---|---|---|
+| The **actual feed at the failure** (T, P or H, every component flow), not the paper's feed | inside a recycle the block sees an iterate, not the design feed; M7 and M8 failed only on certain inlets | the full result's stream at the failing block; `chepta section` (below) |
+| The **property method** and its options (mixing rule, `sets`, strict or lenient ranges) | the same state can be fine on PR (k_ij) and fail on PR + gE (MHV1): M7 | copy the request's `thermo` block unchanged |
+| The **phase constraints** (`phases: "VL"` or `"VLL"`, the condenser kind, which outlets are connected) | a two-liquid state behaves differently from a one-liquid one | copy the block unchanged |
+| The **time limit** (`limits.time_ms`, `solver.timeLimit_s`) | a time-out is not a refusal; M9 ran out of time, it was not unreachable | note the limit and the time the run took |
+
+How to cut it:
+
+1. Run with a summary first: `node bin/chepta.mjs request R.json --summary`. The summary names the outcome, the
+   slowest blocks, the error with its reason and best point, and the paths to what was left out
+   ([docs/models/tools.md](../../../docs/models/tools.md), "A short run summary";
+   [decision 2026-11-27-02](../../../docs/decisions/2026-11-27-02-cli-run-summary.md)).
+2. Open the full result (`R.result.json`) only for `error.details`: the failing block, its inlet state, the trial
+   phase, `best` (the closest point a search reached), `range`, `extrapolations`, `two_liquids`.
+3. Cut the failing blocks out of the plant:
+   `node bin/chepta.mjs section --request R.json --result R.result.json --block ID [--block ID ...] --verify`.
+   Cut inlets become feeds at the saved state; `--verify` replays the section and compares every stream
+   ([decision 2026-12-01-02](../../../docs/decisions/2026-12-01-02-agent-tools-section.md)). If the section passes
+   while the plant fails, the cause is in the loop, not the block.
+4. Save the small request under `validation/data/` with a README that says where it came from (as
+   [validation/data/lab-requests-063-mhv1/](../../../validation/data/lab-requests-063-mhv1/README.md) does), and write
+   the test before the fix.
+
+## Step 2: sort the cause into one of four kinds
+
+Ask the questions in this order. The first "yes" is usually the kind.
+
+| Kind | The question | What to do |
+|---|---|---|
+| **1. The specification** | Can any column or unit meet this value with this feed? Is the target already exceeded by the feed? Is the variable the one the user meant (which flow, which basis)? | Check reachability before engine work: the feed's own purity, the limits of the free variable, a solved neighbour. Refuse with the right advice, or suggest an independent specification that is reachable. |
+| **2. Properties and data** | Is the state inside the range of the records used? Does the method suit the mixture (METHOD_SELECTION rules 1-8)? Does the result carry range or estimated-pair warnings? | Look for an out-of-range state first (rule 8, "Physical sense"). A set to refit goes to fitting-model-parameters. |
+| **3. A search failure** | Does the answer exist, but the search started badly, bracketed the wrong interval, took a step too far, or left the range of its search variable? Does direct substitution or a cold start reach it? | Fix the start, the bracket, the step or the range, never the target. Run the control (direct substitution, the same block alone). |
+| **4. An unsupported state** | Is the state real, but CHEPTA has no model for it (two liquids where the method returns one, electrolytes, a solid)? | Refuse clearly, naming the state and what is missing. A new capability needs an accepted proposal first ([proposals/](../../../proposals/README.md)). |
+
+A cause of kind 2 or 4 is never fixed by tuning a solver; a cause of kind 3 is never fixed by changing data or a
+test (AGENTS.md rule 6).
+
+## Step 3: fix, then explain what changed in engineering units
+
+After a fix, run the same input on the same revision before and after (same request, same commit apart from the fix,
+same time limit, one run at a time) and report, in the units an engineer reads:
+
+- the stream flows (kmol/h or kg/h) and compositions of the streams that changed, with the largest change named;
+- temperatures in K, pressures in kPa;
+- duties in kW and shaft power in kW;
+- the product purities and recoveries the specifications ask for;
+- which warnings appeared and which went (range, estimated pair, phase), counted per block;
+- the outcome, the iterations and the time, measured like for like (below).
+
+Say "unchanged to every printed digit" when it is. A fix that changes no result on the cases it was not aimed at is
+the usual goal; when it does change them, list them.
+
+## Worked cases
+
+Each case: the lesson, its record, its test, its fixture, and the range the test covers. The numbers stay in the
+records.
+
+### M7: a pressure-enthalpy flash failing far below its parameters' range (kind 2, then 3)
+
+- **Lesson:** look for an out-of-range start first. On PR + gE (MHV1), a gas-rich H2 + CO2 + water feed had a
+  "bubble point" at 31.36 K, far below the 273-398 K of the rule's CO2 + water NRTL parameters; the P-H flash started
+  there and the cubic had no root. The rule now says so (`OUT_OF_RANGE`) and the flash starts from 300 K.
+- **Record:** [decision 2026-12-01-03](../../../docs/decisions/2026-12-01-03-mhv1-flash-m7-m8.md), section M7.
+- **Test:** [test/mhv1-flash-m7-m8.test.js](../../../test/mhv1-flash-m7-m8.test.js), the three M7 tests.
+- **Fixture:** [validation/data/lab-requests-063-mhv1/](../../../validation/data/lab-requests-063-mhv1/README.md)
+  (Lab's mini heater and single units).
+- **Range:** Lab's methanol-plant units on the paper's inlets, PR + gE (MHV1) against PR (k_ij).
+
+### M8: a real two-liquid state at an intermediate search point (kind 4, then 3)
+
+- **Lesson:** a refusal at a trial state is not the answer's state. Compressor CP3's outlet is vapour, but its
+  search from 300 K met a real two-liquid state at 300 K and 7000 kPa first, and the refusal there stopped the plant.
+  Check whether the split is real (an independent reference and measured data) before calling it a defect; then let
+  the search step past it. Proposal 0030 later made the equation-of-state flash return both liquids.
+- **Record:** [decision 2026-12-01-03](../../../docs/decisions/2026-12-01-03-mhv1-flash-m7-m8.md), section M8;
+  [proposal 0030](../../../proposals/0030-eos-three-phase-flash.md) and
+  [decision 2026-12-02-06](../../../docs/decisions/2026-12-02-06-eos-three-phase-flash.md).
+- **Tests:** [test/mhv1-flash-m7-m8.test.js](../../../test/mhv1-flash-m7-m8.test.js) (the M8 tests),
+  [test/eos-three-phase.test.js](../../../test/eos-three-phase.test.js).
+- **Reference and data:** [validation/python/reference_mhv1_m8.py](../../../validation/python/reference_mhv1_m8.py),
+  [validation/data/eos/mhv1_m8_check.json](../../../validation/data/eos/mhv1_m8_check.json),
+  [validation/data/eos/king1992_carbon-dioxide_water_lle_298K.json](../../../validation/data/eos/king1992_carbon-dioxide_water_lle_298K.json).
+- **Range:** CP3's feed at 300 K and 7000 kPa; CO2 + water at 25 °C and 65.9-76.0 bar; the test file's other
+  three-phase cases (water + cyclohexane, water + ethanol + cyclohexane at 101.325 kPa).
+
+### R19: a purity specification the feed already exceeds (kind 1)
+
+- **Lesson:** check reachability before engine work. The feed was 0.99996 mass fraction water and the bottoms were
+  asked at 0.9999 as an equality; every column was purer than asked, and the old refusal advised more reflux, the
+  opposite of what helps. The refusal now says the specification is exceeded, not out of reach.
+- **Record:** [decision 2026-11-20-03](../../../docs/decisions/2026-11-20-03-lab-requests-17-19.md), request 19 (the
+  maintainer's note there: a purer product is not a problem in engineering; whether a purity is met as "at least" is
+  open).
+- **Test:** [test/lab-requests-063.test.js](../../../test/lab-requests-063.test.js), "EA-19".
+- **Fixture:** [validation/data/columns/lab-requests-main-415da41/](../../../validation/data/columns/lab-requests-main-415da41/README.md),
+  `R19-column-purity-always-exceeded.request.json`.
+- **Range:** Lab's column 15 alone (18 stages, R 2).
+
+### M9: ratio and recovery specifications that time out (kind 3)
+
+- **Lesson:** a time-out is not "unreachable". A ratio of a product to the feed is a flow, so solve it as that flow;
+  a search that runs out of time returns its closest column in `error.details.best`. When a specification sits at a
+  steep knee, offer the independent specification instead (the product flow given), which the same feed reaches
+  quickly.
+- **Record:** [decision 2026-12-01-04](../../../docs/decisions/2026-12-01-04-column-specs-m9.md).
+- **Test:** [test/columns-specs-m9.test.js](../../../test/columns-specs-m9.test.js) (the slow M9 cases run with
+  `CHEPTA_SLOW_TESTS=1`).
+- **Fixture:** [validation/data/columns/lab-requests-0.6.3/](../../../validation/data/columns/lab-requests-0.6.3/README.md).
+- **Range:** benzene + toluene on PR; Lab's 30-stage methanol column on PR + gE (MHV1) with the vapour + liquid
+  condenser.
+
+### Total versus phase-specific distillate (kind 1)
+
+- **Lesson:** define at the interface which flow a specification means. With the vapour + liquid condenser,
+  `distillate_kmol_h` is the whole distillate (liquid plus vapour), while the outlet and the design-specification
+  product `distillate` are the **liquid** distillate and `vapour_distillate` the vapour; the reflux ratio is over the
+  liquid distillate. A "distillate" read from the wrong one can look like a large error.
+- **Records:** [decision 2026-11-18-05](../../../docs/decisions/2026-11-18-05-vapour-liquid-condenser-proposal.md)
+  (answers 2 and 3), [decision 2026-11-18-06](../../../docs/decisions/2026-11-18-06-vapour-liquid-condenser-build.md),
+  [decision 2026-11-19-01](../../../docs/decisions/2026-11-19-01-vapour-liquid-condenser-workbench.md) (the labels),
+  [decision 2026-11-26-08](../../../docs/decisions/2026-11-26-08-column-design-specs.md) (the condenser's keys among the
+  design specifications).
+- **Test:** [test/columns-vapour-liquid.test.js](../../../test/columns-vapour-liquid.test.js), "design specifications on
+  the two distillates".
+- **Fixture:** [validation/data/columns/vapour-liquid/](../../../validation/data/columns/vapour-liquid/) (H1-H4).
+- **Range:** constant relative volatility (H1, H2); Lab's methanol column on PR (H3, H4).
+
+### Recycle loops: the non-negative step, the control, like-for-like timing, the replay (kind 3)
+
+- **Lesson 1, the control:** when a loop stops in a block on an accelerated guess, rerun with direct substitution
+  (`solver.method: "direct"`). If it stops in the same block, the block is the problem (here a flash, M7's kind), not
+  the acceleration.
+- **Lesson 2, the step:** an accelerated step that would make a component flow negative is moved back toward the
+  pass's result (τ = 0.99) and recorded in `loops[].safeguards`; flows are never clipped silently.
+  [Decision 2026-12-02-03](../../../docs/decisions/2026-12-02-03-recycle-step-nonnegative.md);
+  [test/flowsheet-step-bound.test.js](../../../test/flowsheet-step-bound.test.js) (a one-separator recycle started
+  from a tear guess 100 times its answer; Broyden and Wegstein).
+- **Lesson 3, timing:** compare times only from like-for-like starts, one run at a time on the same machine. A run that
+  reads loops that had not moved is faster without being more exact
+  ([decision 2026-11-26-08](../../../docs/decisions/2026-11-26-08-column-design-specs.md), "Lab's runs").
+- **Lesson 4, combined changes:** two changes that each pass can fail together. Run `npm run replay` at release prep;
+  a failed case is rerun with direct substitution as the control, and a failure blocks the release until a decision
+  file explains it ([decision 2026-12-03-01](../../../docs/decisions/2026-12-03-01-release-replay.md);
+  [docs/HANDOVER.md](../../../docs/HANDOVER.md), "The release replay").
+
+## What the engine already does (0.6.3-0.6.4)
+
+Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
+"The state of an item"). Source: section 5 of [decision 2026-12-09-01](../../../docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md).
+"The state of an item"). Source: section 5 of decision 2026-12-09-01 (scope of 0.7 and Lab's requests; PR #294).
+
+| Lesson | Rule or test on `main` | Merged | Released | Lab-observed (0.6.4) |
+|---|---|---|---|---|
+| M7: look for an out-of-range start first | [test](../../../test/mhv1-flash-m7-m8.test.js) | yes | 0.6.4 | 6 of 6 single units pass |
+| M8: a real two-liquid state at a search point | [test](../../../test/eos-three-phase.test.js) | yes | 0.6.4 | resolved in Lab's high-pressure test |
+| M9: a time-out returns `error.details.best` | [test](../../../test/columns-specs-m9.test.js) | yes | 0.6.4 | 6 isolated specifications solve |
+| R19: check reachability first | [test](../../../test/lab-requests-063.test.js) | yes | 0.6.4 | — |
+| Non-negative recycle step; direct substitution as control | [test](../../../test/flowsheet-step-bound.test.js) | yes | 0.6.4 | the methanol plant on PR + MHV1 converges (51 iterations) |
+| Like-for-like timing | [rule](../../../docs/decisions/2026-11-26-08-column-design-specs.md) | yes | 0.6.4 | the same answer, 122 s |
+| Replay of combined changes before tagging | [rule](../../../docs/decisions/2026-12-03-01-release-replay.md) | yes | 0.6.4 | — |
+| **L1:** the three-phase flash fails at scattered points of a grid | none | — | — | **open** |
+| **W1:** browser solves stop at 60 s | none | — | — | **open** |
+
+Released: [decision 2026-12-04-02](../../../docs/decisions/2026-12-04-02-release-0.6.4.md). While L1 and W1 are open:
+
+- **L1:** before calling a phase capability done, run a grid of T and P over the user's range (not one point) and
+  report the points that fail; one converged point is not an envelope.
+- **W1:** the workbench stops a solve at 60 s (the default limit, [docs/models/tools.md](../../../docs/models/tools.md),
+  "Time and cancellation"). Use the command line with `--time-ms` for plant-sized solves.
+
+## Report
+
+Say, in plain language and short tables: the smallest failing request and where it is saved; the kind of cause and the
+evidence (the control run, the reference, the range); the fix and its test; the before/after in engineering units;
+what the person must check against a source; and what the maintainer must decide. Do not call a result validated beyond
+what the tests show.

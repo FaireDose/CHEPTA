@@ -517,6 +517,15 @@ function checkInput({ stages, feeds, draws, specs, ends, phases, duties, pumparo
   };
   const slot = [!hasCondenser ? null : decanter ? { kind: "decanter" } : top[0] ?? take(0), !hasReboiler ? null : bottom[0] ?? take(1)];
   ds.forEach(d => { if (d.free && !drawSlot[d.stage]) drawSlot[d.stage] = flow.shift() ?? null; });
+  // a found draw left with a product flow while an end took the product specification: they change places, as a product
+  // flow fills either end (CHEPTA-Lab R3, decision 2026-12-09-03: a distillate flow and a condenser duty given, the
+  // bottoms' glycol flow asked; the reboiler took the bottoms specification, which left the draw the distillate flow)
+  ds.forEach(d => {
+    const s = d.free ? drawSlot[d.stage] : null;
+    if (!s || !["distillate_rate", "bottoms_rate"].includes(s.kind)) return;
+    const e = [1, 0].find(k => slot[k]?.kind === "product_spec");
+    if (e != null) { drawSlot[d.stage] = slot[e]; slot[e] = s; }
+  });
   if (ds.some(d => d.free && !drawSlot[d.stage]) || flow.length) throw fail("BAD_INPUT", "Column: the specifications do not match the degrees of freedom (one per end, one per side draw whose rate is found).");
   if (ds.some(d => d.free && drawSlot[d.stage].kind !== "product_spec")) throw fail("NOT_AVAILABLE", "Column: a side draw whose rate is found among the MESH equations takes a product specification (set by specifications.js).");
   // heat added to the equilibrium stages (W; negative: removed), adiabatic where none is given; the condenser's and the

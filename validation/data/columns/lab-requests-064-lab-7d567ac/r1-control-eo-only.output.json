@@ -1,0 +1,170 @@
+{
+  "chepta_result": 1,
+  "capability": "solve_flowsheet",
+  "outcome": "ok",
+  "value": {
+    "components": [
+      "ethylene-oxide"
+    ],
+    "rangeMode": "lenient",
+    "extrapolations": [
+      {
+        "component": "Ethylene oxide",
+        "property": "Liquid heat capacity",
+        "unit": "K",
+        "range": [
+          160.65,
+          416.98
+        ],
+        "at": 422.68631165471885,
+        "side": "above",
+        "distance": 5.7063116547188315,
+        "how": "the liquid enthalpy follows h_IG + h_R,sat - dHvap above it, joined at the record's end, whose sensible heat is too high for polar liquids (by about 5-30 % between 300 and 400 K)",
+        "kind": "liquidHeatCapacity",
+        "message": "Ethylene oxide: liquid heat capacity at 422.69 K is 5.71 K above its range (160.65-416.98 K): the liquid enthalpy follows h_IG + h_R,sat - dHvap above it, joined at the record's end, whose sensible heat is too high for polar liquids (by about 5-30 % between 300 and 400 K). This is an extrapolation, not data. Where: EO.",
+        "where": [
+          "EO"
+        ],
+        "short": "Ethylene oxide: liquid heat capacity extrapolated 5.71 K above its range"
+      }
+    ],
+    "streams": {
+      "s": {
+        "id": "s",
+        "name": null,
+        "spec": "PVF",
+        "components": [
+          "ethylene-oxide"
+        ],
+        "flow_kmol_h": {
+          "ethylene-oxide": 1160
+        },
+        "flows": [
+          1160
+        ],
+        "F_kmol_h": 1160,
+        "mass_kg_h": 51100.9696,
+        "z": [
+          1
+        ],
+        "T_K": 422.68631165471885,
+        "P_kPa": 3534,
+        "VF": 0,
+        "phases": [
+          {
+            "type": "liquid",
+            "name": "liquid",
+            "fraction": 1,
+            "composition": [
+              1
+            ],
+            "h_J_mol": -11421.283396881543,
+            "F_kmol_h": 1160,
+            "flow_kmol_h": {
+              "ethylene-oxide": 1160
+            }
+          }
+        ],
+        "h_J_mol": -11421.283396881543,
+        "H_kW": -3680.1913167729417,
+        "MW": 44.05256,
+        "warnings": [
+          "Ethylene oxide: liquid heat capacity at 422.69 K is 5.71 K above its range (160.65-416.98 K): the liquid enthalpy follows h_IG + h_R,sat - dHvap above it, joined at the record's end, whose sensible heat is too high for polar liquids (by about 5-30 % between 300 and 400 K). This is an extrapolation, not data."
+        ],
+        "sources": []
+      }
+    },
+    "energy": {},
+    "blocks": {
+      "EO": {
+        "type": "feed",
+        "duty_kW": 0,
+        "balance": {
+          "material": 0,
+          "energy_kW": 0
+        },
+        "notes": []
+      },
+      "P": {
+        "type": "product",
+        "duty_kW": 0,
+        "balance": {
+          "material": 0,
+          "energy_kW": 0
+        },
+        "notes": []
+      }
+    },
+    "order": [
+      "EO",
+      "P"
+    ],
+    "loops": [],
+    "balance": {
+      "material_kmol_h": {
+        "ethylene-oxide": 0
+      },
+      "balanceTolerance": 0.0001,
+      "limit_kmol_h": 0.116,
+      "energy_kW": 0
+    }
+  },
+  "checks": {
+    "material_kmol_h": 0,
+    "energy_kW": 0,
+    "blocks": {
+      "EO": {
+        "material": 0,
+        "energy_kW": 0
+      },
+      "P": {
+        "material": 0,
+        "energy_kW": 0
+      }
+    },
+    "balance_tolerance": 0.0001,
+    "balance_limit_kmol_h": 0.116,
+    "loops": []
+  },
+  "qualifications": {
+    "pairs": [],
+    "missing_pairs": [],
+    "notes": [],
+    "warnings": []
+  },
+  "reproduction": {
+    "library": "0.6.4",
+    "input_hash": "ff0aa5f2c32d8a9b",
+    "method": {
+      "model": "WILSON",
+      "vapour": "ideal"
+    },
+    "parameter_sets": [],
+    "databank_hash": "3a14641f60109d3e",
+    "user_data_hash": null
+  },
+  "run": {
+    "id": "run-mxex839s-1",
+    "input_hash": "ff0aa5f2c32d8a9b",
+    "limits": {
+      "time_ms": 60000
+    },
+    "status": "done",
+    "elapsed_ms": 20.991809999999987,
+    "timing": {
+      "total_s": 0.013,
+      "blocks": {
+        "EO": {
+          "calls": 1,
+          "s": 0.008
+        },
+        "P": {
+          "calls": 1,
+          "s": 0
+        }
+      },
+      "loops": [],
+      "columnRestart": "previous"
+    }
+  }
+}

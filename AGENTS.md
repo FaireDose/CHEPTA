@@ -185,6 +185,16 @@ or changing data; [docs/METHOD_SELECTION.md](docs/METHOD_SELECTION.md) for a mod
 when a task grows into another kind. The working rules for agent sessions (how many at a time, which models, the
 release gate) are in [docs/HANDOVER.md](docs/HANDOVER.md).
 
+Then take the skill for the kind of task (the map: [README, "Start here"](README.md#start-here-how-the-projects-documents-fit-together);
+the directory: [docs/README.md](docs/README.md)):
+
+- properties or data (a fit, a refit, a rejection, a missing measurement):
+  [ai/skills/fitting-model-parameters](ai/skills/fitting-model-parameters/SKILL.md);
+- solver, model or interface (a failing or suspect result):
+  [ai/skills/building-a-process-simulator](ai/skills/building-a-process-simulator/SKILL.md);
+- an unclear target, tuning that repeats without new information, or competing explanations:
+  [ai/skills/developing-process-options](ai/skills/developing-process-options/SKILL.md) (shared with CHEPTA-Lab).
+
 You need [Node.js](https://nodejs.org) 22 or newer; the Python tools need numpy and scipy (the versions last used: `validation/python/requirements.txt`).
 
 ```

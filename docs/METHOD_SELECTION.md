@@ -6,6 +6,10 @@ first chooses the method by the rules below. A test that uses a method outside i
 domain on purpose (to check an error message, or a code path that must work for any method)
 says so in a comment.
 
+Skills that apply this page: [fitting-model-parameters](../ai/skills/fitting-model-parameters/SKILL.md) for a fit or a
+data question, [building-a-process-simulator](../ai/skills/building-a-process-simulator/SKILL.md) for a failing or
+suspect simulator result.
+
 ## The rules
 
 From the decision trees of Eric Carlson (Aspen Technology) and the heuristics that follow

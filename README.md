@@ -19,6 +19,41 @@ nothing to install).
 > can be exported or saved.
 > Results are real model predictions. They are calculated with published thermodynamic models and parameters; the workbench shows the source and quality tier of each one. As with any simulator, check them against measured data before you use them for design.
 
+## Start here: how the project's documents fit together
+
+For contributors, their AI assistants and coding agents. The map shows the order in which to read; the table below it
+links each box.
+
+```mermaid
+flowchart TD
+    R["GitHub README: start here"] --> I["Documentation directory"]
+    C["Claude instructions"] --> A["AGENTS: repository rules"]
+    I --> A
+    I --> D["Roadmap, proposals and dated decisions"]
+    A --> H["Handover: current turn and worker brief"]
+    H --> Q{"What is the task?"}
+    Q -->|"Properties or data"| F["Fitting skill and data rules"]
+    Q -->|"Solver, model or interface"| S["Simulator skill and technical guides"]
+    Q -->|"Unclear target or competing explanations"| O["Shared process-options skill"]
+    F --> E["Validation evidence, tests and decision record"]
+    S --> E
+    O --> E
+```
+
+| Your question | Go to |
+|---|---|
+| What do I read first? What may I change? | This README → the [documentation directory](docs/README.md); [CLAUDE.md](CLAUDE.md) → [AGENTS.md](AGENTS.md) (Codex and other agents start at AGENTS.md) |
+| What is the current assignment, and who owns it? | [docs/HANDOVER.md](docs/HANDOVER.md): the working rules, the worker brief, the release gate and replay |
+| Is the work approved, deferred or only proposed? | [ROADMAP.md](ROADMAP.md) for the order, [proposals/](proposals/README.md) for proposals, [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/decisions/](docs/decisions/) for the dated decisions and open items |
+| Properties or data: fit, refit, reject, or name the missing measurement | [fitting-model-parameters skill](ai/skills/fitting-model-parameters/SKILL.md) → [DATA_RULES.md](docs/DATA_RULES.md), [METHOD_SELECTION.md](docs/METHOD_SELECTION.md) |
+| Solver, model or interface: a failing or suspect result | [building-a-process-simulator skill](ai/skills/building-a-process-simulator/SKILL.md) → [METHOD_SELECTION.md](docs/METHOD_SELECTION.md), or [UI_GUIDE.md](docs/UI_GUIDE.md) for browser behaviour |
+| An unclear target, or competing explanations | [developing-process-options skill](ai/skills/developing-process-options/SKILL.md) (shared with CHEPTA-Lab) |
+| How do I verify a lesson and its limits? | the worked examples in each skill link their `validation/data/` fixture, `test/` file and dated decision; for plant-side application, CHEPTA-Lab's [lessons by topic](https://github.com/FaireDose/CHEPTA-Lab/blob/main/dataset/index/lessons-by-topic.md) |
+| I contribute from a chat, or with a plugin | [ai/README.md](ai/README.md): the skills as downloads and as a Claude Code plugin |
+
+The directory is for finding things, the decision record is the authority, and the skill or guide holds the
+instruction itself.
+
 **Where it's going** ([roadmap](ROADMAP.md)): today phase equilibria, properties,
  flash, streams, unit operations -> next : reaction engineering, distillation and more complex flowsheets,
 growing towards models of all the common units, with **bridges** to spreadsheets, reports

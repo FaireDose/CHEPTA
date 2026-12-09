@@ -1,0 +1,260 @@
+{
+  "chepta_result": 1,
+  "capability": "component_info",
+  "outcome": "ok",
+  "value": {
+    "id": "triethylene-glycol",
+    "name": "Triethylene glycol",
+    "formula": "C6H14O4",
+    "cas": "112-27-6",
+    "class": "volatile",
+    "MW": 150.173,
+    "Tc_K": 769.5,
+    "Pc_Pa": 3320000,
+    "omega": 0.755952,
+    "Tb_K": 558.9629,
+    "properties": [
+      {
+        "key": "liquidDensity",
+        "tier": "databank",
+        "Tmin_K": 265.95,
+        "Tmax_K": 769.5,
+        "source": {
+          "name": "ChemSep v8.3 pure-component database",
+          "reference": "Kooijman and Taylor, ChemSep v8.3, chemsep1.xml (2021), via https://github.com/DanWBR/dwsim (DWSIM.Thermodynamics/Assets/Databases)",
+          "access": "Artistic License 2.0",
+          "fit": "ChemSep equation 105 coefficients taken over unchanged except: A converted from kmol/m3 to kg/m3 with the ChemSep molar mass 150.1730 kg/kmol.; reproduces ChemSep within 0.0001 % at 200 points 265.95-769.50 K",
+          "chain": "CoolProp 8.0.0: fluid not included; ChemSep, as proposal 0004 sets for the components that are not CoolProp fluids (checked against the NIST WebBook where it has data: vapour pressure)"
+        }
+      },
+      {
+        "key": "idealGasHeatCapacity",
+        "tier": "fitted",
+        "Tmin_K": 265.95,
+        "Tmax_K": 1500,
+        "source": {
+          "name": "ChemSep v8.3 pure-component database",
+          "reference": "Kooijman and Taylor, ChemSep v8.3, chemsep1.xml (2021), via https://github.com/DanWBR/dwsim (DWSIM.Thermodynamics/Assets/Databases)",
+          "access": "Artistic License 2.0",
+          "fit": "refitted in the DIPPR107 form to ChemSep equation 16 (Y = A + exp(B/T + C + D T + E T^2), J/kmol/K, converted to the mol basis): 200 points 265.95-1500.00 K (ChemSep range), max deviation 0.18 %",
+          "chain": "CoolProp 8.0.0: fluid not included; ChemSep, as proposal 0004 sets for the components that are not CoolProp fluids (checked against the NIST WebBook where it has data: vapour pressure)"
+        }
+      },
+      {
+        "key": "liquidHeatCapacity",
+        "tier": "fitted",
+        "Tmin_K": 265.95,
+        "Tmax_K": 666.48,
+        "source": {
+          "name": "ChemSep v8.3 pure-component database",
+          "reference": "Kooijman and Taylor, ChemSep v8.3, chemsep1.xml (2021), via https://github.com/DanWBR/dwsim (DWSIM.Thermodynamics/Assets/Databases)",
+          "access": "Artistic License 2.0",
+          "fit": "refitted in the DIPPR100 form to ChemSep equation 16 (Y = A + exp(B/T + C + D T + E T^2), J/kmol/K, converted to the mol basis): 200 points 265.95-666.48 K (ChemSep range, Tmin raised to the triple point), max deviation 0.062 %",
+          "chain": "CoolProp 8.0.0: fluid not included; ChemSep, as proposal 0004 sets for the components that are not CoolProp fluids (checked against the NIST WebBook where it has data: vapour pressure)"
+        }
+      },
+      {
+        "key": "heatOfVaporization",
+        "tier": "databank",
+        "Tmin_K": 265.95,
+        "Tmax_K": 768.73,
+        "source": {
+          "name": "ChemSep v8.3 pure-component database",
+          "reference": "Kooijman and Taylor, ChemSep v8.3, chemsep1.xml (2021), via https://github.com/DanWBR/dwsim (DWSIM.Thermodynamics/Assets/Databases)",
+          "access": "Artistic License 2.0",
+          "fit": "ChemSep equation 106 coefficients taken over unchanged except: A converted from J/kmol to J/mol.; reproduces ChemSep within 0.0001 % at 200 points 265.95-768.73 K",
+          "chain": "CoolProp 8.0.0: fluid not included; ChemSep, as proposal 0004 sets for the components that are not CoolProp fluids (checked against the NIST WebBook where it has data: vapour pressure)"
+        }
+      },
+      {
+        "key": "liquidViscosity",
+        "tier": "databank",
+        "Tmin_K": 265.95,
+        "Tmax_K": 769.5,
+        "source": {
+          "name": "ChemSep v8.3 pure-component database",
+          "reference": "Kooijman and Taylor, ChemSep v8.3, chemsep1.xml (2021), via https://github.com/DanWBR/dwsim (DWSIM.Thermodynamics/Assets/Databases)",
+          "access": "Artistic License 2.0",
+          "fit": "ChemSep equation 101 coefficients taken over unchanged; reproduces ChemSep within 0.0001 % at 200 points 265.95-769.50 K",
+          "chain": "CoolProp 8.0.0: fluid not included; ChemSep, as proposal 0004 sets for the components that are not CoolProp fluids (checked against the NIST WebBook where it has data: vapour pressure)"
+        }
+      },
+      {
+        "key": "vapourViscosity",
+        "tier": "databank",
+        "Tmin_K": 265.8,
+        "Tmax_K": 1000,
+        "source": {
+          "name": "ChemSep v8.3 pure-component database",
+          "reference": "Kooijman and Taylor, ChemSep v8.3, chemsep1.xml (2021), via https://github.com/DanWBR/dwsim (DWSIM.Thermodynamics/Assets/Databases)",
+          "access": "Artistic License 2.0",
+          "fit": "ChemSep equation 102 coefficients taken over unchanged; reproduces ChemSep within 0.0001 % at 200 points 265.80-1000.00 K",
+          "chain": "CoolProp 8.0.0: fluid not included; ChemSep, as proposal 0004 sets for the components that are not CoolProp fluids (checked against the NIST WebBook where it has data: vapour pressure)"
+        }
+      },
+      {
+        "key": "liquidThermalConductivity",
+        "tier": "fitted",
+        "Tmin_K": 265.95,
+        "Tmax_K": 666.48,
+        "source": {
+          "name": "ChemSep v8.3 pure-component database",
+          "reference": "Kooijman and Taylor, ChemSep v8.3, chemsep1.xml (2021), via https://github.com/DanWBR/dwsim (DWSIM.Thermodynamics/Assets/Databases)",
+          "access": "Artistic License 2.0",
+          "fit": "refitted in the DIPPR100 form to ChemSep equation 16 (Y = A + exp(B/T + C + D T + E T^2), W/m/K, converted to the mol basis): 200 points 265.95-666.48 K (ChemSep range), max deviation 0.15 %",
+          "chain": "CoolProp 8.0.0: fluid not included; ChemSep, as proposal 0004 sets for the components that are not CoolProp fluids (checked against the NIST WebBook where it has data: vapour pressure)"
+        }
+      },
+      {
+        "key": "vapourThermalConductivity",
+        "tier": "databank",
+        "Tmin_K": 199.82,
+        "Tmax_K": 1000,
+        "source": {
+          "name": "ChemSep v8.3 pure-component database",
+          "reference": "Kooijman and Taylor, ChemSep v8.3, chemsep1.xml (2021), via https://github.com/DanWBR/dwsim (DWSIM.Thermodynamics/Assets/Databases)",
+          "access": "Artistic License 2.0",
+          "fit": "ChemSep equation 102 coefficients taken over unchanged; reproduces ChemSep within 0.0001 % at 200 points 199.82-1000.00 K",
+          "chain": "CoolProp 8.0.0: fluid not included; ChemSep, as proposal 0004 sets for the components that are not CoolProp fluids (checked against the NIST WebBook where it has data: vapour pressure)"
+        }
+      },
+      {
+        "key": "surfaceTension",
+        "tier": "fitted",
+        "Tmin_K": 293.15,
+        "Tmax_K": 548.15,
+        "source": {
+          "name": "ChemSep v8.3 pure-component database",
+          "reference": "Kooijman and Taylor, ChemSep v8.3, chemsep1.xml (2021), via https://github.com/DanWBR/dwsim (DWSIM.Thermodynamics/Assets/Databases)",
+          "access": "Artistic License 2.0",
+          "fit": "refitted in the DIPPR106 form to ChemSep equation 16 (Y = A + exp(B/T + C + D T + E T^2), N/m, converted to the mol basis): 200 points 293.15-548.15 K (ChemSep range), max deviation 0.20 %",
+          "chain": "CoolProp 8.0.0: fluid not included; ChemSep, as proposal 0004 sets for the components that are not CoolProp fluids (checked against the NIST WebBook where it has data: vapour pressure)"
+        }
+      }
+    ],
+    "sources": [
+      {
+        "key": "constants_source",
+        "label": "critical constants and normal boiling point",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "omega_source",
+        "label": "acentric factor",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "vapourPressure",
+        "label": "vapour pressure",
+        "source_ids": [
+          "chemsep-8.3",
+          "coolprop"
+        ]
+      },
+      {
+        "key": "uniquac",
+        "label": "UNIQUAC r and q",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "modUnifac",
+        "label": "Mod. UNIFAC 2.0 groups",
+        "source_ids": [
+          "hayer2025-mod-unifac-2",
+          "thermo-library"
+        ]
+      },
+      {
+        "key": "fusion",
+        "label": "melting temperature and enthalpy of fusion",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "liquidDensity",
+        "label": "liquid density",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "idealGasHeatCapacity",
+        "label": "ideal gas heat capacity",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "liquidHeatCapacity",
+        "label": "liquid heat capacity",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "heatOfVaporization",
+        "label": "heat of vaporization",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "liquidViscosity",
+        "label": "liquid viscosity",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "vapourViscosity",
+        "label": "vapour viscosity",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "liquidThermalConductivity",
+        "label": "liquid thermal conductivity",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "vapourThermalConductivity",
+        "label": "vapour thermal conductivity",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      },
+      {
+        "key": "surfaceTension",
+        "label": "surface tension",
+        "source_ids": [
+          "chemsep-8.3"
+        ]
+      }
+    ]
+  },
+  "reproduction": {
+    "library": "0.6.4",
+    "input_hash": "cd5b4d2e981e537a",
+    "databank_hash": "78e7a213f7d881e5",
+    "user_data_hash": null
+  },
+  "run": {
+    "id": "run-mxexa2on-1",
+    "input_hash": "cd5b4d2e981e537a",
+    "limits": {
+      "time_ms": 60000
+    },
+    "status": "done",
+    "elapsed_ms": 5.259486999999979
+  }
+}
