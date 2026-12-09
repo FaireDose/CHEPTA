@@ -1,0 +1,204 @@
+---
+name: fitting-model-parameters
+description: Fit, refit or reject CHEPTA model parameters (NRTL, UNIQUAC or Wilson pairs, k_ij and MHV1 sets, pure-component records fitted to measured data, solubility curves), or judge a set someone else fitted. Use when the question is whether a set should be fitted, kept, replaced or rejected, or when a plant result depends on an estimated, warned or out-of-range set. It checks the compound and isomer, the source and its conditions, fitted against independent observations, the range of use, the effect in engineering units, and, when no open data exist, the exact measurement that would decide. Go to ai/skills/building-a-process-simulator/SKILL.md when the numbers are right but a solver, model or interface misbehaves, and to ai/skills/developing-process-options/SKILL.md when tuning repeats without new information or several mechanisms could explain a result.
+---
+
+# Fitting or judging model parameters
+
+This skill is for CHEPTA engine workers and CHEPTA-Lab plant workers who fit a parameter set, or decide whether a set
+is fit for use. It gives the **method**. The **rules** are in [docs/DATA_RULES.md](../../../docs/DATA_RULES.md), and they
+win where the two differ. Read DATA_RULES in full before any data change (AGENTS.md). This page only points to the
+section each step needs.
+
+## When to use it
+
+- Someone asks "fit it?", "refit it?", "is this set good enough?" or "why was this set rejected?".
+- A plant result depends on a pair that is **estimated** ("estimated from Modified UNIFAC 2.0"), carries a
+  **fit-quality** warning, or is used **outside its data range**.
+- New open data turned up for a pair or a property that already has a set.
+
+Not this skill:
+
+| The question is really | Go to |
+|---|---|
+| The parameters are right, but a flash, a column or an interface gives a wrong or no answer | ai/skills/building-a-process-simulator/SKILL.md |
+| The same case has been tuned again and again with nothing new learned, or several causes could explain the result | ai/skills/developing-process-options/SKILL.md |
+| Measured sets of a **pure-component** property disagree with a record or with each other | [refit-or-not.md](../chepta-contributor/cards/refit-or-not.md) |
+| A property is missing and the question is what still works without it | [missing-property.md](../chepta-contributor/cards/missing-property.md) |
+
+## The six checks
+
+Do them in this order. Each check can end the job: a wrong isomer or a closed source stops a fit before any number is
+computed.
+
+| # | Check | The question | Authority |
+|---|---|---|---|
+| 1 | Compound and isomer | Did the source measure the same compound CHEPTA has? | DATA_RULES sections 2 and 3 ("Stereoisomers"); `validation/data/component_registry.json` |
+| 2 | Source and conditions | Is the source open, and what T, P, phase and composition does each set cover? | AGENTS.md rule 1; DATA_RULES section 1 |
+| 3 | Fitted versus independent | Which data were fitted, and which were kept back to test the fit? | DATA_RULES sections 3 (step 4 of the pooling rule) and 5 |
+| 4 | Applicability | Where may the set be used, and what does CHEPTA do outside it? | DATA_RULES sections 3 ("Ranges") and 5 |
+| 5 | Effect in engineering units | What does the change do to a boiling point, a purity, a duty, a split? | this page |
+| 6 | No open data | Which exact measurement would decide, and where was it searched? | DATA_RULES section 1 ("How to search"), section 13 |
+
+### 1. Compound and isomer
+
+- Match the **CAS number** of the measured compound with the CHEPTA component in
+  `validation/data/component_registry.json` (the only list the data scripts read) and `src/data/components.json`.
+- Read which isomer the source measured, not only its name. Mirror images (enantiomers, racemate) may share data;
+  diastereomers may not (DATA_RULES section 3, "Stereoisomers"). Example: Seo et al. 2024 measured
+  levo-2,3-butanediol, a different CAS from CHEPTA's 2,3-butanediol, so that table was not fitted
+  ([decision 2026-12-03-02](../../../docs/decisions/2026-12-03-02-butyl-acetate-pairs.md), answer 6).
+- A compound CHEPTA does not have is proposed for addition, never replaced by a neighbour (AGENTS.md rule 8).
+
+### 2. Source and conditions
+
+- Go through the open sources in the order of AGENTS.md rule 1. Mixture data come straight from the ThermoML Archive
+  and open articles (DATA_RULES section 1, table).
+- For **each set**, write one line: article, kind (isobaric T-x-y, isothermal P-x, excess enthalpy, LLE, azeotrope),
+  T range, P range, phases, composition range, number of points, stated uncertainty.
+- Check that the set's pure end points agree with CHEPTA's vapour-pressure records within 1 K (DATA_RULES section 5).
+  Only the maintainer waives this, and the decision file quotes them.
+- Use the same vapour model in the fit and in the engine. Acetic acid's pairs are fitted with its chemical theory
+  (dimerization) because the engine uses it on every stage (METHOD_SELECTION.md, row "A dimerizing acid").
+- `python validation/python/fit_job.py --pair A B --model NRTL` lists the installed sets, their ranges and the
+  ThermoML hits, without the network.
+
+### 3. Fitted versus independent observations
+
+A good fit to the data it was fitted to proves little. Before the fit, decide which data will **test** it.
+
+- **Held out on purpose:** excess enthalpies, liquid-liquid data, a one-liquid observation, a measured azeotrope, or
+  another laboratory's set. These test the temperature dependence and the phase behaviour that the vapour-liquid fit
+  alone does not fix.
+- **Left out for a stated reason** (DATA_RULES section 3, rule 3): name the reason and keep the set as a check file, so
+  the test can still show how far it lies.
+- Report both columns: deviation on the fitted data, deviation on the independent data. A set that fits better but
+  fails an independent check is rejected (example 1).
+- Pairs that can split into two liquids: classify first (DATA_RULES section 5, "Two liquids"). A vapour-liquid set is
+  not evidence of one liquid.
+
+### 4. Applicability
+
+Write down the range the set may be used in: the T, P and composition range of the fitted data, and the class range
+of the two-liquid evidence. Then compare it with the plant's operating range. What CHEPTA does outside it:
+
+| Situation | Default mode | Strict range mode (`strictRanges: true`) |
+|---|---|---|
+| A pair set used outside the temperatures of its data | used as it is; a warning beyond 10 K (`RANGE_MARGIN_K`, `src/thermo/library.js`) and an extrapolation note from the first kelvin | the same: pair sets are not refused ([decision 2026-11-13-03](../../../docs/decisions/2026-11-13-03-extrapolation-policy.md), question 3) |
+| A pair with no set | estimated from Modified UNIFAC 2.0, with a warning in every result | refused |
+| A pure-component record outside its range | continued in a safe form, with a warning | refused |
+
+So a set used far outside its data warns, but it does not stop the run. The worker must read the warnings and say
+whether the plant's operating point is inside the set's range. A temperature-dependent set (a + b/T) is the riskiest
+outside its data, because its temperature dependence keeps going.
+
+### 5. The effect in engineering units
+
+A deviation of "1.6 K AAD" does not tell an engineer whether the plant changes. For every fit, refit or rejection, state
+what it does to a number the plant is designed on:
+
+- a boiling point or azeotrope temperature, in K, and the azeotrope's composition;
+- a product purity or a component loss (mol fraction, kmol/h);
+- a duty, in kW;
+- which stages hold two liquids, or where a split begins.
+
+How:
+
+1. Pick the request or block that uses the set (a Lab case, or a section cut with
+   `node bin/chepta.mjs section ... --verify`).
+2. Run it before and after. `fit_job.py --pair A B --model M --run DIR --request R.json --quantity /json/pointer`
+   refits in a temporary clone and replays the request both ways (DATA_RULES section 13). It is an experiment, not a
+   data change.
+3. Compare the change with the margin that drives the plant: the boiling-point gap between key components, a purity
+   specification, an exchanger's approach. A 0.1 K shift is harmless in a wide split and decisive when two boiling
+   points are 0.05 K apart (example 2).
+
+The rest of "explaining an update in engineering units" (solver changes, model changes) belongs to the simulator
+skill.
+
+### 6. When no open data exist: name the exact missing measurement
+
+"No open data" is not the end. Write the measurement that would decide, specific enough for a person to order it
+or find it:
+
+| Field | Example |
+|---|---|
+| System | acetic acid (64-19-7) + 1-butanol (71-36-3) |
+| Kind | isobaric T-x-y, with a consistency test |
+| Conditions | 101.3 kPa (the plant: 111-324 kPa) |
+| Composition range | the whole range, densest where the estimate puts its feature (x_acid 0.4-0.7) |
+| Why it decides | it shows whether a maximum-boiling azeotrope exists, and whether it lies above the ester's boiling point |
+
+Then record where it was searched, so the next worker starts where you stopped (DATA_RULES section 1, "How to search",
+steps 1-7):
+
+- `gap_report.py` (`--new ID:CAS` for a new chemical) for the databases;
+- the ThermoML Archive: `validation/data/vle/index.json`, `archive_index.json`, and `https://trc.nist.gov/ThermoML/<doi>.xml`
+  for each DOI;
+- OpenAlex (`api.openalex.org`) and `fulltext_search.py` for open articles;
+- `open_copy.py DOI ... --all` (and `--supplements`) for every DOI found;
+- what a person must download by hand goes to `docs/missing-properties/TO_DOWNLOAD.md`.
+
+Write it in the decision file and in a search record under `validation/data/searches/`.
+
+## Decide and record
+
+- Choose one outcome: **fit** (by the rule), **keep** (with a known issue or quality warning), **hold** (with the
+  measurement that would decide), or **reject** (with the independent evidence).
+- A rule exception is the maintainer's: quote it, dated, in the decision file and in the fit's `exception`.
+- Never change validation data or tests to make a fit pass (AGENTS.md rule 6). A test whose expectations a new default
+  would move is a reason to ask, not to edit (example 3).
+- Ask the person to check every transcribed number against the source (AGENTS.md rule 4).
+
+**Hand-over, one short table:** set and outcome; data fitted (sets, ranges); independent checks and their deviations;
+range of use against the plant's range; effect in engineering units; what the maintainer must decide.
+
+## Worked examples
+
+### 1. Water + 1,4-butanediol: a better fit rejected by an independent observation
+
+[Decision 2026-12-04-01](../../../docs/decisions/2026-12-04-01-water-bdo-wilson.md); test `test/water-bdo.test.js`;
+data `validation/data/water_bdo_seo2024_{101,80,60,40}kPa.json` (Seo et al. 2024, four isobars).
+
+- Fitted: the constant Wilson, NRTL and UNIQUAC sets, kept as the default with a quality warning (outside the wider
+  limits, by the maintainer's exception).
+- Rejected: a temperature-dependent Wilson set that followed the isobars more closely. Its excess enthalpy missed
+  Nagamachi and Francesconi 2006 (ThermoML Archive; not fitted) by about 21.5 kJ/mol, about 20 times the largest
+  measured value.
+- Lesson: decide the independent check (here excess enthalpy) before the fit. The temperature dependence is what
+  carries a set to the plant's other temperatures, and only an enthalpy tests it.
+
+### 2. Acetic acid + n-butanol: no open data, the estimate kept, the missing measurement named
+
+[Decision 2026-12-03-02](../../../docs/decisions/2026-12-03-02-butyl-acetate-pairs.md) (first search);
+[decision 2026-12-09-05](../../../docs/decisions/2026-12-09-05-fitting-skill.md) (this search);
+`validation/data/searches/2026-12-03-butyl-acetate-pairs.json`.
+
+- The pair esterifies while it is measured; the ThermoML Archive has no binary set of it. CHEPTA estimates it from
+  Modified UNIFAC 2.0 and labels it "predicted". The acid's dimerization is part of the vapour model and must be part
+  of any fit (check 2).
+- Engineering effect (CHEPTA-Lab, BA-CR2, public:
+  https://github.com/FaireDose/CHEPTA-Lab/blob/7d567ac/reports/lab-turn1-handoff.md): the estimate gives a
+  maximum-boiling azeotrope at 126.0 °C at 1 atm, above n-butyl acetate's 125.9 °C, so the azeotrope, not the product
+  ester, is the heaviest boiler of the column. Lab reports that making the pair ideal halves the case's ester loss, but
+  that alone does not make the first column reproducible. A 0.1 K question decides the column (check 5).
+- The exact missing measurement is the table in check 6. The search of 2026-12-09 found leads, not data. They are
+  listed in the decision file; fitting any of them is a separate task.
+
+### 3. Tie lines at room temperature against a column at the boiling point
+
+[Decision 2026-11-11-06](../../../docs/decisions/2026-11-11-06-two-liquid-refit-followup.md) (1-butanol + water);
+tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.test.js` (case F1); data
+`validation/data/two_liquids/lle/1-butanol_water.json` and the three files
+`validation/data/1-butanol_water_*` (Garcia-Cano and Saquete 2020, Gomis et al. 2013).
+
+- Of the 36 tie lines, 28 lie below 330 K. The column's decanter and its top stages run at the heterogeneous
+  azeotrope, near 366 K.
+- What the worker checked: the split and the azeotrope **at the column's temperature**. One more tie line and two
+  azeotrope points measured there were added to the joint fit, and the fitted NRTL set was compared with them. The
+  worker also checked what the column does: with the new set, the two liquids moved to other stages of case F1.
+- Outcome: the fitted set was written as a **non-default** set. The column cases' expectations are validation data and
+  were not changed. Making it the default is the maintainer's decision, with the cases re-derived on purpose.
+- The same trap in its plain form: `validation/data/two_liquids/lle/cyclohexanone_water.json` has tie lines at 298.2 K
+  only. Without a point near the boiling point, a fit to them says nothing about the split in a column. Name that
+  measurement (check 6) and do not trust the split there.
