@@ -48,6 +48,7 @@ needs (rule 9) and the skill for the kind of task, with the passage the worker n
 [building-a-process-simulator](../ai/skills/building-a-process-simulator/SKILL.md),
 [developing-process-options](../ai/skills/developing-process-options/SKILL.md); the map of the documents:
 [README, "Start here"](../README.md#start-here-how-the-projects-documents-fit-together)); open sources only, no numbers from memory; an independent reference and an open worked example; the
+needs (rule 9); open sources only, no numbers from memory; an independent reference and an open worked example; the
 decision file's exact name (`docs/decisions/YYYY-MM-DD-NN-topic.md`, checked unused on `origin`); report once to the
 coordinator's session id with the PR link, what to check and what to decide.
 
