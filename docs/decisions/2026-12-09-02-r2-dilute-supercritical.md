@@ -67,7 +67,11 @@ simulation results, not data.
   x_EO 0.074. The convention is uncertain by about a factor 2 here, and no open measurement decides it.
 - Tests: `test/lab-requests-064-r2.test.js` (5 tests). One existing assertion changes its text, not its outcome:
   `test/enthalpy.test.js`, ethanol + water at 520 K with x 0.5, still refused, now by the dilute limit.
-- `npm test` and `npm run replay`: see the pull request.
+- `npm test`: 2015 tests, 0 failures (1 to-do, as on `main`). `npm run replay` on commit f67fd08 (no local changes):
+  7/7 cases pass (analytic recycle, Cavett, the strict-mode refusal, the P-H flash on PR, the MHV1 column, the Cavett
+  section with --verify, Lab's closed CO2-to-methanol plant in 191 s). `chepta request` on Lab's R2 input with
+  `--summary`: `ok`, balances closed, 4 stream warnings (the advisor's note above 10 bar, the two continued records, and
+  the hypothetical-liquid warning).
 
 ## To check (AGENTS.md rule 4)
 
