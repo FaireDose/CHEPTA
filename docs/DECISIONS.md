@@ -11,20 +11,18 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 ### Waiting for the maintainer
 
 - **CHEPTA-Lab's R2: dilute ethylene oxide above its critical temperature, proposal 0033** (docs/decisions/2026-12-09-02-r2-dilute-supercritical.md):
-  proposed, option (b) built on its branch. A component above T_c, dilute (≤ 0.05) in an activity-model liquid with
+  **accepted** (the maintainer, 2026-12-09) and merged (#296): option (b). A component above T_c, dilute (≤ 0.05) in an activity-model liquid with
   an ideal-gas vapour, up to 1.2 T_c, is a hypothetical liquid with a warning; refused outside. R2 and the MEG column's
   start (which met the refusal through EO's trace, and through the column's 1e-30 floor even at zero flow) now solve.
-  To decide: accept 0033; the bounds 0.05 and 1.2 T_c; no "predicted" Henry records; the 195 °C cap.
+  Decided (2026-12-09): accept 0033; the bounds 0.05 and 1.2 T_c; no "predicted" Henry records; Lab's 195 °C cap
+  lifted. Still to do: the person checks listed in the decision file. Released: not yet (on `main` after v0.6.4).
 - **CHEPTA-Lab R1 and R3, the ethylene glycol plant on 0.6.4** (docs/decisions/2026-12-09-03-column-searches-r1-r3.md):
   a bubble or dew point is bracketed by the components present, not by every listed one (ethylene oxide at 3534 kPa
   with triethylene glycol listed: 422.686 K, as alone); a free side draw is searched up to the feed less the other
   products, its restart from the last answer keeps the bottoms specification on the draw's row, and a refusal tells
   "not reached in the range searched" from "exceeded at every feasible rate". Lab's R3 loop converges (side draw
-  1113.02 kmol/h, about 32 s). Waiting for review and merge; the whole plant also needs R2 (another pull request).
-- **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): the version set to 0.6.4 on `main` by a pull
-  request before the release (the footer said 0.6.2: the 0.6.3 `version-0.6.3` pull request was never opened);
-  `docs/history` exempt from the version script. Tests and the seven-case replay pass. To do: merge, publish `v0.6.4`,
-  approve on npmjs.com; delete the branch `version-0.6.3`.
+  1113.02 kmol/h, about 32 s). Merged (#298, 2026-12-09); not yet released. The whole plant also needs R2 (#296,
+  merged).
 - **The 0.6.4 → 0.7 scope, the coordinators' channel and Lab's Turn 1 requests**
   (docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md). Recorded:
   - the maintainer's order of 2026-12-08: 0.7 holds the three skills, the README map, Lab's four dispositions and a
@@ -34,11 +32,16 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   - the direct channel between the two coordinators (2026-12-09);
   - the triage of Lab's requests: R2 and R3 + R1 are in work; W1, L1 and BA-CR1 stay open; BA-CR2 is a data request.
 
-  To decide:
-  - a written pass criterion for each plant, before the fifth case and the release closeout;
-  - BA-CR3 (switch off the acetic acid vapour dimer): accept in principle and build after 0.7 (recommended), or build
-    it in 0.7;
-  - W1 and the 0.7 workbench scope (the manual, the browser test).
+  Decided (the maintainer, 2026-12-09, "ok with all decisions"; docs/decisions/2026-12-09-08-turn2-decisions.md):
+  - **the pass criteria:** a written pass criterion for each plant comes before the fifth case. CHEPTA-Lab drafts it in
+    Turn 3, the engine coordinator reviews it, and the maintainer approves it;
+  - **BA-CR3:** accepted in principle, to be built after 0.7;
+  - **BA-CR2:** a data task to fit acetic acid + 1-butanol to Grob 2004, Table D.11, checked against Golikova 2023's
+    excess enthalpies, in CHEPTA's next turn;
+  - **W1:** the browser test and the manual go with the W1 fix, and enter 0.7 only if 0.7 is to be the public release.
+
+  Open: the pass criteria (Lab drafting); the BA-CR2 task (not started); Haase and Lorenz 1985 added to TO_DOWNLOAD.md
+  (accepted, not yet written).
 - **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): released 2026-12-04 (`v0.6.4`, `53769a5`, npm
   `chepta@0.6.4`). Still to do: delete the branch `version-0.6.3`. Branch clean-up waits until the incoming work no
   longer depends on the log and evidence branches.

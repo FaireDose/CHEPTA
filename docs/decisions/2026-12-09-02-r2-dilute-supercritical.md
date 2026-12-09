@@ -91,3 +91,14 @@ simulation results, not data.
    × P_sat) may ever be written to `henry.json`. Recommended: no; DATA_RULES has no rule for a predicted mixture record
    other than the estimated pair, and option b already gives the same number without calling it a record.
 4. **The 195 °C cap** (2026-11-27, item f): lifted for Lab if 1 is accepted.
+
+## The maintainer's answers (2026-12-09, through the coordinator)
+
+"ok with all decisions": all four as recommended.
+
+1. **Proposal 0033, option (b):** accepted.
+2. **The bounds:** 0.05 and 1.2 T_c.
+3. **Data tiers:** no "predicted" Henry's-law records are written to `henry.json`.
+4. **The 195 °C cap:** lifted for CHEPTA-Lab.
+
+Merged in #296. The record is in [decision 2026-12-09-08](2026-12-09-08-turn2-decisions.md).

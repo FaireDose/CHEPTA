@@ -1,7 +1,7 @@
 # 0033: A component above its critical temperature, dilute in an activity-model liquid
 
-- **Status:** Proposed (option (b) built on branch `claude/r2-dilute-supercritical-eo`, to be accepted or declined;
-  docs/decisions/2026-12-09-02-r2-dilute-supercritical.md)
+- **Status:** Accepted (the maintainer, 2026-12-09: option (b), bounds 0.05 and 1.2 T_c, no predicted Henry records; the
+  195 °C cap lifted); built (#296); docs/decisions/2026-12-09-02-r2-dilute-supercritical.md
 - **Author(s):** an engine worker (Claude Code), for CHEPTA-Lab's request R2 (turn 2 of the 0.6.4 → 0.7 plan)
 - **Discussion:** through the coordinator
 - **Roadmap item:** methods; CHEPTA-Lab's ethylene glycol plant (Shehata et al., Sci. Rep. 14, 28375, 2024)
