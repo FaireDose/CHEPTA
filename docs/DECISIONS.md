@@ -10,6 +10,12 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **CHEPTA-Lab R1 and R3, the ethylene glycol plant on 0.6.4** (docs/decisions/2026-12-09-03-column-searches-r1-r3.md):
+  a bubble or dew point is bracketed by the components present, not by every listed one (ethylene oxide at 3534 kPa
+  with triethylene glycol listed: 422.686 K, as alone); a free side draw is searched up to the feed less the other
+  products, its restart from the last answer keeps the bottoms specification on the draw's row, and a refusal tells
+  "not reached in the range searched" from "exceeded at every feasible rate". Lab's R3 loop converges (side draw
+  1113.02 kmol/h, about 32 s). Waiting for review and merge; the whole plant also needs R2 (another pull request).
 - **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): the version set to 0.6.4 on `main` by a pull
   request before the release (the footer said 0.6.2: the 0.6.3 `version-0.6.3` pull request was never opened);
   `docs/history` exempt from the version script. Tests and the seven-case replay pass. To do: merge, publish `v0.6.4`,
