@@ -6,6 +6,10 @@ property record or a pair, whether you are a person or an AI assistant. It gathe
 `validation/python/` apply. Where this page and a script differ, the script is what runs: fix the page or the script
 in the same pull request, and record the decision in [decisions/](decisions/).
 
+**The method for a fit, a refit or a rejection** (which observations are fitted and which test it, applicability, the
+effect in engineering units, naming the exact missing measurement) is the skill
+[fitting-model-parameters](../ai/skills/fitting-model-parameters/SKILL.md). This page stays the authority.
+
 ## 1. Where numbers may come from
 
 Only from sources anyone can read for free and legally, so that every reviewer can check them. In this order
