@@ -226,13 +226,33 @@ Relayed by the CHEPTA coordinator on 2026-12-11.
    `kmatrix(..., with_b=True)`. #303's tests that expect Lab's liquid to be refused on SRK will meet a bubble point now:
    their case is to be changed, not the check weakened.
 
-## Interaction with PR #303 (both open)
+## Interaction with PR #303 (merged first; main merged into this branch on 2026-12-11)
 
-#303's fixture `validation/fixtures/bubble-light-gases.json` was made with H2 + benzene at k_ij = 0, and its script
-reads k_ij without the b term (`kmatrix(model, ids)`). Once this PR is merged, #303's benzene controls move by
-0.05-0.33 kPa in the least bubble pressure (above). **After merging both, regenerate #303's fixture with
-`kmatrix(model, ids, with_b=True)` in its `Model` class** (the scratch copy used above does exactly that) and rerun
-`test/bubble-light-gases.test.js`. No outcome changes side: both SRK benzene controls stay above 250 kPa.
+#303 reached main before this PR, as the maintainer ordered. Merging main here:
+
+- `docs/DECISIONS.md`: both PRs added open-items bullets; every bullet is kept, each once. `src/data/vle-points.json`
+  regenerated.
+- **#303's reference** (`validation/python/reference_bubble_light_gases.py`) now reads k_ij with its b term and evaluates
+  it at each state's T (thermo's flash at T and VF gets k_ij(T); its flash at P and VF, where T is the unknown, is
+  skipped where a k_ij depends on T, and says so). Its fixture is regenerated.
+- **Lab's request and controls** are computed, in the reference and in the tests, with the hydrogen + toluene k_ij Lab
+  ran on 0.6.4, given explicitly (`LAB_0_6_4` in the script; `LAB_KIJ`, the user's own pair, in the test): SRK ChemSep's
+  0.39 and PR #13's 0.3989. So the refusal tests keep testing the refusal Lab met: on SRK the least bubble pressure is
+  252.40 kPa at 278.95 K, as before. No check was weakened. PR is given its old value too. With PR's new a + b / T,
+  the H2 0.3 kmol/h control finds a "bubble point" at 112 K, because the set's k_ij is continued from 293 K down to
+  -0.45. That is far below its data and below toluene's melting point (178 K): an extrapolation, not a result (below).
+- **New test** (`test/bubble-light-gases.test.js`, "T3-1 with T3-2's k_ij"): Lab's request on CHEPTA's sets as they are
+  has a bubble point at 250 kPa. SRK: 287.219 K. PR: 306.927 K. Both match the reference's new `request_now`. Lab's
+  request file, run as written, now solves.
+- **"Make it boil" tests**: they take the regenerated fixture, on the current sets. At 278.95 K and VF 0 the bubble
+  pressure is 246.12 kPa (below 250 kPa, consistent with the bubble point at 287.22 K). With Lab's k_ij it is the
+  refusal's 252.40 kPa, and both are checked.
+
+**For the maintainer (found here):** a k_ij = a + b / T continues far outside its data. Below the data, a negative b
+makes k_ij fall without bound. PR hydrogen + toluene is -0.45 at 112 K, where the engine finds a spurious bubble point.
+The engine warns ("comes from data at 293-575.15 K; ... outside that range"), but it does not limit the value. Holding
+k_ij at its value at the nearer end of the data range outside it would avoid this. That would be an engine change for
+a separate task.
 
 ## What a person must check (AGENTS.md rule 4)
 

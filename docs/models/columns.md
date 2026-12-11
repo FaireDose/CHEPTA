@@ -16,8 +16,8 @@ cases ([columns-benchmarks.md](columns-benchmarks.md)) and the absorber cases (b
 
 **Specification:** the light and the heavy key; the fraction of the light key's feed recovered in the distillate and
 of the heavy key's feed recovered in the bottoms; the reflux ratio or the reflux as a multiple of the minimum; the
-condenser, total (liquid distillate, the default) or partial (vapour distillate); the pressure (default the feed's;
-no pressure drop). The shortcut takes recoveries; purities, the other design specifications and side draws are the
+condenser, total (liquid distillate, the default) or partial (vapour distillate); the pressure `P_kPa`, the top's
+(default the feed's), and optionally a pressure drop (below, "A pressure drop"; without it, none). The shortcut takes recoveries; purities, the other design specifications and side draws are the
 rigorous column's (below, "Design specifications and side draws").
 
 **The equations** (as the open source code of DWSIM documents them, `ShortcutColumn.vb`, GPL-3.0, read 2026-10-29;
@@ -51,7 +51,29 @@ point (DWSIM takes them at the feed's conditions), held constant through the col
 
 Gilliland's correlation is a fit to columns: its N is an estimate, never a check.
 
-**The result:** the distillate and the bottoms (saturated at the column's pressure); the block's duty, its one energy
+**A pressure drop** (finding T3-3 of CHEPTA-Lab;
+[decision 2026-12-09-11](../decisions/2026-12-09-11-shortcut-pressure-drop.md); project format 14). `P_kPa` is the
+top (condenser) pressure; add **one** of `dP_kPa` (the pressure drop from the condenser to the reboiler, 0 or more) or
+`P_bottom_kPa` (the bottom pressure, not below the top). The pressures are used as DWSIM's shortcut column uses its
+condenser and reboiler pressures (`ShortcutColumn.vb`, GPL-3.0, read 2026-12-09):
+
+| What | At which pressure |
+|---|---|
+| the distillate, the condenser's duty, the keys' relative volatility at the top | the top, `P_kPa` |
+| the bottoms (its bubble point), the reboiler's duty, the keys' relative volatility at the bottom | the bottom, `P_kPa + dP_kPa` or `P_bottom_kPa` |
+| the feed's q and the relative volatilities of Fenske and Underwood (at the feed's bubble point) | the feed's own pressure, held within [top, bottom] (DWSIM takes them at the feed's conditions; the hold is this project's choice) |
+
+Without either key, or with `dP_kPa: 0`, the three pressures are `P_kPa` and the result is the one without a pressure
+drop, to every digit (`test/columns-shortcut-pressure.test.js`). Refused (invalid input): both keys at once, a
+negative `dP_kPa`, a bottom pressure below the top; the rigorous column, the absorber and the stripper refuse the
+keys (they run at one pressure). The stages between the ends are not given pressures. On benzene + toluene (ideal
+solution) at 101.325 kPa, a 30 kPa drop makes the bottoms 9.39 K hotter, as the vapour-pressure curves give
+(`validation/python/reference_shortcut_pressure.py`), and the reboiler's duty about 2 % higher; the stages and the
+condenser do not change while the feed enters at the top pressure.
+
+**The result:** the distillate (saturated at the top pressure) and the bottoms (saturated at the bottom pressure);
+`P_kPa` and `P_top_kPa` (the top), `P_bottom_kPa`, `dP_kPa` and `P_feed_kPa` (where q and the relative volatilities
+were taken); the block's duty, its one energy
 stream, is the reboiler's duty minus the condenser's, and the two are given apart; N_min, R_min, θ, N, the whole
 stages and the feed stage; the minimal profile (the condenser, the feed stage, the reboiler: temperature, liquid and
 vapour flows by constant molar overflow, duty, the keys' relative volatility, the liquid composition). In the

@@ -1946,6 +1946,19 @@
         "validation/data/two_liquids/lle/isobutanol_water.json"
       ]
     },
+    "golikova2023-acetic-acid-1-butanol": {
+      "title": "Excess Enthalpies for Binary Mixtures of the Reactive System Acetic Acid + n-Butanol + n-Butyl Acetate + Water: Brief Data Review and Results at 313.15 K and Atmospheric Pressure",
+      "authors": "A. Golikova, A. Shasherina, Y. Anufrikov, G. Misikov, M. Toikka, I. Zvereva, A. Toikka",
+      "year": 2023,
+      "published": "Int. J. Mol. Sci. 24 (2023) 5137",
+      "kind": "open-access article",
+      "doi": "10.3390/ijms24065137",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10048811/",
+      "access": "Open access, CC BY 4.0 (the article's licence statement, read 2026-12-09 in the full text of PubMed Central PMC10048811, the same deposit Europe PMC serves)",
+      "files": [
+        "validation/data/acetic-acid_1-butanol_HE_golikova2023.json"
+      ]
+    },
     "gomis2005-water-ethanol-cyclohexane": {
       "title": "Isobaric vapor liquid and vapor liquid liquid equilibrium data for the system water + ethanol + cyclohexane",
       "authors": "V. Gomis, A. Font, R. Pedraza, M. D. Saquete",
@@ -2060,6 +2073,22 @@
       "files": [
         "validation/data/two_liquids/lle/aniline_n-octane.json",
         "validation/data/vle/aniline_n-octane_10-1021-je0505366_383.15K.json"
+      ]
+    },
+    "grob2004-acetic-acid-1-butanol": {
+      "title": "Experimentelle Untersuchung und Modellierung von Reaktion und Phasengleichgewicht am Beispiel des Stoffsystems n-Butanol - Essigsaeure - n-Butylacetat - Wasser, doctoral thesis (Dr.-Ing.)",
+      "authors": "S. Grob",
+      "year": 2004,
+      "published": "Universitaet Stuttgart (2004)",
+      "kind": "open thesis",
+      "doi": "10.31224/6546",
+      "url": "https://engrxiv.org/preprint/download/6546/10736",
+      "access": "Open thesis, free to read on engrXiv, posted by the author on 2026-03-03 (https://engrxiv.org/preprint/view/6546, read 2026-12-09: \"This work is licensed under a Creative Commons Attribution 4.0 International License\"); CC BY 4.0. The PDF is a scan; its text layer is OCR",
+      "files": [
+        "validation/data/acetic-acid_1-butanol_grob2004_30kPa.json",
+        "validation/data/acetic-acid_1-butanol_grob2004_50kPa.json",
+        "validation/data/acetic-acid_1-butanol_grob2004_70kPa.json",
+        "validation/data/acetic-acid_1-butanol_grob2004_90kPa.json"
       ]
     },
     "grob2005-n-butyl-acetate-water": {
