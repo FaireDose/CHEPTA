@@ -1040,6 +1040,158 @@
    "P_exp_kPa": 20000.0,
    "P_reference_kPa": 15377.025,
    "hR_liquid_reference_J_mol": -43115.691
+  },
+  {
+   "model": "PR",
+   "pair": [
+    "hydrogen",
+    "benzene"
+   ],
+   "kij": 0.9207,
+   "kij_b_K": -181.1,
+   "T_K": 338.7,
+   "x_1": 0.00166,
+   "P_exp_kPa": 525.0,
+   "P_reference_kPa": 531.016,
+   "hR_liquid_reference_J_mol": -31059.215
+  },
+  {
+   "model": "PR",
+   "pair": [
+    "hydrogen",
+    "benzene"
+   ],
+   "kij": 0.9207,
+   "kij_b_K": -181.1,
+   "T_K": 513.15,
+   "x_1": 0.01253,
+   "P_exp_kPa": 3721.0,
+   "P_reference_kPa": 3588.804,
+   "hR_liquid_reference_J_mol": -21575.794
+  },
+  {
+   "model": "PR",
+   "pair": [
+    "hydrogen",
+    "benzene"
+   ],
+   "kij": 0.9207,
+   "kij_b_K": -181.1,
+   "T_K": 473.15,
+   "x_1": 0.05042,
+   "P_exp_kPa": 7680.0,
+   "P_reference_kPa": 7486.406,
+   "hR_liquid_reference_J_mol": -23157.703
+  },
+  {
+   "model": "PR",
+   "pair": [
+    "hydrogen",
+    "benzene"
+   ],
+   "kij": 0.9207,
+   "kij_b_K": -181.1,
+   "T_K": 338.7,
+   "x_1": 0.0812,
+   "P_exp_kPa": 27580.0,
+   "P_reference_kPa": 28218.229,
+   "hR_liquid_reference_J_mol": -26702.425
+  },
+  {
+   "model": "PR",
+   "pair": [
+    "methane",
+    "benzene"
+   ],
+   "kij": 0.0993,
+   "T_K": 421.1,
+   "x_1": 0.0252,
+   "P_exp_kPa": 1987.0,
+   "P_reference_kPa": 1928.035
+  },
+  {
+   "model": "PR",
+   "pair": [
+    "methane",
+    "benzene"
+   ],
+   "kij": 0.0993,
+   "T_K": 501.2,
+   "x_1": 0.0648,
+   "P_exp_kPa": 5124.0,
+   "P_reference_kPa": 5024.92
+  },
+  {
+   "model": "PR",
+   "pair": [
+    "methane",
+    "benzene"
+   ],
+   "kij": 0.0993,
+   "T_K": 348.15,
+   "x_1": 0.165,
+   "P_exp_kPa": 9615.0,
+   "P_reference_kPa": 10110.637
+  },
+  {
+   "model": "PR",
+   "pair": [
+    "methane",
+    "benzene"
+   ],
+   "kij": 0.0993,
+   "T_K": 421.1,
+   "x_1": 0.4947,
+   "P_exp_kPa": 24263.0,
+   "P_reference_kPa": 29466.903
+  },
+  {
+   "model": "SRK",
+   "pair": [
+    "methane",
+    "benzene"
+   ],
+   "kij": 0.0906,
+   "T_K": 421.1,
+   "x_1": 0.0252,
+   "P_exp_kPa": 1987.0,
+   "P_reference_kPa": 1907.823
+  },
+  {
+   "model": "SRK",
+   "pair": [
+    "methane",
+    "benzene"
+   ],
+   "kij": 0.0906,
+   "T_K": 501.2,
+   "x_1": 0.0648,
+   "P_exp_kPa": 5124.0,
+   "P_reference_kPa": 4949.06
+  },
+  {
+   "model": "SRK",
+   "pair": [
+    "methane",
+    "benzene"
+   ],
+   "kij": 0.0906,
+   "T_K": 348.15,
+   "x_1": 0.165,
+   "P_exp_kPa": 9615.0,
+   "P_reference_kPa": 10021.519
+  },
+  {
+   "model": "SRK",
+   "pair": [
+    "methane",
+    "benzene"
+   ],
+   "kij": 0.0906,
+   "T_K": 421.1,
+   "x_1": 0.4947,
+   "P_exp_kPa": 24263.0,
+   "P_reference_kPa": 29198.214
   }
  ]
 }

@@ -264,10 +264,11 @@ def fit_txy(doc):
 
 def merge_literature(doc):
     """The k_ij that validation/fit_kij_literature.mjs fitted to the P-x tables of the open literature
-    and kept within its gate (validation/data/eos/literature_fits.json), and those that
+    and kept within its gate (validation/data/eos/literature_fits.json), those that
     validation/fit_kij_high_pressure.mjs fitted to the gas + polar liquid data of the ThermoML Archive within the same
-    gate (validation/data/eos/high_pressure_fits.json), added or replaced in doc."""
-    entries = [e for f in ("literature_fits.json", "high_pressure_fits.json") for e in json.load(open(os.path.join(DATA, f)))["entries"]]
+    gate (validation/data/eos/high_pressure_fits.json), and those of hydrogen and methane with the aromatics that
+    validation/fit_kij_aromatics.mjs kept (validation/data/eos/aromatics_fits.json), added or replaced in doc."""
+    entries = [e for f in ("literature_fits.json", "high_pressure_fits.json", "aromatics_fits.json") for e in json.load(open(os.path.join(DATA, f)))["entries"]]
     for entry in entries:
         model, i, j = entry["model"], entry["i"], entry["j"]
         print(f"{model} {i}-{j}: k_ij = {entry['kij']:.4f} from literature_fits.json")
@@ -293,6 +294,10 @@ REPLACE_DATABANK = {
     ("carbon-dioxide", "methanol"): "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the temperature-dependent "
         "k_ij of validation/fit_kij_high_pressure.mjs (7.1-7.3 % in P on 424 ThermoML points) against 14.5-14.6 % for this ChemSep value, "
         "which also finds no bubble pressure at 16-17 of the points (validation/data/eos/high_pressure_fits.json).",
+    ("methane", "benzene"): "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the k_ij of "
+        "validation/fit_kij_aromatics.mjs, fitted to Hughes et al. (2015, ThermoML, 278-348 K) and Lin et al. (1979, IUPAC SDS 27/28, 421-501 K). "
+        "This ChemSep value, from data at 421-501 K, follows Lin et al. as closely (3.8-4.2 % in P) but misses Hughes et al. by 5.6-9.7 % "
+        "(validation/data/eos/aromatics_fits.json; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).",
     ("carbon-dioxide", "water"): "Not usable (the maintainer, 2026-11-05): this ChemSep value dissolves about a tenth of the measured CO2; "
         "the temperature-dependent k_ij of validation/fit_kij_high_pressure.mjs is the default (the maintainer, 2026-11-06).",
 }

@@ -1271,30 +1271,59 @@
    "model": "PR",
    "i": "methane",
    "j": "benzene",
-   "set": "chemsep",
+   "set": "fitted-lin1979",
    "default": true,
-   "kij": 0.0807,
-   "tier": "databank",
+   "kij": 0.0993,
+   "tier": "fitted",
    "source": {
-    "file": "ChemSep pr.ipd",
-    "printed": ".807e-1",
-    "conditions": "Methane/Benzene T=421-501K p463",
-    "entries_in_file": 2,
+    "fit": "Fitted for CHEPTA with validation/fit_kij_aromatics.mjs to the 36 bubble pressures of 2 articles (Lin et al. (1979), Hughes et al. (2015); each article the same total weight), 278.15-501.2 K, 1987-24263 kPa: AAD 4 % in P (max 21.4 %), gas solubility at the measured T and P AAD 4.1 % (max 18.6 %), 0.043 in y (max 0.1275, 18 points)",
+    "data": [
+     "validation/data/eos/sds2728_methane_benzene_lin1979.json",
+     "validation/data/eos/thermoml_methane_benzene_10-1016-j-jct-2014-12-031.json"
+    ],
+    "conditions": "T = 278.15-501.2 K, P = 1987-24263 kPa",
     "T_range_K": [
-     421.0,
-     501.0
+     278.15,
+     501.2
     ]
    },
    "source_ids": [
-    "chemsep-eos-ipd"
+    "lin1979-methane-benzene",
+    "hughes2015-methane-benzene"
    ],
-   "alternatives": [
-    ".304e-1 (Methane/Benzene T=338.71K p465)"
-   ],
+   "replaced": {
+    "set": "chemsep",
+    "default": false,
+    "kij": 0.0807,
+    "tier": "databank",
+    "source": {
+     "file": "ChemSep pr.ipd",
+     "printed": ".807e-1",
+     "conditions": "Methane/Benzene T=421-501K p463",
+     "entries_in_file": 2,
+     "T_range_K": [
+      421.0,
+      501.0
+     ]
+    },
+    "source_ids": [
+     "chemsep-eos-ipd"
+    ],
+    "alternatives": [
+     ".304e-1 (Methane/Benzene T=338.71K p465)"
+    ],
+    "valid": {
+     "T_K": [
+      421.0,
+      501.0
+     ]
+    },
+    "reason": "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the k_ij of validation/fit_kij_aromatics.mjs, fitted to Hughes et al. (2015, ThermoML, 278-348 K) and Lin et al. (1979, IUPAC SDS 27/28, 421-501 K). This ChemSep value, from data at 421-501 K, follows Lin et al. as closely (3.8-4.2 % in P) but misses Hughes et al. by 5.6-9.7 % (validation/data/eos/aromatics_fits.json; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)."
+   },
    "valid": {
     "T_K": [
-     421.0,
-     501.0
+     278.15,
+     501.2
     ]
    }
   },
@@ -4435,30 +4464,59 @@
    "model": "SRK",
    "i": "methane",
    "j": "benzene",
-   "set": "chemsep",
+   "set": "fitted-lin1979",
    "default": true,
-   "kij": 0.08,
-   "tier": "databank",
+   "kij": 0.0906,
+   "tier": "fitted",
    "source": {
-    "file": "ChemSep srk.ipd",
-    "printed": ".800e-1",
-    "conditions": "Methane/Benzene T=421-501K p463",
-    "entries_in_file": 2,
+    "fit": "Fitted for CHEPTA with validation/fit_kij_aromatics.mjs to the 36 bubble pressures of 2 articles (Lin et al. (1979), Hughes et al. (2015); each article the same total weight), 278.15-501.2 K, 1987-24263 kPa: AAD 3.7 % in P (max 20.3 %), gas solubility at the measured T and P AAD 4 % (max 17.4 %), 0.05 in y (max 0.1384, 18 points)",
+    "data": [
+     "validation/data/eos/sds2728_methane_benzene_lin1979.json",
+     "validation/data/eos/thermoml_methane_benzene_10-1016-j-jct-2014-12-031.json"
+    ],
+    "conditions": "T = 278.15-501.2 K, P = 1987-24263 kPa",
     "T_range_K": [
-     421.0,
-     501.0
+     278.15,
+     501.2
     ]
    },
    "source_ids": [
-    "chemsep-eos-ipd"
+    "lin1979-methane-benzene",
+    "hughes2015-methane-benzene"
    ],
-   "alternatives": [
-    ".185e-1 (Methane/Benzene T=338.71K p465)"
-   ],
+   "replaced": {
+    "set": "chemsep",
+    "default": false,
+    "kij": 0.08,
+    "tier": "databank",
+    "source": {
+     "file": "ChemSep srk.ipd",
+     "printed": ".800e-1",
+     "conditions": "Methane/Benzene T=421-501K p463",
+     "entries_in_file": 2,
+     "T_range_K": [
+      421.0,
+      501.0
+     ]
+    },
+    "source_ids": [
+     "chemsep-eos-ipd"
+    ],
+    "alternatives": [
+     ".185e-1 (Methane/Benzene T=338.71K p465)"
+    ],
+    "valid": {
+     "T_K": [
+      421.0,
+      501.0
+     ]
+    },
+    "reason": "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the k_ij of validation/fit_kij_aromatics.mjs, fitted to Hughes et al. (2015, ThermoML, 278-348 K) and Lin et al. (1979, IUPAC SDS 27/28, 421-501 K). This ChemSep value, from data at 421-501 K, follows Lin et al. as closely (3.8-4.2 % in P) but misses Hughes et al. by 5.6-9.7 % (validation/data/eos/aromatics_fits.json; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)."
+   },
    "valid": {
     "T_K": [
-     421.0,
-     501.0
+     278.15,
+     501.2
     ]
    }
   },
@@ -8494,6 +8552,40 @@
     "T_K": [
      273.15,
      323
+    ]
+   }
+  },
+  {
+   "model": "PR",
+   "i": "hydrogen",
+   "j": "benzene",
+   "set": "fitted-connolly1962-etal",
+   "default": true,
+   "kij": 0.9207,
+   "kij_b_K": -181.1,
+   "tier": "fitted",
+   "source": {
+    "fit": "Fitted for CHEPTA with validation/fit_kij_aromatics.mjs (k_ij = a + b / T, a = 0.9207, b = -181.1 K; constant k_ij 0.3681: AAD 8.7 % in P) to the 74 bubble pressures of 3 articles (Connolly (1962), Thompson and Edmister (1965), Tsuji et al. (2005); each article the same total weight), 303.15-533.15 K, 525-27580 kPa: AAD 3.1 % in P (max 20.9 %), gas solubility at the measured T and P AAD 4.7 % (max 18 %), 0.0053 in y (max 0.0217, 72 points)",
+    "data": [
+     "validation/data/eos/sds56_hydrogen_benzene_connolly1962.json",
+     "validation/data/eos/sds56_hydrogen_benzene_thompson1965.json",
+     "validation/data/eos/thermoml_hydrogen_benzene_10-1016-j-fluid-2004-07-013.json"
+    ],
+    "conditions": "T = 303.15-533.15 K, P = 525-27580 kPa",
+    "T_range_K": [
+     303.15,
+     533.15
+    ]
+   },
+   "source_ids": [
+    "connolly1962-hydrogen-benzene",
+    "thompson1965-hydrogen-benzene",
+    "tsuji2005-hydrogen-benzene"
+   ],
+   "valid": {
+    "T_K": [
+     303.15,
+     533.15
     ]
    }
   }

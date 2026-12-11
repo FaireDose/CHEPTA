@@ -42,6 +42,13 @@ export const WINDOW = { T_K: 600, P_kPa: 30000 };
 
 export const PAIRS = [["hydrogen", "benzene"], ["hydrogen", "toluene"], ["methane", "benzene"], ["methane", "toluene"]];
 
+/** Sets within GATE that are not written until the maintainer decides, with the reason (kept in the results). */
+export const HELD = {
+  "SRK hydrogen+benzene": "k_ij = a + b / T reaches 0.75 at 533 K, above the plausibility limit of 0.6 that test/eos.test.js holds every k_ij to "
+    + "(helium alone excepted, at 0.7); Connolly's data alone need 0.71 at 433-533 K. Whether hydrogen, like helium, gets a wider limit is the "
+    + "maintainer's decision (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)",
+};
+
 /** The search range of a constant k_ij (that script's -0.5 to 0.5 is too narrow for hydrogen above 450 K). */
 const K_BOUNDS = [-0.5, 1.5];
 
@@ -56,8 +63,15 @@ const LEGACY = {
   ],
 };
 
+/** Short citations where the one made from the citation string is wrong (a single author, two authors). */
+const CITE = {
+  "sds56_hydrogen_benzene_connolly1962.json": "Connolly (1962)",
+  "sds56_hydrogen_benzene_thompson1965.json": "Thompson and Edmister (1965)",
+  "thermoml_hydrogen_toluene_10-1016-j-fluid-2006-01-013.json": "Yin and Tan (2006)",
+};
+
 export function allArticles(gas, solv) {
-  return [...articles(gas, solv), ...(LEGACY[`${gas}+${solv}`] ?? []).map(l => ({ file: l.file, cite: l.cite, rows: l.rows(read(l.file)) }))];
+  return [...articles(gas, solv).map(a => ({ ...a, cite: CITE[a.file] ?? a.cite })), ...(LEGACY[`${gas}+${solv}`] ?? []).map(l => ({ file: l.file, cite: l.cite, rows: l.rows(read(l.file)) }))];
 }
 
 /** The evaluated 101.325 kPa solubilities of a pair (checks), as rows of the same kind. */
@@ -129,10 +143,15 @@ function fitAB(obj, start) {
   return [Math.round(S[0][0] * 1e4) / 1e4, Math.round(S[0][1] * 100) / 100];
 }
 
-/** The set CHEPTA has now for the pair and model (default), with its tier. */
+/** The set CHEPTA had before this script's fit, for the pair and model (default), with its tier: once a fit of this script
+ *  is merged into src/data/kij.json, the set it replaced (or k_ij = 0 where there was none). */
 function current(pair, model) {
   const kij = JSON.parse(readFileSync(new URL("src/data/kij.json", ROOT), "utf8"));
   const p = kij.pairs.find(e => e.model === model && new Set([e.i, e.j]).has(pair[0]) && new Set([e.i, e.j]).has(pair[1]));
+  if (p && p.source?.fit?.startsWith("Fitted for CHEPTA with validation/fit_kij_aromatics.mjs")) {
+    if (!p.replaced) return { kij: 0, tier: "none", label: "k_ij = 0 (no set)" };
+    return { kij: p.replaced.kij, kij_b_K: p.replaced.kij_b_K ?? 0, tier: p.replaced.tier, set: p.replaced.set ?? null, label: `${p.replaced.kij} (${p.replaced.tier})`, chemsep: p.replaced.tier === "databank" ? p.replaced.kij : null };
+  }
   if (!p) return { kij: 0, tier: "none", label: "k_ij = 0 (no set)" };
   const chemsep = p.tier === "databank" ? p : p.replaced?.tier === "databank" ? p.replaced : null;
   return { kij: p.kij, kij_b_K: p.kij_b_K ?? 0, tier: p.tier, set: p.set ?? null, label: `${p.kij}${p.kij_b_K ? ` + ${p.kij_b_K} K / T` : ""} (${p.tier})`, chemsep: chemsep ? chemsep.kij : null };
@@ -170,6 +189,8 @@ export function fitPair(pair) {
       own_kij: own, current: { ...cur, errors: eCur.pooled, articles: eCur.articles.map(({ file, P_pct, x_pct }) => ({ file, P_pct, x_pct })) }, k_zero: eZero.pooled,
       checks: chk.length ? { files: chk.map(c => c.file), fitted: chkC, current: chkCur } : null };
     if (res.chosen === "a + b / T" && !useT) res.chosen_reason = "the constant k_ij misses GATE";
+    const held = HELD[`${model} ${pair.join("+")}`];
+    if (held && res.chosen !== "none") Object.assign(res, { held, held_set: res.chosen, chosen: "none" });
     out.push(res);
     const q = eC.pooled, qt = eT.pooled;
     console.log(`${model} ${pair.join("-")}: ${pts.length} points of ${used.length} articles, T ${range.T_K.join("-")} K, P ${range.P_kPa.join("-")} kPa (${outside.length} outside the window)`);
@@ -179,7 +200,7 @@ export function fitPair(pair) {
     for (const o of own) console.log(`   own k_ij ${o.kij.toFixed(3)}  T ${o.T_K.join("-")} K  ${o.points} pts  ${o.file}`);
     for (const [n, ar] of eC.articles.entries()) console.log(`   ${ar.file}: constant P AAD ${ar.P_pct.aad} % (bias ${ar.P_pct.bias}); a + b / T: ${eT.articles[n].P_pct.aad} % (bias ${eT.articles[n].P_pct.bias}); now: ${eCur.articles[n].P_pct.aad} % (bias ${eCur.articles[n].P_pct.bias})`);
     if (chkC) console.log(`   check (not fitted) ${chk.map(c => c.file)}: chosen set x AAD ${chkC.x_pct.aad} % (bias ${chkC.x_pct.bias}); now: x AAD ${chkCur.x_pct.aad} % (bias ${chkCur.x_pct.bias})`);
-    console.log(`   chosen: ${res.chosen}`);
+    console.log(`   chosen: ${res.chosen}${res.held ? ` (held: ${res.held_set} not written until the maintainer decides)` : ""}`);
   }
   return out;
 }
