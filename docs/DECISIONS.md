@@ -15,6 +15,21 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   column: the distillate and condenser at the top, the bottoms and reboiler at the bottom, q and the volatilities at the
   feed's pressure held within that range. Project format 14. To decide: the convention, the names, and whether the
   rigorous column gets a profile later. Not merged, not released.
+- **CHEPTA-Lab's T3-1: a bubble temperature with traces of hydrogen and methane on SRK**
+  (docs/decisions/2026-12-09-09-bubble-light-gases.md): not a solver failure. On SRK with CHEPTA's k_ij, Lab's toluene
+  liquid (H2 0.03 + CH4 0.559 + toluene 140.9 kmol/h) has a bubble pressure above 250 kPa at every temperature, at
+  least 252.40 kPa near 278.95 K, so it has no bubble temperature at 250 kPa. Lab's seven cases all match the
+  independent reference (thermo's SRKMIX and PRMIX). The refusal now says this, calls a state critical only where the
+  search met the trivial solution, and hands over the working alternative with numbers: T + VF 0 gives the bubble
+  pressure, which feeds and flash drums already support (proved on Lab's liquid against the reference). No passing
+  result changes. Decided (the maintainer, 2026-12-09):
+  - "make it boil": T + VF, as above; the code stays `NO_CONVERGENCE` for 0.7;
+  - the hydrogen + toluene k_ij (0.39, ChemSep) is checked against open solubility data in a separate data task
+    (hydrogen + aromatics, another worker);
+  - a column whose condensate holds non-condensable gases should warn the user to add a vapour distillate, not fail
+    (another worker).
+
+  Waiting for review and merge.
 - **CHEPTA-Lab's R2: dilute ethylene oxide above its critical temperature, proposal 0033** (docs/decisions/2026-12-09-02-r2-dilute-supercritical.md):
   **accepted** (the maintainer, 2026-12-09) and merged (#296): option (b). A component above T_c, dilute (≤ 0.05) in an activity-model liquid with
   an ideal-gas vapour, up to 1.2 T_c, is a hypothetical liquid with a warning; refused outside. R2 and the MEG column's
@@ -45,8 +60,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
     excess enthalpies, in CHEPTA's next turn;
   - **W1:** the browser test and the manual go with the W1 fix, and enter 0.7 only if 0.7 is to be the public release.
 
-  Open: the pass criteria (Lab drafting); the BA-CR2 task (not started); Haase and Lorenz 1985 added to TO_DOWNLOAD.md
-  (accepted, not yet written).
+  Open: the pass criteria (Lab drafting).
+- **BA-CR2, acetic acid + 1-butanol fitted to Grob 2004** (docs/decisions/2026-12-09-10-acid-butanol-grob.md): NRTL,
+  UNIQUAC and Wilson sets (`fitted-grob2004`) written as the default, fitted to the 32 points of Table D.11 at
+  30-90 kPa (0.23-0.26 K, 0.004 in y), with the reaction products renormalized out. The maximum-boiling azeotrope at
+  101.325 kPa is now 122.45 degC at x_acid 0.487, 3.5 K below n-butyl acetate (the estimate: about 126.0 degC, above
+  it); over 111-324 kPa it is 3.9-8.4 K below; extrapolated beyond the 90 kPa data. The independent check fails in
+  sign: H^E at 313.15 K about -500 J/mol (NRTL) against Golikova 2023's +475 J/mol. Haase and Lorenz 1985 is row 10 of
+  TO_DOWNLOAD.md. Open for the maintainer: the treatment of the products (recommended: renormalize, as written); what to
+  do about the H^E sign (recommended: keep the sets with a known issue); Lab to rerun the n-butyl acetate case (T-101).
 - **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): released 2026-12-04 (`v0.6.4`, `53769a5`, npm
   `chepta@0.6.4`). Still to do: delete the branch `version-0.6.3`. Branch clean-up waits until the incoming work no
   longer depends on the log and evidence branches.

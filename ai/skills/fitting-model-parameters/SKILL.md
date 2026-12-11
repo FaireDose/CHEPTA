@@ -184,6 +184,11 @@ data `validation/data/water_bdo_seo2024_{101,80,60,40}kPa.json` (Seo et al. 2024
   that alone does not make the first column reproducible. A 0.1 K question decides the column (check 5).
 - The exact missing measurement is the table in check 6. The search of 2026-12-09 found leads, not data. They are
   listed in the decision file; fitting any of them is a separate task.
+- Follow-up: the pair was then fitted to the first lead, Grob 2004's near-binary isobars at 30-90 kPa, with the
+  reaction products renormalized out ([decision 2026-12-09-10](../../../docs/decisions/2026-12-09-10-acid-butanol-grob.md)).
+  The fit follows its data within 0.25 K but fails the independent check in sign: H^E about -500 J/mol against
+  Golikova's measured +475 J/mol. The azeotrope moves to 122.45 °C, 3.5 K below the ester. Check 3 in practice: the
+  enthalpy shows what the isobars cannot, the temperature dependence.
 
 ### 3. Tie lines at room temperature against a column at the boiling point
 

@@ -1,0 +1,71 @@
+{
+ "_about": "Acetic acid (1) + 1-butanol (2): excess molar enthalpy at 313.15 K and atmospheric pressure from Golikova et al. (2023), Table 2. Rows as printed: mole fraction of acetic acid, excess molar enthalpy in J/mol.",
+ "source": {
+  "citation": "A. Golikova, A. Shasherina, Y. Anufrikov, G. Misikov, M. Toikka, I. Zvereva, A. Toikka, Excess Enthalpies for Binary Mixtures of the Reactive System Acetic Acid + n-Butanol + n-Butyl Acetate + Water: Brief Data Review and Results at 313.15 K and Atmospheric Pressure, Int. J. Mol. Sci. 24 (2023) 5137",
+  "doi": "10.3390/ijms24065137",
+  "open_copy": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10048811/",
+  "access": "Open access, CC BY 4.0 (the article's licence statement, read 2026-12-09 in the full text of PubMed Central PMC10048811, the same deposit Europe PMC serves)",
+  "tables": "Table 2 (Molar excess enthalpies of the acetic acid + n-butanol system at 313.15 K; x, mole fraction of acetic acid), the two column pairs read as one list"
+ },
+ "components": [
+  "acetic-acid",
+  "1-butanol"
+ ],
+ "kind": "excess-enthalpy",
+ "T_K": 313.15,
+ "columns": [
+  "x_1",
+  "HE_J_mol"
+ ],
+ "rows": [
+  [
+   0.052,
+   90.0
+  ],
+  [
+   0.1046,
+   170.9
+  ],
+  [
+   0.2067,
+   290.1
+  ],
+  [
+   0.3109,
+   382.3
+  ],
+  [
+   0.4107,
+   434.6
+  ],
+  [
+   0.5078,
+   468.9
+  ],
+  [
+   0.6092,
+   475.2
+  ],
+  [
+   0.7082,
+   443.8
+  ],
+  [
+   0.8063,
+   369.4
+  ],
+  [
+   0.8563,
+   307.7
+  ],
+  [
+   0.9032,
+   229.3
+  ],
+  [
+   0.9521,
+   128.0
+  ]
+ ],
+ "notes": "Setaram C80 isothermal mixing calorimeter, membrane mixing cell (section 3.2). Table 2's footnote: standard uncertainties u(T) = 0.05 K, u(x) = 0.0001, and expanded relative uncertainty U_r(H^E) = 0.03 (95 % level). Purities (Table 5, GC): acetic acid 0.998, n-butanol 0.995 (mole fraction). The authors state that the uncatalysed esterification is very slow, so the reaction enthalpy can be neglected in these measurements (section 3.2). The pressure is given only as atmospheric. Used as the independent check of the acetic acid + 1-butanol sets fitted to Grob (2004); not fitted. Read from the article's full-text XML (PubMed Central, E-utilities, 2026-12-09), table cells as printed; a person checks them against the article (AGENTS.md rule 4)."
+}
