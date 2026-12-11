@@ -1,0 +1,109 @@
+{
+ "_about": "Hydrogen (1) + Toluene (2): equilibrium states (T, P, x, y), 303.15-303.15 K, as stored in the ThermoML Archive record, compositions of the other component converted with x_1 = 1 - x_2.",
+ "components": [
+  "hydrogen",
+  "toluene"
+ ],
+ "kind": "isothermal-pxy",
+ "source": {
+  "citation": "T. Tsuji, Y. Shinya, T. Hiaki, N. Itoh, Hydrogen solubility in a chemical hydrogen storage medium, aromatic hydrocarbon, cyclic hydrocarbon, and their mixture for fuel cell systems, Fluid Phase Equilib. 228-229 (2005) 499-503",
+  "doi": "10.1016/j.fluid.2004.07.013",
+  "open_copy": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2004.07.013.html",
+  "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license).",
+  "tables": "ThermoML record, PureOrMixtureData 4. The table number in the article was not checked.",
+  "transcription": "Read from the ThermoML XML by validation/python/hp_gas_solubility.py; values as stored. The person checking compares each row with the record."
+ },
+ "columns": [
+  "T_K",
+  "P_kPa",
+  "p_1_kPa",
+  "x_1",
+  "y_1",
+  "U_P_kPa",
+  "U_x_1"
+ ],
+ "rows": [
+  [
+   303.15,
+   1222.0,
+   null,
+   0.004006,
+   null,
+   30.0,
+   null
+  ],
+  [
+   303.15,
+   1685.0,
+   null,
+   0.005467,
+   null,
+   42.0,
+   null
+  ],
+  [
+   303.15,
+   2196.0,
+   null,
+   0.007268,
+   null,
+   55.0,
+   null
+  ],
+  [
+   303.15,
+   2893.0,
+   null,
+   0.009555,
+   null,
+   72.0,
+   null
+  ],
+  [
+   303.15,
+   3018.0,
+   null,
+   0.009956,
+   null,
+   75.0,
+   null
+  ],
+  [
+   303.15,
+   3271.0,
+   null,
+   0.010803,
+   null,
+   81.0,
+   null
+  ],
+  [
+   303.15,
+   3638.0,
+   null,
+   0.012066,
+   null,
+   90.0,
+   null
+  ],
+  [
+   303.15,
+   3991.0,
+   null,
+   0.013164,
+   null,
+   99.0,
+   null
+  ],
+  [
+   303.15,
+   4413.0,
+   null,
+   0.014586,
+   null,
+   110.0,
+   null
+  ]
+ ],
+ "notes": "Read with validation/python/hp_gas_solubility.py. To be checked by a person against the record (AGENTS.md rule 4)."
+}

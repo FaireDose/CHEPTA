@@ -39,7 +39,10 @@ INDEX = json.loads((ROOT / "validation" / "data" / "vle" / "archive_index.json")
 # gas first, as in src/data/kij.json
 PAIRS = [("carbon-dioxide", "methanol"), ("carbon-dioxide", "water"), ("hydrogen", "methanol"),
          ("carbon-monoxide", "methanol"), ("methane", "methanol"), ("methane", "water"),
-         ("nitrogen", "water")]
+         ("nitrogen", "water"),
+         # finding T3-2 of CHEPTA-Lab (2026-12-09): hydrogen and methane with the aromatics, and hydrogen + methane
+         ("hydrogen", "benzene"), ("hydrogen", "toluene"), ("methane", "benzene"), ("methane", "toluene"),
+         ("hydrogen", "methane")]
 
 
 def kind(t):
