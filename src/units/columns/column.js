@@ -121,7 +121,7 @@ import { system } from "../../system.js";
 import { findComponent, componentRecord } from "../../thermo/components.js";
 import { EOS_GASES, isPolar } from "../../thermo/method-advice.js";
 import { HENRY_GASES } from "../../thermo/henry.js";
-import { anyBubbleT } from "../../equilibrium/bubble-any.js";
+import { anyBubbleT, anyBubbleP } from "../../equilibrium/bubble-any.js";
 import { refuseNotUsableLiquid, kijText } from "../../thermo/eos/system.js";
 import { registerUnit } from "../units.js";
 import { solveCascade } from "./engine.js";
@@ -832,6 +832,63 @@ function crossBoundary(to, flows, P, H_kW, what, toName) {
  *  file header. */
 
 /**
+ * A total condenser that cannot condense the column's distillate (docs/decisions/2026-12-09-12-column-noncondensables.md;
+ * the maintainer, 2026-12-09: carrying non-condensable gases into a column's condensate is normal, and where a vapour
+ * product is needed the user is told to add a vapour distillate, a partial condenser). Called only where the column with
+ * a total condenser did not converge: the same column with a partial condenser is solved, and if it converges and its
+ * distillate (the vapour the total condenser would have to condense, at the same specifications) has no bubble point at
+ * the column's pressure, the refusal names the non-condensable components (above their critical temperatures at the
+ * condenser) with the numbers. A liquid that has no bubble point at P cannot leave as a liquid at P at any temperature,
+ * so a total-condenser answer would be physically impossible: a refusal (OUT_OF_RANGE), never a warning on an answer.
+ * Null where that cannot be shown (the partial column fails too, or its distillate can be condensed): the first error
+ * then stands.
+ */
+function totalCondenserCheck(csys, P, args, first) {
+  // (only for a feed that holds a component above its critical temperature at the feed's temperature, a gas that
+  // may not condense: supercriticalInFeed; other failed columns keep their error without a second solve)
+  let r;
+  try {
+    const { start, startEarly, startAdjusted, ...rest } = args;
+    const { subcooling_K, ...ends } = rest.ends;
+    r = solveCascade({ ...rest, ends: { ...ends, condenser: "partial" } });
+  } catch (e) {
+    if (e?.code && e.code !== "PHASE_SPLIT") return null;
+    if (!e?.code) throw e;
+    return null;
+  }
+  const dist = r.products.distillate, Dtot = sum(dist.flows);
+  if (!(Dtot > 0)) return null;
+  const xD = dist.flows.map(v => v / Dtot), Ttop = dist.T_K;
+  try { anyBubbleT(csys, xD, P); return null; } catch (e) { if (e?.code !== "NO_CONVERGENCE") throw e; }
+  let Pb = null;
+  try { Pb = anyBubbleP(csys, xD, Ttop).P; } catch { /* not shown */ }
+  const Tc = csys.names.map((_, i) => csys.info?.components?.[i]?.Tc_K ?? csys.eos?.comps?.[i]?.Tc_K ?? null);
+  const gases = csys.names.map((nm, i) => ({ nm, i, Tc: Tc[i] })).filter(g => xD[g.i] > 0 && g.Tc != null && g.Tc < Ttop);
+  const named = gases.length ? gases.map(g => `${g.nm} (${fmt(100 * xD[g.i])} mol % of it, critical temperature ${fmt(g.Tc)} K)`).join(", ") : null;
+  const model = `${csys.model ?? "the method"}`;
+  return fail("OUT_OF_RANGE", `Column: a total condenser cannot condense this column's distillate at ${fmt(P)} kPa${named ? `: it carries non-condensable gases, ${named}` : ""}. The same column with a partial condenser (all the distillate as vapour) converges: its distillate, ${fmt(Dtot / KMOL_H)} kmol/h at ${fmt(Ttop)} K (${csys.names.map((nm, i) => `${nm} ${fmt(xD[i])}`).join(", ")}), has no bubble point at ${fmt(P)} kPa on ${model}${Pb != null ? `; its bubble pressure at ${fmt(Ttop)} K is ${fmt(Pb)} kPa` : ""}. A liquid of this composition cannot exist at the column's pressure, and with the same specifications a total condenser's liquid distillate would have to carry the same gases, so the column has no answer with a total condenser. Add a vapour distillate stream: a partial condenser (condenser "partial") or a vapour + liquid condenser (condenser "vapour_liquid", a vapour and a liquid distillate)${Pb != null ? `, or raise the column's pressure (this distillate would need about ${fmt(Pb)} kPa to condense at ${fmt(Ttop)} K)` : ", or raise the column's pressure"}, or remove the gases before the column (a flash drum). (The solver's attempts with the total condenser: error.details.total_condenser.)`,
+    { reason: "total_condenser_noncondensables", noncondensable: gases.map(g => csys.ids?.[g.i] ?? g.nm), partial_condenser: { distillate_kmol_h: Dtot / KMOL_H, T_K: Ttop, x: xD, bubble_P_kPa_at_T: Pb },
+      total_condenser: { message: first.message, ...(first.details ?? {}) } });
+}
+
+/** Whether a column feed holds a component above its critical temperature at that feed's temperature. */
+function supercriticalInFeed(csys, feeds) {
+  return feeds.some(f => Number.isFinite(f.T_K) && f.flows.some((v, i) => {
+    const Tc = csys.info?.components?.[i]?.Tc_K ?? csys.eos?.comps?.[i]?.Tc_K;
+    return v > 0 && Tc != null && Tc < f.T_K;
+  }));
+}
+
+/** A column product at its saturation point (VF 0 or 1), as before; where that search fails (a product holding
+ *  non-condensable gases), by its enthalpy flow (byEnthalpy), which lands on the stage's temperature. */
+function saturatedOrByEnthalpy(sys, flows, P, VF, product) {
+  try { return stream(sys, { flow_kmol_h: flows, P_kPa: P, VF }); } catch (e) {
+    if (e?.code !== "NO_CONVERGENCE") throw e;
+    try { return byEnthalpy(sys, flows, P, product); } catch { throw e; }
+  }
+}
+
+/**
  * An absorber's or stripper's product by its enthalpy flow (a P-H flash). Where the P-H flash's search fails on a trial
  * temperature (a three-phase flash that does not converge there; CHEPTA-Lab's column 5 at a reflux of 70,000 kg/h,
  * 2026-11-14), the product is flashed at its stage's temperature instead, and kept only if its enthalpy flow agrees
@@ -942,7 +999,7 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     return b ? { ...f, flows: f.flows.map((v, i) => Math.max(v - b.flows[i], 0)), H_kW: f.H_kW - b.H_kW } : f;
   });
   const toDecanter = fsl.bypass.length && s.feedSecondLiquid === "top" && s.condenser === "decanter";
-  const r = solveCascade({ sys: csys, P_kPa: P, stages: s.N, ends: { condenser: s.condenser, reflux_liquid: s.refluxLiquid, ...(separator ? { reboiler: s.reboiler } : {}),
+  const cascadeArgs = { sys: csys, P_kPa: P, stages: s.N, ends: { condenser: s.condenser, reflux_liquid: s.refluxLiquid, ...(separator ? { reboiler: s.reboiler } : {}),
       ...(s.condenserSpec ? { condenser_spec: { kind: s.condenserSpec.kind, value: s.condenserSpec.value } } : {}), ...(s.subcooling ? { subcooling_K: s.subcooling } : {}) }, phases: s.phases,
     ...(s.pumparounds?.length ? { pumparounds: s.pumparounds } : {}),
     feeds: engineFeeds.map((f, k) => ({ stage: s.feedStages[k], flows: f.flows.map(v => v * KMOL_H), H_W: f.H_kW * 1000,
@@ -955,7 +1012,12 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     ...(restart?.stages?.length === s.N ? { start: restart, startEarly: true, ...(restart.adjusted ? { startAdjusted: restart.adjusted } : {}) } : {}),
     ...(s.twoLiquidStage ? { twoLiquidStage: s.twoLiquidStage } : {}),
     // a bypassed second liquid for the top of a column with a decanter: the decanter's feed (split there)
-    ...(toDecanter ? { condenserFeed: { flows: fsl.total.flows.map(v => v * KMOL_H), H_W: fsl.total.H_kW * 1000 } } : {}) });
+    ...(toDecanter ? { condenserFeed: { flows: fsl.total.flows.map(v => v * KMOL_H), H_W: fsl.total.H_kW * 1000 } } : {}) };
+  let r;
+  try { r = solveCascade(cascadeArgs); } catch (e) {
+    if (e?.code === "NO_CONVERGENCE" && s.condenser === "total" && supercriticalInFeed(csys, colFeeds)) throw totalCondenserCheck(csys, P, cascadeArgs, e) ?? e;
+    throw e;
+  }
   if (separator) gasSolubilityCheck(csys, Math.max(...r.stages.map(st => st.T_K)), `${what}'s stages`);   // warnings given once, above
   const vl = s.condenser === "vapour_liquid";
   const total = s.condenser === "total" || s.condenser === "decanter" || vl, N = s.N;   // (vl: the port "distillate" is its liquid)
@@ -990,8 +1052,12 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
       // the vapour + liquid condenser's two distillates by their enthalpy flows (a P-H flash lands on the condenser's
       // temperature, as for an absorber's products): its vapour of light gases may have no dew point to search for
       // (a subcooled total condenser's distillate: at its temperature, below the bubble point; proposal 0029)
-      distillate = vl ? byEnthalpy(sys, d, P, r.products.distillate) : s.subcooling ? stream(sys, { flow_kmol_h: d, P_kPa: P, T_K: r.products.distillate.T_K }) : stream(sys, { flow_kmol_h: d, P_kPa: P, VF: total ? 0 : 1 });
-      bottoms = stream(sys, { flow_kmol_h: b, P_kPa: P, VF: 0 });
+      // A partial condenser's vapour distillate that holds non-condensable gases may have no saturation point the
+      // search by VF finds (a vapour fraction search that brackets with a bubble point the vapour has not): then by its
+      // enthalpy flow too, as the vapour + liquid condenser's (docs/decisions/2026-12-09-12-column-noncondensables.md)
+      distillate = vl ? byEnthalpy(sys, d, P, r.products.distillate) : s.subcooling ? stream(sys, { flow_kmol_h: d, P_kPa: P, T_K: r.products.distillate.T_K })
+        : saturatedOrByEnthalpy(sys, d, P, total ? 0 : 1, r.products.distillate);
+      bottoms = saturatedOrByEnthalpy(sys, b, P, 0, r.products.bottoms);
       if (vl) vapourDistillate = byEnthalpy(sys, dv, P, r.products.vapour_distillate);
     }
   }

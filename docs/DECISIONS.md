@@ -10,6 +10,14 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **A rigorous column with non-condensable gases in its feed** (docs/decisions/2026-12-09-12-column-noncondensables.md):
+  toluene with dissolved hydrogen and methane (PR #303's request, and PR, T-P and vapour + liquid variants) now
+  converges with a partial condenser, by a last-resort bubble-point start that keeps a stage's temperature where its
+  liquid has no bubble point, and products rebuilt by their enthalpy where the saturation search fails; checked stage
+  by stage against an independent MESH solution. A total condenser that cannot condense such a distillate is refused
+  (`OUT_OF_RANGE`) with the gases named, the partial condenser's numbers and the remedy (add a vapour distillate).
+  To decide: refusal (chosen) or an automatic vapour distillate with a warning; the start last (chosen) or earlier.
+  Not merged.
 - **CHEPTA-Lab's T3-3: a pressure drop in the shortcut column** (docs/decisions/2026-12-09-11-shortcut-pressure-drop.md):
   built, in a pull request. New optional input `dP_kPa` or `P_bottom_kPa`; the pressures are used as in DWSIM's shortcut
   column: the distillate and condenser at the top, the bottoms and reboiler at the bottom, q and the volatilities at the
