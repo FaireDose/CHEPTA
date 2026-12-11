@@ -75,3 +75,13 @@ test("P-VF and T-VF at VF = 1 on an equation of state: the dew point, also where
   const dp = sys.dewP(y, dew.T), ft = sys.flash({ z: y, T: dew.T, VF: 1 });
   assert.ok(Math.abs(ft.P - dp.P) < 1e-9 * dp.P && Math.abs(ft.P - 250) < 1e-6, `T-VF ${ft.P} kPa, dew pressure ${dp.P} kPa`);
 });
+
+test("P-VF at VF 0 and 1 on an equation of state against the independent bubble and dew temperatures", () => {
+  // on main 7e50f96 these took the boundary search, 3e-5 to 2.5e-4 K off, or refused (NO_CONVERGENCE), because the other
+  // saturation point's search failed; the reference is reference_eos.Cubic.point (brentq), so about 1e-7 K
+  for (const p of REF.points) {
+    const sys = system({ components: p.components, model: p.model });
+    const r = sys.flash({ z: p.z, P: p.P_kPa, VF: p.kind === "dewT" ? 1 : 0 });
+    assert.ok(Math.abs(r.T - p.T_K) < 1e-6, `${p.model} ${p.components.join(" + ")} ${p.kind} at ${p.P_kPa} kPa: ${r.T} K, reference ${p.T_K} K`);
+  }
+});

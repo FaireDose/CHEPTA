@@ -15,7 +15,8 @@ share no code with src/:
      from thermo at T - h and T + h, each with k_ij(T -+ h) (a central difference, h = 1e-3 K, and Richardson's
      extrapolation with h = 2e-3 K).
 
-Also written, for the record: thermo's H_dep with the constant k_ij(T), which leaves out the dk_ij/dT term (the
+Also written: bubble and dew temperatures of the same pairs by reference_eos.Cubic.point (brentq), for the P-VF flash.
+And, for the record: thermo's H_dep with the constant k_ij(T), which leaves out the dk_ij/dT term (the
 difference is that term's size).
 
 Usage: python validation/python/reference_kij_dT_enthalpy.py [--write]
@@ -45,6 +46,17 @@ STATES = [
     # the non-condensable column's top (test/columns-noncondensables.test.js): hydrogen + methane + toluene
     ("PR", ["hydrogen", "methane", "toluene"], 403.9, 250.0, [0.015, 0.2795, 0.7055], "vapour"),
     ("PR", ["hydrogen", "methane", "toluene"], 403.9, 250.0, [0.0004, 0.0136, 0.986], "liquid"),
+]
+
+# P-VF flashes at VF 1 (dew) or 0 (bubble) where, on main 7e50f96, the other saturation point's search failed and the flash
+# took its boundary search (2.5e-4 K off at 5000 kPa) or refused: (model, components, kind, z, P kPa, bracket K)
+POINTS = [
+    ("PR", ["hydrogen", "methane", "toluene"], "dewT", [0.015, 0.2795, 0.7055], 250.0, (395.0, 410.0)),
+    ("PR", ["hydrogen", "methane", "toluene"], "dewT", [0.015, 0.2795, 0.7055], 5000.0, (545.0, 565.0)),
+    ("SRK", ["hydrogen", "methane", "toluene"], "dewT", [0.015, 0.2795, 0.7055], 5000.0, (545.0, 565.0)),
+    ("PR", ["hydrogen", "benzene"], "dewT", [0.5, 0.5], 1000.0, (380.0, 450.0)),
+    ("PR", ["hydrogen", "toluene"], "bubbleT", [0.02, 0.98], 5000.0, (330.0, 400.0)),
+    ("PR", ["hydrogen", "carbon-dioxide", "methanol", "water"], "dewT", [0.6, 0.2, 0.15, 0.05], 101.325, (290.0, 340.0)),
 ]
 
 
@@ -101,6 +113,11 @@ def main():
                               "kij_a": k0.tolist(), "kij_b_K": kb.tolist(),
                               "hR_helmholtz_J_mol": h_helm, "hR_thermo_gibbs_helmholtz_J_mol": h_gh,
                               "hR_thermo_constant_kij_J_mol": h_const})
+    out["points"] = []
+    for model, ids, kind, z, P, (lo, hi) in POINTS:
+        T, w = Cubic(model, ids).point(kind, z, P * 1000, lo, hi)
+        print(f"{model:3s} {'+'.join(ids):40s} {kind} at {P} kPa: {T:.8f} K")
+        out["points"].append({"model": model, "components": ids, "kind": kind, "z": z, "P_kPa": P, "T_K": T})
     print(f"worst relative difference of the two references: {worst:.1e}")
     if worst > 1e-6:
         sys.exit("the two references disagree")

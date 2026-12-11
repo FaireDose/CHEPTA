@@ -259,6 +259,8 @@ Relayed by the CHEPTA coordinator on 2026-12-11.
     constant k_ij, while the column's own energy residual is 4e-9 W. That is a relative 3e-9 of the duties. With a
     temperature-dependent k_ij, the stream enthalpies outside the column and the stage enthalpies inside it differ by
     that much: probably the dk_ij/dT term, evaluated two ways. It is small, but the test's limit is 1e-6 kW.
+    (Found on 2026-12-11: not the dk_ij/dT term, which is right everywhere, but the vapour distillate's P-VF flash,
+    4.2e-5 K off its dew point; fixed in [decision 2026-12-11-03](2026-12-11-03-kij-dT-enthalpy.md).)
 
   Both are engine findings for a separate task (the simulator skill), not data questions.
 

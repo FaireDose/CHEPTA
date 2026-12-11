@@ -32,6 +32,13 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   Still to do:
   - after #303 is merged: main into this branch and #303's fixture regenerated with the k_ij's b term;
   - the person checks of the transcribed SDS pages.
+- **The energy balance of a non-condensable column with k_ij = a + b / T** (docs/decisions/2026-12-11-03-kij-dT-enthalpy.md):
+  the 2.7e-6 kW of #306's finding was not the dk_ij/dT term of H^R, which is the same everywhere and agrees with the
+  Helmholtz and Gibbs-Helmholtz references (thermo) to 1e-7. It was the partial condenser's vapour distillate, 4.2e-5 K
+  below its dew point: its bubble-point search stopped on a split liquid at 90 K (k_ij = -0.79 there), so the P-VF flash
+  took its boundary search. At VF 0 or 1 an equation of state's flash now computes only that saturation point. The
+  balance now closes to 7e-10 kW. Ten EOS flashes move by 3e-5 to 2.5e-4 K toward the reference, and six that refused
+  now solve. Nothing to decide for the fix. Still open from #306: whether to limit a + b / T outside its data. Not merged.
 - **The engine commit in the saved result** (docs/decisions/2026-12-11-01-engine-commit-in-result.md): the command line
   now writes `reproduction.engine_commit` and `engine_local_changes` into the result, and `chepta summary` reads them
   back. To decide: whether the library API should ever carry a commit (the proposal: no, it has no git), and whether
