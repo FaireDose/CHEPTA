@@ -11,20 +11,28 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 ### Waiting for the maintainer
 
 - **CHEPTA-Lab's T3-2: k_ij of hydrogen and methane with benzene and toluene against open data**
-  (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md). Open data found in the ThermoML Archive and the IUPAC
-  Solubility Data Series (Vols. 5/6 and 27/28), 188-575 K and up to 30 MPa. Written: PR hydrogen + benzene,
-  k_ij = 0.9207 - 181.1/T (3.1 % in P, was k_ij = 0 at 27.9 %), and methane + benzene, PR 0.0993 and SRK 0.0906 (ChemSep's
-  kept as alternatives). Unchanged: hydrogen + toluene (ChemSep's SRK 0.39, PR 0.3989), because no set meets the 5 % gate:
-  its 303 K sets disagree by about 13 %, and a constant k_ij misses 460-575 K by -16 %. Also unchanged: methane +
-  toluene (5.5-5.7 %) and hydrogen + methane (no effect at 300-950 K). Whether Lab's 250 kPa liquid boils (#303) hinges
-  on that 303 K disagreement. To decide:
-  - SRK hydrogen + benzene: within the gate but held, because its k_ij reaches 0.75 above the 0.6 limit of
-    test/eos.test.js. Recommended: give hydrogen helium's exception (0.8) and write it;
-  - hydrogen + toluene: recommended a + b/T with a "fit-quality" known issue (PR 5.9 %, SRK 6.4 %), as for the CO2
-    pairs;
-  - after merging both this PR and #303: regenerate #303's fixture with the k_ij's b term.
+  (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md). The data come from the ThermoML Archive and the IUPAC
+  Solubility Data Series (Vols. 5/6 and 27/28). Decided (the maintainer, 2026-12-11):
+  - hydrogen gets helium's kind of |k_ij| limit, at 0.8;
+  - hydrogen + toluene takes the more cited set near 300 K, Aslam et al. 2016 (87 citations, OpenAlex, against
+    Tsuji et al. 71), which DATA_RULES section 3 would not allow without a physical reason (stated there);
+  - hydrogen + methane is fitted to its cryogenic data for future projects.
 
-  Still to do: the person checks of the transcribed SDS pages. Waiting for review and merge.
+  Written:
+  - hydrogen + benzene, PR 0.9207 - 181.1/T and SRK 1.3707 - 331.44/T (3.1 and 3.9 %; were k_ij = 0);
+  - PR hydrogen + toluene, 0.9388 - 156.05/T, 5.4 %, with a fit-quality known issue;
+  - methane + benzene, PR 0.0993 and SRK 0.0906;
+  - hydrogen + methane, PR 0.0247 and SRK -0.0346, valid at 100-121 K only.
+
+  Unchanged: methane + toluene. Still to decide: SRK hydrogen + toluene. Its a + b/T (1.4081 - 300.46/T, 6.4 %)
+  reaches 0.89 at 575 K, so it needs a limit of 0.9. Until then ChemSep's 0.39 stays, and Lab's 250 kPa liquid has no
+  bubble point on SRK (it would have one at 287.2 K with the new set).
+
+  Still to do:
+  - after #303 is merged: main into this branch and #303's fixture regenerated with the k_ij's b term;
+  - the person checks of the transcribed SDS pages.
+
+  Waiting for review and merge.
 - **CHEPTA-Lab's R2: dilute ethylene oxide above its critical temperature, proposal 0033** (docs/decisions/2026-12-09-02-r2-dilute-supercritical.md):
   **accepted** (the maintainer, 2026-12-09) and merged (#296): option (b). A component above T_c, dilute (≤ 0.05) in an activity-model liquid with
   an ideal-gas vapour, up to 1.2 T_c, is a hypothetical liquid with a warning; refused outside. R2 and the MEG column's

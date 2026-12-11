@@ -127,7 +127,10 @@ sets as merged (PR H2 + benzene, CH4 + benzene; H2 + toluene unchanged), the lea
 controls move by +0.05 kPa (SRK, with CH4) and +0.18 and +0.33 kPa (PR), and stay on the same side of 250 kPa; every
 other case is unchanged to 0.001 kPa.
 
-## What the maintainer decides
+## What the maintainer was asked (2026-12-11), as first proposed
+
+Answered on 2026-12-11; the answers and what they produced are in the next section.
+
 
 1. **SRK hydrogen + benzene (held).** Its a + b/T (1.3707 - 331.44/T; 3.9 % AAD) meets the gate. But its k_ij reaches
    0.75 at 533 K, above the 0.6 limit that `test/eos.test.js` holds every k_ij to (helium alone is allowed 0.7, "a
@@ -148,6 +151,72 @@ other case is unchanged to 0.001 kPa.
    et al. with Yin and Tan, and so whether Lab's 250 kPa liquid boils. Two open theses (University of Michigan Deep
    Blue, doi 10.7302/15721 and 10.7302/14207, 1961 and 1964) were found by OpenAlex and not read; they may hold
    hydrogen + aromatic K-values.
+
+## The maintainer's answers (2026-12-11) and what they produced
+
+Relayed by the CHEPTA coordinator on 2026-12-11.
+
+1. **SRK hydrogen + benzene: accepted.** "Give hydrogen the same |k_ij| exception as helium, at 0.8". Done in
+   `test/eos.test.js`. The held set is written: **1.3707 - 331.44/T**, 303.15-533.15 K, 3.9 % AAD in P (k_ij = 0:
+   23.5 %). The PR set (0.9207 - 181.1/T, 3.1 %) was already written and is confirmed. Lab's SRK finding (k_ij = 0 for
+   this pair) is now resolved for both equations.
+2. **Hydrogen + toluene: "take the paper with more reputation and citations"** where the sets near 300 K disagree.
+   - **Citations:** OpenAlex (`api.openalex.org/works/doi:...`, `cited_by_count`), read 2026-12-11:
+
+     | Article | Journal | Cited by | Own k_ij near 300 K (SRK) |
+     |---|---|---|---|
+     | Aslam et al. 2016, doi 10.1021/acs.jced.5b00789 | J. Chem. Eng. Data | **87** | 0.43 |
+     | Tsuji et al. 2005, doi 10.1016/j.fluid.2004.07.013 | Fluid Phase Equilib. | 71 | 0.30 |
+     | Yin and Tan 2006, doi 10.1016/j.fluid.2006.01.013 | Fluid Phase Equilib. | 50 | 0.44 |
+
+     For reference, the high-temperature sets: Simnick et al. 1978 (J. Chem. Eng. Data) 55, Saajanlehto et al. 2014
+     (Fluid Phase Equilib.) 20. Both journals are the field's main data journals, so the journals do not separate the
+     papers; the citation count does.
+   - **Chosen: Aslam et al. 2016**, fitted with Simnick et al. 1978 and Saajanlehto et al. 2014. **Tsuji et al. is left
+     out** with the maintainer's reason (the file's `left_out` in `source`). **Yin and Tan**, which agrees with Aslam et
+     al., is **not fitted** and is used as an independent check (`CHOICE` in `validation/fit_kij_aromatics.mjs`).
+   - **Fits** (k_ij = a + b/T, as asked), on 60 points, 293-575 K:
+
+     | Model | k_ij | AAD in P (max) | Yin and Tan, not fitted | Tsuji et al., left out | Outcome |
+     |---|---|---|---|---|---|
+     | PR | **0.9388 - 156.05/T** (0.42 at 300 K, 0.67 at 575 K) | 5.4 % (15.7) | 6.0 %, bias +2.6 % | bias +14.6 % | **written**, outside the 5 % gate, with a quality warning and a "fit-quality" known issue (as for the CO2 pairs); replaces #13's 0.3989 (ChemSep's -0.51 stays under `replaced`) |
+     | SRK | 1.4081 - 300.46/T (0.41 at 300 K, 0.89 at 575 K) | 6.4 % (27.1) | 6.1 %, bias +3.3 % | bias +14.7 % | **held**: k_ij reaches 0.89 at 575 K, above the 0.8 the maintainer gave hydrogen; ChemSep's 0.39 stays |
+
+     The IUPAC 101.325 kPa evaluation (not fitted) is met within -2.7 % in x on average (Yin and Tan and the evaluation
+     together; PR and SRK).
+   - **Where DATA_RULES differs from choosing by citations** (for the maintainer): DATA_RULES section 3 ("Several
+     vapour-pressure sets: when to pool"), point 3: "When the sets disagree ... A set may then be chosen, or left out,
+     only with a stated physical reason, for example the method does not suit the substance ... or the set fails the
+     independent checks. Without such a reason the component is held, with the data that would decide." It is written
+     for pure-component vapour pressures, and the fitting skill applies the same discipline to pairs (check 3). A
+     citation count is not a physical reason. The independent checks lean the same way: Yin and Tan, not fitted, follows
+     the chosen set within 6 %, against Tsuji et al.'s +15 %. The choice is recorded here and in the set's `source` as
+     the maintainer's exception of 2026-12-11.
+   - **PR #303's reference case** (Lab's liquid, 250 kPa, VF 0; scratch copy of #303's script, its files not edited),
+     with this branch's sets:
+
+     | Sets | Bubble T at 250 kPa |
+     |---|---|
+     | SRK, as written (H2 + toluene 0.39; H2 + CH4 now -0.0346) | **none**: least bubble pressure 252.40 kPa at 278.95 K (was 252.40) |
+     | SRK with the held a + b/T | 287.22 K (k_ij 0.36 there, 6 K below the data) |
+     | PR, as written (0.9388 - 156.05/T) | **306.93 K** (was 314.79 K with 0.3989) |
+
+     The SRK request still has no bubble point at 250 kPa. #303's T + VF route stays the answer on SRK. With the T + VF
+     specification at 278.95 K the bubble pressure is 252.40 kPa.
+3. **Hydrogen + methane: fitted** to Hu et al. 2014 (ThermoML, 24 points, 100.1-120.5 K, 0.24-2.27 MPa), for future
+   projects. Constant k_ij (the a + b/T form gains less than a third): **PR 0.0247** (4.4 %; ChemSep's -0.0044: 10.3 %)
+   and **SRK -0.0346** (4.5 %; ChemSep's -0.0459: 5.7 %). ChemSep's are kept as alternatives. **Valid at cryogenic
+   temperatures only:** the record's range is 100.1-120.5 K and says so in its `source.note`. The engine warns outside
+   it (above about 191 K both gases are supercritical; there the set's value barely matters, as above).
+   `test/eos-high-pressure.test.js` now admits this one ThermoML file down to 90 K.
+4. **Accepted:** the missing measurement, hydrogen in toluene at 290-320 K and 1-8 MPa from a third laboratory.
+5. **Merge order:** #303 before this PR. Then main is merged into this branch and #303's fixture is regenerated with
+   `kmatrix(..., with_b=True)` (below).
+
+**Still for the maintainer:** SRK hydrogen + toluene. Its a + b/T needs a hydrogen limit of at least 0.9 (0.89 at
+575 K; Saajanlehto et al. alone need 1.0 with SRK). Options: raise hydrogen's limit to 0.9 and write it with its
+known issue (the request would then boil at 287.2 K), or keep 0.39 (no bubble point at 250 kPa; -16 % in P at
+460-575 K).
 
 ## Interaction with PR #303 (both open)
 
@@ -187,3 +256,10 @@ titles of the SDS originals were taken from Crossref.
   record's range, since its a alone is no k_ij; thermo's H_R not compared where k_ij depends on T) and
   `test/eos-stability.test.js` (methane + benzene's range is now 278-501 K, so its out-of-range example is 550 K).
 - Search record: `validation/data/searches/2026-12-09-hydrogen-aromatics-kij.json`.
+- After the maintainer's answers (2026-12-11): `validation/fit_kij_aromatics.mjs` (`CHOICE`, `FORM`, `WARNED`; hydrogen +
+  methane added; the known issues of its pairs written to `src/data/known-issues.json`);
+  `thermoml_hydrogen_methane_10-1016-j-fluid-2014-01-002.json`; `eos_fit_kij.py` (its own PR hydrogen + toluene fit of #13
+  retired, the replacement reasons for hydrogen + methane and hydrogen + toluene); `eos_check_literature.py` (reads
+  Aslam et al.'s file). Tests: `test/eos.test.js` (hydrogen's limit 0.8, 168 SRK pairs, the fitted list),
+  `test/eos-high-pressure.test.js` (the cryogenic file), `test/eos-reference.test.js` (PR hydrogen + toluene held to
+  Aslam et al., the chosen set; Tsuji et al. reported, by the maintainer's choice) and `test/eos-aromatics.test.js`.
