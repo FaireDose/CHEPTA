@@ -248,6 +248,20 @@ Relayed by the CHEPTA coordinator on 2026-12-11.
   pressure is 246.12 kPa (below 250 kPa, consistent with the bubble point at 287.22 K). With Lab's k_ij it is the
   refusal's 252.40 kPa, and both are checked.
 
+- **#305's non-condensable columns** (`test/columns-noncondensables.test.js`; merged with #302-#305): the same Lab
+  liquid in a 10-stage column at 250 kPa. They are handled the same way. The test and
+  `validation/python/reference_column_noncondensables.py` give the hydrogen + toluene k_ij Lab ran (SRK 0.39, PR
+  0.3989) explicitly, and the reference fixture is regenerated (hydrogen + methane changed too). All 7 pass, unchanged.
+  With CHEPTA's new sets two things show:
+  - **the SRK column fed at VF 0 does not converge** ("the residual stopped falling"; the feed now has a bubble point,
+    at 287.2 K, so the column's start differs);
+  - **the converged columns close the flowsheet's energy balance to about 2.7e-6 kW**, against about 1e-11 kW with a
+    constant k_ij, while the column's own energy residual is 4e-9 W. That is a relative 3e-9 of the duties. With a
+    temperature-dependent k_ij, the stream enthalpies outside the column and the stage enthalpies inside it differ by
+    that much: probably the dk_ij/dT term, evaluated two ways. It is small, but the test's limit is 1e-6 kW.
+
+  Both are engine findings for a separate task (the simulator skill), not data questions.
+
 **For the maintainer (found here):** a k_ij = a + b / T continues far outside its data. Below the data, a negative b
 makes k_ij fall without bound. PR hydrogen + toluene is -0.45 at 112 K, where the engine finds a spurious bubble point.
 The engine warns ("comes from data at 293-575.15 K; ... outside that range"), but it does not limit the value. Holding
