@@ -124,7 +124,7 @@ import { HENRY_GASES } from "../../thermo/henry.js";
 import { anyBubbleT, anyBubbleP } from "../../equilibrium/bubble-any.js";
 import { refuseNotUsableLiquid, kijText } from "../../thermo/eos/system.js";
 import { registerUnit } from "../units.js";
-import { solveCascade } from "./engine.js";
+import { solveCascade, belowFreezing, fusionOf } from "./engine.js";
 import { TWO_LIQUID_STAGES } from "./two-liquids.js";
 import { fug, boilup, wholeStages, VOLATILITY_TOLERANCE } from "./shortcut.js";
 import { hydraulicsOptions, columnHydraulics } from "./hydraulics.js";
@@ -859,15 +859,27 @@ function totalCondenserCheck(csys, P, args, first) {
   const dist = r.products.distillate, Dtot = sum(dist.flows);
   if (!(Dtot > 0)) return null;
   const xD = dist.flows.map(v => v / Dtot), Ttop = dist.T_K;
-  try { anyBubbleT(csys, xD, P); return null; } catch (e) { if (e?.code !== "NO_CONVERGENCE") throw e; }
+  // a bubble temperature below the distillate's freezing point (belowFreezing: a component above its ideal solubility
+  // there) is no bubble point of a liquid: a spurious root, as a k_ij = a + b/T continued far below its data can make
+  // (decision 2026-12-11-02: SRK, 109.7 K for a distillate 72 % toluene, whose melting point is 177.975 K)
+  const frozen = T => Number.isFinite(T) && belowFreezing({ fusion: fusionOf(csys) }, xD, T);
+  let spurious = null;
+  try { const Tb = anyBubbleT(csys, xD, P).T; if (!frozen(Tb)) return null; spurious = Tb; } catch (e) {
+    if (e?.code === "PHASE_SPLIT") {
+      let Tu = null;
+      try { Tu = anyBubbleT(csys, xD, P, { stability: false }).T; } catch { /* the split stands */ }
+      if (!frozen(Tu)) throw e;
+      spurious = Tu;
+    } else if (e?.code !== "NO_CONVERGENCE") throw e;
+  }
   let Pb = null;
   try { Pb = anyBubbleP(csys, xD, Ttop).P; } catch { /* not shown */ }
   const Tc = csys.names.map((_, i) => csys.info?.components?.[i]?.Tc_K ?? csys.eos?.comps?.[i]?.Tc_K ?? null);
   const gases = csys.names.map((nm, i) => ({ nm, i, Tc: Tc[i] })).filter(g => xD[g.i] > 0 && g.Tc != null && g.Tc < Ttop);
   const named = gases.length ? gases.map(g => `${g.nm} (${fmt(100 * xD[g.i])} mol % of it, critical temperature ${fmt(g.Tc)} K)`).join(", ") : null;
   const model = `${csys.model ?? "the method"}`;
-  return fail("OUT_OF_RANGE", `Column: a total condenser cannot condense this column's distillate at ${fmt(P)} kPa${named ? `: it carries non-condensable gases, ${named}` : ""}. The same column with a partial condenser (all the distillate as vapour) converges: its distillate, ${fmt(Dtot / KMOL_H)} kmol/h at ${fmt(Ttop)} K (${csys.names.map((nm, i) => `${nm} ${fmt(xD[i])}`).join(", ")}), has no bubble point at ${fmt(P)} kPa on ${model}${Pb != null ? `; its bubble pressure at ${fmt(Ttop)} K is ${fmt(Pb)} kPa` : ""}. A liquid of this composition cannot exist at the column's pressure, and with the same specifications a total condenser's liquid distillate would have to carry the same gases, so the column has no answer with a total condenser. Add a vapour distillate stream: a partial condenser (condenser "partial") or a vapour + liquid condenser (condenser "vapour_liquid", a vapour and a liquid distillate)${Pb != null ? `, or raise the column's pressure (this distillate would need about ${fmt(Pb)} kPa to condense at ${fmt(Ttop)} K)` : ", or raise the column's pressure"}, or remove the gases before the column (a flash drum). (The solver's attempts with the total condenser: error.details.total_condenser.)`,
-    { reason: "total_condenser_noncondensables", noncondensable: gases.map(g => csys.ids?.[g.i] ?? g.nm), partial_condenser: { distillate_kmol_h: Dtot / KMOL_H, T_K: Ttop, x: xD, bubble_P_kPa_at_T: Pb },
+  return fail("OUT_OF_RANGE", `Column: a total condenser cannot condense this column's distillate at ${fmt(P)} kPa${named ? `: it carries non-condensable gases, ${named}` : ""}. The same column with a partial condenser (all the distillate as vapour) converges: its distillate, ${fmt(Dtot / KMOL_H)} kmol/h at ${fmt(Ttop)} K (${csys.names.map((nm, i) => `${nm} ${fmt(xD[i])}`).join(", ")}), has no bubble point at ${fmt(P)} kPa on ${model}${spurious != null ? ` where it can be liquid (the bubble temperature found, ${fmt(spurious)} K, lies below its freezing point)` : ""}${Pb != null ? `; its bubble pressure at ${fmt(Ttop)} K is ${fmt(Pb)} kPa` : ""}. A liquid of this composition cannot exist at the column's pressure, and with the same specifications a total condenser's liquid distillate would have to carry the same gases, so the column has no answer with a total condenser. Add a vapour distillate stream: a partial condenser (condenser "partial") or a vapour + liquid condenser (condenser "vapour_liquid", a vapour and a liquid distillate)${Pb != null ? `, or raise the column's pressure (this distillate would need about ${fmt(Pb)} kPa to condense at ${fmt(Ttop)} K)` : ", or raise the column's pressure"}, or remove the gases before the column (a flash drum). (The solver's attempts with the total condenser: error.details.total_condenser.)`,
+    { reason: "total_condenser_noncondensables", noncondensable: gases.map(g => csys.ids?.[g.i] ?? g.nm), partial_condenser: { distillate_kmol_h: Dtot / KMOL_H, T_K: Ttop, x: xD, bubble_P_kPa_at_T: Pb, ...(spurious != null ? { bubble_T_below_freezing_K: spurious } : {}) },
       total_condenser: { message: first.message, ...(first.details ?? {}) } });
 }
 
