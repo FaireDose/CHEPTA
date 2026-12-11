@@ -78,7 +78,7 @@ test("every other pair, and over- or under-specification, is refused with a mess
 });
 
 test("project file: a P-H feed is written in format 13, read back and solved; a format-12 file with one is refused", () => {
-  assert.equal(PROJECT_FORMAT, 13);
+  assert.ok(PROJECT_FORMAT >= 13);   // 14 since the shortcut's pressure drop (decision 2026-12-09-11)
   const tp = solve({ T_K: 358, P_kPa: 101.325 });
   const fs = { components: ["water", "ethanol"], thermo: { model: "NRTL" }, blocks: doc({ P_kPa: 101.325, H_kW: tp.H_kW }).blocks, streams: doc({}).streams };
   const written = projectOf(initialState({ components: [], flowsheet: fs }), { version: "test" });
