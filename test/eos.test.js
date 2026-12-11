@@ -71,18 +71,21 @@ test("thermodynamic consistency: G_R/RT = sum x ln phi, cp_R = dH_R/dT", () => {
   }
 });
 
-test("k_ij data: 169 pairs for PR and 167 for SRK (ChemSep for the 49 components, for isopentane and for 1-pentanol, and since 2026-10-13 for the other proposal 0008 components except where a literature fit was rejected; one PR pair refitted, five fitted for the proposal 0004 benchmarks, eleven fitted to open literature, test/eos-literature.test.js; helium + carbon monoxide and n-hexane + isoamyl alcohol since 2026-10-21; benzene + toluene fitted to ThermoML data since 2026-10-29; carbon monoxide + methanol and (2026-11-05) methane + methanol fitted to ThermoML gas-solubility data since 2026-11-04, test/eos-high-pressure.test.js; PR hydrogen + benzene added and methane + benzene refitted on 2026-12-09, test/eos-aromatics.test.js), each with a source", () => {
+test("k_ij data: 169 pairs for PR and 168 for SRK (ChemSep for the 49 components, for isopentane and for 1-pentanol, and since 2026-10-13 for the other proposal 0008 components except where a literature fit was rejected; one PR pair refitted, five fitted for the proposal 0004 benchmarks, eleven fitted to open literature, test/eos-literature.test.js; helium + carbon monoxide and n-hexane + isoamyl alcohol since 2026-10-21; benzene + toluene fitted to ThermoML data since 2026-10-29; carbon monoxide + methanol and (2026-11-05) methane + methanol fitted to ThermoML gas-solubility data since 2026-11-04, test/eos-high-pressure.test.js; PR hydrogen + benzene added and methane + benzene refitted on 2026-12-09, SRK hydrogen + benzene added and hydrogen + methane and PR hydrogen + toluene refitted on 2026-12-11, test/eos-aromatics.test.js), each with a source", () => {
   const ids = new Set(listComponents().map(c => c.id));
   for (const model of ["PR", "SRK"]) {
     const pairs = kij.pairs.filter(p => p.model === model);
-    assert.equal(pairs.length, { PR: 169, SRK: 167 }[model], model);   // PR: + hydrogen + benzene (2026-12-09)
+    assert.equal(pairs.length, { PR: 169, SRK: 168 }[model], model);   // + hydrogen + benzene (PR 2026-12-09, SRK 2026-12-11)
     for (const p of pairs) {
       assert.ok(ids.has(p.i) && ids.has(p.j), `${p.i} ${p.j}`);
       // helium, a quantum gas, needs large k_ij: ChemSep's helium + carbon monoxide is 0.5463 (PR) and 0.6507 (SRK)
       // a k_ij = a + b / T is held to the limit at the ends of its data range: its a alone is no k_ij at any temperature
       // (hydrogen + benzene, PR: a = 0.92, k_ij 0.32-0.58 at 303-533 K; 2026-12-09)
       const ks = p.kij_b_K ? p.source.T_range_K.map(T => p.kij + p.kij_b_K / T) : [p.kij];
-      for (const k of ks) assert.ok(Math.abs(k) < (p.i === "helium" || p.j === "helium" ? 0.7 : 0.6), `${p.i} + ${p.j}: ${k}`);
+      // hydrogen, a quantum gas like helium, gets the same kind of exception at 0.8 (the maintainer, 2026-12-11): its k_ij with the
+      // aromatics rise with temperature to 0.58-0.75 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)
+      const limit = p.i === "helium" || p.j === "helium" ? 0.7 : p.i === "hydrogen" || p.j === "hydrogen" ? 0.8 : 0.6;
+      for (const k of ks) assert.ok(Math.abs(k) < limit, `${p.i} + ${p.j}: ${k}`);
       if (p.tier === "fitted") {
         // fitted to open data; where it replaces a databank value contradicted by the data, the
         // old value and the reason are kept
@@ -95,13 +98,17 @@ test("k_ij data: 169 pairs for PR and 167 for SRK (ChemSep for the 49 components
     }
   }
   const fitted = kij.pairs.filter(p => p.tier === "fitted").map(p => `${p.model} ${p.i}-${p.j}`);
-  assert.deepEqual(fitted, ["PR hydrogen-toluene",
+  assert.deepEqual(fitted, [
+    // 2026-12-11: hydrogen + methane fitted to cryogenic ThermoML data (valid at 100-121 K only), replacing ChemSep's in place
+    "PR hydrogen-methane",
+    // since #13; refitted to k_ij = a + b / T on 2026-12-11 (test/eos-aromatics.test.js)
+    "PR hydrogen-toluene",
     // 2026-12-09: methane + benzene fitted to ThermoML and IUPAC SDS 27/28 data, replacing ChemSep's sets in place
     // (test/eos-aromatics.test.js)
     "PR methane-benzene",
     // 2026-11-06: k_ij = a + b / T fitted to ThermoML gas-solubility data, replacing ChemSep's sets in place
     // (test/eos-high-pressure.test.js)
-    "PR carbon-dioxide-methanol", "PR carbon-dioxide-water", "SRK methane-benzene", "SRK carbon-dioxide-methanol", "SRK carbon-dioxide-water",
+    "PR carbon-dioxide-methanol", "PR carbon-dioxide-water", "SRK hydrogen-methane", "SRK methane-benzene", "SRK carbon-dioxide-methanol", "SRK carbon-dioxide-water",
     "PR ethanol-water", "SRK ethanol-water", "PR ethanol-ethylene-glycol", "SRK ethanol-ethylene-glycol", "PR water-ethylene-glycol", "SRK water-ethylene-glycol", "PR ethyl-acetate-ethanol", "SRK ethyl-acetate-ethanol", "PR dimethyl-ether-methanol", "SRK dimethyl-ether-methanol",
     // open literature beyond the ThermoML Archive (SRK propane + n-decane was outside the gate)
     "PR cyclohexane-n-heptane", "SRK cyclohexane-n-heptane", "PR p-xylene-m-xylene", "SRK p-xylene-m-xylene", "PR p-xylene-o-xylene", "SRK p-xylene-o-xylene",
@@ -112,8 +119,8 @@ test("k_ij data: 169 pairs for PR and 167 for SRK (ChemSep for the 49 components
     "PR benzene-toluene", "SRK benzene-toluene",
     // 2026-11-04: fitted to the gas-solubility data of the ThermoML Archive (validation/fit_kij_high_pressure.mjs)
     "PR carbon-monoxide-methanol", "SRK carbon-monoxide-methanol", "PR methane-methanol", "SRK methane-methanol",
-    // 2026-12-09: hydrogen + benzene, k_ij = a + b / T (validation/fit_kij_aromatics.mjs; SRK held for the maintainer)
-    "PR hydrogen-benzene"]);
+    // hydrogen + benzene, k_ij = a + b / T (validation/fit_kij_aromatics.mjs): PR 2026-12-09, SRK 2026-12-11
+    "PR hydrogen-benzene", "SRK hydrogen-benzene"]);
   assert.equal(kij.pairs.find(p => p.tier === "fitted" && p.j === "toluene").replaced.kij, -0.51);
   const sys = system({ components: ["methane", "nitrogen", "water"], model: "PR" });
   const byPair = Object.fromEntries(sys.info.pairs.map(p => [p.pair.join("+"), p]));

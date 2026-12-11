@@ -26,7 +26,8 @@ test("every ThermoML gas-solubility file has a complete source block and readabl
     for (const k of ["citation", "doi", "open_copy", "access", "tables", "transcription"]) assert.ok(d.source[k], `${f}: source.${k}`);
     assert.deepEqual(d.columns, ["T_K", "P_kPa", "p_1_kPa", "x_1", "y_1", "U_P_kPa", "U_x_1"], f);
     for (const r of d.rows) {
-      assert.ok(r[0] > 150 && r[0] < 700, `${f}: T ${r[0]}`);
+      // 90 K: hydrogen + methane's only open set is cryogenic (100-121 K; fitted for future projects, the maintainer, 2026-12-11)
+      assert.ok(r[0] > (f.startsWith("thermoml_hydrogen_methane_") ? 90 : 150) && r[0] < 700, `${f}: T ${r[0]}`);
       assert.ok((r[1] ?? r[2]) > 0, `${f}: a pressure`);
       assert.ok(r[3] != null || r[4] != null, `${f}: x or y`);
       for (const v of [r[3], r[4]]) if (v != null) assert.ok(v >= 0 && v <= 1, `${f}: mole fraction ${v}`);

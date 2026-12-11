@@ -40,13 +40,38 @@ const read = f => JSON.parse(readFileSync(new URL(f, DIR), "utf8"));
 /** The fit window: every aromatic set of the search up to 30 MPa (points above it: Thompson and Edmister's 41-69 MPa). */
 export const WINDOW = { T_K: 600, P_kPa: 30000 };
 
-export const PAIRS = [["hydrogen", "benzene"], ["hydrogen", "toluene"], ["methane", "benzene"], ["methane", "toluene"]];
+export const PAIRS = [["hydrogen", "benzene"], ["hydrogen", "toluene"], ["methane", "benzene"], ["methane", "toluene"],
+  // for future projects (the maintainer, 2026-12-11): the only open data are cryogenic (Hu et al. 2014, 100-121 K), so the set is valid there only
+  ["hydrogen", "methane"]];
+
+const T3_2 = "the maintainer, 2026-12-11 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)";
+
+/** Sets chosen where the sets of a pair disagree. Hydrogen + toluene near 300 K: Tsuji et al. (2005; own k_ij about 0.30) against
+ *  Aslam et al. (2016) and Yin and Tan (2006; 0.43-0.44). The maintainer's criterion (2026-12-11): take the paper with more
+ *  reputation and citations. OpenAlex, read 2026-12-11: Aslam et al. 87 citations (J. Chem. Eng. Data), Tsuji et al. 71 (Fluid
+ *  Phase Equilib.), Yin and Tan 50 (Fluid Phase Equilib.). Aslam et al. is fitted with the high-temperature sets; Tsuji et al. is left
+ *  out; Yin and Tan, which agrees with Aslam et al., is kept as an independent check (not fitted). */
+export const CHOICE = {
+  "hydrogen+toluene": {
+    left_out: { "tsuji2005_hydrogen_toluene.json": `disagrees with Aslam et al. (2016) at 303 K by about 13 % in P; the more cited paper is chosen, by the decision of ${T3_2}` },
+    checks: { "thermoml_hydrogen_toluene_10-1016-j-fluid-2006-01-013.json": "not fitted: the third set near 300 K, kept to test the choice" },
+  },
+};
+
+/** The form the maintainer asked for, whatever T_FORM_GAIN gives. */
+const FORM = { "hydrogen+toluene": "a + b / T" };
+
+/** Pairs written outside GATE with a quality_warning and a "fit-quality" known issue (src/data/known-issues.json), as
+ *  validation/fit_kij_high_pressure.mjs does for the CO2 pairs. */
+export const WARNED = { "hydrogen+toluene": T3_2 };
 
 /** Sets within GATE that are not written until the maintainer decides, with the reason (kept in the results). */
 export const HELD = {
-  "SRK hydrogen+benzene": "k_ij = a + b / T reaches 0.75 at 533 K, above the plausibility limit of 0.6 that test/eos.test.js holds every k_ij to "
-    + "(helium alone excepted, at 0.7); Connolly's data alone need 0.71 at 433-533 K. Whether hydrogen, like helium, gets a wider limit is the "
-    + "maintainer's decision (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)",
+  // SRK hydrogen + benzene was held here (its k_ij reaches 0.75 at 533 K, above the test's limit of 0.6) until the maintainer
+  // gave hydrogen helium's exception, at 0.8 (2026-12-11)
+  "SRK hydrogen+toluene": "k_ij = a + b / T reaches 0.89 at 575 K, above the limit of 0.8 the maintainer gave hydrogen on 2026-12-11 (test/eos.test.js); "
+    + "Saajanlehto et al.'s data alone need 1.0 with SRK at 501-575 K. Writing it needs a wider limit: the maintainer's decision "
+    + "(docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)",
 };
 
 /** The search range of a constant k_ij (that script's -0.5 to 0.5 is too narrow for hydrogen above 450 K). */
@@ -158,7 +183,11 @@ function current(pair, model) {
 }
 
 export function fitPair(pair) {
-  const arts = allArticles(...pair), chk = checks(...pair);
+  const choice = CHOICE[pair.join("+")] ?? { left_out: {}, checks: {} };
+  const all0 = allArticles(...pair);
+  const arts = all0.filter(a => !choice.left_out[a.file] && !choice.checks[a.file]);
+  const aside = all0.filter(a => choice.left_out[a.file] || choice.checks[a.file]);
+  const chk = [...checks(...pair), ...aside.filter(a => choice.checks[a.file])];
   const used = arts.filter(a => a.rows.some(fitted));
   const pts = used.flatMap(a => a.rows.filter(fitted).map(r => ({ ...r, w: 1 / a.rows.filter(fitted).length })));
   const all = pts.map(p => ({ T: p.T, P: p.P ?? p.p1 }));
@@ -180,15 +209,27 @@ export function fitPair(pair) {
     const eZero = errors(pair, model, 0, used);
     const okC = eC.pooled.no_bubble_pressure === 0 && eC.pooled.P_pct.aad <= GATE.P_pct;
     const okT = eT.pooled.no_bubble_pressure === 0 && eT.pooled.P_pct.aad <= GATE.P_pct;
-    const useT = okT && eT.pooled.P_pct.aad < (1 - T_FORM_GAIN) * eC.pooled.P_pct.aad;
+    const forced = FORM[pair.join("+")];
+    const useT = forced ? forced === "a + b / T" : okT && eT.pooled.P_pct.aad < (1 - T_FORM_GAIN) * eC.pooled.P_pct.aad;
     const chkC = chk.length ? errors(pair, model, useT ? T => a + b / T : k, chk, { all: true }).pooled : null;
     const chkCur = chk.length ? errors(pair, model, T => cur.kij + (cur.kij_b_K ?? 0) / T, chk, { all: true }).pooled : null;
     const res = { model, pair, range, points: pts.length, articles: used.length, outside_window: outside.length,
       constant: { kij: k, ok: okC, errors: eC }, temperature: { a, b_K: b, ok: okT, errors: eT.pooled, articles: eT.articles.map(({ file, P_pct, x_pct }) => ({ file, P_pct, x_pct })) },
-      chosen: useT ? "a + b / T" : okC ? "constant" : okT ? "a + b / T" : "none",
+      chosen: forced ?? (useT ? "a + b / T" : okC ? "constant" : okT ? "a + b / T" : "none"),
       own_kij: own, current: { ...cur, errors: eCur.pooled, articles: eCur.articles.map(({ file, P_pct, x_pct }) => ({ file, P_pct, x_pct })) }, k_zero: eZero.pooled,
       checks: chk.length ? { files: chk.map(c => c.file), fitted: chkC, current: chkCur } : null };
     if (res.chosen === "a + b / T" && !useT) res.chosen_reason = "the constant k_ij misses GATE";
+    if (forced) res.chosen_reason = `the form asked by ${T3_2}`;
+    const okChosen = res.chosen === "a + b / T" ? okT : res.chosen === "constant" ? okC : false;
+    if (forced && !okChosen) {
+      if (WARNED[pair.join("+")]) res.warned = WARNED[pair.join("+")]; else res.chosen = "none";
+    }
+    if (Object.keys(choice.left_out).length || Object.keys(choice.checks).length) {
+      const kf = res.chosen === "a + b / T" ? T => a + b / T : k;
+      res.left_out = aside.filter(x => choice.left_out[x.file]).map(x => ({ file: x.file, reason: choice.left_out[x.file], ...errors(pair, model, kf, [x]).pooled }));
+      res.independent = aside.filter(x => choice.checks[x.file]).map(x => ({ file: x.file, reason: choice.checks[x.file], ...errors(pair, model, kf, [x]).pooled }));
+      for (const x of [...res.left_out, ...res.independent]) console.log(`   ${x.file} (${choice.left_out[x.file] ? "left out" : "check"}): at the chosen set P AAD ${x.P_pct.aad} % (bias ${x.P_pct.bias})`);
+    }
     const held = HELD[`${model} ${pair.join("+")}`];
     if (held && res.chosen !== "none") Object.assign(res, { held, held_set: res.chosen, chosen: "none" });
     out.push(res);
@@ -200,7 +241,7 @@ export function fitPair(pair) {
     for (const o of own) console.log(`   own k_ij ${o.kij.toFixed(3)}  T ${o.T_K.join("-")} K  ${o.points} pts  ${o.file}`);
     for (const [n, ar] of eC.articles.entries()) console.log(`   ${ar.file}: constant P AAD ${ar.P_pct.aad} % (bias ${ar.P_pct.bias}); a + b / T: ${eT.articles[n].P_pct.aad} % (bias ${eT.articles[n].P_pct.bias}); now: ${eCur.articles[n].P_pct.aad} % (bias ${eCur.articles[n].P_pct.bias})`);
     if (chkC) console.log(`   check (not fitted) ${chk.map(c => c.file)}: chosen set x AAD ${chkC.x_pct.aad} % (bias ${chkC.x_pct.bias}); now: x AAD ${chkCur.x_pct.aad} % (bias ${chkCur.x_pct.bias})`);
-    console.log(`   chosen: ${res.chosen}${res.held ? ` (held: ${res.held_set} not written until the maintainer decides)` : ""}`);
+    console.log(`   chosen: ${res.chosen}${res.held ? ` (held: ${res.held_set} not written until the maintainer decides)` : ""}${res.warned ? " (outside GATE, written with a fit-quality warning)" : ""}`);
   }
   return out;
 }
@@ -219,14 +260,36 @@ function entry(r) {
       data: files,
       conditions: `T = ${r.range.T_K[0]}-${r.range.T_K[1]} K, P = ${r.range.P_kPa[0]}-${r.range.P_kPa[1]} kPa`,
       T_range_K: r.range.T_K,
+      ...(r.left_out?.length ? { left_out: r.left_out.map(x => `${x.file}: ${x.reason} (at this set: AAD ${x.P_pct.aad} % in P, bias ${x.P_pct.bias} %)`) } : {}),
+      ...(r.independent?.length ? { independent_check: r.independent.map(x => `${x.file}: AAD ${x.P_pct.aad} % in P, bias ${x.P_pct.bias} %`) } : {}),
+      ...(r.pair.join("+") === "hydrogen+methane" ? { note: "Fitted to cryogenic vapour-liquid data only (100-121 K): valid at cryogenic temperatures only. Above about 191 K both gases are supercritical; there the engine warns that the set is used outside its range." } : {}),
     },
+    ...(r.warned ? { quality_warning: `${warnText(r)}; written outside the gate of ${GATE.P_pct} % by the decision of ${r.warned}` } : {}),
   };
 }
+
+const chosenErr = r => (r.chosen === "a + b / T" ? r.temperature.errors : r.constant.errors.pooled);
+const warnText = r => `AAD ${chosenErr(r).P_pct.aad} % in P (limit ${GATE.P_pct} %), ${chosenErr(r).x_pct.aad} % in the gas solubility`;
 
 function main() {
   const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
   const res = PAIRS.filter(p => !only || p.join("+") === only).flatMap(fitPair);
   if (!process.argv.includes("--write")) return;
+  // the "fit-quality" known issues of this script's pairs written outside the gate (WARNED), replaced on every run
+  if (!only) {
+    const KI = new URL("src/data/known-issues.json", ROOT);
+    const known = JSON.parse(readFileSync(KI, "utf8"));
+    const mine = x => x.kind === "fit-quality" && ["PR", "SRK"].includes(x.model) && PAIRS.some(p => p.join() === x.components.join());
+    known.issues = known.issues.filter(x => !mine(x)).concat(res.filter(r => r.warned && r.chosen !== "none").map(r => ({
+      components: r.pair, model: r.model, kind: "fit-quality",
+      message: `This ${r.model} k_ij (${r.chosen === "a + b / T" ? `${r.temperature.a} + ${r.temperature.b_K} K / T` : r.constant.kij}) is fitted to open data but follows them less closely than the other fitted sets: `
+        + `${warnText(r)}, max ${chosenErr(r).P_pct.max} % in P, on ${r.points} points of ${r.articles} articles at ${r.range.T_K[0]}-${r.range.T_K[1]} K and ${r.range.P_kPa[0]}-${r.range.P_kPa[1]} kPa. `
+        + (r.left_out?.length ? `Near 300 K the open sets disagree by about 13 % in P; the more cited one was fitted (${r.left_out.map(x => `left out: ${x.file}, ${x.P_pct.bias} % at this set`).join("; ")}). ` : "")
+        + "Use with care.",
+      reference: r.constant.errors.articles.filter(a => a.points).map(a => `validation/data/eos/${a.file}`).join(", "),
+    })));
+    writeFileSync(KI, JSON.stringify(known, null, 2) + "\n");
+  }
   writeFileSync(new URL("aromatics_fits.json", DIR), JSON.stringify({
     _about: "Written by validation/fit_kij_aromatics.mjs --write: the k_ij of hydrogen and methane with benzene and toluene kept within GATE (merged into src/data/kij.json "
       + "by validation/python/eos_fit_kij.py), and every fit with its errors, the set CHEPTA had before and k_ij = 0 on the same data. P_pct: bubble pressure at the measured "

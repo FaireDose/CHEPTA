@@ -52,14 +52,15 @@ test("hydrogen + benzene, PR: k_ij = a + b / T within the gate on 303-533 K; the
   assert.match(s.bubbleP([0.02, 0.98], 545).warnings.join(" "), /303.15-533.15 K; 545.00 K is outside/);
 });
 
-test("hydrogen + benzene, SRK: the fit within the gate is held for the maintainer (k_ij reaches 0.75), so k_ij = 0 with a warning", () => {
-  const r = result("SRK", "hydrogen", "benzene");
-  assert.equal(r.held_set, "a + b / T");
-  assert.ok(r.temperature.ok && r.temperature.errors.P_pct.aad <= 5);
-  assert.ok(r.temperature.a + r.temperature.b_K / r.range.T_K[1] > 0.6);
-  assert.equal(entry("SRK", "hydrogen", "benzene"), undefined);
+test("hydrogen + benzene, SRK: k_ij = a + b / T, written once hydrogen got helium's kind of |k_ij| limit (0.8; the maintainer, 2026-12-11)", () => {
+  const p = entry("SRK", "hydrogen", "benzene"), r = result("SRK", "hydrogen", "benzene");
+  assert.equal(p.tier, "fitted");
+  assert.deepEqual([p.kij, p.kij_b_K, p.source.T_range_K], [1.3707, -331.44, [303.15, 533.15]]);
+  // observed 2026-12-11: AAD 3.9 % in P (k_ij = 0: 23.5 %); k_ij 0.28 at 303 K, 0.75 at 533 K
+  assert.ok(r.temperature.ok && r.temperature.errors.P_pct.aad <= 5 && r.k_zero.P_pct.aad > 20, JSON.stringify(r.temperature.errors));
   const s = system({ components: ["hydrogen", "benzene"], model: "SRK" });
-  assert.match(s.bubbleP([0.02, 0.98], 450).warnings.join(" "), /No SRK k_ij for Hydrogen \+ Benzene/);
+  assert.equal(s.info.pairs[0].tier, "fitted");
+  assert.deepEqual(s.bubbleP([0.02, 0.98], 450).warnings, []);
 });
 
 test("methane + benzene: the fitted k_ij is the default, ChemSep's (from 421-501 K) an alternative", () => {
@@ -74,24 +75,49 @@ test("methane + benzene: the fitted k_ij is the default, ChemSep's (from 421-501
   }
 });
 
-test("outside the gate, so unchanged: hydrogen + toluene (ChemSep's SRK 0.39, the PR fit of #13) and methane + toluene (ChemSep)", t => {
-  assert.deepEqual([entry("SRK", "hydrogen", "toluene").kij, entry("SRK", "hydrogen", "toluene").tier], [0.39, "databank"]);
-  assert.deepEqual([entry("PR", "hydrogen", "toluene").kij, entry("PR", "hydrogen", "toluene").tier], [0.3989, "fitted"]);
-  assert.deepEqual([entry("SRK", "methane", "toluene").tier, entry("PR", "methane", "toluene").tier], ["databank", "databank"]);
+test("hydrogen + toluene: the more cited set near 300 K (Aslam et al.) with the sets at 460-575 K, k_ij = a + b / T (the maintainer, 2026-12-11)", t => {
+  const pr = entry("PR", "hydrogen", "toluene"), srk = entry("SRK", "hydrogen", "toluene");
+  // PR: written outside the 5 % gate with a fit-quality known issue, as for the CO2 pairs; the ChemSep PR value stays under "replaced"
+  assert.deepEqual([pr.kij, pr.kij_b_K, pr.tier, pr.replaced.kij], [0.9388, -156.05, "fitted", -0.51]);
+  assert.match(pr.quality_warning, /AAD 5.4 % in P/);
+  const ki = load("src/data/known-issues.json").issues.filter(k => k.kind === "fit-quality" && k.components.join() === "hydrogen,toluene");
+  assert.deepEqual(ki.map(k => k.model), ["PR"]);
+  // SRK: held; its k_ij reaches 0.89 at 575 K, above hydrogen's limit of 0.8, so ChemSep's 0.39 stays (the maintainer decides)
+  assert.deepEqual([srk.kij, srk.tier], [0.39, "databank"]);
+  const rs = result("SRK", "hydrogen", "toluene");
+  assert.equal(rs.held_set, "a + b / T");
+  assert.ok(rs.temperature.a + rs.temperature.b_K / rs.range.T_K[1] > 0.8);
   for (const model of ["PR", "SRK"]) {
     const r = result(model, "hydrogen", "toluene");
-    t.diagnostic(`${model} hydrogen + toluene: constant ${r.constant.kij} AAD ${r.constant.errors.pooled.P_pct.aad} %; a + b / T `
-      + `${r.temperature.a} + ${r.temperature.b_K} K / T AAD ${r.temperature.errors.P_pct.aad} %; now ${r.current.label} AAD ${r.current.errors.P_pct.aad} %`);
-    assert.equal(r.chosen, "none");
-    // the temperature trend the constant cannot follow: each article's own k_ij rises from about 0.3-0.44 near 300 K
-    // to 0.6-1.0 at 460-575 K (Simnick et al. 1978, Saajanlehto et al. 2014)
+    t.diagnostic(`${model}: ${r.temperature.a} + ${r.temperature.b_K} K / T, AAD ${r.temperature.errors.P_pct.aad} %; left out ${JSON.stringify(r.left_out.map(x => [x.file, x.P_pct.bias]))}; `
+      + `check ${JSON.stringify(r.independent.map(x => [x.file, x.P_pct.aad, x.P_pct.bias]))}`);
+    assert.deepEqual(r.constant.errors.articles.map(a => a.file).sort(),
+      ["aslam2016_hydrogen_toluene.json", "sds56_hydrogen_toluene_simnick1978.json", "thermoml_hydrogen_toluene_10-1016-j-fluid-2014-08-035.json"]);
+    // the third set near 300 K, not fitted, follows the chosen one (observed: 6.0-6.1 % AAD, bias +2.6 to +3.3 %); Tsuji et al. lies
+    // 14.6-14.7 % below the set's pressures
+    assert.ok(r.independent[0].P_pct.aad < 8 && Math.abs(r.independent[0].P_pct.bias) < 5, JSON.stringify(r.independent));
+    assert.ok(r.left_out[0].P_pct.bias > 10, JSON.stringify(r.left_out));
+    // the temperature trend a constant cannot follow
     const own = Object.fromEntries(r.own_kij.map(o => [o.file, o.kij]));
     assert.ok(own["sds56_hydrogen_toluene_simnick1978.json"] > own["aslam2016_hydrogen_toluene.json"] + 0.15, JSON.stringify(own));
-    // and the two sets at 303 K that disagree: Tsuji et al. need a lower k_ij than Aslam et al. and Yin and Tan
-    assert.ok(own["tsuji2005_hydrogen_toluene.json"] < own["aslam2016_hydrogen_toluene.json"] - 0.09, JSON.stringify(own));
-    // the set CHEPTA has under-predicts the bubble pressure at 460-575 K (it dissolves too much hydrogen there)
-    const hot = r.current.articles.find(a => a.file === "sds56_hydrogen_toluene_simnick1978.json");
-    assert.ok(hot.P_pct.bias < -10, JSON.stringify(hot));
   }
-  assert.deepEqual(PAIRS.map(p => p.join("+")), ["hydrogen+benzene", "hydrogen+toluene", "methane+benzene", "methane+toluene"]);
+});
+
+test("hydrogen + methane: fitted to cryogenic data only (100-121 K), and the engine warns outside that range", () => {
+  for (const [model, k, chemsep] of [["PR", 0.0247, -0.0044], ["SRK", -0.0346, -0.0459]]) {
+    const p = entry(model, "hydrogen", "methane");
+    assert.deepEqual([p.kij, p.tier, p.replaced.kij, p.source.T_range_K], [k, "fitted", chemsep, [100.1, 120.5]]);
+    assert.match(p.source.note, /valid at cryogenic temperatures only/);
+    // observed: PR 4.4 %, SRK 4.5 % in P (ChemSep's: 10.3 and 5.7 %)
+    assert.ok(result(model, "hydrogen", "methane").constant.ok);
+    const s = system({ components: ["hydrogen", "methane"], model });
+    assert.deepEqual(s.bubbleP([0.01, 0.99], 110).warnings, []);
+    assert.match(s.bubbleP([0.01, 0.99], 150).warnings.join(" "), /100.1-120.5 K; 150.00 K is outside/);
+  }
+});
+
+test("outside the gate, so unchanged: methane + toluene (ChemSep)", () => {
+  assert.deepEqual([entry("SRK", "methane", "toluene").tier, entry("PR", "methane", "toluene").tier], ["databank", "databank"]);
+  for (const model of ["PR", "SRK"]) assert.equal(result(model, "methane", "toluene").chosen, "none");
+  assert.deepEqual(PAIRS.map(p => p.join("+")), ["hydrogen+benzene", "hydrogen+toluene", "methane+benzene", "methane+toluene", "hydrogen+methane"]);
 });

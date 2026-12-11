@@ -2386,7 +2386,10 @@
       "doi": "10.1016/j.fluid.2014.01.002",
       "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2014.01.002.html",
       "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
-      "via": "the NIST TRC ThermoML Archive"
+      "via": "the NIST TRC ThermoML Archive",
+      "files": [
+        "validation/data/eos/thermoml_hydrogen_methane_10-1016-j-fluid-2014-01-002.json"
+      ]
     },
     "hu2015-diethyl-carbonate-propylene-carbonate": {
       "title": "Isobaric Vapor Liquid Equilibria for Binary Systems of Diethyl Carbonate + Propylene Carbonate, Diethyl Carbonate + Propylene Glycol, and Ethanol + Propylene Carbonate at 101.3 kPa",

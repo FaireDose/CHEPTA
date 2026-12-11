@@ -55,11 +55,15 @@ def bubble_p(e, T, x1, P_guess):
 def points(name):
     d = json.load(open(os.path.join(DATA, name)))
     c = {k: n for n, k in enumerate(d["columns"])}
+    # the hydrogen + toluene file of Aslam et al. (since #13) names its columns T_K, P_kPa, x_H2
+    if "x_1" not in c and "x_H2" in c:
+        c["x_1"] = c["x_H2"]
+    c.setdefault("p_1_kPa", None)
     skip = {e["row"] for e in d.get("excluded", [])}
     # a ThermoML gas-solubility file may give the partial pressure of the gas (p_1_kPa) instead of the total pressure:
     # twice it is the starting guess of the bubble pressure (the check compares the engine with this implementation,
     # not with the data)
-    P = lambda r: r[c["P_kPa"]] if r[c["P_kPa"]] is not None else 2 * r[c["p_1_kPa"]]
+    P = lambda r: r[c["P_kPa"]] if r[c["P_kPa"]] is not None else 2 * r[c["p_1_kPa"]]   # p_1_kPa: only where P_kPa is null
     return [(r[c["T_K"]], r[c["x_1"]], P(r), r[c["P_kPa"]]) for n, r in enumerate(d["rows"])
             if n not in skip and r[c["x_1"]] is not None and 0 < r[c["x_1"]] < 1]
 
