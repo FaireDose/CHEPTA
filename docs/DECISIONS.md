@@ -40,8 +40,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
     excess enthalpies, in CHEPTA's next turn;
   - **W1:** the browser test and the manual go with the W1 fix, and enter 0.7 only if 0.7 is to be the public release.
 
-  Open: the pass criteria (Lab drafting); the BA-CR2 task (not started); Haase and Lorenz 1985 added to TO_DOWNLOAD.md
-  (accepted, not yet written).
+  Open: the pass criteria (Lab drafting).
+- **BA-CR2, acetic acid + 1-butanol fitted to Grob 2004** (docs/decisions/2026-12-09-10-acid-butanol-grob.md): NRTL,
+  UNIQUAC and Wilson sets (`fitted-grob2004`) written as the default, fitted to the 32 points of Table D.11 at
+  30-90 kPa (0.23-0.26 K, 0.004 in y), with the reaction products renormalized out. The maximum-boiling azeotrope at
+  101.325 kPa is now 122.45 degC at x_acid 0.487, 3.5 K below n-butyl acetate (the estimate: about 126.0 degC, above
+  it); over 111-324 kPa it is 3.9-8.4 K below; extrapolated beyond the 90 kPa data. The independent check fails in
+  sign: H^E at 313.15 K about -500 J/mol (NRTL) against Golikova 2023's +475 J/mol. Haase and Lorenz 1985 is row 10 of
+  TO_DOWNLOAD.md. Open for the maintainer: the treatment of the products (recommended: renormalize, as written); what to
+  do about the H^E sign (recommended: keep the sets with a known issue); Lab to rerun the n-butyl acetate case (T-101).
 - **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): released 2026-12-04 (`v0.6.4`, `53769a5`, npm
   `chepta@0.6.4`). Still to do: delete the branch `version-0.6.3`. Branch clean-up waits until the incoming work no
   longer depends on the log and evidence branches.
