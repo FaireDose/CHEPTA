@@ -124,7 +124,7 @@ tolerances, the balances, and the refusal's numbers within 1e-4 relative.
 - The new start runs only where a bubble-point start failed for a stage without a bubble point and everything before
   it failed too; the product fallback only where the saturation search threw; the refusal only for a total condenser
   that did not converge with a supercritical component in its feed. Each replaces an error that ended the column.
-- `npm test`: 2030 tests, 0 failures (12 skipped, 1 to-do, as on `main`); `npm run replay`: in the pull request.
+- `npm test`: 2030 tests, 0 failures (12 skipped, 1 to-do, as on `main`), on commit 0690f68 less a header comment; `npm run replay`: 7 of 7 pass (4 min 4 s; the plant 210.75 s).
 - A design specification around such a column now gets `OUT_OF_RANGE` instead of `NO_CONVERGENCE` from a failing
   total-condenser trial; `src/flowsheet/design-specs.js` treats both alike (it rethrows any failed solve).
 
