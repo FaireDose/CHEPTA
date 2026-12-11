@@ -36,6 +36,16 @@ from scipy.optimize import brentq
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import reference_mesh as RM  # noqa: E402
+import reference_eos  # noqa: E402
+
+# The hydrogen + toluene k_ij these columns were made with (as Lab ran its liquid on 0.6.4): SRK ChemSep's 0.39, PR the fit of
+# #13, 0.3989. Since 2026-12-11 CHEPTA's are k_ij = a + b / T (finding T3-2, docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md);
+# given here explicitly, as test/columns-noncondensables.test.js gives them to the engine (the user's own pair), so the columns
+# stay the cases they test. The other pairs are CHEPTA's as they are.
+LAB_0_6_4 = {"SRK": 0.39, "PR": 0.3989}
+for _p in reference_eos.KIJ:
+    if {_p["i"], _p["j"]} == {"hydrogen", "toluene"} and _p["model"] in LAB_0_6_4:
+        _p["kij"], _p["kij_b_K"] = LAB_0_6_4[_p["model"]], 0.0
 
 ROOT = HERE.parents[1]
 OUT = ROOT / "validation" / "fixtures" / "column-noncondensables.json"
@@ -178,6 +188,7 @@ def bubble_P(th_model, x, T):
 def main():
     out = {"chepta_fixture": "column-noncondensables",
            "made_by": "validation/python/reference_column_noncondensables.py (reference_mesh.Column, reference_eos.Cubic; no code shared with src/)",
+           "kij_given": {"hydrogen+toluene": LAB_0_6_4},
            "column": {"stages": N, "feed_stage": FEED_STAGE, "P_kPa": P_KPA, "condenser": "partial", "reflux_ratio": R, "distillate_kmol_h": D_KMOL_H},
            "components": IDS, "cases": []}
     for case in CASES:

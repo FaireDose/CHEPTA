@@ -39,7 +39,12 @@ INDEX = json.loads((ROOT / "validation" / "data" / "vle" / "archive_index.json")
 # gas first, as in src/data/kij.json
 PAIRS = [("carbon-dioxide", "methanol"), ("carbon-dioxide", "water"), ("hydrogen", "methanol"),
          ("carbon-monoxide", "methanol"), ("methane", "methanol"), ("methane", "water"),
-         ("nitrogen", "water")]
+         ("nitrogen", "water"),
+         # finding T3-2 of CHEPTA-Lab (2026-12-09): hydrogen and methane with the aromatics; hydrogen + methane, whose only
+         # archive set is cryogenic (Hu et al. 2014, 100-121 K), fitted for future projects (the maintainer, 2026-12-11;
+         # docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)
+         ("hydrogen", "benzene"), ("hydrogen", "toluene"), ("methane", "benzene"), ("methane", "toluene"),
+         ("hydrogen", "methane")]
 
 
 def kind(t):

@@ -174,17 +174,24 @@ class Cubic:
 def thermo_values(model, ids, T, P, x, phase):
     from thermo import PRMIX, SRKMIX
     cls = PRMIX if model == "PR" else SRKMIX
-    k = kmatrix(model, ids).tolist()
+    k0, kb = kmatrix(model, ids, with_b=True)
+    k = (k0 + kb / T).tolist()   # a temperature-dependent k_ij (a + b / T) at the state's T: thermo takes a constant
     e = cls(Tcs=[COMPS[i]["Tc_K"] for i in ids], Pcs=[COMPS[i]["Pc_Pa"] for i in ids],
             omegas=[COMPS[i]["omega"] for i in ids], zs=list(np.asarray(x) / np.sum(x)), kijs=k, T=T, P=P)
     if phase == "liquid" and hasattr(e, "V_l"):
-        return {"Z": e.Z_l, "lnPhi": list(e.lnphis_l), "hR": e.H_dep_l}
-    if phase == "vapour" and hasattr(e, "V_g"):
-        return {"Z": e.Z_g, "lnPhi": list(e.lnphis_g), "hR": e.H_dep_g}
+        r = {"Z": e.Z_l, "lnPhi": list(e.lnphis_l), "hR": e.H_dep_l}
+    elif phase == "vapour" and hasattr(e, "V_g"):
+        r = {"Z": e.Z_g, "lnPhi": list(e.lnphis_g), "hR": e.H_dep_g}
     # one root: thermo stores it under the phase it assigns
-    if hasattr(e, "V_l"):
-        return {"Z": e.Z_l, "lnPhi": list(e.lnphis_l), "hR": e.H_dep_l}
-    return {"Z": e.Z_g, "lnPhi": list(e.lnphis_g), "hR": e.H_dep_g}
+    elif hasattr(e, "V_l"):
+        r = {"Z": e.Z_l, "lnPhi": list(e.lnphis_l), "hR": e.H_dep_l}
+    else:
+        r = {"Z": e.Z_g, "lnPhi": list(e.lnphis_g), "hR": e.H_dep_g}
+    if np.any(kb != 0):
+        # with k_ij = a + b / T the residual enthalpy has a term in dk_ij/dT that thermo's constant k_ij leaves out:
+        # Z and ln phi are compared with thermo, the residual enthalpy only with this script's own derivative
+        r["hR"] = None
+    return r
 
 
 def thermo_point(model, ids, kind, z, given):
@@ -196,7 +203,14 @@ def thermo_point(model, ids, kind, z, given):
                                       omegas=[COMPS[i]["omega"] for i in ids], MWs=[COMPS[i]["MW"] for i in ids],
                                       CASs=[COMPS[i]["cas"] for i in ids])
     cps = [HeatCapacityGas(poly_fit=(50.0, 1500.0, [0, 0, 0, 0, 0, 0, 0, 0, 35.0])) for _ in ids]
-    kw = dict(Tcs=consts.Tcs, Pcs=consts.Pcs, omegas=consts.omegas, kijs=kmatrix(model, ids).tolist())
+    k0, kb = kmatrix(model, ids, with_b=True)
+    if kind.endswith("P"):
+        k = k0 + kb / given          # k_ij(T) at the given temperature
+    elif np.any(kb != 0):
+        raise ValueError(f"{kind} of {ids}: thermo's flash takes a constant k_ij, and this mixture has a k_ij = a + b / T")
+    else:
+        k = k0
+    kw = dict(Tcs=consts.Tcs, Pcs=consts.Pcs, omegas=consts.omegas, kijs=k.tolist())
     gas = CEOSGas(cls, kw, HeatCapacityGases=cps)
     liq = CEOSLiquid(cls, kw, HeatCapacityGases=cps)
     fl = FlashVL(consts, None, liquid=liq, gas=gas)
@@ -264,7 +278,7 @@ def main():
         th = thermo_values(model, ids, T, P * 1000, x, phase)
         dZ = rel(Z, th["Z"])
         dl = max(abs(a - b) for a, b in zip(lp, th["lnPhi"]))
-        dh = abs(hR - th["hR"]) / max(abs(th["hR"]), 1.0)
+        dh = 0.0 if th["hR"] is None else abs(hR - th["hR"]) / max(abs(th["hR"]), 1.0)
         worst["Z"] = max(worst["Z"], dZ); worst["lnPhi"] = max(worst["lnPhi"], dl); worst["hR"] = max(worst["hR"], dh)
         print(f"  {model:3s} {'+'.join(ids):40s} {T:6.1f} K {P:8.1f} kPa {phase:7s} Z={Z:.8f} roots={nroots} "
               f"dZ={dZ:.1e} dlnphi={dl:.1e} dhR={dh:.1e}")

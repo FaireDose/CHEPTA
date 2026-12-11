@@ -165,16 +165,21 @@ test("warnings: a set's valid range; the ChemSep alternative of water + ethyl ac
   const alt = system({ components: ["water", "ethyl acetate"], model: "NRTL", sets: { "water+ethyl acetate": "chemsep" } });
   assert.equal(alt.info.pairs[0].valid, null);
   assert.deepEqual(alt.bubbleP([0.5, 0.5], 380).warnings, []);
-  // k_ij: the PR default for hydrogen + toluene carries its data range, the ChemSep value does not
+  // k_ij: the PR default for hydrogen + toluene carries its data range, the ChemSep value does not. Since 2026-12-11 the default
+  // is the k_ij = a + b / T of validation/fit_kij_aromatics.mjs (293-575 K; it replaced #13's 0.3989 fitted to 293-333 K, the
+  // example here until then; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)
   const pr = system({ components: ["hydrogen", "toluene"], model: "PR" });
-  assert.equal(pr.info.pairs[0].kij, 0.3989);
-  assert.match(pr.bubbleP([0.01, 0.99], 400).warnings.join(" "), /k_ij of Hydrogen \+ Toluene \(0.3989\) comes from data at 293-333 K/);
+  assert.equal(pr.info.pairs[0].kij, 0.9388);
+  assert.match(pr.bubbleP([0.01, 0.99], 280).warnings.join(" "), /k_ij of Hydrogen \+ Toluene \(0.9388 - 156.05 K \/ T\) comes from data at 293-575.15 K/);
   const cs = system({ components: ["hydrogen", "toluene"], model: "PR", sets: { "H2+toluene": "chemsep" } });
   assert.equal(cs.info.pairs[0].kij, -0.51);
   assert.equal(cs.info.pairs[0].tier, "databank");
-  assert.deepEqual(cs.info.pairs[0].alternatives.map(a => a.set), ["fitted-tsuji2005"]);
+  assert.deepEqual(cs.info.pairs[0].alternatives.map(a => a.set), ["fitted-simnick1978-etal"]);
   assert.equal(system({ components: ["hydrogen", "toluene"], model: "PR", prefer: "databank" }).info.pairs[0].kij, -0.51);
-  assert.throws(() => system({ components: ["hydrogen", "toluene"], model: "SRK", sets: { "H2+toluene": "fitted-tsuji2005" } }), /No SRK parameter set "fitted-tsuji2005"/);
+  // a set name the pair does not have for SRK is refused, naming the sets it has. Until 2026-12-11 the name asked for was PR's
+  // fitted set; since then both models have it, so the name is that of #13's fitted set, which no longer exists
+  assert.throws(() => system({ components: ["hydrogen", "toluene"], model: "SRK", sets: { "H2+toluene": "fitted-tsuji2005" } }),
+    /No SRK parameter set "fitted-tsuji2005" for Hydrogen \+ Toluene\. Sets: "fitted-simnick1978-etal"/);
 });
 
 test("library.sources, source, usedBy, sets", () => {
@@ -197,7 +202,7 @@ test("library.sources, source, usedBy, sets", () => {
   assert.deepEqual(ac[1].params, { a_ij: 0, a_ji: 0, b_ij: -788.0452616738485, b_ji: 393.31019778237334 });
   assert.equal(ac[1].sources[0].id, "chemsep-ipd");
   assert.deepEqual(library.sets("acetone", "chloroform").map(s => s.model), ["NRTL", "NRTL", "UNIQUAC", "UNIQUAC", "WILSON", "WILSON"]);   // WILSON: fitted and ChemSep's set (proposal 0016)
-  assert.deepEqual(library.sets("hydrogen", "toluene", "pr").map(s => [s.set, s.params.kij]), [["fitted-tsuji2005", 0.3989], ["chemsep", -0.51]]);
+  assert.deepEqual(library.sets("hydrogen", "toluene", "pr").map(s => [s.set, s.params.kij]), [["fitted-simnick1978-etal", 0.9388], ["chemsep", -0.51]]);
   assert.deepEqual(library.sets("acetone", "ethyl acetate", "NRTL"), []);
   // an unknown model: PC-SAFT (not built yet); this was Wilson until Wilson came (proposal 0016)
   assert.throws(() => library.sets("acetone", "chloroform", "PC-SAFT"), /Unknown model "PC-SAFT"/);

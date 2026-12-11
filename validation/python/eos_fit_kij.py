@@ -106,15 +106,11 @@ LIT_GATE = {"T_K": 0.5, "y": 0.012}
 
 
 
-FITS = [
-    {
-        "pair": ("hydrogen", "toluene"),
-        "models": ["PR"],  # SRK: the ChemSep value +0.39 fits these data as well as a refit (0.3858), see the PR
-        "data": load_h2_toluene,
-        "data_files": ["validation/data/eos/tsuji2005_hydrogen_toluene.json", "validation/data/eos/aslam2016_hydrogen_toluene.json"],
-        "reason": "The ChemSep PR value (-0.51) under-predicts the bubble pressure of the open data sets of Tsuji et al. (2005) and Aslam et al. (2016) by 66-78 % (k_ij = 0: 38-51 %), i.e. it predicts 3-4 times too much hydrogen solubility; the SRK value from the same DECHEMA page is +0.39. Found by the independent review of pull request #13.",
-    },
-]
+# hydrogen + toluene, PR (Tsuji 2005 and Aslam 2016, since pull request #13): replaced on 2026-12-11 by the k_ij = a + b / T
+# of validation/fit_kij_aromatics.mjs (merged above from aromatics_fits.json), which also fits the sets at 460-575 K; the
+# maintainer chose Aslam et al. over Tsuji et al. where the two disagree (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).
+# The ChemSep PR value it replaced (-0.51) stays under "replaced" with its reason.
+FITS = []
 
 
 PX_FITS = [
@@ -264,10 +260,11 @@ def fit_txy(doc):
 
 def merge_literature(doc):
     """The k_ij that validation/fit_kij_literature.mjs fitted to the P-x tables of the open literature
-    and kept within its gate (validation/data/eos/literature_fits.json), and those that
+    and kept within its gate (validation/data/eos/literature_fits.json), those that
     validation/fit_kij_high_pressure.mjs fitted to the gas + polar liquid data of the ThermoML Archive within the same
-    gate (validation/data/eos/high_pressure_fits.json), added or replaced in doc."""
-    entries = [e for f in ("literature_fits.json", "high_pressure_fits.json") for e in json.load(open(os.path.join(DATA, f)))["entries"]]
+    gate (validation/data/eos/high_pressure_fits.json), and those of hydrogen and methane with the aromatics that
+    validation/fit_kij_aromatics.mjs kept (validation/data/eos/aromatics_fits.json), added or replaced in doc."""
+    entries = [e for f in ("literature_fits.json", "high_pressure_fits.json", "aromatics_fits.json") for e in json.load(open(os.path.join(DATA, f)))["entries"]]
     for entry in entries:
         model, i, j = entry["model"], entry["i"], entry["j"]
         print(f"{model} {i}-{j}: k_ij = {entry['kij']:.4f} from literature_fits.json")
@@ -293,6 +290,18 @@ REPLACE_DATABANK = {
     ("carbon-dioxide", "methanol"): "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the temperature-dependent "
         "k_ij of validation/fit_kij_high_pressure.mjs (7.1-7.3 % in P on 424 ThermoML points) against 14.5-14.6 % for this ChemSep value, "
         "which also finds no bubble pressure at 16-17 of the points (validation/data/eos/high_pressure_fits.json).",
+    ("methane", "benzene"): "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the k_ij of "
+        "validation/fit_kij_aromatics.mjs, fitted to Hughes et al. (2015, ThermoML, 278-348 K) and Lin et al. (1979, IUPAC SDS 27/28, 421-501 K). "
+        "This ChemSep value, from data at 421-501 K, follows Lin et al. as closely (3.8-4.2 % in P) but misses Hughes et al. by 5.6-9.7 % "
+        "(validation/data/eos/aromatics_fits.json; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).",
+    ("hydrogen", "methane"): "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the constant k_ij of "
+        "validation/fit_kij_aromatics.mjs, fitted to Hu et al. (2014, ThermoML, 100.1-120.5 K) for future cryogenic projects (the maintainer, "
+        "2026-12-11). This ChemSep value, from data at 103-174 K, misses Hu et al. by 5.7 % (SRK) and 10.3 % (PR) in P "
+        "(validation/data/eos/aromatics_fits.json; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).",
+    ("hydrogen", "toluene"): "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the k_ij = a + b / T of "
+        "validation/fit_kij_aromatics.mjs, fitted to Aslam et al. (2016), Simnick et al. (1978) and Saajanlehto et al. (2014), 293-575 K, "
+        "written with a fit-quality known issue (the maintainer, 2026-12-11). This ChemSep value misses the data at 460-575 K by -16 % in P "
+        "(validation/data/eos/aromatics_fits.json; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).",
     ("carbon-dioxide", "water"): "Not usable (the maintainer, 2026-11-05): this ChemSep value dissolves about a tenth of the measured CO2; "
         "the temperature-dependent k_ij of validation/fit_kij_high_pressure.mjs is the default (the maintainer, 2026-11-06).",
 }

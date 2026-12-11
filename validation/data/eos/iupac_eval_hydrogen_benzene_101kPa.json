@@ -1,0 +1,151 @@
+{
+ "_about": "Hydrogen (1) + benzene (2): recommended mole fraction solubility at a hydrogen partial pressure of 101.325 kPa, 283.15-338.15 K (IUPAC SDS Vol. 5/6, evaluation by H. L. Clever).",
+ "components": [
+  "hydrogen",
+  "benzene"
+ ],
+ "kind": "isothermal-pxy",
+ "source": {
+  "citation": "H. L. Clever, Hydrogen + benzene: critical evaluation at a hydrogen partial pressure of 101.325 kPa, IUPAC Solubility Data Series 5/6 (1981) 159-160",
+  "doi": null,
+  "open_copy": "https://iupac.github.io/SolubilityDataSeries/volumes/SDS-5-6.pdf#page=177",
+  "access": "Open access: IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, ed., Pergamon, 1981; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
+  "tables": "IUPAC Solubility Data Series Vol. 5/6 (1981) pp 159-160 (PDF pp 176-177), Table 1, 10^4 x_1; from the evaluator's equation ln x_1 = -5.5284 - 8.1390/(T/100 K), fitted to the measurements of Horiuti (1931/32) and Cook et al. (1957) and the other sets except two named points; standard error 2.89e-6.",
+  "transcription": "Read from the scanned page image (rendered at 110 dpi) and the PDF's text layer, which agree value by value. The person checking should compare each row with the page."
+ },
+ "columns": [
+  "T_K",
+  "P_kPa",
+  "p_1_kPa",
+  "x_1",
+  "y_1",
+  "U_P_kPa",
+  "U_x_1",
+  "P_printed"
+ ],
+ "printed_pressure_unit": null,
+ "rows": [
+  [
+   283.15,
+   null,
+   101.325,
+   0.0002242,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   288.15,
+   null,
+   101.325,
+   0.0002357,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   293.15,
+   null,
+   101.325,
+   0.0002473,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   298.15,
+   null,
+   101.325,
+   0.0002591,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   303.15,
+   null,
+   101.325,
+   0.000271,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   308.15,
+   null,
+   101.325,
+   0.0002831,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   313.15,
+   null,
+   101.325,
+   0.0002953,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   318.15,
+   null,
+   101.325,
+   0.0003076,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   323.15,
+   null,
+   101.325,
+   0.00032,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   328.15,
+   null,
+   101.325,
+   0.0003326,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   333.15,
+   null,
+   101.325,
+   0.0003452,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   338.15,
+   null,
+   101.325,
+   0.0003579,
+   null,
+   null,
+   null,
+   null
+  ]
+ ],
+ "use": "independent check only, not fitted: smoothed (recommended) values of an evaluation, not measurements",
+ "notes": "x_1 is the mole fraction solubility of hydrogen at a hydrogen partial pressure of 101.325 kPa, as the evaluator gives it (stored as p_1_kPa; the check compares it with y_1 P of the bubble point at x_1). To be checked by a person against the page (AGENTS.md rule 4)."
+}

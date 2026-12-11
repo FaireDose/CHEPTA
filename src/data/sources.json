@@ -1126,6 +1126,30 @@
         "validation/data/vle/chloroform_mtbe_10-1021-je100821g_303.15K.json"
       ]
     },
+    "clever1981-hydrogen-benzene": {
+      "title": "Hydrogen + benzene: critical evaluation at a hydrogen partial pressure of 101.325 kPa",
+      "authors": "H. L. Clever",
+      "year": 1981,
+      "published": "IUPAC Solubility Data Series 5/6 (1981) 159-160",
+      "kind": "open-access article",
+      "url": "https://iupac.github.io/SolubilityDataSeries/volumes/SDS-5-6.pdf#page=177",
+      "access": "Open access: IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, ed., Pergamon, 1981; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
+      "files": [
+        "validation/data/eos/iupac_eval_hydrogen_benzene_101kPa.json"
+      ]
+    },
+    "clever1981-hydrogen-toluene": {
+      "title": "Hydrogen + toluene: critical evaluation at a hydrogen partial pressure of 101.325 kPa",
+      "authors": "H. L. Clever",
+      "year": 1981,
+      "published": "IUPAC Solubility Data Series 5/6 (1981) 169",
+      "kind": "open-access article",
+      "url": "https://iupac.github.io/SolubilityDataSeries/volumes/SDS-5-6.pdf#page=186",
+      "access": "Open access: IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, ed., Pergamon, 1981; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
+      "files": [
+        "validation/data/eos/iupac_eval_hydrogen_toluene_101kPa.json"
+      ]
+    },
     "codata-key-values": {
       "title": "CODATA Key Values for Thermodynamics",
       "authors": "J. D. Cox, D. D. Wagman, V. A. Medvedev",
@@ -1160,6 +1184,19 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/eos/thermoml_carbon-dioxide_water_10-1016-j-jct-2015-09-024.json"
+      ]
+    },
+    "connolly1962-hydrogen-benzene": {
+      "title": "Thermodynamic properties of hydrogen in benzene solutions",
+      "authors": "J. F. Connolly",
+      "year": 1962,
+      "published": "J. Chem. Phys. 36 (1962) 2897-2904",
+      "kind": "open-access article",
+      "doi": "10.1063/1.1732399",
+      "url": "https://iupac.github.io/SolubilityDataSeries/volumes/SDS-5-6.pdf#page=429",
+      "access": "The original article is not open; its values are compiled in IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, ed., Pergamon, 1981; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
+      "files": [
+        "validation/data/eos/sds56_hydrogen_benzene_connolly1962.json"
       ]
     },
     "coolprop": {
@@ -2369,6 +2406,20 @@
         "validation/data/two_liquids/lle/methyl-acetate_water.json"
       ]
     },
+    "hu2014-hydrogen-methane": {
+      "title": "Isothermal vapor-liquid equilibrium in CH4/H2/N2 system at a cryogenic temperature range from 100.0 K to 125.0 K",
+      "authors": "M. Hu, W. Lin, A. Gu, J. Li",
+      "year": 2014,
+      "published": "Fluid Phase Equilib. 366 (2014) 16-23",
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2014.01.002",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2014.01.002.html",
+      "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
+      "via": "the NIST TRC ThermoML Archive",
+      "files": [
+        "validation/data/eos/thermoml_hydrogen_methane_10-1016-j-fluid-2014-01-002.json"
+      ]
+    },
     "hu2015-diethyl-carbonate-propylene-carbonate": {
       "title": "Isobaric Vapor Liquid Equilibria for Binary Systems of Diethyl Carbonate + Propylene Carbonate, Diethyl Carbonate + Propylene Glycol, and Ethanol + Propylene Carbonate at 101.3 kPa",
       "authors": "C. C. Hu, P. H. Chiu, S. J. Wang, S. H. Cheng",
@@ -2427,6 +2478,21 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/two_liquids/lle/dimethyl-carbonate_n-nonane.json"
+      ]
+    },
+    "hughes2015-methane-benzene": {
+      "title": "Phase equilibrium measurements of (methane + benzene) and (methane + methylbenzene) at temperatures from (188 to 348) K and pressures to 13 MPa",
+      "authors": "T. J. Hughes, M. E. Kandil, B. F. Graham, K. N. Marsh, S. H. Huang, E. F. May",
+      "year": 2015,
+      "published": "J. Chem. Thermodyn. 85 (2015) 141-147",
+      "kind": "thermoml",
+      "doi": "10.1016/j.jct.2014.12.031",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2014.12.031.html",
+      "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
+      "via": "the NIST TRC ThermoML Archive",
+      "files": [
+        "validation/data/eos/thermoml_methane_benzene_10-1016-j-jct-2014-12-031.json",
+        "validation/data/eos/thermoml_methane_toluene_10-1016-j-jct-2014-12-031.json"
       ]
     },
     "huo2009-1-propanol-cyclohexane": {
@@ -3277,6 +3343,32 @@
       "files": [
         "src/data/heat-transfer.json",
         "src/units/heat-exchange.js"
+      ]
+    },
+    "lin1979-methane-benzene": {
+      "title": "Gas-liquid equilibrium in binary mixtures of methane with N-decane, benzene, and toluene",
+      "authors": "H.-M. Lin, H. M. Sebastian, J. J. Simnick, K.-C. Chao",
+      "year": 1979,
+      "published": "J. Chem. Eng. Data 24 (1979) 146-149",
+      "kind": "open-access article",
+      "doi": "10.1021/je60081a004",
+      "url": "https://iupac.github.io/SolubilityDataSeries/volumes/SDS-27-28.pdf#page=538",
+      "access": "The original article is not open; its values are compiled in IUPAC Solubility Data Series Vol. 27/28, Methane (H. L. Clever, C. L. Young, eds., Pergamon, 1987; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
+      "files": [
+        "validation/data/eos/sds2728_methane_benzene_lin1979.json"
+      ]
+    },
+    "lin1979-methane-toluene": {
+      "title": "Gas-liquid equilibrium in binary mixtures of methane with N-decane, benzene, and toluene",
+      "authors": "H.-M. Lin, H. M. Sebastian, J. J. Simnick, K.-C. Chao",
+      "year": 1979,
+      "published": "J. Chem. Eng. Data 24 (1979) 146-149",
+      "kind": "open-access article",
+      "doi": "10.1021/je60081a004",
+      "url": "https://iupac.github.io/SolubilityDataSeries/volumes/SDS-27-28.pdf#page=548-549",
+      "access": "The original article is not open; its values are compiled in IUPAC Solubility Data Series Vol. 27/28, Methane (H. L. Clever, C. L. Young, eds., Pergamon, 1987; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
+      "files": [
+        "validation/data/eos/sds2728_methane_toluene_lin1979.json"
       ]
     },
     "lin2003-1-hexanol-water": {
@@ -5262,6 +5354,20 @@
       "license": "Copyright AIP for NIST; free to read",
       "note": "Group parameters transcribed from the page images into validation/data/gc/ruzicka_domalski_1993.json; tier predicted."
     },
+    "saajanlehto2014-hydrogen-toluene": {
+      "title": "A modified continuous flow apparatus for gas solubility measurements at high pressure and temperature with camera system",
+      "authors": "M. Saajanlehto, P. Uusi-Kyyny, V. Alopaeus",
+      "year": 2014,
+      "published": "Fluid Phase Equilib. 382 (2014) 150-157",
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2014.08.035",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2014.08.035.html",
+      "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
+      "via": "the NIST TRC ThermoML Archive",
+      "files": [
+        "validation/data/eos/thermoml_hydrogen_toluene_10-1016-j-fluid-2014-08-035.json"
+      ]
+    },
     "saien2017-cumene-water": {
       "title": "Liquid-Liquid Equilibrium of the Ternary System of Water + Phenol + (Propan-2-yl) Benzene at Several Temperatures",
       "authors": "J. Saien, M. R. Asrami",
@@ -5555,6 +5661,19 @@
         "validation/data/pure/measured/article_furfuryl-alcohol_simic2021.json"
       ]
     },
+    "simnick1978-hydrogen-toluene": {
+      "title": "Solubility of hydrogen in toluene at elevated temperatures and pressures",
+      "authors": "J. J. Simnick, H. M. Sebastian, H. M. Lin, K.-C. Chao",
+      "year": 1978,
+      "published": "J. Chem. Eng. Data 23 (1978) 339-340",
+      "kind": "open-access article",
+      "doi": "10.1021/je60079a023",
+      "url": "https://iupac.github.io/SolubilityDataSeries/volumes/SDS-5-6.pdf#page=434",
+      "access": "The original article is not open; its values are compiled in IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, ed., Pergamon, 1981; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
+      "files": [
+        "validation/data/eos/sds56_hydrogen_toluene_simnick1978.json"
+      ]
+    },
     "smirnov2019-1-butanol-water": {
       "title": "Quaternary liquid-liquid equilibrium, solubility and critical states: Acetic acid - n-butanol - n-butyl acetate - water at 318.15 K and atmospheric pressure",
       "authors": "A. Smirnov, A. Sadaeva, K. Podryadova, M. Toikka",
@@ -5784,6 +5903,19 @@
         "validation/data/vle/furan_toluene_10-1021-acs-jced-6b00424_tpx.json"
       ]
     },
+    "thompson1965-hydrogen-benzene": {
+      "title": "Vapor-liquid equilibria in hydrogen-benzene and hydrogen-cyclohexane mixtures",
+      "authors": "R. E. Thompson, W. C. Edmister",
+      "year": 1965,
+      "published": "AIChE J. 11 (1965) 457-461",
+      "kind": "open-access article",
+      "doi": "10.1002/aic.690110318",
+      "url": "https://iupac.github.io/SolubilityDataSeries/volumes/SDS-5-6.pdf#page=430",
+      "access": "The original article is not open; its values are compiled in IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, ed., Pergamon, 1981; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
+      "files": [
+        "validation/data/eos/sds56_hydrogen_benzene_thompson1965.json"
+      ]
+    },
     "toikka2014-water-acetic-acid-ethyl-acetate": {
       "title": "Solubility, liquid-liquid equilibrium and critical states for the quaternary system acetic acid-ethanol-ethyl acetate-water at 303.15 K and 313.15 K",
       "authors": "M. Toikka, A. A. Samarov, M. Trofimova, A. Golikova, N. Tsvetov",
@@ -5838,6 +5970,20 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/eos/thermoml_carbon-dioxide_water_10-1021-je400396s.json"
+      ]
+    },
+    "tsuji2005-hydrogen-benzene": {
+      "title": "Hydrogen solubility in a chemical hydrogen storage medium, aromatic hydrocarbon, cyclic hydrocarbon, and their mixture for fuel cell systems",
+      "authors": "T. Tsuji, Y. Shinya, T. Hiaki, N. Itoh",
+      "year": 2005,
+      "published": "Fluid Phase Equilib. 228-229 (2005) 499-503",
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2004.07.013",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2004.07.013.html",
+      "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
+      "via": "the NIST TRC ThermoML Archive",
+      "files": [
+        "validation/data/eos/thermoml_hydrogen_benzene_10-1016-j-fluid-2004-07-013.json"
       ]
     },
     "tsuji2005-hydrogen-toluene": {
@@ -6507,6 +6653,20 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/two_liquids/lle/1-butanol_water.json"
+      ]
+    },
+    "yin2006-hydrogen-toluene": {
+      "title": "Solubility of hydrogen in toluene for the ternary system H2 +CO2 + toluene from 305 to 343K and 1.2 to 10.5MPa",
+      "authors": "J. Z. Yin, C. S. Tan",
+      "year": 2006,
+      "published": "Fluid Phase Equilib. 242 (2006) 111-117",
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2006.01.013",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2006.01.013.html",
+      "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
+      "via": "the NIST TRC ThermoML Archive",
+      "files": [
+        "validation/data/eos/thermoml_hydrogen_toluene_10-1016-j-fluid-2006-01-013.json"
       ]
     },
     "yin2019-diethyl-carbonate-isopropyl-acetate": {

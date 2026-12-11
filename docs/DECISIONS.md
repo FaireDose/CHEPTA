@@ -10,6 +10,28 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **CHEPTA-Lab's T3-2: k_ij of hydrogen and methane with benzene and toluene against open data**
+  (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md). The data come from the ThermoML Archive and the IUPAC
+  Solubility Data Series (Vols. 5/6 and 27/28). Decided (the maintainer, 2026-12-11):
+  - hydrogen gets helium's kind of |k_ij| limit, at 0.8;
+  - hydrogen + toluene takes the more cited set near 300 K, Aslam et al. 2016 (87 citations, OpenAlex, against
+    Tsuji et al. 71), which DATA_RULES section 3 would not allow without a physical reason (stated there);
+  - hydrogen + methane is fitted to its cryogenic data for future projects;
+  - (second answers, "ok with all recommendations") hydrogen's limit is 0.9, the SRK hydrogen + toluene set is written,
+    and the citation-based choice is an explicit exception to DATA_RULES section 3, point 3, for this pair only.
+
+  Written:
+  - hydrogen + benzene, PR 0.9207 - 181.1/T and SRK 1.3707 - 331.44/T (3.1 and 3.9 %; were k_ij = 0);
+  - hydrogen + toluene, PR 0.9388 - 156.05/T (5.4 %) and SRK 1.4081 - 300.46/T (6.4 %), both with a fit-quality known
+    issue. On SRK, Lab's 250 kPa liquid now has a bubble point, at 287.22 K;
+  - methane + benzene, PR 0.0993 and SRK 0.0906;
+  - hydrogen + methane, PR 0.0247 and SRK -0.0346, valid at 100-121 K only.
+
+  Unchanged: methane + toluene.
+
+  Still to do:
+  - after #303 is merged: main into this branch and #303's fixture regenerated with the k_ij's b term;
+  - the person checks of the transcribed SDS pages.
 - **The engine commit in the saved result** (docs/decisions/2026-12-11-01-engine-commit-in-result.md): the command line
   now writes `reproduction.engine_commit` and `engine_local_changes` into the result, and `chepta summary` reads them
   back. To decide: whether the library API should ever carry a commit (the proposal: no, it has no git), and whether

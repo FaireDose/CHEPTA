@@ -1,5 +1,5 @@
 {
- "about": "validation/python/reference_bubble_light_gases.py (decision 2026-12-09-09): bubble temperatures at 250 kPa and least bubble pressures of toluene liquids with dissolved H2 and CH4, SRK and PR with CHEPTA's k_ij (0 where it has no pair: hydrogen + benzene).",
+ "about": "validation/python/reference_bubble_light_gases.py (decisions 2026-12-09-09 and 2026-12-09-13): bubble temperatures at 250 kPa and least bubble pressures of toluene liquids with dissolved H2 and CH4, SRK and PR with CHEPTA's k_ij (k_ij = a + b / T evaluated at T); the cases with SRK hydrogen + toluene given as ChemSep's 0.39, as Lab ran them on 0.6.4 (kij_given); request_now with CHEPTA's sets as they are.",
  "thermo_version": "0.6.1",
  "kij": {
   "SRK": {
@@ -9,29 +9,55 @@
     "benzene",
     "toluene"
    ],
-   "k": [
+   "a": [
     [
      0.0,
-     -0.0459,
-     0.0,
-     0.39
+     -0.0346,
+     1.3707,
+     1.4081
     ],
     [
-     -0.0459,
+     -0.0346,
      0.0,
-     0.08,
+     0.0906,
      0.0978
     ],
     [
-     0.0,
-     0.08,
+     1.3707,
+     0.0906,
      0.0,
      0.003
     ],
     [
-     0.39,
+     1.4081,
      0.0978,
      0.003,
+     0.0
+    ]
+   ],
+   "b_K": [
+    [
+     0.0,
+     0.0,
+     -331.44,
+     -300.46
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -331.44,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -300.46,
+     0.0,
+     0.0,
      0.0
     ]
    ]
@@ -43,29 +69,55 @@
     "benzene",
     "toluene"
    ],
-   "k": [
+   "a": [
     [
      0.0,
-     -0.0044,
-     0.0,
-     0.3989
+     0.0247,
+     0.9207,
+     0.9388
     ],
     [
-     -0.0044,
+     0.0247,
      0.0,
-     0.0807,
+     0.0993,
      0.097
     ],
     [
-     0.0,
-     0.0807,
+     0.9207,
+     0.0993,
      0.0,
      -0.0003
     ],
     [
-     0.3989,
+     0.9388,
      0.097,
      -0.0003,
+     0.0
+    ]
+   ],
+   "b_K": [
+    [
+     0.0,
+     0.0,
+     -181.1,
+     -156.05
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -181.1,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -156.05,
+     0.0,
+     0.0,
      0.0
     ]
    ]
@@ -89,12 +141,15 @@
    ],
    "bubble_T_roots_K": [],
    "bubble_T_K": null,
-   "min_ln_sum_Kx_150_600K": 0.009483569359783435,
-   "min_bubble_P_kPa": 252.40033002589098,
-   "min_bubble_P_at_K": 278.9501275329985,
+   "min_ln_sum_Kx_150_600K": 0.009475982603491919,
+   "min_bubble_P_kPa": 252.398369402274,
+   "min_bubble_P_at_K": 278.94681940471787,
    "min_at_bound": false,
    "thermo_flash_VF0": {
     "error": "UnboundLocalError: cannot access local variable 'const_phase' where it is not associated with a value"
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.39
    }
   },
   {
@@ -121,6 +176,9 @@
    "min_at_bound": false,
    "thermo_flash_VF0": {
     "T_K": 413.4071258246176
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.39
    }
   },
   {
@@ -146,6 +204,9 @@
    "min_at_bound": true,
    "thermo_flash_VF0": {
     "T_K": 360.6977858567773
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.39
    }
   },
   {
@@ -164,16 +225,19 @@
     0.9927429014302825
    ],
    "bubble_T_roots_K": [
-    195.4530054684016,
-    413.09838364571874
+    195.2054830371041,
+    413.0861702980697
    ],
-   "bubble_T_K": 413.09838364571874,
-   "min_ln_sum_Kx_150_600K": -1.2593640552275789,
-   "min_bubble_P_kPa": 70.56398092756199,
-   "min_bubble_P_at_K": 321.039752347911,
+   "bubble_T_K": 413.0861702980697,
+   "min_ln_sum_Kx_150_600K": -1.2576763031864553,
+   "min_bubble_P_kPa": 70.6842034357544,
+   "min_bubble_P_at_K": 321.06146222121333,
    "min_at_bound": false,
    "thermo_flash_VF0": {
-    "T_K": 413.0983836459773
+    "skipped": "a k_ij = a + b / T in this mixture; thermo's flash at P takes a constant k_ij"
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.39
    }
   },
   {
@@ -192,15 +256,18 @@
     0.9960272016513267
    ],
    "bubble_T_roots_K": [
-    358.0950184099785
+    358.09505426617625
    ],
-   "bubble_T_K": 358.0950184099785,
-   "min_ln_sum_Kx_150_600K": -0.9985847974919152,
-   "min_bubble_P_kPa": 94.56047153230416,
+   "bubble_T_K": 358.09505426617625,
+   "min_ln_sum_Kx_150_600K": -0.9986208066159792,
+   "min_bubble_P_kPa": 94.55996607383217,
    "min_bubble_P_at_K": 180.00000708251685,
    "min_at_bound": true,
    "thermo_flash_VF0": {
-    "T_K": 358.09501841033745
+    "T_K": 358.0950542665351
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.39
    }
   },
   {
@@ -220,12 +287,15 @@
    ],
    "bubble_T_roots_K": [],
    "bubble_T_K": null,
-   "min_ln_sum_Kx_150_600K": 0.9842341282146606,
-   "min_bubble_P_kPa": 678.3023945817698,
-   "min_bubble_P_at_K": 380.62324830702266,
+   "min_ln_sum_Kx_150_600K": 0.984234974990045,
+   "min_bubble_P_kPa": 678.2982579688879,
+   "min_bubble_P_at_K": 380.62236416495176,
    "min_at_bound": false,
    "thermo_flash_VF0": {
-    "T_K": 418.6225091673091
+    "T_K": 418.6225261447502
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.39
    }
   },
   {
@@ -247,12 +317,15 @@
    ],
    "bubble_T_roots_K": [],
    "bubble_T_K": null,
-   "min_ln_sum_Kx_150_600K": 0.002029419004821698,
-   "min_bubble_P_kPa": 250.51109855831115,
-   "min_bubble_P_at_K": 278.3822350823029,
+   "min_ln_sum_Kx_150_600K": 0.0026784212469051177,
+   "min_bubble_P_kPa": 250.67526304373123,
+   "min_bubble_P_at_K": 278.27287529025966,
    "min_at_bound": false,
    "thermo_flash_VF0": {
-    "error": "UnboundLocalError: cannot access local variable 'const_phase' where it is not associated with a value"
+    "skipped": "a k_ij = a + b / T in this mixture; thermo's flash at P takes a constant k_ij"
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.39
    }
   },
   {
@@ -271,16 +344,19 @@
     0.9958371322152252
    ],
    "bubble_T_roots_K": [
-    227.98753848978004,
-    314.789496810208
+    227.9724129896762,
+    314.7984659579883
    ],
-   "bubble_T_K": 314.789496810208,
-   "min_ln_sum_Kx_150_600K": -0.04188219255187709,
-   "min_bubble_P_kPa": 239.66567316507977,
-   "min_bubble_P_at_K": 265.4699767341537,
+   "bubble_T_K": 314.7984659579883,
+   "min_ln_sum_Kx_150_600K": -0.04191414591962953,
+   "min_bubble_P_kPa": 239.65851337232172,
+   "min_bubble_P_at_K": 265.4620239679051,
    "min_at_bound": false,
    "thermo_flash_VF0": {
-    "T_K": 314.789496810474
+    "T_K": 314.7984659582557
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.3989
    }
   },
   {
@@ -307,6 +383,9 @@
    "min_at_bound": false,
    "thermo_flash_VF0": {
     "T_K": 413.2631982811835
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.3989
    }
   },
   {
@@ -332,6 +411,9 @@
    "min_at_bound": true,
    "thermo_flash_VF0": {
     "T_K": 362.8665241899466
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.3989
    }
   },
   {
@@ -350,16 +432,19 @@
     0.9927429014302825
    ],
    "bubble_T_roots_K": [
-    188.70522293003026,
-    412.9785583591185
+    188.66682858355654,
+    412.9624116683297
    ],
-   "bubble_T_K": 412.9785583591185,
-   "min_ln_sum_Kx_150_600K": -1.2509154538655856,
-   "min_bubble_P_kPa": 71.16492058483149,
-   "min_bubble_P_at_K": 318.8964854543134,
+   "bubble_T_K": 412.9624116683297,
+   "min_ln_sum_Kx_150_600K": -1.2484760567663442,
+   "min_bubble_P_kPa": 71.33970385520918,
+   "min_bubble_P_at_K": 318.9556495774051,
    "min_at_bound": false,
    "thermo_flash_VF0": {
-    "T_K": 412.97855835948235
+    "skipped": "a k_ij = a + b / T in this mixture; thermo's flash at P takes a constant k_ij"
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.3989
    }
   },
   {
@@ -378,15 +463,18 @@
     0.9960272016513267
    ],
    "bubble_T_roots_K": [
-    360.4736864384509
+    360.47380528877807
    ],
-   "bubble_T_K": 360.4736864384509,
-   "min_ln_sum_Kx_150_600K": -1.1327537323123376,
-   "min_bubble_P_kPa": 84.19636209415651,
+   "bubble_T_K": 360.47380528877807,
+   "min_ln_sum_Kx_150_600K": -1.1328705073792245,
+   "min_bubble_P_kPa": 84.19532937148658,
    "min_bubble_P_at_K": 180.00000708251685,
    "min_at_bound": true,
    "thermo_flash_VF0": {
-    "T_K": 360.47368643953683
+    "T_K": 360.4738052898641
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.3989
    }
   },
   {
@@ -406,12 +494,15 @@
    ],
    "bubble_T_roots_K": [],
    "bubble_T_K": null,
-   "min_ln_sum_Kx_150_600K": 0.9985918560346131,
-   "min_bubble_P_kPa": 688.1723082210449,
-   "min_bubble_P_at_K": 378.71096554903556,
+   "min_ln_sum_Kx_150_600K": 0.9985955418400128,
+   "min_bubble_P_kPa": 688.1554529536942,
+   "min_bubble_P_at_K": 378.70761410621503,
    "min_at_bound": false,
    "thermo_flash_VF0": {
     "error": "UnboundLocalError: cannot access local variable 'const_phase' where it is not associated with a value"
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.3989
    }
   },
   {
@@ -432,62 +523,83 @@
     0.9888482619710995
    ],
    "bubble_T_roots_K": [
-    224.83049946913962,
-    318.3279276315641
+    225.21801122073148,
+    317.8219452386958
    ],
-   "bubble_T_K": 318.3279276315641,
-   "min_ln_sum_Kx_150_600K": -0.04988151283396903,
-   "min_bubble_P_kPa": 237.74248454253345,
-   "min_bubble_P_at_K": 264.90613756490035,
+   "bubble_T_K": 317.8219452386958,
+   "min_ln_sum_Kx_150_600K": -0.0485563584632394,
+   "min_bubble_P_kPa": 238.06085273327807,
+   "min_bubble_P_at_K": 264.9933772820059,
    "min_at_bound": false,
    "thermo_flash_VF0": {
-    "T_K": 318.3279276316724
+    "skipped": "a k_ij = a + b / T in this mixture; thermo's flash at P takes a constant k_ij"
+   },
+   "kij_given": {
+    "hydrogen+toluene": 0.3989
    }
   }
  ],
  "cubic_spot_check": [
   {
    "model": "SRK",
-   "T_K": 278.9501275329985,
-   "P_kPa": 252.40033002589098,
-   "max_abs_diff_lnphi_liquid": 1.3750492300346195e-08
+   "T_K": 278.94681940471787,
+   "P_kPa": 252.398369402274,
+   "max_abs_diff_lnphi_liquid": 1.3935065545922498e-08
   },
   {
    "model": "PR",
-   "T_K": 265.4699767341537,
-   "P_kPa": 239.66567316507977,
-   "max_abs_diff_lnphi_liquid": 2.1848196141149856e-08
+   "T_K": 265.4620239679051,
+   "P_kPa": 239.65851337232172,
+   "max_abs_diff_lnphi_liquid": 2.165110579710472e-08
+  }
+ ],
+ "request_now": [
+  {
+   "model": "SRK",
+   "bubble_T_roots_K": [
+    287.21933330579736
+   ],
+   "bubble_T_K": 287.21933330579736,
+   "bubble_P_at_278_95_K_kPa": 246.1164084907919
+  },
+  {
+   "model": "PR",
+   "bubble_T_roots_K": [
+    306.9268364190803
+   ],
+   "bubble_T_K": 306.9268364190803,
+   "bubble_P_at_278_95_K_kPa": 237.77572369732746
   }
  ],
  "request_T_VF": [
   {
    "T_K": 278.95,
-   "bubble_P_kPa": 252.40033002595533,
-   "dew_P_kPa": 1.25915918419561,
+   "bubble_P_kPa": 246.1164084907919,
+   "dew_P_kPa": 1.2591591841389336,
    "thermo_flash_kPa": {
-    "0": 252.40033002595388,
+    "0": 246.11640849079186,
     "0.5": 1.2644495453020186,
-    "1": 1.2591591841934542
+    "1": 1.2591591841367684
    }
   },
   {
    "T_K": 300.0,
-   "bubble_P_kPa": 254.21342739594414,
-   "dew_P_kPa": 4.055076060915116,
+   "bubble_P_kPa": 255.5594558102941,
+   "dew_P_kPa": 4.055076061092191,
    "thermo_flash_kPa": {
-    "0": 254.21342739594377,
+    "0": 255.55945581029368,
     "0.5": 4.072138377623521,
-    "1": 4.055076060915038
+    "1": 4.05507606109213
    }
   },
   {
    "T_K": 350.0,
-   "bubble_P_kPa": 280.7574473207875,
-   "dew_P_kPa": 34.231468463923896,
+   "bubble_P_kPa": 287.7553341084269,
+   "dew_P_kPa": 34.231468600179504,
    "thermo_flash_kPa": {
-    "0": 280.7574473207857,
-    "0.5": 34.3770742411558,
-    "1": 34.231468463923754
+    "0": 287.75533410842655,
+    "0.5": 34.377074694715965,
+    "1": 34.231468600179475
    }
   }
  ],
