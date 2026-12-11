@@ -1287,13 +1287,28 @@ function result(sys, spec, z, T, P, core, extra = {}, entropy = false) {
 // a nonvolatile component in the feed (proposal 0009): no dew point, so no bracket; the vapour-fraction search is used
 // (found 2026-11-05: water with a trace of terephthalic acid at a given T and VF refused with the dew point's error)
 const hasNonvolatile = (sys, z) => Boolean(sys.nonvolatile?.some((v, i) => v && z[i] > 0));
-function pressureBubbleDew(sys, z, T, splits = () => false) {
+function pressureBubbleDew(sys, z, T, splits = () => false, VF = null) {
+  // an equation of state at VF 0 or 1: only the saturation point asked for, as temperatureBubbleDew
+  if (isEos(sys) && (VF === 0 || VF === 1) && !hasNonvolatile(sys, z)) {
+    if (VF === 0) { const b = eosBubbleP(sys, z, T); return { Pb: b.P, Pd: b.P, yb: b.y, xd: null }; }
+    const d = eosDewP(sys, z, T);
+    return { Pb: d.P, Pd: d.P, yb: null, xd: d.x };
+  }
   const b = isEos(sys) ? eosBubbleP(sys, z, T) : { ...sys.equilibrium(z, T) };
   if (splits(T) || hasNonvolatile(sys, z)) return null;
   const d = isEos(sys) ? eosDewP(sys, z, T) : dewP(sys, z, T);
   return { Pb: b.P, Pd: d.P, yb: b.y, xd: d.x };
 }
-function temperatureBubbleDew(sys, z, P, splits = () => false) {
+function temperatureBubbleDew(sys, z, P, splits = () => false, VF = null) {
+  // an equation of state at VF 0 or 1: only the saturation point asked for (the answer is that point whatever the
+  // other is). The other one can fail where this one exists: a vapour of light gases whose bubble-point search stops
+  // on a split liquid far below (decision 2026-12-11-03); the boundary search taken then lands up to about 1e-5 K off
+  // the dew point (the tangent-plane threshold, searchSpec), and a column's vapour distillate with it
+  if (isEos(sys) && (VF === 0 || VF === 1) && !hasNonvolatile(sys, z)) {
+    if (VF === 0) { const b = eosBubbleT(sys, z, P); return { Tb: b.T, Td: b.T, yb: b.y, xd: null }; }
+    const d = eosDewT(sys, z, P);
+    return { Tb: d.T, Td: d.T, yb: null, xd: d.x };
+  }
   const b = isEos(sys) ? eosBubbleT(sys, z, P) : bubbleTCore(sys, z, P);
   if (splits(b.T) || hasNonvolatile(sys, z)) return null;
   const d = isEos(sys) ? eosDewT(sys, z, P) : dewT(sys, z, P);
@@ -1924,7 +1939,7 @@ export function flash(sys, spec = {}, opts = {}) {
     if (kind === "PVF") {
       let bd = null;
       out = run(() => {
-        try { bd = temperatureBubbleDew(sys, z, P, splits); } catch (e) {
+        try { bd = temperatureBubbleDew(sys, z, P, splits, VF); } catch (e) {
           // equations of state: a gas-rich feed at high pressure (nitrogen + heavier hydrocarbons) can have no
           // single-liquid bubble point (its liquid splits in two there, or there is none) while the vapour +
           // liquid state at VF exists; search that state down from the dew point instead. If that fails too,
@@ -1955,7 +1970,7 @@ export function flash(sys, spec = {}, opts = {}) {
     } else {
       let bd = null;
       out = run(() => {
-        bd = pressureBubbleDew(sys, z, T, splits);
+        bd = pressureBubbleDew(sys, z, T, splits, VF);
         if (!bd) return null;
         const { Pb, Pd } = bd;
         let Psol, core;
