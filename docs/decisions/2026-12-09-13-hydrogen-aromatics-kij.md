@@ -1,0 +1,189 @@
+# Hydrogen and methane with benzene and toluene: cubic-EOS k_ij checked against open data (CHEPTA-Lab T3-2)
+
+Date: 2026-12-09 (task), work done 2026-12-11. Pull request: this branch, `claude/t3-2-hydrogen-aromatics-kij`.
+
+## The question
+
+CHEPTA-Lab's finding T3-2, widened by the maintainer on 2026-12-09:
+
+1. **Hydrogen + benzene had no SRK or PR k_ij** ("No SRK k_ij for Hydrogen + Benzene: k_ij = 0 used"). Lab saw about
+   9 % in a cold high-pressure flash's gas flow from this pair.
+2. **Hydrogen + toluene: SRK k_ij 0.39 from ChemSep.** PR #303 ([decision 2026-12-09-09](2026-12-09-09-bubble-light-gases.md))
+   found that whether a 250 kPa toluene liquid with traces of H2 + CH4 has a bubble point hinges on it (with 0.30 it
+   has, at 308.7 K). Check it against open solubility data.
+3. **Sets used outside their data:** H2 + CH4 (ChemSep, data at 103-174 K), CH4 + benzene (ChemSep, 421-501 K), CH4 +
+   toluene. Lab's range: about 300-950 K, high pressure (hydrotreating and hydrodealkylation-type flashes and reactors).
+
+Method: PR or SRK with k_ij, for light gases with nonpolar hydrocarbons at any pressure
+([METHOD_SELECTION.md](../METHOD_SELECTION.md), rule 2).
+
+## The data found
+
+Every search, including those that found nothing, is in
+[validation/data/searches/2026-12-09-hydrogen-aromatics-kij.json](../../validation/data/searches/2026-12-09-hydrogen-aromatics-kij.json).
+Two open sources held the data: the NIST TRC ThermoML Archive and the IUPAC-NIST Solubility Data Series (SDS), which
+IUPAC publishes open at iupac.github.io (already a source of CHEPTA: H2 + n-decane, N2 + methanol). The SDS
+evaluators' class of each set is quoted in its file.
+
+| Pair | Set (file in `validation/data/eos/`) | Source | T, K | P, MPa | Points | Evaluator's class |
+|---|---|---|---|---|---|---|
+| H2 + benzene | Tsuji et al. 2005 (`thermoml_hydrogen_benzene_…`) | ThermoML | 303.15 | 1.0-4.6 | 9 | - |
+| H2 + benzene | Thompson and Edmister 1965 (`sds56_hydrogen_benzene_thompson1965`) | SDS 5/6 p 413 | 338.7-433.1 | 0.5-68.9 | 21 with x | tentative |
+| H2 + benzene | Connolly 1962 (`sds56_hydrogen_benzene_connolly1962`) | SDS 5/6 p 412 | 433.15-533.15 | 1.9-17.8 | 49 | tentative |
+| H2 + benzene | evaluation at 101.325 kPa of H2, smoothed (`iupac_eval_hydrogen_benzene_101kPa`), **check only** | SDS 5/6 p 160 | 283.15-338.15 | 0.1 | 12 | recommended |
+| H2 + toluene | Tsuji et al. 2005, Aslam et al. 2016 (already in CHEPTA since #13) | ThermoML | 293-333 | 0.5-4.4 | 29 | - |
+| H2 + toluene | Yin and Tan 2006 (`thermoml_hydrogen_toluene_10-1016-j-fluid-2006-01-013`) | ThermoML | 305-343 | 1.5-7.1 | 16 | - |
+| H2 + toluene | Simnick et al. 1978 (`sds56_hydrogen_toluene_simnick1978`) | SDS 5/6 p 417 | 461.83-575.15 | 2.0-25.4 | 25 | tentative |
+| H2 + toluene | Saajanlehto et al. 2014 (`thermoml_hydrogen_toluene_10-1016-j-fluid-2014-08-035`) | ThermoML | 501-575 | 5.0-10.0 | 15 | - |
+| H2 + toluene | evaluation at 101.325 kPa (`iupac_eval_hydrogen_toluene_101kPa`), **check only** | SDS 5/6 p 169 | 258.15-308.15 | 0.1 | 6 | tentative |
+| CH4 + benzene | Hughes et al. 2015 (`thermoml_methane_benzene_…`) | ThermoML | 278-348 | 2.2-9.6 | 18 | - |
+| CH4 + benzene | Lin et al. 1979 (`sds2728_methane_benzene_lin1979`) | SDS 27/28 p 520 | 421.1-501.2 | 2.0-24.3 | 18 | tentative, "probably the most accurate" at high T |
+| CH4 + toluene | Hughes et al. 2015 (`thermoml_methane_toluene_…`) | ThermoML | 188-313 | 1.9-13.2 | 32 | - |
+| CH4 + toluene | Lin et al. 1979 (`sds2728_methane_toluene_lin1979`) | SDS 27/28 pp 530-531 | 422.5-543.2 | 2.0-25.3 | 26 | tentative |
+| H2 + CH4 | Hu et al. 2014 (ThermoML), 100-121 K: **not written** (cryogenic) | - | - | - | - | - |
+
+Not used, with the reason in the search record: older sets the evaluators class as doubtful (Ipatiev and coworkers,
+Krichevskii and Efremova, Savvina, Elbishlawi and Spencer, Chang and Kobayashi) and one sheet, Laugier et al. 1980 (SDS
+5/6 p 418), whose vapour at 295 K (y_H2 0.39-0.69 at 6-29 MPa) cannot be binary hydrogen + toluene, whose vapour
+pressure is 3.22 kPa there. The originals of the SDS sets are not open (`open_copy.py --all`: no copy); the SDS
+compilations are their open copies, as for the existing `sds10_*` and `sebastian1980_*` files.
+
+## The fits
+
+`validation/fit_kij_aromatics.mjs` (new): the objective and the gate of `fit_kij_high_pressure.mjs` (whose functions it
+imports): ln(P_calc/P_exp) of the bubble points, each article the same total weight, a constant k_ij and k_ij = a + b/T,
+kept within 5 % AAD in P with a bubble pressure at every point. Its window is 600 K and 30 MPa (that script's 400 K
+and 20 MPa are the methanol loop's). The a + b/T form is chosen only where it lowers the AAD by more than a third.
+Results: `validation/data/eos/aromatics_fits.json`.
+
+AAD in the bubble pressure, %, on all the points of the pair (in brackets: the gas solubility at the measured T and P):
+
+| Pair, model | Before (k_ij) | Constant k_ij | a + b/T | Outcome |
+|---|---|---|---|---|
+| H2 + benzene, PR | 27.9 (54.2), k_ij = 0 | 0.3681: 8.7 (13.7) | 0.9207 - 181.1/T: **3.1** (4.7) | **written** (a + b/T; k_ij 0.32 at 303 K, 0.58 at 533 K) |
+| H2 + benzene, SRK | 23.5 (42.4), k_ij = 0 | 0.3505: 10.9 (17.7) | 1.3707 - 331.44/T: **3.9** (5.9) | within the gate, **held** (below) |
+| H2 + toluene, PR | 10.1 (13.9), 0.3989 (#13) | 0.4171: 9.6 (13.0) | 1.0536 - 204.64/T: 5.9 (6.8) | outside the gate: unchanged |
+| H2 + toluene, SRK | 11.4 (16.1), 0.39 (ChemSep) | 0.4126: 11.1 (15.3) | 1.572 - 369.38/T: 6.4 (7.6) | outside the gate: unchanged |
+| CH4 + benzene, PR | 6.8 (7.4), 0.0807 (ChemSep) | **0.0993: 4.0** (4.1) | 3.4, gain too small | **written**; ChemSep's kept as an alternative |
+| CH4 + benzene, SRK | 4.9 (5.4), 0.08 (ChemSep) | **0.0906: 3.7** (4.0) | 3.4, gain too small | **written**; ChemSep's kept as an alternative |
+| CH4 + toluene, PR | 7.4 (4.8), 0.097 (ChemSep) | 0.0927: 5.7 (4.7) | 5.7 | outside the gate: unchanged |
+| CH4 + toluene, SRK | 19.0 (7.8), 0.0978 (ChemSep) | 0.0841: 5.5 (4.8) | 5.7 | outside the gate: unchanged |
+
+Independent checks (not fitted):
+
+- **The engine against a separate implementation:** `validation/python/eos_check_literature.py` recomputes four points
+  of each written set with `reference_eos.py` (numpy roots, numerical derivatives); `test/eos-literature.test.js`
+  requires the engine to agree. `reference_eos.py` now gives the thermo library the k_ij at each state's temperature;
+  its fixture `validation/data/eos/fixtures.json` was regenerated (own vs thermo: Z 2e-15, ln φ 2e-8).
+- **The evaluated solubility at 101.325 kPa of hydrogen** (SDS 5/6, 283-338 K, not fitted): PR H2 + benzene within
+  +8.4 % in x (k_ij = 0: +78 %). For H2 + toluene (258-308 K): ChemSep's 0.39 is -8.8 % with SRK, the a + b/T
+  candidate -11.3 %.
+- **Each article's own k_ij** shows why a constant fails for hydrogen: H2 + benzene, PR 0.33 (303 K), 0.41
+  (339-433 K), 0.55 (433-533 K); H2 + toluene, SRK 0.30 (Tsuji, 303 K), 0.43-0.44 (Aslam, Yin and Tan, 293-343 K),
+  0.78 (Simnick, 462-575 K), 1.0 (Saajanlehto, 501-575 K). A temperature-dependent k_ij is needed for hydrogen with
+  either aromatic across Lab's range; the engine supports a + b/T (since 2026-11-06).
+
+Effect outside the data (checked with the engine):
+
+- **H2 + CH4:** both gases are supercritical above 191 K, so there is no vapour-liquid data to fit at 300-950 K. In a
+  70 % H2 gas at 300-950 K and 5-15 MPa, changing its k_ij from ChemSep's (SRK -0.046, PR -0.004) to 0 or 0.1 moves Z
+  by 0.25 % or less and ln φ of methane by 0.006 or less. The set's 103-174 K range does not matter in Lab's range;
+  nothing changed.
+- **PR H2 + benzene above 533 K:** its a + b/T keeps rising (0.73 at 950 K). In a 95 % H2 gas at 650-950 K it changes
+  ln φ of benzene by 0.004-0.010 against holding the 533 K value: small. The engine warns outside 303-533 K.
+
+## H2 + toluene: the verdict on ChemSep's 0.39
+
+**Keep 0.39 for now** (nothing written: no set meets the gate). The evidence:
+
+- **Near 300 K it is as good as any constant:** it lies between the two groups of 293-343 K sets, Tsuji et al. (own
+  k_ij 0.30) and Aslam et al. with Yin and Tan (0.43-0.44), which disagree by about 13 % in pressure at 303 K. Nothing
+  in the open data says which group is right. The independent 101.325 kPa evaluation (Cook et al.) leans slightly
+  toward a lower k_ij (0.39 gives -8.8 % in x).
+- **At 460-575 K it dissolves too much hydrogen:** -16 % in the bubble pressure on Simnick et al. and on Saajanlehto
+  et al., two laboratories that agree with each other. For hydrotreating-type flashes at 460-575 K, a + b/T
+  (1.572 - 369.38/T; 6.7 and 6.3 % on those two sets) is clearly better. It misses the gate (6.4 % pooled) only
+  because of the 303 K disagreement.
+- **The PR set of #13 (0.3989) behaves the same** (10.1 % pooled, -13.8 % on Simnick et al.); its a + b/T is 5.9 %.
+
+### PR #303's reference case rerun
+
+`validation/python/reference_bubble_light_gases.py` from #303's branch, run unchanged except for paths, k_ij read with
+its b term, and the H2 + toluene set swapped (scratch copy; #303's files not edited). Lab's request: H2 0.03 + CH4
+0.559 + toluene 140.9 kmol/h, 250 kPa, VF 0:
+
+| H2 + toluene k_ij (SRK; PR alongside) | SRK: bubble T at 250 kPa | SRK: least bubble pressure | PR: bubble T |
+|---|---|---|---|
+| 0.39 (ChemSep, unchanged by this PR) | **none** | 252.40 kPa at 278.95 K | 314.79 K |
+| 0.4126 (constant refit; PR 0.4171) | none | 254.85 kPa at 283.4 K | 310.72 K |
+| 0.439 (Yin and Tan's own; PR 0.434) | none | 257.59 kPa at 288.0 K | 305.68 K |
+| 0.297 (Tsuji's own; PR 0.335) | **309.27 K** | 241.00 kPa at 257.7 K | 324.21 K |
+| a + b/T (0.337 at 299 K; PR 1.0536 - 204.64/T) | **299.36 K** (k_ij extrapolated below 293 K on the way) | - | 314.14 K |
+
+The outcome hinges on k_ij at 280-310 K between about 0.30 and 0.44, which is where the open sets disagree: the least
+bubble pressure moves from 241 to 258 kPa against Lab's 250 kPa. **The open data cannot decide whether this liquid
+boils at 250 kPa.** #303's route (T + VF 0 gives the bubble pressure) is the robust answer for Lab. With this PR's
+sets as merged (PR H2 + benzene, CH4 + benzene; H2 + toluene unchanged), the least bubble pressures of #303's benzene
+controls move by +0.05 kPa (SRK, with CH4) and +0.18 and +0.33 kPa (PR), and stay on the same side of 250 kPa; every
+other case is unchanged to 0.001 kPa.
+
+## What the maintainer decides
+
+1. **SRK hydrogen + benzene (held).** Its a + b/T (1.3707 - 331.44/T; 3.9 % AAD) meets the gate. But its k_ij reaches
+   0.75 at 533 K, above the 0.6 limit that `test/eos.test.js` holds every k_ij to (helium alone is allowed 0.7, "a
+   quantum gas, needs large k_ij"). Connolly's data alone need 0.71 at 433-533 K. **Recommendation: allow hydrogen
+   the same exception as helium (0.8) and write it.** Until then, SRK keeps k_ij = 0 for this pair (23.5 % AAD).
+   Lab's 9 % gas-flow finding was on SRK, so it stays until this is decided. PR has the fitted set now.
+2. **Hydrogen + toluene (PR and SRK).** **Recommendation: write the a + b/T sets with a "fit-quality" known issue**
+   (PR 5.9 %, SRK 6.4 % against the 5 % gate), as was done for CO2 + water and CO2 + methanol
+   ([decision 2026-11-06-01](2026-11-06-01-kij-temperature.md)). The reason is that the miss comes from two 303 K sets
+   disagreeing with each other, not from the form. It fixes the 16 % error at 460-575 K. It would also give Lab's
+   250 kPa liquid a bubble point (299.4 K on SRK). Alternative: keep 0.39 and 0.3989, and record the high-temperature
+   error as a known issue. SRK would also need item 1's limit: its a + b/T reaches 0.93 at 575 K.
+3. **Methane + toluene.** Keep ChemSep's (5.5-5.7 % for any refit, just outside the gate). Note: ChemSep's SRK 0.0978
+   is 19 % off on Hughes et al. at 188-313 K (up to 184 % near 188 K) but 6.6 % on Lin et al. at 422-543 K; in Lab's
+   range it is fine.
+4. **The exact missing measurement for hydrogen + toluene:** hydrogen solubility (x_H2) in toluene at 290-320 K and
+   1-8 MPa from a third laboratory, with a stated uncertainty below 5 %. It would decide between Tsuji et al. and Aslam
+   et al. with Yin and Tan, and so whether Lab's 250 kPa liquid boils. Two open theses (University of Michigan Deep
+   Blue, doi 10.7302/15721 and 10.7302/14207, 1961 and 1964) were found by OpenAlex and not read; they may hold
+   hydrogen + aromatic K-values.
+
+## Interaction with PR #303 (both open)
+
+#303's fixture `validation/fixtures/bubble-light-gases.json` was made with H2 + benzene at k_ij = 0, and its script
+reads k_ij without the b term (`kmatrix(model, ids)`). Once this PR is merged, #303's benzene controls move by
+0.05-0.33 kPa in the least bubble pressure (above). **After merging both, regenerate #303's fixture with
+`kmatrix(model, ids, with_b=True)` in its `Model` class** (the scratch copy used above does exactly that) and rerun
+`test/bubble-light-gases.test.js`. No outcome changes side: both SRK benzene controls stay above 250 kPa.
+
+## What a person must check (AGENTS.md rule 4)
+
+Every value transcribed from a page image, against the page:
+
+- `sds56_hydrogen_benzene_connolly1962.json`: SDS 5/6 p 412 (PDF p 429), 49 rows (T, P/bar, x, y);
+- `sds56_hydrogen_benzene_thompson1965.json`: SDS 5/6 p 413 (PDF p 430), 28 rows, including the vapour-only rows;
+- `sds56_hydrogen_toluene_simnick1978.json`: SDS 5/6 p 417 (PDF p 434), 25 rows;
+- `sds2728_methane_benzene_lin1979.json`: SDS 27/28 p 520 (PDF p 538), 18 rows (the MPa column);
+- `sds2728_methane_toluene_lin1979.json`: SDS 27/28 pp 530-531 (PDF pp 548-549), 26 rows (the MPa column);
+- `iupac_eval_hydrogen_benzene_101kPa.json` (SDS 5/6 p 160, Table 1, 12 rows) and
+  `iupac_eval_hydrogen_toluene_101kPa.json` (p 169, Table 1, 6 rows).
+
+The ThermoML files were read by `hp_gas_solubility.py` from the archive records (values as stored). The DOIs and
+titles of the SDS originals were taken from Crossref.
+
+## Files
+
+- Data: the seven files above, and `thermoml_hydrogen_benzene_…`, `thermoml_hydrogen_toluene_10-1016-j-fluid-2006-01-013`,
+  `thermoml_hydrogen_toluene_10-1016-j-fluid-2014-08-035`, `thermoml_methane_benzene_…` and `thermoml_methane_toluene_…`
+  (`hp_gas_solubility.py`, the pairs added to its list).
+- Fits: `validation/fit_kij_aromatics.mjs`, `validation/data/eos/aromatics_fits.json`; merged by `eos_fit_kij.py`
+  (which now reads that file, with the replacement reason for methane + benzene); `src/data/kij.json`,
+  `src/data/sources.json`, `src/data/LICENSES.md` (`make_sources.py`), `src/data/vle-points.json`.
+- Checks: `validation/python/eos_check_literature.py` (the aromatic fits added), `validation/python/reference_eos.py`
+  (k_ij at T for thermo), `validation/data/eos/literature_check.json`, `validation/data/eos/fixtures.json`.
+- Tests: `test/eos-aromatics.test.js` (new). Changed because the new data change what they count or use as an example,
+  each with a comment: `test/eos.test.js` (169 PR pairs; the fitted list; |k_ij| checked at the ends of an a + b/T
+  record's range, since its a alone is no k_ij; thermo's H_R not compared where k_ij depends on T) and
+  `test/eos-stability.test.js` (methane + benzene's range is now 278-501 K, so its out-of-range example is 550 K).
+- Search record: `validation/data/searches/2026-12-09-hydrogen-aromatics-kij.json`.
