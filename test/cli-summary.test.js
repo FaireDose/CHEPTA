@@ -189,3 +189,47 @@ test("a missing value stays missing; the command line refuses a misplaced --out"
   assert.equal(cli(["request", file("o.json", req(loop())), "--out", join(dir, "o2.json")]).code, 1);
   assert.equal(cli(["summary", file("notresult.json", { a: 1 })]).code, 1);
 });
+
+// Engine commit in the result (decision 2026-12-11-01): the CLI writes engine_commit and engine_local_changes into
+// reproduction; a later summary reads them back. Method: methanol + water, NRTL, ideal-gas vapour (as above).
+test("the CLI records the engine commit in the result; chepta summary shows it; the input hash is unchanged", () => {
+  const input = file("ec.json", req(loop()));
+  const out = join(dir, "ec.result.json");
+  const r = cli(["request", input, "--summary", "--out", out]);
+  assert.equal(r.code, 0, r.err);
+  const full = JSON.parse(readFileSync(out, "utf8"));
+  const inClone = existsSync(join(ROOT, ".git"));
+  if (inClone) {
+    assert.match(full.reproduction.engine_commit, /^[0-9a-f]{40}$/);
+    assert.equal(typeof full.reproduction.engine_local_changes, "boolean");
+    assert.equal(r.json.which.engine.commit, full.reproduction.engine_commit);
+    const again = cli(["summary", out]);
+    assert.equal(again.json.which.engine.commit, full.reproduction.engine_commit);
+    assert.equal(again.json.which.engine.local_changes, full.reproduction.engine_local_changes);
+  }
+  // without --summary the same record is in the printed result
+  const plain = cli(["request", input]);
+  assert.equal(plain.json.reproduction.engine_commit, full.reproduction.engine_commit);
+  // the input hash does not depend on it: the library's own result has none, and the same hash
+  const lib = run(req(loop()));
+  assert.equal(lib.reproduction.engine_commit, undefined);
+  assert.equal(lib.reproduction.input_hash, full.reproduction.input_hash);
+});
+
+test("a result without the record gives null; a passed-in commit fills a missing one; both different: both shown with a note", () => {
+  const base = { chepta_result: 1, capability: "solve_flowsheet", outcome: "ok", reproduction: { library: "x" } };
+  assert.equal(summarizeResult(base).which.engine.commit, null);
+  assert.equal(summarizeResult(base, { commit: "a".repeat(40), dirty: false }).which.engine.commit, "a".repeat(40));
+  const saved = { ...base, reproduction: { library: "x", engine_commit: "b".repeat(40), engine_local_changes: true } };
+  const same = summarizeResult(saved).which.engine;
+  assert.equal(same.commit, "b".repeat(40));
+  assert.equal(same.local_changes, true);
+  assert.equal(same.note, undefined);
+  assert.equal(summarizeResult(saved, { commit: "b".repeat(40), dirty: false }).which.engine.note, undefined);
+  const e = summarizeResult(saved, { commit: "c".repeat(40), dirty: false }).which.engine;
+  assert.equal(e.commit, "b".repeat(40));
+  assert.equal(e.commit_passed_in, "c".repeat(40));
+  assert.equal(e.local_changes, true);
+  assert.equal(e.local_changes_passed_in, false);
+  assert.match(e.note, /differs/);
+});
