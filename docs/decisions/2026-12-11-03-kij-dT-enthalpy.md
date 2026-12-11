@@ -118,12 +118,21 @@ the bubble point at VF 0, the dew point at VF 1 (`temperatureBubbleDew` and `pre
     - PR hydrogen + benzene (50 %), dew at 1000 and 5000 kPa;
     - PR hydrogen + toluene (2 %), bubble at 5000 kPa.
   - The other 64 are unchanged to every digit.
-- **CO2-pair cases and the methanol plant:** see "Test and replay" below.
+- **CO2-pair cases and the methanol plant:** unchanged.
+  - Every test of the CO2 pairs passes unchanged (`test/co2-methanol-water-solubility.test.js`, `test/eos-*.test.js`,
+    `test/mhv1-flash-m7-m8.test.js`).
+  - The replay's methanol plant (PR + MHV1 column, five tears) and its unit P-H flash on H2 + CO2 + water give the
+    same key numbers, balances and warning counts as on main.
 
 ## Test and replay
 
-- `npm test`: see the pull request (one run).
-- `npm run replay`: see the pull request; the replay on main and on this branch are compared with `--compare`.
+- **`npm test`, one run on the final tree:** 2068 tests, 2055 pass, 0 fail, 12 skipped, 1 todo (the UNIQUAC ternary
+  azeotrope, as on main).
+- **`npm run replay`, main 7e50f96 and then this branch, one run at a time:**
+  - 7/7 on both;
+  - `--compare`: "No differences in outcome, key numbers, balances, warning and extrapolation counts; no case more than
+    1.5 times slower";
+  - the methanol plant took 145 s.
 
 ## Tests
 
