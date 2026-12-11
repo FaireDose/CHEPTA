@@ -23,8 +23,10 @@ const cli = (args, input) => {
   return { code: p.status, out: p.stdout, err: p.stderr, json: p.stdout.trim().startsWith("{") ? JSON.parse(p.stdout) : null };
 };
 const file = (name, obj) => { const f = join(dir, name); writeFileSync(f, JSON.stringify(obj)); return f; };
-/** What must be the same through every path: everything but the run's id and times. */
-const same = r => { const { run: _run, ...rest } = JSON.parse(JSON.stringify(r)); return rest; };
+/** What must be the same through every path: everything but the run's id and times, and the engine commit that only
+ *  the command line records (decision 2026-12-11-01; test/cli-summary.test.js checks it). */
+const same = r => { const { run: _run, ...rest } = JSON.parse(JSON.stringify(r));
+  if (rest.reproduction) { delete rest.reproduction.engine_commit; delete rest.reproduction.engine_local_changes; } return rest; };
 
 // a pump without its efficiency: the result carries a note (the typical value used)
 const PUMP = { components: ["ethanol", "water"], thermo: { model: "NRTL", vapour: "ideal" },

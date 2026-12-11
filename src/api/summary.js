@@ -112,16 +112,25 @@ function streamWarnings(streams) {
 /**
  * The summary of a result. options: inputFile (the request or project file), resultFile (where the full result is),
  * commit (the engine's git commit, when known), dirty (true when that clone had local changes; null when not known).
+ * The result's own record (reproduction.engine_commit, engine_local_changes; written by the command line) is used
+ * first; a passed-in commit is used only when the record has none. When both are present and differ, the record is
+ * shown and the passed-in one is added beside it with a note: nothing is overwritten silently.
  */
 export function summarizeResult(result, { inputFile = null, resultFile = null, commit = null, dirty = null } = {}) {
   const r = isObj(result) ? result : {};
   const value = isObj(r.value) ? r.value : null, checks = isObj(r.checks) ? r.checks : null;
   const rep = isObj(r.reproduction) ? r.reproduction : {}, runRec = isObj(r.run) ? r.run : {};
+  const savedCommit = typeof rep.engine_commit === "string" && rep.engine_commit ? rep.engine_commit : null;
+  const savedDirty = typeof rep.engine_local_changes === "boolean" ? rep.engine_local_changes : null;
+  const engineCommit = savedCommit ?? commit, engineDirty = savedCommit ? savedDirty : (savedDirty ?? dirty);
+  const differs = savedCommit && commit && savedCommit !== commit;
   const s = {
     chepta_summary: SUMMARY_FORMAT,
     note: "A summary of the full result: open the full result file (full_result_file) to accept a result or to diagnose a failure. Every warning and qualification is kept verbatim; left_out lists what is only in the full file.",
     which: {
-      engine: { library: opt(rep.library), commit: opt(commit), local_changes: opt(dirty) },
+      engine: { library: opt(rep.library), commit: opt(engineCommit), local_changes: opt(engineDirty),
+        ...(differs ? { commit_passed_in: commit, local_changes_passed_in: opt(dirty),
+          note: "The result's own record (reproduction.engine_commit) differs from the commit passed in; the result's record is shown as commit, the other beside it. The summary was not made by the engine that made the result." } : {}) },
       capability: opt(r.capability), input_hash: opt(rep.input_hash ?? runRec.input_hash), databank_hash: opt(rep.databank_hash),
       user_data_hash: opt(rep.user_data_hash), method: opt(rep.method), components: opt(value?.components), run_id: opt(runRec.id),
       input_file: opt(inputFile), full_result_file: opt(resultFile),
