@@ -1,0 +1,135 @@
+{
+ "_about": "Acetic acid (1) + 1-butanol (2): isobaric T-x-y at 70 kPa in a circulating still, starting from binary mixtures of 1-butanol and acetic acid, from Grob (2004), Table D.11, the table 'Experiment bei p = 70 kPa' (p. 133). The esterification could not be avoided during the measurement: every row also holds water and n-butyl acetate, kept as printed. Columns as printed: V (the thesis's point number), T_C, and the liquid (x) and vapour (y) mole fractions of water, n-butyl acetate and 1-butanol (x_2, y_2); page is the printed page of the row. Computed here: T_K = T_C + 273.15, and x_1, y_1 of acetic acid by the closure condition (1 minus the three printed mole fractions), as the thesis defines it (p. 131). x_1 + x_2 is below 1 by the products' mole fractions.",
+ "source": {
+  "citation": "S. Grob, Experimentelle Untersuchung und Modellierung von Reaktion und Phasengleichgewicht am Beispiel des Stoffsystems n-Butanol - Essigsaeure - n-Butylacetat - Wasser, doctoral thesis (Dr.-Ing.), Universitaet Stuttgart (2004)",
+  "doi": "10.31224/6546",
+  "open_copy": "https://engrxiv.org/preprint/download/6546/10736",
+  "access": "Open thesis, free to read on engrXiv, posted by the author on 2026-03-03 (https://engrxiv.org/preprint/view/6546, read 2026-12-09: \"This work is licensed under a Creative Commons Attribution 4.0 International License\"); CC BY 4.0. The PDF is a scan; its text layer is OCR",
+  "tables": "Appendix D.3, Table D.11 (Tab. D.11, continued as 'Fortsetzung von Tab. D.11'), the experimental table at 70 kPa, p. 133; the tables 'Berechnung mit NRTL fuer die Messdaten' next to them are the author's model and are not used. Section 5.3, pp. 54-56, describes the measurements"
+ },
+ "components": [
+  "acetic-acid",
+  "1-butanol"
+ ],
+ "reaction_products": [
+  "water",
+  "n-butyl-acetate"
+ ],
+ "kind": "isobaric-txy",
+ "P_kPa": 70.0,
+ "columns": [
+  "V",
+  "page",
+  "T_C",
+  "x_water",
+  "x_n-butyl-acetate",
+  "x_2",
+  "y_water",
+  "y_n-butyl-acetate",
+  "y_2",
+  "T_K",
+  "x_1",
+  "y_1"
+ ],
+ "rows": [
+  [
+   1,
+   133,
+   106.83,
+   0.005,
+   0.0012,
+   0.0446,
+   0.0111,
+   0.0011,
+   0.0284,
+   379.98,
+   0.9492,
+   0.9594
+  ],
+  [
+   2,
+   133,
+   109.41,
+   0.0047,
+   0.0054,
+   0.1993,
+   0.0118,
+   0.0056,
+   0.1477,
+   382.56,
+   0.7906,
+   0.8349
+  ],
+  [
+   3,
+   133,
+   110.94,
+   0.0056,
+   0.0049,
+   0.3557,
+   0.0192,
+   0.0058,
+   0.301,
+   384.09,
+   0.6338,
+   0.674
+  ],
+  [
+   4,
+   133,
+   112.1,
+   0.0028,
+   0.0027,
+   0.6233,
+   0.007,
+   0.0035,
+   0.6424,
+   385.25,
+   0.3712,
+   0.3471
+  ],
+  [
+   5,
+   133,
+   110.94,
+   0.0014,
+   0.0008,
+   0.7822,
+   0.0046,
+   0.0011,
+   0.8405,
+   384.09,
+   0.2156,
+   0.1538
+  ],
+  [
+   6,
+   133,
+   109.64,
+   0.0016,
+   0.0003,
+   0.8705,
+   0.0073,
+   0.0004,
+   0.921,
+   382.79,
+   0.1276,
+   0.0713
+  ],
+  [
+   7,
+   133,
+   109.3,
+   0.0,
+   0.0004,
+   0.9165,
+   0.002,
+   0.0005,
+   0.9488,
+   382.45,
+   0.0831,
+   0.0487
+  ]
+ ],
+ "notes": "Circulating still (Umlaufapparatur, section 3.4, pp. 23-24). The thesis (section 5.3, p. 55) states that the reaction could not be avoided, so no true binary equilibria were measured; the mole fractions of the components not charged were mostly below 0.01 mol/mol in both phases, and only exceptionally water near 0.02 mol/mol in the vapour; the author treats the points as a good approximation of the binary. On p. 56 the author compares them with an NRTL model whose butanol + acetic acid parameters were fitted to these points (the other pairs from the literature): typical differences about 1 K in T and 0.01 mol/mol in the vapour. No uncertainty of T, P or composition is stated for the still; the gas-chromatographic analysis of quaternary samples is stated (section 3.2, p. 20) as typically better than 5 % (relative), below 25 % for components with peak-area fractions under 5 %, reproducibility below 1.5 %. Purities (section 3.1, p. 15): 1-butanol and acetic acid 99.8 % (GC), n-butyl acetate 99.5 % (GC). No pure-component rows. How the fit treats the products is stated in the fit (validation/python/fit_parameters.py, key \"products\") and in docs/decisions/2026-12-09-10-acid-butanol-grob.md. Transcribed from the page images (the scan rendered at 400 dpi) by the worker session of 2026-12-09, not from the OCR text, which garbles some values; the OCR text was compared afterwards and agreed except where it is garbled. A person checks every row against the page images (AGENTS.md rule 4)."
+}

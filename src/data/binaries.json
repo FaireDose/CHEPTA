@@ -40543,6 +40543,61 @@
         "nist-thermoml-archive"
       ],
       "tier": "fitted"
+    },
+    {
+      "model": "NRTL",
+      "i": "acetic-acid",
+      "j": "1-butanol",
+      "set": "fitted-grob2004",
+      "default": true,
+      "a_ij": 0.0,
+      "a_ji": 0.0,
+      "b_ij": 559.8979275913016,
+      "b_ji": -386.9376648017642,
+      "alpha": 0.3,
+      "source": "Fitted to 32 T-x-y points at 30, 50, 70 and 90 kPa (82.8-119.2 degC) from S. Grob, doctoral thesis, Universitaet Stuttgart (2004), Table D.11, pp. 131-134 (open thesis on engrXiv, doi 10.31224/6546, CC BY 4.0; validation/data/acetic-acid_1-butanol_grob2004_*kPa.json), measured in a circulating still from binary mixtures. The esterification left water and n-butyl acetate in every point (mostly below 0.01 in mole fraction; water up to 0.0193 in the vapour); the fit takes the mole fractions renormalized to acetic acid + 1-butanol at the measured T and P (docs/decisions/2026-12-09-10-acid-butanol-grob.md). Constant parameters. Checked against the excess enthalpies at 313.15 K of Golikova et al., Int. J. Mol. Sci. 24 (2023) 5137 (open access, CC BY 4.0; validation/data/acetic-acid_1-butanol_HE_golikova2023.json), not fitted. Vapour: chemical theory for the acetic acid dimer. The data stop at 90 kPa: at 101.3 kPa and above the set is extrapolated. AAD 0.23 K in T, 0.0038 in y (max 0.45 K, 0.0170). Check against acetic-acid_1-butanol_HE_golikova2023.json: excess enthalpy at 313.15 K: AAD 635 J/mol (max 996 J/mol; data 90 to 475 J/mol). Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.005 (passes, < 0.01).",
+      "source_ids": [
+        "grob2004-acetic-acid-1-butanol",
+        "golikova2023-acetic-acid-1-butanol"
+      ],
+      "tier": "fitted",
+      "data_wanted": "isobaric T-x-y of the binary at 101.3 kPa and above (the plant: 111-324 kPa), with the reaction products analysed at each point, or at least the azeotrope at 101.3 kPa; the fitted data stop at 90 kPa. Open excess enthalpies at a second temperature would test the temperature dependence (Haase and Lorenz 1985, docs/missing-properties/TO_DOWNLOAD.md)."
+    },
+    {
+      "model": "UNIQUAC",
+      "i": "acetic-acid",
+      "j": "1-butanol",
+      "set": "fitted-grob2004",
+      "default": true,
+      "a_ij": 0.0,
+      "a_ji": 0.0,
+      "b_ij": -271.2369255654024,
+      "b_ji": 187.9196541642448,
+      "source": "Fitted to 32 T-x-y points at 30, 50, 70 and 90 kPa (82.8-119.2 degC) from S. Grob, doctoral thesis, Universitaet Stuttgart (2004), Table D.11, pp. 131-134 (open thesis on engrXiv, doi 10.31224/6546, CC BY 4.0; validation/data/acetic-acid_1-butanol_grob2004_*kPa.json), measured in a circulating still from binary mixtures. The esterification left water and n-butyl acetate in every point (mostly below 0.01 in mole fraction; water up to 0.0193 in the vapour); the fit takes the mole fractions renormalized to acetic acid + 1-butanol at the measured T and P (docs/decisions/2026-12-09-10-acid-butanol-grob.md). Constant parameters. Checked against the excess enthalpies at 313.15 K of Golikova et al., Int. J. Mol. Sci. 24 (2023) 5137 (open access, CC BY 4.0; validation/data/acetic-acid_1-butanol_HE_golikova2023.json), not fitted. Vapour: chemical theory for the acetic acid dimer. The data stop at 90 kPa: at 101.3 kPa and above the set is extrapolated. AAD 0.26 K in T, 0.0038 in y (max 0.51 K, 0.0174). Check against acetic-acid_1-butanol_HE_golikova2023.json: excess enthalpy at 313.15 K: AAD 575 J/mol (max 891 J/mol; data 90 to 475 J/mol). Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.005 (passes, < 0.01).",
+      "source_ids": [
+        "grob2004-acetic-acid-1-butanol",
+        "golikova2023-acetic-acid-1-butanol"
+      ],
+      "tier": "fitted",
+      "data_wanted": "isobaric T-x-y of the binary at 101.3 kPa and above (the plant: 111-324 kPa), with the reaction products analysed at each point, or at least the azeotrope at 101.3 kPa; the fitted data stop at 90 kPa. Open excess enthalpies at a second temperature would test the temperature dependence (Haase and Lorenz 1985, docs/missing-properties/TO_DOWNLOAD.md)."
+    },
+    {
+      "model": "WILSON",
+      "i": "acetic-acid",
+      "j": "1-butanol",
+      "set": "fitted-grob2004",
+      "default": true,
+      "a_ij": 0.4679613244876769,
+      "a_ji": -0.4679613244876769,
+      "b_ij": 116.65250937933499,
+      "b_ji": -315.1475528292203,
+      "source": "Fitted to 32 T-x-y points at 30, 50, 70 and 90 kPa (82.8-119.2 degC) from S. Grob, doctoral thesis, Universitaet Stuttgart (2004), Table D.11, pp. 131-134 (open thesis on engrXiv, doi 10.31224/6546, CC BY 4.0; validation/data/acetic-acid_1-butanol_grob2004_*kPa.json), measured in a circulating still from binary mixtures. The esterification left water and n-butyl acetate in every point (mostly below 0.01 in mole fraction; water up to 0.0193 in the vapour); the fit takes the mole fractions renormalized to acetic acid + 1-butanol at the measured T and P (docs/decisions/2026-12-09-10-acid-butanol-grob.md). Constant parameters. Checked against the excess enthalpies at 313.15 K of Golikova et al., Int. J. Mol. Sci. 24 (2023) 5137 (open access, CC BY 4.0; validation/data/acetic-acid_1-butanol_HE_golikova2023.json), not fitted. Vapour: chemical theory for the acetic acid dimer. The data stop at 90 kPa: at 101.3 kPa and above the set is extrapolated. AAD 0.25 K in T, 0.0039 in y (max 0.51 K, 0.0172). Check against acetic-acid_1-butanol_HE_golikova2023.json: excess enthalpy at 313.15 K: AAD 364 J/mol (max 563 J/mol; data 90 to 475 J/mol). Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.005 (passes, < 0.01).",
+      "source_ids": [
+        "grob2004-acetic-acid-1-butanol",
+        "golikova2023-acetic-acid-1-butanol"
+      ],
+      "tier": "fitted",
+      "data_wanted": "isobaric T-x-y of the binary at 101.3 kPa and above (the plant: 111-324 kPa), with the reaction products analysed at each point, or at least the azeotrope at 101.3 kPa; the fitted data stop at 90 kPa. Open excess enthalpies at a second temperature would test the temperature dependence (Haase and Lorenz 1985, docs/missing-properties/TO_DOWNLOAD.md)."
     }
   ]
 }

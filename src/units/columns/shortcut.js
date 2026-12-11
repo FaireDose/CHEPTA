@@ -28,6 +28,19 @@
  *   The section flows by constant molar overflow: L = R D, V = (R + 1) D above the feed; L' = L + q F,
  *   V' = V - (1 - q) F below it.
  *
+ * A pressure drop (finding T3-3 of CHEPTA-Lab; decision docs/decisions/2026-12-09-11-shortcut-pressure-drop.md): the
+ * pressures as the same DWSIM file uses its condenser and reboiler pressures (m_condenserpressure, m_boilerpressure;
+ * branch "windows", read 2026-12-09): the distillate's temperature and the condenser's duty at the condenser (top)
+ * pressure, the bottoms' temperature at the reboiler (bottom) pressure, the reboiler's duty from the energy balance with
+ * those products; the K-values for the relative volatilities of Fenske and Underwood, and q, at the feed's conditions
+ * ("K = feed.PropertyPackage.DW_CalcKvalue(z, T, P)" with the feed's T and P). CHEPTA takes them at the feed's bubble
+ * point (as without a pressure drop), at the feed's pressure held within [top, bottom] (this project's choice, so that
+ * without a pressure drop the column's single pressure is used, as before). The textbook alternative, a geometric
+ * average of the top's and the bottom's relative volatility for Fenske (Wankat, Separation Process Engineering, 5th
+ * ed., 2022, section 7.1, Eqs. 7-8b and 7-15; the chapter is free to read on the publisher's site informit.com,
+ * article p=3167983), was not taken: it would change the results of a column without a pressure drop. The block does
+ * the pressures (column.js, solveShortcut); this file works on the relative volatilities it is given.
+ *
  * Conventions (validation/data/columns/README.md): alpha relative to the heavy key; N and N_min count equilibrium
  * stages, the partial reboiler included, a total condenser not (a partial condenser is an equilibrium stage). Stages
  * are numbered from the top, 1 the condenser.

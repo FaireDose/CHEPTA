@@ -33,7 +33,9 @@ Data kinds a FITS entry can use:
   "txy-file"       data files in validation/data/ (spec key "file", or "files" for several),
                    each with "components", "kind", "columns" and "rows":
                      kind "isobaric-txy"  columns x_1, y_1, T_K or T_C; "P_kPa". Rows of
-                                          pure components are left out.
+                                          pure components are left out. A file with
+                                          "reaction_products" needs the spec key "products"
+                                          (txy_file).
                      kind "isobaric-tx"   columns x_1, T_K: bubble temperatures without the
                                           vapour (Barker's method: T only is fitted).
                      kind "lle"           columns T_K and x_1_I / x_1_II / x_2_I / x_2_II
@@ -110,18 +112,37 @@ def _orient(d, name, pair):
     raise ValueError(f"{name}: components {comps} do not match the pair {pair}")
 
 
-def txy_file(name, pair):
+PRODUCT_TREATMENTS = ("renormalize",)
+
+
+def txy_file(name, pair, products=None, products_max=None):
     """Isobaric T-x-y file as (P_kPa, [(x1, T_K, y1)]) with x1, y1 of pair[0]. Pure-component
-    rows are left out: they test the vapour-pressure equations, not the pair parameters."""
+    rows are left out: they test the vapour-pressure equations, not the pair parameters.
+
+    A file with "reaction_products" (a reacting pair measured near the binary, Grob 2004: acetic acid + 1-butanol with
+    the water and n-butyl acetate the esterification made; docs/decisions/2026-12-09-10-acid-butanol-grob.md) holds x_1,
+    x_2, y_1, y_2 that do not sum to 1. The fit must say how to treat them (spec key "products"; a file read without it
+    stops the fit): "renormalize" takes x1 = x_1 / (x_1 + x_2) and y1 = y_1 / (y_1 + y_2) at the measured T and P.
+    products_max (spec key "products_max"), if given, also leaves out the rows where a product's mole fraction in either
+    phase is above it."""
     d = load(name)
     if d.get("kind") not in ("isobaric-txy", "isobaric-tx"):
         raise ValueError(f"{name}: kind {d.get('kind')!r} is not isobaric-txy or isobaric-tx")
     flip = _orient(d, name, pair)
     col = {c: k for k, c in enumerate(d["columns"])}
+    rp = d.get("reaction_products")
+    if rp and products not in PRODUCT_TREATMENTS:
+        raise ValueError(f"{name}: the rows hold the reaction products {rp}; the fit must say how to treat them "
+                         f"(\"products\": one of {PRODUCT_TREATMENTS}), got {products!r}")
     pts = []
     for r in d["rows"]:
         x1, y1 = r[col["x_1"]], (r[col["y_1"]] if "y_1" in col else None)
         T = r[col["T_K"]] if "T_K" in col else r[col["T_C"]] + 273.15
+        if rp:
+            if products_max is not None and max(r[col[f"{p}_{c}"]] for c in rp for p in ("x", "y")) > products_max:
+                continue
+            x1 = x1 / (x1 + r[col["x_2"]])
+            y1 = None if y1 is None else y1 / (y1 + r[col["y_2"]])
         if x1 <= 0 or x1 >= 1:
             continue
         pts.append((1 - x1, T, None if y1 is None else 1 - y1) if flip else (x1, T, y1))
@@ -291,7 +312,7 @@ def file_sets(spec, key="files"):
                 raise ValueError(f"{name}: pair {spec['pair']}")
             out.append(("txy", name, (P, pts)))
         elif kind in ("isobaric-txy", "isobaric-tx"):
-            P, pts = txy_file(name, spec["pair"])
+            P, pts = txy_file(name, spec["pair"], spec.get("products"), spec.get("products_max"))
             out.append(("txy", name, (P, [p for p in pts if not inside_split(p[0], p[1], ll)])))
         elif kind == "lle":
             out.append(("lle", name, lle_file(name, spec["pair"])))
@@ -430,6 +451,21 @@ FITS = [
                 "water_bdo_seo2024_60kPa.json", "water_bdo_seo2024_40kPa.json"],
          exception="the maintainer, 2026-12-04 (\"ok to all\", to writing the constant NRTL and UNIQUAC sets of Seo et al. 2024 as the default with a quality warning; for Wilson, the same day: \"do also the Wilson refitting with the same data if we get better answers\"), and 2026-12-03 on the 1 K end-point rule (\"for this case the differences in pressure for K are very small, let's overrule and accept the multiple pressures so we can have something nice in the database\"); docs/decisions/2026-12-03-02-butyl-acetate-pairs.md",
          describe="Fitted to 40 T-x-y points (the pure-component rows left out) at 101, 80, 60 and 40 kPa from Seo, Yim, Kang, Lim, Korean J. Chem. Eng. 41 (2024) 1457, Table 3 (open access, CC BY-NC 3.0, by the Korean Institute of Chemical Engineers' page; validation/data/water_bdo_seo2024_*.json), with constant parameters (temperature-dependent ones predict two liquids inside the data). The 1 K end-point rule is waived by the maintainer: the set's pure boiling points differ from CHEPTA's records by up to 1.40 K (water, 80 kPa) and 2.45 K (1,4-butanediol, 40 kPa)."),
+    # Acetic acid + 1-butanol (BA-CR2; the maintainer, 2026-12-09, docs/decisions/2026-12-09-08-turn2-decisions.md; this
+    # fit: docs/decisions/2026-12-09-10-acid-butanol-grob.md): the four isobars of Grob 2004, Table D.11, measured from
+    # binary mixtures in a circulating still where the esterification could not be avoided. The products (water,
+    # n-butyl acetate; at most 0.0086 in the liquid and 0.0193 in the vapour) are taken out by renormalizing to the
+    # pair at the measured T and P, the treatment recommended to the maintainer; the alternatives (rows above a product
+    # threshold left out, the full four-component liquid with CHEPTA's other pairs) are computed by
+    # validation/python/acid_butanol_grob.py. Constant parameters: the temperature-dependent sets do not follow the data
+    # better (0.22 against 0.23 K) and give the excess enthalpy no better sign. The excess enthalpies of Golikova et al.
+    # 2023 are the independent check, not fitted.
+    dict(pair=("acetic-acid", "1-butanol"), data="txy-file", temperature_dependent=False, products="renormalize",
+         files=["acetic-acid_1-butanol_grob2004_30kPa.json", "acetic-acid_1-butanol_grob2004_50kPa.json",
+                "acetic-acid_1-butanol_grob2004_70kPa.json", "acetic-acid_1-butanol_grob2004_90kPa.json"],
+         check=["acetic-acid_1-butanol_HE_golikova2023.json"],
+         wanted="isobaric T-x-y of the binary at 101.3 kPa and above (the plant: 111-324 kPa), with the reaction products analysed at each point, or at least the azeotrope at 101.3 kPa; the fitted data stop at 90 kPa. Open excess enthalpies at a second temperature would test the temperature dependence (Haase and Lorenz 1985, docs/missing-properties/TO_DOWNLOAD.md).",
+         describe="Fitted to 32 T-x-y points at 30, 50, 70 and 90 kPa (82.8-119.2 degC) from S. Grob, doctoral thesis, Universitaet Stuttgart (2004), Table D.11, pp. 131-134 (open thesis on engrXiv, doi 10.31224/6546, CC BY 4.0; validation/data/acetic-acid_1-butanol_grob2004_*kPa.json), measured in a circulating still from binary mixtures. The esterification left water and n-butyl acetate in every point (mostly below 0.01 in mole fraction; water up to 0.0193 in the vapour); the fit takes the mole fractions renormalized to acetic acid + 1-butanol at the measured T and P (docs/decisions/2026-12-09-10-acid-butanol-grob.md). Constant parameters. Checked against the excess enthalpies at 313.15 K of Golikova et al., Int. J. Mol. Sci. 24 (2023) 5137 (open access, CC BY 4.0; validation/data/acetic-acid_1-butanol_HE_golikova2023.json), not fitted. Vapour: chemical theory for the acetic acid dimer. The data stop at 90 kPa: at 101.3 kPa and above the set is extrapolated."),
 ]
 
 
