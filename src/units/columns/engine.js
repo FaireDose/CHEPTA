@@ -245,6 +245,8 @@ export function cascadeThermo(sys, P) {
     : (x, y, T) => kOf(x, y, T, P);
   return {
     n: sys.n, names: sys.names, P_kPa: P, lnK, ...(sys.nonvolatile?.some(Boolean) ? { nonvolatile: sys.nonvolatile.slice() } : {}),
+    // the critical temperatures, for a column's start only (startBubbleT: a stage liquid holding non-condensable gases)
+    Tc: Array.from({ length: sys.n }, (_, i) => sys.info?.components?.[i]?.Tc_K ?? sys.eos?.comps?.[i]?.Tc_K ?? null),
     hL: (x, T) => sys.enthalpy("liquid", T, P, x),
     hV: (y, T) => sys.enthalpy("vapour", T, P, y),
     bubbleT: x => anyBubbleT(sys, x, P).T,
@@ -1042,6 +1044,7 @@ export function solveCascade(opts = {}) {
   // the entrainer start of a decanter (proposal 0025, step 1; entrainerStart below), tried once: where every
   // bubble-point start held one liquid in the condensate, else as the very last attempt (the maintainer, 2026-11-18)
   let entrainerTried = false;
+  let bubbleFailed = false;   // a bubble-point start that failed for a stage liquid without a bubble point (the start for non-condensable gases)
   const tryEntrainer = (last = false) => {
     if (entrainerTried || !decanter || opts.homotopy || (last && opts.quick) || cf) return;
     entrainerTried = true;
@@ -1062,6 +1065,7 @@ export function solveCascade(opts = {}) {
     // then with each stage at its liquid's bubble point (narrow-boiling strippers)
     const R0s = decanter ? (opts.startReflux ? [opts.startReflux] : DECANTER_START_REFLUX) : hasCondenser ? [null] : wideBoiling(th, inp, fJ) ? ["energy", "bubble"] : ["bubble", "energy"];
     let ran = 0, oneLiquid = 0;   // the bubble-point starts that Newton ran from, and those refused for one liquid
+    bubbleFailed = false;
     for (const R0 of R0s) {
       // a given maxIterations is the budget of each attempt: the attempt runs to it, without the early stop
       // (PATIENCE) that hands a slow attempt on to the next start or to the continuation (EA-12, 2026-11-14)
@@ -1077,6 +1081,7 @@ export function solveCascade(opts = {}) {
         // (in the strict range mode the refusal stands, with a tip: the maintainer, 2026-12-03, decision 2026-12-02-05)
         if (e?.code === "OUT_OF_RANGE" && strictRanges()) throw strictStartTip(e);
         if (e?.code !== "NO_CONVERGENCE" && e?.code !== "OUT_OF_RANGE") throw e;
+        if (hasCondenser && e?.code === "NO_CONVERGENCE") bubbleFailed = true;
         tried.push(`the ${hasCondenser ? "bubble-point" : "sum-rates"} start${R0 != null ? ` (${hasCondenser ? "a start reflux ratio of " : "temperatures "}${R0})` : ""} failed: ${e.message} (${took()})`);
         continue;
       }
@@ -1191,6 +1196,28 @@ export function solveCascade(opts = {}) {
   if (!result && vl && cspec.kind === "T_K" && !opts.homotopy && !opts.quick && !opts.epsStep && !opts.__viaShare) {
     const r = viaShare();
     if (r) return r;
+  }
+  // the start for non-condensable gases (docs/decisions/2026-12-09-12-column-noncondensables.md):
+  // where a bubble-point start failed because a stage liquid of its sweeps had no bubble point at the column's pressure
+  // (dissolved hydrogen and methane in toluene, 2026-12-09), the same start with that stage's temperature kept. Last
+  // (before a decanter's entrainer start), so that every column that converged before keeps its path
+  if (!result && bubbleFailed && !decanter && !opts.homotopy) {
+    const a = { dTmax: 20, maxIt: cap < Infinity ? cap : 50, patient: cap === Infinity };
+    let c = null;
+    try { c = bubblePointStart(th, inpStart, fJ, HF, { noncondensable: true }); } catch (e) {
+      if (e?.code !== "NO_CONVERGENCE" && e?.code !== "OUT_OF_RANGE") throw e;
+      tried.push(`the start for non-condensable gases failed: ${e.message} (${took()})`);
+    }
+    if (c) {
+      const where = c.kept.length ? `, the temperature of stage${c.kept.length > 1 ? "s" : ""} ${c.kept.map(j => j + 1).join(", ")} kept where ${c.kept.length > 1 ? "their liquids" : "its liquid"} had no bubble point` : "";
+      const startName = `bubble-point start for non-condensable gases${where}`;
+      let r = newton(c.u, a);
+      let its = r.iterations;
+      if (!r.converged && r.P && !opts.quick && cap === Infinity) { const r2 = newton(r.u, { dTmax: 20, maxIt: LONG_NEWTON - its }); its += r2.iterations; r = r2; }
+      tried.push(`Newton from the ${startName} (${its} iterations, ${took()}${r.converged ? "" : `: ${r.why}`})`);
+      if (r.converged) result = { ...r, iterations: its, start: `bubble-point method (Wang-Henke) for non-condensable gases${where}` };
+      else if (r.P) cold = { ...c, last: r };
+    }
   }
   // the very last attempt of a decanter (the maintainer, 2026-11-18, answer 1 of decision 2026-11-18-03): the entrainer
   // start where every other attempt failed, so that no column that converged before changes its path
@@ -1583,6 +1610,48 @@ function startBubbleT(th) {
 }
 
 /**
+ * A start value only (docs/decisions/2026-12-09-12-column-noncondensables.md): the temperature of
+ * a feed liquid that has no bubble point at the column's pressure because it holds non-condensable gases (decision
+ * 2026-12-09-09: on SRK with CHEPTA's k_ij a toluene liquid with 0.02 mol % hydrogen and 0.4 mol % methane has a bubble
+ * pressure above 250 kPa at every temperature). The gases are taken out, those with the lowest critical temperatures
+ * first, until the rest of the liquid boils at a temperature above the critical temperature of every component taken
+ * out (they are supercritical there: non-condensable); that temperature is the start's. Newton then solves every stage
+ * with all its components. Null where no such temperature is found (a component without a critical temperature, or a
+ * component taken out that is not supercritical at the rest's bubble point).
+ */
+function condensableBubbleT(th, x) {
+  if (!th.Tc || th.Tc.some(t => t == null)) return null;
+  const order = x.map((_, i) => i).filter(i => x[i] > 0).sort((a, b) => th.Tc[a] - th.Tc[b]);
+  const out = new Array(th.n).fill(false);
+  for (let k = 0; k < order.length - 1; k++) {
+    out[order[k]] = true;
+    const rest = x.map((v, i) => (out[i] ? 0 : v)), s = sum(rest);
+    if (!(s > 0)) return null;
+    let T;
+    try { T = th.bubbleT(rest.map(v => v / s)); } catch (e) { if (e?.code !== "NO_CONVERGENCE" && e?.code !== "PHASE_SPLIT") throw e; continue; }
+    if (Number.isFinite(T) && out.every((o, i) => !o || th.Tc[i] < T)) return T;
+    return null;
+  }
+  return null;
+}
+
+/**
+ * Whether T is the bubble point a liquid x reaches on heating: sum_i K_i x_i rises through 1 with the temperature there
+ * (for the start for non-condensable gases only). A liquid with dissolved gases can have a second, lower root, where
+ * the gases' K-values rise as the temperature falls (decision 2026-12-09-09: the bubble pressure has a minimum); the
+ * bubble solver can land on it for a gas-rich start liquid (123.6 K for a toluene stage of the 2026-12-09 column, below
+ * toluene's melting point), and a stage there would hold the column's start far from any solution.
+ */
+function onHeating(th, x, T) {
+  const f = t => {
+    let y = x.slice(), K = null;
+    for (let k = 0; k < 5; k++) { K = th.lnK(x, y, t).map(Math.exp); const w = x.map((v, i) => v * K[i]), s = sum(w); y = w.map(v => v / s); }
+    return Math.log(sum(x.map((v, i) => v * K[i])));
+  };
+  try { const a = f(T - 0.5), b = f(T + 0.5); return Number.isFinite(a) && Number.isFinite(b) ? b > a : true; } catch { return true; }
+}
+
+/**
  * The start (see the file header): constant molar overflow, then the bubble-point method of Wang and Henke. Returns the
  * variables u, and a note when constant molar overflow gives no boil-up.
  */
@@ -1632,12 +1701,17 @@ function startFlash(th, z, T) {
 
 /** The bubble-point start; s0 the vapour share of the distillate of a vapour + liquid condenser (null otherwise, or
  *  for a vapour flow given: then from that flow and the start's distillate). */
-function bubblePointStartAt(th, inp, fJ, HF, { sweeps = 30, dTstop = 1e-3, R0 = null } = {}, s0 = null) {
+function bubblePointStartAt(th, inp, fJ, HF, { sweeps = 30, dTstop = 1e-3, R0 = null, noncondensable = false } = {}, s0 = null) {
   // a start value only: where a stage's bubble point is not found because of traces (a few ppm of CO or N2 with
   // Peng-Robinson, whose K-value grows as the temperature falls, so that the sum of K x stays above 1; CHEPTA-Lab's
   // methanol column, M1, 2026-11-14), it is taken without the components below TRACE of the liquid; Newton then
   // solves the stages with them
-  th = { ...th, bubbleT: startBubbleT(th) };
+  const bubble0 = startBubbleT(th);
+  // the start for non-condensable gases (the last attempt of solveCascade): a feed liquid without
+  // a bubble point takes its condensable part's (condensableBubbleT), and in the sweeps a stage liquid without one keeps
+  // its temperature (`keep` below)
+  th = { ...th, bubbleT: noncondensable ? x => { try { return bubble0(x); } catch (e) { const T = e?.code === "NO_CONVERGENCE" ? condensableBubbleT(th, x) : null; if (T == null) throw e; return T; } } : bubble0 };
+  const keep = noncondensable, kept = new Set();
   const { N, F, feeds, specs } = inp, n = th.n, vl = inp.condenser === "vapour_liquid", total = inp.condenser !== "partial" && !vl;
   const z = fJ.reduce((a, f) => a.map((v, i) => v + f[i]), new Array(n).fill(0)).map(v => v / F);
   // the feeds' liquid fractions and a latent heat, at the bubble and dew points of the whole feed
@@ -1738,7 +1812,12 @@ function bubblePointStartAt(th, inp, fJ, HF, { sweeps = 30, dTstop = 1e-3, R0 = 
       let dT = 0;
       for (let j = 0; j < N; j++) {
         const s0 = sum(xn[j]); x[j] = xn[j].map(v => v / s0);
-        const Tn = th.bubbleT(x[j]);
+        let Tn;
+        if (keep) {
+          try { Tn = th.bubbleT(x[j]); } catch (e) { if (e?.code !== "NO_CONVERGENCE" && e?.code !== "OUT_OF_RANGE") throw e; Tn = null; }
+          if (Tn == null || !onHeating(th, x[j], Tn)) { Tn = T[j]; kept.add(j); }
+        }
+        else Tn = th.bubbleT(x[j]);
         dT = Math.max(dT, Math.abs(Tn - T[j])); T[j] = Tn;
         for (let k = 0; k < 5; k++) { const Kj = th.lnK(x[j], y[j], T[j]).map(Math.exp); const w = x[j].map((v, i) => v * Kj[i]), sw = sum(w); y[j] = w.map(v => v / sw); K[j] = Kj; }
       }
@@ -1791,7 +1870,7 @@ function bubblePointStartAt(th, inp, fJ, HF, { sweeps = 30, dTstop = 1e-3, R0 = 
       for (let i = 0; i < n; i++) { u[i] = Math.max(r.flow * r.x[i], 1e-30 * F); u[n + i] = Math.max(d.flow * d.x[i], 1e-30 * F); }
     }
   }
-  return { u, boilupWarning, top: { y: y[1].slice(), R } };
+  return { u, boilupWarning, top: { y: y[1].slice(), R }, kept: [...kept].sort((a, b) => a - b) };
 }
 
 /** The entrainer start's search for the heterogeneous azeotrope: at most this many steps of the distillation line, and
