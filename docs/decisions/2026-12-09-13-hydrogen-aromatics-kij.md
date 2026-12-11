@@ -180,7 +180,7 @@ Relayed by the CHEPTA coordinator on 2026-12-11.
      | Model | k_ij | AAD in P (max) | Yin and Tan, not fitted | Tsuji et al., left out | Outcome |
      |---|---|---|---|---|---|
      | PR | **0.9388 - 156.05/T** (0.42 at 300 K, 0.67 at 575 K) | 5.4 % (15.7) | 6.0 %, bias +2.6 % | bias +14.6 % | **written**, outside the 5 % gate, with a quality warning and a "fit-quality" known issue (as for the CO2 pairs); replaces #13's 0.3989 (ChemSep's -0.51 stays under `replaced`) |
-     | SRK | 1.4081 - 300.46/T (0.41 at 300 K, 0.89 at 575 K) | 6.4 % (27.1) | 6.1 %, bias +3.3 % | bias +14.7 % | **held**: k_ij reaches 0.89 at 575 K, above the 0.8 the maintainer gave hydrogen; ChemSep's 0.39 stays |
+     | SRK | 1.4081 - 300.46/T (0.41 at 300 K, 0.89 at 575 K) | 6.4 % (27.1) | 6.1 %, bias +3.3 % | bias +14.7 % | held at first (k_ij reaches 0.89 at 575 K, above 0.8); **written** after the second answer (below), with a quality warning and a known issue; ChemSep's 0.39 under `replaced` |
 
      The IUPAC 101.325 kPa evaluation (not fitted) is met within -2.7 % in x on average (Yin and Tan and the evaluation
      together; PR and SRK).
@@ -197,8 +197,8 @@ Relayed by the CHEPTA coordinator on 2026-12-11.
 
      | Sets | Bubble T at 250 kPa |
      |---|---|
-     | SRK, as written (H2 + toluene 0.39; H2 + CH4 now -0.0346) | **none**: least bubble pressure 252.40 kPa at 278.95 K (was 252.40) |
-     | SRK with the held a + b/T | 287.22 K (k_ij 0.36 there, 6 K below the data) |
+     | SRK with ChemSep's 0.39 (before the second answer) | none: least bubble pressure 252.40 kPa at 278.95 K |
+     | **SRK as written** (1.4081 - 300.46/T) | **287.22 K** (k_ij 0.36 there, 6 K below the data) |
      | PR, as written (0.9388 - 156.05/T) | **306.93 K** (was 314.79 K with 0.3989) |
 
      The SRK request still has no bubble point at 250 kPa. #303's T + VF route stays the answer on SRK. With the T + VF
@@ -213,10 +213,18 @@ Relayed by the CHEPTA coordinator on 2026-12-11.
 5. **Merge order:** #303 before this PR. Then main is merged into this branch and #303's fixture is regenerated with
    `kmatrix(..., with_b=True)` (below).
 
-**Still for the maintainer:** SRK hydrogen + toluene. Its a + b/T needs a hydrogen limit of at least 0.9 (0.89 at
-575 K; Saajanlehto et al. alone need 1.0 with SRK). Options: raise hydrogen's limit to 0.9 and write it with its
-known issue (the request would then boil at 287.2 K), or keep 0.39 (no bubble point at 250 kPa; -16 % in P at
-460-575 K).
+### The second answers (2026-12-11, "ok with all recommendations")
+
+1. **SRK hydrogen + toluene: written.** Hydrogen's |k_ij| limit in `test/eos.test.js` is raised to 0.9. The set is
+   **1.4081 - 300.46/T** over 293-575.15 K: 6.4 % AAD in P, with a quality warning and a "fit-quality" known issue, as for
+   PR. ChemSep's 0.39 is under `replaced`. **#303's reference outcome on SRK: Lab's liquid now has a bubble point at
+   250 kPa, at 287.22 K** (k_ij 0.36 there, 6 K below the lowest data temperature; the a + b/T is extrapolated that far).
+2. **The choice of Aslam et al. 2016 over Tsuji et al. 2005 by citations is the maintainer's explicit exception to
+   DATA_RULES section 3, point 3** ("A set may then be chosen, or left out, only with a stated physical reason"),
+   confirmed on 2026-12-11. It holds for this pair only; the rule is unchanged.
+3. **Merge order:** #303 first, then main is merged into this branch and #303's fixture is regenerated with
+   `kmatrix(..., with_b=True)`. #303's tests that expect Lab's liquid to be refused on SRK will meet a bubble point now:
+   their case is to be changed, not the check weakened.
 
 ## Interaction with PR #303 (both open)
 

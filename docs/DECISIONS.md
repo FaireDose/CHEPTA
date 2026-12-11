@@ -16,17 +16,18 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   - hydrogen gets helium's kind of |k_ij| limit, at 0.8;
   - hydrogen + toluene takes the more cited set near 300 K, Aslam et al. 2016 (87 citations, OpenAlex, against
     Tsuji et al. 71), which DATA_RULES section 3 would not allow without a physical reason (stated there);
-  - hydrogen + methane is fitted to its cryogenic data for future projects.
+  - hydrogen + methane is fitted to its cryogenic data for future projects;
+  - (second answers, "ok with all recommendations") hydrogen's limit is 0.9, the SRK hydrogen + toluene set is written,
+    and the citation-based choice is an explicit exception to DATA_RULES section 3, point 3, for this pair only.
 
   Written:
   - hydrogen + benzene, PR 0.9207 - 181.1/T and SRK 1.3707 - 331.44/T (3.1 and 3.9 %; were k_ij = 0);
-  - PR hydrogen + toluene, 0.9388 - 156.05/T, 5.4 %, with a fit-quality known issue;
+  - hydrogen + toluene, PR 0.9388 - 156.05/T (5.4 %) and SRK 1.4081 - 300.46/T (6.4 %), both with a fit-quality known
+    issue. On SRK, Lab's 250 kPa liquid now has a bubble point, at 287.22 K;
   - methane + benzene, PR 0.0993 and SRK 0.0906;
   - hydrogen + methane, PR 0.0247 and SRK -0.0346, valid at 100-121 K only.
 
-  Unchanged: methane + toluene. Still to decide: SRK hydrogen + toluene. Its a + b/T (1.4081 - 300.46/T, 6.4 %)
-  reaches 0.89 at 575 K, so it needs a limit of 0.9. Until then ChemSep's 0.39 stays, and Lab's 250 kPa liquid has no
-  bubble point on SRK (it would have one at 287.2 K with the new set).
+  Unchanged: methane + toluene.
 
   Still to do:
   - after #303 is merged: main into this branch and #303's fixture regenerated with the k_ij's b term;
