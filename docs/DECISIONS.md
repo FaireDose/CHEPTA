@@ -18,6 +18,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   (`OUT_OF_RANGE`) with the gases named, the partial condenser's numbers and the remedy (add a vapour distillate).
   To decide: refusal (chosen) or an automatic vapour distillate with a warning; the start last (chosen) or earlier.
   Not merged.
+- **CHEPTA-Lab's T3-3: a pressure drop in the shortcut column** (docs/decisions/2026-12-09-11-shortcut-pressure-drop.md):
+  built, in a pull request. New optional input `dP_kPa` or `P_bottom_kPa`; the pressures are used as in DWSIM's shortcut
+  column: the distillate and condenser at the top, the bottoms and reboiler at the bottom, q and the volatilities at the
+  feed's pressure held within that range. Project format 14. To decide: the convention, the names, and whether the
+  rigorous column gets a profile later. Not merged, not released.
 - **CHEPTA-Lab's T3-1: a bubble temperature with traces of hydrogen and methane on SRK**
   (docs/decisions/2026-12-09-09-bubble-light-gases.md): not a solver failure. On SRK with CHEPTA's k_ij, Lab's toluene
   liquid (H2 0.03 + CH4 0.559 + toluene 140.9 kmol/h) has a bubble pressure above 250 kPa at every temperature, at
