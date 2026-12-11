@@ -25,7 +25,7 @@
  *
  * checks: the residuals by group (material, energy, the tear streams' change) and the tolerances. qualifications: the
  * method, each pair's parameter set and tier, the pairs without parameters, the notes and warnings of the blocks.
- * reproduction: the library version, the methods and parameter sets, and the hashes of the input, the records used
+ * reproduction: (the command line adds engine_commit and engine_local_changes; the library has no git and leaves them out) the library version, the methods and parameter sets, and the hashes of the input, the records used
  * (databank) and the user's data (src/api/hash.js). A converged result is not a result validated against data.
  */
 import pkg from "../../package.json" with { type: "json" };

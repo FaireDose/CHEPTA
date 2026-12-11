@@ -17,7 +17,9 @@ import { registerUnit } from "../src/units/units.js";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const EXAMPLE = join(ROOT, "examples", "heater-flash.chepta.json");
 const project = JSON.parse(readFileSync(EXAMPLE, "utf8"));
-const same = r => { const { run: _run, ...rest } = JSON.parse(JSON.stringify(r)); return rest; };
+// (the command line also records the engine commit in reproduction, decision 2026-12-11-01; the library and this server do not)
+const same = r => { const { run: _run, ...rest } = JSON.parse(JSON.stringify(r));
+  if (rest.reproduction) { delete rest.reproduction.engine_commit; delete rest.reproduction.engine_local_changes; } return rest; };
 const MODERN_META = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {},
   "io.modelcontextprotocol/clientInfo": { name: "chepta-test", version: "1" } };
 const PUMP = { components: ["ethanol", "water"], thermo: { model: "NRTL", vapour: "ideal" },

@@ -32,6 +32,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   Still to do:
   - after #303 is merged: main into this branch and #303's fixture regenerated with the k_ij's b term;
   - the person checks of the transcribed SDS pages.
+- **The engine commit in the saved result** (docs/decisions/2026-12-11-01-engine-commit-in-result.md): the command line
+  now writes `reproduction.engine_commit` and `engine_local_changes` into the result, and `chepta summary` reads them
+  back. To decide: whether the library API should ever carry a commit (the proposal: no, it has no git), and whether
+  a differing passed-in commit should refuse instead of show both. Not yet released.
+
 - **A rigorous column with non-condensable gases in its feed** (docs/decisions/2026-12-09-12-column-noncondensables.md):
   toluene with dissolved hydrogen and methane (PR #303's request, and PR, T-P and vapour + liquid variants) now
   converges with a partial condenser, by a last-resort bubble-point start that keeps a stage's temperature where its
