@@ -1,0 +1,91 @@
+{
+ "_about": "Hydrogen (1) + toluene (2): smoothed mole fraction solubility at a hydrogen partial pressure of 101.325 kPa, 258.15-308.15 K (IUPAC SDS Vol. 5/6, evaluation by H. L. Clever).",
+ "components": [
+  "hydrogen",
+  "toluene"
+ ],
+ "kind": "isothermal-pxy",
+ "source": {
+  "citation": "H. L. Clever, critical evaluation of hydrogen + toluene at a hydrogen partial pressure of 101.325 kPa (September 1980), in IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, ed., Pergamon, 1981; copyright IUPAC)",
+  "doi": null,
+  "open_copy": "https://iupac.github.io/SolubilityDataSeries/volumes/SDS-5-6.pdf#page=186",
+  "access": "Open access: IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, ed., Pergamon, 1981; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
+  "tables": "IUPAC Solubility Data Series Vol. 5/6 (1981) p 169 (PDF p 186), Table 1, 10^4 x_1; from the evaluator's equation ln x_1 = -6.0373 - 6.0307/(T/100 K), a regression of the data of Cook et al. (1957); all sets classed tentative, the other laboratories within about 5 % above and below.",
+  "transcription": "Read from the scanned page image (rendered at 110 dpi) and the PDF's text layer, which agree value by value. The person checking should compare each row with the page."
+ },
+ "columns": [
+  "T_K",
+  "P_kPa",
+  "p_1_kPa",
+  "x_1",
+  "y_1",
+  "U_P_kPa",
+  "U_x_1",
+  "P_printed"
+ ],
+ "printed_pressure_unit": null,
+ "rows": [
+  [
+   258.15,
+   null,
+   101.325,
+   0.000231,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   268.15,
+   null,
+   101.325,
+   0.000252,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   278.15,
+   null,
+   101.325,
+   0.000273,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   288.15,
+   null,
+   101.325,
+   0.000294,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   298.15,
+   null,
+   101.325,
+   0.000315,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   308.15,
+   null,
+   101.325,
+   0.000337,
+   null,
+   null,
+   null,
+   null
+  ]
+ ],
+ "use": "independent check only, not fitted: smoothed (recommended) values of an evaluation, not measurements",
+ "notes": "x_1 is the mole fraction solubility of hydrogen at a hydrogen partial pressure of 101.325 kPa, as the evaluator gives it (stored as p_1_kPa; the check compares it with y_1 P of the bubble point at x_1). To be checked by a person against the page (AGENTS.md rule 4)."
+}
