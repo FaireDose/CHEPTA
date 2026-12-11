@@ -80,6 +80,34 @@
    "quality_warning": "AAD 5.4 % in P (limit 5 %), 6.9 % in the gas solubility; written outside the gate of 5 % by the decision of the maintainer, 2026-12-11 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)"
   },
   {
+   "model": "SRK",
+   "i": "hydrogen",
+   "j": "toluene",
+   "kij": 1.4081,
+   "kij_b_K": -300.46,
+   "tier": "fitted",
+   "source": {
+    "fit": "Fitted for CHEPTA with validation/fit_kij_aromatics.mjs (k_ij = a + b / T, a = 1.4081, b = -300.46 K; constant k_ij 0.5074: AAD 11.5 % in P) to the 60 bubble pressures of 3 articles (Simnick et al. (1978), Saajanlehto et al. (2014), Aslam et al. (2016); each article the same total weight), 293-575.15 K, 510-25370 kPa: AAD 6.4 % in P (max 27.1 %), gas solubility at the measured T and P AAD 8.2 % (max 26.6 %), 0.0297 in y (max 0.1048, 25 points)",
+    "data": [
+     "validation/data/eos/sds56_hydrogen_toluene_simnick1978.json",
+     "validation/data/eos/thermoml_hydrogen_toluene_10-1016-j-fluid-2014-08-035.json",
+     "validation/data/eos/aslam2016_hydrogen_toluene.json"
+    ],
+    "conditions": "T = 293-575.15 K, P = 510-25370 kPa",
+    "T_range_K": [
+     293,
+     575.15
+    ],
+    "left_out": [
+     "tsuji2005_hydrogen_toluene.json: disagrees with Aslam et al. (2016) at 303 K by about 13 % in P; the more cited paper is chosen, by the decision of the maintainer, 2026-12-11 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md) (at this set: AAD 14.7 % in P, bias 14.7 %)"
+    ],
+    "independent_check": [
+     "thermoml_hydrogen_toluene_10-1016-j-fluid-2006-01-013.json: AAD 6.1 % in P, bias 3.3 %"
+    ]
+   },
+   "quality_warning": "AAD 6.4 % in P (limit 5 %), 8.2 % in the gas solubility; written outside the gate of 5 % by the decision of the maintainer, 2026-12-11 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)"
+  },
+  {
    "model": "PR",
    "i": "methane",
    "j": "benzene",
@@ -1048,69 +1076,69 @@
     }
    ],
    "current": {
-    "kij": 0.3989,
+    "kij": -0.51,
     "kij_b_K": 0,
-    "tier": "fitted",
-    "set": "fitted-tsuji2005",
-    "label": "0.3989 (fitted)",
+    "tier": "databank",
+    "set": "chemsep",
+    "label": "-0.51 (databank)",
     "chemsep": -0.51,
     "errors": {
      "P_pct": {
-      "aad": 10.7,
-      "bias": -10.5,
-      "max": 23.8
+      "aad": 50.2,
+      "bias": -50.2,
+      "max": 77.6
      },
      "x_pct": {
-      "aad": 16.1,
-      "bias": 15.9,
-      "max": 40
+      "aad": 169,
+      "bias": 169,
+      "max": 351.6
      },
      "y": {
-      "aad": 0.0189,
-      "max": 0.0747,
-      "points": 25
+      "aad": 0.0495,
+      "max": 0.1756,
+      "points": 20
      },
-     "no_bubble_pressure": 0,
-     "no_two_phase_state": 0
+     "no_bubble_pressure": 2,
+     "no_two_phase_state": 6
     },
     "articles": [
      {
       "file": "sds56_hydrogen_toluene_simnick1978.json",
       "P_pct": {
-       "aad": 13.8,
-       "bias": -13.8,
-       "max": 23.8
+       "aad": 41.5,
+       "bias": -41.5,
+       "max": 57.5
       },
       "x_pct": {
-       "aad": 20.4,
-       "bias": 20.4,
-       "max": 40
+       "aad": 108.8,
+       "bias": 108.8,
+       "max": 129
       }
      },
      {
       "file": "thermoml_hydrogen_toluene_10-1016-j-fluid-2014-08-035.json",
       "P_pct": {
-       "aad": 13.1,
-       "bias": -13.1,
-       "max": 15.5
+       "aad": 33.9,
+       "bias": -33.9,
+       "max": 45
       },
       "x_pct": {
-       "aad": 23.4,
-       "bias": 23.4,
-       "max": 34.6
+       "aad": 94.9,
+       "bias": 94.9,
+       "max": 110.8
       }
      },
      {
       "file": "aslam2016_hydrogen_toluene.json",
       "P_pct": {
-       "aad": 4.9,
-       "bias": -4.4,
-       "max": 9.2
+       "aad": 72.5,
+       "bias": -72.5,
+       "max": 77.6
       },
       "x_pct": {
-       "aad": 5.2,
-       "bias": 4.7,
-       "max": 10.1
+       "aad": 280.9,
+       "bias": 280.9,
+       "max": 351.6
       }
      }
     ]
@@ -1156,14 +1184,14 @@
     },
     "current": {
      "P_pct": {
-      "aad": 7.6,
-      "bias": -1.7,
-      "max": 17.4
+      "aad": 73.2,
+      "bias": -73.2,
+      "max": 79.6
      },
      "x_pct": {
-      "aad": 8,
-      "bias": 2.5,
-      "max": 20.4
+      "aad": 274.2,
+      "bias": 274.2,
+      "max": 388.8
      },
      "y": null,
      "no_bubble_pressure": 0,
@@ -1392,7 +1420,7 @@
      }
     ]
    },
-   "chosen": "none",
+   "chosen": "a + b / T",
    "own_kij": [
     {
      "file": "sds56_hydrogen_toluene_simnick1978.json",
@@ -1587,9 +1615,7 @@
      "no_bubble_pressure": 0,
      "no_two_phase_state": 0
     }
-   ],
-   "held": "k_ij = a + b / T reaches 0.89 at 575 K, above the limit of 0.8 the maintainer gave hydrogen on 2026-12-11 (test/eos.test.js); Saajanlehto et al.'s data alone need 1.0 with SRK at 501-575 K. Writing it needs a wider limit: the maintainer's decision (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)",
-   "held_set": "a + b / T"
+   ]
   },
   {
    "model": "PR",

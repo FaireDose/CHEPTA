@@ -176,7 +176,10 @@ test("warnings: a set's valid range; the ChemSep alternative of water + ethyl ac
   assert.equal(cs.info.pairs[0].tier, "databank");
   assert.deepEqual(cs.info.pairs[0].alternatives.map(a => a.set), ["fitted-simnick1978-etal"]);
   assert.equal(system({ components: ["hydrogen", "toluene"], model: "PR", prefer: "databank" }).info.pairs[0].kij, -0.51);
-  assert.throws(() => system({ components: ["hydrogen", "toluene"], model: "SRK", sets: { "H2+toluene": "fitted-simnick1978-etal" } }), /No SRK parameter set "fitted-simnick1978-etal"/);
+  // a set name the pair does not have for SRK is refused, naming the sets it has. Until 2026-12-11 the name asked for was PR's
+  // fitted set; since then both models have it, so the name is that of #13's fitted set, which no longer exists
+  assert.throws(() => system({ components: ["hydrogen", "toluene"], model: "SRK", sets: { "H2+toluene": "fitted-tsuji2005" } }),
+    /No SRK parameter set "fitted-tsuji2005" for Hydrogen \+ Toluene\. Sets: "fitted-simnick1978-etal"/);
 });
 
 test("library.sources, source, usedBy, sets", () => {

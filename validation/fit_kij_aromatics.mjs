@@ -69,9 +69,8 @@ export const WARNED = { "hydrogen+toluene": T3_2 };
 export const HELD = {
   // SRK hydrogen + benzene was held here (its k_ij reaches 0.75 at 533 K, above the test's limit of 0.6) until the maintainer
   // gave hydrogen helium's exception, at 0.8 (2026-12-11)
-  "SRK hydrogen+toluene": "k_ij = a + b / T reaches 0.89 at 575 K, above the limit of 0.8 the maintainer gave hydrogen on 2026-12-11 (test/eos.test.js); "
-    + "Saajanlehto et al.'s data alone need 1.0 with SRK at 501-575 K. Writing it needs a wider limit: the maintainer's decision "
-    + "(docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)",
+  // SRK hydrogen + toluene was held (its k_ij reaches 0.89 at 575 K, above 0.8) until the maintainer raised hydrogen's limit
+  // to 0.9 (2026-12-11, "ok with all recommendations")
 };
 
 /** The search range of a constant k_ij (that script's -0.5 to 0.5 is too narrow for hydrogen above 450 K). */

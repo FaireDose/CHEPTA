@@ -109,23 +109,26 @@ test("hydrogen + toluene vs experimental data (Tsuji 2005, Aslam 2016; ThermoML)
   const pr = stats({ model: "PR" }), srk = stats({ model: "SRK" });
   const chemsepPR = stats({ model: "PR", kij: [[0, -0.51], [-0.51, 0]] }), zero = stats({ model: "PR", kij: [[0, 0], [0, 0]] });
   t.diagnostic(JSON.stringify({ PR: pr, SRK: srk, "PR, ChemSep -0.51": chemsepPR, "PR, k_ij = 0": zero }, (k, v) => (typeof v === "number" ? +v.toFixed(3) : v), 1));
-  // SRK: the ChemSep value +0.39 (tier "databank"). PR: fitted (tier "fitted"); since 2026-12-11 the k_ij = a + b / T of
-  // validation/fit_kij_aromatics.mjs, fitted to Aslam et al. with the sets at 460-575 K. Where the two sets here disagree
-  // (by about 15-20 % at 303 K: Tsuji above, Aslam below), the maintainer chose the more cited paper, Aslam et al.
-  // (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md), so PR is held to Aslam et al. and Tsuji et al. is only reported
+  // PR and SRK: fitted (tier "fitted"); since 2026-12-11 the k_ij = a + b / T of validation/fit_kij_aromatics.mjs, fitted to
+  // Aslam et al. with the sets at 460-575 K. Where the two sets here disagree (by about 15-20 % at 303 K: Tsuji above, Aslam
+  // below), the maintainer chose the more cited paper, Aslam et al., as an explicit exception to DATA_RULES section 3
+  // (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md): each model is held to Aslam et al., Tsuji et al. only reported.
+  // ChemSep's SRK value 0.39, the default until then and now under "replaced", is still checked on both sets, given explicitly.
   assert.equal(pr.tier, "fitted");
-  assert.equal(srk.tier, "databank");
-  assert.equal(srk.kij, 0.39);
-  assert.ok(srk.aad < 7 && srk.min > -10 && srk.max < 14, `SRK: ${JSON.stringify(srk)}`); // observed: AAD 6.5 %, -9.2 to +13.2 %
+  assert.equal(srk.tier, "fitted");
+  const chemsepSRK = stats({ model: "SRK", kij: [[0, 0.39], [0.39, 0]] });
+  assert.ok(chemsepSRK.aad < 7 && chemsepSRK.min > -10 && chemsepSRK.max < 14, `SRK 0.39: ${JSON.stringify(chemsepSRK)}`); // observed: AAD 6.5 %, -9.2 to +13.2 %
   const one = (rows, model) => {
     const s = system({ components: ["hydrogen", "toluene"], model });
     const d = rows.map(([T, x, P]) => pct(s.bubbleP([x, 1 - x], T).P, P));
     return { aad: d.reduce((a, v) => a + Math.abs(v), 0) / d.length, min: Math.min(...d), max: Math.max(...d) };
   };
-  const prAslam = one(aslam.rows.map(([T, P, x]) => [T, x, P]), "PR"), prTsuji = one(tsuji.rows.map(([x, P]) => [tsuji.conditions.T_K, x, P]), "PR");
-  t.diagnostic(JSON.stringify({ "PR on Aslam et al. (fitted)": prAslam, "PR on Tsuji et al. (left out)": prTsuji }));
-  assert.ok(prAslam.aad < 7 && prAslam.min > -10 && prAslam.max < 14, `PR on Aslam et al.: ${JSON.stringify(prAslam)}`); // observed: AAD 5.3 %
-  assert.ok(prTsuji.min > 0, `PR on Tsuji et al.: ${JSON.stringify(prTsuji)}`);   // above Tsuji's pressures throughout (observed +14.6 % on average)
+  for (const model of ["PR", "SRK"]) {
+    const onAslam = one(aslam.rows.map(([T, P, x]) => [T, x, P]), model), onTsuji = one(tsuji.rows.map(([x, P]) => [tsuji.conditions.T_K, x, P]), model);
+    t.diagnostic(JSON.stringify({ model, "on Aslam et al. (fitted)": onAslam, "on Tsuji et al. (left out)": onTsuji }));
+    assert.ok(onAslam.aad < 7 && onAslam.min > -10 && onAslam.max < 14, `${model} on Aslam et al.: ${JSON.stringify(onAslam)}`); // observed: AAD 5.3 % (PR), 5.8 % (SRK)
+    assert.ok(onTsuji.min > 0, `${model} on Tsuji et al.: ${JSON.stringify(onTsuji)}`);   // above Tsuji's pressures throughout (observed +14.6-14.7 % on average)
+  }
   // why the ChemSep PR value was replaced: it under-predicts the bubble pressure by 66-78 %
   assert.ok(chemsepPR.max < -60, JSON.stringify(chemsepPR));
 });

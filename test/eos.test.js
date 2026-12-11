@@ -71,7 +71,7 @@ test("thermodynamic consistency: G_R/RT = sum x ln phi, cp_R = dH_R/dT", () => {
   }
 });
 
-test("k_ij data: 169 pairs for PR and 168 for SRK (ChemSep for the 49 components, for isopentane and for 1-pentanol, and since 2026-10-13 for the other proposal 0008 components except where a literature fit was rejected; one PR pair refitted, five fitted for the proposal 0004 benchmarks, eleven fitted to open literature, test/eos-literature.test.js; helium + carbon monoxide and n-hexane + isoamyl alcohol since 2026-10-21; benzene + toluene fitted to ThermoML data since 2026-10-29; carbon monoxide + methanol and (2026-11-05) methane + methanol fitted to ThermoML gas-solubility data since 2026-11-04, test/eos-high-pressure.test.js; PR hydrogen + benzene added and methane + benzene refitted on 2026-12-09, SRK hydrogen + benzene added and hydrogen + methane and PR hydrogen + toluene refitted on 2026-12-11, test/eos-aromatics.test.js), each with a source", () => {
+test("k_ij data: 169 pairs for PR and 168 for SRK (ChemSep for the 49 components, for isopentane and for 1-pentanol, and since 2026-10-13 for the other proposal 0008 components except where a literature fit was rejected; one PR pair refitted, five fitted for the proposal 0004 benchmarks, eleven fitted to open literature, test/eos-literature.test.js; helium + carbon monoxide and n-hexane + isoamyl alcohol since 2026-10-21; benzene + toluene fitted to ThermoML data since 2026-10-29; carbon monoxide + methanol and (2026-11-05) methane + methanol fitted to ThermoML gas-solubility data since 2026-11-04, test/eos-high-pressure.test.js; PR hydrogen + benzene added and methane + benzene refitted on 2026-12-09, SRK hydrogen + benzene added and hydrogen + methane and hydrogen + toluene refitted on 2026-12-11, test/eos-aromatics.test.js), each with a source", () => {
   const ids = new Set(listComponents().map(c => c.id));
   for (const model of ["PR", "SRK"]) {
     const pairs = kij.pairs.filter(p => p.model === model);
@@ -82,9 +82,9 @@ test("k_ij data: 169 pairs for PR and 168 for SRK (ChemSep for the 49 components
       // a k_ij = a + b / T is held to the limit at the ends of its data range: its a alone is no k_ij at any temperature
       // (hydrogen + benzene, PR: a = 0.92, k_ij 0.32-0.58 at 303-533 K; 2026-12-09)
       const ks = p.kij_b_K ? p.source.T_range_K.map(T => p.kij + p.kij_b_K / T) : [p.kij];
-      // hydrogen, a quantum gas like helium, gets the same kind of exception at 0.8 (the maintainer, 2026-12-11): its k_ij with the
-      // aromatics rise with temperature to 0.58-0.75 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)
-      const limit = p.i === "helium" || p.j === "helium" ? 0.7 : p.i === "hydrogen" || p.j === "hydrogen" ? 0.8 : 0.6;
+      // hydrogen, a quantum gas like helium, gets the same kind of exception (the maintainer, 2026-12-11: 0.8, then 0.9 for SRK
+      // hydrogen + toluene): its k_ij with the aromatics rise with temperature to 0.58-0.89 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)
+      const limit = p.i === "helium" || p.j === "helium" ? 0.7 : p.i === "hydrogen" || p.j === "hydrogen" ? 0.9 : 0.6;
       for (const k of ks) assert.ok(Math.abs(k) < limit, `${p.i} + ${p.j}: ${k}`);
       if (p.tier === "fitted") {
         // fitted to open data; where it replaces a databank value contradicted by the data, the
@@ -108,7 +108,9 @@ test("k_ij data: 169 pairs for PR and 168 for SRK (ChemSep for the 49 components
     "PR methane-benzene",
     // 2026-11-06: k_ij = a + b / T fitted to ThermoML gas-solubility data, replacing ChemSep's sets in place
     // (test/eos-high-pressure.test.js)
-    "PR carbon-dioxide-methanol", "PR carbon-dioxide-water", "SRK hydrogen-methane", "SRK methane-benzene", "SRK carbon-dioxide-methanol", "SRK carbon-dioxide-water",
+    "PR carbon-dioxide-methanol", "PR carbon-dioxide-water", "SRK hydrogen-methane",
+    // 2026-12-11: SRK hydrogen + toluene refitted to k_ij = a + b / T, replacing ChemSep's 0.39 in place
+    "SRK hydrogen-toluene", "SRK methane-benzene", "SRK carbon-dioxide-methanol", "SRK carbon-dioxide-water",
     "PR ethanol-water", "SRK ethanol-water", "PR ethanol-ethylene-glycol", "SRK ethanol-ethylene-glycol", "PR water-ethylene-glycol", "SRK water-ethylene-glycol", "PR ethyl-acetate-ethanol", "SRK ethyl-acetate-ethanol", "PR dimethyl-ether-methanol", "SRK dimethyl-ether-methanol",
     // open literature beyond the ThermoML Archive (SRK propane + n-decane was outside the gate)
     "PR cyclohexane-n-heptane", "SRK cyclohexane-n-heptane", "PR p-xylene-m-xylene", "SRK p-xylene-m-xylene", "PR p-xylene-o-xylene", "SRK p-xylene-o-xylene",

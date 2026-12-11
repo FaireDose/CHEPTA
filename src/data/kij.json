@@ -3570,20 +3570,59 @@
    "model": "SRK",
    "i": "hydrogen",
    "j": "toluene",
-   "set": "chemsep",
+   "set": "fitted-simnick1978-etal",
    "default": true,
-   "kij": 0.39,
-   "tier": "databank",
+   "kij": 1.4081,
+   "kij_b_K": -300.46,
+   "tier": "fitted",
    "source": {
-    "file": "ChemSep srk.ipd",
-    "printed": ".3900",
-    "conditions": "Hydrogen/Toluene p255",
-    "entries_in_file": 1
+    "fit": "Fitted for CHEPTA with validation/fit_kij_aromatics.mjs (k_ij = a + b / T, a = 1.4081, b = -300.46 K; constant k_ij 0.5074: AAD 11.5 % in P) to the 60 bubble pressures of 3 articles (Simnick et al. (1978), Saajanlehto et al. (2014), Aslam et al. (2016); each article the same total weight), 293-575.15 K, 510-25370 kPa: AAD 6.4 % in P (max 27.1 %), gas solubility at the measured T and P AAD 8.2 % (max 26.6 %), 0.0297 in y (max 0.1048, 25 points)",
+    "data": [
+     "validation/data/eos/sds56_hydrogen_toluene_simnick1978.json",
+     "validation/data/eos/thermoml_hydrogen_toluene_10-1016-j-fluid-2014-08-035.json",
+     "validation/data/eos/aslam2016_hydrogen_toluene.json"
+    ],
+    "conditions": "T = 293-575.15 K, P = 510-25370 kPa",
+    "T_range_K": [
+     293,
+     575.15
+    ],
+    "left_out": [
+     "tsuji2005_hydrogen_toluene.json: disagrees with Aslam et al. (2016) at 303 K by about 13 % in P; the more cited paper is chosen, by the decision of the maintainer, 2026-12-11 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md) (at this set: AAD 14.7 % in P, bias 14.7 %)"
+    ],
+    "independent_check": [
+     "thermoml_hydrogen_toluene_10-1016-j-fluid-2006-01-013.json: AAD 6.1 % in P, bias 3.3 %"
+    ]
    },
    "source_ids": [
-    "chemsep-eos-ipd"
+    "simnick1978-hydrogen-toluene",
+    "saajanlehto2014-hydrogen-toluene",
+    "aslam2016-hydrogen-toluene"
    ],
-   "alternatives": []
+   "quality_warning": "AAD 6.4 % in P (limit 5 %), 8.2 % in the gas solubility; written outside the gate of 5 % by the decision of the maintainer, 2026-12-11 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)",
+   "replaced": {
+    "set": "chemsep",
+    "default": false,
+    "kij": 0.39,
+    "tier": "databank",
+    "source": {
+     "file": "ChemSep srk.ipd",
+     "printed": ".3900",
+     "conditions": "Hydrogen/Toluene p255",
+     "entries_in_file": 1
+    },
+    "source_ids": [
+     "chemsep-eos-ipd"
+    ],
+    "alternatives": [],
+    "reason": "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the k_ij = a + b / T of validation/fit_kij_aromatics.mjs, fitted to Aslam et al. (2016), Simnick et al. (1978) and Saajanlehto et al. (2014), 293-575 K, written with a fit-quality known issue (the maintainer, 2026-12-11). This ChemSep value misses the data at 460-575 K by -16 % in P (validation/data/eos/aromatics_fits.json; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)."
+   },
+   "valid": {
+    "T_K": [
+     293,
+     575.15
+    ]
+   }
   },
   {
    "model": "SRK",

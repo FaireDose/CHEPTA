@@ -300,7 +300,7 @@ REPLACE_DATABANK = {
         "(validation/data/eos/aromatics_fits.json; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).",
     ("hydrogen", "toluene"): "A set fitted to measured mixture data is the default (docs/DATA_RULES.md section 5): the k_ij = a + b / T of "
         "validation/fit_kij_aromatics.mjs, fitted to Aslam et al. (2016), Simnick et al. (1978) and Saajanlehto et al. (2014), 293-575 K, "
-        "written with a fit-quality known issue (the maintainer, 2026-12-11). This value misses the data at 460-575 K by -16 % in P "
+        "written with a fit-quality known issue (the maintainer, 2026-12-11). This ChemSep value misses the data at 460-575 K by -16 % in P "
         "(validation/data/eos/aromatics_fits.json; docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).",
     ("carbon-dioxide", "water"): "Not usable (the maintainer, 2026-11-05): this ChemSep value dissolves about a tenth of the measured CO2; "
         "the temperature-dependent k_ij of validation/fit_kij_high_pressure.mjs is the default (the maintainer, 2026-11-06).",

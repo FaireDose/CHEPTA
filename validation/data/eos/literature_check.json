@@ -1210,6 +1210,62 @@
    "hR_liquid_reference_J_mol": -22664.571
   },
   {
+   "model": "SRK",
+   "pair": [
+    "hydrogen",
+    "toluene"
+   ],
+   "kij": 1.4081,
+   "kij_b_K": -300.46,
+   "T_K": 293,
+   "x_1": 0.00131,
+   "P_exp_kPa": 510,
+   "P_reference_kPa": 469.61,
+   "hR_liquid_reference_J_mol": -38335.426
+  },
+  {
+   "model": "SRK",
+   "pair": [
+    "hydrogen",
+    "toluene"
+   ],
+   "kij": 1.4081,
+   "kij_b_K": -300.46,
+   "T_K": 502.15,
+   "x_1": 0.0082,
+   "P_exp_kPa": 2020.0,
+   "P_reference_kPa": 1977.234,
+   "hR_liquid_reference_J_mol": -27046.475
+  },
+  {
+   "model": "SRK",
+   "pair": [
+    "hydrogen",
+    "toluene"
+   ],
+   "kij": 1.4081,
+   "kij_b_K": -300.46,
+   "T_K": 541.7,
+   "x_1": 0.1,
+   "P_exp_kPa": 9970.0,
+   "P_reference_kPa": 9172.207,
+   "hR_liquid_reference_J_mol": -20972.68
+  },
+  {
+   "model": "SRK",
+   "pair": [
+    "hydrogen",
+    "toluene"
+   ],
+   "kij": 1.4081,
+   "kij_b_K": -300.46,
+   "T_K": 461.83,
+   "x_1": 0.1645,
+   "P_exp_kPa": 25370.0,
+   "P_reference_kPa": 28696.666,
+   "hR_liquid_reference_J_mol": -22640.798
+  },
+  {
    "model": "PR",
    "pair": [
     "methane",

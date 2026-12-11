@@ -81,12 +81,11 @@ test("hydrogen + toluene: the more cited set near 300 K (Aslam et al.) with the 
   assert.deepEqual([pr.kij, pr.kij_b_K, pr.tier, pr.replaced.kij], [0.9388, -156.05, "fitted", -0.51]);
   assert.match(pr.quality_warning, /AAD 5.4 % in P/);
   const ki = load("src/data/known-issues.json").issues.filter(k => k.kind === "fit-quality" && k.components.join() === "hydrogen,toluene");
-  assert.deepEqual(ki.map(k => k.model), ["PR"]);
-  // SRK: held; its k_ij reaches 0.89 at 575 K, above hydrogen's limit of 0.8, so ChemSep's 0.39 stays (the maintainer decides)
-  assert.deepEqual([srk.kij, srk.tier], [0.39, "databank"]);
-  const rs = result("SRK", "hydrogen", "toluene");
-  assert.equal(rs.held_set, "a + b / T");
-  assert.ok(rs.temperature.a + rs.temperature.b_K / rs.range.T_K[1] > 0.8);
+  assert.deepEqual(ki.map(k => k.model), ["PR", "SRK"]);
+  // SRK: the same, written once the maintainer raised hydrogen's |k_ij| limit to 0.9 (2026-12-11; it reaches 0.89 at 575 K);
+  // ChemSep's 0.39 stays under "replaced"
+  assert.deepEqual([srk.kij, srk.kij_b_K, srk.tier, srk.replaced.kij], [1.4081, -300.46, "fitted", 0.39]);
+  assert.match(srk.quality_warning, /AAD 6.4 % in P/);
   for (const model of ["PR", "SRK"]) {
     const r = result(model, "hydrogen", "toluene");
     t.diagnostic(`${model}: ${r.temperature.a} + ${r.temperature.b_K} K / T, AAD ${r.temperature.errors.P_pct.aad} %; left out ${JSON.stringify(r.left_out.map(x => [x.file, x.P_pct.bias]))}; `

@@ -5941,6 +5941,21 @@
         "saajanlehto2014-hydrogen-toluene",
         "aslam2016-hydrogen-toluene"
       ]
+    },
+    {
+      "components": [
+        "hydrogen",
+        "toluene"
+      ],
+      "model": "SRK",
+      "kind": "fit-quality",
+      "message": "This SRK k_ij (1.4081 + -300.46 K / T) is fitted to open data but follows them less closely than the other fitted sets: AAD 6.4 % in P (limit 5 %), 8.2 % in the gas solubility, max 27.1 % in P, on 60 points of 3 articles at 293-575.15 K and 510-25370 kPa. Near 300 K the open sets disagree by about 13 % in P; the more cited one was fitted (left out: tsuji2005_hydrogen_toluene.json, 14.7 % at this set). Use with care.",
+      "reference": "validation/data/eos/sds56_hydrogen_toluene_simnick1978.json, validation/data/eos/thermoml_hydrogen_toluene_10-1016-j-fluid-2014-08-035.json, validation/data/eos/aslam2016_hydrogen_toluene.json",
+      "source_ids": [
+        "simnick1978-hydrogen-toluene",
+        "saajanlehto2014-hydrogen-toluene",
+        "aslam2016-hydrogen-toluene"
+      ]
     }
   ]
 }
