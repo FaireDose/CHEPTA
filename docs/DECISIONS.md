@@ -10,6 +10,14 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **A rigorous column with non-condensable gases in its feed** (docs/decisions/2026-12-09-12-column-noncondensables.md):
+  toluene with dissolved hydrogen and methane (PR #303's request, and PR, T-P and vapour + liquid variants) now
+  converges with a partial condenser, by a last-resort bubble-point start that keeps a stage's temperature where its
+  liquid has no bubble point, and products rebuilt by their enthalpy where the saturation search fails; checked stage
+  by stage against an independent MESH solution. A total condenser that cannot condense such a distillate is refused
+  (`OUT_OF_RANGE`) with the gases named, the partial condenser's numbers and the remedy (add a vapour distillate).
+  To decide: refusal (chosen) or an automatic vapour distillate with a warning; the start last (chosen) or earlier.
+  Not merged.
 - **CHEPTA-Lab's R2: dilute ethylene oxide above its critical temperature, proposal 0033** (docs/decisions/2026-12-09-02-r2-dilute-supercritical.md):
   **accepted** (the maintainer, 2026-12-09) and merged (#296): option (b). A component above T_c, dilute (≤ 0.05) in an activity-model liquid with
   an ideal-gas vapour, up to 1.2 T_c, is a hypothetical liquid with a warning; refused outside. R2 and the MEG column's

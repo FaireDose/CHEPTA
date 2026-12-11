@@ -93,7 +93,10 @@
  *     plain mean over the components; after every other attempt (step 4), the mean weighted by the stage's liquid
  *     (CONTINUATION_MEANS; 2026-11-17: a trace component weighs as much as the main ones in the plain mean);
  *  4. if all of that fails (and no maxIterations is given), Newton resumed from where each cold start stopped, to
- *     LONG_NEWTON iterations in all, without the early stop. A solver that does not converge says so
+ *     LONG_NEWTON iterations in all, without the early stop; then, where a bubble-point start failed for a stage
+ *     liquid without a bubble point (non-condensable gases dissolved in it), the start for non-condensable gases: the
+ *     same start with such a stage's temperature kept (docs/decisions/2026-12-09-12-column-noncondensables.md).
+ *     A solver that does not converge says so
  *     (NO_CONVERGENCE) with what it tried and its residuals by group: it is not a statement that the column has no
  *     solution.
  * The column counts as solved only when every group of residuals meets its tolerance (TOLERANCES, stated in the

@@ -798,6 +798,8 @@ function crossBoundary(to, flows, P, H_kW, what, toName) {
  * then stands.
  */
 function totalCondenserCheck(csys, P, args, first) {
+  // (only for a feed that holds a component above its critical temperature at the feed's temperature, a gas that
+  // may not condense: supercriticalInFeed; other failed columns keep their error without a second solve)
   let r;
   try {
     const { start, startEarly, startAdjusted, ...rest } = args;
@@ -821,6 +823,14 @@ function totalCondenserCheck(csys, P, args, first) {
   return fail("OUT_OF_RANGE", `Column: a total condenser cannot condense this column's distillate at ${fmt(P)} kPa${named ? `: it carries non-condensable gases, ${named}` : ""}. The same column with a partial condenser (all the distillate as vapour) converges: its distillate, ${fmt(Dtot / KMOL_H)} kmol/h at ${fmt(Ttop)} K (${csys.names.map((nm, i) => `${nm} ${fmt(xD[i])}`).join(", ")}), has no bubble point at ${fmt(P)} kPa on ${model}${Pb != null ? `; its bubble pressure at ${fmt(Ttop)} K is ${fmt(Pb)} kPa` : ""}. A liquid of this composition cannot exist at the column's pressure, and with the same specifications a total condenser's liquid distillate would have to carry the same gases, so the column has no answer with a total condenser. Add a vapour distillate stream: a partial condenser (condenser "partial") or a vapour + liquid condenser (condenser "vapour_liquid", a vapour and a liquid distillate)${Pb != null ? `, or raise the column's pressure (this distillate would need about ${fmt(Pb)} kPa to condense at ${fmt(Ttop)} K)` : ", or raise the column's pressure"}, or remove the gases before the column (a flash drum). (The solver's attempts with the total condenser: error.details.total_condenser.)`,
     { reason: "total_condenser_noncondensables", noncondensable: gases.map(g => csys.ids?.[g.i] ?? g.nm), partial_condenser: { distillate_kmol_h: Dtot / KMOL_H, T_K: Ttop, x: xD, bubble_P_kPa_at_T: Pb },
       total_condenser: { message: first.message, ...(first.details ?? {}) } });
+}
+
+/** Whether a column feed holds a component above its critical temperature at that feed's temperature. */
+function supercriticalInFeed(csys, feeds) {
+  return feeds.some(f => Number.isFinite(f.T_K) && f.flows.some((v, i) => {
+    const Tc = csys.info?.components?.[i]?.Tc_K ?? csys.eos?.comps?.[i]?.Tc_K;
+    return v > 0 && Tc != null && Tc < f.T_K;
+  }));
 }
 
 /** A column product at its saturation point (VF 0 or 1), as before; where that search fails (a product holding
@@ -959,7 +969,7 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     ...(toDecanter ? { condenserFeed: { flows: fsl.total.flows.map(v => v * KMOL_H), H_W: fsl.total.H_kW * 1000 } } : {}) };
   let r;
   try { r = solveCascade(cascadeArgs); } catch (e) {
-    if (e?.code === "NO_CONVERGENCE" && s.condenser === "total") throw totalCondenserCheck(csys, P, cascadeArgs, e) ?? e;
+    if (e?.code === "NO_CONVERGENCE" && s.condenser === "total" && supercriticalInFeed(csys, colFeeds)) throw totalCondenserCheck(csys, P, cascadeArgs, e) ?? e;
     throw e;
   }
   if (separator) gasSolubilityCheck(csys, Math.max(...r.stages.map(st => st.T_K)), `${what}'s stages`);   // warnings given once, above
