@@ -39,6 +39,7 @@ export function kijMatrix(ids, model, kij, sel = selection({}), userData = null)
   const n = ids.length;
   const K = Array.from({ length: n }, () => new Array(n).fill(0));
   const KB = Array.from({ length: n }, () => new Array(n).fill(0));
+  const KR = Array.from({ length: n }, () => new Array(n).fill(null));
   const pairs = [], missing = [];
   if (kij !== undefined) {
     const u = kij;
@@ -61,13 +62,17 @@ export function kijMatrix(ids, model, kij, sel = selection({}), userData = null)
       const k = choice.chosen.params.kij, b = choice.chosen.params.kij_b_K ?? 0;
       K[i][j] = K[j][i] = k;
       KB[i][j] = KB[j][i] = b;
+      // the data range of a k_ij(T): outside it cubic.js holds k_ij at the nearer end (decision 2026-12-12-01)
+      const range = b ? (choice.chosen.valid?.T_K ?? choice.chosen.T_range_K ?? null) : null;
+      if (range) KR[i][j] = KR[j][i] = range.slice();
       pairs.push({ kij: k, ...(b ? { kij_b_K: b } : {}), ...describePair(choice, pair) });
     } else {
       missing.push(pair);
       pairs.push({ pair, kij: 0, tier: "none", source: `no ${model} k_ij in the databank; k_ij = 0 used` });
     }
   }
-  return { K, KB: KB.some(r => r.some(v => v)) ? KB : null, pairs, missing };
+  const anyB = KB.some(r => r.some(v => v));
+  return { K, KB: anyB ? KB : null, KR: anyB && KR.some(r => r.some(v => v)) ? KR : null, pairs, missing };
 }
 
 /** A pair's k_ij as text: "0.05", or "0.1883 - 40.62 K / T" for a temperature-dependent set. */
@@ -183,9 +188,9 @@ export function createEosSystem(ids, cfg, sel = selection(cfg)) {
   requireCritical(comps, `the ${model === "SRK" ? "SRK" : "Peng-Robinson"} equation of state`);
   const n = ids.length;
   const mhv1 = cfg.mixing != null ? gEMatrices(ids, comps, model, cfg.mixing, sel, cfg.userData) : null;
-  const { K, KB, pairs, missing } = mhv1 ? { K: null, KB: null, pairs: mhv1.pairs, missing: mhv1.missing } : kijMatrix(ids, model, cfg.kij, sel, cfg.userData);
+  const { K, KB, KR, pairs, missing } = mhv1 ? { K: null, KB: null, KR: null, pairs: mhv1.pairs, missing: mhv1.missing } : kijMatrix(ids, model, cfg.kij, sel, cfg.userData);
   const eos = cubicEos(model, comps.map(c => ({ name: c.name, Tc_K: c.Tc_K, Pc_Pa: c.Pc_Pa, omega: c.omega })), K, KB,
-    mhv1 ? { mixing: ctx => mhv1Mix(ctx, nrtl(mhv1.params)) } : {});
+    mhv1 ? { mixing: ctx => mhv1Mix(ctx, nrtl(mhv1.params)) } : { kijRange: KR });
   const MW = comps.map(c => c.MW);
   const gasPolar = gasPolarPairs(ids, comps.map(c => c.name), comps.map(c => c.formula));
   let avail = null;
