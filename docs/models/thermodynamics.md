@@ -126,6 +126,15 @@ library documentation:
   phase of a split is the vapour ([equilibrium.md](equilibrium.md), Flash; proposal 0030).
 - k_ij: [src/data/kij.json](../../src/data/kij.json). They come from ChemSep (Artistic License 2.0)
   or are fitted to open data. A pair without one uses 0 and is reported in `info.missingPairs`.
+  - A temperature-dependent set (`kij_b_K`) gives k_ij(T) = a + b / T inside the temperatures of its data (`valid.T_K`,
+    or `source.T_range_K`). **Outside that range it is held at its value at the nearer end**, and dk_ij/dT = 0 there, in
+    a, da/dT and d²a/dT², so in ln φ, H^R, S^R and Cp^R alike (the maintainer, 2026-12-12;
+    [decision 2026-12-12-01](../decisions/2026-12-12-01-kij-hold-at-range-end.md)). Continued as a + b / T, the PR
+    hydrogen + toluene set reached −0.79 at 90 K and the SRK one −1.2 near 110 K, and gave spurious phase splits and
+    bubble roots. The range warning stays: the calculation's warning beyond its 10 K margin, and the flowsheet's
+    `extrapolations` note, which says the k_ij is held. A set without a range (the user's own pair without `valid`, a
+    page set without `valid.T_K`) keeps a + b / T at every temperature. The sets with `kij_b_K` today: hydrogen + toluene,
+    hydrogen + benzene, carbon dioxide + methanol and carbon dioxide + water, each for PR and SRK, all with a range.
   - The fits for polar pairs (proposal 0004) are labelled "not recommended" once pull request
     #85 is merged.
 - Checked against an independent Python implementation and thermo PRMIX / SRKMIX

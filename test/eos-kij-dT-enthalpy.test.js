@@ -33,6 +33,65 @@ test("H^R with k_ij = a + b / T agrees with the Helmholtz-energy derivative and 
   }
 });
 
+// Outside a pair's data range its k_ij = a + b / T is held at its value at the nearer end, and dk_ij/dT = 0 there (the
+// maintainer, 2026-12-12; docs/decisions/2026-12-12-01-kij-hold-at-range-end.md). The same two references, holding k_ij the
+// same way (reference_eos.k_of_T), below and above the ranges of every temperature-dependent set, and the methanol loop's
+// reactor gas (CO2 + methanol and CO2 + water above their ranges).
+test("H^R outside the k_ij's data range: k_ij held at the nearer end, no dk_ij/dT term, as both references", () => {
+  assert.equal(REF.states_outside_range.length, 10);
+  const ends = new Set();
+  for (const s of REF.states_outside_range) {
+    const sys = system({ components: s.components, model: s.model }), tag = `${s.model} ${s.components.join(" + ")} ${s.phase} at ${s.T_K} K`;
+    // some temperature-dependent pair of the state lies outside its range: its held k_ij differs from a + b / T
+    let outside = 0;
+    s.range_K.forEach((row, i) => row.forEach((r, j) => {
+      if (!r || j <= i) return;
+      if (s.T_K < r[0] || s.T_K > r[1]) {
+        outside++; ends.add(s.T_K < r[0] ? "below" : "above");
+        assert.ok(Math.abs(s.kij_held[i][j] - (s.kij_a[i][j] + s.kij_b_K[i][j] / (s.T_K < r[0] ? r[0] : r[1]))) < 1e-12, tag);
+        assert.ok(Math.abs(s.kij_held[i][j] - s.kij_unbounded[i][j]) > 1e-3, tag);
+        assert.equal(s.dkij_dT_held[i][j], 0, tag);
+      }
+    }));
+    assert.ok(outside > 0, `${tag}: no pair outside its range`);
+    const h = sys.state(s.T_K, s.P_kPa, s.x, s.phase).hR_J_mol;
+    for (const key of ["hR_helmholtz_J_mol", "hR_thermo_gibbs_helmholtz_J_mol"]) {
+      assert.ok(Math.abs(h - s[key]) <= 1e-7 * Math.max(1, Math.abs(s[key])), `${tag}: H^R ${h}, ${key} ${s[key]}`);
+    }
+    // every temperature-dependent pair of these states is outside its range: thermo's own H_dep with the held (constant)
+    // k_ij is the whole H^R
+    assert.ok(Math.abs(h - s.hR_thermo_held_kij_J_mol) <= 1e-7 * Math.max(1, Math.abs(h)), `${tag}: H^R ${h}, thermo held ${s.hR_thermo_held_kij_J_mol}`);
+    // the range warnings stay: the calculation's warning (beyond its 10 K margin) as before, and the flowsheet's note of a
+    // set used outside its data, whose "how" now says the k_ij is held
+    // (a constant set outside its range, hydrogen + methane at 90 K, keeps its own note, "used as it is")
+    const notes = sys.extrapolations(s.T_K).filter(n => n.kind === "pairSet" && / K \/ T /.test(n.message));
+    assert.equal(notes.length, outside, tag);
+    for (const n of notes) assert.match(n.message, /k_ij set at .* its range .*: its k_ij = .* is held at its value at [\d.]+ K, the nearer end of its data .* This is an extrapolation, not data\./, tag);
+    assert.equal(sys.warnings(s.T_K, s.P_kPa).filter(w => / K \/ T\) comes from data at .* outside that range/.test(w)).length, outside, tag);
+  }
+  assert.deepEqual([...ends].sort(), ["above", "below"]);
+});
+
+test("k_ij(T) across a range end: continuous, and dk_ij/dT jumps to 0 (the engine's da/dT against its own a)", () => {
+  // PR hydrogen + toluene (293-575.15 K) and SRK carbon dioxide + water (273.15-393.15 K): a(T) is continuous at each end; its
+  // derivative is a + b / T's inside and that of a with a constant k_ij outside (central differences on a, 1e-3 K)
+  for (const [model, comps, x, ends] of [["PR", ["hydrogen", "toluene"], [0.3, 0.7], [293, 575.15]], ["SRK", ["carbon-dioxide", "water"], [0.4, 0.6], [273.15, 393.15]]]) {
+    const sys = system({ components: comps, model });
+    const mix = sys.eos.mix;
+    for (const T0 of ends) {
+      const a = T => mix(T, x).a;
+      assert.ok(Math.abs(a(T0 - 1e-9) - a(T0 + 1e-9)) < 1e-9 * Math.abs(a(T0)), `${model} ${comps.join(" + ")}: a jumps at ${T0} K`);
+      for (const T of [T0 - 5, T0 + 5]) {
+        const fd = (a(T + 1e-3) - a(T - 1e-3)) / 2e-3, da = mix(T, x).da;
+        assert.ok(Math.abs(da - fd) < 1e-7 * Math.abs(da), `${model} ${comps.join(" + ")} at ${T} K: da/dT ${da}, finite difference ${fd}`);
+      }
+      // the held side's da/dT is that of the constant k_ij at the end, not a + b / T's
+      const out = T0 === ends[0] ? T0 - 5 : T0 + 5, inn = T0 === ends[0] ? T0 + 5 : T0 - 5;
+      assert.ok(Math.abs(mix(out, x).da - mix(inn, x).da) > 0, "different slopes");
+    }
+  }
+});
+
 test("H^R = -R T^2 d(G^R/RT)/dT at constant P and x, with G^R/RT = sum x ln phi, for every pair with k_ij = a + b / T", () => {
   // ln phi has no da/dT in it, so this ties the engine's da/dT (with dk_ij/dT) to its own fugacities
   for (const s of REF.states) {
@@ -64,11 +123,13 @@ test("a converged non-condensable column with the default k_ij (a + b / T) close
 });
 
 test("P-VF and T-VF at VF = 1 on an equation of state: the dew point, also where the bubble-point search fails", () => {
-  // the column's vapour distillate of the test above: its PR bubble-point search at 250 kPa ends on a liquid that splits
-  // (k_ij of hydrogen + toluene, a + b / T, is -0.79 at 90 K, far below its data at 293-575.15 K)
+  // the column's vapour distillate of the test above: its PR bubble-point search at 250 kPa fails. Until 2026-12-12 it ended
+  // on a liquid that splits at 90 K (PHASE_SPLIT), where the k_ij of hydrogen + toluene, a + b / T continued far below its
+  // data at 293-575.15 K, was -0.79; held at its value at 293 K (decision 2026-12-12-01) it finds no two-phase solution at
+  // all, as the reference's scan (validation/fixtures/column-noncondensables.json, pr-h2-vf0-default: no root 30-1000 K)
   const sys = system({ components: ["hydrogen", "methane", "toluene"], model: "PR" });
   const y = [0.015, 0.2795, 0.7055];
-  assert.throws(() => sys.bubbleT(y, 250), e => e.code === "PHASE_SPLIT");
+  assert.throws(() => sys.bubbleT(y, 250), e => e.code === "NO_CONVERGENCE" && /no two-phase solution found/.test(e.message));
   const dew = sys.dewT(y, 250), fl = sys.flash({ z: y, P: 250, VF: 1 });
   assert.ok(Math.abs(fl.T - dew.T) < 1e-9, `P-VF ${fl.T} K, dew point ${dew.T} K`);
   assert.equal(fl.VF, 1);

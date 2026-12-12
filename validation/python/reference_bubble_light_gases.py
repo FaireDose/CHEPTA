@@ -40,7 +40,7 @@ from scipy.optimize import brentq, minimize_scalar
 
 warnings.filterwarnings("ignore")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from reference_eos import COMPS, Cubic, kmatrix  # noqa: E402
+from reference_eos import COMPS, Cubic, k_of_T, kmatrix  # noqa: E402
 from reference_model import COMPONENTS, psat_kpa  # noqa: E402
 import thermo  # noqa: E402
 from thermo import PRMIX, SRKMIX  # noqa: E402
@@ -71,9 +71,10 @@ LAB_0_6_4 = {"SRK": {("hydrogen", "toluene"): 0.39}, "PR": {("hydrogen", "toluen
 
 
 def kij_at(model, ids, T, override=None):
-    """The k_ij matrix at T: CHEPTA's (k_ij = a + b / T where a set has b), with constant overrides {(i, j): k}."""
-    k0, kb = kmatrix(model, ids, with_b=True)
-    k = k0 + kb / T
+    """The k_ij matrix at T: CHEPTA's (k_ij = a + b / T where a set has b, held at the nearer end of its data range
+    outside it, reference_eos.k_of_T), with constant overrides {(i, j): k}."""
+    k0, kb, rng = kmatrix(model, ids, with_range=True)
+    k = k_of_T(k0, kb, rng, T)[0]
     for (a, b), v in (override or {}).items():
         if a in ids and b in ids:
             i, j = ids.index(a), ids.index(b)

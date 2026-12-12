@@ -105,14 +105,14 @@ for (const [file, id, model, kij] of [["srk-vf0-total.request.json", "srk-vf0", 
     // the numbers: the partial condenser's column, as the reference solves it
     assert.ok(Math.abs(d.partial_condenser.T_K - R.stages[0].T_K) < 1e-5);
     d.partial_condenser.x.forEach((v, i) => assert.ok(Math.abs(v - R.x_D[i]) <= 1e-6 * R.x_D[i]));
-    // (with the default k_ij continued far below its data, the bubble solver finds a root below the distillate's freezing
-    // point: no bubble point of a liquid, and the refusal says so; the reference's scan, 30-1000 K, finds no root above it)
-    if (kij === "given") assert.equal(R.distillate_has_no_bubble_point_at_P, true);
-    else {
-      assert.equal(R.distillate_has_no_liquid_bubble_point_at_P, true);
-      assert.match(m, /has no bubble point at 250 kPa on (SRK|PR) where it can be liquid \(the bubble temperature found, [\d.]+ K, lies below its freezing point\)/);
-      assert.ok(d.partial_condenser.bubble_T_below_freezing_K < R.distillate_freezing_T_K);
-    }
+    // the reference's scan (30-1000 K) finds no bubble root. With the default k_ij continued far below its data (before
+    // 2026-12-12), the engine's bubble solver found one below the distillate's freezing point, and the refusal said so (#309);
+    // with the k_ij held at its value at 293 K there (decision 2026-12-12-01) it finds none, as the reference. The freezing
+    // guard is tested below with the same a + b / T given without a range (no hold).
+    assert.equal(R.distillate_has_no_bubble_point_at_P, true);
+    assert.match(m, /has no bubble point at 250 kPa on (SRK|PR); its bubble pressure at/);
+    assert.doesNotMatch(m, /freezing point/);
+    assert.equal(d.partial_condenser.bubble_T_below_freezing_K, undefined);
     assert.ok(Math.abs(d.partial_condenser.bubble_P_kPa_at_T - R.distillate_bubble_P_kPa_at_top_T) < 1e-4 * R.distillate_bubble_P_kPa_at_top_T,
       `bubble pressure ${d.partial_condenser.bubble_P_kPa_at_T} kPa, reference ${R.distillate_bubble_P_kPa_at_top_T} kPa`);
     // the solver's attempts with the total condenser are kept
@@ -120,11 +120,29 @@ for (const [file, id, model, kij] of [["srk-vf0-total.request.json", "srk-vf0", 
   });
 }
 
+// #309's freezing-point guard, with no hold: PR hydrogen + toluene's a + b / T given as the user's own pair without a range
+// (a set without T_range_K keeps a + b / T at every temperature, decision 2026-12-12-01). Its bubble solver then finds a root
+// at 90.36 K, far below the distillate's freezing point (165.09 K by the reference), and the refusal says so, as on every
+// default k_ij before 2026-12-12. (SRK's a, 1.4081, cannot be given as user data, which keeps |k_ij| < 1.)
+test("a k_ij = a + b / T without a range is not held: the total condenser's refusal names the bubble root below the freezing point (PR)", () => {
+  const r = request("pr-h2-vf0-total.request.json", "default");
+  r.input.user_data = { pairs: { "hydrogen+toluene": { PR: { kij: 0.9388, kij_b_K: -156.05 },
+    source: { name: "CHEPTA's PR set (src/data/kij.json) without its range, to test the freezing guard" } } } };
+  const out = run(r), d = out.error.details, R = ref("pr-h2-vf0-default");
+  assert.equal(out.outcome, "invalid_input");
+  assert.equal(d.reason, "total_condenser_noncondensables");
+  assert.match(out.error.message, /has no bubble point at 250 kPa on PR where it can be liquid \(the bubble temperature found, [\d.]+ K, lies below its freezing point\)/);
+  assert.ok(d.partial_condenser.bubble_T_below_freezing_K < R.distillate_freezing_T_K, `${d.partial_condenser.bubble_T_below_freezing_K} K`);
+  assert.ok(Math.abs(d.partial_condenser.T_K - R.stages[0].T_K) < 1e-5);
+});
+
 // ---- CHEPTA's own hydrogen + toluene k_ij (docs/decisions/2026-12-11-02-column-vf0-new-kij.md): SRK 1.4081 - 300.46/T, PR
 // 0.9388 - 156.05/T since 2026-12-11. The requests as written. On main 7e50f96 the SRK column fed at VF 0 and the SRK column
 // with 0.03 kmol/h hydrogen at 300 K ended not_converged, and both total condensers ended without the refusal: the bubble-point
 // starts put toluene-rich stages at 115-124 K, bubble roots the k_ij makes far below its data (it is -1.2 there), where
-// toluene is solid. The reference solves the same columns with the same sets (the cases "-default").
+// toluene is solid. The reference solves the same columns with the same sets (the cases "-default"). Since 2026-12-12 these
+// k_ij are held at their values at 293 K below their data (decision 2026-12-12-01), and the spurious roots are gone: the
+// converged columns are unchanged (every stage lies inside 293-575.15 K), and the reference holds k_ij the same way.
 
 test("default k_ij: the SRK request fed at VF 0 with a partial condenser converges and agrees with the reference", () => {
   checkConverged("srk-vf0-partial.request.json", "srk-vf0-default", /bubble-point method \(Wang-Henke\) for non-condensable gases/, "default");
@@ -139,7 +157,10 @@ test("default k_ij: SRK with the feed at 300 K, partial condenser: converges (by
 });
 
 test("default k_ij: SRK with 0.03 kmol/h hydrogen at 300 K, partial condenser: converges and agrees with the reference", () => {
-  checkConverged("srk-h2-tp300-partial.request.json", "srk-h2-tp300-default", /bubble-point method \(Wang-Henke\) for non-condensable gases/, "default");
+  // by the continuation weighted by the liquid, as with Lab's k_ij above: from 2026-12-11 to 2026-12-12 (k_ij continued
+  // below its data) this column was solved by #305's start for non-condensable gases (decision 2026-12-11-02); with the
+  // held k_ij the continuation, which runs first, converges, to the same answer (the reference is unchanged)
+  checkConverged("srk-h2-tp300-partial.request.json", "srk-h2-tp300-default", /continuation in the relative volatilities, the mean weighted by the liquid/, "default");
 });
 
 test("default k_ij: SRK with a vapour + liquid condenser: converges and agrees with the reference", () => {
@@ -147,7 +168,7 @@ test("default k_ij: SRK with a vapour + liquid condenser: converges and agrees w
 });
 
 // The vapour distillate of a partial condenser is rebuilt at VF 1 (column.js, saturatedOrByEnthalpy). With CHEPTA's own k_ij
-// the vapour's bubble point is a spurious two-liquid root at 109.7 K (SRK). Before #308 the flash then took its search along T,
+// the vapour's bubble point was a spurious two-liquid root at 109.7 K (SRK) until 2026-12-12 (decision 2026-12-12-01: k_ij held). Before #308 the flash then took its search along T,
 // which stopped about 4e-5 K below the dew point: 2.7e-6 kW on the 2 kmol/h distillate, the flowsheet's whole energy mismatch
 // (decision 2026-12-11-02). Since #308 the P-VF flash at VF 1 computes the dew point only (decision 2026-12-11-03): the product
 // leaves at the stage's temperature and the balance closes to round-off.

@@ -50,7 +50,7 @@
     "solver": "Newton",
     "newton_steps": 7,
     "scaled_residual": 3.3306690738754696e-15,
-    "seconds": 0.6
+    "seconds": 0.5
    },
    "stages": [
     {
@@ -249,7 +249,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 3.5544402058983976e-15,
-    "seconds": 0.6
+    "seconds": 0.7
    },
    "stages": [
     {
@@ -647,7 +647,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 7.108880411796795e-15,
-    "seconds": 0.5
+    "seconds": 0.8
    },
    "stages": [
     {
@@ -1056,7 +1056,7 @@
     "solver": "Newton",
     "newton_steps": 7,
     "scaled_residual": 2.666338965370691e-15,
-    "seconds": 0.6
+    "seconds": 0.5
    },
    "stages": [
     {
@@ -1255,7 +1255,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 5.6278636593391294e-15,
-    "seconds": 0.5
+    "seconds": 0.6
    },
    "stages": [
     {
@@ -1454,7 +1454,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 8.591536666194449e-15,
-    "seconds": 0.6
+    "seconds": 0.7
    },
    "stages": [
     {
@@ -1653,7 +1653,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 5.035456958356063e-15,
-    "seconds": 0.6
+    "seconds": 0.8
    },
    "stages": [
     {
@@ -1863,7 +1863,7 @@
     "solver": "Newton",
     "newton_steps": 7,
     "scaled_residual": 4.917914091683719e-14,
-    "seconds": 0.5
+    "seconds": 0.9
    },
    "stages": [
     {
@@ -2039,10 +2039,8 @@
    ],
    "Q_condenser_kW": 45.6683040375228,
    "Q_reboiler_kW": 485.9168817944213,
-   "distillate_has_no_bubble_point_at_P": false,
-   "distillate_bubble_roots_K": [
-    113.0
-   ],
+   "distillate_has_no_bubble_point_at_P": true,
+   "distillate_bubble_roots_K": [],
    "distillate_freezing_T_K": 131.33357906817133,
    "distillate_has_no_liquid_bubble_point_at_P": true,
    "distillate_bubble_P_kPa_at_top_T": 5982.154001446247

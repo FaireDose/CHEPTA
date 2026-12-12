@@ -43,11 +43,14 @@ def omegas(model):
     return 1 / (9 * c), c / 3, 1.0, 0.0
 
 
-def kmatrix(model, ids, with_b=False):
-    """k_ij of src/data/kij.json; with_b: also the b (K) of the temperature-dependent sets, k_ij = a + b / T."""
+def kmatrix(model, ids, with_b=False, with_range=False):
+    """k_ij of src/data/kij.json; with_b: also the b (K) of the temperature-dependent sets, k_ij = a + b / T; with_range:
+    also their data ranges [T_min, T_max] (K; nan where a pair has none or no b), the set's valid.T_K or
+    source.T_range_K, as src/thermo/library.js reads them."""
     n = len(ids)
     k = np.zeros((n, n))
     kb = np.zeros((n, n))
+    rng = np.full((n, n, 2), np.nan)
     for p in KIJ:
         if p["model"] != model:
             continue
@@ -55,7 +58,29 @@ def kmatrix(model, ids, with_b=False):
             i, j = ids.index(p["i"]), ids.index(p["j"])
             k[i, j] = k[j, i] = p["kij"]
             kb[i, j] = kb[j, i] = p.get("kij_b_K", 0.0)
+            r = (p.get("valid") or {}).get("T_K") or (p.get("source") or {}).get("T_range_K")
+            if p.get("kij_b_K") and r:
+                rng[i, j] = rng[j, i] = r
+    if with_range:
+        return k, kb, rng
     return (k, kb) if with_b else k
+
+
+def k_of_T(k, kb, rng, T):
+    """k_ij(T) and dk_ij/dT of k_ij = k + kb / T, held outside each pair's data range at its value at the nearer end
+    (dk_ij/dT = 0 there; the maintainer, 2026-12-12, docs/decisions/2026-12-12-01-kij-hold-at-range-end.md). rng: the
+    n x n x 2 ranges of kmatrix(..., with_range=True), nan where a pair has none (no hold)."""
+    Th, held = T_held(rng, T)
+    return k + kb / Th, np.where(held, 0.0, -kb / T ** 2)
+
+
+def T_held(rng, T):
+    """The temperature at which each pair's k_ij(T) is evaluated (T clamped to its data range) and where it is held."""
+    lo, hi = rng[..., 0], rng[..., 1]
+    has = ~np.isnan(lo)
+    with np.errstate(invalid="ignore"):
+        below, above = has & (T < lo), has & (T > hi)
+    return np.where(below, lo, np.where(above, hi, T)), below | above
 
 
 class Cubic:
@@ -70,14 +95,19 @@ class Cubic:
         else:
             self.m = 0.480 + 1.574 * self.w - 0.176 * self.w ** 2
         self.b_i = self.Ob * R * self.Tc / self.Pc
-        self.k, self.kb = kmatrix(model, ids, with_b=True)   # k_ij(T) = k + kb / T
+        # k_ij(T) = k + kb / T, held at the nearer end of rng outside it (k_of_T)
+        self.k, self.kb, self.rng = kmatrix(model, ids, with_range=True)
+
+    def kT(self, T):
+        """k_ij(T) and dk_ij/dT (k_of_T)."""
+        return k_of_T(self.k, self.kb, self.rng, T)
 
     def ab(self, T, n):
         """a and b for mole amounts n (a is a mole-fraction average, b linear)."""
         n = np.asarray(n, dtype=float)
         x = n / n.sum()
         ai = self.Oa * R ** 2 * self.Tc ** 2 / self.Pc * (1 + self.m * (1 - np.sqrt(T / self.Tc))) ** 2
-        aij = (1 - self.k - self.kb / T) * np.sqrt(np.outer(ai, ai))
+        aij = (1 - self.k - self.kb / T_held(self.rng, T)[0]) * np.sqrt(np.outer(ai, ai))
         return x @ aij @ x, x @ self.b_i
 
     def a_res(self, T, V, n):
@@ -174,8 +204,9 @@ class Cubic:
 def thermo_values(model, ids, T, P, x, phase):
     from thermo import PRMIX, SRKMIX
     cls = PRMIX if model == "PR" else SRKMIX
-    k0, kb = kmatrix(model, ids, with_b=True)
-    k = (k0 + kb / T).tolist()   # a temperature-dependent k_ij (a + b / T) at the state's T: thermo takes a constant
+    k0, kb, rng = kmatrix(model, ids, with_range=True)
+    # a temperature-dependent k_ij (a + b / T, held outside its data range) at the state's T: thermo takes a constant
+    k = k_of_T(k0, kb, rng, T)[0].tolist()
     e = cls(Tcs=[COMPS[i]["Tc_K"] for i in ids], Pcs=[COMPS[i]["Pc_Pa"] for i in ids],
             omegas=[COMPS[i]["omega"] for i in ids], zs=list(np.asarray(x) / np.sum(x)), kijs=k, T=T, P=P)
     if phase == "liquid" and hasattr(e, "V_l"):
@@ -203,9 +234,9 @@ def thermo_point(model, ids, kind, z, given):
                                       omegas=[COMPS[i]["omega"] for i in ids], MWs=[COMPS[i]["MW"] for i in ids],
                                       CASs=[COMPS[i]["cas"] for i in ids])
     cps = [HeatCapacityGas(poly_fit=(50.0, 1500.0, [0, 0, 0, 0, 0, 0, 0, 0, 35.0])) for _ in ids]
-    k0, kb = kmatrix(model, ids, with_b=True)
+    k0, kb, rng = kmatrix(model, ids, with_range=True)
     if kind.endswith("P"):
-        k = k0 + kb / given          # k_ij(T) at the given temperature
+        k = k_of_T(k0, kb, rng, given)[0]          # k_ij(T) at the given temperature (held outside its range)
     elif np.any(kb != 0):
         raise ValueError(f"{kind} of {ids}: thermo's flash takes a constant k_ij, and this mixture has a k_ij = a + b / T")
     else:
