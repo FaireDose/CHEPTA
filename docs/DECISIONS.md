@@ -52,6 +52,17 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   (`OUT_OF_RANGE`) with the gases named, the partial condenser's numbers and the remedy (add a vapour distillate).
   To decide: refusal (chosen) or an automatic vapour distillate with a warning; the start last (chosen) or earlier.
   Not merged.
+- **The non-condensable columns on the new hydrogen + toluene k_ij** (docs/decisions/2026-12-11-02-column-vf0-new-kij.md):
+  with #306's a + b/T sets, the SRK column fed at VF 0 and the SRK column with 0.03 kmol/h hydrogen at 300 K ended
+  `not_converged`, and both total condensers missed their refusal. Cause: the start's bubble solver found roots at
+  110-124 K, where the k_ij is far below its data (SRK -1.2) and toluene would be solid. A start-only test of the
+  liquid's ideal freezing point now sends such starts to #305's non-condensable start (last) and to the refusal. All
+  seven requests now solve or refuse on the default sets, checked stage by stage against the extended reference. The
+  2.7e-6 kW energy mismatch (diagnosed here as the vapour distillate's VF 1 rebuild) is fixed by #308; after merging main
+  the default columns close to 7e-10 kW or less, now tested. Decided (the maintainer, 2026-12-12): (1) the
+  freezing-point guard in starts is kept, and in addition every k_ij = a + b/T will be held at its value at the nearest
+  end of its data range outside that range, with the range warning kept: another worker, after this PR is merged;
+  (2) the VF 1 rebuild is solved by #308. Not merged.
 - **CHEPTA-Lab's T3-3: a pressure drop in the shortcut column** (docs/decisions/2026-12-09-11-shortcut-pressure-drop.md):
   built, in a pull request. New optional input `dP_kPa` or `P_bottom_kPa`; the pressures are used as in DWSIM's shortcut
   column: the distillate and condenser at the top, the bottoms and reboiler at the bottom, q and the volatilities at the

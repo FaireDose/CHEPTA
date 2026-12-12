@@ -138,6 +138,8 @@ import { fail } from "../../util/errors.js";
 import { checkTime } from "../../util/progress.js";
 import { strictRanges } from "../../util/ranges.js";
 import { anyBubbleT } from "../../equilibrium/bubble-any.js";
+import { sleRhs } from "../../equilibrium/sle.js";
+import { pure } from "../../thermo/pure.js";
 import { liquidTangentPlane } from "../../equilibrium/stability.js";
 import { tpdStability } from "../../equilibrium/eos-stability.js";
 import { twoLiquidThermo, SMOOTH_EPS, TWO_LIQUID_STAGES } from "./two-liquids.js";
@@ -250,6 +252,9 @@ export function cascadeThermo(sys, P) {
     n: sys.n, names: sys.names, P_kPa: P, lnK, ...(sys.nonvolatile?.some(Boolean) ? { nonvolatile: sys.nonvolatile.slice() } : {}),
     // the critical temperatures, for a column's start only (startBubbleT: a stage liquid holding non-condensable gases)
     Tc: Array.from({ length: sys.n }, (_, i) => sys.info?.components?.[i]?.Tc_K ?? sys.eos?.comps?.[i]?.Tc_K ?? null),
+    // the melting temperatures and enthalpies of fusion, for a column's start only (belowFreezing; decision
+    // 2026-12-11-02)
+    get fusion() { return fusionOf(sys); },
     hL: (x, T) => sys.enthalpy("liquid", T, P, x),
     hV: (y, T) => sys.enthalpy("vapour", T, P, y),
     bubbleT: x => anyBubbleT(sys, x, P).T,
@@ -1096,6 +1101,9 @@ export function solveCascade(opts = {}) {
       tried.push(`Newton from the ${startName}, steps of at most ${a.dTmax} K (${r.iterations} iterations, ${took()}${r.converged ? "" : `: ${r.why}`})`);
       if (r.converged) { result = { ...r, start: hasCondenser ? `bubble-point method (Wang-Henke)${R0 != null ? ` with a start reflux ratio of ${R0}` : ""}` : `sum-rates method (Burningham-Otto), temperatures ${R0 === "energy" ? "from the energy balances" : "at the bubble points"}` }; break; }
       if (r.P) { cold.last = r; if (r.iterations < LONG_NEWTON) slow.push({ r, startName }); }
+      // a start with stages below their liquid's freezing point (a spurious bubble root; decision 2026-12-11-02):
+      // the start for non-condensable gases is tried last, as for a start that failed
+      if (hasCondenser && c.frozen?.length) bubbleFailed = true;
     }
     // the entrainer start (proposal 0025, step 1; entrainerStart below): a decanter whose bubble-point starts all held
     // one liquid in the condensate (a feed with a little entrainer: the start cannot see it), so that no Newton attempt
@@ -1654,6 +1662,33 @@ function onHeating(th, x, T) {
   try { const a = f(T - 0.5), b = f(T + 0.5); return Number.isFinite(a) && Number.isFinite(b) ? b > a : true; } catch { return true; }
 }
 
+/** Each component's melting temperature and enthalpy of fusion (the databank's, from the NIST Chemistry WebBook or
+ *  ChemSep, or the user's own), null where it has none (no open data); memoized per system. */
+const FUSION = new WeakMap();
+export function fusionOf(sys) {
+  if (!FUSION.has(sys)) FUSION.set(sys, Array.from({ length: sys.n }, (_, i) => {
+    let f = sys.fusion?.[i];
+    if (f === undefined) { try { f = pure(sys.ids[i], { userData: sys.userData ?? undefined }).fusion; } catch { f = null; } }
+    return f && f.Tm_K > 0 && f.Hfus_J_mol > 0 ? { Tm_K: f.Tm_K, Hfus_J_mol: f.Hfus_J_mol } : null;
+  }));
+  return FUSION.get(sys);
+}
+
+/**
+ * Whether a start's stage temperature T lies below the freezing point of its liquid x (docs/decisions/2026-12-11-02-column-vf0-new-kij.md;
+ * a start value only): some component i with melting data is in the liquid above its ideal solubility at T,
+ * ln x_i > -(dH_fus,i / R T)(1 - T / T_m,i) (src/equilibrium/sle.js, sleRhs, with gamma_i = 1 and dCp = 0), so the
+ * liquid could not exist there; the start's bubble temperature is a spurious root. A k_ij = a + b/T continued far below
+ * its data can make one: SRK hydrogen + toluene, 1.4081 - 300.46/T (data at 293-575 K), is -1.2 at 115 K, and the
+ * bubble solver found 115-123 K for toluene-rich stages of decision 2026-12-09-12's column, where toluene (T_m 177.975 K)
+ * is solid. False where no component has melting data.
+ */
+export function belowFreezing(th, x, T) {
+  const f = th.fusion;
+  if (!f || !Number.isFinite(T)) return false;
+  return x.some((xi, i) => f[i] && xi > 0 && T < f[i].Tm_K && Math.log(xi) > sleRhs(f[i].Tm_K, f[i].Hfus_J_mol, T));
+}
+
 /**
  * The start (see the file header): constant molar overflow, then the bubble-point method of Wang and Henke. Returns the
  * variables u, and a note when constant molar overflow gives no boil-up.
@@ -1818,7 +1853,7 @@ function bubblePointStartAt(th, inp, fJ, HF, { sweeps = 30, dTstop = 1e-3, R0 = 
         let Tn;
         if (keep) {
           try { Tn = th.bubbleT(x[j]); } catch (e) { if (e?.code !== "NO_CONVERGENCE" && e?.code !== "OUT_OF_RANGE") throw e; Tn = null; }
-          if (Tn == null || !onHeating(th, x[j], Tn)) { Tn = T[j]; kept.add(j); }
+          if (Tn == null || !onHeating(th, x[j], Tn) || belowFreezing(th, x[j], Tn)) { Tn = T[j]; kept.add(j); }
         }
         else Tn = th.bubbleT(x[j]);
         dT = Math.max(dT, Math.abs(Tn - T[j])); T[j] = Tn;
@@ -1873,7 +1908,10 @@ function bubblePointStartAt(th, inp, fJ, HF, { sweeps = 30, dTstop = 1e-3, R0 = 
       for (let i = 0; i < n; i++) { u[i] = Math.max(r.flow * r.x[i], 1e-30 * F); u[n + i] = Math.max(d.flow * d.x[i], 1e-30 * F); }
     }
   }
-  return { u, boilupWarning, top: { y: y[1].slice(), R }, kept: [...kept].sort((a, b) => a - b) };
+  // the stages the start put below their liquid's freezing point (belowFreezing): such a start is a failed bubble-point
+  // start for the start for non-condensable gases (solveCascade), not a change of this start
+  const frozen = keep ? [] : T.map((t, j) => (belowFreezing(th, x[j], t) ? j : -1)).filter(j => j >= 0);
+  return { u, boilupWarning, top: { y: y[1].slice(), R }, kept: [...kept].sort((a, b) => a - b), frozen };
 }
 
 /** The entrainer start's search for the heterogeneous azeotrope: at most this many steps of the distillation line, and
