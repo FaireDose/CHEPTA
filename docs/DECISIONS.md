@@ -10,94 +10,32 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
-- **CHEPTA-Lab's T3-2: k_ij of hydrogen and methane with benzene and toluene against open data**
-  (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md). The data come from the ThermoML Archive and the IUPAC
-  Solubility Data Series (Vols. 5/6 and 27/28). Decided (the maintainer, 2026-12-11):
-  - hydrogen gets helium's kind of |k_ij| limit, at 0.8;
-  - hydrogen + toluene takes the more cited set near 300 K, Aslam et al. 2016 (87 citations, OpenAlex, against
-    Tsuji et al. 71), which DATA_RULES section 3 would not allow without a physical reason (stated there);
-  - hydrogen + methane is fitted to its cryogenic data for future projects;
-  - (second answers, "ok with all recommendations") hydrogen's limit is 0.9, the SRK hydrogen + toluene set is written,
-    and the citation-based choice is an explicit exception to DATA_RULES section 3, point 3, for this pair only.
+- **CHEPTA Turn 4 (2026-12-09 to 2026-12-12): CHEPTA-Lab's Turn 3 findings and BA-CR2**
+  (docs/decisions/2026-12-12-02-turn4-decisions.md, which lists every pull request with its decision file and the
+  maintainer's answers). Merged: #302-#310 (on `main` after v0.6.4, not released). In short:
+  - **BA-CR2** (#302): acetic acid + 1-butanol fitted to Grob 2004 (`fitted-grob2004`, the default); the products
+    renormalized out; the wrong sign of H^E against Golikova 2023 is a known issue (`src/data/known-issues.json`).
+  - **T3-1** (#303): Lab's 250 kPa toluene liquid had no bubble temperature on SRK with ChemSep's k_ij; T + VF gives the
+    bubble or dew pressure ("make it boil"), and the refusal says so with numbers.
+  - **T3-3** (#304): the shortcut column takes `dP_kPa` or `P_bottom_kPa` (DWSIM's convention; project format 14).
+  - **Non-condensable gases in a rigorous column** (#305, #309, #310): partial condensers converge; a total condenser
+    that cannot hold them is refused with the remedy; column starts reject unphysical trial temperatures (below the
+    liquid's freezing point, or below the highest T_c of the feed's non-condensable gases).
+  - **T3-2** (#306): hydrogen and methane k_ij with benzene and toluene fitted to open data; hydrogen + toluene chosen by
+    citations (Aslam 2016), the maintainer's explicit exception to DATA_RULES section 3, point 3.
+  - **The engine commit in the saved result** (#307): `reproduction.engine_commit` and `engine_local_changes`.
+  - **Energy balance with k_ij = a + b/T** (#308): VF 0 or 1 on an EOS computes only that saturation point.
+  - **k_ij = a + b/T outside its data** (#310): held, joined smoothly over 10 K (H and S continuous).
 
-  Written:
-  - hydrogen + benzene, PR 0.9207 - 181.1/T and SRK 1.3707 - 331.44/T (3.1 and 3.9 %; were k_ij = 0);
-  - hydrogen + toluene, PR 0.9388 - 156.05/T (5.4 %) and SRK 1.4081 - 300.46/T (6.4 %), both with a fit-quality known
-    issue. On SRK, Lab's 250 kPa liquid had a bubble point, at 287.22 K; since the k_ij hold of 2026-12-12 (below) at 283.83 K;
-  - methane + benzene, PR 0.0993 and SRK 0.0906;
-  - hydrogen + methane, PR 0.0247 and SRK -0.0346, valid at 100-121 K only.
-
-  Unchanged: methane + toluene.
-
-  Still to do:
-  - after #303 is merged: main into this branch and #303's fixture regenerated with the k_ij's b term;
-  - the person checks of the transcribed SDS pages.
-- **The energy balance of a non-condensable column with k_ij = a + b / T** (docs/decisions/2026-12-11-03-kij-dT-enthalpy.md):
-  the 2.7e-6 kW of #306's finding was not the dk_ij/dT term of H^R, which is the same everywhere and agrees with the
-  Helmholtz and Gibbs-Helmholtz references (thermo) to 1e-7. It was the partial condenser's vapour distillate, 4.2e-5 K
-  below its dew point: its bubble-point search stopped on a split liquid at 90 K (k_ij = -0.79 there), so the P-VF flash
-  took its boundary search. At VF 0 or 1 an equation of state's flash now computes only that saturation point. The
-  balance now closes to 7e-10 kW. Ten EOS flashes move by 3e-5 to 2.5e-4 K toward the reference, and six that refused
-  now solve. Nothing to decide for the fix. Still open from #306: whether to limit a + b / T outside its data (decided
-  2026-12-12: held, joined smoothly, the next item). Not merged.
-- **A temperature-dependent k_ij held outside its data range, joined smoothly** (docs/decisions/2026-12-12-01-kij-hold-at-range-end.md;
-  the maintainer, 2026-12-12, and the answers "I accept all your recommendations"): outside `T_range_K` a k_ij = a + b / T
-  is held, joined to it C1 over 10 K (k_e ± k'_e (t − t²/20 K), then k_e ± k'_e · 5 K), so that H and S stay
-  continuous (a strict hold made them jump by up to about 950 J/mol, and a P-H flash in the gap refused: CHEPTA-Lab M4's
-  HE5). The warnings stay ("held, joined smoothly over 10 K"); a user's a + b / T without a range is kept, with a warning;
-  MHV1's NRTL b/T sets are unchanged. A bubble-point memo in the P-H flash keeps the methanol plant at 186 s (main 218 s);
-  its methanol product moves +1.57 kmol/h (+0.035 %), HE4 -212 kW. Lab's T3-1 on SRK solves at 283.83 K (by 0.3 kPa).
-  The column `srk-h2-tp300-partial` stopped converging with the join: #305's start accepted unphysical bubble roots of
-  gas-rich trial liquids (liquid hydrogen at 23.8 K, methane at 124 K, 31 % hydrogen in toluene at 176.4 K). On the
-  maintainer's choice (a), that start now rejects a trial stage temperature below the critical temperature of the
-  feed's non-condensable gases (methane's 190.6 K here), beside #309's freezing test; the column converges again to the
-  reference, its test unchanged.
-  Proposal candidate for 0.8: a predictive EOS k_ij (PPR78 or PSRK) with the same join, only if its group tables are
-  openly published. Not merged.
-- **The engine commit in the saved result** (docs/decisions/2026-12-11-01-engine-commit-in-result.md): the command line
-  now writes `reproduction.engine_commit` and `engine_local_changes` into the result, and `chepta summary` reads them
-  back. To decide: whether the library API should ever carry a commit (the proposal: no, it has no git), and whether
-  a differing passed-in commit should refuse instead of show both. Not yet released.
-
-- **A rigorous column with non-condensable gases in its feed** (docs/decisions/2026-12-09-12-column-noncondensables.md):
-  toluene with dissolved hydrogen and methane (PR #303's request, and PR, T-P and vapour + liquid variants) now
-  converges with a partial condenser, by a last-resort bubble-point start that keeps a stage's temperature where its
-  liquid has no bubble point, and products rebuilt by their enthalpy where the saturation search fails; checked stage
-  by stage against an independent MESH solution. A total condenser that cannot condense such a distillate is refused
-  (`OUT_OF_RANGE`) with the gases named, the partial condenser's numbers and the remedy (add a vapour distillate).
-  To decide: refusal (chosen) or an automatic vapour distillate with a warning; the start last (chosen) or earlier.
-  Not merged.
-- **The non-condensable columns on the new hydrogen + toluene k_ij** (docs/decisions/2026-12-11-02-column-vf0-new-kij.md):
-  with #306's a + b/T sets, the SRK column fed at VF 0 and the SRK column with 0.03 kmol/h hydrogen at 300 K ended
-  `not_converged`, and both total condensers missed their refusal. Cause: the start's bubble solver found roots at
-  110-124 K, where the k_ij is far below its data (SRK -1.2) and toluene would be solid. A start-only test of the
-  liquid's ideal freezing point now sends such starts to #305's non-condensable start (last) and to the refusal. All
-  seven requests now solve or refuse on the default sets, checked stage by stage against the extended reference. The
-  2.7e-6 kW energy mismatch (diagnosed here as the vapour distillate's VF 1 rebuild) is fixed by #308; after merging main
-  the default columns close to 7e-10 kW or less, now tested. Decided (the maintainer, 2026-12-12): (1) the
-  freezing-point guard in starts is kept, and in addition every k_ij = a + b/T will be held at its value at the nearest
-  end of its data range outside that range, with the range warning kept: another worker, after this PR is merged;
-  (2) the VF 1 rebuild is solved by #308. Not merged.
-- **CHEPTA-Lab's T3-3: a pressure drop in the shortcut column** (docs/decisions/2026-12-09-11-shortcut-pressure-drop.md):
-  built, in a pull request. New optional input `dP_kPa` or `P_bottom_kPa`; the pressures are used as in DWSIM's shortcut
-  column: the distillate and condenser at the top, the bottoms and reboiler at the bottom, q and the volatilities at the
-  feed's pressure held within that range. Project format 14. To decide: the convention, the names, and whether the
-  rigorous column gets a profile later. Not merged, not released.
-- **CHEPTA-Lab's T3-1: a bubble temperature with traces of hydrogen and methane on SRK**
-  (docs/decisions/2026-12-09-09-bubble-light-gases.md): not a solver failure. On SRK with CHEPTA's k_ij, Lab's toluene
-  liquid (H2 0.03 + CH4 0.559 + toluene 140.9 kmol/h) has a bubble pressure above 250 kPa at every temperature, at
-  least 252.40 kPa near 278.95 K, so it has no bubble temperature at 250 kPa. Lab's seven cases all match the
-  independent reference (thermo's SRKMIX and PRMIX). The refusal now says this, calls a state critical only where the
-  search met the trivial solution, and hands over the working alternative with numbers: T + VF 0 gives the bubble
-  pressure, which feeds and flash drums already support (proved on Lab's liquid against the reference). No passing
-  result changes. Decided (the maintainer, 2026-12-09):
-  - "make it boil": T + VF, as above; the code stays `NO_CONVERGENCE` for 0.7;
-  - the hydrogen + toluene k_ij (0.39, ChemSep) is checked against open solubility data in a separate data task
-    (hydrogen + aromatics, another worker);
-  - a column whose condensate holds non-condensable gases should warn the user to add a vapour distillate, not fail
-    (another worker).
-
-  Waiting for review and merge.
+  Still open:
+  - the person checks of transcribed values: Grob 2004 Table D.11 (pp. 131-134) and Golikova 2023 Table 2 (#302); the
+    IUPAC SDS pages listed in #306; proposal 0033's checks (below);
+  - CHEPTA-Lab: rerun n-butyl acetate's T-101 with `fitted-grob2004`; rerun the held-out case on the new engine. On
+    SRK, the T3-1 liquid now boils at 283.83 K by only about 0.3 kPa, inside the 10 K join: borderline;
+  - the missing measurement: hydrogen in toluene at 290-320 K and 1-8 MPa, from a third laboratory;
+  - `test/mcp.test.js` hangs instead of failing when an assertion throws before its server is closed (#307);
+  - after 0.7: a pressure profile for the rigorous column (#304); a predictive EOS k_ij (PPR78 or PSRK), proposed for
+    0.8 only if its group tables are openly published (#310).
 - **CHEPTA-Lab's R2: dilute ethylene oxide above its critical temperature, proposal 0033** (docs/decisions/2026-12-09-02-r2-dilute-supercritical.md):
   **accepted** (the maintainer, 2026-12-09) and merged (#296): option (b). A component above T_c, dilute (≤ 0.05) in an activity-model liquid with
   an ideal-gas vapour, up to 1.2 T_c, is a hypothetical liquid with a warning; refused outside. R2 and the MEG column's
@@ -128,15 +66,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
     excess enthalpies, in CHEPTA's next turn;
   - **W1:** the browser test and the manual go with the W1 fix, and enter 0.7 only if 0.7 is to be the public release.
 
-  Open: the pass criteria (Lab drafting).
-- **BA-CR2, acetic acid + 1-butanol fitted to Grob 2004** (docs/decisions/2026-12-09-10-acid-butanol-grob.md): NRTL,
-  UNIQUAC and Wilson sets (`fitted-grob2004`) written as the default, fitted to the 32 points of Table D.11 at
-  30-90 kPa (0.23-0.26 K, 0.004 in y), with the reaction products renormalized out. The maximum-boiling azeotrope at
-  101.325 kPa is now 122.45 degC at x_acid 0.487, 3.5 K below n-butyl acetate (the estimate: about 126.0 degC, above
-  it); over 111-324 kPa it is 3.9-8.4 K below; extrapolated beyond the 90 kPa data. The independent check fails in
-  sign: H^E at 313.15 K about -500 J/mol (NRTL) against Golikova 2023's +475 J/mol. Haase and Lorenz 1985 is row 10 of
-  TO_DOWNLOAD.md. Open for the maintainer: the treatment of the products (recommended: renormalize, as written); what to
-  do about the H^E sign (recommended: keep the sets with a known issue); Lab to rerun the n-butyl acetate case (T-101).
+  The pass criteria were approved by the maintainer in CHEPTA-Lab's session on 2026-12-09 (CHEPTA-Lab
+  `reports/lab-turn3/PASS_CRITERIA.md`), with this page's engine review in them.
 - **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): released 2026-12-04 (`v0.6.4`, `53769a5`, npm
   `chepta@0.6.4`). Still to do: delete the branch `version-0.6.3`. Branch clean-up waits until the incoming work no
   longer depends on the log and evidence branches.

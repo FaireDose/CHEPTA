@@ -5956,6 +5956,45 @@
         "saajanlehto2014-hydrogen-toluene",
         "aslam2016-hydrogen-toluene"
       ]
+    },
+    {
+      "components": [
+        "acetic-acid",
+        "1-butanol"
+      ],
+      "model": "NRTL",
+      "kind": "predicted-deviation",
+      "message": "The NRTL set fitted-grob2004 (the default, fitted to Grob 2004's isobars at 30-90 kPa) gives the wrong sign of the excess enthalpy: measured positive over the whole range, up to +475.2 J/mol at x_acid 0.61 and 313.15 K (Golikova et al. 2023, not fitted); this set: AAD 635 J/mol, -501 J/mol at x_acid 0.6092. The isobars fix G^E, not its temperature derivative. Vapour-liquid results follow Grob's data (within about 0.25 K); heats of mixing, and enthalpy balances that depend on them, do not. Kept as the default by the maintainer's decision of 2026-12-11.",
+      "reference": "A. Golikova et al., Int. J. Mol. Sci. 24 (2023) 5137, doi:10.3390/ijms24065137, Table 2 (validation/data/acetic-acid_1-butanol_HE_golikova2023.json); decision docs/decisions/2026-12-09-10-acid-butanol-grob.md",
+      "source_ids": [
+        "golikova2023-acetic-acid-1-butanol"
+      ]
+    },
+    {
+      "components": [
+        "acetic-acid",
+        "1-butanol"
+      ],
+      "model": "UNIQUAC",
+      "kind": "predicted-deviation",
+      "message": "The UNIQUAC set fitted-grob2004 (the default, fitted to Grob 2004's isobars at 30-90 kPa) gives the wrong sign of the excess enthalpy: measured positive over the whole range, up to +475.2 J/mol at x_acid 0.61 and 313.15 K (Golikova et al. 2023, not fitted); this set: AAD 575 J/mol, -416 J/mol at x_acid 0.6092. The isobars fix G^E, not its temperature derivative. Vapour-liquid results follow Grob's data (within about 0.25 K); heats of mixing, and enthalpy balances that depend on them, do not. Kept as the default by the maintainer's decision of 2026-12-11.",
+      "reference": "A. Golikova et al., Int. J. Mol. Sci. 24 (2023) 5137, doi:10.3390/ijms24065137, Table 2 (validation/data/acetic-acid_1-butanol_HE_golikova2023.json); decision docs/decisions/2026-12-09-10-acid-butanol-grob.md",
+      "source_ids": [
+        "golikova2023-acetic-acid-1-butanol"
+      ]
+    },
+    {
+      "components": [
+        "acetic-acid",
+        "1-butanol"
+      ],
+      "model": "WILSON",
+      "kind": "predicted-deviation",
+      "message": "The WILSON set fitted-grob2004 (the default, fitted to Grob 2004's isobars at 30-90 kPa) gives the wrong sign of the excess enthalpy: measured positive over the whole range, up to +475.2 J/mol at x_acid 0.61 and 313.15 K (Golikova et al. 2023, not fitted); this set: AAD 364 J/mol, -84 J/mol at x_acid 0.6092 (-94 to +6 J/mol over the range). The isobars fix G^E, not its temperature derivative. Vapour-liquid results follow Grob's data (within about 0.25 K); heats of mixing, and enthalpy balances that depend on them, do not. Kept as the default by the maintainer's decision of 2026-12-11.",
+      "reference": "A. Golikova et al., Int. J. Mol. Sci. 24 (2023) 5137, doi:10.3390/ijms24065137, Table 2 (validation/data/acetic-acid_1-butanol_HE_golikova2023.json); decision docs/decisions/2026-12-09-10-acid-butanol-grob.md",
+      "source_ids": [
+        "golikova2023-acetic-acid-1-butanol"
+      ]
     }
   ]
 }

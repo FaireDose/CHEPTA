@@ -90,7 +90,11 @@ of the two-liquid evidence. Then compare it with the plant's operating range. Wh
 
 So a set used far outside its data warns, but it does not stop the run. The worker must read the warnings and say
 whether the plant's operating point is inside the set's range. A temperature-dependent set (a + b/T) is the riskiest
-outside its data, because its temperature dependence keeps going.
+outside its data, because its temperature dependence keeps going. For a cubic-EOS k_ij = a + b/T, CHEPTA holds the
+value outside its data range, joined smoothly over 10 K so that enthalpy and entropy stay continuous, with the warning
+kept ([decision 2026-12-12-01](../../../docs/decisions/2026-12-12-01-kij-hold-at-range-end.md)): a hydrogen + toluene
+set had drifted to -0.79 at 90 K and made spurious phase splits. An NRTL tau = a + b/T is the model's own form and is
+not held.
 
 ### 5. The effect in engineering units
 
@@ -188,7 +192,22 @@ data `validation/data/water_bdo_seo2024_{101,80,60,40}kPa.json` (Seo et al. 2024
   reaction products renormalized out ([decision 2026-12-09-10](../../../docs/decisions/2026-12-09-10-acid-butanol-grob.md)).
   The fit follows its data within 0.25 K but fails the independent check in sign: H^E about -500 J/mol against
   Golikova's measured +475 J/mol. The azeotrope moves to 122.45 °C, 3.5 K below the ester. Check 3 in practice: the
-  enthalpy shows what the isobars cannot, the temperature dependence.
+  enthalpy shows what the isobars cannot, the temperature dependence. The maintainer kept the fitted sets as the
+  default, because the estimate misses both the isobars and the sign, and the disagreement is a known issue in
+  `src/data/known-issues.json` (decision 2026-12-12-02).
+
+### 4. Hydrogen + toluene: open sets that disagree, decided by the maintainer
+
+[Decision 2026-12-09-13](../../../docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).
+
+- Near 300 K, Tsuji et al. 2005 and Aslam et al. 2016 (with Yin and Tan 2006) disagree by about 13 % in pressure.
+  DATA_RULES section 3 lets a worker choose between disagreeing sets only for a stated physical reason, or when a set
+  fails the independent checks; otherwise the sets are held for the maintainer.
+- The maintainer chose by reputation and citations (OpenAlex counts, recorded with the date read): Aslam 2016. It is
+  an explicit exception, for this pair only. The independent set, Yin and Tan (not fitted), leaned the same way.
+- The fit missed the 5 % gate (5.4 % PR, 6.4 % SRK) and was written with a fit-quality known issue. Whether Lab's
+  250 kPa liquid boils turned on this pair, so the exact missing measurement was named: hydrogen in toluene at
+  290-320 K and 1-8 MPa, from a third laboratory.
 
 ### 3. Tie lines at room temperature against a column at the boiling point
 
