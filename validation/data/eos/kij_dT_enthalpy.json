@@ -1,5 +1,5 @@
 {
- "_about": "Residual enthalpy of PR and SRK mixtures whose k_ij = a + b / T (src/data/kij.json), from two references independent of src/: the Helmholtz-energy derivative of validation/python/reference_eos.py (hR_helmholtz_J_mol) and the Gibbs-Helmholtz relation on the thermo library's residual Gibbs energy with k_ij evaluated at each temperature (hR_thermo_gibbs_helmholtz_J_mol). hR_thermo_constant_kij_J_mol is thermo's own H_dep with the constant k_ij(T), which leaves out the dk_ij/dT term. states_outside_range: the same outside a pair's data range, where k_ij is held at its value at the nearer end and dk_ij/dT = 0 (decision 2026-12-12-01); hR_thermo_held_kij_J_mol is thermo's H_dep with the held k_ij, equal to H^R where every temperature-dependent pair is outside its range. Written by validation/python/reference_kij_dT_enthalpy.py; read by test/eos-kij-dT-enthalpy.test.js.",
+ "_about": "Residual enthalpy of PR and SRK mixtures whose k_ij = a + b / T (src/data/kij.json), from two references independent of src/: the Helmholtz-energy derivative of validation/python/reference_eos.py (hR_helmholtz_J_mol) and the Gibbs-Helmholtz relation on the thermo library's residual Gibbs energy with k_ij evaluated at each temperature (hR_thermo_gibbs_helmholtz_J_mol). hR_thermo_constant_kij_J_mol is thermo's own H_dep with the constant k_ij(T), which leaves out the dk_ij/dT term. states_outside_range: the same outside a pair's data range, where k_ij is held after a smooth join over 10 K (decision 2026-12-12-01); hR_thermo_held_kij_J_mol is thermo's H_dep with k_ij(T) as a constant, equal to H^R where every temperature-dependent pair is beyond its join (dk_ij/dT = 0). Written by validation/python/reference_kij_dT_enthalpy.py; read by test/eos-kij-dT-enthalpy.test.js.",
  "generated_with": {
   "thermo": "0.6.1",
   "numpy": "2.5.3"
@@ -350,10 +350,10 @@
    "kij_held": [
     [
      0.0,
-     0.40620614334470984
+     0.3971175109785786
     ],
     [
-     0.40620614334470984,
+     0.3971175109785786,
      0.0
     ]
    ],
@@ -377,9 +377,9 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": -38599.489726252774,
-   "hR_thermo_gibbs_helmholtz_J_mol": -38599.48974458207,
-   "hR_thermo_held_kij_J_mol": -38599.489742025435
+   "hR_helmholtz_J_mol": -38599.98809750753,
+   "hR_thermo_gibbs_helmholtz_J_mol": -38599.98811360371,
+   "hR_thermo_held_kij_J_mol": -38599.988113015504
   },
   {
    "model": "SRK",
@@ -433,10 +433,10 @@
    "kij_held": [
     [
      0.0,
-     0.3826392491467576
+     0.36513991892741904
     ],
     [
-     0.3826392491467576,
+     0.36513991892741904,
      0.0
     ]
    ],
@@ -460,9 +460,9 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": -39741.90093964241,
-   "hR_thermo_gibbs_helmholtz_J_mol": -39741.90096180099,
-   "hR_thermo_held_kij_J_mol": -39741.90096067164
+   "hR_helmholtz_J_mol": -39742.77156340179,
+   "hR_thermo_gibbs_helmholtz_J_mol": -39742.771578642816,
+   "hR_thermo_held_kij_J_mol": -39742.77157856666
   },
   {
    "model": "PR",
@@ -516,10 +516,10 @@
    "kij_held": [
     [
      0.0,
-     0.6674794749195861
+     0.6698381685219543
     ],
     [
-     0.6674794749195861,
+     0.6698381685219543,
      0.0
     ]
    ],
@@ -543,9 +543,9 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": -5.93918677562354,
-   "hR_thermo_gibbs_helmholtz_J_mol": -5.939187311352375,
-   "hR_thermo_held_kij_J_mol": -5.939186792624241
+   "hR_helmholtz_J_mol": -5.718617619907562,
+   "hR_thermo_gibbs_helmholtz_J_mol": -5.7186180222053355,
+   "hR_thermo_held_kij_J_mol": -5.718617582671868
   },
   {
    "model": "SRK",
@@ -599,10 +599,10 @@
    "kij_held": [
     [
      0.0,
-     0.8856971485699382
+     0.8902385973348697
     ],
     [
-     0.8856971485699382,
+     0.8902385973348697,
      0.0
     ]
    ],
@@ -626,9 +626,9 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": 49.54380150958761,
-   "hR_thermo_gibbs_helmholtz_J_mol": 49.54380152476858,
-   "hR_thermo_held_kij_J_mol": 49.54380149380995
+   "hR_helmholtz_J_mol": 49.837907604785826,
+   "hR_thermo_gibbs_helmholtz_J_mol": 49.83790782016829,
+   "hR_thermo_held_kij_J_mol": 49.83790762919671
   },
   {
    "model": "PR",
@@ -682,10 +682,10 @@
    "kij_held": [
     [
      0.0,
-     0.3233059706415965
+     0.3134528611354378
     ],
     [
-     0.3233059706415965,
+     0.3134528611354378,
      0.0
     ]
    ],
@@ -709,9 +709,9 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": -32434.274166743005,
-   "hR_thermo_gibbs_helmholtz_J_mol": -32434.274168456104,
-   "hR_thermo_held_kij_J_mol": -32434.274172958052
+   "hR_helmholtz_J_mol": -32434.841428148986,
+   "hR_thermo_gibbs_helmholtz_J_mol": -32434.841432664103,
+   "hR_thermo_held_kij_J_mol": -32434.841431914738
   },
   {
    "model": "SRK",
@@ -765,10 +765,10 @@
    "kij_held": [
     [
      0.0,
-     0.7490363031041921
+     0.7548664043598969
     ],
     [
-     0.7490363031041921,
+     0.7548664043598969,
      0.0
     ]
    ],
@@ -792,9 +792,9 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": 39.61185662622544,
-   "hR_thermo_gibbs_helmholtz_J_mol": 39.61185656900701,
-   "hR_thermo_held_kij_J_mol": 39.61185661734544
+   "hR_helmholtz_J_mol": 39.9763245618951,
+   "hR_thermo_gibbs_helmholtz_J_mol": 39.976324456227694,
+   "hR_thermo_held_kij_J_mol": 39.976324540694804
   },
   {
    "model": "PR",
@@ -848,10 +848,10 @@
    "kij_held": [
     [
      0.0,
-     0.08546455696202532
+     0.08676627143086044
     ],
     [
-     0.08546455696202532,
+     0.08676627143086044,
      0.0
     ]
    ],
@@ -875,9 +875,9 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": -2066.687985451468,
-   "hR_thermo_gibbs_helmholtz_J_mol": -2066.6879857046865,
-   "hR_thermo_held_kij_J_mol": -2066.687985823761
+   "hR_helmholtz_J_mol": -2065.077910126224,
+   "hR_thermo_gibbs_helmholtz_J_mol": -2065.077910391856,
+   "hR_thermo_held_kij_J_mol": -2065.0779107585936
   },
   {
    "model": "SRK",
@@ -931,10 +931,10 @@
    "kij_held": [
     [
      0.0,
-     -0.17336672158154862
+     -0.18084551934068369
     ],
     [
-     -0.17336672158154862,
+     -0.18084551934068369,
      0.0
     ]
    ],
@@ -958,9 +958,9 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": -48163.581746618096,
-   "hR_thermo_gibbs_helmholtz_J_mol": -48163.58174775147,
-   "hR_thermo_held_kij_J_mol": -48163.581750258345
+   "hR_helmholtz_J_mol": -48173.62032315415,
+   "hR_thermo_gibbs_helmholtz_J_mol": -48173.62033191773,
+   "hR_thermo_held_kij_J_mol": -48173.62033471932
   },
   {
    "model": "PR",
@@ -1079,18 +1079,18 @@
     [
      -0.1622,
      0.0,
-     0.08546455696202532,
-     -0.029967035482640236
+     0.08676627143086044,
+     -0.02642682137247058
     ],
     [
      0.0,
-     0.08546455696202532,
+     0.08676627143086044,
      0.0,
      -0.0778
     ],
     [
      0.0,
-     -0.029967035482640236,
+     -0.02642682137247058,
      -0.0778,
      0.0
     ]
@@ -1147,9 +1147,9 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": -242.0670547091868,
-   "hR_thermo_gibbs_helmholtz_J_mol": -242.06705458726196,
-   "hR_thermo_held_kij_J_mol": -242.0670546926076
+   "hR_helmholtz_J_mol": -241.88222123652835,
+   "hR_thermo_gibbs_helmholtz_J_mol": -241.88222128631264,
+   "hR_thermo_held_kij_J_mol": -241.88222132596638
   },
   {
    "model": "PR",
@@ -1227,7 +1227,7 @@
     [
      0.0,
      0.0247,
-     0.40620614334470984
+     0.3971175109785786
     ],
     [
      0.0247,
@@ -1235,7 +1235,7 @@
      0.097
     ],
     [
-     0.40620614334470984,
+     0.3971175109785786,
      0.097,
      0.0
     ]
@@ -1274,9 +1274,175 @@
      -0.0
     ]
    ],
-   "hR_helmholtz_J_mol": -34545.892004560315,
-   "hR_thermo_gibbs_helmholtz_J_mol": -34545.89200285496,
-   "hR_thermo_held_kij_J_mol": -34545.892002390814
+   "hR_helmholtz_J_mol": -34546.60549612311,
+   "hR_thermo_gibbs_helmholtz_J_mol": -34546.605498354795,
+   "hR_thermo_held_kij_J_mol": -34546.60549855984
+  },
+  {
+   "model": "SRK",
+   "components": [
+    "hydrogen",
+    "toluene"
+   ],
+   "T_K": 288.0,
+   "P_kPa": 2000.0,
+   "x": [
+    0.01,
+    0.99
+   ],
+   "phase": "liquid",
+   "kij_a": [
+    [
+     0.0,
+     1.4081
+    ],
+    [
+     1.4081,
+     0.0
+    ]
+   ],
+   "kij_b_K": [
+    [
+     0.0,
+     -300.46
+    ],
+    [
+     -300.46,
+     0.0
+    ]
+   ],
+   "range_K": [
+    [
+     null,
+     [
+      293.0,
+      575.15
+     ]
+    ],
+    [
+     [
+      293.0,
+      575.15
+     ],
+     null
+    ]
+   ],
+   "kij_held": [
+    [
+     0.0,
+     0.36951475148225366
+    ],
+    [
+     0.36951475148225366,
+     0.0
+    ]
+   ],
+   "kij_unbounded": [
+    [
+     0.0,
+     0.36483611111111114
+    ],
+    [
+     0.36483611111111114,
+     0.0
+    ]
+   ],
+   "dkij_dT_held": [
+    [
+     -0.0,
+     0.0017499330219338605
+    ],
+    [
+     0.0017499330219338605,
+     -0.0
+    ]
+   ],
+   "hR_helmholtz_J_mol": -38046.581807956296,
+   "hR_thermo_gibbs_helmholtz_J_mol": -38046.581831367446,
+   "hR_thermo_held_kij_J_mol": -38032.02060286886
+  },
+  {
+   "model": "PR",
+   "components": [
+    "carbon-dioxide",
+    "methanol"
+   ],
+   "T_K": 400.0,
+   "P_kPa": 5000.0,
+   "x": [
+    0.5,
+    0.5
+   ],
+   "phase": "vapour",
+   "kij_a": [
+    [
+     0.0,
+     0.1883
+    ],
+    [
+     0.1883,
+     0.0
+    ]
+   ],
+   "kij_b_K": [
+    [
+     0.0,
+     -40.62
+    ],
+    [
+     -40.62,
+     0.0
+    ]
+   ],
+   "range_K": [
+    [
+     null,
+     [
+      213.15,
+      395.0
+     ]
+    ],
+    [
+     [
+      213.15,
+      395.0
+     ],
+     null
+    ]
+   ],
+   "kij_held": [
+    [
+     0.0,
+     0.08644084281365166
+    ],
+    [
+     0.08644084281365166,
+     0.0
+    ]
+   ],
+   "kij_unbounded": [
+    [
+     0.0,
+     0.08675000000000001
+    ],
+    [
+     0.08675000000000001,
+     0.0
+    ]
+   ],
+   "dkij_dT_held": [
+    [
+     -0.0,
+     0.00013017144688351226
+    ],
+    [
+     0.00013017144688351226,
+     -0.0
+    ]
+   ],
+   "hR_helmholtz_J_mol": -3952.2406163187215,
+   "hR_thermo_gibbs_helmholtz_J_mol": -3952.2406157383484,
+   "hR_thermo_held_kij_J_mol": -3916.885213990178
   }
  ],
  "points": [

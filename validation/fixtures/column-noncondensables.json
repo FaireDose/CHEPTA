@@ -50,7 +50,7 @@
     "solver": "Newton",
     "newton_steps": 7,
     "scaled_residual": 3.3306690738754696e-15,
-    "seconds": 0.5
+    "seconds": 0.9
    },
    "stages": [
     {
@@ -249,7 +249,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 3.5544402058983976e-15,
-    "seconds": 0.7
+    "seconds": 1.0
    },
    "stages": [
     {
@@ -448,7 +448,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 3.851378505535443e-15,
-    "seconds": 0.6
+    "seconds": 1.1
    },
    "stages": [
     {
@@ -647,7 +647,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 7.108880411796795e-15,
-    "seconds": 0.8
+    "seconds": 0.7
    },
    "stages": [
     {
@@ -857,7 +857,7 @@
     "solver": "Newton",
     "newton_steps": 7,
     "scaled_residual": 3.081102804428354e-14,
-    "seconds": 0.5
+    "seconds": 0.9
    },
    "stages": [
     {
@@ -1056,7 +1056,7 @@
     "solver": "Newton",
     "newton_steps": 7,
     "scaled_residual": 2.666338965370691e-15,
-    "seconds": 0.5
+    "seconds": 1.1
    },
    "stages": [
     {
@@ -1255,7 +1255,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 5.6278636593391294e-15,
-    "seconds": 0.6
+    "seconds": 0.8
    },
    "stages": [
     {
@@ -1454,7 +1454,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 8.591536666194449e-15,
-    "seconds": 0.7
+    "seconds": 1.1
    },
    "stages": [
     {
@@ -1653,7 +1653,7 @@
     "solver": "Newton",
     "newton_steps": 8,
     "scaled_residual": 5.035456958356063e-15,
-    "seconds": 0.8
+    "seconds": 1.4
    },
    "stages": [
     {
@@ -1863,7 +1863,7 @@
     "solver": "Newton",
     "newton_steps": 7,
     "scaled_residual": 4.917914091683719e-14,
-    "seconds": 0.9
+    "seconds": 0.7
    },
    "stages": [
     {

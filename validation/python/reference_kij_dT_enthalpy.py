@@ -49,9 +49,10 @@ STATES = [
 ]
 
 # The same across the ends of the data ranges (the maintainer, 2026-12-12; decision 2026-12-12-01): outside its range a
-# k_ij = a + b / T is held at its value at the nearer end, so dk_ij/dT = 0 there and H^R has no dk_ij/dT term of that pair.
-# Each state is outside the range of at least one pair, below or above it; the references hold k_ij the same way
-# (reference_eos.k_of_T), and the Helmholtz derivative takes k_ij(T) at each temperature, so it sees the hold itself.
+# k_ij = a + b / T is held, joined to it smoothly over 10 K (reference_eos.k_parts). Beyond the join dk_ij/dT = 0 and H^R
+# has no dk_ij/dT term of that pair; inside the join (the last two states) it has a reduced one. Each state is outside
+# the range of at least one pair, below or above it; the Helmholtz derivative takes k_ij(T) at each temperature, so it
+# sees the hold and the join itself.
 OUTSIDE = [
     ("PR", ["hydrogen", "toluene"], 250.0, 2000.0, [0.01, 0.99], "liquid"),       # below 293 K
     ("SRK", ["hydrogen", "toluene"], 250.0, 2000.0, [0.01, 0.99], "liquid"),
@@ -65,6 +66,9 @@ OUTSIDE = [
     ("PR", ["hydrogen", "carbon-dioxide", "methanol", "water"], 523.15, 7000.0, [0.7, 0.2, 0.06, 0.04], "vapour"),
     # the non-condensable column's top at 90 K, where the unbounded a + b / T was -0.79 (decision 2026-12-11-03)
     ("PR", ["hydrogen", "methane", "toluene"], 90.0, 250.0, [0.015, 0.2795, 0.7055], "liquid"),
+    # inside the 10 K join: 5 K below hydrogen + toluene's range, 5 K above carbon dioxide + methanol's
+    ("SRK", ["hydrogen", "toluene"], 288.0, 2000.0, [0.01, 0.99], "liquid"),
+    ("PR", ["carbon-dioxide", "methanol"], 400.0, 5000.0, [0.5, 0.5], "vapour"),
 ]
 
 # P-VF flashes at VF 1 (dew) or 0 (bubble) where, on main 7e50f96, the other saturation point's search failed and the flash
@@ -114,9 +118,9 @@ def main():
                      "(hR_helmholtz_J_mol) and the Gibbs-Helmholtz relation on the thermo library's residual Gibbs energy "
                      "with k_ij evaluated at each temperature (hR_thermo_gibbs_helmholtz_J_mol). hR_thermo_constant_kij_J_mol "
                      "is thermo's own H_dep with the constant k_ij(T), which leaves out the dk_ij/dT term. states_outside_range: the "
-                     "same outside a pair's data range, where k_ij is held at its value at the nearer end and dk_ij/dT = 0 "
-                     "(decision 2026-12-12-01); hR_thermo_held_kij_J_mol is thermo's H_dep with the held k_ij, equal to H^R "
-                     "where every temperature-dependent pair is outside its range. Written by "
+                     "same outside a pair's data range, where k_ij is held after a smooth join over 10 K (decision "
+                     "2026-12-12-01); hR_thermo_held_kij_J_mol is thermo's H_dep with k_ij(T) as a constant, equal to H^R "
+                     "where every temperature-dependent pair is beyond its join (dk_ij/dT = 0). Written by "
                      "validation/python/reference_kij_dT_enthalpy.py; read by test/eos-kij-dT-enthalpy.test.js.",
            "generated_with": {"thermo": thermo.__version__, "numpy": np.__version__}, "states": []}
     worst = 0.0

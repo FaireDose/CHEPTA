@@ -30,11 +30,16 @@
  * (R. Privat, J.-N. Jaubert, J. Eng. Energ. Proc. (JEEP) 2011, 00011, doi 10.1051/jeep/201100011, open access;
  * abstract). See docs/decisions/2026-11-06-01-kij-temperature.md. Its derivatives enter da/dT and d2a/dT2:
  *   f_ij = 1 - k_ij(T),  df_ij/dT = b_ij / T^2,  d2f_ij/dT2 = -2 b_ij / T^3.
- * Outside the temperatures of its data [T_min, T_max] (the set's T_range_K, given here as kijRange), a k_ij(T) is held
- * at its value at the nearer end: k_ij(T) = a_ij + b_ij / clamp(T, T_min, T_max), and there df_ij/dT = d2f_ij/dT2 = 0
- * (the maintainer, 2026-12-12; docs/decisions/2026-12-12-01-kij-hold-at-range-end.md). Unbounded, a + b/T reached
- * -0.79 (PR hydrogen + toluene, 90 K) and -1.2 (SRK, 110 K) far below its data and gave spurious phase splits and bubble
- * roots. A set without a range keeps a + b/T at every T. Inside the range (ends included) nothing changes.
+ * Outside the temperatures of its data [T_min, T_max] (the set's T_range_K, given here as kijRange), a k_ij(T) is held,
+ * joined smoothly over KIJ_BRIDGE_K = Delta = 10 K (the maintainer, 2026-12-12; docs/decisions/2026-12-12-01-kij-hold-at-range-end.md).
+ * With t = T - T_max above the range (or t = T_min - T below it) and k_e, k'_e the value and slope of a + b/T at that end:
+ *   above: k = k_e + k'_e (t - t^2 / (2 Delta)) for t < Delta, then k_e + k'_e Delta / 2 (constant);
+ *   below: k = k_e - k'_e (t - t^2 / (2 Delta)) for t < Delta, then k_e - k'_e Delta / 2 (constant).
+ * k_ij and dk_ij/dT are continuous at every joint, so a, da/dT and H^R, S^R are continuous; d2k_ij/dT2 (Cp) steps.
+ * A strict hold (dk/dT jumping to 0 at the end) made H jump by up to about 950 J/mol, which P-H flashes cannot cross.
+ * Unbounded, a + b/T reached -0.79 (PR hydrogen + toluene, 90 K) and -1.2 (SRK, 110 K) far below its data and gave
+ * spurious phase splits and bubble roots. A set without a range keeps a + b/T at every T (with a warning, system.js).
+ * Inside the range (ends included) nothing changes.
  *
  * With A = a P / (R T)^2 and B = b P / (R T), Z solves
  *   Z^3 + ((d1 + d2 - 1) B - 1) Z^2 + (A + d1 d2 B^2 - (d1 + d2) B (B + 1)) Z
@@ -138,6 +143,21 @@ const normPhase = phase => {
   throw fail("BAD_INPUT", `Unknown phase "${phase}": use "liquid" or "vapour".`);
 };
 
+/** The width (K) of the smooth join between k_ij = a + b/T and its held value outside the data range (decision 2026-12-12-01). */
+export const KIJ_BRIDGE_K = 10;
+
+/**
+ * k_ij(T) = a + b / T and its first two temperature derivatives, held outside the data range r = [T_min, T_max] (or
+ * null: no hold) after a C1 join over KIJ_BRIDGE_K (see the header). Returns { k, dk, d2k }.
+ */
+export function kijAt(a, b, r, T) {
+  if (!b || !r || (T >= r[0] && T <= r[1])) return { k: a + b / T, dk: -b / (T * T), d2k: 2 * b / (T * T * T) };
+  const D = KIJ_BRIDGE_K, above = T > r[1], Te = above ? r[1] : r[0], ke = a + b / Te, kp = -b / (Te * Te);
+  const t = Math.min(above ? T - Te : Te - T, D), s = above ? 1 : -1, inBridge = (above ? T - Te : Te - T) < D;
+  // above: dk/dT = k' (1 - t/D), d2k/dT2 = -k'/D; below (t grows as T falls): dk/dT = k' (1 - t/D), d2k/dT2 = +k'/D
+  return { k: ke + s * kp * (t - t * t / (2 * D)), dk: inBridge ? kp * (1 - t / D) : 0, d2k: inBridge ? -s * kp / D : 0 };
+}
+
 /**
  * A cubic equation of state for a set of components.
  *
@@ -146,7 +166,7 @@ const normPhase = phase => {
  * @param {number[][]} [kij]  symmetric binary parameters (default 0); with kijB, the constant part a_ij
  * @param {number[][]} [kijB] symmetric temperature coefficients b_ij (K) of k_ij = a_ij + b_ij / T (default 0)
  * @param {object} [opts]  opts.kijRange: symmetric n x n matrix of [T_min, T_max] (K) or null per pair, the data range
- *   of k_ij(T); outside it k_ij is held at the nearer end and its temperature derivatives are 0 (default: no range).
+ *   of k_ij(T); outside it k_ij is held, joined smoothly over KIJ_BRIDGE_K (kijAt; default: no range).
  *   opts.mixing: a mixing rule in place of van der Waals' (MHV1, mhv1.js): a function of
  *   { n, d1, d2, bi, sqrtA } returning (T, x) -> { a, da, d2a, b, sumA }; k_ij are then not used
  */
@@ -191,11 +211,11 @@ export function cubicEos(model, comps, kij, kijB, opts = {}) {
       b += x[i] * bi[i];
       for (let j = 0; j < n; j++) {
         const bT = KB ? KB[i][j] : 0;
-        // k_ij(T) = a + b / T inside its data range; held at the nearer end outside it, with zero derivatives there
+        // k_ij(T) = a + b / T inside its data range (the arithmetic as before); held outside it, joined smoothly (kijAt)
         const r = bT && KR ? KR[i][j] : null;
-        const held = r && (T < r[0] || T > r[1]);
-        const Tk = held ? (T < r[0] ? r[0] : r[1]) : T;
-        const f = 1 - K[i][j] - bT / Tk, f1 = held ? 0 : bT / (T * T), f2 = held ? 0 : -2 * bT / (T * T * T);
+        let f, f1, f2;
+        if (r && (T < r[0] || T > r[1])) { const q = kijAt(K[i][j], bT, r, T); f = 1 - q.k; f1 = -q.dk; f2 = -q.d2k; }
+        else { f = 1 - K[i][j] - bT / T; f1 = bT / (T * T); f2 = -2 * bT / (T * T * T); }
         const ss = s[i] * s[j], ss1 = s1[i] * s[j] + s[i] * s1[j];
         const aij = f * ss;
         sumA[i] += x[j] * aij;

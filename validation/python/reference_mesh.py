@@ -83,7 +83,7 @@ from scipy.optimize import brentq, root
 
 from reference_model import System, psat_kpa, ALL_BINARIES
 from reference_enthalpy import liquid_h, vapour_h, h_ig
-from reference_eos import Cubic, T_held, R as R_GAS
+from reference_eos import Cubic, one_minus_k, R as R_GAS
 import reference_fug
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -284,7 +284,7 @@ class Eos:
     K_i = phi_i^L(x) / phi_i^V(y), with y = K x found by successive substitution at the stage's x and T; the
     enthalpies the ideal-gas enthalpy (reference_enthalpy.h_ig) plus the residual enthalpy of the phase, the form of
     the engine's equation-of-state systems. k_ij(T) = k + kb / T where the databank's set has a temperature term, held
-    at the nearer end of its data range outside it (reference_eos.k_of_T; decision 2026-12-12-01)
+    outside its data range after a smooth join over 10 K (reference_eos.k_parts; decision 2026-12-12-01)
     (reference_eos.kmatrix; until 2026-11-18 this class left kb out, which changes nothing for the pairs without it:
     every column case before proposal 0026's H3, CO2 with methanol and water)."""
 
@@ -303,7 +303,7 @@ class Eos:
             c, P = self.cub, self.P * 1000
             x = np.asarray(x, float) / np.sum(x)
             ai = c.Oa * R_GAS ** 2 * c.Tc ** 2 / c.Pc * (1 + c.m * (1 - np.sqrt(T / c.Tc))) ** 2
-            aij = (1 - c.k - c.kb / T_held(c.rng, T)[0]) * np.sqrt(np.outer(ai, ai))
+            aij = one_minus_k(c.k, c.kb, c.rng, T)[0] * np.sqrt(np.outer(ai, ai))
             a, b = x @ aij @ x, x @ c.b_i
             Z, _ = c.Z(T, P, x, phase)
             A, B = a * P / (R_GAS * T) ** 2, b * P / (R_GAS * T)
@@ -321,10 +321,10 @@ class Eos:
         ai = ac * (1 + c.m * (1 - sq)) ** 2
         dai = -ac * c.m * (1 + c.m * (1 - sq)) / np.sqrt(T * c.Tc)
         g = np.sqrt(np.outer(ai, ai))
-        # k_ij(T), held outside its data range with dk_ij/dT = 0 there (decision 2026-12-12-01)
-        Th, held = T_held(c.rng, T)
-        aij = (1 - c.k - c.kb / Th) * g
-        daij = (1 - c.k - c.kb / Th) * (np.outer(dai, ai) + np.outer(ai, dai)) / (2 * g) + np.where(held, 0.0, c.kb / T ** 2) * g
+        # k_ij(T), held outside its data range after a smooth join, and its dk_ij/dT (decision 2026-12-12-01)
+        f, dk = one_minus_k(c.k, c.kb, c.rng, T)
+        aij = f * g
+        daij = f * (np.outer(dai, ai) + np.outer(ai, dai)) / (2 * g) - dk * g
         a, da, b = z @ aij @ z, z @ daij @ z, z @ c.b_i
         Z, _ = c.Z(T, P, z, phase)
         B = b * P / (R_GAS * T)

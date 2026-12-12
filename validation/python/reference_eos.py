@@ -66,21 +66,42 @@ def kmatrix(model, ids, with_b=False, with_range=False):
     return (k, kb) if with_b else k
 
 
-def k_of_T(k, kb, rng, T):
-    """k_ij(T) and dk_ij/dT of k_ij = k + kb / T, held outside each pair's data range at its value at the nearer end
-    (dk_ij/dT = 0 there; the maintainer, 2026-12-12, docs/decisions/2026-12-12-01-kij-hold-at-range-end.md). rng: the
-    n x n x 2 ranges of kmatrix(..., with_range=True), nan where a pair has none (no hold)."""
-    Th, held = T_held(rng, T)
-    return k + kb / Th, np.where(held, 0.0, -kb / T ** 2)
+BRIDGE_K = 10.0   # the width of the smooth join outside a k_ij's data range (decision 2026-12-12-01)
 
 
-def T_held(rng, T):
-    """The temperature at which each pair's k_ij(T) is evaluated (T clamped to its data range) and where it is held."""
+def k_parts(k, kb, rng, T):
+    """k_ij(T), dk_ij/dT and where a pair is outside its data range, for k_ij = k + kb / T held outside each pair's range
+    and joined to it smoothly (C1) over BRIDGE_K (the maintainer, 2026-12-12, docs/decisions/2026-12-12-01-kij-hold-at-range-end.md):
+    with t = T - T_max above (T_min - T below), k_e and k'_e the value and slope of k + kb / T at that end,
+      k = k_e +- k'_e (t - t^2 / (2 BRIDGE_K)) for t < BRIDGE_K, then k_e +- k'_e BRIDGE_K / 2 (+ above, - below).
+    Written from the formula, not from src/. rng: the n x n x 2 ranges of kmatrix(..., with_range=True), nan where a pair
+    has none (no hold)."""
     lo, hi = rng[..., 0], rng[..., 1]
     has = ~np.isnan(lo)
     with np.errstate(invalid="ignore"):
         below, above = has & (T < lo), has & (T > hi)
-    return np.where(below, lo, np.where(above, hi, T)), below | above
+    out = below | above
+    Te = np.where(below, lo, np.where(above, hi, T))
+    ke, kp = k + kb / Te, -kb / Te ** 2
+    traw = np.where(above, T - Te, Te - T)
+    t = np.minimum(traw, BRIDGE_K)
+    sgn = np.where(below, -1.0, 1.0)
+    k_out = ke + sgn * kp * (t - t * t / (2 * BRIDGE_K))
+    dk_out = np.where(traw < BRIDGE_K, kp * (1 - t / BRIDGE_K), 0.0)
+    return np.where(out, k_out, k + kb / T), np.where(out, dk_out, -kb / T ** 2), out
+
+
+def k_of_T(k, kb, rng, T):
+    """k_ij(T) and dk_ij/dT (k_parts)."""
+    kT, dk, _ = k_parts(k, kb, rng, T)
+    return kT, dk
+
+
+def one_minus_k(k, kb, rng, T):
+    """1 - k_ij(T): inside the ranges with the arithmetic used before the hold (1 - k - kb / T, so results there are
+    unchanged to the last digit), outside them from k_parts. Also returns dk_ij/dT."""
+    kT, dk, out = k_parts(k, kb, rng, T)
+    return np.where(out, 1 - kT, 1 - k - kb / T), dk
 
 
 class Cubic:
@@ -95,7 +116,7 @@ class Cubic:
         else:
             self.m = 0.480 + 1.574 * self.w - 0.176 * self.w ** 2
         self.b_i = self.Ob * R * self.Tc / self.Pc
-        # k_ij(T) = k + kb / T, held at the nearer end of rng outside it (k_of_T)
+        # k_ij(T) = k + kb / T, held outside rng after a smooth join (k_parts)
         self.k, self.kb, self.rng = kmatrix(model, ids, with_range=True)
 
     def kT(self, T):
@@ -107,7 +128,7 @@ class Cubic:
         n = np.asarray(n, dtype=float)
         x = n / n.sum()
         ai = self.Oa * R ** 2 * self.Tc ** 2 / self.Pc * (1 + self.m * (1 - np.sqrt(T / self.Tc))) ** 2
-        aij = (1 - self.k - self.kb / T_held(self.rng, T)[0]) * np.sqrt(np.outer(ai, ai))
+        aij = one_minus_k(self.k, self.kb, self.rng, T)[0] * np.sqrt(np.outer(ai, ai))
         return x @ aij @ x, x @ self.b_i
 
     def a_res(self, T, V, n):

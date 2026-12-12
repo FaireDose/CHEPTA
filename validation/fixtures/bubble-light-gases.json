@@ -225,13 +225,13 @@
     0.9927429014302825
    ],
    "bubble_T_roots_K": [
-    195.66257344323395,
+    195.64895663698618,
     413.0861702980697
    ],
    "bubble_T_K": 413.0861702980697,
    "min_ln_sum_Kx_150_600K": -1.2576763031864553,
-   "min_bubble_P_kPa": 70.68420343575434,
-   "min_bubble_P_at_K": 321.06146221075454,
+   "min_bubble_P_kPa": 70.6842034357544,
+   "min_bubble_P_at_K": 321.06146221069616,
    "min_at_bound": false,
    "thermo_flash_VF0": {
     "skipped": "a k_ij = a + b / T in this mixture; thermo's flash at P takes a constant k_ij"
@@ -317,9 +317,9 @@
    ],
    "bubble_T_roots_K": [],
    "bubble_T_K": null,
-   "min_ln_sum_Kx_150_600K": 0.002930345857894058,
-   "min_bubble_P_kPa": 250.7388912230026,
-   "min_bubble_P_at_K": 278.72324460871357,
+   "min_ln_sum_Kx_150_600K": 0.002883765408167752,
+   "min_bubble_P_kPa": 250.7270709206962,
+   "min_bubble_P_at_K": 278.70151185146415,
    "min_at_bound": false,
    "thermo_flash_VF0": {
     "skipped": "a k_ij = a + b / T in this mixture; thermo's flash at P takes a constant k_ij"
@@ -432,13 +432,13 @@
     0.9927429014302825
    ],
    "bubble_T_roots_K": [
-    189.021740220484,
+    189.01209924891407,
     412.9624116683297
    ],
    "bubble_T_K": 412.9624116683297,
    "min_ln_sum_Kx_150_600K": -1.2484760567663442,
-   "min_bubble_P_kPa": 71.33970385520924,
-   "min_bubble_P_at_K": 318.95564957198366,
+   "min_bubble_P_kPa": 71.33970385520905,
+   "min_bubble_P_at_K": 318.95564957492996,
    "min_at_bound": false,
    "thermo_flash_VF0": {
     "skipped": "a k_ij = a + b / T in this mixture; thermo's flash at P takes a constant k_ij"
@@ -523,13 +523,13 @@
     0.9888482619710995
    ],
    "bubble_T_roots_K": [
-    225.7501635543465,
+    225.7247133687572,
     317.8219452386958
    ],
    "bubble_T_K": 317.8219452386958,
-   "min_ln_sum_Kx_150_600K": -0.04819144180049737,
-   "min_bubble_P_kPa": 238.14768214951803,
-   "min_bubble_P_at_K": 265.38815216654,
+   "min_ln_sum_Kx_150_600K": -0.04823325983758795,
+   "min_bubble_P_kPa": 238.13770100570164,
+   "min_bubble_P_at_K": 265.3732157271143,
    "min_at_bound": false,
    "thermo_flash_VF0": {
     "skipped": "a k_ij = a + b / T in this mixture; thermo's flash at P takes a constant k_ij"
@@ -556,29 +556,32 @@
  "request_now": [
   {
    "model": "SRK",
-   "bubble_T_roots_K": [],
-   "bubble_T_K": null,
-   "bubble_P_at_278_95_K_kPa": 251.5887318540624
+   "bubble_T_roots_K": [
+    263.9354875219429,
+    283.828627362519
+   ],
+   "bubble_T_K": 283.828627362519,
+   "bubble_P_at_278_95_K_kPa": 249.69415476864782
   },
   {
    "model": "PR",
    "bubble_T_roots_K": [
-    231.4281824406919,
+    227.1554886202906,
     306.9268364190803
    ],
    "bubble_T_K": 306.9268364190803,
-   "bubble_P_at_278_95_K_kPa": 241.5133213789577
+   "bubble_P_at_278_95_K_kPa": 240.22824746848815
   }
  ],
  "request_T_VF": [
   {
    "T_K": 278.95,
-   "bubble_P_kPa": 251.5887318540624,
-   "dew_P_kPa": 1.2591591841890546,
+   "bubble_P_kPa": 249.69415476864782,
+   "dew_P_kPa": 1.2591591841725058,
    "thermo_flash_kPa": {
-    "0": 251.5887318540618,
+    "0": 249.6941547686483,
     "0.5": 1.2644495453020186,
-    "1": 1.2591591841868859
+    "1": 1.2591591841703234
    }
   },
   {

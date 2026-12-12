@@ -274,8 +274,8 @@ function pairSets(key, p, ud) {
       const k = num(given.kij, `${what}.${model}.kij`);
       if (Math.abs(k) >= 1) throw bad(`${what}.${model}: k_ij = ${k} is outside -1 < k_ij < 1.`);
       params = { kij: k };
-      // a temperature-dependent k_ij = kij + kij_b_K / T (kij_b_K in K); with valid.T_K it is held at its value at the
-      // nearer end outside that range (cubic.js, decision 2026-12-12-01), without it a + b / T applies at every T
+      // a temperature-dependent k_ij = kij + kij_b_K / T (kij_b_K in K); with valid.T_K it is held outside that range,
+      // joined smoothly over 10 K (cubic.js, decision 2026-12-12-01); without it a + b / T applies at every T, with a warning
       if (given.kij_b_K != null) params.kij_b_K = num(given.kij_b_K, `${what}.${model}.kij_b_K`);
     } else {
       if (given.b_ij == null || given.b_ji == null) throw bad(`${what}.${model} needs b_ij and b_ji (K); a_ij and a_ji are optional (0).`);
