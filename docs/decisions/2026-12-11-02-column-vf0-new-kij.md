@@ -103,7 +103,7 @@ the default k_ij: 5 converged columns and 2 refusals. Each checks every stage's 
 relative, L within 1e-6 relative, both duties within 1e-5, and the residuals within the engine's tolerances. One more
 test is a **to-do** (below).
 
-## Not fixed here: the 2.7e-6 kW energy mismatch (the other worker's item)
+## The 2.7e-6 kW energy mismatch (the other worker's item; fixed by #308, see below)
 
 Decision 2026-12-09-13 suspected that the mismatch is the enthalpy's dk_ij/dT, "evaluated two ways". **It is not.**
 With a partial condenser the vapour distillate is rebuilt at VF 1 (`column.js`, `saturatedOrByEnthalpy`). With the
@@ -134,16 +134,28 @@ The second is in `src/equilibrium/flash.js` and would change other flows of VF 1
 - The 7 tests with the given k_ij: the converged columns' start, iterations, duties and energy balance are identical
   to every printed digit before and after the change (run on the same tree with and without it).
 - `npm test`, in one run: 2071 tests, 0 failures (12 skipped and 2 to-do: the existing azeotrope to-do and this one).
-  `npm run replay`: 7 of 7 pass.
+  After merging main (#308): 2076 tests, 0 failures (12 skipped, 1 to-do, the azeotrope one).
+  `npm run replay`: 7 of 7 pass (also after the merge).
 
-## For the maintainer to decide
+## The maintainer's decisions (2026-12-12, relayed by the CHEPTA coordinator)
 
-1. **The freezing-point test in a start.** It uses the ideal solubility (γ = 1, ΔC_p = 0) and only components with
-   melting data, as a start value, never as a result. The alternative is to hold a k_ij = a + b/T at its value at the
-   nearer end of its data outside the range (decision 2026-12-09-13's finding). That would remove the spurious roots
-   everywhere, but it changes results outside the data range; this pull request does not do it.
-2. **The energy-balance item:** whether it stays with the other worker's branch, now that its cause is the VF 1
-   rebuild, not the enthalpy.
+1. **The freezing-point guard in starts is kept.** In addition, every temperature-dependent k_ij (a + b/T) will be held
+   at its value at the nearest end of its data range outside that range, with the range warning kept. Another worker
+   does that after this pull request is merged; it is not done here.
+2. **The VF 1 rebuild is solved by #308** ([decision 2026-12-11-03](2026-12-11-03-kij-dT-enthalpy.md): at VF 0 or 1 an
+   equation of state's P-VF flash computes only that saturation point).
+
+## After merging `main` with #308 (2026-12-12)
+
+- One conflict, in the header comment of `test/columns-noncondensables.test.js`; both texts kept. `docs/DECISIONS.md`
+  merged without a conflict; every bullet is there once.
+- The to-do test is now a real test: with the default k_ij, each partial condenser's vapour distillate leaves at stage
+  1's temperature (within 1e-8 K; 2e-12 K on SRK fed at VF 0) and the flowsheet's energy balance closes within
+  1e-8 kW (measured: -4.7e-11, -6.6e-10, 1.0e-11 and -4.8e-11 kW for srk-vf0, pr-h2-vf0, srk-tp300, srk-h2-tp300).
+  The checks in `checkConverged` that were skipped for those cases (the product's temperature, the balance within
+  1e-6 kW) now apply to every case.
+- No fixture regenerated: #308 changed neither `reference_eos.py` nor `reference_mesh.py`, and a rerun of
+  `reference_column_noncondensables.py` gives the same numbers (only its run-time stamps differ, so it was not written).
 
 ## To check (AGENTS.md rule 4)
 

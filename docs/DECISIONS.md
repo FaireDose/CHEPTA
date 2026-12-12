@@ -32,6 +32,13 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   Still to do:
   - after #303 is merged: main into this branch and #303's fixture regenerated with the k_ij's b term;
   - the person checks of the transcribed SDS pages.
+- **The energy balance of a non-condensable column with k_ij = a + b / T** (docs/decisions/2026-12-11-03-kij-dT-enthalpy.md):
+  the 2.7e-6 kW of #306's finding was not the dk_ij/dT term of H^R, which is the same everywhere and agrees with the
+  Helmholtz and Gibbs-Helmholtz references (thermo) to 1e-7. It was the partial condenser's vapour distillate, 4.2e-5 K
+  below its dew point: its bubble-point search stopped on a split liquid at 90 K (k_ij = -0.79 there), so the P-VF flash
+  took its boundary search. At VF 0 or 1 an equation of state's flash now computes only that saturation point. The
+  balance now closes to 7e-10 kW. Ten EOS flashes move by 3e-5 to 2.5e-4 K toward the reference, and six that refused
+  now solve. Nothing to decide for the fix. Still open from #306: whether to limit a + b / T outside its data. Not merged.
 - **The engine commit in the saved result** (docs/decisions/2026-12-11-01-engine-commit-in-result.md): the command line
   now writes `reproduction.engine_commit` and `engine_local_changes` into the result, and `chepta summary` reads them
   back. To decide: whether the library API should ever carry a commit (the proposal: no, it has no git), and whether
@@ -51,9 +58,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   110-124 K, where the k_ij is far below its data (SRK -1.2) and toluene would be solid. A start-only test of the
   liquid's ideal freezing point now sends such starts to #305's non-condensable start (last) and to the refusal. All
   seven requests now solve or refuse on the default sets, checked stage by stage against the extended reference. The
-  2.7e-6 kW energy mismatch is diagnosed, not fixed: the vapour distillate's VF 1 rebuild stops 4e-5 K below the dew
-  point; it is not the enthalpy's dk_ij/dT. To decide: the freezing-point test in a start, or k_ij held at its range's
-  end; who takes the VF 1 rebuild. Not merged.
+  2.7e-6 kW energy mismatch (diagnosed here as the vapour distillate's VF 1 rebuild) is fixed by #308; after merging main
+  the default columns close to 7e-10 kW or less, now tested. Decided (the maintainer, 2026-12-12): (1) the
+  freezing-point guard in starts is kept, and in addition every k_ij = a + b/T will be held at its value at the nearest
+  end of its data range outside that range, with the range warning kept: another worker, after this PR is merged;
+  (2) the VF 1 rebuild is solved by #308. Not merged.
 - **CHEPTA-Lab's T3-3: a pressure drop in the shortcut column** (docs/decisions/2026-12-09-11-shortcut-pressure-drop.md):
   built, in a pull request. New optional input `dP_kPa` or `P_bottom_kPa`; the pressures are used as in DWSIM's shortcut
   column: the distillate and condenser at the top, the bottoms and reboiler at the bottom, q and the volatilities at the

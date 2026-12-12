@@ -1,0 +1,396 @@
+{
+ "_about": "Residual enthalpy of PR and SRK mixtures whose k_ij = a + b / T (src/data/kij.json), from two references independent of src/: the Helmholtz-energy derivative of validation/python/reference_eos.py (hR_helmholtz_J_mol) and the Gibbs-Helmholtz relation on the thermo library's residual Gibbs energy with k_ij evaluated at each temperature (hR_thermo_gibbs_helmholtz_J_mol). hR_thermo_constant_kij_J_mol is thermo's own H_dep with the constant k_ij(T), which leaves out the dk_ij/dT term. Written by validation/python/reference_kij_dT_enthalpy.py; read by test/eos-kij-dT-enthalpy.test.js.",
+ "generated_with": {
+  "thermo": "0.6.1",
+  "numpy": "2.5.3"
+ },
+ "states": [
+  {
+   "model": "PR",
+   "components": [
+    "hydrogen",
+    "toluene"
+   ],
+   "T_K": 400.0,
+   "P_kPa": 2000.0,
+   "x": [
+    0.01,
+    0.99
+   ],
+   "phase": "liquid",
+   "kij_a": [
+    [
+     0.0,
+     0.9388
+    ],
+    [
+     0.9388,
+     0.0
+    ]
+   ],
+   "kij_b_K": [
+    [
+     0.0,
+     -156.05
+    ],
+    [
+     -156.05,
+     0.0
+    ]
+   ],
+   "hR_helmholtz_J_mol": -32412.079016466036,
+   "hR_thermo_gibbs_helmholtz_J_mol": -32412.07902235502,
+   "hR_thermo_constant_kij_J_mol": -32399.785258779615
+  },
+  {
+   "model": "PR",
+   "components": [
+    "hydrogen",
+    "toluene"
+   ],
+   "T_K": 400.0,
+   "P_kPa": 2000.0,
+   "x": [
+    0.9,
+    0.1
+   ],
+   "phase": "vapour",
+   "kij_a": [
+    [
+     0.0,
+     0.9388
+    ],
+    [
+     0.9388,
+     0.0
+    ]
+   ],
+   "kij_b_K": [
+    [
+     0.0,
+     -156.05
+    ],
+    [
+     -156.05,
+     0.0
+    ]
+   ],
+   "hR_helmholtz_J_mol": -70.3914897404085,
+   "hR_thermo_gibbs_helmholtz_J_mol": -70.39148981751892,
+   "hR_thermo_constant_kij_J_mol": -58.47868655796856
+  },
+  {
+   "model": "SRK",
+   "components": [
+    "hydrogen",
+    "toluene"
+   ],
+   "T_K": 450.0,
+   "P_kPa": 5000.0,
+   "x": [
+    0.03,
+    0.97
+   ],
+   "phase": "liquid",
+   "kij_a": [
+    [
+     0.0,
+     1.4081
+    ],
+    [
+     1.4081,
+     0.0
+    ]
+   ],
+   "kij_b_K": [
+    [
+     0.0,
+     -300.46
+    ],
+    [
+     -300.46,
+     0.0
+    ]
+   ],
+   "hR_helmholtz_J_mol": -29363.54299672648,
+   "hR_thermo_gibbs_helmholtz_J_mol": -29363.543003927887,
+   "hR_thermo_constant_kij_J_mol": -29325.62720344125
+  },
+  {
+   "model": "PR",
+   "components": [
+    "carbon-dioxide",
+    "methanol"
+   ],
+   "T_K": 313.15,
+   "P_kPa": 5000.0,
+   "x": [
+    0.2,
+    0.8
+   ],
+   "phase": "liquid",
+   "kij_a": [
+    [
+     0.0,
+     0.1883
+    ],
+    [
+     0.1883,
+     0.0
+    ]
+   ],
+   "kij_b_K": [
+    [
+     0.0,
+     -40.62
+    ],
+    [
+     -40.62,
+     0.0
+    ]
+   ],
+   "hR_helmholtz_J_mol": -33777.117128226615,
+   "hR_thermo_gibbs_helmholtz_J_mol": -33777.117133942775,
+   "hR_thermo_constant_kij_J_mol": -33316.34024593833
+  },
+  {
+   "model": "SRK",
+   "components": [
+    "carbon-dioxide",
+    "water"
+   ],
+   "T_K": 350.0,
+   "P_kPa": 5000.0,
+   "x": [
+    0.95,
+    0.05
+   ],
+   "phase": "vapour",
+   "kij_a": [
+    [
+     0.0,
+     0.2352
+    ],
+    [
+     0.2352,
+     0.0
+    ]
+   ],
+   "kij_b_K": [
+    [
+     0.0,
+     -111.6
+    ],
+    [
+     -111.6,
+     0.0
+    ]
+   ],
+   "hR_helmholtz_J_mol": -1899.1763859467062,
+   "hR_thermo_gibbs_helmholtz_J_mol": -1899.176386675871,
+   "hR_thermo_constant_kij_J_mol": -1866.0530980991548
+  },
+  {
+   "model": "PR",
+   "components": [
+    "hydrogen",
+    "methane",
+    "toluene"
+   ],
+   "T_K": 403.9,
+   "P_kPa": 250.0,
+   "x": [
+    0.015,
+    0.2795,
+    0.7055
+   ],
+   "phase": "vapour",
+   "kij_a": [
+    [
+     0.0,
+     0.0247,
+     0.9388
+    ],
+    [
+     0.0247,
+     0.0,
+     0.097
+    ],
+    [
+     0.9388,
+     0.097,
+     0.0
+    ]
+   ],
+   "kij_b_K": [
+    [
+     0.0,
+     0.0,
+     -156.05
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -156.05,
+     0.0,
+     0.0
+    ]
+   ],
+   "hR_helmholtz_J_mol": -376.4679789462673,
+   "hR_thermo_gibbs_helmholtz_J_mol": -376.46797912540904,
+   "hR_thermo_constant_kij_J_mol": -376.2878947960735
+  },
+  {
+   "model": "PR",
+   "components": [
+    "hydrogen",
+    "methane",
+    "toluene"
+   ],
+   "T_K": 403.9,
+   "P_kPa": 250.0,
+   "x": [
+    0.0004,
+    0.0136,
+    0.986
+   ],
+   "phase": "liquid",
+   "kij_a": [
+    [
+     0.0,
+     0.0247,
+     0.9388
+    ],
+    [
+     0.0247,
+     0.0,
+     0.097
+    ],
+    [
+     0.9388,
+     0.097,
+     0.0
+    ]
+   ],
+   "kij_b_K": [
+    [
+     0.0,
+     0.0,
+     -156.05
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     -156.05,
+     0.0,
+     0.0
+    ]
+   ],
+   "hR_helmholtz_J_mol": -32258.861892740475,
+   "hR_thermo_gibbs_helmholtz_J_mol": -32258.861909558007,
+   "hR_thermo_constant_kij_J_mol": -32258.381957681202
+  }
+ ],
+ "points": [
+  {
+   "model": "PR",
+   "components": [
+    "hydrogen",
+    "methane",
+    "toluene"
+   ],
+   "kind": "dewT",
+   "z": [
+    0.015,
+    0.2795,
+    0.7055
+   ],
+   "P_kPa": 250.0,
+   "T_K": 403.91538326407806
+  },
+  {
+   "model": "PR",
+   "components": [
+    "hydrogen",
+    "methane",
+    "toluene"
+   ],
+   "kind": "dewT",
+   "z": [
+    0.015,
+    0.2795,
+    0.7055
+   ],
+   "P_kPa": 5000.0,
+   "T_K": 556.3790495753356
+  },
+  {
+   "model": "SRK",
+   "components": [
+    "hydrogen",
+    "methane",
+    "toluene"
+   ],
+   "kind": "dewT",
+   "z": [
+    0.015,
+    0.2795,
+    0.7055
+   ],
+   "P_kPa": 5000.0,
+   "T_K": 556.9026720459084
+  },
+  {
+   "model": "PR",
+   "components": [
+    "hydrogen",
+    "benzene"
+   ],
+   "kind": "dewT",
+   "z": [
+    0.5,
+    0.5
+   ],
+   "P_kPa": 1000.0,
+   "T_K": 413.0438760548524
+  },
+  {
+   "model": "PR",
+   "components": [
+    "hydrogen",
+    "toluene"
+   ],
+   "kind": "bubbleT",
+   "z": [
+    0.02,
+    0.98
+   ],
+   "P_kPa": 5000.0,
+   "T_K": 363.70901181308034
+  },
+  {
+   "model": "PR",
+   "components": [
+    "hydrogen",
+    "carbon-dioxide",
+    "methanol",
+    "water"
+   ],
+   "kind": "dewT",
+   "z": [
+    0.6,
+    0.2,
+    0.15,
+    0.05
+   ],
+   "P_kPa": 101.325,
+   "T_K": 313.70401815699296
+  }
+ ]
+}
