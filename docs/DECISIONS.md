@@ -47,8 +47,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   HE5). The warnings stay ("held, joined smoothly over 10 K"); a user's a + b / T without a range is kept, with a warning;
   MHV1's NRTL b/T sets are unchanged. A bubble-point memo in the P-H flash keeps the methanol plant at 186 s (main 218 s);
   its methanol product moves +1.57 kmol/h (+0.035 %), HE4 -212 kW. Lab's T3-1 on SRK solves at 283.83 K (by 0.3 kPa).
-  **Open:** the column `srk-h2-tp300-partial` on the default k_ij no longer converges (a knife-edge feed bubble pressure,
-  about 249.6 kPa at 250 kPa; #305's start accepts trial roots at 23.8 and 176.4 K): a start fix, or a known case.
+  The column `srk-h2-tp300-partial` stopped converging with the join: #305's start accepted unphysical bubble roots of
+  gas-rich trial liquids (liquid hydrogen at 23.8 K, methane at 124 K, 31 % hydrogen in toluene at 176.4 K). On the
+  maintainer's choice (a), that start now rejects a trial stage temperature below the critical temperature of the
+  feed's non-condensable gases (methane's 190.6 K here), beside #309's freezing test; the column converges again to the
+  reference, its test unchanged.
   Proposal candidate for 0.8: a predictive EOS k_ij (PPR78 or PSRK) with the same join, only if its group tables are
   openly published. Not merged.
 - **The engine commit in the saved result** (docs/decisions/2026-12-11-01-engine-commit-in-result.md): the command line

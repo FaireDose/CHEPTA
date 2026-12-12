@@ -1754,6 +1754,13 @@ function bubblePointStartAt(th, inp, fJ, HF, { sweeps = 30, dTstop = 1e-3, R0 = 
   const z = fJ.reduce((a, f) => a.map((v, i) => v + f[i]), new Array(n).fill(0)).map(v => v / F);
   // the feeds' liquid fractions and a latent heat, at the bubble and dew points of the whole feed
   const Tb = th.bubbleT(z);
+  // the start for non-condensable gases: the plausibility bound of its trial stage temperatures (decision 2026-12-12-01,
+  // the maintainer's choice (a)). The feed's non-condensable gases are its components that are supercritical at its
+  // bubble point (Tc < Tb, as in condensableBubbleT); a trial stage liquid whose bubble root lies below the highest of
+  // their critical temperatures has condensed such a gas (a liquid of nearly pure hydrogen at 23.8 K, of methane at
+  // 124 K, a toluene liquid holding 31 % hydrogen at 176.4 K, all found on the gas-rich trial liquids of a sweep), and is
+  // not a liquid of this column: the root is rejected like one below the liquid's freezing point
+  const gasTc = keep && th.Tc ? Math.max(-Infinity, ...z.map((v, i) => (v > 0 && th.Tc[i] != null && th.Tc[i] < Tb ? th.Tc[i] : -Infinity))) : -Infinity;
   const Kb = th.lnK(z, z, Tb).map(Math.exp);
   const yb = z.map((zi, i) => Kb[i] * zi), sb = sum(yb);
   const lambda = Math.max(th.hV(yb.map(a => a / sb), Tb) - th.hL(z, Tb), 1000);
@@ -1853,7 +1860,7 @@ function bubblePointStartAt(th, inp, fJ, HF, { sweeps = 30, dTstop = 1e-3, R0 = 
         let Tn;
         if (keep) {
           try { Tn = th.bubbleT(x[j]); } catch (e) { if (e?.code !== "NO_CONVERGENCE" && e?.code !== "OUT_OF_RANGE") throw e; Tn = null; }
-          if (Tn == null || !onHeating(th, x[j], Tn) || belowFreezing(th, x[j], Tn)) { Tn = T[j]; kept.add(j); }
+          if (Tn == null || Tn < gasTc || !onHeating(th, x[j], Tn) || belowFreezing(th, x[j], Tn)) { Tn = T[j]; kept.add(j); }
         }
         else Tn = th.bubbleT(x[j]);
         dT = Math.max(dT, Math.abs(Tn - T[j])); T[j] = Tn;

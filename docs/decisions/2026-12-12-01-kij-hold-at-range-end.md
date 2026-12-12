@@ -28,6 +28,8 @@ set -1.2 near 110 K. These values made spurious phase splits and bubble roots (#
 2. **The note says the k_ij is "held, joined smoothly over 10 K".**
 3. **A user's own a + b/T without a range keeps a + b/T, with a warning.** It is not refused.
 4. **MHV1's NRTL b/T sets are left as they are.** In NRTL, a + b/T is the model's form, not an extrapolated k_ij.
+5. **Option (a) for the column that stopped converging** (`srk-h2-tp300-partial`): #305's start for non-condensable
+   gases gets a start guard. See "The guard in #305's start" below.
 
 **A proposal candidate for 0.8:** a predictive EOS k_ij (PPR78 or PSRK), for pairs without data and possibly outside
 the data ranges with the same smooth join. It is to be drafted only if its group tables are openly published.
@@ -81,13 +83,36 @@ the data ranges with the same smooth join. It is to be drafted only if its group
     of them, because its warm start is local to one call.
   - The same HE2 call gives the same duty: 6.1 s before, 0.9 s after.
 
+## The guard in #305's start (the maintainer's choice (a))
+
+- **The cause, in plain words.** #305's start sweeps the stages by the bubble-point method and moves each stage to its
+  liquid's bubble temperature. The trial liquids of those sweeps can be gas-rich, and for such a liquid the
+  bubble-point equation has unphysical roots: a column liquid cannot be at those temperatures. The trial liquids
+  accepted in `srk-h2-tp300-partial` were:
+  - 99 % methane at 124 K;
+  - nearly pure hydrogen at 23.8 K;
+  - a toluene liquid holding 31 % hydrogen at 176.4 K.
+
+  #309's freezing test could not reject them. Pure hydrogen at 23.8 K is a liquid at its own boiling point, and 31 %
+  hydrogen lowers toluene's freezing point below 176.4 K. The start then held stages there, and Newton diverged.
+- **The guard** (`bubblePointStartAt` in `src/units/columns/engine.js`, the start for non-condensable gases only).
+  - The feed's non-condensable gases are its components that are supercritical at the feed's bubble point (Tc < Tb, the
+    same notion as `condensableBubbleT`): here hydrogen (33.1 K) and methane (190.6 K).
+  - A trial stage temperature below the highest of their critical temperatures means that such a gas has condensed.
+    The root is rejected, like one below the liquid's freezing point (#309's test, kept as it was).
+  - The stage keeps its previous temperature, and the sweep moves on.
+- **Scope.** The guard acts only in that start, which runs last, after every other start has failed. A column that
+  converged by another start keeps its path and its answer.
+- **The result.** `srk-h2-tp300-partial` on the default k_ij converges again, by #305's start as on `main`. It matches
+  the reference MESH solution stage by stage (404-419 K). Its test is unchanged.
+
 ## Results that moved, and by how much
 
 ### npm test
 
 - `main` 062137c: 2063 pass, 0 fail, 12 skipped, 1 todo.
-- This branch: 2080 tests, 2065 pass, **2 fail**, 12 skipped, 1 todo. Both failures are one column (below), which
-  does not converge. Its tests are not changed.
+- This branch, with the guard, in one run: 2080 tests, 2067 pass, 0 fail, 12 skipped, 1 todo. The column below converges again, and its
+  tests are not changed.
 - HE5 of CHEPTA-Lab M4 passes again, unchanged.
 - Every test change says why in a comment.
 
@@ -134,8 +159,8 @@ The engine and thermo agree to 1e-9, as before.
   reference.
 - **#309's freezing-point guard is kept, and still tested.** The test gives PR's a + b/T as the user's own pair without
   a range (not held). The refusal then names the root at 90.36 K, below the freezing point (165.09 K).
-- **Not converged: SRK with 0.03 kmol/h hydrogen at 300 K, on the default k_ij** (`srk-h2-tp300-partial`). This one is
-  open; see "For the maintainer".
+- **SRK with 0.03 kmol/h hydrogen at 300 K, on the default k_ij** (`srk-h2-tp300-partial`). It stopped converging with
+  the join and converges again with the guard ("The guard in #305's start", above). How it failed:
   - Main solved it by #305's start for non-condensable gases. The strict hold solved it by the continuation weighted by
     the liquid.
   - With the join, every start stalls.
@@ -150,6 +175,7 @@ The engine and thermo agree to 1e-9, as before.
   - The reference's MESH solution is unchanged (all its stages are at 404-419 K), so this is a search failure (kind 3),
     not a property failure.
   - The test is not changed.
+  - With the guard it converges by #305's start, as on `main`, to the reference's answer.
 
 ### #303 bubble point of light gases (`test/bubble-light-gases.test.js`, `validation/fixtures/bubble-light-gases.json`)
 
@@ -192,7 +218,7 @@ The reference was regenerated with the join.
     - duties: HE4 114 289 to 114 077 kW (-212 kW, -0.19 %), HE5 +66 kW, CP3 -1.0 kW, CPREC -1.1 kW;
     - the column: condenser +51 kW (of 146 959), reboiler -11 kW;
     - temperatures: within 0.055 K everywhere.
-  - **Time:** 186 s, against 218 s on `main`, measured alone. HE2 took 43 s (50 s on `main`) thanks to the bubble-point
+  - **Time:** 168 s in the final run (186 s before the guard), against 218 s on `main`, measured alone. HE2 took 43 s (50 s on `main`) thanks to the bubble-point
     memo. Without the memo it took 231 s, and the plant ran out of time at 420 s (iteration 55); given 900 s it converged
     to the same answer in 435 s.
 - **The unit P-H flash** (H2 + CO2 + water at 306.15 K, inside both ranges) is unchanged.
@@ -213,14 +239,9 @@ The reference was regenerated with the join.
 
 ## For the maintainer
 
-1. **`srk-h2-tp300-partial` on the default k_ij no longer converges** (the knife edge above). The options:
-   - (a) a start fix in #305's start for non-condensable gases: apply the freezing-point test also to the gas-rich trial
-     liquids it accepts at 23.8 and 176.4 K, or start from the stage temperatures of the column's ends; this is
-     engine work of its own;
-   - (b) accept it as a known not-converged case with a reason. That would change its test, which needs your word.
-   - Every other column, plant and exchanger passes.
-2. **T3-1 on SRK solves again,** at 283.83 K, by 0.3 kPa (least bubble pressure about 249.6 kPa). It sits on the join,
+1. **T3-1 on SRK solves again,** at 283.83 K, by 0.3 kPa (least bubble pressure about 249.6 kPa). It sits on the join,
    so it depends on Δ = 10 K.
+2. Nothing else is open from this pull request.
 
 ## What a person must check
 
@@ -229,7 +250,8 @@ There are no transcribed numbers. Check:
 - `kijAt` in `src/thermo/eos/cubic.js` (k, dk/dT, d²k/dT² of the join) against the formula above;
 - that `reference_eos.k_parts` does the same independently;
 - that the four ranges in the table are those of `src/data/kij.json`;
-- that `eosBubbleTOnce` (`src/equilibrium/flash.js`) only remembers, and changes no answer.
+- that `eosBubbleTOnce` (`src/equilibrium/flash.js`) only remembers, and changes no answer;
+- the guard in `bubblePointStartAt` (`src/units/columns/engine.js`): the bound `gasTc` and where it is applied.
 
 ## Files
 
@@ -238,6 +260,7 @@ There are no transcribed numbers. Check:
   - `src/thermo/eos/system.js` (the range, the note and the warning);
   - `src/thermo/gamma-phi-vapour.js`;
   - `src/equilibrium/flash.js` (`eosBubbleTOnce`);
+  - `src/units/columns/engine.js` (the start guard);
   - the comment in `src/thermo/user-data.js`.
 - Data: the `_about` of `src/data/kij.json`, and of its generator `validation/python/eos_kij_from_chemsep.py`.
 - References: `validation/python/reference_eos.py`, `reference_mesh.py`, `reference_bubble_light_gases.py`,
