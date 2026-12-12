@@ -11,7 +11,9 @@
  * minimum of 252.40 kPa near 278.95 K. The refusal must say so, not call the state critical.
  *
  * Since 2026-12-11 CHEPTA's SRK hydrogen + toluene k_ij is 1.4081 - 300.46 / T (finding T3-2,
- * docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md), with which the request has a bubble point at 250 kPa, 287.22 K.
+ * docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md), with which the request had a bubble point at 250 kPa, 287.22 K,
+ * until 2026-12-12; since then the k_ij is held below its data after a smooth join over 10 K (decision 2026-12-12-01),
+ * and the request's bubble point on SRK is 283.83 K, inside the join.
  * Lab's cases therefore give the hydrogen + toluene k_ij Lab ran explicitly (SRK ChemSep's 0.39, PR #13's 0.3989; LAB_KIJ,
  * as the user's own pairs), as the reference does (its LAB_0_6_4), so the refusal tests keep testing the refusal Lab met.
  * (With PR's new a + b / T, continued far below its data at 293 K, the H2 0.3 control would find a "bubble point" at 112 K,
@@ -90,7 +92,9 @@ test("T3-1: Lab's six controls and the request, on SRK and Peng-Robinson, as the
     }
   }
   // the knife edge, said plainly: the request has a bubble point on PR (least bubble pressure 239.67 kPa), not on SRK
-  // (252.40 kPa); with benzene added, SRK misses 250 kPa by 0.51 kPa
+  // (252.40 kPa); with benzene added, SRK misses 250 kPa by 0.73 kPa (0.68 kPa before 2026-12-12, when hydrogen +
+  // benzene's k_ij = a + b / T was continued below its data at 303.15 K; since then it is held there after a smooth
+  // join, decision 2026-12-12-01)
   assert.ok(REF.cases.find(c => c.model === "PR" && c.name === "request").bubble_T_K > 300);
 });
 
@@ -154,10 +158,12 @@ test("T3-1, make it boil: Lab's feed at T and VF = 0 gives its bubble pressure, 
       assert.ok(Math.abs(s.P_kPa - row.thermo_flash_kPa[String(VF)]) < 1e-8 * Pref);
     }
   }
-  // with CHEPTA's sets as they are (SRK hydrogen + toluene 1.4081 - 300.46 / T since 2026-12-11), the bubble pressure at
-  // 278.95 K is below 250 kPa (246.12 kPa): the liquid boils at 250 kPa, at 287.22 K
+  // with CHEPTA's sets as they are (SRK hydrogen + toluene 1.4081 - 300.46 / T since 2026-12-11; since 2026-12-12 held
+  // below its data at 293 K after a smooth join over 10 K, decision 2026-12-12-01), the bubble pressure at 278.95 K is
+  // 249.69 kPa, as the reference (which joins and holds k_ij the same way): just below 250 kPa, so the liquid boils at
+  // 250 kPa (at 283.83 K, the next test). With k_ij continued as a + b / T below 293 K it was 246.12 kPa.
   const low = run(withTVF(278.95, 0)).value.streams.s;
-  assert.ok(low.P_kPa < 250 && Math.abs(low.P_kPa - REF.request_T_VF[0].bubble_P_kPa) < 1e-3);
+  assert.ok(low.P_kPa < 250 && Math.abs(low.P_kPa - REF.request_T_VF[0].bubble_P_kPa) < 1e-3, `${low.P_kPa} against ${REF.request_T_VF[0].bubble_P_kPa}`);
   // with the k_ij Lab ran (ChemSep's 0.39), it is the least bubble pressure of the refusal: above 250 kPa
   const r = withTVF(278.95, 0);
   r.input.user_data = LAB_KIJ;
@@ -166,16 +172,21 @@ test("T3-1, make it boil: Lab's feed at T and VF = 0 gives its bubble pressure, 
   assert.ok(lab.P_kPa > 250 && Math.abs(lab.P_kPa - ref.min_bubble_P_kPa) < 1e-3, `${lab.P_kPa} against ${ref.min_bubble_P_kPa}`);
 });
 
-test("T3-1 with T3-2's k_ij: the request on CHEPTA's sets as they are has a bubble point at 250 kPa, as the reference", () => {
-  // SRK hydrogen + toluene 1.4081 - 300.46 / T and PR 0.9388 - 156.05 / T since 2026-12-11 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)
+test("T3-1 with T3-2's k_ij held outside its data after a smooth join: the request on CHEPTA's sets as they are, as the reference", () => {
+  // SRK hydrogen + toluene 1.4081 - 300.46 / T and PR 0.9388 - 156.05 / T since 2026-12-11 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md);
+  // since 2026-12-12 held below 293 K after a smooth join over 10 K (docs/decisions/2026-12-12-01-kij-hold-at-range-end.md).
+  // From 2026-12-11 to 2026-12-12 (k_ij continued below 293 K) SRK had one bubble point at 250 kPa, 287.22 K. Now the
+  // reference finds two roots on each model, and the bubble point a liquid reaches on heating is the upper one: SRK
+  // 283.83 K (inside the join, a knife edge: the least bubble pressure is just below 250 kPa), PR 306.93 K (unchanged).
   assert.equal(REF.request_now.length, 2);
   for (const ref of REF.request_now) {
-    assert.equal(ref.bubble_T_roots_K.length, 1, ref.model);
+    assert.equal(ref.bubble_T_roots_K.length, 2, ref.model);
+    assert.equal(ref.bubble_T_K, ref.bubble_T_roots_K[1], ref.model);
     const sys = system({ components: ["hydrogen", "methane", "toluene"], model: ref.model });
     const z = REF.cases.find(c => c.model === ref.model && c.name === "request").z;
     assert.ok(Math.abs(sys.bubbleT(z, P).T - ref.bubble_T_K) < 1e-5, `${ref.model}: ${sys.bubbleT(z, P).T} against ${ref.bubble_T_K}`);
   }
-  // Lab's request as written (no sets given) now solves: SRK, 287.22 K
+  // Lab's request as written (no sets given, SRK) solves, at the reference's upper root
   const r = run(load("t3-1-h2-ch4-toluene-250kPa"));
   assert.equal(r.outcome, "ok", r.error?.message);
   assert.ok(Math.abs(r.value.streams.s.T_K - REF.request_now.find(q => q.model === "SRK").bubble_T_K) < 1e-5, `${r.value.streams.s.T_K}`);

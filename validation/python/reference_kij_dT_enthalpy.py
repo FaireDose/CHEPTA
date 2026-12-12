@@ -30,7 +30,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from reference_eos import COMPS, R, Cubic, kmatrix  # noqa: E402
+from reference_eos import COMPS, R, Cubic, k_of_T, kmatrix  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "validation", "data", "eos", "kij_dT_enthalpy.json")
@@ -46,6 +46,29 @@ STATES = [
     # the non-condensable column's top (test/columns-noncondensables.test.js): hydrogen + methane + toluene
     ("PR", ["hydrogen", "methane", "toluene"], 403.9, 250.0, [0.015, 0.2795, 0.7055], "vapour"),
     ("PR", ["hydrogen", "methane", "toluene"], 403.9, 250.0, [0.0004, 0.0136, 0.986], "liquid"),
+]
+
+# The same across the ends of the data ranges (the maintainer, 2026-12-12; decision 2026-12-12-01): outside its range a
+# k_ij = a + b / T is held, joined to it smoothly over 10 K (reference_eos.k_parts). Beyond the join dk_ij/dT = 0 and H^R
+# has no dk_ij/dT term of that pair; inside the join (the last two states) it has a reduced one. Each state is outside
+# the range of at least one pair, below or above it; the Helmholtz derivative takes k_ij(T) at each temperature, so it
+# sees the hold and the join itself.
+OUTSIDE = [
+    ("PR", ["hydrogen", "toluene"], 250.0, 2000.0, [0.01, 0.99], "liquid"),       # below 293 K
+    ("SRK", ["hydrogen", "toluene"], 250.0, 2000.0, [0.01, 0.99], "liquid"),
+    ("PR", ["hydrogen", "toluene"], 650.0, 5000.0, [0.9, 0.1], "vapour"),          # above 575.15 K
+    ("SRK", ["hydrogen", "toluene"], 650.0, 5000.0, [0.9, 0.1], "vapour"),
+    ("PR", ["hydrogen", "benzene"], 290.0, 2000.0, [0.01, 0.99], "liquid"),        # below 303.15 K
+    ("SRK", ["hydrogen", "benzene"], 600.0, 5000.0, [0.9, 0.1], "vapour"),         # above 533.15 K
+    ("PR", ["carbon-dioxide", "methanol"], 500.0, 5000.0, [0.5, 0.5], "vapour"),   # above 395 K
+    ("SRK", ["carbon-dioxide", "water"], 260.0, 5000.0, [0.02, 0.98], "liquid"),   # below 273.15 K
+    # the methanol loop's reactor: CO2 + methanol above 395 K and CO2 + water above 393.15 K, the other pairs constant
+    ("PR", ["hydrogen", "carbon-dioxide", "methanol", "water"], 523.15, 7000.0, [0.7, 0.2, 0.06, 0.04], "vapour"),
+    # the non-condensable column's top at 90 K, where the unbounded a + b / T was -0.79 (decision 2026-12-11-03)
+    ("PR", ["hydrogen", "methane", "toluene"], 90.0, 250.0, [0.015, 0.2795, 0.7055], "liquid"),
+    # inside the 10 K join: 5 K below hydrogen + toluene's range, 5 K above carbon dioxide + methanol's
+    ("SRK", ["hydrogen", "toluene"], 288.0, 2000.0, [0.01, 0.99], "liquid"),
+    ("PR", ["carbon-dioxide", "methanol"], 400.0, 5000.0, [0.5, 0.5], "vapour"),
 ]
 
 # P-VF flashes at VF 1 (dew) or 0 (bubble) where, on main 7e50f96, the other saturation point's search failed and the flash
@@ -69,8 +92,8 @@ def thermo_eos(model, ids, T, P, x, k):
 
 def thermo_dep(model, ids, T, P, x, phase):
     """thermo's (H_dep, S_dep) of the phase at T, P (Pa), with k_ij evaluated at T."""
-    k0, kb = kmatrix(model, ids, with_b=True)
-    e = thermo_eos(model, ids, T, P, x, (k0 + kb / T).tolist())
+    k0, kb, rng = kmatrix(model, ids, with_range=True)
+    e = thermo_eos(model, ids, T, P, x, k_of_T(k0, kb, rng, T)[0].tolist())
     liq = hasattr(e, "V_l") and (phase == "liquid" or not hasattr(e, "V_g"))
     return (e.H_dep_l, e.S_dep_l) if liq else (e.H_dep_g, e.S_dep_g)
 
@@ -94,7 +117,10 @@ def main():
                      "references independent of src/: the Helmholtz-energy derivative of validation/python/reference_eos.py "
                      "(hR_helmholtz_J_mol) and the Gibbs-Helmholtz relation on the thermo library's residual Gibbs energy "
                      "with k_ij evaluated at each temperature (hR_thermo_gibbs_helmholtz_J_mol). hR_thermo_constant_kij_J_mol "
-                     "is thermo's own H_dep with the constant k_ij(T), which leaves out the dk_ij/dT term. Written by "
+                     "is thermo's own H_dep with the constant k_ij(T), which leaves out the dk_ij/dT term. states_outside_range: the "
+                     "same outside a pair's data range, where k_ij is held after a smooth join over 10 K (decision "
+                     "2026-12-12-01); hR_thermo_held_kij_J_mol is thermo's H_dep with k_ij(T) as a constant, equal to H^R "
+                     "where every temperature-dependent pair is beyond its join (dk_ij/dT = 0). Written by "
                      "validation/python/reference_kij_dT_enthalpy.py; read by test/eos-kij-dT-enthalpy.test.js.",
            "generated_with": {"thermo": thermo.__version__, "numpy": np.__version__}, "states": []}
     worst = 0.0
@@ -113,6 +139,24 @@ def main():
                               "kij_a": k0.tolist(), "kij_b_K": kb.tolist(),
                               "hR_helmholtz_J_mol": h_helm, "hR_thermo_gibbs_helmholtz_J_mol": h_gh,
                               "hR_thermo_constant_kij_J_mol": h_const})
+    out["states_outside_range"] = []
+    for model, ids, T, P, x, phase in OUTSIDE:
+        Pa = P * 1000
+        e = Cubic(model, ids)
+        k_held, dk = e.kT(T)
+        k0, kb = kmatrix(model, ids, with_b=True)
+        h_helm = e.h_res(T, Pa, x, phase)
+        h_gh = thermo_gibbs_helmholtz(model, ids, T, Pa, x, phase)
+        h_const = thermo_dep(model, ids, T, Pa, x, phase)[0]
+        d = abs(h_helm - h_gh) / max(abs(h_gh), 1.0)
+        worst = max(worst, d)
+        print(f"{model:3s} {'+'.join(ids):40s} {T:7.2f} K {P:7.1f} kPa {phase:7s} outside: H_R helmholtz {h_helm:12.4f}  "
+              f"thermo G-H {h_gh:12.4f}  (rel {d:.1e})  thermo held k_ij {h_const:12.4f} (dk/dT term {h_helm - h_const:+.4f})")
+        out["states_outside_range"].append({
+            "model": model, "components": ids, "T_K": T, "P_kPa": P, "x": x, "phase": phase,
+            "kij_a": k0.tolist(), "kij_b_K": kb.tolist(), "range_K": [[None if np.isnan(v[0]) else list(v) for v in row] for row in e.rng],
+            "kij_held": k_held.tolist(), "kij_unbounded": (k0 + kb / T).tolist(), "dkij_dT_held": dk.tolist(),
+            "hR_helmholtz_J_mol": h_helm, "hR_thermo_gibbs_helmholtz_J_mol": h_gh, "hR_thermo_held_kij_J_mol": h_const})
     out["points"] = []
     for model, ids, kind, z, P, (lo, hi) in POINTS:
         T, w = Cubic(model, ids).point(kind, z, P * 1000, lo, hi)

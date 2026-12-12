@@ -10,7 +10,7 @@
 import { methodAdvice, mhv1Advice, gasPolarPairs, RULE_GASES, isPolar } from "../method-advice.js";
 import { componentRecord } from "../components.js";
 import { userDataUsed } from "../user-data.js";
-import { cubicEos, CUBICS } from "./cubic.js";
+import { cubicEos, CUBICS, KIJ_BRIDGE_K } from "./cubic.js";
 import { RANGE_MARGIN_K, selection, choosePair, describePair, pairWarnings } from "../library.js";
 import { fail } from "../../util/errors.js";
 import { withRangePolicy, collectExtrapolations, noteExtrapolation, extrapolationMessage } from "../../util/ranges.js";
@@ -39,6 +39,7 @@ export function kijMatrix(ids, model, kij, sel = selection({}), userData = null)
   const n = ids.length;
   const K = Array.from({ length: n }, () => new Array(n).fill(0));
   const KB = Array.from({ length: n }, () => new Array(n).fill(0));
+  const KR = Array.from({ length: n }, () => new Array(n).fill(null));
   const pairs = [], missing = [];
   if (kij !== undefined) {
     const u = kij;
@@ -61,13 +62,17 @@ export function kijMatrix(ids, model, kij, sel = selection({}), userData = null)
       const k = choice.chosen.params.kij, b = choice.chosen.params.kij_b_K ?? 0;
       K[i][j] = K[j][i] = k;
       KB[i][j] = KB[j][i] = b;
+      // the data range of a k_ij(T): outside it cubic.js holds k_ij at the nearer end (decision 2026-12-12-01)
+      const range = b ? (choice.chosen.valid?.T_K ?? choice.chosen.T_range_K ?? null) : null;
+      if (range) KR[i][j] = KR[j][i] = range.slice();
       pairs.push({ kij: k, ...(b ? { kij_b_K: b } : {}), ...describePair(choice, pair) });
     } else {
       missing.push(pair);
       pairs.push({ pair, kij: 0, tier: "none", source: `no ${model} k_ij in the databank; k_ij = 0 used` });
     }
   }
-  return { K, KB: KB.some(r => r.some(v => v)) ? KB : null, pairs, missing };
+  const anyB = KB.some(r => r.some(v => v));
+  return { K, KB: anyB ? KB : null, KR: anyB && KR.some(r => r.some(v => v)) ? KR : null, pairs, missing };
 }
 
 /** A pair's k_ij as text: "0.05", or "0.1883 - 40.62 K / T" for a temperature-dependent set. */
@@ -183,9 +188,9 @@ export function createEosSystem(ids, cfg, sel = selection(cfg)) {
   requireCritical(comps, `the ${model === "SRK" ? "SRK" : "Peng-Robinson"} equation of state`);
   const n = ids.length;
   const mhv1 = cfg.mixing != null ? gEMatrices(ids, comps, model, cfg.mixing, sel, cfg.userData) : null;
-  const { K, KB, pairs, missing } = mhv1 ? { K: null, KB: null, pairs: mhv1.pairs, missing: mhv1.missing } : kijMatrix(ids, model, cfg.kij, sel, cfg.userData);
+  const { K, KB, KR, pairs, missing } = mhv1 ? { K: null, KB: null, KR: null, pairs: mhv1.pairs, missing: mhv1.missing } : kijMatrix(ids, model, cfg.kij, sel, cfg.userData);
   const eos = cubicEos(model, comps.map(c => ({ name: c.name, Tc_K: c.Tc_K, Pc_Pa: c.Pc_Pa, omega: c.omega })), K, KB,
-    mhv1 ? { mixing: ctx => mhv1Mix(ctx, nrtl(mhv1.params)) } : {});
+    mhv1 ? { mixing: ctx => mhv1Mix(ctx, nrtl(mhv1.params)) } : { kijRange: KR });
   const MW = comps.map(c => c.MW);
   const gasPolar = gasPolarPairs(ids, comps.map(c => c.name), comps.map(c => c.formula));
   let avail = null;
@@ -233,6 +238,8 @@ export function createEosSystem(ids, cfg, sel = selection(cfg)) {
         if (p.quality_warning) w.push(`Fit quality of the MHV1 set for ${p.pair.join(" + ")}: ${p.quality_warning}`);
         w.push(...pairWarnings([p], T, P, q => `k_ij of ${q.pair.join(" + ")} (${kijText(q)}) comes`));
       } else w.push(...pairWarnings([p], T, P, q => `k_ij of ${q.pair.join(" + ")} (${kijText(q)}) comes`));
+      // a k_ij = a + b / T without a data range is not held: it applies unbounded (decision 2026-12-12-01, answer 3)
+      if (!mhv1 && p.kij_b_K && !(p.valid?.T_K ?? p.T_range_K)) w.push(`k_ij of ${p.pair.join(" + ")} (${kijText(p)}) has no data range: a + b / T is used as it is at every temperature, not held at the ends of its data. Give its range (valid.T_K) to have it held outside it.`);
     }
     // above about 10 bar, a light gas with a polar liquid: the gE rule, where the engine would run it (method-advice.js)
     w.push(...mhv1Advice({ model, eos: true, mixing: mhv1 ? "MHV1" : null, gasPolar, avail: availability }, P));
@@ -265,7 +272,10 @@ export function createEosSystem(ids, cfg, sel = selection(cfg)) {
       if (!r || !(T < r[0] - 1e-9 || T > r[1] + 1e-9)) continue;
       const side = T < r[0] ? "below" : "above", distance = side === "below" ? r[0] - T : T - r[1];
       const n = { component: p.pair.join(" + "), property: `${mhv1 ? `${model} + gE (MHV1) NRTL` : `${model} k_ij`} set${p.default === false ? ` "${p.set}"` : ""}`, kind: "pairSet",
-        range: r.slice(), at: T, side, distance, how: `the set's temperature dependence is used as it is (fitted to data at ${r[0]}-${r[1]} K)` };
+        range: r.slice(), at: T, side, distance,
+        // a k_ij = a + b / T is held at its value at the nearer end outside its data (cubic.js; decision 2026-12-12-01)
+        how: !mhv1 && p.kij_b_K ? `its k_ij = ${kijText(p)} is held, joined smoothly over ${KIJ_BRIDGE_K} K beyond ${side === "below" ? r[0] : r[1]} K, the nearer end of its data (${r[0]}-${r[1]} K)`
+          : `the set's temperature dependence is used as it is (fitted to data at ${r[0]}-${r[1]} K)` };
       notes.push({ ...n, message: extrapolationMessage({ ...n, lo: r[0], hi: r[1], value: T }) });
     }
     if (igMemo.size > 256) igMemo.clear();

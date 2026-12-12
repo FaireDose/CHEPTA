@@ -23,7 +23,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   Written:
   - hydrogen + benzene, PR 0.9207 - 181.1/T and SRK 1.3707 - 331.44/T (3.1 and 3.9 %; were k_ij = 0);
   - hydrogen + toluene, PR 0.9388 - 156.05/T (5.4 %) and SRK 1.4081 - 300.46/T (6.4 %), both with a fit-quality known
-    issue. On SRK, Lab's 250 kPa liquid now has a bubble point, at 287.22 K;
+    issue. On SRK, Lab's 250 kPa liquid had a bubble point, at 287.22 K, until the k_ij hold of 2026-12-12 (below);
   - methane + benzene, PR 0.0993 and SRK 0.0906;
   - hydrogen + methane, PR 0.0247 and SRK -0.0346, valid at 100-121 K only.
 
@@ -38,7 +38,21 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   below its dew point: its bubble-point search stopped on a split liquid at 90 K (k_ij = -0.79 there), so the P-VF flash
   took its boundary search. At VF 0 or 1 an equation of state's flash now computes only that saturation point. The
   balance now closes to 7e-10 kW. Ten EOS flashes move by 3e-5 to 2.5e-4 K toward the reference, and six that refused
-  now solve. Nothing to decide for the fix. Still open from #306: whether to limit a + b / T outside its data. Not merged.
+  now solve. Nothing to decide for the fix. Still open from #306: whether to limit a + b / T outside its data (decided
+  2026-12-12: held at the range end, the next item). Not merged.
+- **A temperature-dependent k_ij held at the end of its data range** (docs/decisions/2026-12-12-01-kij-hold-at-range-end.md;
+  the maintainer, 2026-12-12): outside `T_range_K` a k_ij = a + b / T takes its value at the nearer end, with
+  dk_ij/dT = 0 (`cubic.js`); the warnings stay. The 8 sets of kij.json all have a range; the user's own pairs and page sets
+  without one keep a + b / T. Results: the methanol plant's reactor loop (CO2 + methanol and CO2 + water above 395 and
+  393.15 K) moves its methanol product by +1.56 kmol/h (+0.035 %) and HE4 by -223 kW (-0.20 %); the #305/#309 columns
+  are unchanged and their spurious 90-124 K bubble roots are gone (a held positive k_ij leaves a crossing at 111-116 K
+  for near-pure toluene, below its melting point; #309's guard stays and is tested); **Lab's T3-1 request on SRK is
+  refused again** (least bubble pressure 251.6 kPa; its 287.22 K bubble point of 2026-12-11 used the k_ij continued
+  below 293 K). **Blocking:** with dk_ij/dT = 0 outside, H and S jump at each range end (up to about 950 J/mol in a
+  CO2 + methanol liquid at 213.15 K, 160-260 J/mol in liquids at 393-395 K), and a P-H flash inside a gap refuses
+  (CHEPTA-Lab M4's HE5 test fails); options: accept jumps in the P-H flash, a C1 bridge over 10 K (recommended), or an
+  inconsistent H. To decide also: T3-1's outcome; the range note's "held" wording; whether a user's a + b / T without a range
+  should warn or be refused; MHV1's NRTL b/T sets (not held). Not merged.
 - **The engine commit in the saved result** (docs/decisions/2026-12-11-01-engine-commit-in-result.md): the command line
   now writes `reproduction.engine_commit` and `engine_local_changes` into the result, and `chepta summary` reads them
   back. To decide: whether the library API should ever carry a commit (the proposal: no, it has no git), and whether
