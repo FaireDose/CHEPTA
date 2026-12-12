@@ -19,8 +19,9 @@ import { run } from "../src/api/dispatcher.js";
 const DIR = new URL("../validation/data/columns/noncondensables/", import.meta.url);
 // The hydrogen + toluene k_ij these columns were made with (as Lab ran its liquid on 0.6.4): SRK ChemSep's 0.39, PR #13's 0.3989,
 // given as the user's own pair, as the reference does (its LAB_0_6_4). Since 2026-12-11 CHEPTA's are k_ij = a + b / T (finding
-// T3-2, docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md); with them the SRK column fed at VF 0 does not converge, and the
-// converged ones close the energy balance to about 3e-6 kW only: both reported to the maintainer in that decision file.
+// T3-2, docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md); with them the SRK column fed at VF 0 does not converge (reported
+// to the maintainer in that decision file). The converged ones closed the energy balance to about 3e-6 kW only, until the P-VF
+// flash took the dew point directly (docs/decisions/2026-12-11-03-kij-dT-enthalpy.md; test/eos-kij-dT-enthalpy.test.js).
 const LAB_KIJ = { pairs: { "hydrogen+toluene": { SRK: { kij: 0.39 }, PR: { kij: 0.3989 },
   source: { name: "CHEPTA's k_ij before 2026-12-11, as Lab ran them on 0.6.4 (docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)" } } } };
 const request = f => { const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")); r.input.user_data = LAB_KIJ; return r; };
