@@ -273,7 +273,7 @@ export function createEosSystem(ids, cfg, sel = selection(cfg)) {
       const side = T < r[0] ? "below" : "above", distance = side === "below" ? r[0] - T : T - r[1];
       const n = { component: p.pair.join(" + "), property: `${mhv1 ? `${model} + gE (MHV1) NRTL` : `${model} k_ij`} set${p.default === false ? ` "${p.set}"` : ""}`, kind: "pairSet",
         range: r.slice(), at: T, side, distance,
-        // a k_ij = a + b / T is held at its value at the nearer end outside its data (cubic.js; decision 2026-12-12-01)
+        // a k_ij = a + b / T is held outside its data, joined smoothly over 10 K (cubic.js; decision 2026-12-12-01)
         how: !mhv1 && p.kij_b_K ? `its k_ij = ${kijText(p)} is held, joined smoothly over ${KIJ_BRIDGE_K} K beyond ${side === "below" ? r[0] : r[1]} K, the nearer end of its data (${r[0]}-${r[1]} K)`
           : `the set's temperature dependence is used as it is (fitted to data at ${r[0]}-${r[1]} K)` };
       notes.push({ ...n, message: extrapolationMessage({ ...n, lo: r[0], hi: r[1], value: T }) });

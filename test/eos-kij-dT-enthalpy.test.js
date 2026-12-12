@@ -147,7 +147,7 @@ test("a converged non-condensable column with the default k_ij (a + b / T) close
 test("P-VF and T-VF at VF = 1 on an equation of state: the dew point, also where the bubble-point search fails", () => {
   // the column's vapour distillate of the test above: its PR bubble-point search at 250 kPa fails. Until 2026-12-12 it ended
   // on a liquid that splits at 90 K (PHASE_SPLIT), where the k_ij of hydrogen + toluene, a + b / T continued far below its
-  // data at 293-575.15 K, was -0.79; held at its value at 293 K (decision 2026-12-12-01) it finds no two-phase solution at
+  // data at 293-575.15 K, was -0.79; held below 293 K after a smooth join (decision 2026-12-12-01) it finds no two-phase solution at
   // all, as the reference's scan (validation/fixtures/column-noncondensables.json, pr-h2-vf0-default: no root 30-1000 K)
   const sys = system({ components: ["hydrogen", "methane", "toluene"], model: "PR" });
   const y = [0.015, 0.2795, 0.7055];

@@ -1,29 +1,55 @@
-# A temperature-dependent k_ij is held at the end of its data range outside it
+# A temperature-dependent k_ij is held outside its data range, joined to it smoothly
 
-**2026-12-12 · a CHEPTA worker, on the maintainer's decision of 2026-12-12.** An engine change (the simulator skill,
-[building-a-process-simulator](../../ai/skills/building-a-process-simulator/SKILL.md)). No parameter changes; the
-`_about` of `src/data/kij.json` now states the rule.
+**2026-12-12 · a CHEPTA worker, on the maintainer's decision and answers of 2026-12-12.** An engine change (the
+simulator skill, [building-a-process-simulator](../../ai/skills/building-a-process-simulator/SKILL.md)). No parameter
+changes; the `_about` of `src/data/kij.json` states the rule.
 
 ## The decision (the maintainer, 2026-12-12)
 
-Every temperature-dependent cubic-EOS k_ij, k_ij(T) = a + b/T (`kij` and `kij_b_K` in `src/data/kij.json`), is
-evaluated outside its data range (`T_range_K`) at its value at the nearer end of that range. The range warning stays.
+Every temperature-dependent cubic-EOS k_ij, k_ij(T) = a + b/T (`kij` and `kij_b_K` in `src/data/kij.json`), is held
+outside its data range (`T_range_K`) instead of being continued as a + b/T. The range warning stays.
 
-Why: outside its data, a + b/T drifted to absurd values. The PR hydrogen + toluene set gave -0.79 at 90 K and the
-SRK set -1.2 near 110 K. These values made spurious phase splits and bubble roots (#308, #309; decisions
+Why: outside its data, a + b/T drifted to absurd values. The PR hydrogen + toluene set gave -0.79 at 90 K and the SRK
+set -1.2 near 110 K. These values made spurious phase splits and bubble roots (#308, #309; decisions
 [2026-12-09-13](2026-12-09-13-hydrogen-aromatics-kij.md), [2026-12-11-02](2026-12-11-02-column-vf0-new-kij.md),
 [2026-12-11-03](2026-12-11-03-kij-dT-enthalpy.md)).
 
+## The maintainer's answers (2026-12-12, "I accept all your recommendations")
+
+0. **A C1 join (option 2).** A strict hold, with dk_ij/dT jumping to 0 at the end, made H and S jump: up to about
+   950 J/mol in a CO2 + methanol liquid at 213.15 K, 160-260 J/mol in liquids at 393-395 K, and 4-60 J/mol for the
+   hydrogen pairs. A P-H flash cannot cross such a gap: CHEPTA-Lab M4's HE5 test failed on it.
+
+   Instead, over Δ = 10 K outside each end, k_ij follows k_e ± k'_e (t − t²/(2Δ)), then stays constant at
+   k_e ± k'_e Δ/2. Here t is the distance beyond the end, k_e and k'_e are the value and slope of a + b/T at that end,
+   and the sign is + above the range and − below it.
+1. **Lab's T3-1 request refused again on SRK was accepted** for the strict hold. With the join it is no longer refused;
+   see below.
+2. **The note says the k_ij is "held, joined smoothly over 10 K".**
+3. **A user's own a + b/T without a range keeps a + b/T, with a warning.** It is not refused.
+4. **MHV1's NRTL b/T sets are left as they are.** In NRTL, a + b/T is the model's form, not an extrapolated k_ij.
+
+**A proposal candidate for 0.8:** a predictive EOS k_ij (PPR78 or PSRK), for pairs without data and possibly outside
+the data ranges with the same smooth join. It is to be drafted only if its group tables are openly published.
+
 ## What was done
 
-- **One place.** k_ij(T) is evaluated only in `vdwMix` of `src/thermo/eos/cubic.js`. It now takes the clamped
-  temperature, T_h = min(max(T, T_min), T_max), so k_ij = a + b / T_h. Outside [T_min, T_max] it sets
-  df_ij/dT = d²f_ij/dT² = 0. Inside the range, ends included, nothing changes, to the last bit. a, da/dT and d²a/dT² come
-  from that one function, so ln φ, H^R, S^R and Cp^R all use the same held value. The flashes, the column MESH
-  equations, the enthalpy and the gamma-phi vapour (`gamma-phi-vapour.js`) all call `cubicEos`.
+- **One place.** k_ij(T) is evaluated in `vdwMix` of `src/thermo/eos/cubic.js`.
+  - Inside the range, ends included, the arithmetic is unchanged (1 − a − b/T), so results there are unchanged to the
+    last bit.
+  - Outside, `kijAt` gives k, dk/dT and d²k/dT² of the join.
+  - a, da/dT and d²a/dT² come from there, so ln φ, H^R, S^R and Cp^R all use it. That covers the flashes, the column
+    MESH equations, the enthalpy and the gamma-phi vapour (`gamma-phi-vapour.js`).
+  - k_ij and dk_ij/dT are continuous at every joint, so H and S are continuous. d²k_ij/dT² steps there (Cp^R has a
+    finite step).
+- **The held value differs from the end value by k'_e · 5 K:**
+  - SRK hydrogen + toluene at 293 K: 0.0175 (PR: 0.009);
+  - CO2 + methanol: 0.0045 at 213.15 K and 0.0013 at 395 K;
+  - CO2 + water at 273.15 K: 0.0073.
 - **The range.** `kijMatrix` (`src/thermo/eos/system.js`) passes each pair's `valid.T_K`, or else `T_range_K`, as
   `opts.kijRange`. That is the same range the warnings use.
-- **The sets.** `src/data/kij.json` has 8 temperature-dependent sets, all with a range:
+- **The sets.** `src/data/kij.json` has 8 temperature-dependent sets, all with a range. It has no other
+  temperature-dependent form.
 
   | Pair | PR | SRK | Range (K) |
   |---|---|---|---|
@@ -32,210 +58,197 @@ SRK set -1.2 near 110 K. These values made spurious phase splits and bubble root
   | carbon dioxide + methanol | 0.1883 - 40.62/T | 0.1857 - 42.12/T | 213.15-395 |
   | carbon dioxide + water | 0.2484 - 109.44/T | 0.2352 - 111.6/T | 273.15-393.15 |
 
-  kij.json has no other temperature-dependent form (its keys: `kij`, `kij_b_K` and metadata).
-- **Sets without a range keep a + b/T at every temperature, as before:**
-  - the user's own pair (`user_data`) with `kij_b_K` but no `valid.T_K`;
-  - a page set (`library.add`) without `valid.T_K`.
-
-  No databank set is in this case.
+- **Sets without a range keep a + b/T at every temperature,** with a new warning ("has no data range: a + b / T is used
+  as it is at every temperature, not held"). These are a user's own pair with `kij_b_K` but no `valid.T_K`, and a page
+  set without `valid.T_K`. No databank set is in this case.
 - **The warnings stay.**
   - The calculation's warning, beyond its 10 K margin, is unchanged.
-  - The flowsheet's `extrapolations` note (kind `pairSet`, same range, side and distance) still ends "This is an
-    extrapolation, not data." Its "how" clause for an a + b/T k_ij used to say "the set's temperature dependence is used
-    as it is". That is no longer true, so it now reads "its k_ij = a + b K / T is held at its value at T_end K, the
-    nearer end of its data". Constant sets and MHV1's NRTL sets keep the old wording.
-- **The Python references hold k_ij the same way, independently.**
-  - `reference_eos.k_of_T` and `T_held`, used by `Cubic`, `thermo_values` and `thermo_point`;
-  - `reference_mesh.Eos` (ln φ, and H^R with dk_ij/dT = 0 where held);
+  - The flowsheet's `extrapolations` note (kind `pairSet`, same range, side and distance, "This is an extrapolation,
+    not data.") now says, for an a + b/T k_ij: "its k_ij = a + b K / T is held, joined smoothly over 10 K beyond
+    T_end K, the nearer end of its data". Constant sets and MHV1's NRTL sets keep "used as it is".
+- **The Python references join and hold k_ij the same way, written from the formula and not from `src/`:**
+  - `reference_eos.k_parts` and `one_minus_k`, used by `Cubic`, `thermo_values` and `thermo_point`;
+  - `reference_mesh.Eos` (ln φ, and H^R with the joined dk_ij/dT);
   - `reference_bubble_light_gases.kij_at`;
   - `reference_kij_dT_enthalpy.thermo_dep`.
-
-  The arithmetic is kept as it was (1 - k - kb / T_h), so results inside the ranges are unchanged to the last digit.
+- **One speed fix, with no change in results** (`src/equilibrium/flash.js`, `eosBubbleTOnce`):
+  - The equation-of-state P-H and P-S flash asks its feed's bubble point at every call. Along an exchanger's curve that
+    is the same (system, z, P) each time.
+  - Where there is none (the methanol plant's hydrogen-rich recycle at 7000 kPa), the failing search was repeated, and
+    with the held k_ij it costs about 0.14 s instead of 0.04 s. This made HE2 4-5 times slower and pushed the plant past
+    the replay's 420 s limit.
+  - The answer, or the error, is now remembered per system, pressure and composition. `eosBubbleT` is a pure function
+    of them, because its warm start is local to one call.
+  - The same HE2 call gives the same duty: 6.1 s before, 0.9 s after.
 
 ## Results that moved, and by how much
 
 ### npm test
 
-On `main` 062137c: 2063 pass, 0 fail, 12 skipped, 1 todo. On this branch, before the test and fixture changes: 9
-failures, in the files below. After them: 2079 tests, **1 failure**, HE5 of CHEPTA-Lab M4 (the enthalpy jump, below;
-the test is not changed). Every test change says why in a comment.
-
-### `test/eos.test.js` (`validation/data/eos/fixtures.json`)
-
-The fixture was regenerated by `reference_eos.py --write`, which now holds k_ij. Only the four states and the one point
-of PR and SRK hydrogen + methane + ethane + benzene at 300 K change, 3.15 K below hydrogen + benzene's range. In the PR
-liquid: Z 0.0900679 to 0.0900702, H^R -21 675.4 to -21 589.9 J/mol. The PR bubble pressure: 8929.28 to 8954.03 kPa
-(+0.28 %). The engine and thermo agree to 1e-9, as before.
+- `main` 062137c: 2063 pass, 0 fail, 12 skipped, 1 todo.
+- This branch: 2080 tests, 2065 pass, **2 fail**, 12 skipped, 1 todo. Both failures are one column (below), which
+  does not converge. Its tests are not changed.
+- HE5 of CHEPTA-Lab M4 passes again, unchanged.
+- Every test change says why in a comment.
 
 ### #308 (`test/eos-kij-dT-enthalpy.test.js`, `validation/data/eos/kij_dT_enthalpy.json`)
 
 - **Unchanged.** The 7 in-range states and 6 bubble and dew points are unchanged to the last digit.
-- **New: `states_outside_range`.** These are 10 states below and above the range of every set (PR and SRK hydrogen +
-  toluene and hydrogen + benzene, CO2 + methanol, CO2 + water), the methanol loop's reactor gas at 523.15 K and 7000 kPa,
-  and the column's top liquid at 90 K.
+- **New: `states_outside_range`.** These are 12 states:
+  - below and above the range of every set;
+  - the methanol loop's reactor gas at 523.15 K and 7000 kPa;
+  - the column's top liquid at 90 K;
+  - two states inside the join: SRK hydrogen + toluene at 288 K, and PR CO2 + methanol at 400 K.
+
+  Results there:
   - H^R agrees with the Helmholtz derivative and with thermo's Gibbs-Helmholtz to 1e-7. The references agree with each
-    other to 9e-8 at worst.
-  - The dk_ij/dT term is 0 there: H^R equals thermo's H_dep with the held constant k_ij.
-  - The flowsheet note and the warning are present for each pair outside its range.
-- **New: a test across the range ends.** a(T) is continuous at each end, and da/dT agrees with a finite difference of
-  a on both sides. The slope changes at the end.
-- **Changed: the column's vapour distillate** (PR, 250 kPa). Its bubble-point search no longer ends on a split liquid at
-  90 K (PHASE_SPLIT). It now finds no two-phase solution (NO_CONVERGENCE), like the reference's scan (no root at
+    other to 7e-8 at worst.
+  - k_ij is the joined one.
+  - Beyond the join, H^R equals thermo's H_dep with that constant k_ij. Inside it, a reduced dk_ij/dT term remains:
+    -14.6 J/mol at 288 K and -35.4 J/mol at 400 K.
+- **New: H^R and S^R are continuous** at T_min − 10 K, T_min, T_max and T_max + 10 K for all 8 sets, in a liquid and in
+  a gas. The step over 2e-6 K, less what the local slope explains, is below 1e-4 J/mol. The strict hold's steps were
+  4-950 J/mol. da/dT also matches a finite difference of a on both sides of each joint.
+- **New: a user's a + b/T without a range is not held, and warns.**
+- **Changed: the column's vapour distillate** (PR, 250 kPa). Its bubble-point search no longer ends on a split liquid
+  at 90 K (PHASE_SPLIT). It finds no two-phase solution (NO_CONVERGENCE), like the reference's scan (no root at
   30-1000 K). The P-VF flash at VF 1 still gives the dew point.
+
+### `test/eos.test.js` (`validation/data/eos/fixtures.json`)
+
+The fixture was regenerated by `reference_eos.py --write`. Only PR and SRK hydrogen + methane + ethane + benzene at
+300 K change, 3.15 K below hydrogen + benzene's range (inside the join):
+
+- the PR liquid: Z 0.0900679 to 0.0900683, H^R -21 675.4 to -21 647.5 J/mol;
+- the PR bubble pressure: 8929.28 to 8933.38 kPa (+0.05 %).
+
+The engine and thermo agree to 1e-9, as before.
 
 ### #305/#309 non-condensable columns (`test/columns-noncondensables.test.js`, `validation/fixtures/column-noncondensables.json`)
 
-- **The reference, regenerated with the hold.**
+- **The reference, regenerated with the join.**
   - Every converged column is unchanged to every digit: all stages lie inside 293-575.15 K.
   - One change: `srk-vf0-vl-default`'s distillate had a bubble root at 113 K in the scan. It now has none.
-  - The solver times in the fixture changed (they are recorded, not checked).
-- **The seven requests on the default k_ij still solve or refuse as before.** Two things changed:
-  - **The total condensers (SRK and PR)** are still refused (`OUT_OF_RANGE`) with the same numbers. The message no
-    longer says "where it can be liquid (the bubble temperature found, 109.71 K / 90.36 K, lies below its freezing
-    point)": the engine now finds no bubble root, like the reference.
-  - **SRK with 0.03 kmol/h hydrogen at 300 K** converges by the continuation weighted by the liquid, which runs first.
-    From 2026-12-11 to 2026-12-12 it needed #305's start for non-condensable gases. The answer is the same.
-- **#309's freezing-point guard is kept, and still tested.** A new test gives PR's a + b/T as the user's own pair
-  without a range (no hold). The refusal then names the root at 90.36 K, below the freezing point (165.09 K), as before.
-  SRK's a (1.4081) cannot be given as user data: `user-data.js` keeps |k_ij| < 1.
+- **The total condensers (SRK and PR)** are still refused (`OUT_OF_RANGE`) with the same numbers. The message no longer
+  names a bubble root below the freezing point (109.71 K SRK, 90.36 K PR), because the engine finds no root, like the
+  reference.
+- **#309's freezing-point guard is kept, and still tested.** The test gives PR's a + b/T as the user's own pair without
+  a range (not held). The refusal then names the root at 90.36 K, below the freezing point (165.09 K).
+- **Not converged: SRK with 0.03 kmol/h hydrogen at 300 K, on the default k_ij** (`srk-h2-tp300-partial`). This one is
+  open; see "For the maintainer".
+  - Main solved it by #305's start for non-condensable gases. The strict hold solved it by the continuation weighted by
+    the liquid.
+  - With the join, every start stalls.
+  - **The cause is a knife edge in the properties.** The feed liquid (H2 2.1e-4, CH4 0.0040, toluene 0.9958) has a
+    bubble pressure that dips to about 249.6 kPa between 270 and 285 K, just under the column's 250 kPa. Inside the join
+    its k_ij lies below the held value. So the liquid has two bubble roots at 250 kPa, about 266 and 283.8 K:
+    - on `main`, one root at 287.2 K;
+    - with the strict hold, none (least bubble pressure 251.6 kPa).
+  - The bubble-point starts put every stage at 283.8 K.
+  - #305's start then accepted bubble roots of gas-rich trial liquids at 23.8 and 176.4 K. Its Newton diverged
+    (equilibrium residual 3e46).
+  - The reference's MESH solution is unchanged (all its stages are at 404-419 K), so this is a search failure (kind 3),
+    not a property failure.
+  - The test is not changed.
 
 ### #303 bubble point of light gases (`test/bubble-light-gases.test.js`, `validation/fixtures/bubble-light-gases.json`)
 
-The reference was regenerated with the hold. **Lab's request T3-1 on CHEPTA's own sets changes outcome:**
+The reference was regenerated with the join.
 
-- **SRK (H2 0.03 + CH4 0.559 + toluene 140.9 kmol/h, 250 kPa, as written).**
-  - It again has **no bubble point at 250 kPa**.
-  - Least bubble pressure: 251.58 kPa near 277.4 K (engine). The reference's bubble pressure at 278.95 K is 251.59 kPa.
-  - From 2026-12-11 to 2026-12-12 it solved at 287.22 K. That root lay 5.8 K below the set's data (293 K), with the
-    k_ij continued there (0.362 instead of the held 0.383).
-  - Lab's request as written is refused again (`not_converged`, `bubble_pressure_above_P`), as with the k_ij Lab ran
-    (0.39; 252.40 kPa).
-  - "Make it boil" at 278.95 K and VF 0 now gives 251.59 kPa (was 246.12 kPa).
-- **PR:** the bubble point is unchanged, 306.93 K. A second, lower root appears at 231.43 K: the held k_ij makes the
-  bubble pressure rise again at low temperature. The engine takes the upper root, as for every two-root case of this
-  test.
+- **Lab's request T3-1 on CHEPTA's own sets, SRK** (H2 0.03 + CH4 0.559 + toluene 140.9 kmol/h, 250 kPa, as written)
+  **solves**, at 283.83 K, on the same knife edge as the column above.
+  - Its roots are 263.94 and 283.83 K; the bubble point a liquid reaches on heating is the upper one.
+  - The bubble pressure at 278.95 K is 249.69 kPa: "make it boil" at T and VF 0 gives that.
+  - Before: 287.22 K on `main` (k_ij continued below 293 K); refused with the strict hold (251.59 kPa).
+- **PR:** the bubble point is unchanged, 306.93 K. A lower root appears at 227.16 K.
 - **Lab's controls with ChemSep's / #13's constant k_ij:**
   - the cases with benzene move slightly, because hydrogen + benzene is held below 303.15 K:
-    - SRK H2 + CH4 + benzene + toluene: least bubble pressure 250.68 to 250.74 kPa, still refused;
-    - PR: 238.06 to 238.15 kPa;
-    - the lower roots move by 0.4-0.5 K; the upper roots are unchanged;
+    - SRK H2 + CH4 + benzene + toluene: least bubble pressure 250.68 to 250.73 kPa, still refused;
+    - PR: 238.06 to 238.14 kPa;
+    - the lower roots move by 0.3-0.5 K; the upper roots are unchanged;
   - the cases without benzene are unchanged.
 
-### `npm run replay` (7/7), compared with `main` 062137c
+### `npm run replay`: 7/7, compared with `main` 062137c
 
-- Six cases are unchanged in outcome, key numbers, balances and warning counts.
-- **The methanol plant (plant-pr-closed-recycle, PR, column on PR + MHV1)** uses the CO2 + methanol and CO2 + water
-  sets.
+- The comparison reports no differences in outcome, key numbers, balances, warning and extrapolation counts, and no
+  case more than 1.5 times slower.
+- **The methanol plant (plant-pr-closed-recycle)** uses the CO2 + methanol and CO2 + water sets.
   - **Streams outside their ranges.** Ten streams that carry CO2 with methanol and water are above both ranges (395 K
     and 393.15 K):
     - the compressor outlets: 435.8 K at 412 kPa, 442.6 K at 1698 kPa, 465.2 K at 7000 kPa;
     - the reactor feed: 510.65 K;
     - the reactor outlets: 520.89 K;
-    - the cooled reactor gas: 399.6 K.
+    - the cooled reactor gas: 399.6 K, inside the join.
 
-    There the two k_ij are now held at their 395 K and 393.15 K values: 0.0855 (was 0.1103 at 520.89 K) and
-    -0.0300 (was 0.0383).
-  - **The warnings.** Both pairs' range notes are still there ("at 520.89 K is 125.89 K above its range", "127.74 K
-    above") on the same blocks (CP1, CP2, CP3, HE4, SPLIT1, REACTOR1, REACTOR2, MIXER3). They now say the k_ij is held.
-    Extrapolation notes: 8 before and after.
-  - **What changes** (outcome ok, loop 1 vs 1, balance closed 1.4e-5 kmol/h and 9.4e-4 kW, against 9.7e-6 and 9.0e-4 on
-    main):
-    - the methanol product: 4501.12 to 4502.68 kmol/h methanol (+1.56, +0.035 %);
-    - the methanol made by the reactors: 4539.93 to 4540.54 kmol/h (+0.61);
-    - the methanol in the water product: 34.90 to 33.95 kmol/h;
-    - the recycle gas: hydrogen 37 864.6 kmol/h -88.6 (-0.23 %), CO2 11 519.0 kmol/h -27.3;
-    - duties: HE4 114 289 to 114 066 kW (-223 kW, -0.20 %), HE5 +65 kW, CP3 -1.1 kW, CPREC -1.2 kW;
-    - the column: condenser +51 kW (of 146 959), reboiler -9.9 kW, distillate +1.56 kmol/h;
-    - temperatures: within 0.058 K everywhere.
-  - **Time.** 218 s on `main` and 385 s here (58 loop passes against 57, measured alone). HE2 took 50 s on `main` and
-    201 s here, HE4 37 s and 45 s. These exchangers work across 393.15-395 K, where the enthalpy jumps (below).
+    Beyond the join, the k_ij are now 0.0868 (was 0.1103 at 520.89 K) and -0.0264 (was 0.0383).
+  - **The warnings.** Both pairs' range notes are still there, on the same blocks; they now say "held, joined smoothly
+    over 10 K". There are 8 extrapolation notes before and after.
+  - **The outcome.** ok in 58 loop iterations (57 on `main`), balance closed (5.9e-6 kmol/h, 4.9e-4 kW).
+  - **What moved:**
+    - the methanol product: 4501.12 to 4502.69 kmol/h (+1.57, +0.035 %);
+    - the methanol made by the reactors: 4539.93 to 4540.51 kmol/h (+0.58);
+    - the methanol in the water product: 34.90 to 33.92 kmol/h;
+    - the recycle gas: hydrogen 37 864.6 kmol/h -84.0 (-0.22 %), CO2 11 519.0 kmol/h -25.9;
+    - duties: HE4 114 289 to 114 077 kW (-212 kW, -0.19 %), HE5 +66 kW, CP3 -1.0 kW, CPREC -1.1 kW;
+    - the column: condenser +51 kW (of 146 959), reboiler -11 kW;
+    - temperatures: within 0.055 K everywhere.
+  - **Time:** 186 s, against 218 s on `main`, measured alone. HE2 took 43 s (50 s on `main`) thanks to the bubble-point
+    memo. Without the memo it took 231 s, and the plant ran out of time at 420 s (iteration 55); given 900 s it converged
+    to the same answer in 435 s.
 - **The unit P-H flash** (H2 + CO2 + water at 306.15 K, inside both ranges) is unchanged.
 
 ### Spurious low-temperature roots (#309)
 
-- **The roots that broke #309's columns are gone.** These are the total condensers' distillate roots (109.71 K SRK,
-  90.36 K PR) and the start roots at 115-124 K that sent SRK with 0.03 kmol/h hydrogen to the last-resort start.
-- **Low-temperature crossings are not all gone.** With the held, positive k_ij (0.38-0.41), hydrogen becomes nearly
-  insoluble at low temperature, so the bubble pressure of a toluene-rich liquid rises again below about 200 K. A scan of
-  the 55 stage and distillate liquids of the five default columns (bubble pressure, 100-300 K, 1 K steps) finds 250 kPa
-  crossed at 111 K (PR) and 116 K (SRK). Both are for the bottom-like liquid (H2 2e-5, CH4 0.0014, toluene 0.9985), far
-  below toluene's melting point (178 K). The same scan on `main` finds none, because the k_ij continued there was
-  negative.
-- **What the engine does.** The bubble-point search still returns the upper root (403.9 K), and none of the seven
-  requests' starts lands there now.
-- **#309's guard stays.** It refuses such roots as starts, and it is tested (above).
-
-### The enthalpy and entropy jump at each range end (blocking)
-
-- **The cause.** With dk_ij/dT = 0 outside the range, as decided, a(T) stays continuous but da/dT jumps at T_min and
-  T_max. H^R = R T (Z - 1) + (T da/dT - a) / (b (d1 - d2)) L, and S^R likewise, therefore **jump there**. This is the
-  rule's own consequence: H = -T² d(G/T)/dT of a G with a kink.
-- **The size** (engine, T_end ± 1e-7 K, 5000 kPa):
-
-  | Mixture | At T_min | At T_max |
-  |---|---|---|
-  | PR CO2 + methanol, liquid x = 0.2 | 213.15 K: -936 J/mol | 395 K: +263 J/mol |
-  | SRK CO2 + methanol, liquid x = 0.2 | 213.15 K: -959 J/mol | 395 K: +254 J/mol |
-  | PR CO2 + water, liquid x = 0.02 | 273.15 K: -313 J/mol | 393.15 K: +160 J/mol |
-  | PR CO2 + water, vapour y = 0.95 | 273.15 K: -414 J/mol | 393.15 K: +23 J/mol |
-  | PR hydrogen + toluene, liquid x = 0.02 | 293 K: -40 J/mol | 575.15 K: +10 J/mol |
-  | SRK hydrogen + toluene, liquid x = 0.02 | 293 K: -59 J/mol | 575.15 K: +11 J/mol |
-  | PR hydrogen + benzene, liquid x = 0.02 | 303.15 K: -46 J/mol | 533.15 K: +14 J/mol |
-
-  On the methanol plant's stream 20 (63 500 kmol/h, 7000 kPa) the jumps are 8.2 J/mol at 393.15 K and 3.9 J/mol at
-  395 K, that is 145 kW and 68 kW.
-- **What fails.** A P-H flash whose specified enthalpy falls inside a gap has no temperature. It refuses ("the result
-  jumps across the specification at 395.0000 K ... and no three-phase state explains the jump"), correctly.
-  `test/heat-exchange.test.js`, "CHEPTA-Lab M4: HE5 with the plant's streams 20 and 28", now fails for this reason: a
-  zone of HE5 lands in the 395 K gap. The test is not changed.
-- **Luck.** The methanol plant's replay converged, but its coolers HE4-HE6 cross 393.15-395 K, so this was partly the
-  luck of its grid.
-- **The options for the maintainer:**
-  1. **Keep the strict hold** and teach the P-H flash and the exchangers to accept a jump: return T_end and report the
-     enthalpy mismatch, up to the jump. This is not a clean energy balance.
-  2. **A C1 bridge (recommended).** Over a short interval Δ outside each end, k_ij follows
-     k_end + k'_end (t - t²/(2Δ)), with t = |T - T_end| and the sign of the side. Beyond the interval k_ij is constant,
-     at k_end + k'_end Δ/2, with dk_ij/dT = 0.
-     - k_ij and dk_ij/dT are continuous, so H and S are continuous; Cp has a finite step.
-     - Inside the range nothing changes.
-     - With Δ = 10 K (the warnings' margin), the held value differs from the end value by k'_end · 5 K: 0.0175 (SRK
-       hydrogen + toluene at 293 K), 0.009 (PR), 0.0045 and 0.0013 (CO2 + methanol at 213.15 and 395 K), and 0.0073
-       (CO2 + water at 273.15 K).
-  3. **Hold k_ij in φ but keep a + b/T's dk_ij/dT in H.** This is inconsistent (H is no longer the derivative of G):
-     #308's Gibbs-Helmholtz tests would fail. Not recommended.
+- **The roots that broke #309's columns are gone:**
+  - the total condensers' distillate roots (109.71 K SRK, 90.36 K PR);
+  - the start roots at 115-124 K.
+- **Not every low-temperature crossing is gone.** With the held, positive k_ij, hydrogen becomes nearly insoluble at
+  low temperature, so the bubble pressure of a toluene-rich liquid rises again below about 200 K.
+  - A scan of the 55 stage and distillate liquids of the five default columns (bubble pressure, 100-300 K, 1 K steps)
+    finds 250 kPa crossed at 110 K (PR) and 114 K (SRK).
+  - Both crossings are for the bottom-like liquid (H2 2e-5, CH4 0.0014, toluene 0.9985), below toluene's melting point
+    (178 K).
+  - The engine's bubble-point search returns the upper root (403.9 K).
+  - #309's guard stays.
 
 ## For the maintainer
 
-0. **Blocking: the enthalpy jump at the range ends** (the section above). Choose option 1, 2 or 3; this branch
-   implements the strict hold as decided, and its CI fails on the HE5 test until then.
-1. **Lab's T3-1 request (SRK, 250 kPa) is refused again.**
-   - The bubble point at 287.22 K, confirmed on 2026-12-11, came from the k_ij continued 5.8 K below its data.
-   - With the hold, the least bubble pressure is 251.6 kPa, 1.6 kPa above the column's pressure.
-   - Is this acceptable? It is the rule's consequence, and Lab's 0.6.4 result (0.39) was the same refusal. The
-     alternative is data for hydrogen + toluene below 293 K.
-2. **The note's wording.** The range warning is kept, but its "how" clause for an a + b/T k_ij now says "held"
-   instead of "used as it is". Confirm, or keep the old words, which would now be untrue.
-3. **User data and page sets without a range are not held** (the rule follows `T_range_K`). Should a user's a + b/T
-   without `valid.T_K` be refused or warned, rather than continued unbounded?
-4. **MHV1's NRTL sets** (b_ij / T) are continued as before. The decision names k_ij only.
+1. **`srk-h2-tp300-partial` on the default k_ij no longer converges** (the knife edge above). The options:
+   - (a) a start fix in #305's start for non-condensable gases: apply the freezing-point test also to the gas-rich trial
+     liquids it accepts at 23.8 and 176.4 K, or start from the stage temperatures of the column's ends; this is
+     engine work of its own;
+   - (b) accept it as a known not-converged case with a reason. That would change its test, which needs your word.
+   - Every other column, plant and exchanger passes.
+2. **T3-1 on SRK solves again,** at 283.83 K, by 0.3 kPa (least bubble pressure about 249.6 kPa). It sits on the join,
+   so it depends on Δ = 10 K.
 
 ## What a person must check
 
 There are no transcribed numbers. Check:
 
-- the clamp and the zero derivatives in `vdwMix` (`src/thermo/eos/cubic.js`) against the decision;
-- that `reference_eos.k_of_T` and `T_held` do the same independently;
-- that the four ranges in the table above are those of `src/data/kij.json`.
+- `kijAt` in `src/thermo/eos/cubic.js` (k, dk/dT, d²k/dT² of the join) against the formula above;
+- that `reference_eos.k_parts` does the same independently;
+- that the four ranges in the table are those of `src/data/kij.json`;
+- that `eosBubbleTOnce` (`src/equilibrium/flash.js`) only remembers, and changes no answer.
 
 ## Files
 
-- Engine: `src/thermo/eos/cubic.js`, `src/thermo/eos/system.js`, `src/thermo/gamma-phi-vapour.js`, and the comment in
-  `src/thermo/user-data.js`.
+- Engine:
+  - `src/thermo/eos/cubic.js` (`kijAt`, `KIJ_BRIDGE_K`, `vdwMix`);
+  - `src/thermo/eos/system.js` (the range, the note and the warning);
+  - `src/thermo/gamma-phi-vapour.js`;
+  - `src/equilibrium/flash.js` (`eosBubbleTOnce`);
+  - the comment in `src/thermo/user-data.js`.
 - Data: the `_about` of `src/data/kij.json`, and of its generator `validation/python/eos_kij_from_chemsep.py`.
 - References: `validation/python/reference_eos.py`, `reference_mesh.py`, `reference_bubble_light_gases.py`,
   `reference_kij_dT_enthalpy.py`.
-- Fixtures: `validation/data/eos/fixtures.json`, `validation/data/eos/kij_dT_enthalpy.json`, `validation/fixtures/bubble-light-gases.json`,
-  `validation/fixtures/column-noncondensables.json`.
+- Fixtures:
+  - `validation/data/eos/fixtures.json`;
+  - `validation/data/eos/kij_dT_enthalpy.json`;
+  - `validation/fixtures/bubble-light-gases.json`;
+  - `validation/fixtures/column-noncondensables.json`.
 - Tests: `test/eos-kij-dT-enthalpy.test.js`, `test/columns-noncondensables.test.js`, `test/bubble-light-gases.test.js`.
-- Documentation: `docs/models/thermodynamics.md` (cubic equations, k_ij), `docs/METHOD_SELECTION.md` (the CO2 row),
-  `docs/DATA_RULES.md` (ranges: how records are continued).
+- Documentation:
+  - `docs/models/thermodynamics.md` (cubic equations, k_ij);
+  - `docs/METHOD_SELECTION.md` (the CO2 row);
+  - `docs/DATA_RULES.md` (ranges: how records are continued).

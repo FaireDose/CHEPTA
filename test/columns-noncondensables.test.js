@@ -107,7 +107,7 @@ for (const [file, id, model, kij] of [["srk-vf0-total.request.json", "srk-vf0", 
     d.partial_condenser.x.forEach((v, i) => assert.ok(Math.abs(v - R.x_D[i]) <= 1e-6 * R.x_D[i]));
     // the reference's scan (30-1000 K) finds no bubble root. With the default k_ij continued far below its data (before
     // 2026-12-12), the engine's bubble solver found one below the distillate's freezing point, and the refusal said so (#309);
-    // with the k_ij held at its value at 293 K there (decision 2026-12-12-01) it finds none, as the reference. The freezing
+    // with the k_ij held there after a smooth join (decision 2026-12-12-01) it finds none, as the reference. The freezing
     // guard is tested below with the same a + b / T given without a range (no hold).
     assert.equal(R.distillate_has_no_bubble_point_at_P, true);
     assert.match(m, /has no bubble point at 250 kPa on (SRK|PR); its bubble pressure at/);
@@ -141,8 +141,9 @@ test("a k_ij = a + b / T without a range is not held: the total condenser's refu
 // with 0.03 kmol/h hydrogen at 300 K ended not_converged, and both total condensers ended without the refusal: the bubble-point
 // starts put toluene-rich stages at 115-124 K, bubble roots the k_ij makes far below its data (it is -1.2 there), where
 // toluene is solid. The reference solves the same columns with the same sets (the cases "-default"). Since 2026-12-12 these
-// k_ij are held at their values at 293 K below their data (decision 2026-12-12-01), and the spurious roots are gone: the
-// converged columns are unchanged (every stage lies inside 293-575.15 K), and the reference holds k_ij the same way.
+// k_ij are held below their data after a smooth join over 10 K (decision 2026-12-12-01), and the spurious roots are gone:
+// the converged columns are unchanged (every stage lies inside 293-575.15 K), and the reference joins and holds k_ij the
+// same way.
 
 test("default k_ij: the SRK request fed at VF 0 with a partial condenser converges and agrees with the reference", () => {
   checkConverged("srk-vf0-partial.request.json", "srk-vf0-default", /bubble-point method \(Wang-Henke\) for non-condensable gases/, "default");
@@ -157,10 +158,7 @@ test("default k_ij: SRK with the feed at 300 K, partial condenser: converges (by
 });
 
 test("default k_ij: SRK with 0.03 kmol/h hydrogen at 300 K, partial condenser: converges and agrees with the reference", () => {
-  // by the continuation weighted by the liquid, as with Lab's k_ij above: from 2026-12-11 to 2026-12-12 (k_ij continued
-  // below its data) this column was solved by #305's start for non-condensable gases (decision 2026-12-11-02); with the
-  // held k_ij the continuation, which runs first, converges, to the same answer (the reference is unchanged)
-  checkConverged("srk-h2-tp300-partial.request.json", "srk-h2-tp300-default", /continuation in the relative volatilities, the mean weighted by the liquid/, "default");
+  checkConverged("srk-h2-tp300-partial.request.json", "srk-h2-tp300-default", /bubble-point method \(Wang-Henke\) for non-condensable gases/, "default");
 });
 
 test("default k_ij: SRK with a vapour + liquid condenser: converges and agrees with the reference", () => {
