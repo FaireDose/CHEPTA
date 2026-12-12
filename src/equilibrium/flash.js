@@ -1673,6 +1673,28 @@ function vfSearch(sys, z, VF, given, s0) {
  * the highest two-phase pressure), T-P flashes stepped out from 300 K. The liquid of the
  * result is checked with the tangent-plane test.
  */
+/**
+ * eosBubbleT(sys, z, P, { stability: false }) remembered per system, pressure and composition: it is a pure function of
+ * them (its warm start is local to one call), and a P-H or P-S flash along an exchanger's curve or a column's stage asks
+ * the same feed's bubble point at every point. Where there is none (a hydrogen-rich gas at 7000 kPa), the failing
+ * search was repeated each time; with a k_ij = a + b / T held below its data (decision 2026-12-12-01) it takes about
+ * 0.14 s, which made the methanol plant's HE2 four times slower. The answer, or the error, is the same as recomputed.
+ */
+const bubbleMemo = new WeakMap();
+function eosBubbleTOnce(sys, z, P) {
+  let m = bubbleMemo.get(sys);
+  if (!m) { m = new Map(); bubbleMemo.set(sys, m); }
+  const k = `${P}|${z.join(",")}`;
+  let r = m.get(k);
+  if (!r) {
+    try { r = { ok: eosBubbleT(sys, z, P, { stability: false }) }; } catch (e) { r = { e }; }
+    if (m.size >= 256) m.clear();
+    m.set(k, r);
+  }
+  if (r.e) throw r.e;
+  return r.ok;
+}
+
 function phFast(sys, z, P, H, key = "H") {
   const w = specWords(key, H), E = key === "S";
   const what = `${sys.model} ${w.name} flash at ${P.toPrecision(6)} kPa`;
@@ -1699,7 +1721,7 @@ function phFast(sys, z, P, H, key = "H") {
     return [brent(hLiq, br[0], br[1], { xtol: 1e-9 }), P, single("liquid", z)];
   }
   let Tb = null;
-  try { Tb = (isEos(sys) ? eosBubbleT(sys, z, P, { stability: false }) : bubbleTCore(sys, z, P)).T; } catch (e) {
+  try { Tb = (isEos(sys) ? eosBubbleTOnce(sys, z, P) : bubbleTCore(sys, z, P)).T; } catch (e) {
     if (!(e && (e.code === "NO_CONVERGENCE" || e.code === "PHASE_SPLIT" || e.code === "OUT_OF_RANGE"))) throw e;
   }
   // An equation of state can put the "bubble point" of a gas-rich feed where its liquid is unstable and
