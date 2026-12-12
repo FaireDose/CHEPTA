@@ -231,3 +231,19 @@ The 99.90 % chase was parked, with the evidence that would reopen it.
 
 **Records:** [Lab's case README at 7d567ac](https://github.com/FaireDose/CHEPTA-Lab/blob/7d567ac/cases/ethyl-acetate-piotrowski-2021/README.md)
 (its disposition box, and the saved run `new-iso-scds11-acid0.01-bottoms140.5`).
+
+### Plant: a tolerance miss that follows from another difference (methanol, CHEPTA-Lab)
+
+**The comparison.** The paper's high-pressure flash liquid holds 18.5 mol % CO2. CHEPTA gives about 3.4 %, and the
+measured solubility of CO2 in methanol + water near those conditions supports CHEPTA's direction. With less CO2
+dissolved, less gas is released and compressed downstream, so the CO2 recycle, the compressors and several exchangers
+are bound to differ from the paper by far more than any tolerance.
+
+**What was productive:** treat the miss as the start of an explanation, not the verdict (the maintainer, 2026-12-09).
+Trace each dependent quantity back to the one difference, and compare it by direction and explanation, not by
+tolerance. Ask whether the paper used another model, other fitted pairs, or made a mistake. A printed value that
+contradicts the paper's own balance or independent measured data is "not physical": it is excluded from the tolerance
+test, but stays monitored in every comparison, with the quantities that follow from it.
+
+**Records:** CHEPTA-Lab's pass criteria, approved by the maintainer on 2026-12-09
+(`reports/lab-turn3/PASS_CRITERIA.md` in CHEPTA-Lab); [decision 2026-12-12-02](../../../docs/decisions/2026-12-12-02-turn4-decisions.md).

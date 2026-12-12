@@ -171,6 +171,41 @@ records.
   file explains it ([decision 2026-12-03-01](../../../docs/decisions/2026-12-03-01-release-replay.md);
   [docs/HANDOVER.md](../../../docs/HANDOVER.md), "The release replay").
 
+### T3-1: no bubble temperature exists at the given pressure (kind 1, not 3)
+
+- **Lesson:** before fixing a search that "fails", check physically whether the answer exists. Lab's toluene liquid
+  with traces of hydrogen and methane, on SRK with ChemSep's k_ij, had a bubble pressure above 250 kPa at every
+  temperature (at least 252.40 kPa near 278.95 K), so a bubble temperature at 250 kPa did not exist. An independent
+  reference (thermo) agreed on all seven of Lab's cases. The fix was the message, not the solver: it no longer calls
+  the state "critical", and it hands over the working route with numbers. Give T and VF instead of P, and CHEPTA
+  returns the bubble (VF 0) or dew (VF 1) pressure ("make it boil", the maintainer).
+- **Records:** [decision 2026-12-09-09](../../../docs/decisions/2026-12-09-09-bubble-light-gases.md); the answer then
+  depended on a k_ij checked against open data ([decision 2026-12-09-13](../../../docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md)).
+- **Test:** [test/bubble-light-gases.test.js](../../../test/bubble-light-gases.test.js).
+
+### Unphysical trial points in a column start (kind 3)
+
+- **Lesson:** a start that solves a bubble point on a rough trial liquid can land on a mathematical root that no
+  liquid can have: toluene-rich liquids at 110-124 K (below toluene's freezing point), liquid hydrogen at 23.8 K. The
+  column then stalls or diverges, though its answer exists (the independent MESH solution finds it). Reject such trial
+  points: below the liquid's ideal freezing point, or below the highest critical temperature of the feed's
+  non-condensable gases. Never accept a start only because its equation was satisfied.
+- **Records:** [decision 2026-12-09-12](../../../docs/decisions/2026-12-09-12-column-noncondensables.md) (the start for
+  non-condensable gases), [decision 2026-12-11-02](../../../docs/decisions/2026-12-11-02-column-vf0-new-kij.md) (the
+  freezing-point test), [decision 2026-12-12-01](../../../docs/decisions/2026-12-12-01-kij-hold-at-range-end.md) (the
+  bound on gas-rich trial liquids).
+- **Test:** [test/columns-noncondensables.test.js](../../../test/columns-noncondensables.test.js).
+
+### A spurious phase split inside a search leaves a small energy error (kind 3)
+
+- **Lesson:** an energy balance that misses by a tiny amount (2.7e-6 kW) is still a finding. Trace it to the stream
+  that carries it before blaming the thermodynamics. Here the k_ij's temperature derivative was right everywhere. The
+  vapour distillate was rebuilt by a VF 1 flash, whose bubble-point search went to 90 K, met a spurious split there
+  (a k_ij far outside its data) and fell back to a blurred boundary search: 4.2e-5 K below the dew point. At VF 0 or
+  1 an equation of state's flash now computes only that saturation point.
+- **Records:** [decision 2026-12-11-03](../../../docs/decisions/2026-12-11-03-kij-dT-enthalpy.md).
+- **Test:** [test/eos-kij-dT-enthalpy.test.js](../../../test/eos-kij-dT-enthalpy.test.js).
+
 ## What the engine already does (0.6.3-0.6.4)
 
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
@@ -185,6 +220,9 @@ Before building, check this list: the lesson may already be in the engine. State
 | Non-negative recycle step; direct substitution as control | [test](../../../test/flowsheet-step-bound.test.js) | yes | 0.6.4 | the methanol plant on PR + MHV1 converges (51 iterations) |
 | Like-for-like timing | [rule](../../../docs/decisions/2026-11-26-08-column-design-specs.md) | yes | 0.6.4 | the same answer, 122 s |
 | Replay of combined changes before tagging | [rule](../../../docs/decisions/2026-12-03-01-release-replay.md) | yes | 0.6.4 | — |
+| T3-1: a state with no solution is refused with the working route | [test](../../../test/bubble-light-gases.test.js) | yes | not yet | — |
+| Column starts reject unphysical trial points | [test](../../../test/columns-noncondensables.test.js) | yes | not yet | — |
+| EOS flash at VF 0 or 1 computes only that saturation point | [test](../../../test/eos-kij-dT-enthalpy.test.js) | yes | not yet | — |
 | **L1:** the three-phase flash fails at scattered points of a grid | none | — | — | **open** |
 | **W1:** browser solves stop at 60 s | none | — | — | **open** |
 
