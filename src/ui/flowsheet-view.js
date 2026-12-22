@@ -1606,12 +1606,49 @@ function ports(fs, b) {
 }
 
 /** An orthogonal route from s (leaving in s.dir) to e (entering from the left). */
-function route(s, e) {
+export function route(s, e) {
   const a = { x: s.x + 16 * s.dir[0], y: s.y + 16 * s.dir[1] };
   const b = { x: e.x - 16, y: e.y };
   if (b.x >= a.x) { const mx = (a.x + b.x) / 2; return [s, a, { x: mx, y: a.y }, { x: mx, y: b.y }, b, e]; }
-  const yb = Math.max(a.y, e.y, s.y) + 70;   // a recycle: back along the bottom
+  // straight above the outlet it leaves by (or below it), or hardly to its right: up (or down) to it, with no loop
+  if (s.dir[1] && e.x >= s.x && (e.y - s.y) * s.dir[1] > 16) return e.x === s.x ? [s, e] : [s, { x: s.x, y: e.y }, e];
+  // a recycle: back along the bottom, or over the top when it leaves at the top of a vessel or clearly higher than
+  // it returns (a gas recycle), so that it does not run through its own vessel or across the units below it
+  const over = s.dir[1] < 0 || (s.dir[1] === 0 && a.y < e.y - 24);
+  const yb = over ? Math.min(a.y, e.y) - 70 : Math.max(a.y, e.y) + 70;
   return [s, a, { x: a.x, y: yb }, { x: b.x, y: yb }, b, e];
+}
+
+/** Where a stream's name goes: above the middle of its longest straight run, or beside it when that run is vertical. */
+export function labelSpot(pts) {
+  const runs = [];
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1], q = pts[i], vertical = p.x === q.x && p.y !== q.y, last = runs.at(-1);
+    if (p.x === q.x && p.y === q.y) continue;
+    if (last && last.vertical === vertical) last.q = q; else runs.push({ p, q, vertical });
+  }
+  let best = null, len = -1;
+  for (const r of runs) { const l = Math.abs(r.q.x - r.p.x) + Math.abs(r.q.y - r.p.y); if (l > len) { len = l; best = r; } }
+  if (!best) return { x: pts[0].x, y: pts[0].y - 8, anchor: "middle" };
+  const x = (best.p.x + best.q.x) / 2, y = (best.p.y + best.q.y) / 2;
+  return best.vertical ? { x: x + 6, y: y + 4, anchor: "start" } : { x, y: y - 8, anchor: "middle" };   // clear of the port marks on the line
+}
+
+/** The port positions of every stream end, by "stream@block". */
+function portMap(doc) {
+  const P = new Map();
+  for (const b of doc.blocks) for (const [sid, p] of Object.entries(ports(doc, b))) P.set(`${sid}@${b.id}`, p);
+  return P;
+}
+
+/** The lowest and highest y the stream lines reach (a recycle runs outside the blocks). */
+export function lineExtent(doc) {
+  const P = portMap(doc), ys = [];
+  for (const s of doc.streams) {
+    const a = P.get(`${s.id}@${s.from.split(".")[0]}`), e = P.get(`${s.id}@${s.to.split(".")[0]}`);
+    if (a && e) ys.push(...route(a, e).map(p => p.y));
+  }
+  return ys.length ? { min: Math.min(...ys), max: Math.max(...ys) } : null;
 }
 
 function shape(type, w, hh) {
@@ -1719,6 +1756,8 @@ export function flowsheetView(ctx) {
   const xs = fs.blocks.length ? fs.blocks.map(b => b.x ?? 0) : [120], ys = fs.blocks.length ? fs.blocks.map(b => b.y ?? 0) : [160];
   // the view fits the drawing (with room for labels and recycles), at least 520 x 300
   let minX = Math.min(...xs) - 90, maxX = Math.max(...xs) + 110, minY = Math.min(...ys) - 80, maxY = Math.max(...ys) + 120;
+  const ext = lineExtent(fs);
+  if (ext) { minY = Math.min(minY, ext.min - 24); maxY = Math.max(maxY, ext.max + 24); }
   if (maxX - minX < 520) { const c = (maxX + minX) / 2; minX = c - 260; maxX = c + 260; }
   if (maxY - minY < 300) { const c = (maxY + minY) / 2; minY = c - 150; maxY = c + 150; }
   // a fixed scale (one drawing unit = one pixel times the zoom) in a box that scrolls: a larger flowsheet gets
@@ -1745,8 +1784,7 @@ export function flowsheetView(ctx) {
 
   const draw = doc => {
     layer.replaceChildren();
-    const P = new Map();
-    for (const b of doc.blocks) for (const [sid, p] of Object.entries(ports(doc, b))) P.set(`${sid}@${b.id}`, p);
+    const P = portMap(doc);
     // streams
     for (const s of doc.streams) {
       const fb = s.from.split(".")[0], tb = s.to.split(".")[0];
@@ -1772,13 +1810,10 @@ export function flowsheetView(ctx) {
       const g = svgEl("g", { class: "fs-stream" + (selected("stream", s.id) ? " is-sel" : "") + (s.tear ? " is-tear" : ""), "data-stream": s.id,
         tabindex: 0, role: "button", "aria-label": `${src?.type === "feed" ? "Feed stream" : "Stream"} ${streamName(s)}` });
       g.append(svgEl("path", { d, class: "fs-hit" }), svgEl("path", { d, class: "fs-line", "marker-end": `url(#${uidM}-a)` }));
-      // label on the longest segment
-      let best = 1, len = 0;
-      for (let i = 1; i < pts.length; i++) { const l = Math.abs(pts[i].x - pts[i - 1].x) + Math.abs(pts[i].y - pts[i - 1].y); if (l > len) { len = l; best = i; } }
-      const lx = (pts[best].x + pts[best - 1].x) / 2, ly = (pts[best].y + pts[best - 1].y) / 2;
+      const at = labelSpot(pts);
       // the name on the drawing; flow and temperature on hover and in the stream table
       const st = res?.streams?.[s.id];
-      const t = svgEl("text", { x: lx, y: ly - 6, class: "fs-label", "text-anchor": "middle" });
+      const t = svgEl("text", { x: at.x, y: at.y, class: "fs-label", "text-anchor": at.anchor });
       t.textContent = streamName(s);
       const tip = svgEl("title", {});
       tip.textContent = st ? `${streamName(s)}${s.label ? ` (${s.id})` : ""}: ${fmtShort(st.F_kmol_h, 5)} kmol/h${st.T_K != null ? `, ${fmtTemp(st.T_K, u, 2)}` : ""}${st.VF != null ? `, VF ${fmtShort(st.VF, 3)}` : ""}` : `${streamName(s)} (not calculated)`;
@@ -1812,6 +1847,7 @@ export function flowsheetView(ctx) {
         "aria-label": `${LABEL[b.type]} ${blockName(b)}${sol.status?.blocks?.[b.id]?.ok === false ? ", not fully specified" : ""}` });
       g.append(shape(b.type, w, hh));
       if (b.type === "pfr") g.addEventListener("dblclick", () => { f.sel = { kind: "block", id: b.id }; f.below = "profile"; set({}); });
+      let low = hh / 2;   // the lowest point of the block and its open inlets: the name goes below it
       // inlet ports: a ring on the left; an open one takes another stream
       for (const ip of unitType(b.type).inlets) {
         const key = `${b.id}.${ip.port}`, n = doc.streams.filter(x => x.to === key).length;
@@ -1820,12 +1856,13 @@ export function flowsheetView(ctx) {
         const ring = svgEl("circle", { cx: -w / 2, cy: b.type === "hx" ? PORT_DY[ip.port] : b.type === "extraction" ? EX_DY[ip.port] : n ? ((n - 1) / 2) * 16 + 16 : 0, r: 5, class: "fs-port-in is-open", "data-inlet": key });
         const tt = svgEl("title", {}); tt.textContent = `${b.type === "hx" || b.type === "extraction" ? `${ip.label} inlet` : "Inlet"} of ${b.id}${n ? ` (${n} stream${n > 1 ? "s" : ""} in)` : ""}${n < ip.max ? ": drop a stream here" : ": full"}`; ring.append(tt);
         g.append(ring);
+        low = Math.max(low, Number(ring.getAttribute("cy")) + 5);
       }
       // the drum's liquid leaves at the bottom: its name goes on the right
       // a membrane's permeate leaves at its bottom: its name goes above it
       const t = b.type === "flash" || b.type === "column" || b.type === "extraction" || b.type === "evaporator" || b.type === "crystallizer" ? svgEl("text", { x: w / 2 + 6, y: 4, class: "fs-name", "text-anchor": "start" })
         : b.type === "membrane" ? svgEl("text", { y: -hh / 2 - 7, class: "fs-name", "text-anchor": "middle" })
-        : svgEl("text", { y: hh / 2 + 15, class: "fs-name", "text-anchor": "middle" });
+        : svgEl("text", { y: low + 15, class: "fs-name", "text-anchor": "middle" });
       t.textContent = blockName(b); g.append(t);
       if (sol.status?.blocks?.[b.id] && !sol.status.blocks[b.id].ok) {
         const warn = svgEl("circle", { cx: w / 2, cy: -hh / 2, r: 5, class: "fs-warn-dot" });
@@ -1906,7 +1943,10 @@ export function flowsheetView(ctx) {
       layer.append(dot);
       const label = outletName(src, port) ?? OUT_LABEL[port];
       if (label) {
-        const lb = svgEl("text", { x: a.x + (a.dir[0] ? 4 : 7), y: a.y + (a.dir[1] < 0 ? -6 : a.dir[1] > 0 ? 13 : -6), class: "fs-port-label" });
+        // at the top or bottom of a vessel the name goes on the left: its line turns to the right. At the bottom of a
+        // block that shows its duty, whose arrow is on the left: on the right, under the line
+        const duty = a.dir[1] > 0 && unitType(src.type).duty && src.energy !== false, left = !a.dir[0] && !duty;
+        const lb = svgEl("text", { x: a.x + (left ? -7 : duty ? 7 : 4), y: a.y + (duty ? 28 : a.dir[1] > 0 ? 13 : -6), class: "fs-port-label", "text-anchor": left ? "end" : "start" });
         lb.textContent = label; layer.append(lb);
       }
     }

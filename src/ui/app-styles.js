@@ -175,6 +175,7 @@ export const APP_CSS = `
 .fa-notes{display:grid; gap:8px}
 .fa-notes:empty{display:none}
 .fa-plot{width:100%; max-width:780px; margin:0 auto; transition:opacity .15s}
+.fa-plot:has(>.fs-wrap){max-width:none}
 .fa-plot[data-view="ternary"]{max-width:620px}
 /* a button inside the canvas (.fug-plot sizes its charts to the width): its icon keeps its own size */
 .fa-plot button svg{width:auto; display:inline-block}
@@ -378,7 +379,7 @@ a.fa-mini{text-decoration:none}
 .fa-role-tag{display:inline-block; vertical-align:3px; font-size:11px; font-weight:500; color:var(--fa-pressed-fg); background:var(--fa-pressed);
   border:1px solid var(--fa-pressed-edge); border-radius:999px; padding:0 8px; margin-right:8px}
 /* Flowsheet workspace (flowsheet-view.js) */
-.fs-wrap{position:relative; overflow:auto; min-height:320px; max-height:620px; background:
+.fs-wrap{position:relative; overflow:auto; min-height:320px; max-height:max(620px, 75vh); background:
   radial-gradient(circle, var(--fug-rule) 1px, transparent 1.2px) 0 0/20px 20px; background-attachment:local}
 .fug-plot svg.fs-canvas,.fa-card svg.fs-canvas,.fs-canvas{display:block; width:auto; height:auto; max-width:none; touch-action:none; user-select:none; cursor:grab}
 .fs-canvas.is-panning{cursor:grabbing}
