@@ -77,9 +77,9 @@ The saved feed (0.4 mol % gas) at 353.15 K and 280 kPa, column at 280 kPa, 10 st
 | Form | `main` | Now | Result |
 |---|---|---|---|
 | (a) distillate 0.8 kmol/h, reflux ratio 5 | ok | ok, faster | top 341.853 K, 40.12 / 308.94 kW, methane in the bottoms 3e-11 kmol/h |
-| (b) methane in the bottoms 0.01 kmol/h, condenser 311.15 K | refused, "cannot be met together", 57 s | ok, 7 to 12 s | reflux ratio 0.3092, distillate 0.6386 kmol/h, 2.23 / 266.13 kW |
+| (b) methane in the bottoms 0.01 kmol/h, condenser 311.15 K | refused, "cannot be met together", 57 s | ok, 7 s | reflux ratio 0.3092, distillate 0.6386 kmol/h, 2.23 / 266.13 kW |
 | condenser 311.15 K, reflux ratio 5 | ok | ok | distillate 0.6497 kmol/h, 36.21 / 303.79 kW, methane in the bottoms 4e-11 |
-| methane in the bottoms 0.01, distillate 0.8 | refused, "cannot be" | ok, 4 to 5 s | reflux ratio 0.071 |
+| methane in the bottoms 0.01, distillate 0.8 | refused, "cannot be" | ok, 2.4 s | reflux ratio 0.071 |
 
 (a) and (b) also solve on 6, 8, 12 and 15 stages.
 
@@ -120,7 +120,20 @@ below 1e-12). `test/columns-more-gas.test.js` compares every stage's temperature
 
 ## What did not change
 
-@@UNCHANGED@@
+Compared with `main` 64437f0, both versions run at the same time on the same machine:
+
+| | `main`, s | Now, s | Results |
+|---|---|---|---|
+| `npm run replay` (7 cases) | 342.0 | 342.1 | 7 of 7 pass on both; key numbers, balances and warning counts the same |
+| of it: the methanol plant / its 30-stage column | 281.1 / 29.7 | 281.2 / 29.7 | the same |
+| Lab's 30-stage methanol column, four product specifications | 18 to 80 | 19 to 80 | identical |
+| Lab's PR columns, side-draw column, vapour + liquid column | 10 to 43 | 10 to 44 | identical |
+| the columns with non-condensable gases (2026-12-09-12) | 0.3 to 1.6 | 0.1 to 0.6 | agree with the reference as before; only the distance quoted in a range note moved |
+
+- `npm test`: 2104 passed, 0 failed, 12 skipped, 1 known TODO (`main`: 2095, 0, 12, 1; nine tests are new).
+- Not compared request by request: Lab's slowest requests (its two-liquid columns, whose activity models hold no gas, two of
+  which gave the same time and outcome; the ratio and recovery specifications of the methanol column; the closed ethyl
+  acetate plants). The test suite covers these columns.
 
 ## Alternatives not taken
 
