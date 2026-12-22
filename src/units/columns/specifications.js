@@ -94,7 +94,10 @@
  *  - a binary azeotrope between the feed and the purity asked for (found by the method's own azeotrope search); a
  *    decanter is exempt, since it crosses the azeotrope by the liquid-liquid split;
  *  - with one free variable, a range that holds no solution: the message gives the largest and the smallest value the
- *    specification reaches and where (a fixed reflux below the minimum for a purity; too few stages);
+ *    specification reaches and where (a fixed reflux below the minimum for a purity; too few stages). Only where the
+ *    whole range is accounted for (provenOut; docs/decisions/2026-12-22-06-condenser-temperature-search.md): each end
+ *    solved, or a physical end (the reboiler has nothing left to do), or a reason why nothing beyond can meet it
+ *    (beyondEnd). Otherwise NO_CONVERGENCE, with the closest column, the range solved and the part that was not;
  *  - with the reflux free, a specification still short at REFLUX_PROBE, a reflux ratio of 100 (near total reflux): the
  *    stages are too few, or an azeotrope is in the way (named when the method finds one near the product).
  * Anything else that fails is NO_CONVERGENCE, with the closest point reached: it is not a statement that the
@@ -791,9 +794,9 @@ function searchSpecified(opts, solve, th) {
       const failed = [...seen].filter(([, q]) => !q).map(([key]) => Number(key));
       for (let e = 0; e + 1 < pts.length; e++) {
         const [a, b] = [pts[e], pts[e + 1]];
-        // (a stage's temperature rises with the distillate flow, leadsAway: between two columns it lies between theirs)
-        if (design[0].kind === "stage_temperature" && v.name === "distillate_rate" && a.a[0] < b.a[0]) continue;
-        if (failed.some(p => p > a.p[0] && p < b.p[0]) && Math.min(Math.abs(a.g[0]), Math.abs(b.g[0])) < HOLE * Math.abs(a.g[0] - b.g[0])) holes.push([a, b]);
+        // (an end's temperature rises with the distillate flow, beyondEnd: between two columns it lies between theirs)
+        if (endTemperature(design[0]) && v.name === "distillate_rate" && a.a[0] < b.a[0]) continue;
+        if (failed.some(p => p > a.p[0] && p < b.p[0])) (Math.min(Math.abs(a.g[0]), Math.abs(b.g[0])) < HOLE * Math.abs(a.g[0] - b.g[0]) ? holes : farHoles).push([a, b]);
       }
     }
     brackets.sort((a, b) => Math.abs((a[0].p[0] + a[1].p[0]) / 2 - near) - Math.abs((b[0].p[0] + b[1].p[0]) / 2 - near));
@@ -828,7 +831,7 @@ function searchSpecified(opts, solve, th) {
   }
 
   let done = null, run = null, start = null, walked = null;
-  const covered = { low: null, high: null }, holes = [];   // what the scan of one free variable covered (explore in scan)
+  const covered = { low: null, high: null }, holes = [], farHoles = [];   // what the scan of one free variable covered (explore in scan)
   // a restart (src/flowsheet/flowsheet.js: the block's last answer in a recycle loop or a design specification's
   // evaluation): the outer loop first starts from the variables found then, with that column as the start
   const prevVals = Array.isArray(opts.startAdjusted) ? vars.map(v => opts.startAdjusted.find(a => a.variable === v.name && (a.draw ?? null) === (v.draw ?? null))?.value) : null;
@@ -891,7 +894,7 @@ function searchSpecified(opts, solve, th) {
     const near = best.p[0], first = scan(near, true);
     if (first.q) { scanned = first; tried.push(`a scan of ${varName(vars[0])} outward from ${varText(vars[0], vars[0].to(near))} to the first change of sign (${first.pts.length} columns), then a bracketing secant search`); }
     else scanned = scan(near);
-    if (scanned !== first) tried.push(`a scan of ${varName(vars[0])} from ${fmt(Math.min(vars[0].grid[0], scanned.pts[0]?.values[0] ?? Infinity))} to ${fmt(Math.max(vars[0].grid.at(-1), scanned.pts.at(-1)?.values[0] ?? -Infinity))} (${scanned.pts.length} columns solved)${scanned.q ? ", then a bracketing secant search" : scanned.unsolved?.length ? `: the specification is crossed between ${scanned.unsolved.map(([a, b]) => `${fmt(a.values[0])} and ${fmt(b.values[0])}`).join(", ")}, but the columns between could not be solved` : ": no value meets the specification"}`);
+    if (scanned !== first) tried.push(`a scan of ${varName(vars[0])} from ${fmt((scanned.pts[0] ?? best).values[0])} to ${fmt((scanned.pts.at(-1) ?? best).values[0])} (${scanned.pts.length} columns solved)${scanned.q ? ", then a bracketing secant search" : scanned.unsolved?.length ? `: the specification is crossed between ${scanned.unsolved.map(([a, b]) => `${fmt(a.values[0])} and ${fmt(b.values[0])}`).join(", ")}, but the columns between could not be solved` : ": no value meets the specification"}`);
     if (scanned.q) done = scanned.q;
     // not met, and not shown to be impossible: the walk from the closest column, wherever it lies (a change of sign whose
     // columns could not be solved is reported as such, except for a temperature, which the walk may still reach)
@@ -1038,6 +1041,7 @@ function searchSpecified(opts, solve, th) {
         const az = azNote(d.product);
         const away = ["low", "high"].filter(k => !covered[k]?.complete).map(k => [k, beyondEnd(k, pts)]).filter(([, w]) => w);
         if (away.length) why += ` (Columns ${away.map(([k, w]) => `${k === "low" ? "below" : "above"} ${fmt((k === "low" ? pts[0] : pts.at(-1)).values[0])}${v.unit ? ` ${v.unit}` : ""} were not needed: ${w}`).join("; ")}.)`;
+        if (farHoles.length) why += ` (Some columns between ${farHoles.map(([p, q]) => `${fmt(p.values[0])} and ${fmt(q.values[0])}`).join(", and between ")}${v.unit ? ` ${v.unit}` : ""} could not be solved; the values on both sides, ${farHoles.map(([p, q]) => `${fmtReach(p.a[0])} and ${fmtReach(q.a[0])}`).join("; ")}, are far from the one asked.)`;
         if (covered.low?.reboiler) why = `At ${varText(v, pts[0].values[0])} the reboiler has next to nothing left to do (${fmt(Math.max(pts[0].r.duties.reboiler_W, 0) / 1000)} kW), and a smaller distillate would need a reboiler that cools: that is the physical end of the range. ${why}`;
         return fail("OUT_OF_RANGE", `Column: ${d.label} cannot be ${fmt6(d.value)} in this column${fixedText}: over ${away.length ? "the range" : "the whole range"} of ${varName(v)} (${fmt(pts[0].values[0])} to ${fmt(pts.at(-1).values[0])}${v.unit ? ` ${v.unit}` : ""}, ${pts.length} columns solved) it stays between ${fmtReach(lo.a[0])} (at ${fmt(lo.values[0])}) and ${fmtReach(hi.a[0])} (at ${fmt(hi.values[0])}). ${why}${az} What would make it feasible: ${cure}.`,
           { ...details, range: { variable: v.name, lowest: { value: lo.a[0], at: lo.values[0] }, highest: { value: hi.a[0], at: hi.values[0] } } });
@@ -1096,7 +1100,8 @@ function searchSpecified(opts, solve, th) {
     const open = [ends("low") ? null : `below ${fmt(first)}${u}`, ...holes.map(([a, b]) => `between ${fmt(a.values[0])} and ${fmt(b.values[0])}${u}`), ends("high") ? null : `above ${fmt(last)}${u}`].filter(Boolean);
     const near = d.value > hi.a[0] ? hi : lo;
     const ratio = base.find(q => q.kind === "reflux_ratio");
-    return fail("NO_CONVERGENCE", `Column: ${d.label} = ${fmt6(d.value)}${fixedText} was not reached: the closest column solved has ${fmt6(near.a[0])}, at ${varText(v, near.values[0])}. Over ${varName(v)} from ${fmt(first)} to ${fmt(last)}${u} (${pts.length} columns solved) it stays between ${fmtReach(lo.a[0])} (at ${fmt(lo.values[0])}) and ${fmtReach(hi.a[0])} (at ${fmt(hi.values[0])}), and the columns ${open.join(" and ")} could not be solved, so this does not show that the specification cannot be met. Tried: ${tried.join("; ")}. The stage solver said: ${lastError?.message?.slice(0, 400) ?? "nothing"} What may help: ${ratio ? "a larger reflux_ratio, " : ""}a value nearer ${fmt6(near.a[0])}, or ${varName(v).replace(/^the /, "the ")} given in place of this specification (a little ${near === pts[0] ? "below" : near === pts.at(-1) ? "above" : "beside"} ${fmt(near.values[0])}${u}).`,
+    const toward = near === pts[0] && !ends("low") ? ` (a little below ${fmt(first)}${u})` : near === pts.at(-1) && !ends("high") ? ` (a little above ${fmt(last)}${u})` : "";
+    return fail("NO_CONVERGENCE", `Column: ${d.label} = ${fmt6(d.value)}${fixedText} was not reached: the closest column solved has ${fmt6(near.a[0])}, at ${varText(v, near.values[0])}. Over ${varName(v)} from ${fmt(first)} to ${fmt(last)}${u} (${pts.length} columns solved) it stays between ${fmtReach(lo.a[0])} (at ${fmt(lo.values[0])}) and ${fmtReach(hi.a[0])} (at ${fmt(hi.values[0])}), and the columns ${open.join(" and ")} could not be solved, so this does not show that the specification cannot be met. Tried: ${tried.join("; ")}. The stage solver said: ${lastError?.message?.slice(0, 400) ?? "nothing"} What may help: ${ratio ? "a larger reflux_ratio, " : ""}a value nearer ${fmt6(near.a[0])}, or ${varName(v)} given in place of this specification${toward}.`,
       { ...details, range: { variable: v.name, lowest: { value: lo.a[0], at: lo.values[0] }, highest: { value: hi.a[0], at: hi.values[0] } }, searched: { from: first, to: last }, not_solved: open });
   }
   /** One free variable: whether the scan shows that no value of it meets the specification: the value asked lies outside
@@ -1113,8 +1118,8 @@ function searchSpecified(opts, solve, th) {
   /**
    * Why no column beyond the outermost one solved (pts, by the free variable) can meet the specification, or null where
    * that is not known. Three reasons, in this order:
-   *  - a stage's temperature against the distillate flow: with less distillate the lighter components stay in and the
-   *    stage is colder, with more it is hotter. A temperature above every column solved is not met at a still smaller
+   *  - the top's or the bottoms' temperature against the distillate flow: with less distillate each product is lighter
+   *    and so colder, with more it is hotter (a stage between them may pass a minimum). A temperature above every column solved is not met at a still smaller
    *    distillate (nor one below them at a larger one), where the last columns solved toward that end show the same;
    *  - the balance: a distillate below D takes at most D of any component, so the bottoms' flows are the feed's less at
    *    most D, whatever the separation (and the distillate's likewise, where the bottoms are small);
@@ -1129,7 +1134,7 @@ function searchSpecified(opts, solve, th) {
     const above = d.value > Math.max(...all), below = d.value < Math.min(...all);
     if (!above && !below) return null;
     if (v.name === "draw_rate" && !low) return null;
-    if (d.kind === "stage_temperature" && v.name === "distillate_rate") {
+    if (endTemperature(d) && v.name === "distillate_rate") {
       const [a, b, c] = out.map(q => q.a[0]);
       if (low ? above && a < b && b < c : below && a > b && b > c) return low ? "a smaller distillate only makes the stage colder" : "a larger distillate only makes the stage hotter";
     }
@@ -1150,6 +1155,8 @@ function searchSpecified(opts, solve, th) {
     if (limit && factor >= 1.8 && Math.abs(out[0].g[0]) > HOLE * Math.abs(out[0].g[0] - out[1].g[0])) return "it hardly changes any more there";
     return null;
   }
+  /** The temperature of the first or the last stage. */
+  function endTemperature(d) { return d.kind === "stage_temperature" && (d.stage === 1 || d.stage === prob.N); }
   /** The feed's own fraction of a component where it is already above the purity asked of an end product, else null. */
   function exceededByFeed(d) {
     if (d.kind !== "purity" || (d.product !== "bottoms" && d.product !== "distillate")) return null;
