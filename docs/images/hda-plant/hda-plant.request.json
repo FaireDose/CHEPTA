@@ -1,0 +1,449 @@
+{
+ "capability": "solve_flowsheet",
+ "input": {
+  "flowsheet": {
+   "components": [
+    "hydrogen",
+    "methane",
+    "benzene",
+    "toluene"
+   ],
+   "thermo": {
+    "model": "SRK"
+   },
+   "blocks": [
+    {
+     "id": "F1",
+     "type": "feed",
+     "spec": {
+      "flow_kmol_h": {
+       "toluene": 108.7
+      },
+      "T_K": 298.15,
+      "P_kPa": 190.0
+     }
+    },
+    {
+     "id": "F3",
+     "type": "feed",
+     "spec": {
+      "flow_kmol_h": {
+       "hydrogen": 286.0,
+       "methane": 15.0
+      },
+      "T_K": 298.15,
+      "P_kPa": 2550.0
+     }
+    },
+    {
+     "id": "MIX1",
+     "type": "mixer",
+     "spec": {}
+    },
+    {
+     "id": "PUMP",
+     "type": "pump",
+     "spec": {
+      "P_kPa": 2580.0
+     }
+    },
+    {
+     "id": "MIXH",
+     "type": "mixer",
+     "spec": {}
+    },
+    {
+     "id": "MIX2",
+     "type": "mixer",
+     "spec": {}
+    },
+    {
+     "id": "HTR",
+     "type": "heater",
+     "spec": {
+      "T_K": 498.15,
+      "P_kPa": 2520.0
+     }
+    },
+    {
+     "id": "FURN",
+     "type": "heater",
+     "spec": {
+      "T_K": 873.15,
+      "P_kPa": 2500.0
+     }
+    },
+    {
+     "id": "MIXR",
+     "type": "mixer",
+     "spec": {}
+    },
+    {
+     "id": "REAC",
+     "type": "conversion-reactor",
+     "spec": {
+      "reactions": [
+       {
+        "reaction": "hda",
+        "key": "toluene",
+        "conversion": 0.75
+       }
+      ],
+      "duty_kW": 0.0,
+      "P_kPa": 2400.0
+     }
+    },
+    {
+     "id": "COOL",
+     "type": "heater",
+     "spec": {
+      "T_K": 311.15,
+      "P_kPa": 2390.0
+     }
+    },
+    {
+     "id": "V1",
+     "type": "flash",
+     "spec": {
+      "T_K": 311.15,
+      "P_kPa": 2390.0
+     }
+    },
+    {
+     "id": "MIXF",
+     "type": "mixer",
+     "spec": {
+      "P_kPa": 250.0
+     }
+    },
+    {
+     "id": "FUEL",
+     "type": "product",
+     "spec": {}
+    },
+    {
+     "id": "SP1",
+     "type": "splitter",
+     "spec": {
+      "fractions": [
+       0.7279745685740237,
+       "rest"
+      ]
+     }
+    },
+    {
+     "id": "K1",
+     "type": "compressor",
+     "spec": {
+      "P_kPa": 2550.0,
+      "efficiency": 0.8990717496703525
+     }
+    },
+    {
+     "id": "VPRG",
+     "type": "valve",
+     "spec": {
+      "P_kPa": 250.0
+     }
+    },
+    {
+     "id": "SP2",
+     "type": "splitter",
+     "spec": {
+      "fractions": [
+       0.053150343106674984,
+       "rest"
+      ]
+     }
+    },
+    {
+     "id": "VL1",
+     "type": "valve",
+     "spec": {
+      "P_kPa": 280.0
+     }
+    },
+    {
+     "id": "V2",
+     "type": "flash",
+     "spec": {
+      "duty_kW": 0.0,
+      "P_kPa": 280.0
+     }
+    },
+    {
+     "id": "V17",
+     "type": "valve",
+     "spec": {
+      "P_kPa": 250.0
+     }
+    },
+    {
+     "id": "COL",
+     "type": "column",
+     "spec": {
+      "mode": "shortcut",
+      "light_key": "benzene",
+      "heavy_key": "toluene",
+      "recovery_light_key_in_distillate": 0.99,
+      "recovery_heavy_key_in_bottoms": 0.988572,
+      "reflux_over_minimum": 1.3,
+      "condenser": "total",
+      "P_kPa": 250.0,
+      "dP_kPa": 30.0
+     }
+    },
+    {
+     "id": "PCOOL",
+     "type": "heater",
+     "spec": {
+      "T_K": 311.15,
+      "P_kPa": 230.0
+     }
+    },
+    {
+     "id": "BENZ",
+     "type": "product",
+     "spec": {}
+    },
+    {
+     "id": "HTR18",
+     "type": "heater",
+     "spec": {
+      "T_K": 353.15,
+      "P_kPa": 280.0
+     }
+    },
+    {
+     "id": "STAB",
+     "type": "column",
+     "spec": {
+      "mode": "rigorous",
+      "stages": 10,
+      "feed_stage": 4,
+      "condenser": "partial",
+      "reflux_ratio": 0.5,
+      "P_kPa": 280.0,
+      "distillate_kmol_h": 0.66
+     }
+    },
+    {
+     "id": "VST",
+     "type": "valve",
+     "spec": {
+      "P_kPa": 250.0
+     }
+    }
+   ],
+   "streams": [
+    {
+     "id": "1",
+     "from": "F1.out",
+     "to": "MIX1.in"
+    },
+    {
+     "id": "2a",
+     "from": "MIX1.out",
+     "to": "PUMP.in"
+    },
+    {
+     "id": "2",
+     "from": "PUMP.out",
+     "to": "MIX2.in"
+    },
+    {
+     "id": "3",
+     "from": "F3.out",
+     "to": "MIXH.in"
+    },
+    {
+     "id": "h",
+     "from": "MIXH.out",
+     "to": "MIX2.in"
+    },
+    {
+     "id": "4a",
+     "from": "MIX2.out",
+     "to": "HTR.in"
+    },
+    {
+     "id": "4",
+     "from": "HTR.out",
+     "to": "FURN.in"
+    },
+    {
+     "id": "6",
+     "from": "FURN.out",
+     "to": "MIXR.in"
+    },
+    {
+     "id": "rin",
+     "from": "MIXR.out",
+     "to": "REAC.in"
+    },
+    {
+     "id": "9",
+     "from": "REAC.out",
+     "to": "COOL.in"
+    },
+    {
+     "id": "9c",
+     "from": "COOL.out",
+     "to": "V1.in"
+    },
+    {
+     "id": "8",
+     "from": "V1.vapour",
+     "to": "SP1.in"
+    },
+    {
+     "id": "rc",
+     "from": "SP1.out",
+     "to": "K1.in"
+    },
+    {
+     "id": "prg",
+     "from": "SP1.out",
+     "to": "VPRG.in"
+    },
+    {
+     "id": "prgv",
+     "from": "VPRG.out",
+     "to": "MIXF.in"
+    },
+    {
+     "id": "12",
+     "from": "K1.out",
+     "to": "SP2.in",
+     "tear": true,
+     "guess": {
+      "flow_kmol_h": {
+       "hydrogen": 474.71221616712086,
+       "methane": 318.92565849227975,
+       "benzene": 7.134150772025432,
+       "toluene": 0.8007720254314261
+      },
+      "T_K": 317.04999999999995,
+      "P_kPa": 2550.0
+     }
+    },
+    {
+     "id": "7",
+     "from": "SP2.out",
+     "to": "MIXR.in"
+    },
+    {
+     "id": "5",
+     "from": "SP2.out",
+     "to": "MIXH.in"
+    },
+    {
+     "id": "liq1",
+     "from": "V1.liquid",
+     "to": "VL1.in"
+    },
+    {
+     "id": "liq1v",
+     "from": "VL1.out",
+     "to": "V2.in"
+    },
+    {
+     "id": "17",
+     "from": "V2.vapour",
+     "to": "V17.in"
+    },
+    {
+     "id": "17v",
+     "from": "V17.out",
+     "to": "MIXF.in"
+    },
+    {
+     "id": "18",
+     "from": "V2.liquid",
+     "to": "HTR18.in"
+    },
+    {
+     "id": "10",
+     "from": "STAB.bottoms",
+     "to": "COL.in"
+    },
+    {
+     "id": "dist",
+     "from": "COL.distillate",
+     "to": "PCOOL.in"
+    },
+    {
+     "id": "15",
+     "from": "PCOOL.out",
+     "to": "BENZ.in"
+    },
+    {
+     "id": "11",
+     "from": "COL.bottoms",
+     "to": "MIX1.in",
+     "tear": true,
+     "guess": {
+      "flow_kmol_h": {
+       "hydrogen": 0,
+       "methane": 0,
+       "benzene": 1.1,
+       "toluene": 34.5
+      },
+      "T_K": 422.45,
+      "P_kPa": 280.0
+     }
+    },
+    {
+     "id": "16",
+     "from": "MIXF.out",
+     "to": "FUEL.in"
+    },
+    {
+     "id": "18h",
+     "from": "HTR18.out",
+     "to": "STAB.in"
+    },
+    {
+     "id": "stv",
+     "from": "STAB.distillate",
+     "to": "VST.in"
+    },
+    {
+     "id": "stvv",
+     "from": "VST.out",
+     "to": "MIXF.in"
+    }
+   ],
+   "reactions": [
+    {
+     "id": "hda",
+     "name": "C7H8 + H2 -> C6H6 + CH4 (Eq. 1)",
+     "stoichiometry": {
+      "toluene": -1,
+      "hydrogen": -1,
+      "benzene": 1,
+      "methane": 1
+     },
+     "phase": "vapour"
+    }
+   ],
+   "designSpecs": [
+    {
+     "id": "TCOND",
+     "vary": {
+      "block": "STAB",
+      "key": "distillate_kmol_h",
+      "min": 0.62,
+      "max": 1.5,
+      "guess": 0.66
+     },
+     "target": {
+      "stream": "stv",
+      "quantity": "T_K",
+      "value": 311.15
+     }
+    }
+   ]
+  }
+ }
+}
