@@ -104,6 +104,7 @@ The recoveries asked are 0.99 (methanol) and 0.98; the shortcut without gases al
   has no step (at most 1.6 % per step of pressure; without pentane 1.5 %).
 - **Independent:** `validation/python/reference_shortcut_feed_gases.py`, 15 cases, no code shared with the engine.
 - `test/columns-shortcut-feed-gases.test.js` holds these.
+- `npm test`: 2095 passed, 0 failed, 12 skipped, 1 known TODO. `npm run replay` on commit 6d5dd34: 7 of 7 cases passed.
 
 **Expected values changed**, because they held the known wrong design of 2026-12-22-01: the "gases" case of
 `validation/fixtures/shortcut-partial-condenser.json` (its script now takes the new reference state), and in
