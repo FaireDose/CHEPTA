@@ -23,8 +23,16 @@
  *   The feed's liquid fraction (DWSIM: q = 1 + (H_bub - H) / (H_dew - H_bub), the same as):
  *       q = (H_dew - H_F) / (H_dew - H_bub)     (saturated vapour and liquid of the feed's composition at the column's P)
  *   The duties (DWSIM: "temperatures and heat duties"): total condenser Q_C = (L + D)(h_V,sat - h_L,sat) of the
- *   distillate's composition; partial condenser Q_C = L (h_V,sat - h_L,sat); reboiler from the energy balance,
- *   Q_R = D h_D + B h_B + Q_C - F h_F.
+ *   distillate's composition; partial condenser, the energy balance around it (below); reboiler from the energy
+ *   balance, Q_R = D h_D + B h_B + Q_C - F h_F.
+ *   The partial condenser (decision docs/decisions/2026-12-22-01-shortcut-partial-condenser.md; not DWSIM's form): it
+ *   is an equilibrium stage, so the distillate y_D is a vapour at its dew point T_1, the reflux the liquid x_1 in
+ *   equilibrium with it, and the vapour from the stage below, y_2 = (L x_1 + D y_D) / (L + D), at its own dew point T_2:
+ *       Q_C = (L + D) h_V(y_2, T_2) - L h_L(x_1, T_1) - D h_V(y_D, T_1)
+ *   DWSIM (the file above, read again 2026-12-22) takes the same dew point for the distillate but gives the reflux the
+ *   distillate's composition, m_Qc = -(HL - HD) * L / 1000 with HL its saturated liquid (a pressure-vapour fraction
+ *   flash at 0): Q_C = L (h_V,sat - h_L,sat). That liquid need not exist (dissolved light gases have no bubble point at
+ *   P) and is not the condensate; CHEPTA used the form until 2026-12-22.
  *   The section flows by constant molar overflow: L = R D, V = (R + 1) D above the feed; L' = L + q F,
  *   V' = V - (1 - q) F below it.
  *
@@ -48,7 +56,7 @@
  * Where it holds, and where it refuses (fail loudly):
  *  - the relative volatilities are taken at the feed's bubble point (DWSIM takes the K-values at the feed's
  *    conditions); the method assumes they are constant. The keys' relative volatility is also evaluated at the top
- *    (the distillate's bubble point) and the bottom (the bottoms' bubble point): where it falls to 1 or below, the keys
+ *    (the distillate's bubble point with a total condenser, its dew point with a partial one) and the bottom (the bottoms' bubble point): where it falls to 1 or below, the keys
  *    form an azeotrope (or a pinch) inside the column and no column reaches the recoveries: refused (BAD_INPUT); where
  *    it changes by more than VOLATILITY_TOLERANCE between the top, the feed and the bottom, a VOLATILITY_VARIES
  *    warning says by how much (the 20 % is this project's choice, not a published rule);

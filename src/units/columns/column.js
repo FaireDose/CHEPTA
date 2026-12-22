@@ -109,7 +109,9 @@
  * Outlets: distillate (saturated liquid of a total condenser, saturated vapour of a partial one) and bottoms
  * (saturated liquid), both at P; the shortcut with a pressure drop (dP_kPa or P_bottom_kPa; decision 2026-12-09-11,
  * where the convention and its open source are written): the distillate at P_kPa, the bottoms at the bottom pressure. The block's duty (its energy stream) is the reboiler's duty minus the condenser's,
- * so the flowsheet's energy balance closes; the two duties are given apart in `state` (condenser_kW, reboiler_kW) and
+ * so the flowsheet's energy balance closes. With a partial condenser the shortcut's top is the vapour distillate's dew
+ * point, its reflux the liquid in equilibrium with it, and its condenser's duty the energy balance around the condenser
+ * (decision 2026-12-22-01; shortcut.js states it, and what DWSIM does). The two duties are given apart in `state` (condenser_kW, reboiler_kW) and
  * in the profile. The result's `state` holds the shortcut's numbers (N_min, R_min, N, the feed stage, the relative
  * volatilities); `profile` is the minimal table: the condenser, the feed stage and the reboiler.
  * Units: K, kPa, kmol/h, kW.
@@ -727,6 +729,40 @@ function bubbleK(sys, x, P) {
   return { T: r.T, K: x.map((v, i) => (v > 0 ? r.y[i] / v : null)) };
 }
 
+/**
+ * The top of a shortcut column with a partial condenser (decision 2026-12-22-01): the distillate is a vapour of
+ * composition y at its dew point at P, and the reflux is the liquid x in equilibrium with it. Returns { T, x, K }
+ * (K_i = y_i / x_i). The flash at VF 1 gives the liquid (its first drop), so any method the flowsheet has works, and no
+ * bubble point is asked of the vapour's composition: with dissolved light gases it may have none at P.
+ */
+function dewTop(sys, y, P) {
+  const r = sys.flash({ z: y, P, VF: 1 }), drop = r.incipient;
+  if (drop?.type !== "liquid" || drop.composition2) {
+    throw fail(drop?.composition2 ? "PHASE_SPLIT" : "NO_CONVERGENCE", `Column: the partial condenser's vapour distillate at its dew point (${fmt(r.T)} K, ${fmt(P)} kPa) ${drop?.composition2 ? "condenses to two liquids" : "gave no equilibrium liquid"}, so the reflux is not defined for the shortcut; use the rigorous column${drop?.composition2 ? " (phases \"VLL\")" : ""}.`,
+      { T_K: r.T, P_kPa: P });
+  }
+  const x = drop.composition;
+  return { T: r.T, x, K: y.map((v, i) => (v > 0 && x[i] > 0 ? v / x[i] : null)) };
+}
+
+/**
+ * The refusal of a total condenser whose distillate has no bubble point at P because of dissolved light gases, with
+ * the remedy (as totalCondenserCheck words it for the rigorous column). The code and the details of the bubble point's
+ * own error are kept; added are the gases (components above their critical temperature at the distillate's dew point)
+ * and the state the same distillate has as a vapour. Any other error is returned as it is.
+ */
+function shortcutTotalCondenser(sys, y, P, e) {
+  if (e?.details?.reason !== "bubble_pressure_above_P") return e;
+  let top;
+  try { top = dewTop(sys, y, P); } catch { return e; }
+  const gases = sys.names.map((nm, i) => ({ nm, i, Tc: sys.info?.components?.[i]?.Tc_K ?? sys.eos?.comps?.[i]?.Tc_K ?? null }))
+    .filter(g => y[g.i] > 0 && g.Tc != null && g.Tc < top.T);
+  if (!gases.length) return e;
+  const named = gases.map(g => `${g.nm} (${fmt(100 * y[g.i])} mol % of it, critical temperature ${fmt(g.Tc)} K)`).join(", ");
+  return fail(e.code, `Column: a total condenser cannot condense this column's distillate at ${fmt(P)} kPa: it carries non-condensable gases, ${named}. Use a partial condenser (condenser "partial"): the distillate then leaves as a vapour, at its dew point of ${fmt(top.T)} K. Or remove the gases before the column (a flash drum), or raise the column's pressure. The bubble point's own message: ${e.message}`,
+    { ...e.details, noncondensable: gases.map(g => sys.ids[g.i]), partial_condenser: { T_K: top.T, y: y.slice() } });
+}
+
 function solveShortcut(sys, feed, s) {
   const names = sys.names;
   if (Array.isArray(sys.solid) && sys.solid.some(Boolean)) throw fail("NOT_AVAILABLE", "Column: a flowsheet with inert solids cannot be distilled by the shortcut column yet.");
@@ -750,40 +786,57 @@ function solveShortcut(sys, feed, s) {
     refluxOverMinimum: s.refluxOverMinimum ?? null, names });
   const fl = boilup({ R: r.R, D: r.D, F, q });
   // the keys' relative volatility at the top and the bottom: a reversal is an azeotrope (or a pinch) between the keys
-  const top = bubbleK(sys, r.x_D, P), bottom = bubbleK(sys, r.x_B, Pb);
+  // (the top's state is the one the condenser makes: the bubble point of a liquid distillate, the dew point of a vapour)
+  const total = s.condenser === "total";
+  let top;
+  if (total) { try { top = bubbleK(sys, r.x_D, P); } catch (e) { throw shortcutTotalCondenser(sys, r.x_D, P, e); } } else top = dewTop(sys, r.x_D, P);
+  const bottom = bubbleK(sys, r.x_B, Pb);
   const aKeys = { top: top.K[lk] / top.K[hk], feed: alpha[lk], bottom: bottom.K[lk] / bottom.K[hk] };
   for (const [where, a] of [["top", aKeys.top], ["bottom", aKeys.bottom]]) {
     if (!(a > 1)) {
-      throw fail("BAD_INPUT", `Column: at the ${where} of the column (${where === "top" ? "the distillate" : "the bottoms"} at its bubble point, ${fmt(where === "top" ? top.T : bottom.T)} K) ${names[lk]} is no longer more volatile than ${names[hk]} (relative volatility ${fmt(a)}): the keys form an azeotrope or a pinch between the feed and the ${where === "top" ? "distillate" : "bottoms"}, so no column reaches these recoveries. Ask for a lower ${where === "top" ? "recovery of the light key" : "recovery of the heavy key"}, or another pressure or separation (an entrainer).`,
+      throw fail("BAD_INPUT", `Column: at the ${where} of the column (${where === "top" ? "the distillate" : "the bottoms"} at its ${where === "top" && !total ? "dew" : "bubble"} point, ${fmt(where === "top" ? top.T : bottom.T)} K) ${names[lk]} is no longer more volatile than ${names[hk]} (relative volatility ${fmt(a)}): the keys form an azeotrope or a pinch between the feed and the ${where === "top" ? "distillate" : "bottoms"}, so no column reaches these recoveries. Ask for a lower ${where === "top" ? "recovery of the light key" : "recovery of the heavy key"}, or another pressure or separation (an entrainer).`,
         { relative_volatility: aKeys });
     }
   }
   const warnings = [];
+  // Light gases dissolved in the feed can pull its bubble point far below the column's own temperatures; q and the
+  // relative volatilities are taken there (shortcut.js), so say so (decision 2026-12-22-01, "What this does not fix")
+  const coldFeed = !total && atFeed.T < top.T
+    ? `The feed's bubble point (${fmt(atFeed.T)} K), where the shortcut takes q and the relative volatilities, is below the temperature of the column's top (${fmt(top.T)} K), as light gases dissolved in the feed make it: no stage of the column is that cold, and the minimum reflux, the stages and the duties can be far too low. Check them with the rigorous column.` : null;
   const spread = Math.max(aKeys.top, aKeys.feed, aKeys.bottom) / Math.min(aKeys.top, aKeys.feed, aKeys.bottom) - 1;
   if (spread > VOLATILITY_TOLERANCE) {
-    warnings.push({ code: "VOLATILITY_VARIES", message: `The relative volatility of ${names[lk]} to ${names[hk]} changes along the column: ${fmt(aKeys.top)} at the top, ${fmt(aKeys.feed)} at the feed, ${fmt(aKeys.bottom)} at the bottom. The shortcut takes the feed's value as constant, so its stages and minimum reflux are only an estimate here.`,
+    warnings.push({ code: "VOLATILITY_VARIES", message: `The relative volatility of ${names[lk]} to ${names[hk]} changes along the column: ${fmt(aKeys.top)} at the top${total ? "" : " (the vapour distillate at its dew point)"}, ${fmt(aKeys.feed)} at the feed, ${fmt(aKeys.bottom)} at the bottom. The shortcut takes the feed's value as constant, so its stages and minimum reflux are only an estimate here.${coldFeed ? ` ${coldFeed}` : ""}`,
       remedy: "Use the shortcut's numbers as a first estimate; the rigorous column (milestone M2a) gives the stages." });
   }
   // the products, saturated: the distillate at the top pressure (a total condenser gives a liquid, a partial one a
   // vapour), the bottoms at the bottom pressure
-  const total = s.condenser === "total";
   const distillate = stream(sys, { flow_kmol_h: r.d, P_kPa: P, VF: total ? 0 : 1 });
   const bottoms = stream(sys, { flow_kmol_h: r.b, P_kPa: Pb, VF: 0 });
-  // the condenser: the top vapour (the distillate's composition) condensed to the reflux (and to the distillate)
-  const condensed = total ? r.R + 1 : r.R;
-  const Qc = stream(sys, { flow_kmol_h: r.d.map(v => v * condensed), P_kPa: P, VF: 1 }).H_kW - stream(sys, { flow_kmol_h: r.d.map(v => v * condensed), P_kPa: P, VF: 0 }).H_kW;
+  // the condenser. Total: the top vapour has the distillate's composition and is condensed whole. Partial: the balance
+  // around it, saturated vapour from the stage below (reflux + distillate) in, the reflux (the liquid in equilibrium
+  // with the vapour distillate) and the distillate out (shortcut.js, "The duties"; decision 2026-12-22-01)
+  let Qc;
+  if (total) {
+    const condensed = r.R + 1;
+    Qc = stream(sys, { flow_kmol_h: r.d.map(v => v * condensed), P_kPa: P, VF: 1 }).H_kW - stream(sys, { flow_kmol_h: r.d.map(v => v * condensed), P_kPa: P, VF: 0 }).H_kW;
+  } else {
+    const vapourIn = stream(sys, { flow_kmol_h: r.d.map((v, i) => v + fl.L * top.x[i]), P_kPa: P, VF: 1 });
+    Qc = vapourIn.H_kW - fl.L * sys.enthalpy("liquid", top.T, P, top.x) / 3600 - distillate.H_kW;
+  }
   const Qr = distillate.H_kW + bottoms.H_kW + Qc - feed.H_kW;
   const st = wholeStages(r.N, r.N_below_feed, total);
   const notes = [
     `Shortcut column (Fenske, Underwood, Gilliland in Eduljee's form): constant relative volatility (taken at the feed's bubble point, ${fmt(atFeed.T)} K) and constant molar overflow are assumed, and there must be no azeotrope between the keys. Gilliland's correlation is a fit to columns: its number of stages is an estimate.`,
     `${fmt(r.N)} equilibrium stages (the reboiler included${total ? ", the total condenser not" : ", the partial condenser included"}) at a reflux ratio of ${fmt(r.R)} (${fmt(r.R / r.R_min)} times the minimum, ${fmt(r.R_min)}); at total reflux ${fmt(r.N_min)}. Whole stages: ${st.stages} numbered from the top (1 the condenser), the feed on stage ${st.feed_stage}.`,
+    ...(total ? [] : [`Partial condenser: the distillate leaves as a vapour at its dew point (${fmt(top.T)} K) and the reflux is the liquid in equilibrium with it; the condenser's duty is the energy balance around the condenser (the saturated vapour of the stage below in, the reflux and the distillate out).`]),
+    ...(coldFeed && !warnings.length ? [coldFeed] : []),
     ...dimerNote(sys, "at the bubble points where the relative volatilities are taken"),
   ];
   if (Pc.drop > 0) notes.push(`Pressure drop ${fmt(Pc.drop)} kPa: the condenser and the distillate at ${fmt(P)} kPa (the top), the reboiler and the bottoms at ${fmt(Pb)} kPa (the bottom); the feed's q and the relative volatilities of Fenske and Underwood at ${fmt(Pf)} kPa (the feed's pressure${Pf !== feed.P_kPa ? `, ${fmt(feed.P_kPa)} kPa, held within the column's range` : ""}), as DWSIM's shortcut column takes them at the feed's conditions. The stages between are not given pressures.`);
   if (Qr < 0) notes.push(`The reboiler's duty is negative (${fmt(Qr)} kW): the feed brings more heat than the column needs; cool the feed.`);
   const x = arr => Object.fromEntries(sys.ids.map((id, i) => [id, arr[i]]));
   const profile = [
-    { stage: 1, name: "condenser", T_K: distillate.T_K, P_kPa: P, L_kmol_h: fl.L, V_kmol_h: total ? 0 : r.D, duty_kW: -Qc, x: x(r.x_D), alpha_keys: aKeys.top },
+    { stage: 1, name: "condenser", T_K: distillate.T_K, P_kPa: P, L_kmol_h: fl.L, V_kmol_h: total ? 0 : r.D, duty_kW: -Qc, x: x(total ? r.x_D : top.x), ...(total ? {} : { y: x(r.x_D) }), alpha_keys: aKeys.top },
     { stage: st.feed_stage, name: "feed", T_K: atFeed.T, P_kPa: Pf, L_kmol_h: fl.L_below_feed, V_kmol_h: fl.V, duty_kW: 0, x: null, alpha_keys: aKeys.feed },
     { stage: st.stages, name: "reboiler", T_K: bottoms.T_K, P_kPa: Pb, L_kmol_h: r.B, V_kmol_h: fl.V_below_feed, duty_kW: Qr, x: x(r.x_B), alpha_keys: aKeys.bottom },
   ];
