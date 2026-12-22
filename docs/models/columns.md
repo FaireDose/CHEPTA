@@ -28,8 +28,13 @@ liquid fraction:
 - Underwood: Σ α_i z_i / (α_i − θ) = 1 − q with θ between the keys; R_min = Σ α_i x_D,i / (α_i − θ) − 1.
 - Gilliland in Eduljee's form: X = (R − R_min)/(R + 1), Y = 0.75 (1 − X^0.5668), N = (Y + N_min)/(1 − Y).
 - The feed stage: N_S = N_min,S N / N_min, with N_min,S Fenske's equation between the feed and the bottoms.
-- q = (H_dew − H_F)/(H_dew − H_bub) of the feed at the column's pressure; the condenser's duty from the distillate's
-  saturated vapour and liquid; the reboiler's from the energy balance.
+- q = (H_dew − H_F)/(H_dew − H_bub) of the feed at the column's pressure; the total condenser's duty from the
+  distillate's saturated vapour and liquid; the reboiler's from the energy balance.
+- A partial condenser is an equilibrium stage ([decision 2026-12-22-01](../decisions/2026-12-22-01-shortcut-partial-condenser.md)):
+  the distillate y_D is a vapour at its dew point T₁, the reflux the liquid x₁ in equilibrium with it, and
+  Q_C = (L + D) h_V(y₂, T₂) − L h_L(x₁, T₁) − D h_V(y_D, T₁), with y₂ = (L x₁ + D y_D)/(L + D) the vapour from the stage
+  below at its dew point T₂. DWSIM condenses a reflux of the distillate's composition instead, L (h_V,sat − h_L,sat).
+  The profile's condenser row gives the reflux as `x` and the distillate as `y`.
 
 N counts equilibrium stages, the reboiler included and a total condenser not. The whole stages are numbered from the
 top (1 the condenser), with the feed stage between the condenser and the reboiler.
@@ -45,6 +50,8 @@ point (DWSIM takes them at the feed's conditions), held constant through the col
 | boil-up of zero or less | refuses, naming the specifications to change (case E2) |
 | the keys' relative volatility at 1 or below at the top or the bottom (an azeotrope or a pinch between the keys) | refuses, naming the azeotrope |
 | the keys' relative volatility changes by more than 20 % between the top, the feed and the bottom | warns (`VOLATILITY_VARIES`) with the three values (B1's mixture); the 20 % is this project's choice |
+| dissolved light gases, a total condenser: the distillate has no bubble point at P | refuses, naming the gases and the remedy: a partial condenser, or removing the gases first |
+| dissolved light gases, a partial condenser | solves: the vapour distillate at its dew point. Where the gases pull the **feed's** bubble point below the top's temperature, a note (or the `VOLATILITY_VARIES` warning) says that the minimum reflux, the stages and the duties can be far too low: check with the rigorous column. A feed without a bubble point at its pressure is still refused |
 | a non-key between the keys in volatility | refuses as not built (Underwood's several roots): choose adjacent keys |
 | a pair without parameters | estimated from Modified UNIFAC 2.0 with a warning; missing data, the pair named, in the strict range mode (case C1, decision 2026-11-13-05) |
 | a purity, another design specification or a side draw | refuses (invalid input): they are the rigorous column's (case E3 names the azeotrope there) |
