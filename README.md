@@ -11,9 +11,7 @@ will grow through volunteer contributions, one tested layer at a time, toward a 
 **Try the workbench now: <https://fairedose.github.io/CHEPTA/>** (runs in your browser,
 nothing to install).
 
-![The CHEPTA workbench showing a solved plant that makes benzene from toluene: feeds on the left, preheater, furnace and reactor, the gas recycle over the top, two drums, a stabiliser and a benzene column, the toluene recycle along the bottom, and below the drawing the results with the material balance closed](docs/images/hda-plant.png)
-
-*Benzene from toluene (hydrodealkylation, HDA), conventional route: a complete plant solved by CHEPTA, built from an open-access paper (Almutaz and Al-Rabiah, Processes 14(23), 3786, [doi:10.3390/pr14233786](https://doi.org/10.3390/pr14233786), CC BY 4.0). The stabiliser column is an addition: the paper has a simple drum there. To open it in the workbench: [the project file](docs/images/hda-plant/hda-plant.chepta.json) (File, Open). How it compares with the paper: [CHEPTA-Lab's comparison](https://github.com/FaireDose/CHEPTA-Lab/blob/main/cases/hda-almutaz-2026/COMPARISON.md).*
+![The CHEPTA workbench: a solved flowsheet of ethanol and water with a mixer, flash drum, splitter and recycle, the stream table and the material and energy balances](docs/images/flowsheet-dark.png)
 
 > **Status: early (v0.6.4).** 174 components, activity models and cubic equations of state,
 > pure-component properties, steam tables and P-h, T-s and h-s charts, the flash unit, heat exchangers (pre-sizing and

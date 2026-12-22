@@ -5,7 +5,8 @@ the 5 but make it visible in the flowsheet photo that is there and the units not
 
 - **The picture** is a screenshot of the workbench with the solved HDA plant (benzene from toluene, conventional route),
   [docs/images/hda-plant/](../images/hda-plant/README.md): source, licence, project file, and the script that checks
-  and retakes it. It replaces `docs/images/flowsheet-dark.png`, which nothing else used.
+  and retakes it. The README itself is changed
+  on another branch (the first page is being rewritten there), which then replaces `docs/images/flowsheet-dark.png`.
 - **The workbench's drawing, small fixes that positions could not avoid** (`src/ui/flowsheet-view.js`, `app-styles.js`;
   they change every flowsheet drawing, no result):
   - a recycle that leaves at the top of a vessel, or clearly higher than it returns, goes back over the top; before, all
