@@ -185,7 +185,7 @@ or changing data; [docs/METHOD_SELECTION.md](docs/METHOD_SELECTION.md) for a mod
 when a task grows into another kind. The working rules for agent sessions (how many at a time, which models, the
 release gate) are in [docs/HANDOVER.md](docs/HANDOVER.md).
 
-Then take the skill for the kind of task (the map: [README, "Start here"](README.md#start-here-how-the-projects-documents-fit-together);
+Then take the skill for the kind of task (the map: [docs/README.md, "Start here"](docs/README.md#start-here-how-the-projects-documents-fit-together);
 the directory: [docs/README.md](docs/README.md)):
 
 - properties or data (a fit, a refit, a rejection, a missing measurement):

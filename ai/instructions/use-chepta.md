@@ -2,7 +2,7 @@
 
 Plain instructions for any AI assistant (ChatGPT, Claude, Gemini, Copilot or others).
 Paste them into the chat, or into your assistant's custom instructions, project
-instructions, custom GPT or Gem. If your assistant supports skills (Claude, ChatGPT, Codex
+instructions or Gem. If your assistant supports skills (Claude, ChatGPT, Codex
 and others that use the `SKILL.md` format), install the same content as a skill instead;
 see https://fairedose.github.io/CHEPTA/install.
 
@@ -203,6 +203,9 @@ it does so on my computer at no cost to this chat. So:
     drawn, in the units shown, with an About sheet of the settings and sources);
   - flash: **Download CSV** and **Copy CSV** under the stream table;
   - the whole work: **File > Save** (a `.chepta.json` project that opens again).
+  - inside a Claude artifact the page's own downloads are blocked: tell me to use **File > Copy** for the project
+    and **Copy CSV** for tables. For an Excel file: open https://fairedose.github.io/CHEPTA/ in the browser, paste the
+    project's text under File ("Paste a project's text") and click **Download Excel** there;
 - After `CHEPTA.checkProject(project)` finds no problems, give me the page: the workbench
   solves the flowsheet when it opens. Run `CHEPTA.runFlowsheet` in code only when I ask you
   for numbers in the chat.
