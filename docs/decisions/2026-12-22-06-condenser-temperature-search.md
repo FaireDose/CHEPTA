@@ -66,7 +66,17 @@ product flows, both duties (1e-5 relative) and the reflux ratio.
 
 The 0.65152 kmol/h is the distillate Lab gave to solve the same column.
 
-SWEEP_PLACEHOLDER
+**The neighbourhood**: reflux ratios 0.2, 0.35, 0.5, 1, 2, 5; condensers at 290, 311.15, 330, 350, 370 K; 6, 10, 15 stages; the
+gas at 0.5, 1 and 5 times CR-2's. 270 requests:
+
+| `main` | Now | Requests | Where |
+|---|---|---|---|
+| solved | solved | 196 | everywhere; 220 s in all for 262 s |
+| refused as impossible | **solved** | 38 | reflux 0.35 to 5; typically 2 s, at most 10 s |
+| refused as impossible | refused as impossible, with the physical reason | 17 | reflux 0.2 and 0.35, condenser colder than that reflux allows |
+| refused as impossible | **not reached** (`NO_CONVERGENCE`) | 19 | the same region, 0.5 and 5 times the gas |
+
+From a reflux ratio of 0.5 up, every request solves. Nothing that solved before fails.
 
 **Nothing else changed.** The 120 columns with design specifications in the column tests have the same outcomes and codes, and
 the same temperatures on every stage (no difference), in 221 s for 215 s. The 40 saved requests with a rigorous column: the 28
@@ -75,9 +85,10 @@ versions, so they compare nothing.
 
 ## Limits
 
-- At a reflux ratio of 0.2 to 0.35 with a condenser colder than that reflux allows, some columns (above all with five times the
-  gas) end as "not reached", although the reference's trend says impossible: the stage solver does not reach the physical
-  end there. The message gives the closest column and advises more reflux. These answers take 10 to 30 s.
+- At a reflux ratio of 0.2 to 0.35 with a condenser colder than that reflux allows, some columns (with half or
+  five times CR-2's gas) end as "not reached". They are probably impossible too, but the stage solver does not reach the
+  physical end there, so it is not shown. The message gives the closest column and advises more reflux. These answers take 10 to 40 s with four
+  running at once (up to 25 s on `main`, which called them impossible without having shown it); the browser stops at 60 s.
 - "The top gets colder with less distillate" is used only for the first and the last stage and only where the last three
   columns solved show it. It is an engineering argument, not a proof for a strongly azeotropic mixture.
 - The numbers 0.1 % of the duty, 1 % of a component's feed, five halvings and twice the change are this project's choices.
