@@ -73,6 +73,15 @@ import { fail } from "../../util/errors.js";
 /** The relative change of the keys' volatility, between the top, the feed and the bottom, above which the column warns. */
 export const VOLATILITY_TOLERANCE = 0.2;
 
+/** The reduced temperature above which a component is left out of the shortcut's reference liquid entirely. */
+export const GAS_REDUCED_TEMPERATURE = 1.2;
+
+/**
+ * The share of a component's feed flow kept in the reference liquid at the reduced temperature Tr = T / T_c: 1 up to its
+ * critical temperature, 0 from GAS_REDUCED_TEMPERATURE on, linear between.
+ */
+export const shareInReferenceLiquid = Tr => Math.min(1, Math.max(0, (GAS_REDUCED_TEMPERATURE - Tr) / (GAS_REDUCED_TEMPERATURE - 1)));
+
 const sum = v => v.reduce((a, b) => a + b, 0);
 const fmt = v => +Number(v).toPrecision(6);
 

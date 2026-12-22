@@ -128,7 +128,7 @@ import { refuseNotUsableLiquid, kijText } from "../../thermo/eos/system.js";
 import { registerUnit } from "../units.js";
 import { solveCascade, belowFreezing, fusionOf } from "./engine.js";
 import { TWO_LIQUID_STAGES } from "./two-liquids.js";
-import { fug, boilup, wholeStages, VOLATILITY_TOLERANCE } from "./shortcut.js";
+import { fug, boilup, wholeStages, shareInReferenceLiquid, VOLATILITY_TOLERANCE } from "./shortcut.js";
 import { hydraulicsOptions, columnHydraulics } from "./hydraulics.js";
 
 /** The column's modes: built, and planned. */
@@ -763,6 +763,45 @@ function shortcutTotalCondenser(sys, y, P, e) {
     { ...e.details, noncondensable: gases.map(g => sys.ids[g.i]), partial_condenser: { T_K: top.T, y: y.slice() } });
 }
 
+/**
+ * The shortcut's reference state (shortcut.js, "Dissolved light gases"; decision 2026-12-22-02): the relative
+ * volatilities and the feed's liquid fraction q at the bubble point of the feed at P without its non-condensable gases.
+ * Returns { T, K, alpha, q, gases }; `gases` lists the components left out of the reference liquid, wholly or in part
+ * ({ i, Tc_K, kept }, kept the share w_i of its flow that stays in the liquid), and is empty for a feed without any:
+ * the reference is then the feed's own bubble point.
+ */
+function feedReference(sys, feed, P, lk, hk) {
+  const Tc = sys.ids.map((id, i) => sys.info?.components?.[i]?.Tc_K ?? sys.eos?.comps?.[i]?.Tc_K ?? null);
+  // never a key, nor a component with a critical temperature above the light key's
+  const lighter = sys.ids.map((id, i) => i).filter(i => feed.flows[i] > 0 && i !== lk && i !== hk && Tc[i] != null && Tc[lk] != null && Tc[i] < Tc[lk]);
+  let gases = [];
+  if (lighter.length) {
+    // the temperature a gas is judged at: the bubble point of the feed without every such component, so that the
+    // judgement does not depend on how much gas there is
+    let T0 = null;
+    try { T0 = anyBubbleT(sys, normalized(feed.flows.map((v, i) => (lighter.includes(i) ? 0 : v))), P).T; } catch (e) {
+      // (the rest of the feed boils at no temperature at P: the feed is used whole)
+      if (e?.code !== "NO_CONVERGENCE" && e?.code !== "OUT_OF_RANGE") throw e;
+    }
+    if (T0 != null) gases = lighter.map(i => ({ i, Tc_K: Tc[i], kept: shareInReferenceLiquid(T0 / Tc[i]) })).filter(g => g.kept < 1);
+  }
+  const hV = stream(sys, { flow_kmol_h: feed.flows, P_kPa: P, VF: 1 }).H_kW;
+  const liquid = feed.flows.slice(), trace = feed.flows.slice(), gas = feed.flows.map(() => 0);
+  for (const g of gases) {
+    liquid[g.i] *= g.kept; gas[g.i] = feed.flows[g.i] - liquid[g.i];
+    trace[g.i] *= Math.max(g.kept, TRACE);
+  }
+  const at = bubbleK(sys, gases.length ? normalized(trace) : feed.z, P);
+  // the feed with its condensable part as saturated liquid; the gases, left out of that liquid, as vapour at its temperature
+  const G = sum(gas), F = feed.F_kmol_h;
+  const hL = stream(sys, { flow_kmol_h: liquid, P_kPa: P, VF: 0 }).H_kW + (G > 0 ? G * sys.enthalpy("vapour", at.T, P, normalized(gas)) / 3600 : 0);
+  const share = G > 0 ? (F - G) / F : 1;
+  return { T: at.T, K: at.K, alpha: at.K.map(k => (k == null ? 1 : k / at.K[hk])), q: share * (hV - feed.H_kW) / (hV - hL), gases };
+}
+/** The trace of a gas left in the reference liquid, as a share of its flow, so that it has a K-value (at infinite dilution). */
+const TRACE = 1e-12;
+const normalized = v => { const s = sum(v); return v.map(u => u / s); };
+
 function solveShortcut(sys, feed, s) {
   const names = sys.names;
   if (Array.isArray(sys.solid) && sys.solid.some(Boolean)) throw fail("NOT_AVAILABLE", "Column: a flowsheet with inert solids cannot be distilled by the shortcut column yet.");
@@ -774,14 +813,9 @@ function solveShortcut(sys, feed, s) {
   const { lk, hk } = s;
   if (!(z[lk] > 0)) throw fail("BAD_INPUT", `Column: the light key ${names[lk]} is not in the feed.`);
   if (!(z[hk] > 0)) throw fail("BAD_INPUT", `Column: the heavy key ${names[hk]} is not in the feed.`);
-  // the feed's liquid fraction q from its enthalpy, between its saturated liquid and vapour at the column's pressure
-  // where the feed enters (Pf)
-  const sat = VF => stream(sys, { flow_kmol_h: feed.flows, P_kPa: Pf, VF });
-  const hL = sat(0), hV = sat(1);
-  const q = (hV.H_kW - feed.H_kW) / (hV.H_kW - hL.H_kW);
-  // relative volatilities at the feed's bubble point (constant through the column, the method's assumption)
-  const atFeed = bubbleK(sys, z, Pf);
-  const alpha = atFeed.K.map(k => (k == null ? 1 : k / atFeed.K[hk]));
+  // the reference state for q and the relative volatilities (constant through the column, the method's assumption): the
+  // feed's bubble point, without the feed's non-condensable gases (shortcut.js, "Dissolved light gases")
+  const ref = feedReference(sys, feed, Pf, lk, hk), { q, alpha } = ref;
   const r = fug({ alpha, z, F, q, lk, hk, recoveryLK: s.recoveryLK, recoveryHK: s.recoveryHK, R: s.R ?? null,
     refluxOverMinimum: s.refluxOverMinimum ?? null, names });
   const fl = boilup({ R: r.R, D: r.D, F, q });
@@ -801,8 +835,8 @@ function solveShortcut(sys, feed, s) {
   const warnings = [];
   // Light gases dissolved in the feed can pull its bubble point far below the column's own temperatures; q and the
   // relative volatilities are taken there (shortcut.js), so say so (decision 2026-12-22-01, "What this does not fix")
-  const coldFeed = !total && atFeed.T < top.T
-    ? `The feed's bubble point (${fmt(atFeed.T)} K), where the shortcut takes q and the relative volatilities, is below the temperature of the column's top (${fmt(top.T)} K), as light gases dissolved in the feed make it: no stage of the column is that cold, and the minimum reflux, the stages and the duties can be far too low. Check them with the rigorous column.` : null;
+  const coldFeed = !total && ref.T < top.T
+    ? `The feed's bubble point (${fmt(ref.T)} K), where the shortcut takes q and the relative volatilities, is below the temperature of the column's top (${fmt(top.T)} K), as light gases dissolved in the feed make it: no stage of the column is that cold, and the minimum reflux, the stages and the duties can be far too low. Check them with the rigorous column.` : null;
   const spread = Math.max(aKeys.top, aKeys.feed, aKeys.bottom) / Math.min(aKeys.top, aKeys.feed, aKeys.bottom) - 1;
   if (spread > VOLATILITY_TOLERANCE) {
     warnings.push({ code: "VOLATILITY_VARIES", message: `The relative volatility of ${names[lk]} to ${names[hk]} changes along the column: ${fmt(aKeys.top)} at the top${total ? "" : " (the vapour distillate at its dew point)"}, ${fmt(aKeys.feed)} at the feed, ${fmt(aKeys.bottom)} at the bottom. The shortcut takes the feed's value as constant, so its stages and minimum reflux are only an estimate here.${coldFeed ? ` ${coldFeed}` : ""}`,
@@ -826,7 +860,7 @@ function solveShortcut(sys, feed, s) {
   const Qr = distillate.H_kW + bottoms.H_kW + Qc - feed.H_kW;
   const st = wholeStages(r.N, r.N_below_feed, total);
   const notes = [
-    `Shortcut column (Fenske, Underwood, Gilliland in Eduljee's form): constant relative volatility (taken at the feed's bubble point, ${fmt(atFeed.T)} K) and constant molar overflow are assumed, and there must be no azeotrope between the keys. Gilliland's correlation is a fit to columns: its number of stages is an estimate.`,
+    `Shortcut column (Fenske, Underwood, Gilliland in Eduljee's form): constant relative volatility (taken at the feed's bubble point, ${fmt(ref.T)} K) and constant molar overflow are assumed, and there must be no azeotrope between the keys. Gilliland's correlation is a fit to columns: its number of stages is an estimate.`,
     `${fmt(r.N)} equilibrium stages (the reboiler included${total ? ", the total condenser not" : ", the partial condenser included"}) at a reflux ratio of ${fmt(r.R)} (${fmt(r.R / r.R_min)} times the minimum, ${fmt(r.R_min)}); at total reflux ${fmt(r.N_min)}. Whole stages: ${st.stages} numbered from the top (1 the condenser), the feed on stage ${st.feed_stage}.`,
     ...(total ? [] : [`Partial condenser: the distillate leaves as a vapour at its dew point (${fmt(top.T)} K) and the reflux is the liquid in equilibrium with it; the condenser's duty is the energy balance around the condenser (the saturated vapour of the stage below in, the reflux and the distillate out).`]),
     ...(coldFeed && !warnings.length ? [coldFeed] : []),
@@ -837,7 +871,7 @@ function solveShortcut(sys, feed, s) {
   const x = arr => Object.fromEntries(sys.ids.map((id, i) => [id, arr[i]]));
   const profile = [
     { stage: 1, name: "condenser", T_K: distillate.T_K, P_kPa: P, L_kmol_h: fl.L, V_kmol_h: total ? 0 : r.D, duty_kW: -Qc, x: x(total ? r.x_D : top.x), ...(total ? {} : { y: x(r.x_D) }), alpha_keys: aKeys.top },
-    { stage: st.feed_stage, name: "feed", T_K: atFeed.T, P_kPa: Pf, L_kmol_h: fl.L_below_feed, V_kmol_h: fl.V, duty_kW: 0, x: null, alpha_keys: aKeys.feed },
+    { stage: st.feed_stage, name: "feed", T_K: ref.T, P_kPa: Pf, L_kmol_h: fl.L_below_feed, V_kmol_h: fl.V, duty_kW: 0, x: null, alpha_keys: aKeys.feed },
     { stage: st.stages, name: "reboiler", T_K: bottoms.T_K, P_kPa: Pb, L_kmol_h: r.B, V_kmol_h: fl.V_below_feed, duty_kW: Qr, x: x(r.x_B), alpha_keys: aKeys.bottom },
   ];
   const state = {
