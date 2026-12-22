@@ -88,8 +88,8 @@
  *  3. if Newton fails from the start, by continuation: the column is solved
  *     with every component's ln K replaced by their mean (no separation, an easy column), and the differences are
  *     brought back in steps, each solve started from the previous one (this project's choice of a continuation method;
- *     NeqSim reaches its product specifications in steps too). Before it, where the feed carries non-condensable gases,
- *     the start for them (nonCondensable; docs/decisions/2026-12-22-03-rigorous-column-more-gas.md): the bubble-point
+ *     NeqSim reaches its product specifications in steps too). Before it, where non-condensable gases in the feed kept the
+ *     start far too cold, the start for them (nonCondensable; docs/decisions/2026-12-22-03-rigorous-column-more-gas.md): the bubble-point
  *     start from the bubble point of the feed without its gases. Long columns with very pure products need it: their
  *     equations are nearly singular, and a small residual can hide a large distance from the solution. The mean is the
  *     plain mean over the components; after every other attempt (step 4), the mean weighted by the stage's liquid
@@ -1063,7 +1063,7 @@ export function solveCascade(opts = {}) {
   // the entrainer start of a decanter (proposal 0025, step 1; entrainerStart below), tried once: where every
   // bubble-point start held one liquid in the condensate, else as the very last attempt (the maintainer, 2026-11-18)
   let entrainerTried = false;
-  let bubbleFailed = false;   // a bubble-point start that failed for a stage liquid without a bubble point (the start for non-condensable gases)
+  let bubbleFailed = false;   // a bubble-point start that failed for a stage liquid without a bubble point, or left its stages where no column of this feed is (the start for non-condensable gases)
   // the feed's non-condensable gases, looked for only once an attempt has failed (nonCondensable below)
   let gasesFound;
   const feedGases = () => (gasesFound ??= [nonCondensable(th, feedTotal.map(v => v / F))])[0];
@@ -1118,6 +1118,9 @@ export function solveCascade(opts = {}) {
       // a start with stages below their liquid's freezing point (a spurious bubble root; decision 2026-12-11-02):
       // the start for non-condensable gases is tried last, as for a start that failed
       if (hasCondenser && c.frozen?.length) bubbleFailed = true;
+      // so is a start colder on every stage than the bubble point of the feed without its gases: the bottoms, heavier
+      // than that feed, boil above it, so the sweeps never left the temperature the gases gave them (decision 2026-12-22-03)
+      if (hasCondenser && !decanter && !opts.homotopy && !bubbleFailed && c.hottest < feedGases()?.T) bubbleFailed = true;
     }
     // the entrainer start (proposal 0025, step 1; entrainerStart below): a decanter whose bubble-point starts all held
     // one liquid in the condensate (a feed with a little entrainer: the start cannot see it), so that no Newton attempt
@@ -1128,9 +1131,9 @@ export function solveCascade(opts = {}) {
     // rigorous-column-more-gas.md): where the feed carries gases, its own bubble point is far below every temperature
     // of the column (164 K for a column at 385 to 418 K), the ordinary start puts every stage there, where nothing
     // separates, and neither Newton nor the continuation, which begins with the same start, leaves it. The same start
-    // from the bubble point of the feed without its gases then; also where a stage liquid of the ordinary start had no
-    // bubble point, or one below its freezing point. Where its Newton stops early, it is resumed with the others below
-    if (!result && hasCondenser && !decanter && !opts.homotopy && (bubbleFailed || feedGases())) {
+    // from the bubble point of the feed without its gases then, only where the ordinary start is known to be bad: a stage
+    // liquid without a bubble point, or with one below its freezing point, or every stage too cold (above). Where its Newton stops early, it is resumed with the others below
+    if (!result && hasCondenser && !decanter && !opts.homotopy && bubbleFailed) {
       const a = { dTmax: 20, maxIt: cap < Infinity ? cap : 50, patient: cap === Infinity };
       let c = null;
       try { c = bubblePointStart(th, inpStart, fJ, HF, { noncondensable: true }); } catch (e) {
@@ -1953,7 +1956,7 @@ function bubblePointStartAt(th, inp, fJ, HF, { sweeps = 30, dTstop = 1e-3, R0 = 
   // the stages the start put below their liquid's freezing point (belowFreezing): such a start is a failed bubble-point
   // start for the start for non-condensable gases (solveCascade), not a change of this start
   const frozen = keep ? [] : T.map((t, j) => (belowFreezing(th, x[j], t) ? j : -1)).filter(j => j >= 0);
-  return { u, boilupWarning, top: { y: y[1].slice(), R }, kept: [...kept].sort((a, b) => a - b), frozen };
+  return { u, boilupWarning, top: { y: y[1].slice(), R }, kept: [...kept].sort((a, b) => a - b), frozen, hottest: Math.max(...T) };
 }
 
 /** The entrainer start's search for the heterogeneous azeotrope: at most this many steps of the distillation line, and
