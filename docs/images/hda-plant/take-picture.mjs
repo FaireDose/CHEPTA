@@ -136,7 +136,9 @@ if (!problems.length || process.env.DEBUG) {
   const end = await page.getByText("Energy balance", { exact: true }).first().evaluate(e => (e.closest("tr") ?? e.parentElement).getBoundingClientRect().bottom + scrollY);
   await page.setViewportSize({ width: WIDTH, height: Math.ceil(end) + 6 });
   await page.mouse.move(0, 0);
-  await page.screenshot({ path: out });
+  // the picture ends under the drawing: a first page shows the plant, and the results are checked above
+  const bottom = await page.locator(".fs-wrap").evaluate(e => e.getBoundingClientRect().bottom);
+  await page.screenshot({ path: out, clip: { x: 0, y: 0, width: WIDTH, height: Math.ceil(bottom) + 8 } });
   console.log(`Wrote ${out}`);
 }
 await browser.close();

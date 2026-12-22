@@ -180,6 +180,9 @@ it does so on the user's computer at no cost to the chat. So:
     drawn, in the units shown, with an About sheet of the settings and sources);
   - flash: **Download CSV** and **Copy CSV** under the stream table;
   - the whole work: **File > Save** (a `.chepta.json` project that opens again).
+  - inside a Claude artifact the page's own downloads are blocked: tell the user to use **File > Copy** for the project
+    and **Copy CSV** for tables. For an Excel file: open https://fairedose.github.io/CHEPTA/ in the browser, paste the
+    project's text under File ("Paste a project's text") and click **Download Excel** there;
 - After `CHEPTA.checkProject(project)` finds no problems, give the user the page: the workbench
   solves the flowsheet when it opens. Run `CHEPTA.runFlowsheet` in code only when the user asks
   for numbers in the chat.

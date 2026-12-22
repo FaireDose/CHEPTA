@@ -1,24 +1,57 @@
 # Documentation
 
 Where to find what. Pages marked *generated* are written by a script and must not be edited
-by hand; the script is named at the top of each.
+by hand; the script is named at the top of each. CHEPTA stands for Chemical Engineering Process Tools for Agents; until
+version 0.3.0 the project was called *Fugacity*.
 
-## Start here
+## Start here: how the project's documents fit together
+
+For contributors, their AI assistants and coding agents. The map shows the order in which to read; the table below it
+links each box.
+
+```mermaid
+flowchart TD
+    R["GitHub README: start here"] --> I["Documentation directory"]
+    C["Claude instructions"] --> A["AGENTS: repository rules"]
+    I --> A
+    I --> D["Roadmap, proposals and dated decisions"]
+    A --> H["Handover: current turn and worker brief"]
+    H --> Q{"What is the task?"}
+    Q -->|"Properties or data"| F["Fitting skill and data rules"]
+    Q -->|"Solver, model or interface"| S["Simulator skill and technical guides"]
+    Q -->|"Unclear target or competing explanations"| O["Shared process-options skill"]
+    F --> E["Validation evidence, tests and decision record"]
+    S --> E
+    O --> E
+```
+
+| Your question | Go to |
+|---|---|
+| What do I read first? What may I change? | The [README](../README.md), then this page; [CLAUDE.md](../CLAUDE.md) → [AGENTS.md](../AGENTS.md) (Codex and other agents start at AGENTS.md) |
+| What is the current assignment, and who owns it? | [docs/HANDOVER.md](HANDOVER.md): the working rules, the worker brief, the release gate and replay |
+| Is the work approved, deferred or only proposed? | [ROADMAP.md](../ROADMAP.md) for the order, [proposals/](../proposals/README.md) for proposals, [docs/DECISIONS.md](DECISIONS.md) and [docs/decisions/](decisions/) for the dated decisions and open items |
+| Properties or data: fit, refit, reject, or name the missing measurement | [fitting-model-parameters skill](../ai/skills/fitting-model-parameters/SKILL.md) → [DATA_RULES.md](DATA_RULES.md), [METHOD_SELECTION.md](METHOD_SELECTION.md) |
+| Solver, model or interface: a failing or suspect result | [building-a-process-simulator skill](../ai/skills/building-a-process-simulator/SKILL.md) → [METHOD_SELECTION.md](METHOD_SELECTION.md), or [UI_GUIDE.md](UI_GUIDE.md) for browser behaviour |
+| An unclear target, or competing explanations | [developing-process-options skill](../ai/skills/developing-process-options/SKILL.md) (shared with CHEPTA-Lab) |
+| How do I verify a lesson and its limits? | the worked examples in each skill link their `validation/data/` fixture, `test/` file and dated decision; for plant-side application, CHEPTA-Lab's [lessons by topic](https://github.com/FaireDose/CHEPTA-Lab/blob/main/dataset/index/lessons-by-topic.md) |
+| I contribute from a chat, or with a plugin | [ai/README.md](../ai/README.md): the skills as downloads and as a Claude Code plugin |
+
+The directory is for finding things, the decision record is the authority, and the skill or guide holds the
+instruction itself.
+
+## Main pages
 
 | Page | What it is |
 |---|---|
 | [../README.md](../README.md) | What CHEPTA is, how to use it, licences |
+| [USE_FROM_CODE.md](USE_FROM_CODE.md) | CHEPTA in a web page or from JavaScript, with examples |
+| [VALIDATION.md](VALIDATION.md) | How the numbers are checked, and the known limits |
 | [HANDOVER.md](HANDOVER.md) | For agent sessions: the working rules now in force (at most two workers, CHEPTA and CHEPTA-Lab in turns, Opus or Sonnet only, one task per worker), the release gate, and where the state of each item is kept; the page up to 2026-11-27 is in [history/](history/HANDOVER-to-2026-11-27.md) |
 | [DECISIONS.md](DECISIONS.md) | What is pending, and the standing rules; the decisions of each pull request are in [decisions/](decisions/), one file each, by date |
 | [../ROADMAP.md](../ROADMAP.md) | Where the project is going: tracks and releases |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | The layers (data, property package, equilibrium, stream, blocks, flowsheet, interface) |
 | [../proposals/README.md](../proposals/README.md) | Design proposals and their status |
 | [../AGENTS.md](../AGENTS.md), [../CONTRIBUTING.md](../CONTRIBUTING.md) | Rules for contributors and their AI assistants; how to start |
-
-The map of how these pages fit together, and which page answers which question: the root
-[README, "Start here"](../README.md#start-here-how-the-projects-documents-fit-together). This page is the maintained
-directory: the directory is for finding things, the decision record is the authority, and a skill or guide holds the
-instruction.
 
 ## Skills for agents, by task
 
