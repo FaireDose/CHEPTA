@@ -52,7 +52,8 @@ flow. The rigorous column has one pressure, so the fourth row repeats the third 
 | propane + n-butane, 90 % recoveries | 277.0 | 292.0 (+5.4 %) | 295.1 | 466.9 | 481.9 (+3.2 %) | 484.3 |
 
 In every row with a rigorous column the new duty is the closer one. The minimum reflux, the stages, the product flows
-and the temperatures do not change. No existing expected value was changed.
+and the temperatures do not change; the keys' relative volatility at the top does, slightly (it is now the dew point's: 2.5362 to
+2.5305 on benzene + toluene + o-xylene with PR, 2.076 to 2.152 on methanol + water). No existing expected value was changed.
 
 ## Checks
 
@@ -63,6 +64,7 @@ and the temperatures do not change. No existing expected value was changed.
   gas lowers the top temperature (385.95 K without, 385.71 K with).
 - **Balances:** block and flowsheet close to round-off, no BALANCE warning.
 - `test/columns-shortcut-partial.test.js` holds these.
+- `npm test`: 2074 passed, 0 failed, 12 skipped, 1 known TODO. `npm run replay` on commit 67957fd: 7 of 7 cases passed.
 
 ## What this does not fix: the feed's bubble point
 
