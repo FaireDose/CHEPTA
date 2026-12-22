@@ -155,7 +155,11 @@ step 2; a column that reaches it is not converged (E4). Until 0.6.2 it could onl
 **A column whose vapour distillate is mostly gas** (a stabiliser; partial condenser). The gases leave with the vapour, so
 the distillate has a least flow: the gases in the feed. Give, in this order of preference:
 
-1. `condenser_T_K` with `reflux_ratio`: the distillate's flow follows, and cannot be asked below the gases;
+1. `condenser_T_K` with `reflux_ratio`: the distillate's flow follows, and cannot be asked below the gases. A reflux ratio
+   has a coldest top it can reach: where the reboiler has nothing left to do. For CHEPTA-Lab's stabiliser at 280 kPa that is
+   331.6 K at a reflux ratio of 0.2 and 291.5 K at 0.35, so for a colder condenser take more reflux
+   ([decision 2026-12-22-06](../decisions/2026-12-22-06-condenser-temperature-search.md)). Such a request is refused with that
+   temperature;
 2. `distillate_kmol_h` (above the feed's gases) with `reflux_ratio`: fastest, but near the least flow a few percent of
    the distillate move the condenser by tens of kelvin;
 3. `condenser_T_K` with the gas left in the bottoms (`specifications: [{ kind: "component_flow", product: "bottoms",
@@ -568,7 +572,10 @@ distillate's share of the feed, so that every trial point is a column; a purity 
 so that 0.999 and an impurity of 0.001 are met to the same relative accuracy. The Jacobian comes from the converged
 column itself: the stage solver's Jacobian gives how every stage answers to a ratio or a flow (the implicit function
 theorem), so each outer step costs one column and one Jacobian. Every column starts from the last one solved. With
-one variable, a scan of its whole range and a bracketing secant search take over where Newton's method fails.
+one variable, a scan of its range and a bracketing secant search take over where Newton's method fails. Where the
+nearest value lies at an end of the scan, the search goes on toward that end, and where a column there cannot be solved it
+halves the way to it. A condenser temperature is first walked from the closest column with the specification among the
+MESH equations (decision 2026-12-22-06).
 
 Why not write the specifications among the MESH equations, as DWSIM's Naphtali-Sandholm solver does (one in place of
 each end's energy balance; `NewtonRaphson.vb`, read 2026-11-11)? Three reasons: that keeps the block-tridiagonal
@@ -593,7 +600,8 @@ for a flow a relative 1e-6; for a temperature 1e-5 K).
 |---|---|
 | a purity or a recovery outside 0 to 1 (1 included), a component that is not fed, a component flow above its feed, purities of one product adding up to more than 1, a purity that a given product flow cannot hold | refuses before solving (`BAD_INPUT`), with the limit |
 | a purity beyond a binary azeotrope, seen from the feed (two components, no decanter) | refuses (`OUT_OF_RANGE`) before solving, naming the azeotrope's composition and temperature by the column's own method, and what would do: a fraction on the feed's side, another pressure, an entrainer with a decanter (case E3) |
-| one free variable, and no value of it gives the specification (a reflux ratio fixed below the minimum for a purity; a side-draw flow) | refuses (`OUT_OF_RANGE`): the largest and smallest value the specification reaches over the whole range, and where; names an azeotrope found near the product |
+| one free variable, and no value of it gives the specification (a reflux ratio fixed below the minimum for a purity; a side-draw flow) | refuses (`OUT_OF_RANGE`): the largest and smallest value the specification reaches over the range solved, and where; names an azeotrope found near the product. Only where the whole range is accounted for: each end solved, a physical end (the reboiler has nothing left to do), or a stated reason why nothing beyond can meet it (the material balance, a limit reached, the top only colder or hotter) |
+| one free variable, the value outside every column solved, and a part of the range that could not be solved | `NO_CONVERGENCE`: the closest column, the range solved, the part that was not, and what to try; not a statement that the specification cannot be met |
 | two specifications that the stages cannot give even at a reflux ratio of 100 | refuses (`OUT_OF_RANGE`): what each reaches there; more stages, another feed stage, or less strict values |
 | anything else that fails | `NO_CONVERGENCE`, with the closest point reached; not a statement that the specifications cannot be met |
 

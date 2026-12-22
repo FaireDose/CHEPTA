@@ -128,7 +128,7 @@ const MAX_OUTER = 30;
  *  step as a share of the way, and the most steps; with one free variable only where the closest column is `far` from the
  *  value asked in the scaled form (a flow e^5 = 150 times off), nearer the scan has it (this project's choice). */
 /** The scan of one free variable (explore): the halvings toward the first column that cannot be solved; the reboiler's
- *  duty taken as "next to nothing", as a share of the closest column's; and how far from the value asked, in changes
+ *  duty taken as "next to nothing", as a share of the duty of the scan's smallest distillate; and how far from the value asked, in changes
  *  across a stretch of failed columns, both its ends must be for the value not to be met inside (this project's choice). */
 const FRONTIER = 5, REBOILER_END = 1e-3, HOLE = 2, TRACE = 0.01;
 const WALK = Object.freeze({ first: 1 / 8, max: 1 / 4, min: 1 / 64, steps: 40, far: 5 });
@@ -679,6 +679,7 @@ function searchSpecified(opts, solve, th) {
       // (nothing to solve where the columns further out are known not to give the value asked; the end nearest to the
       // value is solved all the same, so that the refusal gives what the column reaches there)
       if (!nearest && beyondEnd(side, pts)) { covered[side] = { complete: false }; return; }
+      const Q0 = pts[k].r.duties?.reboiler_W;
       let last = pts[k], prev = pts[side === "low" ? k + 1 : k - 1], complete = true;
       const beyond = (p, q) => (side === "low" ? p < q.p[0] : p > q.p[0]);
       // where the specification falls steeply near the end of the range, the next edge point may lie past the columns
@@ -738,7 +739,7 @@ function searchSpecified(opts, solve, th) {
       }
       // (a search that ended at a change of sign has its answer inside, and says nothing of the range beyond)
       covered[side] = { complete: complete && !hit };
-      if (side === "low" && !complete && !hit && !beyondEnd(side, pts)) reboilerEnd(last, take);
+      if (side === "low" && !complete && !hit && !beyondEnd(side, pts)) reboilerEnd(last, take, Q0);
       pts.sort((a, b) => a.p[0] - b.p[0]);
     }
     /**
@@ -747,18 +748,22 @@ function searchSpecified(opts, solve, th) {
      * (the gases begin to leave with the bottoms along a sharp front), but the end itself, solved with the reboiler's
      * duty given, is an easy column: with it the range is known to its physical end.
      */
-    function reboilerEnd(last, take) {
+    function reboilerEnd(last, take, Q0) {
       if (v.name !== "distillate_rate" || !hasR || !base.some(q => q.kind === "reflux_ratio")) return;
       const Q = last.r.duties?.reboiler_W;
-      if (!(Q > 0)) { if (Q <= 0) covered.low = { complete: true, reboiler: true }; return; }
-      const free = { kind: "reboiler_duty", value: REBOILER_END * Q };
-      solves += 1;
-      let r;
-      try { r = solve({ ...opts, specs: [...base, free], start: null, startAdjusted: undefined, sensitivity: true }); } catch (e) {
-        if (e?.code === "OUT_OF_TIME") throw withBest(e);
-        if (!e?.code || ["NOT_AVAILABLE", "MISSING_DATA"].includes(e.code)) throw e;
-        return;
+      if (!Number.isFinite(Q)) return;
+      if (Q <= REBOILER_END * Math.max(Q0, 0)) { covered.low = { complete: true, reboiler: true }; return; }
+      // from the bubble-point start, else from the last column solved
+      let r = null;
+      for (const start of [null, last.r]) {
+        if (r) break;
+        solves += 1;
+        try { r = solve({ ...opts, specs: [...base, { kind: "reboiler_duty", value: REBOILER_END * Q0 }], start, startAdjusted: undefined, sensitivity: true, quick: !!start }); } catch (e) {
+          if (e?.code === "OUT_OF_TIME") throw withBest(e);
+          if (!e?.code || ["NOT_AVAILABLE", "MISSING_DATA"].includes(e.code)) throw e;
+        }
       }
+      if (!r) return;
       const D = freeValueOf(r, v.name, condenser);
       if (!(D > 0 && D < last.values[0])) return;
       const a = design.map(d => achieved(r, d)), g = design.map((d, k) => scaled(d, a[k]));
@@ -1022,9 +1027,6 @@ function searchSpecified(opts, solve, th) {
         } else if (d.kind === "stage_temperature" && covered.low?.reboiler) {
           why = `With reflux_ratio fixed at ${fmt(base.find(q => q.kind === "reflux_ratio").value)}, no distillate flow makes it colder there.`;
           cure = "a larger reflux_ratio, or a temperature within the range above";
-        } else if (d.kind === "stage_temperature" && covered.low?.reboiler) {
-          why = `With reflux_ratio fixed at ${fmt(base.find(q => q.kind === "reflux_ratio").value)}, no distillate flow makes it colder there.`;
-          cure = "a larger reflux_ratio, or a temperature within the range above";
         } else if (v.name === "distillate_rate" && base.some(s => s.kind === "reflux_ratio" || s.kind === "condenser_duty" || s.kind === "boilup_ratio" || s.kind === "reboiler_duty")) {
           const s = base[0];
           why = `With ${s.kind} fixed at ${fmt(s.value)}, no distillate flow gives it: the ${s.kind.replace("_", " ")} is too low for this specification on ${prob.N} stages (below the minimum reflux for it), or the stages are too few.`;
@@ -1105,8 +1107,8 @@ function searchSpecified(opts, solve, th) {
       { ...details, range: { variable: v.name, lowest: { value: lo.a[0], at: lo.values[0] }, highest: { value: hi.a[0], at: hi.values[0] } }, searched: { from: first, to: last }, not_solved: open });
   }
   /** One free variable: whether the scan shows that no value of it meets the specification: the value asked lies outside
-   *  all the columns solved, and these cover the variable's range (each end solved, a physical end reached, or beyondEnd; no stretch
-   *  of failed columns where it could be met), or the feed itself shows it. */
+   *  all the columns solved, and these cover the variable's range (each end solved, a physical end reached, or beyondEnd;
+   *  no stretch of failed columns where it could be met), or the feed itself shows it. */
   function provenOut() {
     const a = scanned.pts.map(q => q.a[0]), d = design[0];
     if (scanned.pts.length < 3 || (d.value >= Math.min(...a) && d.value <= Math.max(...a))) return false;
@@ -1119,8 +1121,9 @@ function searchSpecified(opts, solve, th) {
    * Why no column beyond the outermost one solved (pts, by the free variable) can meet the specification, or null where
    * that is not known. Three reasons, in this order:
    *  - the top's or the bottoms' temperature against the distillate flow: with less distillate each product is lighter
-   *    and so colder, with more it is hotter (a stage between them may pass a minimum). A temperature above every column solved is not met at a still smaller
-   *    distillate (nor one below them at a larger one), where the last columns solved toward that end show the same;
+   *    and so colder, with more it is hotter (a stage between them may pass a minimum). A temperature above every column
+   *    solved is not met at a still smaller distillate (nor one below them at a larger one), where the last columns
+   *    solved toward that end show the same;
    *  - the balance: a distillate below D takes at most D of any component, so the bottoms' flows are the feed's less at
    *    most D, whatever the separation (and the distillate's likewise, where the bottoms are small);
    *  - a limit reached: where the small product is below TRACE of every component's feed (or a ratio is at an end of the
