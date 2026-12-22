@@ -75,6 +75,9 @@ same time limit, one run at a time) and report, in the units an engineer reads:
 - which warnings appeared and which went (range, estimated pair, phase), counted per block;
 - the outcome, the iterations and the time, measured like for like (below).
 
+When the fix removes a refusal, also check that the new answer is the right size: against a stricter or independent
+method, and against the same case without the trace or feature that caused the refusal (CR-1 below).
+
 Say "unchanged to every printed digit" when it is. A fix that changes no result on the cases it was not aimed at is
 the usual goal; when it does change them, list them.
 
@@ -206,6 +209,61 @@ records.
 - **Records:** [decision 2026-12-11-03](../../../docs/decisions/2026-12-11-03-kij-dT-enthalpy.md).
 - **Test:** [test/eos-kij-dT-enthalpy.test.js](../../../test/eos-kij-dT-enthalpy.test.js).
 
+### CR-1: a removed refusal is not yet a right answer (kind 3, then a wrong reference state)
+
+- **Lesson 1, ask for the state the equipment has.** A partial condenser's distillate is a vapour, so its state is the
+  dew point. The shortcut column asked for its bubble point, which does not exist at 250 kPa with a little dissolved
+  hydrogen and methane, and refused an ordinary column.
+- **Lesson 2, once it solves, check the size of the answer.** With the refusal gone the request converged with closed
+  balances, and its design was far too small: minimum reflux 0.628 against 1.115 without the gases. Two checks found
+  it. **The trace test:** 0.4 mol % of gas must change a design a little, not halve it, so run the same case without the
+  trace and with the trace growing from zero. **The stricter method:** the rigorous column at the shortcut's stages and
+  reflux recovered 95.4 % of the benzene, not 99 %.
+- **Lesson 3, look at where the properties are taken.** The shortcut took q and the volatilities at the feed's bubble
+  point, and the gas pulled that point to 312 K, 74 K colder than the column's top. They are now taken without the
+  gases. What counts as a gas is judged by its K-value at the column's conditions, not by its critical temperature:
+  propane in benzene + toluene is below its critical temperature and has K = 38. The limits (K from 5 to 10) are this
+  project's choice; no open source was found for them.
+- **Records:** [decision 2026-12-22-01](../../../docs/decisions/2026-12-22-01-shortcut-partial-condenser.md),
+  [decision 2026-12-22-02](../../../docs/decisions/2026-12-22-02-shortcut-feed-reference.md).
+- **Tests:** [test/columns-shortcut-partial.test.js](../../../test/columns-shortcut-partial.test.js),
+  [test/columns-shortcut-feed-gases.test.js](../../../test/columns-shortcut-feed-gases.test.js).
+- **Fixture:** [validation/data/columns/shortcut-partial/](../../../validation/data/columns/shortcut-partial/README.md).
+- **Range:** the gas sweep from 0 to 50 times the request's gas; light components with K up to 5 still pull the
+  reference state down a little.
+
+### A column that starts at the wrong temperature (kind 3)
+
+- **Lesson 1, print the start before touching the solver.** A column that works at 385-418 K was started with every
+  stage at 164 K, the bubble point of its feed with the gas in it. Nothing separates there, so neither the damping nor
+  more iterations could help.
+- **Lesson 2, prove the cause by changing one thing.** With only the start's temperature changed (392 K, the feed without
+  its gases), every failing case converged in 2 Newton iterations. That is evidence of a cause; a setting that happens
+  to work is not.
+- **Lesson 3, limit a new path to the case it is for.** Used after every failed start, the new start slowed a good column
+  from 19 to 33 s for the same answer. It now runs only where every stage of the ordinary start is colder than the
+  gas-free feed's bubble point.
+- **Record:** [decision 2026-12-22-03](../../../docs/decisions/2026-12-22-03-rigorous-column-more-gas.md).
+- **Test:** [test/columns-more-gas.test.js](../../../test/columns-more-gas.test.js).
+- **Range:** partial condenser, to 50 times the request's gas, and methane only to 70 kmol/h.
+
+### "Cannot be met" needs a proof, and an equality is not a limit (kind 1 or 3)
+
+- **Lesson 1, a stalled search does not show that a column is impossible.** A stabiliser asked for 0.01 kmol/h of methane in
+  the bottoms and a condenser at 311.15 K was refused as impossible; the independent column solved it. The search now walks
+  in steps from a solved column to the values asked for. Refuse as impossible only with a physical reason, such as a
+  balance; otherwise say "not reached", and what to try.
+- **Lesson 2, ask what the specification means.** An ordinary reflux leaves less than 1e-9 kmol/h of methane in those
+  bottoms, so "0.01" asks for a *poorer* separation (reflux ratio 0.31). For an ordinary stabiliser, give the
+  condenser's temperature and a reflux ratio. The same trap as R19 above.
+- **Lesson 3, know the steep region.** Lowering the reboiler's duty from 276 to 250 kW (10 %) raised the methane in the
+  bottoms from 3e-10 to 0.05 kmol/h: just too little vapour is left to strip the gas, along a sharp front inside the column.
+  There, specify the quantity that changes (the gas in the bottoms), not the reflux or the duty.
+- **Record:** [decision 2026-12-22-03](../../../docs/decisions/2026-12-22-03-rigorous-column-more-gas.md), "The
+  stabiliser"; how to write it: [docs/models/columns.md](../../../docs/models/columns.md).
+- **Test:** [test/columns-more-gas.test.js](../../../test/columns-more-gas.test.js).
+- **Range:** 6 to 15 stages at 280 kPa.
+
 ## What the engine already does (0.6.3-0.6.4)
 
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
@@ -223,6 +281,9 @@ Before building, check this list: the lesson may already be in the engine. State
 | T3-1: a state with no solution is refused with the working route | [test](../../../test/bubble-light-gases.test.js) | yes | not yet | — |
 | Column starts reject unphysical trial points | [test](../../../test/columns-noncondensables.test.js) | yes | not yet | — |
 | EOS flash at VF 0 or 1 computes only that saturation point | [test](../../../test/eos-kij-dT-enthalpy.test.js) | yes | not yet | — |
+| Shortcut column: partial condenser at the dew point; feed gases left out of the reference state | [test](../../../test/columns-shortcut-feed-gases.test.js) | yes | not yet | — |
+| Rigorous column: a start stuck too cold by gases is replaced | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
+| Design specifications walked from a solved column | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
 | **L1:** the three-phase flash fails at scattered points of a grid | none | — | — | **open** |
 | **W1:** browser solves stop at 60 s | none | — | — | **open** |
 
