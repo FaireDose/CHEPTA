@@ -767,7 +767,7 @@ function shortcutTotalCondenser(sys, y, P, e) {
  * The shortcut's reference state (shortcut.js, "Dissolved light gases"; decision 2026-12-22-02): the relative
  * volatilities and the feed's liquid fraction q at the bubble point of the feed at P without its non-condensable gases.
  * Returns { T, K, alpha, q, gases }; `gases` lists the components left out of the reference liquid, wholly or in part
- * ({ i, Tc_K, kept }, kept the share w_i of its flow that stays in the liquid), and is empty for a feed without any:
+ * ({ i, K, kept }, kept the share w_i of its flow that stays in the liquid), and is empty for a feed without any:
  * the reference is then the feed's own bubble point.
  */
 function feedReference(sys, feed, P, lk, hk) {
@@ -776,14 +776,16 @@ function feedReference(sys, feed, P, lk, hk) {
   const lighter = sys.ids.map((id, i) => i).filter(i => feed.flows[i] > 0 && i !== lk && i !== hk && Tc[i] != null && Tc[lk] != null && Tc[i] < Tc[lk]);
   let gases = [];
   if (lighter.length) {
-    // the temperature a gas is judged at: the bubble point of the feed without every such component, so that the
-    // judgement does not depend on how much gas there is
-    let T0 = null;
-    try { T0 = anyBubbleT(sys, normalized(feed.flows.map((v, i) => (lighter.includes(i) ? 0 : v))), P).T; } catch (e) {
+    // judged by its K-value at infinite dilution, at the bubble point of the feed without every lighter component, so
+    // that the judgement does not depend on how much gas there is
+    try {
+      const x = normalized(feed.flows.map((v, i) => (lighter.includes(i) ? v * TRACE : v)));
+      const { K } = bubbleK(sys, x, P);
+      gases = lighter.map(i => ({ i, K: K[i], kept: shareInReferenceLiquid(K[i]) })).filter(g => g.kept < 1);
+    } catch (e) {
       // (the rest of the feed boils at no temperature at P: the feed is used whole)
       if (e?.code !== "NO_CONVERGENCE" && e?.code !== "OUT_OF_RANGE") throw e;
     }
-    if (T0 != null) gases = lighter.map(i => ({ i, Tc_K: Tc[i], kept: shareInReferenceLiquid(T0 / Tc[i]) })).filter(g => g.kept < 1);
   }
   const hV = stream(sys, { flow_kmol_h: feed.flows, P_kPa: P, VF: 1 }).H_kW;
   const liquid = feed.flows.slice(), trace = feed.flows.slice(), gas = feed.flows.map(() => 0);
