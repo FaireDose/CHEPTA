@@ -37,6 +37,7 @@ import { modelPicker, liquidPicker, workbenchPatch, equationChoices, equationVal
 import { WORKSPACES, SECTIONS, sectionOf, UTILITIES, INPUTS, examplesFor, rotateInputs, solventsFor, needsFor, isEosModel } from "./workspaces.js";
 import { tLabel, UNIT_CHOICES, explorerProperties, tToDisplay, pToDisplay, fmtShort } from "./properties-logic.js";
 import { renderView, sourcesPanel, saveText, copyText } from "./app-views.js";
+import { saveFile, inClaudePage, prepareDownloads, XLSX_TYPE } from "./save-file.js";
 import { CHART_KINDS, CHART_TITLE } from "./charts-view.js";
 import { myDataPanel, PROPERTY_LABEL } from "./my-data-panel.js";
 import { canOpenWindow, openDataWindow } from "./my-data-window.js";
@@ -150,6 +151,8 @@ export function app(target, cfg = {}) {
   if (layout === "next") return appNext(target, cfg);
   const root = typeof target === "string" ? document.querySelector(target) : target;
   if (!root) throw new Error(`CHEPTA.app: no element matches "${target}".`);
+  // in a Claude page, ask once now for the download function; the answer can take a minute (save-file.js)
+  prepareDownloads();
   const doc = root.ownerDocument;
   injectAppStyles(doc);
 
@@ -992,7 +995,8 @@ export function app(target, cfg = {}) {
      *  use it, else as a download. */
     async function saveProject() {
       const d = doc(), text = projectText(d), name = projectFileName(state);
-      const picker = typeof window !== "undefined" ? window.showSaveFilePicker : null;
+      // a page inside a Claude chat blocks the dialog without saying so: Claude's own function saves there (save-file.js)
+      const picker = typeof window !== "undefined" && !inClaudePage() ? window.showSaveFilePicker : null;
       if (picker) {
         try {
           const handle = await picker.call(window, { suggestedName: name, types: [{ description: "CHEPTA project", accept: { "application/json": [".json"] } }] });
@@ -1006,8 +1010,10 @@ export function app(target, cfg = {}) {
           // a sandboxed page may not open the dialog: download instead
         }
       }
-      saveText(text, name, "application/json", status, { copyLabel: "Copy", bom: false });
-      keep(d);
+      const result = saveText(text, name, "application/json", status, { copyLabel: "Copy", bom: false, instead: "use Copy (File > Copy)" });
+      if (!inClaudePage()) { keep(d); return; }
+      // in a Claude page the answer comes later; a "no" keeps nothing
+      if ((await result).status !== "declined") keep(d);
     }
     return h("div", { class: "fa-dgrid" },
       previous ? drawerSection("Continue where you left off", restoreBox()) : null,
@@ -1022,7 +1028,8 @@ export function app(target, cfg = {}) {
           h("button", { type: "button", class: "fa-mini", "data-fk": "proj-copy",
             on: { click: () => copyText(projectText(doc()), status, box, { what: "project", done: "Project copied: paste it into a file or a chat to keep it." }) } }, icon("copy", 15), "Copy")),
         status, box,
-        h("p", { class: "fa-in-hint" }, "Save opens your browser's Save dialog where it can (choose the folder and the name); otherwise the file goes to your Downloads folder."),
+        h("p", { class: "fa-in-hint" }, inClaudePage() ? "In a Claude page, Save asks Claude to download the file (you may be asked to confirm). Where it cannot, use Copy."
+          : "Save opens your browser's Save dialog where it can (choose the folder and the name); otherwise the file goes to your Downloads folder."),
         h("p", { class: "fa-in-hint" }, "Your projects and exports are yours: CHEPTA claims no rights in what you create with it.")),
       drawerSection("Open",
         h("p", {}, "A project file (.chepta.json) saved with Save. It replaces what is open now; the results are calculated again."),
@@ -1124,8 +1131,10 @@ export function app(target, cfg = {}) {
     };
     const download = () => {
       const html = `<!doctype html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHEPTA workbench</title></head>\n<body>${msg.page}</body></html>\n`;
-      const a = h("a", { href: URL.createObjectURL(new Blob([html], { type: "text/html" })), download: "chepta-workbench.html" });
-      document.body.append(a); a.click(); a.remove();
+      let text = "";
+      const result = saveFile({ data: html, type: "text/html", filename: "chepta-workbench.html", say: t => { text = t; note.textContent = t; },
+        saved: "Downloaded chepta-workbench.html", done: "Downloaded chepta-workbench.html" });
+      return result.then(r => ({ ...r, text }));
     };
     const open = id => {
       const a = AI_CHATS[id], m = aiChatMessage(id, opts);
@@ -1137,8 +1146,18 @@ export function app(target, cfg = {}) {
         icon("spark", 15), a.label);
     };
     const ollama = h("button", { type: "button", class: "fa-mini", "data-fk": "ai-open-ollama",
-      on: { click: () => { download(); copy("ollama", "Downloaded chepta-workbench.html: open it in your browser. The message for your Ollama chat is copied: paste it there.",
-        "Downloaded chepta-workbench.html: open it in your browser. For your Ollama chat, choose Ollama in For below and copy the message."); } } },
+      on: { click: () => {
+        const copied = "Downloaded chepta-workbench.html: open it in your browser. The message for your Ollama chat is copied: paste it there.";
+        const notCopied = "Downloaded chepta-workbench.html: open it in your browser. For your Ollama chat, choose Ollama in For below and copy the message.";
+        const saving = download();
+        if (!inClaudePage()) { copy("ollama", copied, notCopied); return; }
+        // Claude answers later: copy at once, then say what happened to both
+        const clip = navigator.clipboard?.writeText(aiChatMessage("ollama", opts).message).then(() => true, () => false) ?? Promise.resolve(false);
+        Promise.all([saving, clip]).then(([r, ok]) => {
+          note.textContent = r.status === "saved" ? (ok ? copied : notCopied)
+            : `${r.text}${ok ? " The message for your Ollama chat is copied." : ""}`;
+        });
+      } } },
       icon("download", 15), "Ollama");
     const pick = h("select", { id: `fa-ai-pick-${uid}`, "data-fk": "ai-pick", on: { change: ev => { ui.aiChat = ev.target.value; set({}, { canvas: false }); } } },
       ...Object.entries(AI_CHATS).map(([id, a]) => h("option", { value: id, selected: id === shown }, a.label)));
@@ -1314,11 +1333,9 @@ export function app(target, cfg = {}) {
     try {
       const desc = exp();
       const name = exportFileName(desc);
-      const url = URL.createObjectURL(new Blob([diagramXlsx(desc, { version: pkg.version })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-      const a = h("a", { href: url, download: name, style: "display:none" });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      note.textContent = `Saved ${name}: an About sheet with the settings and sources, then ${desc.tables.map(t => `"${t.name}"`).join(", ")}, with every point the view calculated, in the units shown. If nothing was downloaded, the page does not allow downloads.`;
+      const about = `Saved ${name}: an About sheet with the settings and sources, then ${desc.tables.map(t => `"${t.name}"`).join(", ")}, with every point the view calculated, in the units shown.`;
+      saveFile({ data: diagramXlsx(desc, { version: pkg.version }), type: XLSX_TYPE, filename: name, say: t => { note.textContent = t; },
+        saved: `${about} If nothing was downloaded, the page does not allow downloads.`, done: about });
     } catch (e) { note.textContent = `The Excel file could not be made: ${e.message}`; }
   }
 

@@ -7,6 +7,7 @@
  * The person's selection and the last solution live in `ui.fs` (not in the saved state):
  *   ui.fs = { sel: null | { kind: "block" | "stream", id }, auto: true, solveKey, cache, pending, gate, note }
  */
+import { saveFile, XLSX_TYPE } from "./save-file.js";
 import { warning, summaryOf, problemsWarning } from "./warning.js";
 import { h, s as svgEl } from "./dom.js";
 import { icon } from "./icons.js";
@@ -1376,6 +1377,7 @@ function reactionCheck(r) {
 function reactionSections({ state, fs, f, set, uid, inputsSection }) {
   const put = (next, note = "") => { f.note = note; set({ flowsheet: next }); };
   const list = fs.reactions ?? [];
+  const exported = h("div", { class: "fug-foot", "aria-live": "polite" });
   const intro = inputsSection("3. Reactions",
     h("p", { class: "fa-in-hint" }, "The reactions of the process, written once; each conversion reactor uses those you choose in it. CHEPTA ships components, not reactions: write your own, or import a list saved from another project."),
     !fs.components.length ? h("p", { class: "fa-in-hint" }, "Choose the components first: a reaction is written with them.") : null,
@@ -1384,17 +1386,18 @@ function reactionSections({ state, fs, f, set, uid, inputsSection }) {
         on: { click: () => { const r = addReaction(fs); f.open = r.id; put(r.fs); } } }, icon("plus", 14), "Add a reaction"),
       h("button", { type: "button", class: "fa-mini", "data-fk": "fs-rx-export", disabled: !list.length, title: "Save the reactions as a file, to use them in another project",
         on: { click: () => {
-          const url = URL.createObjectURL(new Blob([JSON.stringify(reactionsFile(fs), null, 1)], { type: "application/json" }));
-          const a = h("a", { href: url, download: `${(state.title || "flowsheet").replace(/[\\/:*?"<>|]+/g, "-")} - reactions.json`, style: "display:none" });
-          document.body.append(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 2000);
+          // outside Claude nothing is said, as before
+          saveFile({ data: JSON.stringify(reactionsFile(fs), null, 1), type: "application/json",
+            filename: `${(state.title || "flowsheet").replace(/[\\/:*?"<>|]+/g, "-")} - reactions.json`,
+            say: t => { exported.textContent = t; }, saved: "", instead: "use Copy (File > Copy) for the whole project" });
         } } }, icon("download", 14), "Export reactions"),
       h("label", { class: "fa-mini", "data-fk": "fs-rx-import", title: "Add the reactions of a file saved with Export reactions" }, icon("file", 14), "Import reactions",
         h("input", { type: "file", accept: ".json,application/json", style: "display:none", on: { change: async ev => {
           const file = ev.target.files?.[0]; if (!file) return;
           try { const r = importReactions(fs, JSON.parse(await file.text())); put(r.fs, r.note); }
           catch (e) { f.note = `The reactions could not be imported: ${e.message}`; set({}); }
-        } } }))));
+        } } }))),
+    exported);
   // the global reactions (the maintainer, 2026-10-28): saved from either the Flowsheet or the Reactor workspace, added
   // to this one with a click
   const shared = state.sharedReactions ?? [];
@@ -2489,13 +2492,11 @@ function csvTools(ctx, fs, res, u) {
     try {
       const bytes = flowsheetXlsx(calculatedFlowsheet(ctx.state), res, { version: pkg.version, concept, userData: drawing });
       const name = `${(ctx.state.title || "flowsheet").replace(/[\\/:*?"<>|]+/g, "-")}${concept ? " - concept model" : ""}.xlsx`;
-      const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
-      const a = h("a", { href: url, download: name, style: "display:none" });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      status.textContent = concept
-        ? `Saved ${name}: every flow is a formula, the flash drums included (an approximation for concept design: constant activity coefficients at the drum's T and P; see its About sheet). If nothing was downloaded, the page does not allow downloads.`
-        : `Saved ${name}: blue cells are inputs, black cells formulas, grey cells values from CHEPTA (see its About sheet). If nothing was downloaded, the page does not allow downloads.`;
+      const about = concept
+        ? `Saved ${name}: every flow is a formula, the flash drums included (an approximation for concept design: constant activity coefficients at the drum's T and P; see its About sheet).`
+        : `Saved ${name}: blue cells are inputs, black cells formulas, grey cells values from CHEPTA (see its About sheet).`;
+      saveFile({ data: bytes, type: XLSX_TYPE, filename: name, say: t => { status.textContent = t; },
+        saved: `${about} If nothing was downloaded, the page does not allow downloads.`, done: about });
     } catch (e) { status.textContent = `The Excel file could not be made: ${e.message}`; }
   };
   return [h("div", { class: "fa-in-actions" },
