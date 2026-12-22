@@ -120,6 +120,7 @@ The recoveries asked are 0.99 (methanol) and 0.98; the shortcut without gases al
   propane recovered 0.954 against 0.968 without ethane). Leaving them out would change columns without gases.
 - **CHEPTA's rigorous column does not converge** for the saved request from 5 times the gas (partial condenser), nor for
   benzene + toluene with 3 kmol/h or more of methane only. The reference's rigorous column does. Outside this task; reported.
+  Fixed since by [2026-12-22-03](2026-12-22-03-rigorous-column-more-gas.md).
 
 ## What the person must check
 
