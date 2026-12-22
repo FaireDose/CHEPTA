@@ -122,8 +122,9 @@ export const REFLUX_PROBE = 100;
 const LOGIT_MAX = Math.log(0.9999 / 0.0001);
 const MAX_OUTER = 30;
 /** The walk of the values asked for from the closest column's (walk below): the first, the largest and the smallest
- *  step as a share of the way, and the most steps (this project's choice). */
-const WALK = Object.freeze({ first: 1 / 8, max: 1 / 4, min: 1 / 64, steps: 40 });
+ *  step as a share of the way, and the most steps; with one free variable only where the closest column is `far` from the
+ *  value asked in the scaled form (a flow e^5 = 150 times off), nearer the scan has it (this project's choice). */
+const WALK = Object.freeze({ first: 1 / 8, max: 1 / 4, min: 1 / 64, steps: 40, far: 5 });
 
 const sum = v => v.reduce((a, b) => a + b, 0);
 const fmt = v => +Number(v).toPrecision(4);
@@ -847,7 +848,7 @@ function searchSpecified(opts, solve, th) {
    * asked and with every check of an answer, is returned; null where it is not reached.
    */
   function walk() {
-    if (opts.__probe || !best || draws.some(d => d.free) || !design.every(product) || !best.a.every(v => v > 0)) return null;
+    if (opts.__probe || !best || draws.some(d => d.free) || !design.every(product) || !best.a.every(v => v > 0) || (m === 1 && best.norm < WALK.far)) return null;
     const t0 = Date.now(), from = best.a, { startEarly: _e, quick: _q, startAdjusted: _a, ...rest } = opts;
     const between = (d, a, t) => {
       if (d.kind === "stage_temperature") return a + t * (d.value - a);
@@ -999,12 +1000,12 @@ function searchSpecified(opts, solve, th) {
   }
 
   /** Where a component's small flow (or share) in a product is asked for, most of it leaving in the other product, and a
-   *  column leaves less of it still: the column separates more than asked, it does not fall short. Empty otherwise. */
+   *  column leaves far less of it still (below a tenth): the column separates more than asked, it does not fall short. Empty otherwise. */
   function exceeded(d, reached) {
-    if (d.kind !== "component_flow" && d.kind !== "recovery") return "";
+    if ((d.kind !== "component_flow" && d.kind !== "recovery") || d.product === "side_draw") return "";
     const asked = d.kind === "recovery" ? d.value : d.value / (feed[d.i] * (d.basis === "mass" ? MW[d.i] / 1000 : 1));
-    if (!(asked < 0.5 && reached < d.value)) return "";
-    return `Less ${names[d.i]} than asked is left in the ${d.product.replace("_", " ")}: the column separates more than asked, so a limit on this impurity is met; as an equality it would take a poorer separation.`;
+    if (!(asked < 0.5 && reached < 0.1 * d.value)) return "";
+    return `Far less ${names[d.i]} than asked is left in the ${d.product.replace("_", " ")}: the column separates more than asked, so a limit on this impurity is met; as an equality it would take a poorer separation.`;
   }
 
   /** An azeotrope of the method near the product the closest column made (named in a refusal). */

@@ -144,6 +144,7 @@ import { liquidTangentPlane } from "../../equilibrium/stability.js";
 import { tpdStability } from "../../equilibrium/eos-stability.js";
 import { twoLiquidThermo, SMOOTH_EPS, TWO_LIQUID_STAGES } from "./two-liquids.js";
 import { solveLiquidCascade } from "./extraction.js";
+import { GAS_K } from "./shortcut.js";
 import { DESIGN_SPECS, hasDesign, solveSpecified } from "./specifications.js";
 
 export const CASCADE_PHASES = Object.freeze(["VL", "LL", "VLL"]);
@@ -924,6 +925,16 @@ export function solveCascade(opts = {}) {
           if (pm) stageResidual(jj, P[jj - 1], P[jj], P[jj + 1], tm, 0, Pm);
           for (const e of q.rows) B.a[bandAt(B, jj * m + e, o + k)] = (tp[e] - (pm ? tm[e] : P.res[jj * m + e])) / (up - um);
         }
+        // a product specification on a trace (a gas in the bottoms, 1e-17 mol/s) is a logarithm of its flow: over a step
+        // far larger than the flow its slope would be lost, so that row takes a step of the flow's own size
+        // (docs/decisions/2026-12-22-03-rigorous-column-more-gas.md)
+        if (isT || !(uk > 0 && h > 1e-2 * uk)) continue;
+        [0, 1].forEach(e => {
+          const s = slot[e];
+          if (s?.kind !== "product_spec" || !s.srcs.includes(j) || !PRODUCT_TARGETS.includes(s.target)) return;
+          const at = d => { w[o + k] = uk * (1 + d); return productResidual(s, props(j, w)); };
+          B.a[bandAt(B, endStage(e) * m + 2 * n, o + k)] = (at(1e-5) - at(-1e-5)) / (2e-5 * uk);
+        });
       }
     }
     return B;
@@ -1643,10 +1654,13 @@ function startBubbleT(th) {
 /**
  * The non-condensable gases of a liquid or feed x, for a start value and for messages only
  * (docs/decisions/2026-12-22-03-rigorous-column-more-gas.md): the most components, by increasing critical temperature,
- * that can be taken out so that each is above its critical temperature at the bubble point T of what is left. T is then
- * the temperature a column of this feed works near: SRK hydrogen + methane (2 mol %) + benzene + toluene boils at 164 K
- * at 250 kPa with its gases and at 392 K without them. The most, not the first set that answers (as until 2026-12-22):
- * hydrogen alone out leaves a liquid with methane that boils at 141 K, still a temperature of no column of this feed.
+ * that can be taken out so that at the bubble point T of what is left each is above its critical temperature and has a
+ * K-value above GAS_K.out (10, at infinite dilution there: the shortcut column's limit, decision 2026-12-22-02). T is
+ * then the temperature a column of this feed works near: SRK hydrogen + methane (2 mol %) + benzene + toluene boils at
+ * 164 K at 250 kPa with its gases and at 392 K without them (their K 747 and 201 there). The most, not the first set
+ * that answers (as until 2026-12-22): hydrogen alone out leaves a liquid with methane that boils at 165 K, still a
+ * temperature of no column of this feed. The K-value keeps a supercritical main component in: methane in ethane at
+ * 1000 kPa has K 7.8, and the column that separates them works between their boiling points.
  * Returns { gases, T }, or null where there are none, or where a component has no critical temperature.
  */
 function nonCondensable(th, x) {
@@ -1654,9 +1668,15 @@ function nonCondensable(th, x) {
   const order = x.map((_, i) => i).filter(i => x[i] > 0).sort((a, b) => th.Tc[a] - th.Tc[b]);
   for (let k = order.length - 1; k > 0; k--) {
     const gases = order.slice(0, k), rest = x.map((v, i) => (gases.includes(i) ? 0 : v)), s = sum(rest);
-    let T;
-    try { T = th.bubbleT(rest.map(v => v / s)); } catch (e) { if (!["NO_CONVERGENCE", "PHASE_SPLIT", "OUT_OF_RANGE"].includes(e?.code)) throw e; continue; }
-    if (Number.isFinite(T) && th.Tc[order[k - 1]] < T) return { gases, T };
+    let T, K;
+    try {
+      T = th.bubbleT(rest.map(v => v / s));
+      if (!(Number.isFinite(T) && th.Tc[order[k - 1]] < T)) continue;
+      const xr = rest.map(v => Math.max(v / s, 1e-12));   // (the gases at infinite dilution)
+      let y = xr;
+      for (let e = 0; e < 10; e++) { K = th.lnK(xr, y, T).map(Math.exp); const w = xr.map((v, i) => v * K[i]), t = sum(w); y = w.map(v => v / t); }
+    } catch (e) { if (!["NO_CONVERGENCE", "PHASE_SPLIT", "OUT_OF_RANGE"].includes(e?.code)) throw e; continue; }
+    if (gases.every(i => K[i] > GAS_K.out)) return { gases, T };
   }
   return null;
 }
