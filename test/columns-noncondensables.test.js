@@ -77,12 +77,14 @@ test("Peng-Robinson with ten times the hydrogen (0.03 kmol/h), feed at VF 0: con
 
 test("SRK with the feed given at 300 K and 250 kPa (subcooled): converges and agrees with the reference", () => {
   // the column converged on main too, by the continuation weighted by the liquid; it failed after, when its vapour
-  // distillate was rebuilt by a search for its dew point (VF 1), which now falls back to its enthalpy flow
-  checkConverged("srk-tp300-partial.request.json", "srk-tp300", /continuation in the relative volatilities, the mean weighted by the liquid/);
+  // distillate was rebuilt by a search for its dew point (VF 1), which now falls back to its enthalpy flow. Since
+  // decision 2026-12-22-03 the start for non-condensable gases runs before the continuation: the path's name changed
+  // here (and in the two other requests fed at 300 K), the numbers compared did not
+  checkConverged("srk-tp300-partial.request.json", "srk-tp300", /bubble-point method \(Wang-Henke\) for non-condensable gases/);
 });
 
 test("SRK with 0.03 kmol/h hydrogen given at 300 K (a feed with no bubble point at 250 kPa): converges and agrees with the reference", () => {
-  checkConverged("srk-h2-tp300-partial.request.json", "srk-h2-tp300", /continuation in the relative volatilities, the mean weighted by the liquid/);
+  checkConverged("srk-h2-tp300-partial.request.json", "srk-h2-tp300", /bubble-point method \(Wang-Henke\) for non-condensable gases/);
 });
 
 test("SRK with a vapour + liquid condenser (0.7 of the 2 kmol/h distillate as vapour): converges and agrees with the reference", () => {
@@ -153,8 +155,8 @@ test("default k_ij: Peng-Robinson, 0.03 kmol/h hydrogen, feed at VF 0, partial c
   checkConverged("pr-h2-vf0-partial.request.json", "pr-h2-vf0-default", /bubble-point method \(Wang-Henke\) for non-condensable gases/, "default");
 });
 
-test("default k_ij: SRK with the feed at 300 K, partial condenser: converges (by the same path) and agrees with the reference", () => {
-  checkConverged("srk-tp300-partial.request.json", "srk-tp300-default", /continuation in the relative volatilities, the mean weighted by the liquid/, "default");
+test("default k_ij: SRK with the feed at 300 K, partial condenser: converges and agrees with the reference", () => {
+  checkConverged("srk-tp300-partial.request.json", "srk-tp300-default", /bubble-point method \(Wang-Henke\) for non-condensable gases/, "default");
 });
 
 test("default k_ij: SRK with 0.03 kmol/h hydrogen at 300 K, partial condenser: converges and agrees with the reference", () => {

@@ -489,6 +489,8 @@ class Column:
                 sp.append(D - s["value"])
             elif s["kind"] == "bottoms_flow_mol_s":
                 sp.append(B - s["value"])
+            elif s["kind"] == "bottoms_component_mol_s":      # a component's flow in the bottoms (decision 2026-12-22-03)
+                sp.append(self.F * (B * x[-1][s["component"]] / s["value"] - 1))     # over its value: a trace counts too
             elif s["kind"] == "decanter_reflux":
                 sp.append(L[0] - self.decanted(x[0], T[0])[2] * (L[0] + D))
             else:

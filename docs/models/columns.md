@@ -129,7 +129,11 @@ read 2026-10-29):
    logarithms of the component flows (a trace never turns negative), at most 20 K per stage, halved until the residual
    falls; given up when the residual has not fallen a thousandfold in 12 iterations. For the start only, a stage's
    bubble point that is not found because of traces (ppm of CO or N2 with Peng-Robinson) is taken without the
-   components below 0.1 mol % of its liquid; Newton then solves the column with them;
+   components below 0.1 mol % of its liquid; Newton then solves the column with them.
+   Where that fails, and non-condensable gases in the feed kept the start too cold (gases: components above their critical temperature, and with a K-value
+   above 10, at the bubble point of the rest of the feed), the same start is made from the bubble point of the feed
+   **without** these gases. With them the feed can boil 200 K below every temperature of the column, where nothing
+   separates ([decision 2026-12-22-03](../decisions/2026-12-22-03-rigorous-column-more-gas.md));
 3. if that fails, continuation: the column is first solved with every component's ln K replaced by their mean (no
    separation), and the differences come back in steps, each solve started from the last. Long columns with very pure
    products need it (A2 at 101 stages and 0.99999 of the minimum reflux; four alcohols and water on 40 stages). This is
@@ -147,6 +151,17 @@ step), the flowsheet checks every block's material balance to 1e-9 of its flow (
 of its stages' errors), and W7's case E4 needs it. An optional `max_iterations` (the engine's `maxIterations`) is the
 Newton iterations of each attempt (each start, each continuation step), which then runs to it without the early stop of
 step 2; a column that reaches it is not converged (E4). Until 0.6.2 it could only lower the limits, never raise them.
+
+**A column whose vapour distillate is mostly gas** (a stabiliser; partial condenser). The gases leave with the vapour, so
+the distillate has a least flow: the gases in the feed. Give, in this order of preference:
+
+1. `condenser_T_K` with `reflux_ratio`: the distillate's flow follows, and cannot be asked below the gases;
+2. `distillate_kmol_h` (above the feed's gases) with `reflux_ratio`: fastest, but near the least flow a few percent of
+   the distillate move the condenser by tens of kelvin;
+3. `condenser_T_K` with the gas left in the bottoms (`specifications: [{ kind: "component_flow", product: "bottoms",
+   component: "methane", flow_kmol_h: 0.01 }]`), only where that much gas is wanted in the bottoms. It is an equality, not
+   a limit: a column with an ordinary reflux often leaves far less, and this specification then asks for a reflux and a
+   boil-up small enough to let the gas through.
 
 **What the engine refuses, and what it warns:**
 
