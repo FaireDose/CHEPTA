@@ -40,7 +40,16 @@ N counts equilibrium stages, the reboiler included and a total condenser not. Th
 top (1 the condenser), with the feed stage between the condenser and the reboiler.
 
 **The thermodynamics:** the relative volatilities are the K-values of the flowsheet's method at the feed's bubble
-point (DWSIM takes them at the feed's conditions), held constant through the column.
+point, without its non-condensable gases (DWSIM takes them at the feed's conditions), held constant through the column.
+
+**Dissolved light gases in the feed**
+([decision 2026-12-22-02](../decisions/2026-12-22-02-shortcut-feed-reference.md)). A little gas pulls the feed's own bubble
+point far below every temperature in the column. In the column the gas leaves with the vapour, so q and the relative
+volatilities are taken at the bubble point of the feed without it. A component lighter than the light key is left out by
+its K-value at the bubble point of the rest of the feed: kept up to K = 5, left out from K = 10 on, in between in part, so
+the design does not jump. It is never a key. q is a balance on the whole feed's enthalpy with the gases as vapour; the gases
+keep their volatility in Fenske and Underwood and leave in the distillate. A note names them, and `state.feed_reference`
+holds the temperature, each K and the gases' share of the distillate.
 
 **Where it holds, and what it does where it does not:**
 
@@ -51,7 +60,8 @@ point (DWSIM takes them at the feed's conditions), held constant through the col
 | the keys' relative volatility at 1 or below at the top or the bottom (an azeotrope or a pinch between the keys) | refuses, naming the azeotrope |
 | the keys' relative volatility changes by more than 20 % between the top, the feed and the bottom | warns (`VOLATILITY_VARIES`) with the three values (B1's mixture); the 20 % is this project's choice |
 | dissolved light gases, a total condenser: the distillate has no bubble point at P | refuses, naming the gases and the remedy: a partial condenser, or removing the gases first |
-| dissolved light gases, a partial condenser | solves: the vapour distillate at its dew point. Where the gases pull the **feed's** bubble point below the top's temperature, a note (or the `VOLATILITY_VARIES` warning) says that the minimum reflux, the stages and the duties can be far too low: check with the rigorous column. A feed without a bubble point at its pressure is still refused |
+| dissolved light gases, a partial condenser | solves: the vapour distillate at its dew point, q and the volatilities without the gases (above). Gases above 50 mol % of the distillate: warns (`METHOD_RANGE`) |
+| much of a light component with K up to 10, a partial condenser: the reference is colder than the column's top | a note (or the `VOLATILITY_VARIES` warning) says that the minimum reflux, the stages and the duties can be too low: check with the rigorous column |
 | a non-key between the keys in volatility | refuses as not built (Underwood's several roots): choose adjacent keys |
 | a pair without parameters | estimated from Modified UNIFAC 2.0 with a warning; missing data, the pair named, in the strict range mode (case C1, decision 2026-11-13-05) |
 | a purity, another design specification or a side draw | refuses (invalid input): they are the rigorous column's (case E3 names the azeotrope there) |
@@ -402,8 +412,8 @@ Notes that the Flowsheet workspace's column form showed under its fields until 0
   temperature at which the top vapour does not split (at or above its dew point, at or below its bubble point) is
   refused with the range. A second liquid in the condenser is refused: add a decanter (a flash drum with two liquids) on
   the liquid distillate.
-- **Shortcut.** Empty pressure: the feed's. The relative volatilities are taken at the feed's bubble point and held
-  constant; the column refuses keys that form an azeotrope and a reflux below the minimum, and warns when the
+- **Shortcut.** Empty pressure: the feed's. The relative volatilities are taken at the feed's bubble point (without its
+  non-condensable gases) and held constant; the column refuses keys that form an azeotrope and a reflux below the minimum, and warns when the
   volatility changes along the column. The rigorous method solves every stage; switching to it takes the shortcut's
   stages, feed stage, reflux and distillate as a start.
 - **Absorber and stripper.** Every stage is an equilibrium stage, counted from the top (with a reboiler, the last is

@@ -49,13 +49,39 @@
  * article p=3167983), was not taken: it would change the results of a column without a pressure drop. The block does
  * the pressures (column.js, solveShortcut); this file works on the relative volatilities it is given.
  *
+ * Dissolved light gases in the feed (decision docs/decisions/2026-12-22-02-shortcut-feed-reference.md). A little gas pulls
+ * the feed's own bubble point far below every temperature in the column (0.4 mol % of hydrogen and methane in benzene +
+ * toluene: 312 K, the column's top at 386 K), where the keys' volatility is too high and the design far too small. In
+ * the column the gas leaves with the vapour at the feed stage and hardly reaches the liquid. So q and the relative
+ * volatilities are taken at the bubble point of the feed WITHOUT its non-condensable gases:
+ *  - Which components: those with a lower critical temperature than the light key (never a key) whose K-value, at infinite
+ *    dilution in the rest of the feed at the rest's bubble point, is above GAS_K.kept = 5; from GAS_K.out = 10 on they
+ *    are left out whole, between the two in proportion to ln K, so that no small change of the feed, T or P makes the
+ *    design jump. K, not the critical temperature, decides, because it says how much of the component is vapour at the
+ *    column's own conditions: propane (T_c 370 K) in benzene + toluene at 101 kPa is below its critical temperature and
+ *    has K = 38. The two limits are this project's choice, not a published rule. A component with K up to 5 is an
+ *    ordinary light non-key: the reference is then the feed's bubble point, as in a feed without gases.
+ *  - q, from an enthalpy balance on the whole feed F = C + G (C kept in the reference liquid, G left out):
+ *        q F = C (H_V - H_F) / (H_V - H_L*),
+ *    H_F the feed's own enthalpy flow (partly vapour or not), H_V the whole feed as saturated vapour, H_L* the C as
+ *    saturated liquid and the G as vapour at the same temperature. The three hold the same material, so nothing is lost
+ *    between two mixtures; only C can condense. For G = 0 it is the q above.
+ *  - The gases keep their volatility (at infinite dilution) in Fenske and Underwood, their flow in F and z, and leave in
+ *    the distillate. As their volatility grows, Underwood's equations tend to those of the gas-free feed with the gas
+ *    added to the vapour, so a trace of gas changes the design in proportion to its amount.
+ *  - Where it holds: at the shortcut's stages and reflux the rigorous column recovers as much as without gas, or more, with gas
+ *    up to two thirds of the distillate (more gas cools the top and raises the volatility there, which the reference does not count). Above
+ *    GAS_SHARE_LIMIT = 0.5 the column warns.
+ *  - The alternatives: DWSIM (the file above, read again 2026-12-22) takes K at the feed's own T and P and treats no gas
+ *    apart; a subcooled feed then gives a volatility too high as well. The mean of the top's and the bottom's volatility
+ *    (Wankat, above) is as steady against gas, but changes every column without gases.
+ *
  * Conventions (validation/data/columns/README.md): alpha relative to the heavy key; N and N_min count equilibrium
  * stages, the partial reboiler included, a total condenser not (a partial condenser is an equilibrium stage). Stages
  * are numbered from the top, 1 the condenser.
  *
  * Where it holds, and where it refuses (fail loudly):
- *  - the relative volatilities are taken at the feed's bubble point (DWSIM takes the K-values at the feed's
- *    conditions); the method assumes they are constant. The keys' relative volatility is also evaluated at the top
+ *  - the relative volatilities are taken at the feed's bubble point, without its non-condensable gases (above); the method assumes they are constant. The keys' relative volatility is also evaluated at the top
  *    (the distillate's bubble point with a total condenser, its dew point with a partial one) and the bottom (the bottoms' bubble point): where it falls to 1 or below, the keys
  *    form an azeotrope (or a pinch) inside the column and no column reaches the recoveries: refused (BAD_INPUT); where
  *    it changes by more than VOLATILITY_TOLERANCE between the top, the feed and the bottom, a VOLATILITY_VARIES
@@ -74,9 +100,13 @@ import { fail } from "../../util/errors.js";
 export const VOLATILITY_TOLERANCE = 0.2;
 
 /** The K-values between which a lighter component passes from the shortcut's reference liquid into its vapour. */
-export const GAS_K = Object.freeze({ kept: +(process.env.K1??5), out: +(process.env.K2??10) });
+export const GAS_K = Object.freeze({ kept: 5, out: 10 });
 
-/** The share of a component's feed flow kept in the reference liquid: 1 up to K = GAS_K.kept, 0 from GAS_K.out on, linear in ln K between. */
+/** The share of the gases left out of the reference liquid in the distillate above which the column warns. */
+export const GAS_SHARE_LIMIT = 0.5;
+
+/** The share of a component's feed flow kept in the reference liquid at its K-value (infinite dilution): 1 up to
+ *  GAS_K.kept, 0 from GAS_K.out on, linear in ln K between. */
 export const shareInReferenceLiquid = K => Math.min(1, Math.max(0, Math.log(GAS_K.out / K) / Math.log(GAS_K.out / GAS_K.kept)));
 
 const sum = v => v.reduce((a, b) => a + b, 0);
