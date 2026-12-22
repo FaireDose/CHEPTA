@@ -5,8 +5,9 @@ engine: SRK from reference_mesh.Eos (reference_eos.Cubic with the constants of s
 src/data/kij.json, read here), Fenske, Underwood and Gilliland from reference_fug.fug.
 
 What it calculates, for each case:
-  - the feed's bubble and dew points at the feed's pressure, the relative volatilities at the bubble point and q from the
-    three enthalpies, then the shortcut's flows, minimum reflux and stages;
+  - the reference state for q and the relative volatilities, without the feed's non-condensable gases, from
+    reference_shortcut_feed_gases.reference_state (decision 2026-12-22-02; until then the feed's own bubble point, 312.0 K
+    with the gases), then the shortcut's flows, minimum reflux and stages;
   - the top with a partial condenser: the dew point of the vapour distillate y at the top pressure and the liquid x in
     equilibrium with it (reference_column_noncondensables.dew_T: x = y / K, sum x = 1);
   - the condenser's duty from the energy balance around it: Q_C = (L + D) h_V(y_2, T_2) - L h_L(x, T_1) - D h_V(y, T_1),
@@ -92,11 +93,9 @@ def run(case):
     P, Pb = SPEC["P_kPa"], SPEC["P_kPa"] + SPEC["dP_kPa"]
     feed, top, bottom = RM.Eos(ids, FEED["P_kPa"], "SRK"), RM.Eos(ids, P, "SRK"), RM.Eos(ids, Pb, "SRK")
     Td = dew_T(feed, z)
-    Tb = upper_bubble_T(feed, z, Td - 0.5)
-    K = feed.K(z, Tb)
-    alpha = K / K[hk]
-    hF, hd, hb = tp_feed_h(feed, z, FEED["T_K"]), feed.hV(z, Td), feed.hL(z, Tb)
-    q = (hd - hF) / (hd - hb)
+    from reference_shortcut_feed_gases import reference_state  # (it imports this file's functions)
+    hF = tp_feed_h(feed, z, FEED["T_K"])
+    Tb, alpha, q, _ = reference_state(feed, ids, f, hF, lk, hk)
     r = reference_fug.fug(alpha, z, F, q, lk, hk, SPEC["recovery_light_key_in_distillate"],
                           SPEC["recovery_heavy_key_in_bottoms"], R_over_Rmin=SPEC["reflux_over_minimum"])
     y, xB, D, B = np.array(r["x_D"]), np.array(r["x_B"]), r["D_mol_s"], r["B_mol_s"]     # (in kmol/h here)
@@ -115,7 +114,7 @@ def run(case):
     TB = bottom.bubble_T(xB)
     Qr = kW * (D * hD + B * bottom.hL(xB, TB) - F * hF) + Qc
     a1 = y / x1
-    return {**case, "T_feed_bubble_K": Tb, "T_feed_dew_K": Td, "q": q, "alpha_feed": dict(zip(ids, alpha.tolist())),
+    return {**case, "T_reference_K": Tb, "T_feed_dew_K": Td, "q": q, "alpha_feed": dict(zip(ids, alpha.tolist())),
             "R_min": r["R_min"], "R": r["R"], "N_min": r["N_min"], "N": r["N"], "D_kmol_h": D,
             "y_D": y.tolist(), "T_dew_K": T1, "x_reflux": x1.tolist(), "alpha_keys_top": float(a1[lk] / a1[hk]),
             "T_vapour_below_K": T2, "condenser_kW": Qc, "condenser_old_form_kW": old, "T_bottoms_K": TB, "reboiler_kW": Qr,

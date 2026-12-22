@@ -92,6 +92,7 @@ With 1.1 times the gas, the request is refused again: the **feed** then has no b
 This was not in the task, and changing it would also change total-condenser results, so it was not built. What was added
 for a partial condenser: where the feed's bubble point is below the top's temperature, the `VOLATILITY_VARIES` warning
 (or a note, where that warning does not fire) says so and sends the user to the rigorous column.
+Fixed the same day: [2026-12-22-02](2026-12-22-02-shortcut-feed-reference.md).
 
 ## What the person must check
 

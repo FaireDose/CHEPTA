@@ -1,0 +1,1080 @@
+{
+ "about": "reference_shortcut_feed_gases.py: the shortcut column's reference state with dissolved light gases in the feed; decision 2026-12-22-02",
+ "cases": [
+  {
+   "id": "saved-request-gas-x0",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {},
+   "T_reference_K": 396.50253711811894,
+   "q": 1.2268457281030682,
+   "alpha": {
+    "benzene": 2.1198213051673207,
+    "toluene": 1.0
+   },
+   "N_min": 12.052351440764026,
+   "R_min": 1.1152098758203515,
+   "R": 1.449772838566457,
+   "N": 25.494211982680103,
+   "D_kmol_h": 105.33998,
+   "T_top_K": 385.9521039763741,
+   "T_bottoms_K": 422.35002006102314,
+   "condenser_kW": 1239.007027038617,
+   "reboiler_kW": 2358.994225525945,
+   "alpha_keys_top": 2.1527944769780913,
+   "alpha_keys_bottom": 2.036774543926881,
+   "alternatives": {
+    "before": {
+     "T_K": 396.5025371181189,
+     "q": 1.2268457281030685,
+     "alpha_keys": 2.1198213051673207,
+     "R_min": 1.115209875820351,
+     "N": 25.494211982680103
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.4672696307183806,
+     "R_min": 0.8432273508731409,
+     "N": 22.154808938767683
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.0939811338728345,
+     "R_min": 1.1424016210827492,
+     "N": 25.82686869628084
+    }
+   },
+   "rigorous": {
+    "stages": 26,
+    "feed_stage": 14,
+    "recovery_light_key": 0.990382971786585,
+    "recovery_heavy_key": 0.9897318574108089,
+    "T_top_K": 385.9333290172006,
+    "condenser_kW": 1238.805463384037,
+    "scaled_residual": 2.3221141321861993e-14
+   }
+  },
+  {
+   "id": "saved-request-gas-x0.01",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "hydrogen": 0.00026,
+    "methane": 0.005699999999999999,
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 642.7363285694355,
+     "kept": 0.0
+    },
+    "methane": {
+     "K": 177.5727990527714,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 396.5025371181186,
+   "q": 1.2267979762817822,
+   "alpha": {
+    "hydrogen": 1183.8248565107933,
+    "methane": 327.0627223246449,
+    "benzene": 2.119821305167323,
+    "toluene": 1.0
+   },
+   "N_min": 12.052351440764008,
+   "R_min": 1.115146312928942,
+   "R": 1.4496902068076247,
+   "N": 25.4943840755119,
+   "D_kmol_h": 105.34594,
+   "T_top_K": 385.9497143967385,
+   "T_bottoms_K": 422.35002006102314,
+   "condenser_kW": 1239.0219123759362,
+   "reboiler_kW": 2359.0042945155774,
+   "alpha_keys_top": 2.15281318223473,
+   "alpha_keys_bottom": 2.036774543926881,
+   "alternatives": {
+    "before": {
+     "T_K": 396.1277503877763,
+     "q": 1.2243169970810752,
+     "alpha_keys": 2.1226876381732085,
+     "R_min": 1.1125934566735114,
+     "N": 25.457377579669455
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.469405018706745,
+     "R_min": 0.8419083491565982,
+     "N": 22.13931292842771
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.0939902309719582,
+     "R_min": 1.142326743423169,
+     "N": 25.82692099347022
+    }
+   }
+  },
+  {
+   "id": "saved-request-gas-x0.1",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "hydrogen": 0.0026,
+    "methane": 0.056999999999999995,
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 642.7363285694543,
+     "kept": 0.0
+    },
+    "methane": {
+     "K": 177.5727990527728,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 396.5025371181152,
+   "q": 1.226368386224742,
+   "alpha": {
+    "hydrogen": 1183.8248565109266,
+    "methane": 327.06272232467484,
+    "benzene": 2.1198213051673496,
+    "toluene": 1.0
+   },
+   "N_min": 12.052351440763807,
+   "R_min": 1.1145745713144857,
+   "R": 1.4489469427088315,
+   "N": 25.495932733328658,
+   "D_kmol_h": 105.39958,
+   "T_top_K": 385.9282164900362,
+   "T_bottoms_K": 422.35002006102314,
+   "condenser_kW": 1239.1558163702364,
+   "reboiler_kW": 2359.0948570416576,
+   "alpha_keys_top": 2.1529814798982807,
+   "alpha_keys_bottom": 2.036774543926881,
+   "alternatives": {
+    "before": {
+     "T_K": 392.6125712059303,
+     "q": 1.2012026932501507,
+     "alpha_keys": 2.149967184652462,
+     "R_min": 1.088324744973042,
+     "N": 25.11584613332978
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.4842125981078635,
+     "R_min": 0.8327691237445947,
+     "N": 22.03343957236465
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.0940720789416294,
+     "R_min": 1.14165326141165,
+     "N": 25.827391920556128
+    }
+   }
+  },
+  {
+   "id": "saved-request-gas-x0.5",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "hydrogen": 0.013,
+    "methane": 0.285,
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 642.7363285695423,
+     "kept": 0.0
+    },
+    "methane": {
+     "K": 177.57279905278102,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 396.5025371181003,
+   "q": 1.2244629289640308,
+   "alpha": {
+    "hydrogen": 1183.8248565115414,
+    "methane": 327.062722324815,
+    "benzene": 2.1198213051674606,
+    "toluene": 1.0
+   },
+   "N_min": 12.052351440762967,
+   "R_min": 1.112040542459813,
+   "R": 1.445652705197757,
+   "N": 25.50281179022216,
+   "D_kmol_h": 105.63798,
+   "T_top_K": 385.8328507700252,
+   "T_bottoms_K": 422.35002006102314,
+   "condenser_kW": 1239.7495544553572,
+   "reboiler_kW": 2359.496088594911,
+   "alpha_keys_top": 2.1537283906926423,
+   "alpha_keys_bottom": 2.036774543926881,
+   "alternatives": {
+    "before": {
+     "T_K": 372.5151676987375,
+     "q": 1.0871428670563998,
+     "alpha_keys": 2.321411732240376,
+     "R_min": 0.9580094014118328,
+     "N": 23.286901428186457
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.5110817706738393,
+     "R_min": 0.8155461588490329,
+     "N": 21.85067219572004
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.0944352844371816,
+     "R_min": 1.1386690602122584,
+     "N": 25.82949040390512
+    }
+   }
+  },
+  {
+   "id": "saved-request-gas-x1",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "hydrogen": 0.026,
+    "methane": 0.57,
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 642.7363285696536,
+     "kept": 0.0
+    },
+    "methane": {
+     "K": 177.57279905279142,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 396.50253711808165,
+   "q": 1.2216766024420325,
+   "alpha": {
+    "hydrogen": 1183.8248565123065,
+    "methane": 327.0627223249889,
+    "benzene": 2.1198213051676076,
+    "toluene": 1.0
+   },
+   "N_min": 12.052351440761855,
+   "R_min": 1.1089532220215341,
+   "R": 1.4416391886279945,
+   "N": 25.511226556461576,
+   "D_kmol_h": 105.93598,
+   "T_top_K": 385.7140561098322,
+   "T_bottoms_K": 422.35002006102314,
+   "condenser_kW": 1240.560293340242,
+   "reboiler_kW": 2359.5765286114392,
+   "alpha_keys_top": 2.154659562976287,
+   "alpha_keys_bottom": 2.036774543926881,
+   "alternatives": {
+    "before": {
+     "T_K": 311.9727754542979,
+     "q": 0.8634616474241678,
+     "alpha_keys": 3.09165980350932,
+     "R_min": 0.6279951360421672,
+     "N": 18.716924358463515
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.521938258628418,
+     "R_min": 0.8072617590170346,
+     "N": 21.784231361731173
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.0948880038557656,
+     "R_min": 1.1350243691927133,
+     "N": 25.831952588495287
+    }
+   },
+   "rigorous": {
+    "stages": 26,
+    "feed_stage": 14,
+    "recovery_light_key": 0.990408636622267,
+    "recovery_heavy_key": 0.9898095851988691,
+    "T_top_K": 385.69402428968107,
+    "condenser_kW": 1240.3445679514562,
+    "scaled_residual": 1.4090821788852517e-14
+   }
+  },
+  {
+   "id": "saved-request-gas-x1.1",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "hydrogen": 0.0286,
+    "methane": 0.627,
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 642.7363285696747,
+     "kept": 0.0
+    },
+    "methane": {
+     "K": 177.5727990527933,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 396.5025371180779,
+   "q": 1.2210192131133923,
+   "alpha": {
+    "hydrogen": 1183.8248565124586,
+    "methane": 327.0627223250236,
+    "benzene": 2.1198213051676347,
+    "toluene": 1.0
+   },
+   "N_min": 12.052351440761651,
+   "R_min": 1.1083535993940612,
+   "R": 1.4408596792122796,
+   "N": 25.512865194081193,
+   "D_kmol_h": 105.99558,
+   "T_top_K": 385.6903519090906,
+   "T_bottoms_K": 422.35002006102314,
+   "condenser_kW": 1240.7396643218292,
+   "reboiler_kW": 2359.4895456119393,
+   "alpha_keys_top": 2.1548454700349757,
+   "alpha_keys_bottom": 2.036774543926881,
+   "alternatives": {
+    "before": {
+     "failed": "the light key must be more volatile than the heavy key"
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.523221159860548,
+     "R_min": 0.8061217442510877,
+     "N": 21.777075234453523
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.0949783768486654,
+     "R_min": 1.134314062396236,
+     "N": 25.832403972666352
+    }
+   }
+  },
+  {
+   "id": "saved-request-gas-x2",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "hydrogen": 0.052,
+    "methane": 1.14,
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 642.736328569871,
+     "kept": 0.0
+    },
+    "methane": {
+     "K": 177.5727990528113,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 396.50253711804436,
+   "q": 1.215007359364437,
+   "alpha": {
+    "hydrogen": 1183.8248565138256,
+    "methane": 327.0627223253345,
+    "benzene": 2.1198213051678887,
+    "toluene": 1.0
+   },
+   "N_min": 12.052351440759727,
+   "R_min": 1.1030059600380704,
+   "R": 1.4339077480494915,
+   "N": 25.527541576821285,
+   "D_kmol_h": 106.53197999999999,
+   "T_top_K": 385.47782911855955,
+   "T_bottoms_K": 422.35002006102314,
+   "condenser_kW": 1242.3691331256005,
+   "reboiler_kW": 2358.581347975016,
+   "alpha_keys_top": 2.1565137544516544,
+   "alpha_keys_bottom": 2.036774543926881,
+   "alternatives": {
+    "before": {
+     "failed": "the light key must be more volatile than the heavy key"
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.530114067207498,
+     "R_min": 0.7984997278803516,
+     "N": 21.744599182846965
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.0957891875604737,
+     "R_min": 1.1279793280060568,
+     "N": 25.83643743578788
+    }
+   }
+  },
+  {
+   "id": "saved-request-gas-x5",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "hydrogen": 0.13,
+    "methane": 2.8499999999999996,
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 642.7363285705304,
+     "kept": 0.0
+    },
+    "methane": {
+     "K": 177.5727990528717,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 396.50253711793226,
+   "q": 1.1951177275317173,
+   "alpha": {
+    "hydrogen": 1183.8248565184153,
+    "methane": 327.06272232637826,
+    "benzene": 2.11982130516875,
+    "toluene": 1.0
+   },
+   "N_min": 12.052351440753213,
+   "R_min": 1.0855918906294284,
+   "R": 1.411269457818257,
+   "N": 25.576125589193428,
+   "D_kmol_h": 108.31998,
+   "T_top_K": 384.77981359068895,
+   "T_bottoms_K": 422.35002006102314,
+   "condenser_kW": 1247.7577154352675,
+   "reboiler_kW": 2355.3350453006437,
+   "alpha_keys_top": 2.162012353499856,
+   "alpha_keys_bottom": 2.036774543926881,
+   "alternatives": {
+    "before": {
+     "failed": "the light key must be more volatile than the heavy key"
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.538207477514278,
+     "R_min": 0.7816659254966805,
+     "N": 21.73752177129654
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.098459369457514,
+     "R_min": 1.1073867476206884,
+     "N": 25.850078376289744
+    }
+   },
+   "rigorous": {
+    "stages": 26,
+    "feed_stage": 14,
+    "recovery_light_key": 0.9905058579308127,
+    "recovery_heavy_key": 0.9901040268761746,
+    "T_top_K": 384.7550222635796,
+    "condenser_kW": 1247.4872372673008,
+    "scaled_residual": 1.208090441131216e-14
+   }
+  },
+  {
+   "id": "saved-request-gas-x20",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "hydrogen": 0.52,
+    "methane": 11.399999999999999,
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 642.7363285738226,
+     "kept": 0.0
+    },
+    "methane": {
+     "K": 177.5727990531734,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 396.50253711737236,
+   "q": 1.1023561365148644,
+   "alpha": {
+    "hydrogen": 1183.8248565413257,
+    "methane": 327.06272233158836,
+    "benzene": 2.1198213051730264,
+    "toluene": 1.0
+   },
+   "N_min": 12.05235144072085,
+   "R_min": 1.0065776598780163,
+   "R": 1.3085509578414212,
+   "N": 25.813007017930666,
+   "D_kmol_h": 117.25998,
+   "T_top_K": 381.5096721730673,
+   "T_bottoms_K": 422.35002006102314,
+   "condenser_kW": 1273.224396764398,
+   "reboiler_kW": 2337.977699535576,
+   "alpha_keys_top": 2.188173856368861,
+   "alpha_keys_bottom": 2.036774543926881,
+   "alternatives": {
+    "before": {
+     "failed": "the light key must be more volatile than the heavy key"
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.5533481096913913,
+     "R_min": 0.7177719385756187,
+     "N": 21.86660892595741
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.111117431205211,
+     "R_min": 1.0147302591233678,
+     "N": 25.923431427725145
+    }
+   },
+   "rigorous": {
+    "stages": 26,
+    "feed_stage": 14,
+    "recovery_light_key": 0.9908265171114921,
+    "recovery_heavy_key": 0.9910751661090816,
+    "T_top_K": 381.469199337498,
+    "condenser_kW": 1272.7624261562682,
+    "scaled_residual": 1.3381919166813291e-14
+   }
+  },
+  {
+   "id": "saved-request-gas-x50",
+   "model": "SRK",
+   "feed": {
+    "T_K": 353.15,
+    "P_kPa": 280.0
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.99,
+    0.988572
+   ],
+   "P_top_kPa": 250.0,
+   "P_bottom_kPa": 280.0,
+   "flow_kmol_h": {
+    "hydrogen": 1.3,
+    "methane": 28.499999999999996,
+    "benzene": 106.0,
+    "toluene": 35.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 642.7363285804087,
+     "kept": 0.0
+    },
+    "methane": {
+     "K": 177.57279905377763,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 396.50253711625237,
+   "q": 0.945195998169429,
+   "alpha": {
+    "hydrogen": 1183.8248565871347,
+    "methane": 327.06272234200577,
+    "benzene": 2.1198213051815715,
+    "toluene": 1.0
+   },
+   "N_min": 12.052351440656185,
+   "R_min": 0.880240210453918,
+   "R": 1.1443122735900935,
+   "N": 26.258646210355618,
+   "D_kmol_h": 135.13997999999998,
+   "T_top_K": 375.86824384275667,
+   "T_bottoms_K": 422.3500200610232,
+   "condenser_kW": 1318.3385271460681,
+   "reboiler_kW": 2299.4695007095024,
+   "alpha_keys_top": 2.234935794304133,
+   "alpha_keys_bottom": 2.0367745439268834,
+   "alternatives": {
+    "before": {
+     "failed": "the light key must be more volatile than the heavy key"
+    },
+    "feed_temperature": {
+     "T_K": 353.15,
+     "alpha_keys": 2.56939718189375,
+     "R_min": 0.6217198337313949,
+     "N": 22.187556901596654
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.13355579564954,
+     "R_min": 0.8693211655059534,
+     "N": 26.086916910336758
+    }
+   },
+   "rigorous": {
+    "stages": 27,
+    "feed_stage": 15,
+    "recovery_light_key": 0.9918523742811812,
+    "recovery_heavy_key": 0.9941820478230053,
+    "T_top_K": 375.7776169908119,
+    "condenser_kW": 1317.2203955231748,
+    "scaled_residual": 7.115784308391097e-15
+   }
+  },
+  {
+   "id": "demethaniser-hydrogen",
+   "model": "PR",
+   "feed": {
+    "T_K": 160.0,
+    "P_kPa": 1000.0
+   },
+   "keys": [
+    "methane",
+    "ethane"
+   ],
+   "recoveries": [
+    0.98,
+    0.98
+   ],
+   "P_top_kPa": 1000.0,
+   "P_bottom_kPa": 1000.0,
+   "flow_kmol_h": {
+    "hydrogen": 1.0,
+    "methane": 50.0,
+    "ethane": 50.0
+   },
+   "judged": {
+    "hydrogen": {
+     "K": 81.28191140721788,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 166.28779336497934,
+   "q": 1.0048046042155592,
+   "alpha": {
+    "hydrogen": 1563.7806010561267,
+    "methane": 37.4779485123184,
+    "ethane": 1.0
+   },
+   "N_min": 2.147950259555033,
+   "R_min": 0.011120246996760175,
+   "R": 0.014456321095788227,
+   "N": 10.268593704917356,
+   "D_kmol_h": 50.999993250643556,
+   "T_top_K": 163.1929218726522,
+   "T_bottoms_K": 235.5237564713219,
+   "condenser_kW": 3.6019881342057083,
+   "reboiler_kW": 172.38109653356062,
+   "alpha_keys_top": 40.50570866253468,
+   "alpha_keys_bottom": 8.571809426405514,
+   "alternatives": {
+    "before": {
+     "failed": "the light key must be more volatile than the heavy key"
+    },
+    "feed_temperature": {
+     "failed": "the reflux ratio -0.00341035 is at or below the minimum reflux ratio -0.00262334 (Underwood): no number of stages reaches the specified recoveries"
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 18.633497131154694,
+     "R_min": 0.06565895764483165,
+     "N": 10.1858281063929
+    }
+   }
+  },
+  {
+   "id": "demethaniser-nitrogen",
+   "model": "PR",
+   "feed": {
+    "T_K": 160.0,
+    "P_kPa": 1000.0
+   },
+   "keys": [
+    "methane",
+    "ethane"
+   ],
+   "recoveries": [
+    0.98,
+    0.98
+   ],
+   "P_top_kPa": 1000.0,
+   "P_bottom_kPa": 1000.0,
+   "flow_kmol_h": {
+    "nitrogen": 1.0,
+    "methane": 50.0,
+    "ethane": 50.0
+   },
+   "judged": {
+    "nitrogen": {
+     "K": 15.997430163127731,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 166.28779336500193,
+   "q": 1.0239719644090077,
+   "alpha": {
+    "nitrogen": 307.77414707289546,
+    "methane": 37.477948512284904,
+    "ethane": 1.0
+   },
+   "N_min": 2.1479502595555626,
+   "R_min": 0.009587294275669178,
+   "R": 0.012463482558369932,
+   "N": 10.363660333344543,
+   "D_kmol_h": 50.99977843508955,
+   "T_top_K": 163.19882944227786,
+   "T_bottoms_K": 235.51881435956403,
+   "condenser_kW": 3.1175213082078943,
+   "reboiler_kW": 178.5601951108561,
+   "alpha_keys_top": 40.343274072159275,
+   "alpha_keys_bottom": 8.572640173767313,
+   "alternatives": {
+    "before": {
+     "T_K": 161.42088404747017,
+     "q": 1.007110482192742,
+     "alpha_keys": 44.52713216949119,
+     "R_min": 0.002758681998169088,
+     "N": 10.580853440967724
+    },
+    "feed_temperature": {
+     "failed": "the reflux ratio -0.000882704 is at or below the minimum reflux ratio -0.000679003 (Underwood): no number of stages reaches the specified recoveries"
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 18.596999006621953,
+     "R_min": 0.06363165962272399,
+     "N": 10.234436514331605
+    }
+   }
+  },
+  {
+   "id": "demethaniser",
+   "model": "PR",
+   "feed": {
+    "T_K": 160.0,
+    "P_kPa": 1000.0
+   },
+   "keys": [
+    "methane",
+    "ethane"
+   ],
+   "recoveries": [
+    0.98,
+    0.98
+   ],
+   "P_top_kPa": 1000.0,
+   "P_bottom_kPa": 1000.0,
+   "flow_kmol_h": {
+    "methane": 50.0,
+    "ethane": 50.0
+   },
+   "judged": {},
+   "T_reference_K": 166.2877933650069,
+   "q": 1.032247558262294,
+   "alpha": {
+    "methane": 37.477948512278516,
+    "ethane": 1.0
+   },
+   "N_min": 2.147950259555664,
+   "R_min": 0.009826095657101908,
+   "R": 0.012773924354232481,
+   "N": 10.348312153267667,
+   "D_kmol_h": 50.0,
+   "T_top_K": 163.58881975197733,
+   "T_bottoms_K": 235.52408806386234,
+   "condenser_kW": 3.0916068136688084,
+   "reboiler_kW": 178.05771708506282,
+   "alpha_keys_top": 39.66037864377143,
+   "alpha_keys_bottom": 8.571750056725573,
+   "alternatives": {
+    "before": {
+     "T_K": 166.28779336500656,
+     "q": 1.0322475582622919,
+     "alpha_keys": 37.477948512278886,
+     "R_min": 0.009826095657101686,
+     "N": 10.34831215326766
+    },
+    "feed_temperature": {
+     "failed": "the reflux ratio -0.000365126 is at or below the minimum reflux ratio -0.000280866 (Underwood): no number of stages reaches the specified recoveries"
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 18.43797312313654,
+     "R_min": 0.0657955262317631,
+     "N": 10.212381474158644
+    }
+   }
+  },
+  {
+   "id": "benzene-toluene-propane",
+   "model": "PR",
+   "feed": {
+    "T_K": 350.0,
+    "P_kPa": 101.325
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.98,
+    0.98
+   ],
+   "P_top_kPa": 101.325,
+   "P_bottom_kPa": 101.325,
+   "flow_kmol_h": {
+    "propane": 1.0,
+    "benzene": 50.0,
+    "toluene": 50.0
+   },
+   "judged": {
+    "propane": {
+     "K": 38.181365750204634,
+     "kept": 0.0
+    }
+   },
+   "T_reference_K": 365.27439861044934,
+   "q": 1.0658366319973858,
+   "alpha": {
+    "propane": 65.40126488454581,
+    "benzene": 2.425821135493095,
+    "toluene": 1.0
+   },
+   "N_min": 8.783461295958418,
+   "R_min": 1.2380970015821777,
+   "R": 1.609526102056831,
+   "N": 18.629552884654764,
+   "D_kmol_h": 50.99999999999999,
+   "T_top_K": 353.29593960596645,
+   "T_bottoms_K": 382.93347470382713,
+   "condenser_kW": 701.5573976495003,
+   "reboiler_kW": 1212.3964666139173,
+   "alpha_keys_top": 2.5378481925186307,
+   "alpha_keys_bottom": 2.2742116659323517,
+   "alternatives": {
+    "before": {
+     "T_K": 352.4831084684911,
+     "q": 1.0108595965808782,
+     "alpha_keys": 2.5633704530675034,
+     "R_min": 1.1533115236286102,
+     "N": 17.74294535572067
+    },
+    "feed_temperature": {
+     "T_K": 350.0,
+     "alpha_keys": 2.5905452932937516,
+     "R_min": 1.1032856863744,
+     "N": 17.651206913076877
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.4024162765414365,
+     "R_min": 1.2598374612897616,
+     "N": 18.787332835480587
+    }
+   },
+   "rigorous": {
+    "stages": 19,
+    "feed_stage": 11,
+    "recovery_light_key": 0.9757341432589549,
+    "recovery_heavy_key": 0.9757341432589566,
+    "T_top_K": 353.51116602255235,
+    "condenser_kW": 702.9912730698952,
+    "scaled_residual": 7.0913572044176335e-15
+   }
+  },
+  {
+   "id": "benzene-toluene-pentane",
+   "model": "PR",
+   "feed": {
+    "T_K": 350.0,
+    "P_kPa": 101.325
+   },
+   "keys": [
+    "benzene",
+    "toluene"
+   ],
+   "recoveries": [
+    0.98,
+    0.98
+   ],
+   "P_top_kPa": 101.325,
+   "P_bottom_kPa": 101.325,
+   "flow_kmol_h": {
+    "n-pentane": 1.0,
+    "benzene": 50.0,
+    "toluene": 50.0
+   },
+   "judged": {
+    "n-pentane": {
+     "K": 6.428691167248637,
+     "kept": 0.6374030492039741
+    }
+   },
+   "T_reference_K": 364.05383730090284,
+   "q": 1.0646077116738688,
+   "alpha": {
+    "n-pentane": 11.110359741731168,
+    "benzene": 2.4418684641076323,
+    "toluene": 1.0
+   },
+   "N_min": 8.718591773720236,
+   "R_min": 1.2260156964177438,
+   "R": 1.593820405343067,
+   "N": 18.52016034676971,
+   "D_kmol_h": 50.99999996259588,
+   "T_top_K": 353.3914773092932,
+   "T_bottoms_K": 382.93347451226964,
+   "condenser_kW": 693.7868415405532,
+   "reboiler_kW": 1207.1867192992754,
+   "alpha_keys_top": 2.539575064619664,
+   "alpha_keys_bottom": 2.2742116678382565,
+   "alternatives": {
+    "before": {
+     "T_K": 363.38274904915033,
+     "q": 1.0624515501197493,
+     "alpha_keys": 2.450852964516392,
+     "R_min": 1.2192060978334922,
+     "N": 18.460222008979336
+    },
+    "feed_temperature": {
+     "T_K": 350.0,
+     "alpha_keys": 2.5885373977297617,
+     "R_min": 1.1069367063583826,
+     "N": 17.657699524191337
+    },
+    "top_bottom_mean": {
+     "alpha_keys": 2.4032334974590244,
+     "R_min": 1.2614918988555268,
+     "N": 18.777650149401108
+    }
+   },
+   "rigorous": {
+    "stages": 19,
+    "feed_stage": 11,
+    "recovery_light_key": 0.9749054217434587,
+    "recovery_heavy_key": 0.9749054204503402,
+    "T_top_K": 353.6482373612516,
+    "condenser_kW": 695.4804925839985,
+    "scaled_residual": 6.224185523420277e-15
+   }
+  }
+ ]
+}

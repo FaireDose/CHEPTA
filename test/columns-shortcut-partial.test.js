@@ -52,16 +52,13 @@ for (const [id, gas] of [["gases", 1], ["no-gases", 0]]) {
   });
 }
 
-test("the reported request: the warning describes the dew point, and the feed's cold bubble point is said", () => {
-  const w = ok(request()).qualifications.warnings.find(q => q.code === "VOLATILITY_VARIES");
-  assert.match(w.message, /at the top \(the vapour distillate at its dew point\)/);
-  assert.match(w.message, /feed's bubble point \(312 K\).*can be far too low\. Check them with the rigorous column/);
-  // without the gases neither is said
-  const plain = ok(request(0)).qualifications;
-  assert.deepEqual(plain.warnings.filter(q => q.code === "VOLATILITY_VARIES"), []);
-  assert.ok(!plain.notes.some(n => /far too low/.test(n.note)));
-  // where the volatility varies by less than 20 %, the cold feed is a note
-  assert.ok(ok(request(0.3)).qualifications.notes.some(n => /far too low/.test(n.note)));
+test("the reported request: the gases left out of the feed's reference state are named, and no cold feed is warned of", () => {
+  // (until decision 2026-12-22-02 this request warned that its feed's bubble point, 312 K, made the design far too low)
+  const r = ok(request()), { warnings, notes } = r.qualifications;
+  assert.deepEqual(warnings.filter(q => q.code === "VOLATILITY_VARIES"), []);
+  assert.ok(notes.some(n => /Non-condensable gases in the feed: Hydrogen .*Methane/.test(n.note)));
+  assert.ok(!notes.some(n => /too low/.test(n.note)));
+  assert.ok(!ok(request(0)).qualifications.notes.some(n => /[Nn]on-condensable/.test(n.note)));
 });
 
 test("limits: the gases tending to zero give the gas-free column continuously; more gas lowers the top temperature", () => {
@@ -89,12 +86,11 @@ test("against the rigorous column at the shortcut's stages, reflux and distillat
   rel(c0.condenser_kW, r0.column.condenser_kW, 1e-3, "condenser duty");
   rel(c0.reboiler_kW, r0.column.reboiler_kW, 1e-3, "reboiler duty");
   near(r0.distillate.flow_kmol_h.benzene / 106, 0.99, 0.002, "benzene recovery");
-  // with them: the duties at the same reflux agree, but the reflux the shortcut finds is too low for the recoveries
-  // (the feed's reference state; decision 2026-12-22-01, "What this does not fix"), as the warning above says
-  const c1 = ok(request()).value.column, r1 = rigorous(request(), c1);
-  near(c1.T_distillate_K, r1.column.T_distillate_K, 2, "top temperature with gases");
-  rel(c1.condenser_kW, r1.column.condenser_kW, 0.02, "condenser duty with gases");
-  assert.ok(r1.distillate.flow_kmol_h.benzene / 106 < 0.97, "the known limit of the shortcut here");
+  // with them the same holds (until decision 2026-12-22-02 the reflux was far too low and the recovery 0.954)
+  const c1 = ok(flat(request())).value.column, r1 = rigorous(request(), c1);
+  near(c1.T_distillate_K, r1.column.T_distillate_K, 0.1, "top temperature with gases");
+  rel(c1.condenser_kW, r1.column.condenser_kW, 1e-3, "condenser duty with gases");
+  near(r1.distillate.flow_kmol_h.benzene / 106, 0.99, 0.002, "benzene recovery with gases");
 });
 
 test("a total condenser: the gas-free column is unchanged, and dissolved gases are refused naming the remedy", () => {
