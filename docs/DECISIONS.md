@@ -10,6 +10,17 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **CHEPTA Turn 6 (2026-12-22): light gases in columns** (docs/decisions/2026-12-22-04-turn6-decisions.md). Merged:
+  #312 (shortcut column, partial condenser with dissolved gases), #313 (its feed's reference state without the gases),
+  #314 (rigorous column with more light gas; design specifications wrongly refused as impossible). On `main` after
+  v0.6.4, not released. **Ethyl acetate counts for 0.7**, its misses reported in the release notes.
+
+  Still open:
+  - before the 0.7 decision: CHEPTA-Lab's HDA rerun and its replay of the four plants on 73ed65a;
+  - the person checks: the DWSIM lines and energy balances of 2026-12-22-01 and -02, the stabiliser advice in
+    docs/models/columns.md;
+  - after 0.7: ethyl acetate's extraction equilibrium, the unchecked candidate for its purity miss (99.56 for 99.90
+    mass %); a warning where a condenser is colder than a main component's melting point (2026-12-22-03, "Limits").
 - **CHEPTA Turn 4 (2026-12-09 to 2026-12-12): CHEPTA-Lab's Turn 3 findings and BA-CR2**
   (docs/decisions/2026-12-12-02-turn4-decisions.md, which lists every pull request with its decision file and the
   maintainer's answers). Merged: #302-#310 (on `main` after v0.6.4, not released). In short:
