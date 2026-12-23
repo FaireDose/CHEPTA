@@ -1544,7 +1544,7 @@ function streamSections({ fs, put, sel, f, inputsSection, back, set, badge }) {
       h("label", { class: "fa-field fa-field-stack" }, h("span", {}, "Goes to"), goes),
       end.kind === "unit" && !feed ? h("label", { class: "fa-field" }, h("span", {}, "Tear stream (recycle)"),
         h("input", { type: "checkbox", checked: !!s.tear, "data-fk": `fs-tear-${s.id}`, on: { change: ev => put(setTear(fs, s.id, ev.target.checked)) } })) : null,
-      feed ? badge : h("p", { class: "fa-in-hint" }, "The solver chooses the tear stream of a recycle itself; mark one only to choose it.")),
+      feed ? badge : h("p", { class: "fa-in-hint", "data-fk": `fs-tear-hint-${s.id}` }, s.tear ? RECYCLE_HINT : "The solver chooses the tear stream of a recycle itself; mark one only to choose it.")),
     inputsSection("Stream", h("div", { class: "fa-in-actions" }, back,
       h("button", { type: "button", class: "fa-mini", "data-fk": `fs-delstream-${s.id}`, on: { click: () => {
         const r = deleteStream(fs, s.id); f.note = r.note;
@@ -1635,6 +1635,106 @@ export function labelSpot(pts) {
   if (!best) return { x: pts[0].x, y: pts[0].y - 8, anchor: "middle" };
   const x = (best.p.x + best.q.x) / 2, y = (best.p.y + best.q.y) / 2;
   return best.vertical ? { x: x + 6, y: y + 4, anchor: "start" } : { x, y: y - 8, anchor: "middle" };   // clear of the port marks on the line
+}
+
+// The recycle (tear stream) mark (decision 2026-12-23-02): a real gap in the solid line with one oblique stroke at each
+// side. Drawing units: the gap along the line, and each stroke's lean along it and reach to either side of it.
+const CUT = { gap: 7, lean: 2.5, reach: 6 };
+const RECYCLE_HINT = "Recycle: CHEPTA guesses this stream and repeats the calculation until it agrees. In the plant it is a normal pipe.";
+
+/** The box a stream's name takes (monospace 11 px, so from its length; no DOM needed). */
+export function labelBox(spot, text) {
+  const w = 6.7 * String(text).length, x0 = spot.x - (spot.anchor === "middle" ? w / 2 : spot.anchor === "end" ? w : 0);
+  return { x0, y0: spot.y - 10, x1: x0 + w, y1: spot.y + 3 };
+}
+
+/** Does the piece of line from p to q enter the box? (Liang-Barsky) */
+function enters(p, q, r) {
+  let t0 = 0, t1 = 1;
+  const dx = q.x - p.x, dy = q.y - p.y;
+  for (const [d, e] of [[-dx, p.x - r.x0], [dx, r.x1 - p.x], [-dy, p.y - r.y0], [dy, r.y1 - p.y]]) {
+    if (d === 0) { if (e <= 0) return false; } else if (d < 0) t0 = Math.max(t0, e / d); else t1 = Math.min(t1, e / d);
+  }
+  return t0 < t1;
+}
+
+/**
+ * Where the recycle mark goes on a route: on the longest straight run, at its middle or as near to it as it is clear of
+ * `boxes` (names, blocks) and `lines` ([p, q] pieces of other streams: a crossing), and clear of the port marks and the
+ * arrowhead at the route's ends. Where the longest run has no room, the next one; on a short stream the mark is smaller.
+ * { x, y, vertical, scale, run } with run the index of the piece of `pts` that holds it (from pts[run - 1] to pts[run]).
+ */
+export function cutSpot(pts, { boxes = [], lines = [] } = {}) {
+  const runs = [];
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1], q = pts[i], length = Math.abs(q.x - p.x) + Math.abs(q.y - p.y);
+    if (length) runs.push({ i, p, q, length, vertical: p.x === q.x });
+  }
+  runs.sort((a, b) => b.length - a.length);
+  if (!runs.length) return null;
+  const at = (r, d, scale) => ({ x: r.p.x + ((r.q.x - r.p.x) * d) / r.length, y: r.p.y + ((r.q.y - r.p.y) * d) / r.length, vertical: r.vertical, scale, run: r.i });
+  for (const scale of [1, 0.75, 0.55]) {
+    const along = (CUT.gap / 2 + CUT.lean) * scale, across = CUT.reach * scale;
+    for (const r of runs) {
+      // room kept at the route's ends: the outlet's dot, and the inlet's ring with the arrowhead
+      const lo = along + (r.i === 1 ? 6 : 2), hi = r.length - along - (r.i === pts.length - 1 ? 16 : 2);
+      if (hi < lo) continue;
+      const mid = Math.min(hi, Math.max(lo, r.length / 2));
+      for (let step = 0; step <= r.length; step += 4) for (const d of step ? [mid - step, mid + step] : [mid]) {
+        if (d < lo || d > hi) continue;
+        const c = at(r, d, scale), ax = (r.vertical ? across : along) + 2, ay = (r.vertical ? along : across) + 2;
+        const box = { x0: c.x - ax, y0: c.y - ay, x1: c.x + ax, y1: c.y + ay };
+        if (boxes.some(b => box.x0 < b.x1 && b.x0 < box.x1 && box.y0 < b.y1 && b.y0 < box.y1)) continue;
+        if (lines.some(([p, q]) => enters(p, q, box))) continue;
+        return c;
+      }
+    }
+  }
+  return at(runs[0], runs[0].length / 2, 0.55);   // nowhere is clear: still marked
+}
+
+/** The line's path with the mark's gap, and the mark's two strokes. */
+export function cutPaths(pts, c) {
+  const half = (CUT.gap / 2) * c.scale, lean = CUT.lean * c.scale, reach = CUT.reach * c.scale;
+  const p = pts[c.run - 1], q = pts[c.run], sign = c.vertical ? Math.sign(q.y - p.y) : Math.sign(q.x - p.x);
+  const step = k => (c.vertical ? { x: c.x, y: c.y + sign * k } : { x: c.x + sign * k, y: c.y });
+  const a = step(-half), b = step(half), n = v => Math.round(v * 100) / 100;
+  const line = [...pts.slice(0, c.run), a].map((v, i) => `${i ? "L" : "M"}${n(v.x)} ${n(v.y)}`).join(" ")
+    + " " + [b, ...pts.slice(c.run)].map((v, i) => `${i ? "L" : "M"}${n(v.x)} ${n(v.y)}`).join(" ");
+  // "/" on a horizontal line, turned with the line on a vertical one, whichever way the stream flows
+  const stroke = o => c.vertical ? `M${n(o.x - reach)} ${n(o.y - lean)} L${n(o.x + reach)} ${n(o.y + lean)}`
+    : `M${n(o.x - lean)} ${n(o.y + reach)} L${n(o.x + lean)} ${n(o.y - reach)}`;
+  return { line, strokes: `${stroke(a)} ${stroke(b)}` };
+}
+
+/** The mark itself, with its tooltip and a clear patch to hover (the stream's own wide line stays whole under it). */
+function cutMark(c, strokes) {
+  const g = svgEl("g", { class: "fs-cut-mark" }), ax = (c.vertical ? CUT.reach + 1 : CUT.gap) * c.scale, ay = (c.vertical ? CUT.gap : CUT.reach + 1) * c.scale;
+  const tip = svgEl("title", {}); tip.textContent = RECYCLE_HINT;
+  g.append(tip, svgEl("rect", { x: c.x - ax, y: c.y - ay, width: 2 * ax, height: 2 * ay, class: "fs-cut-hover" }), svgEl("path", { d: strokes, class: "fs-cut" }));
+  return g;
+}
+
+/** What the recycle marks keep clear of: the blocks with their names, the duty arrows, and every stream's name and line. */
+function drawingObstacles(doc, P) {
+  const boxes = [], streams = [];
+  for (const b of doc.blocks) {
+    if (b.type === "product" || b.type === "feed") continue;
+    const [w, hh] = SIZE[b.type], x = b.x ?? 0, y = b.y ?? 0, name = 7.4 * String(blockName(b)).length;
+    boxes.push({ x0: x - w / 2 - 6, y0: y - hh / 2 - 2, x1: x + w / 2 + 6, y1: y + hh / 2 + 2 });
+    const beside = ["flash", "column", "extraction", "evaporator", "crystallizer"].includes(b.type);
+    boxes.push(beside ? { x0: x + w / 2 + 4, y0: y - 8, x1: x + w / 2 + 6 + name, y1: y + 8 }
+      : { x0: x - name / 2, y0: b.type === "membrane" ? y - hh / 2 - 20 : y + hh / 2 + 4, x1: x + name / 2, y1: b.type === "membrane" ? y - hh / 2 - 4 : y + hh / 2 + 24 });
+    if (unitType(b.type).duty && b.energy !== false) boxes.push({ x0: x - w / 2 - 110, y0: y + hh / 2, x1: x - w / 2 - 4, y1: y + hh / 2 + 40 });
+  }
+  for (const s of doc.streams) {
+    const a = P.get(`${s.id}@${s.from.split(".")[0]}`), e = P.get(`${s.id}@${s.to.split(".")[0]}`);
+    if (!a || !e) continue;
+    const pts = route(a, e);
+    streams.push({ id: s.id, pts });
+    boxes.push(labelBox(labelSpot(pts), streamName(s)));
+  }
+  return { boxes, streams };
 }
 
 /** The port positions of every stream end, by "stream@block". */
@@ -1789,6 +1889,7 @@ export function flowsheetView(ctx) {
     layer.replaceChildren();
     const P = portMap(doc);
     // streams
+    let obstacles = null;
     for (const s of doc.streams) {
       const fb = s.from.split(".")[0], tb = s.to.split(".")[0];
       const a = P.get(`${s.id}@${fb}`), e = P.get(`${s.id}@${tb}`);
@@ -1805,14 +1906,25 @@ export function flowsheetView(ctx) {
         const tip = svgEl("title", {});
         tip.textContent = `${s.id} ${a ? `goes to ${tb}` : `comes from ${fb}`}, which is not a block of the flowsheet. Delete the stream, or connect it again.`;
         g.append(tip, t);
+        if (s.tear) {   // still marked, in the broken stream's colour (its line stays dashed)
+          const stub = [at, mid, end], c = cutSpot(stub);
+          g.append(cutMark(c, cutPaths(stub, c).strokes));
+        }
         layer.append(g);
         continue;
       }
       const pts = route(a, e), src = doc.blocks.find(b => b.id === fb);
       const d = pts.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(" ");
       const g = svgEl("g", { class: "fs-stream" + (selected("stream", s.id) ? " is-sel" : "") + (s.tear ? " is-tear" : ""), "data-stream": s.id,
-        tabindex: 0, role: "button", "aria-label": `${src?.type === "feed" ? "Feed stream" : "Stream"} ${streamName(s)}` });
-      g.append(svgEl("path", { d, class: "fs-hit" }), svgEl("path", { d, class: "fs-line", "marker-end": `url(#${uidM}-a)` }));
+        tabindex: 0, role: "button", "aria-label": `${src?.type === "feed" ? "Feed stream" : "Stream"} ${streamName(s)}${s.tear ? ", recycle (tear stream)" : ""}` });
+      // a tear stream: a solid line cut once; the wide line that takes the clicks stays whole
+      let cut = null;
+      if (s.tear) {
+        obstacles ??= drawingObstacles(doc, P);
+        const spot = cutSpot(pts, { boxes: obstacles.boxes, lines: obstacles.streams.filter(o => o.id !== s.id).flatMap(o => o.pts.slice(1).map((q, i) => [o.pts[i], q])) });
+        if (spot) cut = { spot, ...cutPaths(pts, spot) };
+      }
+      g.append(svgEl("path", { d, class: "fs-hit" }), svgEl("path", { d: cut?.line ?? d, class: "fs-line", "marker-end": `url(#${uidM}-a)` }));
       const at = labelSpot(pts);
       // the name on the drawing; flow and temperature on hover and in the stream table
       const st = res?.streams?.[s.id];
@@ -1822,6 +1934,7 @@ export function flowsheetView(ctx) {
       tip.textContent = st ? `${streamName(s)}${s.label ? ` (${s.id})` : ""}: ${fmtShort(st.F_kmol_h, 5)} kmol/h${st.T_K != null ? `, ${fmtTemp(st.T_K, u, 2)}` : ""}${st.VF != null ? `, VF ${fmtShort(st.VF, 3)}` : ""}` : `${streamName(s)} (not calculated)`;
       g.append(tip);
       g.append(t);
+      if (cut) g.append(cutMark(cut.spot, cut.strokes));
       // the end of every stream is a handle: drag it onto another inlet to reconnect, or into
       // empty space to disconnect (the stream then leaves the flowsheet)
       const leaves = doc.blocks.find(b => b.id === tb)?.type === "product";
