@@ -112,8 +112,8 @@ estimating manuals as references.
 | **E. Program or textbook tables** | DOE/NETL 2002 (ICARUS); Matches 2014 | **comparison only.** DOE: may be shown beside a price, labelled "1998 program estimate, for comparison". Matches: compared by hand, "all rights reserved", never shipped |
 | **F. A price typed in by a user** | My data | optional; wins when there is one; nothing depends on it |
 
-**What B, C and D give today** (computed by `validation/python/cost_routes_check.py`, except the compressors, which are the
-formula of the paper):
+**What B, C and D give today** (the exchanger test is in `validation/python/cost_routes_check.py`; the other two are the
+printed values moved to 2025 with the indexes of section 3):
 
 - **Compressors and motors.** Centrifugal compressor = 1,230,000 × MW^0.399, motor = 211,400 × MW^0.623 (2017 dollars, 1.5
   to 200 MW and 0.15 to 15 MW). At 3 MW this gives 2.95 + 0.65 M$ in 2025 money. Range −40/+48 % for the compressor. The
