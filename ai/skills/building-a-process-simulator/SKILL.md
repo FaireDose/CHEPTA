@@ -259,8 +259,16 @@ records.
 - **Lesson 3, know the steep region.** Lowering the reboiler's duty from 276 to 250 kW (10 %) raised the methane in the
   bottoms from 3e-10 to 0.05 kmol/h: just too little vapour is left to strip the gas, along a sharp front inside the column.
   There, specify the quantity that changes (the gas in the bottoms), not the reflux or the duty.
+- **Lesson 4, "the whole range" must be the range solved.** The same stabiliser with its condenser temperature and a reflux
+  ratio of 0.5 was refused (CR-2): the scan stepped from 2.4 times the feed's gases to 0.7 times, where no column could be
+  solved, stopped, and still wrote "over the whole range". The answer lay between, at 1.09 times. When a search stops at a
+  failed point, close in on it, and say which part was not solved.
+- **Lesson 5, look for the physical end and solve it.** At a reflux ratio of 0.2 the same request really is impossible. The
+  proof is one easy column: the reboiler with 0.1 % of its duty, whose top (331.6 K) is the coldest this reflux gives. Other
+  proofs: a tiny product leaves the other at the feed's composition (balance), or the value no longer changes (a limit).
 - **Record:** [decision 2026-12-22-03](../../../docs/decisions/2026-12-22-03-rigorous-column-more-gas.md), "The
-  stabiliser"; how to write it: [docs/models/columns.md](../../../docs/models/columns.md).
+  stabiliser"; lessons 4 and 5: [decision 2026-12-22-06](../../../docs/decisions/2026-12-22-06-condenser-temperature-search.md)
+  and [its test](../../../test/columns-condenser-search.test.js); how to write it: [docs/models/columns.md](../../../docs/models/columns.md).
 - **Test:** [test/columns-more-gas.test.js](../../../test/columns-more-gas.test.js).
 - **Range:** 6 to 15 stages at 280 kPa.
 
