@@ -176,6 +176,9 @@ sources, assumptions) that anyone can re-run and check.
 
 ## The next gate: Lab's 4 complete plants and the skills, then 0.7.0
 
+**Passed: 0.7.0 was released on 2026-12-23** ([decision 2026-12-23-01](docs/decisions/2026-12-23-01-release-0.7.0.md)).
+What follows is point 8 below and the open items of [docs/DECISIONS.md](docs/DECISIONS.md).
+
 The current plan (the maintainer, 2026-11-13, 2026-11-20, 2026-11-27, 2026-12-08 and 2026-12-09;
 [decision 2026-12-09-01](docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md)). The dated sections below are kept as
 history; where they differ, this section holds. The working rules for agent sessions: [docs/HANDOVER.md](docs/HANDOVER.md).

@@ -10,9 +10,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
-- **Release 0.7.0, prepared** (docs/decisions/2026-12-23-01-release-0.7.0.md: the gate, the checks, the release notes with
-  every known miss). **To decide by the maintainer: release 0.7.0 or not**, and with it that ethylene glycol counts as
-  complete. Merged since Turn 6: #316 (first page, chat installation notes), #318 (condenser temperature with a small
+- **Release 0.7.0** (docs/decisions/2026-12-23-01-release-0.7.0.md: the gate, the checks, the release notes with every
+  known miss): released 2026-12-23 (`v0.7.0`, `3722c93`, npm `chepta@0.7.0`). Ethylene glycol counts as complete (the
+  maintainer, with the release). It holds everything the items below call "on `main` after v0.6.4, not released", and
+  since Turn 6: #316 (first page, chat installation notes), #318 (condenser temperature with a small
   distillate; "impossible" only when shown, otherwise "not reached"), #319 (Save and Download inside a Claude page).
 
   Save and Download Excel work in a real Claude page (the maintainer's test, 2026-12-23).

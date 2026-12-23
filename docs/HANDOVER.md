@@ -53,10 +53,11 @@ coordinator's session id with the PR link, what to check and what to decide.
 
 ## The release gate
 
-- **0.7.0** comes after Lab's four plant dispositions (each plant simulated from its paper and compared stream by
-  stream; the maintainer, 2026-11-13), one comparable fifth case, and the three skills (the maintainer, 2026-12-08). The
-  maintainer decides. A plant left partial counts as complete only by a clear release decision; a correctly parked
-  investigation does not count on its own ([decision 2026-12-09-01](decisions/2026-12-09-01-scope-0.7-and-lab-requests.md)).
+- **0.7.0 was released on 2026-12-23** ([decision 2026-12-23-01](decisions/2026-12-23-01-release-0.7.0.md)). Its gate:
+  Lab's four plant dispositions (each plant simulated from its paper and compared stream by stream; the maintainer,
+  2026-11-13), one comparable fifth case, and the three skills (the maintainer, 2026-12-08). The maintainer decides a
+  release. A plant left partial counts as complete only by a clear release decision; a correctly parked investigation
+  does not count on its own ([decision 2026-12-09-01](decisions/2026-12-09-01-scope-0.7-and-lab-requests.md)).
 - **0.7 → 0.8:** new heat-exchanger development, heat integration (proposal 0031), equipment sizing and cost, process
   costing (proposal 0032). None of it enters the 0.7 phase.
 - What each step holds: [ROADMAP.md](../ROADMAP.md), section "The next gate".
