@@ -1,7 +1,8 @@
-# 0032: Cost estimation: equipment prices from real open quotes, factors by equipment type and phase, an honest range
+# 0032: Cost estimation: equipment prices from published quotes, factors by equipment type and phase, an honest range
 
-- **Status:** Accepted (the maintainer, 2026-12-23) with two changes, written in below: the 1998 tables are a comparison
-  only, and the factors go by equipment type and by phase. It replaces the text accepted on 2026-12-04 (in
+- **Status:** Accepted (the maintainer, 2026-12-23) with changes: the 1998 tables are a comparison only; the factors go by
+  equipment type and by phase. A second round the same day, **waiting for the maintainer's answer**: new phase factors, and
+  other ways to a price where no quote is published (sections 1, 2 and 4). It replaces the text accepted on 2026-12-04 (in
   this file's git history); what stays from it is listed under "What stays".
 - **Author(s):** the CHEPTA coordinator (Claude Code); first version by worker Z
 - **Discussion:** pull request #291
@@ -15,6 +16,10 @@
 > And on the first draft of this version: "The 1998 can be indicative but only as comparison. For 3 I want Lange factors
 > for each type of equipment or type of phase like liquid-vapor, solids, or all three. The prices will depend of the
 > sizes. I agree with the rest".
+>
+> On the second: "[You] say prices [come] from real quotes but I do not have these. I will not add so you need to look for
+> other creative ways. The factors for phase are not ok, look better online. Fluids should be higher than solids a bit more
+> than 0.1".
 
 The search, the values read and the checks behind this text are in
 [validation/data/searches/2026-12-23-cost-prices-deeper.json](../validation/data/searches/2026-12-23-cost-prices-deeper.json).
@@ -29,9 +34,14 @@ Nobody has yet checked those transcribed values a second time.
    twelve plants. It concludes that the price database mattered more than the factors.
 3. **There are more open prices than the first search found.** For vessels, tanks and pumps, sources that are 23 years
    apart agree within about ±30 % once each is moved to 2025 with an index for that kind of equipment.
-4. **Heat exchangers, tray columns and compressors are still thin.** They need more real quotes. This is where the
-   maintainer's own contacts and old projects would help most.
-5. **The 1998 US tables are a comparison only.** They were generated with ICARUS, Aspen's cost program (the report says
+4. **Nothing in this plan waits for the maintainer's quotes.** "Real price" means a price somebody else has published: EPA,
+   US national laboratories, public tenders.
+5. **Heat exchangers, tray columns and compressors have few published prices.** Three other ways are proposed: formulas
+   that US laboratories fitted to 93 vendor quotes, a close stand-in part that has quotes, and a price built up from
+   material and work.
+6. **By phase, fluids are clearly above solids:** 3.9 against 3.05 on an existing site, 5.0 against 4.0 on a new one. Piping
+   makes most of the difference.
+7. **The 1998 US tables are a comparison only.** They were generated with ICARUS, Aspen's cost program (the report says
    so). They never set, shape or replace a price.
 
 ## What the evidence shows
@@ -45,11 +55,17 @@ Nobody has yet checked those transcribed values a second time.
 | Harris Group for NREL, 2013 (SR-5100-60462) | installation factor by equipment type, then indirect costs | fixed capital 3.6 to 4.1 times the equipment, four designs |
 | Cran 1981, 90 plants, as reprinted by van Amsterdam 2018, Table 3.11 | battery-limit factor by phase, with its scatter | solids 3.00 ± 0.61, solids and fluids 3.04 ± 0.81, fluids 3.15 ± 0.81 |
 | Lang 1948, same thesis, Table 3.1 | plant factor by phase | 3.10, 3.63, 4.74 |
+| US Energy Information Administration, 2015, Table 3 | share of every cost item by phase | adds up to 4.0, 4.3, 5.0 on a new site |
+| Perry's handbook and AACE RP 59R-10, as quoted by Wain 2014 | plant factor by phase | 3.8, 4.1, 4.8 and 3.9, 5.0, 6.2 |
+| Wain, *PM World Journal* 3(10), 2014: 29 refinery projects, Indonesia | total and equipment cost of each | mean 3.28, from 1.2 to 8.3 |
 
 Three things follow.
 
-- **Equipment type tells more than phase.** In Cran's 90 plants the difference between phases is much smaller than the
-  scatter inside each phase.
+- **Fluids are above solids in every published set.** Lang, Perry, AACE and the EIA put fluids 1.26 to 1.6 times above
+  solids. Cran's 90 plants show only 1.05, with a scatter much larger than that; the draft before this one relied on Cran
+  alone, which was wrong. The physical reason is piping: 0.68 of the equipment cost for fluids and 0.16 for solids (EIA).
+- **The level is less certain than the order.** The two sets of real fluid plants (92 and 29) lie at 3.3 to 3.4, below every
+  published fluid factor except Cran's. No open set of real solids plants was found.
 - **Size matters for the factor too.** In the 92 plants the smallest quarter has a median of 3.68 and the largest 3.16.
   In the NREL list a 3,800-gallon carbon steel vessel has 3.1 and a 250,000-gallon tank 1.7: piping and foundations do
   not shrink as fast as the item.
@@ -85,18 +101,36 @@ estimating manuals as references.
 
 ## Proposal
 
-### 1. Four kinds of price evidence, never mixed silently
+### 1. The kinds of price evidence, never mixed silently
 
 | Kind | Sources found | Use |
 |---|---|---|
-| **A. Real prices** (quotes, averages of quotes, purchases, awards) | EPA workbooks (14 files: vessels, tanks, pumps, blowers, packing, distributors, tower shells, valves, pipe, instruments); Harris Group/NREL lists (2009-2013, each with year of quote and size); Humbird 2017; FEED studies; EU pump review 2018 (average € prices); EU tender awards | **sets the price level** |
-| **B. Weight × price per kg** | shell thickness and weight from CHEPTA's sizing; Eurostat trade value per kg, yearly to 2025 (steel tanks 6.51 €/kg, heat exchangers 24.81 €/kg for EU exports) | an independent check for tanks and large vessels; not for exchangers, where the trade code mixes plate, small and large units |
-| **C. Program or textbook tables** | DOE/NETL 2002 (ICARUS); Matches 2014 | **comparison only.** DOE: may be shown beside a price, labelled "1998 program estimate, for comparison". Matches: compared by hand, "all rights reserved", never shipped |
-| **D. The user's own quote** | My data | always wins |
+| **A. Published real prices** (quotes, averages of quotes, purchases, awards) | EPA workbooks (14 files: vessels, tanks, pumps, blowers, packing, distributors, support plates, tower shells, valves, pipe, instruments); Harris Group/NREL lists (2009-2013, each with year of quote and size); Humbird 2017; FEED studies; EU pump review 2018 (average € prices); EU tender awards | **sets the price level** |
+| **B. A formula fitted to vendor quotes** by a public laboratory | Weiland et al. 2019: 93 quotes held by US national laboratories; compressors, motors, heaters, exchangers, air coolers, each with its size limits and range | where A is empty; its own printed range |
+| **C. A stand-in part** that has real prices | EPA's stainless support plate, a perforated plate, for a sieve tray | where A and B are empty; marked "stand-in" |
+| **D. Built up** from material and work | weight from CHEPTA's sizing × Eurostat trade price of tube and plate, plus the work, set from EPA's real vessel prices | where A is thin; also the check on A, B and C |
+| **E. Program or textbook tables** | DOE/NETL 2002 (ICARUS); Matches 2014 | **comparison only.** DOE: may be shown beside a price, labelled "1998 program estimate, for comparison". Matches: compared by hand, "all rights reserved", never shipped |
+| **F. A price typed in by a user** | My data | optional; wins when there is one; nothing depends on it |
+
+**What B, C and D give today** (computed by `validation/python/cost_routes_check.py`, except the compressors, which are the
+formula of the paper):
+
+- **Compressors and motors.** Centrifugal compressor = 1,230,000 × MW^0.399, motor = 211,400 × MW^0.623 (2017 dollars, 1.5
+  to 200 MW and 0.15 to 15 MW). At 3 MW this gives 2.95 + 0.65 M$ in 2025 money. Range −40/+48 % for the compressor. The
+  quotes are for CO₂ at up to 250 bar, so an ordinary compressor should cost less. Below 1.5 MW only the Davis air
+  compressors remain.
+- **Trays.** A stainless support plate of 3.6 m² (a column of 2.1 m) costs 7,160 $ in 2021 and 10,600 $ in 2025. A column
+  uses one such plate but dozens of trays, so per tray this is probably on the high side. Not tested on a real column yet.
+- **Shell-and-tube exchangers, first blind test.** The Harris exchanger (1,210 m², stainless tubes, 255,600 $ in 2013) was
+  built up from its weight without using its price. With welded tubes it comes out 42 % low, with seamless tubes 37 % high.
+  So the real price lies between the two, but **the method is not good enough yet**. The tube price per kg decides the
+  result, and the trade figure mixes all tube sizes. The labour for drilling and tube fixing is not in it either.
+- Exchangers in B are compact units for up to 320 bar, sized by UA. They serve as an upper comparison, not as the price of
+  an ordinary shell-and-tube unit.
 
 Not every line in a report that has vendor quotes is a quote. The Harris list mixes quotes with that company's own
 database, and PNNL's and NREL's other lists use Aspen for most items. Each record says which it is; an Aspen line is
-kind C.
+kind E.
 
 **Harris Group's sizes need care:** some items print a duty and no area. Those are not taken.
 
@@ -111,8 +145,10 @@ The maintainer said on 2026-12-04: "we judge after we have the data and we see w
   moved to the target size along the slope.
 - The **range** is the spread of the evidence around that price, and never narrower than ±30 % for one item.
 - One real price only: the range is −40 % to +60 %, marked "one price".
-- **No real price: no price.** The unit is listed as missing and asks for the user's quote. The 1998 value may be shown
-  beside it for comparison and is not added to the total.
+- **No real price:** the next kind of evidence is used, in the order B, C, D of section 1, with its own wider range and its
+  name printed beside the price.
+- **No evidence of any kind:** the unit is listed as missing. The 1998 value may be shown beside it for comparison and is
+  not added to the total.
 - Outside the sizes of the evidence: the price is extended by at most a factor of 2 in size, with a warning, and refused
   beyond that.
 - Materials are not mixed: carbon and stainless steel have separate records. A ratio between them is used only when one
@@ -173,18 +209,28 @@ every factor.
 Then the plant: installed equipment × 1.175 (site, warehouse, extra piping) × 1.60 (construction indirects, engineering,
 contingency, other), from Harris Table 5-3, each share shown and editable. Working capital is separate.
 
-**Check route: the whole equipment total × one factor for the plant's phases.**
+**Check route: equipment total × the factor of the plant's phases.**
 
-| Plant | Factor | From |
-|---|---|---|
-| Fluids (liquid, vapour) | 3.6 | Cran's 90 plants, 3.15 inside the battery limits, plus 15 % off-sites |
-| Solids and fluids | 3.5 | 3.04, plus 15 % |
-| Solids | 3.5 | 3.00, plus 15 % |
+| Plant or section | Existing site | New site | Of this, piping | Lang 1948 |
+|---|---|---|---|---|
+| Solids | 3.05 | 4.0 | 0.16 | 3.10 |
+| Solids and fluids | 3.2 | 4.3 | 0.31 | 3.63 |
+| Fluids (liquid, vapour) | **3.9** | **5.0** | 0.68 | 4.74 |
 
+- **Where the numbers come from.** The EIA guide prints each cost item as a share of the delivered equipment cost, by
+  phase. "New site" is the sum of all of them without working capital. "Existing site" leaves out buildings, yard and
+  service facilities, and lowers fee and contingency in proportion; that cut is this proposal's own. Delivery adds 10 % to
+  the purchased price. The guide names Lang as its basis; van Amsterdam traces the same shares to the handbook of
+  Peters, Timmerhaus and West.
+- **Test on the 92 real fluid plants:** 3.9 reproduces 60 of 92 within ±30 %, 5.0 reproduces 27. Their own median is 3.35.
+  So 3.9 is probably somewhat high for a plant on an existing site; it is the default because it keeps the fluids and the
+  solids on one published basis. No open real data test the two solids rows.
+- **A mixed plant is split into sections.** Each section takes its own factor on its own equipment, as the EIA guide
+  recommends, and the plant is the sum.
+- **The two routes say the same.** With the plant multiplier of 1.88 above, solids equipment (1.6 to 1.7) gives 3.0 to 3.2,
+  and carbon steel pumps and small vessels (3.1) give 5.8; stainless fluid equipment (2.0 to 2.3) gives 3.8 to 4.3.
 - CHEPTA reads the phase class from the flowsheet: streams with solids, and the share of the equipment cost in units
   that handle them (crystallizer, filter, dryer, solids handling). The user can change it.
-- **Lang's 1948 values** (3.10, 3.63, 4.74) are shown for comparison. 4.74 fails on the 92 fluid plants: it reproduces
-  33 of 92, while 3.63 reproduces 78.
 - **Both routes are always shown.** If they differ by more than 30 %, CHEPTA says so.
 - **The range** combines the equipment range and the factor's scatter, as above. It is never printed narrower than
   −25 % / +35 %, and it says "class 4 estimate".
@@ -202,7 +248,8 @@ recovery, cost per kg of product, net present value and payback by EPA's formula
 ```js
 CHEPTA.costUnit(block, { sys, year: 2025, currency: "EUR", myData })
 // → { purchased, range: { low, high, from }, currency, year,
-//     basis: "real prices" | "one real price" | "European unit cost" | "your quote" | "missing",
+//     basis: "real prices" | "one real price" | "quote formula" | "stand-in" | "built up" |
+//            "European unit cost" | "your price" | "missing",
 //     evidence: [ { kind, source, size, material, year, printed, moved_to_target } ],
 //     installed, factor: { value, type, material, source }, compare: { doe1998 }, status, warnings }
 CHEPTA.costFlowsheet(project, result, { year, currency, factors, phases, prices, economics })
@@ -222,15 +269,15 @@ and the missing items at the top.
 | Packed columns | EPA: tower shells, packing, distributors, support plates | ready up to 102 m³ of shell |
 | Blowers, agitators, small parts | EPA, Harris | ready |
 | Boilers, electric boilers, heat pumps, vapour recompression | Danish and Dutch agency costs (accepted 2026-12-04) | ready |
-| Shell-and-tube exchangers | one usable Harris price | **weak:** one price |
-| Tray columns | shell priced as a vessel; no real price for trays | **missing** until quotes come |
-| Compressors | Davis: air compressors of 400 and 8,000 scfm; one FEED system; one 3 MW tender award | **weak** |
-| Fired heaters | Harris hot-oil packages, Danish direct firing | weak |
-| Crystallizers, evaporator bodies, membranes | not searched in depth this time (EPA has a membrane workbook, unopened) | user's quote |
+| Shell-and-tube exchangers | one published price; built-up price brackets it (−42 % / +37 %) | **weak:** the first thing C2 must improve |
+| Tray columns | shell priced as a vessel; trays from the support-plate stand-in | **usable for a first estimate,** not tested |
+| Compressors | formula from quotes above 1.5 MW; Davis: air compressors of 400 and 8,000 scfm | **usable above 1.5 MW,** −40/+48 %; weak below |
+| Fired heaters | formula from quotes, 10 to 50 MW, −25/+33 %; Harris hot-oil packages, Danish direct firing | usable above 10 MW |
+| Crystallizers, evaporator bodies, membranes | not searched in depth this time (EPA has a membrane workbook, unopened) | **missing;** body as a vessel, to be searched in C1 |
 
 ## What stays from the version accepted on 2026-12-04
 
-European unit costs for energy units; an index that follows the place of the cost; the user's quote wins; no default
+European unit costs for energy units; an index that follows the place of the cost; a user's own price wins; no default
 utility prices; plant-level reports as cross-checks; a missing cost is never zero; a unit or a simulation never waits
 for its cost.
 
@@ -243,6 +290,11 @@ for its cost.
 - G. Rochelle et al., GHGT-16 (2022), Tables 4 and 5; T. Wijoseno, *PM World Journal* 12(6) (2023), Appendix 1.
 - M. F. van Amsterdam, MSc thesis, TU Delft (2018): Chapter 4, and Tables 3.1, 3.11 and 3.13, which reprint Lang 1948,
   Cran 1981 and Hand 1958. The originals are paywalled and were not read.
+- US EIA, Engineering Economic Analysis Guide: Liquid Fuels Technologies (2015), Table 3; Y. A. Wain, *PM World Journal*
+  3(10) (2014), Table 2, which reprints the AACE and Perry factors.
+- N. Weiland, B. Lance, S. Pidaparti, ASME GT2019-90493 (OSTI 1601743), Table 2. US Government work.
+- Roma Tre, manufacturing cost model for shell-and-tube exchangers (2016): the method of route D. It gives no comparison
+  with real prices.
 - Eurostat Comext DS-045409; BLS producer price indexes through FRED; ECB reference rates.
 
 **Validation:**
@@ -281,7 +333,9 @@ project files. Vessel weight is added to `src/sizing/`. Nothing existing changes
 | C5 | Operating cost and economics | EPA's worked example |
 | C6 | Cost tab and manual | interface checks |
 
-A search for more exchanger, tray-column and compressor quotes, and for carbon steel factors of exchangers and columns, runs beside C1 and C2. **C2 is a stop point:** if a
+C1 also takes the vendor-quote formulas, the support plates and the trade prices of tube and plate. C2 adds the drilling and
+tube-fixing work to the built-up exchanger and tests it on every published exchanger price that can be found, not on one.
+**C2 is a stop point:** if a
 family's prices are not good enough, that is known before anything is built on them.
 
 **Order with the other v0.8 work:** C1-C4, then heat integration (0031, steps A1-A3) together with C5, because both
@@ -295,9 +349,15 @@ Answered 2026-12-23.
    a last resort; both are gone.
 2. **The price rule of section 2** (real prices set the level, the spread sets the range): accepted. The slope now also
    comes from real prices.
-3. **Factors by equipment type and by phase**, not one factor. Changed by the maintainer. The numbers in section 4 are
-   the coordinator's reading of open sources; they are checked in C1 and judged with the price test in C2.
+3. **Factors by equipment type and by phase**, not one factor. Changed by the maintainer. The first phase table (3.6, 3.5,
+   3.5) was rejected the same day; section 4 has the new one.
 4. **Textbook price formulas:** not used. Accepted.
 5. **Stop after C2** and look at the price test together: accepted.
-6. **Help with real prices** for shell-and-tube exchangers, tray columns and compressors (size, material, pressure, price,
-   year; no company or project names): accepted.
+6. **Help with real prices** from the maintainer: withdrawn. There will be none, and nothing depends on them.
+
+Open:
+
+7. **The phase factors of section 4:** 3.05 / 3.2 / 3.9 on an existing site and 4.0 / 4.3 / 5.0 on a new one. Recommended,
+   with "existing site" as the default.
+8. **The order of evidence of section 1** where no real price is published: formula from quotes, stand-in part, built-up
+   price, each with its own wider range and name. Recommended.

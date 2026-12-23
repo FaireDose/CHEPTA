@@ -384,6 +384,44 @@
       7.3,
       18502.3
      ]
+    ],
+    "Stainless Steel Support Plate (sq m)": [
+     [
+      0.018,
+      1290.9
+     ],
+     [
+      0.073,
+      1995.0
+     ],
+     [
+      0.3,
+      2386.1
+     ],
+     [
+      0.7,
+      3090.2
+     ],
+     [
+      1.8,
+      4850.5
+     ],
+     [
+      3.6,
+      7158.4
+     ],
+     [
+      4.7,
+      8253.7
+     ],
+     [
+      5.9,
+      9779.2
+     ],
+     [
+      7.3,
+      12947.7
+     ]
     ]
    }
   },
@@ -1039,6 +1077,32 @@
      "2024": 6.37,
      "2025": 6.51
     }
+   },
+   "EUR_per_kg_materials": {
+    "stainless tube, welded (730640)": {
+     "2013": 4.45,
+     "2025": 6.96
+    },
+    "stainless tube, seamless, cold drawn (730441)": {
+     "2013": 14.79,
+     "2025": 26.5
+    },
+    "carbon steel tube, seamless, cold drawn (730431)": {
+     "2013": 2.58,
+     "2025": 3.69
+    },
+    "stainless plate 4.75-10 mm (721922)": {
+     "2013": 2.95,
+     "2025": 4.03
+    },
+    "carbon steel plate 4.75-10 mm (720852)": {
+     "2013": 0.67,
+     "2025": 0.96
+    },
+    "parts of heat and mass transfer equipment (841990)": {
+     "2013": 15.71,
+     "2025": 23.84
+    }
    }
   },
   {
@@ -1053,6 +1117,194 @@
    "url": "https://api.ted.europa.eu/v3/notices/search",
    "kind": "award prices",
    "note": "Codes 42511100, 44615000, 44611000, 42123000, 42993000: 489 notices read by script, 409 with a price, 50 with a price and any size in the text. Usable examples: 197339-2024 (heat exchanger 7.8 MW, 537,063 PLN); 87468-2024 (3 MW reciprocating compressor, supplied and installed)."
+  },
+  {
+   "id": "eia-2015",
+   "citation": "US Energy Information Administration, Engineering Economic Analysis Guide: Liquid Fuels Technologies (December 2015), Table 3 and pages 8-9",
+   "url": "https://www.eia.gov/outlooks/documentation/workshops/pdf/eeaguide_1132016.pdf",
+   "kind": "published factors",
+   "note": "The guide names Lang 1948 as the basis; van Amsterdam 2018 says such tables come from Peters, Timmerhaus and West, 5th edition. The guide recommends splitting a plant into solid, solid-fluid and fluid sections. It calls the method often more than 50 % uncertain.",
+   "fraction_of_delivered_equipment": {
+    "order": [
+     "solid",
+     "solid-fluid",
+     "fluid"
+    ],
+    "direct": {
+     "equipment": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "installation": [
+      0.45,
+      0.39,
+      0.47
+     ],
+     "instrumentation": [
+      0.18,
+      0.26,
+      0.36
+     ],
+     "piping": [
+      0.16,
+      0.31,
+      0.68
+     ],
+     "electrical": [
+      0.1,
+      0.1,
+      0.11
+     ],
+     "buildings": [
+      0.25,
+      0.29,
+      0.18
+     ],
+     "yard": [
+      0.15,
+      0.12,
+      0.1
+     ],
+     "service facilities": [
+      0.4,
+      0.55,
+      0.7
+     ]
+    },
+    "indirect": {
+     "engineering": [
+      0.33,
+      0.32,
+      0.33
+     ],
+     "construction": [
+      0.39,
+      0.34,
+      0.41
+     ],
+     "legal": [
+      0.04,
+      0.04,
+      0.04
+     ]
+    },
+    "fee and contingency": {
+     "contractor's fee": [
+      0.17,
+      0.19,
+      0.22
+     ],
+     "contingency": [
+      0.35,
+      0.37,
+      0.44
+     ]
+    },
+    "working capital": [
+     0.7,
+     0.75,
+     0.89
+    ],
+    "delivery, of purchased equipment": 0.1
+   }
+  },
+  {
+   "id": "wain-2014",
+   "citation": "Y. A. Wain, PM World Journal 3(10), 2014",
+   "url": "https://pmworldlibrary.net/wp-content/uploads/2014/10/pmwj27-oct2014-Wain-updating-the-lang-factor-Featured-Paper.pdf",
+   "kind": "29 refinery projects, and a table of published factors",
+   "note": "29 fluid projects: mean 3.28, from 1.2 to 8.3. Table 2, solid / solid-fluid / fluid: Lang 3.10/3.63/4.74; AACE RP 59R-10 3.89/5.04/6.21; Perry 3.80/4.10/4.80; Dysert -/-/5.10; Wolf -/-/5.12."
+  },
+  {
+   "id": "mcmaster-2013",
+   "citation": "ChE 4N04 class notes, 2013, slide 109",
+   "url": "https://learnche.org/wiki_4M3/images/1/1d/Economics-4N04-2013-04A.pdf",
+   "kind": "published factors",
+   "note": "Fixed capital from delivered equipment: solids 4.0, solid/fluids 4.3, fluids 5.0; cites Perry and Peters."
+  },
+  {
+   "id": "weiland-2019",
+   "citation": "Weiland, Lance, Pidaparti, ASME GT2019-90493",
+   "url": "https://www.osti.gov/servlets/purl/1601743",
+   "kind": "formulas fitted to 93 vendor quotes held by US national laboratories",
+   "note": "The quotes are not printed. US Government work. High-pressure CO2 equipment (barrel compressors to 250 bar, recuperators to 320 bar), so prices for ordinary duty are expected to be lower.",
+   "cost_2017_USD": {
+    "integrally geared centrifugal compressor": {
+     "a": 1230000,
+     "b": 0.3992,
+     "parameter": "shaft MW",
+     "range": [
+      1.5,
+      200
+     ],
+     "uncertainty": "-40/+48 %"
+    },
+    "natural-gas fired heater": {
+     "a": 632900,
+     "b": 0.6,
+     "parameter": "MW thermal",
+     "range": [
+      10,
+      50
+     ],
+     "uncertainty": "-25/+33 %"
+    },
+    "recuperator": {
+     "a": 49.45,
+     "b": 0.7544,
+     "parameter": "UA, W/K",
+     "range": [
+      160000,
+      215000000
+     ],
+     "uncertainty": "-31/+38 %"
+    },
+    "direct air cooler": {
+     "a": 32.88,
+     "b": 0.75,
+     "parameter": "UA, W/K",
+     "range": [
+      860000,
+      75000000
+     ],
+     "uncertainty": "-25/+28 %"
+    },
+    "synchronous motor": {
+     "a": 211400,
+     "b": 0.6227,
+     "parameter": "MW electric",
+     "range": [
+      0.15,
+      15
+     ],
+     "uncertainty": "-15/+20 %"
+    },
+    "explosion-proof motor": {
+     "a": 131400,
+     "b": 0.5611,
+     "parameter": "MW electric",
+     "range": [
+      0.00075,
+      2.8
+     ],
+     "uncertainty": "-15/+20 %"
+    }
+   }
+  },
+  {
+   "id": "roma-tre-2016",
+   "citation": "Manufacturing cost model for heat exchangers optimization, Applied Thermal Engineering (2016), author copy",
+   "url": "https://iris.uniroma3.it/retrieve/e397d80e-de3c-b0de-e053-6605fe0a1c76/ATE%202016%20MANUFACTURING%20COST%20MODEL%20FOR%20HEAT%20EXCHANGERS%20OPTIMIZATION.pdf",
+   "kind": "method: material and labour of each manufacturing step",
+   "note": "The authors give no validation against prices."
+  },
+  {
+   "id": "ogj-ferc",
+   "citation": "Oil & Gas Journal, pipeline economics, on completed projects filed with FERC",
+   "url": "https://www.ogj.com/pipelines-transportation/pipelines/article/14283934/pipeline-materials-cost-increases-lift-overall-construction-price",
+   "kind": "built stations",
+   "note": "Whole gas compressor stations, actual cost: 2,484 USD/hp (12 months to June 2022); 7,454 USD/hp (12 months to June 2024)."
   }
  ],
  "not_reached_or_not_used": [
@@ -1084,11 +1336,13 @@
    "2014": 222.842,
    "2021": 265.49,
    "2025": 358.37
-  }
+  },
+  "note": "annual means of the monthly values"
  },
  "usd_per_eur": {
   "source": "ECB EXR A.USD.EUR.SP00.A",
-  "2025": 1.1299831372549
+  "2025": 1.1299831372549,
+  "2013": 1.3281180392157
  },
  "compared_items": {
   "note": "purchased, printed currency and year; size in the source's unit",

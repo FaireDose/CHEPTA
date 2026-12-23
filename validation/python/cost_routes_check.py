@@ -95,8 +95,60 @@ def factors():
         print(f"Harris case {case}: fixed capital / purchased equipment = {fixed / bought:.2f}")
 
 
+def phases():
+    """Plant factor by phase, from the fractions of the EIA guide, and its test on 92 fluid plants."""
+    table = SRC["eia-2015"]["fraction_of_delivered_equipment"]
+    outside = ("buildings", "yard", "service facilities")
+    real = [t / e for _, t, e in SRC["wijoseno-2023"]["plants_total_and_equipment_cost_USD"]]
+    for i, phase in enumerate(table["order"]):
+        direct = {k: v[i] for k, v in table["direct"].items()}
+        indirect = sum(v[i] for v in table["indirect"].values())
+        extras = sum(v[i] for v in table["fee and contingency"].values())
+        base = sum(direct.values()) + indirect
+        new_site = base + extras
+        inside = (base - sum(direct[k] for k in outside)) * (1 + extras / base)
+        print(f"{phase}: new site {new_site:.2f}, existing site {inside:.2f}")
+    for name, f in (("existing site", inside), ("new site", new_site)):
+        print(f"fluid, {name}, {f:.2f}: {sum(abs(f / x - 1) <= 0.30 for x in real)} of {len(real)} plants within 30 %")
+
+
+def shell_weight(volume_m3, pressure_pa=8.6e5):
+    """kg of a carbon steel vessel, length 2 D, 1.5 mm corrosion, 15 % for nozzles and supports."""
+    d = (2 * volume_m3 / math.pi) ** (1 / 3)
+    wall = max(pressure_pa * d / 2 / (138e6 * 0.85 - 0.6 * pressure_pa) + 0.0015, 0.006)
+    return (2 * math.pi * d * d + 2 * 1.09 * d * d) * wall * 7850 * 1.15
+
+
+def exchanger_built_up():
+    """Blind test: a 13,020 ft2 exchanger from weights and trade prices, against the printed 255,600 USD of 2013.
+
+    Assumed: tubes 19.05 x 1.65 mm, 6.1 m, one shell, 10 bar. EPA's vessel pressure (8.6 bar) is assumed too.
+    """
+    points = SRC["epa-wbs-2023"]["prices_2021_USD_by_size"]["Carbon Steel Pressure Vessels - Plastic Internals (gal)"]
+    xs = [math.log(shell_weight(g * 0.00378541)) for g, _ in points]
+    ys = [math.log(p) for _, p in points]
+    mx, my = statistics.mean(xs), statistics.mean(ys)
+    slope = sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / sum((a - mx) ** 2 for a in xs)
+    od, wall, length, area = 0.01905, 0.00165, 6.1, 13020 * 0.09290304
+    tubes = area / (math.pi * od * length)
+    tube_kg = math.pi * (od - wall) * wall * 8000 * tubes * length
+    d = 1.05 * math.sqrt(tubes * 0.866 * (1.25 * od) ** 2 * 4 / math.pi)
+    t = max(1e6 * d / 2 / (138e6 * 0.85 - 0.6e6) + 0.003, 0.0095)
+    body_kg = (math.pi * d * t * (length + 1.6 * d) * 7850 * 1.25
+               + 2 * math.pi / 4 * (1.12 * d) ** 2 * max(0.03, 0.045 * d) * 7850
+               + length / (0.45 * d) * math.pi / 4 * d * d * 0.75 * 0.0095 * 7850)
+    body = math.exp(my + slope * (math.log(body_kg) - mx)) * to_2025("WPU1072", 2021) / to_2025("WPU1072", 2013)
+    trade = SRC["eurostat-trade"]["EUR_per_kg_materials"]
+    for kind in ("welded", "seamless"):
+        eur = next(v["2013"] for k, v in trade.items() if k.startswith(f"stainless tube, {kind}"))
+        total = tube_kg * eur * REC["usd_per_eur"]["2013"] + body
+        print(f"exchanger built up, {kind} tubes: {total:,.0f} USD of 2013, {100 * (total / 255600 - 1):+.0f} %")
+
+
 if __name__ == "__main__":
     plants()
     factors()
+    phases()
     slopes()
+    exchanger_built_up()
     prices()

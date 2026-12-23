@@ -44,4 +44,20 @@ the rest"
 - **Accepted as recommended:** decisions 2, 4, 5 and 6 of 0032; decisions 1 and 2 of 0034.
 - **Corrected by the coordinator:** the Harris exchanger price (255,600 USD, 2013) belongs to 13,020 ft², not 13,863.
 
+## Second round, 2026-12-23
+
+Verbatim: "Toy say prices cone from real quotes but I do not have these. I will not add so you need to look for other
+creative ways . The factors for phase are not ok, look better online. Fluids should be higher than solids a bit more than
+0.1"
+
+- **Withdrawn, decision 6 of 0032:** no prices will come from the maintainer, and the plan no longer asks for them.
+- **Added:** three other ways to a price: formulas fitted to 93 vendor quotes (Weiland 2019), EPA's stainless support plate
+  as a stand-in for a tray, and a price built up from weight, trade prices and work.
+- **The built-up exchanger is not good enough yet:** −42 % with welded tubes, +37 % with seamless tubes, against the one
+  published price.
+- **Phase factors replaced:** 3.05 / 3.2 / 3.9 (solids, mixed, fluids) on an existing site, 4.0 / 4.3 / 5.0 on a new one, from
+  the item shares in the EIA guide of 2015. The earlier table rested on Cran alone.
+- **Against it:** 121 real fluid plants in two lists lie at 3.3 to 3.4, below 3.9. Shown in the proposal.
+- **Waiting for the maintainer:** decisions 7 and 8 of 0032.
+
 Next: step C1 (price and factor records), then the price test C2, then a stop with the maintainer.
