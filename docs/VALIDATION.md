@@ -28,7 +28,7 @@ The source of every parameter is recorded next to it in
 
 The shaded two-liquid region of the diagrams is the spinodal only, so the
 real two-liquid region is wider (the flash finds the real one); two liquids
-with Peng–Robinson or SRK are not calculated yet; the UNIQUAC databank set is less accurate than NRTL
+with Peng–Robinson or SRK are calculated in flashes, not on column stages; the UNIQUAC databank set is less accurate than NRTL
 for some systems (acetone + chloroform + methanol); no ternary VLE data exist yet to check
 water + acetic acid + ethylene glycol; acetic acid and alcohols or glycols slowly
 esterify, which the model does not include. Cubic equations of state give poor liquid

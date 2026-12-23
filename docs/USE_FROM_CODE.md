@@ -8,7 +8,7 @@ In any web page:
 
 ```html
 <div id="app"></div>
-<script src="https://cdn.jsdelivr.net/npm/chepta@0.6.4/dist/chepta.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chepta@0.7.0/dist/chepta.js"></script>
 <script>
   CHEPTA.app("#app", { start: "ternary", components: ["methanol", "acetone", "chloroform"] });
   // or a single view: CHEPTA.mount("#app", { components: ["water", "acetic acid", "ethylene glycol"] });
