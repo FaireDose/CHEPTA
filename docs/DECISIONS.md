@@ -15,7 +15,9 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   complete. Merged since Turn 6: #316 (first page, chat installation notes), #318 (condenser temperature with a small
   distillate; "impossible" only when shown, otherwise "not reached"), #319 (Save and Download inside a Claude page).
 
-  Still open: a person's test of saving in a real Claude page; the engineering sense of the reasons for "impossible"
+  Save and Download Excel work in a real Claude page (the maintainer's test, 2026-12-23).
+
+  Still open: the engineering sense of the reasons for "impossible"
   (2026-12-22-06, point 3). After 0.7, from CHEPTA-Lab's Turn 7: the decanter's wrong advice, a flash drum with its own
   property method, a poor recycle guess reported as BAD_INPUT.
 - **CHEPTA Turn 6 (2026-12-22): light gases in columns** (docs/decisions/2026-12-22-04-turn6-decisions.md). Merged:
