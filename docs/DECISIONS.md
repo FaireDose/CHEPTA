@@ -6,17 +6,27 @@ record in force is each pull request and proposal; this page points to them.
 
 Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old links redirect).
 
-## Open items (state on 2026-10-09)
+## Open items (state on 2026-12-23)
 
 ### Waiting for the maintainer
 
+- **Release 0.7.0, prepared** (docs/decisions/2026-12-23-01-release-0.7.0.md: the gate, the checks, the release notes with
+  every known miss). **To decide by the maintainer: release 0.7.0 or not**, and with it that ethylene glycol counts as
+  complete. Merged since Turn 6: #316 (first page, chat installation notes), #318 (condenser temperature with a small
+  distillate; "impossible" only when shown, otherwise "not reached"), #319 (Save and Download inside a Claude page).
+
+  Save and Download Excel work in a real Claude page (the maintainer's test, 2026-12-23).
+
+  Still open: the engineering sense of the reasons for "impossible"
+  (2026-12-22-06, point 3). After 0.7, from CHEPTA-Lab's Turn 7: the decanter's wrong advice, a flash drum with its own
+  property method, a poor recycle guess reported as BAD_INPUT.
 - **CHEPTA Turn 6 (2026-12-22): light gases in columns** (docs/decisions/2026-12-22-04-turn6-decisions.md). Merged:
   #312 (shortcut column, partial condenser with dissolved gases), #313 (its feed's reference state without the gases),
   #314 (rigorous column with more light gas; design specifications wrongly refused as impossible). On `main` after
   v0.6.4, not released. **Ethyl acetate counts for 0.7**, its misses reported in the release notes.
 
   Still open:
-  - before the 0.7 decision: CHEPTA-Lab's HDA rerun and its replay of the four plants on 73ed65a;
+  - done on 2026-12-22: CHEPTA-Lab's HDA rerun and its replay of the four plants on 73ed65a (Lab's Turn 7);
   - the person checks: the DWSIM lines and energy balances of 2026-12-22-01 and -02, the stabiliser advice in
     docs/models/columns.md;
   - after 0.7: ethyl acetate's extraction equilibrium, the unchecked candidate for its purity miss (99.56 for 99.90

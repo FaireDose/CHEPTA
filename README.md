@@ -8,7 +8,7 @@ Draw a flowsheet, or describe it to your assistant. CHEPTA calculates it and sho
 [![The CHEPTA workbench with a complete solved plant that makes benzene from toluene: reactor, two drums, two columns, a gas recycle and a toluene recycle](docs/images/hda-plant.png)](https://fairedose.github.io/CHEPTA/)
 
 *Benzene from toluene: a complete plant solved in CHEPTA, rebuilt from an
-[open-access paper](https://doi.org/10.3390/pr14233786)
+[open-access paper](https://doi.org/10.3390/pr14233786).
 [Open the project file](docs/images/hda-plant/README.md) · [Compare it with the paper](https://github.com/FaireDose/CHEPTA-Lab/blob/main/cases/hda-almutaz-2026/COMPARISON.md)*
 
 ## What you can do
@@ -34,7 +34,7 @@ To keep it at hand, or to use ChatGPT: [the steps](https://fairedose.github.io/C
 - Five published plants are rebuilt in [CHEPTA-Lab](https://github.com/FaireDose/CHEPTA-Lab), which records what matches
   the paper and what does not.
 
-**Status: early (v0.6.4).** The results are model predictions: compare them with measured data before you use them for design.
+**Status: early (v0.7.0).** The results are model predictions: compare them with measured data before you use them for design.
 
 ## Next
 

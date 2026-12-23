@@ -409,11 +409,12 @@ gate"; the maintainer, 2026-12-08). Cost engineering moved to v0.8.
 
 - [x] A cubic equation of state with an activity model in its mixing rule (M2): PR/SRK + gE (MHV1), built and in the
       interface (#216); PSRK and MHV2 not available (their parameters are not open)
-- [ ] The skills `fitting-model-parameters`, `building-a-process-simulator`, `developing-process-options`, and the
+- [x] The skills `fitting-model-parameters`, `building-a-process-simulator`, `developing-process-options`, and the
       README navigation map
-- [ ] Lab's Turn 1 engine requests: R2 (dilute ethylene oxide above its critical temperature; proposal 0033), R3 and R1
+- [x] Lab's Turn 1 engine requests: R2 (dilute ethylene oxide above its critical temperature; proposal 0033), R3 and R1
       (column searches) ([decision 2026-12-09-01](docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md))
-- [ ] Lab's four plant dispositions and the fifth case (Lab)
+- [x] Lab's four plant dispositions and the fifth case (Lab), with their misses
+      ([decision 2026-12-23-01](docs/decisions/2026-12-23-01-release-0.7.0.md))
 
 ### v0.8 – Cost engineering, heat integration and agentic process design
 
