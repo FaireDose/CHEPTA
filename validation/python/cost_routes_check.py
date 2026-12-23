@@ -67,11 +67,36 @@ def prices():
     show("exchanger 5000 ft2", {
         "DOE": at(x["loh_1998_cs"], 5000) * to_2025(hx, 1998),
         "Matches": 401.4 * 5000 ** 0.68 * to_2025(hx, 2014)})
-    show("exchanger 13863 ft2, stainless tubes", {
-        "DOE": at(x["loh_1998_cs"], 13863) * x["loh_factor_304_tubes"] * to_2025(hx, 1998),
+    show("exchanger 13020 ft2, stainless tubes", {
+        "DOE": at(x["loh_1998_cs"], 13020) * x["loh_factor_304_tubes"] * to_2025(hx, 1998),
         "Harris": x["harris_2013_316L_cs"][0][1] * to_2025(hx, 2013)})
+
+
+def slopes():
+    """How price grows with size, from EPA's averaged quotes alone."""
+    for name, points in SRC["epa-wbs-2023"]["prices_2021_USD_by_size"].items():
+        xs, ys = [math.log(a) for a, _ in points], [math.log(b) for _, b in points]
+        mx, my = statistics.mean(xs), statistics.mean(ys)
+        slope = sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / sum((a - mx) ** 2 for a in xs)
+        rest = [b - my - slope * (a - mx) for a, b in zip(xs, ys)]
+        print(f"{name}: exponent {slope:.2f}, scatter {100 * math.expm1(statistics.stdev(rest)):.0f} %, {len(points)} sizes")
+
+
+def factors():
+    rows = sorted(SRC["wijoseno-2023"]["plants_total_and_equipment_cost_USD"], key=lambda r: r[2])
+    for name, part in (("smallest", rows[:23]), ("largest", rows[-23:])):
+        print(f"{name} 23 plants: median factor {statistics.median(t / e for _, t, e in part):.2f}")
+    harris = SRC["harris-2013"]
+    direct = 1 + sum(harris["table_5_3"]["additional direct, share of installed equipment"].values())
+    indirect = 1 + sum(harris["table_5_3"]["indirect, share of total direct cost"].values())
+    print(f"installed equipment to fixed capital: {direct:.3f} x {indirect:.2f} = {direct * indirect:.2f}")
+    totals = harris["table_5_10_MUSD_2011"]
+    for case, bought, fixed in zip(totals["case"], totals["purchased_equipment"], totals["fixed_capital"]):
+        print(f"Harris case {case}: fixed capital / purchased equipment = {fixed / bought:.2f}")
 
 
 if __name__ == "__main__":
     plants()
+    factors()
+    slopes()
     prices()

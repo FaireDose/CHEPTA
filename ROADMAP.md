@@ -423,8 +423,8 @@ Needs E1–E4, E6, G1–G4, E5.
 - [ ] Heat integration: plant utility targets and tube-side rating ([proposal 0031](proposals/0031-heat-integration.md),
       accepted 2026-12-03; the proposal merged in PR 290), and new heat-exchanger development
 - [ ] Equipment sizing and cost for the units of v0.4 to v0.6
-- [ ] Operating cost and cost of production of a flowsheet; cost view (proposal 0032, PR 291, accepted 2026-12-04
-      except its decision 2, deferred)
+- [ ] Operating cost and cost of production of a flowsheet; cost view ([proposal 0032](proposals/0032-cost-estimation.md),
+      accepted 2026-12-23)
 
 - [ ] An assistant turns a short literature list into two or three flowsheets and compares them
 - [ ] First benchmark case studies (G5)

@@ -10,9 +10,6 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
-- **The cost plan redone** (docs/decisions/2026-12-23-03-cost-plan-redone.md; proposals 0032, revised, and 0034, P&ID
-  ideas; #291). It replaces the version accepted on 2026-12-04. Six decisions in 0032, two in 0034. The accepted 1998
-  fallback turned out to be ICARUS (Aspen) output, against the rule accepted with it: decision 1 of 0032.
 - **Release 0.7.0, prepared** (docs/decisions/2026-12-23-01-release-0.7.0.md: the gate, the checks, the release notes with
   every known miss). **To decide by the maintainer: release 0.7.0 or not**, and with it that ethylene glycol counts as
   complete. Merged since Turn 6: #316 (first page, chat installation notes), #318 (condenser temperature with a small
@@ -134,19 +131,12 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   run again with direct substitution as the control; the table, `replay.json` (commit, tolerances, extrapolations) and
   every result are archived; `--compare` lists differences from an earlier replay. To decide: the list of cases, and that
   a failed replay blocks a release (recommended: keep the list, yes).
-- **Cost estimation from free information, proposal 0032, for 0.7** (docs/decisions/2026-12-03-04-cost-estimation-proposal.md):
-  **accepted 2026-12-04**, except decision 2. Decisions 1 and 3-10 were accepted as recommended:
-  - the real-case rule;
-  - DEA and SDE++ unit costs for energy units;
-  - Loh 2002 as a labelled fallback only;
-  - indexes by the place of the cost (Eurostat, BLS, ECB);
-  - no factors adopted from paywalled sources and no default prices;
-  - plant-level sources as cross-checks only;
-  - steps 1-6 for v0.7, with the real-case collection as background work.
-
-  Decision 2 (a fixed curve rule) is deferred: points are collected as records and shown as points. Open: how to use
-  them (curves, pooling, outliers by material), for the maintainer to judge once the data are in. Next: step 1
-  (indexes and exchange rates).
+- **Cost estimation, proposal 0032 redone** (docs/decisions/2026-12-23-03-cost-plan-redone.md; #291): **accepted
+  2026-12-23** with two changes by the maintainer. The 1998 US tables (ICARUS output) are a comparison only; factors go by
+  equipment type and material, checked by phase class. Real prices set the level and the slope with size; no real price
+  means "missing". Next: C1 (records), C2 (price test), then a stop with the maintainer. Order for 0.8: C1-C4, heat
+  integration (0031) with C5, C6, then the P&ID trial (proposal 0034, accepted for the trial). It replaces the version
+  accepted on 2026-12-04 (2026-12-03-04).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed

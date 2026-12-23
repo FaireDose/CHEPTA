@@ -1,6 +1,7 @@
 # 0034: From a flowsheet to a first P&ID (ideas)
 
-- **Status:** Draft (ideas, asked for by the maintainer on 2026-12-23)
+- **Status:** Accepted (the maintainer, 2026-12-23): the trial P1 after costing and heat integration; P2-P4 are decided
+  from the drawing
 - **Author(s):** the CHEPTA coordinator (Claude Code)
 - **Discussion:** pull request #291
 - **Roadmap item:** G6, the design-study view (v0.8 or later)
@@ -34,7 +35,7 @@ practice and draws.
 
 Everything a rule adds is marked "proposed", with its reason. The drawing is marked "not for construction".
 
-One link to costing is worth having: the instrument, valve and line counts could replace part of the plant factor of
+One link to costing is worth having: the instrument, valve and line counts could replace part of the installation factors of
 [0032](0032-cost-estimation.md) with counted items.
 
 ## Steps
@@ -61,6 +62,8 @@ None until P2. The export is a new function; project files do not change.
 - **Build on OpenPnID:** the licence prevents it, and it is an early preview.
 
 ## Decisions for the maintainer
+
+Both accepted on 2026-12-23.
 
 1. Do the trial P1 after costing and heat integration, and decide on the rest from the drawing. Recommended.
 2. Export to the existing tool instead of drawing in CHEPTA. Recommended.

@@ -11,7 +11,7 @@ Scott Duncan's projects. "Most important are the cost estimations."
 ## What was done
 
 - Deeper search: `validation/data/searches/2026-12-23-cost-prices-deeper.json`.
-- Proposal 0032 rewritten. It needs a new acceptance; the version of 2026-12-04 is in the file's git history.
+- Proposal 0032 rewritten; the version of 2026-12-04 is in the file's git history.
 - Proposal 0034 (P&ID) as ideas. Heat integration stays as accepted in 0031; 0032 gives the order of the work.
 - `validation/python/cost_routes_check.py` recomputes the evidence tables of 0032 from the stored values.
 
@@ -30,6 +30,18 @@ Scott Duncan's projects. "Most important are the cost estimations."
 - That the 92 plants are independent projects. The paper does not say how the costs were allocated between plants on one
   site.
 
-## To decide
+## The maintainer's answers, 2026-12-23
 
-The six decisions at the end of 0032 and the two at the end of 0034.
+Verbatim: "For cost. The 1998 can be indicative but only as comparison. For 3 I want Lange factors for each type of
+equipment or type of phase like liquid-vapor, solids, or all three l. The prices will depend of the sizes . I agree with
+the rest"
+
+- **Changed, decision 1 of 0032:** the 1998 tables are shown for comparison only. Where no real price exists the unit is
+  "missing", not priced from the table. The slope with size now comes from real prices.
+- **Changed, decision 3 of 0032:** factors by equipment type and material are the main route; a factor by phase class
+  (fluids, solids and fluids, solids) is the check beside it. The published data show little difference between phases
+  (Cran, 90 plants), and more between equipment types and sizes.
+- **Accepted as recommended:** decisions 2, 4, 5 and 6 of 0032; decisions 1 and 2 of 0034.
+- **Corrected by the coordinator:** the Harris exchanger price (255,600 USD, 2013) belongs to 13,020 ft², not 13,863.
+
+Next: step C1 (price and factor records), then the price test C2, then a stop with the maintainer.

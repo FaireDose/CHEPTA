@@ -15,21 +15,477 @@
    "citation": "US EPA, Work Breakdown Structure-based cost models for drinking water treatment (GAC, packed tower aeration, adsorptive media), March 2023, sheet 'Cost Data'",
    "url": "https://www.epa.gov/sdwa/drinking-water-treatment-technology-unit-cost-models",
    "kind": "averages of vendor quotes",
-   "note": "Results in 2021 USD. Vendors not named by EPA. EPA escalates steel pressure vessels with BLS 1072. Three of 14 workbooks opened."
+   "note": "Results in 2021 USD. Vendors not named by EPA. EPA escalates steel pressure vessels with BLS 1072. Three of 14 workbooks opened.",
+   "prices_2021_USD_by_size": {
+    "Steel Backwash Tanks (gal)": [
+     [
+      1000,
+      10213.8
+     ],
+     [
+      10000,
+      27077.1
+     ],
+     [
+      14500,
+      59666.6
+     ],
+     [
+      20000,
+      32998.4
+     ],
+     [
+      35000,
+      47169.2
+     ],
+     [
+      44800,
+      78523.0
+     ],
+     [
+      50000,
+      63507.3
+     ],
+     [
+      134100,
+      120656.9
+     ],
+     [
+      289000,
+      178208.3
+     ]
+    ],
+    "Stainless Steel Chemical Storage Tanks (gal)": [
+     [
+      1100,
+      10925.9
+     ],
+     [
+      2400,
+      15033.8
+     ],
+     [
+      3000,
+      18123.9
+     ],
+     [
+      4300,
+      25327.2
+     ],
+     [
+      5100,
+      27899.1
+     ],
+     [
+      6100,
+      31920.5
+     ],
+     [
+      8000,
+      40900.4
+     ],
+     [
+      10000,
+      48707.5
+     ],
+     [
+      30000,
+      109987.5
+     ]
+    ],
+    "Carbon Steel Pressure Vessels - Stainless Steel Internals (gal)": [
+     [
+      180,
+      18903.6
+     ],
+     [
+      1400,
+      37307.3
+     ],
+     [
+      2000,
+      56179.4
+     ],
+     [
+      6800,
+      86885.0
+     ],
+     [
+      27100,
+      188661.3
+     ]
+    ],
+    "Carbon Steel Pressure Vessels - Plastic Internals (gal)": [
+     [
+      180,
+      17250.4
+     ],
+     [
+      1400,
+      32550.2
+     ],
+     [
+      2000,
+      49233.7
+     ],
+     [
+      6800,
+      71941.2
+     ],
+     [
+      27100,
+      142935.5
+     ]
+    ],
+    "Stainless Steel Pressure Vessels (gal)": [
+     [
+      180,
+      34393.2
+     ],
+     [
+      1400,
+      53241.6
+     ],
+     [
+      2000,
+      101905.5
+     ],
+     [
+      6800,
+      142962.6
+     ],
+     [
+      27100,
+      327532.3
+     ]
+    ],
+    "Centrifugal Pumps (Booster) (gpm)": [
+     [
+      10,
+      3765.1
+     ],
+     [
+      30,
+      4254.7
+     ],
+     [
+      200,
+      12125.9
+     ],
+     [
+      500,
+      13969.6
+     ],
+     [
+      750,
+      17759.9
+     ],
+     [
+      1000,
+      18367.9
+     ],
+     [
+      1500,
+      23207.2
+     ],
+     [
+      2000,
+      33543.4
+     ],
+     [
+      3000,
+      38246.1
+     ],
+     [
+      3500,
+      41894.2
+     ],
+     [
+      4000,
+      44289.0
+     ],
+     [
+      6000,
+      82333.0
+     ],
+     [
+      10000,
+      89174.7
+     ]
+    ],
+    "Stainless Steel Tower- Shell only (gal)": [
+     [
+      523,
+      37093.5
+     ],
+     [
+      1903,
+      42760.3
+     ],
+     [
+      4318,
+      40157.6
+     ],
+     [
+      6022,
+      75417.0
+     ],
+     [
+      6755,
+      64105.6
+     ],
+     [
+      8090,
+      59566.9
+     ],
+     [
+      11162,
+      85427.7
+     ],
+     [
+      15415,
+      140696.4
+     ],
+     [
+      17295,
+      106304.8
+     ],
+     [
+      21890,
+      132316.6
+     ],
+     [
+      24087,
+      197251.1
+     ],
+     [
+      27024,
+      159589.0
+     ]
+    ],
+    "Positive Displacement Blowers (cfm)": [
+     [
+      40,
+      11819.0
+     ],
+     [
+      50,
+      19549.9
+     ],
+     [
+      70,
+      12020.5
+     ],
+     [
+      135,
+      20040.3
+     ],
+     [
+      250,
+      18510.9
+     ],
+     [
+      280,
+      14241.0
+     ],
+     [
+      400,
+      29096.7
+     ],
+     [
+      500,
+      33574.0
+     ],
+     [
+      3000,
+      103986.0
+     ],
+     [
+      5000,
+      122001.3
+     ]
+    ],
+    "Centrifugal Blowers (cfm)": [
+     [
+      40,
+      14497.6
+     ],
+     [
+      70,
+      14912.9
+     ],
+     [
+      290,
+      18007.7
+     ],
+     [
+      500,
+      27274.6
+     ],
+     [
+      710,
+      32656.9
+     ],
+     [
+      860,
+      34002.4
+     ],
+     [
+      1000,
+      37500.9
+     ],
+     [
+      2500,
+      67103.3
+     ],
+     [
+      3750,
+      155775.8
+     ],
+     [
+      5000,
+      162234.5
+     ]
+    ],
+    "Stainless Steel Liquid Distributor (sq m)": [
+     [
+      0.018,
+      1916.7
+     ],
+     [
+      0.073,
+      2386.1
+     ],
+     [
+      0.3,
+      3901.9
+     ],
+     [
+      0.7,
+      4782.0
+     ],
+     [
+      1.8,
+      8097.2
+     ],
+     [
+      3.6,
+      11207.0
+     ],
+     [
+      4.7,
+      12928.1
+     ],
+     [
+      5.9,
+      15060.0
+     ],
+     [
+      7.3,
+      18502.3
+     ]
+    ]
+   }
   },
   {
    "id": "harris-2013",
    "citation": "Harris Group for NREL, SR-5100-60462 (2013), Section 5 and Appendix C",
    "url": "https://www.ourenergypolicy.org/wp-content/uploads/2015/08/60462.pdf",
    "kind": "vendor quotes and the company's own database, not told apart per item",
-   "note": "Cooler E-305: 13,863 ft2 printed as size, 13,020 as the scaling value, 316L/CS, 255,600 USD, 2013."
+   "note": "Cooler E-305, 316L/CS: 255,600 USD (2013) is the price at the scaling area 13,020 ft2; 13,863 ft2 is the design's own size, reached with an exponent.",
+   "table_5_1_scaling_exponents": {
+    "agitators": 0.5,
+    "compressors, motor driven": 0.6,
+    "heat exchangers": 0.7,
+    "inline mixers": 0.5,
+    "packages": 0.6,
+    "pressure vessels": 0.7,
+    "pumps": 0.8,
+    "tanks, atmospheric": 0.7,
+    "solids handling": 0.8
+   },
+   "table_5_2_installation_factors_stainless": {
+    "agitators": 1.5,
+    "boiler": 1.8,
+    "compressors, motor driven": 1.6,
+    "shell-and-tube exchangers": 2.2,
+    "double-pipe exchangers": 2.2,
+    "inline mixers": 1.0,
+    "skids": 1.8,
+    "solids handling, filters": 1.7,
+    "pressure vessels": 2.0,
+    "pumps": 2.3,
+    "tanks, field erected": 1.5
+   },
+   "table_5_3": {
+    "additional direct, share of installed equipment": {
+     "warehouse": 0.04,
+     "site development": 0.09,
+     "additional piping": 0.045
+    },
+    "indirect, share of total direct cost": {
+     "proratable": 0.1,
+     "field expenses": 0.1,
+     "home office and construction": 0.2,
+     "contingency": 0.1,
+     "other": 0.1
+    }
+   },
+   "table_5_10_MUSD_2011": {
+    "case": [
+     "A",
+     "B",
+     "B-L",
+     "D"
+    ],
+    "purchased_equipment": [
+     97,
+     386,
+     404,
+     61
+    ],
+    "fixed_capital": [
+     364,
+     1570,
+     1646,
+     222
+    ]
+   }
   },
   {
    "id": "davis-2013",
    "citation": "Davis et al., NREL/TP-5100-60223 (2013), Appendix A (pictures of tables)",
    "url": "https://www.osti.gov/servlets/purl/1107470",
    "kind": "mixed",
-   "note": "Year of quote, scaling exponent and installation factor per item."
+   "note": "Year of quote, scaling exponent and installation factor per item.",
+   "installation_factors_read": {
+    "carbon steel": {
+     "pumps": 3.1,
+     "tank 750,000 gal": 1.7,
+     "tank 250,000 gal": 1.7,
+     "vessel 3,800 gal": 3.1,
+     "compressors and blowers": 1.6,
+     "boiler": 1.8
+    },
+    "stainless steel": {
+     "pumps": 2.3,
+     "tanks 250,000 gal and more": [
+      1.8,
+      2.0
+     ],
+     "agitators": 1.5,
+     "exchangers": 2.2,
+     "evaporator with vapour recompression": 2.0,
+     "decanter": 1.8
+    },
+    "other": {
+     "solids conveyors and hoppers": 1.7,
+     "filters": 1.7,
+     "centrifuge": 1.6,
+     "packages": 1.8,
+     "cooling tower": 1.5
+    }
+   }
   },
   {
    "id": "pnnl-23053",
@@ -518,7 +974,41 @@
    "citation": "M. F. van Amsterdam, MSc thesis, TU Delft (2018), Chapter 4",
    "url": "https://repository.tudelft.nl/file/File_ca8f7e4c-d8ec-41ae-ac61-59f15f57c6d1",
    "kind": "comparison study",
-   "note": "Six factor methods on twelve plants; mean absolute errors 33-71 %; the database weighs more than the factors. Several reference values are marked doubtful by the author."
+   "note": "Six factor methods on twelve plants; mean absolute errors 33-71 %; the database weighs more than the factors. Several reference values are marked doubtful by the author.",
+   "factors_reprinted": {
+    "Lang 1948 (Table 3.1)": {
+     "solids": 3.1,
+     "solids and fluids": 3.63,
+     "fluids": 4.74
+    },
+    "Cran 1981, 90 plants, battery limits (Table 3.11)": {
+     "solids": [
+      3.0,
+      0.61
+     ],
+     "solids and fluids": [
+      3.04,
+      0.81
+     ],
+     "fluids": [
+      3.15,
+      0.81
+     ],
+     "all": [
+      3.19,
+      0.86
+     ],
+     "off-sites": "about 15 % more"
+    },
+    "Hand 1958, carbon steel, with indirects (Table 3.13)": {
+     "columns": 4,
+     "exchangers": 3.5,
+     "pressure vessels": 4,
+     "pumps": 4,
+     "compressors": 2.5,
+     "furnaces": 2
+    }
+   }
   },
   {
    "id": "matches-2014",
@@ -732,7 +1222,7 @@
    "loh_factor_304_tubes": 1.67,
    "harris_2013_316L_cs": [
     [
-     13863,
+     13020,
      255600
     ]
    ],
