@@ -24,6 +24,10 @@ whole page:
 </script>
 ```
 
+**Let the page save files.** When you make the page as a Claude artifact and you have a way to declare what the page
+may use, declare `downloads: true`, so the Save and Download buttons work. If you have no such way, build the page all
+the same and do not spend time on it.
+
 From 0.6.4 it opens in the Flowsheet | Calculations layout (`layout: "classic"`: the earlier one, only when asked).
 The page loads the library from jsdelivr (pinned version) when it opens. Do not download,
 read, inline, count or test `chepta.js` (about 850 KB) first, and do not check components
@@ -180,9 +184,10 @@ it does so on the user's computer at no cost to the chat. So:
     drawn, in the units shown, with an About sheet of the settings and sources);
   - flash: **Download CSV** and **Copy CSV** under the stream table;
   - the whole work: **File > Save** (a `.chepta.json` project that opens again).
-  - inside a Claude artifact the page's own downloads are blocked: tell the user to use **File > Copy** for the project
-    and **Copy CSV** for tables. For an Excel file: open https://fairedose.github.io/CHEPTA/ in the browser, paste the
-    project's text under File ("Paste a project's text") and click **Download Excel** there;
+  - inside a Claude artifact, from version 0.7, these buttons work when the page declares `downloads: true` (Claude
+    may ask to confirm). Where they cannot (the page says so, or an older version): tell the user to use **File > Copy** for
+    the project and **Copy CSV** for tables. For an Excel file: open https://fairedose.github.io/CHEPTA/ in the
+    browser, paste the project's text under File ("Paste a project's text") and click **Download Excel** there;
 - After `CHEPTA.checkProject(project)` finds no problems, give the user the page: the workbench
   solves the flowsheet when it opens. Run `CHEPTA.runFlowsheet` in code only when the user asks
   for numbers in the chat.

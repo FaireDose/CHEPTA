@@ -137,6 +137,11 @@ set's source with its deviations, and its fit-quality warning where it has one. 
 Words: plain, short, in the engineer's terms (no code names such as `h_J_mol` or `allowMissingPairs` in what the user
 reads). Sentences, not capitals. One message per problem; several are grouped ("3 problems: ...").
 
+**Saving files.** Every file button saves through `src/ui/save-file.js`; a view never makes its own download link. A
+page inside a chat must ask the host for a download: a sandboxed frame blocks the page's own, without any error. And a
+status never says "Saved" when nobody knows: where the answer is missing or refused, it says what happened and what
+works instead (Copy, or the workbench in a browser).
+
 ## 6. What a new view follows
 
 1. It sits in the workspace pattern above (or the block panel pattern), with the Inputs, canvas and Results it needs.

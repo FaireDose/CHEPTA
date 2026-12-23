@@ -54,9 +54,10 @@ attaches every skill folder as a zip.
 | Gemini (canvas) | Unknown | Not tested; please report |
 | Any chat that cannot show it | Open the [workbench](https://fairedose.github.io/CHEPTA/) in the browser; bring a project over with **File → Paste a project's text** | Works in any browser |
 
-**Saving inside a Claude page.** Claude blocks the downloads a page starts by itself, so **File → Save**, **Download
-Excel** and **Download CSV** can do nothing there. Use **File → Copy** for the project and **Copy CSV** for tables, then
-paste. For an Excel file, open the workbench in the browser, paste the project's text and download it there.
+**Saving inside a Claude page.** From version 0.7, **File → Save** and the Download buttons work when the page declares
+`downloads: true` (Claude may ask you to confirm). Where they cannot, the page says so: use **File → Copy** for the
+project and **Copy CSV** for tables, then paste. For an Excel file, open the workbench in the browser, paste the
+project's text and download it there.
 
 If you try one, open a [bug or interface issue](https://github.com/FaireDose/CHEPTA/issues/new?template=bug.yml)
 with what happened, so this table can be updated.

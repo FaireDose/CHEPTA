@@ -2,11 +2,11 @@
  * SVG and PNG export of a chart drawn in the page (roadmap B1; proposal 0015, workstream W6). The chart's SVG is
  * copied with its colours, fonts and sizes as the page shows them (the CSS tokens of docs/UI_GUIDE.md resolved, so the
  * file looks the same outside the page, in the current light or dark theme), on the page's background colour. PNG: the
- * same SVG drawn on a canvas at twice its size. No library; where a page does not allow downloads (some AI chats),
- * nothing is saved and the caller says so.
+ * same SVG drawn on a canvas at twice its size. No library. The file is saved by save-file.js.
  */
 import { h } from "./dom.js";
 import { icon } from "./icons.js";
+import { saveFile } from "./save-file.js";
 
 const PAINT = ["fill", "stroke", "stroke-width", "stroke-dasharray", "opacity", "fill-opacity", "font-family", "font-size", "font-weight", "text-anchor"];
 
@@ -32,20 +32,13 @@ export function svgText(svg) {
   return new XMLSerializer().serializeToString(copy);
 }
 
-function save(blob, name) {
-  const url = URL.createObjectURL(blob);
-  const a = h("a", { href: url, download: name, style: "display:none" });
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
-
 /** Save the chart as an .svg file. */
-export function saveSvg(svg, name) {
-  save(new Blob([svgText(svg)], { type: "image/svg+xml" }), `${name}.svg`);
+export function saveSvg(svg, name, say) {
+  return saveFile({ data: new Blob([svgText(svg)], { type: "image/svg+xml" }), filename: `${name}.svg`, ...statusFor(`${name}.svg`, say) });
 }
 
 /** Save the chart as a .png file, at `scale` times its drawing size. */
-export function savePng(svg, name, scale = 2) {
+export function savePng(svg, name, scale = 2, say) {
   const text = svgText(svg), box = svg.viewBox.baseVal;
   const img = new Image();
   return new Promise((resolve, reject) => {
@@ -53,12 +46,17 @@ export function savePng(svg, name, scale = 2) {
       const c = document.createElement("canvas");
       c.width = Math.round(box.width * scale); c.height = Math.round(box.height * scale);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(b => { if (!b) return reject(new Error("the page could not make the image")); save(b, `${name}.png`); resolve(); }, "image/png");
+      c.toBlob(b => {
+        if (!b) return reject(new Error("the page could not make the image"));
+        try { resolve(saveFile({ data: b, filename: `${name}.png`, ...statusFor(`${name}.png`, say) })); } catch (e) { reject(e); }
+      }, "image/png");
     };
     img.onerror = () => reject(new Error("the page could not draw the chart as an image"));
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
   });
 }
+
+const statusFor = (filename, say) => ({ say, saved: `Saved ${filename}. If nothing was downloaded, the page does not allow downloads.` });
 
 /** Two small buttons, SVG and PNG, for the chart in `holder` (its first svg); `note` gets what happened. */
 export function imageButtons(holder, name, fk) {
@@ -67,9 +65,9 @@ export function imageButtons(holder, name, fk) {
   const run = async (kind) => {
     const svg = svgOf();
     if (!svg) return;
+    const say = t => { note.textContent = t; };
     try {
-      if (kind === "svg") saveSvg(svg, name); else await savePng(svg, name);
-      note.textContent = `Saved ${name}.${kind}. If nothing was downloaded, the page does not allow downloads.`;
+      if (kind === "svg") await saveSvg(svg, name, say); else await savePng(svg, name, 2, say);
     } catch (e) { note.textContent = `The image could not be made: ${e.message}.`; }
   };
   return h("div", { class: "fa-in-actions" },
