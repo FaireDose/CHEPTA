@@ -1,0 +1,1 @@
+{"capability":"solve_flowsheet","input":{"flowsheet":{"components":["hydrogen","methane","toluene"],"thermo":{"model":"SRK"},"blocks":[{"id":"F","type":"feed","spec":{"flow_kmol_h":{"hydrogen":0.03,"methane":0.559,"toluene":140.9},"P_kPa":250,"VF":0}},{"id":"P","type":"product","spec":{}}],"streams":[{"id":"s","from":"F.out","to":"P.in"}]}}}

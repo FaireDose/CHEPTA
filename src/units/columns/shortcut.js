@@ -23,19 +23,66 @@
  *   The feed's liquid fraction (DWSIM: q = 1 + (H_bub - H) / (H_dew - H_bub), the same as):
  *       q = (H_dew - H_F) / (H_dew - H_bub)     (saturated vapour and liquid of the feed's composition at the column's P)
  *   The duties (DWSIM: "temperatures and heat duties"): total condenser Q_C = (L + D)(h_V,sat - h_L,sat) of the
- *   distillate's composition; partial condenser Q_C = L (h_V,sat - h_L,sat); reboiler from the energy balance,
- *   Q_R = D h_D + B h_B + Q_C - F h_F.
+ *   distillate's composition; partial condenser, the energy balance around it (below); reboiler from the energy
+ *   balance, Q_R = D h_D + B h_B + Q_C - F h_F.
+ *   The partial condenser (decision docs/decisions/2026-12-22-01-shortcut-partial-condenser.md; not DWSIM's form): it
+ *   is an equilibrium stage, so the distillate y_D is a vapour at its dew point T_1, the reflux the liquid x_1 in
+ *   equilibrium with it, and the vapour from the stage below, y_2 = (L x_1 + D y_D) / (L + D), at its own dew point T_2:
+ *       Q_C = (L + D) h_V(y_2, T_2) - L h_L(x_1, T_1) - D h_V(y_D, T_1)
+ *   DWSIM (the file above, read again 2026-12-22) takes the same dew point for the distillate but gives the reflux the
+ *   distillate's composition, m_Qc = -(HL - HD) * L / 1000 with HL its saturated liquid (a pressure-vapour fraction
+ *   flash at 0): Q_C = L (h_V,sat - h_L,sat). That liquid need not exist (dissolved light gases have no bubble point at
+ *   P) and is not the condensate; CHEPTA used the form until 2026-12-22.
  *   The section flows by constant molar overflow: L = R D, V = (R + 1) D above the feed; L' = L + q F,
  *   V' = V - (1 - q) F below it.
+ *
+ * A pressure drop (finding T3-3 of CHEPTA-Lab; decision docs/decisions/2026-12-09-11-shortcut-pressure-drop.md): the
+ * pressures as the same DWSIM file uses its condenser and reboiler pressures (m_condenserpressure, m_boilerpressure;
+ * branch "windows", read 2026-12-09): the distillate's temperature and the condenser's duty at the condenser (top)
+ * pressure, the bottoms' temperature at the reboiler (bottom) pressure, the reboiler's duty from the energy balance with
+ * those products; the K-values for the relative volatilities of Fenske and Underwood, and q, at the feed's conditions
+ * ("K = feed.PropertyPackage.DW_CalcKvalue(z, T, P)" with the feed's T and P). CHEPTA takes them at the feed's bubble
+ * point (as without a pressure drop), at the feed's pressure held within [top, bottom] (this project's choice, so that
+ * without a pressure drop the column's single pressure is used, as before). The textbook alternative, a geometric
+ * average of the top's and the bottom's relative volatility for Fenske (Wankat, Separation Process Engineering, 5th
+ * ed., 2022, section 7.1, Eqs. 7-8b and 7-15; the chapter is free to read on the publisher's site informit.com,
+ * article p=3167983), was not taken: it would change the results of a column without a pressure drop. The block does
+ * the pressures (column.js, solveShortcut); this file works on the relative volatilities it is given.
+ *
+ * Dissolved light gases in the feed (decision docs/decisions/2026-12-22-02-shortcut-feed-reference.md). A little gas pulls
+ * the feed's own bubble point far below every temperature in the column (0.4 mol % of hydrogen and methane in benzene +
+ * toluene: 312 K, the column's top at 386 K), where the keys' volatility is too high and the design far too small. In
+ * the column the gas leaves with the vapour at the feed stage and hardly reaches the liquid. So q and the relative
+ * volatilities are taken at the bubble point of the feed WITHOUT its non-condensable gases:
+ *  - Which components: those with a lower critical temperature than the light key (never a key) whose K-value, at infinite
+ *    dilution in the rest of the feed at the rest's bubble point, is above GAS_K.kept = 5; from GAS_K.out = 10 on they
+ *    are left out whole, between the two in proportion to ln K, so that no small change of the feed, T or P makes the
+ *    design jump. K, not the critical temperature, decides, because it says how much of the component is vapour at the
+ *    column's own conditions: propane (T_c 370 K) in benzene + toluene at 101 kPa is below its critical temperature and
+ *    has K = 38. The two limits are this project's choice, not a published rule. A component with K up to 5 is an
+ *    ordinary light non-key: the reference is then the feed's bubble point, as in a feed without gases.
+ *  - q, from an enthalpy balance on the whole feed F = C + G (C kept in the reference liquid, G left out):
+ *        q F = C (H_V - H_F) / (H_V - H_L*),
+ *    H_F the feed's own enthalpy flow (partly vapour or not), H_V the whole feed as saturated vapour, H_L* the C as
+ *    saturated liquid and the G as vapour at the same temperature. The three hold the same material, so nothing is lost
+ *    between two mixtures; only C can condense. For G = 0 it is the q above.
+ *  - The gases keep their volatility (at infinite dilution) in Fenske and Underwood, their flow in F and z, and leave in
+ *    the distillate. As their volatility grows, Underwood's equations tend to those of the gas-free feed with the gas
+ *    added to the vapour, so a trace of gas changes the design in proportion to its amount.
+ *  - Where it holds: at the shortcut's stages and reflux the rigorous column recovers as much as without gas, or more, with gas
+ *    up to two thirds of the distillate (more gas cools the top and raises the volatility there, which the reference does not count). Above
+ *    GAS_SHARE_LIMIT = 0.5 the column warns.
+ *  - The alternatives: DWSIM (the file above, read again 2026-12-22) takes K at the feed's own T and P and treats no gas
+ *    apart; a subcooled feed then gives a volatility too high as well. The mean of the top's and the bottom's volatility
+ *    (Wankat, above) is as steady against gas, but changes every column without gases.
  *
  * Conventions (validation/data/columns/README.md): alpha relative to the heavy key; N and N_min count equilibrium
  * stages, the partial reboiler included, a total condenser not (a partial condenser is an equilibrium stage). Stages
  * are numbered from the top, 1 the condenser.
  *
  * Where it holds, and where it refuses (fail loudly):
- *  - the relative volatilities are taken at the feed's bubble point (DWSIM takes the K-values at the feed's
- *    conditions); the method assumes they are constant. The keys' relative volatility is also evaluated at the top
- *    (the distillate's bubble point) and the bottom (the bottoms' bubble point): where it falls to 1 or below, the keys
+ *  - the relative volatilities are taken at the feed's bubble point, without its non-condensable gases (above); the method assumes they are constant. The keys' relative volatility is also evaluated at the top
+ *    (the distillate's bubble point with a total condenser, its dew point with a partial one) and the bottom (the bottoms' bubble point): where it falls to 1 or below, the keys
  *    form an azeotrope (or a pinch) inside the column and no column reaches the recoveries: refused (BAD_INPUT); where
  *    it changes by more than VOLATILITY_TOLERANCE between the top, the feed and the bottom, a VOLATILITY_VARIES
  *    warning says by how much (the 20 % is this project's choice, not a published rule);
@@ -51,6 +98,16 @@ import { fail } from "../../util/errors.js";
 
 /** The relative change of the keys' volatility, between the top, the feed and the bottom, above which the column warns. */
 export const VOLATILITY_TOLERANCE = 0.2;
+
+/** The K-values between which a lighter component passes from the shortcut's reference liquid into its vapour. */
+export const GAS_K = Object.freeze({ kept: 5, out: 10 });
+
+/** The share of the gases left out of the reference liquid in the distillate above which the column warns. */
+export const GAS_SHARE_LIMIT = 0.5;
+
+/** The share of a component's feed flow kept in the reference liquid at its K-value (infinite dilution): 1 up to
+ *  GAS_K.kept, 0 from GAS_K.out on, linear in ln K between. */
+export const shareInReferenceLiquid = K => Math.min(1, Math.max(0, Math.log(GAS_K.out / K) / Math.log(GAS_K.out / GAS_K.kept)));
 
 const sum = v => v.reduce((a, b) => a + b, 0);
 const fmt = v => +Number(v).toPrecision(6);

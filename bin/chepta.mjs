@@ -148,14 +148,20 @@ if (opts.timeMs) request = { ...request, limits: { ...(request.limits ?? {}), ti
 
 const h = startNodeRun(request);
 process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));
-const result = await h.result;
+const result0 = await h.result;
 closeNodeWorkers();
+// the engine's commit and local-changes flag go into the result's reproduction block (decision 2026-12-11-01): the
+// record survives in the saved result. Null when not known, as engineCommit() decides. Not in the input hash (that
+// hashes the capability and the input only), so replays and section --verify are unaffected.
+const engine = engineCommit();
+const result = result0 && typeof result0 === "object" && result0.reproduction && typeof result0.reproduction === "object"
+  ? { ...result0, reproduction: { ...result0.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } } : result0;
 if (opts.summary) {
   // the full result, byte for byte what the command prints without --summary, to its file; the summary on stdout
   const out = opts.out ?? (file === "-" ? `chepta-${result.reproduction?.input_hash ?? "result"}.result.json` : `${file.replace(/\.json$/i, "")}.result.json`);
   if (out === file) usage(`--out ${out} is the input file; give another file for the full result.`);
   try { writeFileSync(out, format(result)); } catch (e) { usage(`cannot write ${out}: ${e.message}`); }
-  process.stdout.write(format(summarizeResult(result, { inputFile: file === "-" ? null : file, resultFile: out, ...engineCommit() })));
+  process.stdout.write(format(summarizeResult(result, { inputFile: file === "-" ? null : file, resultFile: out, commit: engine.commit, dirty: engine.dirty })));
 } else process.stdout.write(format(result));
 process.exitCode = EXIT_CODES[result.outcome] ?? EXIT_CODES.error;
 

@@ -16,8 +16,8 @@ cases ([columns-benchmarks.md](columns-benchmarks.md)) and the absorber cases (b
 
 **Specification:** the light and the heavy key; the fraction of the light key's feed recovered in the distillate and
 of the heavy key's feed recovered in the bottoms; the reflux ratio or the reflux as a multiple of the minimum; the
-condenser, total (liquid distillate, the default) or partial (vapour distillate); the pressure (default the feed's;
-no pressure drop). The shortcut takes recoveries; purities, the other design specifications and side draws are the
+condenser, total (liquid distillate, the default) or partial (vapour distillate); the pressure `P_kPa`, the top's
+(default the feed's), and optionally a pressure drop (below, "A pressure drop"; without it, none). The shortcut takes recoveries; purities, the other design specifications and side draws are the
 rigorous column's (below, "Design specifications and side draws").
 
 **The equations** (as the open source code of DWSIM documents them, `ShortcutColumn.vb`, GPL-3.0, read 2026-10-29;
@@ -28,14 +28,28 @@ liquid fraction:
 - Underwood: Σ α_i z_i / (α_i − θ) = 1 − q with θ between the keys; R_min = Σ α_i x_D,i / (α_i − θ) − 1.
 - Gilliland in Eduljee's form: X = (R − R_min)/(R + 1), Y = 0.75 (1 − X^0.5668), N = (Y + N_min)/(1 − Y).
 - The feed stage: N_S = N_min,S N / N_min, with N_min,S Fenske's equation between the feed and the bottoms.
-- q = (H_dew − H_F)/(H_dew − H_bub) of the feed at the column's pressure; the condenser's duty from the distillate's
-  saturated vapour and liquid; the reboiler's from the energy balance.
+- q = (H_dew − H_F)/(H_dew − H_bub) of the feed at the column's pressure; the total condenser's duty from the
+  distillate's saturated vapour and liquid; the reboiler's from the energy balance.
+- A partial condenser is an equilibrium stage ([decision 2026-12-22-01](../decisions/2026-12-22-01-shortcut-partial-condenser.md)):
+  the distillate y_D is a vapour at its dew point T₁, the reflux the liquid x₁ in equilibrium with it, and
+  Q_C = (L + D) h_V(y₂, T₂) − L h_L(x₁, T₁) − D h_V(y_D, T₁), with y₂ = (L x₁ + D y_D)/(L + D) the vapour from the stage
+  below at its dew point T₂. DWSIM condenses a reflux of the distillate's composition instead, L (h_V,sat − h_L,sat).
+  The profile's condenser row gives the reflux as `x` and the distillate as `y`.
 
 N counts equilibrium stages, the reboiler included and a total condenser not. The whole stages are numbered from the
 top (1 the condenser), with the feed stage between the condenser and the reboiler.
 
 **The thermodynamics:** the relative volatilities are the K-values of the flowsheet's method at the feed's bubble
-point (DWSIM takes them at the feed's conditions), held constant through the column.
+point, without its non-condensable gases (DWSIM takes them at the feed's conditions), held constant through the column.
+
+**Dissolved light gases in the feed**
+([decision 2026-12-22-02](../decisions/2026-12-22-02-shortcut-feed-reference.md)). A little gas pulls the feed's own bubble
+point far below every temperature in the column. In the column the gas leaves with the vapour, so q and the relative
+volatilities are taken at the bubble point of the feed without it. A component lighter than the light key is left out by
+its K-value at the bubble point of the rest of the feed: kept up to K = 5, left out from K = 10 on, in between in part, so
+the design does not jump. It is never a key. q is a balance on the whole feed's enthalpy with the gases as vapour; the gases
+keep their volatility in Fenske and Underwood and leave in the distillate. A note names them, and `state.feed_reference`
+holds the temperature, each K and the gases' share of the distillate.
 
 **Where it holds, and what it does where it does not:**
 
@@ -45,13 +59,38 @@ point (DWSIM takes them at the feed's conditions), held constant through the col
 | boil-up of zero or less | refuses, naming the specifications to change (case E2) |
 | the keys' relative volatility at 1 or below at the top or the bottom (an azeotrope or a pinch between the keys) | refuses, naming the azeotrope |
 | the keys' relative volatility changes by more than 20 % between the top, the feed and the bottom | warns (`VOLATILITY_VARIES`) with the three values (B1's mixture); the 20 % is this project's choice |
+| dissolved light gases, a total condenser: the distillate has no bubble point at P | refuses, naming the gases and the remedy: a partial condenser, or removing the gases first |
+| dissolved light gases, a partial condenser | solves: the vapour distillate at its dew point, q and the volatilities without the gases (above). Gases above 50 mol % of the distillate: warns (`METHOD_RANGE`) |
+| much of a light component with K up to 10, a partial condenser: the reference is colder than the column's top | a note (or the `VOLATILITY_VARIES` warning) says that the minimum reflux, the stages and the duties can be too low: check with the rigorous column |
 | a non-key between the keys in volatility | refuses as not built (Underwood's several roots): choose adjacent keys |
 | a pair without parameters | estimated from Modified UNIFAC 2.0 with a warning; missing data, the pair named, in the strict range mode (case C1, decision 2026-11-13-05) |
 | a purity, another design specification or a side draw | refuses (invalid input): they are the rigorous column's (case E3 names the azeotrope there) |
 
 Gilliland's correlation is a fit to columns: its N is an estimate, never a check.
 
-**The result:** the distillate and the bottoms (saturated at the column's pressure); the block's duty, its one energy
+**A pressure drop** (finding T3-3 of CHEPTA-Lab;
+[decision 2026-12-09-11](../decisions/2026-12-09-11-shortcut-pressure-drop.md); project format 14). `P_kPa` is the
+top (condenser) pressure; add **one** of `dP_kPa` (the pressure drop from the condenser to the reboiler, 0 or more) or
+`P_bottom_kPa` (the bottom pressure, not below the top). The pressures are used as DWSIM's shortcut column uses its
+condenser and reboiler pressures (`ShortcutColumn.vb`, GPL-3.0, read 2026-12-09):
+
+| What | At which pressure |
+|---|---|
+| the distillate, the condenser's duty, the keys' relative volatility at the top | the top, `P_kPa` |
+| the bottoms (its bubble point), the reboiler's duty, the keys' relative volatility at the bottom | the bottom, `P_kPa + dP_kPa` or `P_bottom_kPa` |
+| the feed's q and the relative volatilities of Fenske and Underwood (at the feed's bubble point) | the feed's own pressure, held within [top, bottom] (DWSIM takes them at the feed's conditions; the hold is this project's choice) |
+
+Without either key, or with `dP_kPa: 0`, the three pressures are `P_kPa` and the result is the one without a pressure
+drop, to every digit (`test/columns-shortcut-pressure.test.js`). Refused (invalid input): both keys at once, a
+negative `dP_kPa`, a bottom pressure below the top; the rigorous column, the absorber and the stripper refuse the
+keys (they run at one pressure). The stages between the ends are not given pressures. On benzene + toluene (ideal
+solution) at 101.325 kPa, a 30 kPa drop makes the bottoms 9.39 K hotter, as the vapour-pressure curves give
+(`validation/python/reference_shortcut_pressure.py`), and the reboiler's duty about 2 % higher; the stages and the
+condenser do not change while the feed enters at the top pressure.
+
+**The result:** the distillate (saturated at the top pressure) and the bottoms (saturated at the bottom pressure);
+`P_kPa` and `P_top_kPa` (the top), `P_bottom_kPa`, `dP_kPa` and `P_feed_kPa` (where q and the relative volatilities
+were taken); the block's duty, its one energy
 stream, is the reboiler's duty minus the condenser's, and the two are given apart; N_min, R_min, θ, N, the whole
 stages and the feed stage; the minimal profile (the condenser, the feed stage, the reboiler: temperature, liquid and
 vapour flows by constant molar overflow, duty, the keys' relative volatility, the liquid composition). In the
@@ -90,7 +129,11 @@ read 2026-10-29):
    logarithms of the component flows (a trace never turns negative), at most 20 K per stage, halved until the residual
    falls; given up when the residual has not fallen a thousandfold in 12 iterations. For the start only, a stage's
    bubble point that is not found because of traces (ppm of CO or N2 with Peng-Robinson) is taken without the
-   components below 0.1 mol % of its liquid; Newton then solves the column with them;
+   components below 0.1 mol % of its liquid; Newton then solves the column with them.
+   Where that fails, and non-condensable gases in the feed kept the start too cold (gases: components above their critical temperature, and with a K-value
+   above 10, at the bubble point of the rest of the feed), the same start is made from the bubble point of the feed
+   **without** these gases. With them the feed can boil 200 K below every temperature of the column, where nothing
+   separates ([decision 2026-12-22-03](../decisions/2026-12-22-03-rigorous-column-more-gas.md));
 3. if that fails, continuation: the column is first solved with every component's ln K replaced by their mean (no
    separation), and the differences come back in steps, each solve started from the last. Long columns with very pure
    products need it (A2 at 101 stages and 0.99999 of the minimum reflux; four alcohols and water on 40 stages). This is
@@ -108,6 +151,21 @@ step), the flowsheet checks every block's material balance to 1e-9 of its flow (
 of its stages' errors), and W7's case E4 needs it. An optional `max_iterations` (the engine's `maxIterations`) is the
 Newton iterations of each attempt (each start, each continuation step), which then runs to it without the early stop of
 step 2; a column that reaches it is not converged (E4). Until 0.6.2 it could only lower the limits, never raise them.
+
+**A column whose vapour distillate is mostly gas** (a stabiliser; partial condenser). The gases leave with the vapour, so
+the distillate has a least flow: the gases in the feed. Give, in this order of preference:
+
+1. `condenser_T_K` with `reflux_ratio`: the distillate's flow follows, and cannot be asked below the gases. A reflux ratio
+   has a coldest top it can reach: where the reboiler has nothing left to do. For CHEPTA-Lab's stabiliser at 280 kPa that is
+   331.6 K at a reflux ratio of 0.2 and 291.5 K at 0.35, so for a colder condenser take more reflux
+   ([decision 2026-12-22-06](../decisions/2026-12-22-06-condenser-temperature-search.md)). Such a request is refused with that
+   temperature;
+2. `distillate_kmol_h` (above the feed's gases) with `reflux_ratio`: fastest, but near the least flow a few percent of
+   the distillate move the condenser by tens of kelvin;
+3. `condenser_T_K` with the gas left in the bottoms (`specifications: [{ kind: "component_flow", product: "bottoms",
+   component: "methane", flow_kmol_h: 0.01 }]`), only where that much gas is wanted in the bottoms. It is an equality, not
+   a limit: a column with an ordinary reflux often leaves far less, and this specification then asks for a reflux and a
+   boil-up small enough to let the gas through.
 
 **What the engine refuses, and what it warns:**
 
@@ -373,8 +431,8 @@ Notes that the Flowsheet workspace's column form showed under its fields until 0
   temperature at which the top vapour does not split (at or above its dew point, at or below its bubble point) is
   refused with the range. A second liquid in the condenser is refused: add a decanter (a flash drum with two liquids) on
   the liquid distillate.
-- **Shortcut.** Empty pressure: the feed's. The relative volatilities are taken at the feed's bubble point and held
-  constant; the column refuses keys that form an azeotrope and a reflux below the minimum, and warns when the
+- **Shortcut.** Empty pressure: the feed's. The relative volatilities are taken at the feed's bubble point (without its
+  non-condensable gases) and held constant; the column refuses keys that form an azeotrope and a reflux below the minimum, and warns when the
   volatility changes along the column. The rigorous method solves every stage; switching to it takes the shortcut's
   stages, feed stage, reflux and distillate as a start.
 - **Absorber and stripper.** Every stage is an equilibrium stage, counted from the top (with a reboiler, the last is
@@ -514,7 +572,10 @@ distillate's share of the feed, so that every trial point is a column; a purity 
 so that 0.999 and an impurity of 0.001 are met to the same relative accuracy. The Jacobian comes from the converged
 column itself: the stage solver's Jacobian gives how every stage answers to a ratio or a flow (the implicit function
 theorem), so each outer step costs one column and one Jacobian. Every column starts from the last one solved. With
-one variable, a scan of its whole range and a bracketing secant search take over where Newton's method fails.
+one variable, a scan of its range and a bracketing secant search take over where Newton's method fails. Where the
+nearest value lies at an end of the scan, the search goes on toward that end, and where a column there cannot be solved it
+halves the way to it. A condenser temperature is first walked from the closest column with the specification among the
+MESH equations (decision 2026-12-22-06).
 
 Why not write the specifications among the MESH equations, as DWSIM's Naphtali-Sandholm solver does (one in place of
 each end's energy balance; `NewtonRaphson.vb`, read 2026-11-11)? Three reasons: that keeps the block-tridiagonal
@@ -539,7 +600,8 @@ for a flow a relative 1e-6; for a temperature 1e-5 K).
 |---|---|
 | a purity or a recovery outside 0 to 1 (1 included), a component that is not fed, a component flow above its feed, purities of one product adding up to more than 1, a purity that a given product flow cannot hold | refuses before solving (`BAD_INPUT`), with the limit |
 | a purity beyond a binary azeotrope, seen from the feed (two components, no decanter) | refuses (`OUT_OF_RANGE`) before solving, naming the azeotrope's composition and temperature by the column's own method, and what would do: a fraction on the feed's side, another pressure, an entrainer with a decanter (case E3) |
-| one free variable, and no value of it gives the specification (a reflux ratio fixed below the minimum for a purity; a side-draw flow) | refuses (`OUT_OF_RANGE`): the largest and smallest value the specification reaches over the whole range, and where; names an azeotrope found near the product |
+| one free variable, and no value of it gives the specification (a reflux ratio fixed below the minimum for a purity; a side-draw flow) | refuses (`OUT_OF_RANGE`): the largest and smallest value the specification reaches over the range solved, and where; names an azeotrope found near the product. Only where the whole range is accounted for: each end solved, a physical end (the reboiler has nothing left to do), or a stated reason why nothing beyond can meet it (the material balance, a limit reached, the top only colder or hotter) |
+| one free variable, the value outside every column solved, and a part of the range that could not be solved | `NO_CONVERGENCE`: the closest column, the range solved, the part that was not, and what to try; not a statement that the specification cannot be met |
 | two specifications that the stages cannot give even at a reflux ratio of 100 | refuses (`OUT_OF_RANGE`): what each reaches there; more stages, another feed stage, or less strict values |
 | anything else that fails | `NO_CONVERGENCE`, with the closest point reached; not a statement that the specifications cannot be met |
 

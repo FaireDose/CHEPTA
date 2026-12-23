@@ -1,0 +1,742 @@
+{
+ "date": "2026-12-23",
+ "task": "Proposal 0032 redone (the maintainer, 2026-12-23): deeper open sources for equipment prices, and whether +/-30 % is reachable with a Lang factor.",
+ "status": "Read by script and by the coordinator, once. No value here has had a second reading. Do not use as shipped data.",
+ "sources_opened": [
+  {
+   "id": "loh-2002",
+   "citation": "Loh, Lyons, White, Process Equipment Cost Estimation, DOE/NETL-2002/1169",
+   "url": "https://www.osti.gov/servlets/purl/797810",
+   "kind": "program output",
+   "note": "Pages 1-2: the tables were generated with ICARUS Process Evaluator 5.0. 1st quarter 1998 USD."
+  },
+  {
+   "id": "epa-wbs-2023",
+   "citation": "US EPA, Work Breakdown Structure-based cost models for drinking water treatment (GAC, packed tower aeration, adsorptive media), March 2023, sheet 'Cost Data'",
+   "url": "https://www.epa.gov/sdwa/drinking-water-treatment-technology-unit-cost-models",
+   "kind": "averages of vendor quotes",
+   "note": "Results in 2021 USD. Vendors not named by EPA. EPA escalates steel pressure vessels with BLS 1072. Three of 14 workbooks opened."
+  },
+  {
+   "id": "harris-2013",
+   "citation": "Harris Group for NREL, SR-5100-60462 (2013), Section 5 and Appendix C",
+   "url": "https://www.ourenergypolicy.org/wp-content/uploads/2015/08/60462.pdf",
+   "kind": "vendor quotes and the company's own database, not told apart per item",
+   "note": "Cooler E-305: 13,863 ft2 printed as size, 13,020 as the scaling value, 316L/CS, 255,600 USD, 2013."
+  },
+  {
+   "id": "davis-2013",
+   "citation": "Davis et al., NREL/TP-5100-60223 (2013), Appendix A (pictures of tables)",
+   "url": "https://www.osti.gov/servlets/purl/1107470",
+   "kind": "mixed",
+   "note": "Year of quote, scaling exponent and installation factor per item."
+  },
+  {
+   "id": "pnnl-23053",
+   "citation": "Jones et al., PNNL-23053 (2013), Appendix B",
+   "url": "https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-23053.pdf",
+   "kind": "mostly Aspen Capital Cost Estimator",
+   "note": "Not taken; a few budgetary vendor estimates."
+  },
+  {
+   "id": "wijoseno-2023",
+   "citation": "T. Wijoseno, PM World Journal 12(6), 2023, Appendix 1",
+   "url": "https://pmworldlibrary.net/wp-content/uploads/2023/05/pmwj130-Jun2023-Wijoseno-modifying-the-lang-factor-for-better-cost-estimates.pdf",
+   "kind": "project cost data, 92 plants, one site",
+   "plants_total_and_equipment_cost_USD": [
+    [
+     1,
+     1134199000,
+     315347000
+    ],
+    [
+     2,
+     795947000,
+     270759000
+    ],
+    [
+     3,
+     751614000,
+     238042000
+    ],
+    [
+     4,
+     740948000,
+     280943000
+    ],
+    [
+     5,
+     638813000,
+     242402000
+    ],
+    [
+     6,
+     446176000,
+     101110000
+    ],
+    [
+     7,
+     387364000,
+     100970000
+    ],
+    [
+     8,
+     343973000,
+     87813000
+    ],
+    [
+     9,
+     320768000,
+     90100000
+    ],
+    [
+     10,
+     309077000,
+     107687000
+    ],
+    [
+     11,
+     297521000,
+     92154000
+    ],
+    [
+     12,
+     267003000,
+     67885000
+    ],
+    [
+     13,
+     256907000,
+     86236000
+    ],
+    [
+     14,
+     249438000,
+     55160000
+    ],
+    [
+     15,
+     248571000,
+     84633000
+    ],
+    [
+     16,
+     243364000,
+     71400000
+    ],
+    [
+     17,
+     242926000,
+     76035000
+    ],
+    [
+     18,
+     236569000,
+     61039000
+    ],
+    [
+     19,
+     219503000,
+     86236000
+    ],
+    [
+     20,
+     198209000,
+     67315000
+    ],
+    [
+     21,
+     192296000,
+     45521000
+    ],
+    [
+     22,
+     189350000,
+     44665000
+    ],
+    [
+     23,
+     182308000,
+     62815000
+    ],
+    [
+     24,
+     182231000,
+     58285000
+    ],
+    [
+     25,
+     178238000,
+     60795000
+    ],
+    [
+     26,
+     175757000,
+     38393000
+    ],
+    [
+     27,
+     166454000,
+     52062000
+    ],
+    [
+     28,
+     155259000,
+     33318000
+    ],
+    [
+     29,
+     154476000,
+     43725000
+    ],
+    [
+     30,
+     151605000,
+     52570000
+    ],
+    [
+     31,
+     149458000,
+     42377000
+    ],
+    [
+     32,
+     140776000,
+     49247000
+    ],
+    [
+     33,
+     137611000,
+     33507000
+    ],
+    [
+     34,
+     122606000,
+     37344000
+    ],
+    [
+     35,
+     121711000,
+     33530000
+    ],
+    [
+     36,
+     114624000,
+     30223000
+    ],
+    [
+     37,
+     103297000,
+     25537000
+    ],
+    [
+     38,
+     100621000,
+     36339000
+    ],
+    [
+     39,
+     99231000,
+     26194000
+    ],
+    [
+     40,
+     98389000,
+     23053000
+    ],
+    [
+     41,
+     93303000,
+     36083000
+    ],
+    [
+     42,
+     89714000,
+     31302000
+    ],
+    [
+     43,
+     87473000,
+     31635000
+    ],
+    [
+     44,
+     82121000,
+     23072000
+    ],
+    [
+     45,
+     81755000,
+     24994000
+    ],
+    [
+     46,
+     80247000,
+     26540000
+    ],
+    [
+     47,
+     78594000,
+     19711000
+    ],
+    [
+     48,
+     78003000,
+     18681000
+    ],
+    [
+     49,
+     77161000,
+     16122000
+    ],
+    [
+     50,
+     74512000,
+     23343000
+    ],
+    [
+     51,
+     74446000,
+     26600000
+    ],
+    [
+     52,
+     73864000,
+     26406000
+    ],
+    [
+     53,
+     73077000,
+     26014000
+    ],
+    [
+     54,
+     71452000,
+     20153000
+    ],
+    [
+     55,
+     71157000,
+     17237000
+    ],
+    [
+     56,
+     70498000,
+     16165000
+    ],
+    [
+     57,
+     52810000,
+     13773000
+    ],
+    [
+     58,
+     48690000,
+     16801000
+    ],
+    [
+     59,
+     39593000,
+     12372000
+    ],
+    [
+     60,
+     37586000,
+     11410000
+    ],
+    [
+     61,
+     36708000,
+     13991000
+    ],
+    [
+     62,
+     36198000,
+     11051000
+    ],
+    [
+     63,
+     33466000,
+     9448000
+    ],
+    [
+     64,
+     32792000,
+     9030000
+    ],
+    [
+     65,
+     32589000,
+     12660000
+    ],
+    [
+     66,
+     31386000,
+     7357000
+    ],
+    [
+     67,
+     31133000,
+     8457000
+    ],
+    [
+     68,
+     30601000,
+     6505000
+    ],
+    [
+     69,
+     29230000,
+     9936000
+    ],
+    [
+     70,
+     28841000,
+     7274000
+    ],
+    [
+     71,
+     27906000,
+     10763000
+    ],
+    [
+     72,
+     27167000,
+     9811000
+    ],
+    [
+     73,
+     26427000,
+     10380000
+    ],
+    [
+     74,
+     25330000,
+     9766000
+    ],
+    [
+     75,
+     23971000,
+     8978000
+    ],
+    [
+     76,
+     22707000,
+     6531000
+    ],
+    [
+     77,
+     22454000,
+     4634000
+    ],
+    [
+     78,
+     21504000,
+     7416000
+    ],
+    [
+     79,
+     21169000,
+     7402000
+    ],
+    [
+     80,
+     20933000,
+     5072000
+    ],
+    [
+     81,
+     20740000,
+     5048000
+    ],
+    [
+     82,
+     20368000,
+     6315000
+    ],
+    [
+     83,
+     18287000,
+     6211000
+    ],
+    [
+     84,
+     17775000,
+     4391000
+    ],
+    [
+     85,
+     16868000,
+     4950000
+    ],
+    [
+     86,
+     16521000,
+     6211000
+    ],
+    [
+     87,
+     16220000,
+     3397000
+    ],
+    [
+     88,
+     15334000,
+     5043000
+    ],
+    [
+     89,
+     15089000,
+     3333000
+    ],
+    [
+     90,
+     13819000,
+     2765000
+    ],
+    [
+     91,
+     12336000,
+     3459000
+    ],
+    [
+     92,
+     12264000,
+     2659000
+    ]
+   ]
+  },
+  {
+   "id": "rochelle-2022",
+   "citation": "Rochelle et al., GHGT-16 (2022), Tables 4 and 5",
+   "url": "https://www.osti.gov/servlets/purl/2397337",
+   "kind": "FEED, class 2",
+   "note": "Direct 384.1 MUSD, project 698.3 MUSD; equipment ('engineered procurements') summed from Table 5: 183.3 MUSD. The absorber shell is counted as steel and labour, so equipment is on the low side."
+  },
+  {
+   "id": "amsterdam-2018",
+   "citation": "M. F. van Amsterdam, MSc thesis, TU Delft (2018), Chapter 4",
+   "url": "https://repository.tudelft.nl/file/File_ca8f7e4c-d8ec-41ae-ac61-59f15f57c6d1",
+   "kind": "comparison study",
+   "note": "Six factor methods on twelve plants; mean absolute errors 33-71 %; the database weighs more than the factors. Several reference values are marked doubtful by the author."
+  },
+  {
+   "id": "matches-2014",
+   "citation": "Matches, 275 equipment cost estimates, 2014",
+   "url": "https://matche.com/equipcost/Default.html",
+   "kind": "formulas by a company",
+   "note": "'Copyright 2014 Matches, All Rights Reserved'; its reference page lists textbooks and estimating manuals. Compared by hand only."
+  },
+  {
+   "id": "eurostat-trade",
+   "citation": "Eurostat Comext DS-045409, EU-27 exports outside the EU, value / weight",
+   "url": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/ds-045409",
+   "kind": "trade statistics",
+   "EUR_per_kg": {
+    "841950 heat-exchange units": {
+     "2015": 14.73,
+     "2019": 17.51,
+     "2021": 16.43,
+     "2023": 22.57,
+     "2024": 23.56,
+     "2025": 24.81
+    },
+    "730900 steel tanks": {
+     "2015": 4.47,
+     "2019": 4.19,
+     "2021": 4.58,
+     "2023": 6.5,
+     "2024": 6.37,
+     "2025": 6.51
+    }
+   }
+  },
+  {
+   "id": "eu-pumps-2018",
+   "citation": "Ecodesign pump review, final report (2018), Table 15",
+   "url": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/dokument/produkter-med-krav/pumpar-vatten/pump-review_final-report_2018.pdf",
+   "kind": "average prices, EUR, by size class"
+  },
+  {
+   "id": "ted",
+   "citation": "EU Tenders Electronic Daily, search API, award notices from 2024",
+   "url": "https://api.ted.europa.eu/v3/notices/search",
+   "kind": "award prices",
+   "note": "Codes 42511100, 44615000, 44611000, 42123000, 42993000: 489 notices read by script, 409 with a price, 50 with a price and any size in the text. Usable examples: 197339-2024 (heat exchanger 7.8 MW, 537,063 PLN); 87468-2024 (3 MW reciprocating compressor, supplied and installed)."
+  }
+ ],
+ "not_reached_or_not_used": [
+  "nrel.gov (blocked from the container)",
+  "OSTI 1215007 and 1126275 (404)",
+  "Aromada, Eldrup, Oi 2021, the original of the EDF factors (403)",
+  "Alaska LNG air-permit package: emission control only, one file marked privileged and confidential, not opened",
+  "web shops and cost-guide pages: no origin"
+ ],
+ "indexes_annual_mean": {
+  "source": "BLS through FRED (fredgraph.csv)",
+  "WPU1075 heat exchangers and steam condensers": {
+   "1998": 167.192,
+   "2013": 268.2,
+   "2014": 271.658,
+   "2021": 349.079,
+   "2025": 494.102
+  },
+  "WPU1072 metal tanks": {
+   "1998": 124.767,
+   "2013": 191.433,
+   "2014": 196.625,
+   "2021": 262.212,
+   "2025": 388.817
+  },
+  "WPU114 general purpose machinery": {
+   "1998": 147.225,
+   "2013": 218.342,
+   "2014": 222.842,
+   "2021": 265.49,
+   "2025": 358.37
+  }
+ },
+ "usd_per_eur": {
+  "source": "ECB EXR A.USD.EUR.SP00.A",
+  "2025": 1.1299831372549
+ },
+ "compared_items": {
+  "note": "purchased, printed currency and year; size in the source's unit",
+  "cs_vessel_gal": {
+   "loh_1998_150psig": [
+    [
+     1000,
+     15600
+    ],
+    [
+     2000,
+     20900
+    ],
+    [
+     5000,
+     30500
+    ]
+   ],
+   "loh_weight_lb": [
+    [
+     1000,
+     4500
+    ],
+    [
+     2000,
+     7000
+    ],
+    [
+     5000,
+     14200
+    ]
+   ],
+   "epa_2021_ss_internals": [
+    [
+     1400,
+     37307
+    ],
+    [
+     2000,
+     56179
+    ],
+    [
+     6800,
+     86885
+    ]
+   ],
+   "matches_2014": "73.601*lb^0.684+12281"
+  },
+  "cs_tank_gal": {
+   "loh_1998_cone_roof": [
+    [
+     50000,
+     42400
+    ],
+    [
+     250000,
+     98600
+    ],
+    [
+     500000,
+     157800
+    ]
+   ],
+   "loh_weight_lb": [
+    [
+     50000,
+     21000
+    ],
+    [
+     250000,
+     69400
+    ],
+    [
+     500000,
+     123100
+    ]
+   ],
+   "epa_2021": [
+    [
+     50000,
+     63507
+    ],
+    [
+     134100,
+     120657
+    ],
+    [
+     289000,
+     178208
+    ]
+   ],
+   "matches_2014": "53.607*gal^0.65"
+  },
+  "pump_gpm": {
+   "loh_1998": [
+    [
+     200,
+     4100
+    ],
+    [
+     1000,
+     8700
+    ]
+   ],
+   "epa_2021": [
+    [
+     200,
+     12126
+    ],
+    [
+     1000,
+     18368
+    ]
+   ]
+  },
+  "exchanger_ft2": {
+   "loh_1998_cs": [
+    [
+     5000,
+     62100
+    ],
+    [
+     10000,
+     124200
+    ],
+    [
+     15000,
+     186300
+    ]
+   ],
+   "loh_factor_304_tubes": 1.67,
+   "harris_2013_316L_cs": [
+    [
+     13863,
+     255600
+    ]
+   ],
+   "matches_2014_floating_head": "401.4*ft2^0.68"
+  }
+ }
+}

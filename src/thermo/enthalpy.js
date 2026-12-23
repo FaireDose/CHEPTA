@@ -74,6 +74,7 @@ import { fail, failRange } from "../util/errors.js";
 import { strictRanges, quietly } from "../util/ranges.js";
 import { dimerK, monomerPressure, dimerEnthalpy, dimerSplit, pureDimerEnthalpy } from "./vapour.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
+import { supercriticalLiquidNote } from "./supercritical.js";
 
 const R = 8.314462618;      // J/(mol K)
 const DT = 0.01;            // K, step of the temperature derivative of ln gamma
@@ -242,7 +243,11 @@ export function activityPhaseMethods(ctx) {
   const named0 = (i, fn) => named(comps[i].name, "ideal-gas entropy", fn);
   /** g_IG,i(T, P0) = h_IG,i - T s_IG,i (J/mol). */
   const gIG = (i, T) => hIG(i, T) - T * named0(i, () => sIGs[i](T));
-  const oldBasis = (i, T) => hIG(i, T) + satResidual(i, T) - dHvap(i, T);
+  // a component at or above its critical temperature in the liquid (proposal 0033, src/thermo/supercritical.js): the
+  // hypothetical liquid, whose heat of vaporization is 0 there (the DIPPR 106 record reaches 0 at T_c, so the enthalpy
+  // is continuous) and whose hypothetical saturated vapour is the ideal gas; the envelope is checked in phase()
+  const superCrit = (i, T) => !henryH[i] && !nonvolatile[i] && Number.isFinite(comps[i].Tc_K) && T >= comps[i].Tc_K;
+  const oldBasis = (i, T) => (superCrit(i, T) && !cubicVapour ? hIG(i, T) : hIG(i, T) + satResidual(i, T) - dHvap(i, T));
   // the temperature asked, unless it is so close to the range's end that it would print as the end itself
   const atT = (T, end, side) => (Math.abs(T - end) < 0.05 ? side : `at ${T.toFixed(1)} K`);
   // a record that could not be extended below its range names what was searched there (below_range_searched)
@@ -329,13 +334,22 @@ export function activityPhaseMethods(ctx) {
     } else {
       const ps = psat(T), g = gammas(z, T);
       const t = cubicVapour ? cubicVapour.pureTerms(T, ps) : null;
+      // a dilute component above its critical temperature (proposal 0033): within the envelope a warning, outside it a
+      // refusal (a cubic vapour refuses below, as before)
+      const sc = cubicVapour ? [] : z.map((_, i) => i).filter(i => z[i] > 0 && superCrit(i, T));
+      if (sc.length) {
+        // gamma at infinite dilution: the solvent alone (the subcritical rest of the liquid, normalized)
+        const rest = z.map((v, i) => (sc.includes(i) ? 0 : v)), sr = rest.reduce((a, b) => a + b, 0);
+        const ginf = sr > 0 ? gammas(rest.map(v => v / sr), T) : g;
+        notes.push(supercriticalLiquidNote({ comps, idx: sc, x: z, T, model: ctx.model, implied: i => ginf[i] * ps[i] }));
+      }
       let h = 0;
       const lnf = new Array(n);
       for (let i = 0; i < n; i++) {
         let lnPhiSat = 0, poy = 0;
         if (t) {
           if (Number.isNaN(t.lnPhiSat[i]) && z[i] > 0) {
-            throw failRange("OUT_OF_RANGE", `${comps[i].name} is above its critical temperature (${comps[i].Tc_K} K) at ${T.toFixed(2)} K: it has no saturated vapour, so its liquid enthalpy and fugacity cannot be calculated with an activity model.`);
+            throw failRange("OUT_OF_RANGE", `${comps[i].name} is above its critical temperature (${comps[i].Tc_K} K) at ${T.toFixed(2)} K: it has no saturated vapour, so its liquid enthalpy and fugacity cannot be calculated with an activity model and an equation-of-state vapour. With an ideal-gas vapour a dilute amount is taken as a hypothetical liquid (proposal 0033).`);
           }
           if (z[i] > 0) { lnPhiSat = t.lnPhiSat[i]; poy = t.vL[i] * (P - ps[i]) * 1000 / (R * T); }
         }

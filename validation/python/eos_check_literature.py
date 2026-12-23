@@ -1,4 +1,5 @@
-"""Independent check of the k_ij fitted by validation/fit_kij_literature.mjs and validation/fit_kij_high_pressure.mjs.
+"""Independent check of the k_ij fitted by validation/fit_kij_literature.mjs, validation/fit_kij_high_pressure.mjs and
+validation/fit_kij_aromatics.mjs.
 
 That script fits with the engine's bubble pressures. Here the separate Python implementation of
 the equations of state (reference_eos.py, through eos_fit_kij.bubble_p_fresh) recomputes, at the
@@ -54,20 +55,27 @@ def bubble_p(e, T, x1, P_guess):
 def points(name):
     d = json.load(open(os.path.join(DATA, name)))
     c = {k: n for n, k in enumerate(d["columns"])}
+    # the hydrogen + toluene file of Aslam et al. (since #13) names its columns T_K, P_kPa, x_H2
+    if "x_1" not in c and "x_H2" in c:
+        c["x_1"] = c["x_H2"]
+    c.setdefault("p_1_kPa", None)
     skip = {e["row"] for e in d.get("excluded", [])}
     # a ThermoML gas-solubility file may give the partial pressure of the gas (p_1_kPa) instead of the total pressure:
     # twice it is the starting guess of the bubble pressure (the check compares the engine with this implementation,
     # not with the data)
-    P = lambda r: r[c["P_kPa"]] if r[c["P_kPa"]] is not None else 2 * r[c["p_1_kPa"]]
+    P = lambda r: r[c["P_kPa"]] if r[c["P_kPa"]] is not None else 2 * r[c["p_1_kPa"]]   # p_1_kPa: only where P_kPa is null
     return [(r[c["T_K"]], r[c["x_1"]], P(r), r[c["P_kPa"]]) for n, r in enumerate(d["rows"])
             if n not in skip and r[c["x_1"]] is not None and 0 < r[c["x_1"]] < 1]
 
 
 WINDOW = json.load(open(os.path.join(DATA, "high_pressure_fits.json")))["window"]
+# the window of the aromatic fits (hydrogen and methane with benzene and toluene, up to 600 K and 30 MPa)
+WINDOW_AROMATICS = json.load(open(os.path.join(DATA, "aromatics_fits.json")))["window"]
 
 
 def main():
-    kept = [e for f in ("literature_fits.json", "high_pressure_fits.json") for e in json.load(open(os.path.join(DATA, f)))["entries"]]
+    kept = [dict(e, _window=WINDOW_AROMATICS if f == "aromatics_fits.json" else WINDOW)
+            for f in ("literature_fits.json", "high_pressure_fits.json", "aromatics_fits.json") for e in json.load(open(os.path.join(DATA, f)))["entries"]]
     kij = {(p["model"], p["i"], p["j"]): p["kij"] for p in json.load(open(os.path.join(ROOT, "src", "data", "kij.json")))["pairs"]}
     out = []
     for entry in kept:
@@ -76,7 +84,7 @@ def main():
         if k != entry["kij"]:
             raise SystemExit(f"{model} {i}-{j}: kij.json has {k}, literature_fits.json {entry['kij']}: run eos_fit_kij.py --literature-only --write")
         pts = sorted((p for f in entry["source"]["data"] for p in points(os.path.basename(f))
-                      if not os.path.basename(f).startswith("thermoml_") or (p[0] <= WINDOW["T_K"] and (p[3] or p[2] / 2) <= WINDOW["P_kPa"])), key=lambda p: p[2])
+                      if not os.path.basename(f).startswith(("thermoml_", "sds")) or (p[0] <= entry["_window"]["T_K"] and (p[3] or p[2] / 2) <= entry["_window"]["P_kPa"])), key=lambda p: p[2])
         e = Cubic(model, [i, j])
         e.k[0, 1] = e.k[1, 0] = k
         kb = entry.get("kij_b_K", 0.0)

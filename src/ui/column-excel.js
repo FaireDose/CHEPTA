@@ -40,7 +40,7 @@ const RESULT_ROWS = {
     ["feed_stage", "Feed stage", "from the top", "Fenske's equation between the feed and the bottoms (Kirkbride is not used)"],
     ["D_kmol_h", "Distillate flow", "kmol/h", "the keys' recoveries, the non-keys by Fenske"],
     ["B_kmol_h", "Bottoms flow", "kmol/h", "the material balance"],
-    ["condenser_kW", "Condenser duty (removed)", "kW", "saturated vapour to saturated liquid of the top, CHEPTA's method"],
+    ["condenser_kW", "Condenser duty (removed)", "kW", "CHEPTA's method. Total: the distillate's saturated vapour to its saturated liquid; partial: the energy balance around the condenser"],
     ["reboiler_kW", "Reboiler duty", "kW", "the column's energy balance"],
     ["T_distillate_K", "Distillate temperature", "K", "its bubble (or dew) point at P"],
     ["T_bottoms_K", "Bottoms temperature", "K", "its bubble point at P"],
@@ -108,7 +108,7 @@ export function columnSheet(b, r, { comps, nameOf, model }) {
     : [...(st.condenser === "vapour_liquid" ? RESULT_ROWS.vapour_liquid : RESULT_ROWS.rigorous), ...RESULT_ROWS.rigorous_rest];
   for (const [k, label, unit, src] of resultRows ?? []) if (st[k] != null) rows.push([label, val(st[k]), unit, src]);
   if (mode === "shortcut") {
-    for (const [where, a] of Object.entries(st.alpha_keys ?? {})) rows.push([`Relative volatility of the keys, ${where}`, val(a), "", "K-values of CHEPTA's method at the bubble point there"]);
+    for (const [where, a] of Object.entries(st.alpha_keys ?? {})) rows.push([`Relative volatility of the keys, ${where}`, val(a), "", st.condenser === "partial" && where === "top" ? "K-values of CHEPTA's method at the vapour distillate's dew point" : "K-values of CHEPTA's method at the bubble point there"]);
   } else if (st.residuals) {
     for (const [g, v] of Object.entries(st.residuals)) rows.push([`Largest residual: ${g}`, val(v), "", `within the tolerance ${st.tolerances?.[g] ?? ""}`]);
   }

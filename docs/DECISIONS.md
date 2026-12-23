@@ -6,10 +6,100 @@ record in force is each pull request and proposal; this page points to them.
 
 Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old links redirect).
 
-## Open items (state on 2026-10-09)
+## Open items (state on 2026-12-23)
 
 ### Waiting for the maintainer
 
+- **The cost plan redone** (docs/decisions/2026-12-23-03-cost-plan-redone.md; proposals 0032, revised, and 0034, P&ID
+  ideas; #291). It replaces the version accepted on 2026-12-04. Six decisions in 0032, two in 0034. The accepted 1998
+  fallback turned out to be ICARUS (Aspen) output, against the rule accepted with it: decision 1 of 0032.
+- **Release 0.7.0, prepared** (docs/decisions/2026-12-23-01-release-0.7.0.md: the gate, the checks, the release notes with
+  every known miss). **To decide by the maintainer: release 0.7.0 or not**, and with it that ethylene glycol counts as
+  complete. Merged since Turn 6: #316 (first page, chat installation notes), #318 (condenser temperature with a small
+  distillate; "impossible" only when shown, otherwise "not reached"), #319 (Save and Download inside a Claude page).
+
+  Save and Download Excel work in a real Claude page (the maintainer's test, 2026-12-23).
+
+  Still open: the engineering sense of the reasons for "impossible"
+  (2026-12-22-06, point 3). After 0.7, from CHEPTA-Lab's Turn 7: the decanter's wrong advice, a flash drum with its own
+  property method, a poor recycle guess reported as BAD_INPUT.
+- **CHEPTA Turn 6 (2026-12-22): light gases in columns** (docs/decisions/2026-12-22-04-turn6-decisions.md). Merged:
+  #312 (shortcut column, partial condenser with dissolved gases), #313 (its feed's reference state without the gases),
+  #314 (rigorous column with more light gas; design specifications wrongly refused as impossible). On `main` after
+  v0.6.4, not released. **Ethyl acetate counts for 0.7**, its misses reported in the release notes.
+
+  Still open:
+  - done on 2026-12-22: CHEPTA-Lab's HDA rerun and its replay of the four plants on 73ed65a (Lab's Turn 7);
+  - the person checks: the DWSIM lines and energy balances of 2026-12-22-01 and -02, the stabiliser advice in
+    docs/models/columns.md;
+  - after 0.7: ethyl acetate's extraction equilibrium, the unchecked candidate for its purity miss (99.56 for 99.90
+    mass %); a warning where a condenser is colder than a main component's melting point (2026-12-22-03, "Limits").
+- **CHEPTA Turn 4 (2026-12-09 to 2026-12-12): CHEPTA-Lab's Turn 3 findings and BA-CR2**
+  (docs/decisions/2026-12-12-02-turn4-decisions.md, which lists every pull request with its decision file and the
+  maintainer's answers). Merged: #302-#310 (on `main` after v0.6.4, not released). In short:
+  - **BA-CR2** (#302): acetic acid + 1-butanol fitted to Grob 2004 (`fitted-grob2004`, the default); the products
+    renormalized out; the wrong sign of H^E against Golikova 2023 is a known issue (`src/data/known-issues.json`).
+  - **T3-1** (#303): Lab's 250 kPa toluene liquid had no bubble temperature on SRK with ChemSep's k_ij; T + VF gives the
+    bubble or dew pressure ("make it boil"), and the refusal says so with numbers.
+  - **T3-3** (#304): the shortcut column takes `dP_kPa` or `P_bottom_kPa` (DWSIM's convention; project format 14).
+  - **Non-condensable gases in a rigorous column** (#305, #309, #310): partial condensers converge; a total condenser
+    that cannot hold them is refused with the remedy; column starts reject unphysical trial temperatures (below the
+    liquid's freezing point, or below the highest T_c of the feed's non-condensable gases).
+  - **T3-2** (#306): hydrogen and methane k_ij with benzene and toluene fitted to open data; hydrogen + toluene chosen by
+    citations (Aslam 2016), the maintainer's explicit exception to DATA_RULES section 3, point 3.
+  - **The engine commit in the saved result** (#307): `reproduction.engine_commit` and `engine_local_changes`.
+  - **Energy balance with k_ij = a + b/T** (#308): VF 0 or 1 on an EOS computes only that saturation point.
+  - **k_ij = a + b/T outside its data** (#310): held, joined smoothly over 10 K (H and S continuous).
+
+  Still open:
+  - the person checks of transcribed values: Grob 2004 Table D.11 (pp. 131-134) and Golikova 2023 Table 2 (#302); the
+    IUPAC SDS pages listed in #306; proposal 0033's checks (below);
+  - CHEPTA-Lab: rerun n-butyl acetate's T-101 with `fitted-grob2004`; rerun the held-out case on the new engine. On
+    SRK, the T3-1 liquid now boils at 283.83 K by only about 0.3 kPa, inside the 10 K join: borderline;
+  - the missing measurement: hydrogen in toluene at 290-320 K and 1-8 MPa, from a third laboratory;
+  - `test/mcp.test.js` hangs instead of failing when an assertion throws before its server is closed (#307);
+  - after 0.7: a pressure profile for the rigorous column (#304); a predictive EOS k_ij (PPR78 or PSRK), proposed for
+    0.8 only if its group tables are openly published (#310).
+- **CHEPTA-Lab's R2: dilute ethylene oxide above its critical temperature, proposal 0033** (docs/decisions/2026-12-09-02-r2-dilute-supercritical.md):
+  **accepted** (the maintainer, 2026-12-09) and merged (#296): option (b). A component above T_c, dilute (≤ 0.05) in an activity-model liquid with
+  an ideal-gas vapour, up to 1.2 T_c, is a hypothetical liquid with a warning; refused outside. R2 and the MEG column's
+  start (which met the refusal through EO's trace, and through the column's 1e-30 floor even at zero flow) now solve.
+  Decided (2026-12-09): accept 0033; the bounds 0.05 and 1.2 T_c; no "predicted" Henry records; Lab's 195 °C cap
+  lifted. Still to do: the person checks listed in the decision file. Released: not yet (on `main` after v0.6.4).
+- **CHEPTA-Lab R1 and R3, the ethylene glycol plant on 0.6.4** (docs/decisions/2026-12-09-03-column-searches-r1-r3.md):
+  a bubble or dew point is bracketed by the components present, not by every listed one (ethylene oxide at 3534 kPa
+  with triethylene glycol listed: 422.686 K, as alone); a free side draw is searched up to the feed less the other
+  products, its restart from the last answer keeps the bottoms specification on the draw's row, and a refusal tells
+  "not reached in the range searched" from "exceeded at every feasible rate". Lab's R3 loop converges (side draw
+  1113.02 kmol/h, about 32 s). Merged (#298, 2026-12-09); not yet released. The whole plant also needs R2 (#296,
+  merged).
+- **The 0.6.4 → 0.7 scope, the coordinators' channel and Lab's Turn 1 requests**
+  (docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md). Recorded:
+  - the maintainer's order of 2026-12-08: 0.7 holds the three skills, the README map, Lab's four dispositions and a
+    fifth case; heat integration (0031) and costing (0032) move to 0.8;
+  - the corrected methanol attribution: the plant result accepted is PR with k_ij, with the bottoms fixed at
+    4,581 kmol/h; PR + MHV1 is a capability demonstration;
+  - the direct channel between the two coordinators (2026-12-09);
+  - the triage of Lab's requests: R2 and R3 + R1 are in work; W1, L1 and BA-CR1 stay open; BA-CR2 is a data request.
+
+  Decided (the maintainer, 2026-12-09, "ok with all decisions"; docs/decisions/2026-12-09-08-turn2-decisions.md):
+  - **the pass criteria:** a written pass criterion for each plant comes before the fifth case. CHEPTA-Lab drafts it in
+    Turn 3, the engine coordinator reviews it, and the maintainer approves it;
+  - **BA-CR3:** accepted in principle, to be built after 0.7;
+  - **BA-CR2:** a data task to fit acetic acid + 1-butanol to Grob 2004, Table D.11, checked against Golikova 2023's
+    excess enthalpies, in CHEPTA's next turn;
+  - **W1:** the browser test and the manual go with the W1 fix, and enter 0.7 only if 0.7 is to be the public release.
+
+  The pass criteria were approved by the maintainer in CHEPTA-Lab's session on 2026-12-09 (CHEPTA-Lab
+  `reports/lab-turn3/PASS_CRITERIA.md`), with this page's engine review in them.
+- **Release 0.6.4** (docs/decisions/2026-12-04-02-release-0.6.4.md): released 2026-12-04 (`v0.6.4`, `53769a5`, npm
+  `chepta@0.6.4`). Still to do: delete the branch `version-0.6.3`. Branch clean-up waits until the incoming work no
+  longer depends on the log and evidence branches.
+- **Water + 1,4-butanediol: Wilson fitted to Seo et al. 2024, for 0.6.4**
+  (docs/decisions/2026-12-04-01-water-bdo-wilson.md): built, as the maintainer asked on 2026-12-04 ("if we get better
+  answers"). The constant Wilson set follows the four isobars within 3.61 K against 20.9 K for ChemSep's Wilson set, and
+  is the default with a quality warning; ChemSep's is kept as an alternative. The temperature-dependent set (2.46 K) was
+  not used: its excess enthalpy is about 21.5 kJ/mol off the measured values. Waiting for review and merge.
 - **The workbench caught up with the engine, for 0.6.4** (docs/decisions/2026-12-02-02-workbench-catch-up.md): a
   Design specs main view (the flowsheet canvas's own tab), the column's two-liquid options, the time limit, and the new
   layout as the default of `CHEPTA.app` and of the website (`layout: "classic"` for the earlier one; `next.html` sends
@@ -19,6 +109,13 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   Decided (the maintainer, 2026-12-02 and 03): no control for the design specifications' solve limits; all of the
   above. Open: for the next column work, solve small purity or ratio specifications on the logarithm of the impurity
   (the 1.5e-4 bottoms ratio took 398 s).
+- **The n-butyl acetate plant's missing pairs and heat capacities, for 0.6.4**
+  (docs/decisions/2026-12-03-02-butyl-acetate-pairs.md). Acetic acid + 1-butanol, acetic acid + 1,4-butanediol, n-butyl
+  acetate + 1,4-butanediol: no open data, the Modified UNIFAC 2.0 estimate stays. Liquid heat capacities beyond the
+  records: no open measured values. 1,4-Butanediol + water: constant NRTL and UNIQUAC sets fitted to Seo et al. 2024
+  (CC BY-NC 3.0) are the default by the maintainer's exception (2026-12-04): AAD 3.92 K (NRTL) and 3.84 K (UNIQUAC)
+  against the 2.5 K wider limit, with a quality warning and a fit-quality known issue; one liquid at 263-523 K; ChemSep
+  sets kept as alternatives. Water + 2,3-butanediol: not fitted (levo form). Built, waiting for review and merge.
 - **Vapour + two liquids with PR and SRK (and MHV1), proposal 0030, for 0.6.4**
   (docs/decisions/2026-12-02-06-eos-three-phase-flash.md): built. Proposal accepted (the maintainer, 2026-12-03:
   answers 1-5 yes, "liquid 1, liquid 2 and vapour"). The T-P, P-H, P-S and vapour-fraction flashes of an equation of
@@ -128,14 +225,22 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   in docs/history/); ROADMAP.md's section "The next gate"; two guidance cards in the contributor skill. To check:
   that the new HANDOVER.md states the rules as the maintainer meant them (the decision file lists two places where an
   older rule differs).
-- **After Lab's 4 plants: skills and manual** (the maintainer, 2026-11-27: "the learnings things we do after
-  CHEPTA-lab 4 plants check ok, but mark it somewhere"; ROADMAP.md, "The next gate", item 6): a
-  `fitting-model-parameters` skill in ai/skills; a `building-a-process-simulator` skill; a public user manual (first
-  run, flowsheet, warnings and failed solves, own data, save and share), checked in the browser; a browser test of the
-  workbench on a large plant (time, cancel, retry); a property-value cache, measured for hit rate and memory first;
-  Lab's side (property-method, slow-flowsheet and review entries in Lab's skills, its knowledge-rule corrections and
-  its reading queue, in Lab's phase); two more cards, "find the exact missing measurement" and "explain what an update
-  changes in engineering units". Not started before the 4 plants pass.
+- **Skills and manual, split** (the maintainer, 2026-11-27, reordered on 2026-12-08: decision 2026-12-09-01; ROADMAP.md,
+  "The next gate", items 5 and 7). These come **before 0.7**:
+  - the `fitting-model-parameters`, `building-a-process-simulator` and shared `developing-process-options` skills;
+  - the README navigation map.
+
+  Built in Turn 2 (2026-12-09; decisions 2026-12-09-04, -05, -06 and -07, all in pull requests waiting for review):
+  the three skills, the README map and their registration in the worker route and the plugin. The two guidance cards
+  are folded into the fitting skill (check 6, "the exact missing measurement") and the simulator skill (step 3,
+  "explain a fix in engineering units"); no separate cards.
+
+  These are separate items, each decided on its own:
+  - **the public user manual:** after the skills; in 0.7 only if 0.7 is to be the public release;
+  - **the browser test on a large plant:** with the W1 fix;
+  - **the property-value cache:** after 0.7, measured first;
+  - **the two guidance cards:** folded into the fitting and simulator skills;
+  - **Lab's side:** Lab's phase.
 - **A faster solve target, later** (the maintainer, 2026-11-27: "we should aim later for even faster solutions"): the
   0.6.3 target is Lab's ethanol design-specification case under 10 minutes on the cloud machine, run alone, with a
   fixed-feed re-run that agrees within the case's tolerances (ROADMAP.md, "The next gate", item 2): met today (about

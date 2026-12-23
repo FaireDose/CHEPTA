@@ -3,51 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install the CHEPTA skill</title>
+<title>Use CHEPTA in your AI chat</title>
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0 auto; padding: 24px 16px; max-width: 760px; background: Canvas; color: CanvasText;
          font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   h1 { font-size: 1.4rem; } h2 { font-size: 1.05rem; margin-top: 1.6em; }
   code { font-size: .92em; padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, CanvasText 8%, Canvas); }
-  pre { padding: 10px 12px; border-radius: 6px; background: color-mix(in srgb, CanvasText 8%, Canvas); overflow-x: auto; }
+  pre { padding: 10px 12px; border-radius: 6px; background: color-mix(in srgb, CanvasText 8%, Canvas); overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   a { color: inherit; }
   .dl { display: inline-block; margin: 4px 8px 4px 0; padding: 8px 14px; border-radius: 6px; text-decoration: none;
         border: 1px solid color-mix(in srgb, CanvasText 25%, Canvas); }
 </style>
 </head>
 <body>
-<h1>Install the CHEPTA skill</h1>
-<p>The skill teaches your AI assistant to load the CHEPTA workbench, draw phase diagrams and
-answer property questions with their sources. Install it once; afterwards just ask, for
-example <em>"Load the CHEPTA workbench"</em> or <em>"Load the CHEPTA workbench with ethanol and water"</em>.</p>
-<p>
-  <a class="dl" href="skill.zip">Download skill.zip</a>
-  <a class="dl" href="contributor-skill.zip">Download contributor-skill.zip</a> (for contributing to the project)
-</p>
+<h1>Use CHEPTA in your AI chat</h1>
+<p>The easiest way today is <b>Claude</b>, on any plan: the CHEPTA workbench opens inside the chat and calculates in
+your browser. Nothing to install to try it.</p>
 
-<h2>Claude (claude.ai and the desktop app)</h2>
-<p>Turn on <b>Settings → Capabilities → Code execution and file creation</b>. Then
-<b>Customize → Skills → + → Create skill → Upload a skill</b> and choose <code>skill.zip</code>.
-On Team and Enterprise plans an owner first allows skills for the organization.</p>
+<h2>1. Try it now, without installing</h2>
+<p>Paste this into a new Claude chat:</p>
+<pre>Load the CHEPTA workbench. Make an HTML artifact with exactly this code, and do not download or inspect the library first:
+&lt;div id="app"&gt;&lt;/div&gt;&lt;script src="https://cdn.jsdelivr.net/npm/chepta@0.7.0/dist/chepta.js"&gt;&lt;/script&gt;&lt;script&gt;CHEPTA.app("#app", { components: [] })&lt;/script&gt;</pre>
+<p>If Claude answers with text only, turn on <b>Settings → Capabilities → Code execution and file creation</b>
+(newer layout: <b>Create and edit files</b>) and ask again.</p>
 
-<h2>ChatGPT (Business, Enterprise, Edu and Healthcare workspaces)</h2>
-<p><b>Skills → Create → Upload from your computer</b>, choose <code>skill.zip</code>.</p>
+<h2>2. Claude: install the skill once</h2>
+<p>With the skill you just ask, for example <em>"Open the CHEPTA workbench with ethanol and water"</em>, or describe a
+process and get its flowsheet.</p>
+<p><a class="dl" href="skill.zip">Download skill.zip</a> (do not unzip it)</p>
+<ol>
+  <li>Turn on <b>Settings → Capabilities → Code execution and file creation</b> (newer layout: <b>Create and edit files</b>).</li>
+  <li>Open <b>Plugins</b> in the sidebar, then <b>Add → Upload plugin</b>, and choose <code>skill.zip</code>.<br>
+      If your sidebar still shows <b>Customize</b>: <b>Customize → Skills → + → Create skill → Upload a skill</b>.</li>
+  <li>Start a new chat and ask: <em>"Open the CHEPTA workbench with ethanol and water"</em>.</li>
+</ol>
+<p>On Enterprise plans an owner first enables code execution and skills in
+<b>Organization settings → Plugins &amp; skills → Policy</b>.</p>
+
+<h2>3. ChatGPT</h2>
+<p><b>Business, Enterprise, Edu and Healthcare workspaces</b> can install the same skill: <b>Plugins → Skills</b> tab
+<b>→ Add → Upload from your computer</b>, choose <code>skill.zip</code>. An administrator may have to allow uploads.</p>
+<p><b>Free, Go, Plus and Pro</b>: OpenAI does not list skills for these plans, and custom GPTs were retired on
+11 December 2026. Use a project instead:</p>
+<ol>
+  <li>Select <b>New project</b> in the sidebar.</li>
+  <li>Save <a href="use.md">use.md</a> to your computer and upload it to the project's files.</li>
+  <li>In the project's instructions write: <em>"For chemical-engineering calculations, follow the file use.md."</em></li>
+  <li>Ask your question in a chat of that project.</li>
+</ol>
+<p><b>Not tested yet:</b> whether ChatGPT can show the live workbench inside the chat. If it does not, ask it for the
+CHEPTA project as text, open the <a href="./">workbench</a> in your browser and use
+<b>File → Paste a project's text</b>.</p>
+
+<h2>Saving your work from a Claude page</h2>
+<p>From version 0.7, Save and the Download buttons work in a Claude page that is allowed to download files; Claude may
+ask you to confirm. If the page says it cannot, use <b>File → Copy</b>, and paste the text into a file or a message to
+keep it. For an Excel file, open the <a href="./">workbench</a> in your browser, choose
+<b>File → Paste a project's text</b>, and download it there. If Claude made the page without that permission, ask it:
+<em>"Declare downloads: true for this page."</em></p>
 
 <h2>Claude Code</h2>
 <pre>/plugin marketplace add FaireDose/CHEPTA
 /plugin install chepta@chepta</pre>
+<p>To give Claude Code or the Claude desktop app CHEPTA's calculations as tools on your own computer, see
+<a href="https://github.com/FaireDose/CHEPTA/blob/main/docs/models/tools.md#the-mcp-server">the MCP server</a>.</p>
 
 <h2>Codex</h2>
 <pre>$skill-installer install https://github.com/FaireDose/CHEPTA/tree/main/ai/skills/chepta</pre>
 
-<h2>Any other assistant (no skills)</h2>
-<p>Put this line in its custom instructions, project instructions, custom GPT or Gem, so it
-applies to every chat:</p>
+<h2>Any other assistant</h2>
+<p>Put this line in its custom instructions, project or Gem, so it applies to every chat:</p>
 <pre>For chemical-engineering calculations, read https://fairedose.github.io/CHEPTA/use.md and follow it.</pre>
 
-<p>Menu names change between app versions; if you can't find them, search your assistant's help
-pages for "skills". More: <a href="https://github.com/FaireDose/CHEPTA/blob/main/ai/README.md">ai/README.md</a> ·
+<p>To contribute to the project: <a href="contributor-skill.zip">contributor-skill.zip</a>. The menus were checked in the
+vendors' help pages on 22 December 2026; they change between app versions, so if you can't find them, search your
+assistant's help pages for "skills". More: <a href="https://github.com/FaireDose/CHEPTA/blob/main/ai/README.md">ai/README.md</a> ·
 <a href="./">Live workbench</a> · <a href="https://github.com/FaireDose/CHEPTA">Source</a></p>
 </body>
 </html>

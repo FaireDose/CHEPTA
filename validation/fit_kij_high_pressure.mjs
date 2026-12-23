@@ -106,7 +106,7 @@ export function lnP(s, r) {
 
 /** The two-phase state at the measured T and P (or partial pressure): the liquid x of the gas whose bubble pressure
  *  is the measured one, by bisection on ln x, and the vapour y there; null where the equation of state has none. */
-function atTP(s, r, x0) {
+export function atTP(s, r, x0) {
   const g = lx => { try { const b = s.bubbleP([Math.exp(lx), 1 - Math.exp(lx)], r.T); return { v: r.P != null ? Math.log(b.P / r.P) : Math.log(b.y[0] * b.P / r.p1), y: b.y[0] }; } catch { return null; } };
   let a = Math.log(x0), fa = g(a);
   if (!fa) return null;
@@ -129,7 +129,7 @@ function atTP(s, r, x0) {
   return { x: Math.exp((a + b) / 2), y: fb.y };
 }
 
-function minimize(f, lo = -0.5, hi = 0.5) {
+export function minimize(f, lo = -0.5, hi = 0.5) {
   let best = lo, fb = Infinity;
   for (let k = lo; k <= hi + 1e-9; k += 0.02) { const v = f(k); if (v < fb) { fb = v; best = k; } }
   let a = best - 0.02, b = best + 0.02;

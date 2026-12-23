@@ -1,0 +1,79 @@
+{
+ "about": "Record of the search for open data asked by CHEPTA-Lab's n-butyl acetate plant (Al-Rabiah et al. 2022; plant range 298.2-512.2 K, 111-324 kPa, NRTL), made on 2026-12-03 by docs/DATA_RULES.md (section 1, 'How to search for a missing number'; section 5, pairs). No value was taken: nothing open was found that the rules allow to fit. Read by no script; listed so the same places are not searched again. Decision: docs/decisions/2026-12-03-02-butyl-acetate-pairs.md.",
+ "date": "2026-12-03",
+ "tools": [
+  "validation/python/fit_job.py --pair A B --model NRTL (installed sets, ThermoML index hits, fit definitions)",
+  "validation/data/vle/index.json (archive search, scan_pairs.py, 2026-10-13) and validation/data/vle/archive_index.json (the whole bulk file ThermoML.v2020-09-30, scan_archive.py, 11923 records read)",
+  "https://trc.nist.gov/ThermoML/<doi>.xml, opened for the records named below",
+  "validation/python/open_copy.py DOI --all --supplements (Unpaywall, OpenAlex, CORE; ACS figshare, Elsevier mmc)",
+  "OpenAlex works search (api.openalex.org) and a general web search"
+ ],
+ "pairs": {
+  "acetic-acid+1-butanol": {
+   "result": "no open data",
+   "thermoml_archive": "no binary vapour-liquid set in either index. Lladosa et al., J. Chem. Eng. Data 53 (2008), doi:10.1021/je700411p (record opened): binary sets 1-butanol + butyl acetate, 1-butanol + water and acetic acid + butyl acetate only; the acetic acid + 1-butanol binary is not in the record (the pair esterifies; the article measured the reactive quaternary with a catalyst).",
+   "articles_without_open_copy": [
+    {
+     "citation": "Muñoz and Krähenbühl, Isobaric Vapor Liquid Equilibrium (VLE) Data of the Systems n-Butanol + Butyric Acid and n-Butanol + Acetic Acid, J. Chem. Eng. Data 46 (2001) 120-124",
+     "doi": "10.1021/je000033u",
+     "what": "isobaric T-x-y at 26.65 and 53.33 kPa (flow ebulliometer; chemical theory with Hayden-O'Connell for the vapour)",
+     "checked": "ThermoML Archive: no record (HTTP 404 at trc.nist.gov/ThermoML/10.1021/je000033u.xml; the archive covers J. Chem. Eng. Data from about 2003); open_copy.py --all: 0 copies; --supplements: figshare has no supporting information; OpenAlex: closed"
+    }
+   ],
+   "estimate_stays": "Modified UNIFAC 2.0 estimate at run time (DATA_RULES section 5, 'A pair with no set')"
+  },
+  "acetic-acid+bdo": {
+   "result": "no open data",
+   "thermoml_archive": "no record with both compounds in either index",
+   "literature": "OpenAlex searches 'vapor liquid equilibrium acetic acid 1,4-butanediol' and 'phase equilibrium 1,4-butanediol acetic acid esterification', web search: no measurement found (the pair esterifies)",
+   "estimate_stays": "Modified UNIFAC 2.0 estimate at run time"
+  },
+  "n-butyl-acetate+bdo": {
+   "result": "no open data",
+   "thermoml_archive": "no record with both compounds in either index (the nearest: 2,3-butanediol + n-butyl acetate, doi:10.1016/j.fluid.2007.09.001, another isomer, not used)",
+   "literature": "OpenAlex search 'vapor liquid equilibrium butyl acetate 1,4-butanediol', web search: no measurement found",
+   "estimate_stays": "Modified UNIFAC 2.0 estimate at run time"
+  },
+  "bdo+water": {
+   "result": "no open vapour-liquid data; the ChemSep NRTL set stays the default with its phase-split known issue",
+   "thermoml_archive": "no vapour-liquid set in either index. Open mixture data of the pair in the archive (already the one-liquid evidence of validation/data/two_liquids/classes.json): excess enthalpies at 298.15, 323.15 and 343.15 K (Nagamachi and Francesconi, J. Chem. Thermodyn. 38 (2006) 461, doi:10.1016/j.jct.2005.06.018, set 3, 36 points) and osmotic coefficients at 298.15 K (Romero and Paez, Fluid Phase Equilib. 240 (2006) 140, doi:10.1016/j.fluid.2005.12.016, set 3, 9 points, 0.23-4.5 mol/kg).",
+   "articles_without_open_copy": [
+    {
+     "citation": "Seo, Yim, Kang, Lim, Isobaric Vapor-Liquid Equilibrium Data of Binary Mixtures of [Water + 2,3-butanediol] and [Water + 1,4-butanediol] at 40, 50, 60, 66.7, 80, and 101 kPa, Korean J. Chem. Eng. 41 (2024) 1457-1466",
+     "doi": "10.1007/s11814-024-00039-y",
+     "what": "isobaric T-x-y, 40-101 kPa (Othmer still)",
+     "checked": "open_copy.py --all: 0 copies; OpenAlex: closed; Crossref licence: Springer text-and-data-mining only; Springer page: 'Open Access: N', PDF for sale. The Korean Institute of Chemical Engineers' page (https://www.kiche.or.kr/journal/kjche/view/all/41/5/1457, read 2026-12-03 after timeouts) states: 'This is an Open-Access article distributed under the terms of the Creative Commons Attribution Non-Commercial License (http://creativecommons.org/licenses/bync/3.0)', but shows the abstract and references only, with no PDF link; Korea University's repository page (pure.korea.ac.kr) has no file. So the article is openly licensed but no free copy was found. Listed in docs/missing-properties/TO_DOWNLOAD.md (row 9) for a person to open in a browser."
+    },
+    {
+     "citation": "Isothermal vapour-liquid equilibrium measurements for the water + butane-1,4-diol/butane-2,3-diol system within 353.1-373.2 K, Fluid Phase Equilib. (2020) 112518",
+     "doi": "10.1016/j.fluid.2020.112518",
+     "what": "isothermal P-T-x-y at 353-373 K",
+     "checked": "after the archive's bulk file of 2020-09-30 is not indexed; open_copy.py --all: 0 copies; --supplements: no mmc file under PII S0378381220300649; OpenAlex: closed"
+    }
+   ],
+   "experiment_not_written": "An NRTL set (tau = a + b/T, alpha 0.2, 0.3 or 0.47) fitted in a scratch directory to the open excess enthalpies and osmotic coefficients alone misses the enthalpies by up to 277-339 J/mol (about 30 % of the largest, -916 J/mol) and, at alpha 0.3 and 0.47, predicts two liquids over 273-473 K or 313-473 K. Such data are not a fitting route of DATA_RULES section 5 either; nothing was written.",
+   "follow_up_2026-12-03": "Seo et al. 2024 obtained (the maintainer's free download; CC BY-NC 3.0 by the society's page); Table 3 written to validation/data/water_bdo_seo2024_{101,80,60,40}kPa.json by the coordinating session. Fitted in this session with fit_parameters.py's own functions (not written): see docs/decisions/2026-12-03-02-butyl-acetate-pairs.md, 'Seo et al. 2024: the fit'."
+  },
+  "water+2-3-butanediol": {
+   "result": "not fitted",
+   "why": "Seo et al. 2024, Table 2, measured levo-2,3-butanediol, CAS 24347-58-8, the (R,R) form; CHEPTA's 2-3-butanediol is CAS 513-85-9, stereo form not specified. DATA_RULES section 3: diastereomers (meso and chiral 2,3-butanediol) may not share data."
+  }
+ },
+ "liquid_heat_capacity": {
+  "bdo": {
+   "record": "measured values, 283.15-353.15 K (src/data/components.json)",
+   "result": "no open measured value above 353.15 K",
+   "searched": "ThermoML Archive (validation/data/pure/measured/thermoml_bdo.json: 126 liquid values, the highest at 353.15 K); NIST WebBook condensed phase (Mask=2, opened 2026-12-03): single values at 297.79 and 298.15 K, the first from Petit and Ter-Minassian (1974), whose measurements span 297-470 K (OpenAlex search by authors and year: not indexed). Group contribution: not for polyols (DATA_RULES section 10)."
+  },
+  "1-butanol": {
+   "record": "ChemSep v8.3, 184.51-390.81 K, taken as it is",
+   "result": "no open measured value above 390.81 K",
+   "searched": "ThermoML Archive (thermoml_1-butanol.json: 132 liquid values, the highest at 353.15 K); NIST WebBook condensed phase: single values 293-323 K, naming measurements to higher temperatures in Grigor'ev et al. (1979; 303-462 K), Naziev et al. (1986; to 373.35 K), Arutyunyan et al. (1981; 293-533 K at 10-60 MPa) and von Reis (1881; 290-390 K); OpenAlex searches by authors and year found none of them"
+  },
+  "acetic-acid": {
+   "record": "ChemSep v8.3, 289.69-400.00 K, taken as it is",
+   "result": "no open measured value above 400 K",
+   "searched": "ThermoML Archive (thermoml_acetic-acid.json: 8 liquid values, the highest at 333.15 K); NIST WebBook condensed phase: single values, naming Martin and Andon (1982; 13-450 K, J. Chem. Thermodyn.) which OpenAlex does not index (search by authors and year)"
+  }
+ }
+}

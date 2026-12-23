@@ -6,6 +6,10 @@ property record or a pair, whether you are a person or an AI assistant. It gathe
 `validation/python/` apply. Where this page and a script differ, the script is what runs: fix the page or the script
 in the same pull request, and record the decision in [decisions/](decisions/).
 
+**The method for a fit, a refit or a rejection** (which observations are fitted and which test it, applicability, the
+effect in engineering units, naming the exact missing measurement) is the skill
+[fitting-model-parameters](../ai/skills/fitting-model-parameters/SKILL.md). This page stays the authority.
+
 ## 1. Where numbers may come from
 
 Only from sources anyone can read for free and legally, so that every reviewer can check them. In this order
@@ -165,8 +169,8 @@ changes. Outside the range the engine **calculates and warns**: it continues the
 (`src/thermo/correlations.js`; vapour pressure: its own equation where it stays finite and rising, else Clausius-Clapeyron
 from the record's end; heat capacities and thermal conductivities: linear from the end; liquid viscosity: ln mu linear
 in 1/T; DIPPR105/106 records and Aly-Lee ideal-gas heat capacities: their own equation; Henry constants: ln H linear in
-1/T; solubility curves: their equation; charts and tables: the end value held; IAPWS: its equations where they stay
-finite), and the result carries a warning naming the component, the property, the record's range, how far outside and
+1/T; solubility curves: their equation; charts and tables: the end value held; a cubic equation's k_ij = a + b/T: held, joined
+smoothly over 10 K, decision 2026-12-12-01; IAPWS: its equations where they stay finite), and the result carries a warning naming the component, the property, the record's range, how far outside and
 how it was continued ("This is an extrapolation, not data."). It still refuses a physically impossible state (a liquid
 or saturation property at or above the critical temperature, a value the continuation makes negative or non-finite), a
 property with no record at all, and a solver that does not converge. The strict range mode (`strictRanges: true`, in a

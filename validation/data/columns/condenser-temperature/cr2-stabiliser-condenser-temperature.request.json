@@ -1,0 +1,73 @@
+{
+ "capability": "solve_flowsheet",
+ "input": {
+  "flowsheet": {
+   "components": [
+    "hydrogen",
+    "methane",
+    "benzene",
+    "toluene"
+   ],
+   "thermo": {
+    "model": "SRK"
+   },
+   "blocks": [
+    {
+     "id": "FEED",
+     "type": "feed",
+     "spec": {
+      "flow_kmol_h": {
+       "hydrogen": 0.025864097998759338,
+       "methane": 0.5718915584849814,
+       "benzene": 106.20613753305472,
+       "toluene": 34.92134444399103
+      },
+      "T_K": 353.15,
+      "P_kPa": 280
+     }
+    },
+    {
+     "id": "STAB",
+     "type": "column",
+     "spec": {
+      "mode": "rigorous",
+      "stages": 10,
+      "feed_stage": 4,
+      "condenser": "partial",
+      "reflux_ratio": 0.5,
+      "P_kPa": 280,
+      "condenser_T_K": 311.15
+     }
+    },
+    {
+     "id": "GAS",
+     "type": "product",
+     "spec": {}
+    },
+    {
+     "id": "BOT",
+     "type": "product",
+     "spec": {}
+    }
+   ],
+   "streams": [
+    {
+     "id": "18h",
+     "from": "FEED.out",
+     "to": "STAB.in"
+    },
+    {
+     "id": "stv",
+     "from": "STAB.distillate",
+     "to": "GAS.in"
+    },
+    {
+     "id": "10",
+     "from": "STAB.bottoms",
+     "to": "BOT.in"
+    }
+   ],
+   "reactions": []
+  }
+ }
+}

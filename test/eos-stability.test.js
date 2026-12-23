@@ -46,9 +46,10 @@ test("warnings: pairs with k_ij = 0, and temperatures outside a k_ij's data rang
   assert.match(bt.warnings.join(" "), /No PR k_ij for p-Xylene \+ Toluene: k_ij = 0 used/);
   const mw = system({ components: ["methane", "water"], model: "PR" }).dewT([0.99, 0.01], 5000);
   assert.match(mw.warnings.join(" "), /Methane \+ Water/);
-  // methane + benzene: ChemSep k_ij from data at 421-501 K
+  // methane + benzene: k_ij fitted to data at 278.15-501.2 K since 2026-12-09 (ChemSep's, from 421-501 K, until then,
+  // with 350 K as the example outside it)
   const mb = system({ components: ["methane", "benzene"], model: "PR" });
-  assert.match(mb.bubbleP([0.05, 0.95], 350).warnings.join(" "), /421-501 K; 350.00 K is outside/);
+  assert.match(mb.bubbleP([0.05, 0.95], 550).warnings.join(" "), /278.15-501.2 K; 550.00 K is outside/);
   assert.deepEqual(mb.bubbleP([0.05, 0.95], 450).warnings, []);
   // nitrogen + methane inside its range: no warning
   assert.deepEqual(system({ components: ["nitrogen", "methane"], model: "PR" }).bubbleP([0.3, 0.7], 150).warnings, []);

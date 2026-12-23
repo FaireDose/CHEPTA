@@ -1,0 +1,84 @@
+{
+ "_about": "Water (1) + 1,4-butanediol (2): isobaric T-x-y at 101 kPa from Seo et al. (2024), Table 3. Rows as printed: T in K, liquid and vapour mole fractions of water, including the two pure-component end points.",
+ "source": {
+  "citation": "W.-W. Seo, J.-H. Yim, J. W. Kang, J. S. Lim, Isobaric Vapor-Liquid Equilibrium Data of Binary Mixtures of [Water + 2,3-butanediol] and [Water + 1,4-butanediol] at 40, 50, 60, 66.7, 80, and 101 kPa, Korean J. Chem. Eng. 41 (2024) 1457-1466",
+  "doi": "10.1007/s11814-024-00039-y",
+  "open_copy": "https://www.kiche.or.kr/journal/kjche/view/all/41/5/1457",
+  "access": "The Korean Institute of Chemical Engineers' page for the article states (read 2026-12-03): \"This is an Open-Access article distributed under the terms of the Creative Commons Attribution Non-Commercial License (http://creativecommons.org/licenses/bync/3.0)\". The maintainer downloaded the PDF free from the Springer page (https://doi.org/10.1007/s11814-024-00039-y) without institutional access (2026-12-03). Conflicting statements, recorded: the PDF prints \"© The Author(s), under exclusive licence to Korean Institute of Chemical Engineers\" and Springer Nature's exclusive rights, and from a script (2026-12-03) Springer's page metadata says Open Access N and OpenAlex says closed. Treated as open on the journal owner's licence statement and the free download. CC BY-NC 3.0.",
+  "tables": "Table 3 (experimental columns T/K, x1, y1 only; the NRTL and UNIQUAC columns are the authors' correlation and are not used)"
+ },
+ "components": [
+  "water",
+  "bdo"
+ ],
+ "kind": "isobaric-txy",
+ "P_kPa": 101.0,
+ "columns": [
+  "T_K",
+  "x_1",
+  "y_1"
+ ],
+ "rows": [
+  [
+   501.15,
+   0.0,
+   0.0
+  ],
+  [
+   492.1,
+   0.011,
+   0.25
+  ],
+  [
+   482.18,
+   0.0323,
+   0.43
+  ],
+  [
+   469.21,
+   0.0467,
+   0.67
+  ],
+  [
+   457.87,
+   0.0651,
+   0.77
+  ],
+  [
+   438.52,
+   0.093,
+   0.91
+  ],
+  [
+   424.12,
+   0.1352,
+   0.955
+  ],
+  [
+   409.15,
+   0.2152,
+   0.97
+  ],
+  [
+   398.44,
+   0.3489,
+   0.9867
+  ],
+  [
+   387.84,
+   0.5503,
+   0.9956
+  ],
+  [
+   381.0,
+   0.7154,
+   0.9984
+  ],
+  [
+   373.15,
+   1.0,
+   1.0
+  ]
+ ],
+ "notes": "Customised Othmer still, gas chromatography. Stated uncertainties: u(T) = 0.1 K, u(P) = 0.13 kPa (no uncertainty of composition stated). Purities (Table 1): 1,4-butanediol (CAS 110-63-4) > 0.990 mass fraction, water HPLC grade. Thermodynamic consistency: the authors report the Van Ness-Byer-Gibbs test passed for all isobars (mean dP and dy below 1.0). The pressure is as printed in the table heading; the figure captions say 101.3 kPa for the highest isobar. The vapour fractions at x1 = 0.0110 to 0.0930 are printed as 0.2500, 0.4300, 0.6700, 0.7700, 0.9100 (two significant digits). Transcribed by the coordinator session from the PDF (pdftotext, two extractions identical); the person checks every row against the article. The pure-component end points differ from CHEPTA's records by up to 2.45 K (1,4-butanediol at 40 kPa) and 1.40 K (water at 80 kPa); the maintainer accepted all four isobars anyway (2026-12-03: \"the differences in pressure for K are very small, let's overrule and accept the multiple pressures\")."
+}

@@ -1,0 +1,76 @@
+{
+ "about": "Record of the search for open data asked by CHEPTA-Lab's finding T3-2 (cubic-EOS k_ij of hydrogen with the aromatics, widened by the maintainer on 2026-12-09 to methane + benzene, methane + toluene and hydrogen + methane; Lab's range about 300-950 K at high pressure), made on 2026-12-09/11 by docs/DATA_RULES.md (section 1, 'How to search for a missing number'; section 5, pairs). Read by no script; listed so the same places are not searched again. Decision: docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md.",
+ "date": "2026-12-11",
+ "tools": [
+  "validation/data/vle/archive_index.json (the whole ThermoML bulk file, scan_archive.py) and validation/python/hp_gas_solubility.py (the records opened at https://trc.nist.gov/ThermoML/<doi>.xml)",
+  "IUPAC-NIST Solubility Data Series, open at https://iupac.github.io/SolubilityDataSeries/: Vol. 5/6 Hydrogen and Deuterium (1981) and Vol. 27/28 Methane (1987), read as page images",
+  "Crossref (api.crossref.org) for each DOI and title",
+  "validation/python/open_copy.py DOI --all (Unpaywall, OpenAlex, CORE)",
+  "OpenAlex works search (api.openalex.org), open-access works only: 'hydrogen solubility benzene', 'hydrogen solubility toluene', 'hydrogen toluene vapor liquid equilibrium high temperature', 'methane benzene vapor liquid equilibrium', 'methane toluene vapor liquid equilibrium', 'hydrogen methane mixture density compressibility'"
+ ],
+ "not_used": "validation/python/fulltext_search.py: it searches the 'no open data' notes of pure components (src/data/components.json) and has no mode for a pair's mixture data; the OpenAlex queries above stand in for it.",
+ "pairs": {
+  "hydrogen+benzene": {
+   "result": "data found and fitted (PR written, SRK held for the maintainer)",
+   "thermoml_archive": [
+    "Tsuji et al., Fluid Phase Equilib. 228-229 (2005) 499, doi 10.1016/j.fluid.2004.07.013: 9 points at 303.15 K, 989-4601 kPa (written: thermoml_hydrogen_benzene_10-1016-j-fluid-2004-07-013.json)",
+    "J. Chem. Eng. Data (2012), doi 10.1021/je2013582, set 5: 1 point, its composition's compound not named in the record (left out by hp_gas_solubility.py)"
+   ],
+   "iupac_sds_5_6": [
+    "Connolly, J. Chem. Phys. 36 (1962) 2897, doi 10.1063/1.1732399: 49 points at 433.15-533.15 K, to 17.8 MPa, x and y; tentative (written: sds56_hydrogen_benzene_connolly1962.json, p 412)",
+    "Thompson and Edmister, AIChE J. 11 (1965) 457, doi 10.1002/aic.690110318: 338.7-433.1 K, to 68.9 MPa; tentative (written: sds56_hydrogen_benzene_thompson1965.json, p 413)",
+    "evaluation at a hydrogen partial pressure of 101.325 kPa, 283.15-338.15 K, Table 1 p 160 (written as an independent check, not fitted: iupac_eval_hydrogen_benzene_101kPa.json)",
+    "not transcribed: Ipatiev and Levina (1935) and Ipatiev et al. (1948), 298-513 K, 'doubtful' by the evaluator; Krichevskii and Efremova (1948), 288 K, 'doubtful'; Sattler (1940), 345.75 K, no values on the sheet's text layer (not opened as an image); Brainard and Williams (1967), 4 points of a quaternary study, 'not considered further' by the evaluator"
+   ],
+   "open_copies": "open_copy.py --all: 0 copies for 10.1063/1.1732399 and 10.1002/aic.690110318",
+   "leads_not_read": [
+    "Open thesis, University of Michigan Deep Blue, doi 10.7302/15721 (1961), 'Vapor-liquid equilibrium ratios in hydrogen hydrocarbon mixtures'",
+    "Open thesis, University of Michigan Deep Blue, doi 10.7302/14207 (1964), 'A study of the vapor-liquid equilibrium for the quaternary system hydrogen - benzene - cyclohexane - normal-hexane' (the source of Brainard and Williams 1967)"
+   ]
+  },
+  "hydrogen+toluene": {
+   "result": "data found; neither a constant nor an a + b / T k_ij meets the 5 % gate (the 303 K sets disagree); nothing written, ChemSep's SRK 0.39 and the PR fit of #13 unchanged",
+   "thermoml_archive": [
+    "Tsuji et al. (2005), 9 points at 303.15 K (already in CHEPTA as tsuji2005_hydrogen_toluene.json; the archive copy not written again)",
+    "Aslam et al., J. Chem. Eng. Data 61 (2016) 643, 20 points at 293-333 K (already in CHEPTA as aslam2016_hydrogen_toluene.json)",
+    "Yin and Tan, Fluid Phase Equilib. 242 (2006) 111, doi 10.1016/j.fluid.2006.01.013: 16 points at 305-343 K, 1.5-7.1 MPa (written)",
+    "Saajanlehto et al., Fluid Phase Equilib. 382 (2014) 150, doi 10.1016/j.fluid.2014.08.035: 15 points at 501-575 K, 5-10 MPa (written)",
+    "J. Chem. Eng. Data (2012), doi 10.1021/je2013582, set 8: 1 point, compound not named (left out)"
+   ],
+   "iupac_sds_5_6": [
+    "Simnick et al., J. Chem. Eng. Data 23 (1978) 339, doi 10.1021/je60079a023: 25 points at 461.83-575.15 K, to 25.4 MPa, x and y; tentative (written: sds56_hydrogen_toluene_simnick1978.json, p 417)",
+    "evaluation at 101.325 kPa, 258.15-308.15 K, Table 1 p 169 (written as an independent check: iupac_eval_hydrogen_toluene_101kPa.json)",
+    "not transcribed: Ipatiev and Levina (1935), 208-573 K, 'in general slightly smaller' than Simnick et al.; Laugier, Richon and Renon (1980), J. Chem. Eng. Data 25, 274, 269 and 295 K, compiled on p 418 (PDF p 435) and not named in the evaluation: not used, because the sheet cannot be binary hydrogen + toluene as printed. Its vapour at 295.0 K and 6.45-28.90 MPa has y_H2 = 0.385-0.689, where toluene's vapour pressure is 3.22 kPa (CHEPTA's record), so the vapour of the binary would be nearly pure hydrogen; its x_H2 at 295.0 K and 7.40 MPa (0.074) is also about four times the other sets' (Yin and Tan: 0.017 at 305 K and 5.5 MPa). The article itself (not open) would show which system the values belong to"
+   ],
+   "open_copies": "open_copy.py --all: 0 copies for 10.1021/je60079a023, 10.1016/j.fluid.2014.08.035 and 10.1016/j.fluid.2006.01.013"
+  },
+  "methane+benzene": {
+   "result": "data found and fitted (PR and SRK constant k_ij, ChemSep's kept as alternatives)",
+   "thermoml_archive": [
+    "Hughes et al., J. Chem. Thermodyn. 85 (2015) 141, doi 10.1016/j.jct.2014.12.031: 18 points at 278-348 K, 2.2-9.6 MPa (written); an open manuscript copy exists (UWA repository, cc-by-nc-nd, open_copy.py)"
+   ],
+   "iupac_sds_27_28": [
+    "Lin et al., J. Chem. Eng. Data 24 (1979) 146, doi 10.1021/je60081a004: 18 points at 421.1-501.2 K, to 24.3 MPa; tentative and 'at high temperatures ... probably the most accurate' (written: sds2728_methane_benzene_lin1979.json, p 520)",
+    "not transcribed: Legret, Richon and Renon (1981), 313.2 K, tentative; Schoch et al. (1940), Elbishlawi and Spencer (1951), Savvina (1962), Ipatieff and Monroe (1942), Sage et al. (1936), Stepanova et al. (1965), Frolich et al. (1931): older or classed doubtful or in disagreement"
+   ]
+  },
+  "methane+toluene": {
+   "result": "data found; no k_ij meets the 5 % gate (PR 5.7 %, SRK 5.5 %); nothing written, ChemSep's sets unchanged",
+   "thermoml_archive": [
+    "Hughes et al. (2015), 32 points at 188-313 K, 1.9-13.2 MPa (written)"
+   ],
+   "iupac_sds_27_28": [
+    "Lin et al. (1979), 26 points at 422.5-543.2 K, to 25.3 MPa; tentative (written: sds2728_methane_toluene_lin1979.json, pp 530-531)",
+    "not transcribed: Lin, Hwang and Kobayashi (1978), 188.7-277.6 K, tentative; Legret et al. (1981), 313.2 K; Savvina (1956, 1962), Chang and Kobayashi (1967), Elbishlawi and Spencer (1951): doubtful or inaccurate by the evaluator"
+   ]
+  },
+  "hydrogen+methane": {
+   "result": "no open data in the range asked (300-950 K); not needed there",
+   "thermoml_archive": [
+    "Hu et al., Fluid Phase Equilib. 366 (2014) 16, doi 10.1016/j.fluid.2014.01.002: 24 points at 100-121 K (vapour-liquid, cryogenic; not written)"
+   ],
+   "why_not_needed": "above 191 K both are supercritical and the binary has no two phases; in the gas at 300-950 K and 5-15 MPa, changing its k_ij from ChemSep's (-0.046 SRK, -0.004 PR) to 0 or 0.1 moves Z by 0.25 % or less and ln phi of methane by 0.006 or less (engine, 70 % H2)",
+   "missing_measurement": "if wanted: gas densities (p, rho, T) of hydrogen + methane at 300-950 K and 5-15 MPa; OpenAlex lead not read: an open PhD thesis, Politecnico di Torino, doi 10.13121/polito/porto/3006039 (2025), 'Experimental characterization of hydrogen-methane mixtures and carbon dioxide for underground gas storage'"
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "chepta_result": 1,
+  "capability": "solve_flowsheet",
+  "outcome": "invalid_input",
+  "error": {
+    "code": "OUT_OF_RANGE",
+    "message": "Feed EO: Triethylene glycol: its vapour-pressure curve, extrapolated to 775.00 K (critical temperature 769.5 K), has no finite value, so WILSON cannot describe it; use Peng-Robinson or SRK for a mixture with this gas.",
+    "where": []
+  },
+  "reproduction": {
+    "library": "0.6.4",
+    "input_hash": "cb715b42ca72a8db"
+  },
+  "run": {
+    "id": "run-mxex82y7-1",
+    "input_hash": "cb715b42ca72a8db",
+    "limits": {
+      "time_ms": 60000
+    },
+    "status": "failed",
+    "elapsed_ms": 83.81733200000002
+  }
+}

@@ -94,7 +94,10 @@
  *  - a binary azeotrope between the feed and the purity asked for (found by the method's own azeotrope search); a
  *    decanter is exempt, since it crosses the azeotrope by the liquid-liquid split;
  *  - with one free variable, a range that holds no solution: the message gives the largest and the smallest value the
- *    specification reaches and where (a fixed reflux below the minimum for a purity; too few stages);
+ *    specification reaches and where (a fixed reflux below the minimum for a purity; too few stages). Only where the
+ *    whole range is accounted for (provenOut; docs/decisions/2026-12-22-06-condenser-temperature-search.md): each end
+ *    solved, or a physical end (the reboiler has nothing left to do), or a reason why nothing beyond can meet it
+ *    (beyondEnd). Otherwise NO_CONVERGENCE, with the closest column, the range solved and the part that was not;
  *  - with the reflux free, a specification still short at REFLUX_PROBE, a reflux ratio of 100 (near total reflux): the
  *    stages are too few, or an azeotrope is in the way (named when the method finds one near the product).
  * Anything else that fails is NO_CONVERGENCE, with the closest point reached: it is not a statement that the
@@ -121,6 +124,14 @@ export const RATIO_RANGE = Object.freeze([1e-3, 1e3]);
 export const REFLUX_PROBE = 100;
 const LOGIT_MAX = Math.log(0.9999 / 0.0001);
 const MAX_OUTER = 30;
+/** The walk of the values asked for from the closest column's (walk below): the first, the largest and the smallest
+ *  step as a share of the way, and the most steps; with one free variable only where the closest column is `far` from the
+ *  value asked in the scaled form (a flow e^5 = 150 times off), nearer the scan has it (this project's choice). */
+/** The scan of one free variable (explore): the halvings toward the first column that cannot be solved; the reboiler's
+ *  duty taken as "next to nothing", as a share of the duty of the scan's smallest distillate; and how far from the value asked, in changes
+ *  across a stretch of failed columns, both its ends must be for the value not to be met inside (this project's choice). */
+const FRONTIER = 5, REBOILER_END = 1e-3, HOLE = 2, TRACE = 0.01;
+const WALK = Object.freeze({ first: 1 / 8, max: 1 / 4, min: 1 / 64, steps: 40, far: 5 });
 
 const sum = v => v.reduce((a, b) => a + b, 0);
 const fmt = v => +Number(v).toPrecision(4);
@@ -387,6 +398,13 @@ function searchSpecified(opts, solve, th) {
   ].filter(Boolean).slice(0, need - base.length);
   const fixedDraws = sum(draws.filter(d => !d.free).map(d => Number(d.rate) || 0)), Dmax = F - fixedDraws;
   const ln = Math.log;
+  // the largest rate a side draw found by the search can have: the feed less the side draws of given rate and the
+  // product flows given (a distillate or a bottoms flow), the bottoms or distillate left to a trace (CHEPTA-Lab R3,
+  // decision 2026-12-09-03: the MEG column's glycol side draw is 97 % of its feed; the search stopped at 98 % of the
+  // feed as Newton's limit and 80 % as its scan's, whatever the other products took)
+  const givenFlow = k => { const s = base.find(q => q.kind === k); return s ? Math.max(Number(s.value) || 0, 0) : 0; };
+  const drawMax = Math.max(Dmax - givenFlow("distillate_rate") - givenFlow("bottoms_rate"), 1e-9 * F);
+  const DRAW_HIGH = [0.9, 0.95, 0.98, 0.99, 0.995, 0.999];
   const vars = [
     ...candidates.map(name => (name === "distillate_rate"
       ? { name, unit: "mol/s", lo: -LOGIT_MAX, hi: LOGIT_MAX, to: p => Dmax / (1 + Math.exp(-p)), from: v => logit(v / Dmax), grid: [0.01, 0.03, 0.06, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.94, 0.97, 0.99].map(f => f * Dmax),
@@ -394,8 +412,10 @@ function searchSpecified(opts, solve, th) {
           limit: [logit(1e-6) - 1e-9, logit(0.999999) + 1e-9] } }
       : { name, unit: "", lo: ln(RATIO_RANGE[0]), hi: ln(RATIO_RANGE[1]), to: Math.exp, from: ln, grid: [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 4, 8, 15, 30, 60, 120, 250],
         edge: { low: [0.01, 0.005, 0.002, 1.01e-3], high: [500, 990] } })),
-    ...freeDraws.map(k => ({ name: "draw_rate", draw: k + 1, unit: "mol/s", lo: ln(1e-6), hi: ln(0.98), to: p => F * Math.exp(p), from: v => ln(v / F),
-      grid: [0.001, 0.003, 0.01, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8].map(f => f * F) })),
+    ...freeDraws.map(k => ({ name: "draw_rate", draw: k + 1, unit: "mol/s", lo: ln(1e-6), hi: ln(0.999 * drawMax / F), to: p => F * Math.exp(p), from: v => ln(v / F),
+      grid: [0.001, 0.003, 0.01, 0.03, 0.06, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8].map(f => f * F).filter(v => v < 0.999 * drawMax),
+      // beyond the grid, toward the largest rate (as for the distillate, EA-19): to 99.9 % of it
+      max: drawMax, edgeSecant: true, edge: { low: [1e-4, 1.01e-6].map(f => f * F), high: DRAW_HIGH.map(f => f * drawMax) } })),
   ];
   const m = vars.length;   // = design.length
   const varName = v => (v.name === "draw_rate" ? `the rate of side draw ${v.draw}` : v.name === "distillate_rate" ? "the distillate flow" : v.name === "reflux_ratio" ? "the reflux ratio" : "the boil-up ratio");
@@ -409,15 +429,26 @@ function searchSpecified(opts, solve, th) {
   // (proposal 0029, step 5: also a stage temperature, a ratio of two components, a ratio of two flows; and step 4: side
   // draws whose rates are found, each rate one more variable of its own stage, its specification that stage's row)
   const product = d => ["purity", "recovery", "component_flow", "stage_temperature", "component_ratio", "flow_ratio"].includes(d.kind);
+  const term = t => (t.flow === "side_draw" ? { flow: "side_draw", draw: t.draw - 1 } : { flow: t.flow });
+  /** A design specification at a value, as the engine's row among the MESH equations (engine.js, product_spec). */
+  const meshSpec = (d, value) => (d.kind === "stage_temperature" ? { kind: "product_spec", target: "temperature", stage: d.stage - 1, value }
+    : d.kind === "flow_ratio" ? { kind: "product_spec", target: "flow_ratio", numerator: term(d.num), denominator: term(d.den), value }
+      : { kind: "product_spec", target: d.kind === "purity" ? "fraction" : d.kind, product: d.product,
+        ...(d.product === "side_draw" ? { draw: d.draw - 1 } : {}), i: d.i, ...(d.k != null ? { k: d.k } : {}), value, basis: d.basis ?? "mole", ...(d.basis === "mass" ? { MW } : {}) });
+  /** A column solved with its specifications among the MESH equations, as the result (a, g: reached and scaled residual). */
+  const meshResult = (r, a, g, solver) => ({
+    ...r,
+    specifications: design.map((d, k) => specEntry(d, a[k], g[k], names)),
+    adjusted: vars.map(v => ({ variable: v.name, ...(v.draw ? { draw: v.draw } : {}), value: v.name === "draw_rate" ? sum(r.products.draws[v.draw - 1].flows) : freeValueOf(r, v.name, condenser), ...(v.unit ? { unit: v.unit } : {}) })),
+    residuals: { ...r.residuals, design_specifications: Math.max(...g.map(Math.abs)) },
+    tolerances: { ...r.tolerances, design_specifications: SPEC_TOLERANCE, units: { ...r.tolerances.units, design_specifications: "scaled (logit of a fraction, logarithm of a flow, K / 10)" } },
+    solver: { ...r.solver, specifications: { ...solver, tolerance: SPEC_TOLERANCE } },
+  });
   if (profile && !opts.__probe && !meshNote && design.every(product)) {
     const t0 = Date.now();
     // (a flowsheet's restart carries the last answer's free variables; any other start is a profile given)
     const from = Array.isArray(opts.startAdjusted) ? "from the last answer's profile" : "from the start profile given";
-    const term = t => (t.flow === "side_draw" ? { flow: "side_draw", draw: t.draw - 1 } : { flow: t.flow });
-    const meshSpecs = design.map(d => (d.kind === "stage_temperature" ? { kind: "product_spec", target: "temperature", stage: d.stage - 1, value: d.value }
-      : d.kind === "flow_ratio" ? { kind: "product_spec", target: "flow_ratio", numerator: term(d.num), denominator: term(d.den), value: d.value }
-        : { kind: "product_spec", target: d.kind === "purity" ? "fraction" : d.kind, product: d.product,
-          ...(d.product === "side_draw" ? { draw: d.draw - 1 } : {}), i: d.i, ...(d.k != null ? { k: d.k } : {}), value: d.value, basis: d.basis ?? "mole", ...(d.basis === "mass" ? { MW } : {}) }));
+    const meshSpecs = design.map(d => meshSpec(d, d.value));
     // the found draws' rates start from the profile's draws from their stages (else a tenth of the feed)
     const st = opts.start.stages;
     const meshDraws = draws.map(d => { const { free, ...rest } = d;
@@ -427,16 +458,8 @@ function searchSpecified(opts, solve, th) {
       const r = solve({ ...rest, specs: [...base, ...meshSpecs], ...(draws.length ? { draws: meshDraws } : {}) });
       const a = design.map(d => achievedIn(r, d, feed, MW)), g = design.map((d, k) => scaledOf(d, a[k]));
       if (g.every(v => Math.abs(v) <= SPEC_TOLERANCE)) {
-        const adjusted = vars.map(v => ({ variable: v.name, ...(v.draw ? { draw: v.draw } : {}), value: v.name === "draw_rate" ? sum(r.products.draws[v.draw - 1].flows) : freeValueOf(r, v.name, condenser), ...(v.unit ? { unit: v.unit } : {}) }));
-        return {
-          ...r,
-          specifications: design.map((d, k) => specEntry(d, a[k], g[k], names)),
-          adjusted,
-          residuals: { ...r.residuals, design_specifications: Math.max(...g.map(Math.abs)) },
-          tolerances: { ...r.tolerances, design_specifications: SPEC_TOLERANCE, units: { ...r.tolerances.units, design_specifications: "scaled (logit of a fraction, logarithm of a flow, K / 10)" } },
-          solver: { ...r.solver, specifications: { method: `among the MESH equations ${from}: ${design.map(d => d.label).join(" and ")} in place of the energy balance of the end${design.length > 1 ? "s" : ""} they free (The ChemSep Book, section 13.2.4; DWSIM's Naphtali-Sandholm solver; proposal 0028)`,
-            column_solves: 1, column_iterations: r.iterations, tried: [`the specifications among the MESH equations ${from}: converged (${r.iterations} iterations, ${Date.now() - t0} ms)`], tolerance: SPEC_TOLERANCE } },
-        };
+        return meshResult(r, a, g, { method: `among the MESH equations ${from}: ${design.map(d => d.label).join(" and ")} in place of the energy balance of the end${design.length > 1 ? "s" : ""} they free (The ChemSep Book, section 13.2.4; DWSIM's Naphtali-Sandholm solver; proposal 0028)`,
+          column_solves: 1, column_iterations: r.iterations, tried: [`the specifications among the MESH equations ${from}: converged (${r.iterations} iterations, ${Date.now() - t0} ms)`] });
       }
       meshNote = `the specifications among the MESH equations ${from}: converged, but met only to ${fmt(Math.max(...g.map(Math.abs)))} (${Date.now() - t0} ms)`;
     } catch (e) {
@@ -646,25 +669,107 @@ function searchSpecified(opts, solve, th) {
     // is met only below 1 % of the feed as distillate). Go on toward that limit, each column from the last one solved
     if (!brackets.length && pts.length >= 2 && v.edge && !early) {
       const k = pts.reduce((a, q, e) => (Math.abs(q.g[0]) < Math.abs(pts[a].g[0]) ? e : a), 0);
-      const side = k === 0 ? "low" : k === pts.length - 1 ? "high" : null;
-      let last = pts[k], complete = true;
-      for (const x of side ? v.edge[side] : []) {
+      if (k === 0) explore("low", true); else if (k === pts.length - 1) explore("high", true);
+    }
+    /** From the outermost column solved toward one end of the variable's range, each column from the last one solved. */
+    function explore(side, nearest = false) {
+      if (!v.edge[side]?.length || covered[side]) return;
+      pts.sort((a, b) => a.p[0] - b.p[0]);
+      const k = side === "low" ? 0 : pts.length - 1;
+      // (nothing to solve where the columns further out are known not to give the value asked; the end nearest to the
+      // value is solved all the same, so that the refusal gives what the column reaches there)
+      if (!nearest && beyondEnd(side, pts)) { covered[side] = { complete: false }; return; }
+      const Q0 = pts[k].r.duties?.reboiler_W;
+      let last = pts[k], prev = pts[side === "low" ? k + 1 : k - 1], complete = true;
+      const beyond = (p, q) => (side === "low" ? p < q.p[0] : p > q.p[0]);
+      // where the specification falls steeply near the end of the range, the next edge point may lie past the columns
+      // that can be solved (CHEPTA-Lab R3, decision 2026-12-09-03: the glycol in the bottoms falls with the side draw
+      // as the material balance says, about one mole for one, until the bottoms hold only the heavy glycols; past that
+      // the column cannot be solved). The value asked is first tried where the line through the last two columns (the
+      // value reached against the variable) meets it, if that lies before the next edge point
+      const secant = () => {
+        if (!v.edgeSecant || !prev || prev.a[0] === last.a[0]) return null;
+        const x = last.values[0] + (design[0].value - last.a[0]) * (last.values[0] - prev.values[0]) / (last.a[0] - prev.a[0]);
+        return Number.isFinite(x) && x > 0 ? v.from(x) : null;
+      };
+      const take = t => {
+        if (!pts.includes(t)) pts.push(t);
+        const crossed = t.g[0] * last.g[0] <= 0 || met(t);
+        if (crossed) brackets.push(side === "low" ? [t, last] : [last, t]);
+        prev = last; last = t;
+        return { crossed };
+      };
+      // from the last column solved, else from the bubble-point start: a column with a trace of distillate is
+      // often easier from nothing than from a neighbour (EA-19)
+      const step = p => { const t = reach(p, last) ?? keep(point([p], true)); return t ? take(t) : null; };
+      let hit = false;
+      for (const x of v.edge[side]) {
         const p = v.from(x);
         // the edge may go beyond the range Newton's method takes (a distillate of 1e-4 to 0.9999 of the feed), to
         // the variable's own `limit` where it has one
-        if (p < (v.edge.limit?.[0] ?? v.lo) || p > (v.edge.limit?.[1] ?? v.hi) || (side === "low" ? p >= last.p[0] : p <= last.p[0])) continue;
-        // from the last column solved, else from the bubble-point start: a column with a trace of distillate is
-        // often easier from nothing than from a neighbour (EA-19)
-        const t = reach(p, last) ?? keep(point([p], true));
-        if (!t) { complete = false; break; }
-        if (!pts.includes(t)) pts.push(t);
-        const crossed = t.g[0] * last.g[0] <= 0;
-        if (crossed) brackets.push(side === "low" ? [t, last] : [last, t]);
-        last = t;
-        if (crossed) break;
+        if (p < (v.edge.limit?.[0] ?? v.lo) || p > (v.edge.limit?.[1] ?? v.hi) || !beyond(p, last)) continue;
+        for (let e = 0; e < 4 && !hit; e++) {
+          const ps = secant();
+          if (ps == null || !beyond(ps, last) || !beyond(p, { p: [ps] })) break;
+          const s = step(ps);
+          if (!s) break;
+          hit = s.crossed;
+        }
+        if (hit) break;
+        const s = step(p);
+        if (s) { hit = s.crossed; if (hit || (!nearest && beyondEnd(side, pts))) { complete = false; break; } continue; }
+        // The next edge point cannot be solved: the columns end somewhere between it and the last one solved, and the
+        // value asked may be met there (docs/decisions/2026-12-22-06-condenser-temperature-search.md: with a partial
+        // condenser and gas in the feed the top's temperature falls by 60 K while the distillate falls from 1.3 times
+        // the gases' flow to that flow; the scan went from 2.4 times to 0.7 times it and stopped). First the points
+        // halfway that were solved on the way to it, then halving between the last column solved and the first that fails
+        complete = false;
+        const between = [...seen.values()].filter(q => q && beyond(q.p[0], last) && beyond(p, q)).sort((a, b) => (side === "low" ? b.p[0] - a.p[0] : a.p[0] - b.p[0]));
+        for (const q of between) { hit = take(q).crossed; if (hit) break; }
+        if (!hit && beyondEnd(side, pts)) break;
+        let wall = p;
+        for (const [key, q] of seen) { const pk = Number(key); if (!q && beyond(pk, last) && beyond(wall, { p: [pk] })) wall = pk; }
+        for (let e = 0; e < FRONTIER && !hit; e++) {
+          const pm = (last.p[0] + wall) / 2;
+          warm = last.r;
+          const t = keep(point([pm]));
+          if (t) hit = take(t).crossed; else wall = pm;
+        }
+        break;
       }
-      edgeScan = side ? { side, complete } : null;
+      // (a search that ended at a change of sign has its answer inside, and says nothing of the range beyond)
+      covered[side] = { complete: complete && !hit };
+      if (side === "low" && !complete && !hit && !beyondEnd(side, pts)) reboilerEnd(last, take, Q0);
       pts.sort((a, b) => a.p[0] - b.p[0]);
+    }
+    /**
+     * The physical low end of the distillate flow at a given reflux ratio: the column whose reboiler has next to nothing
+     * left to do. A smaller distillate would need a reboiler that cools. Near it the column's trial points often fail
+     * (the gases begin to leave with the bottoms along a sharp front), but the end itself, solved with the reboiler's
+     * duty given, is an easy column: with it the range is known to its physical end.
+     */
+    function reboilerEnd(last, take, Q0) {
+      if (v.name !== "distillate_rate" || !hasR || !base.some(q => q.kind === "reflux_ratio")) return;
+      const Q = last.r.duties?.reboiler_W;
+      if (!Number.isFinite(Q)) return;
+      if (Q <= REBOILER_END * Math.max(Q0, 0)) { covered.low = { complete: true, reboiler: true }; return; }
+      // from the bubble-point start, else from the last column solved
+      let r = null;
+      for (const start of [null, last.r]) {
+        if (r) break;
+        solves += 1;
+        try { r = solve({ ...opts, specs: [...base, { kind: "reboiler_duty", value: REBOILER_END * Q0 }], start, startAdjusted: undefined, sensitivity: true, quick: !!start }); } catch (e) {
+          if (e?.code === "OUT_OF_TIME") throw withBest(e);
+          if (!e?.code || ["NOT_AVAILABLE", "MISSING_DATA"].includes(e.code)) throw e;
+        }
+      }
+      if (!r) return;
+      const D = freeValueOf(r, v.name, condenser);
+      if (!(D > 0 && D < last.values[0])) return;
+      const a = design.map(d => achieved(r, d)), g = design.map((d, k) => scaled(d, a[k]));
+      const q = { p: [v.from(D)], values: [D], r, a, g, norm: Math.hypot(...g) };
+      covered.low = { complete: true, reboiler: true };
+      take(keep(q));
     }
     if (!brackets.length && pts.length >= 3 && !early) {
       // no sign change on the grid: the specification may still pass its value between two grid points, at an
@@ -681,6 +786,22 @@ function searchSpecified(opts, solve, th) {
         pts.sort((a, b) => a.p[0] - b.p[0]);
         for (let e = 0; e + 1 < pts.length; e++) if (pts[e].g[0] * pts[e + 1].g[0] <= 0) brackets.push([pts[e], pts[e + 1]]);
         k = pts.reduce((a, q, e) => (Math.abs(q.g[0]) < Math.abs(pts[a].g[0]) ? e : a), 0);
+      }
+    }
+    if (!brackets.length && pts.length >= 2 && !early && !exceededByFeed(design[0])) {
+      // still no change of sign: before the specification is called impossible, the rest of the variable's range
+      for (const side of ["low", "high"]) if (!brackets.length && v.edge) explore(side);
+      for (const q of seen.values()) if (q && !pts.includes(q)) pts.push(q);
+      pts.sort((a, b) => a.p[0] - b.p[0]);
+      if (!brackets.length) for (let e = 0; e + 1 < pts.length; e++) if (pts[e].g[0] * pts[e + 1].g[0] <= 0) brackets.push([pts[e], pts[e + 1]]);
+      // a stretch between two solved columns where one failed, unless both are far from the value asked against the
+      // change between them (HOLE)
+      const failed = [...seen].filter(([, q]) => !q).map(([key]) => Number(key));
+      for (let e = 0; e + 1 < pts.length; e++) {
+        const [a, b] = [pts[e], pts[e + 1]];
+        // (an end's temperature rises with the distillate flow, beyondEnd: between two columns it lies between theirs)
+        if (endTemperature(design[0]) && v.name === "distillate_rate" && a.a[0] < b.a[0]) continue;
+        if (failed.some(p => p > a.p[0] && p < b.p[0])) (Math.min(Math.abs(a.g[0]), Math.abs(b.g[0])) < HOLE * Math.abs(a.g[0] - b.g[0]) ? holes : farHoles).push([a, b]);
       }
     }
     brackets.sort((a, b) => Math.abs((a[0].p[0] + a[1].p[0]) / 2 - near) - Math.abs((b[0].p[0] + b[1].p[0]) / 2 - near));
@@ -714,7 +835,8 @@ function searchSpecified(opts, solve, th) {
     return { q: null, pts, unsolved };
   }
 
-  let done = null, run = null, start = null, edgeScan = null;
+  let done = null, run = null, start = null, walked = null;
+  const covered = { low: null, high: null }, holes = [], farHoles = [];   // what the scan of one free variable covered (explore in scan)
   // a restart (src/flowsheet/flowsheet.js: the block's last answer in a recycle loop or a design specification's
   // evaluation): the outer loop first starts from the variables found then, with that column as the start
   const prevVals = Array.isArray(opts.startAdjusted) ? vars.map(v => opts.startAdjusted.find(a => a.variable === v.name && (a.draw ?? null) === (v.draw ?? null))?.value) : null;
@@ -736,12 +858,38 @@ function searchSpecified(opts, solve, th) {
     run = newton(start);
     tried.push(`Newton's method on the specifications from ${vars.map((v, k) => varText(v, values[k])).join(", ")} (${run.iterations} iterations${run.converged ? "" : `: ${run.why}`})`);
     if (run.converged) { done = run.q; break; }
+    // (one free variable, the condenser's temperature asked and Newton's steps cut short: near the flow of the gases in
+    // the feed the temperature is a steep function of the distillate flow, but an easy specification among the MESH
+    // equations, so the walk goes before the scan)
+    if (!walked) { const r = walk(run.blocked && design[0].kind === "stage_temperature" && design[0].stage === 1); if (r) return r; }
     if (run.atLimit?.some(Boolean) || !vars.some(v => v.name.endsWith("_ratio"))) break;
   }
   if (!start && !best) {
     // no column at all at the start: the first refusal is the reason (a bad stage number, a phase split, no convergence)
     if (firstError?.code && firstError.code !== "NO_CONVERGENCE") throw firstError;
     throw fail("NO_CONVERGENCE", `Column: no column could be solved to start the search for the specifications (${design.map(d => `${d.label} = ${d.value}`).join("; ")}). Tried: ${tried.join("; ")}. The stage solver said: ${firstError?.message ?? "nothing"}`, { tried });
+  }
+  // one side draw's rate, Newton's method stopped: a secant step on the rate itself, through the two closest columns
+  // (the value reached against the rate), at most four columns, before the scan (CHEPTA-Lab R3, decision 2026-12-09-03:
+  // Newton's steps toward the MEG column's draw were cut short twice by columns past the rate where the bottoms hold
+  // only the heavy glycols, and the scan then solved columns down to 0.1 % of the feed, 35 s of the 65 s; the glycol in
+  // the bottoms falls with the draw nearly one mole for one, as the material balance says)
+  if (!done && m === 1 && vars[0].edgeSecant) {
+    const t0 = Date.now();
+    let [a, b] = [...seen.values()].filter(Boolean).sort((u, w) => u.norm - w.norm), k = 0;
+    for (; a && b && k < 4 && !done; k++) {
+      if (a.a[0] === b.a[0]) break;
+      const x = a.values[0] + (design[0].value - a.a[0]) * (a.values[0] - b.values[0]) / (a.a[0] - b.a[0]);
+      if (!(x > 0)) break;
+      const p = clamp([vars[0].from(x)]);
+      if (p[0] === a.p[0] || p[0] === b.p[0]) break;
+      warm = a.r;
+      const t = keep(point(p));
+      if (!t) { k += 1; break; }
+      if (met(t)) done = t;
+      [a, b] = [t, a];
+    }
+    if (k) tried.push(`a secant step on ${varName(vars[0])} through the two closest columns (${k} column${k > 1 ? "s" : ""}, ${Date.now() - t0} ms${done ? ": met" : ""})`);
   }
   let scanned = null;
   if (!done && m === 1) {
@@ -751,8 +899,11 @@ function searchSpecified(opts, solve, th) {
     const near = best.p[0], first = scan(near, true);
     if (first.q) { scanned = first; tried.push(`a scan of ${varName(vars[0])} outward from ${varText(vars[0], vars[0].to(near))} to the first change of sign (${first.pts.length} columns), then a bracketing secant search`); }
     else scanned = scan(near);
-    if (scanned !== first) tried.push(`a scan of ${varName(vars[0])} from ${fmt(Math.min(vars[0].grid[0], scanned.pts[0]?.values[0] ?? Infinity))} to ${fmt(Math.max(vars[0].grid.at(-1), scanned.pts.at(-1)?.values[0] ?? -Infinity))} (${scanned.pts.length} columns solved)${scanned.q ? ", then a bracketing secant search" : scanned.unsolved?.length ? `: the specification is crossed between ${scanned.unsolved.map(([a, b]) => `${fmt(a.values[0])} and ${fmt(b.values[0])}`).join(", ")}, but the columns between could not be solved` : ": no value meets the specification"}`);
+    if (scanned !== first) tried.push(`a scan of ${varName(vars[0])} from ${fmt((scanned.pts[0] ?? best).values[0])} to ${fmt((scanned.pts.at(-1) ?? best).values[0])} (${scanned.pts.length} columns solved)${scanned.q ? ", then a bracketing secant search" : scanned.unsolved?.length ? `: the specification is crossed between ${scanned.unsolved.map(([a, b]) => `${fmt(a.values[0])} and ${fmt(b.values[0])}`).join(", ")}, but the columns between could not be solved` : ": no value meets the specification"}`);
     if (scanned.q) done = scanned.q;
+    // not met, and not shown to be impossible: the walk from the closest column, wherever it lies (a change of sign whose
+    // columns could not be solved is reported as such, except for a temperature, which the walk may still reach)
+    else if (!provenOut() && (design[0].kind === "stage_temperature" || !scanned.unsolved?.length)) { const r = walk(true); if (r) return r; }
   }
   if (!done) throw refusal();
 
@@ -772,6 +923,49 @@ function searchSpecified(opts, solve, th) {
     solver: { ...r.solver, specifications: { method: "outer loop around the stage solver: Newton's method on the design specifications, its Jacobian from the converged column's own (implicit function theorem)" + (scanned?.q ? ", then a scan and a bracketing secant search" : ""),
       column_solves: solves, column_iterations: innerIterations, tried, tolerance: SPEC_TOLERANCE } },
   };
+
+  // ---- the values asked for, walked from the closest column's (docs/decisions/2026-12-22-03-rigorous-column-more-gas.md)
+  /**
+   * Where the outer loop has stalled: the closest column solved meets its own values of the specifications exactly, so
+   * these values are brought from there to the ones asked in steps (WALK; along a straight line in the specifications'
+   * scaled form), each a Newton solve with the specifications among the MESH equations from the last column. The reflux
+   * ratio and the product flows are results of each step, not guesses: near a sharp change (the reflux at which a
+   * dissolved gas begins to leave with the bottoms: its flow there changes 1e8-fold while the reboiler's duty falls by
+   * 9 %) columns at guessed ratios fail, and their slopes point the outer loop away. Only the last step, at the values
+   * asked and with every check of an answer, is returned; null where it is not reached.
+   */
+  function walk(near = false) {
+    if (opts.__probe || !best || walked === best || draws.some(d => d.free) || !design.every(product) || !best.a.every(v => v > 0) || (m === 1 && !near && best.norm < WALK.far)) return null;
+    walked = best;
+    const t0 = Date.now(), from = best.a, { startEarly: _e, quick: _q, startAdjusted: _a, ...rest } = opts;
+    const between = (d, a, t) => {
+      if (d.kind === "stage_temperature") return a + t * (d.value - a);
+      if (d.kind === "purity" || d.kind === "recovery") return 1 / (1 + Math.exp(-(logit(a) + t * (logit(d.value) - logit(a)))));
+      return a * Math.exp(t * Math.log(d.value / a));
+    };
+    let t = 0, dt = WALK.first, prev = best.r, steps = 0, iterations = 0, why = "";
+    while (dt >= WALK.min && steps < WALK.steps) {
+      const tn = Math.min(1, t + dt);
+      steps += 1;
+      try {
+        const r = solve({ ...rest, specs: [...base, ...design.map((d, k) => meshSpec(d, tn === 1 ? d.value : between(d, from[k], tn)))], start: prev, ...(tn < 1 ? { homotopy: "step" } : {}) });
+        iterations += r.iterations ?? 0;
+        prev = r; t = tn; dt = Math.min(WALK.max, 2 * dt);
+        if (tn < 1) continue;
+        const a = design.map(d => achievedIn(r, d, feed, MW)), g = design.map((d, k) => scaledOf(d, a[k]));
+        if (!g.every(v => Math.abs(v) <= SPEC_TOLERANCE)) { why = `, met only to ${fmt(Math.max(...g.map(Math.abs)))}`; break; }
+        const note = `the values asked for, walked from the closest column's (${design.map((d, k) => `${d.label} ${fmt6(from[k])}`).join(", ")}) in ${steps} steps with the specifications among the MESH equations (${iterations} iterations, ${Date.now() - t0} ms)`;
+        return meshResult(r, a, g, { method: `outer loop around the stage solver, then ${note}`, column_solves: solves + steps, column_iterations: innerIterations + iterations, tried: [...tried, note] });
+      } catch (e) {
+        if (e?.code === "OUT_OF_TIME") throw withBest(e);
+        if (!["NO_CONVERGENCE", "PHASE_SPLIT", "OUT_OF_RANGE"].includes(e?.code)) throw e;
+        if (tn === 1 && e.code !== "NO_CONVERGENCE") { why = `: ${e.message.slice(0, 200)}`; break; }   // the answer itself is refused
+        dt /= 2;
+      }
+    }
+    tried.push(`the values asked for, walked from the closest column's with the specifications among the MESH equations: stopped at ${fmt(t * 100)} % of the way after ${steps} steps (${Date.now() - t0} ms)${why}`);
+    return null;
+  }
 
   // ---- the refusal: what was reached, and why no more
   function refusal() {
@@ -794,27 +988,45 @@ function searchSpecified(opts, solve, th) {
             { ...details, range: { variable: v.name, lowest: { value: lo.a[0], at: lo.values[0] }, highest: { value: hi.a[0], at: hi.values[0] } }, crossed: (scanned.unsolved ?? []).map(([a, b]) => ({ from: a.values[0], to: b.values[0], reached: [a.a[0], b.a[0]] })) });
         }
         const short = d.value > hi.a[0] ? hi : lo;
+        if (!provenOut() && !(d.value < lo.a[0] && d.kind !== "stage_temperature" && !ends(lo === pts[0] ? "low" : "high") && (lo === pts[0] || lo === pts.at(-1)))) return notReached(v, d, pts, lo, hi, fixedText, details);
         let why, cure;
+        const over = exceeded(d, hi.a[0]);
         const what = d.kind === "purity" ? "purer" : d.kind === "stage_temperature" ? "hotter" : "higher";
         if (d.value < lo.a[0] && d.kind !== "stage_temperature") {
           // every column solved gives more than asked (EA-19, 2026-11-20: the advice was "the reflux is too low" for a
           // purity that every column exceeded). The specification is exceeded, not out of reach: the column separates
           // more than asked even at the end of the range, which in a plant usually means a feed nearly free of what
           // the specification limits
-          const end = edgeScan && edgeScan.side === (lo === pts[0] ? "low" : lo === pts.at(-1) ? "high" : null);
-          const edgeText = end ? (edgeScan.complete ? `, the end of the range the search takes` : ` (the columns beyond it could not be solved)`) : "";
+          const side = lo === pts[0] ? "low" : lo === pts.at(-1) ? "high" : null, end = side && covered[side];
+          if (end && !ends(side)) {
+            // the search stopped at columns it could not solve before the end of the variable's range: the value asked
+            // may lie beyond them, so this is not shown to be exceeded (CHEPTA-Lab R3, decision 2026-12-09-03: "the
+            // columns beyond it could not be solved: the specification is exceeded, not out of reach" contradicted
+            // itself; the answer was a larger side draw)
+            const endText = v.max ? `the largest rate the side draw can take, ${fmt(v.max)} ${v.unit} (the feed less the other products given)` : "the end of its range";
+            return fail("NO_CONVERGENCE", `Column: ${d.label} = ${fmt6(d.value)}${fixedText} was not reached in the range searched: over ${varName(v)} from ${fmt(pts[0].values[0])} to ${fmt(pts.at(-1).values[0])}${v.unit ? ` ${v.unit}` : ""} (${pts.length} columns solved) it stays between ${fmtReach(lo.a[0])} (at ${fmt(lo.values[0])}) and ${fmtReach(hi.a[0])} (at ${fmt(hi.values[0])}). Every column solved is ${what} than asked, the least at ${varText(v, lo.values[0])}, and the columns beyond it, toward ${endText}, could not be solved: the value asked lies outside the searched range, so this is not a statement that the specification is exceeded at every feasible ${v.name === "draw_rate" ? "rate" : "value"}. Tried: ${tried.join("; ")}. The stage solver said: ${lastError?.message?.slice(0, 400) ?? "nothing"} What may help: give ${varName(v).replace(/^the /, "")} a little beyond ${fmt(lo.values[0])}${v.unit ? ` ${v.unit}` : ""} as a specification first and use that column's result as a start, more iterations (max_iterations), or a specification nearer the range above.`,
+              { ...details, range: { variable: v.name, lowest: { value: lo.a[0], at: lo.values[0] }, highest: { value: hi.a[0], at: hi.values[0] } }, searched_to: lo.values[0], ...(v.max ? { largest_rate: v.max } : {}) });
+          }
+          const edgeText = end?.complete && side === "high" ? (v.max ? `, 99.9 % of the largest rate the side draw can take (${fmt(v.max)} ${v.unit}, the feed less the other products given)` : `, the end of the range the search takes`) : end?.complete ? ", the end of the range the search takes" : "";
           // a product cannot be made less pure than the feed by a column that sends the other components to the
           // other product: say so when the feed itself is already purer than asked
           let feedText = "";
-          if (d.kind === "purity" && (d.product === "bottoms" || d.product === "distillate")) {
-            const z = d.basis === "mass" ? feed[d.i] * MW[d.i] / sum(feed.map((f, k) => f * MW[k])) : feed[d.i] / F;
-            if (z >= d.value) feedText = ` The column's feed itself is ${fmtReach(z)} ${names[d.i]} (${d.basis ?? "mole"} fraction), already purer than asked: a column that sends the other components ${d.product === "bottoms" ? "up" : "down"} cannot make its ${d.product} less pure than that.`;
-          }
-          why = `Every column solved is ${what} than asked; the least at ${varText(v, lo.values[0])}${edgeText}: the specification is exceeded, not out of reach.${feedText}`;
+          const z = exceededByFeed(d);
+          if (z != null) feedText = ` The column's feed itself is ${fmtReach(z)} ${names[d.i]} (${d.basis ?? "mole"} fraction), already purer than asked: a column that sends the other components ${d.product === "bottoms" ? "up" : "down"} cannot make its ${d.product} less pure than that.`;
+          why = `Every column solved is ${what} than asked; the least at ${varText(v, lo.values[0])}${edgeText}: the specification is exceeded${end && v.max ? " at every feasible rate" : ""}, not out of reach.${feedText}`;
           cure = feedText ? `a purity above the feed's (within the range above), or a flow specification (distillate or bottoms flow) in place of this one; in a flowsheet, a feed this pure is the state of the loop, so check what feeds the column`
             : base.length
             ? `${d.kind === "purity" ? "a purer specification (above the range), " : "a specification within the range above, "}${base.map(q => q.kind).includes("reflux_ratio") ? "a smaller reflux_ratio, " : ""}fewer stages, or a flow specification (distillate or bottoms flow) in place of this one; in a flowsheet, check the column's feed: one nearly free of the other components makes any purity near 1 met by a trace of distillate`
             : "a specification within the range above, or other values of the specifications given with it";
+        } else if (over) {
+          why = over;
+          cure = `another specification in place of this one (the condenser's temperature, a product flow or a ratio), and the flow of ${names[d.i]} read from the result${base.length ? `; or ${base.map(q => q.kind).join(" and ")} left free, with a second design specification in its place` : ""}; or fewer stages`;
+        } else if (d.kind === "stage_temperature" && d.value > hi.a[0]) {
+          why = `Every column solved is colder there than asked; the hottest at ${varText(v, hi.values[0])}.`;
+          cure = "a higher pressure, or a temperature within the range above";
+        } else if (d.kind === "stage_temperature" && covered.low?.reboiler) {
+          why = `With reflux_ratio fixed at ${fmt(base.find(q => q.kind === "reflux_ratio").value)}, no distillate flow makes it colder there.`;
+          cure = "a larger reflux_ratio, or a temperature within the range above";
         } else if (v.name === "distillate_rate" && base.some(s => s.kind === "reflux_ratio" || s.kind === "condenser_duty" || s.kind === "boilup_ratio" || s.kind === "reboiler_duty")) {
           const s = base[0];
           why = `With ${s.kind} fixed at ${fmt(s.value)}, no distillate flow gives it: the ${s.kind.replace("_", " ")} is too low for this specification on ${prob.N} stages (below the minimum reflux for it), or the stages are too few.`;
@@ -829,7 +1041,11 @@ function searchSpecified(opts, solve, th) {
           cure = "a specification within the range above, or other values of the specifications given with it";
         }
         const az = azNote(d.product);
-        return fail("OUT_OF_RANGE", `Column: ${d.label} cannot be ${fmt6(d.value)} in this column${fixedText}: over the whole range of ${varName(v)} (${fmt(pts[0].values[0])} to ${fmt(pts.at(-1).values[0])}${v.unit ? ` ${v.unit}` : ""}, ${pts.length} columns solved) it stays between ${fmtReach(lo.a[0])} (at ${fmt(lo.values[0])}) and ${fmtReach(hi.a[0])} (at ${fmt(hi.values[0])}). ${why}${az} What would make it feasible: ${cure}.`,
+        const away = ["low", "high"].filter(k => !covered[k]?.complete).map(k => [k, beyondEnd(k, pts)]).filter(([, w]) => w);
+        if (away.length) why += ` (Columns ${away.map(([k, w]) => `${k === "low" ? "below" : "above"} ${fmt((k === "low" ? pts[0] : pts.at(-1)).values[0])}${v.unit ? ` ${v.unit}` : ""} were not needed: ${w}`).join("; ")}.)`;
+        if (farHoles.length) why += ` (Some columns between ${farHoles.map(([p, q]) => `${fmt(p.values[0])} and ${fmt(q.values[0])}`).join(", and between ")}${v.unit ? ` ${v.unit}` : ""} could not be solved; the values on both sides, ${farHoles.map(([p, q]) => `${fmtReach(p.a[0])} and ${fmtReach(q.a[0])}`).join("; ")}, are far from the one asked.)`;
+        if (covered.low?.reboiler) why = `At ${varText(v, pts[0].values[0])} the reboiler has next to nothing left to do (${fmt(Math.max(pts[0].r.duties.reboiler_W, 0) / 1000)} kW), and a smaller distillate would need a reboiler that cools: that is the physical end of the range. ${why}`;
+        return fail("OUT_OF_RANGE", `Column: ${d.label} cannot be ${fmt6(d.value)} in this column${fixedText}: over ${away.length ? "the range" : "the whole range"} of ${varName(v)} (${fmt(pts[0].values[0])} to ${fmt(pts.at(-1).values[0])}${v.unit ? ` ${v.unit}` : ""}, ${pts.length} columns solved) it stays between ${fmtReach(lo.a[0])} (at ${fmt(lo.values[0])}) and ${fmtReach(hi.a[0])} (at ${fmt(hi.values[0])}). ${why}${az} What would make it feasible: ${cure}.`,
           { ...details, range: { variable: v.name, lowest: { value: lo.a[0], at: lo.values[0] }, highest: { value: hi.a[0], at: hi.values[0] } } });
       }
     }
@@ -863,6 +1079,11 @@ function searchSpecified(opts, solve, th) {
         if (!within && approaching) shortOf.push(`${d.label}: asked ${fmt6(d.value)}, but at a reflux ratio of ${REFLUX_PROBE}${withRest} it reaches ${fmt6(hi.a)}${lo.a != null ? ` (${fmt6(lo.a)} at a reflux ratio of ${REFLUX_PROBE / 10})` : ""}`);
         if (!within) feasible = false;
       }
+      // (an impurity's flow asked for, and every column leaves less of it: more stages would be the wrong advice)
+      const over = design.map((d, k) => exceeded(d, best.a[k])).filter(Boolean);
+      if (over.length) {
+        return fail("NO_CONVERGENCE", `Column: the design specifications were not met. Closest: ${list(best)}, at ${at(best)}. ${over.join(" ")} Give another specification in its place (a reflux ratio, a duty or a product flow) and read that flow from the result, or take fewer stages. Tried: ${tried.join("; ")}. This does not show that the specifications cannot be met.`, details);
+      }
       if (shortOf.length) {
         const az = [...new Set(design.map(d => d.product).filter(Boolean))].map(azNote).join("");
         return fail("OUT_OF_RANGE", `Column: these specifications cannot be met together on ${prob.N} stages${fixedText}. ${shortOf.join("; ")}. More reflux hardly changes that (a reflux ratio of ${REFLUX_PROBE} is close to total reflux): the stages are too few for both, or an azeotrope or a pinch is in the way.${az} What would make it feasible: more stages, another feed stage, or less strict specifications (the values reached above are the limit for this column).`,
@@ -873,6 +1094,86 @@ function searchSpecified(opts, solve, th) {
     const limit = run?.atLimit?.some(Boolean) ? ` ${run.why[0].toUpperCase()}${run.why.slice(1)}: the specifications ask for a column outside the ratios and flows the solver takes (ratios ${RATIO_RANGE[0]} to ${RATIO_RANGE[1]}).` : "";
     return fail("NO_CONVERGENCE", `Column: the design specifications were not met. Closest: ${list(best)}, at ${at(best)}.${limit} Tried: ${tried.join("; ")}.${lastError ? ` The stage solver's last refusal at a trial point: ${lastError.message.slice(0, 400)}` : ""} This does not show that the specifications cannot be met: try other specifications of the same column (a purity with a product flow, or with a reflux ratio), more stages or another feed stage.`,
       details);
+  }
+
+  /** One free variable, the value asked outside every column solved, but the range not covered: not reached. */
+  function notReached(v, d, pts, lo, hi, fixedText, details) {
+    const u = v.unit ? ` ${v.unit}` : "", [first, last] = [pts[0].values[0], pts.at(-1).values[0]];
+    const open = [ends("low") ? null : `below ${fmt(first)}${u}`, ...holes.map(([a, b]) => `between ${fmt(a.values[0])} and ${fmt(b.values[0])}${u}`), ends("high") ? null : `above ${fmt(last)}${u}`].filter(Boolean);
+    const near = d.value > hi.a[0] ? hi : lo;
+    const ratio = base.find(q => q.kind === "reflux_ratio");
+    const toward = near === pts[0] && !ends("low") ? ` (a little below ${fmt(first)}${u})` : near === pts.at(-1) && !ends("high") ? ` (a little above ${fmt(last)}${u})` : "";
+    return fail("NO_CONVERGENCE", `Column: ${d.label} = ${fmt6(d.value)}${fixedText} was not reached: the closest column solved has ${fmt6(near.a[0])}, at ${varText(v, near.values[0])}. Over ${varName(v)} from ${fmt(first)} to ${fmt(last)}${u} (${pts.length} columns solved) it stays between ${fmtReach(lo.a[0])} (at ${fmt(lo.values[0])}) and ${fmtReach(hi.a[0])} (at ${fmt(hi.values[0])}), and the columns ${open.join(" and ")} could not be solved, so this does not show that the specification cannot be met. Tried: ${tried.join("; ")}. The stage solver said: ${lastError?.message?.slice(0, 400) ?? "nothing"} What may help: ${ratio ? "a larger reflux_ratio, " : ""}a value nearer ${fmt6(near.a[0])}, or ${varName(v)} given in place of this specification${toward}.`,
+      { ...details, range: { variable: v.name, lowest: { value: lo.a[0], at: lo.values[0] }, highest: { value: hi.a[0], at: hi.values[0] } }, searched: { from: first, to: last }, not_solved: open });
+  }
+  /** One free variable: whether the scan shows that no value of it meets the specification: the value asked lies outside
+   *  all the columns solved, and these cover the variable's range (each end solved, a physical end reached, or beyondEnd;
+   *  no stretch of failed columns where it could be met), or the feed itself shows it. */
+  function provenOut() {
+    const a = scanned.pts.map(q => q.a[0]), d = design[0];
+    if (scanned.pts.length < 3 || (d.value >= Math.min(...a) && d.value <= Math.max(...a))) return false;
+    if (d.value < Math.min(...a) && exceededByFeed(d) && ["low", "high"].every(k => !covered[k] || ends(k))) return true;
+    return ends("low") && ends("high") && !holes.length;
+  }
+  /** One end of the free variable's range is accounted for: solved, a physical end, or shown not to hold the value asked. */
+  function ends(side) { return !!covered[side]?.complete || !!beyondEnd(side, scanned.pts); }
+  /**
+   * Why no column beyond the outermost one solved (pts, by the free variable) can meet the specification, or null where
+   * that is not known. Three reasons, in this order:
+   *  - the top's or the bottoms' temperature against the distillate flow: with less distillate each product is lighter
+   *    and so colder, with more it is hotter (a stage between them may pass a minimum). A temperature above every column
+   *    solved is not met at a still smaller distillate (nor one below them at a larger one), where the last columns
+   *    solved toward that end show the same;
+   *  - the balance: a distillate below D takes at most D of any component, so the bottoms' flows are the feed's less at
+   *    most D, whatever the separation (and the distillate's likewise, where the bottoms are small);
+   *  - a limit reached: where the small product is below TRACE of every component's feed (or a ratio is at an end of the
+   *    grid: no reflux, or total reflux), the column's state is a straight line in that flow (in the ratio, in 1 / ratio)
+   *    down to nothing, so what is left to change is at most the change over the last factor of 2 or more.
+   */
+  function beyondEnd(side, unsorted) {
+    const v = vars[0], d = design[0], pts = unsorted.slice().sort((a, b) => a.p[0] - b.p[0]), low = side === "low", n = pts.length;
+    if (n < 3) return null;
+    const out = low ? pts : pts.slice().reverse(), x = out[0].values[0], all = pts.map(q => q.a[0]);
+    const above = d.value > Math.max(...all), below = d.value < Math.min(...all);
+    if (!above && !below) return null;
+    if (v.name === "draw_rate" && !low) return null;
+    if (endTemperature(d) && v.name === "distillate_rate") {
+      const [a, b, c] = out.map(q => q.a[0]);
+      if (low ? above && a < b && b < c : below && a > b && b > c) return low ? "a smaller distillate only makes the stage colder" : "a larger distillate only makes the stage hotter";
+    }
+    const small = low ? x : Dmax - x;   // the largest flow the small product has beyond
+    if (v.name === "distillate_rate" && !draws.length && d.product === (low ? "bottoms" : "distillate") && !vlc) {
+      const f = feed[d.i], most = f, least = Math.max(f - small, 0);
+      let range = null;
+      if (d.kind === "recovery") range = [least / f, 1];
+      else if (d.kind === "component_flow") range = [least, most].map(w => (d.basis === "mass" ? w * MW[d.i] / 1000 : w));
+      else if (d.kind === "purity") {
+        const w = d.basis === "mass" ? MW : feed.map(() => 1), rest = sum(feed.map((q, k) => (k === d.i ? 0 : q * w[k]))), most1 = small * Math.max(...w);
+        range = [least * w[d.i] / (least * w[d.i] + rest), f * w[d.i] / (f * w[d.i] + Math.max(rest - most1, 0))];
+      }
+      if (range && (d.value < range[0] || d.value > range[1])) return `the material balance keeps the ${d.product} near the feed there (between ${fmtReach(range[0])} and ${fmtReach(range[1])})`;
+    }
+    const factor = v.name.endsWith("_ratio") ? (low ? out[1].values[0] / x : x / out[1].values[0]) : (low ? out[1].values[0] : Dmax - out[1].values[0]) / small;
+    const limit = v.name.endsWith("_ratio") ? (low ? x <= v.grid[0] * 1.001 : x >= v.grid.at(-1) * 0.999) : small <= TRACE * Math.min(...feed.filter(q => q > 0));
+    if (limit && factor >= 1.8 && Math.abs(out[0].g[0]) > HOLE * Math.abs(out[0].g[0] - out[1].g[0])) return "it hardly changes any more there";
+    return null;
+  }
+  /** The temperature of the first or the last stage. */
+  function endTemperature(d) { return d.kind === "stage_temperature" && (d.stage === 1 || d.stage === prob.N); }
+  /** The feed's own fraction of a component where it is already above the purity asked of an end product, else null. */
+  function exceededByFeed(d) {
+    if (d.kind !== "purity" || (d.product !== "bottoms" && d.product !== "distillate")) return null;
+    const z = d.basis === "mass" ? feed[d.i] * MW[d.i] / sum(feed.map((f, k) => f * MW[k])) : feed[d.i] / F;
+    return z >= d.value ? z : null;
+  }
+
+  /** Where a component's small flow (or share) in a product is asked for, most of it leaving in the other product, and a
+   *  column leaves far less of it still (below a tenth): the column separates more than asked, it does not fall short. Empty otherwise. */
+  function exceeded(d, reached) {
+    if ((d.kind !== "component_flow" && d.kind !== "recovery") || d.product === "side_draw") return "";
+    const asked = d.kind === "recovery" ? d.value : d.value / (feed[d.i] * (d.basis === "mass" ? MW[d.i] / 1000 : 1));
+    if (!(asked < 0.5 && reached < 0.1 * d.value)) return "";
+    return `Far less ${names[d.i]} than asked is left in the ${d.product.replace("_", " ")}: the column separates more than asked, so a limit on this impurity is met; as an equality it would take a poorer separation.`;
   }
 
   /** An azeotrope of the method near the product the closest column made (named in a refusal). */

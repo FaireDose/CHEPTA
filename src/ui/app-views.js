@@ -17,6 +17,7 @@ import { renderTxy } from "./txy.js";
 import { measuredFor } from "./binary-logic.js";
 import { plotSwitch, measuredList, renderBinaryPlot, pointTitle, roleKeys } from "./binary-plots.js";
 import { imageButtons } from "./export-image.js";
+import { saveFile } from "./save-file.js";
 import { tableCsv, exportFileName } from "./diagram-export.js";
 import { renderTernary } from "./ternary.js";
 import { mountProperties } from "./properties.js";
@@ -206,7 +207,7 @@ function binaryDiagram(ctx, sys, at, MW, renderPhase) {
     const name = exportFileName(desc).replace(/\.xlsx$/, "");
     const images = imageButtons(plot, name, "diagram");
     images.append(h("button", { type: "button", class: "fa-mini", "data-fk": "diagram-csv", title: `Download the table "${desc.tables[0].name}" as CSV (every table is in the Excel file)`,
-      on: { click: () => saveText(tableCsv(desc.tables[0]), `${name}.csv`, "text/csv;charset=utf-8", status, { copyLabel: "the Excel file" }) } }, icon("download", 14), "CSV"), status);
+      on: { click: () => saveText(tableCsv(desc.tables[0]), `${name}.csv`, "text/csv;charset=utf-8", status, { copyLabel: "the Excel file", instead: "" }) } }, icon("download", 14), "CSV"), status);
     below.append(images);
     return () => desc;
   };
@@ -687,17 +688,18 @@ function tracedEnvelopeView(ctx, sys, ids, z) {
 const PHASE_COLOR = { vapour: "var(--fug-vap)", liquid: "var(--fug-liq)", solid: "var(--fug-muted)" };
 
 /**
- * Save text as a file (a Blob link), or say why the page cannot. `copyLabel` names the
- * fallback button; `bom` prefixes a byte-order mark (spreadsheets then read UTF-8, as °C).
+ * Save text as a file (save-file.js), or say why the page cannot. `copyLabel` names the fallback button, `instead` what
+ * works in a page that cannot download; `bom` prefixes a byte-order mark (spreadsheets then read UTF-8, as °C).
  */
-export function saveText(text, name, type, status, { copyLabel = "Copy CSV", bom = true } = {}) {
+export function saveText(text, name, type, status, { copyLabel = "Copy CSV", bom = true, instead = `use ${copyLabel}` } = {}) {
+  const say = t => { status.textContent = t; };
   try {
-    const url = URL.createObjectURL(new Blob([(bom ? "\uFEFF" : "") + text], { type }));
-    const a = h("a", { href: url, download: name, style: "display:none" });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    status.textContent = `Saved ${name}. If nothing was downloaded, the page does not allow downloads: use ${copyLabel}.`;
-  } catch (e) { status.textContent = `This page cannot save files (${e.message}); use ${copyLabel}.`; }
+    return saveFile({ data: new Blob([(bom ? "\uFEFF" : "") + text], { type }), filename: name, say, instead,
+      saved: `Saved ${name}. If nothing was downloaded, the page does not allow downloads: use ${copyLabel}.` });
+  } catch (e) {
+    say(`This page cannot save files (${e.message}); use ${copyLabel}.`);
+    return Promise.resolve({ status: "failed" });
+  }
 }
 
 /** Copy text to the clipboard, falling back to a selected text area the reader can copy from. */

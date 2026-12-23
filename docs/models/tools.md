@@ -90,7 +90,16 @@ node bin/chepta.mjs summary saved-result.json [--input request.json]   # the sum
   outcome's, as without it. Without `--summary` nothing changes.
 - `chepta summary RESULT.json` makes the same summary from a saved result (exit code 0 when the summary is made).
   `--input FILE` names the input file in it. The engine's commit is known only when the run itself was made from a
-  clone, so a summary of a saved result has `commit: null`.
+  clone. The command line writes it into the result (below), so a summary of a saved result shows it; a result
+  without the record (older, or run elsewhere) has `commit: null`.
+- **The record in the result** (decision [2026-12-11-01](../decisions/2026-12-11-01-engine-commit-in-result.md)): every
+  result the command line makes (`run`, `request`, `capabilities`, with or without `--summary`) carries
+  `reproduction.engine_commit` (the 40-character commit) and `reproduction.engine_local_changes` (true when tracked
+  files differ from it), both `null` when not known, decided by the rule below. The library (`CHEPTA.request` in a
+  page) has no git, so it leaves both **out**. They are not part of `input_hash`, so replays, `chepta section --verify`
+  and comparisons of results are unaffected. `summarizeResult` uses the saved values first; a commit passed in is used
+  only when the record has none; when both are present and differ, the summary shows the saved one as `commit` and the
+  other as `commit_passed_in` (and `local_changes_passed_in`), with a `note`.
 - The commit is read with git in CHEPTA's own folder (`bin/..`), never in the caller's, and only when that folder is
   itself the top of a git clone of CHEPTA (its `package.json` names `chepta`). A CHEPTA copied or vendored inside
   another project's clone, or installed from npm, gives `commit: null` and `local_changes: null`, not that project's
@@ -101,7 +110,7 @@ What the summary holds (`chepta_summary: 1`):
 
 | Key | What |
 |---|---|
-| `which` | engine version (`library`), `commit` and `local_changes` when the CLI runs from a clone, capability, `input_hash`, `databank_hash`, method, components, run id, `input_file`, `full_result_file` |
+| `which` | engine version (`library`), `commit` and `local_changes` (from `reproduction.engine_commit` and `engine_local_changes`; `commit_passed_in` and a `note` when a passed-in commit differs), capability, `input_hash`, `databank_hash`, method, components, run id, `input_file`, `full_result_file` |
 | `outcome`, `status`, `elapsed_ms`, `limits` | how the run ended and how long it took |
 | `timing` | `run.timing` totals, the 3 slowest blocks, each loop's passes and time, the design-specification evaluations |
 | `error` | for a failure: code, message, where, and from its details the reason, the design specification, loop and tears, the bracket, the best or nearest point, the values at the bounds, `last_residual` and `iterations` of a loop; `left_out` names the details only in the full file |

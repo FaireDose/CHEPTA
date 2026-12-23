@@ -1,7 +1,7 @@
 // Set CHEPTA's version everywhere it is written, so a release never fails on a forgotten file:
 // package.json, package-lock.json, the README's status line, and every CDN link (chepta@x.y.z) in the pages and
 // instructions people and assistants copy (every .md and .html file except the design documents and decision records,
-// which keep the versions they mention: VERSION_EXEMPT). test/versions.test.js checks the same files.
+// and the archived handovers in docs/history, which keep the versions they mention: VERSION_EXEMPT). test/versions.test.js checks the same files.
 //
 //   node scripts/set-version.mjs 0.5.0      (also accepts v0.5.0, V0.5.0 and v.0.5.0, as release tags are typed)
 //
@@ -20,7 +20,7 @@ export function normalizeVersion(tag) {
 /** CDN links to the package, under its name and its name before version 0.3. */
 export const VERSION_LINKS = /\b(chepta|fugacity)@(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g;
 /** Files and folders whose versions are history or examples, not links to use. */
-export const VERSION_EXEMPT = ["ARCHITECTURE.md", "ROADMAP.md", "proposals", "decisions", "DECISIONS.md", "node_modules", "dist"];
+export const VERSION_EXEMPT = ["ARCHITECTURE.md", "ROADMAP.md", "proposals", "decisions", "history", "DECISIONS.md", "node_modules", "dist"];
 
 /** The .md and .html files whose CDN links must carry the current version, relative to root. */
 export function versionFiles(root, dir = root) {

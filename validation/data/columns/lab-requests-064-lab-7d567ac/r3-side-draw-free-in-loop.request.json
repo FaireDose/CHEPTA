@@ -1,0 +1,123 @@
+{
+ "capability": "solve_flowsheet",
+ "input": {
+  "flowsheet": {
+   "components": [
+    "water",
+    "ethylene-oxide",
+    "ethylene-glycol",
+    "diethylene-glycol",
+    "triethylene-glycol"
+   ],
+   "thermo": {
+    "model": "WILSON"
+   },
+   "blocks": [
+    {
+     "id": "FM",
+     "type": "feed",
+     "spec": {
+      "flow_kmol_h": {
+       "water": 2.6059,
+       "ethylene-glycol": 1110.5666,
+       "diethylene-glycol": 10.9901,
+       "triethylene-glycol": 8.9507
+      },
+      "T_K": 422.15,
+      "P_kPa": 20.0
+     }
+    },
+    {
+     "id": "VLV",
+     "type": "valve",
+     "spec": {
+      "P_kPa": 13.0
+     }
+    },
+    {
+     "id": "MIX",
+     "type": "mixer",
+     "spec": {
+      "P_kPa": 13.0
+     }
+    },
+    {
+     "id": "MEGCOL",
+     "type": "column",
+     "spec": {
+      "mode": "rigorous",
+      "stages": 28,
+      "feed_stage": 14,
+      "P_kPa": 13.0,
+      "condenser": "total",
+      "distillate_kmol_h": 5.0,
+      "condenser_duty_kW": 21513.56,
+      "side_draws": [
+       {
+        "stage": 4,
+        "phase": "liquid"
+       }
+      ],
+      "specifications": [
+       {
+        "kind": "component_flow",
+        "product": "bottoms",
+        "component": "ethylene-glycol",
+        "flow_kmol_h": 0.4719
+       }
+      ]
+     }
+    },
+    {
+     "id": "P-MEG",
+     "type": "product"
+    },
+    {
+     "id": "P-HEAVY",
+     "type": "product"
+    }
+   ],
+   "streams": [
+    {
+     "id": "f",
+     "from": "FM.out",
+     "to": "VLV.in"
+    },
+    {
+     "id": "fv",
+     "from": "VLV.out",
+     "to": "MIX.in"
+    },
+    {
+     "id": "fm",
+     "from": "MIX.out",
+     "to": "MEGCOL.in"
+    },
+    {
+     "id": "top",
+     "from": "MEGCOL.distillate",
+     "to": "MIX.in",
+     "tear": true,
+     "guess": {
+      "T_K": 340.28,
+      "P_kPa": 13.0,
+      "flow_kmol_h": {
+       "water": 2.4558,
+       "ethylene-glycol": 2.5442
+      }
+     }
+    },
+    {
+     "id": "MEG",
+     "from": "MEGCOL.side",
+     "to": "P-MEG.in"
+    },
+    {
+     "id": "DEG+TEG",
+     "from": "MEGCOL.bottoms",
+     "to": "P-HEAVY.in"
+    }
+   ]
+  }
+ }
+}

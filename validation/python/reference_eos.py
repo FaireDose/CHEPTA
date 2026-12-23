@@ -43,11 +43,14 @@ def omegas(model):
     return 1 / (9 * c), c / 3, 1.0, 0.0
 
 
-def kmatrix(model, ids, with_b=False):
-    """k_ij of src/data/kij.json; with_b: also the b (K) of the temperature-dependent sets, k_ij = a + b / T."""
+def kmatrix(model, ids, with_b=False, with_range=False):
+    """k_ij of src/data/kij.json; with_b: also the b (K) of the temperature-dependent sets, k_ij = a + b / T; with_range:
+    also their data ranges [T_min, T_max] (K; nan where a pair has none or no b), the set's valid.T_K or
+    source.T_range_K, as src/thermo/library.js reads them."""
     n = len(ids)
     k = np.zeros((n, n))
     kb = np.zeros((n, n))
+    rng = np.full((n, n, 2), np.nan)
     for p in KIJ:
         if p["model"] != model:
             continue
@@ -55,7 +58,50 @@ def kmatrix(model, ids, with_b=False):
             i, j = ids.index(p["i"]), ids.index(p["j"])
             k[i, j] = k[j, i] = p["kij"]
             kb[i, j] = kb[j, i] = p.get("kij_b_K", 0.0)
+            r = (p.get("valid") or {}).get("T_K") or (p.get("source") or {}).get("T_range_K")
+            if p.get("kij_b_K") and r:
+                rng[i, j] = rng[j, i] = r
+    if with_range:
+        return k, kb, rng
     return (k, kb) if with_b else k
+
+
+BRIDGE_K = 10.0   # the width of the smooth join outside a k_ij's data range (decision 2026-12-12-01)
+
+
+def k_parts(k, kb, rng, T):
+    """k_ij(T), dk_ij/dT and where a pair is outside its data range, for k_ij = k + kb / T held outside each pair's range
+    and joined to it smoothly (C1) over BRIDGE_K (the maintainer, 2026-12-12, docs/decisions/2026-12-12-01-kij-hold-at-range-end.md):
+    with t = T - T_max above (T_min - T below), k_e and k'_e the value and slope of k + kb / T at that end,
+      k = k_e +- k'_e (t - t^2 / (2 BRIDGE_K)) for t < BRIDGE_K, then k_e +- k'_e BRIDGE_K / 2 (+ above, - below).
+    Written from the formula, not from src/. rng: the n x n x 2 ranges of kmatrix(..., with_range=True), nan where a pair
+    has none (no hold)."""
+    lo, hi = rng[..., 0], rng[..., 1]
+    has = ~np.isnan(lo)
+    with np.errstate(invalid="ignore"):
+        below, above = has & (T < lo), has & (T > hi)
+    out = below | above
+    Te = np.where(below, lo, np.where(above, hi, T))
+    ke, kp = k + kb / Te, -kb / Te ** 2
+    traw = np.where(above, T - Te, Te - T)
+    t = np.minimum(traw, BRIDGE_K)
+    sgn = np.where(below, -1.0, 1.0)
+    k_out = ke + sgn * kp * (t - t * t / (2 * BRIDGE_K))
+    dk_out = np.where(traw < BRIDGE_K, kp * (1 - t / BRIDGE_K), 0.0)
+    return np.where(out, k_out, k + kb / T), np.where(out, dk_out, -kb / T ** 2), out
+
+
+def k_of_T(k, kb, rng, T):
+    """k_ij(T) and dk_ij/dT (k_parts)."""
+    kT, dk, _ = k_parts(k, kb, rng, T)
+    return kT, dk
+
+
+def one_minus_k(k, kb, rng, T):
+    """1 - k_ij(T): inside the ranges with the arithmetic used before the hold (1 - k - kb / T, so results there are
+    unchanged to the last digit), outside them from k_parts. Also returns dk_ij/dT."""
+    kT, dk, out = k_parts(k, kb, rng, T)
+    return np.where(out, 1 - kT, 1 - k - kb / T), dk
 
 
 class Cubic:
@@ -70,14 +116,19 @@ class Cubic:
         else:
             self.m = 0.480 + 1.574 * self.w - 0.176 * self.w ** 2
         self.b_i = self.Ob * R * self.Tc / self.Pc
-        self.k, self.kb = kmatrix(model, ids, with_b=True)   # k_ij(T) = k + kb / T
+        # k_ij(T) = k + kb / T, held outside rng after a smooth join (k_parts)
+        self.k, self.kb, self.rng = kmatrix(model, ids, with_range=True)
+
+    def kT(self, T):
+        """k_ij(T) and dk_ij/dT (k_of_T)."""
+        return k_of_T(self.k, self.kb, self.rng, T)
 
     def ab(self, T, n):
         """a and b for mole amounts n (a is a mole-fraction average, b linear)."""
         n = np.asarray(n, dtype=float)
         x = n / n.sum()
         ai = self.Oa * R ** 2 * self.Tc ** 2 / self.Pc * (1 + self.m * (1 - np.sqrt(T / self.Tc))) ** 2
-        aij = (1 - self.k - self.kb / T) * np.sqrt(np.outer(ai, ai))
+        aij = one_minus_k(self.k, self.kb, self.rng, T)[0] * np.sqrt(np.outer(ai, ai))
         return x @ aij @ x, x @ self.b_i
 
     def a_res(self, T, V, n):
@@ -174,17 +225,25 @@ class Cubic:
 def thermo_values(model, ids, T, P, x, phase):
     from thermo import PRMIX, SRKMIX
     cls = PRMIX if model == "PR" else SRKMIX
-    k = kmatrix(model, ids).tolist()
+    k0, kb, rng = kmatrix(model, ids, with_range=True)
+    # a temperature-dependent k_ij (a + b / T, held outside its data range) at the state's T: thermo takes a constant
+    k = k_of_T(k0, kb, rng, T)[0].tolist()
     e = cls(Tcs=[COMPS[i]["Tc_K"] for i in ids], Pcs=[COMPS[i]["Pc_Pa"] for i in ids],
             omegas=[COMPS[i]["omega"] for i in ids], zs=list(np.asarray(x) / np.sum(x)), kijs=k, T=T, P=P)
     if phase == "liquid" and hasattr(e, "V_l"):
-        return {"Z": e.Z_l, "lnPhi": list(e.lnphis_l), "hR": e.H_dep_l}
-    if phase == "vapour" and hasattr(e, "V_g"):
-        return {"Z": e.Z_g, "lnPhi": list(e.lnphis_g), "hR": e.H_dep_g}
+        r = {"Z": e.Z_l, "lnPhi": list(e.lnphis_l), "hR": e.H_dep_l}
+    elif phase == "vapour" and hasattr(e, "V_g"):
+        r = {"Z": e.Z_g, "lnPhi": list(e.lnphis_g), "hR": e.H_dep_g}
     # one root: thermo stores it under the phase it assigns
-    if hasattr(e, "V_l"):
-        return {"Z": e.Z_l, "lnPhi": list(e.lnphis_l), "hR": e.H_dep_l}
-    return {"Z": e.Z_g, "lnPhi": list(e.lnphis_g), "hR": e.H_dep_g}
+    elif hasattr(e, "V_l"):
+        r = {"Z": e.Z_l, "lnPhi": list(e.lnphis_l), "hR": e.H_dep_l}
+    else:
+        r = {"Z": e.Z_g, "lnPhi": list(e.lnphis_g), "hR": e.H_dep_g}
+    if np.any(kb != 0):
+        # with k_ij = a + b / T the residual enthalpy has a term in dk_ij/dT that thermo's constant k_ij leaves out:
+        # Z and ln phi are compared with thermo, the residual enthalpy only with this script's own derivative
+        r["hR"] = None
+    return r
 
 
 def thermo_point(model, ids, kind, z, given):
@@ -196,7 +255,14 @@ def thermo_point(model, ids, kind, z, given):
                                       omegas=[COMPS[i]["omega"] for i in ids], MWs=[COMPS[i]["MW"] for i in ids],
                                       CASs=[COMPS[i]["cas"] for i in ids])
     cps = [HeatCapacityGas(poly_fit=(50.0, 1500.0, [0, 0, 0, 0, 0, 0, 0, 0, 35.0])) for _ in ids]
-    kw = dict(Tcs=consts.Tcs, Pcs=consts.Pcs, omegas=consts.omegas, kijs=kmatrix(model, ids).tolist())
+    k0, kb, rng = kmatrix(model, ids, with_range=True)
+    if kind.endswith("P"):
+        k = k_of_T(k0, kb, rng, given)[0]          # k_ij(T) at the given temperature (held outside its range)
+    elif np.any(kb != 0):
+        raise ValueError(f"{kind} of {ids}: thermo's flash takes a constant k_ij, and this mixture has a k_ij = a + b / T")
+    else:
+        k = k0
+    kw = dict(Tcs=consts.Tcs, Pcs=consts.Pcs, omegas=consts.omegas, kijs=k.tolist())
     gas = CEOSGas(cls, kw, HeatCapacityGases=cps)
     liq = CEOSLiquid(cls, kw, HeatCapacityGases=cps)
     fl = FlashVL(consts, None, liquid=liq, gas=gas)
@@ -264,7 +330,7 @@ def main():
         th = thermo_values(model, ids, T, P * 1000, x, phase)
         dZ = rel(Z, th["Z"])
         dl = max(abs(a - b) for a, b in zip(lp, th["lnPhi"]))
-        dh = abs(hR - th["hR"]) / max(abs(th["hR"]), 1.0)
+        dh = 0.0 if th["hR"] is None else abs(hR - th["hR"]) / max(abs(th["hR"]), 1.0)
         worst["Z"] = max(worst["Z"], dZ); worst["lnPhi"] = max(worst["lnPhi"], dl); worst["hR"] = max(worst["hR"], dh)
         print(f"  {model:3s} {'+'.join(ids):40s} {T:6.1f} K {P:8.1f} kPa {phase:7s} Z={Z:.8f} roots={nroots} "
               f"dZ={dZ:.1e} dlnphi={dl:.1e} dhR={dh:.1e}")

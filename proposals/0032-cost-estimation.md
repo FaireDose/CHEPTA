@@ -1,336 +1,233 @@
-# 0032: Cost estimation from free information: recent European sources, real-case costs, and their year and range
+# 0032: Cost estimation: equipment prices from several independent open sources, one plant factor, an honest range
 
-- **Status:** Accepted (2026-12-04), except decision 2 (a fixed curve rule), which is deferred until the data are in;
-  see docs/decisions/2026-12-03-04-cost-estimation-proposal.md
-- **Author(s):** worker Z (Claude Code)
-- **Discussion:** the pull request of this file (#291)
-- **Roadmap item:** Cost engineering track E2, E3, E4, E6; release plan **P5 Cost, bounded** (v0.7); workstream W4 of
-  [proposal 0015](0015-separation-units.md), Part II; the rules in "Cost work must not stall the program"
-  ([ROADMAP.md](../ROADMAP.md))
+- **Status:** Revised draft (2026-12-23), waiting for the maintainer. It replaces the text accepted on 2026-12-04 (in
+  this file's git history); what stays from it is listed under "What stays".
+- **Author(s):** the CHEPTA coordinator (Claude Code); first version by worker Z
+- **Discussion:** pull request #291
+- **Roadmap item:** Cost engineering track E2, E3, E4, E6; release plan **P5** (v0.8)
 
-> The maintainer (2026-12-03): a cost calculation proposal, and "I am curious how we get our estimations of costs with
-> free information online". On the first draft: "for the cost estimation look into european countries who have
-> potential for cost stuff. then we will look and scan literature with real cases and take some numbers from there.
-> the 2002 and 1998 are not enough, it's insane".
+> The maintainer, 2026-12-23: "we stopped the cost estimation but this needs to be redone. […] I think it is hard to get
+> numbers ok because these are kept by companies but maybe you find something deeper hidden. In addition we can have
+> just a 30+/-% estimation using the Lange factors but then the numbers for the main equipment and parts need to be very
+> good."
 
-The searches behind this proposal are recorded in
-[validation/data/searches/2026-12-03-cost-sources.json](../validation/data/searches/2026-12-03-cost-sources.json) (US
-government sources) and
-[validation/data/searches/2026-12-04-cost-europe-and-cases.json](../validation/data/searches/2026-12-04-cost-europe-and-cases.json)
-(European sources, and a pilot scan of real-case costs in the open literature).
+The search, the values read and the checks behind this text are in
+[validation/data/searches/2026-12-23-cost-prices-deeper.json](../validation/data/searches/2026-12-23-cost-prices-deeper.json).
+Nobody has yet checked those transcribed values a second time.
 
-## The short answer: where free cost information is
+## The short answer
 
-There are three kinds of free cost information. Each has its strength and its gap.
+1. **±30 % is realistic for a whole plant, if the equipment prices are good.** A published list of 92 fluid-process plant
+   costs (one site, 2017-2022) gives total cost and equipment cost side by side. One factor, the list's own median of
+   3.35, reproduces 87 of the 92 within ±30 %. The textbook Lang factor of 4.74 reproduces 33.
+2. **The equipment price is the weak part, not the factor.** A TU Delft thesis (2018) tried six factor methods on
+   twelve plants. It concludes that the price database mattered more than the factors.
+3. **There are more open prices than the first search found.** For vessels, tanks and pumps, sources that are 23 years
+   apart agree within about ±30 % once each is moved to 2025 with an index for that kind of equipment.
+4. **Heat exchangers, tray columns and compressors are still thin.** They need more real quotes. This is where the
+   maintainer's own contacts and old projects would help most.
+5. **The accepted fallback breaks our own rule.** The DOE/NETL 1998 tables were generated with ICARUS, Aspen's cost
+   program (the report says so). The rule accepted on 2026-12-04 says Aspen outputs are never taken. Decision 1 settles it.
 
-1. **Recent European agency data, per unit or per plant.**
-   - The Danish Energy Agency's technology catalogues (CC BY 4.0, datasheet in 2025 euros, updated January 2026) give
-     the cost per MW, split into equipment and installation, of heat pumps, mechanical vapour recompression, electric
-     boilers, fired boilers and direct firing.
-   - The Dutch PBL's SDE++ 2026 advice (February 2026) costs reference installations from **real subsidy
-     applications**. For example, a large electric boiler is 407 €/kW: 259 for the boiler, instrumentation and
-     installation, 55 for electrical, piping, pumps and civil works, and 92 for the grid connection.
-   - IEAGHG's benchmarks give whole plants in 2018 euros, Netherlands location, split by process unit.
-   - Eurostat publishes free producer price indexes for machinery (NACE C28) and fabricated metal (C25), EU-27 and per
-     country, and the ECB publishes exchange rates.
+## What the evidence shows
 
-   These sources are recent, but they cover **energy units and whole plants**. None of the agencies opened publishes
-   cost curves for the ordinary process equipment CHEPTA sizes: vessels, columns, shell-and-tube exchangers, pumps,
-   compressors.
-2. **Real cases in the open literature:** a vendor quote, a built plant's cost, a tender, a subsidy application, with
-   size, year, currency and place. They exist, but they are scattered.
-   - The pilot read 9 of 20 candidate articles (the other 11 publishers refused the script).
-   - One passed: NREL's four vendor quotes for bioreactor vessels, 2014 $, with size, material and pressure.
-   - Three passed in part.
-   - Most articles that mention quotes do not print them, or compute their costs with Aspen, CAPCOST or textbook
-     correlations, which are model outputs and are not data.
-   - Collecting real-case points works like collecting VLE data: it is slow, it grows with each case, and a person
-     downloads what scripts cannot.
-3. **The US government's 1998 equipment tables** (DOE/NETL 2002). They cover the process equipment, but they are 27
-   years old. They stay only as a **fallback**, labelled as such, for a family that has no newer source, until real-case
-   points replace them.
+### The plant factor
 
-**What a CHEPTA cost is, then:**
+| Source | What it gives | Result |
+|---|---|---|
+| Wijoseno, *PM World Journal* 12(6), 2023, Appendix 1: 92 plants, Balikpapan (Indonesia), 12 M$ to 1.1 G$ | total plant cost and total equipment cost of each | factor 2.55 to 5.00, median 3.35 |
+| Rochelle et al., GHGT-16, 2022 (OSTI 2397337): FEED study of a CO₂ capture plant, class 2, 698 M$ | direct cost of each system, split into equipment, foundations, piping, steel, instruments | equipment 183 M$ of 384 M$ direct: 2.1 direct, 3.8 for the whole project |
+| Harris Group for NREL, 2013 (SR-5100-60462), Table 5-2 | installation factor by equipment kind | vessels 2.0, exchangers 2.2, pumps 2.3, compressors 1.6, field tanks 1.5 (stainless) |
 
-- an energy unit (boiler, heat pump, MVR, electric boiler, furnace) gets a recent European unit cost with its range;
-- a process item gets real-case points where enough exist, otherwise the 1998 fallback with "range unquantified";
-- the user's own quote in My data always wins;
-- every result says which of these it is.
+The 87-of-92 result is measured on the same plants that gave the median, all on one site, with their equipment cost
+known. A new plant will do worse. Combining the scatter of the 92 factors (0.19 in ln) with an equipment total good to
+0.20 in ln gives a range for 8 estimates out of 10 of about **−30 % to +42 %**. That is a class 4 estimate. If the
+equipment total were exact it would be −22 % to +28 %.
 
-## Problem
+### The equipment prices
 
-CHEPTA sizes flash drums, decanters and tray columns, and computes the exchangers' areas and the pumps' and
-compressors' powers. It gives no cost (E2), no operating cost (E3) and no economics (E4). CHEPTA-Lab's route comparison
-(G4) and the v0.7 gate (P5: "every unit sized in E1 has a cost or a stated 'no open data'; a flowsheet shows its cost
-of production with the accuracy range") wait for it.
+All in 2025 US dollars, purchased. "DOE" is the 1998 table, "EPA" the 2021 averages of vendor quotes in EPA's
+water-treatment cost workbooks, "Matches" a free website (2014).
 
-The difficulty is the source rule. Most cost data engineers use are paywalled (textbooks, CEPCI, commercial
-databases), and most free copies are reprints of them. What is open is either recent but aggregated (agency data per
-MW) or detailed but old (the 1998 tables). Real cases fill the gap only as fast as they are collected.
+| Item | DOE 1998 | EPA 2021 | Matches 2014 | Weight × EU price per kg | Highest / lowest |
+|---|---|---|---|---|---|
+| Carbon steel pressure vessel, 5.3 m³ (1,400 gal) | 56,000 | 55,300 ¹ | 77,400 | – | 1.40 |
+| Carbon steel pressure vessel, 19 m³ (5,000 gal) | 95,000 | 115,500 ¹ | 125,000 | – | 1.32 |
+| Carbon steel tank, 189 m³ | 132,100 | 94,200 | 120,100 | 70,100 | 1.89 |
+| Carbon steel tank, 1,094 m³ | 339,000 | 264,300 | 375,800 | 261,100 | 1.44 |
+| Centrifugal pump, 45 m³/h (200 gpm) | 10,000 | 16,400 | – | – | 1.64 |
+| Centrifugal pump, 227 m³/h (1,000 gpm) | 21,200 | 24,800 | – | – | 1.17 |
+| Shell-and-tube exchanger, 465 m², carbon steel | 183,500 | – | 239,200 | – | 1.30 |
+| Shell-and-tube exchanger, 1,288 m², stainless tubes | 849,800 ² | 470,900 ³ | – | – | 1.80 |
+
+¹ with stainless internals, so a bare vessel costs less. ² carbon steel price × the report's factor 1.67. ³ not EPA: the
+Harris Group 2013 list.
+
+A ratio of 1.8 between highest and lowest is +34 % / −25 % around the middle. So agreement is good for vessels and mid-size
+pumps, acceptable for tanks, and **not proven for exchangers**: the one real price found is far below the table.
+
+DOE and Matches are not independent evidence of a true price. DOE is a program's output; Matches names textbooks and
+estimating manuals as references.
 
 ## Proposal
 
-### 1. Where each family's cost comes from (coverage, as of this search)
+### 1. Four kinds of price evidence, never mixed silently
 
-| Family (CHEPTA block) | Recent European source (unit level) | Real-case points found | 1998 fallback (DOE/NETL 2002) | Status today |
+| Kind | Sources found | Use |
+|---|---|---|
+| **A. Real prices** (quotes, averages of quotes, purchases, awards) | EPA workbooks (14 files: vessels, tanks, pumps, blowers, packing, distributors, tower shells, valves, pipe, instruments); Harris Group/NREL lists (2009-2013, each with year of quote and size); Humbird 2017; FEED studies; EU pump review 2018 (average € prices); EU tender awards | **sets the price level** |
+| **B. Weight × price per kg** | shell thickness and weight from CHEPTA's sizing; Eurostat trade value per kg, yearly to 2025 (steel tanks 6.51 €/kg, heat exchangers 24.81 €/kg for EU exports) | an independent check for tanks and large vessels; not for exchangers, where the trade code mixes plate, small and large units |
+| **C. Program or textbook tables** | DOE/NETL 2002 (ICARUS); Matches 2014 | DOE: how price changes with size, and the only value where A is empty, labelled "program estimate". Matches: compared by hand only, "all rights reserved", never shipped |
+| **D. The user's own quote** | My data | always wins |
+
+Not every line in a report that has vendor quotes is a quote. The Harris list mixes quotes with that company's own
+database, and PNNL's and NREL's other lists use Aspen for most items. Each record says which it is; an Aspen line is
+kind C.
+
+**Harris Group's sizes need care:** some items print a duty and no area. Those are not taken.
+
+### 2. From evidence to one price (this answers the deferred decision 2)
+
+The maintainer said on 2026-12-04: "we judge after we have the data and we see what we have". With what we have now:
+
+- the **slope** (how price grows with size) comes from the family's own real prices when they span a factor of 3 in
+  size, otherwise from the DOE table;
+- the **level** comes from real prices only: the middle (geometric mean) of the real prices nearest in size, each
+  first moved to the target size along the slope;
+- the **range** is the spread of the evidence around that price, and never narrower than ±30 % for one item;
+- one real price only: the range is −40 % to +60 %, marked "one price". No real price: "program estimate, no range";
+- materials are not mixed: carbon and stainless steel have separate records, and a ratio between them is used only when
+  one source prices both (EPA does for vessels).
+
+Every price can be opened to see each source, its year, its size and what it became after the conversion.
+
+### 3. Moving a price to today
+
+Use the index of that kind of equipment, not a general one. All free, US Bureau of Labor Statistics:
+
+| Index | 1998 | 2013 | 2025 | Used for |
 |---|---|---|---|---|
-| Fired heater / furnace, direct firing (`heater` with fuel) | DEA: direct firing 2.5 MW, 0.0176 M€/MW, 2025 € (an "experience based guess", note B); electric cracking furnace 3.5-5 M€2018/MWth (MIDDEN, from literature) | – | 2-500 MMBtu/h | DEA unit cost; fallback for large furnaces |
-| Steam and hot-water boilers (utility) | DEA: gas/oil boiler 5 MW, 0.09 M€/MW, 2025 € | – | package boiler | **DEA** |
-| Electric boiler | **SDE++ 2026**: 407 €/kW (from applications), 2027 decision; DEA: electric boilers | (SDE++ is aggregated real cases) | – | **SDE++ / DEA** |
-| Heat pump, steam-generating heat pump | DEA, 2025 € | – | – | **DEA** |
-| Evaporator with MVR (`evaporator`) | DEA: MVR 20 MW (5-50 MW), 0.41 M€/MW, 60 % equipment, 2025 € (references include an EPCON offer, 2017) | – | evaporator 100-10,000 ft² | DEA for the MVR unit; fallback for the evaporator body |
-| Vessels, drums, decanters, reactor shells (`flash`, `decanter`, reactors) | none found | **4 NREL vendor quotes** (bioreactor vessels 200-3,800 m³, 304/316SS, 2014 $) | 100-100,000 gal, CS | fallback + 4 points (stainless, large) |
-| Tray and packed columns (`column`) | none found | – | D 5-20 ft, CS | fallback |
-| Shell-and-tube and other exchangers (`heater`, `heatExchanger`) | none found (air coolers: no price printed) | – | 100-70,000 ft², CS | fallback |
-| Pumps (`pump`) | none found | – | 100-10,000 gpm | fallback |
-| Compressors, fans (`compressor`) | none found (NETL 2023 used quotes but did not print them) | – | 250-200,000 acfm | fallback |
-| Steam and gas turbines | DEA's power catalogue (not opened in this search) | – | 10-370,000 hp | fallback |
-| Crystallizer, membrane, pipe, plate exchangers, reactors as such, alloy factors | none found | – | none | **no open data**; the user's value |
-| Whole plants (for cross-checks and route comparison) | IEAGHG 2020-07 (2018 €, NL, by process unit, Class 4); MIDDEN site reports | 169 recycling plants "built or planned" (De Tommaso et al. 2024, to check in its Supporting Information); small gasification CHP, average of quotes 8,200 €/kWel 2022 (Italy) | – | cross-check only |
+| Heat exchangers and condensers (WPU1075) | 167.2 | 268.2 | 494.1 | exchangers |
+| Metal tanks (WPU1072) | 124.8 | 191.4 | 388.8 | tanks, vessels, columns (EPA's manual uses the same index for steel vessels) |
+| General purpose machinery (WPU114) | 147.2 | 218.3 | 358.4 | pumps, compressors, blowers |
 
-**On Loh 2002 (question 4 of the maintainer's review):** keep it only as a fallback. The newer European sources do
-not cover the same equipment: they give costs per MW for energy units and per plant, not per equipment item against
-size. Where a newer source exists, as for boilers, electric boilers, heat pumps and MVR, the fallback is not used. For
-vessels, columns, exchangers, pumps and compressors nothing newer and open was found, so dropping Loh would leave those
-families with no cost at all. Each such result says "1998 table, escalated 27 years, range unquantified".
+A European price moves with the matching Eurostat index. Dollars become euros at the European Central Bank's rate of the
+target year (1.130 in 2025). No location factor is applied, because no open one was found; the result says so.
 
-### 2. Real-case cost points: the rule and the record
+### 4. The plant cost
 
-**Inclusion rule** (proposed for DATA_RULES.md, like its rule for measured values in modelling papers):
+- **Default:** total equipment × one factor for a fluid plant: **3.4**, usable from 2.7 to 4.5 (the middle 8 of 10 of
+  the 92 plants), with the source shown. The user can type another.
+- **Second route, always shown beside it:** each item × its own installation factor (Harris Table 5-2), then the
+  indirect costs in the proportions of the FEED study. If the two differ by more than 30 %, CHEPTA says so.
+- **The range** combines the equipment range and the factor's scatter, as above. It is never printed narrower than
+  −25 % / +35 %, and it says "class 4 estimate".
+- **Few items, wide range:** a plant with one item holding more than half of the equipment cost gets a warning,
+  because errors no longer cancel.
+- **Missing prices are named.** The total becomes "at least …" and is never used to rank routes.
 
-- **Taken:** the cost of a real item or plant, with its size, year, currency and place. Examples: a vendor or EPC
-  quote, the final cost of a built plant, a tender award, a purchase, an agency figure made from real applications
-  (SDE++). A cost an article quotes is taken only with its original named; where the original is open, it is read
-  there.
-- **Never taken** (named as a cross-check at most): a cost computed with a textbook correlation (Turton/CAPCOST,
-  Seider, Towler, Peters, Woods, Guthrie), Aspen's economic analyzer (APEA/ACCE), H2A, a scaling rule or a factor
-  method; an announced or planned plant's budget (it is not a cost); a cost escalated by a paywalled index (CEPCI,
-  Richardson), which is taken only in its original year and currency; an "experience based guess", unless no other
-  value exists, and then labelled so.
-- **Quotes used but not printed** do not count (NETL 2023, the sCO₂ cooling study, INL 2024).
+### 5. Operating cost and economics
 
-**One record per point**, in `validation/data/cost/points/<family>.json`, each with a `source` block like every data
-file:
-
-```json
-{ "family": "vessel-vertical", "item": "stirred-tank bioreactor, bare vessel (no agitator)",
-  "size": { "value": 200, "unit": "m3", "parameter": "volume" }, "dimensions": "15 ft diameter x 40 ft height",
-  "material": "304SS", "pressure": "-0.5 to 1 psig", "scope": "purchased",
-  "cost": { "value": 356000, "currency": "USD", "year": 2014 }, "country": "US (NREL; not stated per quote)",
-  "kind": "vendor or EPC quote",
-  "source": { "citation": "Humbird, Davis, McMillan, Biochem. Eng. J. (2017)", "doi": "10.1016/j.bej.2017.08.006",
-              "open_copy": "https://www.osti.gov/servlets/purl/1392775", "access": "accepted manuscript on OSTI",
-              "tables": "Table 1" },
-  "notes": "ACCE's 383,000 beside it is a model output, not used" }
-```
-
-`scope` is one of `purchased`, `installed`, `total`, and a record says what is included (agitator, instruments,
-foundations). A point with no size or no year is not taken.
-
-**How the points are used: deferred** (decision 2 not accepted). The maintainer, 2026-12-04: "you don't need to
-make important curves for these estimates. maybe some are from different materials and will have many outliers. i say
-we judge after we have the data and we see what we have". No curve rule is fixed now:
-
-1. Real-case points are collected and stored as records (above), with material, pressure, scope, currency, year and
-   place, so that they can later be grouped by material or set aside as outliers.
-2. Until the maintainer decides how to use them, **a point is shown as a point**, next to the unit's size, with its
-   own cost, year, currency, place and source. It is converted to the target year and currency only for display: by
-   the index of the point's country, then the ECB rate, with the conversion shown. No curve, pooling or range is drawn
-   from points.
-3. When a family has data, the maintainer judges what it supports (a curve, groups by material, outliers, or points
-   only). That decision is recorded in docs/decisions/.
-
-### 3. Unit-level European costs (DEA, SDE++)
-
-For units that DEA or SDE++ price per MW or per kW, the cost is the source's value × the unit's duty (heater, boiler,
-heat pump, MVR compressor). Each cost keeps:
-
-- the source's year (2025 € for DEA; a 2027 investment decision for SDE++);
-- the source's range (DEA's lower and upper columns);
-- the source's split between equipment and installation;
-- the source's note about its own origin.
-
-The size must lie within the source's stated range (DEA's MVR: 5-50 MW). Outside it the cost is refused, or with the
-lenient mode continued at the same specific cost with a warning. No scaling exponent is invented.
-
-### 4. The cost index
-
-- **Shipped:** Eurostat `sts_inppd_a` (EU-27 and national series; C28 machinery, C25 fabricated metal, C2511 metal
-  structures), BLS PPI (WPU1141, WPU114, a metal-products series chosen in step 1), and ECB exchange rates. All are free
-  to reuse with the source named.
-- **The index follows the place of the cost.** A Danish 2025 € cost is moved with the Danish or EU-27 series, a US 2014
-  $ quote with BLS, then converted at the ECB rate of the target year.
-- **What that is worth:**
-  - EU-27 C28 rose ×1.249 from 2018 to 2025 (annual averages).
-  - BLS WPU114 rose ×1.575 from January 2018 to December 2025 (monthly values, so not the same basis).
-  - The two economies' machinery prices moved differently, so using the wrong country's index is itself an error of
-    that size.
-  - EU-27 series start in 2000, so the 1998 fallback cannot be moved with a European index. It keeps BLS.
-- **The user's own index** (CEPCI for a subscriber, a national index) goes in the request or in My data, with its
-  source.
-
-### 5. Installed and plant cost, operating cost, economics (unchanged from the first draft, with European options)
-
-- **Installed cost:**
-  - DEA's equipment/installation split for energy units;
-  - the scope of each real-case point;
-  - the 1998 tables' own installed costs for the fallback.
-- **Plant cost:** the user's factors. The defaults to choose from are NREL's (Davis et al. 2013) and IEAGHG 2020-07's
-  split of direct materials, construction, EPC services and contingency (2018 €, NL). Each default is labelled with its
-  plant.
-- **Operating cost (E3):** utilities from CHEPTA's duties (steam by IAPWS, cooling water, electricity, fuel) with the
-  user's prices. DEA's fixed and variable O&M for energy units. No default prices.
-- **Economics (E4):** capital recovery factor, cost of production, NPV, payback (EPA cost manual, chapter 2: formulas
-  only).
-- **Status and ranges:**
-  - `complete`, `partial` or `unavailable`;
-  - a missing cost is never zero;
-  - a partial total is "at least" and never ranks routes;
-  - the comparison guard (same currency, year, place, capacity, boundary);
-  - every item shows its kind: `european unit cost`, `real-case points`, `1998 fallback`,
-    `your value`.
+Unchanged from the accepted version: utilities from CHEPTA's duties with the user's prices, no default prices; capital
+recovery, cost per kg of product, net present value and payback by EPA's formulas.
 
 ### 6. Interface
 
 ```js
-CHEPTA.costUnit(block, { sys, place: "NL", year: 2025, currency: "EUR", myData })
-// → { purchased, installed, currency, year, place,
-//     basis: { kind: "european unit cost" | "real-case points" | "1998 fallback" | "your value",
-//              source, size, source_year, index: { series, from, to, factor }, fx },
-//     range: { low, high, from: "source range" } | { unquantified: reason },
-//     points: [ ... the real-case points near this size, for display ],
-//     status, warnings }
-CHEPTA.costFlowsheet(project, result, { place, year, currency, factors, prices, economics })
-CHEPTA.run({ capability: "cost_flowsheet", input: { project, cost: { ... } } })
+CHEPTA.costUnit(block, { sys, year: 2025, currency: "EUR", myData })
+// → { purchased, range: { low, high, from }, currency, year,
+//     basis: "real prices" | "one real price" | "program estimate" | "European unit cost" | "your quote",
+//     evidence: [ { kind, source, size, material, year, printed, moved_to_target } ], status, warnings }
+CHEPTA.costFlowsheet(project, result, { year, currency, factor, prices, economics })
+// → { equipment, plant, range, second_route, items: [...], missing: [...], status, warnings }
 ```
 
-**The workbench Cost tab** stays simple:
+The workbench gets a Cost tab: one row per unit (size, price, range, kind of evidence), the plant total by both routes,
+and the missing items at the top.
 
-- one row per unit: size, cost, kind, source year;
-- a coverage line;
-- for a family with real-case points, a small log-log chart of the points with the unit's size marked, so the user sees
-  how much evidence there is;
-- the manual (`docs/models/cost.md`) explains the rest.
+## What each unit has today
 
-### 7. Files
+| Unit | Evidence now | State |
+|---|---|---|
+| Storage tanks | EPA quotes, DOE table, weight route | ready |
+| Vessels, drums, decanters | EPA quotes (carbon and stainless, to 103 m³), Humbird (stainless), DOE | ready at low pressure; high pressure through the weight route, to be tested |
+| Centrifugal pumps | EPA quotes, DOE, EU average prices | ready |
+| Packed columns | EPA: tower shells, packing, distributors, support plates | ready up to 102 m³ of shell |
+| Blowers, agitators, small parts | EPA, Harris | ready |
+| Boilers, electric boilers, heat pumps, vapour recompression | Danish and Dutch agency costs (accepted 2026-12-04) | ready |
+| Shell-and-tube exchangers | one usable Harris price, DOE | **weak** |
+| Tray columns | DOE only for trays | **weak** |
+| Compressors | DOE; one FEED system; one 3 MW tender award | **weak** |
+| Fired heaters | Harris hot-oil packages, Danish direct firing | weak |
+| Crystallizers, evaporator bodies, membranes | not searched in depth this time (EPA has a membrane workbook, unopened) | user's quote |
 
-| Path | What |
-|---|---|
-| `validation/data/cost/points/<family>.json` | real-case points, one record each |
-| `validation/data/cost/units/dea-process-heat-2026.json`, `.../sde-2026.json` | the unit-level values as printed, with the source's notes |
-| `validation/data/cost/loh2002/<family>.json` | the fallback tables (Appendix B) as printed |
-| `src/data/cost/indexes.json` | Eurostat, BLS and ECB series, refreshed at release by `validation/python/fetch_cost_indexes.py` |
-| `validation/python/cost_case_search.py` | the real-case search: OpenAlex and CORE queries, open copies via `open_copy.py`, a candidates file for a person to read (as `fulltext_search.py` does for properties) |
-| `src/cost/` | `costUnit`, `costFlowsheet`, economics |
+## What stays from the version accepted on 2026-12-04
+
+European unit costs for energy units; an index that follows the place of the cost; the user's quote wins; no default
+utility prices; plant-level reports as cross-checks; a missing cost is never zero; a unit or a simulation never waits
+for its cost.
 
 ## Engineering basis
 
-- **Sources:**
-  - US government sources of the first search (DOE/NETL 2002, EPA cost manual chapter 2, NETL scaling Rev. 4, NREL
-    2013, BLS);
-  - DEA Technology Data for Industrial Process Heat (2026, CC BY 4.0);
-  - PBL SDE++ 2026;
-  - IEAGHG 2020-07;
-  - Eurostat `sts_inppd_a`; ECB exchange rates;
-  - real-case articles as found (first: Humbird et al. 2017).
-- **Validation:**
-  1. An independent Python recomputation of every conversion (index, exchange rate), within 1e-9.
-  2. Every stored value reproduced exactly from its table.
-  3. How the points are checked once they are used (curves, groups, outliers) is decided with decision 2.
-  4. **Cross-checks, reported but not used as data:**
-     - the 1998 fallback, escalated, against real-case points of the same family (NREL's 2014 vessel quotes against the
-       vertical-vessel table, with the material difference stated);
-     - DEA against SDE++ for electric boilers;
-     - IEAGHG's plant totals against the sum of CHEPTA's items for a comparable case.
-  5. A person checks each transcribed number against its source (rule 4).
+- J. T. Loh et al., DOE/NETL-2002/1169 (OSTI 797810): tables, and pages 1-2 on ICARUS.
+- US EPA, Work Breakdown Structure cost models, 2023, and their GAC documentation (quotes averaged over vendors; results
+  in 2021 dollars).
+- Harris Group, NREL/SR-5100-60462 (2013), Section 5 and Appendix C; Davis et al., NREL/TP-5100-60223 (2013), Appendix A.
+- G. Rochelle et al., GHGT-16 (2022), Tables 4 and 5; T. Wijoseno, *PM World Journal* 12(6) (2023), Appendix 1.
+- M. F. van Amsterdam, MSc thesis, TU Delft (2018), Chapter 4.
+- Eurostat Comext DS-045409; BLS producer price indexes through FRED; ECB reference rates.
+
+**Validation:**
+
+1. Every transcribed value checked by a second reader and by a person's sample.
+2. **Hold-out test:** each real price is predicted from the others in its family. Target: 8 of 10 within the printed
+   range. If a family misses it, its range is widened, not hidden.
+3. The plant total against a plant not used to build the method: Davis et al. 2013's capital summary (its equipment
+   list is priced, so the two parts of the error can be separated).
+4. An independent Python recomputation of indexes, exchange rates and totals within 1e-9.
 
 ## Effect on existing work
 
-- A new layer, `src/cost/`, above `src/sizing/`. A new data folder, `validation/data/cost/`.
-- A new section in DATA_RULES.md for cost data: the real-case rule and the point record.
-- Project files gain an optional `cost` section.
-- Nothing existing changes.
+New `src/cost/` and `validation/data/cost/`; a cost section in `docs/DATA_RULES.md`; an optional `cost` section in
+project files. Vessel weight is added to `src/sizing/`. Nothing existing changes.
 
 ## Alternatives considered
 
-- **Drop the 1998 tables now:** vessels, columns, exchangers, pumps and compressors would have no cost until enough
-  real cases are found. Rejected: P5 asks for a cost or a stated "no open data", and an old, labelled cost beside the
-  real-case points is more useful than nothing. It is dropped family by family once the maintainer judges a family's real-case data sufficient.
-- **Textbook correlations, CEPCI:** paywalled. Copies are reprints.
-- **Aspen/APEA outputs printed in open articles and EU deliverables (CEMCAP D4.4):** model outputs of a commercial
-  database. Rejected by the real-case rule, as model results are rejected as property data.
-- **Plant-level only (cost per tonne of capacity from agency reports):** recent, but it cannot cost CHEPTA's own
-  flowsheets item by item. Kept for cross-checks and for the units the agencies price.
+- **Textbook correlations (Turton, Seider, Towler, Woods).** Easy, and also printed in open articles. Kept out: the
+  thesis found average errors of 33-71 % with them against its reference plants, and our source rule excludes them.
+- **Tender awards as the main source.** EU award notices are free and searchable by equipment code. In 489 notices read
+  by script, 84 % had a price but only 50 had any size in the notice text, and most of those were not process
+  equipment. Kept as a background search.
+- **Air-permit files with vendor quotes** (Alaska LNG): they price emission control, and one attached file is marked
+  confidential. Not used.
+- **Web shop prices and "cost guide" pages:** no traceable origin. Not used.
 
-## Steps (each a pull request)
+## Steps (each one pull request)
 
-| # | Step | Tests | Effort |
-|---|---|---|---|
-| 1 | Indexes and exchange rates: Eurostat, BLS (the metal series and 1998), ECB; `fetch_cost_indexes.py` | each value against the source's API | 1 session |
-| 2 | Unit-level data: DEA process heat (and DEA's power and CCS catalogues, to open) and SDE++ 2026 categories into `validation/data/cost/units/`; `costUnit` for heaters with fuel, boilers, electric boilers, heat pumps, MVR | values as printed; ranges; out of range | 1 session + check |
-| 3 | The real-case rule in DATA_RULES.md; `cost_case_search.py`; the first points (Humbird 2017; De Tommaso 2024's built plants once its Supporting Information is read) | record schema; conversions within 1e-9 | 1 session + a person's downloads |
-| 4 | The fallback tables (Loh 2002, Appendix B) and `costUnit` for process equipment, with the points shown beside them | every point reproduced; the fallback against real-case points (reported) | 1 session + check |
-| 5 | `costFlowsheet`, utilities, economics, the `cost_flowsheet` capability | EPA chapter 2 example; Davis 2013 capital summary; never zero | 1-2 sessions |
-| 6 | Workbench Cost tab and `docs/models/cost.md` | UI guide checks | 1 session |
-| ongoing | Real-case collection per family, like the VLE data: searches recorded, points added; how a family's points are used is the maintainer's decision once its data are in (decision 2, deferred) | records against their sources | a session per batch of ~20 candidates read |
+| # | Step | Test |
+|---|---|---|
+| C1 | Price records from EPA, Harris, Davis, Humbird, the EU pump review; the indexes; the rule text in DATA_RULES | second reading of every value; indexes against their source |
+| C2 | **Price test before any interface:** the method of section 2 on every family, with the hold-out result, brought to the maintainer | the hold-out test |
+| C3 | Shell thickness and weight in sizing, and the weight route | hand calculation; DOE's printed weights |
+| C4 | `costUnit` and `costFlowsheet` with both plant routes | Davis 2013; the HDA plant as the worked example |
+| C5 | Operating cost and economics | EPA's worked example |
+| C6 | Cost tab and manual | interface checks |
 
-**Size of the work:**
+A search for more exchanger, tray-column and compressor quotes runs beside C1 and C2. **C2 is a stop point:** if a
+family's prices are not good enough, that is known before anything is built on them.
 
-- Steps 1-6 take about 6-7 sessions plus a person's checks, and make every family costed (European unit cost,
-  fallback, or "no open data").
-- The real-case collection is open-ended. The pilot's yield was about 4 usable points per 20 candidates (9 readable).
-  A useful set of points for each of about ten process-equipment families means a few hundred candidates, with a
-  person downloading the copies publishers refuse to scripts.
-- That is a background task over several releases, as the pair data were, not a v0.7 item.
-
-## Risks
-
-- **Real cases come slowly, and the pilot's yield is low.** The fallback stays visible until they arrive, labelled.
-- **Agency data are aggregated and sometimes guesses** (DEA's direct-firing note). Each value keeps its source's note,
-  and the result shows it.
-- **Place:** European unit costs are for Denmark and the Netherlands, and the US points for the US. A cost is shown
-  with its place, and a comparison across places needs a location factor, which has no open source found.
-- **Licences:**
-  - DEA is CC BY 4.0;
-  - PBL allows reproduction with attribution;
-  - IEAGHG is "all rights reserved", so its numbers are used as cross-checks with citation, not redistributed in bulk;
-  - Eurostat and ECB allow reuse with source.
-
-  Recorded per source in `src/data/LICENSES.md` at step 1.
-- **Scope creep:** the roadmap's rule holds. No unit or simulation waits for its cost.
-
-## Left for later
-
-- DEA's other catalogues (electricity and district heating, carbon capture, renewable fuels);
-- the Swiss BFE and UBA/Fraunhofer process-heat studies;
-- the JRC repository;
-- searches in Swedish, French and German for Energimyndigheten, ADEME and national agencies;
-- location factors;
-- alloys, crystallizers, membranes, pipes;
-- E5 CO₂ from the utilities.
+**Order with the other v0.8 work:** C1-C4, then heat integration (0031, steps A1-A3) together with C5, because both
+need the utility prices, then C6, then the P&ID trial ([0034](0034-pid-draft.md)).
 
 ## Decisions for the maintainer
 
-Answered 2026-12-04: 1 and 3-10 accepted as recommended; 2 not accepted (deferred).
-
-1. **Real-case rule** (section 2) for cost data, as for measured values: quotes, built plants, tenders, applications
-   taken; Aspen, CAPCOST, textbook and H2A outputs never. Recommended: **yes**, written into DATA_RULES.md at step 3.
-2. **Curve rule:** at least five points from two sources over a factor of 3 in size; pooling only where sets agree;
-   the range from the scatter and the leave-one-source-out test. Recommended: yes. **Not accepted** (2026-12-04):
-   no curve rule now; points are collected and shown as points, and their use is judged once the data are in.
-3. **European unit-level sources** (DEA CC BY 4.0, SDE++ with attribution) for energy units, with their year, range and
-   notes. Recommended: **yes**.
-4. **Loh 2002 as a labelled fallback** only for families with nothing newer (vessels, columns, exchangers, pumps,
-   compressors, turbines), dropped family by family once the real-case data suffice. Recommended: **yes** (the alternative
-   is no cost for those families in v0.7).
-5. **Index by the place of the cost:** Eurostat (EU-27 and national), BLS, ECB rates; the user's own index allowed.
-   Recommended: **yes**.
-6. **Factors adopted from paywalled sources** (EPA's freight, tax and instrumentation factors; Loh's Tables 2-7): not
-   used. Recommended: **not used** (unchanged).
-7. **Default prices:** none shipped. Recommended: **none** (unchanged).
-8. **Plant-level sources** (IEAGHG, MIDDEN, plant databases): cross-checks only, not item costs. Recommended: **yes**.
-9. **Scope for v0.7:** steps 1-6; the real-case collection starts in step 3 and continues as background work after
-   0.7. Recommended: **yes**.
-10. **Help needed from a person:** downloading the copies publishers refuse to scripts (11 of 20 in the pilot), and
-    choosing a few real cases the maintainer knows of (company cases, theses). Recommended: a short list per batch,
-    as for articles behind paywalls today.
+1. **The DOE 1998 tables (ICARUS output).** Keep them only for the slope with size, and as a labelled "program
+   estimate" where no real price exists. Recommended. The strict alternative is to drop them: tray columns and most
+   compressors then have no price.
+2. **The price rule of section 2** (slope, level from real prices, range from the spread). Recommended.
+3. **The plant factor 3.4 with the range 2.7 to 4.5**, and the second route shown beside it. Recommended.
+4. **Textbook correlations printed in open articles.** Recommended: not used, not even as a check in the product.
+5. **Stop after C2** and look at the price test together before building the rest. Recommended.
+6. **Help with real prices.** Any quote or purchase the maintainer may share for shell-and-tube exchangers, tray
+   columns and compressors: size, material, pressure, price and year are enough. Company and project names are not
+   needed and should be left out.

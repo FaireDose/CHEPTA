@@ -421,7 +421,7 @@ export function createSystem(cfg) {
     return g.map((gi, i) => {
       let ls = t.lnPhiSat[i], vl = t.vL[i];
       if (Number.isNaN(ls)) {
-        if (x[i] > 1e-10) throw failRange("OUT_OF_RANGE", `${comps[i].name} is above its critical temperature (${comps[i].Tc_K} K) at ${T.toFixed(2)} K, so it has no saturated vapour; use model "${vapourModel}" for both phases.`);
+        if (x[i] > 1e-10) throw failRange("OUT_OF_RANGE", `${comps[i].name} is above its critical temperature (${comps[i].Tc_K} K) at ${T.toFixed(2)} K, so it has no saturated vapour; use model "${vapourModel}" for both phases (with an ideal-gas vapour a dilute amount is taken as a hypothetical liquid, proposal 0033).`);
         ls = 0; vl = 0;
       }
       return Math.log(gi * ps[i] / P) + ls + vl * (P - ps[i]) * 1000 / (8.314462618 * T) - st.lnPhi[i];
