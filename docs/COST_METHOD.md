@@ -1,0 +1,472 @@
+# How CHEPTA estimates a cost
+
+For a chemical engineer. Every step can be repeated with a calculator. Money is US dollars of 2025, for one unit, unless it
+says otherwise.
+
+**Read this first.** Nothing on this page is built into CHEPTA yet. The method was tested on published prices on 2026-12-24, and
+no kind of equipment came out "good". The measured errors are in [section 13](#13-how-far-off-it-is), the full result in
+[the price test](decisions/2026-12-24-02-price-test.md).
+
+Each step carries one of three marks:
+
+- **Accepted:** the maintainer agreed to it in [proposal 0032](../proposals/0032-cost-estimation.md).
+- **Reading:** the accepted text left it open; it was fixed in writing before the test (commit `c0d620a`).
+- **Proposed:** suggested by the test, waiting for a decision.
+
+This page was written after the test, from that fixed text. The method did not change.
+
+## 1. The way from flowsheet to plant cost
+
+CHEPTA knows the size of each item from the simulation. Published prices of similar items are moved to that size and to
+today's money, which gives a purchase price with a range. A factor adds the installation. More factors add the rest of the plant.
+A second route goes straight from all the equipment to the plant, as a check.
+
+```mermaid
+flowchart TD
+    A["Flowsheet: size, pressure, material of each item"] --> B{"Published prices for it?"}
+    B -->|yes| C["Move each price to today and to this size"]
+    B -->|no| D["Next kind of evidence, or no price"]
+    C --> E["Purchase price with a range"]
+    D --> E
+    E --> F["Route 1: factor of each type of equipment"]
+    E --> G["Route 2: one factor for solids, mixed or fluids"]
+    F --> H["Plant cost, both routes shown, with a range"]
+    G --> H
+```
+
+## 2. Size of the item
+
+| Item | Size used | Unit |
+|---|---|---|
+| Vessels, tanks, column shells | volume V | m³ |
+| Exchangers | heat transfer area A | m² |
+| Pumps, blowers | volume flow | m³/h |
+| Pumps from 7 to 34 bar | flow × discharge pressure | kW |
+| Compressors, agitators | shaft power | kW |
+| Trays, support plates, distributors | area of the column | m² |
+
+**Why:** a price is only compared with prices given in the same measure. A blower priced by power is never compared with one priced
+by flow. (Reading.)
+
+## 3. Which prices are used, and which are refused
+
+**Used, in this order** (accepted). A lower kind is used only where the ones above it are empty.
+
+| Kind | What it is |
+|---|---|
+| A | a published real price: a quote, an average of quotes, a purchase, a contractor's own project prices |
+| B | a formula that a public laboratory fitted to quotes, only inside its limits |
+| C | a similar part that has real prices, such as a support plate for a tray |
+| D | a price built up from weight, material price and work |
+| E | the output of a cost program or a textbook table: **shown for comparison only, never used** |
+| F | a price the user types in: it wins when there is one |
+
+**Refused** (accepted): web shops, cost guides, confidential files, paywalled books, and any price without its size and year.
+
+**One family** (reading) is one kind of equipment, one class of material, and ordinary or high-pressure service.
+
+- An item with an extra part in its description (coil, jacket, agitator) stays out.
+- The same printed price counts once.
+- The records, each with source and page, are in [prices.json](../validation/data/cost/prices.json). The rules for taking them
+  are in [DATA_RULES.md, section 14](DATA_RULES.md#14-equipment-prices-factors-and-indexes-proposal-0032-step-c1).
+
+## 4. Purchased and installed prices
+
+A **purchased** price is the item at the factory gate. An **installed** price also holds delivery, erection and the
+contractor's profit. The two are never mixed (accepted).
+
+The prices of the US Environmental Protection Agency (EPA) are installed. To compare them with the others:
+
+> purchased = installed / 1.36
+
+EPA prints 1.36 as the average of its own multipliers, which run from 1.03 to 1.73 (packed tower manual, PDF page 88). It does not
+print them by type of equipment. That spread is carried into the range in step 7. (Reading.)
+
+**Why:** without this the installation would be counted twice.
+
+## 5. Moving a price in size
+
+> C₂ = C₁ (S₂ / S₁)ⁿ
+
+| Symbol | Meaning | Unit |
+|---|---|---|
+| C₁, C₂ | known price, wanted price | $ |
+| S₁, S₂ | their sizes, in the same unit | see step 2 |
+| n | exponent: how fast the price grows with size | – |
+
+**Where n comes from** (accepted): the family's own prices, when there are at least three and the largest is three times the
+smallest. It is the slope of the straight line through ln C against ln S:
+
+> n = Σ (x − x̄)(y − ȳ) / Σ (x − x̄)², with x = ln S and y = ln C
+
+Otherwise n is the value of Table 5-1 in Harris 2013 (PDF page 25): 0.7 for vessels, tanks and exchangers, 0.8 for pumps,
+0.6 for compressors and blowers, 0.5 for agitators. That report takes them from a study of 1994, not from quotes.
+
+**Limit** (accepted): a price is moved at most to half the smallest or twice the largest size of the family. Beyond that: no
+price.
+
+## 6. Moving a price in time and currency
+
+> C(2025) = C(year) × I(2025) / I(year)
+
+I is the yearly mean of a price index of the US Bureau of Labor Statistics (accepted). Each kind of equipment has its own:
+
+| Equipment | Series | 2009 | 2012 | 2021 | 2025 |
+|---|---|---|---|---|---|
+| Vessels, tanks, columns and their internals | WPU1072, metal tanks | 191.450 | 191.525 | 262.212 | 388.817 |
+| Exchangers | WPU1075, heat exchangers and condensers | 247.225 | 264.392 | 349.079 | 494.102 |
+| Pumps, compressors, blowers, agitators | WPU114, general purpose machinery | 199.158 | 213.875 | 265.490 | 358.370 |
+
+All years are in [indexes.json](../validation/data/cost/indexes.json). **Why not one index for all:** tanks doubled in price from
+2012 to 2025, general machinery rose by two thirds.
+
+One euro is 1.129983 $ in 2025 (European Central Bank, yearly mean). A price printed in euros first moves with the European index, then
+changes currency. No correction is made for the country, because no open one was found.
+
+Plastic items have no index. They have no price in today's money.
+
+## 7. The price and its range
+
+**Price** (accepted; "three" is a reading): take the three prices nearest in size. Move each to the wanted size with step 5. The price is
+their geometric mean, the cube root of their product.
+
+**Range:** how far the family's prices scatter about their line. It is built to hold 8 of 10 (reading):
+
+> h = t s √(1 + 1/m)
+>
+> low = price × e^(−√(h² + (w ln(1.73/1.36))²)), high = price × e^(+√(h² + (w ln(1.36/1.03))²))
+
+| Symbol | Meaning |
+|---|---|
+| s | scatter: √( Σ (distance of ln C from the line)² / f ), no unit |
+| f | number of prices − 2, or − 1 when n comes from Harris |
+| t | Student's factor for 8 of 10: 3.078, 1.886, 1.638, 1.533, 1.476, 1.440, 1.415 for f = 1 to 7; 1.28 for very many |
+| m | number of nearest prices used, usually 3 |
+| w | share of EPA prices among them, 0 to 1 |
+
+- The range is never narrower than −30 % / +30 % (accepted).
+- One price only: −40 % / +60 % (accepted).
+- **Proposed:** never narrower than −40 % / +60 % when all prices come from one source.
+
+## 8. When there is no price
+
+The next kind of evidence of step 3 is used, with its own range and its name beside the price (accepted). If there is none, the
+item is called "missing". It is never counted as zero. The plant total then reads "at least ..." and is not used to compare
+routes.
+
+For geared compressors kind B gives (Weiland 2019, PDF page 12), without the motor, in 2017 dollars:
+
+> C = 1,230,000 × P^0.3992, with P the shaft power in MW, 1.5 to 200 MW, −40 % / +48 %
+
+It rests on quotes for carbon dioxide at 245 to 345 bar. **Proposed:** use it for nothing else; it missed both ordinary
+compressors in its size range.
+
+## 9. Higher pressure: wall, weight, price
+
+**Wall** of the cylinder, by the thin-wall formula of the ASME vessel code (printed in NRC document ML040150682, PDF page 179):
+
+> t = P R / (S E − 0.6 P) + c, valid up to P = 0.385 S E and t = R/2; above that t = R (√((S E + P)/(S E − P)) − 1) + c
+
+**Wall** of the two rounded ends (2:1 ellipsoidal; same document):
+
+> u = P D / (2 S E − 0.2 P) + c
+
+| Symbol | Meaning | Value | From |
+|---|---|---|---|
+| P | design pressure, MPa (10 bar = 1 MPa) | wanted | flowsheet or user |
+| R, D | inside radius, inside diameter, m | from the volume | V = (π/4) D² L + (π/12) D³ |
+| L | length of the cylinder, m | 3 D | our own choice |
+| S | allowable stress, MPa | 137.9 (20,000 psi), steel SA-516 grade 70 | same document, PDF page 399 |
+| E | weld factor | 0.85 to 50 bar, 1.0 above | values: same document, UW-12; the 50 bar limit is our own choice |
+| c | corrosion allowance, m | 0.0015875 (1/16 inch); 0 for stainless | US Code of Federal Regulations, 46 CFR 54.01-35 |
+
+The wall is never less than 6 mm (our own choice).
+
+**Weight:**
+
+> W = [π (D + t) t L + 2 × 1.084 (D + u)² u] × 7,850 × 1.15
+
+W is in kg, t is the wall of the cylinder and u the wall of the ends, both in m and with corrosion. 7,850 kg/m³ is steel, and 1.15 allows for
+nozzles and supports (our own choice). 1.084 D² is the surface of one rounded end.
+The formula gives 36,300 lb for a vessel whose weight Nexant 2008 prints as 36,900 lb.
+
+**Price:** steps 5 and 7 once more, with weight in place of volume. The line comes from the nine ordinary carbon steel vessels.
+
+**Why weight:** a thick vessel has the same volume as a thin one but far more steel. (Accepted as a route to test. **It failed the test,**
+see section 13. **Proposed:** no price above 21 bar.)
+
+## 10. The built-up exchanger
+
+> C = tubes + body material + making the body + drilling and tube fixing
+
+(Accepted as a route to test. **It failed: always too low.**)
+
+| Part | How | From |
+|---|---|---|
+| Number of tubes | N = A / (π d L), d = 0.01905 m, L = 6.1 m | our own choice of tube |
+| Shell diameter | D = √(N × 0.866 × (1.25 d)² × 4/π) / 0.95 | geometry, triangular pattern; 1.25 and 0.95 our own choice |
+| Shell and channel wall | step 9 | – |
+| Tube sheets, two | thickness 0.5 D √(P/S), at least 25 mm | Caputo 2016, Eq. 21 and text |
+| Flanges (six), covers (two) | as thick as a tube sheet, 1.2 D wide | our own choice; shapes from Caputo 2016 |
+| Channels, two | one diameter long | our own choice |
+| Baffles | 10 mm, cut at a quarter of the diameter, which leaves 80 % of the circle; one every 0.6 D, rounded down | distance from Caputo 2016, Eq. 27; the rest our own choice |
+| Material price | weight × 2025 value per kg of EU exports | Eurostat, [trade-prices.json](../validation/data/cost/trade-prices.json) |
+| Making the body | price of an ordinary vessel of that weight, less its plate | the nine vessels |
+| Drilling | total depth of holes / 0.3 m per minute × 31.70 € per hour | Caputo 2016, Table 2 |
+| Tube fixing | 15 s for each tube end, 3 s for each hole a tube passes, 22 € per hour | Caputo 2016, Table 4 |
+| Overhead and profit on that work | × 2 | our own choice |
+
+Caputo 2016 is A. C. Caputo, P. M. Pelagagge and P. Salini, *Applied Thermal Engineering* 94 (2016) 513-533,
+[author copy](https://core.ac.uk/download/53953115.pdf). Its wages are moved from 2015 to 2025 with the European machinery index
+(119.3 / 92.7).
+
+**A second way, found after the test (proposed, not proven):** the weight of the whole exchanger × 24.80 € per kg, the 2025 trade value of finished
+exchangers. It put 4 of 5 ordinary exchangers within −40 % / +60 %.
+
+## 11. From the item to the plant
+
+### Route 1: a factor for each type of equipment (accepted)
+
+> installed item = purchased price × F
+>
+> plant = Σ installed items × 1.175 × 1.60
+
+| Equipment | F, carbon steel | F, stainless |
+|---|---|---|
+| Pumps | 3.1 | 2.3 |
+| Pressure vessels | 3.1 | 2.0 |
+| Storage tanks, workshop built | 2.6 | 1.8 |
+| Tanks built on site | 1.7 | 1.5 |
+| Shell-and-tube exchangers | – (2.1 for both, 1999) | 2.2 |
+| Columns | 3.0 (1999) | 2.4 |
+| Compressors | 1.6 | 1.6 |
+| Agitators | 1.6 | 1.5 |
+| Solids handling, filters | 1.7 | 1.7 |
+
+The factors are from Table 25 of Humbird 2011 (PDF page 69); those marked 1999 from Table 17 of Wooley 1999 (PDF page 56). All are in
+[factors.json](../validation/data/cost/factors.json).
+
+- 1.175 adds warehouse 4 %, site 9 % and extra piping 4.5 %.
+- 1.60 adds field costs, engineering, contingency and others, 60 % (Harris 2013, Table 5-3, PDF pages 26-27).
+- Working capital is not in it.
+
+**Why stainless is lower:** the item costs more, but its foundation and labour do not.
+
+**Two rules.** F is never applied to an EPA price: it is installed already. For a thick wall, F applies only to what the same item would cost
+at ordinary pressure (**proposed**; the sources themselves use the full factor):
+
+> installed = price + (F − 1) × ordinary price
+
+**Proposed:** apply the 17.5 % only to the process areas, as the sources do.
+
+### Route 2: one factor for the whole plant (accepted)
+
+> plant = purchased equipment × 1.10 × G
+
+| Plant | G, existing site | G, new site |
+|---|---|---|
+| Solids | 3.05 | 4.0 |
+| Solids and fluids | 3.2 | 4.3 |
+| Fluids | 3.9 | 5.0 |
+
+G is the sum of the cost shares in Table 3 of the US Energy Information Administration's guide of 2015 (PDF page 11). "Existing site" leaves out
+buildings, yard and service facilities; that cut is our own choice. 1.10 is delivery, from the same table.
+
+A plant with solids in some sections is split. Each section takes its own factor, and the plant is the sum.
+
+**Proposed:** leave out the 1.10. On 92 real fluid plants 3.9 fits 60 within ±30 %, 3.9 × 1.10 only 46.
+
+### The total and its range
+
+Both routes are shown. If they differ by more than 30 %, CHEPTA says so (accepted).
+
+> range = e^(± √((1.2816 × 0.19)² + (ln k)²))
+
+0.19 is the scatter of the factor in 92 real plants (Wijoseno 2023), in ln. k says how good the equipment total is:
+
+| Equipment total good to a factor k of | Range of the plant, 8 of 10 |
+|---|---|
+| 1 (exact) | −22 % / +28 % |
+| 1.3 | −30 % / +43 % |
+| 1.6 | −41 % / +70 % |
+| 2 | −52 % / +108 % |
+
+## 12. Worked examples
+
+Computed by `validation/python/cost_examples.py`, which also checks that this page still shows its numbers. The last digits may differ by one if you
+use rounded values.
+
+### Example 1: an ordinary vessel, 10 m³, carbon steel, 10 bar
+
+<!-- example: vessel -->
+The nine ordinary carbon steel vessels. "Installed" prices are divided by 1.36. The weight is used in example 2.
+
+| Price record | Volume, m³ | Printed price, one unit | Year | Basis | Price, 2025 $ | Weight, kg |
+|---|---|---|---|---|---|---|
+| `epa-vessel-cs-plint-180` | 0.68 | 17,250 | 2021 | installed | 18,808 | 259 |
+| `humbird11-t-533` | 5.11 | 8,000 | 2010 | purchased | 16,548 | 2,103 |
+| `epa-vessel-cs-plint-1400` | 5.30 | 32,550 | 2021 | installed | 35,490 | 1,181 |
+| `epa-vessel-cs-plint-2000` | 7.57 | 49,234 | 2021 | installed | 53,680 | 1,644 |
+| `humbird11-t-904` | 14.38 | 16,000 | 2009 | purchased | 32,494 | 3,468 |
+| `epa-vessel-cs-plint-6800` | 25.74 | 71,941 | 2021 | installed | 78,439 | 5,202 |
+| `humbird11-t-534` | 34.07 | 8,500 | 2010 | purchased | 17,583 | 6,997 |
+| `epa-vessel-cs-plint-27100` | 102.58 | 142,935 | 2021 | installed | 155,845 | 19,595 |
+| `humbird11-t-706` | 105.99 | 98,000 | 2010 | purchased | 202,717 | 20,225 |
+
+1. **One price moved to 2025.** `epa-vessel-cs-plint-2000`: 49,234 $ installed, 2021. Index 388.817 / 262.212 = 1.4828. 49,234 × 1.4828 / 1.36 = **53,680 $**.
+2. **Slope.** The nine sizes span a factor of 156, more than 3. The straight line through ln(price) against ln(volume) has n = **0.4243** and a scatter s = **0.6791**.
+3. **The three nearest prices,** moved to 10 m³:
+
+| Price record | Size, m³ | Price, 2025 $ | Moved to 10 m³ |
+|---|---|---|---|
+| `epa-vessel-cs-plint-2000` | 7.57 | 53,680 | 60,408 |
+| `humbird11-t-904` | 14.38 | 32,494 | 27,849 |
+| `epa-vessel-cs-plint-1400` | 5.30 | 35,490 | 46,463 |
+
+4. **Price** = geometric mean of the three = **42,757 $** of 2025, purchased.
+5. **Range.** t = 1.4149 for 9 − 2 = 7. t s √(1 + 1/3) = 1.1095. Two of the three are EPA prices: 0.667 × ln(1.73/1.36) = 0.1604. Together √(1.1095² + 0.1604²) = 1.1210, so the low end is e^−1.1210 = 0.326 times the price. The high end is 3.080 times: **−67 % / +208 %**, from 13,936 to 131,682 $.
+<!-- end: vessel -->
+
+### Example 2: the same vessel for 100 bar
+
+<!-- example: pressure -->
+1. **Size.** 10 m³ = (3 π/4 + π/12) D³, so D = **1.5632 m** and the cylinder is L = 3 D = 4.6896 m.
+2. **Wall at 100 bar.** P = 10 MPa, R = 0.7816 m, S = 137.90 MPa, E = 1. t = 10 × 0.7816 / (137.90 − 0.6 × 10) = 59.26 mm; with 1.59 mm for corrosion **60.85 mm**. Heads: 10 × 1.5632 / (2 × 137.90 − 0.2 × 10) = 57.09 mm, with corrosion 58.68 mm.
+3. **Weight.** Cylinder π (D + t) t L = 1.4558 m³. Two heads of 2.8514 m² = 0.3346 m³. × 7,850 × 1.15 = **16,163 kg**.
+4. **At 10 bar** the same steps (E = 0.85) give 8.29 mm and 2,132 kg: 100 bar needs 7.6 times the steel.
+5. **Price from weight.** Line through the nine vessels, price against weight: n = **0.4699**, s = 0.7113. The three nearest in weight:
+
+| Price record | Size, kg | Price, 2025 $ | Moved to 16,163 kg |
+|---|---|---|---|
+| `epa-vessel-cs-plint-27100` | 19,594.86 | 155,845 | 142,366 |
+| `humbird11-t-706` | 20,224.53 | 202,717 | 182,452 |
+| `humbird11-t-534` | 6,996.68 | 17,583 | 26,059 |
+
+6. **Price at 100 bar = 87,802 $,** 5.43 $ per kg, range −69 % / +221 %. By the same weight route the 10 bar vessel costs 29,667 $ (13.92 $ per kg); example 1 gave 42,757 $ from the volume. The two routes differ by 31 %.
+
+**This price must not be used.** No price between 21 and 200 bar exists to check it, and the one welded vessel above 200 bar is missed by 93 %.
+<!-- end: pressure -->
+
+### Example 3: a shell-and-tube exchanger, 200 m²
+
+<!-- example: exchanger -->
+200 m², one shell, stainless tubes, carbon steel shell, 10 bar.
+
+1. **Tubes.** Each has π × 0.01905 × 6.1 = 0.36507 m², so N = **547.8**. Weight 2,411 kg.
+2. **Shell.** Diameter √(N × 0.8660 × (1.25 × 0.01905)² × 4/π) / 0.95 = **0.6161 m**. Tube sheets 0.5 D √(P/S) = 26.2 mm.
+3. **Weight without the tubes,** in kg: shell 561, channels 113, covers 177, flanges 162, tube sheets 180, baffles 301: **1,495 kg**. The tube sheets are stainless.
+4. **Material,** at the 2025 trade values: tubes 2,411 kg × 7.860 $ = 18,954 $; steel 1,315 kg × 1.083 $ and tube sheets 180 kg × 4.555 $ = 2,244 $.
+5. **Making the body** = 1,293 × W^0.4216 = 28,188 $ for W = 1,495 kg.
+6. **Drilling and tube fixing:** 99 m of holes / 0.3 m per minute = 5.5 h × 31.70 €; tubes 11.4 h × 22 €. × 2 × 119.3/92.7 × 1.129983 = 1,235 $.
+7. **Built-up price = 50,620 $.** The test shows that this route is always too low.
+
+**From the published prices** (step 3): n = 0.6830, s = 0.6065, three nearest:
+
+| Price record | Size, m² | Price, 2025 $ | Moved to 200 m² |
+|---|---|---|---|
+| `harris13-b-e-306` | 302.40 | 119,418 | 90,041 |
+| `wooley99-h-505` | 385.18 | 264,986 | 169,366 |
+| `wooley99-h-504` | 81.75 | 90,848 | 167,364 |
+
+Price **136,660 $**, range −68 % / +215 %. That is 2.7 times the built-up price, and the range is too wide to be of use. **CHEPTA must refuse this price.**
+<!-- end: exchanger -->
+
+### Example 4: a small plant by both routes
+
+<!-- example: plant -->
+Four kinds of equipment, only liquids and vapours, on an existing site. The exchanger and the tank have prices the test calls "not good enough": the example shows the arithmetic, not a cost.
+
+| Item | Number | Price each, 2025 $ | Purchased | Factor | Installed |
+|---|---|---|---|---|---|
+| Vessel, 10 m³, carbon steel, 10 bar (example 1) | 1 | 42,757 | 42,757 | 3.1 | 132,546 |
+| Exchanger, 200 m² (example 3, published prices) | 1 | 136,660 | 136,660 | 2.2 | 300,653 |
+| Centrifugal pump, 50 m³/h, carbon steel | 2 | 11,838 | 23,675 | 3.1 | 73,393 |
+| Storage tank, 100 m³, stainless | 1 | 260,683 | 260,683 | 1.8 | 469,230 |
+| **Total** | | | **463,776** | | **975,822** |
+
+- **By type:** 975,822 × 1.175 × 1.60 = **1,834,546 $**.
+- **By phase** (fluids, existing site): 463,776 × 1.10 × 3.9 = **1,989,598 $**.
+- The routes differ by 8 %, less than 30 %, so no warning.
+- **Range,** with an equipment total good to a factor of 2: −52 % / +108 %, from 880,071 to 3,824,188 $ by the first route.
+- The tank alone is 56 % of the equipment cost. Above 50 % one item deserves a warning, because errors no longer cancel.
+<!-- end: plant -->
+
+## 13. How far off it is
+
+Measured by leaving out a whole source and predicting its prices from the others. Half of the prices were missed by less than the error shown.
+
+| Equipment | Error | Verdict |
+|---|---|---|
+| Centrifugal pumps, carbon steel or for water | 23 % | usable with a wide range |
+| Blowers, feed pumps to 34 bar, packed column shells and internals, mixers | cannot be tested against another source; 3 to 26 % inside their own | usable with a wide range |
+| Storage tanks, carbon steel; stainless | 96 %; 66 % | not good enough |
+| Ordinary carbon steel vessels, by volume; by weight | 72 %; 82 % | not good enough |
+| Vessels above 200 bar, by weight | two gas bottles −19 % and −23 %; one welded drum −93 % | not good enough |
+| Shell-and-tube exchangers, built up | −38 % to −93 %, always low | not good enough |
+| Shell-and-tube exchangers, published prices, near 3,000 psig | 63 % | not good enough |
+| Tray columns from support plates | −52 % and −68 % | not good enough |
+| Compressors by the formula | 0 of 6 ordinary ones inside its range | not good enough |
+| Plant total, factors only (Davis 2013; Wooley 1999) | by type +19 %; +39 %. By phase +23 %; +45 % | too high |
+
+## 14. All assumptions and what they do to the price
+
+How much the price changes when one assumption is replaced:
+
+<!-- example: effects -->
+"+0 %" for the vessel means that the assumption cancels: it changes the weight of the priced vessels and of the wanted one alike.
+
+| Assumption | Where from | Effect on the price |
+|---|---|---|
+| *Vessel of example 2, 10 m³ at 100 bar* | | |
+| EPA's vessels are for 10 bar | our own choice (EPA prints none) | 3.5 bar: +30 %; 20 bar: −26 % |
+| Length is 3 × diameter | our own choice | 2 ×: +0 %; 5 ×: −0 % |
+| 15 % more weight for nozzles and supports | our own choice | none: +0 %; 30 %: +0 % |
+| Wall at least 6 mm | our own choice | 3 mm: −0 %; 10 mm: +1 % |
+| Allowable stress 20,000 psi, SA-516 grade 70 | from a source: NRC ML040150682, PDF page 399 | 17,500 psi, the older rule: +1 % |
+| Steel weighs 7,850 kg/m³ | our own choice, checked: gives 36,300 lb where Nexant prints 36,900 | 2 % more: +0 % |
+| *Exchanger of example 3, built up* | | |
+| Welded tubes | our own choice | seamless: +105 % |
+| Tubes 19.05 × 1.65 mm | our own choice | wall 2.1 mm: +9 % |
+| Tubes 6.1 m long | our own choice | 3 m: +16 %; 9 m: −1 % |
+| Tube distance 1.25 × diameter | our own choice | 1.5 ×: +10 % |
+| Overhead and profit double the drilling and fixing work | our own choice | 1 ×: −1 %; 4 ×: +2 % |
+| 10 bar where no pressure is printed | our own choice | 20 bar: +6 % |
+<!-- end: effects -->
+
+Other assumptions, with their effect:
+
+| Assumption | Where from | Effect on the price |
+|---|---|---|
+| Installed / purchased = 1.36 for EPA | from a source: EPA manual, PDF page 88 | with 1.03 the EPA price is 32 % higher, with 1.73 it is 21 % lower |
+| Three nearest prices | our own choice | with all prices on the line, the error was no smaller. Prices can jump: a 5 m³ vessel comes out slightly cheaper for 50 bar than for 20 |
+| Range built for 8 of 10 | our own choice | none on the price; it sets the range |
+| "Existing site" leaves out buildings, yard, services | our own choice | with them the plant costs about 30 % more |
+| Delivery 10 % in route 2 | from a source: EIA 2015, Table 3 | without it 9 % less |
+| No correction for the country | our own choice: no open source | not known |
+| Stainless plate has the same allowable stress as SA-516 grade 70 | our own choice: no open table found | not calculated |
+
+## 15. Limits: when CHEPTA gives no price
+
+The sizes with prices for each kind of equipment are in the two tables at the top of
+[the price test](decisions/2026-12-24-02-price-test.md#part-1-the-result).
+
+| Limit | State |
+|---|---|
+| More than a factor of 2 outside the sizes with prices | accepted |
+| No published price, formula, similar part or weight route | accepted |
+| Vessels, column shells and exchangers above 21 bar, pumps above 34 bar | proposed |
+| Tray columns, shell-and-tube exchangers, compressors other than for carbon dioxide to 245-345 bar | proposed, until better prices are found |
+| Vacuum, high or low temperature, materials other than carbon steel, 304 and 316 stainless | proposed: no prices were found |
+| Plastic items in today's money | proposed: no index |
+| A single plant total while a main item is missing | accepted: "at least ..." only |
+
+## 16. What is accepted, proposed and built
+
+| Part | State |
+|---|---|
+| Records of prices, indexes and factors | built and checked, in `validation/data/cost/` |
+| The price test | built, `validation/python/price_test.py`; it is not part of CHEPTA itself |
+| Steps 2 to 8 and 11 | accepted, with the readings and proposals marked above. **Not built** |
+| Step 9, higher pressure; step 10, built-up exchanger | tested and failed. **Not built** |
+| Operating cost and profitability | accepted. **Not built** |
+| A cost view on the screen | accepted. **Not built** |

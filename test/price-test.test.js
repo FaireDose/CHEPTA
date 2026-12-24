@@ -59,3 +59,20 @@ test("every published exchanger is in the built-up test, and the two with an unc
   assert.deepEqual(rows.filter(r => !r.shells_known).map(r => r.id).sort(), ["wooley99-h-501", "wooley99-h-517"]);
   assert.equal(result.exchangers_built_up.tests.ordinary.n + result.exchangers_built_up.tests["near 3,000 psig"].n, 11);
 });
+
+test("a reader can repeat example 1 of docs/COST_METHOD.md from the numbers printed there", () => {
+  const page = readFileSync(new URL("../docs/COST_METHOD.md", import.meta.url), "utf8");
+  const part = page.split("<!-- example: vessel -->")[1].split("<!-- end: vessel -->")[0];
+  const num = s => Number(s.replaceAll(",", ""));
+  const rows = [...part.matchAll(/^\| `[^`]+` \| ([\d.]+) \| [\d,]+ \| \d{4} \| (installed|purchased) \| ([\d,]+) \|/gm)].map(m => ({ x: Math.log(num(m[1])), y: Math.log(num(m[3])), S: num(m[1]) }));
+  assert.equal(rows.length, 9);
+  const mean = k => rows.reduce((s, r) => s + r[k], 0) / 9, mx = mean("x"), my = mean("y");
+  const n = rows.reduce((s, r) => s + (r.x - mx) * (r.y - my), 0) / rows.reduce((s, r) => s + (r.x - mx) ** 2, 0);
+  const s = Math.sqrt(rows.reduce((t, r) => t + (r.y - my - n * (r.x - mx)) ** 2, 0) / 7);
+  const near = [...rows].sort((a, b) => Math.abs(Math.log(a.S / 10)) - Math.abs(Math.log(b.S / 10))).slice(0, 3);
+  const price = Math.exp(near.reduce((t, r) => t + r.y + n * (Math.log(10) - r.x), 0) / 3);
+  const h = Math.hypot(1.4149 * s * Math.sqrt(4 / 3), 2 / 3 * Math.log(1.73 / 1.36));
+  const shown = num(part.match(/geometric mean of the three = \*\*([\d,]+) \$/)[1]), low = Number(part.match(/= ([\d.]+) times the price/)[1]);
+  assert.ok(Math.abs(price / shown - 1) < 1e-3, `${price} against ${shown}`);
+  assert.ok(Math.abs(Math.exp(-h) - low) < 2e-3, `${Math.exp(-h)} against ${low}`);
+});

@@ -1,5 +1,5 @@
 {
- "_about": "Results of the price test (proposal 0032, step C2), written by validation/python/price_test.py --write. Money: 2025 USD, purchased, one unit, unless a name says otherwise. error = predicted / printed - 1. low and high: the printed range as factors of the predicted price. The method and the pass rules: docs/decisions/2026-12-24-02-price-test.md.",
+ "_about": "Results of the price test (proposal 0032, step C2), written by validation/python/price_test.py --write. Money: 2025 USD, purchased, one unit, unless a name says otherwise. error = predicted / printed - 1. low and high: the printed range as factors of the predicted price. The method: docs/COST_METHOD.md. The pass rules: docs/decisions/2026-12-24-02-price-test.md.",
  "families": {
   "storage tank, carbon steel": {
    "unit": "m3",

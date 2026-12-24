@@ -42,7 +42,7 @@ The agreement between sources is therefore weaker than this proposal first said:
 
 ## What the price test showed (step C2, 2026-12-24)
 
-The full result, the pass rules written before it, and the maintainer's open decisions are in
+The method, step by step with worked examples, is in [docs/COST_METHOD.md](../docs/COST_METHOD.md). The full result, the pass rules written before it, and the maintainer's open decisions are in
 [2026-12-24-02](../docs/decisions/2026-12-24-02-price-test.md). Each price was predicted from the others, once with one
 price left out and once with its whole source left out.
 

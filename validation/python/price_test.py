@@ -1,6 +1,7 @@
 """The price test of proposal 0032, step C2: how far off is the method, for each kind of equipment.
 
-The method and the pass rules were committed before the first run: docs/decisions/2026-12-24-02-price-test.md, part 2.
+The method (docs/COST_METHOD.md) and the pass rules (docs/decisions/2026-12-24-02-price-test.md, part 2) were committed
+before the first run, both in commit c0d620a.
 Reads validation/data/cost/, writes validation/data/cost/price-test.json with --write. Deterministic, standard library
 only, about a second: python3 validation/python/price_test.py [--write]
 The key numbers are recomputed another way by validation/python/price_test_check.py.
@@ -270,8 +271,9 @@ def head_area(d):
     return math.pi * a * a * (1 + (1 - e * e) / e * math.atanh(e))
 
 
-def vessel(volume=None, bar=10.0, ld=3.0, d=None, length=None, s=STRESS, rho=STEEL, corrosion=CORROSION, floor=MIN_WALL):
+def vessel(volume=None, bar=10.0, ld=3.0, d=None, length=None, s=None, rho=None, corrosion=CORROSION, floor=MIN_WALL):
     """Weight in kg with nozzles and supports, and the wall. Volume: cylinder and two 2:1 heads."""
+    s, rho = s or STRESS, rho or STEEL
     p = bar / 10
     e = 0.85 if bar <= 50 else 1.0
     if d is None:
@@ -405,7 +407,7 @@ def exchanger(area, bar=10.0, shell_bar=None, carbon_shell=False, tubes="730640"
     parts = {"tube material": kg["tubes"] * trade(tubes), "body material": (body - kg["tube sheets"]) * plate + kg["tube sheets"] * trade("721922"),
              "making the body": making_cost(body), "drilling and tube fixing": work}
     return {"price": shells * sum(parts.values()), "parts": {k2: shells * v for k2, v in parts.items()}, "tubes": n, "shell_d": d, "body_kg": body,
-            "tube_kg": kg["tubes"], "tube_sheet_mm": 1000 * sheet, "body_kg_in_range": min(q["size"] for q in MAKING) / 2 <= body <= 2 * max(q["size"] for q in MAKING)}
+            "tube_kg": kg["tubes"], "kg": kg, "metres": metres, "hours_drill": hours_drill, "hours_fix": hours_fix, "tube_sheet_mm": 1000 * sheet, "body_kg_in_range": min(q["size"] for q in MAKING) / 2 <= body <= 2 * max(q["size"] for q in MAKING)}
 
 
 SHELLS = {"wooley99-h-504": (20 * IN, 22 * FT), "wooley99-h-505": (39 * IN, 20 * FT), "wooley99-h-517": (39 * IN, 20 * FT), "wooley99-h-501": (41 * IN, 20 * FT)}
@@ -698,5 +700,5 @@ if __name__ == "__main__":
     result = run()
     report(result)
     if "--write" in sys.argv:
-        head = {"_about": "Results of the price test (proposal 0032, step C2), written by validation/python/price_test.py --write. Money: 2025 USD, purchased, one unit, unless a name says otherwise. error = predicted / printed - 1. low and high: the printed range as factors of the predicted price. The method and the pass rules: docs/decisions/2026-12-24-02-price-test.md."}
+        head = {"_about": "Results of the price test (proposal 0032, step C2), written by validation/python/price_test.py --write. Money: 2025 USD, purchased, one unit, unless a name says otherwise. error = predicted / printed - 1. low and high: the printed range as factors of the predicted price. The method: docs/COST_METHOD.md. The pass rules: docs/decisions/2026-12-24-02-price-test.md."}
         (COST / "price-test.json").write_text(dump({**head, **rounded(result)}) + "\n")
