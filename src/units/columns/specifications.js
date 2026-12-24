@@ -124,13 +124,13 @@ export const RATIO_RANGE = Object.freeze([1e-3, 1e3]);
 export const REFLUX_PROBE = 100;
 const LOGIT_MAX = Math.log(0.9999 / 0.0001);
 const MAX_OUTER = 30;
-/** The walk of the values asked for from the closest column's (walk below): the first, the largest and the smallest
- *  step as a share of the way, and the most steps; with one free variable only where the closest column is `far` from the
- *  value asked in the scaled form (a flow e^5 = 150 times off), nearer the scan has it (this project's choice). */
 /** The scan of one free variable (explore): the halvings toward the first column that cannot be solved; the reboiler's
  *  duty taken as "next to nothing", as a share of the duty of the scan's smallest distillate; and how far from the value asked, in changes
  *  across a stretch of failed columns, both its ends must be for the value not to be met inside (this project's choice). */
 const FRONTIER = 5, REBOILER_END = 1e-3, HOLE = 2, TRACE = 0.01;
+/** The walk of the values asked for from the closest column's (walk below): the first, the largest and the smallest
+ *  step as a share of the way, and the most steps; with one free variable only where the closest column is `far` from the
+ *  value asked in the scaled form (a flow e^5 = 150 times off), nearer the scan has it (this project's choice). */
 const WALK = Object.freeze({ first: 1 / 8, max: 1 / 4, min: 1 / 64, steps: 40, far: 5 });
 
 const sum = v => v.reduce((a, b) => a + b, 0);
