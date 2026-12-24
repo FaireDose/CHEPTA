@@ -132,6 +132,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   run again with direct substitution as the control; the table, `replay.json` (commit, tolerances, extrapolations) and
   every result are archived; `--compare` lists differences from an earlier replay. To decide: the list of cases, and that
   a failed replay blocks a release (recommended: keep the list, yes).
+- **The built-up exchanger price** (docs/decisions/2026-12-24-04-exchanger-built-up.md): material at a small shop's price plus shop hours times what
+  the trade earns per hour, no fitted factor. On 17 Ukrainian contract prices kept aside: 14 within ±60 %, median error 36 %, a narrow pass. US,
+  ordinary: 4 of 5. Near 3,000 psig: 0 of 6, the gap stays open. Nothing in the engine. To decide: accept it for ordinary exchangers inside its limits (recommended:
+  yes); refuse high pressure (yes); direct route first where three like prices exist (yes); which country's shop rate is the default (US). Still
+  open: the person's check of 10 rows of values; section 10 of the cost method page once #324 is merged.
 - **The cost records, step C1 of proposal 0032** (docs/decisions/2026-12-24-01-cost-records.md): decisions 7 and 8 accepted
   2026-12-24. 426 published prices, formulas, factors, indexes and trade prices in `validation/data/cost/`; rules in
   DATA_RULES section 14; nothing in the engine. The second reading corrected 0032: EPA's prices are installed prices, the

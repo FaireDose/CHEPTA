@@ -102,7 +102,7 @@ def build(area, bar=10.0, shell_bar=None, shell="carbon", tube="730640", d=None,
     ts, tc = (max(c2.wall(x, d, c2.STRESS, e) + allowance, c2.MIN_WALL) for x in (ps, p))
     sheet, dia = max(0.5 * d * math.sqrt(max(p, ps) / c2.STRESS), 0.025), 1.2 * d
     disc, k = math.pi / 4 * dia ** 2, math.acos(0.5)
-    cut = d * d * (math.pi / 4 * (1 - k / math.pi) + 0.25 * math.sin(k))
+    cut = d * d * (math.pi / 4 * (1 - k / math.pi) + 0.125 * math.sin(k))  # Caputo 2016, Eq. 25, a quarter cut away
     share, baffles = cut / (math.pi / 4 * d * d), math.floor(length / (0.6 * d))
     rho_t = {"741121": 8530.0, "730431": c2.STEEL}.get(tube, c2.STAINLESS)
     kg = {"tubes": n * math.pi * (od - tw) * tw * length * rho_t,
@@ -186,6 +186,81 @@ def tally(rows):
             "median_abs_error": st.median(map(abs, e)), "median_error": st.median(e), "worst": [min(e), max(e)]}
 
 
+# ---------------------------------------------------------------- reports added after the freeze: they change no price above
+
+def steps():
+    """From the old built-up price to the new one, part by part, for the 13 US prices."""
+    old = {r["id"]: r for r in c2.exchangers()["rows"]}
+    out = []
+    for r in us_rows():
+        o, n = old[r["id"]]["parts"], r["parts"]
+        shells = old[r["id"]]["shells"]
+        o = {k: v for k, v in o.items()} if abs(sum(o.values()) - old[r["id"]]["built_up"]) < 1 else {k: v * shells for k, v in o.items()}
+        work = n["drilling"] + n["tube joints"]
+        out.append({"id": r["id"], "old": sum(o.values()), "material": n["tube material"] + n["body material"] + n["bolts"] - o["tube material"] - o["body material"],
+                    "drilling and joints": work - o["drilling and tube fixing"], "tube handling and testing": n["cutting, inserting, handling, testing the tubes"],
+                    "body work": n["body, with nozzles, inspection, test and papers"] - o["making the body"], "thick seams": n["seams of thick walls"], "new": r["built_up"], "real": r["real"]})
+    return out
+
+
+def sensitivity():
+    """The same tests with one input changed. For information: the frozen method keeps its inputs."""
+    g = globals()
+    keep = {k: g[k] for k in ("MARGIN", "HANDLE", "ROLL", "DRILL", "BODY", "FIT", "SERVICES", "WORKERS", "rate_ua", "UA_DESIGN", "RATE_US")}
+
+    def run(**new):
+        g.update(new)
+        try:
+            us, ua = us_rows(), ua_rows()
+        finally:
+            g.update(keep)
+        t = {"US, ordinary": tally([r for r in us if r["group"] == "US, ordinary" and r["shells_known"]]), "Ukraine, all": tally(ua), "Ukraine, kept aside": tally([r for r in ua if r["aside"]])}
+        return {k: {a: v[a] for a in ("n", "inside_60", "median_abs_error", "median_error")} for k, v in t.items()}
+    lengths = {f"tubes {x} m long where not printed": {"UA_DESIGN": {k: ({**v, "length": x} if v.get("length") == 3.0 else v) for k, v in UA_DESIGN.items()}} for x in (2.0, 4.0)}
+    fx = {r["year"]: r["tender"]["rate_to_USD"] for r in c2.load("tender-prices.json")["prices"] if r["id"] in UA_DESIGN}
+    cases = {"as frozen": {}, "no merchant's margin": {"MARGIN": 1.0}, "Roma Tre's times for tube work, no handling": {"HANDLE": 0.0, "ROLL": 15 / 3600, "DRILL": 1 / 0.3 / 60},
+             "tube handling halved": {"HANDLE": HANDLE / 2}, "body hours -30 %": {"FIT": {k: (a * 0.7, b) for k, (a, b) in FIT.items()}}, "body hours +30 %": {"FIT": {k: (a * 1.3, b) for k, (a, b) in FIT.items()}},
+             "Ukrainian rate without the two US shares": {"WORKERS": 1.0, "SERVICES": 0.0}, "US shop rate in Ukraine too": {"rate_ua": lambda y: RATE_US * fx[y]}, **lengths}
+    return {k: run(**v) for k, v in cases.items()}
+
+
+def direct(rows):
+    """The direct route of price_test.py on the same Ukrainian prices, the whole buyer left out (contract prices moved to 2025 dollars)."""
+    size, base = {}, {r["id"]: r for r in rows}
+    points = []
+    for r in c2.load("tender-prices.json")["prices"]:
+        if r["id"] in base:
+            size[r["id"]] = r["size_SI"]["value"]
+            points.append({"id": r["id"], "size": size[r["id"]], "price": r["tender"]["price_each_USD"] * c2.index_ratio("WPU1075", min(r["year"], 2025)), "epa": False, "group": r["tender"]["buyer_code"]})
+    out = [c2.judge(p, [q for q in points if q["group"] != p["group"]], c2.HARRIS["exchanger"]) for p in points]
+    done = [{"id": r["id"], "error": r["error"], "inside": LOW <= r["error"] <= HIGH, "aside": base[r["id"]]["aside"]} for r in out if r["error"] is not None]
+    return {"rows": done, "refused": [r["id"] for r in out if r["error"] is None], "all": tally(done), "kept aside": tally([r for r in done if r["aside"]]),
+            "built up, the same prices": tally([base[r["id"]] for r in done]), "built up, the same prices, kept aside": tally([base[r["id"]] for r in done if r["aside"]])}
+
+
+def modules():
+    """The two 160 bar modules: the bare exchanger inside them, carbon steel prices for the alloy steel. Shown, not judged."""
+    out = []
+    for r in c2.load("tender-prices.json")["prices"]:
+        if r["id"] in ("ua25-hx-50hp", "ua26-hx-50hp"):
+            q = build(50, bar=160, shell_bar=63, tube="730431", welded=True, rate=rate_ua(r["year"]), year=r["year"], to_usd=r["tender"]["rate_to_USD"])
+            out.append({"id": r["id"], "real_module": r["tender"]["price_each_USD"], "built_up_bare_exchanger": q["price"]})
+    return out
+
+
+def groups(us, ua):
+    sect = {k for k, v in UA_DESIGN.items() if v.get("section")}
+    old = [r for r in us if r["shells_known"]]
+    pick = {"Ukraine: complete units": [r for r in ua if r["id"] not in sect], "Ukraine: heater sections": [r for r in ua if r["id"] in sect],
+            "carbon steel body, brass or steel tubes": [r for r in ua if r["id"] != "ua21-hx-76p8"],
+            "carbon steel body, stainless tubes": [r for r in us + ua if r["id"] in ("wooley99-h-504", "wooley99-h-505", "ua21-hx-76p8")],
+            "all stainless, ordinary": [r for r in old if r["group"] == "US, ordinary" and "wooley99-h" not in r["id"]],
+            "US and Ukraine, below 21 bar": [r for r in us + ua if r["group"] != "US, near 3,000 psig" and r["id"] != "ua18-hx-96" and r.get("shells_known", True)],
+            "21 to 25 bar": [r for r in ua if r["id"] == "ua18-hx-96"], "US, shells unclear": [r for r in us if not r["shells_known"]],
+            "one price per buyer and size": list({(r["buyer"], round(r["tubes"], 1)): r for r in ua}.values())}
+    return {k: tally(v) for k, v in pick.items()}
+
+
 def main():
     us, ua = us_rows(), ua_rows()
     out = {"_about": "The built-up exchanger price against real prices (decision docs/decisions/2026-12-24-04-exchanger-built-up.md). Written by validation/python/exchanger_built_up.py --write. error: calculated over real, less one. US prices in dollars of 2025, Ukrainian ones in dollars of the day of the contract.",
@@ -198,14 +273,23 @@ def main():
     for r in c2.load("tender-prices.json")["prices"]:
         if r["id"] in UA_DESIGN and (FROZEN or r["id"] not in ASIDE):
             out["inputs"]["shop_rate_UA_USD"].setdefault(str(r["year"]), rate_ua(r["year"]) / r["tender"]["rate_to_USD"])
+    out["groups"], out["steps"], out["sensitivity"], out["direct_route"], out["modules_160_bar"] = groups(us, ua), steps(), sensitivity(), direct(ua), modules()
+    ex = build(200, bar=10, shell="carbon")
+    out["example_200_m2"] = {k: ex[k] for k in ("price", "parts", "hours", "tubes", "shell_d", "kg", "tube_kg", "body_kg", "sheet_mm")}
     if "--write" in sys.argv:
         (c2.COST / "exchanger-built-up.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(out["inputs"], indent=1))
     for r in us + ua:
         print(f"{r['id']:20s} real {r['real']:10,.0f}  built up {r['built_up']:10,.0f}  {r['error']:+6.0%} {'in ' if r['inside'] else 'OUT'} body {r['body_kg']:7,.0f} kg tubes {r['tube_kg']:6,.0f} kg {r['tubes']:5.0f} {'' if r['body_in_range'] else 'body out of range'}"
               + (f" printed {r['printed_kg']}" if r.get("printed_kg") else "") + (f" old {r['old_error']:+.0%}" if "old_error" in r else ""))
-    for k, v in out["tests"].items():
+    for k, v in {**out["tests"], **out["groups"]}.items():
         print(k, {a: (round(b, 3) if isinstance(b, float) else b) for a, b in v.items()})
+    for r in out["steps"]:
+        print("  ".join(f"{k} {v:,.0f}" if k != "id" else v for k, v in r.items()))
+    for k, v in out["sensitivity"].items():
+        print(k, {a: (b["inside_60"], b["n"], round(b["median_abs_error"], 2), round(b["median_error"], 2)) for a, b in v.items()})
+    print("modules:", out["modules_160_bar"], "example:", json.dumps(out["example_200_m2"]))
+    print("direct route, whole buyer out:", {k: (v["inside_60"], v["n"], round(v["median_abs_error"], 3), v["within_30"]) for k, v in out["direct_route"].items() if k not in ("rows", "refused")}, out["direct_route"]["refused"])
 
 
 if __name__ == "__main__":

@@ -623,6 +623,8 @@ the source does not state.
 - **A price stays with its size.** A price a report scaled to another size is not a second price.
 - A formula keeps its size limits, its printed uncertainty, and the pressure and temperature of the quotes behind it.
 - A trade price per kg is an average over a customs code. It is never the price of an item.
+- **Shop figures** (`shop-work.json`): hours only from a maker's or fabricator's own printed figures, with the hourly rate they were priced at; overhead
+  and profit only from published accounts of the trade. Never a factor chosen to make prices agree.
 
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost

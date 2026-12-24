@@ -157,6 +157,62 @@
    "access": "Free reuse with the source named",
    "basis": "Yearly average, US dollars for one euro."
   },
+  "census-2022-basic": {
+   "citation": "US Census Bureau, 2022 Economic Census, sector 31-33, summary statistics by industry, file EC2231BASIC",
+   "link": "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/EC2231BASIC.zip",
+   "kind": "official statistics",
+   "access": "Work of the US Government; free",
+   "basis": "NAICS 332410 and 332420, United States. Value added holds all wages, bought services, overhead and profit."
+  },
+  "census-2022-matfuel": {
+   "citation": "US Census Bureau, 2022 Economic Census, materials consumed by type, file EC2231MATFUEL",
+   "link": "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/EC2231MATFUEL.zip",
+   "kind": "official statistics",
+   "access": "Work of the US Government; free",
+   "basis": "NAICS 332410."
+  },
+  "census-asm-2021": {
+   "citation": "US Census Bureau, Annual Survey of Manufactures 2021, file AM1831BASIC01",
+   "link": "https://www2.census.gov/programs-surveys/asm/data/2021/AM1831BASIC01.zip",
+   "kind": "official statistics",
+   "access": "Work of the US Government; free",
+   "basis": "NAICS 332410: production workers in March and all employees."
+  },
+  "census-awts-2022": {
+   "citation": "US Census Bureau, Annual Wholesale Trade Survey 2022, table 4",
+   "link": "https://www2.census.gov/programs-surveys/awts/tables/2022/2022_awts_purchmarg_nomsbo_table4.xlsx",
+   "kind": "official statistics",
+   "access": "Work of the US Government; free",
+   "basis": "Gross margin as a percent of sales, metals and minerals merchants (NAICS 4235)."
+  },
+  "bls-ces": {
+   "citation": "US Bureau of Labor Statistics, Current Employment Statistics, series CES3133200008",
+   "link": "https://api.bls.gov/publicAPI/v2/timeseries/data/CES3133200008",
+   "kind": "official statistics",
+   "access": "Work of the US Government; free",
+   "basis": "Hourly earnings of production employees, fabricated metal products; mean of the twelve months."
+  },
+  "ukrstat-enterprises": {
+   "citation": "State Statistics Service of Ukraine, Performance indicators of enterprises, data service of stat.gov.ua",
+   "link": "https://stat.gov.ua/uk/datasets/pokaznyky-diyalnosti-pidpryyemstv",
+   "kind": "official statistics",
+   "access": "Creative Commons Attribution 4.0 International (foot of the pages of stat.gov.ua)",
+   "basis": "Activity 25.3 (steam generators), all enterprises, yearly."
+  },
+  "ukrstat-labour": {
+   "citation": "State Statistics Service of Ukraine, Survey of enterprises on labour statistics, data service of stat.gov.ua",
+   "link": "https://stat.gov.ua/uk/datasets/obstezhennya-pidpryyemstv-iz-pytan-statystyky-pratsi",
+   "kind": "official statistics",
+   "access": "Creative Commons Attribution 4.0 International (foot of the pages of stat.gov.ua)",
+   "basis": "Average pay per hour, activity 28 (machine building), quarterly."
+  },
+  "lockheed-otec-1978": {
+   "citation": "Lockheed Missiles & Space Company, with Foster Wheeler, Ocean Thermal Energy Conversion (OTEC) Power System Development: Conceptual Design, LMSC-D566744, 1978, section 4.3 and Appendix H",
+   "link": "https://www.osti.gov/servlets/purl/6944727",
+   "kind": "report to the US Department of Energy",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "An exchanger maker's own estimate of labour (1977, labour and overhead 15 $ per hour) for large exchangers made in series, 10,000 to 91,000 tubes."
+  },
   "pnnl-hypowers-2024": {
    "citation": "L. Snowden-Swan, A. Schmidt, C. Fuller, D. Anderson, Hydrothermal Processing of Wastewater Solids (HYPOWERs) Project: Preliminary Techno-Economic Analysis, PNNL-36528, September 2024",
    "link": "https://www.osti.gov/servlets/purl/2439694",
