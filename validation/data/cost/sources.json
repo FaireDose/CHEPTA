@@ -163,6 +163,41 @@
    "kind": "US national laboratory report",
    "access": "Free at OSTI; prepared for the US Department of Energy",
    "basis": "Appendix B marks each line with its origin; only \"Vendor Budget Estimate\" (reference 2) is taken, Aspen lines are not."
+  },
+  "prozorro": {
+   "citation": "Prozorro, the public electronic procurement system of Ukraine: tenders, bids, signed contracts and their documents",
+   "link": "https://prozorro.gov.ua/openprocurement",
+   "kind": "public procurement portal",
+   "access": "Open data: anyone may copy, publish, spread and use it, also commercially, with a link to the source (the portal's open data page; Law of Ukraine on Access to Public Information, article 10-1). Only facts are recorded, no document is stored",
+   "basis": "Prices of signed contracts, without VAT. Every record links to its tender. Read through the public API, https://public-api.prozorro.gov.ua/api/2.5/."
+  },
+  "nbu-exr": {
+   "citation": "National Bank of Ukraine, official exchange rate of the hryvnia against foreign currencies, daily",
+   "link": "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange",
+   "kind": "official statistics",
+   "access": "Open data of the National Bank of Ukraine, published through its open data interface",
+   "basis": "Hryvnia for one US dollar on the day of the contract; the Czech price through the hryvnia rates of both currencies of that day."
+  },
+  "ted": {
+   "citation": "Tenders Electronic Daily (TED), Supplement to the Official Journal of the European Union: contract award notices",
+   "link": "https://ted.europa.eu/en/legal-notice",
+   "kind": "public procurement portal",
+   "access": "\"Unless otherwise noted, the procurement notices published in the Supplement to the Official Journal of the European Union can be freely reused, for commercial or non-commercial purposes\"",
+   "basis": "Value of the winning tender, without VAT."
+  },
+  "usaspending": {
+   "citation": "USAspending.gov, US Department of the Treasury: federal contract awards",
+   "link": "https://www.usaspending.gov/about?section=licensing",
+   "kind": "US government spending record",
+   "access": "\"The data on this site is available to copy, adapt, redistribute, or otherwise use for non-commercial or for commercial purposes\", except Dun & Bradstreet data; no supplier is recorded here",
+   "basis": "Obligated amount of the award; the size is what the award description says."
+  },
+  "chdtu-2025": {
+   "citation": "V. V. Tychkov, R. V. Trembovetska et al., Avtomatyzatsiia vyrobnychykh protsesiv. Teploobminni protsesy (Automation of production processes: heat exchange), Cherkasy State Technological University, 2025, tables of standard exchangers",
+   "link": "https://er.chdtu.edu.ua/bitstream/ChSTU/9907/1/6497-25-3-73-515.pdf",
+   "kind": "open textbook",
+   "access": "Free to read in the university's repository",
+   "basis": "No prices: only the area of two exchangers whose tender prints the type code and not the area (PDF pages 144 and 171)."
   }
  }
 }

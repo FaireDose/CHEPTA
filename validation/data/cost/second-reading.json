@@ -127,6 +127,27 @@
    "first": "the search record of 2026-12-23",
    "second": "PyMuPDF text: all 184 amounts found",
    "differences": 0
+  },
+  {
+   "source": "prozorro",
+   "records": 152,
+   "first": "signed contract, its specification and the tender documents, scanned pages read as pictures",
+   "second": "by script on the same day: price and date against the separate contract register object (111 prices are contract totals, 41 are lines of a specification below the total); every exchange rate against the National Bank's yearly lists; the size looked for as printed text in the tender's documents (found for 140; the other 12 are type codes, sums of sections or scanned pages)",
+   "differences": 0
+  },
+  {
+   "source": "usaspending",
+   "records": 5,
+   "first": "award search",
+   "second": "the award object itself: amount, date, number of offers, description",
+   "differences": 0
+  },
+  {
+   "source": "ted",
+   "records": 1,
+   "first": "the notice through the search interface",
+   "second": "not read a second time",
+   "differences": 0
   }
  ],
  "corrected": [
