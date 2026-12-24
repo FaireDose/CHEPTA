@@ -76,3 +76,17 @@ test("a reader can repeat example 1 of docs/COST_METHOD.md from the numbers prin
   assert.ok(Math.abs(price / shown - 1) < 1e-3, `${price} against ${shown}`);
   assert.ok(Math.abs(Math.exp(-h) - low) < 2e-3, `${Math.exp(-h)} against ${low}`);
 });
+
+test("the 1998 program tables stay a comparison: no price record, no family and no verdict uses them", () => {
+  const tables = load("program-tables-1998.json"), beside = load("price-compare.json");
+  assert.equal(tables.source, "loh-2002");
+  for (const r of prices.values()) assert.notEqual(r.source, "loh-2002", r.id);
+  assert.ok(!JSON.stringify(result).includes("loh-2002"));
+  const { rows } = beside.program_1998;
+  assert.equal(new Set(rows.map(r => r.id)).size, rows.length);
+  for (const r of rows) assert.ok(Math.abs(r.table_now / r.printed - 1 - r.error) < 1e-4 * (1 + Math.abs(r.error)), r.id);
+  // every family that failed is split, and no price is lost in the split
+  const failed = families.filter(([, f]) => f.verdict === "not good enough").map(([n]) => n).sort();
+  assert.deepEqual(Object.keys(beside.split).sort(), failed);
+  for (const n of failed) assert.equal(Object.values(beside.split[n].kinds).reduce((s, k) => s + k.prices, 0), result.families[n].prices, n);
+});

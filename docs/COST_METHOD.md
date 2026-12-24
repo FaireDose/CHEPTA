@@ -66,6 +66,7 @@ by flow. (Reading.)
 **One family** (reading) is one kind of equipment, one class of material, and ordinary or high-pressure service.
 
 - An item with an extra part in its description (coil, jacket, agitator) stays out.
+- **Proposed:** goods made in series (air receivers), floating roofs, small propeller mixers and complete packages each form their own family.
 - The same printed price counts once.
 - The records, each with source and page, are in [prices.json](../validation/data/cost/prices.json). The rules for taking them
   are in [DATA_RULES.md, section 14](DATA_RULES.md#14-equipment-prices-factors-and-indexes-proposal-0032-step-c1).
@@ -406,7 +407,18 @@ Measured by leaving out a whole source and predicting its prices from the others
 | Shell-and-tube exchangers, published prices, near 3,000 psig | 63 % | not good enough |
 | Tray columns from support plates | −52 % and −68 % | not good enough |
 | Compressors by the formula | 0 of 6 ordinary ones inside its range | not good enough |
+| Vessels in carbon steel without the air receivers | 25 %, two prices only; added after the test | not a verdict |
 | Plant total, factors only (Davis 2013; Wooley 1999) | by type +19 %; +39 %. By phase +23 %; +45 % | too high |
+
+**Part of the error was sorting,** found after the test. Air receivers stood among process vessels, small propellers among tank agitators, a complete
+station system among bare compressors. **Proposed:** step 3 compares only like with like. For exchangers, ordinary compressors and everything
+above 200 bar, "not good enough" then really means "too few comparable prices to test". For stainless tanks and stainless pumps the sources truly
+disagree.
+
+**Beside a cost program.** The 1998 tables of the US Department of Energy, computed with the program ICARUS, are kind E: shown beside a price, never used. Median
+difference from the published prices: pumps 13 to 20 %, ordinary exchangers 13 % (five prices, from −13 to +234 %), stainless tanks 35 %, agitators 141 %, compressors
+321 %. A method that takes its shape from these tables was tried and is **not recommended now**. Details: [the price test, Part
+1b](decisions/2026-12-24-02-price-test.md#part-1b-added-after-the-first-run).
 
 ## 14. All assumptions and what they do to the price
 
@@ -433,6 +445,9 @@ How much the price changes when one assumption is replaced:
 | 10 bar where no pressure is printed | our own choice | 20 bar: +6 % |
 <!-- end: effects -->
 
+EPA's carbon steel vessels fit the 1998 table for 15 psig (1 bar) much better than the one for 150 psig (10 bar): 13 % against 38 % off. So "10 bar" may be
+too high, and the price of a thicker vessel would then be higher than example 2 shows.
+
 Other assumptions, with their effect:
 
 | Assumption | Where from | Effect on the price |
@@ -455,7 +470,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | More than a factor of 2 outside the sizes with prices | accepted |
 | No published price, formula, similar part or weight route | accepted |
 | Vessels, column shells and exchangers above 21 bar, pumps above 34 bar | proposed |
-| Tray columns, shell-and-tube exchangers, compressors other than for carbon dioxide to 245-345 bar | proposed, until better prices are found |
+| Tray columns, shell-and-tube exchangers, compressors other than for carbon dioxide to 245-345 bar | proposed, until comparable prices are found |
 | Vacuum, high or low temperature, materials other than carbon steel, 304 and 316 stainless | proposed: no prices were found |
 | Plastic items in today's money | proposed: no index |
 | A single plant total while a main item is missing | accepted: "at least ..." only |

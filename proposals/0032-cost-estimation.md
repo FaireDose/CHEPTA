@@ -70,9 +70,13 @@ It disproves these statements of this text:
 
 The exponents of Harris Table 5-1 are not from quotes: the report takes them from a 1994 study by Chem Systems.
 
-**Open decisions (not accepted text):** contractors' prices only for process tanks; a fixed −40/+60 % for a price from one
-source; no price above 21 bar for vessels and exchangers; the compressor formula for CO₂ only; no 10 % delivery and
-site extras on process areas only; exchangers to wait for one paper with 410 real prices that a person has to open.
+**Part of the failure was sorting:** without the air receivers the carbon steel vessels agree within about 25 % (two prices only), and exchangers,
+ordinary compressors and high-pressure items are too unlike each other to be tested at all. Stainless tanks and pumps truly disagree. The 1998
+program tables, for comparison only, follow pumps (13 to 20 % off) and two condensers, and miss agitators and compressors.
+
+**Open decisions (not accepted text), six in the decision file:** no plant total yet; compare only like with like; EPA's prices not for process tanks,
+and −40/+60 % at least for one source; the 1998 tables stay a comparison; refuse what cannot be tested; no 10 % delivery and site extras on process
+areas only. Exchangers wait for one paper with 410 real prices that a person has to open.
 
 ## The short answer
 

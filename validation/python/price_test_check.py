@@ -122,6 +122,29 @@ sheets = 2 * math.pi / 4 * (1.2 * 0.762) ** 2 * 0.1 * 0.762 * steel * 3.5
 print(f"Caputo 2016: tubes, shell and tube sheets by weight {tubes + shell + sheets:,.0f} EUR of the 22,641 EUR in all")
 if not 0.5 < (tubes + shell + sheets) / 22641 < 1:
     bad.append("the weights do not fit the worked example of Caputo 2016")
+# The 1998 tables: interpolated by numpy, ratios per group, and the candidate's level with a source left out
+C, T98 = json.loads((COST / "price-compare.json").read_text()), json.loads((COST / "program-tables-1998.json").read_text())
+name98 = {"centrifugal pump": "centrifugal pump", "shell-and-tube exchanger": "shell-and-tube exchanger", "rotary blower": "rotary blower"}
+ratios = {}
+for r in C["program_1998"]["rows"]:
+    q = P[r["id"]]
+    ratios.setdefault(r["group"], []).append(math.log(r["table_now"] / moved(q)))
+    table = T98["tables"][name98[r["table"]]] if r["table"] in name98 else T98["tables"]["storage tank"][r["table"].split(", ")[1].split()[0]] if r["table"].startswith("storage") else None
+    if table is None:
+        continue
+    m, a = q["material"], T98["alloy_factors"]
+    k = 1.0
+    if "stainless" in m:
+        k = (a["pumps, etc."] if "pump" in r["table"] else a["other equipment"]).get("316" if "316" in m else "304")
+        if "exchanger" in r["table"]:
+            k = a["heat exchangers"]["carbon steel shell, 304 tubes" if "carbon steel shell" in m else "304 shell and tubes"]
+    size = q["size"]["value"] / (0.003785411784 if q["size"]["unit"] == "m3" else 1)
+    table = sorted(table)
+    value = math.exp(np.interp(math.log(size), np.log([x for x, _ in table]), np.log([y for _, y in table]))) * k
+    s = IX[q["index"]]["annual_mean"]
+    same(value * s["2025"] / s["1998"], r["table_now"], f"1998 table, {r['id']}", 1e-4)
+for g, v in ratios.items():
+    same(math.exp(np.mean(v)), C["program_1998"]["groups"][g]["all"]["ratio"], f"1998 tables, {g}: ratio", 1e-4)
 if bad:
     raise SystemExit("\n".join(bad[:40]) + f"\n{len(bad)} differences")
 print(f"{held} held-out prices of whole sources recomputed; no differences")

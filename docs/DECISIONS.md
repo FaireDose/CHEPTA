@@ -136,9 +136,9 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   predicted from the others, with pass rules written before. No kind of equipment is "good": carbon steel pumps pass against
   another source (23 % median error); blowers, feed pumps, packed column shells and internals pass only against their own
   source; tanks, vessels, exchangers, tray columns, compressors fail. High pressure fails. Plant factors alone: +19 and +23 % on
-  Davis 2013. Nothing in the engine. **Waiting for the maintainer: ten decisions listed there,** first a paper with real prices
-  of 410 exchangers that a person has to open. Also open: the check of 8 rows of values, and three method sources to list in
-  `src/data/LICENSES.md`.
+  Davis 2013. Nothing in the engine. Part of the failure was mixing unlike goods (air receivers among
+  vessels); the 1998 program tables stand beside it as a comparison. **Waiting for the maintainer: six decisions listed there,** and a paper
+  with real prices of 410 exchangers that a person has to open. Also open: the check of 11 rows of values.
 - **The cost records, step C1 of proposal 0032** (docs/decisions/2026-12-24-01-cost-records.md): decisions 7 and 8 accepted
   2026-12-24. 426 published prices, formulas, factors, indexes and trade prices in `validation/data/cost/`; rules in
   DATA_RULES section 14; nothing in the engine. The second reading corrected 0032: EPA's prices are installed prices, the
