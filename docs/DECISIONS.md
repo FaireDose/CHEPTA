@@ -131,6 +131,12 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   run again with direct substitution as the control; the table, `replay.json` (commit, tolerances, extrapolations) and
   every result are archived; `--compare` lists differences from an earlier replay. To decide: the list of cases, and that
   a failed replay blocks a release (recommended: keep the list, yes).
+- **Cost estimation, proposal 0032 redone** (docs/decisions/2026-12-23-03-cost-plan-redone.md; #291): **accepted
+  2026-12-23** with two changes by the maintainer. The 1998 US tables (ICARUS output) are a comparison only; factors go by
+  equipment type and material, checked by phase class. Real prices set the level and the slope with size; no real price
+  means "missing". Next: C1 (records), C2 (price test), then a stop with the maintainer. Order for 0.8: C1-C4, heat
+  integration (0031) with C5, C6, then the P&ID trial (proposal 0034, accepted for the trial). It replaces the version
+  accepted on 2026-12-04 (2026-12-03-04).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1
   with direct substitution too: the cause was CP1's isentropic flash, where the stability test's trial phase overflowed

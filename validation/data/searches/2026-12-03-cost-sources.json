@@ -1,0 +1,137 @@
+{
+ "date": "2026-12-03",
+ "task": "Proposal 0032 (cost estimation), the maintainer's question of 2026-12-03: how CHEPTA gets cost estimates from free information. A recorded, time-bounded search (ROADMAP.md, 'Cost work must not stall the program') for open equipment cost correlations, a cost index, installation and plant factors, operating-cost prices and accuracy classes.",
+ "rules_applied": [
+  "AGENTS.md rule 1 binds cost data as it binds properties: only sources anyone can read free and legally; the licence of each is recorded.",
+  "A table that a free document copies, with a citation, from a paywalled book, a paywalled article or a commercial databank stays that source's: it is 'reprinted, not open' (as DATA_RULES.md section 1 says of open libraries and of values an open article quotes from a handbook).",
+  "Numbers a free document produced itself (its own calculations, its own runs of a tool, its own vendor quotes) are open, even when the tool behind them is commercial: the rule's 'unless the same numbers are open' (AGENTS.md rule 1).",
+  "Only values read in this session are quoted (AGENTS.md rule 2). Values read off a graph are marked; none is used here: every number below is from a printed table or text."
+ ],
+ "opened": [
+  {
+   "id": "loh2002",
+   "citation": "H.P. Loh (U.S. DOE, NETL), J. Lyons, C.W. White III (EG&G Technical Services), Process Equipment Cost Estimation, Final Report, DOE/NETL-2002/1169, January 2002",
+   "doi": "10.2172/797810",
+   "open_copy": "https://www.osti.gov/servlets/purl/797810",
+   "access": "Free on OSTI; a report prepared as an account of work sponsored by the U.S. Government (no copyright notice on the report)",
+   "what": "Purchased and installed cost of 31 equipment types against a capacity variable, from ICARUS Process Evaluator 5.0 runs made by the authors; first quarter 1998 US dollars; carbon steel unless stated; curves (graphs, pages 5-39) and the same numbers printed as tables (Appendix B, pages 52-73).",
+   "origin": "The authors' own runs of a commercial tool, published by DOE: the numbers themselves are open (Appendix B tables). Not open, because the report reprints them with a citation: Tables 2-6 (bulk-material and setting-labour factors, from AACE, 'Conducting Technical and Economic Evaluations in the Process and Utility Industries', 1990), Table 7 (alloy factors, from Perry's Chemical Engineers' Handbook, 1999), Tables 8-11 (ENR, Marshall & Swift, Nelson-Farrar and CEPCI index values, from their publishers). Table 1 (packing cost per cubic foot) names no source.",
+   "accuracy_stated": "'order of magnitude estimates with accuracy of +50%/-30% and budget estimates with accuracy of +30%/-15%' (page 3), at the design conditions listed for each type; 'the level of accuracy cannot be quantified' outside them (page 3).",
+   "index_advice": "'At best, 10% accuracy can be expected for periods up to 5 years. For periods over 10 years, indexes are suitable only for order of magnitude estimates' (page 46, citing K.K. Humphreys' course notes).",
+   "anomalies_seen": [
+    "Horizontal vessel, 15 psig, 3,000 gal: installed $24,600 against purchased $17,500, where its neighbours are $88,500 (1,000 gal) and $144,800 (7,000 gal) installed; and 5,000 gal: installed $32,300. Likely misprints; not to be used without a note.",
+    "Furnace, 2 MMBtu/h: installed $96,300 below purchased $124,600.",
+    "Shell-and-tube exchanger: a step from $70,800 (6,000 ft2) to $99,600 (7,000 ft2), and a local exponent near 1 above 10,000 ft2 (0.98 from 10,000 to 70,000 ft2), consistent with the 48-inch maximum shell the report states (several shells)."
+   ],
+   "worked_example": "Appendix A: a 5,000 ft2 gas-gas shell-and-tube exchanger, 650 F, 150 psig: purchased $62,000 read off the chart, installed $150,245 with the reprinted factors of Tables 5 and 6; ICARUS's own: purchased $62,100, installed $141,800 (page 51)."
+  },
+  {
+   "id": "epa-ccm-ch2-2017",
+   "citation": "D.C. Mussatti, W.M. Vatavuk et al., U.S. EPA, Air Pollution Control Cost Manual, 7th edition, Section 1, Chapter 2, 'Cost Estimation: Concepts and Methodology' (version of November 2017)",
+   "open_copy": "https://19january2021snapshot.epa.gov/sites/static/files/2017-12/documents/epaccmcostestimationmethodchapter_7thedition_2017.pdf",
+   "access": "U.S. Government work, free on EPA's site (archived snapshot opened; EPA's live site answered 403 to the script)",
+   "what": "Study-estimate method (probable error 30 %, 'consistent with ... a Class 4 cost estimate' of AACE International); price indexes (PPI recommended over CPI: 'The most relevant price index for private cost estimation is PPI'); 'Escalation with a time horizon of more than five years is typically not considered appropriate'; capital recovery factor and annual cost; labour rules; Table 2.4 freight 0.01-0.10 (typical 0.05), sales tax 0-0.08 (0.03), instrumentation 0.05-0.30 (0.10) of equipment cost.",
+   "origin": "The method and the formulas are the manual's own (open). Table 2.4 and the labour rules (maintenance labour 10 % over operating, supervision 15 % of operating labour) are cited to Vatavuk and Neveril, Chemical Engineering, 1980 (paywalled magazine; W.M. Vatavuk was an EPA author): 'reprinted' by the strict rule; a decision for the maintainer.",
+   "note": "EPA states a final version of this chapter replaced the 2017 draft in February 2018; that file was not reached (403). The equipment chapters (wet scrubbers with packed towers, carbon adsorbers with vessels, refrigerated condensers with exchangers, ductwork) were not opened for the same reason: to be downloaded by a person."
+  },
+  {
+   "id": "netl-scaling-rev4-2019",
+   "citation": "NETL, Quality Guidelines for Energy System Studies: Capital Cost Scaling Methodology, Revision 4 Report, October 2019",
+   "open_copy": "https://www.osti.gov/servlets/purl/1573493",
+   "access": "U.S. Government work, free on OSTI",
+   "what": "The scaling rule and the exponent from two reference costs (Equation 1); exponents by account for coal and gas power plants only (December 2018 cost data); limits: step changes in price at some sizes, number of trains, location, cost date; 'the approach presented in this report is valid for high-level evaluation only'.",
+   "verdict": "Method open and used; its exponents are for power-plant accounts, not chemical equipment: not used as equipment correlations."
+  },
+  {
+   "id": "davis2013-nrel",
+   "citation": "R. Davis, L. Tao, E.C.D. Tan et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbons, NREL/TP-5100-60223, October 2013",
+   "open_copy": "https://www.energy.gov/sites/prod/files/2014/03/f14/60223.pdf",
+   "access": "U.S. Government work; 'available at no cost from NREL'",
+   "what": "Equipment costs from vendor quotes and Harris Group's proprietary database, scaled by New Cost = Base Cost (New Size/Base Size)^n; installation factors 'generally varying between 1.5 and 3.0' per item (Appendix A, printed as images, not read by the script); plant factors in 2011 dollars: warehouse 4.0 %, site development 9.0 %, additional piping 4.5 % of ISBL; prorateable expenses 10 %, field expenses 10 %, home office and construction fee 20 %, project contingency 10 %, other costs 10 % of total direct cost; working capital 5 % of FCI; Lang factor (FCI / purchased equipment) 3.2.",
+   "origin": "NREL's and its engineering contractor's own numbers for one design (open). Appendix A's item lines are quotes at one size for this plant: usable as reference points with their own exponent, read from the PDF by a person (images).",
+   "verdict": "Open; plant-level factors usable as sourced defaults, labelled 'one biorefinery design, 2011 dollars'."
+  },
+  {
+   "id": "doe-em-handbook-2023",
+   "citation": "U.S. DOE Office of Environmental Management, Cost Estimate Development Handbook, Revision 2, 29 September 2023",
+   "open_copy": "https://www.energy.gov/sites/default/files/2024-08/Cost%20Estimating%20Handbook_Rev2_Sept_2023.pdf",
+   "access": "U.S. Government work, free",
+   "what": "Asks every estimate to state its class, citing AACE RP 18R-97; does not print the class table.",
+   "verdict": "Supports stating a class; gives no open class table."
+  },
+  {
+   "id": "hubbard2021-asee",
+   "citation": "D.E. Hubbard, Efficacy of Using Producer Price Indexes for Bulk Chemical Prices in Student Design Projects, ASEE Gulf-Southwest Annual Conference, 2021, paper 34685",
+   "open_copy": "https://peer.asee.org/36374.pdf",
+   "access": "Free on ASEE PEER",
+   "what": "Older chemical prices brought forward with BLS PPIs over about 15 years, compared with reported prices: average differences 17-35 % (styrene), 16-31 % (ammonia), 44-69 % (ethylene), 11-19 % (soda ash) depending on the PPI (Tables 1-4); notes the 'Producer prices, industrial chemicals' line in Chemical Engineering's Economic Indicators is a BLS PPI.",
+   "verdict": "Open evidence of what PPI escalation of raw-material prices costs in accuracy."
+  },
+  {
+   "id": "merkel2016-mtr",
+   "citation": "T. Merkel et al. (Membrane Technology and Research), Pilot Testing of a Membrane System for Post-Combustion CO2 Capture, Final Report, DOE award DE-FE0005795, 30 September 2016",
+   "open_copy": "https://www.osti.gov/servlets/purl/1337555",
+   "access": "Free on OSTI (DOE-funded final report)",
+   "what": "Polaris CO2 module cost: 'about $500/m2' for earlier high-pressure gas separation modules, lowered to '$200/m2' in the project; 'a membrane module cost of $50/m2 is needed to meet DOE targets' (section 2.3).",
+   "verdict": "One manufacturer's module costs for one application, year basis not stated: not a correlation. Membrane area cost stays 'no open correlation'; this point may be given by a user in My data with its context."
+  },
+  {
+   "id": "watertap-crystallizer",
+   "citation": "WaterTAP documentation, Crystallizer Costing Method (version 1.7.0)",
+   "open_copy": "https://watertap.readthedocs.io/en/1.7.0/_sources/technical_reference/costing/crystallizer.rst.txt",
+   "access": "Open-source library documentation",
+   "what": "Forced-circulation crystallizer: FOB 675,000 USD(2007) at 1 kg/s crystals, exponent 0.53, installed factor 1.43; by volume 16,320 USD(2007)/ft3, exponent 0.47.",
+   "origin": "Reference [1] Woods, Rules of Thumb in Engineering Practice, Wiley 2007 (paywalled book); reference [3] Yusuf et al., J. Cleaner Production 237 (2019) 117760 (paywalled).",
+   "verdict": "Reprinted, not open: an open library that ships a paywalled book's numbers (DATA_RULES.md section 1, source 4). Crystallizer: no open data."
+  },
+  {
+   "id": "bls-ppi-api",
+   "citation": "U.S. Bureau of Labor Statistics, Producer Price Index, Public Data API v2 (no key), request of 2026-12-03",
+   "open_copy": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+   "access": "U.S. Government data, public domain",
+   "series_titles": "WPU114 'Machinery and Equipment: General Purpose Machinery and Equipment' and WPU1141 'Machinery and Equipment: Pumps, Compressors, and Equipment' (titles as listed by FRED, St. Louis Fed, seen in a web search). PCU333415333415 was fetched by mistake: NAICS 333415 is air-conditioning and refrigeration equipment, not used.",
+   "values_read": {
+    "WPU114": {"2018-01": 234.8, "2018-12": 242.9, "2024-12": 343.190, "2025-12": 369.854},
+    "WPU1141": {"2018-01": 256.3, "2018-12": 265.1, "2024-12": 375.002, "2025-12": 405.789},
+    "PCU333415333415": {"2018-01": 189.1, "2025-12": 311.870}
+   },
+   "derived": "January 2018 to December 2025: WPU114 x1.575, WPU1141 x1.583 (0.5 % apart); December 2018 to December 2024: x1.413 and x1.415.",
+   "not_reached": "A second request (1998 annual averages; fabricated plate work, heat exchanger and tank series) was refused: 'the daily threshold for total number of requests ... has been reached' (keyless limit). The BLS bulk files (download.bls.gov) answered 403 to the script. FRED's CSV did not answer. Step 1 of the proposal fetches them (with a free BLS key, or by a person)."
+  }
+ ],
+ "seen_not_opened": [
+  {"what": "NREL/TP-5100-47764 (Humbird et al. 2011), the ethanol design report with the installation factors and exponents that Davis 2013 refers to", "url": "https://www.nrel.gov/docs/fy11osti/47764.pdf", "why": "nrel.gov refused the proxy tunnel (502); OSTI 1013269 answered 404. To be downloaded by a person."},
+  {"what": "NETL, Cost Estimation Methodology for NETL Assessments of Power Plant Performance (QGESS, February 2021): capital cost levels, AACE Class 4/5 features", "url": "https://netl.doe.gov/projects/files/QGESSCostEstMethodforNETLAssessmentsofPowerPlantPerformance_022621.pdf", "why": "connection reset by the server (three tries). Its -15 %/+30 % range was seen only in a search snippet and is not quoted in the proposal."},
+  {"what": "DOE G 413.3-21A Cost Estimating Guide (2018)", "why": "the address tried answered 404"},
+  {"what": "EPA Air Pollution Control Cost Manual equipment chapters (7th edition)", "why": "epa.gov answered 403 to the script"},
+  {"what": "AACE International RP 18R-97, Cost Estimate Classification System (process industries)", "why": "AACE's recommended practices are sold or for members: not an open source; only the open documents that describe classes are cited"},
+  {"what": "CEPCI (Chemical Engineering magazine)", "why": "subscription; its values reprinted in Loh 2002 (Table 11) stay the publisher's"},
+  {"what": "Textbook correlations (Turton et al.; Seider et al.; Towler and Sinnott; Peters and Timmerhaus; Couper; Woods; Guthrie 1969)", "why": "paywalled books and articles; their tables reprinted on websites, in lecture notes or in open libraries are not open (rule 1). Not opened."}
+ ],
+ "coverage": [
+  {"family": "vertical vessel / flash drum / reactor shell", "status": "open", "source": "loh2002", "size": "100-5,000 gal (D 2.5-8 ft)", "conditions": "A515 carbon steel, 650 F, 15 and 150 psig", "year": "1998 Q1 USD"},
+  {"family": "horizontal vessel / horizontal drum / decanter", "status": "open", "source": "loh2002", "size": "100-100,000 gal (D 2-14.5 ft)", "conditions": "A515, 650 F, 15 and 150 psig; two rows likely misprinted", "year": "1998 Q1 USD"},
+  {"family": "storage tank", "status": "open", "source": "loh2002", "size": "50,000-10,000,000 gal, floating or cone roof", "year": "1998 Q1 USD"},
+  {"family": "tray column (shell + trays)", "status": "open", "source": "loh2002", "size": "D 5-20 ft, 2-60 trays, valve or sieve", "conditions": "carbon steel, 15 and 150 psig", "year": "1998 Q1 USD"},
+  {"family": "packed column (shell)", "status": "open", "source": "loh2002", "size": "D 1-3.5 ft (shell and packing height as printed)", "year": "1998 Q1 USD"},
+  {"family": "packing (per volume)", "status": "open, source not stated", "source": "loh2002 Table 1", "size": "0.5-3 in rings and saddles; carbon, molecular sieve, silica gel", "year": "1998 Q1 USD"},
+  {"family": "shell-and-tube exchanger", "status": "open", "source": "loh2002", "size": "100-70,000 ft2 (several shells above the 48 in maximum shell)", "conditions": "BES/BEM, CS shell and tubes, 150 psig, 650 F", "year": "1998 Q1 USD"},
+  {"family": "air cooler; spiral plate exchanger", "status": "open", "source": "loh2002", "year": "1998 Q1 USD"},
+  {"family": "plate, double-pipe and other exchangers", "status": "no open data", "searched": "loh2002, EPA CCM chapter 2"},
+  {"family": "fired heater / furnace", "status": "open", "source": "loh2002", "size": "2-500 MMBtu/h (the 2 MMBtu/h row anomalous)", "year": "1998 Q1 USD"},
+  {"family": "package steam boiler; cooling tower", "status": "open", "source": "loh2002", "year": "1998 Q1 USD"},
+  {"family": "pumps (centrifugal, inline, rotary, reciprocating, vacuum), with motor", "status": "open", "source": "loh2002", "size": "centrifugal 100-10,000 gpm", "year": "1998 Q1 USD"},
+  {"family": "compressors (reciprocating, centrifugal), fans, blowers", "status": "open", "source": "loh2002", "size": "reciprocating 250-60,000 acfm; centrifugal 500-200,000 acfm", "year": "1998 Q1 USD"},
+  {"family": "drivers: steam turbine, gas turbine", "status": "open", "source": "loh2002", "size": "steam 10-30,000 hp; gas 1,000-370,000 hp", "year": "1998 Q1 USD"},
+  {"family": "drivers: electric motor alone", "status": "no open data", "searched": "loh2002 (motors are included in its pump and compressor packages)"},
+  {"family": "agitator (for a stirred reactor: vessel + agitator)", "status": "open", "source": "loh2002", "size": "2-100 hp", "year": "1998 Q1 USD"},
+  {"family": "reactors (CSTR, plug flow, fixed bed) as such", "status": "no open data", "searched": "loh2002, EPA CCM chapter 2, NETL scaling Rev. 4", "stand_in": "a CSTR as a vertical vessel plus an agitator, stated as a stand-in"},
+  {"family": "evaporator", "status": "open", "source": "loh2002", "size": "vertical tube 100-6,000 ft2; horizontal tube 100-10,000 ft2", "year": "1998 Q1 USD"},
+  {"family": "crystallizer", "status": "no open data", "searched": "web search; WaterTAP (reprints Woods 2007)"},
+  {"family": "membrane (area)", "status": "no open correlation", "searched": "web search; Merkel 2016 DOE report (one manufacturer's module cost)"},
+  {"family": "pipe (cost per length)", "status": "no open data", "searched": "loh2002, EPA CCM chapter 2; EPA ductwork chapter not reached"},
+  {"family": "dryers, centrifuges, filters, crushers, mills (solids, later)", "status": "open", "source": "loh2002", "year": "1998 Q1 USD"},
+  {"family": "material factors (alloys)", "status": "reprinted, not open", "source": "loh2002 Table 7 from Perry's 1999", "fallback": "carbon steel only, or the user's factor"},
+  {"family": "pressure factors", "status": "open for vessels and columns only", "source": "loh2002 (15 and 150 psig tables)"}
+ ]
+}
