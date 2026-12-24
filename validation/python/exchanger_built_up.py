@@ -18,7 +18,7 @@ import sys
 
 import price_test as c2
 
-FROZEN = False  # set in a commit of its own, after which nothing below may change without a line in the decision file
+FROZEN = True  # set in a commit of its own, after which nothing below may change without a line in the decision file
 ASIDE = {"ua17-hx-53p9", "ua18-hx-53p9", "ua19-hx-53p9", "ua21-hx-56p8", "ua25-hx-125", "ua21-hx-0p83", "ua23-hx-37", "ua24-hx-37", "ua25-hx-37",
          "ua26-hx-31", "ua23-hx-53p9", "ua25-hx-20p6b", "ua25-hx-28p5b", "ua22-hx-20p6", "ua25-hx-140", "ua21-hx-13p8", "ua21-hx-76p8"}
 WORK = c2.load("shop-work.json")
