@@ -398,7 +398,10 @@ a.fa-mini{text-decoration:none}
 .fs-line{fill:none; stroke:var(--fug-fg2, #555); stroke-width:1.6}
 .fs-hit{fill:none; stroke:transparent; stroke-width:12; cursor:pointer}
 .fs-stream.is-sel .fs-line{stroke:var(--fug-accent); stroke-width:2.6}
-.fs-stream.is-tear .fs-line{stroke-dasharray:6 4}
+.fs-cut{fill:none; stroke:var(--fug-fg2, #555); stroke-width:1.6}
+.fs-cut-hover{fill:transparent; stroke:none; cursor:pointer}
+.fs-stream.is-sel .fs-cut{stroke:var(--fug-accent); stroke-width:2.6}
+.fs-stream.is-broken .fs-cut{stroke:var(--fa-bad)}
 .fs-stream.is-broken .fs-line{stroke:var(--fa-bad); stroke-dasharray:4 3}
 .fs-label.fs-broken{fill:var(--fa-bad)}
 .fs-arrow{fill:var(--fug-fg2, #555)}

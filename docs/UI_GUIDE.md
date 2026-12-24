@@ -98,6 +98,14 @@ Nothing smaller than 11 px on screen, chart labels included (at 375 px wide too)
   is selected.
 - On the drawing, a block that lacks a specification is dashed, a block with a warning has an amber dot; energy
   streams are dashed and red, with their duty.
+- A stream's line is solid. **Dashed means incomplete or broken** (a block without its specification, a feed without
+  its state, a stream with a missing end), or an energy stream; a line being dragged is dashed until it is dropped. A
+  stream that is complete and working is never dashed: the maintainer read a dashed recycle as "not working"
+  (2026-12-23).
+- A tear stream (the recycle CHEPTA guesses and iterates) is a solid line with one **cut mark**: a short real gap with
+  a short oblique stroke at each side, in the line's colour. One per stream, on its longest straight run, clear of
+  names, blocks, ports, arrowheads and crossings; turned with a vertical line; smaller on a short stream. It has a
+  tooltip, and the stream's panel says the same sentence. The wide line that takes the clicks stays whole.
 - The stream table under the drawing has one column per stream, the units in their own column.
 
 ### Tables
