@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-24",
+ "task": "Proposal 0032, step C1: more published prices of ordinary shell-and-tube exchangers, tray columns and trays, and compressors below 1.5 MW. A price counts only with its size, material and year.",
+ "stopped_because": "the last two rounds of queries gave no usable price",
+ "searched": [
+  {
+   "where": "OSTI, 20 queries on records and full text (vendor quote, budgetary quote, equipment list, FEED, pilot plant with exchanger, tray, compressor)",
+   "opened": "about 50 reports",
+   "usable": [
+    "humbird-2011",
+    "wooley-1999",
+    "aden-2002",
+    "pnnl-hypowers-2024",
+    "red-trail-2017"
+   ]
+  },
+  {
+   "where": "EU Tenders Electronic Daily, award notices, codes 42511100, 44621220, 42123000, 42123400, 42123100, 42912000, all pages",
+   "read_by_script": 4782,
+   "with_a_value": 3755,
+   "usable": []
+  },
+  {
+   "where": "OpenAlex full text, 11 queries",
+   "opened": "only documents at OSTI",
+   "usable": []
+  },
+  {
+   "where": "CORE, 12 exact-phrase queries (no hit, 2 refused) and 4 loose ones: the first 15 documents of each scanned by script for a quoted price",
+   "result": "the loose queries match millions of documents; this is a thin search",
+   "usable": []
+  },
+  {
+   "where": "web search, 9 queries (bid tabulations, council awards, theses with offers)",
+   "usable": []
+  }
+ ],
+ "found": {
+  "shell_and_tube_ordinary": {
+   "new": 5,
+   "areas_ft2": [
+    880,
+    4146,
+    8223,
+    13899,
+    22278
+   ],
+   "source": "wooley-1999: a contractor's project experience, not quotes; two of them (8,223 and 13,899 ft2) need more than one shell"
+  },
+  "shell_and_tube_already_known": "harris-2013: one cooler of 3,255 ft2, and one steam generator of 868 ft2 not taken before",
+  "shell_and_tube_high_pressure": "four units of harris-2013 and two of pnnl-hypowers-2024, near 3,000 psig: not for ordinary service",
+  "tray_columns": "three prices, 1996 to 2009, 11.5 to 14 ft: one is a package of two columns. No price of a single tray, none below 11.5 ft, none in carbon steel",
+  "compressors_below_1.5_MW": "humbird-2011: 150 hp (two), 700 hp and 8,000 scfm; as blowers: 1,000 hp (davis-2013) and 642 hp (red-trail-2017)"
+ },
+ "seen_and_not_taken": [
+  {
+   "what": "TED 56417-2025, blowers of 11, 22, 37, 75 and 110 kW, 24,880 to 88,770 EUR",
+   "why": "the contract includes maintenance and the number of machines is not printed"
+  },
+  {
+   "what": "TED 447690-2026 and 197339-2024, plate exchangers of 7.8 MW, 2,459,385 PLN for three and 537,063 PLN for one",
+   "why": "a duty, no area"
+  },
+  {
+   "what": "TED 87468-2024 and 775707-2023, gas-engine compressor of at least 3 MW",
+   "why": "supplied and installed, with its auxiliary systems; above 1.5 MW"
+  },
+  {
+   "what": "SwRI flameless oxy-combustion pilot (OSTI 1570354), quotes for exchangers, pumps, blower",
+   "why": "no size beside the price"
+  },
+  {
+   "what": "NETL, Cost of Capturing CO2 from Industrial Sources (OSTI 1887586), quote for a 1.72 MW reciprocating compressor",
+   "why": "only a scaled erected cost is printed"
+  },
+  {
+   "what": "Dutta et al. 2011 (OSTI 1015885), exchangers with areas and columns",
+   "why": "Aspen Icarus; the compressor quote is for a 59,000 hp train"
+  },
+  {
+   "what": "Aden et al. 2002, tray column 478,100 USD",
+   "why": "ICARUS"
+  },
+  {
+   "what": "Harris 2013, slurry preheaters of 35,540 to 56,864 ft2",
+   "why": "multiples of a unit whose size is not printed"
+  },
+  {
+   "what": "Harris 2013 and Humbird 2011, exchangers with a duty and no area",
+   "why": "no size"
+  },
+  {
+   "what": "municipal bid tabulations (San Antonio, Minneapolis, Boise, Savannah)",
+   "why": "no size, or installation included"
+  }
+ ],
+ "comparison_only": {
+  "source": "J. T. Loh et al., DOE/NETL-2002/1169 (OSTI 797810), PDF table \"Shell and Tube Heat Exchangers\", printed page 58, 1st quarter 1998 dollars, carbon steel, 150 psig",
+  "loh_1998_exchanger_ft2": [
+   [
+    3000,
+    44700
+   ],
+   [
+    4000,
+    53900
+   ]
+  ]
+ }
+}

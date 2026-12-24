@@ -1,0 +1,145 @@
+{
+ "_about": "The second reading of the cost records (proposal 0032, step C1), by the same assistant, by another route than the first. It is not a person's check.",
+ "date": "2026-12-24",
+ "routes": [
+  {
+   "source": "epa-wbs-2023",
+   "records": 269,
+   "first": "spreadsheet library (openpyxl), cached cell values",
+   "second": "the sheet XML of the workbook read directly, without a spreadsheet library; every table was also compared between all the workbooks that hold it (up to 14)",
+   "differences": 0
+  },
+  {
+   "source": "humbird-2011",
+   "records": 74,
+   "first": "pdftotext, layout mode",
+   "second": "PyMuPDF word positions: tag, price, year and size on one row; PDF page 110 also read as a picture; most lines repeated in the pictures of davis-2013",
+   "differences": 0
+  },
+  {
+   "source": "wooley-1999",
+   "records": 27,
+   "first": "pdftotext, layout mode",
+   "second": "PyMuPDF word positions; PDF pages 85 and 92 read as pictures",
+   "differences": 0
+  },
+  {
+   "source": "harris-2013",
+   "records": 17,
+   "first": "pdftotext, layout mode",
+   "second": "PyMuPDF word positions; PDF pages 74, 75, 76, 80 and 82 read as pictures",
+   "differences": 0
+  },
+  {
+   "source": "davis-2013",
+   "records": 10,
+   "first": "the page rendered at 170 dpi, read as a picture",
+   "second": "the embedded picture enlarged and read again",
+   "differences": 0
+  },
+  {
+   "source": "humbird-2017",
+   "records": 4,
+   "first": "pdftotext",
+   "second": "the page read as a picture",
+   "differences": 0
+  },
+  {
+   "source": "pnnl-hypowers-2024",
+   "records": 2,
+   "first": "pdftotext",
+   "second": "PyMuPDF and the page read as a picture",
+   "differences": 0
+  },
+  {
+   "source": "red-trail-2017",
+   "records": 2,
+   "first": "pdftotext, Table 14",
+   "second": "Table 2 of the same report (PDF page 141 region) and the power in Tables 10 and 11, against the sum of the stages (706 + 678 + 586 + 495 = 2,465 hp)",
+   "differences": 0
+  },
+  {
+   "source": "eu-pumps-2018",
+   "records": 6,
+   "first": "pdftotext",
+   "second": "the page read as a picture",
+   "differences": 0
+  },
+  {
+   "source": "weiland-2019",
+   "records": 13,
+   "first": "pdftotext, Table 2",
+   "second": "the page read as a picture, and each equation in the text",
+   "differences": 2
+  },
+  {
+   "source": "eia-2015",
+   "records": 14,
+   "first": "the search record of 2026-12-23",
+   "second": "the page read as a picture",
+   "differences": 0
+  },
+  {
+   "source": "bls-ppi",
+   "records": 90,
+   "first": "FRED monthly values, averaged here",
+   "second": "the copy of DBnomics, 1996-2024: all equal. 2025 only from FRED: that copy ends in January 2025, and the BLS interface refused (daily limit)",
+   "differences": 0
+  },
+  {
+   "source": "ecb-exr",
+   "records": 17,
+   "first": "the yearly series",
+   "second": "mean of the daily rates of the same bank",
+   "differences": 0
+  },
+  {
+   "source": "eurostat-comext",
+   "records": 12,
+   "first": "JSON interface",
+   "second": "SDMX-CSV interface, code 841950; the values of 2026-12-23 for eight codes",
+   "differences": 0
+  },
+  {
+   "source": "wijoseno-2023",
+   "records": 92,
+   "first": "the search record of 2026-12-23",
+   "second": "PyMuPDF text: all 184 amounts found",
+   "differences": 0
+  }
+ ],
+ "corrected": [
+  {
+   "was": "EPA prices are purchased prices (proposal 0032, table \"The equipment prices\"; search record of 2026-12-23)",
+   "is": "every EPA unit cost holds delivery, installation and the contractor's overhead and profit; some averages hold RSMeans figures",
+   "where": "manual for packed tower aeration, section D.4, PDF pages 86-88",
+   "effect": "an installation factor on an EPA price counts the installation twice. EPA's multipliers run from 1.03 to 1.73, about 1.36 on average, and are not printed by type, so a purchased price can only be bracketed"
+  },
+  {
+   "was": "one Harris exchanger of 13,020 ft2 (1,210 m2) at 255,600 USD",
+   "is": "four units of 3,255 ft2 (302 m2) at 63,900 USD each",
+   "where": "harris-2013, PDF pages 74, 76, 78, 80: 3,255 / 6,470 / 13,020 ft2 at 63,900 / 127,800 / 255,600 USD; the text says large duties are multiples of a quoted unit (5.1, 5.2)",
+   "effect": "the built-up test of 0032 compared one large shell with the price of four small ones"
+  },
+  {
+   "was": "motor formulas fitted to vendor quotes (kind B)",
+   "is": "from Aspen Process Economic Analyzer (kind E, comparison only)",
+   "where": "weiland-2019, 3.6.6, PDF page 10",
+   "effect": "no real price of a compressor motor is left"
+  },
+  {
+   "was": "integrally geared compressors quoted at up to 250 bar",
+   "is": "outlet 245 to 345 bar; 210 to 250 bar is the barrel type",
+   "where": "weiland-2019, PDF pages 9 and 10",
+   "effect": "the formula is further from an ordinary compressor than 0032 says"
+  }
+ ],
+ "the_sources_own_errors": [
+  "weiland-2019: barrel compressor coefficient 6,220,000 (Table 2) or 6,202,000 (Eq. 22); lower uncertainty of the geared compressor -40 % (Table 2) or -39 % (text)",
+  "harris-2013, Case A, E-305: unit printed \"ft\", exponent 0.8 and factor 2.3 (those of a pump) for an exchanger",
+  "humbird-2011: A-402 (8 hp) 63,000 USD and A-403 (80 hp) 11,000 USD look exchanged: neither taken",
+  "davis-2013: decanter 560,000 USD \"for each vessel\" (PDF page 60) or 588,000 USD for four (Appendix A): not taken",
+  "davis-2013: T-303 (5,500 gal) 168,000 USD and T-305 (30,000 gal) 51,600 USD contradict each other: neither taken",
+  "humbird-2011: P-204 and P-208, the same pump, 30,000 and 17,408 USD: both kept, marked"
+ ]
+}

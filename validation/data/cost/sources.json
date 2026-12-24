@@ -1,0 +1,147 @@
+{
+ "_about": "The sources of the cost records of this folder, each once. They are not in src/data/sources.json because nothing of this folder ships yet; their terms are also in src/data/LICENSES.md, section \"Cost records\".",
+ "read_on": "2026-12-24",
+ "sources": {
+  "epa-wbs-2023": {
+   "citation": "US EPA, Work Breakdown Structure-based cost models for drinking water treatment technologies, workbooks (sheet \"Cost Data\") and their documentation, March 2023",
+   "link": "https://www.epa.gov/sdwa/drinking-water-treatment-technology-unit-cost-models",
+   "kind": "US government workbooks",
+   "access": "Free to download; work of the US Government",
+   "basis": "Results in year 2021 dollars (sheet OUTPUT). Averages over vendors; the quotes are not published. Every unit cost includes delivery, installation and contractor overhead and profit: manual for packed tower aeration, section D.4, PDF pages 86-88. EPA added them where a quote did not have them, with multipliers \"between 1.03 and 1.73, with an average around 1.36\". Some averages include RSMeans figures, already on the installed basis. The sizes are those of the quotes (\"size selected\").",
+   "installation_multiplier": {
+    "low": 1.03,
+    "high": 1.73,
+    "average": 1.36,
+    "where": "manual for packed tower aeration, PDF page 88 (printed 85)",
+    "by_type": "not printed"
+   }
+  },
+  "harris-2013": {
+   "citation": "D. Knorr, J. Lukas, P. Schoen (Harris Group), Production of Advanced Biofuels via Liquefaction: Hydrothermal Liquefaction Reactor Design, NREL/SR-5100-60462, 2013",
+   "link": "https://www.ourenergypolicy.org/wp-content/uploads/2015/08/60462.pdf",
+   "kind": "US national laboratory subcontract report",
+   "access": "Free to download; prepared for the US Department of Energy",
+   "basis": "\"Pricing for individual pieces of equipment from vendor quotes and from the Harris Group database\" (5.1), not told apart by item. Large duties are priced as multiples of a quoted unit (5.1, 5.2)."
+  },
+  "humbird-2011": {
+   "citation": "D. Humbird et al., Process Design and Economics for Biochemical Conversion of Lignocellulosic Biomass to Ethanol, NREL/TP-5100-47764, 2011",
+   "link": "https://www.osti.gov/servlets/purl/1013269",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "Appendix A names the vendor of each item; the \"Cost Estimation\" sections say which were quoted and which came from Harris Group's internal database. The parent of most lines of davis-2013."
+  },
+  "davis-2013": {
+   "citation": "R. Davis et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbons: Dilute-Acid and Enzymatic Deconstruction of Biomass to Sugars and Biological Conversion of Sugars to Hydrocarbons, NREL/TP-5100-60223, 2013",
+   "link": "https://www.osti.gov/servlets/purl/1107470",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "Appendix A, printed as pictures. Only the lines that are new against humbird-2011 are recorded here; the others are the same prices."
+  },
+  "wooley-1999": {
+   "citation": "R. Wooley et al., Lignocellulosic Biomass to Ethanol Process Design and Economics Utilizing Co-Current Dilute Acid Prehydrolysis and Enzymatic Hydrolysis: Current and Futuristic Scenarios, NREL/TP-580-26157, 1999",
+   "link": "https://www.osti.gov/servlets/purl/12150",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "Appendix A gives the size and the origin of each cost: VENDOR (a quote), DELTA-T98 (Delta-T Corporation, from \"information and experience gained in other projects\", II.5.3) or ICARUS (a program, not taken). Appendix B gives the price per unit and its year. \"Eq. sizes listed are for a base case\": the size goes with the original price."
+  },
+  "aden-2002": {
+   "citation": "A. Aden et al., Lignocellulosic Biomass to Ethanol Process Design and Economics Utilizing Co-Current Dilute Acid Prehydrolysis and Enzymatic Hydrolysis for Corn Stover, NREL/TP-510-32438, 2002",
+   "link": "https://www.osti.gov/servlets/purl/15001119",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "Repeats the Delta-T prices of wooley-1999; used for its installation factors only."
+  },
+  "humbird-2017": {
+   "citation": "D. Humbird, R. Davis, J. D. McMillan, Aeration costs in stirred-tank and bubble column bioreactors, Biochem. Eng. J. 127 (2017) 161-166",
+   "doi": "10.1016/j.bej.2017.08.006",
+   "link": "https://www.osti.gov/servlets/purl/1392775",
+   "kind": "accepted manuscript of an article",
+   "access": "Free at OSTI under the DOE Public Access Plan",
+   "basis": "Table 1: vendor or contractor quotes for vessels, in 2014 dollars."
+  },
+  "red-trail-2017": {
+   "citation": "Trimeric Corporation, Red Trail Energy Facility, Richardton, ND: CO2 Surface Facility Design Report, Rev 0, 8 May 2017, in: Initial Engineering and Design for CO2 Capture from Ethanol Facilities, 2022-EERC-11-04, University of North Dakota EERC, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1899941",
+   "kind": "report for the US Department of Energy",
+   "access": "Free at OSTI",
+   "basis": "Table 14: \"based on budgetary vendor quotes and Trimeric in-house data\"; quotes were requested for the rotating equipment and the dehydration unit."
+  },
+  "eu-pumps-2018": {
+   "citation": "European Commission, Ecodesign Pump Review: study of Commission Regulation (EU) No 547/2012, extended report, final version, December 2018",
+   "link": "https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/dokument/produkter-med-krav/pumpar-vatten/pump-review_final-report_2018.pdf",
+   "kind": "European Commission report",
+   "access": "Free to read; \"Reproduction is authorised provided the source is acknowledged\"",
+   "basis": "Table 15: average prices from the preparatory studies, catalogues and an internet search (December 2015 to May 2016). Averages over a wide class of power."
+  },
+  "weiland-2019": {
+   "citation": "N. T. Weiland, B. W. Lance, S. R. Pidaparti, sCO2 Power Cycle Component Cost Correlations from DOE Data Spanning Multiple Scales and Applications, ASME GT2019-90493, 2019",
+   "link": "https://www.osti.gov/servlets/purl/1601743",
+   "kind": "US national laboratory paper",
+   "access": "Work of the US Government, not subject to copyright in the United States; free at OSTI",
+   "basis": "93 vendor quotes held by US laboratories; the quotes are not printed. The three motor formulas are not from quotes but from Aspen Process Economic Analyzer (3.6.6)."
+  },
+  "eia-2015": {
+   "citation": "US Energy Information Administration, Engineering Economic Analysis Guide: Liquid Fuels Technologies, December 2015",
+   "link": "https://www.eia.gov/outlooks/documentation/workshops/pdf/eeaguide_1132016.pdf",
+   "kind": "US government report",
+   "access": "Free to download; work of the US Government",
+   "basis": "Table 3: \"Based on Hans J. Lang\"; \"often greater than 50%\" uncertain."
+  },
+  "rochelle-2022": {
+   "citation": "G. T. Rochelle et al., Cost Details from Front-End Engineering Design of Piperazine with the Advanced Stripper, GHGT-16, 2022",
+   "link": "https://www.osti.gov/servlets/purl/2397337",
+   "kind": "conference paper",
+   "access": "Free at OSTI",
+   "basis": "Tables 4 and 5: direct cost by system and its shares."
+  },
+  "wijoseno-2023": {
+   "citation": "T. Wijoseno, Modifying The Lang Factor using Process Plant Project Data Cost in PERTAMINA for more Precision, Valid, & Reliable AACE Class 4 Estimation Purpose in Indonesia, PM World Journal 12(6), 2023",
+   "link": "https://pmworldlibrary.net/wp-content/uploads/2023/05/pmwj130-Jun2023-Wijoseno-modifying-the-lang-factor-for-better-cost-estimates.pdf",
+   "kind": "open journal",
+   "access": "Free to read; only results of the list are used here",
+   "basis": "92 plants on one site, total and equipment cost of each."
+  },
+  "wain-2014": {
+   "citation": "Y. A. Wain, Updating the Lang Factor and Testing its Accuracy, Reliability and Precision as a Stochastic Cost Estimating Method, PM World Journal 3(10), 2014",
+   "link": "https://pmworldlibrary.net/wp-content/uploads/2014/10/pmwj27-oct2014-Wain-updating-the-lang-factor-Featured-Paper.pdf",
+   "kind": "open journal",
+   "access": "Free to read; only results are used here",
+   "basis": "29 refinery projects, all fluid plants."
+  },
+  "eurostat-comext": {
+   "citation": "Eurostat, EU trade since 1988 by HS2-4-6 and CN8 (DS-045409)",
+   "link": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/ds-045409",
+   "kind": "official statistics",
+   "access": "Free reuse with the source named (Eurostat copyright policy)",
+   "basis": "Value and weight of exports of the EU-27 to countries outside it."
+  },
+  "eurostat-ppi": {
+   "citation": "Eurostat, Producer prices in industry, domestic market, annual data (sts_inppd_a)",
+   "link": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_a",
+   "kind": "official statistics",
+   "access": "Free reuse with the source named (Eurostat copyright policy)",
+   "basis": "EU-27, 2021 = 100."
+  },
+  "bls-ppi": {
+   "citation": "US Bureau of Labor Statistics, Producer Price Index by Commodity, series WPU1072, WPU1075, WPU114, through FRED, Federal Reserve Bank of St. Louis",
+   "link": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU1075",
+   "kind": "official statistics",
+   "access": "Work of the US Government; free",
+   "basis": "Not seasonally adjusted, 1982 = 100; mean of the twelve months."
+  },
+  "ecb-exr": {
+   "citation": "European Central Bank, euro foreign exchange reference rates, EXR.A.USD.EUR.SP00.A",
+   "link": "https://data-api.ecb.europa.eu/service/data/EXR/A.USD.EUR.SP00.A",
+   "kind": "official statistics",
+   "access": "Free reuse with the source named",
+   "basis": "Yearly average, US dollars for one euro."
+  },
+  "pnnl-hypowers-2024": {
+   "citation": "L. Snowden-Swan, A. Schmidt, C. Fuller, D. Anderson, Hydrothermal Processing of Wastewater Solids (HYPOWERs) Project: Preliminary Techno-Economic Analysis, PNNL-36528, September 2024",
+   "link": "https://www.osti.gov/servlets/purl/2439694",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "Appendix B marks each line with its origin; only \"Vendor Budget Estimate\" (reference 2) is taken, Aspen lines are not."
+  }
+ }
+}

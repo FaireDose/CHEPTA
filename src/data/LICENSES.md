@@ -544,6 +544,37 @@ add the source once to `sources.json` (with why it is open), refer to it by id i
 
 ---
 
+<a id="cost-records"></a>
+## Cost records (`validation/data/cost/`)
+
+Published equipment prices, price indexes and plant factors (proposal 0032, step C1). They are in the repository only:
+nothing of them is in the built files or the npm package, so they are not in `sources.json`. Values are taken with
+their citation; no source's table is copied under "all rights reserved". This list is written by hand from
+[`validation/data/cost/sources.json`](../../validation/data/cost/sources.json);
+`validation/python/check_cost_records.py` checks that none is missing.
+
+| Source | Kind | Why it is open |
+|---|---|---|
+| US EPA, Work Breakdown Structure-based cost models for drinking water treatment technologies, workbooks (sheet "Cost Data") and their documentation, March 2023 ([link](https://www.epa.gov/sdwa/drinking-water-treatment-technology-unit-cost-models))<br>`epa-wbs-2023` | US government workbooks | Free to download; work of the US Government |
+| D. Knorr, J. Lukas, P. Schoen (Harris Group), Production of Advanced Biofuels via Liquefaction: Hydrothermal Liquefaction Reactor Design, NREL/SR-5100-60462, 2013 ([link](https://www.ourenergypolicy.org/wp-content/uploads/2015/08/60462.pdf))<br>`harris-2013` | US national laboratory subcontract report | Free to download; prepared for the US Department of Energy |
+| D. Humbird et al., Process Design and Economics for Biochemical Conversion of Lignocellulosic Biomass to Ethanol, NREL/TP-5100-47764, 2011 ([link](https://www.osti.gov/servlets/purl/1013269))<br>`humbird-2011` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy |
+| R. Davis et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbons: Dilute-Acid and Enzymatic Deconstruction of Biomass to Sugars and Biological Conversion of Sugars to Hydrocarbons, NREL/TP-5100-60223, 2013 ([link](https://www.osti.gov/servlets/purl/1107470))<br>`davis-2013` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy |
+| R. Wooley et al., Lignocellulosic Biomass to Ethanol Process Design and Economics Utilizing Co-Current Dilute Acid Prehydrolysis and Enzymatic Hydrolysis: Current and Futuristic Scenarios, NREL/TP-580-26157, 1999 ([link](https://www.osti.gov/servlets/purl/12150))<br>`wooley-1999` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy |
+| A. Aden et al., Lignocellulosic Biomass to Ethanol Process Design and Economics Utilizing Co-Current Dilute Acid Prehydrolysis and Enzymatic Hydrolysis for Corn Stover, NREL/TP-510-32438, 2002 ([link](https://www.osti.gov/servlets/purl/15001119))<br>`aden-2002` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy |
+| D. Humbird, R. Davis, J. D. McMillan, Aeration costs in stirred-tank and bubble column bioreactors, Biochem. Eng. J. 127 (2017) 161-166, doi:10.1016/j.bej.2017.08.006 ([link](https://www.osti.gov/servlets/purl/1392775))<br>`humbird-2017` | accepted manuscript of an article | Free at OSTI under the DOE Public Access Plan |
+| Trimeric Corporation, Red Trail Energy Facility, Richardton, ND: CO2 Surface Facility Design Report, Rev 0, 8 May 2017, in: Initial Engineering and Design for CO2 Capture from Ethanol Facilities, 2022-EERC-11-04, University of North Dakota EERC, 2022 ([link](https://www.osti.gov/servlets/purl/1899941))<br>`red-trail-2017` | report for the US Department of Energy | Free at OSTI |
+| European Commission, Ecodesign Pump Review: study of Commission Regulation (EU) No 547/2012, extended report, final version, December 2018 ([link](https://www.energimyndigheten.se/globalassets/energieffektivisering_/jag-ar-saljare-eller-tillverkare/dokument/produkter-med-krav/pumpar-vatten/pump-review_final-report_2018.pdf))<br>`eu-pumps-2018` | European Commission report | Free to read; "Reproduction is authorised provided the source is acknowledged" |
+| N. T. Weiland, B. W. Lance, S. R. Pidaparti, sCO2 Power Cycle Component Cost Correlations from DOE Data Spanning Multiple Scales and Applications, ASME GT2019-90493, 2019 ([link](https://www.osti.gov/servlets/purl/1601743))<br>`weiland-2019` | US national laboratory paper | Work of the US Government, not subject to copyright in the United States; free at OSTI |
+| US Energy Information Administration, Engineering Economic Analysis Guide: Liquid Fuels Technologies, December 2015 ([link](https://www.eia.gov/outlooks/documentation/workshops/pdf/eeaguide_1132016.pdf))<br>`eia-2015` | US government report | Free to download; work of the US Government |
+| G. T. Rochelle et al., Cost Details from Front-End Engineering Design of Piperazine with the Advanced Stripper, GHGT-16, 2022 ([link](https://www.osti.gov/servlets/purl/2397337))<br>`rochelle-2022` | conference paper | Free at OSTI |
+| T. Wijoseno, Modifying The Lang Factor using Process Plant Project Data Cost in PERTAMINA for more Precision, Valid, & Reliable AACE Class 4 Estimation Purpose in Indonesia, PM World Journal 12(6), 2023 ([link](https://pmworldlibrary.net/wp-content/uploads/2023/05/pmwj130-Jun2023-Wijoseno-modifying-the-lang-factor-for-better-cost-estimates.pdf))<br>`wijoseno-2023` | open journal | Free to read; only results of the list are used here |
+| Y. A. Wain, Updating the Lang Factor and Testing its Accuracy, Reliability and Precision as a Stochastic Cost Estimating Method, PM World Journal 3(10), 2014 ([link](https://pmworldlibrary.net/wp-content/uploads/2014/10/pmwj27-oct2014-Wain-updating-the-lang-factor-Featured-Paper.pdf))<br>`wain-2014` | open journal | Free to read; only results are used here |
+| Eurostat, EU trade since 1988 by HS2-4-6 and CN8 (DS-045409) ([link](https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/ds-045409))<br>`eurostat-comext` | official statistics | Free reuse with the source named (Eurostat copyright policy) |
+| Eurostat, Producer prices in industry, domestic market, annual data (sts_inppd_a) ([link](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_a))<br>`eurostat-ppi` | official statistics | Free reuse with the source named (Eurostat copyright policy) |
+| US Bureau of Labor Statistics, Producer Price Index by Commodity, series WPU1072, WPU1075, WPU114, through FRED, Federal Reserve Bank of St. Louis ([link](https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU1075))<br>`bls-ppi` | official statistics | Work of the US Government; free |
+| European Central Bank, euro foreign exchange reference rates, EXR.A.USD.EUR.SP00.A ([link](https://data-api.ecb.europa.eu/service/data/EXR/A.USD.EUR.SP00.A))<br>`ecb-exr` | official statistics | Free reuse with the source named |
+| L. Snowden-Swan, A. Schmidt, C. Fuller, D. Anderson, Hydrothermal Processing of Wastewater Solids (HYPOWERs) Project: Preliminary Techno-Economic Analysis, PNNL-36528, September 2024 ([link](https://www.osti.gov/servlets/purl/2439694))<br>`pnnl-hypowers-2024` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy |
+
 ## Artistic License 2.0
 
 

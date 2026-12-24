@@ -1,0 +1,72 @@
+// The cost records of validation/data/cost/ (proposal 0032, step C1; docs/DATA_RULES.md, section 14): their structure,
+// the rules that keep unlike prices apart, and the two sums of the phase factors. The engine does not use them yet.
+// The full check, with the index and currency conversions, is validation/python/check_cost_records.py.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const load = f => JSON.parse(readFileSync(new URL(`../validation/data/cost/${f}`, import.meta.url)));
+const { prices } = load("prices.json");
+const { sources } = load("sources.json");
+const { formulas } = load("formulas.json");
+const factors = load("factors.json");
+const indexes = load("indexes.json");
+const trade = load("trade-prices.json");
+const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${what}: ${a} against ${b}`);
+
+test("every price has its fields, a unique id and a known source", () => {
+  const ids = new Set();
+  for (const r of prices) {
+    for (const f of ["id", "family", "type", "material", "design", "currency", "units_basis", "basis", "includes", "evidence", "source", "where"]) {
+      assert.ok(typeof r[f] === "string" && r[f].length, `${r.id}: ${f}`);
+    }
+    assert.ok(!ids.has(r.id), `${r.id}: twice`);
+    ids.add(r.id);
+    assert.equal(r.kind, "A", `${r.id}: only published real prices are in this file`);
+    assert.ok(r.size.value > 0 && r.size.unit && r.price > 0 && Number.isInteger(r.year), `${r.id}: size, price or year`);
+    near(r.price_each, r.price / r.units_in_price, 1e-4, r.id);
+    assert.ok(sources[r.source], `${r.id}: source ${r.source}`);
+    if (r.index !== null) assert.ok(indexes.series[r.index].annual_mean[r.year] > 0, `${r.id}: index ${r.index}, ${r.year}`);
+  }
+  assert.ok(prices.length >= 400, `${prices.length} prices`);
+});
+
+test("installed prices are the EPA ones and are marked, so no installation factor is put on them", () => {
+  for (const r of prices) assert.equal(r.basis, r.source === "epa-wbs-2023" ? "installed" : "purchased", r.id);
+  assert.match(sources["epa-wbs-2023"].basis, /includes delivery, installation/);
+});
+
+test("the water cooler is one unit of 3,255 ft2; the larger printed areas are multiples of it", () => {
+  const r = prices.find(p => p.id === "harris13-b-e-306");
+  for (const x of r.repeats) near(x.price / r.price, x.area_ft2 / r.size.value, 0.01, `${x.area_ft2} ft2`);
+});
+
+test("formulas: kind B from quotes, the motors from a program are kind E, each with its limits", () => {
+  for (const f of formulas) {
+    assert.equal(f.kind, f.id.startsWith("motor-") ? "E" : "B", f.id);
+    assert.ok(f.range[0] < f.range[1] && f.uncertainty_percent[0] < 0 && f.quoted_for && sources[f.source], f.id);
+  }
+  const barrel = formulas.find(f => f.id === "barrel-compressor");
+  assert.deepEqual([barrel.a, barrel.printed_differently.a], [6220000, 6202000]);
+});
+
+test("the phase factors are the sums of the item shares", () => {
+  const p = factors.by_phase, s = p.fractions_of_delivered_equipment;
+  s.order.forEach((phase, i) => {
+    const sum = group => Object.values(group).reduce((a, v) => a + v[i], 0);
+    const extras = sum(s["fee and contingency"]), base = sum(s.direct) + sum(s.indirect);
+    const outside = ["buildings", "yard improvement", "service facilities"].reduce((a, k) => a + s.direct[k][i], 0);
+    assert.ok(Math.abs(base + extras - p.plant_factor["new site"][phase]) < 0.05, `${phase}, new site`);
+    assert.ok(Math.abs((base - outside) * (1 + extras / base) - p.plant_factor["existing site"][phase]) < 0.05, `${phase}, existing site`);
+  });
+  for (const t of factors.by_type) assert.ok(sources[t.source] && factors.bases[t.basis] && t.factor >= 1, `${t.equipment}, ${t.material}`);
+});
+
+test("trade prices per kg are value over weight; indexes run without gaps to 2025", () => {
+  for (const p of trade.products) for (const [y, v] of Object.entries(p.years)) near(v.EUR_per_kg, v.value_EUR / v.quantity_100kg / 100, 1e-3, `${p.code} ${y}`);
+  for (const [id, s] of Object.entries(indexes.series)) {
+    const years = Object.keys(s.annual_mean).map(Number);
+    assert.equal(Math.max(...years) - Math.min(...years) + 1, years.length, id);
+    assert.equal(Math.max(...years), 2025, id);
+  }
+});

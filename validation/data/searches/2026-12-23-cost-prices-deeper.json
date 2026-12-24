@@ -1,7 +1,7 @@
 {
  "date": "2026-12-23",
  "task": "Proposal 0032 redone (the maintainer, 2026-12-23): deeper open sources for equipment prices, and whether +/-30 % is reachable with a Lang factor.",
- "status": "Read by script and by the coordinator, once. No value here has had a second reading. Do not use as shipped data.",
+ "status": "Read by script and by the coordinator, once. No value here has had a second reading. Do not use as shipped data. Read again on 2026-12-24 (validation/data/cost/second-reading.json): the EPA prices are installed prices, the Harris exchanger of 13,020 ft2 is four units of 3,255 ft2, and the motor formulas of Weiland 2019 come from Aspen. The numbers below are left as first read.",
  "sources_opened": [
   {
    "id": "loh-2002",

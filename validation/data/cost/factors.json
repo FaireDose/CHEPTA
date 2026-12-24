@@ -1,0 +1,822 @@
+{
+ "_about": "Factors from equipment to plant (proposal 0032, section 4). by_type: installed item / purchased item. by_phase: plant / delivered equipment. A factor of by_type is never applied to a price whose basis is \"installed\" (the EPA prices). Not used by the engine yet.",
+ "bases": {
+  "cran+0.3": "direct installed cost / purchased price. The factors of Cran (1981) through Walas and Chem Systems, plus 0.30 for instruments (humbird-2011, section 4, PDF pages 68-69; harris-2013, 5.1)",
+  "delta-t": "direct installed cost / purchased price, from Delta-T's experience, 1999. Lower than the 2011 list by 0.3 in the rows printed in both for pumps, pressure vessels and stainless columns: read it as without instruments",
+  "feed": "direct cost of a system / its engineered procurements, 2022 study; whole systems, not single items"
+ },
+ "by_type": [
+  {
+   "equipment": "agitator",
+   "material": "carbon steel",
+   "factor": 1.6,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "agitator",
+   "material": "stainless steel",
+   "factor": 1.5,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "boiler",
+   "material": "not printed",
+   "factor": 1.8,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "compressor, motor driven",
+   "material": "not printed",
+   "factor": 1.6,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "cooling tower",
+   "material": "not printed",
+   "factor": 1.5,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "distillation column",
+   "material": "stainless steel",
+   "factor": 2.4,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "shell-and-tube exchanger",
+   "material": "stainless steel",
+   "factor": 2.2,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "plate exchanger",
+   "material": "stainless steel",
+   "factor": 1.8,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "air-cooled exchanger",
+   "material": "not printed",
+   "factor": 2.8,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "inline mixer",
+   "material": "not printed",
+   "factor": 1.0,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "skidded equipment",
+   "material": "not printed",
+   "factor": 1.8,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "solids handling, filters included",
+   "material": "not printed",
+   "factor": 1.7,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "pressure vessel",
+   "material": "carbon steel",
+   "factor": 3.1,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "pressure vessel",
+   "material": "stainless steel",
+   "factor": 2.0,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "pump",
+   "material": "stainless steel",
+   "factor": 2.3,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "pump",
+   "material": "carbon steel",
+   "factor": 3.1,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "tank, field erected",
+   "material": "carbon steel",
+   "factor": 1.7,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "tank, field erected",
+   "material": "stainless steel",
+   "factor": 1.5,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "storage tank",
+   "material": "plastic",
+   "factor": 3.0,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "storage tank",
+   "material": "carbon steel",
+   "factor": 2.6,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "storage tank",
+   "material": "stainless steel",
+   "factor": 1.8,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "turbogenerator",
+   "material": "not printed",
+   "factor": 1.8,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "humbird-2011",
+   "where": "PDF page 69 (printed 59), Table 25"
+  },
+  {
+   "equipment": "double-pipe exchanger",
+   "material": "stainless steel",
+   "factor": 2.2,
+   "basis": "cran+0.3",
+   "size": null,
+   "source": "harris-2013",
+   "where": "PDF page 26 (printed 5-3), Table 5-2",
+   "note": "the other rows of Table 5-2 repeat humbird-2011"
+  },
+  {
+   "equipment": "distillation column",
+   "material": "carbon steel",
+   "factor": 3.0,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "distillation column",
+   "material": "stainless steel",
+   "factor": 2.1,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "shell-and-tube exchanger",
+   "material": "carbon steel and stainless steel (one value for both)",
+   "factor": 2.1,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "pump, centrifugal",
+   "material": "carbon steel",
+   "factor": 2.8,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "pump, centrifugal",
+   "material": "stainless steel",
+   "factor": 2.0,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "pump, lobe",
+   "material": "not printed",
+   "factor": 1.4,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "pressure vessel",
+   "material": "carbon steel",
+   "factor": 2.8,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "pressure vessel",
+   "material": "stainless steel",
+   "factor": 1.7,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "tank, field erected",
+   "material": "carbon steel",
+   "factor": 1.4,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "tank, field erected",
+   "material": "carbon steel with lining",
+   "factor": 1.6,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "tank, field erected",
+   "material": "stainless steel",
+   "factor": 1.2,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "compressor, motor driven",
+   "material": "not printed",
+   "factor": 1.3,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "agitator",
+   "material": "carbon steel",
+   "factor": 1.3,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "agitator",
+   "material": "stainless steel",
+   "factor": 1.2,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "boiler",
+   "material": "not printed",
+   "factor": 1.3,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "cooling tower",
+   "material": "not printed",
+   "factor": 1.2,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "filter",
+   "material": "not printed",
+   "factor": 1.4,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "rotary dryer",
+   "material": "not printed",
+   "factor": 1.6,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17"
+  },
+  {
+   "equipment": "turbogenerator",
+   "material": "not printed",
+   "factor": 1.5,
+   "basis": "delta-t",
+   "size": null,
+   "source": "wooley-1999",
+   "where": "PDF page 56 (printed 48), Table 17; repeated in aden-2002, PDF page 72, Table 25"
+  },
+  {
+   "equipment": "vertical air receiver",
+   "material": "carbon steel",
+   "factor": 3.1,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 3800,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 112 (printed 102), Appendix A, item T-904"
+  },
+  {
+   "equipment": "air receiver, 300 psig",
+   "material": "carbon steel",
+   "factor": 3.1,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 1350,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 110 (printed 100), Appendix A, item T-533"
+  },
+  {
+   "equipment": "air receiver, 150 psig",
+   "material": "carbon steel",
+   "factor": 3.1,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 9000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 110 (printed 100), Appendix A, item T-534"
+  },
+  {
+   "equipment": "ammonia vessel",
+   "material": "carbon steel",
+   "factor": 2.0,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 28000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 111 (printed 101), Appendix A, item T-706"
+  },
+  {
+   "equipment": "floating-roof tank",
+   "material": "carbon steel",
+   "factor": 1.7,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 65000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 111 (printed 101), Appendix A, item T-710"
+  },
+  {
+   "equipment": "water tank",
+   "material": "carbon steel",
+   "factor": 1.7,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 250000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 112 (printed 102), Appendix A, item T-914"
+  },
+  {
+   "equipment": "floating-roof tank",
+   "material": "carbon steel",
+   "factor": 1.7,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 750000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 111 (printed 101), Appendix A, item T-701"
+  },
+  {
+   "equipment": "glass-lined tank",
+   "material": "glass-lined steel",
+   "factor": 2.6,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 70000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 111 (printed 101), Appendix A, item T-720"
+  },
+  {
+   "equipment": "glass-lined tank",
+   "material": "glass-lined steel",
+   "factor": 1.7,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 600000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 111 (printed 101), Appendix A, item T-704"
+  },
+  {
+   "equipment": "tank",
+   "material": "stainless steel",
+   "factor": 1.5,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 12600,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 111 (printed 101), Appendix A, item T-703"
+  },
+  {
+   "equipment": "tank",
+   "material": "stainless steel",
+   "factor": 1.8,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 12800,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 111 (printed 101), Appendix A, item T-760"
+  },
+  {
+   "equipment": "tank",
+   "material": "stainless steel",
+   "factor": 2.0,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 13750,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 110 (printed 100), Appendix A, item T-530"
+  },
+  {
+   "equipment": "tank with coil",
+   "material": "stainless steel",
+   "factor": 2.0,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 20000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 109 (printed 99), Appendix A, item F-304"
+  },
+  {
+   "equipment": "tank",
+   "material": "stainless steel",
+   "factor": 1.8,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 80000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 109 (printed 99), Appendix A, item T-410"
+  },
+  {
+   "equipment": "flash tank",
+   "material": "stainless steel",
+   "factor": 2.0,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 110000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 108 (printed 98), Appendix A, item T-204"
+  },
+  {
+   "equipment": "tank with coil",
+   "material": "stainless steel",
+   "factor": 2.0,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 200000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 109 (printed 99), Appendix A, item F-305"
+  },
+  {
+   "equipment": "tall tank",
+   "material": "stainless steel",
+   "factor": 2.0,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 250000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 109 (printed 99), Appendix A, item T-310"
+  },
+  {
+   "equipment": "tank",
+   "material": "stainless steel",
+   "factor": 1.8,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 300000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 109 (printed 99), Appendix A, item T-301"
+  },
+  {
+   "equipment": "tank",
+   "material": "stainless steel",
+   "factor": 1.8,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 500000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 109 (printed 99), Appendix A, item T-306"
+  },
+  {
+   "equipment": "fermentation tank",
+   "material": "stainless steel",
+   "factor": 1.5,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 1000000,
+    "unit": "gal"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 109 (printed 99), Appendix A, item F-300"
+  },
+  {
+   "equipment": "tray column package",
+   "material": "stainless steel",
+   "factor": 2.4,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 14,
+    "unit": "ft diameter"
+   },
+   "source": "humbird-2011",
+   "where": "PDF page 110 (printed 100), Appendix A, item D-501"
+  },
+  {
+   "equipment": "evaporator with vapour recompression, package",
+   "material": "stainless steel",
+   "factor": 2.0,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 4830,
+    "unit": "hp"
+   },
+   "source": "davis-2013",
+   "where": "PDF page 124 (printed 116), Appendix A, item E-303"
+  },
+  {
+   "equipment": "centrifuge, disk stack",
+   "material": "not printed",
+   "factor": 1.6,
+   "basis": "cran+0.3",
+   "size": {
+    "value": 250,
+    "unit": "gpm"
+   },
+   "source": "davis-2013",
+   "where": "PDF page 125 (printed 117), Appendix A, item S-540B"
+  },
+  {
+   "equipment": "stripper system (two pressurized packed columns with CO2 conditioning)",
+   "material": "not printed",
+   "factor": 1.92,
+   "basis": "feed",
+   "size": {
+    "value": 3.4,
+    "unit": "m diameter"
+   },
+   "source": "rochelle-2022",
+   "where": "PDF page 12, Table 5: engineered procurements 52 % of the direct cost; 1/0.52",
+   "derived": true
+  },
+  {
+   "equipment": "CO2 compression system",
+   "material": "not printed",
+   "factor": 1.47,
+   "basis": "feed",
+   "size": null,
+   "source": "rochelle-2022",
+   "where": "PDF page 12, Table 5: engineered procurements 68 % of the direct cost; 1/0.68",
+   "derived": true
+  }
+ ],
+ "not_found": [
+  "a factor for a shell-and-tube exchanger all in carbon steel, separate from stainless: wooley-1999 prints one value, 2.1, for \"CS/SS\"",
+  "a carbon steel distillation column on the 2011 basis with instruments: 3.0 is the 1999 value"
+ ],
+ "by_phase": {
+  "source": "eia-2015",
+  "where": "PDF page 11 (printed 9), Table 3",
+  "fractions_of_delivered_equipment": {
+   "order": [
+    "solid",
+    "solid-fluid",
+    "fluid"
+   ],
+   "direct": {
+    "purchased equipment": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "purchased equipment installation": [
+     0.45,
+     0.39,
+     0.47
+    ],
+    "instrumentation and controls": [
+     0.18,
+     0.26,
+     0.36
+    ],
+    "piping": [
+     0.16,
+     0.31,
+     0.68
+    ],
+    "electrical": [
+     0.1,
+     0.1,
+     0.11
+    ],
+    "buildings": [
+     0.25,
+     0.29,
+     0.18
+    ],
+    "yard improvement": [
+     0.15,
+     0.12,
+     0.1
+    ],
+    "service facilities": [
+     0.4,
+     0.55,
+     0.7
+    ]
+   },
+   "indirect": {
+    "engineering and supervision": [
+     0.33,
+     0.32,
+     0.33
+    ],
+    "construction expenses": [
+     0.39,
+     0.34,
+     0.41
+    ],
+    "legal expenses": [
+     0.04,
+     0.04,
+     0.04
+    ]
+   },
+   "fee and contingency": {
+    "contractor's fees": [
+     0.17,
+     0.19,
+     0.22
+    ],
+    "contingency": [
+     0.35,
+     0.37,
+     0.44
+    ]
+   },
+   "working capital": [
+    0.7,
+    0.75,
+    0.89
+   ],
+   "delivery, share of purchased equipment": [
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "plant_factor": {
+   "new site": {
+    "solid": 4.0,
+    "solid-fluid": 4.3,
+    "fluid": 5.0
+   },
+   "existing site": {
+    "solid": 3.05,
+    "solid-fluid": 3.2,
+    "fluid": 3.9
+   }
+  },
+  "rules": {
+   "new site": "sum of direct, indirect, fee and contingency; no working capital",
+   "existing site": "the same without buildings, yard and service facilities; fee and contingency lowered in proportion to the remaining base. This cut is CHEPTA's own (proposal 0032), not the source's."
+  },
+  "default": "existing site",
+  "accepted": "the maintainer, 2026-12-24 (decision 7 of proposal 0032)",
+  "against_real_plants": {
+   "fluid_plants": 121,
+   "note": "92 plants (wijoseno-2023, Appendix 1): median 3.35. 29 projects (wain-2014, PDF page 9): mean 3.28. Both lie below 3.9. No open set of real solids plants was found."
+  }
+ },
+ "plant_multiplier": {
+  "source": "harris-2013",
+  "where": "PDF pages 26-27, Table 5-3",
+  "additional direct, share of installed equipment": {
+   "warehouse": 0.04,
+   "site development": 0.09,
+   "additional piping": 0.045
+  },
+  "indirect, share of total direct cost": {
+   "proratable expenses": 0.1,
+   "field expenses": 0.1,
+   "home office and construction": 0.2,
+   "project contingency": 0.1,
+   "other costs": 0.1
+  }
+ }
+}
