@@ -133,10 +133,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   every result are archived; `--compare` lists differences from an earlier replay. To decide: the list of cases, and that
   a failed replay blocks a release (recommended: keep the list, yes).
 - **The cost records, step C1 of proposal 0032** (docs/decisions/2026-12-24-01-cost-records.md): decisions 7 and 8 accepted
-  2026-12-24. 411 published prices, formulas, factors, indexes and trade prices in `validation/data/cost/`; rules in
+  2026-12-24. 426 published prices, formulas, factors, indexes and trade prices in `validation/data/cost/`; rules in
   DATA_RULES section 14; nothing in the engine. The second reading corrected 0032: EPA's prices are installed prices, the
   one Harris exchanger is four units, the motor formulas come from Aspen. Vessels and tanks agree less well than 0032 said.
-  Still open: the person's check of 15 values (listed there). Next: C2, the price test, then a stop with the maintainer.
+  Still open: the person's check of 18 rows of values (listed there). Next: C2, the price test, then a stop with the maintainer.
 - **Cost estimation, proposal 0032 redone** (docs/decisions/2026-12-23-03-cost-plan-redone.md; #291): **accepted
   2026-12-23** with two changes by the maintainer. The 1998 US tables (ICARUS output) are a comparison only; factors go by
   equipment type and material, checked by phase class. Real prices set the level and the slope with size; no real price

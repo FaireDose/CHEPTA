@@ -131,8 +131,8 @@ def shell_weight(volume_m3, pressure_pa=8.6e5):
 def exchanger_built_up():
     """Blind test: a 3,255 ft2 exchanger from weights and trade prices, against the printed 63,900 USD of 2012.
 
-    Assumed: tubes 19.05 x 1.65 mm, 6.1 m, one shell, 10 bar. EPA's vessel pressure (8.6 bar) is assumed too. EPA's
-    vessel prices are divided by its average installation multiplier.
+    Assumed: tubes 19.05 x 1.65 mm, 6.1 m, one shell, 10 bar. EPA's vessel pressure (8.6 bar) is assumed too: no EPA
+    document prints it. EPA's vessel prices are divided by its average installation multiplier.
     """
     index = json.loads((COST / "indexes.json").read_text())
     tank = index["series"]["WPU1072"]["annual_mean"]

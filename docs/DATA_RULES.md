@@ -599,13 +599,19 @@ ones above it are empty, with its own wider range and its name printed beside th
 | E | output of a program (Aspen, ICARUS) or a textbook table | **comparison only:** never sets, shapes or replaces a price |
 | F | a price the user types in | wins when there is one; nothing depends on it |
 
-**What each price record carries:** type, material, size with its unit, pressure or duty where printed, price, currency
-and year as printed, how many units the price covers and how that is known, what the price includes, its basis, what
-the source says about its origin, the source with page, table or sheet row, the link (through `sources.json`), and the
-index that moves it. A field the source does not give is written "not printed". No scatter or uncertainty is added that
+**What each price record carries:** type, material, size with its unit, duty where printed, design pressure and design
+temperature (or "not stated"), price, currency and year as printed, how many units the price covers and how that is
+known, what the price includes, its basis, what the source says about its origin, the source with page, table or sheet
+row, the link (through `sources.json`), and the index that moves it. A field the source does not give is written "not printed". No scatter or uncertainty is added that
 the source does not state.
 
-- **No size, no material or no year: no record.** An exchanger with a duty and no area is not taken.
+- **No size or no year: no record.** An exchanger with a duty and no area is not taken. One exception: where the report
+  itself limits the year to three years or less, the record carries that range and says that the year is not printed.
+  A material the source does not name is "not printed", never guessed.
+- **Design pressure is only what the source calls design or rating.** A discharge or operating pressure goes into
+  `service_pressure` with the word that says what it is. A vessel price without a pressure class (all the EPA vessels) is
+  "not stated": no class is assumed for it.
+- **A program target or a modelled cost is not a price,** also when a government record prints it.
 - **Purchased and installed prices are never mixed.** EPA's unit costs already hold delivery, installation and the
   contractor's profit. An installation factor is never applied to them.
 - **Say what the source says.** Where a list mixes quotes with a contractor's database and does not mark the line, the
@@ -615,7 +621,7 @@ the source does not state.
 - **Look for multiples.** The same price at twice the size is two units, not a larger one.
 - **The same price printed in two reports is one price.** The record names the repeats.
 - **A price stays with its size.** A price a report scaled to another size is not a second price.
-- A formula keeps its size limits, its printed uncertainty and the duty it was quoted for.
+- A formula keeps its size limits, its printed uncertainty, and the pressure and temperature of the quotes behind it.
 - A trade price per kg is an average over a customs code. It is never the price of an item.
 
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under

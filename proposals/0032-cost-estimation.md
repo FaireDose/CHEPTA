@@ -138,7 +138,8 @@ printed values moved to 2025 with the indexes of section 3):
 - **Compressors.** Centrifugal compressor without its motor = 1,230,000 × MW^0.399 (2017 dollars, 1.5 to 200 MW). At 3 MW
   this gives 2.95 M$ in 2025 money. Range −40/+48 %. The quotes are for CO₂ at 245 to 345 bar, so an ordinary compressor
   should cost less. The motor formula of the same paper (0.65 M$ at 3 MW) comes from Aspen: comparison only. Below 1.5 MW
-  step C1 found air compressors of 150 and 700 hp and of 8,000 scfm, and blowers of 642 and 1,000 hp.
+  step C1 found air compressors of 150 and 700 hp and of 8,000 scfm, blowers of 642 and 1,000 hp, and 12 small hydrogen
+  compressors for 414 to 950 bar (9 to 251 kg/h).
 - **Trays.** A stainless support plate of 3.6 m² (a column of 2.1 m) costs 7,160 $ installed in 2021 and 10,600 $ in
   2025. A column uses one such plate but dozens of trays, so per tray this is probably on the high side. Not tested on
   a real column yet.
@@ -185,7 +186,7 @@ The maintainer said on 2026-12-04: "we judge after we have the data and we see w
 | Centrifugal pumps | 2 to 2,270 m³/h | 0.47 | 23 % | 0.8 |
 | Blowers (two kinds) | 70 to 8,500 m³/h | 0.48 and 0.51 | 36-40 % | 0.6 |
 | Shell-and-tube exchangers, ordinary service | seven, 81 to 2,070 m² (step C1) | not fitted yet | – | 0.7 |
-| Compressors | six, 112 to 2,983 kW (step C1) | not fitted yet | – | 0.6 |
+| Compressors | six, 112 to 2,983 kW, and 12 for hydrogen, 9 to 251 kg/h (step C1) | not fitted yet | – | 0.6 |
 
 The EPA rows are installed prices, so their exponents hold for installed prices. The two exponents differ clearly for
 vessels and pumps, so moving a price far in size is itself an error source. The price test (step C2) reports it.
@@ -285,14 +286,14 @@ both routes, and the missing items at the top.
 | Unit | Evidence now | State |
 |---|---|---|
 | Storage tanks | EPA (installed), NREL lists, weight route | ready, but the sources lie up to a factor of 2 apart |
-| Vessels, drums, decanters | EPA (installed; carbon and stainless, to 103 m³), Humbird (stainless) | ready at low pressure; high pressure through the weight route, to be tested |
-| Centrifugal pumps | EPA quotes, Davis, EU average prices | ready |
+| Vessels, drums, decanters | EPA (installed; carbon and stainless, to 103 m³), Humbird (stainless); above 200 bar one clad drum and two small seamless vessels | ready at low pressure, but **EPA prints no pressure class** for its vessels, so where "low" ends is not known; high pressure through the weight route, to be tested on the three prices |
+| Centrifugal pumps | EPA quotes, Davis, EU average prices; high pressure: EPA to 34 bar, two pumps above 200 bar | ready to 34 bar |
 | Packed columns | EPA: tower shells, packing, distributors, support plates | ready up to 102 m³ of shell |
 | Blowers, agitators, small parts | EPA, Harris | ready |
 | Boilers, electric boilers, heat pumps, vapour recompression | Danish and Dutch agency costs (accepted 2026-12-04) | ready |
 | Shell-and-tube exchangers | seven prices for ordinary service, none marked as a quote, two of them with an unclear number of shells; built-up price brackets one (−23 % / +58 %) | **weak:** the first thing C2 must improve |
 | Tray columns | three prices (1996, 2009), 3.5 to 4.3 m wide, stainless; else shell as a vessel, trays from the support-plate stand-in | **usable for a first estimate,** not tested |
-| Compressors | formula from quotes above 1.5 MW, without motor; six prices, four of them air compressors below 1.5 MW | **usable above 1.5 MW,** −40/+48 %; weak below |
+| Compressors | formula from quotes above 1.5 MW, without motor; six prices, four of them air compressors below 1.5 MW; 12 hydrogen compressors, 11 of them without a printed year | **usable above 1.5 MW,** −40/+48 %; weak below |
 | Fired heaters | formula from quotes, 10 to 50 MW, −25/+33 %; Harris hot-oil packages, Danish direct firing | usable above 10 MW |
 | Crystallizers, evaporator bodies, membranes | EPA's membrane workbook: elements, housings, feed pumps to 500 psi; two evaporator packages and one evaporator effect | membranes ready (water service); evaporators weak; crystallizers **missing,** body as a vessel |
 

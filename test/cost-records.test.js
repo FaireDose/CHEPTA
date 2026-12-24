@@ -31,6 +31,16 @@ test("every price has its fields, a unique id and a known source", () => {
   assert.ok(prices.length >= 400, `${prices.length} prices`);
 });
 
+test("every price states its design pressure and temperature or says not stated; a discharge pressure is kept apart", () => {
+  const stated = v => v === "not stated" || (v.value > 0 && v.unit);
+  for (const r of prices) assert.ok(stated(r.design_pressure) && stated(r.design_temperature), r.id);
+  for (const r of prices.filter(p => p.source === "epa-wbs-2023" && p.family === "pressure vessel")) assert.equal(r.design_pressure, "not stated", r.id);
+  const vessel = prices.find(p => p.id === "nexant08-vessel-16in"), pump = prices.find(p => p.id === "epa-pump-500psi-5");
+  assert.deepEqual([vessel.design_pressure.value, vessel.design_pressure.unit], [7770, "psi"]);
+  assert.deepEqual([pump.design_pressure, pump.service_pressure.value, pump.service_pressure.what], ["not stated", 500, "discharge"]);
+  for (const r of prices.filter(p => p.year_not_printed)) assert.equal(r.source, "nexant-2008", r.id);
+});
+
 test("installed prices are the EPA ones and are marked, so no installation factor is put on them", () => {
   for (const r of prices) assert.equal(r.basis, r.source === "epa-wbs-2023" ? "installed" : "purchased", r.id);
   assert.match(sources["epa-wbs-2023"].basis, /includes delivery, installation/);
@@ -46,6 +56,7 @@ test("formulas: kind B from quotes, the motors from a program are kind E, each w
     assert.equal(f.kind, f.id.startsWith("motor-") ? "E" : "B", f.id);
     assert.ok(f.range[0] < f.range[1] && f.uncertainty_percent[0] < 0 && f.quoted_for && sources[f.source], f.id);
   }
+  for (const id of ["ig-compressor", "barrel-compressor"]) assert.ok(formulas.find(f => f.id === id).pressure_limits_bar.outlet[1] <= 345, id);
   const barrel = formulas.find(f => f.id === "barrel-compressor");
   assert.deepEqual([barrel.a, barrel.printed_differently.a], [6220000, 6202000]);
 });

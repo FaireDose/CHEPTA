@@ -59,6 +59,27 @@
    "differences": 0
   },
   {
+   "source": "nexant-2008",
+   "records": 13,
+   "first": "pdftotext, layout mode",
+   "second": "PyMuPDF word positions for Table 2-22, and PDF page 76 read as a picture; PyMuPDF text for the vessels on PDF pages 50 and 64",
+   "differences": 0
+  },
+  {
+   "source": "nrel-58564",
+   "records": 1,
+   "first": "pdftotext",
+   "second": "PyMuPDF text",
+   "differences": 0
+  },
+  {
+   "source": "ohio-2015",
+   "records": 1,
+   "first": "pdftotext",
+   "second": "the pages read as pictures",
+   "differences": 0
+  },
+  {
    "source": "eu-pumps-2018",
    "records": 6,
    "first": "pdftotext",

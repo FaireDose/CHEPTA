@@ -1,6 +1,7 @@
 """Checks the cost records of validation/data/cost/ (proposal 0032, step C1; rules: docs/DATA_RULES.md section 14).
 
-- every price has its fields, a known unit, basis, currency and origin, a unique id and a source;
+- every price has its fields, a known unit, basis, currency and origin, a unique id and a source, and its design
+  pressure and temperature or "not stated";
 - size_SI, price_each and the trade prices per kg are recomputed;
 - every price is moved to 2025 with its index, two ways (directly, and year by year), and to euros;
 - the two sums of the phase factors are recomputed from the item shares;
@@ -19,11 +20,12 @@ UNITS = {  # printed unit: (SI unit, factor); scfm has no SI size: the reference
     "gal": ("m3", 0.003785411784), "ft2": ("m2", 0.3048 ** 2), "m2": ("m2", 1), "m3": ("m3", 1), "ft3": ("m3", 0.3048 ** 3),
     "ft": ("m", 0.3048), "in": ("m", 0.0254), "m": ("m", 1), "hp": ("kW", 0.745699872), "kW": ("kW", 1),
     "gpm": ("m3/h", 0.003785411784 * 60), "cfm": ("m3/h", 0.3048 ** 3 * 60), "psi": ("bar", 0.0689475729),
-    "lb/h": ("kg/h", 0.45359237), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
-FIELDS = ["id", "kind", "family", "type", "material", "size", "design", "price", "currency", "year", "units_in_price",
+    "lb/h": ("kg/h", 0.45359237), "kg/h": ("kg/h", 1), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
+FIELDS = ["id", "kind", "family", "type", "material", "size", "design", "design_pressure", "design_temperature", "price", "currency", "year", "units_in_price",
           "units_basis", "price_each", "basis", "includes", "evidence", "index", "source", "where"]
 EVIDENCE = {"quote", "average of quotes, may include published cost data", "contractor's own database or experience",
-            "quote or contractor's estimate, not told apart", "average price from studies, catalogues and stakeholders", "not stated"}
+            "quote or contractor's estimate, not told apart", "average price from studies, catalogues and stakeholders", "supplier survey: estimated purchase price", "not stated"}
+BAR = {"psi": 0.0689475729, "psig": 0.0689475729, "psia": 0.0689475729, "bar": 1, "atm": 1.01325}
 NO_INDEX = ("plastic", "polymer")
 errors = []
 
@@ -52,6 +54,20 @@ def moved(price, series, year, target=2025):
     return direct
 
 
+def conditions_ok(name, r):
+    """Design pressure and temperature are a printed value with its unit, or "not stated"; a service value is kept apart."""
+    for f, units in (("design_pressure", BAR), ("service_pressure", BAR), ("design_temperature", None), ("service_temperature", None)):
+        v = r.get(f, "not stated" if f.startswith("design") else None)
+        if v is None or v == "not stated":
+            continue
+        if units:
+            need(isinstance(v, dict) and v.get("unit") in units and abs(v["bar"] - v["value"] * units[v["unit"]]) <= 1e-3 * v["value"], f"{name}: {f}")
+        else:
+            to_c = {"degF": lambda t: (t - 32) / 1.8, "degC": lambda t: t}
+            need(isinstance(v, dict) and v.get("unit") in to_c and abs(v["degC"] - to_c[v["unit"]](v["value"])) < 0.06, f"{name}: {f}")
+        need(not f.startswith("service") or v.get("what"), f"{name}: {f} does not say what it is")
+
+
 def prices(sources, indexes):
     rows = load("prices.json")["prices"]
     seen, families = set(), collections.defaultdict(list)
@@ -70,6 +86,9 @@ def prices(sources, indexes):
         need(r["source"] in sources, f"{name}: unknown source {r['source']}")
         need(r["price"] > 0 and r["units_in_price"] >= 1, f"{name}: price or number")
         need(close(r["price_each"], r["price"] / r["units_in_price"], 1e-4), f"{name}: price_each")
+        conditions_ok(name, r)
+        years = r.get("year_not_printed")
+        need(years is None or (years["range"][0] <= r["year"] <= years["range"][1] and years["range"][1] - years["range"][0] <= 3), f"{name}: year")
         value, unit = r["size"]["value"], r["size"]["unit"]
         need(value > 0 and unit in UNITS, f"{name}: size {value} {unit}")
         if UNITS.get(unit):
@@ -122,6 +141,7 @@ def formulas_ok(sources):
         need(f["source"] in sources and f["a"] > 0 and 0 < f["b"] < 1, f"{f['id']}: values")
         need(f["range"][0] < f["range"][1] and f["uncertainty_percent"][0] < 0 < f["uncertainty_percent"][1], f"{f['id']}: limits")
         need(f["quoted_for"] and f["where"], f"{f['id']}: duty or place")
+        need(f["pressure_limits_bar"] == "not stated" or all(lo < hi for lo, hi in f["pressure_limits_bar"].values()), f"{f['id']}: pressure limits")
 
 
 def factors_ok(sources):

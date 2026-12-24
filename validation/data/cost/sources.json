@@ -7,7 +7,7 @@
    "link": "https://www.epa.gov/sdwa/drinking-water-treatment-technology-unit-cost-models",
    "kind": "US government workbooks",
    "access": "Free to download; work of the US Government",
-   "basis": "Results in year 2021 dollars (sheet OUTPUT). Averages over vendors; the quotes are not published. Every unit cost includes delivery, installation and contractor overhead and profit: manual for packed tower aeration, section D.4, PDF pages 86-88. EPA added them where a quote did not have them, with multipliers \"between 1.03 and 1.73, with an average around 1.36\". Some averages include RSMeans figures, already on the installed basis. The sizes are those of the quotes (\"size selected\").",
+   "basis": "Results in year 2021 dollars (sheet OUTPUT). Averages over vendors; the quotes are not published. Every unit cost includes delivery, installation and contractor overhead and profit: manual for packed tower aeration, section D.4, PDF pages 86-88. EPA added them where a quote did not have them, with multipliers \"between 1.03 and 1.73, with an average around 1.36\". Some averages include RSMeans figures, already on the installed basis. The sizes are those of the quotes (\"size selected\"). Pressure class of the vessels: not printed in any of the 14 manuals or the workbooks (searched 2026-12-24), so their design pressure is \"not stated\".",
    "installation_multiplier": {
     "low": 1.03,
     "high": 1.73,
@@ -22,6 +22,27 @@
    "kind": "US national laboratory subcontract report",
    "access": "Free to download; prepared for the US Department of Energy",
    "basis": "\"Pricing for individual pieces of equipment from vendor quotes and from the Harris Group database\" (5.1), not told apart by item. Large duties are priced as multiples of a quoted unit (5.1, 5.2)."
+  },
+  "nexant-2008": {
+   "citation": "Nexant, Inc., Air Liquide, Argonne National Laboratory, Chevron Technology Venture, Gas Technology Institute, National Renewable Energy Laboratory, Pacific Northwest National Laboratory, TIAX LLC, H2A Hydrogen Delivery Infrastructure Analysis Models and Conventional Pathway Options Analysis Results, DE-FG36-05GO15032, Interim Report, May 2008",
+   "link": "https://www1.eere.energy.gov/hydrogenandfuelcells/pdfs/nexant_h2a.pdf",
+   "kind": "report to the US Department of Energy",
+   "access": "Free to download from the US Department of Energy",
+   "basis": "Vessels: a quote of CP Industries for three vessels, taken from another report, and a budgetary price obtained by the authors. Compressors: a survey of suppliers for \"estimated purchase prices\"; the year of these prices is not printed. Rows the authors raised by 15 % for another pressure, and the row they call an unofficial quote and an outlier, are not taken."
+  },
+  "nrel-58564": {
+   "citation": "G. Parks, R. Boyd, J. Cornish, R. Remick, Hydrogen Station Compression, Storage, and Dispensing: Technical Status and Costs, Independent Review, NREL/BK-6A10-58564, May 2014",
+   "link": "https://www.osti.gov/servlets/purl/1130621",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "One vendor quote is printed for a stated flow and pressure (4.2.1). The other costs are the panel's own estimates and are not taken."
+  },
+  "ohio-2015": {
+   "citation": "X. Dong, Techno-Economic Analysis of a Cost-Effective Treatment of Flowback and Produced Waters via an Integrated Precipitative Supercritical Process, MSc thesis, Ohio University, May 2015, Appendix G",
+   "link": "http://rave.ohiolink.edu/etdc/view?acc_num=ohiou1429533649",
+   "kind": "open thesis",
+   "access": "Free to read; all rights reserved, so one single value is taken with its citation, no table",
+   "basis": "A supplier's quotation of April 2014, reproduced in Appendix G."
   },
   "humbird-2011": {
    "citation": "D. Humbird et al., Process Design and Economics for Biochemical Conversion of Lignocellulosic Biomass to Ethanol, NREL/TP-5100-47764, 2011",
