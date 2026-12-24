@@ -7,6 +7,10 @@ says otherwise.
 no kind of equipment came out "good". The measured errors are in [section 13](#13-how-far-off-it-is), the full result in
 [the price test](decisions/2026-12-24-02-price-test.md).
 
+**The target is ±60 %** for each kind of equipment and for the whole plant (the maintainer, 2026-12-24): a shown price of 100 means a
+real price from 40 to 160, for at least 8 of 10 prices. The ranges on this page are older and will be brought in line when the
+method is built.
+
 Each step carries one of three marks:
 
 - **Accepted:** the maintainer agreed to it in [proposal 0032](../proposals/0032-cost-estimation.md).
