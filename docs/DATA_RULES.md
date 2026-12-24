@@ -586,6 +586,9 @@ it against the article before it is added (AGENTS.md rule 4).
 The records are in `validation/data/cost/`: `prices.json`, `formulas.json`, `trade-prices.json`, `factors.json`,
 `indexes.json`, `sources.json`, and `second-reading.json` (what was read twice, and what the second reading corrected).
 `validation/python/check_cost_records.py` and `test/cost-records.test.js` check them. The engine does not use them yet.
+Step C2 added `plant-totals.json` (two priced equipment lists with their printed totals) and `price-test.json` (how far the
+method is off for each kind of equipment). After a change of any price, index or factor run
+`python validation/python/price_test.py --write` and then `python validation/python/price_test_check.py`.
 
 **The kinds of evidence, in their order** (accepted by the maintainer, 2026-12-24). A lower kind is used only where the
 ones above it are empty, with its own wider range and its name printed beside the price:

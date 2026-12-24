@@ -132,15 +132,22 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   run again with direct substitution as the control; the table, `replay.json` (commit, tolerances, extrapolations) and
   every result are archived; `--compare` lists differences from an earlier replay. To decide: the list of cases, and that
   a failed replay blocks a release (recommended: keep the list, yes).
+- **The price test, step C2 of proposal 0032** (docs/decisions/2026-12-24-02-price-test.md): done, and a **stop**. Each price
+  predicted from the others, with pass rules written before. No kind of equipment is "good": carbon steel pumps pass against
+  another source (23 % median error); blowers, feed pumps, packed column shells and internals pass only against their own
+  source; tanks, vessels, exchangers, tray columns, compressors fail. High pressure fails. Plant factors alone: +19 and +23 % on
+  Davis 2013. Nothing in the engine. **Waiting for the maintainer: ten decisions listed there,** first a paper with real prices
+  of 410 exchangers that a person has to open. Also open: the check of 8 rows of values, and three method sources to list in
+  `src/data/LICENSES.md`.
 - **The cost records, step C1 of proposal 0032** (docs/decisions/2026-12-24-01-cost-records.md): decisions 7 and 8 accepted
   2026-12-24. 426 published prices, formulas, factors, indexes and trade prices in `validation/data/cost/`; rules in
   DATA_RULES section 14; nothing in the engine. The second reading corrected 0032: EPA's prices are installed prices, the
   one Harris exchanger is four units, the motor formulas come from Aspen. Vessels and tanks agree less well than 0032 said.
-  Still open: the person's check of 18 rows of values (listed there). Next: C2, the price test, then a stop with the maintainer.
+  Still open: the person's check of 18 rows of values (listed there).
 - **Cost estimation, proposal 0032 redone** (docs/decisions/2026-12-23-03-cost-plan-redone.md; #291): **accepted
   2026-12-23** with two changes by the maintainer. The 1998 US tables (ICARUS output) are a comparison only; factors go by
   equipment type and material, checked by phase class. Real prices set the level and the slope with size; no real price
-  means "missing". C1 is done (above). Order for 0.8: C1-C4, heat
+  means "missing". C1 and C2 are done (above). Order for 0.8: C1-C4, heat
   integration (0031) with C5, C6, then the P&ID trial (proposal 0034, accepted for the trial). It replaces the version
   accepted on 2026-12-04 (2026-12-03-04).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
