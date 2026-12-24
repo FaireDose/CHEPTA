@@ -63,3 +63,9 @@ Assumed where the source prints nothing: US units as in 2026-12-24-02; Ukrainian
 
 Compared but never used inside: Roma Tre's times (Caputo and others 2016), and the labour formulas of TRW for the US Department of
 Energy (1978), fitted to one maker's estimates for shells of 18 ft and more.
+
+## Part 2: the runs, in their order
+
+1. **Open prices, first run of the script, nothing changed after it.** Ukraine, open: 15 of 16 inside, 10 of 16 within ±30 %, median
+   error 21 %. US, ordinary (prices known before): 4 of 5 inside, median error 33 %. US, near 3,000 psig: 0 of 6, median error 64 %.
+2. **The method was frozen as it was,** in the commit that sets `FROZEN`. No kept-aside price had been read by the script before.

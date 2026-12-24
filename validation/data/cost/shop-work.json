@@ -1,0 +1,185 @@
+{
+ "_about": "What the work in an exchanger shop takes and costs: hours per operation as an exchanger maker printed them, the accounts of the trade in the United States and Ukraine, the metal merchant's margin. For the built-up price (kind D; decision docs/decisions/2026-12-24-04-exchanger-built-up.md). Values as printed; every derived number is in validation/python/exchanger_built_up.py. Not used by the engine.",
+ "trade_us": {
+  "source": "census-2022-basic",
+  "where": "file EC2231BASIC.dat, NAICS 332410 (power boiler and heat exchanger manufacturing), United States",
+  "year": 2022,
+  "units": "thousand dollars; hours in thousands",
+  "shipments": 7103848,
+  "materials_total": 4071384,
+  "value_added": 3179334,
+  "production_hours": 28900,
+  "production_wages": 897795,
+  "payroll": 1511484,
+  "benefits": 422430,
+  "bought_services": 493702,
+  "employees": 19854
+ },
+ "tanks_us": {
+  "source": "census-2022-basic",
+  "where": "the same file, NAICS 332420 (heavy gauge metal tanks), for comparison",
+  "year": 2022,
+  "shipments": 10337800,
+  "materials_total": 5249862,
+  "value_added": 5284314,
+  "production_hours": 45948,
+  "production_wages": 1340957
+ },
+ "workers_us": {
+  "source": "census-asm-2021",
+  "where": "file AM1831BASIC01.dat, NAICS 332410, year 2021",
+  "production_workers_march": 14109,
+  "employees": 21387
+ },
+ "materials_us": {
+  "source": "census-2022-matfuel",
+  "where": "file EC2231MATFUEL.dat, NAICS 332410, codes 00772000 and 33272203",
+  "units": "thousand dollars",
+  "all_materials": 3851771,
+  "bolts_nuts_screws": 81263
+ },
+ "wages_us": {
+  "source": "bls-ces",
+  "where": "series CES3133200008, hourly earnings of production employees, fabricated metal products; mean of 12 months",
+  "USD_per_hour": {
+   "2022": 24.3208,
+   "2025": 27.2817
+  }
+ },
+ "merchant_margin": {
+  "source": "census-awts-2022",
+  "where": "table 4, NAICS 4235 (metals and minerals), gross margin as a percent of sales, sheet row 60",
+  "percent_of_sales": {
+   "2022": 18.2,
+   "2021": 20.8,
+   "2020": 14.7,
+   "2019": 14.6,
+   "2018": 17.3
+  }
+ },
+ "trade_ua": {
+  "source": "ukrstat-enterprises",
+  "where": "dataflow DF_ECONOMY_STRUCTURAL_CHANGES_ENTERPRISE 13.0.0, activity 25_3 (steam generators), Ukraine, all enterprises, indicators EP_14, EP_24, EP_37, EP_09",
+  "units": "thousand hryvnia; hours",
+  "years": {
+   "2016": {
+    "value_added": 316924.1,
+    "hours_all_employees": 3478941.0,
+    "output": 875924.4,
+    "staff_cost": 146902.8
+   },
+   "2017": {
+    "value_added": 312093.3,
+    "hours_all_employees": 3246574.0,
+    "output": 808786.9,
+    "staff_cost": 176665.0
+   },
+   "2018": {
+    "value_added": 465740.4,
+    "hours_all_employees": 3361391.0,
+    "output": 1086062.4,
+    "staff_cost": 237536.3
+   },
+   "2019": {
+    "value_added": 485504.0,
+    "hours_all_employees": 2817804.0,
+    "output": 991537.1,
+    "staff_cost": 231624.4
+   },
+   "2020": {
+    "value_added": 345514.4,
+    "hours_all_employees": 2051006.0,
+    "output": 766052.6,
+    "staff_cost": 181096.6
+   },
+   "2021": {
+    "value_added": 407296.3,
+    "hours_all_employees": 1968054.0,
+    "output": 890521.9,
+    "staff_cost": 212694.2
+   },
+   "2022": {
+    "value_added": 351577.4,
+    "hours_all_employees": 1647741.0,
+    "output": 870393.8,
+    "staff_cost": 185777.4
+   },
+   "2023": {
+    "value_added": 460048.3,
+    "hours_all_employees": 1722269.0,
+    "output": 1223805.3,
+    "staff_cost": 197231.2
+   },
+   "2024": {
+    "value_added": 680087.2,
+    "hours_all_employees": 1645397.0,
+    "output": 1539544.9,
+    "staff_cost": 256795.4
+   }
+  }
+ },
+ "wages_ua": {
+  "source": "ukrstat-labour",
+  "where": "dataflow DF_ENTERPRISE_LABOR_STATISTICS 25.0.0, activity 28, indicator AVG_SALARY_HRS_UAH, by quarter (2026: three quarters)",
+  "UAH_per_hour": {
+   "2024": [
+    120.78,
+    137.19,
+    147.96,
+    162.73
+   ],
+   "2025": [
+    162.64,
+    179.7,
+    193.99,
+    196.88
+   ],
+   "2026": [
+    194.33,
+    204.91,
+    231.91
+   ]
+  }
+ },
+ "foster_wheeler": {
+  "source": "lockheed-otec-1978",
+  "units": "dollars of 1977; labour and overhead at 15 $ per hour (PDF page 102, 'Labor and overhead were priced at $15 per hour'), drills at the printed machine rate",
+  "labour_against_tubes": {
+   "where": "5 MWe evaporator, aluminium, surface, spherical: tubes Table H-3 (PDF page 386), labour Table H-10 (PDF page 393)",
+   "tube_od_in": [
+    1,
+    1.5,
+    2,
+    2.5,
+    3
+   ],
+   "tubes": [
+    91000,
+    40444,
+    22750,
+    14560,
+    10110
+   ],
+   "labour_USD": [
+    1579245,
+    800505,
+    530055,
+    410895,
+    350730
+   ]
+  },
+  "operations": {
+   "where": "Table H-17, column 'overall cost' (production, inspection and rework), PDF pages 411 to 413",
+   "roll_joint_USD": 1.22,
+   "weld_and_expand_joint_USD": 2.26,
+   "drill_ream_steel_4_plates_1in_USD": 1.22,
+   "drill_rate_USD_h": 20,
+   "gun_drill_aluminium_USD": 0.04,
+   "seam_steel_2in_submerged_arc_USD_per_ft": 9.57,
+   "seam_steel_1in_submerged_arc_USD_per_ft": 1.72,
+   "seam_steel_2in_manual_USD_per_ft": 38.33,
+   "flame_cut_steel_2in_USD_per_ft": 0.26,
+   "roll_segment_USD": 129.6
+  }
+ }
+}

@@ -1118,6 +1118,466 @@
      "EUR_per_kg": 5.29
     }
    }
+  },
+  {
+   "code": "730721",
+   "label": "Flanges of stainless steel (excl. cast products)",
+   "for": "stainless flanges",
+   "years": {
+    "2009": {
+     "value_EUR": 144023383,
+     "quantity_100kg": 240745.07,
+     "EUR_per_kg": 5.982
+    },
+    "2010": {
+     "value_EUR": 143352758,
+     "quantity_100kg": 260685.44,
+     "EUR_per_kg": 5.499
+    },
+    "2011": {
+     "value_EUR": 189116293,
+     "quantity_100kg": 284170.47,
+     "EUR_per_kg": 6.655
+    },
+    "2012": {
+     "value_EUR": 250642715,
+     "quantity_100kg": 274326.1,
+     "EUR_per_kg": 9.137
+    },
+    "2013": {
+     "value_EUR": 241393106,
+     "quantity_100kg": 267269.98,
+     "EUR_per_kg": 9.032
+    },
+    "2014": {
+     "value_EUR": 201701516,
+     "quantity_100kg": 262992.64,
+     "EUR_per_kg": 7.669
+    },
+    "2015": {
+     "value_EUR": 179199543,
+     "quantity_100kg": 220000.16,
+     "EUR_per_kg": 8.145
+    },
+    "2016": {
+     "value_EUR": 169001902,
+     "quantity_100kg": 234198.81,
+     "EUR_per_kg": 7.216
+    },
+    "2017": {
+     "value_EUR": 164962752,
+     "quantity_100kg": 253304.13,
+     "EUR_per_kg": 6.512
+    },
+    "2018": {
+     "value_EUR": 169079398,
+     "quantity_100kg": 232428.12,
+     "EUR_per_kg": 7.274
+    },
+    "2019": {
+     "value_EUR": 193825724,
+     "quantity_100kg": 192456.12,
+     "EUR_per_kg": 10.071
+    },
+    "2020": {
+     "value_EUR": 187137752,
+     "quantity_100kg": 172798.9,
+     "EUR_per_kg": 10.83
+    },
+    "2021": {
+     "value_EUR": 170463082,
+     "quantity_100kg": 168296.54,
+     "EUR_per_kg": 10.129
+    },
+    "2022": {
+     "value_EUR": 255184183,
+     "quantity_100kg": 194723.09,
+     "EUR_per_kg": 13.105
+    },
+    "2023": {
+     "value_EUR": 288688000,
+     "quantity_100kg": 169119.92,
+     "EUR_per_kg": 17.07
+    },
+    "2024": {
+     "value_EUR": 259168142,
+     "quantity_100kg": 175147.84,
+     "EUR_per_kg": 14.797
+    },
+    "2025": {
+     "value_EUR": 239348641,
+     "quantity_100kg": 165453.41,
+     "EUR_per_kg": 14.466
+    }
+   }
+  },
+  {
+   "code": "730791",
+   "label": "Flanges of iron or steel (excl. cast or stainless products)",
+   "for": "carbon steel flanges",
+   "years": {
+    "2009": {
+     "value_EUR": 301925875,
+     "quantity_100kg": 958349.92,
+     "EUR_per_kg": 3.15
+    },
+    "2010": {
+     "value_EUR": 318709991,
+     "quantity_100kg": 1257438.25,
+     "EUR_per_kg": 2.535
+    },
+    "2011": {
+     "value_EUR": 413291426,
+     "quantity_100kg": 1477273.27,
+     "EUR_per_kg": 2.798
+    },
+    "2012": {
+     "value_EUR": 479132519,
+     "quantity_100kg": 1554095.6,
+     "EUR_per_kg": 3.083
+    },
+    "2013": {
+     "value_EUR": 495909654,
+     "quantity_100kg": 1564897.79,
+     "EUR_per_kg": 3.169
+    },
+    "2014": {
+     "value_EUR": 445295777,
+     "quantity_100kg": 1423792.11,
+     "EUR_per_kg": 3.128
+    },
+    "2015": {
+     "value_EUR": 429128786,
+     "quantity_100kg": 1373943.95,
+     "EUR_per_kg": 3.123
+    },
+    "2016": {
+     "value_EUR": 379668115,
+     "quantity_100kg": 1306312.48,
+     "EUR_per_kg": 2.906
+    },
+    "2017": {
+     "value_EUR": 366155536,
+     "quantity_100kg": 1359196.93,
+     "EUR_per_kg": 2.694
+    },
+    "2018": {
+     "value_EUR": 427580236,
+     "quantity_100kg": 1460452.43,
+     "EUR_per_kg": 2.928
+    },
+    "2019": {
+     "value_EUR": 406894217,
+     "quantity_100kg": 1210775.6,
+     "EUR_per_kg": 3.361
+    },
+    "2020": {
+     "value_EUR": 350548417,
+     "quantity_100kg": 962075.43,
+     "EUR_per_kg": 3.644
+    },
+    "2021": {
+     "value_EUR": 335904667,
+     "quantity_100kg": 930167.05,
+     "EUR_per_kg": 3.611
+    },
+    "2022": {
+     "value_EUR": 412961633,
+     "quantity_100kg": 958760.11,
+     "EUR_per_kg": 4.307
+    },
+    "2023": {
+     "value_EUR": 471706769,
+     "quantity_100kg": 919022.05,
+     "EUR_per_kg": 5.133
+    },
+    "2024": {
+     "value_EUR": 498879024,
+     "quantity_100kg": 891365.15,
+     "EUR_per_kg": 5.597
+    },
+    "2025": {
+     "value_EUR": 417139531,
+     "quantity_100kg": 870238.59,
+     "EUR_per_kg": 4.793
+    }
+   }
+  },
+  {
+   "code": "741121",
+   "label": "Tubes and pipes of copper-zinc base alloys \"brass\"",
+   "for": "brass tube",
+   "years": {
+    "2009": {
+     "value_EUR": 47085654,
+     "quantity_100kg": 92696.15,
+     "EUR_per_kg": 5.08
+    },
+    "2010": {
+     "value_EUR": 66212879,
+     "quantity_100kg": 99907.46,
+     "EUR_per_kg": 6.627
+    },
+    "2011": {
+     "value_EUR": 75852546,
+     "quantity_100kg": 96940.69,
+     "EUR_per_kg": 7.825
+    },
+    "2012": {
+     "value_EUR": 66288966,
+     "quantity_100kg": 95301.96,
+     "EUR_per_kg": 6.956
+    },
+    "2013": {
+     "value_EUR": 56778710,
+     "quantity_100kg": 78686.88,
+     "EUR_per_kg": 7.216
+    },
+    "2014": {
+     "value_EUR": 62662352,
+     "quantity_100kg": 87426.55,
+     "EUR_per_kg": 7.167
+    },
+    "2015": {
+     "value_EUR": 67257664,
+     "quantity_100kg": 89812.76,
+     "EUR_per_kg": 7.489
+    },
+    "2016": {
+     "value_EUR": 47407514,
+     "quantity_100kg": 67303.05,
+     "EUR_per_kg": 7.044
+    },
+    "2017": {
+     "value_EUR": 51616540,
+     "quantity_100kg": 65041.88,
+     "EUR_per_kg": 7.936
+    },
+    "2018": {
+     "value_EUR": 59952191,
+     "quantity_100kg": 70478.29,
+     "EUR_per_kg": 8.506
+    },
+    "2019": {
+     "value_EUR": 54449815,
+     "quantity_100kg": 65050.23,
+     "EUR_per_kg": 8.37
+    },
+    "2020": {
+     "value_EUR": 38225153,
+     "quantity_100kg": 47864.1,
+     "EUR_per_kg": 7.986
+    },
+    "2021": {
+     "value_EUR": 48884176,
+     "quantity_100kg": 52251.32,
+     "EUR_per_kg": 9.356
+    },
+    "2022": {
+     "value_EUR": 68313073,
+     "quantity_100kg": 60535.4,
+     "EUR_per_kg": 11.285
+    },
+    "2023": {
+     "value_EUR": 64552947,
+     "quantity_100kg": 56725.18,
+     "EUR_per_kg": 11.38
+    },
+    "2024": {
+     "value_EUR": 54606844,
+     "quantity_100kg": 46603.28,
+     "EUR_per_kg": 11.717
+    },
+    "2025": {
+     "value_EUR": 54894732,
+     "quantity_100kg": 49223.82,
+     "EUR_per_kg": 11.152
+    }
+   }
+  },
+  {
+   "code": "721921",
+   "label": "Flat-rolled products of stainless steel, of a width of >= 600 mm, not further worked than hot-rolled, not in coils, of a thickness of > 10 mm",
+   "for": "stainless plate, hot rolled, above 10 mm",
+   "years": {
+    "2009": {
+     "value_EUR": 238859515,
+     "quantity_100kg": 718242.67,
+     "EUR_per_kg": 3.326
+    },
+    "2010": {
+     "value_EUR": 293082665,
+     "quantity_100kg": 808481.98,
+     "EUR_per_kg": 3.625
+    },
+    "2011": {
+     "value_EUR": 377230172,
+     "quantity_100kg": 955706.6,
+     "EUR_per_kg": 3.947
+    },
+    "2012": {
+     "value_EUR": 341571800,
+     "quantity_100kg": 941439.19,
+     "EUR_per_kg": 3.628
+    },
+    "2013": {
+     "value_EUR": 322449000,
+     "quantity_100kg": 899154.94,
+     "EUR_per_kg": 3.586
+    },
+    "2014": {
+     "value_EUR": 369124224,
+     "quantity_100kg": 1138616.17,
+     "EUR_per_kg": 3.242
+    },
+    "2015": {
+     "value_EUR": 340487338,
+     "quantity_100kg": 1073729.69,
+     "EUR_per_kg": 3.171
+    },
+    "2016": {
+     "value_EUR": 267397410,
+     "quantity_100kg": 988424.62,
+     "EUR_per_kg": 2.705
+    },
+    "2017": {
+     "value_EUR": 262254235,
+     "quantity_100kg": 905761.16,
+     "EUR_per_kg": 2.895
+    },
+    "2018": {
+     "value_EUR": 320565259,
+     "quantity_100kg": 1052255.01,
+     "EUR_per_kg": 3.046
+    },
+    "2019": {
+     "value_EUR": 313829778,
+     "quantity_100kg": 992084.65,
+     "EUR_per_kg": 3.163
+    },
+    "2020": {
+     "value_EUR": 268076221,
+     "quantity_100kg": 901251.04,
+     "EUR_per_kg": 2.974
+    },
+    "2021": {
+     "value_EUR": 264272017,
+     "quantity_100kg": 740373.95,
+     "EUR_per_kg": 3.569
+    },
+    "2022": {
+     "value_EUR": 417920227,
+     "quantity_100kg": 794280.75,
+     "EUR_per_kg": 5.262
+    },
+    "2023": {
+     "value_EUR": 371289364,
+     "quantity_100kg": 704536.1,
+     "EUR_per_kg": 5.27
+    },
+    "2024": {
+     "value_EUR": 307346920,
+     "quantity_100kg": 704487.78,
+     "EUR_per_kg": 4.363
+    },
+    "2025": {
+     "value_EUR": 280444982,
+     "quantity_100kg": 658813.32,
+     "EUR_per_kg": 4.257
+    }
+   }
+  },
+  {
+   "code": "720851",
+   "label": "Flat-rolled products of iron or non-alloy steel, of a width >= 600 mm, not in coils, simply hot-rolled, not clad, plated or coated, of a thickness of > 10 mm, without patterns in relief",
+   "for": "carbon steel plate, hot rolled, above 10 mm",
+   "years": {
+    "2009": {
+     "value_EUR": 1325952883,
+     "quantity_100kg": 17673836.73,
+     "EUR_per_kg": 0.75
+    },
+    "2010": {
+     "value_EUR": 1269913370,
+     "quantity_100kg": 19868467.08,
+     "EUR_per_kg": 0.639
+    },
+    "2011": {
+     "value_EUR": 1531091663,
+     "quantity_100kg": 19316488.92,
+     "EUR_per_kg": 0.793
+    },
+    "2012": {
+     "value_EUR": 1475990369,
+     "quantity_100kg": 19762729.85,
+     "EUR_per_kg": 0.747
+    },
+    "2013": {
+     "value_EUR": 804619251,
+     "quantity_100kg": 13023117.06,
+     "EUR_per_kg": 0.618
+    },
+    "2014": {
+     "value_EUR": 1095231014,
+     "quantity_100kg": 17267906.92,
+     "EUR_per_kg": 0.634
+    },
+    "2015": {
+     "value_EUR": 1045397836,
+     "quantity_100kg": 17363768.02,
+     "EUR_per_kg": 0.602
+    },
+    "2016": {
+     "value_EUR": 823072650,
+     "quantity_100kg": 16079508.87,
+     "EUR_per_kg": 0.512
+    },
+    "2017": {
+     "value_EUR": 826768588,
+     "quantity_100kg": 13817222.68,
+     "EUR_per_kg": 0.598
+    },
+    "2018": {
+     "value_EUR": 831296029,
+     "quantity_100kg": 12375740.78,
+     "EUR_per_kg": 0.672
+    },
+    "2019": {
+     "value_EUR": 722827512,
+     "quantity_100kg": 11289615.91,
+     "EUR_per_kg": 0.64
+    },
+    "2020": {
+     "value_EUR": 696282065,
+     "quantity_100kg": 11948184.91,
+     "EUR_per_kg": 0.583
+    },
+    "2021": {
+     "value_EUR": 787691068,
+     "quantity_100kg": 9621508.05,
+     "EUR_per_kg": 0.819
+    },
+    "2022": {
+     "value_EUR": 1091212026,
+     "quantity_100kg": 9702171.87,
+     "EUR_per_kg": 1.125
+    },
+    "2023": {
+     "value_EUR": 1071193387,
+     "quantity_100kg": 9925873.31,
+     "EUR_per_kg": 1.079
+    },
+    "2024": {
+     "value_EUR": 848119529,
+     "quantity_100kg": 8614351.1,
+     "EUR_per_kg": 0.985
+    },
+    "2025": {
+     "value_EUR": 678114262,
+     "quantity_100kg": 7190581.97,
+     "EUR_per_kg": 0.943
+    }
+   }
   }
  ]
 }
