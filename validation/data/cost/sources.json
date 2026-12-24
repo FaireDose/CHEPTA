@@ -129,41 +129,6 @@
    "access": "Free to read; only results are used here",
    "basis": "29 refinery projects, all fluid plants."
   },
-  "eurostat-comext": {
-   "citation": "Eurostat, EU trade since 1988 by HS2-4-6 and CN8 (DS-045409)",
-   "link": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/ds-045409",
-   "kind": "official statistics",
-   "access": "Free reuse with the source named (Eurostat copyright policy)",
-   "basis": "Value and weight of exports of the EU-27 to countries outside it."
-  },
-  "eurostat-ppi": {
-   "citation": "Eurostat, Producer prices in industry, domestic market, annual data (sts_inppd_a)",
-   "link": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_a",
-   "kind": "official statistics",
-   "access": "Free reuse with the source named (Eurostat copyright policy)",
-   "basis": "EU-27, 2021 = 100."
-  },
-  "bls-ppi": {
-   "citation": "US Bureau of Labor Statistics, Producer Price Index by Commodity, series WPU1072, WPU1075, WPU114, through FRED, Federal Reserve Bank of St. Louis",
-   "link": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU1075",
-   "kind": "official statistics",
-   "access": "Work of the US Government; free",
-   "basis": "Not seasonally adjusted, 1982 = 100; mean of the twelve months."
-  },
-  "ecb-exr": {
-   "citation": "European Central Bank, euro foreign exchange reference rates, EXR.A.USD.EUR.SP00.A",
-   "link": "https://data-api.ecb.europa.eu/service/data/EXR/A.USD.EUR.SP00.A",
-   "kind": "official statistics",
-   "access": "Free reuse with the source named",
-   "basis": "Yearly average, US dollars for one euro."
-  },
-  "pnnl-hypowers-2024": {
-   "citation": "L. Snowden-Swan, A. Schmidt, C. Fuller, D. Anderson, Hydrothermal Processing of Wastewater Solids (HYPOWERs) Project: Preliminary Techno-Economic Analysis, PNNL-36528, September 2024",
-   "link": "https://www.osti.gov/servlets/purl/2439694",
-   "kind": "US national laboratory report",
-   "access": "Free at OSTI; prepared for the US Department of Energy",
-   "basis": "Appendix B marks each line with its origin; only \"Vendor Budget Estimate\" (reference 2) is taken, Aspen lines are not."
-  },
   "prozorro": {
    "citation": "Prozorro, the public electronic procurement system of Ukraine: tenders, bids, signed contracts and their documents",
    "link": "https://prozorro.gov.ua/openprocurement",
@@ -198,6 +163,41 @@
    "kind": "open textbook",
    "access": "Free to read in the university's repository",
    "basis": "No prices: only the area of two exchangers whose tender prints the type code and not the area (PDF pages 144 and 171)."
+  },
+  "eurostat-comext": {
+   "citation": "Eurostat, EU trade since 1988 by HS2-4-6 and CN8 (DS-045409)",
+   "link": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/ds-045409",
+   "kind": "official statistics",
+   "access": "Free reuse with the source named (Eurostat copyright policy)",
+   "basis": "Value and weight of exports of the EU-27 to countries outside it."
+  },
+  "eurostat-ppi": {
+   "citation": "Eurostat, Producer prices in industry, domestic market, annual data (sts_inppd_a)",
+   "link": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_a",
+   "kind": "official statistics",
+   "access": "Free reuse with the source named (Eurostat copyright policy)",
+   "basis": "EU-27, 2021 = 100."
+  },
+  "bls-ppi": {
+   "citation": "US Bureau of Labor Statistics, Producer Price Index by Commodity, series WPU1072, WPU1075, WPU114, through FRED, Federal Reserve Bank of St. Louis",
+   "link": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU1075",
+   "kind": "official statistics",
+   "access": "Work of the US Government; free",
+   "basis": "Not seasonally adjusted, 1982 = 100; mean of the twelve months."
+  },
+  "ecb-exr": {
+   "citation": "European Central Bank, euro foreign exchange reference rates, EXR.A.USD.EUR.SP00.A",
+   "link": "https://data-api.ecb.europa.eu/service/data/EXR/A.USD.EUR.SP00.A",
+   "kind": "official statistics",
+   "access": "Free reuse with the source named",
+   "basis": "Yearly average, US dollars for one euro."
+  },
+  "pnnl-hypowers-2024": {
+   "citation": "L. Snowden-Swan, A. Schmidt, C. Fuller, D. Anderson, Hydrothermal Processing of Wastewater Solids (HYPOWERs) Project: Preliminary Techno-Economic Analysis, PNNL-36528, September 2024",
+   "link": "https://www.osti.gov/servlets/purl/2439694",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "Appendix B marks each line with its origin; only \"Vendor Budget Estimate\" (reference 2) is taken, Aspen lines are not."
   }
  }
 }
