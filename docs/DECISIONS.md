@@ -147,7 +147,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   Ukrainian, in `validation/data/cost/tender-prices.json`, apart from `prices.json`; nothing in the engine. First prices of air
   coolers, 22 prices between 21 and 200 bar. Ukrainian prices are about 0.3 to 0.6 of our US prices for simple steel equipment.
   To decide: accept them as kind A (recommended: yes); mix them with the US prices (no: a level of their own, with its
-  name); what counts as one source in the price test; no ±30 % promise for a single item. Still open: the person's check
+  name); what counts as one source in the price test; what share of prices must lie within ±60 %. Still open: the person's check
   of 14 records (listed there).
 - **The recycle loop's accelerated step kept non-negative, and CP1's flash, for 0.6.4**
   (docs/decisions/2026-12-02-03-recycle-step-nonnegative.md): built. Lab's methanol plant on PR + MHV1 stopped in CP1

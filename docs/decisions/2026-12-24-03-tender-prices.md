@@ -8,7 +8,8 @@ Branch `claude/cost-tender-prices-c2b`. Records, a check script, a test and rule
   States, 1 from Czechia. Each has its tender link, date, price without VAT, dollar price and number of bids.
 - **They fill holes.** Air coolers had no price at all. Between 21 and 200 bar there are now 22 prices with a printed
   design pressure, 21 of them Ukrainian.
-- **Inside Ukraine the kinds become testable.** Shell-and-tube exchangers: median error 28 % with a whole buyer left out.
+- **Inside Ukraine the kinds become testable.** Shell-and-tube exchangers: median error 28 % with a whole buyer
+  left out, 88 % of the prices within ±60 %. Tanks, plate exchangers and air coolers stay far from that (38 to 50 %).
 - **Ukrainian prices are much lower than the US prices we have:** for simple steel
   equipment about 0.3 to 0.6 of them. Only air receivers compare the same thing: 0.44 (5 against 2 prices). So the two must not be mixed into one level.
 - **±30 % for one item is near the limit.** The same size and pressure, bought in different contracts, already differs so
@@ -110,17 +111,21 @@ Run in a scratch folder from branch `claude/cost-price-test-c2` as it is, method
 accepted yet, so this is a preview.** "Whole source out" means: each price is predicted without any price of its own source.
 What counts as one source changes the answer, so both are shown.
 
-| Kind of the test | New prices | Before: median error, within ±30 % | One **buyer** = one source | One **portal** = one source |
+The maintainer's target is now ±60 % for each kind and for the whole plant (told by the coordinator on 2026-12-24, instead of
+±30 %). Both shares are shown; nothing in the method or the pass rules was changed for it. Each cell: median error; within
+±30 %; within ±60 %; (prices tested).
+
+| Kind of the test | New prices | Before | One **buyer** = one source | One **portal** = one source |
 |---|---|---|---|---|
-| Shell-and-tube, ordinary | 33 | 32 %, 50 % (4 tested) | **32 %, 47 %** (36) | 208 %, 0 % (20) |
-| Shell-and-tube, near 3,000 psig | 2 | 63 %, 17 % (6) | 62 %, 17 % (6) | the same |
-| Plate exchangers | 14 | one source only | 154 %, 6 % (16) | 410 %, 0 % (7) |
-| Vessels, carbon steel | 7 | 72 %, 12 % (8) | **50 %, 38 %** (16) | the same, one buyer |
-| Vessels, stainless | 2 | one source only | 73 %, 0 % (3) | 37 %, 33 % (3) |
-| Tanks, carbon steel | 22 | 96 %, 18 % (11) | 63 %, 32 % (34) | 123 %, 18 % (34) |
-| Tanks, stainless | 2 | 66 %, 15 % (20) | 53 %, 12 % (24) | the same |
-| Compressors, by power | 22 | 226 %, 0 % (2) | 84 %, 11 % (27) | 157 %, 7 % (14) |
-| Centrifugal pumps, water | 2 | 23 %, 67 % (46) | 22 %, 62 % (48) | the same |
+| Shell-and-tube, ordinary | 33 | 32 %; 50 %; 75 % (4) | **32 %; 47 %; 81 %** (36) | 208 %; 0 %; 20 % (20) |
+| Shell-and-tube, near 3,000 psig | 2 | 63 %; 17 %; 33 % (6) | 62 %; 17 %; 50 % (6) | the same |
+| Plate exchangers | 14 | one source only | 154 %; 6 %; 12 % (16) | 410 %; 0 %; 0 % (7) |
+| Vessels, carbon steel | 7 | 72 %; 12 %; 38 % (8) | **50 %; 38 %; 56 %** (16) | the same, one buyer |
+| Vessels, stainless | 2 | one source only | 73 %; 0 %; 33 % (3) | 37 %; 33 %; 67 % (3) |
+| Tanks, carbon steel | 22 | 96 %; 18 %; 18 % (11) | 63 %; 32 %; 44 % (34) | 123 %; 18 %; 26 % (34) |
+| Tanks, stainless | 2 | 66 %; 15 %; 45 % (20) | 53 %; 12 %; 58 % (24) | the same |
+| Compressors, by power | 22 | 226 %; 0 %; 0 % (2) | 84 %; 11 %; 22 % (27) | 157 %; 7 %; 7 % (14) |
+| Centrifugal pumps, water | 2 | 23 %; 67 %; 100 % (46) | 22 %; 62 %; 88 % (48) | the same |
 
 By buyer, both kinds of vessel, shell-and-tube exchangers and compressors move from "not good enough" to "usable with a wide
 range". By portal, only the vessels do. No kind reaches "good". The portal column is mostly
@@ -128,16 +133,16 @@ the difference between the countries, not scatter.
 
 **Ukrainian prices alone, a whole buyer left out:**
 
-| Kind | Prices, buyers | Median error | Within ±30 % |
-|---|---|---|---|
-| Shell-and-tube, all ordinary | 33, 14 | **28 %** | 53 % |
-| – heaters, coolers, condensers only | 24, 13 | 27 % | 57 % |
-| Pressure vessels by volume, with air receivers (and the Czech one) | 15, 8 | 27 % (11 tested) | 55 % |
-| Screw compressors | 14, 10 | 31 % | 50 % |
-| Turbo blowers | 5, 5 | 24 % | 60 % |
-| Tanks, carbon steel | 22, 8 | 60 % | 35 % |
-| Plate exchangers | 14, 3 | 72 % | 15 % |
-| Air coolers | 12, 2 | 68 % (43 % with one price out) | 42 % |
+| Kind | Prices, buyers | Median error | Within ±30 % | Within ±60 % |
+|---|---|---|---|---|
+| Shell-and-tube, all ordinary | 33, 14 | **28 %** | 53 % | **88 %** |
+| – heaters, coolers, condensers only | 24, 13 | 27 % | 57 % | 91 % |
+| Pressure vessels by volume, with air receivers (and the Czech one) | 15, 8 | 27 % (11 tested) | 55 % | 91 % |
+| Screw compressors | 14, 10 | 31 % | 50 % | 79 % |
+| Turbo blowers | 5, 5 | 24 % | 60 % | 100 % |
+| Tanks, carbon steel | 22, 8 | 60 % (20 tested) | 35 % | 50 % |
+| Plate exchangers | 14, 3 | 72 % (13 tested) | 15 % | 38 % |
+| Air coolers | 12, 2 | 68 % (43 % with one price out) | 42 % | 50 % (67 %) |
 
 - The groups below "all ordinary", and the vessels, screw compressors, blowers and air coolers, are mine, by type, not part of
   the test's rules.
@@ -191,7 +196,9 @@ units MPa, kgf/cm² and m³/h; `tender_prices.py` recomputes every number of thi
    as a Western price.
 3. **What is one source in the price test?** Recommended: the portal when judging the level for another country, the buyer
    when judging an estimate inside Ukraine. Decide it before the test is run again.
-4. **±30 % per item?** Recommended: keep ±30 % for the whole plant and do not promise it for one item.
+4. **What does "±60 %" ask for?** Recommended: at least 8 of 10 prices within it, a whole source left out, the share the test
+   already uses for its ranges. Inside Ukraine, shell-and-tube exchangers, vessels and blowers would meet it and screw
+   compressors just miss it (79 %); against another country almost nothing would.
 5. **Next search:** Western European contract prices with sizes, because they would settle the level.
 
 ## For a person to check against the source
