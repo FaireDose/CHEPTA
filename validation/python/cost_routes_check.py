@@ -1,4 +1,5 @@
-"""Recomputes the evidence tables of proposal 0032 from the values stored in the search record.
+"""Recomputes the evidence tables of proposal 0032 from the search record of 2026-12-23, corrected by the second
+reading of step C1 (validation/data/cost/): the EPA prices are installed prices, and the Harris exchanger is four units.
 
 Standard library only: python3 validation/python/cost_routes_check.py
 """
@@ -12,6 +13,12 @@ REC = json.loads((ROOT / "validation/data/searches/2026-12-23-cost-prices-deeper
 SRC = {s["id"]: s for s in REC["sources_opened"]}
 IDX = REC["indexes_annual_mean"]
 ITEMS = REC["compared_items"]
+COST = ROOT / "validation/data/cost"
+C1 = {r["id"]: r for r in json.loads((COST / "prices.json").read_text())["prices"]}
+COOLER = C1["harris13-b-e-306"]  # 3,255 ft2, 63,900 USD of 2012
+# EPA's prices hold delivery, installation and the contractor's profit; its manual prints the average multiplier only
+EPA_INSTALLED = json.loads((COST / "sources.json").read_text())["sources"]["epa-wbs-2023"]["installation_multiplier"]["average"]
+LOH = json.loads((ROOT / "validation/data/searches/2026-12-24-cost-prices-c1.json").read_text())["comparison_only"]["loh_1998_exchanger_ft2"]
 
 
 def to_2025(series, year):
@@ -47,29 +54,31 @@ def plants():
 
 def prices():
     tank, hx, machine = "WPU1072", "WPU1075", "WPU114"
+    hx_index = json.loads((COST / "indexes.json").read_text())["series"][hx]["annual_mean"]
     v, t, p, x = (ITEMS[k] for k in ("cs_vessel_gal", "cs_tank_gal", "pump_gpm", "exchanger_ft2"))
     for gal in (1400, 5000):
         show(f"vessel {gal} gal", {
             "DOE": at(v["loh_1998_150psig"], gal) * to_2025(tank, 1998),
-            "EPA": at(v["epa_2021_ss_internals"], gal) * to_2025(tank, 2021),
+            "EPA": at(v["epa_2021_ss_internals"], gal) / EPA_INSTALLED * to_2025(tank, 2021),
             "Matches": (73.601 * at(v["loh_weight_lb"], gal) ** 0.684 + 12281) * to_2025(tank, 2014)})
     eur_kg = SRC["eurostat-trade"]["EUR_per_kg"]["730900 steel tanks"]["2025"]
     for gal in (50000, 289000):
         show(f"tank {gal} gal", {
             "DOE": at(t["loh_1998_cone_roof"], gal) * to_2025(tank, 1998),
-            "EPA": at(t["epa_2021"], gal) * to_2025(tank, 2021),
+            "EPA": at(t["epa_2021"], gal) / EPA_INSTALLED * to_2025(tank, 2021),
             "Matches": 53.607 * gal ** 0.65 * to_2025(tank, 2014),
             "weight": at(t["loh_weight_lb"], gal) / 2.20462 * eur_kg * REC["usd_per_eur"]["2025"]})
     for gpm in (200, 1000):
         show(f"pump {gpm} gpm", {
             "DOE": at(p["loh_1998"], gpm) * to_2025(machine, 1998),
-            "EPA": at(p["epa_2021"], gpm) * to_2025(machine, 2021)})
+            "EPA": at(p["epa_2021"], gpm) / EPA_INSTALLED * to_2025(machine, 2021)})
     show("exchanger 5000 ft2", {
         "DOE": at(x["loh_1998_cs"], 5000) * to_2025(hx, 1998),
         "Matches": 401.4 * 5000 ** 0.68 * to_2025(hx, 2014)})
-    show("exchanger 13020 ft2, stainless tubes", {
-        "DOE": at(x["loh_1998_cs"], 13020) * x["loh_factor_304_tubes"] * to_2025(hx, 1998),
-        "Harris": x["harris_2013_316L_cs"][0][1] * to_2025(hx, 2013)})
+    area = COOLER["size"]["value"]
+    show(f"exchanger {area} ft2, stainless tubes", {
+        "DOE": at(LOH, area) * x["loh_factor_304_tubes"] * to_2025(hx, 1998),
+        "Harris": COOLER["price"] * hx_index["2025"] / hx_index[str(COOLER["year"])]})
 
 
 def slopes():
@@ -120,16 +129,20 @@ def shell_weight(volume_m3, pressure_pa=8.6e5):
 
 
 def exchanger_built_up():
-    """Blind test: a 13,020 ft2 exchanger from weights and trade prices, against the printed 255,600 USD of 2013.
+    """Blind test: a 3,255 ft2 exchanger from weights and trade prices, against the printed 63,900 USD of 2012.
 
-    Assumed: tubes 19.05 x 1.65 mm, 6.1 m, one shell, 10 bar. EPA's vessel pressure (8.6 bar) is assumed too.
+    Assumed: tubes 19.05 x 1.65 mm, 6.1 m, one shell, 10 bar. EPA's vessel pressure (8.6 bar) is assumed too: no EPA
+    document prints it. EPA's vessel prices are divided by its average installation multiplier.
     """
+    index = json.loads((COST / "indexes.json").read_text())
+    tank = index["series"]["WPU1072"]["annual_mean"]
+    year = str(COOLER["year"])
     points = SRC["epa-wbs-2023"]["prices_2021_USD_by_size"]["Carbon Steel Pressure Vessels - Plastic Internals (gal)"]
     xs = [math.log(shell_weight(g * 0.00378541)) for g, _ in points]
-    ys = [math.log(p) for _, p in points]
+    ys = [math.log(p / EPA_INSTALLED) for _, p in points]
     mx, my = statistics.mean(xs), statistics.mean(ys)
     slope = sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / sum((a - mx) ** 2 for a in xs)
-    od, wall, length, area = 0.01905, 0.00165, 6.1, 13020 * 0.09290304
+    od, wall, length, area = 0.01905, 0.00165, 6.1, COOLER["size"]["value"] * 0.09290304
     tubes = area / (math.pi * od * length)
     tube_kg = math.pi * (od - wall) * wall * 8000 * tubes * length
     d = 1.05 * math.sqrt(tubes * 0.866 * (1.25 * od) ** 2 * 4 / math.pi)
@@ -137,12 +150,11 @@ def exchanger_built_up():
     body_kg = (math.pi * d * t * (length + 1.6 * d) * 7850 * 1.25
                + 2 * math.pi / 4 * (1.12 * d) ** 2 * max(0.03, 0.045 * d) * 7850
                + length / (0.45 * d) * math.pi / 4 * d * d * 0.75 * 0.0095 * 7850)
-    body = math.exp(my + slope * (math.log(body_kg) - mx)) * to_2025("WPU1072", 2021) / to_2025("WPU1072", 2013)
-    trade = SRC["eurostat-trade"]["EUR_per_kg_materials"]
-    for kind in ("welded", "seamless"):
-        eur = next(v["2013"] for k, v in trade.items() if k.startswith(f"stainless tube, {kind}"))
-        total = tube_kg * eur * REC["usd_per_eur"]["2013"] + body
-        print(f"exchanger built up, {kind} tubes: {total:,.0f} USD of 2013, {100 * (total / 255600 - 1):+.0f} %")
+    body = math.exp(my + slope * (math.log(body_kg) - mx)) * tank[year] / tank["2021"]
+    trade = {p["code"]: p["years"][year]["EUR_per_kg"] for p in json.loads((COST / "trade-prices.json").read_text())["products"]}
+    for kind, code in (("welded", "730640"), ("seamless", "730441")):
+        total = tube_kg * trade[code] * index["usd_per_eur"]["annual_mean"][year] + body
+        print(f"exchanger built up, {kind} tubes: {total:,.0f} USD of {year}, {100 * (total / COOLER['price'] - 1):+.0f} %")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
 # 0032: Cost estimation: equipment prices from published quotes, factors by equipment type and phase, an honest range
 
 - **Status:** Accepted (the maintainer, 2026-12-23) with changes: the 1998 tables are a comparison only; the factors go by
-  equipment type and by phase. A second round the same day, **waiting for the maintainer's answer**: new phase factors, and
-  other ways to a price where no quote is published (sections 1, 2 and 4). It replaces the text accepted on 2026-12-04 (in
-  this file's git history); what stays from it is listed under "What stays".
+  equipment type and by phase. The second round (new phase factors, and other ways to a price where no quote is
+  published: decisions 7 and 8) was accepted on 2026-12-24 ("I accept"). Step C1 (the records) is done; it corrected four
+  statements of this text, listed under "Corrected by the second reading". It replaces the text accepted on 2026-12-04
+  (in this file's git history); what stays from it is listed under "What stays".
 - **Author(s):** the CHEPTA coordinator (Claude Code); first version by worker Z
 - **Discussion:** pull request #291
 - **Roadmap item:** Cost engineering track E2, E3, E4, E6; release plan **P5** (v0.8)
@@ -23,7 +24,20 @@
 
 The search, the values read and the checks behind this text are in
 [validation/data/searches/2026-12-23-cost-prices-deeper.json](../validation/data/searches/2026-12-23-cost-prices-deeper.json).
-Nobody has yet checked those transcribed values a second time.
+The values were read a second time in step C1; the records are in
+[validation/data/cost/](../validation/data/cost/prices.json), and what follows holds the corrected numbers.
+
+## Corrected by the second reading (step C1, 2026-12-24)
+
+1. **EPA's prices are installed prices, not purchased ones.** They hold delivery, installation and the contractor's
+   overhead and profit (EPA manual, section D.4). EPA's multipliers run from 1.03 to 1.73, about 1.36 on average, and are
+   not printed by equipment type. Below, EPA prices are divided by 1.36 to compare them; C2 must decide how to use them.
+2. **The Harris exchanger is four units, not one.** The lists print 3,255, 6,470 and 13,020 ft² at 63,900, 127,800 and
+   255,600 $: one, two and four units of 302 m².
+3. **The motor formulas come from an Aspen program,** not from quotes. They are kind E, comparison only.
+4. **The geared compressors were quoted for 245 to 345 bar,** not "up to 250 bar" (that is the barrel type).
+
+The agreement between sources is therefore weaker than this proposal first said: see "The equipment prices".
 
 ## The short answer
 
@@ -32,8 +46,9 @@ Nobody has yet checked those transcribed values a second time.
    3.35, reproduces 87 of the 92 within ±30 %. The textbook Lang factor of 4.74 reproduces 33.
 2. **The equipment price is the weak part, not the factor.** A TU Delft thesis (2018) tried six factor methods on
    twelve plants. It concludes that the price database mattered more than the factors.
-3. **There are more open prices than the first search found.** For vessels, tanks and pumps, sources that are 23 years
-   apart agree within about ±30 % once each is moved to 2025 with an index for that kind of equipment.
+3. **There are more open prices than the first search found.** For pumps, sources that are 23 years apart agree within
+   about ±10 % once each is moved to 2025 with an index for that kind of equipment. For vessels and tanks the highest is
+   1.5 to 1.9 times the lowest, about ±20 to ±40 % around the middle.
 4. **Nothing in this plan waits for the maintainer's quotes.** "Real price" means a price somebody else has published: EPA,
    US national laboratories, public tenders.
 5. **Heat exchangers, tray columns and compressors have few published prices.** Three other ways are proposed: formulas
@@ -77,27 +92,32 @@ Three things follow.
 ### The equipment prices
 
 All in 2025 US dollars, purchased. "DOE" is the 1998 table, "EPA" the 2021 averages of vendor quotes in EPA's
-water-treatment cost workbooks, "Matches" a free website (2014).
+water-treatment cost workbooks divided by 1.36 (they are installed prices), "Matches" a free website (2014).
 
 | Item | DOE 1998 | EPA 2021 | Matches 2014 | Weight × EU price per kg | Highest / lowest |
 |---|---|---|---|---|---|
-| Carbon steel pressure vessel, 5.3 m³ (1,400 gal) | 56,000 | 55,300 ¹ | 77,400 | – | 1.40 |
-| Carbon steel pressure vessel, 19 m³ (5,000 gal) | 95,000 | 115,500 ¹ | 125,000 | – | 1.32 |
-| Carbon steel tank, 189 m³ | 132,100 | 94,200 | 120,100 | 70,100 | 1.89 |
-| Carbon steel tank, 1,094 m³ | 339,000 | 264,300 | 375,800 | 261,100 | 1.44 |
-| Centrifugal pump, 45 m³/h (200 gpm) | 10,000 | 16,400 | – | – | 1.64 |
-| Centrifugal pump, 227 m³/h (1,000 gpm) | 21,200 | 24,800 | – | – | 1.17 |
+| Carbon steel pressure vessel, 5.3 m³ (1,400 gal) | 56,000 | 40,700 ¹ | 77,400 | – | 1.90 |
+| Carbon steel pressure vessel, 19 m³ (5,000 gal) | 95,000 | 84,900 ¹ | 125,000 | – | 1.47 |
+| Carbon steel tank, 189 m³ | 132,100 | 69,200 | 120,100 | 70,100 | 1.91 |
+| Carbon steel tank, 1,094 m³ | 339,000 | 194,300 | 375,800 | 261,100 | 1.93 |
+| Centrifugal pump, 45 m³/h (200 gpm) | 10,000 | 12,000 | – | – | 1.21 |
+| Centrifugal pump, 227 m³/h (1,000 gpm) | 21,200 | 18,200 | – | – | 1.16 |
 | Shell-and-tube exchanger, 465 m², carbon steel | 183,500 | – | 239,200 | – | 1.30 |
-| Shell-and-tube exchanger, 1,210 m², stainless tubes | 798,100 ² | 470,900 ³ | – | – | 1.69 |
+| Shell-and-tube exchanger, 302 m², stainless tubes | 232,600 ² | 119,400 ³ | – | – | 1.95 |
 
 ¹ with stainless internals, so a bare vessel costs less. ² carbon steel price × the report's factor 1.67. ³ not EPA: the
 Harris Group 2013 list.
 
-A ratio of 1.7 between highest and lowest is +30 % / −23 % around the middle. So agreement is good for vessels and mid-size
-pumps, acceptable for tanks, and **not proven for exchangers**: the one real price found is far below the table.
+A ratio of 1.7 between highest and lowest is +30 % / −23 % around the middle; 1.9 is +38 % / −27 %. So agreement is good
+for pumps, and only fair for vessels and tanks. Exchangers are **not proven**: the Harris price is half the table. The
+five exchangers of a 1999 NREL report, found in step C1, lie higher: one of 385 m² gives 265,000 $ in 2025 money.
 
-This table is a comparison, nothing more: DOE and Matches are not independent evidence of a true price. DOE is a program's output; Matches names textbooks and
-estimating manuals as references.
+**The real prices also disagree with each other.** A 250,000-gallon carbon steel tank from the Harris Group's database
+(2009) becomes 508,000 $, about twice EPA's installed price for a slightly larger one (264,000 $). C2 has to show what
+range this leaves.
+
+This table is a comparison, nothing more: DOE and Matches are not independent evidence of a true price. DOE is a
+program's output; Matches names textbooks and estimating manuals as references.
 
 ## Proposal
 
@@ -105,8 +125,8 @@ estimating manuals as references.
 
 | Kind | Sources found | Use |
 |---|---|---|
-| **A. Published real prices** (quotes, averages of quotes, purchases, awards) | EPA workbooks (14 files: vessels, tanks, pumps, blowers, packing, distributors, support plates, tower shells, valves, pipe, instruments); Harris Group/NREL lists (2009-2013, each with year of quote and size); Humbird 2017; FEED studies; EU pump review 2018 (average € prices); EU tender awards | **sets the price level** |
-| **B. A formula fitted to vendor quotes** by a public laboratory | Weiland et al. 2019: 93 quotes held by US national laboratories; compressors, motors, heaters, exchangers, air coolers, each with its size limits and range | where A is empty; its own printed range |
+| **A. Published real prices** (quotes, averages of quotes, purchases, awards) | EPA workbooks (installed prices; 14 files: vessels, tanks, pumps, blowers, packing, distributors, support plates, tower shells, valves, pipe, instruments); Harris Group/NREL lists (2009-2013, each with year of quote and size); Humbird 2017; FEED studies; EU pump review 2018 (average € prices); EU tender awards | **sets the price level** |
+| **B. A formula fitted to vendor quotes** by a public laboratory | Weiland et al. 2019: 93 quotes held by US national laboratories; compressors, heaters, exchangers, air coolers, each with its size limits and range (its motor formulas are kind E) | where A is empty; its own printed range |
 | **C. A stand-in part** that has real prices | EPA's stainless support plate, a perforated plate, for a sieve tray | where A and B are empty; marked "stand-in" |
 | **D. Built up** from material and work | weight from CHEPTA's sizing × Eurostat trade price of tube and plate, plus the work, set from EPA's real vessel prices | where A is thin; also the check on A, B and C |
 | **E. Program or textbook tables** | DOE/NETL 2002 (ICARUS); Matches 2014 | **comparison only.** DOE: may be shown beside a price, labelled "1998 program estimate, for comparison". Matches: compared by hand, "all rights reserved", never shipped |
@@ -115,14 +135,16 @@ estimating manuals as references.
 **What B, C and D give today** (the exchanger test is in `validation/python/cost_routes_check.py`; the other two are the
 printed values moved to 2025 with the indexes of section 3):
 
-- **Compressors and motors.** Centrifugal compressor = 1,230,000 × MW^0.399, motor = 211,400 × MW^0.623 (2017 dollars, 1.5
-  to 200 MW and 0.15 to 15 MW). At 3 MW this gives 2.95 + 0.65 M$ in 2025 money. Range −40/+48 % for the compressor. The
-  quotes are for CO₂ at up to 250 bar, so an ordinary compressor should cost less. Below 1.5 MW only the Davis air
-  compressors remain.
-- **Trays.** A stainless support plate of 3.6 m² (a column of 2.1 m) costs 7,160 $ in 2021 and 10,600 $ in 2025. A column
-  uses one such plate but dozens of trays, so per tray this is probably on the high side. Not tested on a real column yet.
-- **Shell-and-tube exchangers, first blind test.** The Harris exchanger (1,210 m², stainless tubes, 255,600 $ in 2013) was
-  built up from its weight without using its price. With welded tubes it comes out 42 % low, with seamless tubes 37 % high.
+- **Compressors.** Centrifugal compressor without its motor = 1,230,000 × MW^0.399 (2017 dollars, 1.5 to 200 MW). At 3 MW
+  this gives 2.95 M$ in 2025 money. Range −40/+48 %. The quotes are for CO₂ at 245 to 345 bar, so an ordinary compressor
+  should cost less. The motor formula of the same paper (0.65 M$ at 3 MW) comes from Aspen: comparison only. Below 1.5 MW
+  step C1 found air compressors of 150 and 700 hp and of 8,000 scfm, blowers of 642 and 1,000 hp, and 12 small hydrogen
+  compressors for 414 to 950 bar (9 to 251 kg/h).
+- **Trays.** A stainless support plate of 3.6 m² (a column of 2.1 m) costs 7,160 $ installed in 2021 and 10,600 $ in
+  2025. A column uses one such plate but dozens of trays, so per tray this is probably on the high side. Not tested on
+  a real column yet.
+- **Shell-and-tube exchangers, first blind test.** The Harris exchanger (302 m², stainless tubes, 63,900 $ in 2012) was
+  built up from its weight without using its price. With welded tubes it comes out 23 % low, with seamless tubes 58 % high.
   So the real price lies between the two, but **the method is not good enough yet**. The tube price per kg decides the
   result, and the trade figure mixes all tube sizes. The labour for drilling and tube fixing is not in it either.
 - Exchangers in B are compact units for up to 320 bar, sized by UA. They serve as an upper comparison, not as the price of
@@ -163,11 +185,11 @@ The maintainer said on 2026-12-04: "we judge after we have the data and we see w
 | Packed tower shells, stainless | 2 to 102 m³ | 0.43 | 30 % | – |
 | Centrifugal pumps | 2 to 2,270 m³/h | 0.47 | 23 % | 0.8 |
 | Blowers (two kinds) | 70 to 8,500 m³/h | 0.48 and 0.51 | 36-40 % | 0.6 |
-| Shell-and-tube exchangers | one | – | – | 0.7 |
-| Compressors | one or two | – | – | 0.6 |
+| Shell-and-tube exchangers, ordinary service | seven, 81 to 2,070 m² (step C1) | not fitted yet | – | 0.7 |
+| Compressors | six, 112 to 2,983 kW, and 12 for hydrogen, 9 to 251 kg/h (step C1) | not fitted yet | – | 0.6 |
 
-The two exponents differ clearly for vessels and pumps, so moving a price far in size is itself an error source. The
-price test (step C2) reports it.
+The EPA rows are installed prices, so their exponents hold for installed prices. The two exponents differ clearly for
+vessels and pumps, so moving a price far in size is itself an error source. The price test (step C2) reports it.
 
 Every price can be opened to see each source, its year, its size and what it became after the conversion.
 
@@ -193,18 +215,18 @@ target year (1.130 in 2025). No location factor is applied, because no open one 
 | Pumps | 3.1 | 2.3 | Davis 2013; Harris |
 | Vessels, drums, small | 3.1 | 2.0 | Davis; Harris |
 | Large storage tanks | 1.7 | 1.5 to 2.0 | Davis; Harris |
-| Shell-and-tube exchangers | to find | 2.2 | Harris |
+| Shell-and-tube exchangers | 2.1 (one value for carbon and stainless, 1999) | 2.2 | Wooley 1999; Harris |
 | Compressors, blowers | 1.6 | – | Davis; Harris |
-| Columns | to find | as vessels, 2.0 | FEED stripper system: 1.9 |
+| Columns | 3.0 (1999, without instruments) | 2.4 | Wooley 1999; Humbird 2011; FEED stripper system: 1.9 |
 | Agitators | – | 1.5 | Davis; Harris |
 | Evaporator with vapour recompression | – | 2.0 | Davis |
 | Conveyors, hoppers, filters (solids) | 1.7 | 1.7 | Davis; Harris |
 | Centrifuges (solids) | 1.6 | 1.6 | Davis |
 | Boilers, packages, skids | 1.8 | 1.8 | Davis; Harris |
 
-The stainless factor is lower because the item itself costs more while its foundations and labour do not. Small items
-take a higher factor than large ones; the vessel and tank rows already show it, and step C1 collects the size beside
-every factor.
+**Never on an EPA price:** those already hold the installation. The stainless factor is lower because the item itself
+costs more while its foundations and labour do not. Small items take a higher factor than large ones; the vessel and
+tank rows already show it, and step C1 collects the size beside every factor.
 
 Then the plant: installed equipment × 1.175 (site, warehouse, extra piping) × 1.60 (construction indirects, engineering,
 contingency, other), from Harris Table 5-3, each share shown and editable. Working capital is separate.
@@ -256,24 +278,24 @@ CHEPTA.costFlowsheet(project, result, { year, currency, factors, phases, prices,
 // → { equipment, plant, range, by_phase, items: [...], missing: [...], status, warnings }
 ```
 
-The workbench gets a Cost tab: one row per unit (size, price, range, kind of evidence), its factor, the plant total by both routes,
-and the missing items at the top.
+The workbench gets a Cost tab: one row per unit (size, price, range, kind of evidence), its factor, the plant total by
+both routes, and the missing items at the top.
 
 ## What each unit has today
 
 | Unit | Evidence now | State |
 |---|---|---|
-| Storage tanks | EPA quotes, weight route | ready |
-| Vessels, drums, decanters | EPA quotes (carbon and stainless, to 103 m³), Humbird (stainless) | ready at low pressure; high pressure through the weight route, to be tested |
-| Centrifugal pumps | EPA quotes, Davis, EU average prices | ready |
+| Storage tanks | EPA (installed), NREL lists, weight route | ready, but the sources lie up to a factor of 2 apart |
+| Vessels, drums, decanters | EPA (installed; carbon and stainless, to 103 m³), Humbird (stainless); above 200 bar one clad drum and two small seamless vessels | ready at low pressure, but **EPA prints no pressure class** for its vessels, so where "low" ends is not known; high pressure through the weight route, to be tested on the three prices |
+| Centrifugal pumps | EPA quotes, Davis, EU average prices; high pressure: EPA to 34 bar, two pumps above 200 bar | ready to 34 bar |
 | Packed columns | EPA: tower shells, packing, distributors, support plates | ready up to 102 m³ of shell |
 | Blowers, agitators, small parts | EPA, Harris | ready |
 | Boilers, electric boilers, heat pumps, vapour recompression | Danish and Dutch agency costs (accepted 2026-12-04) | ready |
-| Shell-and-tube exchangers | one published price; built-up price brackets it (−42 % / +37 %) | **weak:** the first thing C2 must improve |
-| Tray columns | shell priced as a vessel; trays from the support-plate stand-in | **usable for a first estimate,** not tested |
-| Compressors | formula from quotes above 1.5 MW; Davis: air compressors of 400 and 8,000 scfm | **usable above 1.5 MW,** −40/+48 %; weak below |
+| Shell-and-tube exchangers | seven prices for ordinary service, none marked as a quote, two of them with an unclear number of shells; built-up price brackets one (−23 % / +58 %) | **weak:** the first thing C2 must improve |
+| Tray columns | three prices (1996, 2009), 3.5 to 4.3 m wide, stainless; else shell as a vessel, trays from the support-plate stand-in | **usable for a first estimate,** not tested |
+| Compressors | formula from quotes above 1.5 MW, without motor; six prices, four of them air compressors below 1.5 MW; 12 hydrogen compressors, 11 of them without a printed year | **usable above 1.5 MW,** −40/+48 %; weak below |
 | Fired heaters | formula from quotes, 10 to 50 MW, −25/+33 %; Harris hot-oil packages, Danish direct firing | usable above 10 MW |
-| Crystallizers, evaporator bodies, membranes | not searched in depth this time (EPA has a membrane workbook, unopened) | **missing;** body as a vessel, to be searched in C1 |
+| Crystallizers, evaporator bodies, membranes | EPA's membrane workbook: elements, housings, feed pumps to 500 psi; two evaporator packages and one evaporator effect | membranes ready (water service); evaporators weak; crystallizers **missing,** body as a vessel |
 
 ## What stays from the version accepted on 2026-12-04
 
@@ -326,7 +348,7 @@ project files. Vessel weight is added to `src/sizing/`. Nothing existing changes
 
 | # | Step | Test |
 |---|---|---|
-| C1 | Price and factor records (type, material, size) from EPA, Harris, Davis, Humbird, the EU pump review; the indexes; the rule text in DATA_RULES | second reading of every value; indexes against their source |
+| C1 (done 2026-12-24) | Price and factor records (type, material, size) from EPA, Harris, Davis, Humbird, the EU pump review; the indexes; the rule text in DATA_RULES | second reading of every value; indexes against their source |
 | C2 | **Price test before any interface:** the method of section 2 on every family, with the hold-out result, and both factor routes on Davis 2013, brought to the maintainer | the hold-out test |
 | C3 | Shell thickness and weight in sizing, and the weight route | hand calculation; a published vessel weight |
 | C4 | `costUnit` and `costFlowsheet` with both plant routes | Davis 2013; the HDA plant as the worked example |
@@ -355,9 +377,9 @@ Answered 2026-12-23.
 5. **Stop after C2** and look at the price test together: accepted.
 6. **Help with real prices** from the maintainer: withdrawn. There will be none, and nothing depends on them.
 
-Open:
+Answered 2026-12-24 ("I accept"):
 
-7. **The phase factors of section 4:** 3.05 / 3.2 / 3.9 on an existing site and 4.0 / 4.3 / 5.0 on a new one. Recommended,
-   with "existing site" as the default.
+7. **The phase factors of section 4:** 3.05 / 3.2 / 3.9 on an existing site and 4.0 / 4.3 / 5.0 on a new one, with "existing
+   site" as the default: accepted.
 8. **The order of evidence of section 1** where no real price is published: formula from quotes, stand-in part, built-up
-   price, each with its own wider range and name. Recommended.
+   price, each with its own wider range and name: accepted.

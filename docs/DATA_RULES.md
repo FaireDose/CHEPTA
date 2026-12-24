@@ -580,3 +580,57 @@ it against the article before it is added (AGENTS.md rule 4).
   still goes through a pull request by sections 5 and 9, with the person checking the data (AGENTS.md rule 4).
 - The fitter's flags it uses are checked against `fit_parameters.py` before every run (`FITTER_FLAGS`;
   `test/fit-job.test.js`).
+
+## 14. Equipment prices, factors and indexes (proposal 0032, step C1)
+
+The records are in `validation/data/cost/`: `prices.json`, `formulas.json`, `trade-prices.json`, `factors.json`,
+`indexes.json`, `sources.json`, and `second-reading.json` (what was read twice, and what the second reading corrected).
+`validation/python/check_cost_records.py` and `test/cost-records.test.js` check them. The engine does not use them yet.
+
+**The kinds of evidence, in their order** (accepted by the maintainer, 2026-12-24). A lower kind is used only where the
+ones above it are empty, with its own wider range and its name printed beside the price:
+
+| Kind | What it is | Use |
+|---|---|---|
+| A | a published real price: a quote, an average of quotes, a purchase, an award, a contractor's own project prices | sets the price level |
+| B | a formula a public laboratory fitted to vendor quotes | where A is empty; only inside its printed size limits |
+| C | a stand-in part that has real prices (a support plate for a tray) | where A and B are empty; named "stand-in" |
+| D | a price built up from weight, trade price per kg and work | where A is thin, and as a check |
+| E | output of a program (Aspen, ICARUS) or a textbook table | **comparison only:** never sets, shapes or replaces a price |
+| F | a price the user types in | wins when there is one; nothing depends on it |
+
+**What each price record carries:** type, material, size with its unit, duty where printed, design pressure and design
+temperature (or "not stated"), price, currency and year as printed, how many units the price covers and how that is
+known, what the price includes, its basis, what the source says about its origin, the source with page, table or sheet
+row, the link (through `sources.json`), and the index that moves it. A field the source does not give is written "not printed". No scatter or uncertainty is added that
+the source does not state.
+
+- **No size or no year: no record.** An exchanger with a duty and no area is not taken. One exception: where the report
+  itself limits the year to three years or less, the record carries that range and says that the year is not printed.
+  A material the source does not name is "not printed", never guessed.
+- **Design pressure is only what the source calls design or rating.** A discharge or operating pressure goes into
+  `service_pressure` with the word that says what it is. A vessel price without a pressure class (all the EPA vessels) is
+  "not stated": no class is assumed for it.
+- **A program target or a modelled cost is not a price,** also when a government record prints it.
+- **Purchased and installed prices are never mixed.** EPA's unit costs already hold delivery, installation and the
+  contractor's profit. An installation factor is never applied to them.
+- **Say what the source says.** Where a list mixes quotes with a contractor's database and does not mark the line, the
+  record says "not stated".
+- **Read the text around the table.** Two of the four corrections of 2026-12-24 (installed prices; motors from a
+  program) stood in the manual or the text, not in the table.
+- **Look for multiples.** The same price at twice the size is two units, not a larger one.
+- **The same price printed in two reports is one price.** The record names the repeats.
+- **A price stays with its size.** A price a report scaled to another size is not a second price.
+- A formula keeps its size limits, its printed uncertainty, and the pressure and temperature of the quotes behind it.
+- A trade price per kg is an average over a customs code. It is never the price of an item.
+
+**Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
+"all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
+books, also when a free page repeats them; a price with no traceable origin.
+
+**Factors:** by equipment type and material, with the size where printed; by phase, the item shares of the EIA guide.
+Record which costs a factor covers: the 1999 list leaves out what the 2011 list adds for instruments.
+
+**Checks before the pull request:** a second reading of every value by another route, with the differences listed in
+`second-reading.json`; `python validation/python/check_cost_records.py`; the source in the "Cost records" section of
+[src/data/LICENSES.md](../src/data/LICENSES.md); a short list of the values a person should compare with the source.

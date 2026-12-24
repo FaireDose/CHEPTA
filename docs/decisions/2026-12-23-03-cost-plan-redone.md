@@ -58,6 +58,9 @@ creative ways . The factors for phase are not ok, look better online. Fluids sho
 - **Phase factors replaced:** 3.05 / 3.2 / 3.9 (solids, mixed, fluids) on an existing site, 4.0 / 4.3 / 5.0 on a new one, from
   the item shares in the EIA guide of 2015. The earlier table rested on Cran alone.
 - **Against it:** 121 real fluid plants in two lists lie at 3.3 to 3.4, below 3.9. Shown in the proposal.
-- **Waiting for the maintainer:** decisions 7 and 8 of 0032.
+- **Accepted by the maintainer, 2026-12-24** ("I accept"): decisions 7 and 8 of 0032.
+- **Corrected on 2026-12-24** (docs/decisions/2026-12-24-01-cost-records.md): the EPA prices are installed prices, and the
+  Harris exchanger is four units, so the agreement stated above for vessels and tanks (±30 %) and the built-up test
+  (−42 % / +37 %) no longer hold.
 
 Next: step C1 (price and factor records), then the price test C2, then a stop with the maintainer.

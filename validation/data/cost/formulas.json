@@ -1,0 +1,445 @@
+{
+ "_about": "pressure_limits_bar and highest_temperature_C are the conditions of the quotes behind a formula: outside them it is not a price. Price formulas fitted to vendor quotes by a public laboratory (kind B of proposal 0032). fT = 1 + c*(Tmax - 550) + d*(Tmax - 550)^2 above 550 degC, 1 below. Never used outside range. The three motor formulas come from a program and are kind E.",
+ "formulas": [
+  {
+   "id": "coal-heater",
+   "kind": "B",
+   "name": "coal-fired heater",
+   "formula": "cost = a * size^b * fT",
+   "parameter": "heat duty",
+   "unit": "MW thermal",
+   "a": 820800,
+   "b": 0.7327,
+   "c": 0,
+   "d": 5.4e-05,
+   "range": [
+    187,
+    1450
+   ],
+   "uncertainty_percent": [
+    -23,
+    26
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "CO2 at 260-310 bar, up to 730 degC; with burners, fans, air preheaters, ductwork",
+   "quotes": "one vendor; number not printed",
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 6, Eq. 7",
+   "pressure_limits_bar": {
+    "CO2": [
+     260,
+     310
+    ]
+   },
+   "highest_temperature_C": 730
+  },
+  {
+   "id": "gas-heater",
+   "kind": "B",
+   "name": "natural gas-fired heater",
+   "formula": "cost = a * size^b * fT",
+   "parameter": "heat duty",
+   "unit": "MW thermal",
+   "a": 632900,
+   "b": 0.6,
+   "c": 0,
+   "d": 5.4e-05,
+   "range": [
+    10,
+    50
+   ],
+   "uncertainty_percent": [
+    -25,
+    33
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "CO2 at 230-275 bar, up to 715 degC; with burners, emission control, air preheaters",
+   "quotes": 10,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 6, Eq. 9",
+   "pressure_limits_bar": {
+    "CO2": [
+     230,
+     275
+    ]
+   },
+   "highest_temperature_C": 715
+  },
+  {
+   "id": "recuperator",
+   "kind": "B",
+   "name": "recuperator (compact, micro shell-and-tube or plate-fin)",
+   "formula": "cost = a * size^b * fT",
+   "parameter": "UA",
+   "unit": "W/K",
+   "a": 49.45,
+   "b": 0.7544,
+   "c": 0.02141,
+   "d": 0,
+   "range": [
+    160000.0,
+    215000000.0
+   ],
+   "uncertainty_percent": [
+    -31,
+    38
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "CO2, cold side 210-320 bar",
+   "quotes": 24,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 6 and after",
+   "pressure_limits_bar": {
+    "cold side": [
+     210,
+     320
+    ]
+   },
+   "highest_temperature_C": "not stated"
+  },
+  {
+   "id": "air-cooler",
+   "kind": "B",
+   "name": "direct air cooler",
+   "formula": "cost = a * size^b",
+   "parameter": "UA",
+   "unit": "W/K",
+   "a": 32.88,
+   "b": 0.75,
+   "c": 0,
+   "d": 0,
+   "range": [
+    860000.0,
+    75000000.0
+   ],
+   "uncertainty_percent": [
+    -25,
+    28
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "CO2 at 54-100 bar, 50-170 degC",
+   "quotes": 11,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; Eq. 13",
+   "pressure_limits_bar": {
+    "CO2": [
+     54,
+     100
+    ]
+   },
+   "highest_temperature_C": 170
+  },
+  {
+   "id": "radial-turbine",
+   "kind": "B",
+   "name": "radial turbine",
+   "formula": "cost = a * size^b * fT",
+   "parameter": "shaft power",
+   "unit": "MW",
+   "a": 406200,
+   "b": 0.8,
+   "c": 0,
+   "d": 1.137e-05,
+   "range": [
+    8,
+    35
+   ],
+   "uncertainty_percent": [
+    -32,
+    51
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "CO2, inlet 200-260 bar, up to 700 degC; without valves, gearbox, generator",
+   "quotes": 4,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; Eq. 15",
+   "pressure_limits_bar": {
+    "inlet": [
+     200,
+     260
+    ]
+   },
+   "highest_temperature_C": 700
+  },
+  {
+   "id": "axial-turbine",
+   "kind": "B",
+   "name": "axial turbine",
+   "formula": "cost = a * size^b * fT",
+   "parameter": "shaft power",
+   "unit": "MW",
+   "a": 182600,
+   "b": 0.5561,
+   "c": 0,
+   "d": 0.0001106,
+   "range": [
+    10,
+    750
+   ],
+   "uncertainty_percent": [
+    -25,
+    30
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "CO2, inlet 240-280 bar, up to 730 degC; without valves, gearbox, generator",
+   "quotes": 6,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 9, Eq. 17",
+   "pressure_limits_bar": {
+    "inlet": [
+     240,
+     280
+    ]
+   },
+   "highest_temperature_C": 730
+  },
+  {
+   "id": "ig-compressor",
+   "kind": "B",
+   "name": "integrally geared centrifugal compressor",
+   "formula": "cost = a * size^b",
+   "parameter": "shaft power",
+   "unit": "MW",
+   "a": 1230000,
+   "b": 0.3992,
+   "c": 0,
+   "d": 0,
+   "range": [
+    1.5,
+    200
+   ],
+   "uncertainty_percent": [
+    -40,
+    48
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "CO2, inlet 65-90 bar, outlet 245-345 bar; without the driver",
+   "quotes": 15,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 9, Eq. 20",
+   "printed_differently": {
+    "uncertainty_percent": [
+     -39,
+     48
+    ],
+    "where": "PDF page 9, text after Eq. 20"
+   },
+   "pressure_limits_bar": {
+    "inlet": [
+     65,
+     90
+    ],
+    "outlet": [
+     245,
+     345
+    ]
+   },
+   "highest_temperature_C": "not stated"
+  },
+  {
+   "id": "barrel-compressor",
+   "kind": "B",
+   "name": "barrel type centrifugal compressor",
+   "formula": "cost = a * size^b",
+   "parameter": "inlet volume flow",
+   "unit": "m3/s",
+   "a": 6220000,
+   "b": 0.1114,
+   "c": 0,
+   "d": 0,
+   "range": [
+    0.1,
+    2.4
+   ],
+   "uncertainty_percent": [
+    -30,
+    50
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "CO2, inlet 76-82 bar, outlet 210-250 bar; without the driver",
+   "quotes": 4,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 10, Eq. 22",
+   "printed_differently": {
+    "a": 6202000,
+    "where": "PDF page 10, Eq. 22"
+   },
+   "note": "The source prints two coefficients, 6,220,000 (Table 2) and 6,202,000 (Eq. 22): two digits exchanged, 0.3 % apart. Which one is right is not known; Table 2 is stored as a.",
+   "pressure_limits_bar": {
+    "inlet": [
+     76,
+     82
+    ],
+    "outlet": [
+     210,
+     250
+    ]
+   },
+   "highest_temperature_C": "not stated"
+  },
+  {
+   "id": "gearbox",
+   "kind": "B",
+   "name": "gearbox",
+   "formula": "cost = a * size^b",
+   "parameter": "shaft power",
+   "unit": "MW",
+   "a": 177200,
+   "b": 0.2434,
+   "c": 0,
+   "d": 0,
+   "range": [
+    4,
+    10
+   ],
+   "uncertainty_percent": [
+    -15,
+    20
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "turbine 25,000-29,000 rpm to 1,800 rpm",
+   "quotes": 7,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 10, Eq. 23",
+   "pressure_limits_bar": "not stated",
+   "highest_temperature_C": "not stated"
+  },
+  {
+   "id": "generator",
+   "kind": "B",
+   "name": "generator",
+   "formula": "cost = a * size^b",
+   "parameter": "electric power",
+   "unit": "MW",
+   "a": 108900,
+   "b": 0.5463,
+   "c": 0,
+   "d": 0,
+   "range": [
+    4,
+    750
+   ],
+   "uncertainty_percent": [
+    -19,
+    23
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "1,800 rpm below 65 MW, 3,600 rpm above",
+   "quotes": 8,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 10, Eq. 24",
+   "pressure_limits_bar": "not stated",
+   "highest_temperature_C": "not stated"
+  },
+  {
+   "id": "motor-explosion-proof",
+   "kind": "E",
+   "name": "explosion-proof motor",
+   "formula": "cost = a * size^b",
+   "parameter": "electric power",
+   "unit": "MW",
+   "a": 131400,
+   "b": 0.5611,
+   "c": 0,
+   "d": 0,
+   "range": [
+    0.00075,
+    2.8
+   ],
+   "uncertainty_percent": [
+    -15,
+    20
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "compressor drives",
+   "quotes": 0,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; Eq. 25, PDF page 10",
+   "note": "Not fitted to quotes: \"derived from Aspen Process Economic Analyzer\" (3.6.6, PDF page 10). Comparison only.",
+   "pressure_limits_bar": "not stated",
+   "highest_temperature_C": "not stated"
+  },
+  {
+   "id": "motor-synchronous",
+   "kind": "E",
+   "name": "synchronous motor",
+   "formula": "cost = a * size^b",
+   "parameter": "electric power",
+   "unit": "MW",
+   "a": 211400,
+   "b": 0.6227,
+   "c": 0,
+   "d": 0,
+   "range": [
+    0.15,
+    15
+   ],
+   "uncertainty_percent": [
+    -15,
+    20
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "compressor drives",
+   "quotes": 0,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 11",
+   "note": "Not fitted to quotes: \"derived from Aspen Process Economic Analyzer\" (3.6.6, PDF page 10). Comparison only.",
+   "pressure_limits_bar": "not stated",
+   "highest_temperature_C": "not stated"
+  },
+  {
+   "id": "motor-open",
+   "kind": "E",
+   "name": "open drip-proof motor",
+   "formula": "cost = a * size^b",
+   "parameter": "electric power",
+   "unit": "MW",
+   "a": 399400,
+   "b": 0.6062,
+   "c": 0,
+   "d": 0,
+   "range": [
+    0.00075,
+    37
+   ],
+   "uncertainty_percent": [
+    -15,
+    20
+   ],
+   "currency": "USD",
+   "year": 2017,
+   "basis": "purchased",
+   "quoted_for": "compressor drives",
+   "quotes": 0,
+   "source": "weiland-2019",
+   "where": "PDF page 12, Table 2; PDF page 11",
+   "note": "Not fitted to quotes: \"derived from Aspen Process Economic Analyzer\" (3.6.6, PDF page 10). Comparison only.",
+   "pressure_limits_bar": "not stated",
+   "highest_temperature_C": "not stated"
+  }
+ ]
+}
