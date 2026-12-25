@@ -39,30 +39,40 @@ def steel_price(w, stainless):
 missing = {k for k, i in LIST.items() if i["state"] not in ("tested", "provisional")}
 if {(r["plant"], r["item"]) for r in OUT["items"]} != missing:
     wrong.append("the items are not those without a price")
-WPU114 = read("indexes.json")["series"]["WPU114"]["annual_mean"] if (COST / "indexes.json").exists() else None
+IX, FIG = read("indexes.json")["series"], read("engineering-figures.json")
+OLD = FIG["index_before_1996"]
+to2025 = lambda usd, year, k: usd * IX[k]["annual_mean"]["2025"] / (OLD.get(k, {}).get(str(year)) or IX[k]["annual_mean"][str(year)])
 bids = [b["price_USD"] for b in read("co2-compressor-bids.json")["bids"]]
-square = {"vacuum condensers": [], "kettles": []}
-for r in read("condenser-test.json")["rows"]:
-    if r["group"] in square:
-        square[r["group"]].append(r["real_USD_m2"])
+train = {f["id"]: (f["kW"], to2025(product_root(bids) if f["id"] == "bids-co2" else f["price_USD"], f["year"], "WPU114")) for f in FIG["compressors"]["figures"] if f["counted"]}
+machine = lambda kw: product_root([p * (kw / k) ** 0.69 for k, p in train.values()])
+CO2 = sum(i["size"] for i in LIST.values() if i["kind"] == "compressor" and "-CO2" in i["item"])
+VACUUM = product_root([r["real_USD_m2"] for r in read("condenser-test.json")["rows"] if r["group"] == "vacuum condensers"])
 
 for r in OUT["items"]:
     i, name = LIST[r["plant"], r["item"]], f"{r['plant']}, {r['item']}"
     each = [e["each_USD_2025"] for e in r["estimates"]]
     if r["range_USD_2025"] is None:
-        if not (i["unit"] == "not sized" or i["kind"] == "motor" and i["size"] > 5000):
+        if not (i["kind"] == "steam ejector" or i["kind"] == "motor" and i["size"] > 5000):
             wrong.append(f"{name}: no number and no reason")
         continue
     n = i["number"] + i["spare"]
     middle = product_root(each)
     same(r["rough_USD_2025"], n * middle, name)
     f = max(2.5, max(each) / middle, middle / min(each))
-    same(r["range_USD_2025"][0], n * middle / f, name + ", low")
-    same(r["range_USD_2025"][1], n * middle * f, name + ", high")
-    if i["kind"] == "compressor" and i["size"] > 5000 and WPU114:
-        same(each[0], product_root(bids) * (i["size"] / 13300) ** 0.69 * WPU114["2025"] / WPU114["2020"], name + ", bids")
-    if i["kind"] in ("condenser", "reboiler") and i["state"] == "failed":
-        same(each[0], i["size"] * product_root(square["kettles" if i["kind"] == "reboiler" else "vacuum condensers"]), name + ", per m2")
+    good = r["supported"] or len(each) > 1 and max(each) <= 1.6 * middle and min(each) >= 0.4 * middle
+    lo, hi = (0.4, 1.6) if good else (1 / f, f)
+    same(r["range_USD_2025"][0], n * middle * lo, name + ", low", 5e-4)
+    same(r["range_USD_2025"][1], n * middle * hi, name + ", high", 5e-4)
+    if i["kind"] == "compressor" and i["size"] > 5000:
+        same(each[0], machine(CO2) * i["size"] / CO2 if "-CO2" in i["item"] else machine(i["size"]), name + ", machines")
+    if i["kind"] == "condenser" and i["state"] == "failed":
+        same(each[0], i["size"] * VACUUM, name + ", per m2")
+    if i["kind"] == "tubular reactor" and i["plant"] == "methanol":        # against the plain price per m2 of the priced reactors: longer tubes make it cheaper, by less than a half
+        m2 = lambda g: to2025(g["price_USD"], g["year"], "WPU1075") / (g["tubes"] * math.pi * g["tube_od_m"] * g["tube_length_m"])
+        plain = product_root([m2(g) for g in FIG["tubular_reactors"]["figures"] if "-ss" not in g["id"]]) * 198000 * math.pi * 0.0415 * 12.5
+        checks += 1
+        if not 0.6 < r["rough_USD_2025"] / plain < 1:
+            wrong.append(f"{name}: {r['rough_USD_2025']} against {plain} by the price per m2")
     if i["kind"] == "drum" or i["item"] in ("R-101", "Hydration Reactor", "reactor"):
         d = i.get("dimensions") or {}
         D = d.get("diameter_m") or (i["size"] / (math.pi * (3 / 4 + 1 / 12))) ** (1 / 3)

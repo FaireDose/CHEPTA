@@ -521,7 +521,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 26, vacuum condensers, kettles, fired heaters | accepted 2026-12-25: failed or no verdict, no price. **Not built** |
 | Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | accepted 2026-12-25. **Not built** |
 | Section 28, prices searched by buyer | accepted 2026-12-25: nothing in the method changes; the compressor line for orientation only. **Not built** |
-| Section 29, rough estimates and full totals of the five plants | proposed. **Not built** |
+| Section 29, supported and rough estimates, full totals of the five plants | proposed. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -796,24 +796,31 @@ State oil companies and public buyers of eight countries ([decision 2026-12-25-1
 
 The 11.5 MW, the exponent and 9.15 million EUR stand in Table S17 of the paper's supplement (compared by the coordinator, 2026-12-25).
 
-## 29. Rough estimates: a full total for each plant
+## 29. Items without a price: supported and rough estimates, and a full total for each plant
 
-**Proposed** ([decision 2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md), with every item). For items without a tested or provisional price. A rough estimate is not a price and stands apart in every total.
+**Proposed** ([decision 2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md), with every item and every test). They stand apart in every total.
 
-> rough = geometric mean of the figures we have; range = rough ÷ f to rough × f
+| Kind | Price, dollars of 2025 | State |
+|---|---|---|
+| Large compressors for process gas, with motor, 3 to 59 MW | middle of four machines, each × (kW / its kW)^0.69: 22.3 M$ at 11.9 MW. Not for low-pressure air | supported, 6 of 6 |
+| Exchangers up to 207 bar, carbon steel body, 20 m² and more, shells to 1,000 m² | built-up price of section 21 | supported, 10 of 12 |
+| Large exchangers from 385 m², kettles from 700 m², low pressure | built-up price of section 21 | supported, 5 of 5 |
+| Vacuum condensers above 2,000 m², with ejectors | 1,216 $/m² | supported, 6 of 6, one report |
+| Tubular reactors with boiling water, shells 4.8 m wide | built-up price ÷ 0.57 | rough, three figures |
+| The rest | geometric mean of the figures we have | rough |
+
+> range = 40 to 160 % where the rule passed or two figures agree; else ÷ 2.5 to × 2.5 or wider
 >
-> f = 2.5, or the distance to the furthest figure if that is more
->
-> total = tested + provisional + rough
+> total = tested + provisional + supported + rough
 
 Range of the total: errors of one kind of equipment add up, errors of different kinds are combined as the root of the sum of squares.
 
-| Plant | Tested | Provisional | Rough | **Total, M$** | Range, M$ | Rough part |
-|---|---|---|---|---|---|---|
-| Methanol | 4.9 | 13.8 | 182 | **201** | 142 to 347 | 91 % |
-| Ethyl acetate | 1.8 | 6.7 | 0.9 | **9.4** | 5.8 to 13.1 | 9 % |
-| Butyl acetate | 1.3 | 13.8 | 0.6 | **15.7** | 7.5 to 23.9 | 4 % |
-| Ethylene glycol, without its steam ejectors | 0.2 | 0.1 | 16.4 | **16.7** | 9.5 to 34.7 | 98 % |
-| Benzene (HDA) | 0.2 | 4.0 | 3.8 | **7.9** | 5.4 to 11.5 | 48 % |
+| Plant | Tested | Provisional | Supported, new | Rough | **Total, M$** | Range, M$ | Range, % of the total |
+|---|---|---|---|---|---|---|---|
+| Methanol, reactors as drawn in the paper | 4.9 | 13.8 | 93.5 | 278 | **391** | 229 to 552 | 59 to 141 |
+| Ethyl acetate | 1.8 | 6.7 | 0 | 0.9 | **9.4** | 5.8 to 13.0 | 62 to 139 |
+| Butyl acetate | 1.3 | 13.8 | 0 | 0.6 | **15.7** | 7.5 to 23.9 | 48 to 152 |
+| Ethylene glycol | 0.2 | 0.1 | 5.8 | 6.0 | **12.1** | 8.3 to 18.2 | 69 to 150 |
+| Benzene (HDA) | 0.2 | 4.0 | 0.2 | 3.6 | **7.9** | 5.4 to 11.5 | 69 to 145 |
 
-**Worked example: the kettle of 4,708 m² of the ethylene glycol plant.** Real prices of three kettles in dollars of 2025: 2,157, 771 and 1,296 $/m²; cube root of the product 1,291. 4,708 × 1,291 = **6.1 million $**, range 2.4 to 15.2.
+**Worked example: the hydrogen compressor of 11,939 kW.** The three bids for 13,300 kW have the middle 18.0 M$ in dollars of 2025. Moved: 18.0 × (11,939 / 13,300)^0.69 = 16.7. The other three machines give 23.0, 24.7 and 26.2. Fourth root of the product: **22.3 million $**, range 8.9 to 35.7.
