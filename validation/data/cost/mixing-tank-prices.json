@@ -1,0 +1,1264 @@
+{
+ "_about": "Prices of stirred tanks, mixers and one large tank (decision 2026-12-25-09), beside those already in prices.json and tender-prices.json; power per volume by duty; the sources. The engine does not use them. No supplier is recorded.",
+ "sources": {
+  "davis-2018": {
+   "citation": "R. Davis and others (NREL), Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels and Coproducts: 2018 Biochemical Design Case Update, NREL/TP-5100-71949, 2018",
+   "link": "https://www.osti.gov/servlets/purl/1483234",
+   "rights": "US national laboratory report, free at OSTI: single facts"
+  },
+  "humbird-2011": {
+   "citation": "see sources.json",
+   "link": "https://www.osti.gov/servlets/purl/1013269",
+   "rights": "see sources.json"
+  },
+  "wooley-1999": {
+   "citation": "see sources.json",
+   "link": "https://www.osti.gov/servlets/purl/12150",
+   "rights": "see sources.json"
+  },
+  "davis-2013": {
+   "citation": "see sources.json",
+   "link": "https://www.osti.gov/servlets/purl/1107470",
+   "rights": "see sources.json"
+  },
+  "gwinnett-bl047-25": {
+   "citation": "Gwinnett County, Georgia, BL047-25, Rapid and Flocculator Mixers at Lanier Filter Plant: award notice with tabulation (19 August 2025) and invitation to bid",
+   "link": "https://www.gwinnettcounty.com/static/upload/bid/801680/BL047-25%20Award%20Tabulation.pdf",
+   "link_2": "https://www.gwinnettcounty.com/static/upload/bid/801460/BL047-25%20INV.pdf",
+   "rights": "public record of a county; no licence printed: two facts"
+  },
+  "santa-fe-2022": {
+   "citation": "City of Santa Fe, New Mexico, approval of an emergency purchase of a mixer, 22 April 2022",
+   "link": "https://santafenm.gov/media/rfps_docs/CPO_PUD_JCH_MIXER_final_signed.pdf",
+   "rights": "public record of a city; no licence printed: one fact"
+  },
+  "prozorro": {
+   "citation": "Prozorro, public procurement of Ukraine",
+   "link": "https://prozorro.gov.ua",
+   "rights": "free reuse with a link to the source (decision 2026-12-24-03)"
+  },
+  "trimeric-2020": {
+   "citation": "K. Dombrowski, A. Sexton, A. Vance, Preliminary Techno-Economic Analysis for Intensified Flue Gas Desulfurization Water Treatment, DE-FE0031555, 2020",
+   "link": "https://www.osti.gov/servlets/purl/1593904",
+   "rights": "report to the US Department of Energy, free at OSTI: single facts. Its prices are from a program and a cost curve and are not used"
+  },
+  "us11046792": {
+   "citation": "US patent 11,046,792 B2, column 4",
+   "link": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11046792",
+   "rights": "patent text: single facts"
+  },
+  "schirmer-2019": {
+   "citation": "C. Schirmer and others, Development, Engineering and Biological Characterization of Stirred Tank Bioreactors, book chapter, 2019",
+   "link": "https://pdfs.semanticscholar.org/5030/699952d8ba566f71ec9f83d2e9b568c407fb.pdf",
+   "rights": "open chapter: single facts"
+  },
+  "is-9522-1980": {
+   "citation": "Bureau of Indian Standards, IS 9522:1980, Code of practice for agitator equipment",
+   "link": "https://law.resource.org/pub/in/bis/S08/is.9522.1980.pdf",
+   "rights": "read free at Public Resource; copyright of the bureau: two facts"
+  },
+  "windenburg-1934": {
+   "citation": "D. F. Windenburg, C. Trilling, Collapse by Instability of Thin Cylindrical Shells Under External Pressure, US Experimental Model Basin, 1934",
+   "link": "https://dome.mit.edu/handle/1721.3/48059",
+   "rights": "US Navy work"
+  }
+ },
+ "power": {
+  "_about": "kW taken up by the liquid per m3 of liquid. low and high are the lowest and highest printed points of that duty; typical is our own choice inside them.",
+  "duties": [
+   {
+    "duty": "blending of thin liquids",
+    "low": 0.006,
+    "typical": 0.1,
+    "high": 0.1,
+    "points": [
+     [
+      "large anaerobic fermentors, 3,785 m3",
+      0.006,
+      "humbird-2011",
+      "PDF page 40"
+     ],
+     [
+      "equalization tank, 194 m3",
+      0.02,
+      "trimeric-2020",
+      "PDF page 29: 0.1 hp per 1,000 gal"
+     ],
+     [
+      "pH change with lime, 1 h",
+      0.0985,
+      "wooley-1999",
+      "PDF page 24"
+     ]
+    ]
+   },
+   {
+    "duty": "heat transfer by a coil",
+    "low": 0.02,
+    "typical": 0.06,
+    "high": 0.06,
+    "points": [
+     [
+      "727 m3 with coil",
+      0.02,
+      "wooley-1999",
+      "PDF page 28"
+     ],
+     [
+      "72.7 m3 with coil",
+      0.06,
+      "wooley-1999",
+      "PDF page 28"
+     ]
+    ]
+   },
+   {
+    "duty": "solids in suspension",
+    "low": 0.0887,
+    "typical": 0.2,
+    "high": 0.394,
+    "points": [
+     [
+      "cells kept in suspension",
+      0.0887,
+      "davis-2018",
+      "PDF page 47: 0.45 hp per 1,000 gal"
+     ],
+     [
+      "gypsum crystals",
+      0.0985,
+      "wooley-1999",
+      "PDF page 24"
+     ],
+     [
+      "reactor with fine solids",
+      0.197,
+      "trimeric-2020",
+      "PDF page 29: 1 hp per 1,000 gal"
+     ],
+     [
+      "thick biomass slurry",
+      0.394,
+      "wooley-1999",
+      "PDF page 25"
+     ]
+    ]
+   },
+   {
+    "duty": "gas dispersion, aerated tanks above 200 m3",
+    "low": 0.2,
+    "typical": 0.5,
+    "high": 1.083,
+    "points": [
+     [
+      "aerobic bioreactor, 1,000 m3",
+      0.2,
+      "davis-2013",
+      "PDF page 40"
+     ],
+     [
+      "aerobic fermentor, 1,000 m3",
+      0.5,
+      "wooley-1999",
+      "PDF page 36"
+     ],
+     [
+      "enzyme fermentor, 300 m3, mean: 260 kW in 240 m3",
+      1.083,
+      "humbird-2011",
+      "PDF page 49"
+     ]
+    ]
+   },
+   {
+    "duty": "aerobic fermentation with high demand for oxygen",
+    "low": 0.5,
+    "typical": 2.5,
+    "high": 10.0,
+    "points": [
+     [
+      "range of an open correlation, below 2.6 m3",
+      0.5,
+      "wooley-1999",
+      "PDF page 35: 500 to 10,000 W/m3"
+     ],
+     [
+      "the same, upper end",
+      10.0,
+      "wooley-1999",
+      "PDF page 35"
+     ],
+     [
+      "300 m3, motor of 600 kW in 240 m3",
+      2.5,
+      "humbird-2011",
+      "PDF page 49"
+     ],
+     [
+      "high cell density: more than",
+      5.0,
+      "schirmer-2019",
+      "PDF page 3"
+     ]
+    ]
+   },
+   {
+    "duty": "thick liquids (polymer solution)",
+    "low": 2.0,
+    "typical": 3.0,
+    "high": 11.0,
+    "points": [
+     [
+      "0.1 to 250 poise, lower",
+      2.0,
+      "us11046792",
+      "column 4"
+     ],
+     [
+      "0.1 to 250 poise, upper",
+      4.0,
+      "us11046792",
+      "column 4"
+     ],
+     [
+      "250 to 450 poise, upper",
+      11.0,
+      "us11046792",
+      "column 4"
+     ]
+    ]
+   }
+  ],
+  "motor": {
+   "gland_share": 0.1,
+   "gland_least_kW": 0.3,
+   "drive_loss_share_of_input": 0.2,
+   "source": "is-9522-1980",
+   "where": "8.2.2 and 8.2.3, PDF page 12",
+   "check": "Wooley 1999, PDF page 36: 400 kW needed, motor of 447 kW, 1.12 times; the rule here gives 1.375 times"
+  }
+ },
+ "prices": [
+  {
+   "id": "nrel18-a-401",
+   "kind": "A",
+   "family": "shaft mixer, stainless",
+   "type": "fermentor mixer",
+   "material": "316 stainless steel",
+   "size": {
+    "value": 0.75,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 0.55927,
+    "unit": "kW"
+   },
+   "price": 3420,
+   "currency": "USD",
+   "year": 2009,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 3420.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "davis-2018",
+   "where": "PDF page 125, area A400, line \"Cellulase Fermentor Agitators\"",
+   "group": "NREL 2011"
+  },
+  {
+   "id": "nrel18-a-402",
+   "kind": "A",
+   "family": "shaft mixer, stainless",
+   "type": "fermentor mixer",
+   "material": "316 stainless steel",
+   "size": {
+    "value": 8,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 5.9656,
+    "unit": "kW"
+   },
+   "price": 11000,
+   "currency": "USD",
+   "year": 2009,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 11000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "davis-2018",
+   "where": "PDF page 125, area A400, line \"Cellulase Fermentor Agitators\"",
+   "group": "NREL 2011",
+   "note": "The 2011 list (PDF page 109, A-401 to A-403) prints 11,000 $ at 80 hp and 63,000 $ at 8 hp; the lists of 2018 and 2021 print them the other way round, as here"
+  },
+  {
+   "id": "nrel18-a-403",
+   "kind": "A",
+   "family": "shaft mixer, stainless",
+   "type": "fermentor mixer",
+   "material": "316 stainless steel",
+   "size": {
+    "value": 80,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 59.656,
+    "unit": "kW"
+   },
+   "price": 63000,
+   "currency": "USD",
+   "year": 2009,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 63000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "davis-2018",
+   "where": "PDF page 125, area A400, line \"Cellulase Fermentor Agitators\"",
+   "group": "NREL 2011",
+   "note": "The 2011 list (PDF page 109, A-401 to A-403) prints 11,000 $ at 80 hp and 63,000 $ at 8 hp; the lists of 2018 and 2021 print them the other way round, as here"
+  },
+  {
+   "id": "humbird11-a-405",
+   "kind": "A",
+   "family": "shaft mixer, carbon steel",
+   "type": "mixer of the media preparation tank",
+   "material": "carbon steel (A285C)",
+   "size": {
+    "value": 7.5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 5.5927,
+    "unit": "kW"
+   },
+   "price": 8500,
+   "currency": "USD",
+   "year": 2009,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 8500.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "not stated",
+   "index": "WPU114",
+   "source": "humbird-2011",
+   "where": "PDF page 109, item A-405",
+   "group": "NREL 2011",
+   "note": "the 2011 list has it with a number of 0 in use; the price is printed"
+  },
+  {
+   "id": "wooley99-f-400",
+   "kind": "A",
+   "family": "large tank, stainless",
+   "type": "fermentor, 36 ft wide, 37 ft high",
+   "material": "304L stainless steel",
+   "size": {
+    "value": 267631,
+    "unit": "gal"
+   },
+   "size_SI": {
+    "value": 1013.1,
+    "unit": "m3"
+   },
+   "price": 179952,
+   "currency": "USD",
+   "year": 1998,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 179952.0,
+   "basis": "purchased",
+   "includes": "bare vessel: the cooling coils and the mixer are priced apart",
+   "evidence": "quote",
+   "index": "WPU1072",
+   "source": "wooley-1999",
+   "where": "PDF page 91, item F-400; size PDF page 84; the quote PDF page 36: 1,000 m3, height equal to the diameter, plus 652 $ for a taller one",
+   "group": "Wooley 1999",
+   "design_gauge": {
+    "value": 25,
+    "unit": "psig",
+    "bar": 1.7237,
+    "what": "printed in the equipment list; the text about the quote names no pressure"
+   },
+   "shape": {
+    "d_m": 10.973,
+    "h_m": 11.278
+   }
+  },
+  {
+   "id": "us25-mx-rapid-15",
+   "kind": "A",
+   "family": "shaft mixer, stainless",
+   "type": "vertical turbine mixer with gear for a rapid mixing basin",
+   "material": "316 stainless steel impeller",
+   "size": {
+    "value": 15,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 11.185,
+    "unit": "kW"
+   },
+   "price": 139623.76,
+   "currency": "USD",
+   "year": 2025,
+   "units_in_price": 8,
+   "units_basis": "printed: 8 each",
+   "price_each": 17452.97,
+   "basis": "purchased",
+   "includes": "gear, motor, coupling, pedestal, shaft and impeller; drawings and papers (122,317 $ for 20 mixers) apart",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "gwinnett-bl047-25",
+   "where": "award tabulation, PDF page 2, item 1; power: invitation, section 44 45 19.01, 2.04",
+   "group": "Gwinnett County 2025",
+   "note": "\"motor 15 HP\" is the greatest allowed; 1,200 rpm motor. Bids of the other three for the same scope: 32,854 to about 77,000 $ each"
+  },
+  {
+   "id": "us25-mx-floc-5",
+   "kind": "A",
+   "family": "slow mixer for flocculation",
+   "type": "vertical turbine mixer with gear, variable speed, for a flocculation basin",
+   "material": "316 stainless steel impeller",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 331226.28,
+   "currency": "USD",
+   "year": 2025,
+   "units_in_price": 12,
+   "units_basis": "printed: 12 each",
+   "price_each": 27602.19,
+   "basis": "purchased",
+   "includes": "gear, motor, coupling, pedestal, shaft and impeller; drawings and papers apart",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "gwinnett-bl047-25",
+   "where": "award tabulation, PDF page 2, item 2; power: invitation, section 44 45 19.01, 2.04",
+   "group": "Gwinnett County 2025",
+   "note": "\"motor 5 HP\" is the greatest allowed"
+  },
+  {
+   "id": "us22-mx-sub-6p2",
+   "kind": "A",
+   "family": "submersible mixer",
+   "type": "submersible mixer for an aeration basin",
+   "material": "stainless body, plastic propeller",
+   "size": {
+    "value": 6.2,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 4.6233,
+    "unit": "kW"
+   },
+   "price": 45442,
+   "currency": "USD",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "printed: one",
+   "price_each": 45442.0,
+   "basis": "purchased",
+   "includes": "mixer with 50 ft of cable; sensors, installation and tax are lines of their own",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "santa-fe-2022",
+   "where": "quote in the approval request, first line",
+   "group": "City of Santa Fe 2022",
+   "note": "emergency purchase from the only supplier"
+  },
+  {
+   "id": "ua17-gl-0p1",
+   "kind": "A",
+   "family": "complete unit, glass-lined",
+   "type": "enamelled mixer for chemicals",
+   "material": "enamelled steel (glass-lined)",
+   "size": {
+    "value": 0.1,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.1,
+    "unit": "m3"
+   },
+   "price": 235500,
+   "currency": "UAH",
+   "year": 2017,
+   "units_in_price": 2,
+   "units_basis": "number in the contract record",
+   "price_each": 117750.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "item line 1 of the contract record",
+   "group": "00205096",
+   "price_date": "2017-08-28",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2017-09-01-000866-b",
+    "link": "https://prozorro.gov.ua/tender/UA-2017-09-01-000866-b",
+    "buyer_code": "00205096",
+    "net_from": "line of the contract record less 20 % VAT",
+    "rate_to_USD": 25.54558,
+    "price_each_USD": 4609.41
+   }
+  },
+  {
+   "id": "ua17-gl-0p16",
+   "kind": "A",
+   "family": "complete unit, glass-lined",
+   "type": "enamelled mixer for chemicals",
+   "material": "enamelled steel (glass-lined)",
+   "size": {
+    "value": 0.16,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.16,
+    "unit": "m3"
+   },
+   "price": 256166.67,
+   "currency": "UAH",
+   "year": 2017,
+   "units_in_price": 2,
+   "units_basis": "number in the contract record",
+   "price_each": 128083.34,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "item line 2",
+   "group": "00205096",
+   "price_date": "2017-08-28",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2017-09-01-000866-b",
+    "link": "https://prozorro.gov.ua/tender/UA-2017-09-01-000866-b",
+    "buyer_code": "00205096",
+    "net_from": "line of the contract record less 20 % VAT",
+    "rate_to_USD": 25.54558,
+    "price_each_USD": 5013.91
+   }
+  },
+  {
+   "id": "ua17-gl-0p63",
+   "kind": "A",
+   "family": "complete unit, glass-lined",
+   "type": "enamelled mixer for chemicals",
+   "material": "enamelled steel (glass-lined)",
+   "size": {
+    "value": 0.63,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.63,
+    "unit": "m3"
+   },
+   "price": 175000,
+   "currency": "UAH",
+   "year": 2017,
+   "units_in_price": 1,
+   "units_basis": "number in the contract record",
+   "price_each": 175000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "item line 3",
+   "group": "00205096",
+   "price_date": "2017-08-28",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2017-09-01-000866-b",
+    "link": "https://prozorro.gov.ua/tender/UA-2017-09-01-000866-b",
+    "buyer_code": "00205096",
+    "net_from": "line of the contract record less 20 % VAT",
+    "rate_to_USD": 25.54558,
+    "price_each_USD": 6850.5
+   }
+  },
+  {
+   "id": "ua18-gl-0p4",
+   "kind": "A",
+   "family": "complete unit, glass-lined",
+   "type": "enamelled apparatus type СЕонв 0,4-2-02",
+   "material": "enamelled steel (glass-lined)",
+   "size": {
+    "value": 0.4,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.4,
+    "unit": "m3"
+   },
+   "price": 300000,
+   "currency": "UAH",
+   "year": 2018,
+   "units_in_price": 2,
+   "units_basis": "signed specification",
+   "price_each": 150000.0,
+   "basis": "purchased",
+   "includes": "jacketed vessel, cover, anchor mixer, geared motor with stand, supports; without mechanical seal; at the works (EXW)",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "contract, annex 1, line 1",
+   "group": "00205096",
+   "price_date": "2018-05-30",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2018-05-30-002377-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2018-05-30-002377-a",
+    "buyer_code": "00205096",
+    "net_from": "signed specification, price without VAT",
+    "rate_to_USD": 26.098943,
+    "price_each_USD": 5747.36
+   },
+   "note": "the parts of this type are printed in tender UA-2021-04-08-007245-a"
+  },
+  {
+   "id": "ua18-gl-0p63",
+   "kind": "A",
+   "family": "complete unit, glass-lined",
+   "type": "enamelled apparatus type СЕонв 0,63-2-02",
+   "material": "enamelled steel (glass-lined)",
+   "size": {
+    "value": 0.63,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.63,
+    "unit": "m3"
+   },
+   "price": 175000,
+   "currency": "UAH",
+   "year": 2018,
+   "units_in_price": 1,
+   "units_basis": "signed specification",
+   "price_each": 175000.0,
+   "basis": "purchased",
+   "includes": "jacketed vessel, cover, anchor mixer, geared motor with stand, supports; without mechanical seal; at the works (EXW)",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "contract, annex 1, line 2",
+   "group": "00205096",
+   "price_date": "2018-05-30",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2018-05-30-002377-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2018-05-30-002377-a",
+    "buyer_code": "00205096",
+    "net_from": "signed specification, price without VAT",
+    "rate_to_USD": 26.098943,
+    "price_each_USD": 6705.25
+   }
+  },
+  {
+   "id": "ua21-gl-0p4",
+   "kind": "A",
+   "family": "complete unit, glass-lined",
+   "type": "enamelled apparatus type СЕонв 0,4-2-02",
+   "material": "enamelled steel (glass-lined)",
+   "size": {
+    "value": 0.4,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.4,
+    "unit": "m3"
+   },
+   "price": 404166,
+   "currency": "UAH",
+   "year": 2021,
+   "units_in_price": 1,
+   "units_basis": "signed specification",
+   "price_each": 404166.0,
+   "basis": "purchased",
+   "includes": "jacketed vessel, cover, anchor mixer of 80 to 82 rpm, geared motor with stand, supports; no mechanical seal",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "contract, annex 1, line 1; design in annex 1 of the tender",
+   "group": "23756522",
+   "price_date": "2021-05-24",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2021-04-08-007245-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2021-04-08-007245-a",
+    "buyer_code": "23756522",
+    "net_from": "signed specification, price without VAT",
+    "rate_to_USD": 27.4572,
+    "price_each_USD": 14719.85
+   }
+  },
+  {
+   "id": "ua21-gl-0p63",
+   "kind": "A",
+   "family": "complete unit, glass-lined",
+   "type": "enamelled apparatus type СЕонв 0,63-2-02",
+   "material": "enamelled steel (glass-lined)",
+   "size": {
+    "value": 0.63,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.63,
+    "unit": "m3"
+   },
+   "price": 504166,
+   "currency": "UAH",
+   "year": 2021,
+   "units_in_price": 1,
+   "units_basis": "signed specification",
+   "price_each": 504166.0,
+   "basis": "purchased",
+   "includes": "jacketed vessel, cover, anchor mixer of 80 to 82 rpm, geared motor with stand, supports; no mechanical seal",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "contract, annex 1, line 2",
+   "group": "23756522",
+   "price_date": "2021-05-24",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2021-04-08-007245-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2021-04-08-007245-a",
+    "buyer_code": "23756522",
+    "net_from": "signed specification, price without VAT",
+    "rate_to_USD": 27.4572,
+    "price_each_USD": 18361.89
+   }
+  },
+  {
+   "id": "ua17-ss-0p63",
+   "kind": "A",
+   "family": "complete unit, stainless",
+   "type": "chemical apparatus with mixer and a jacket heated by thermal oil",
+   "material": "stainless steel",
+   "size": {
+    "value": 0.63,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.63,
+    "unit": "m3"
+   },
+   "price": 373506,
+   "currency": "UAH",
+   "year": 2017,
+   "units_in_price": 2,
+   "units_basis": "number in the contract record",
+   "price_each": 186753.0,
+   "basis": "purchased",
+   "includes": "vessel, mixer, heating system of the jacket",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "item line",
+   "group": "00205096",
+   "price_date": "2017-07-24",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2017-07-31-000154-b",
+    "link": "https://prozorro.gov.ua/tender/UA-2017-07-31-000154-b",
+    "buyer_code": "00205096",
+    "net_from": "contract record, marked without VAT",
+    "rate_to_USD": 25.889731,
+    "price_each_USD": 7213.4
+   },
+   "note": "working volume"
+  },
+  {
+   "id": "ua17-rx-0p17",
+   "kind": "A",
+   "family": "complete unit, metal not printed",
+   "type": "reactor with jacket, electric heaters of 12 kW, mixer of 75 rpm, control cabinet",
+   "material": "not printed",
+   "size": {
+    "value": 0.17,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.17,
+    "unit": "m3"
+   },
+   "price": 155050,
+   "currency": "UAH",
+   "year": 2017,
+   "units_in_price": 1,
+   "units_basis": "signed specification",
+   "price_each": 155050.0,
+   "basis": "purchased",
+   "includes": "jacket, insulation, heaters, mixer with drive, legs, control cabinet; at the works (FCA)",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "contract, specification",
+   "group": "00495929",
+   "price_date": "2017-11-22",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2017-11-23-001643-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2017-11-23-001643-a",
+    "buyer_code": "00495929",
+    "net_from": "signed specification, price without VAT",
+    "rate_to_USD": 26.499087,
+    "price_each_USD": 5851.14
+   },
+   "note": "walls 2 mm; rate of 20 November 2017"
+  },
+  {
+   "id": "ua17-cs-22",
+   "kind": "A",
+   "family": "complete unit, carbon steel",
+   "type": "vessel for enzymatic treatment of mash, vertical mixer, baffles, steam sparger",
+   "material": "carbon steel (Ст3)",
+   "size": {
+    "value": 22,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 22.0,
+    "unit": "m3"
+   },
+   "price": 791266.67,
+   "currency": "UAH",
+   "year": 2017,
+   "units_in_price": 2,
+   "units_basis": "printed in the contract: a price for one",
+   "price_each": 395633.34,
+   "basis": "purchased",
+   "includes": "INSTALLATION and the removal of the old vessel are inside the price",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "report on the contract, 4.5 and 5.2",
+   "group": "37199618",
+   "price_date": "2017-02-14",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2017-02-21-000409-b",
+    "link": "https://prozorro.gov.ua/tender/UA-2017-02-21-000409-b",
+    "buyer_code": "37199618",
+    "net_from": "price for one with VAT, 474,760, less 20 %",
+    "rate_to_USD": 27.16511,
+    "price_each_USD": 14564.02
+   },
+   "shape": {
+    "d_m": 2.0,
+    "walls_mm": "8"
+   },
+   "mixer": {
+    "rpm": 40.7,
+    "kW": "not printed"
+   }
+  },
+  {
+   "id": "ua16-cs-120",
+   "kind": "A",
+   "family": "complete unit, carbon steel",
+   "type": "fermentation tank with cooling jacket of 87 m2 and a mixer",
+   "material": "carbon steel (Ст3)",
+   "size": {
+    "value": 120,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 120.0,
+    "unit": "m3"
+   },
+   "price": 955833.33,
+   "currency": "UAH",
+   "year": 2016,
+   "units_in_price": 2,
+   "units_basis": "printed in the contract: a price for one",
+   "price_each": 477916.66,
+   "basis": "purchased",
+   "includes": "INSTALLATION and the removal of the old vessel are inside the price",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "report on the contract, 4.5 and 5.2",
+   "group": "37199618",
+   "price_date": "2016-10-03",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2016-10-05-000922-b",
+    "link": "https://prozorro.gov.ua/tender/UA-2016-10-05-000922-b",
+    "buyer_code": "37199618",
+    "net_from": "price for one with VAT, 573,500, less 20 %",
+    "rate_to_USD": 25.936893,
+    "price_each_USD": 18426.13
+   },
+   "shape": {
+    "d_m": "not printed",
+    "walls_mm": "5 to 8, jacket 3"
+   },
+   "mixer": {
+    "kW": 3
+   },
+   "note": "the jacket is printed as \"87 мм\"; an area of 87 m2 is meant"
+  },
+  {
+   "id": "ua17-cs-120",
+   "kind": "A",
+   "family": "complete unit, carbon steel",
+   "type": "fermentation tank with cooling jacket and a mixer",
+   "material": "carbon steel (Ст3)",
+   "size": {
+    "value": 120,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 120.0,
+    "unit": "m3"
+   },
+   "price": 710207.5,
+   "currency": "UAH",
+   "year": 2017,
+   "units_in_price": 1,
+   "units_basis": "number in the contract record",
+   "price_each": 710207.5,
+   "basis": "purchased",
+   "includes": "INSTALLATION and the removal of the old vessel are inside the price",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "item line 1",
+   "group": "37199618",
+   "price_date": "2017-08-04",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2017-08-10-000617-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2017-08-10-000617-a",
+    "buyer_code": "37199618",
+    "net_from": "line of the contract record less 20 % VAT",
+    "rate_to_USD": 25.885752,
+    "price_each_USD": 27436.23
+   },
+   "shape": {
+    "d_m": 4.6,
+    "walls_mm": "shell 8 and 6, bottom 8, cover 5, jacket 3"
+   },
+   "mixer": {
+    "kW": 3
+   },
+   "note": "the two item lines add up to 0.6 % more than the contract. working pressure: only the liquid; jacket 1 kgf/cm2"
+  },
+  {
+   "id": "ua17-cs-104p8",
+   "kind": "A",
+   "family": "complete unit, carbon steel",
+   "type": "fermentation tank with cooling jacket and a mixer",
+   "material": "carbon steel (Ст3)",
+   "size": {
+    "value": 104.8,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 104.8,
+    "unit": "m3"
+   },
+   "price": 669276.5,
+   "currency": "UAH",
+   "year": 2017,
+   "units_in_price": 1,
+   "units_basis": "number in the contract record",
+   "price_each": 669276.5,
+   "basis": "purchased",
+   "includes": "INSTALLATION and the removal of the old vessel are inside the price",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "item line 2",
+   "group": "37199618",
+   "price_date": "2017-08-04",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2017-08-10-000617-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2017-08-10-000617-a",
+    "buyer_code": "37199618",
+    "net_from": "line of the contract record less 20 % VAT",
+    "rate_to_USD": 25.885752,
+    "price_each_USD": 25855.01
+   },
+   "shape": {
+    "d_m": 4.0,
+    "walls_mm": "shell 8 and 6, bottom 8, cover 5, jacket 3"
+   },
+   "mixer": {
+    "kW": 3
+   },
+   "note": "working pressure: only the liquid; jacket 1 kgf/cm2"
+  },
+  {
+   "id": "ua21-mud-4",
+   "kind": "A",
+   "family": "complete unit, horizontal two-shaft mud mixer",
+   "type": "horizontal two-shaft mixer for drilling mud, 4 m3, 18.5 kW",
+   "material": "carbon steel",
+   "size": {
+    "value": 4,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 4.0,
+    "unit": "m3"
+   },
+   "price": 948062.5,
+   "currency": "UAH",
+   "year": 2021,
+   "units_in_price": 2,
+   "units_basis": "number in the contract record",
+   "price_each": 474031.25,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU1072",
+   "source": "prozorro",
+   "where": "contract record; size in annex 1 of the tender",
+   "group": "30019801",
+   "price_date": "2021-08-30",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2021-06-18-003763-c",
+    "link": "https://prozorro.gov.ua/tender/UA-2021-06-18-003763-c",
+    "buyer_code": "30019801",
+    "net_from": "net amount of the contract record",
+    "rate_to_USD": 26.929,
+    "price_each_USD": 17603.0
+   },
+   "mixer": {
+    "kW": 18.5
+   },
+   "note": "another kind of machine than a stirred tank"
+  },
+  {
+   "id": "ua18-mx-2p2",
+   "kind": "A",
+   "family": "shaft mixer",
+   "type": "propeller mixer, two rows of three blades of 550 mm, 140 rpm, explosion-proof drive",
+   "material": "shaft stainless steel",
+   "size": {
+    "value": 2.2,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 2.2,
+    "unit": "kW"
+   },
+   "price": 35773.22,
+   "currency": "UAH",
+   "year": 2018,
+   "units_in_price": 1,
+   "units_basis": "signed specification",
+   "price_each": 35773.22,
+   "basis": "purchased",
+   "includes": "drive, shaft of 1,420 mm, blades; delivery",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "prozorro",
+   "where": "contract, annex 1",
+   "group": "14310862",
+   "price_date": "2018-12-07",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2018-11-15-001302-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2018-11-15-001302-a",
+    "buyer_code": "14310862",
+    "net_from": "42,927.87 with VAT less 7,154.65",
+    "rate_to_USD": 27.879569,
+    "price_each_USD": 1283.13
+   }
+  },
+  {
+   "id": "ua17-sub-5p5",
+   "kind": "A",
+   "family": "submersible mixer",
+   "type": "slow propeller mixer for aeration tanks, 32 rpm, 2.3 m",
+   "material": "cast iron, stainless propeller",
+   "size": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "price": 2103150,
+   "currency": "UAH",
+   "year": 2017,
+   "units_in_price": 2,
+   "units_basis": "number in the contract record",
+   "price_each": 1051575.0,
+   "basis": "purchased",
+   "includes": "delivery to the buyer",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "prozorro",
+   "where": "contract 2.1; design in the tender",
+   "group": "03327664",
+   "price_date": "2017-09-15",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2017-07-28-000832-b",
+    "link": "https://prozorro.gov.ua/tender/UA-2017-07-28-000832-b",
+    "buyer_code": "03327664",
+    "net_from": "2,523,780 with VAT less 420,630",
+    "rate_to_USD": 26.162016,
+    "price_each_USD": 40194.72
+   },
+   "note": "the tender prints 3,200 mm"
+  },
+  {
+   "id": "ua22-sub-5p5",
+   "kind": "A",
+   "family": "submersible mixer",
+   "type": "slow propeller mixer for aeration tanks, 32 rpm, 2.3 m",
+   "material": "cast iron, stainless propeller",
+   "size": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "price": 7355580,
+   "currency": "UAH",
+   "year": 2022,
+   "units_in_price": 6,
+   "units_basis": "signed specification",
+   "price_each": 1225930.0,
+   "basis": "purchased",
+   "includes": "delivery to the buyer; with lifting gear by the tender",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "prozorro",
+   "where": "contract, annex 1",
+   "group": "03327664",
+   "price_date": "2022-08-04",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2022-05-26-003314-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2022-05-26-003314-a",
+    "buyer_code": "03327664",
+    "net_from": "signed specification, price without VAT",
+    "rate_to_USD": 36.5686,
+    "price_each_USD": 33524.12
+   }
+  },
+  {
+   "id": "ua26-sub-3",
+   "kind": "A",
+   "family": "submersible mixer",
+   "type": "submersible mixer, 303 rpm",
+   "material": "not printed",
+   "size": {
+    "value": 3.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "kW"
+   },
+   "price": 446546,
+   "currency": "UAH",
+   "year": 2026,
+   "units_in_price": 1,
+   "units_basis": "signed specification",
+   "price_each": 446546.0,
+   "basis": "purchased",
+   "includes": "delivery to the buyer; without mounting set",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "prozorro",
+   "where": "contract, annex 1, line 1; power in annex 1 of the tender, 2.18",
+   "group": "03357168",
+   "price_date": "2026-12-22",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2026-11-20-015114-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2026-11-20-015114-a",
+    "buyer_code": "03357168",
+    "net_from": "signed specification, price without VAT",
+    "rate_to_USD": 45.2383,
+    "price_each_USD": 9870.97
+   }
+  },
+  {
+   "id": "ua26-sub-1p1",
+   "kind": "A",
+   "family": "submersible mixer",
+   "type": "submersible mixer, 1,470 rpm",
+   "material": "not printed",
+   "size": {
+    "value": 1.1,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 1.1,
+    "unit": "kW"
+   },
+   "price": 266937,
+   "currency": "UAH",
+   "year": 2026,
+   "units_in_price": 1,
+   "units_basis": "signed specification",
+   "price_each": 266937.0,
+   "basis": "purchased",
+   "includes": "delivery to the buyer; without mounting set",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "prozorro",
+   "where": "contract, annex 1, line 3; power in annex 1 of the tender, 5.15",
+   "group": "03357168",
+   "price_date": "2026-12-22",
+   "tender": {
+    "portal": "Prozorro",
+    "country": "UA",
+    "number": "UA-2026-11-20-015114-a",
+    "link": "https://prozorro.gov.ua/tender/UA-2026-11-20-015114-a",
+    "buyer_code": "03357168",
+    "net_from": "signed specification, price without VAT",
+    "rate_to_USD": 45.2383,
+    "price_each_USD": 5900.69
+   }
+  }
+ ]
+}
