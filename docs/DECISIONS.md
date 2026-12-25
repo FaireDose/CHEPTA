@@ -10,9 +10,9 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
-- **All equipment of the five published plants** (docs/decisions/2026-12-25-11-five-plants-equipment.md): 131 items with sizes. Tested prices cover 6 % of the cost of the average plant (1 to 19 %), provisional ones 10 %;
-  the aim is 80 %. To decide, five points: search tray columns first (recommended); totals of methanol and ethylene glycol as "at least"; the glycol paper's reactor cost not used; vacuum condensers and kettles not provisional
-  yet; is the ethyl acetate reactor a stirred tank? By hand: one supplement and one paper to download, 11 values to check.
+- **All equipment of the five published plants** (docs/decisions/2026-12-25-11-five-plants-equipment.md): 131 items with sizes. Tested prices cover 6 % of the cost of the average plant (1 to 19 %), provisional ones 12 %;
+  the aim is 80 %. **Accepted by the maintainer, 2026-12-25** (merge of #335), five points: search tray columns first, then vacuum condensers and kettles, then fired heaters; totals of methanol and ethylene glycol as "at least";
+  the glycol paper's reactor cost not used; vacuum condensers and kettles not provisional before two or three real prices; the ethyl acetate reactor priced as a stirred tank, provisional. Still open: one paper to download, 11 values to check.
 - **Release 0.7.0** (docs/decisions/2026-12-23-01-release-0.7.0.md: the gate, the checks, the release notes with every
   known miss): released 2026-12-23 (`v0.7.0`, `3722c93`, npm `chepta@0.7.0`). Ethylene glycol counts as complete (the
   maintainer, with the release). It holds everything the items below call "on `main` after v0.6.4, not released", and

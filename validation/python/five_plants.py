@@ -15,6 +15,7 @@ import exchanger_built_up as hx
 import missing_equipment as me
 import price_test as pt
 import published_formulas as pf
+import tanks_with_mixers as tm
 import textbook_formulas as tb
 
 LAB, PAPER = pt.load("five-plants-lab.json"), pt.load("five-plants-paper.json")
@@ -28,6 +29,7 @@ EFFICIENCY, SPACING, ENDS = 0.65, 0.6, 4.0   # real trays per equilibrium stage;
 HOLDUP = 5.0                   # minutes of liquid in a half-full reflux drum: our own choice
 MOTOR = 0.95                   # motor efficiency: our own choice
 MAX_SHELL, BIG_SHELL = 400.0, 1000.0         # m2 per shell: the tested limit of the built-up price; the largest shell of the published formula
+SOLIDS_KW_M3 = next(d["typical"] for d in tm.NEW["power"]["duties"] if d["duty"] == "solids in suspension")
 TESTED, PROVISIONAL, FEW, FAILED, NONE = "tested", "provisional", "too few prices", "failed", "none"
 
 
@@ -299,10 +301,10 @@ def ethyl_acetate():
     steam = 398.0                       # low-pressure steam as printed for butyl acetate
     heat(p, "2", "feed heater, steam 125 C", q["HTXR2"], steam_l, lmtd(steam + 0.01, steam, s["S3"]["T_K"], s["S4"]["T_K"]), 1.0, s["S4"]["T_K"], MIX, g, "", why)
     v = PAPER[p]["reactor_m3"]
-    add(p, "4", "reactor-evaporator with solid catalyst, 85 to 90 C", "reactor", v, "m3", 1.0, s["S6"]["T_K"], SS, vessel(v, 1.0, SS), g, origin([PRINTED, "Table 1, p. 11"], [PRINTED, "Table A1"], [ASSUMED, acid]),
-        note="priced as a plain stainless tank: internals, catalyst support and mixer are not in it")
-    ITEMS[-1].update(state=NONE, use="for ranking only, not a price", route="published tank formula for a plain tank; no price of a catalytic reactor")
-    ITEMS[-1].pop("range_USD_2025")
+    stirred = tm.example(v, SOLIDS_KW_M3)       # COST_METHOD.md, section 22: tank plus mixer; accepted as a stirred tank by the maintainer
+    add(p, "4", "reactor-evaporator with solid catalyst, 85 to 90 C", "stirred reactor", v, "m3", 1.0, s["S6"]["T_K"], SS, (stirred["sum"], PROVISIONAL, "stainless tank with mixer, 48 to 3,785 m3"), g,
+        origin([PRINTED, "Table 1, p. 11"], [PRINTED, "Table A1"], [ASSUMED, acid]), dims={"motor_kW": stirred["motor_kW"], "vessel_kg": stirred["vessel_kg"]},
+        note="priced as a stirred tank (decision 2026-12-25-11, point 5): solids in suspension, 0.2 kW per m3 of liquid, 80 % full; means to hold back the catalyst are not in it")
     heat(p, "4 heating surface", "evaporates the reactor contents, steam 125 C", q["KREA4"], STEAM_ORGANIC, steam - s["S6"]["T_K"], 1.0, s["S6"]["T_K"], MIX, g, ", outside the vessel", why, kind="reboiler", named=False)
     column_parts(p, "5", "azeotropic column, 8 stages", col["SCDS5"]["D_m"], 1.0, SS, g, col["SCDS5"], why=acid)
     cond = overall("condensing organic", "water")
@@ -470,7 +472,7 @@ BUCKET = {TESTED: "tested", PROVISIONAL: "provisional"}
 
 
 def paper_groups():
-    """Printed cost of each group in the paper's own money. Methanol: printed for each item, added up. Ethylene glycol: a group's cost is spread over its items by our numbers."""
+    """Printed cost of each group in the paper's own money. Methanol: printed for each item, added up. Ethylene glycol: for the comparison only."""
     printed, sums = PAPER["methanol"]["cost_MEUR_2020"], {}
     for i in ITEMS:
         if i["plant"] == "methanol" and i["item"] in printed:
@@ -485,16 +487,11 @@ def shares():
     groups = paper_groups()
     for i in ITEMS:
         i["share_by_our_numbers"] = i["price_USD_2025"] / sum(j["price_USD_2025"] for j in ITEMS if j["plant"] == i["plant"])
-        costs = groups.get(i["plant"])
-        if costs is None:
+        costs = groups["methanol"]
+        if i["plant"] != "methanol":             # ethylene glycol too: its paper's reactor cost does not fit the printed size (decision 2026-12-25-11, point 3)
             i["share"] = i["share_by_our_numbers"]
-        elif i["plant"] == "methanol":
-            i["share"] = i.get("paper_MEUR_2020", 0.0) / sum(costs.values())     # nothing printed: motors, reflux drum and pump
-        elif i["group"] not in costs:
-            i["share"] = 0.0                       # the paper's total holds no such group (motors)
         else:
-            same = [j for j in ITEMS if j["plant"] == i["plant"] and j["group"] == i["group"]]
-            i["share"] = costs[i["group"]] / sum(costs.values()) * i["price_USD_2025"] / sum(j["price_USD_2025"] for j in same)
+            i["share"] = i.get("paper_MEUR_2020", 0.0) / sum(costs.values())     # nothing printed: motors, reflux drum and pump
     out = {}
     for p in PLANTS:
         mine = [i for i in ITEMS if i["plant"] == p]
@@ -618,7 +615,7 @@ def build():
         f()
     summary = shares()
     return {"_about": "Equipment of five published plants: sizes, price routes and shares, by validation/python/five_plants.py. Money: US dollars of 2025, purchased. A number whose 'use' is 'for ranking only, not a price' must never be shown as a price. "
-            "share: part of the plant's equipment cost, by the paper's own costs where it prints them (methanol: each item; ethylene glycol: groups), else by our numbers.",
+            "share: part of the plant's equipment cost, by the paper's own cost of each item for methanol, else by our numbers.",
             "lab_commit": LAB["lab_commit"], "method_check": method_check(), "summary": summary, "gaps": gaps(), "reach_80": reach(), "beside_the_papers": beside_the_papers(), "size_uncertainty": uncertainty(), "items": ITEMS}
 
 

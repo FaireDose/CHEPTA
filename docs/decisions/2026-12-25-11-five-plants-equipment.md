@@ -5,11 +5,12 @@ Branch `claude/cost-five-plants-c2m`. Records, scripts and documents only, nothi
 ## In short
 
 - **The list has 131 items in five plants.** 129 have a size. The steam ejectors (ethylene glycol) and the pretreatment package (benzene) have none, because the papers print nothing to size them from.
-- **No plant is near 80 %.** Between 1 and 19 % of the equipment cost has a tested price, 6 % on average. Provisional prices add 10 %, nearly all of it one compressor in the benzene plant.
+- **No plant is near 80 %.** Between 1 and 19 % of the equipment cost has a tested price, 6 % on average. Provisional prices add 12 %, most of it one compressor in the benzene plant.
 - **Pumps and low-pressure exchangers are done.** They are 38 of the 131 items, but little money.
-- **The money is in four things:** distillation columns (34 % of the average plant), tubular reactors (15 %), vacuum condensers and large kettle reboilers (7 %), and CO₂ and hydrogen compressors of 10 to 12 MW (9 % together).
-- **One search helps most: tray columns 1.3 to 5 m wide.** It alone would lift ethyl acetate to about 85 % and butyl acetate to about 95 %, if the provisional pump prices pass too.
-- **Methanol and ethylene glycol look out of reach** without a real price of their reactors.
+- **The money is in four things:** distillation columns (35 % of the average plant), vacuum condensers and large kettle reboilers (11 %), tubular reactors (8 %), and CO₂ and hydrogen compressors of 10 to 12 MW (9 % together).
+- **One search helps most: tray columns 1.3 to 5 m wide.** It alone would lift ethyl acetate to about 90 % and butyl acetate to about 95 %, if the provisional prices (pumps, stirred reactor) pass too.
+- **Methanol looks out of reach** without a real price of its reactors. **Ethylene glycol needs two searches:** vacuum condensers with kettles, and columns, then about 83 %, if its reactor is as small as the paper prints it.
+- **The five points of section 8 are accepted and built into these numbers** (2026-12-25).
 - **Our sizes agree with the methanol paper** for heavy gases and steam (0.7 to 1.03 times its area) and are 2 to 5 times too large where hydrogen-rich gas gives the heat. Drums: 0.5 to 2 times its volume.
 - **Our prices do not agree with the methanol paper.** Item by item 8 of 25 are inside ±60 %. But its numbers are no real prices: all but the generator are scaled from one textbook, and its four drums cost less than the steel in one of them.
 
@@ -20,15 +21,15 @@ Share of the purchased equipment cost. "Tested": the route passed the ±60 % tes
 | Plant | Items | Tested | Provisional | Without a price |
 |---|---|---|---|---|
 | Methanol | 32 | 1 % | 3 % | 96 % |
-| Ethyl acetate | 29 | 19 % | 3 % | 78 % |
+| Ethyl acetate | 29 | 19 % | 10 % | 71 % |
 | Butyl acetate | 24 | 8 % | 1 % | 90 % |
-| Ethylene glycol | 23 | 1 % | 0 % | 99 % |
+| Ethylene glycol | 23 | 2 % | 1 % | 97 % |
 | Benzene (HDA) | 23 | 2 % | 44 % | 54 % |
-| **All five, each plant counts the same** | 131 | 6 % | 10 % | 83 % |
-| All five, by money (methanol dominates) | 131 | 3 % | 5 % | 93 % |
+| **All five, each plant counts the same** | 131 | 6 % | 12 % | 82 % |
+| All five, by money (methanol dominates) | 131 | 3 % | 5 % | 92 % |
 
-**Where the shares come from.** Methanol: the cost the paper prints for each item. Ethylene glycol: the paper's own cost groups, spread inside a group by our numbers. The other three papers give no equipment list we could read, so the shares are our numbers. Because most of
-those numbers are not tested, read each share as "about". Example: the column formula read about 50 % too high on its two real prices. If it does so here, the columns of ethyl acetate are 53 % of the plant and not 63 %, and the tested share is 24 % and not 19 %.
+**Where the shares come from.** Methanol: the cost the paper prints for each item. The other four: our numbers. The ethylene glycol paper prints costs by group, but its reactor cost does not fit its reactor (section 4); the other three print none we could read. Because most of
+those numbers are not tested, read each share as "about". Example: the column formula read about 50 % too high on its two real prices. If it does so here, the columns of ethyl acetate are 52 % of the plant and not 62 %, and the tested share is 24 % and not 19 %.
 
 ## 2. What to search for next
 
@@ -36,21 +37,22 @@ Ranked by the average share in the five plants.
 
 | # | Gap | Size | Pressure | Material | In which plants, share of the cost | Mean | Where a real price is most likely |
 |---|---|---|---|---|---|---|---|
-| 1 | Distillation columns with trays or packing | 0.6 to 8.0 m diameter | 0.13 to 3.24 bar | carbon steel; stainless steel | methanol 2 %, ethyl acetate 63 %, butyl acetate 86 %, ethylene glycol 14 %, benzene (HDA) 4 % | 33.8 % | public contracts of state refineries and chemical plants; national laboratory reports; theses |
-| 2 | Tubular reactors | 48,596 m2 inside the tubes; 18.5 m3 | 34.8 to 70 bar | carbon steel | methanol 38 %, ethylene glycol 36 % | 14.8 % | court or regulator filings on methanol and ammonia plants; theses with a maker's quote |
-| 3 | Vacuum condensers and kettle reboilers | 559 to 4,708 m2 | 0.1 to 1.43 bar | carbon steel; carbon steel shell, stainless tubes | methanol 1 %, ethylene glycol 32 % | 6.6 % | public contracts for power plant condensers; regulator filings |
+| 1 | Distillation columns with trays or packing | 0.6 to 8.0 m diameter | 0.13 to 3.24 bar | carbon steel; stainless steel | methanol 2 %, ethyl acetate 62 %, butyl acetate 86 %, ethylene glycol 24 %, benzene (HDA) 4 % | 35.5 % | public contracts of state refineries and chemical plants; national laboratory reports; theses |
+| 2 | Vacuum condensers and kettle reboilers | 559 to 4,708 m2 | 0.1 to 1.43 bar | carbon steel; carbon steel shell, stainless tubes | methanol < 1 %, ethylene glycol 55 % | 11.2 % | public contracts for power plant condensers; regulator filings |
+| 3 | Tubular reactors | 48,596 m2 inside the tubes; 18.5 m3 | 34.8 to 70 bar | carbon steel | methanol 38 %, ethylene glycol 2 % | 7.8 % | court or regulator filings on methanol and ammonia plants; theses with a maker's quote |
 | 4 | Large compressors for CO2, 10 to 11 MW | 10,612 to 10,929 kW shaft | 4.12 to 70 bar | carbon steel | methanol 32 % | 6.3 % | carbon capture design studies of the US Department of Energy (vendor quotes); regulator filings on CO2 pipelines |
 | 5 | Fired heaters and their blowers | 5.8 to 51.0 MW; 54,606 m3/h | 1.1 to 38.07 bar | carbon steel; alloy tubes above 500 °C | methanol 5 %, benzene (HDA) 19 % | 4.8 % | air permit filings with cost analyses; refinery contracts |
-| 6 | Other reactors, filled or lined | 26.7 to 300 m3 | 1 to 24 bar | not printed; heat-resistant lining or alloy needed; stainless steel | ethyl acetate 6 %, butyl acetate 2 %, benzene (HDA) 12 % | 4.0 % | national laboratory reports with vendor quotes; public contracts for fixed-bed vessels |
-| 7 | Process drums, 0.4 to 21 bar | 0.5 to 124 m3; 42.1 m3 per stage | 0.13 to 16.98 bar | carbon steel; stainless steel | methanol < 1 %, ethyl acetate 10 %, butyl acetate 2 %, ethylene glycol 1 %, benzene (HDA) < 1 % | 2.6 % | public contracts for ASME vessels with a printed size and pressure |
-| 8 | Heat exchangers above 16 bar | 194 to 27,270 m2 | 24 to 70 bar | carbon steel; carbon steel shell, stainless tubes; stainless steel | methanol 6 %, ethylene glycol 3 %, benzene (HDA) 4 % | 2.7 % | public contracts of refineries, power plants and utilities; regulator filings on feedwater heaters |
-| 9 | Evaporators and steam ejectors | 127 to 182 m2 | 0.13 to 16 bar | carbon steel shell, stainless tubes; not printed | ethylene glycol 12 % | 2.5 % | public contracts (sugar, desalination, waste water) |
-| 10 | Large hydrogen compressors, 12 MW | 11,939 kW shaft | 70 bar | carbon steel | methanol 12 % | 2.3 % | US national laboratory reports on hydrogen with vendor quotes |
-| 11 | Gas membranes and pretreatment | 4,000 m2 | 23.9 bar | not printed; polymer | benzene (HDA) 7 % | 1.3 % | biogas upgrading contracts; national laboratory reports |
+| 6 | Heat exchangers above 16 bar | 194 to 27,270 m2 | 24 to 70 bar | carbon steel; carbon steel shell, stainless tubes; stainless steel | methanol 6 %, ethylene glycol 5 %, benzene (HDA) 4 % | 3.1 % | public contracts of refineries, power plants and utilities; regulator filings on feedwater heaters |
+| 7 | Other reactors, filled or lined | 26.7 to 41.0 m3 | 2.8 to 24 bar | not printed; heat-resistant lining or alloy needed; stainless steel | butyl acetate 2 %, benzene (HDA) 12 % | 2.9 % | national laboratory reports with vendor quotes; public contracts for fixed-bed vessels |
+| 8 | Process drums, 0.4 to 21 bar | 0.5 to 124 m3; 42.1 m3 per stage | 0.13 to 16.98 bar | carbon steel; stainless steel | methanol < 1 %, ethyl acetate 10 %, butyl acetate 2 %, ethylene glycol 1 %, benzene (HDA) < 1 % | 2.7 % | public contracts for ASME vessels with a printed size and pressure |
+| 9 | Large hydrogen compressors, 12 MW | 11,939 kW shaft | 70 bar | carbon steel | methanol 12 % | 2.3 % | US national laboratory reports on hydrogen with vendor quotes |
+| 10 | Gas membranes and pretreatment | 4,000 m2 | 23.9 bar | not printed; polymer | benzene (HDA) 7 % | 1.3 % | biogas upgrading contracts; national laboratory reports |
+| 11 | Evaporators and steam ejectors | 127 to 182 m2 | 0.13 to 16 bar | carbon steel shell, stainless tubes; not printed | ethylene glycol 6 % | 1.2 % | public contracts (sugar, desalination, waste water) |
 | 12 | Motors for compressors | 62.8 to 12,568 kW | – | – | methanol < 1 %, benzene (HDA) 6 % | 1.1 % | public contracts of water utilities (motors to 5 MW) |
-| 13 | Small recycle compressors | 59.7 to 572 kW shaft | 25.5 to 70 bar | carbon steel | methanol 1 %, benzene (HDA) 2 % | 0.5 % | public contracts of gas utilities |
+| 13 | Pumps above 34 bar | 153 to 184 m3/h | 35 to 38 bar | carbon steel | methanol < 1 %, ethylene glycol 3 % | 0.7 % | public contracts for boiler feed pumps |
+| 14 | Small recycle compressors | 59.7 to 572 kW shaft | 25.5 to 70 bar | carbon steel | methanol < 1 %, benzene (HDA) 2 % | 0.5 % | public contracts of gas utilities |
 
-Below 0.3 % each and left out: pumps above 34 bar, exchangers below 6 m², drums above 21 bar. The last column is a suggestion. No price was searched for.
+Below 0.3 % each and left out: exchangers below 6 m², drums above 21 bar. The last column is a suggestion. No price was searched for.
 
 **The drums above 21 bar are small only on the paper's word.** By our numbers the 165 m³ drum at 69 bar is a large item (section 4).
 
@@ -60,11 +62,11 @@ Each step assumes that the route then passes its test. The figure is the share r
 
 | Plant | Today | Provisional routes pass | Then | Verdict |
 |---|---|---|---|---|
-| Ethyl acetate | 19 % | 22 % | stainless tray columns 1.3 to 3.3 m: 85 % | **within reach** |
+| Ethyl acetate | 19 % | 29 % | stainless tray columns 1.3 to 3.3 m: 90 % | **within reach** |
 | Butyl acetate | 8 % | 10 % | the same up to 4.9 m: 95 % | **within reach**; one column, T-101, is 71 % of the plant |
 | Benzene (HDA) | 2 % | 46 % | fired heater 65 %; reactor 77 %; membrane and pretreatment 83 % | **hard:** reactor at 679 °C and a new membrane. Without these two, the best is about 81 %, with everything else priced |
 | Methanol | 1 % | 4 % | tubular reactors 42 %; CO₂ compressors 74 %; hydrogen compressor 85 % | **looks out of reach:** the reactors are 38 % and each piece is far larger than any open price we have |
-| Ethylene glycol | 1 % | 1 % | reactor 37 %; vacuum condensers and kettles 70 %; columns 84 % | **looks out of reach on the paper's table.** If its reactor price is wrong (section 4), exchangers and columns are enough |
+| Ethylene glycol | 2 % | 3 % | vacuum condensers and kettles 59 %; columns 83 % | **perhaps within reach.** It rests on our numbers and on the printed reactor size; with the reactor cost of the paper it is not |
 
 ## 4. The check on the methanol paper
 
@@ -145,7 +147,7 @@ Our motors, reflux drum and reflux pump have no line in the paper and are left o
 | Evaporators and ejectors | 8.64 | 0.47 | 0.98 | 0.11 |
 
 **The reactor does not fit its printed size.** The paper prints one pipe, 77.8 m long and 0.55 m wide (18.5 m³), and a cost of 25.2 M$. A pipe of that size costs a small fraction of that. The text also says the reactor was "mapped" as a tube bundle, so
-the program probably priced something much larger. With our numbers the reactor is 2 % of the plant and not 36 %.
+the program probably priced something much larger. With our numbers the reactor is 2 % of the plant and not 36 %. These are used for the shares (section 8, point 3).
 
 **Benzene:** the paper prints only the added investment, 3.07 M$. Less membrane (0.40) and pretreatment (0.15) that leaves 2.52 M$ for the installed compressor. Ours: 3.6 M$ purchased, 5.8 M$ installed, 2.3 times as much.
 
@@ -200,11 +202,16 @@ A tested exchanger price can therefore be wrong by a factor of 2 from the size a
 
 ## 8. For the maintainer to decide
 
+**All five accepted by the maintainer, 2026-12-25** (with the merge of pull request 335; passed on by the coordinator). Points 3 and 5 are built into the numbers of this page. The text below is as it was asked.
+
 1. **Search tray columns first,** then vacuum condensers and kettle reboilers, then fired heaters? Recommended: yes. Columns alone bring two plants over 80 %.
 2. **Methanol and ethylene glycol: accept that 80 % is out of reach,** and show their totals as "at least ..." with the reactor named as missing? Recommended: yes, until a real reactor price turns up.
 3. **Ethylene glycol: do not use the paper's reactor cost** as a share, because it does not fit the printed size? Recommended: use our own shares there and show the paper's beside them. The tested share stays at 1 to 2 % either way.
 4. **Count vacuum condensers and kettles as "provisional"** by the built-up price? Recommended: no, first look for two or three real prices.
 5. **Is the ethyl acetate reactor (300 m³, solid catalyst) a stirred tank?** If yes, the price of section 22 of the method page applies, and it becomes provisional (6 % of the plant).
+
+**What the answers changed:** the ethyl acetate reactor is now 0.68 M$ (0.27 to 1.09), a stainless tank of 13.3 t with a mixer of 66 kW; the means to hold back the catalyst are not in it. Ethylene glycol: tested 2 %, and two searches could be enough
+for 80 %. Its total is still shown as "at least", because the printed cost and the printed size of its reactor contradict each other.
 
 ## 9. What a person should download by hand
 
@@ -234,7 +241,7 @@ Tried once and refused by the site: a thesis with equipment data of the benzene 
 
 - `validation/data/cost/five-plants-equipment.json`: the register, the shares, the gaps. `five-plants-paper.json`: what was read from the papers. `five-plants-lab.json`: what was taken from CHEPTA-Lab at commit `2507a46`.
 - `python validation/python/five_plants.py --write` rebuilds every calculated number; `--tables` prints the tables of this page.
-- `python validation/python/five_plants_check.py`: 231 values recomputed by other routes. It found one mistake before the merge: a stainless pump priced by the carbon steel route.
+- `python validation/python/five_plants_check.py`: 233 values recomputed by other routes. It found one mistake before the merge: a stainless pump priced by the carbon steel route.
 - `node scripts/five-plants-extract.mjs --lab DIR` repeats the reading from a clone of CHEPTA-Lab. `test/five-plants.test.js`.
 
 ## 12. The register
@@ -283,20 +290,20 @@ Dollars of 2025, purchased, all units together. **In brackets: for ranking only,
 | Item | Kind | Size | bar | °C | Material | Units | State | 2025 $, all units | Share |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | heat exchanger | 9.5 m2 | 1.0 | 70.0 | carbon steel shell, stainless tubes | 1 | tested | 18,145 | 0.2 % |
-| 4 | reactor | 300 m3 | 1.0 | 88.6 | stainless steel | 1 | none | (528,620) | 5.7 % |
-| 4 heating surface | reboiler | 525 m2 | 1.0 | 88.6 | carbon steel shell, stainless tubes | 1 | tested | 281,519 | 3.1 % |
-| 5 | tray column | 3.3 m diameter | 1.0 | 88.2 | stainless steel | 1 | too few prices | (1,204,000) | 13.0 % |
+| 4 | stirred reactor | 300 m3 | 1.0 | 88.6 | stainless steel | 1 | provisional | 678,829 | 7.2 % |
+| 4 heating surface | reboiler | 525 m2 | 1.0 | 88.6 | carbon steel shell, stainless tubes | 1 | tested | 281,519 | 3.0 % |
+| 5 | tray column | 3.3 m diameter | 1.0 | 88.2 | stainless steel | 1 | too few prices | (1,204,000) | 12.8 % |
 | 6 | condenser | 476 m2 | 1.0 | 69.8 | carbon steel shell, stainless tubes | 1 | tested | 259,234 | 2.8 % |
-| 8 | extractor | 42.1 m3 per stage | 1.0 | 27.0 | stainless steel | 2 | none | (602,848) | 6.5 % |
+| 8 | extractor | 42.1 m3 per stage | 1.0 | 27.0 | stainless steel | 2 | none | (602,848) | 6.4 % |
 | 8 cooler | heat exchanger | 114 m2 | 1.0 | 69.7 | carbon steel shell, stainless tubes | 1 | tested | 72,625 | 0.8 % |
 | 10 | heat exchanger | 54.7 m2 | 1.0 | 71.0 | carbon steel shell, stainless tubes | 1 | tested | 44,275 | 0.5 % |
-| 11 | tray column | 2.7 m diameter | 1.0 | 75.4 | stainless steel | 1 | too few prices | (2,498,920) | 27.1 % |
+| 11 | tray column | 2.7 m diameter | 1.0 | 75.4 | stainless steel | 1 | too few prices | (2,498,920) | 26.6 % |
 | 11 condenser | condenser | 316 m2 | 1.0 | 69.9 | carbon steel shell, stainless tubes | 1 | tested | 165,525 | 1.8 % |
 | 11 reflux drum | drum | 13.2 m3 | 1.0 | 69.9 | stainless steel | 1 | failed | (127,094) | 1.4 % |
 | 11 reflux pump | pump | 79.1 m3/h | 5.0 | 69.9 | stainless steel | 1+1 | provisional | 45,217 | 0.5 % |
 | 11 reboiler | reboiler | 200 m2 | 1.0 | 75.4 | carbon steel shell, stainless tubes | 1 | tested | 111,834 | 1.2 % |
 | 14 | pump | 113 m3/h | 3.0 | 20.0 | carbon steel | 1+1 | tested | 30,893 | 0.3 % |
-| 15 | tray column | 3.0 m diameter | 1.0 | 99.6 | stainless steel | 1 | too few prices | (1,643,190) | 17.8 % |
+| 15 | tray column | 3.0 m diameter | 1.0 | 99.6 | stainless steel | 1 | too few prices | (1,643,190) | 17.5 % |
 | 15 condenser | condenser | 420 m2 | 1.0 | 71.0 | carbon steel shell, stainless tubes | 1 | tested | 233,205 | 2.5 % |
 | 15 reflux drum | drum | 15.4 m3 | 1.0 | 71.0 | stainless steel | 1 | failed | (141,908) | 1.5 % |
 | 15 reflux pump | pump | 92.6 m3/h | 5.0 | 71.0 | stainless steel | 1+1 | provisional | 48,119 | 0.5 % |
@@ -306,8 +313,8 @@ Dollars of 2025, purchased, all units together. **In brackets: for ranking only,
 | 19 | heat exchanger | 75.7 m2 | 1.0 | 70.0 | carbon steel shell, stainless tubes | 1 | tested | 54,633 | 0.6 % |
 | pump after 10 | pump | 139 m3/h | 4.0 | 69.7 | stainless steel | 1+1 | provisional | 50,552 | 0.5 % |
 | pump after 11 | pump | 99.9 m3/h | 4.0 | 27.0 | stainless steel | 1+1 | provisional | 44,297 | 0.5 % |
-| pump after 20 | pump | 145 m3/h | 4.0 | 27.3 | stainless steel | 1+1 | provisional | 51,482 | 0.6 % |
-| finishing column | tray column | 1.3 m diameter | 1.0 | 76.6 | stainless steel | 1 | too few prices | (453,936) | 4.9 % |
+| pump after 20 | pump | 145 m3/h | 4.0 | 27.3 | stainless steel | 1+1 | provisional | 51,482 | 0.5 % |
+| finishing column | tray column | 1.3 m diameter | 1.0 | 76.6 | stainless steel | 1 | too few prices | (453,936) | 4.8 % |
 | finishing column reboiler | reboiler | 42.9 m2 | 1.0 | 76.6 | carbon steel shell, stainless tubes | 1 | tested | 38,188 | 0.4 % |
 | finishing condenser | condenser | 76.6 m2 | 1.0 | 40.0 | carbon steel shell, stainless tubes | 1 | tested | 55,070 | 0.6 % |
 | finishing decanter | drum | 0.5 m3 | 1.0 | 40.0 | stainless steel | 1 | failed | (21,734) | 0.2 % |
@@ -345,29 +352,29 @@ Dollars of 2025, purchased, all units together. **In brackets: for ranking only,
 
 | Item | Kind | Size | bar | °C | Material | Units | State | 2025 $, all units | Share |
 |---|---|---|---|---|---|---|---|---|---|
-| Hydration Reactor | tubular reactor | 18.5 m3 | 34.8 | 199 | carbon steel | 1 | none | (121,348) | 35.9 % |
-| E-105 | heat exchanger | 194 m2 | 35.0 | 140 | carbon steel shell, stainless tubes | 1 | failed | (120,219) | 0.9 % |
-| E-100 | heat exchanger | 523 m2 | 34.5 | 200 | carbon steel shell, stainless tubes | 1 | failed | (296,584) | 2.1 % |
-| EVA_1 | evaporator | 182 m2 | 16.0 | 200 | carbon steel shell, stainless tubes | 1 | too few prices | (211,854) | 5.6 % |
-| EVA_2 | evaporator | 132 m2 | 8.0 | 174 | carbon steel shell, stainless tubes | 1 | too few prices | (140,944) | 3.7 % |
-| EVA_3 | evaporator | 127 m2 | 4.0 | 149 | carbon steel shell, stainless tubes | 1 | too few prices | (114,865) | 3.0 % |
-| E-102 | condenser | 32.7 m2 | 14.9 | 200 | carbon steel shell, stainless tubes | 1 | tested | 32,666 | 0.2 % |
-| E-104 | condenser | 64.3 m2 | 8.0 | 174 | carbon steel shell, stainless tubes | 1 | tested | 49,147 | 0.4 % |
-| E-103 | condenser | 70.4 m2 | 4.0 | 149 | carbon steel shell, stainless tubes | 1 | tested | 52,056 | 0.4 % |
-| E-101 | condenser | 559 m2 | 0.1 | 0.8 | carbon steel shell, stainless tubes | 1 | too few prices | (277,195) | 2.0 % |
-| Dehydration Tower | tray column | 8.0 m diameter | 0.2 | 149 | carbon steel | 1 | too few prices | (1,057,630) | 7.7 % |
-| Dehydration Tower condenser | condenser | 2,094 m2 | 0.2 | 59.3 | carbon steel shell, stainless tubes | 1 | too few prices | (1,028,010) | 7.5 % |
-| Dehydration Tower reflux drum | drum | 27.6 m3 | 0.2 | 59.3 | carbon steel | 1 | failed | (70,050) | 0.3 % |
-| Dehydration Tower reflux pump | pump | 166 m3/h | 4.2 | 59.3 | carbon steel | 1+1 | tested | 33,820 | 0.2 % |
-| Dehydration Tower reboiler | reboiler | 4,708 m2 | 0.2 | 149 | carbon steel shell, stainless tubes | 1 | too few prices | (2,295,360) | 16.8 % |
-| Purification Tower | tray column | 4.8 m diameter | 0.1 | 188 | carbon steel | 1 | too few prices | (851,431) | 6.2 % |
-| Purification Tower condenser | condenser | 652 m2 | 0.1 | 70.4 | carbon steel shell, stainless tubes | 1 | too few prices | (321,755) | 2.4 % |
-| Purification Tower reflux drum | drum | 9.0 m3 | 0.1 | 70.4 | carbon steel | 1 | failed | (31,816) | 0.2 % |
-| Purification Tower reflux pump | pump | 54.2 m3/h | 4.1 | 70.4 | carbon steel | 1+1 | tested | 25,580 | 0.2 % |
-| Purification Tower reboiler | reboiler | 1,046 m2 | 0.1 | 188 | carbon steel shell, stainless tubes | 1 | too few prices | (522,226) | 3.8 % |
+| Hydration Reactor | tubular reactor | 18.5 m3 | 34.8 | 199 | carbon steel | 1 | none | (121,348) | 1.5 % |
+| E-105 | heat exchanger | 194 m2 | 35.0 | 140 | carbon steel shell, stainless tubes | 1 | failed | (120,219) | 1.5 % |
+| E-100 | heat exchanger | 523 m2 | 34.5 | 200 | carbon steel shell, stainless tubes | 1 | failed | (296,584) | 3.7 % |
+| EVA_1 | evaporator | 182 m2 | 16.0 | 200 | carbon steel shell, stainless tubes | 1 | too few prices | (211,854) | 2.6 % |
+| EVA_2 | evaporator | 132 m2 | 8.0 | 174 | carbon steel shell, stainless tubes | 1 | too few prices | (140,944) | 1.8 % |
+| EVA_3 | evaporator | 127 m2 | 4.0 | 149 | carbon steel shell, stainless tubes | 1 | too few prices | (114,865) | 1.4 % |
+| E-102 | condenser | 32.7 m2 | 14.9 | 200 | carbon steel shell, stainless tubes | 1 | tested | 32,666 | 0.4 % |
+| E-104 | condenser | 64.3 m2 | 8.0 | 174 | carbon steel shell, stainless tubes | 1 | tested | 49,147 | 0.6 % |
+| E-103 | condenser | 70.4 m2 | 4.0 | 149 | carbon steel shell, stainless tubes | 1 | tested | 52,056 | 0.6 % |
+| E-101 | condenser | 559 m2 | 0.1 | 0.8 | carbon steel shell, stainless tubes | 1 | too few prices | (277,195) | 3.5 % |
+| Dehydration Tower | tray column | 8.0 m diameter | 0.2 | 149 | carbon steel | 1 | too few prices | (1,057,630) | 13.2 % |
+| Dehydration Tower condenser | condenser | 2,094 m2 | 0.2 | 59.3 | carbon steel shell, stainless tubes | 1 | too few prices | (1,028,010) | 12.8 % |
+| Dehydration Tower reflux drum | drum | 27.6 m3 | 0.2 | 59.3 | carbon steel | 1 | failed | (70,050) | 0.9 % |
+| Dehydration Tower reflux pump | pump | 166 m3/h | 4.2 | 59.3 | carbon steel | 1+1 | tested | 33,820 | 0.4 % |
+| Dehydration Tower reboiler | reboiler | 4,708 m2 | 0.2 | 149 | carbon steel shell, stainless tubes | 1 | too few prices | (2,295,360) | 28.7 % |
+| Purification Tower | tray column | 4.8 m diameter | 0.1 | 188 | carbon steel | 1 | too few prices | (851,431) | 10.6 % |
+| Purification Tower condenser | condenser | 652 m2 | 0.1 | 70.4 | carbon steel shell, stainless tubes | 1 | too few prices | (321,755) | 4.0 % |
+| Purification Tower reflux drum | drum | 9.0 m3 | 0.1 | 70.4 | carbon steel | 1 | failed | (31,816) | 0.4 % |
+| Purification Tower reflux pump | pump | 54.2 m3/h | 4.1 | 70.4 | carbon steel | 1+1 | tested | 25,580 | 0.3 % |
+| Purification Tower reboiler | reboiler | 1,046 m2 | 0.1 | 188 | carbon steel shell, stainless tubes | 1 | too few prices | (522,226) | 6.5 % |
 | ejectors | steam ejector | – not sized | 0.1 | – | not printed | 2 | none | (0.0) | 0.0 % |
-| P-100 | pump | 184 m3/h | 35.0 | 0.8 | carbon steel | 1+1 | none | (278,439) | 0.4 % |
-| P-101 | pump | 67.5 m3/h | 19.0 | 139 | carbon steel | 1+1 | provisional | 77,220 | 0.1 % |
+| P-100 | pump | 184 m3/h | 35.0 | 0.8 | carbon steel | 1+1 | none | (278,439) | 3.5 % |
+| P-101 | pump | 67.5 m3/h | 19.0 | 139 | carbon steel | 1+1 | provisional | 77,220 | 1.0 % |
 
 ### benzene (HDA)
 

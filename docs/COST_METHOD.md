@@ -515,7 +515,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 20, the compressor formula up to the customer; more textbook formulas | the first accepted 2026-12-25, the second proposed. **Not built** |
 | Section 21, vessels by weight | accepted 2026-12-25: provisional, Ukrainian level only. **Not built** |
 | Section 22, tanks with mixers | accepted 2026-12-25: provisional from 45 m³, US level only. **Not built** |
-| Section 23, sizes for five published plants | a list for the search, proposed. **Not built** |
+| Section 23, sizes for five published plants | a list for the search, accepted 2026-12-25. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
