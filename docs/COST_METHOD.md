@@ -520,6 +520,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 25, tray columns | accepted 2026-12-25: provisional, on figures of engineering companies. **Not built** |
 | Section 26, vacuum condensers, kettles, fired heaters | accepted 2026-12-25: failed or no verdict, no price. **Not built** |
 | Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | accepted 2026-12-25. **Not built** |
+| Section 28, prices searched by buyer | accepted 2026-12-25: nothing in the method changes; the compressor line for orientation only. **Not built** |
 | Section 29, rough estimates and full totals of the five plants | proposed. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
@@ -740,6 +741,8 @@ This shows that the formula agrees with engineering studies. It is no proof on r
 
 **Worked example:** column 11 of the ethyl acetate plant, stainless, D = 2.732 m = 8.96 ft, 51 trays, H_t = 30.6 m = 100.4 ft, H = 34.6 m = 113.5 ft. Shell 2,046,000 $, trays 453,000 $, together **2.50 million $** of 2025. By the target the real price lies between 1.0 and 4.0 million $.
 
+**Warning: the trays are probably too low.** Beside 123 replacement trays bought in Peru in 2006 the tray part was 66 to 88 % too low (section 28; one contract, no verdict). In the example, trays 3.7 times dearer would make the column 3.7 million $.
+
 **Not to be used:** the shell by weight on the line of section 22. It is 59 and 88 % too low on the two large quotes.
 
 ## 26. Vacuum condensers, kettles and fired heaters
@@ -776,6 +779,22 @@ Fired heaters: one real price inside the limits of the textbook formula, which i
 3. **Material:** tubes 8,270 + body 6,900 + bolts 330 = 15,500 $.
 4. **Work:** drilling 1,790 + joints 1,870 + handling 6,330 + body 26,720 = 36,700 $.
 5. **Price: 52,200 $** of 2022. The real price was 64,500 $, with installation: 19 % too low.
+
+## 28. Prices searched by buyer
+
+State oil companies and public buyers of eight countries ([decision 2026-12-25-15](decisions/2026-12-25-15-prices-by-buyer.md)). **Nothing in the method changes.** No price of a whole column, condenser, kettle, heater or reactor with a size was found.
+
+| Found | Beside our route | Verdict |
+|---|---|---|
+| 123 column trays, 0.9 to 2.3 m, Peru 2006, one contract | tray part of the provisional column price 66 to 88 % too low, 0 of 12 inside | none, one source; a warning |
+| propane compressor package, 8 MMscfd, Colombia 2018, 1.9 million USD | not possible: no power printed | – |
+| three bids for one CO₂ compressor, 13.3 MW, 10.7 to 15.6 million USD of about 2020 | line of the methanol paper +7, −6, −27 % | none, one project |
+
+**Worked example, the line of the methanol paper** (textbook line, not tested, for orientation only):
+
+> price = 9.15 million EUR × 1.13 USD/EUR × (13.3 / 11.5)^0.69 = **11.4 million USD** of 2020
+
+The 11.5 MW, the exponent and 9.15 million EUR stand in Table S17 of the paper's supplement (compared by the coordinator, 2026-12-25).
 
 ## 29. Rough estimates: a full total for each plant
 

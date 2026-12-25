@@ -193,6 +193,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   means "missing". C1 and C2 are done (above). Order for 0.8: C1-C4, heat
   integration (0031) with C5, C6, then the P&ID trial (proposal 0034, accepted for the trial). It replaces the version
   accepted on 2026-12-04 (2026-12-03-04).
+- **Prices searched by buyer** (docs/decisions/2026-12-25-15-prices-by-buyer.md): no whole column, condenser, kettle, heater or reactor with price and size. 123 column trays (Peru 2006, one contract): the tray part of the
+  provisional column price is 66 to 88 % too low, no verdict. The methanol paper's compressor line is within −27 to +7 % of three bids for one machine. **Accepted by the maintainer, 2026-12-25:** 13 prices as kind A, trays marked "trays only"; column price kept, with a warning; compressor line for orientation only; no files by hand; search in open documents ended. **Open:** the person's check of the values.
 - **Czech contract prices** (docs/decisions/2026-12-25-05-czech-contract-prices.md): 88 prices of 47 buyers from the public register of contracts, in
   `tender-prices.json`; nothing in the engine. Reuse is allowed. A whole buyer left out, brazed plate exchangers (19 of 21) and screw compressors of 5.5 to
   11 kW (14 of 16) are within ±60 %; dry pumps are not; the rest is too few. No stable ratio to Ukrainian or US prices; three shell-and-tube prices only.

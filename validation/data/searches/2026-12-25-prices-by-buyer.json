@@ -1,0 +1,29 @@
+{
+ "_about": "Search for real prices by buyer (decision 2026-12-25-15).",
+ "date": "2026-12-25",
+ "data_sets": {
+  "Peru, OECE, https://data.open-contracting.org/en/publication/135": "yearly files 2004 to 2026, buyer Petroperú: 42,221 records; tender files on the open storage read, files of prod1.seace.gob.pe refused (403)",
+  "Ecuador, SERCOP, https://data.open-contracting.org/en/publication/110": "yearly files 2015 to 2026, 7,233 records of the state oil companies; compraspublicas.gob.ec closes the connection",
+  "Uruguay, ARCE, https://data.open-contracting.org/en/publication/43 and /42": "2002 to 2026, ANCAP and UTE",
+  "Paraguay, DNCP, https://data.open-contracting.org/en/publication/63": "2011 to 2026, Petropar and the state cement company, 5,230 records; tender files open",
+  "Colombia, SECOP I, https://www.datos.gov.co/resource/f789-7hwg.json": "10,761 contracts of Ecopetrol; contratos.gov.co refused (403)",
+  "Kyrgyzstan and Bolivia, publications 29 and 20": "219 and 90 records",
+  "USAspending": "distillation column, surface condenser, packed column, process heater, stripping column, air stripper tower, fired heater, hydrogen compressor, CO2 compressor, carbon dioxide compressor, stripping tower, stainless steel pressure vessel",
+  "Mexico, Auditoría Superior de la Federación": "12 audit reports on Pemex; CompraNet open data did not answer",
+  "Petrobras transparency portal": "no open data on contracts with sizes"
+ },
+ "web_searches": "about 15: Texas, Louisiana and California utilities, Indian state companies, ENAP, Petroperú, Pemex, ANCAP, Petrobras, Petroecuador, US utility condensers, the Conchán column and furnaces",
+ "seen_and_not_taken": [
+  "Petroperú ADP-9-2004-RTL, titanium exchanger G-E1: no bid was received",
+  "Petroperú AMC-605-2004-RTL, six trays for F-V10, 38,248.52 USD with tax: diameter not printed",
+  "Petroperú DIR-73-2007-OTL, eight trays for T-101: the buyer supplied the plate",
+  "Petroperú DIR-45-2011-OLE, four trays for 11D-1, 25,900.06 soles: diameter only in drawings",
+  "Petroperú CMA-5-2010-OPC and CMA-6-2008-OPC: budget only",
+  "Petroperú CME-PROC-208-2016-OTL (vessel O-V5) and SEL-PROC-65-2023-OPS (vessel 311-D-3): files refused",
+  "Petropar 361477, two LPG compressors, 950,000,000 PYG: price holds piping, electrical and civil work, motor size a range"
+ ],
+ "contracts_with_a_state": {
+  "searched": "nine web searches; opened: ASF audits 2019_0377 (CENAGAS) and 2013_0357 (Pemex), NREL/SR-510-39945, a grant application of North Dakota, a heater maker's case studies (revamps only)",
+  "resourcecontracts.org": "seven search requests, refused (403); its robots.txt forbids /search, read in the same step; not repeated"
+ }
+}
