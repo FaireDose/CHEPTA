@@ -37,6 +37,10 @@ C2813 (pumps, compressors, blowers), C28 (all other machines). Then the mean rat
 | Shell-and-tube exchangers; plate exchangers | area | 0.7 |
 | Agitated reactors | volume | 0.7 |
 | Mixers | motor power | 0.5 |
+| Reverse osmosis elements, 8 inch (line added later the same day, still before any comparison) | membrane area | 0.7 |
+
+Which record is in which group stands in the record itself (field `group`), written when the record was made. A record whose text leaves open what it is alike to (material or build not printed)
+has no group: it is shown and not compared. "Flow" takes every pump with a printed flow, also those that stand in a power group. A price that names no erection counts as without erection.
 
 **The test inside Western Europe.** The method `predict` of `price_test.py`, unchanged: the three like prices nearest in size, moved to the size asked for,
 with a whole buyer left out. A size more than a factor of 2 outside the others is refused and counted apart.
