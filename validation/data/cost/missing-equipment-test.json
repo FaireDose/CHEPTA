@@ -1,0 +1,1244 @@
+{
+ "_about": "How far the routes for the missing kinds are from the real prices; made by validation/python/missing_equipment.py. error = predicted / real - 1; inside: -37.5 to +150 %. 2025 USD, purchased. Rules: docs/decisions/2026-12-25-03-missing-equipment.md, part 1.",
+ "formula": {
+  "groups": {
+   "refrigeration units, air-cooled": {
+    "prices": 6,
+    "sources": 6,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_abs_error": 3.49101,
+    "ratio": 4.02535,
+    "scatter": 0.413794,
+    "lowest": 1.03684,
+    "highest": 4.90381,
+    "known_before": 0,
+    "left_out": 0,
+    "verdict": "does not pass"
+   },
+   "belt conveyors": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 3,
+    "within_30": 2,
+    "median_abs_error": 0.281487,
+    "ratio": 0.941252,
+    "scatter": 0.390556,
+    "lowest": -0.281487,
+    "highest": 0.472962,
+    "known_before": 0,
+    "left_out": 3,
+    "verdict": "too few to judge"
+   },
+   "dryers": {
+    "prices": 2,
+    "sources": 2,
+    "inside_60": 2,
+    "within_30": 1,
+    "median_abs_error": 0.261266,
+    "ratio": 1.25686,
+    "scatter": 0.118407,
+    "lowest": 0.15591,
+    "highest": 0.366621,
+    "known_before": 0,
+    "left_out": 0,
+    "verdict": "too few to judge"
+   },
+   "centrifuges": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_abs_error": 0.000520366,
+    "ratio": 0.99948,
+    "scatter": null,
+    "lowest": -0.000520366,
+    "highest": -0.000520366,
+    "known_before": 0,
+    "left_out": 0,
+    "verdict": "too few to judge"
+   },
+   "thickeners": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_abs_error": 0.230095,
+    "ratio": 0.769905,
+    "scatter": null,
+    "lowest": -0.230095,
+    "highest": -0.230095,
+    "known_before": 1,
+    "left_out": 0,
+    "verdict": "too few to judge"
+   },
+   "bag filters, large": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_abs_error": 0.666034,
+    "ratio": 0.333966,
+    "scatter": null,
+    "lowest": -0.666034,
+    "highest": -0.666034,
+    "known_before": 1,
+    "left_out": 0,
+    "verdict": "too few to judge"
+   },
+   "dust collectors, complete": {
+    "prices": 4,
+    "sources": 4,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_abs_error": 0.739417,
+    "ratio": 0.280004,
+    "scatter": 0.483985,
+    "lowest": -0.821562,
+    "highest": -0.471992,
+    "known_before": 0,
+    "left_out": 3,
+    "verdict": "too few to judge"
+   },
+   "compressors": {
+    "prices": 4,
+    "sources": 3,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_abs_error": 0.827883,
+    "ratio": 0.239869,
+    "scatter": 0.817431,
+    "lowest": -0.856462,
+    "highest": -0.200524,
+    "known_before": 2,
+    "left_out": 6,
+    "verdict": "too few to judge"
+   },
+   "pressure vessels, stainless": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_abs_error": 0.358625,
+    "ratio": 0.641375,
+    "scatter": null,
+    "lowest": -0.358625,
+    "highest": -0.358625,
+    "known_before": 0,
+    "left_out": 0,
+    "verdict": "too few to judge"
+   }
+  },
+  "rows": [
+   {
+    "id": "us11-ch-100",
+    "group": "refrigeration units, air-cooled",
+    "source": "Veterans Affairs, office VA69D",
+    "real": 202155.0,
+    "predicted": 411756.0,
+    "error": 1.03684,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us24-ch-50",
+    "group": "refrigeration units, air-cooled",
+    "source": "Air Force, office FA4417",
+    "real": 87199.6,
+    "predicted": 266621.0,
+    "error": 2.05759,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us15-ch-140",
+    "group": "refrigeration units, air-cooled",
+    "source": "Air Force, office FA4661",
+    "real": 103885.0,
+    "predicted": 508466.0,
+    "error": 3.89453,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us19-ch-60",
+    "group": "refrigeration units, air-cooled",
+    "source": "FAA",
+    "real": 73128.1,
+    "predicted": 298910.0,
+    "error": 3.08749,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us25-ch-60",
+    "group": "refrigeration units, air-cooled",
+    "source": "Air Force, office FA4690",
+    "real": 51684.0,
+    "predicted": 298910.0,
+    "error": 4.78342,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us16-ch-100",
+    "group": "refrigeration units, air-cooled",
+    "source": "Bureau of Prisons",
+    "real": 69744.1,
+    "predicted": 411756.0,
+    "error": 4.90381,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-c-101",
+    "group": "belt conveyors",
+    "source": "Harris Group",
+    "real": 950899.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "aden02-c-103",
+    "group": "belt conveyors",
+    "source": "Harris Group",
+    "real": 118862.0,
+    "predicted": 93656.0,
+    "error": -0.212064,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-c-104",
+    "group": "belt conveyors",
+    "source": "Harris Group",
+    "real": 142635.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "aden02-c-202",
+    "group": "belt conveyors",
+    "source": "Harris Group",
+    "real": 190180.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "humbird11-c-501-area",
+    "group": "belt conveyors",
+    "source": "Harris Group",
+    "real": 125960.0,
+    "predicted": 90503.7,
+    "error": -0.281487,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us16-cv-36x80",
+    "group": "belt conveyors",
+    "source": "DLA",
+    "real": 74251.2,
+    "predicted": 109369.0,
+    "error": 0.472962,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "davis18-dr-salt",
+    "group": "dryers",
+    "source": "Nexant 2011",
+    "real": 958199.0,
+    "predicted": 1107590.0,
+    "error": 0.15591,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "mbi15-dryer",
+    "group": "dryers",
+    "source": "Baker-Rullman",
+    "real": 574463.0,
+    "predicted": 785074.0,
+    "error": 0.366621,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "davis18-cf-salt",
+    "group": "centrifuges",
+    "source": "Nexant 2011",
+    "real": 565727.0,
+    "predicted": 565432.0,
+    "error": -0.000520366,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-thickener",
+    "group": "thickeners",
+    "source": "Harris Group",
+    "real": 641857.0,
+    "predicted": 494169.0,
+    "error": -0.230095,
+    "outside_limits": [],
+    "known_before": true,
+    "counted": true
+   },
+   {
+    "id": "aden02-m-804",
+    "group": "bag filters, large",
+    "source": "Hamon Research-Cottrell",
+    "real": 6173770.0,
+    "predicted": 2061830.0,
+    "error": -0.666034,
+    "outside_limits": [],
+    "known_before": true,
+    "counted": true
+   },
+   {
+    "id": "us18-dc-20000",
+    "group": "dust collectors, complete",
+    "source": "DLA",
+    "real": 177573.0,
+    "predicted": 55432.6,
+    "error": -0.687831,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us26-dc-7500",
+    "group": "dust collectors, complete",
+    "source": "US Navy",
+    "real": 136165.0,
+    "predicted": 24297.0,
+    "error": -0.821562,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us25-dc-10000",
+    "group": "dust collectors, complete",
+    "source": "Air Force, office FA8126",
+    "real": 146050.0,
+    "predicted": 30524.1,
+    "error": -0.791002,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us10-dc-6000",
+    "group": "dust collectors, complete",
+    "source": "US Coast Guard",
+    "real": 38940.1,
+    "predicted": 20560.7,
+    "error": -0.471992,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us11-dc-20000",
+    "group": "dust collectors, complete",
+    "source": "DLA",
+    "real": 456421.0,
+    "predicted": 55432.6,
+    "error": -0.878549,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "us17-dc-12000",
+    "group": "dust collectors, complete",
+    "source": "DLA",
+    "real": 272716.0,
+    "predicted": 35505.8,
+    "error": -0.869807,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "us16-dc-12000",
+    "group": "dust collectors, complete",
+    "source": "DLA",
+    "real": 133137.0,
+    "predicted": 35505.8,
+    "error": -0.733313,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "dutta15-k-201",
+    "group": "compressors",
+    "source": "Harris Group 2014",
+    "real": 7558440.0,
+    "predicted": 1090410.0,
+    "error": -0.855737,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "dutta15-k-202",
+    "group": "compressors",
+    "source": "Harris Group 2014",
+    "real": 4181270.0,
+    "predicted": 2069910.0,
+    "error": -0.504955,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": true,
+    "counted": false
+   },
+   {
+    "id": "dutta15-k-412",
+    "group": "compressors",
+    "source": "Harris Group 2014",
+    "real": 3039460.0,
+    "predicted": 436278.0,
+    "error": -0.856462,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "dutta15-k-442",
+    "group": "compressors",
+    "source": "Harris Group 2014",
+    "real": 1929820.0,
+    "predicted": 76858.5,
+    "error": -0.960173,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "davis15-recycle",
+    "group": "compressors",
+    "source": "Harris Group 2014",
+    "real": 4663720.0,
+    "predicted": 1560630.0,
+    "error": -0.665368,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "humbird11-m-505",
+    "group": "compressors",
+    "source": "NREL/Harris",
+    "real": 135317.0,
+    "predicted": 78889.3,
+    "error": -0.417003,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": true,
+    "counted": false
+   },
+   {
+    "id": "humbird11-m-507",
+    "group": "compressors",
+    "source": "NREL/Harris",
+    "real": 364384.0,
+    "predicted": 313937.0,
+    "error": -0.138443,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": true,
+    "counted": false
+   },
+   {
+    "id": "humbird11-m-904",
+    "group": "compressors",
+    "source": "NREL/Harris",
+    "real": 50021.7,
+    "predicted": 78889.3,
+    "error": 0.577101,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": true,
+    "counted": false
+   },
+   {
+    "id": "wooley99-m-401",
+    "group": "compressors",
+    "source": "Wooley 1999",
+    "real": 1451600.0,
+    "predicted": 1160520.0,
+    "error": -0.200524,
+    "outside_limits": [],
+    "known_before": true,
+    "counted": true
+   },
+   {
+    "id": "redtrail-c-201",
+    "group": "compressors",
+    "source": "Red Trail 2017",
+    "real": 4147530.0,
+    "predicted": 829388.0,
+    "error": -0.800029,
+    "outside_limits": [],
+    "known_before": true,
+    "counted": true
+   },
+   {
+    "id": "mbi15-reactor",
+    "group": "pressure vessels, stainless",
+    "source": "Kennedy Tank",
+    "real": 542300.0,
+    "predicted": 347818.0,
+    "error": -0.358625,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   }
+  ]
+ },
+ "real_prices": {
+  "groups": {
+   "solid-fuel boiler": {
+    "prices": 4,
+    "sources": 4,
+    "inside_60": 4,
+    "within_30": 4,
+    "median_abs_error": 0.100025,
+    "ratio": 1.0,
+    "scatter": 0.164956,
+    "lowest": -0.215849,
+    "highest": 0.131573,
+    "known_before": 0,
+    "left_out": 0,
+    "verdict": "too few to judge"
+   },
+   "steam turbine-generator": {
+    "prices": 3,
+    "sources": 3,
+    "inside_60": 3,
+    "within_30": 3,
+    "median_abs_error": 0.0652573,
+    "ratio": 1.06454,
+    "scatter": 0.0870812,
+    "lowest": -0.0245599,
+    "highest": 0.161012,
+    "known_before": 0,
+    "left_out": 3,
+    "verdict": "too few to judge"
+   },
+   "belt filter press": {
+    "prices": 6,
+    "sources": 2,
+    "inside_60": 6,
+    "within_30": 6,
+    "median_abs_error": 0.0732562,
+    "ratio": 1.05134,
+    "scatter": 0.0801988,
+    "lowest": -0.0902088,
+    "highest": 0.160927,
+    "known_before": 1,
+    "left_out": 0,
+    "verdict": "passes"
+   },
+   "belt conveyor": {
+    "prices": 5,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_abs_error": 0.571093,
+    "ratio": 0.623138,
+    "scatter": 0.693719,
+    "lowest": -0.609574,
+    "highest": 1.11551,
+    "known_before": 0,
+    "left_out": 1,
+    "verdict": "does not pass"
+   },
+   "cooling tower": {
+    "prices": 2,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_abs_error": 0.421567,
+    "ratio": 0.571147,
+    "scatter": 0.225649,
+    "lowest": -0.513086,
+    "highest": -0.330049,
+    "known_before": 0,
+    "left_out": 1,
+    "verdict": "too few to judge"
+   },
+   "refrigeration unit": {
+    "prices": 6,
+    "sources": 6,
+    "inside_60": 5,
+    "within_30": 2,
+    "median_abs_error": 0.451766,
+    "ratio": 1.11712,
+    "scatter": 0.566168,
+    "lowest": -0.585516,
+    "highest": 0.971838,
+    "known_before": 0,
+    "left_out": 0,
+    "verdict": "passes"
+   },
+   "pressure filter": {
+    "prices": 0,
+    "known_before": 0,
+    "left_out": 3,
+    "verdict": "too few to judge"
+   }
+  },
+  "rows": [
+   {
+    "id": "aden02-boiler-752",
+    "group": "solid-fuel boiler",
+    "source": "Foster Wheeler 1998",
+    "size": 341101.0,
+    "real": 60610700.0,
+    "predicted": 68585500.0,
+    "error": 0.131573,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-boiler-694",
+    "group": "solid-fuel boiler",
+    "source": "Foster Wheeler 1994",
+    "size": 314793.0,
+    "real": 60888000.0,
+    "predicted": 64222100.0,
+    "error": 0.0547571,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-boiler-434",
+    "group": "solid-fuel boiler",
+    "source": "ABB 1990",
+    "size": 196859.0,
+    "real": 57381900.0,
+    "predicted": 44996100.0,
+    "error": -0.215849,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "humbird11-m-803",
+    "group": "solid-fuel boiler",
+    "source": "Harris Group 2010",
+    "size": 238140.0,
+    "real": 51004300.0,
+    "predicted": 54496900.0,
+    "error": 0.0684768,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "epachp-turbine-500",
+    "group": "steam turbine-generator",
+    "source": "Elliott",
+    "size": 500,
+    "real": 537132.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "epachp-turbine-3000",
+    "group": "steam turbine-generator",
+    "source": "Elliott",
+    "size": 3000,
+    "real": 1934640.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "epachp-turbine-15000",
+    "group": "steam turbine-generator",
+    "source": "Elliott",
+    "size": 15000,
+    "real": 9456100.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "dutta11-m-602",
+    "group": "steam turbine-generator",
+    "source": "Shin Nippon",
+    "size": 30140,
+    "real": 13756000.0,
+    "predicted": 14653700.0,
+    "error": 0.0652573,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "davis15-m-811",
+    "group": "steam turbine-generator",
+    "source": "Harris Group",
+    "size": 42200,
+    "real": 16971700.0,
+    "predicted": 19704300.0,
+    "error": 0.161012,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-m-811",
+    "group": "steam turbine-generator",
+    "source": "ABB",
+    "size": 56500,
+    "real": 24341700.0,
+    "predicted": 23743800.0,
+    "error": -0.0245599,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-s-102",
+    "group": "belt filter press",
+    "source": "Harris Group",
+    "size": 1.5,
+    "real": 237725.0,
+    "predicted": 216280.0,
+    "error": -0.0902088,
+    "outside_limits": [],
+    "known_before": true,
+    "counted": true
+   },
+   {
+    "id": "epa-belt-press-1",
+    "group": "belt filter press",
+    "source": "EPA",
+    "size": 1.0,
+    "real": 157517.0,
+    "predicted": 171870.0,
+    "error": 0.0911267,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "epa-belt-press-1p5",
+    "group": "belt filter press",
+    "source": "EPA",
+    "size": 1.5,
+    "real": 204771.0,
+    "predicted": 237725.0,
+    "error": 0.160927,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "epa-belt-press-2",
+    "group": "belt filter press",
+    "source": "EPA",
+    "size": 2.0,
+    "real": 283530.0,
+    "predicted": 299244.0,
+    "error": 0.0554233,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "epa-belt-press-2p5",
+    "group": "belt filter press",
+    "source": "EPA",
+    "size": 2.5,
+    "real": 338661.0,
+    "predicted": 357728.0,
+    "error": 0.0563035,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "epa-belt-press-3",
+    "group": "belt filter press",
+    "source": "EPA",
+    "size": 3.0,
+    "real": 393791.0,
+    "predicted": 413903.0,
+    "error": 0.0510713,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-c-101",
+    "group": "belt conveyor",
+    "source": "Harris Group",
+    "size": 297.29,
+    "real": 950899.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "aden02-c-103",
+    "group": "belt conveyor",
+    "source": "Harris Group",
+    "size": 13.9355,
+    "real": 118862.0,
+    "predicted": 50980.9,
+    "error": -0.571093,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-c-104",
+    "group": "belt conveyor",
+    "source": "Harris Group",
+    "size": 22.2967,
+    "real": 142635.0,
+    "predicted": 74251.2,
+    "error": -0.479432,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-c-202",
+    "group": "belt conveyor",
+    "source": "Harris Group",
+    "size": 22.2967,
+    "real": 190180.0,
+    "predicted": 74251.2,
+    "error": -0.609574,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "humbird11-c-501-area",
+    "group": "belt conveyor",
+    "source": "Harris Group",
+    "size": 18.5806,
+    "real": 125960.0,
+    "predicted": 64173.9,
+    "error": -0.490521,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us16-cv-36x80",
+    "group": "belt conveyor",
+    "source": "DLA",
+    "size": 22.2967,
+    "real": 74251.2,
+    "predicted": 157079.0,
+    "error": 1.11551,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-m-902",
+    "group": "cooling tower",
+    "source": "Marley",
+    "size": 16125.9,
+    "real": 4038280.0,
+    "predicted": 1966300.0,
+    "error": -0.513086,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "dutta11-m-701",
+    "group": "cooling tower",
+    "source": "Cooling Tower Depot",
+    "size": 3406.87,
+    "real": 466010.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "humbird11-m-902",
+    "group": "cooling tower",
+    "source": "Harris Group 2010",
+    "size": 10039.0,
+    "real": 2456420.0,
+    "predicted": 1645680.0,
+    "error": -0.330049,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us11-ch-100",
+    "group": "refrigeration unit",
+    "source": "Veterans Affairs, office VA69D",
+    "size": 351.685,
+    "real": 202155.0,
+    "predicted": 83789.9,
+    "error": -0.585516,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us24-ch-50",
+    "group": "refrigeration unit",
+    "source": "Air Force, office FA4417",
+    "size": 175.843,
+    "real": 87199.6,
+    "predicted": 73988.3,
+    "error": -0.151506,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us15-ch-140",
+    "group": "refrigeration unit",
+    "source": "Air Force, office FA4661",
+    "size": 492.359,
+    "real": 103885.0,
+    "predicted": 136922.0,
+    "error": 0.318016,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us19-ch-60",
+    "group": "refrigeration unit",
+    "source": "FAA",
+    "size": 211.011,
+    "real": 73128.1,
+    "predicted": 90778.8,
+    "error": 0.241368,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us25-ch-60",
+    "group": "refrigeration unit",
+    "source": "Air Force, office FA4690",
+    "size": 211.011,
+    "real": 51684.0,
+    "predicted": 101912.0,
+    "error": 0.971838,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "us16-ch-100",
+    "group": "refrigeration unit",
+    "source": "Bureau of Prisons",
+    "size": 351.685,
+    "real": 69744.1,
+    "predicted": 119468.0,
+    "error": 0.712944,
+    "outside_limits": [],
+    "known_before": false,
+    "counted": true
+   },
+   {
+    "id": "aden02-s-205",
+    "group": "pressure filter",
+    "source": "Pneumapress",
+    "size": 33.4451,
+    "real": 3744160.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "aden02-s-505",
+    "group": "pressure filter",
+    "source": "Pneumapress",
+    "size": 28.1961,
+    "real": 3372720.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   },
+   {
+    "id": "humbird11-s-505",
+    "group": "pressure filter",
+    "source": "Harris Group 2010",
+    "size": 384.0,
+    "real": 2942980.0,
+    "predicted": null,
+    "error": null,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "counted": false
+   }
+  ]
+ },
+ "after_the_run": {
+  "chillers whose number of units is not printed, from the six counted ones": {
+   "prices": 61,
+   "inside_60": 39,
+   "within_30": 30,
+   "median_abs_error": 0.303112,
+   "median_error": -0.196502
+  },
+  "10,000 hp centrifugal compressor by the formula for CO2 to 245-345 bar (decision 2026-12-24-02)": 0.0152657,
+  "plants": {
+   "davis-2013": {
+    "before, all formulas of decision 2026-12-25-01": {
+     "lines": 23,
+     "of": 119,
+     "share_of_equipment_cost": 0.0690671,
+     "these_lines": -0.0767773,
+     "equipment_total": -0.00530279,
+     "plant_total_by_type": 0.189582,
+     "used": [
+      "P-209",
+      "T-204",
+      "T-209",
+      "F-300",
+      "P-300",
+      "P-301",
+      "P-302",
+      "P-306",
+      "T-301",
+      "T-306",
+      "T-310",
+      "P-400",
+      "T-410",
+      "P-701",
+      "P-704",
+      "T-701",
+      "T-703",
+      "T-706",
+      "T-760",
+      "P-912",
+      "P-914",
+      "T-904",
+      "T-914"
+     ]
+    },
+    "routes that passed or are accepted as provisional": {
+     "lines": 19,
+     "of": 119,
+     "share_of_equipment_cost": 0.0628032,
+     "these_lines": -0.055639,
+     "equipment_total": -0.00349431,
+     "plant_total_by_type": 0.190135,
+     "used": [
+      "P-209",
+      "T-204",
+      "T-209",
+      "F-300",
+      "P-300",
+      "P-301",
+      "P-302",
+      "P-306",
+      "T-301",
+      "T-306",
+      "T-310",
+      "P-400",
+      "T-410",
+      "P-701",
+      "P-704",
+      "T-703",
+      "T-760",
+      "P-912",
+      "P-914"
+     ]
+    },
+    "accepted routes with boilers and turbines": {
+     "lines": 21,
+     "of": 119,
+     "share_of_equipment_cost": 0.276966,
+     "these_lines": 0.0603021,
+     "equipment_total": 0.0167016,
+     "plant_total_by_type": 0.21409,
+     "used": [
+      "P-209",
+      "T-204",
+      "T-209",
+      "F-300",
+      "P-300",
+      "P-301",
+      "P-302",
+      "P-306",
+      "T-301",
+      "T-306",
+      "T-310",
+      "P-400",
+      "T-410",
+      "P-701",
+      "P-704",
+      "T-703",
+      "T-760",
+      "M-803",
+      "M-811",
+      "P-912",
+      "P-914"
+     ]
+    },
+    "boilers and turbines alone": {
+     "lines": 2,
+     "of": 119,
+     "share_of_equipment_cost": 0.214163,
+     "these_lines": 0.0943019,
+     "equipment_total": 0.0201959,
+     "plant_total_by_type": 0.218877,
+     "used": [
+      "M-803",
+      "M-811"
+     ]
+    }
+   },
+   "wooley-1999": {
+    "before, all formulas of decision 2026-12-25-01": {
+     "lines": 11,
+     "of": 181,
+     "share_of_equipment_cost": 0.135186,
+     "these_lines": 0.115356,
+     "equipment_total": 0.0155945,
+     "plant_total_by_type": 0.416838,
+     "used": [
+      "F-300",
+      "F-305",
+      "T-301",
+      "M-401",
+      "D-501",
+      "D-502",
+      "H-501",
+      "H-504",
+      "H-505",
+      "H-517",
+      "T-630"
+     ]
+    },
+    "routes that passed or are accepted as provisional": {
+     "lines": 5,
+     "of": 181,
+     "share_of_equipment_cost": 0.0917973,
+     "these_lines": 0.147764,
+     "equipment_total": 0.0135643,
+     "plant_total_by_type": 0.410045,
+     "used": [
+      "F-300",
+      "F-305",
+      "T-301",
+      "H-504",
+      "H-505"
+     ]
+    },
+    "accepted routes with boilers and turbines": {
+     "lines": 7,
+     "of": 181,
+     "share_of_equipment_cost": 0.375757,
+     "these_lines": 0.0979285,
+     "equipment_total": 0.0367973,
+     "plant_total_by_type": 0.442416,
+     "used": [
+      "F-300",
+      "F-305",
+      "T-301",
+      "H-504",
+      "H-505",
+      "M-803",
+      "M-811"
+     ]
+    },
+    "boilers and turbines alone": {
+     "lines": 2,
+     "of": 181,
+     "share_of_equipment_cost": 0.28396,
+     "these_lines": 0.0818178,
+     "equipment_total": 0.023233,
+     "plant_total_by_type": 0.426689,
+     "used": [
+      "M-803",
+      "M-811"
+     ]
+    }
+   }
+  }
+ }
+}

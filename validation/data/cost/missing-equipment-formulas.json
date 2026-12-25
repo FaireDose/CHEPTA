@@ -12,6 +12,10 @@
     124.3
    ]
   },
+  "annual_mean": {
+   "1990": 123.658,
+   "1994": 134.783
+  },
   "note": "indexes.json starts in 1996"
  },
  "formulas": [

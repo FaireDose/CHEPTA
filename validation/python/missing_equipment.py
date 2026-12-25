@@ -16,14 +16,17 @@ import published_formulas as pf
 
 DATA = pt.load("missing-equipment-prices.json")
 NEW = {r["id"]: r for r in DATA["prices"]}
-F = {f["id"]: f for f in pt.load("missing-equipment-formulas.json")["formulas"]}
+BOOK = pt.load("missing-equipment-formulas.json")
+F = {f["id"]: f for f in BOOK["formulas"]}
+OLD_INDEX = BOOK["index_extension"]["annual_mean"]  # WPU114 before 1996
 KNOWN = {"aden02-s-102", "aden02-thickener", "aden02-m-804", "dutta15-k-202"}  # an error was estimated by hand before the rule was written
 W114 = pt.INDEX["series"]["WPU114"]["annual_mean"]["2025"]
 
 
 def money(r):
     """One unit in 2025 USD; a price of 2026 is not moved (no index value)."""
-    x = r["price_each"] * (pt.index_ratio(r["index"], min(r["year"], 2025)))
+    old = OLD_INDEX.get(str(r["year"]))
+    x = r["price_each"] * (W114 / old if old else pt.index_ratio(r["index"], min(r["year"], 2025)))
     return x / (pt.EPA["average"] if r["basis"] == "installed" else 1)
 
 
@@ -132,12 +135,53 @@ def judge(rows):
     return c
 
 
+# ---------------------------------------------------------------- added after the first run, in no verdict
+
+def tally(errors):
+    return {"prices": len(errors), "inside_60": sum(map(pf.inside, errors)), "within_30": sum(abs(e) <= 0.3 for e in errors), "median_abs_error": pt.st.median(map(abs, errors)), "median_error": pt.st.median(errors)}
+
+
+def after_the_run(direct):
+    six = points("refrigeration unit")
+    singular = []
+    for r in DATA["chillers_number_not_printed"]:
+        q = pt.predict(six, r["tons"] * 3.516853, DIRECT["refrigeration unit"][1])
+        if q:
+            singular.append(q["price"] / (r["price"] * pt.index_ratio("WPU114", min(r["year"], 2025))) - 1)
+    geared, big = pt.FORMULAS["ig-compressor"], NEW["dutta15-k-202"]
+    kw = big["size_SI"]["value"] / 1000
+    return {"chillers whose number of units is not printed, from the six counted ones": tally(singular),
+            "10,000 hp centrifugal compressor by the formula for CO2 to 245-345 bar (decision 2026-12-24-02)": geared["a"] * kw ** geared["b"] * pt.index_ratio("WPU114", 2017) / money(big) - 1,
+            "plants": {n: plants(n, direct) for n in pt.PLANTS}}
+
+
+# plant line: the price of this file or of prices.json that is the source of the line's cost
+SAME_QUOTE = {"davis-2013": {"M-803": ("solid-fuel boiler", "humbird11-m-803"), "M-811": ("steam turbine-generator", "davis15-m-811")},
+              "wooley-1999": {"M-803": ("solid-fuel boiler", "aden02-boiler-752"), "M-811": ("steam turbine-generator", "aden02-m-811")}}
+
+
+def plants(name, direct):
+    """As plant() of published_formulas.py: a line that has a route is multiplied by predicted / real; the others stay the source's own."""
+    us = pf.us_rows()
+    old = pf.plant(name, us)["chosen formulas and stainless tanks"]
+    accepted = [r for r in us if r["group"].startswith(("pumps, ", "feed pumps", "tanks, stainless", "exchangers, ordinary"))]
+    new = []
+    for line, (family, price) in SAME_QUOTE[name].items():
+        e = next(r["error"] for r in direct[family] if r["id"] == price)
+        prefix = {"davis-2013": "davis13-", "wooley-1999": "wooley99-"}[name]
+        new.append({"id": prefix + line.lower(), "group": family, "error": e, "outside_limits": []})
+    pick = lambda rows: pf.plant(name, rows)["chosen formulas and stainless tanks"]
+    return {"before, all formulas of decision 2026-12-25-01": old, "routes that passed or are accepted as provisional": pick(accepted),
+            "accepted routes with boilers and turbines": pick(accepted + new), "boilers and turbines alone": pick(new)}
+
+
 def main():
     rows = formula_rows()
     formula = {g: judge([r for r in rows if r["group"] == g]) for g in dict.fromkeys(r["group"] for r in rows)}
     direct = {f: direct_rows(f) for f in DIRECT}
     out = {"_about": "How far the routes for the missing kinds are from the real prices; made by validation/python/missing_equipment.py. error = predicted / real - 1; inside: -37.5 to +150 %. 2025 USD, purchased. Rules: docs/decisions/2026-12-25-03-missing-equipment.md, part 1.",
            "formula": {"groups": formula, "rows": rows}, "real_prices": {"groups": {f: judge(r) for f, r in direct.items()}, "rows": [x for r in direct.values() for x in r]}}
+    out["after_the_run"] = after_the_run(direct)
     out = pf.rounded(out)
     for route in ("formula", "real_prices"):
         print("==", route)
@@ -149,6 +193,7 @@ def main():
         if "--rows" in sys.argv:
             for r in out[route]["rows"]:
                 print(f"  {r['group'][:26]:26} {r['id']:24} {r['source'][:22]:22} {r['real']:>12,.0f} {r['predicted'] or 0:>12,.0f} {'' if r['error'] is None else format(r['error'], '+.0%')} {'' if r['counted'] else 'not counted'}")
+    print(json.dumps(out["after_the_run"], indent=1))
     if "--write" in sys.argv:
         (pt.COST / "missing-equipment-test.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 
