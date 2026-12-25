@@ -126,7 +126,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
 - **More textbook formulas in open papers, and the compressor formula up to the customer** (docs/decisions/2026-12-25-07-textbook-formulas.md): the DOE formula with the distributor's share hits 6 of 6 US contracts (median 12 %) and is accepted for use as
-  recorded there. Eleven more Turton rows (19 now, none of Perry): none is good enough to set a price; plant coverage stays at 28 and 38 %. To decide: six points in its Part 7. Still open: the person's check of ten values, the DOE markups among them.
+  recorded there. Eleven more Turton rows (19 now, none of Perry): none is good enough to set a price; plant coverage stays at 28 and 38 %. **Accepted by the maintainer, 2026-12-25**
+  (merge of #331): all six points of its Part 7 as recommended. Still open: the person's check of ten values, the DOE markups among them.
 - **Prices for compressors, crushers and conveyors** (docs/decisions/2026-12-25-04-compressors-crushers.md): real contracts and orders, US Government formulas, the Army's list prices; rule fixed before the run, nothing
   fitted. Air screw compressors pass by real prices (6 of 6, median 20 %) and narrowly by the DOE formula (5 of 6); conveyors 18 of 20; plate filter presses 8 of 8 (list prices); large process gas piston compressors 3 of 3, too
   few. Small piston compressors, gas boilers and motors do not pass; crushers have list prices only. Nothing in the engine. **Accepted by the maintainer, 2026-12-25** (merge of #329): all seven points as recommended; point 2
