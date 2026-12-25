@@ -706,6 +706,13 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - Power per volume: each value with its duty, its volume and its source. A "typical" value is our own choice and says so.
 - After a change of a price or index: `python validation/python/tanks_with_mixers.py --write`, then `tanks_with_mixers_check.py`.
 
+**Equipment lists of published plants** (`five-plants-*.json`; decision [2026-12-25-11](decisions/2026-12-25-11-five-plants-equipment.md)):
+
+- Each value of an item says where it comes from: printed, a saved result, calculated, or assumed with the reason.
+- A number from a route that failed or was not tested is "for ranking only, not a price". It never enters a total that is shown.
+- A cost printed in a process paper is the authors' estimate. It gives shares and a comparison, never a price record.
+- After a change of a price, index or formula: `python validation/python/five_plants.py --write`, then `five_plants_check.py`.
+
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
 books, also when a free page repeats them; a price with no traceable origin.
