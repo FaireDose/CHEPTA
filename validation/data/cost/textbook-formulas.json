@@ -38,7 +38,7 @@
    "index": "WPU114",
    "source": "cellulose-2023",
    "where": "Table 3, row Furnace",
-   "checked_against": ["padova-plastic-2023", "okstate-nylon-2017", "okstate-nylon-b-2017"],
+   "checked_against": ["padova-plastic-2023", "okstate-nylon-a-2017", "okstate-nylon-b-2017"],
    "status": "shown, not judged",
    "pressure_factor": "only the ordinary-pressure case is used",
    "why_not_judged": "the only real price is a package with pumps and tank"
@@ -62,7 +62,7 @@
    "index": "WPU1072",
    "source": "cellulose-2023",
    "where": "Table 3, row CSTR",
-   "checked_against": ["saba-2019", "okstate-nylon-2017", "okstate-nylon-c-2017"],
+   "checked_against": ["saba-2019", "okstate-nylon-a-2017", "okstate-nylon-c-2017"],
    "status": "judged",
    "pressure_factor": "not printed"
   },
@@ -278,7 +278,7 @@
  "found_and_not_usable": [
   {
    "for": "falling-film evaporator",
-   "why": "printed only in a CC BY-NC paper (10.1016/j.enconman.2026.121050, PDF page 7) and a student report (okstate-nylon-2017, PDF page 149)"
+   "why": "printed only in a CC BY-NC paper (10.1016/j.enconman.2026.121050, PDF page 7) and a student report (okstate-nylon-a-2017, PDF page 149)"
   },
   {
    "for": "evaporator by area, two other rows",
@@ -530,7 +530,7 @@
    "licence": "free to read; public domain as listed by OpenAlex",
    "use": "second reading"
   },
-  "okstate-nylon-2017": {
+  "okstate-nylon-a-2017": {
    "citation": "Proposed manufacturing facility for nylon 6,6, student design report, Oklahoma State University, 2017",
    "doi": null,
    "link": "https://openresearch.okstate.edu/server/api/core/bitstreams/15a6f144-583b-4b07-8f23-7b276f47d7ed/content",

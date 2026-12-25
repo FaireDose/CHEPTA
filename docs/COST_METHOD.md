@@ -512,6 +512,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 17, published formulas (kind G) | accepted 2026-12-25 for the uses listed there. **Not built** |
 | Section 18, boilers, turbines, solids equipment; the general cost block | accepted 2026-12-25. **Not built** |
 | Section 19, compressors, crushers, conveyors, filter presses | accepted 2026-12-25. **Not built** |
+| Section 20, the compressor formula up to the customer; more textbook formulas | the first accepted 2026-12-25, the second proposed. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -588,7 +589,7 @@ compressors are in section 19. The rule, the test and all prices: [decision 2026
 | Equipment | Route | Inside ±60 % | Median error | Accepted use |
 |---|---|---|---|---|
 | Air compressors, screw, lubricated, electric, 7 to 9 bar | real prices | 6 of 6 | 20 % | yes, 4 to 60 kW; to 520 kW provisional |
-| the same | formula of the US Department of Energy (kind B): the maker's price, without the distributor | 5 of 6 | 32 %, always low | beside it |
+| the same | formula of the US Department of Energy (kind B): the maker's price, without the distributor | 5 of 6 | 32 %, always low | with the way to the customer (section 20): a price at the US level to 110 kW where no real price of similar size exists |
 | Reciprocating compressors for process gas, 0.5 to 3 MW | real prices | 3 of 3 | 22 % | provisional |
 | Belt conveyors to 36 in and 30 m | formula of the US Bureau of Mines | 18 of 20 | 19 % | yes |
 | Plate filter presses, 0.35 to 15 m³ of cake | list prices of the US Army book | 8 of 8 | 16 % | yes, marked "list price" |
@@ -602,3 +603,41 @@ Cube root of the product: **71,700 $.** The formula gives 62,500 $.
 
 **Worked example: 1 MW, process gas, reciprocating.** The exponent of the five prices is 0.363. The three nearest, moved to 1,000 kW: 3,320,000; 3,757,000; 3,326,000 $. Price: **3,461,900 $,** provisional. Plant air of the same power: 403,200 $, at
 the edge of its evidence (exponent 0.753; two contracts are equally near, with the other one it is 454,800 $).
+
+## 20. The compressor formula up to the customer, and more textbook formulas
+
+The rule, the test and all prices: [decision 2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md).
+
+**Air compressors, screw, lubricated, electric.** The US Department of Energy prints the maker's price (section 19) and also what the distributor and the contractor add. **Accepted** by the
+maintainer on 2026-12-25: a price at the US level only, up to about 110 kW, when no real price of similar size exists. Never for Czech or Ukrainian prices: it reads 1.9 and 2.8 times too high there.
+
+| Real prices | Inside ±60 % | Median error |
+|---|---|---|
+| Six US contracts that print the number of machines | 6 of 6 | 12 % |
+| 65 more US contracts that do not print it | 54 of 65 | 20 % |
+
+### Worked example: 75 hp (56 kW), fixed speed, 350 cfm
+
+> maker's price P = 0.820 × [(4.72 V + 2,500) + (136.88 V + 10,000) × e³], V in cfm
+>
+> e₀ = −0.00928 ln²(0.472 V) + 0.139 ln(0.472 V) + 0.271; e = e₀ + (1 − e₀) d/100
+>
+> customer's price = [B × 1.44 + (P − B) × 1.29] / 1.0711, where B is P for the simplest machine on the market
+
+1. **Efficiency:** 0.472 × 350 = 165.2; ln = 5.107; e₀ = 0.7388. The average machine has d = 0, so e = 0.7388. The simplest one has d = −49: e = 0.6109.
+2. **Maker's price,** average machine: 0.820 × [4,152 + 57,908 × 0.4033] = **22,560 $** of 2015. The simplest machine: B = 0.820 × [4,152 + 57,908 × 0.2280] = **14,230 $**.
+3. **Customer's price:** 14,230 × 1.44 = 20,490 $; (22,560 − 14,230) × 1.29 = 10,740 $; together 31,230 $ with 7.11 % sales tax; without it **29,160 $** of 2015.
+4. **To 2025:** × 358.370 / 225.817 = **46,270 $.** By the target of ±60 % the real price should lie between 18,500 and 74,000 $.
+
+From 500 cfm the two factors are 1.40 and 1.26. For variable speed the first factor is 1.302, the efficiency −0.0155 ln² + 0.216 ln + 0.00905, and the simplest machine has d = −30.
+
+**More textbook formulas.** Eleven more formulas were found in open papers. **None is good enough to set a price:**
+
+| Equipment | Result | Proposed use |
+|---|---|---|
+| Jacketed vessels with agitator, stainless, 0.3 to 30 m³ | 4 of 5 inside, one source, median error 83 %, from −33 % to +275 % and rising with size | first guess up to 10 m³, never in a total |
+| Fans | one price, formula 69 % too low | no |
+| Plate exchangers | 0 of 3 US prices; 4 to 11 times too high | no |
+| Fired heaters | one package, +31 % | shown, never in a total |
+| Crystallizers, drum filters, kettle and double-pipe exchangers, steam boilers for gas and oil, packing, small gas turbines | not tested | shown, never in a total |
+| Evaporators, mixers, centrifuges, dryers, conveyors, crushers, dust collectors, cooling towers, vacuum equipment, blowers | no usable formula in an open paper | – |

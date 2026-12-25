@@ -663,6 +663,9 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - Single formulas a kind of equipment needs. Never a book's table, also not row by row from many papers. A document without a licence, or with NC or ND, only confirms.
 - Papers copy with mistakes: a constant that two documents print differently is not used until it is settled. The mistakes are listed.
 - After a change of a price, index or formula: `python validation/python/published_formulas.py --write`, then `published_formulas_check.py`.
+- **Further formulas of the same book** (`textbook-formulas.json`, decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)) follow the same rules. The file counts how many rows go back to each book. Two forms of one formula
+  exist, for the whole price and for the price per m² or m³ (the second constant differs by 1): check which one a paper prints. Constants found only in documents without a licence are named, not stored, and not
+  tried on prices, so that a later test stays blind. Then: `python validation/python/textbook_formulas.py --write`, `textbook_formulas_check.py`.
 
 **Equipment without a route** (`missing-equipment-prices.json`, `missing-equipment-formulas.json`; decision [2026-12-25-03](decisions/2026-12-25-03-missing-equipment.md)):
 
