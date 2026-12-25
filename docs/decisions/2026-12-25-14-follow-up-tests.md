@@ -5,7 +5,7 @@ Branch `claude/cost-followup-tests-c2p`. Records, scripts, a test and documents;
 ## In short
 
 - **A. Air screw compressors: Czech and Polish prices together pass.** 37 of 44 inside ±60 % with a whole buyer left out (84 %), median error 23 %, from 5 to 75 kW.
-- **But the two countries do not get one level.** On average they cost the same (factor 0.99, own error 1.13). Czech prices still predict only 18 of 27 Polish ones, because above 11 kW there is a single Czech price.
+- **But the two countries do not get one level.** On average they cost the same (factor 0.99, own error 1.13). Czech prices still predict only 18 of 27 Polish ones; most misses are above 11 kW, where there is a single Czech price.
 - **B. The built-up exchanger price with the Polish shop rate has no verdict:** too few prices. The two process exchangers come out 19 and 29 % too low, which is good. The heaters with helical tubes come out **17 to 31 times too high**: the method must never be used for them.
 - **C. Stirred tanks and reactors, Poland: fails,** 4 of 15 inside. The mixer cannot be priced at a Polish level. With the US mixer price it also fails, 11 of 15.
 - **D. One large CO₂ compressor, three bids of 10.7 to 15.6 million dollars:** the quote formula in the repository is 65 to 76 % too low. No verdict, one machine.
@@ -13,11 +13,11 @@ Branch `claude/cost-followup-tests-c2p`. Records, scripts, a test and documents;
 
 ## What it changes
 
-| Kind | Size | Country | State |
+| Kind | Size | Country | State, as proposed |
 |---|---|---|---|
 | Air screw compressors | 5 to 75 kW | Poland | **tested**: from Polish prices (22 of 27 inside, a narrow pass) |
 | Air screw compressors | 5.5 to 11 kW | Czechia | **tested**, as accepted before; above 11 kW there is one price only: no price |
-| Process shell-and-tube exchangers, stainless, to 16 bar | 24 to 80 m² | Poland | **provisional**, built up: two prices, one buyer |
+| Process shell-and-tube exchangers, stainless, to 16 bar | 24 to 80 m² | Poland | **provisional**, built up: two prices of one buyer, one of them for a pair with a 30 bar shell |
 | Heaters with helical tubes (JAD) | 2 to 10 m² | Poland | **no price** from the built-up method |
 | Stirred tanks, reactors, vacuum mixers | 0.3 to 25 m³ | Poland | **no price** |
 | CO₂ compressors to about 80 bar | 13 MW | United States | **no tested price**; the three bids are shown as what they are |
@@ -108,7 +108,7 @@ The [report](https://www.osti.gov/servlets/purl/1836563) (133 MB) prints the bid
 - The Polish prices are chosen offers, not signed contracts.
 - Many Polish compressors include a dryer, a receiver or installation. The method does not tell them apart; it is part of the scatter.
 - The Polish shop hour is that of makers of tanks and vessels. No Polish figure for exchanger makers was found.
-- After the run nothing was changed in the rules, settings or numbers.
+- After the run nothing was changed in the rules or settings. The script ran a second time when the bids of D were recorded; A, B and C came out the same.
 
 ## For the maintainer to decide
 
