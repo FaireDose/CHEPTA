@@ -125,11 +125,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **Prices for compressors, crushers and conveyors** (docs/decisions/2026-12-25-04-compressors-crushers.md): real contracts and orders, US Government formulas, the Army's list prices; rule fixed before the run, nothing
+  fitted. Air screw compressors pass by real prices (6 of 6, median 20 %) and narrowly by the DOE formula (5 of 6); conveyors 18 of 20; plate filter presses 8 of 8 (list prices); large process gas piston compressors 3 of 3, too
+  few. Small piston compressors, gas boilers and motors do not pass; crushers have list prices only. Nothing in the engine. To decide: seven points in its Part 7 (recommended: yes to all). Still open: the person's check of ten
+  rows; one document to download by hand (DOE's support document for compressors).
 - **Prices for equipment that had no route** (docs/decisions/2026-12-25-03-missing-equipment.md): 61 records and 19 US Government formulas, tested without fitting. Belt filter presses
   (6 of 6) and air-cooled chillers (5 of 6) pass; solid-fuel boilers (4 of 4, median 10 %) and steam turbines (3 of 3, 7 %) have too few prices for a verdict; Bureau of Mines formulas for
   conveyors, dryers, centrifuges and thickeners hit 7 of 7. EPA's formulas for refrigeration units and bag filters and the compressor formula miss. With boilers and turbines 28 and 38 % of the equipment cost of the two
-  plants is covered. Nothing in the engine. To decide: boilers and turbines provisional (recommended: yes); the four Bureau formulas provisional (yes); refuse the three bad ones (yes); "not
-  tested" formulas shown outside the total (yes); the general cost block and its five questions in proposal 0032. Still open: the person's check of nine rows, and one document to download by hand (EP 1110-1-8).
+  plants is covered. Nothing in the engine. **Accepted by the maintainer, 2026-12-25** (merge of #328): boilers and turbines provisional; the four Bureau formulas provisional; the three bad ones refused (for compressors
+  only the old formula of 2026-12-25-01); "not tested" formulas shown outside the total; no textbook formulas now; the general cost block with its five answers as recommended. Still open: the person's check of nine rows.
 - **The built-up exchanger price** (docs/decisions/2026-12-24-04-exchanger-built-up.md): material at a small shop's price plus shop hours times what
   the trade earns per hour, no fitted factor. On 17 Ukrainian contract prices kept aside: 14 within ±60 %, median error 36 %, a narrow pass. US,
   ordinary: 4 of 5. Near 3,000 psig: 0 of 6, the gap stays open. Nothing in the engine. **Accepted by the maintainer, 2026-12-25** ("ok with all recommendations"): for ordinary exchangers up to 16 bar, carbon steel body, about

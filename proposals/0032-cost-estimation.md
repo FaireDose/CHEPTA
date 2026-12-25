@@ -30,8 +30,8 @@ The values were read a second time in step C1; the records are in
 
 > **State on 2026-12-25.** The maintainer accepted ("ok with all recommendations") the built-up exchanger price
 > ([2026-12-24-04](../docs/decisions/2026-12-24-04-exchanger-built-up.md), Part 8) and published formulas as kind G ([2026-12-25-01](../docs/decisions/2026-12-25-01-published-formulas.md), Part 6). The six recommendations
-> of the price test (2026-12-24-02) are still open. Proposed since: prices for boilers, turbines, solids equipment ([2026-12-25-03](../docs/decisions/2026-12-25-03-missing-equipment.md)) and
-> [the general cost block](#the-general-cost-block-proposed). Nothing is in the engine.
+> of the price test (2026-12-24-02) are still open. Accepted with the merge of pull request 328: prices for boilers, turbines, solids equipment ([2026-12-25-03](../docs/decisions/2026-12-25-03-missing-equipment.md)) and
+> [the general cost block](#the-general-cost-block-accepted). Proposed since: prices for compressors, crushers, conveyors ([2026-12-25-04](../docs/decisions/2026-12-25-04-compressors-crushers.md)). Nothing is in the engine.
 
 ## Corrected by the second reading (step C1, 2026-12-24)
 
@@ -325,12 +325,12 @@ CHEPTA.costFlowsheet(project, result, { year, currency, factors, phases, prices,
 The workbench gets a Cost tab: one row per unit (size, price, range, kind of evidence), its factor, the plant total by
 both routes, and the missing items at the top.
 
-### The general cost block (**proposed**)
+### The general cost block (**accepted**)
 
 > The maintainer: "We need also the conveyers, crushers and so on because maybe even if the equipment is not in chepta we can add it as a
 > general block to add the cost".
 
-Proposed 2026-12-25, not accepted, no code ([decision 2026-12-25-03](../docs/decisions/2026-12-25-03-missing-equipment.md)). **A cost item is a piece of equipment
+Accepted by the maintainer on 2026-12-25, no code yet ([decision 2026-12-25-03](../docs/decisions/2026-12-25-03-missing-equipment.md)). **A cost item is a piece of equipment
 with a cost and no simulation.**
 
 **What the user gives.**
@@ -373,7 +373,7 @@ without ports; it can stand anywhere and is only a view of the same list entry. 
 
 **Step.** After C4: C4b, the list and the command line; the drawing with C6.
 
-**Questions for the maintainer**
+**Questions for the maintainer** (all five answered as recommended, 2026-12-25)
 
 1. A list in the Cost tab first, the symbol on the drawing later? Recommended: yes.
 2. May an item be priced by a **provisional** route (boilers, dryers, conveyors)? Recommended: yes, marked, and counted in the total.

@@ -201,10 +201,13 @@ The papers were found by words in their full text and name these books in it. Wh
 
 ## Part 7: the general cost block
 
-The design is in [proposal 0032, "The general cost block"](../../proposals/0032-cost-estimation.md#the-general-cost-block-proposed), marked "proposed". In short: a list beside the flowsheet holds items with a cost and no simulation; the price follows the same order
+The design is in [proposal 0032, "The general cost block"](../../proposals/0032-cost-estimation.md#the-general-cost-block-accepted), accepted on 2026-12-25. In short: a list beside the flowsheet holds items with a cost and no simulation; the price follows the same order
 and refusals as for simulated equipment; nothing of it can reach the mass and energy balance.
 
 ## Part 8: for the maintainer to decide
+
+**Decided on 2026-12-25:** the maintainer merged pull request 328 and thereby accepted the six recommendations below and the five answers on the general cost block as recommended. In point 3, "the compressor formula"
+means only the old formula of decision 2026-12-25-01; new prices for compressors are in [decision 2026-12-25-04](2026-12-25-04-compressors-crushers.md).
 
 1. **Boilers and steam turbines by real prices, provisional,** though they have 4 and 3 prices and the rule asks for 5? Recommended: yes, inside 98 to 680 t/h and 15 to 60 MW, always marked.
 2. **The four Bureau of Mines formulas** (short conveyors, dryers, centrifuges, thickeners) provisional, with −60/+60 %? Recommended: yes; 7 of 7 prices are inside. They are kind B.

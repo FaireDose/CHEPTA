@@ -662,6 +662,16 @@ provisional. A textbook formula without that test stays kind E. No more formulas
 - A contract counts only when it prints the number of units. A text in the singular is not a proof: two orders with the same words differed by a factor of 2.
 - The year of a price is the year of its money. Check a table's note on the year against an older print of the same table: one such note was wrong.
 - After a change of a price, index or formula: `python validation/python/missing_equipment.py --write`, then `missing_equipment_check.py`.
+- Its six recommendations and the five answers on the general cost block were accepted by the maintainer on 2026-12-25.
+
+**Compressors, crushers, conveyors, small boilers** (`compressor-crusher-prices.json`, `compressor-crusher-formulas.json`, `ep-1110-1-8-2016-rows.json`; decision [2026-12-25-04](decisions/2026-12-25-04-compressors-crushers.md)):
+
+- Air and process gas, lubricated and oil-free, stationary electric and trailer-mounted diesel are different kinds. They are never mixed.
+- A list price is not a contract. A verdict that rests on list prices says so, and says whether tax and freight are in it.
+- A formula says whose price it gives: the maker's to the first customer, or the end customer's. A missing step is named, never filled with a guess.
+- Two documents where one was scaled from the other are one source. Cases scaled from a quote count as that one quote.
+- City and state purchase orders count when the portal's terms allow reuse and the order has a quantity field.
+- After a change of a price, index or formula: `python validation/python/compressors_crushers.py --write`, then `compressors_crushers_check.py`.
 
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost

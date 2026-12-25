@@ -237,13 +237,38 @@ def shown():
             "plant air compressors of Humbird 2011 (type not printed), chosen formula": {n: value("screw-fixed-doe", v) / pt.money(pt.PRICES[n]) - 1 for n, v in (("humbird11-m-904", 400), ("humbird11-m-507", 4000))}}
 
 
+# ---------------------------------------------------------------- added after the first run, in no verdict
+
+def examples(fam):
+    """Two compressors asked for by the maintainer, by the best route."""
+    out = {}
+    for name, family, kw in (("air, 100 kW", "plant air compressors, electric, 7 to 9 bar", 100), ("process gas, reciprocating, 1 MW", "reciprocating gas compressors", 1000), ("air, 1 MW", "plant air compressors, electric, 7 to 9 bar", 1000)):
+        pts, exponent = fam[family]
+        q = pt.predict([dict(p, epa=False) for p in pts], kw, exponent)
+        out[name] = {k: q[k] for k in ("price", "slope", "near")}
+    cfm = 100 / HP * CFM["screw"]
+    out["air, 100 kW, by the DOE formula"] = {"cfm": cfm, "efficiency": efficiency(F["screw-fixed-doe"], cfm * LS), "price_2015": screw("screw-fixed-doe", cfm), "price": value("screw-fixed-doe", cfm)}
+    return out
+
+
+def after_the_run(fam):
+    geared, real = pt.FORMULAS["ig-compressor"], NEW["netl23-co2-geared"]
+    mw = real["size_SI"]["value"] / 1000
+    impact = crusher_rows()
+    return {"examples": examples(fam),
+            "geared CO2 compressor of NETL (to 153 bar, with drying) by the formula for 245 to 345 bar without driver, outside its limits": geared["a"] * mw ** geared["b"] * pt.index_ratio("WPU114", 2017) / money(real) - 1,
+            "boilers that are not condensing": me.tally([r["error"] for r in formula_rows() if r["group"] == "gas hot-water boilers" and r["counted"] and not NEW[r["id"]]["condensing"]]),
+            "conveyors without the Army book": me.tally([r["error"] for r in conveyor_rows() if r["counted"] and r["source"] != BOOK_NAME]),
+            "impact crushers, all three sizes": me.tally([r["error"] for r in impact])}
+
+
 def main():
     rows = formula_rows()
     fam = families()
     direct = {f: direct_rows(f, *x) for f, x in fam.items()}
     out = {"_about": "How far the routes for compressors, crushers, conveyors, small boilers, filter presses and motors are from the real prices; made by validation/python/compressors_crushers.py. error = predicted / real - 1; inside: -37.5 to +150 %. 2025 USD, purchased. Rules: docs/decisions/2026-12-25-04-compressors-crushers.md, part 1.",
            "formula": {"groups": {g: me.judge([r for r in rows if r["group"] == g]) for g in dict.fromkeys(r["group"] for r in rows)}, "rows": rows},
-           "real_prices": {"groups": {f: me.judge(r) for f, r in direct.items()}, "rows": [x for r in direct.values() for x in r]}, "shown": shown()}
+           "real_prices": {"groups": {f: me.judge(r) for f, r in direct.items()}, "rows": [x for r in direct.values() for x in r]}, "shown": shown(), "after_the_run": after_the_run(fam)}
     out = pf.rounded(out)
     for route in ("formula", "real_prices"):
         print("==", route)
@@ -255,7 +280,7 @@ def main():
         if "--rows" in sys.argv:
             for r in out[route]["rows"]:
                 print(f"  {r['group'][:26]:26} {r['id']:18} {r['source'][:30]:30} {r['real']:>12,.0f} {r['predicted'] or 0:>12,.0f} {'' if r['error'] is None else format(r['error'], '+.0%')} {'' if r['counted'] else 'not counted'}")
-    print(json.dumps(out["shown"], indent=1))
+    print(json.dumps({"shown": out["shown"], "after_the_run": out["after_the_run"]}, indent=1))
     if "--write" in sys.argv:
         (pt.COST / "compressor-crusher-test.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 

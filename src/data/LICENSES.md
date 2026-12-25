@@ -643,6 +643,25 @@ laboratories only single facts are taken, no table. In the repository only, not 
 | USAspending.gov, US federal contracts ([link](https://www.usaspending.gov/))<br>`usaspending` | contract prices | Free to copy, adapt and reuse, except supplier data of Dun & Bradstreet, which is not recorded (decision 2026-12-24-03) |
 | US Bureau of Labor Statistics, producer price index WPU114, monthly, through FRED ([link](https://fred.stlouisfed.org/series/WPU114))<br>`bls-ppi` | index values for 1984, 1985, 1990, 1994 | US Government work, not protected in the US (17 USC 105) |
 
+### Compressors, crushers, conveyors, small boilers (`validation/data/cost/compressor-crusher-*.json`, `ep-1110-1-8-2016-rows.json`)
+
+Prices and formulas of decision 2026-12-25-04. In the repository only, not in the built files. No supplier is recorded.
+
+| Source | Taken from it | Rights |
+|---|---|---|
+| City of Austin, Texas: Purchase Order Quantity Price detail for Commodity/Goods procurements, dataset 3ebq-e9iz ([link](https://datahub.austintexas.gov/d/3ebq-e9iz))<br>`austin-po` | screw, piston and trailer compressors, motors | The portal's terms of use: data are "offered free and without restriction"; unless noted otherwise the datasets "are in the public domain" (https://data.austintexas.gov/stories/s/ranj-cccq) |
+| City of Baton Rouge, Louisiana: Legacy Purchase Orders, dataset 54bn-2sqf ([link](https://data.brla.gov/d/54bn-2sqf))<br>`brla-po` | two boilers, a trailer compressor | Licence field of the dataset: Public Domain |
+| State of Delaware, Government Support Services: Central Contract Line Item Spend, dataset 75y3-eci7 ([link](https://data.delaware.gov/d/75y3-eci7))<br>`delaware-spend` | compressors, motors | Licence field of the dataset: Public Domain |
+| USAspending.gov, US federal contracts ([link](https://www.usaspending.gov/))<br>`usaspending` | compressors, boilers | Free to copy, adapt and reuse, except supplier data of Dun & Bradstreet, which is not recorded (decision 2026-12-24-03) |
+| National Energy Technology Laboratory, Cost of Capturing CO2 from Industrial Sources, OSTI 2007619 ([link](https://www.osti.gov/servlets/purl/2007619))<br>`netl-2023` | two CO₂ compressors | Report of a US national laboratory, free at OSTI; no sentence on reuse was looked for beyond the title pages, so only single facts are taken |
+| US Army Corps of Engineers, EP 1110-1-8, Volume 1, Construction Equipment Ownership and Operating Expense Schedule, Region I, 30 November 2016 ([link](https://www.nww.usace.army.mil/Portals/28/EP_1110-1-8_Vol_01.pdf))<br>`usace-ep-1110-1-8-2016` | list prices of conveyors, crushers, screening plants, filter presses, trailer compressors | US Government work; PDF page 3: "Approved for public release. Distribution is unlimited." |
+| US Department of Energy, Energy Conservation Standards for Compressors, notice of proposed rulemaking, April 2016 (81 FR 31680) ([link](https://www.energy.gov/sites/prod/files/2016/04/f30/Compressors%20ECS%20NOPR.pdf))<br>`doe-compressors-2016` | four formulas | US Government work |
+| VHK for the European Commission, Ecodesign Preparatory Study on Electric Motor Systems / Compressors, Lot 31, Tasks 6-7-8, 3 June 2014 ([link](https://www.eco-compressors.eu/downloads/FINAL_REPORT_Lot31_Task6-7-8%2020140603.pdf))<br>`vhk-2014` | two formulas | Prints no permission: single formulas and facts only |
+| VHK for the European Commission, Ecodesign Preparatory Study on Low pressure & Oil-free Compressor Packages, final report, 7 June 2017 ([link](https://www.eco-compressors.eu/downloads/FINAL_REPORT_LOT31_LP-OF_20170607.pdf))<br>`vhk-2017` | one formula | PDF page 2: "Reproduction is authorised provided the source is acknowledged." |
+| US Department of Energy (PNNL and Navigant), Technical Support Document: Commercial Packaged Boilers, 4 March 2016 ([link](https://mercatus.org/media/47346/download))<br>`doe-boilers-2016` | two formulas and a markup | US Government work; the copy opened is on a third party's site, the original is in docket EERE-2013-BT-STD-0030 |
+| US Bureau of Mines, IC 9143, Cost Estimating System Handbook, part 2 ([link](https://archive.org/details/bureauofminescos01unse))<br>`usbm-ic9143` | the impact crushing formula | US Government work; the impact crushing section was written by a contractor (decision 2026-12-25-03) |
+| US Bureau of Mines, IC 9170, Cost Estimation Handbook for Small Placer Mines, 1987 ([link](https://archive.org/details/costestimationha00steb))<br>`usbm-ic9170` | the conveyor formula, as above | US Government work |
+
 ## Artistic License 2.0
 
 
