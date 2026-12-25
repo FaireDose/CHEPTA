@@ -22,7 +22,7 @@ UNITS = {  # printed unit: (SI unit, factor); scfm has no SI size: the reference
     "gal": ("m3", 0.003785411784), "ft2": ("m2", 0.3048 ** 2), "m2": ("m2", 1), "m3": ("m3", 1), "ft3": ("m3", 0.3048 ** 3),
     "ft": ("m", 0.3048), "in": ("m", 0.0254), "m": ("m", 1), "hp": ("kW", 0.745699872), "kW": ("kW", 1),
     "gpm": ("m3/h", 0.003785411784 * 60), "cfm": ("m3/h", 0.3048 ** 3 * 60), "psi": ("bar", 0.0689475729),
-    "m3/h": ("m3/h", 1), "lb/h": ("kg/h", 0.45359237), "kg/h": ("kg/h", 1), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
+    "m3/h": ("m3/h", 1), "l/s": ("m3/h", 3.6), "cv": ("kW", 0.73549875), "lb/h": ("kg/h", 0.45359237), "kg/h": ("kg/h", 1), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
 FIELDS = ["id", "kind", "family", "type", "material", "size", "design", "design_pressure", "design_temperature", "price", "currency", "year", "units_in_price",
           "units_basis", "price_each", "basis", "includes", "evidence", "index", "source", "where"]
 EVIDENCE = {"quote", "average of quotes, may include published cost data", "contractor's own database or experience",
@@ -72,7 +72,7 @@ def conditions_ok(name, r):
 
 
 def prices(sources, indexes, file="prices.json", seen=None):
-    tenders = file == "tender-prices.json"
+    tenders = file in ("tender-prices.json", "western-europe-prices.json")
     rows = load(file)["prices"]
     seen, families = set() if seen is None else seen, collections.defaultdict(list)
     for r in rows:
@@ -109,6 +109,8 @@ def prices(sources, indexes, file="prices.json", seen=None):
             continue
         if series["place"] == "CZ":  # in crowns, moved by the Czech index; dollars at the mean rate of 2025
             each, year = r["price_each"] / indexes["czk_per_usd"]["annual_mean"]["2025"], min(r["year"], 2025)
+        elif tenders and r["currency"] == "EUR":  # stays in euros, moved by the EU index
+            each, year = r["price_each"], min(r["year"], 2025)
         elif tenders:  # in dollars of the day of the contract
             each, year = r["price_each"] / r["tender"]["rate_to_USD"], min(r["year"], 2025)
         else:
@@ -132,6 +134,18 @@ def indexes_ok(ix, sources):
     need(ix["usd_per_eur"]["source"] in sources, "exchange rate: source")
     need(ix["czk_per_usd"]["source"] in sources and all(19 < v < 26 for v in ix["czk_per_usd"]["annual_mean"].values()), "crown rate: source or range")
     need(all(0.8 < v < 1.7 for v in ix["usd_per_eur"]["annual_mean"].values()), "exchange rate out of its historical range")
+
+
+def price_lists_ok(sources, indexes, seen):
+    """Reference prices of regional price lists: kind B, never among the contracts."""
+    for r in load("western-europe-price-lists.json")["prices"]:
+        name = r["id"]
+        need(name not in seen, f"{name}: id used twice")
+        seen.add(name)
+        si, factor = UNITS[r["size"]["unit"]]
+        need(r["kind"] == "B" and "tender" not in r and "reference price" in r["basis"], f"{name}: kind or basis")
+        need(r["source"] in sources and r["index"] in indexes["series"] and r["price_each"] > 0 and r["where"], f"{name}: source, index, price or place")
+        need(r["size_SI"]["unit"] == si and close(r["size_SI"]["value"], r["size"]["value"] * factor, 1e-4), f"{name}: size_SI")
 
 
 def trade_ok(sources):
@@ -186,13 +200,16 @@ def main():
     seen = set()
     rows, families = prices(src, ix, seen=seen)
     tenders, tender_families = prices(src, ix, "tender-prices.json", seen)
+    western, western_families = prices(src, ix, "western-europe-prices.json", seen)
+    price_lists_ok(src, ix, seen)
     trade_ok(src)
     formulas_ok(src)
     phases = factors_ok(src)
-    print(f"{len(rows)} prices, {len(tenders)} prices of public contracts, {len(src)} sources")
+    print(f"{len(rows)} prices, {len(tenders)} prices of public contracts, {len(western)} of Western Europe, {len(src)} sources")
     if "--table" in sys.argv:
         print("family, basis: records, sizes in one unit, EUR of 2025 each")
         contracts = [((f"{family} (public contracts)", basis), v) for (family, basis), v in tender_families.items()]
+        contracts += [((f"{family} (Western Europe)", basis), v) for (family, basis), v in western_families.items()]
         for (family, basis), v in sorted([*families.items(), *contracts], key=lambda t: t[0]):
             by = collections.defaultdict(list)
             for r, eur in v:
