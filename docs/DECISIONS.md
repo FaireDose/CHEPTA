@@ -127,8 +127,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
 - **Prices for compressors, crushers and conveyors** (docs/decisions/2026-12-25-04-compressors-crushers.md): real contracts and orders, US Government formulas, the Army's list prices; rule fixed before the run, nothing
   fitted. Air screw compressors pass by real prices (6 of 6, median 20 %) and narrowly by the DOE formula (5 of 6); conveyors 18 of 20; plate filter presses 8 of 8 (list prices); large process gas piston compressors 3 of 3, too
-  few. Small piston compressors, gas boilers and motors do not pass; crushers have list prices only. Nothing in the engine. To decide: seven points in its Part 7 (recommended: yes to all). Still open: the person's check of ten
-  rows; one document to download by hand (DOE's support document for compressors).
+  few. Small piston compressors, gas boilers and motors do not pass; crushers have list prices only. Nothing in the engine. **Accepted by the maintainer, 2026-12-25** (merge of #329): all seven points as recommended; point 2
+  (the DOE formula) then changed by 2026-12-25-07. Still open: the person's check of ten rows.
 - **Prices for equipment that had no route** (docs/decisions/2026-12-25-03-missing-equipment.md): 61 records and 19 US Government formulas, tested without fitting. Belt filter presses
   (6 of 6) and air-cooled chillers (5 of 6) pass; solid-fuel boilers (4 of 4, median 10 %) and steam turbines (3 of 3, 7 %) have too few prices for a verdict; Bureau of Mines formulas for
   conveyors, dryers, centrifuges and thickeners hit 7 of 7. EPA's formulas for refrigeration units and bag filters and the compressor formula miss. With boilers and turbines 28 and 38 % of the equipment cost of the two
@@ -172,8 +172,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 - **Czech contract prices** (docs/decisions/2026-12-25-05-czech-contract-prices.md): 88 prices of 47 buyers from the public register of contracts, in
   `tender-prices.json`; nothing in the engine. Reuse is allowed. A whole buyer left out, brazed plate exchangers (19 of 21) and screw compressors of 5.5 to
   11 kW (14 of 16) are within ±60 %; dry pumps are not; the rest is too few. No stable ratio to Ukrainian or US prices; three shell-and-tube prices only.
-  To decide: accept them as kind A (recommended: yes); accept the area per plate for 9 exchangers (yes); a worker for the Polish database, which prints
-  price and size (yes). Still open: the person's check of 12 records (listed there).
+  **Accepted by the maintainer, 2026-12-25** (merge of #330): all five points as recommended (kind A; the area per plate; brazed plate exchangers and small
+  screw compressors in the estimate; the Polish search; no common level with Ukraine). Still open: the person's check of 12 records (listed there).
 - **Contract prices from public tenders** (docs/decisions/2026-12-24-03-tender-prices.md): 158 signed prices, 152 of them
   Ukrainian, in `validation/data/cost/tender-prices.json`, apart from `prices.json`; nothing in the engine. First prices of air
   coolers, 22 prices between 21 and 200 bar. Ukrainian prices are about 0.3 to 0.6 of our US prices for simple steel equipment.

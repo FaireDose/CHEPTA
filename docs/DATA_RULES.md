@@ -643,17 +643,18 @@ the source does not state.
 - The bids belong to the record. A type code gives a size only with an open document that prints the size of that code.
 - One portal is not one source: say whether results are grouped by buyer or by portal. A country's level is never mixed
   into another's without saying so.
-- **In the Czech register of contracts** (added 2026-12-25, proposed) an order that the seller accepted counts as signed. The price is a line of the
+- **In the Czech register of contracts** (accepted 2026-12-25) an order that the seller accepted counts as signed. The price is a line of the
   order, or of the offer the order accepts, not the value of the register, which may hold work and transport. Where installation cannot be taken out,
   `includes` says it in capitals. A "greatest pressure" or "working pressure" is a `service_pressure`. A size that is only the buyer's least value or a
   pump's greatest flow is said in `design` and `note`.
-- **Plate exchangers** (proposed): the size is the area in the maker's document for the exact type and number of plates. Where that is not open, the area
+- **Plate exchangers** (accepted 2026-12-25): the size is the area in the maker's document for the exact type and number of plates. Where that is not open, the area
   per plate may be used if the maker's documents print the area for two or more other numbers of plates and they agree; `design` then says "calculated".
 - Crowns move with the Czech index (`CZ-C25`, `CZ-C28`), then with the mean rate of 2025. After a change run `python validation/python/czech_prices.py`.
 
 **Published formulas** (kind G, `published-formulas.json`; **accepted by the maintainer, 2026-12-25**, decision
 [2026-12-25-01](decisions/2026-12-25-01-published-formulas.md)). Place in the order: after A and B, before C and D. Only for a kind that passed its test, today pumps; stainless tanks from 48 to 4,540 m³ are
-provisional. A textbook formula without that test stays kind E. No more formulas that go back to the same textbook without asking the maintainer.
+provisional. A textbook formula without that test stays kind E. Formulas that go back to Turton's or Perry's book are allowed when open papers print them (the maintainer, 2026-12-25,
+decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 
 - A price formula printed in an open paper may set a price when: every constant for the material is printed in a paper under CC BY; a second open document prints the same
   constants; its year is printed; and it passes the test for that kind of equipment (at least 8 of 10 real prices inside ±60 %).
@@ -676,6 +677,7 @@ provisional. A textbook formula without that test stays kind E. No more formulas
 - Air and process gas, lubricated and oil-free, stationary electric and trailer-mounted diesel are different kinds. They are never mixed.
 - A list price is not a contract. A verdict that rests on list prices says so, and says whether tax and freight are in it.
 - A formula says whose price it gives: the maker's to the first customer, or the end customer's. A missing step is named, never filled with a guess.
+- The seven points of the decision were accepted by the maintainer on 2026-12-25.
 - Two documents where one was scaled from the other are one source. Cases scaled from a quote count as that one quote.
 - City and state purchase orders count when the portal's terms allow reuse and the order has a quantity field.
 - After a change of a price, index or formula: `python validation/python/compressors_crushers.py --write`, then `compressors_crushers_check.py`.

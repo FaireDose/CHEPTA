@@ -511,7 +511,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Step 10, built-up exchanger | accepted 2026-12-25 for ordinary exchangers; high pressure is refused. **Not built** |
 | Section 17, published formulas (kind G) | accepted 2026-12-25 for the uses listed there. **Not built** |
 | Section 18, boilers, turbines, solids equipment; the general cost block | accepted 2026-12-25. **Not built** |
-| Section 19, compressors, crushers, conveyors, filter presses | proposed 2026-12-25. **Not built** |
+| Section 19, compressors, crushers, conveyors, filter presses | accepted 2026-12-25. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -583,9 +583,9 @@ compressors are in section 19. The rule, the test and all prices: [decision 2026
 
 ## 19. Compressors, crushers, conveyors and filter presses
 
-**Proposed** (2026-12-25), not accepted and not built. The rule, the test and all prices: [decision 2026-12-25-04](decisions/2026-12-25-04-compressors-crushers.md).
+**Accepted** by the maintainer on 2026-12-25, with the merge of pull request 329, as in the last column; not built. The rule, the test and all prices: [decision 2026-12-25-04](decisions/2026-12-25-04-compressors-crushers.md).
 
-| Equipment | Route | Inside ±60 % | Median error | Proposed use |
+| Equipment | Route | Inside ±60 % | Median error | Accepted use |
 |---|---|---|---|---|
 | Air compressors, screw, lubricated, electric, 7 to 9 bar | real prices | 6 of 6 | 20 % | yes, 4 to 60 kW; to 520 kW provisional |
 | the same | formula of the US Department of Energy (kind B): the maker's price, without the distributor | 5 of 6 | 32 %, always low | beside it |
