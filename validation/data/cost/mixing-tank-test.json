@@ -1,0 +1,2065 @@
+{
+ "_about": "Result of validation/python/tanks_with_mixers.py (decision 2026-12-25-09). Dollars of 2025, one unit.",
+ "target": [
+  -0.375,
+  1.5
+ ],
+ "judged": {
+  "US: mixers by power": {
+   "tested": 20,
+   "refused": 1,
+   "inside": 15,
+   "sources": 5,
+   "verdict": "does not pass",
+   "median_error_without_sign": 0.2702409824044896,
+   "median_error": -0.16712167812819045,
+   "rows": [
+    {
+     "id": "humbird11-a-209",
+     "group": "NREL 2011",
+     "size": 7.457,
+     "real": 39407.420239207066,
+     "calculated": 28034.305526513337,
+     "error": -0.2886033808774531,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-300",
+     "group": "NREL 2011",
+     "size": 22.371,
+     "real": 94469.84303919502,
+     "calculated": 76302.03606887668,
+     "error": -0.19231329687697918,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-301",
+     "group": "NREL 2011",
+     "size": 11.185,
+     "real": 57221.7334980267,
+     "calculated": 40565.88440789293,
+     "error": -0.2910755769170842,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-304",
+     "group": "NREL 2011",
+     "size": 5.5927,
+     "real": 23392.532562086388,
+     "calculated": 21568.38460142932,
+     "error": -0.07797992610742666,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-305",
+     "group": "NREL 2011",
+     "size": 7.457,
+     "real": 38687.65000652749,
+     "calculated": 28034.305526513337,
+     "error": -0.27536809494028947,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-306",
+     "group": "NREL 2011",
+     "size": 14.914,
+     "real": 61450.38361501924,
+     "calculated": 52728.72701965254,
+     "error": -0.14193005937940173,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-400",
+     "group": "NREL 2011",
+     "size": 596.56,
+     "real": 1043666.8373853926,
+     "calculated": 1521101.140475233,
+     "error": 0.45745853560501626,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-410",
+     "group": "NREL 2011",
+     "size": 7.457,
+     "real": 48404.54814770183,
+     "calculated": 28034.305526513337,
+     "error": -0.42083323573294507,
+     "inside": false
+    },
+    {
+     "id": "humbird11-a-530",
+     "group": "NREL 2011",
+     "size": 5.5927,
+     "real": 46785.065124172776,
+     "calculated": 21568.38460142932,
+     "error": -0.5389899630537134,
+     "inside": false
+    },
+    {
+     "id": "humbird11-a-720",
+     "group": "NREL 2011",
+     "size": 7.457,
+     "real": 38147.8223320178,
+     "calculated": 28034.305526513337,
+     "error": -0.2651138698686898,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-760",
+     "group": "NREL 2011",
+     "size": 4.1013,
+     "real": 17634.37070064974,
+     "calculated": 16257.456961669648,
+     "error": -0.07808125179819192,
+     "inside": true
+    },
+    {
+     "id": "harris13-a-a-201",
+     "group": "Harris 2013",
+     "size": 22.371,
+     "real": 66683.7180203534,
+     "calculated": 84213.44338995981,
+     "error": 0.26287864399306504,
+     "inside": true
+    },
+    {
+     "id": "wooley99-a-400",
+     "group": "Wooley 1999",
+     "size": 447.42,
+     "real": 1338790.9662081848,
+     "calculated": 731870.5375410601,
+     "error": -0.45333472064431846,
+     "inside": false
+    },
+    {
+     "id": "davis13-a-300b",
+     "group": "NREL 2013",
+     "size": 111.85,
+     "real": 233068.03088732355,
+     "calculated": 284219.4423286433,
+     "error": 0.21946987429626863,
+     "inside": true
+    },
+    {
+     "id": "davis13-a-303",
+     "group": "NREL 2013",
+     "size": 3.7285,
+     "real": 18054.565772961683,
+     "calculated": 20071.773021347843,
+     "error": 0.1117283724102136,
+     "inside": true
+    },
+    {
+     "id": "davis13-a-304",
+     "group": "NREL 2013",
+     "size": 11.185,
+     "real": 59087.66980242006,
+     "calculated": 47247.53067157456,
+     "error": -0.20038257000888804,
+     "inside": true
+    },
+    {
+     "id": "davis13-a-305",
+     "group": "NREL 2013",
+     "size": 29.828,
+     "real": 185469.63021315183,
+     "calculated": 101470.75373808999,
+     "error": -0.45289827978049957,
+     "inside": false
+    },
+    {
+     "id": "nrel18-a-401",
+     "group": "NREL 2011",
+     "size": 0.55927,
+     "real": 6154.035489410418,
+     "calculated": null,
+     "error": null,
+     "inside": null
+    },
+    {
+     "id": "nrel18-a-402",
+     "group": "NREL 2011",
+     "size": 5.9656,
+     "real": 19793.68139868848,
+     "calculated": 22875.280058717664,
+     "error": 0.15568597866960565,
+     "inside": true
+    },
+    {
+     "id": "nrel18-a-403",
+     "group": "NREL 2011",
+     "size": 59.656,
+     "real": 113363.81164703403,
+     "calculated": 186535.82654816168,
+     "error": 0.6454618439344093,
+     "inside": true
+    },
+    {
+     "id": "us25-mx-rapid-15",
+     "group": "Gwinnett County 2025",
+     "size": 11.185,
+     "real": 17452.97,
+     "calculated": 51021.447149760934,
+     "error": 1.9233676073333612,
+     "inside": false
+    }
+   ]
+  },
+  "US: large tanks by weight": {
+   "tested": 19,
+   "refused": 0,
+   "inside": 15,
+   "sources": 5,
+   "verdict": "does not pass",
+   "median_error_without_sign": 0.17813021020956932,
+   "median_error": -0.02123808136269445,
+   "rows": [
+    {
+     "id": "humbird11-f-300",
+     "group": "NREL 2011",
+     "size": 96646.10185933007,
+     "real": 1714084.8681117785,
+     "calculated": 1677680.9942202573,
+     "error": -0.02123808136269445,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-301",
+     "group": "NREL 2011",
+     "size": 32348.99119262773,
+     "real": 891567.8401671455,
+     "calculated": 815672.126150147,
+     "error": -0.085126123439771,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-306",
+     "group": "NREL 2011",
+     "size": 48254.06945914986,
+     "real": 1291656.3698093498,
+     "calculated": 1061573.349136681,
+     "error": -0.17813021020956932,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-310",
+     "group": "NREL 2011",
+     "size": 42991.368288892016,
+     "real": 974834.996082528,
+     "calculated": 983793.8125976966,
+     "error": 0.009190085041232976,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-410",
+     "group": "NREL 2011",
+     "size": 13404.908545238037,
+     "real": 503806.91141290154,
+     "calculated": 456478.2440461503,
+     "error": -0.09394207640784513,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-204",
+     "group": "NREL 2011",
+     "size": 21707.832162555907,
+     "real": 1037793.0895795247,
+     "calculated": 627139.0617761977,
+     "error": -0.3956993276662776,
+     "inside": false
+    },
+    {
+     "id": "humbird11-t-209",
+     "group": "NREL 2011",
+     "size": 17368.638670242013,
+     "real": 479293.8730739096,
+     "calculated": 541437.4882636527,
+     "error": 0.12965660251651112,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-530",
+     "group": "NREL 2011",
+     "size": 4157.723906984935,
+     "real": 213059.47852548584,
+     "calculated": 211070.0729225993,
+     "error": -0.009337325035499777,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-531",
+     "group": "NREL 2011",
+     "size": 5512.9394788409845,
+     "real": 361580.55190538766,
+     "calculated": 254191.40746087997,
+     "error": -0.29699922708400395,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-703",
+     "group": "NREL 2011",
+     "size": 3968.030092658552,
+     "real": 198579.70814025865,
+     "calculated": 204674.42734919416,
+     "error": 0.030691550843809035,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-760",
+     "group": "NREL 2011",
+     "size": 3952.6186569786155,
+     "real": 207152.4366675372,
+     "calculated": 204150.2919065795,
+     "error": -0.014492442421886076,
+     "inside": true
+    },
+    {
+     "id": "harris13-bl-t-204",
+     "group": "Harris 2013",
+     "size": 4393.2228098663,
+     "real": 241562.9021276596,
+     "calculated": 235511.19954264967,
+     "error": -0.025052284650114665,
+     "inside": true
+    },
+    {
+     "id": "wooley99-f-300",
+     "group": "Wooley 1999",
+     "size": 92729.74575856532,
+     "real": 1537576.510190996,
+     "calculated": 2196002.463971038,
+     "error": 0.42822321322940393,
+     "inside": true
+    },
+    {
+     "id": "wooley99-f-305",
+     "group": "Wooley 1999",
+     "size": 24233.854853169574,
+     "real": 458866.19991664466,
+     "calculated": 829733.7175702304,
+     "error": 0.8082258351583875,
+     "inside": true
+    },
+    {
+     "id": "wooley99-t-301",
+     "group": "Wooley 1999",
+     "size": 27360.03586824646,
+     "real": 503579.51606594695,
+     "calculated": 906060.2246606804,
+     "error": 0.799239634961693,
+     "inside": true
+    },
+    {
+     "id": "wooley99-f-400",
+     "group": "Wooley 1999",
+     "size": 70089.64514103446,
+     "real": 560792.4914761115,
+     "calculated": 1792517.0773085847,
+     "error": 2.196399924311294,
+     "inside": false
+    },
+    {
+     "id": "davis13-t-306",
+     "group": "NREL 2013",
+     "size": 118321.28751109062,
+     "real": 2733065.581645394,
+     "calculated": 1880201.7011968475,
+     "error": -0.3120539390551671,
+     "inside": true
+    },
+    {
+     "id": "humbird17-200m3",
+     "group": "NREL 2017",
+     "size": 11340.638123679566,
+     "real": 703973.8181818182,
+     "calculated": 417672.839740287,
+     "error": -0.40669265112866326,
+     "inside": false
+    },
+    {
+     "id": "humbird17-670m3",
+     "group": "NREL 2017",
+     "size": 112834.7972264161,
+     "real": 3757163.6363636367,
+     "calculated": 1703640.9783730037,
+     "error": -0.5465619431945026,
+     "inside": false
+    }
+   ]
+  },
+  "US: large tanks by volume": {
+   "tested": 19,
+   "refused": 0,
+   "inside": 17,
+   "sources": 5,
+   "verdict": "passes",
+   "median_error_without_sign": 0.32865145613296454,
+   "median_error": 0.18702682113156688,
+   "rows": [
+    {
+     "id": "humbird11-f-300",
+     "group": "NREL 2011",
+     "size": 3785.4,
+     "real": 1714084.8681117785,
+     "calculated": 1783235.4087821406,
+     "error": 0.040342541934074605,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-301",
+     "group": "NREL 2011",
+     "size": 1135.6,
+     "real": 891567.8401671455,
+     "calculated": 1059320.372353784,
+     "error": 0.18815453477459365,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-306",
+     "group": "NREL 2011",
+     "size": 1892.7,
+     "real": 1291656.3698093498,
+     "calculated": 1321278.0304640483,
+     "error": 0.02293308138841188,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-310",
+     "group": "NREL 2011",
+     "size": 946.35,
+     "real": 974834.996082528,
+     "calculated": 978993.3651997325,
+     "error": 0.0042657158738814704,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-410",
+     "group": "NREL 2011",
+     "size": 302.83,
+     "real": 503806.91141290154,
+     "calculated": 598032.3165185695,
+     "error": 0.18702682113156688,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-204",
+     "group": "NREL 2011",
+     "size": 416.4,
+     "real": 1037793.0895795247,
+     "calculated": 686362.0192505834,
+     "error": -0.33863308000184134,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-209",
+     "group": "NREL 2011",
+     "size": 446.68,
+     "real": 479293.8730739096,
+     "calculated": 707522.5225931241,
+     "error": 0.4761768558723478,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-530",
+     "group": "NREL 2011",
+     "size": 52.049,
+     "real": 213059.47852548584,
+     "calculated": 279194.10108009854,
+     "error": 0.3104045077567472,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-531",
+     "group": "NREL 2011",
+     "size": 76.844,
+     "real": 361580.55190538766,
+     "calculated": 330441.711858944,
+     "error": -0.08611868056053962,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-703",
+     "group": "NREL 2011",
+     "size": 47.696,
+     "real": 198579.70814025865,
+     "calculated": 268843.1241199597,
+     "error": 0.3538297877347738,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-760",
+     "group": "NREL 2011",
+     "size": 48.453,
+     "real": 207152.4366675372,
+     "calculated": 270680.5862512973,
+     "error": 0.3066734362662489,
+     "inside": true
+    },
+    {
+     "id": "harris13-bl-t-204",
+     "group": "Harris 2013",
+     "size": 56.781,
+     "real": 241562.9021276596,
+     "calculated": 256193.51819052946,
+     "error": 0.060566485722787,
+     "inside": true
+    },
+    {
+     "id": "wooley99-f-300",
+     "group": "Wooley 1999",
+     "size": 3644.0,
+     "real": 1537576.510190996,
+     "calculated": 2293629.5287496676,
+     "error": 0.4917173314938035,
+     "inside": true
+    },
+    {
+     "id": "wooley99-f-305",
+     "group": "Wooley 1999",
+     "size": 736.26,
+     "real": 458866.19991664466,
+     "calculated": 994884.0417534325,
+     "error": 1.16813537788174,
+     "inside": true
+    },
+    {
+     "id": "wooley99-t-301",
+     "group": "Wooley 1999",
+     "size": 883.26,
+     "real": 503579.51606594695,
+     "calculated": 1094114.692130344,
+     "error": 1.1726751331701561,
+     "inside": true
+    },
+    {
+     "id": "wooley99-f-400",
+     "group": "Wooley 1999",
+     "size": 1013.1,
+     "real": 560792.4914761115,
+     "calculated": 1175363.0652671002,
+     "error": 1.0958965805218313,
+     "inside": true
+    },
+    {
+     "id": "davis13-t-306",
+     "group": "NREL 2013",
+     "size": 4542.5,
+     "real": 2733065.581645394,
+     "calculated": 1834839.5985307477,
+     "error": -0.32865145613296454,
+     "inside": true
+    },
+    {
+     "id": "humbird17-200m3",
+     "group": "NREL 2017",
+     "size": 200.0,
+     "real": 703973.8181818182,
+     "calculated": 408843.29981260415,
+     "error": -0.4192350777070938,
+     "inside": false
+    },
+    {
+     "id": "humbird17-670m3",
+     "group": "NREL 2017",
+     "size": 670.0,
+     "real": 3757163.6363636367,
+     "calculated": 715621.8466991481,
+     "error": -0.8095313603663636,
+     "inside": false
+    }
+   ]
+  },
+  "US: tank with its mixer, two real prices": {
+   "tested": 11,
+   "refused": 0,
+   "inside": 11,
+   "sources": 2,
+   "verdict": "passes",
+   "median_error_without_sign": 0.1047013947012535,
+   "median_error": -0.01948094085773089,
+   "rows": [
+    {
+     "id": "humbird11-f-304",
+     "group": "NREL 2011",
+     "size": 75.708,
+     "real": 380832.03112567996,
+     "calculated": 465365.7179144735,
+     "error": 0.22197105253705995,
+     "inside": true,
+     "kW": 5.5927,
+     "vessel": 443797.33331304416,
+     "mixer": 21568.38460142932,
+     "real_vessel": 357439.4985635936,
+     "real_mixer": 23392.532562086388
+    },
+    {
+     "id": "humbird11-f-305",
+     "group": "NREL 2011",
+     "size": 757.08,
+     "real": 1236922.3326913016,
+     "calculated": 1247917.1477973082,
+     "error": 0.00888884840658033,
+     "inside": true,
+     "kW": 7.457,
+     "vessel": 1219882.8422707948,
+     "mixer": 28034.305526513337,
+     "real_vessel": 1198234.682684774,
+     "real_mixer": 38687.65000652749
+    },
+    {
+     "id": "humbird11-f-400",
+     "group": "NREL 2011",
+     "size": 302.83,
+     "real": 1857044.787241752,
+     "calculated": 2364754.3188558794,
+     "error": 0.27339649269753075,
+     "inside": true,
+     "kW": 596.56,
+     "vessel": 843653.1783806462,
+     "mixer": 1521101.140475233,
+     "real_vessel": 813377.9498563594,
+     "real_mixer": 1043666.8373853926
+    },
+    {
+     "id": "humbird11-f-300",
+     "group": "NREL 2011",
+     "size": 3785.4,
+     "real": 1808554.7111509736,
+     "calculated": 1753983.030289134,
+     "error": -0.03017419408180899,
+     "inside": true,
+     "kW": 22.371,
+     "vessel": 1677680.9942202573,
+     "mixer": 76302.03606887668,
+     "real_vessel": 1714084.8681117785,
+     "real_mixer": 94469.84303919502
+    },
+    {
+     "id": "humbird11-t-301",
+     "group": "NREL 2011",
+     "size": 1135.6,
+     "real": 948789.5736651722,
+     "calculated": 856238.01055804,
+     "error": -0.09754698583965848,
+     "inside": true,
+     "kW": 11.185,
+     "vessel": 815672.126150147,
+     "mixer": 40565.88440789293,
+     "real_vessel": 891567.8401671455,
+     "real_mixer": 57221.7334980267
+    },
+    {
+     "id": "humbird11-t-306",
+     "group": "NREL 2011",
+     "size": 1892.7,
+     "real": 1353106.753424369,
+     "calculated": 1114302.0761563336,
+     "error": -0.1764862060319199,
+     "inside": true,
+     "kW": 14.914,
+     "vessel": 1061573.349136681,
+     "mixer": 52728.72701965254,
+     "real_vessel": 1291656.3698093498,
+     "real_mixer": 61450.38361501924
+    },
+    {
+     "id": "humbird11-t-209",
+     "group": "NREL 2011",
+     "size": 446.68,
+     "real": 518701.29331311665,
+     "calculated": 569471.793790166,
+     "error": 0.09788003448528415,
+     "inside": true,
+     "kW": 7.457,
+     "vessel": 541437.4882636527,
+     "mixer": 28034.305526513337,
+     "real_vessel": 479293.8730739096,
+     "real_mixer": 39407.420239207066
+    },
+    {
+     "id": "humbird11-t-410",
+     "group": "NREL 2011",
+     "size": 302.83,
+     "real": 552211.4595606034,
+     "calculated": 484512.5495726636,
+     "error": -0.12259598893838242,
+     "inside": true,
+     "kW": 7.457,
+     "vessel": 456478.2440461503,
+     "mixer": 28034.305526513337,
+     "real_vessel": 503806.91141290154,
+     "real_mixer": 48404.54814770183
+    },
+    {
+     "id": "humbird11-t-530",
+     "group": "NREL 2011",
+     "size": 52.049,
+     "real": 259844.54364965862,
+     "calculated": 232638.4575240286,
+     "error": -0.1047013947012535,
+     "inside": true,
+     "kW": 5.5927,
+     "vessel": 211070.0729225993,
+     "mixer": 21568.38460142932,
+     "real_vessel": 213059.47852548584,
+     "real_mixer": 46785.065124172776
+    },
+    {
+     "id": "humbird11-t-760",
+     "group": "NREL 2011",
+     "size": 48.453,
+     "real": 224786.80736818694,
+     "calculated": 220407.74886824915,
+     "error": -0.01948094085773089,
+     "inside": true,
+     "kW": 4.1013,
+     "vessel": 204150.2919065795,
+     "mixer": 16257.456961669648,
+     "real_vessel": 207152.4366675372,
+     "real_mixer": 17634.37070064974
+    },
+    {
+     "id": "wooley99-f-400",
+     "group": "Wooley 1999",
+     "size": 1013.1,
+     "real": 1899583.4576842962,
+     "calculated": 2524387.6148496447,
+     "error": 0.3289164025080644,
+     "inside": true,
+     "kW": 447.42,
+     "vessel": 1792517.0773085847,
+     "mixer": 731870.5375410601,
+     "real_vessel": 560792.4914761115,
+     "real_mixer": 1338790.9662081848
+    }
+   ]
+  },
+  "US: complete skids with jacket": {
+   "tested": 4,
+   "refused": 2,
+   "inside": 3,
+   "sources": 1,
+   "verdict": "too few to judge",
+   "median_error_without_sign": 0.32005781102652126,
+   "median_error": -0.04607020122459765,
+   "rows": [
+    {
+     "id": "humbird11-f-301",
+     "group": "NREL 2011",
+     "size": 0.075708,
+     "real": 76565.16531731523,
+     "calculated": null,
+     "error": null,
+     "inside": null,
+     "kW": 0.75,
+     "vessel": null,
+     "mixer": null
+    },
+    {
+     "id": "humbird11-f-401",
+     "group": "NREL 2011",
+     "size": 0.30283,
+     "real": 93421.6871245756,
+     "calculated": null,
+     "error": null,
+     "inside": null,
+     "kW": 0.559274904,
+     "vessel": 33358.72268866186,
+     "mixer": null
+    },
+    {
+     "id": "humbird11-f-302",
+     "group": "NREL 2011",
+     "size": 0.75708,
+     "real": 118401.83389919039,
+     "calculated": 61020.20062024631,
+     "error": -0.48463466645119624,
+     "inside": false,
+     "kW": 3.7,
+     "vessel": 46219.06081702744,
+     "mixer": 14801.139803218864
+    },
+    {
+     "id": "humbird11-f-402",
+     "group": "NREL 2011",
+     "size": 3.0283,
+     "real": 116777.1089057195,
+     "calculated": 98620.49242063737,
+     "error": -0.15548095560184627,
+     "inside": true,
+     "kW": 5.965598976,
+     "vessel": 75745.21594057026,
+     "mixer": 22875.276480067107
+    },
+    {
+     "id": "humbird11-f-303",
+     "group": "NREL 2011",
+     "size": 7.5708,
+     "real": 160035.4118568817,
+     "calculated": 170172.1433679089,
+     "error": 0.06334055315265097,
+     "inside": true,
+     "kW": 18.6,
+     "vessel": 105685.86901845236,
+     "mixer": 64486.27434945655
+    },
+    {
+     "id": "humbird11-f-403",
+     "group": "NREL 2011",
+     "size": 30.283,
+     "real": 193748.45547140244,
+     "calculated": 394276.4998852151,
+     "error": 1.0349917057450342,
+     "inside": true,
+     "kW": 59.65598976,
+     "vessel": 207740.70251905854,
+     "mixer": 186535.79736615653
+    }
+   ]
+  },
+  "Ukraine: tanks without pressure by weight": {
+   "tested": 20,
+   "refused": 0,
+   "inside": 17,
+   "sources": 9,
+   "verdict": "passes",
+   "median_error_without_sign": 0.34408285032120267,
+   "median_error": 0.2369728437378602,
+   "rows": [
+    {
+     "id": "ua26-st-10",
+     "group": "00135390",
+     "size": 1541.3507527669212,
+     "real": 4571.4336684974705,
+     "calculated": 4652.320008097493,
+     "error": 0.017693867059129342,
+     "inside": true
+    },
+    {
+     "id": "ua26-st-50",
+     "group": "00135390",
+     "size": 4498.441788217063,
+     "real": 17170.750852405134,
+     "calculated": 15091.024428418636,
+     "error": -0.1211202958952251,
+     "inside": true
+    },
+    {
+     "id": "ua25-st-8",
+     "group": "00135390",
+     "size": 1328.7615862155385,
+     "real": 31132.87751607534,
+     "calculated": 3952.361672831998,
+     "error": -0.8730486229295313,
+     "inside": false
+    },
+    {
+     "id": "ua26-st-25",
+     "group": "30019775",
+     "size": 2835.7996551597803,
+     "real": 7630.5738191512,
+     "calculated": 10449.334098748372,
+     "error": 0.3694034480765591,
+     "inside": true
+    },
+    {
+     "id": "ua26-st-75",
+     "group": "30019775",
+     "size": 5892.644740147403,
+     "real": 13301.000235217689,
+     "calculated": 18009.2457656922,
+     "error": 0.35397680228651285,
+     "inside": true
+    },
+    {
+     "id": "ua17-st-75",
+     "group": "30019775",
+     "size": 5892.644740147403,
+     "real": 26122.392846789844,
+     "calculated": 18009.2457656922,
+     "error": -0.31058207908754654,
+     "inside": true
+    },
+    {
+     "id": "ua17-st-50",
+     "group": "30019775",
+     "size": 4498.441788217063,
+     "real": 19872.960534691378,
+     "calculated": 14730.954942057668,
+     "error": -0.2587438134171066,
+     "inside": true
+    },
+    {
+     "id": "ua17-st-10",
+     "group": "30019775",
+     "size": 1541.3507527669212,
+     "real": 9294.401495925249,
+     "calculated": 6637.804430587507,
+     "error": -0.2858276637287961,
+     "inside": true
+    },
+    {
+     "id": "ua21-st-10",
+     "group": "39585756",
+     "size": 1541.3507527669212,
+     "real": 5484.136929030132,
+     "calculated": 6309.187475259751,
+     "error": 0.15044309741105044,
+     "inside": true
+    },
+    {
+     "id": "ua25-st-25",
+     "group": "30019775",
+     "size": 2835.7996551597803,
+     "real": 7090.9606615320845,
+     "calculated": 10449.334098748372,
+     "error": 0.4736133223013357,
+     "inside": true
+    },
+    {
+     "id": "ua25-st-10",
+     "group": "30019775",
+     "size": 1541.3507527669212,
+     "real": 3752.5523821991437,
+     "calculated": 6637.804430587507,
+     "error": 0.7688772212947743,
+     "inside": true
+    },
+    {
+     "id": "ua24-st-25",
+     "group": "30019801",
+     "size": 3310.6214953235994,
+     "real": 7726.022091440691,
+     "calculated": 12064.665681060615,
+     "error": 0.5615624105484387,
+     "inside": true
+    },
+    {
+     "id": "ua26-st-25b",
+     "group": "30019801",
+     "size": 3310.6214953235994,
+     "real": 7872.082928728369,
+     "calculated": 12064.665681060615,
+     "error": 0.5325887430672054,
+     "inside": true
+    },
+    {
+     "id": "ua24-st-50",
+     "group": "43811869",
+     "size": 4498.441788217063,
+     "real": 18706.994496763822,
+     "calculated": 14401.950298609632,
+     "error": -0.23013019001523372,
+     "inside": true
+    },
+    {
+     "id": "ua24-st-50b",
+     "group": "14323511",
+     "size": 4498.441788217063,
+     "real": 11100.995957054647,
+     "calculated": 14810.825566595957,
+     "error": 0.3341888983558925,
+     "inside": true
+    },
+    {
+     "id": "ua25-st-50",
+     "group": "14323511",
+     "size": 4498.441788217063,
+     "real": 18795.879863134,
+     "calculated": 14810.825566595957,
+     "error": -0.21201743815964036,
+     "inside": true
+    },
+    {
+     "id": "ua26-st-50b",
+     "group": "33248535",
+     "size": 4498.441788217063,
+     "real": 11424.533433200475,
+     "calculated": 15120.399589121245,
+     "error": 0.32350259006466997,
+     "inside": true
+    },
+    {
+     "id": "ua18-st-25",
+     "group": "20572069",
+     "size": 2835.7996551597803,
+     "real": 36554.69776935136,
+     "calculated": 9490.827131703736,
+     "error": -0.7403664177012796,
+     "inside": false
+    },
+    {
+     "id": "ua23-st-10",
+     "group": "03359090",
+     "size": 1541.3507527669212,
+     "real": 3218.562644422228,
+     "calculated": 7908.831157399128,
+     "error": 1.4572556234395933,
+     "inside": true
+    },
+    {
+     "id": "ua24-st-10",
+     "group": "03359090",
+     "size": 1541.3507527669212,
+     "real": 2688.8382543015473,
+     "calculated": 7908.831157399128,
+     "error": 1.9413562324720517,
+     "inside": false
+    }
+   ]
+  },
+  "Ukraine: complete tanks with jacket and mixer, installed": {
+   "tested": 4,
+   "refused": 0,
+   "inside": 1,
+   "sources": 1,
+   "verdict": "too few to judge",
+   "median_error_without_sign": 0.462035841682803,
+   "median_error": -0.462035841682803,
+   "rows": [
+    {
+     "id": "ua17-cs-22",
+     "group": "37199618",
+     "size": 22.0,
+     "real": 31719.593847981374,
+     "calculated": 14645.46383174429,
+     "error": -0.5382833745623031,
+     "inside": false,
+     "kW": 3.0,
+     "kg": 3631.4516428845095,
+     "vessel": 12400.515958639946,
+     "mixer": 2244.947873104344
+    },
+    {
+     "id": "ua16-cs-120",
+     "group": "37199618",
+     "size": 120.0,
+     "real": 37647.893085167656,
+     "calculated": 31701.596294050938,
+     "error": -0.15794500844084192,
+     "inside": true,
+     "kW": 3.0,
+     "kg": 10586.544742572984,
+     "vessel": 29456.648420946593,
+     "mixer": 2244.947873104344
+    },
+    {
+     "id": "ua17-cs-120",
+     "group": "37199618",
+     "size": 120.0,
+     "real": 59754.507531724026,
+     "calculated": 31701.596294050938,
+     "error": -0.46946937388413135,
+     "inside": false,
+     "kW": 3.0,
+     "kg": 10586.544742572984,
+     "vessel": 29456.648420946593,
+     "mixer": 2244.947873104344
+    },
+    {
+     "id": "ua17-cs-104p8",
+     "group": "37199618",
+     "size": 104.8,
+     "real": 56310.708715489345,
+     "calculated": 30711.730484889285,
+     "error": -0.4546023094814746,
+     "inside": false,
+     "kW": 3.0,
+     "kg": 10148.35877520799,
+     "vessel": 28466.78261178494,
+     "mixer": 2244.947873104344
+    }
+   ]
+  },
+  "Ukraine: glass-lined units, direct": {
+   "tested": 5,
+   "refused": 2,
+   "inside": 3,
+   "sources": 2,
+   "verdict": "does not pass",
+   "median_error_without_sign": 0.8241372638230502,
+   "median_error": 0.8241372638230502,
+   "rows": [
+    {
+     "id": "ua17-gl-0p1",
+     "group": "00205096",
+     "size": 0.1,
+     "real": 10039.020741668195,
+     "calculated": null,
+     "error": null,
+     "inside": null
+    },
+    {
+     "id": "ua17-gl-0p16",
+     "group": "00205096",
+     "size": 0.16,
+     "real": 10920.011099126452,
+     "calculated": null,
+     "error": null,
+     "inside": null
+    },
+    {
+     "id": "ua17-gl-0p63",
+     "group": "00205096",
+     "size": 0.63,
+     "real": 14919.988363413453,
+     "calculated": 27937.482441080996,
+     "error": 0.872486878715591,
+     "inside": true
+    },
+    {
+     "id": "ua18-gl-0p4",
+     "group": "00205096",
+     "size": 0.4,
+     "real": 11661.687982585794,
+     "calculated": 21272.519608112198,
+     "error": 0.8241372638230502,
+     "inside": true
+    },
+    {
+     "id": "ua18-gl-0p63",
+     "group": "00205096",
+     "size": 0.63,
+     "real": 13605.302646350092,
+     "calculated": 27937.482441080996,
+     "error": 1.053426018316161,
+     "inside": true
+    },
+    {
+     "id": "ua21-gl-0p4",
+     "group": "23756522",
+     "size": 0.4,
+     "real": 21827.108687686945,
+     "calculated": 12724.174202216096,
+     "error": -0.4170471964803095,
+     "inside": false
+    },
+    {
+     "id": "ua21-gl-0p63",
+     "group": "23756522",
+     "size": 0.63,
+     "real": 27227.639332938386,
+     "calculated": 13808.467452434741,
+     "error": -0.4928510957712712,
+     "inside": false
+    }
+   ]
+  },
+  "Ukraine: submersible mixers, direct": {
+   "tested": 3,
+   "refused": 1,
+   "inside": 0,
+   "sources": 2,
+   "verdict": "too few to judge",
+   "median_error_without_sign": 0.7865185963260753,
+   "median_error": -0.6634466961610493,
+   "rows": [
+    {
+     "id": "ua17-sub-5p5",
+     "group": "03327664",
+     "size": 5.5,
+     "real": 62204.81791435923,
+     "calculated": 13279.571843638301,
+     "error": -0.7865185963260753,
+     "inside": false
+    },
+    {
+     "id": "ua22-sub-5p5",
+     "group": "03327664",
+     "size": 5.5,
+     "real": 39457.559002281894,
+     "calculated": 13279.571843638301,
+     "error": -0.6634466961610493,
+     "inside": false
+    },
+    {
+     "id": "ua26-sub-3",
+     "group": "03357168",
+     "size": 3.0,
+     "real": 9870.972162968104,
+     "calculated": 36589.493820559306,
+     "error": 2.7067771255427395,
+     "inside": false
+    },
+    {
+     "id": "ua26-sub-1p1",
+     "group": "03357168",
+     "size": 1.1,
+     "real": 5900.685923211084,
+     "calculated": null,
+     "error": null,
+     "inside": null
+    }
+   ]
+  }
+ },
+ "shown": {
+  "US: mixers, three nearest instead of the line": {
+   "tested": 20,
+   "refused": 1,
+   "inside": 13,
+   "sources": 5,
+   "verdict": "does not pass",
+   "median_error_without_sign": 0.3657834491393935,
+   "median_error": -0.2284807295345206,
+   "rows": [
+    {
+     "id": "humbird11-a-209",
+     "group": "NREL 2011",
+     "size": 7.457,
+     "real": 39407.420239207066,
+     "calculated": 25573.45946779164,
+     "error": -0.35104964210907164,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-300",
+     "group": "NREL 2011",
+     "size": 22.371,
+     "real": 94469.84303919502,
+     "calculated": 101882.28340440211,
+     "error": 0.07846356177528224,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-301",
+     "group": "NREL 2011",
+     "size": 11.185,
+     "real": 57221.7334980267,
+     "calculated": 33189.721733515915,
+     "error": -0.4199804915965982,
+     "inside": false
+    },
+    {
+     "id": "humbird11-a-304",
+     "group": "NREL 2011",
+     "size": 5.5927,
+     "real": 23392.532562086388,
+     "calculated": 19675.115863624305,
+     "error": -0.15891467452682362,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-305",
+     "group": "NREL 2011",
+     "size": 7.457,
+     "real": 38687.65000652749,
+     "calculated": 25573.45946779164,
+     "error": -0.33897614707854284,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-306",
+     "group": "NREL 2011",
+     "size": 14.914,
+     "real": 61450.38361501924,
+     "calculated": 43140.97431102198,
+     "error": -0.29795435320150243,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-400",
+     "group": "NREL 2011",
+     "size": 596.56,
+     "real": 1043666.8373853926,
+     "calculated": 1744069.7629645285,
+     "error": 0.6710981900448174,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-410",
+     "group": "NREL 2011",
+     "size": 7.457,
+     "real": 48404.54814770183,
+     "calculated": 25573.45946779164,
+     "error": -0.4716723852114747,
+     "inside": false
+    },
+    {
+     "id": "humbird11-a-530",
+     "group": "NREL 2011",
+     "size": 5.5927,
+     "real": 46785.065124172776,
+     "calculated": 19675.115863624305,
+     "error": -0.5794573372634118,
+     "inside": false
+    },
+    {
+     "id": "humbird11-a-720",
+     "group": "NREL 2011",
+     "size": 7.457,
+     "real": 38147.8223320178,
+     "calculated": 25573.45946779164,
+     "error": -0.3296220359522958,
+     "inside": true
+    },
+    {
+     "id": "humbird11-a-760",
+     "group": "NREL 2011",
+     "size": 4.1013,
+     "real": 17634.37070064974,
+     "calculated": 14830.380451744102,
+     "error": -0.15900710586753874,
+     "inside": true
+    },
+    {
+     "id": "harris13-a-a-201",
+     "group": "Harris 2013",
+     "size": 22.371,
+     "real": 66683.7180203534,
+     "calculated": 105695.107841999,
+     "error": 0.5850212162695911,
+     "inside": true
+    },
+    {
+     "id": "wooley99-a-400",
+     "group": "Wooley 1999",
+     "size": 447.42,
+     "real": 1338790.9662081848,
+     "calculated": 651968.2483256463,
+     "error": -0.5130171439891059,
+     "inside": false
+    },
+    {
+     "id": "davis13-a-300b",
+     "group": "NREL 2013",
+     "size": 111.85,
+     "real": 233068.03088732355,
+     "calculated": 269861.7769540672,
+     "error": 0.1578669795538432,
+     "inside": true
+    },
+    {
+     "id": "davis13-a-303",
+     "group": "NREL 2013",
+     "size": 3.7285,
+     "real": 18054.565772961683,
+     "calculated": 21197.459438633694,
+     "error": 0.1740774995751364,
+     "inside": true
+    },
+    {
+     "id": "davis13-a-304",
+     "group": "NREL 2013",
+     "size": 11.185,
+     "real": 59087.66980242006,
+     "calculated": 36603.79181574103,
+     "error": -0.3805172561697153,
+     "inside": false
+    },
+    {
+     "id": "davis13-a-305",
+     "group": "NREL 2013",
+     "size": 29.828,
+     "real": 185469.63021315183,
+     "calculated": 101324.68859918411,
+     "error": -0.4536858218634704,
+     "inside": false
+    },
+    {
+     "id": "nrel18-a-401",
+     "group": "NREL 2011",
+     "size": 0.55927,
+     "real": 6154.035489410418,
+     "calculated": null,
+     "error": null,
+     "inside": null
+    },
+    {
+     "id": "nrel18-a-402",
+     "group": "NREL 2011",
+     "size": 5.9656,
+     "real": 19793.68139868848,
+     "calculated": 20867.292283831932,
+     "error": 0.054240081140974006,
+     "inside": true
+    },
+    {
+     "id": "nrel18-a-403",
+     "group": "NREL 2011",
+     "size": 59.656,
+     "real": 113363.81164703403,
+     "calculated": 195518.62511896857,
+     "error": 0.724700521959593,
+     "inside": true
+    },
+    {
+     "id": "us25-mx-rapid-15",
+     "group": "Gwinnett County 2025",
+     "size": 11.185,
+     "real": 17452.97,
+     "calculated": 54980.40614698824,
+     "error": 2.1502034408463566,
+     "inside": false
+    }
+   ]
+  },
+  "US: large tanks by weight, three nearest": {
+   "tested": 19,
+   "refused": 0,
+   "inside": 13,
+   "sources": 5,
+   "verdict": "does not pass",
+   "median_error_without_sign": 0.3654909077348911,
+   "median_error": -0.09657125013904944,
+   "rows": [
+    {
+     "id": "humbird11-f-300",
+     "group": "NREL 2011",
+     "size": 96646.10185933007,
+     "real": 1714084.8681117785,
+     "calculated": 2340567.3024925934,
+     "error": 0.3654909077348911,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-301",
+     "group": "NREL 2011",
+     "size": 32348.99119262773,
+     "real": 891567.8401671455,
+     "calculated": 472020.89691939246,
+     "error": -0.47057209148447865,
+     "inside": false
+    },
+    {
+     "id": "humbird11-t-306",
+     "group": "NREL 2011",
+     "size": 48254.06945914986,
+     "real": 1291656.3698093498,
+     "calculated": 684609.6828225892,
+     "error": -0.4699753751660447,
+     "inside": false
+    },
+    {
+     "id": "humbird11-t-310",
+     "group": "NREL 2011",
+     "size": 42991.368288892016,
+     "real": 974834.996082528,
+     "calculated": 569311.1520162848,
+     "error": -0.4159922917169382,
+     "inside": false
+    },
+    {
+     "id": "humbird11-t-410",
+     "group": "NREL 2011",
+     "size": 13404.908545238037,
+     "real": 503806.91141290154,
+     "calculated": 425127.3479806188,
+     "error": -0.1561700755784191,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-204",
+     "group": "NREL 2011",
+     "size": 21707.832162555907,
+     "real": 1037793.0895795247,
+     "calculated": 584067.1918660237,
+     "error": -0.4372026584772635,
+     "inside": false
+    },
+    {
+     "id": "humbird11-t-209",
+     "group": "NREL 2011",
+     "size": 17368.638670242013,
+     "real": 479293.8730739096,
+     "calculated": 504251.5968396126,
+     "error": 0.052071860642905365,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-530",
+     "group": "NREL 2011",
+     "size": 4157.723906984935,
+     "real": 213059.47852548584,
+     "calculated": 229955.32748364887,
+     "error": 0.07930109035793009,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-531",
+     "group": "NREL 2011",
+     "size": 5512.9394788409845,
+     "real": 361580.55190538766,
+     "calculated": 276934.8943544035,
+     "error": -0.23409903299537205,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-703",
+     "group": "NREL 2011",
+     "size": 3968.030092658552,
+     "real": 198579.70814025865,
+     "calculated": 222987.43880129146,
+     "error": 0.12291150435065301,
+     "inside": true
+    },
+    {
+     "id": "humbird11-t-760",
+     "group": "NREL 2011",
+     "size": 3952.6186569786155,
+     "real": 207152.4366675372,
+     "calculated": 222416.40693645505,
+     "error": 0.07368472471031207,
+     "inside": true
+    },
+    {
+     "id": "harris13-bl-t-204",
+     "group": "Harris 2013",
+     "size": 4393.2228098663,
+     "real": 241562.9021276596,
+     "calculated": 218234.87068197466,
+     "error": -0.09657125013904944,
+     "inside": true
+    },
+    {
+     "id": "wooley99-f-300",
+     "group": "Wooley 1999",
+     "size": 92729.74575856532,
+     "real": 1537576.510190996,
+     "calculated": 2315498.9412209783,
+     "error": 0.5059406318150304,
+     "inside": true
+    },
+    {
+     "id": "wooley99-f-305",
+     "group": "Wooley 1999",
+     "size": 24233.854853169574,
+     "real": 458866.19991664466,
+     "calculated": 791576.688208776,
+     "error": 0.7250708122598042,
+     "inside": true
+    },
+    {
+     "id": "wooley99-t-301",
+     "group": "Wooley 1999",
+     "size": 27360.03586824646,
+     "real": 503579.51606594695,
+     "calculated": 879683.5903857633,
+     "error": 0.746861344277878,
+     "inside": true
+    },
+    {
+     "id": "wooley99-f-400",
+     "group": "Wooley 1999",
+     "size": 70089.64514103446,
+     "real": 560792.4914761115,
+     "calculated": 1828720.4306770947,
+     "error": 2.26095741022416,
+     "inside": false
+    },
+    {
+     "id": "davis13-t-306",
+     "group": "NREL 2013",
+     "size": 118321.28751109062,
+     "real": 2733065.581645394,
+     "calculated": 2379491.5989779523,
+     "error": -0.12936900784304595,
+     "inside": true
+    },
+    {
+     "id": "humbird17-200m3",
+     "group": "NREL 2017",
+     "size": 11340.638123679566,
+     "real": 703973.8181818182,
+     "calculated": 489298.66553590994,
+     "error": -0.30494763739986597,
+     "inside": true
+    },
+    {
+     "id": "humbird17-670m3",
+     "group": "NREL 2017",
+     "size": 112834.7972264161,
+     "real": 3757163.6363636367,
+     "calculated": 2054634.8673182626,
+     "error": -0.4531420331463559,
+     "inside": false
+    }
+   ]
+  },
+  "US: tank with its mixer, three nearest": {
+   "tested": 11,
+   "refused": 0,
+   "inside": 9,
+   "sources": 2,
+   "verdict": "passes",
+   "median_error_without_sign": 0.30591191925141636,
+   "median_error": 0.021445412104597494,
+   "rows": [
+    {
+     "id": "humbird11-f-304",
+     "group": "NREL 2011",
+     "size": 75.708,
+     "real": 380832.03112567996,
+     "calculated": 503180.7104999356,
+     "error": 0.32126677741000953,
+     "inside": true,
+     "kW": 5.5927,
+     "vessel": 483505.5946363113,
+     "mixer": 19675.115863624305,
+     "real_vessel": 357439.4985635936,
+     "real_mixer": 23392.532562086388
+    },
+    {
+     "id": "humbird11-f-305",
+     "group": "NREL 2011",
+     "size": 757.08,
+     "real": 1236922.3326913016,
+     "calculated": 1161674.8275961054,
+     "error": -0.060834462363915986,
+     "inside": true,
+     "kW": 7.457,
+     "vessel": 1136101.3681283137,
+     "mixer": 25573.45946779164,
+     "real_vessel": 1198234.682684774,
+     "real_mixer": 38687.65000652749
+    },
+    {
+     "id": "humbird11-f-400",
+     "group": "NREL 2011",
+     "size": 302.83,
+     "real": 1857044.787241752,
+     "calculated": 2529780.8960106033,
+     "error": 0.36226165001009947,
+     "inside": true,
+     "kW": 596.56,
+     "vessel": 785711.1330460749,
+     "mixer": 1744069.7629645285,
+     "real_vessel": 813377.9498563594,
+     "real_mixer": 1043666.8373853926
+    },
+    {
+     "id": "humbird11-f-300",
+     "group": "NREL 2011",
+     "size": 3785.4,
+     "real": 1808554.7111509736,
+     "calculated": 2442449.5858969954,
+     "error": 0.35049803627041376,
+     "inside": true,
+     "kW": 22.371,
+     "vessel": 2340567.3024925934,
+     "mixer": 101882.28340440211,
+     "real_vessel": 1714084.8681117785,
+     "real_mixer": 94469.84303919502
+    },
+    {
+     "id": "humbird11-t-301",
+     "group": "NREL 2011",
+     "size": 1135.6,
+     "real": 948789.5736651722,
+     "calculated": 505210.61865290836,
+     "error": -0.46752089960128806,
+     "inside": false,
+     "kW": 11.185,
+     "vessel": 472020.89691939246,
+     "mixer": 33189.721733515915,
+     "real_vessel": 891567.8401671455,
+     "real_mixer": 57221.7334980267
+    },
+    {
+     "id": "humbird11-t-306",
+     "group": "NREL 2011",
+     "size": 1892.7,
+     "real": 1353106.753424369,
+     "calculated": 727750.6571336112,
+     "error": -0.46216316244682143,
+     "inside": false,
+     "kW": 14.914,
+     "vessel": 684609.6828225892,
+     "mixer": 43140.97431102198,
+     "real_vessel": 1291656.3698093498,
+     "real_mixer": 61450.38361501924
+    },
+    {
+     "id": "humbird11-t-209",
+     "group": "NREL 2011",
+     "size": 446.68,
+     "real": 518701.29331311665,
+     "calculated": 529825.0563074042,
+     "error": 0.021445412104597494,
+     "inside": true,
+     "kW": 7.457,
+     "vessel": 504251.5968396126,
+     "mixer": 25573.45946779164,
+     "real_vessel": 479293.8730739096,
+     "real_mixer": 39407.420239207066
+    },
+    {
+     "id": "humbird11-t-410",
+     "group": "NREL 2011",
+     "size": 302.83,
+     "real": 552211.4595606034,
+     "calculated": 450700.8074484105,
+     "error": -0.18382568915350883,
+     "inside": true,
+     "kW": 7.457,
+     "vessel": 425127.3479806188,
+     "mixer": 25573.45946779164,
+     "real_vessel": 503806.91141290154,
+     "real_mixer": 48404.54814770183
+    },
+    {
+     "id": "humbird11-t-530",
+     "group": "NREL 2011",
+     "size": 52.049,
+     "real": 259844.54364965862,
+     "calculated": 249630.44334727316,
+     "error": -0.03930850407294617,
+     "inside": true,
+     "kW": 5.5927,
+     "vessel": 229955.32748364887,
+     "mixer": 19675.115863624305,
+     "real_vessel": 213059.47852548584,
+     "real_mixer": 46785.065124172776
+    },
+    {
+     "id": "humbird11-t-760",
+     "group": "NREL 2011",
+     "size": 48.453,
+     "real": 224786.80736818694,
+     "calculated": 237246.78738819915,
+     "error": 0.055430210366409716,
+     "inside": true,
+     "kW": 4.1013,
+     "vessel": 222416.40693645505,
+     "mixer": 14830.380451744102,
+     "real_vessel": 207152.4366675372,
+     "real_mixer": 17634.37070064974
+    },
+    {
+     "id": "wooley99-f-400",
+     "group": "Wooley 1999",
+     "size": 1013.1,
+     "real": 1899583.4576842962,
+     "calculated": 2480688.679002741,
+     "error": 0.30591191925141636,
+     "inside": true,
+     "kW": 447.42,
+     "vessel": 1828720.4306770947,
+     "mixer": 651968.2483256463,
+     "real_vessel": 560792.4914761115,
+     "real_mixer": 1338790.9662081848
+    }
+   ]
+  }
+ },
+ "lines": {
+  "mixers": {
+   "slope": 0.7814728934694863,
+   "own": true,
+   "dof": 19,
+   "scatter": 0.3760269016469236
+  },
+  "large tanks, kg": {
+   "slope": 0.6477798475096077,
+   "own": true,
+   "dof": 17,
+   "scatter": 0.3741147428139902
+  },
+  "large tanks, m3": {
+   "slope": 0.4675639965322207,
+   "own": true,
+   "dof": 17,
+   "scatter": 0.4970178528757382
+  },
+  "EPA vessels, kg": {
+   "slope": 0.5360602549751134,
+   "own": true,
+   "dof": 3,
+   "scatter": 0.2139271260449458
+  },
+  "Ukrainian tanks, kg": {
+   "slope": 0.8086176509841274,
+   "own": true,
+   "dof": 18,
+   "scatter": 0.6417765210054035
+  },
+  "coil factor": 1.564726472409825
+ },
+ "examples": {
+  "30 m3, stainless, jacket, blending": {
+   "typical": {
+    "volume": 30.0,
+    "liquid_m3": 24.0,
+    "kW_per_m3": 0.1,
+    "liquid_kW": 2.4000000000000004,
+    "motor_kW": 3.375,
+    "vessel_kg": 6819.956939427049,
+    "bare": 206776.8426541953,
+    "coil_factor": 1.0,
+    "vessel": 206776.8426541953,
+    "mixer": 18979.337712659148,
+    "sum": 225756.18036685445
+   },
+   "low": {
+    "volume": 30.0,
+    "liquid_m3": 24.0,
+    "kW_per_m3": 0.006,
+    "liquid_kW": 0.14400000000000002,
+    "motor_kW": 0.5549999999999999,
+    "vessel_kg": 6819.956939427049,
+    "bare": 206776.8426541953,
+    "coil_factor": 1.0,
+    "vessel": 206776.8426541953,
+    "mixer": 4630.429902302653,
+    "sum": 211407.27255649795
+   },
+   "high": {
+    "volume": 30.0,
+    "liquid_m3": 24.0,
+    "kW_per_m3": 0.1,
+    "liquid_kW": 2.4000000000000004,
+    "motor_kW": 3.375,
+    "vessel_kg": 6819.956939427049,
+    "bare": 206776.8426541953,
+    "coil_factor": 1.0,
+    "vessel": 206776.8426541953,
+    "mixer": 18979.337712659148,
+    "sum": 225756.18036685445
+   },
+   "every duty": {
+    "blending of thin liquids": [
+     211407.27255649795,
+     225756.18036685445,
+     225756.18036685445
+    ],
+    "heat transfer by a coil": [
+     213968.96094256957,
+     220240.55058025604,
+     220240.55058025604
+    ],
+    "solids in suspension": [
+     224249.34767505698,
+     238832.21213122908,
+     261229.38492209755
+    ],
+    "gas dispersion, aerated tanks above 200 m3": [
+     238832.21213122908,
+     272373.2595007142,
+     326778.7361965228
+    ],
+    "aerobic fermentation with high demand for oxygen": [
+     272373.2595007142,
+     437507.9916390315,
+     888487.0428178065
+    ],
+    "thick liquids (polymer solution)": [
+     400585.72652273194,
+     472839.68492966366,
+     941201.1691558459
+    ]
+   }
+  },
+  "300 m3, stainless, coil, aerated": {
+   "typical": {
+    "volume": 300.0,
+    "liquid_m3": 240.0,
+    "kW_per_m3": 0.5,
+    "liquid_kW": 120.0,
+    "motor_kW": 165.0,
+    "vessel_kg": 14150.28773192716,
+    "bare": 504363.5291980497,
+    "coil_factor": 1.564726472409825,
+    "vessel": 789190.9658542341,
+    "mixer": 396600.27453146444,
+    "sum": 1185791.2403856986
+   },
+   "low": {
+    "volume": 300.0,
+    "liquid_m3": 240.0,
+    "kW_per_m3": 0.2,
+    "liquid_kW": 48.0,
+    "motor_kW": 65.99999999999999,
+    "vessel_kg": 14150.28773192716,
+    "bare": 504363.5291980497,
+    "coil_factor": 1.564726472409825,
+    "vessel": 789190.9658542341,
+    "mixer": 193808.88386853668,
+    "sum": 982999.8497227707
+   },
+   "high": {
+    "volume": 300.0,
+    "liquid_m3": 240.0,
+    "kW_per_m3": 1.083,
+    "liquid_kW": 259.92,
+    "motor_kW": 357.39000000000004,
+    "vessel_kg": 14150.28773192716,
+    "bare": 504363.5291980497,
+    "coil_factor": 1.564726472409825,
+    "vessel": 789190.9658542341,
+    "mixer": 725539.3847889473,
+    "sum": 1514730.3506431812
+   },
+   "every duty": {
+    "blending of thin liquids": [
+     802654.6737802948,
+     901943.652451047,
+     901943.652451047
+    ],
+    "heat transfer by a coil": [
+     821246.3353312678,
+     864832.1143773503,
+     864832.1143773503
+    ],
+    "solids in suspension": [
+     891857.9061490407,
+     982999.8497227707,
+     1118414.637673318
+    ],
+    "gas dispersion, aerated tanks above 200 m3": [
+     982999.8497227707,
+     1185791.2403856986,
+     1514730.3506431812
+    ],
+    "aerobic fermentation with high demand for oxygen": [
+     1185791.2403856986,
+     2184206.7522264505,
+     null
+    ],
+    "thick liquids (polymer solution)": [
+     1960972.295446438,
+     2397824.5065545924,
+     null
+    ]
+   }
+  }
+ },
+ "added_after_the_first_run": {
+  "first look, repeated": {
+   "17 mixers": {
+    "tested": 17,
+    "refused": 0,
+    "inside": 15,
+    "sources": 4,
+    "verdict": "passes",
+    "median_error_without_sign": 0.20380429159819724,
+    "median_error": -0.06865817932974316,
+    "slope": 0.7986116459631001,
+    "at 1 kW": 7675.679409735154
+   },
+   "large mixers from those to 35 kW": {
+    "humbird11-a-400": 0.9010301056939858,
+    "wooley99-a-400": 0.14301453863773106,
+    "davis13-a-300b": 0.8782989972907191
+   },
+   "six tanks by volume": {
+    "tested": 5,
+    "refused": 1,
+    "inside": 3,
+    "sources": 3,
+    "verdict": "does not pass",
+    "median_error_without_sign": 0.301781611630178,
+    "median_error": -0.23590104817201707,
+    "slope": 0.28055696978728223
+   },
+   "300 m3 with coil and 600 kW, two real prices": [
+    813377.9498563594,
+    1043666.8373853926
+   ]
+  },
+  "effects": {
+   "as fixed": {
+    "examples": [
+     225756.18036685445,
+     1185791.2403856986
+    ],
+    "inside": [
+     "11 of 11",
+     "15 of 19",
+     "15 of 20"
+    ]
+   },
+   "least wall 5 mm": {
+    "examples": [
+     0.0,
+     -0.003637871119310354
+    ],
+    "inside": [
+     "11 of 11",
+     "15 of 19",
+     "15 of 20"
+    ]
+   },
+   "least wall 8 mm": {
+    "examples": [
+     0.0,
+     0.0054280044153629525
+    ],
+    "inside": [
+     "11 of 11",
+     "16 of 19",
+     "15 of 20"
+    ]
+   },
+   "jacket 3 mm": {
+    "examples": [
+     -0.02840902623563102,
+     3.172214595270617e-05
+    ],
+    "inside": [
+     "11 of 11",
+     "15 of 19",
+     "15 of 20"
+    ]
+   },
+   "jacket 6 mm": {
+    "examples": [
+     0.05464720699670522,
+     -6.963339292109794e-05
+    ],
+    "inside": [
+     "11 of 11",
+     "15 of 19",
+     "15 of 20"
+    ]
+   },
+   "no rings for vacuum": {
+    "examples": [
+     0.0,
+     6.109595082626207e-05
+    ],
+    "inside": [
+     "11 of 11",
+     "15 of 19",
+     "15 of 20"
+    ]
+   },
+   "without the Gwinnett mixer": {
+    "examples": [
+     0.005126683168155122,
+     0.012825687979748368
+    ],
+    "inside": [
+     "11 of 11",
+     "15 of 19",
+     "16 of 19"
+    ]
+   }
+  },
+  "at the sizes of Fig. 2 of Humbird 2017, without and with 45 psig and vacuum": {
+   "200 m3, 373 kW": [
+    1187180.6327978116,
+    1612671.0828463808
+   ],
+   "200 m3, 746 kW": [
+    1726479.4709593295,
+    2151969.9210078986
+   ],
+   "500 m3, 373 kW": [
+    1391993.691923029,
+    2330101.8730311994
+   ],
+   "500 m3, 746 kW": [
+    1931292.5300845467,
+    2869400.711192717
+   ],
+   "1000 m3, 373 kW": [
+    1629590.6147054061,
+    3207843.6724615227
+   ],
+   "1000 m3, 746 kW": [
+    2168889.452866924,
+    3747142.5106230406
+   ]
+  }
+ }
+}

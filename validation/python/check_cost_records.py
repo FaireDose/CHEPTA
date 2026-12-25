@@ -22,12 +22,14 @@ UNITS = {  # printed unit: (SI unit, factor); scfm has no SI size: the reference
     "gal": ("m3", 0.003785411784), "ft2": ("m2", 0.3048 ** 2), "m2": ("m2", 1), "m3": ("m3", 1), "ft3": ("m3", 0.3048 ** 3),
     "ft": ("m", 0.3048), "in": ("m", 0.0254), "m": ("m", 1), "hp": ("kW", 0.745699872), "kW": ("kW", 1),
     "gpm": ("m3/h", 0.003785411784 * 60), "cfm": ("m3/h", 0.3048 ** 3 * 60), "psi": ("bar", 0.0689475729),
-    "m3/h": ("m3/h", 1), "l/s": ("m3/h", 3.6), "cv": ("kW", 0.73549875), "lb/h": ("kg/h", 0.45359237), "kg/h": ("kg/h", 1), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
+    "m3/h": ("m3/h", 1), "l/s": ("m3/h", 3.6), "cv": ("kW", 0.73549875), "lb/h": ("kg/h", 0.45359237), "kg/h": ("kg/h", 1), "kg": ("kg", 1), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
 FIELDS = ["id", "kind", "family", "type", "material", "size", "design", "design_pressure", "design_temperature", "price", "currency", "year", "units_in_price",
           "units_basis", "price_each", "basis", "includes", "evidence", "index", "source", "where"]
 EVIDENCE = {"quote", "average of quotes, may include published cost data", "contractor's own database or experience",
             "quote or contractor's estimate, not told apart", "average price from studies, catalogues and stakeholders", "supplier survey: estimated purchase price", "not stated"}
 TENDER = "signed public contract"
+CHOSEN = "chosen offer in a public tender, not a signed contract"  # Poland
+OWN = {"CZ": ("CZK", "czk_per_usd"), "PL": ("PLN", "pln_per_usd")}  # place of an index: its currency and the yearly rates
 BAR = {"psi": 0.0689475729, "psig": 0.0689475729, "psia": 0.0689475729, "bar": 1, "atm": 1.01325, "MPa": 10, "kgf/cm2": 0.980665}
 NO_INDEX = ("plastic", "polymer")
 errors = []
@@ -84,7 +86,7 @@ def prices(sources, indexes, file="prices.json", seen=None):
         need(name not in seen, f"{name}: id used twice")
         seen.add(name)
         need(r["kind"] == "A", f"{name}: kind {r['kind']} among the prices")
-        need((r["evidence"] == TENDER and "tender" in r) if tenders else (r["evidence"] in EVIDENCE and "tender" not in r), f"{name}: evidence {r['evidence']}")
+        need(("tender" in r and r["evidence"] == (CHOSEN if r["tender"]["country"] == "PL" else TENDER)) if tenders else (r["evidence"] in EVIDENCE and "tender" not in r), f"{name}: evidence {r['evidence']}")
         need(r["basis"] in ("purchased", "installed"), f"{name}: basis {r['basis']}")
         need((r["source"] == "epa-wbs-2023") == (r["basis"] == "installed"), f"{name}: only the EPA prices are installed prices")
         need(r["source"] in sources, f"{name}: unknown source {r['source']}")
@@ -107,15 +109,16 @@ def prices(sources, indexes, file="prices.json", seen=None):
         need(series is not None, f"{name}: unknown index {r['index']}")
         if series is None:
             continue
-        if series["place"] == "CZ":  # in crowns, moved by the Czech index; dollars at the mean rate of 2025
-            each, year = r["price_each"] / indexes["czk_per_usd"]["annual_mean"]["2025"], min(r["year"], 2025)
+        own = OWN.get(series["place"])
+        if own:  # in crowns or zloty, moved by the index of the country; dollars at the mean rate of 2025
+            each, year = r["price_each"] / indexes[own[1]]["annual_mean"]["2025"], min(r["year"], 2025)
         elif tenders and r["currency"] == "EUR":  # stays in euros, moved by the EU index
             each, year = r["price_each"], min(r["year"], 2025)
         elif tenders:  # in dollars of the day of the contract
             each, year = r["price_each"] / r["tender"]["rate_to_USD"], min(r["year"], 2025)
         else:
             each, year = r["price_each"], r["year"]
-        need((r["currency"] == "EUR") == (series["place"] == "EU-27") and (series["place"] != "CZ" or r["currency"] == "CZK"), f"{name}: index of another place")
+        need((r["currency"] == "EUR") == (series["place"] == "EU-27") and (own is None or r["currency"] == own[0]), f"{name}: index of another place")
         need(str(year) in series["annual_mean"], f"{name}: no index value for {year}")
         now = moved(each, series, year)
         rate = indexes["usd_per_eur"]["annual_mean"]["2025"]
@@ -133,6 +136,7 @@ def indexes_ok(ix, sources):
         need(all(v > 0 for v in s["annual_mean"].values()), f"{name}: value")
     need(ix["usd_per_eur"]["source"] in sources, "exchange rate: source")
     need(ix["czk_per_usd"]["source"] in sources and all(19 < v < 26 for v in ix["czk_per_usd"]["annual_mean"].values()), "crown rate: source or range")
+    need(ix["pln_per_usd"]["source"] in sources and all(3 < v < 5 for v in ix["pln_per_usd"]["annual_mean"].values()), "zloty rate: source or range")
     need(all(0.8 < v < 1.7 for v in ix["usd_per_eur"]["annual_mean"].values()), "exchange rate out of its historical range")
 
 

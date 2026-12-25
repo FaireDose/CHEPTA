@@ -650,6 +650,10 @@ the source does not state.
 - **Plate exchangers** (accepted 2026-12-25): the size is the area in the maker's document for the exact type and number of plates. Where that is not open, the area
   per plate may be used if the maker's documents print the area for two or more other numbers of plates and they agree; `design` then says "calculated".
 - Crowns move with the Czech index (`CZ-C25`, `CZ-C28`), then with the mean rate of 2025. After a change run `python validation/python/czech_prices.py`.
+- **Polish tenders of EU-funded projects** (accepted 2026-12-25; decision [2026-12-25-06](decisions/2026-12-25-06-polish-tender-prices.md)): the price is that of the **chosen
+  offer**. `evidence` and `tender.status` say so, and it is never called a contract. The field "Cena brutto" is not proof that a price is gross: VAT is taken out only by the cases A to D
+  of the decision (`tender.net_case`), and both numbers stand in the record; everything else is left out. A notice that also allows a used machine is left out. Installation is often asked for only in an attachment: read it before `includes` is written.
+  A buyer who is a private person or a partnership of persons is "sole trader" and the number of the notice. Zloty move with `PL-C25` and `PL-C28`, then with the mean rate of 2025. After a change run `python validation/python/polish_prices.py`.
 
 **Published formulas** (kind G, `published-formulas.json`; **accepted by the maintainer, 2026-12-25**, decision
 [2026-12-25-01](decisions/2026-12-25-01-published-formulas.md)). Place in the order: after A and B, before C and D. Only for a kind that passed its test, today pumps; stainless tanks from 48 to 4,540 m³ are
@@ -684,6 +688,23 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - Two documents where one was scaled from the other are one source. Cases scaled from a quote count as that one quote.
 - City and state purchase orders count when the portal's terms allow reuse and the order has a quantity field.
 - After a change of a price, index or formula: `python validation/python/compressors_crushers.py --write`, then `compressors_crushers_check.py`.
+
+**Vessels with weight or shape** (`vessel-prices.json`, `steel-and-tanks-index.json`; decision [2026-12-25-08](decisions/2026-12-25-08-vessels-by-weight.md), accepted 2026-12-25):
+
+- The record says where each dimension stands and whether the weight is printed. A weight from the passport of the same type code counts as printed, and names the tender it comes from.
+- A printed ratio (cost per kg, per m³) checks its row. A slip is marked with both values, never corrected in silence.
+- A maker's estimate, a fabricator's cost and a contract are three things and stand in three lists. Only contracts set a level.
+- A vessel sold with pipework, valves or a frame is a system. It shows the effect of a factor, never the price of a vessel.
+- `shop-accounts-europe.json` holds Eurostat's accounts of the trade. A price built from them is "calculated, untested" until a real price of that country exists.
+- After a change of a price or index: `python validation/python/vessels_by_weight.py --write`, `vessels_factors.py --write`, `vessels_countries.py --write`, then `vessels_by_weight_check.py`.
+
+**Tanks with mixers** (`mixing-tank-prices.json`; decision [2026-12-25-09](decisions/2026-12-25-09-tanks-with-mixers.md)):
+
+- A mixer is recorded with its motor power, and says whether motor, gear, shaft and impeller are in the price. Mixers with a shaft, slow mixers for flocculation, submersible and side-mounted ones are different kinds.
+- A complete unit is recorded as one price. Two prices of one tank, vessel and mixer, may be added for a test only when one report prints both.
+- When a later report prints the same quote with other numbers, both are named, and the record says which is used.
+- Power per volume: each value with its duty, its volume and its source. A "typical" value is our own choice and says so.
+- After a change of a price or index: `python validation/python/tanks_with_mixers.py --write`, then `tanks_with_mixers_check.py`.
 
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost

@@ -1,5 +1,5 @@
-// The prices of signed public contracts, validation/data/cost/tender-prices.json (docs/DATA_RULES.md, section 14;
-// docs/decisions/2026-12-24-03-tender-prices.md, 2026-12-25-05-czech-contract-prices.md). The engine does not use them. The conversions, moves and comparisons are
+// The prices of signed public contracts and, for Poland, of chosen offers, validation/data/cost/tender-prices.json (docs/DATA_RULES.md, section 14;
+// docs/decisions/2026-12-24-03-tender-prices.md, 2026-12-25-05-czech-contract-prices.md, 2026-12-25-06-polish-tender-prices.md). The engine does not use them. The conversions, moves and comparisons are
 // recomputed by validation/python/tender_prices.py; the shared checks of all cost records by check_cost_records.py.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,6 +10,7 @@ const text = read("tender-prices.json");
 const { prices } = JSON.parse(text);
 const { sources } = JSON.parse(read("sources.json"));
 const others = JSON.parse(read("prices.json")).prices;
+const CHOSEN = "chosen offer in a public tender, not a signed contract";
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${what}: ${a} against ${b}`);
 
 test("every contract price has its fields, one id, a link to its tender and a known source", () => {
@@ -20,7 +21,7 @@ test("every contract price has its fields, one id, a link to its tender and a kn
     }
     assert.ok(!ids.has(r.id), `${r.id}: twice`);
     ids.add(r.id);
-    assert.deepEqual([r.kind, r.basis, r.evidence], ["A", "purchased", "signed public contract"], r.id);
+    assert.deepEqual([r.kind, r.basis, r.evidence], ["A", "purchased", r.tender.country === "PL" ? CHOSEN : "signed public contract"], r.id);
     assert.ok(r.size.value > 0 && r.size_SI.value > 0, `${r.id}: size`);
     assert.ok(sources[r.source], `${r.id}: source`);
     assert.ok(r.tender.link.startsWith("https://") && r.tender.link.includes(r.tender.number), `${r.id}: link`);
@@ -59,6 +60,28 @@ test("Czech prices: crowns without VAT, a buyer number, and what is inside the p
   // shell-and-tube, JAD X 12.114: 172,800 CZK without transport, 18.4 m2 in the maker's table
   const hx = cz.find(r => r.tender.number === "27567639");
   assert.deepEqual([hx.price, hx.size.value, hx.units_in_price], [172800, 18.4, 1]);
+});
+
+test("Polish prices: a chosen offer, never called a contract; net of VAT by the written rule; no private person", () => {
+  const pl = prices.filter(r => r.source === "pl-baza-konkurencyjnosci");
+  assert.equal(pl.length, prices.filter(r => r.tender.country === "PL").length);
+  assert.ok(pl.length > 0);
+  for (const r of pl) {
+    const t = r.tender;
+    assert.equal(r.currency, "PLN", r.id);
+    assert.match(t.status, /^chosen offer; no signed contract/, r.id);
+    assert.match(t.buyer_code, /^(\d{10}|sole trader \d+)$/, r.id);
+    assert.ok(r.index === null ? r.material.startsWith("plastic") : /^PL-C2[58]$/.test(r.index), `${r.id}: index`);
+    assert.ok(t.rate_to_USD > 3.3 && t.rate_to_USD < 5.1, `${r.id}: rate`);
+    assert.match(t.net_case, /^[ABCD]$/, r.id);
+    // both numbers are kept: the printed one, and the one without 23 % VAT where VAT was in it
+    near(r.price, t.vat_percent ? t.price_printed / 1.23 : t.price_printed, 1e-5, `${r.id}: net price`);
+    const zeros = x => [1000, 100, 10, 1].find(k => Math.abs(Math.round(x / k) * k - x) < 0.0061) ?? 0;
+    const [net, printed] = [t.price_printed / 1.23, t.price_printed].map(zeros);
+    if (t.net_case === "B") assert.ok(net > printed && t.vat_percent === 23, `${r.id}: case B`);
+    if (t.net_case === "C") assert.ok(net === printed && t.vat_percent === 23, `${r.id}: case C`);
+    if (t.net_case === "D") assert.ok(printed > net && t.vat_percent === null, `${r.id}: case D`);
+  }
 });
 
 test("no person, contact or supplier is recorded, and no nuclear-class equipment", () => {
