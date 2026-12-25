@@ -173,7 +173,7 @@ Open the link, then the tab "Oferty" for the price and "Ogłoszenie" for the siz
 
 - **Second reading of all 117 prices** by another route: every notice opened in a browser and the price of the chosen offer compared by a script. 117 of 117 the same. The digits of 106 sizes were found in the text of the
   page; the other 11 stand only in attachments, in a type code or as two motors, and were read once (`second-reading.json`).
-- What each price includes was read again in the attachments after the first draft: 37 records had left out that installation or start-up is asked for. They were corrected before the test was run.
+- What each price includes was read again in the attachments after the first draft: 39 records had left out that installation or start-up is asked for. They were corrected before the test was run.
 - 30 of the 97 buyers are private persons or partnerships of persons. Their tax numbers are not recorded.
 - `python validation/python/check_cost_records.py`, `python validation/python/polish_prices.py`, `test/tender-prices.test.js`.
 - **No person has checked a value yet.**
