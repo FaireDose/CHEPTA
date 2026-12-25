@@ -1,0 +1,41 @@
+{
+ "_about": "Search for prices and formulas of compressors, crushers, conveyors, small boilers, fans, filter presses and motors (decision 2026-12-25-04).",
+ "date": "2026-12-25",
+ "indexes": {
+  "USAspending, contracts since October 2007": "72 keywords, up to 500 contracts each; kept texts that print a size",
+  "City and state purchase orders": "Austin, Baton Rouge, Vermont, Fulton County, Atlanta, Delaware: 10 keywords each. Atlanta prints no quantity, Vermont and Fulton had no machine of these kinds with a size. Los Angeles did not answer in time",
+  "France, decp-2022-marches-valides (Licence Ouverte 2.0)": "6 keywords; 55 contracts with 'compresseur', those with a size are overhauls",
+  "Catalonia, register of public contracts": "3 keywords; 756 rows with 'compressor', only small workshop machines with a size",
+  "web search": "6 queries"
+ },
+ "read": [
+  "austin-po",
+  "brla-po",
+  "delaware-spend",
+  "usaspending",
+  "netl-2023",
+  "usace-ep-1110-1-8-2016",
+  "doe-compressors-2016",
+  "vhk-2014",
+  "vhk-2017",
+  "doe-boilers-2016",
+  "usbm-ic9143",
+  "usbm-ic9170"
+ ],
+ "opened_and_not_used": {
+  "https://www.energy.gov/sites/default/files/2023-12/fans_blowers_nopr.pdf": "prices for two diameters of one fan type, without a flow",
+  "https://www.govinfo.gov/content/pkg/FR-2020-01-10/html/2019-26356.htm": "boiler final rule: Table IV.5 at 800 and 3,000 kBtu/h; the support document has the whole line by size"
+ },
+ "refused_by_the_site_not_worked_around": {
+  "downloads.regulations.gov": "403 (support documents of DOE's rules)",
+  "www.nww.usace.army.mil": "refuses automatic downloads; the maintainer downloaded the book by hand"
+ },
+ "seen_and_not_used": {
+  "FA500011P0097, mobile jaw crusher with three screens, 390,684 $": "no size printed",
+  "FA486113P0042, two radial stacking conveyors, 107,060 $": "no size printed",
+  "CT780014061700639, trommel screen, 282,974.80 $": "no capacity printed",
+  "80GRC019P0041, one reciprocating compressor package, 657,615.63 $": "no power or flow printed",
+  "N4019223C0002, two portable boiler rooms of 300 hp, 1,827,930 $": "a whole boiler house",
+  "AG4M55D160002, system with two 10 hp compressors, dryer and tank, 22,322 $": "a system"
+ }
+}

@@ -510,7 +510,8 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Step 9, higher pressure | tested and failed. **Not built** |
 | Step 10, built-up exchanger | accepted 2026-12-25 for ordinary exchangers; high pressure is refused. **Not built** |
 | Section 17, published formulas (kind G) | accepted 2026-12-25 for the uses listed there. **Not built** |
-| Section 18, boilers, turbines, solids equipment; the general cost block | proposed 2026-12-25. **Not built** |
+| Section 18, boilers, turbines, solids equipment; the general cost block | accepted 2026-12-25. **Not built** |
+| Section 19, compressors, crushers, conveyors, filter presses | proposed 2026-12-25. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -553,9 +554,10 @@ reading of the printed "installed = base × (2.18 + 3.67)", not a printed statem
 
 ## 18. Boilers, turbines and solids equipment
 
-**Proposed** (2026-12-25), not accepted and not built. The rule, the test and all prices: [decision 2026-12-25-03](decisions/2026-12-25-03-missing-equipment.md).
+**Accepted** by the maintainer on 2026-12-25, with the merge of pull request 328, as proposed in the last column; not built. "Refuse compressors" means only the old formula of decision 2026-12-25-01;
+compressors are in section 19. The rule, the test and all prices: [decision 2026-12-25-03](decisions/2026-12-25-03-missing-equipment.md).
 
-| Equipment | Route | Inside ±60 % | Median error | Proposed use |
+| Equipment | Route | Inside ±60 % | Median error | Use |
 |---|---|---|---|---|
 | Belt filter presses, 1 to 3 m wide | real prices | 6 of 6 | 7 % | yes |
 | Air-cooled chillers, 175 to 490 kW of cold | real prices | 5 of 6 | 45 % | yes |
@@ -578,3 +580,25 @@ reading of the printed "installed = base × (2.18 + 3.67)", not a printed statem
 1. The sizes span less than a factor of 3, so the exponent is 0.6 (packages, Harris Table 5-1).
 2. The three nearest, moved to 250 t/h: 51.00 × (250/238.14)^0.6 = 52.51; 60.89 × (250/314.79)^0.6 = 53.03; 57.38 × (250/196.86)^0.6 = 66.23 M$.
 3. Price = cube root of the product = **56.92 M$**, purchased. By the target of ±60 % the real price should lie between 22.8 and 91.1 M$.
+
+## 19. Compressors, crushers, conveyors and filter presses
+
+**Proposed** (2026-12-25), not accepted and not built. The rule, the test and all prices: [decision 2026-12-25-04](decisions/2026-12-25-04-compressors-crushers.md).
+
+| Equipment | Route | Inside ±60 % | Median error | Proposed use |
+|---|---|---|---|---|
+| Air compressors, screw, lubricated, electric, 7 to 9 bar | real prices | 6 of 6 | 20 % | yes, 4 to 60 kW; to 520 kW provisional |
+| the same | formula of the US Department of Energy (kind B): the maker's price, without the distributor | 5 of 6 | 32 %, always low | beside it |
+| Reciprocating compressors for process gas, 0.5 to 3 MW | real prices | 3 of 3 | 22 % | provisional |
+| Belt conveyors to 36 in and 30 m | formula of the US Bureau of Mines | 18 of 20 | 19 % | yes |
+| Plate filter presses, 0.35 to 15 m³ of cake | list prices of the US Army book | 8 of 8 | 16 % | yes, marked "list price" |
+| Impact crushers, cone and jaw plants, screening plants | one list price each | not testable | – | provisional, probably high |
+| Oil-free and small piston compressors, small gas boilers, motors | – | 0 of 2; 7 of 9; 3 of 5; 6 of 10 | 17 to 74 % | no |
+
+Air and process gas are never mixed: at 1 MW they differ by a factor of 9. Where both exist, the Army's list prices are about 1.5 times real orders.
+
+**Worked example: 100 kW, plant air.** The exponent of the eight prices is 0.753. The three nearest, in 2025 $: 50,022 × (100/111.85)^0.753 = 45,980; 30,079 × (100/29.83)^0.753 = 74,790; 43,156 × (100/29.83)^0.753 = 107,310.
+Cube root of the product: **71,700 $.** The formula gives 62,500 $.
+
+**Worked example: 1 MW, process gas, reciprocating.** The exponent of the five prices is 0.363. The three nearest, moved to 1,000 kW: 3,320,000; 3,757,000; 3,326,000 $. Price: **3,461,900 $,** provisional. Plant air of the same power: 403,200 $, at
+the edge of its evidence (exponent 0.753; two contracts are equally near, with the other one it is 454,800 $).

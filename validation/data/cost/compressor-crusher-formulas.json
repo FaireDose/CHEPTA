@@ -1,0 +1,257 @@
+{
+ "_about": "Price formulas for compressors, small gas boilers and impact crushers (decision 2026-12-25-04). The belt conveyor formula is conveyor-usbm of missing-equipment-formulas.json. vhk-2014 and doe-compressors-2016 are ONE source.",
+ "cfm_per_hp": {
+  "screw": 4.7,
+  "why": "median of the four pairs printed for fixed-speed machines: 184 cfm at 40 hp, 220 at 50 hp, 499 at 75 kW (US contracts of 2024 to 2026), 193 at 40 hp (maker's brochure)",
+  "pairs": [
+   [
+    40,
+    184
+   ],
+   [
+    50,
+    220
+   ],
+   [
+    100.577,
+    499
+   ],
+   [
+    40,
+    193
+   ]
+  ],
+  "piston": 3.14,
+  "why_piston": "15.7 cfm at 5 hp, the only printed pair for an electric piston machine (contract VA25513F0322)"
+ },
+ "formulas": [
+  {
+   "id": "screw-fixed-doe",
+   "kind": "B",
+   "for": "packaged lubricated screw air compressor, fixed speed, electric, 75 to 200 psig",
+   "form": "P = 0.820 [(4.72 V + 2500) + (136.88 V + 10000) e^3]; e = -0.00928 ln(0.472 V)^2 + 0.139 ln(0.472 V) + 0.271, V in cfm",
+   "a": 0.82,
+   "efficiency": [
+    -0.00928,
+    0.139,
+    0.271
+   ],
+   "range": [
+    10,
+    5000
+   ],
+   "unit": "cfm",
+   "money": "2015 USD",
+   "year": 2015,
+   "index": "WPU114",
+   "basis": "manufacturer's selling price: what the maker's first customer pays; the document prints no number for the way to the end customer",
+   "source": "doe-compressors-2016",
+   "where": "PDF page 138, Eq. 18; Table IV.21, page 139; efficiency Eq. 3 and 4, pages 118-119; 2015 dollars, page 18",
+   "origin": "vhk-2014, scaled to confidential US prices"
+  },
+  {
+   "id": "screw-variable-doe",
+   "kind": "B",
+   "for": "the same, variable speed",
+   "form": "P = 1.302 [the same bracket]; e = -0.0155 ln(0.472 V)^2 + 0.216 ln(0.472 V) + 0.00905",
+   "a": 1.302,
+   "efficiency": [
+    -0.0155,
+    0.216,
+    0.00905
+   ],
+   "range": [
+    10,
+    5000
+   ],
+   "unit": "cfm",
+   "money": "2015 USD",
+   "year": 2015,
+   "index": "WPU114",
+   "basis": "manufacturer's selling price",
+   "source": "doe-compressors-2016",
+   "where": "PDF pages 139-140, Eq. 19; Table IV.22; efficiency Eq. 5",
+   "origin": "vhk-2014, scaled to confidential US prices"
+  },
+  {
+   "id": "screw-fixed-vhk",
+   "kind": "B",
+   "for": "as screw-fixed-doe, 8 to 9 bar(g), Europe",
+   "form": "list price = (10 Q + 2500) + (290 Q + 10000) e^3, Q in l/s; price to the end customer = 0.55 x list",
+   "a": 0.55,
+   "efficiency": [
+    -0.00928,
+    0.139,
+    0.271
+   ],
+   "range": [
+    7.5,
+    960
+   ],
+   "unit": "l/s",
+   "money": "2014 EUR (year of the report; not printed)",
+   "year": 2014,
+   "index": "C2813",
+   "basis": "end customer, without VAT",
+   "source": "vhk-2014",
+   "where": "PDF page 39, formula and Tables 2-1 and 2-2",
+   "origin": "questionnaire to manufacturers"
+  },
+  {
+   "id": "screw-variable-vhk",
+   "kind": "B",
+   "for": "the same, variable speed",
+   "form": "1.5 x the whole list price of the fixed one, with its own e",
+   "a": 0.825,
+   "efficiency": [
+    -0.0155,
+    0.216,
+    0.00905
+   ],
+   "range": [
+    7.5,
+    960
+   ],
+   "unit": "l/s",
+   "money": "2014 EUR (year of the report; not printed)",
+   "year": 2014,
+   "index": "C2813",
+   "basis": "end customer, without VAT",
+   "source": "vhk-2014",
+   "where": "PDF page 41, formula; Tables 2-3 and 2-4, page 42",
+   "origin": "questionnaire to manufacturers",
+   "misprint": "printed: (10 flow + 2500) + (290 flow + 10000) eff^3 * 1.5. Table 2-3 at d = 0 and 120 l/s says 27,321; 1.5 on the whole gives 27,424, 1.5 on the second part 25,574. So 1.5 belongs to the whole"
+  },
+  {
+   "id": "oilfree-fixed-vhk",
+   "kind": "B",
+   "for": "packaged oil-free air compressor, fixed speed, air-cooled",
+   "form": "P = exp(0.01 + 0.50 ln(e)^1.30 + 2.45 ln(100 N)^0.51); e = 44.1 (%), N input power in kW",
+   "A": 0.01,
+   "b1": 0.5,
+   "b2": 1.3,
+   "c1": 2.45,
+   "c2": 0.51,
+   "efficiency_percent": 44.1,
+   "range": [
+    13.5,
+    360
+   ],
+   "unit": "kW",
+   "money": "2016 EUR (not printed; between 2015 and 2017)",
+   "year": 2016,
+   "index": "C2813",
+   "basis": "street price, without VAT",
+   "source": "vhk-2017",
+   "where": "PDF page 99, Eq. 7 and Tables 40 and 41, column OF_ZFCR|A; range: from its average machine to the last mark of Figure 12",
+   "origin": "survey of manufacturers",
+   "printed_check": {
+    "N": 13.5,
+    "EUR": 13927
+   }
+  },
+  {
+   "id": "oilfree-fixed-doe",
+   "kind": "B",
+   "for": "the same, US",
+   "form": "P = 1.410 x screw-fixed-doe + 33630",
+   "a": 1.41,
+   "b": 33630,
+   "range": [
+    10,
+    5000
+   ],
+   "unit": "cfm",
+   "money": "2015 USD",
+   "year": 2015,
+   "index": "WPU114",
+   "basis": "manufacturer's selling price",
+   "source": "doe-compressors-2016",
+   "where": "PDF page 141, Eq. 20",
+   "origin": "confidential US prices; the final rule of 2020 draws no conclusion on oil-free prices"
+  },
+  {
+   "id": "piston-doe",
+   "kind": "B",
+   "for": "small lubricated piston air compressor, electric",
+   "form": "P = 175.51 V^0.751",
+   "a": 175.51,
+   "b": 0.751,
+   "range": [
+    5,
+    100
+   ],
+   "unit": "cfm",
+   "money": "2015 USD",
+   "year": 2015,
+   "index": "WPU114",
+   "basis": "manufacturer's selling price",
+   "source": "doe-compressors-2016",
+   "where": "PDF page 146, Eq. 22 at d = 0; Table IV.25",
+   "origin": "online retailer prices and confidential US prices"
+  },
+  {
+   "id": "boiler-gas-doe",
+   "kind": "B",
+   "for": "packaged gas hot-water boiler, not condensing",
+   "form": "P = 1.39 (8.2005 B + 4727.5), B fuel input in kBtu/h",
+   "a": 4727.5,
+   "b": 8.2005,
+   "markup": 1.39,
+   "range": [
+    300,
+    5800
+   ],
+   "unit": "kBtu/h",
+   "money": "2014 USD",
+   "year": 2014,
+   "index": "WPU114",
+   "basis": "maker's price x 1.39 for the wholesaler; without contractor (1.52) and sales tax (1.07)",
+   "source": "doe-boilers-2016",
+   "where": "Figure 5.5.1, PDF page 117 (printed 5-11); markups Table 6.8.1, printed 6-22; range read off the figure",
+   "origin": "203 + 52 prices of makers, wholesalers and contractors"
+  },
+  {
+   "id": "boiler-gas-condensing-doe",
+   "kind": "B",
+   "for": "the same, condensing",
+   "form": "P = 1.39 (14.229 B + 4907.5)",
+   "a": 4907.5,
+   "b": 14.229,
+   "markup": 1.39,
+   "range": [
+    300,
+    2000
+   ],
+   "unit": "kBtu/h",
+   "money": "2014 USD",
+   "year": 2014,
+   "index": "WPU114",
+   "basis": "as above",
+   "source": "doe-boilers-2016",
+   "where": "Figure 5.5.2, the same page",
+   "origin": "as above"
+  },
+  {
+   "id": "impact-crusher-usbm",
+   "kind": "B",
+   "for": "primary impact crusher alone",
+   "form": "P = 0.20 x 5461.968 X^0.609, X in t/d at 16 h/d",
+   "a": 5461.968,
+   "b": 0.609,
+   "share": 0.2,
+   "range": [
+    1200,
+    20000
+   ],
+   "unit": "t/d",
+   "money": "January 1984",
+   "index_value": 102.2,
+   "index": "WPU114",
+   "basis": "20 % of the purchased section: the printed share of the primary crushers",
+   "source": "usbm-ic9143",
+   "where": "PDF page 45 (printed 31)",
+   "origin": "cost estimate of the Bureau of Mines, section written by a contractor"
+  }
+ ]
+}
