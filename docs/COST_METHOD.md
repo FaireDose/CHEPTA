@@ -519,6 +519,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 24, Western Europe | accepted 2026-12-25: no level for process equipment. **Not built** |
 | Section 25, tray columns | accepted 2026-12-25: provisional, on figures of engineering companies. **Not built** |
 | Section 26, vacuum condensers, kettles, fired heaters | accepted 2026-12-25: failed or no verdict, no price. **Not built** |
+| Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | accepted 2026-12-25. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -753,3 +754,24 @@ E = 200,000 MPa, L = distance of the baffles, in a kettle the whole length ([Win
 Example: a kettle of 533 m² with a bundle of 1.01 m. D = 2.01 m, L = 6.1 m: t = 10.0 mm, with corrosion **11.6 mm**. Calculated weight 14.1 t, printed 12.3 t. Calculated price 282,000 $, real price 411,000 $ in dollars of 2025.
 
 Fired heaters: one real price inside the limits of the textbook formula, which is 77 % above it. No verdict.
+
+## 27. Follow-up tests: compressors in Czechia and Poland, exchangers and stirred tanks in Poland
+
+**Accepted by the maintainer, 2026-12-25**, not built. The rule, the tests and all numbers: [decision 2026-12-25-14](decisions/2026-12-25-14-follow-up-tests.md). None of these prices sets the US level.
+
+| Equipment | Route | Inside ±60 % | Middle error | Use |
+|---|---|---|---|---|
+| Air screw compressors, Czech and Polish prices, a whole buyer left out | real prices | 37 of 44 | 23 % | Poland 5 to 75 kW; Czechia stays at 5.5 to 11 kW |
+| the same, a whole country left out | real prices | 34 of 44 | 30 % | no common level |
+| Process exchangers, stainless, Poland | section 10 with the Polish shop rate | 2 of 2, one buyer | 24 %, low | provisional |
+| Heaters with helical tubes | the same | 0 of 4, 17 to 31 times too high | – | never |
+| Stirred tanks and reactors, Poland | weight, jacket, hours; no mixer price | 4 of 15 | 65 %, low | no price |
+| One CO₂ compressor, 13.3 MW to 83 bar, three US bids | formula of section 8 | – | 65 to 76 % low | refuse the formula below 245 bar |
+
+**Worked example: a stainless exchanger of 80 m² in Poland, 2022** (`pl22-hx-80`, tubes 8 bar, shell 5 bar).
+
+1. **Shop hour:** 25.15 € of value added × 1.053049 $/€ × 4.4615 zł/$ = 118.2 zł per hour of all employees; divided by the two US shares of section 10 = **212.0 zł** per production hour, 52.4 $ at the rate of the offer.
+2. **Size:** 80 / (π × 0.01905 × 6.1) = 219 tubes, shell 0.39 m, tubes 965 kg, body 872 kg.
+3. **Material:** tubes 8,270 + body 6,900 + bolts 330 = 15,500 $.
+4. **Work:** drilling 1,790 + joints 1,870 + handling 6,330 + body 26,720 = 36,700 $.
+5. **Price: 52,200 $** of 2022. The real price was 64,500 $, with installation: 19 % too low.

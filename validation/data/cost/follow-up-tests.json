@@ -1,0 +1,1935 @@
+{
+ "_about": "Results of validation/python/follow_up_tests.py (decision 2026-12-25-14). error: calculated over real, less one; inside: -37.5 to +150 %. A in dollars of 2025; B and C in dollars of the day of the offer; D in dollars of 2020.",
+ "shop_rate_PLN_per_production_hour": {
+  "2020": 142.273,
+  "2021": 153.798,
+  "2022": 212.037,
+  "2023": 190.262,
+  "2024": 184.444,
+  "2025": 200.247
+ },
+ "A": {
+  "judged": {
+   "both countries, a whole buyer left out": {
+    "prices": 44,
+    "calculated": 44,
+    "sources": 41,
+    "inside": 37,
+    "median_abs_error": 0.227844,
+    "median_error": -0.0046338,
+    "worst": [
+     -0.551931,
+     1.50062
+    ],
+    "verdict": "passes"
+   },
+   "both countries, a whole country left out": {
+    "prices": 44,
+    "calculated": 44,
+    "sources": 2,
+    "inside": 34,
+    "median_abs_error": 0.298223,
+    "median_error": -0.0297828,
+    "worst": [
+     -0.684747,
+     1.69588
+    ],
+    "verdict": "fails"
+   }
+  },
+  "directions": {
+   "CZ from the other country": {
+    "prices": 17,
+    "calculated": 17,
+    "sources": 1,
+    "inside": 16,
+    "median_abs_error": 0.171506,
+    "median_error": 0.119967,
+    "worst": [
+     -0.353985,
+     1.69588
+    ],
+    "verdict": "passes"
+   },
+   "PL from the other country": {
+    "prices": 27,
+    "calculated": 27,
+    "sources": 1,
+    "inside": 18,
+    "median_abs_error": 0.372007,
+    "median_error": -0.0618242,
+    "worst": [
+     -0.684747,
+     0.795602
+    ],
+    "verdict": "fails"
+   }
+  },
+  "alone, a whole buyer left out": {
+   "CZ": {
+    "prices": 17,
+    "calculated": 16,
+    "sources": 14,
+    "inside": 14,
+    "median_abs_error": 0.166833,
+    "median_error": -0.10354,
+    "worst": [
+     -0.400775,
+     1.50062
+    ],
+    "verdict": "passes"
+   },
+   "PL": {
+    "prices": 27,
+    "calculated": 27,
+    "sources": 27,
+    "inside": 22,
+    "median_abs_error": 0.295206,
+    "median_error": 0.126762,
+    "worst": [
+     -0.560375,
+     0.980986
+    ],
+    "verdict": "passes"
+   }
+  },
+  "Poland over Czechia": {
+   "n": [
+    27,
+    17
+   ],
+   "sizes": [
+    5,
+    75
+   ],
+   "slope": 0.724291,
+   "factor": 0.991319,
+   "error": 1.13026
+  },
+  "level_USD_2025": {
+   "CZ": {
+    "7.5 kW": 5933.43,
+    "15 kW": 9802.55,
+    "55 kW": 25120.9,
+    "prices": 17,
+    "sizes": [
+     5.5,
+     75
+    ]
+   },
+   "PL": {
+    "7.5 kW": 5881.92,
+    "15 kW": 9717.46,
+    "55 kW": 24902.9,
+    "prices": 27,
+    "sizes": [
+     5,
+     75
+    ]
+   }
+  },
+  "one level": false,
+  "by size, buyer left out": {
+   "to 11 kW": {
+    "prices": 25,
+    "calculated": 25,
+    "sources": 23,
+    "inside": 21,
+    "median_abs_error": 0.172649,
+    "median_error": -0.0618242,
+    "worst": [
+     -0.54575,
+     1.50062
+    ],
+    "verdict": "passes"
+   },
+   "above 11 kW": {
+    "prices": 19,
+    "calculated": 19,
+    "sources": 19,
+    "inside": 16,
+    "median_abs_error": 0.292027,
+    "median_error": 0.126762,
+    "worst": [
+     -0.551931,
+     0.96558
+    ],
+    "verdict": "passes"
+   }
+  },
+  "by size, country left out": {
+   "to 11 kW": {
+    "prices": 25,
+    "calculated": 25,
+    "sources": 2,
+    "inside": 22,
+    "median_abs_error": 0.171506,
+    "median_error": 0.0624734,
+    "worst": [
+     -0.54575,
+     1.69588
+    ],
+    "verdict": "passes"
+   },
+   "above 11 kW": {
+    "prices": 19,
+    "calculated": 19,
+    "sources": 2,
+    "inside": 12,
+    "median_abs_error": 0.372007,
+    "median_error": -0.271449,
+    "worst": [
+     -0.684747,
+     0.627177
+    ],
+    "verdict": "fails"
+   }
+  },
+  "rows": {
+   "buyer left out": [
+    {
+     "id": "cz26-co-5p5",
+     "country": "CZ",
+     "source": "CZ 00845213",
+     "size": 5.5,
+     "real": 6023.63,
+     "calculated": 5271.46,
+     "error": -0.124869
+    },
+    {
+     "id": "cz26-co-11",
+     "country": "CZ",
+     "source": "CZ 00125423",
+     "size": 11,
+     "real": 7158.54,
+     "calculated": 6446.99,
+     "error": -0.0993988
+    },
+    {
+     "id": "cz26-co-7p5a",
+     "country": "CZ",
+     "source": "CZ 00037494",
+     "size": 7.5,
+     "real": 2595.13,
+     "calculated": 6489.46,
+     "error": 1.50062
+    },
+    {
+     "id": "cz19-co-7p5",
+     "country": "CZ",
+     "source": "CZ 64053466",
+     "size": 7.5,
+     "real": 6015.73,
+     "calculated": 6985.97,
+     "error": 0.161284
+    },
+    {
+     "id": "cz26-co-7p5b",
+     "country": "CZ",
+     "source": "CZ 61989592",
+     "size": 7.5,
+     "real": 6246.78,
+     "calculated": 6489.46,
+     "error": 0.0388488
+    },
+    {
+     "id": "cz26-co-7p5c",
+     "country": "CZ",
+     "source": "CZ 00844853",
+     "size": 7.5,
+     "real": 10829.8,
+     "calculated": 6489.46,
+     "error": -0.400775
+    },
+    {
+     "id": "cz26-co-7p5d",
+     "country": "CZ",
+     "source": "CZ 00844853",
+     "size": 7.5,
+     "real": 10003.8,
+     "calculated": 6489.46,
+     "error": -0.3513
+    },
+    {
+     "id": "cz26-co-7p5e",
+     "country": "CZ",
+     "source": "CZ 00219321",
+     "size": 7.5,
+     "real": 4342.95,
+     "calculated": 6489.46,
+     "error": 0.494252
+    },
+    {
+     "id": "cz26-co-11b",
+     "country": "CZ",
+     "source": "CZ 60461373",
+     "size": 11,
+     "real": 7826.15,
+     "calculated": 6446.99,
+     "error": -0.176226
+    },
+    {
+     "id": "cz25-co-7p5f",
+     "country": "CZ",
+     "source": "CZ 60461373",
+     "size": 7.5,
+     "real": 7607.11,
+     "calculated": 6460.26,
+     "error": -0.150761
+    },
+    {
+     "id": "cz25-co-7p5g",
+     "country": "CZ",
+     "source": "CZ 70885940",
+     "size": 7.5,
+     "real": 7504.89,
+     "calculated": 6489.46,
+     "error": -0.135303
+    },
+    {
+     "id": "cz25-co-5p5",
+     "country": "CZ",
+     "source": "CZ 70994234",
+     "size": 5.5,
+     "real": 6502.78,
+     "calculated": 5138.67,
+     "error": -0.209773
+    },
+    {
+     "id": "cz24-co-75",
+     "country": "CZ",
+     "source": "CZ 00002739",
+     "size": 75,
+     "real": 20605.1,
+     "calculated": 33090.3,
+     "error": 0.605934
+    },
+    {
+     "id": "cz24-co-11c",
+     "country": "CZ",
+     "source": "CZ 00002739",
+     "size": 11,
+     "real": 4891.22,
+     "calculated": 7319.68,
+     "error": 0.496495
+    },
+    {
+     "id": "cz24-co-11d",
+     "country": "CZ",
+     "source": "CZ 00087891",
+     "size": 11,
+     "real": 7600.1,
+     "calculated": 6319.63,
+     "error": -0.168481
+    },
+    {
+     "id": "cz24-co-11e",
+     "country": "CZ",
+     "source": "CZ 00160105",
+     "size": 11,
+     "real": 7208.31,
+     "calculated": 6432.11,
+     "error": -0.107681
+    },
+    {
+     "id": "cz24-co-7p5h",
+     "country": "CZ",
+     "source": "CZ 00601730",
+     "size": 7.5,
+     "real": 5971.95,
+     "calculated": 7003.0,
+     "error": 0.172649
+    },
+    {
+     "id": "pl22-co-45",
+     "country": "PL",
+     "source": "PL 9552378238",
+     "size": 45,
+     "real": 20871.4,
+     "calculated": 26663.2,
+     "error": 0.277494
+    },
+    {
+     "id": "pl26-co-11",
+     "country": "PL",
+     "source": "PL 9182170763",
+     "size": 11,
+     "real": 6645.74,
+     "calculated": 6446.99,
+     "error": -0.0299067
+    },
+    {
+     "id": "pl25-co-15",
+     "country": "PL",
+     "source": "PL sole trader 252865",
+     "size": 15,
+     "real": 6359.74,
+     "calculated": 8654.31,
+     "error": 0.360796
+    },
+    {
+     "id": "pl25-co-5p5",
+     "country": "PL",
+     "source": "PL sole trader 252518",
+     "size": 5.5,
+     "real": 5586.89,
+     "calculated": 5405.39,
+     "error": -0.0324863
+    },
+    {
+     "id": "pl25-co-15b",
+     "country": "PL",
+     "source": "PL sole trader 222994",
+     "size": 15,
+     "real": 19314.7,
+     "calculated": 8654.31,
+     "error": -0.551931
+    },
+    {
+     "id": "pl24-co-7",
+     "country": "PL",
+     "source": "PL 7543210165",
+     "size": 7,
+     "real": 4046.46,
+     "calculated": 6177.95,
+     "error": 0.526756
+    },
+    {
+     "id": "pl24-co-15",
+     "country": "PL",
+     "source": "PL sole trader 195631",
+     "size": 15,
+     "real": 10229.7,
+     "calculated": 8654.31,
+     "error": -0.154005
+    },
+    {
+     "id": "pl21-co-55",
+     "country": "PL",
+     "source": "PL 6170001757",
+     "size": 55,
+     "real": 27574.0,
+     "calculated": 29792.2,
+     "error": 0.080446
+    },
+    {
+     "id": "pl21-co-30",
+     "country": "PL",
+     "source": "PL 7921828163",
+     "size": 30,
+     "real": 29613.9,
+     "calculated": 13494.8,
+     "error": -0.544309
+    },
+    {
+     "id": "pl23-co-25",
+     "country": "PL",
+     "source": "PL 7772620769",
+     "size": 25,
+     "real": 7005.15,
+     "calculated": 13769.2,
+     "error": 0.96558
+    },
+    {
+     "id": "pl22-co-11",
+     "country": "PL",
+     "source": "PL 7393878185",
+     "size": 11,
+     "real": 14192.6,
+     "calculated": 6446.99,
+     "error": -0.54575
+    },
+    {
+     "id": "pl22-co-22",
+     "country": "PL",
+     "source": "PL 7922197049",
+     "size": 22,
+     "real": 8653.02,
+     "calculated": 11321.5,
+     "error": 0.308382
+    },
+    {
+     "id": "pl21-co-55b",
+     "country": "PL",
+     "source": "PL 7750001585",
+     "size": 55,
+     "real": 24032.9,
+     "calculated": 31207.3,
+     "error": 0.298524
+    },
+    {
+     "id": "pl21-co-18p5",
+     "country": "PL",
+     "source": "PL sole trader 28071",
+     "size": 18.5,
+     "real": 8486.97,
+     "calculated": 9613.25,
+     "error": 0.132706
+    },
+    {
+     "id": "pl21-co-15",
+     "country": "PL",
+     "source": "PL sole trader 24710",
+     "size": 15,
+     "real": 8272.19,
+     "calculated": 8442.92,
+     "error": 0.0206391
+    },
+    {
+     "id": "pl21-co-11",
+     "country": "PL",
+     "source": "PL sole trader 77031",
+     "size": 11,
+     "real": 6095.3,
+     "calculated": 6446.99,
+     "error": 0.0576985
+    },
+    {
+     "id": "pl23-co-15",
+     "country": "PL",
+     "source": "PL sole trader 180125",
+     "size": 15,
+     "real": 4884.6,
+     "calculated": 8654.31,
+     "error": 0.771755
+    },
+    {
+     "id": "pl23-co-5p5",
+     "country": "PL",
+     "source": "PL sole trader 165043",
+     "size": 5.5,
+     "real": 4032.03,
+     "calculated": 6026.19,
+     "error": 0.494577
+    },
+    {
+     "id": "pl21-co-5",
+     "country": "PL",
+     "source": "PL 6793195940",
+     "size": 5,
+     "real": 3134.72,
+     "calculated": 5052.94,
+     "error": 0.611924
+    },
+    {
+     "id": "pl25-co-7p5",
+     "country": "PL",
+     "source": "PL 5742062795",
+     "size": 7.5,
+     "real": 6917.1,
+     "calculated": 6489.46,
+     "error": -0.0618242
+    },
+    {
+     "id": "pl21-co-40",
+     "country": "PL",
+     "source": "PL 8722179314",
+     "size": 40,
+     "real": 35120.5,
+     "calculated": 24864.4,
+     "error": -0.292027
+    },
+    {
+     "id": "pl22-co-15",
+     "country": "PL",
+     "source": "PL 6521723282",
+     "size": 15,
+     "real": 7548.63,
+     "calculated": 8704.49,
+     "error": 0.153122
+    },
+    {
+     "id": "pl21-co-8",
+     "country": "PL",
+     "source": "PL sole trader 24156",
+     "size": 8,
+     "real": 12190.1,
+     "calculated": 6805.5,
+     "error": -0.441718
+    },
+    {
+     "id": "pl24-co-55",
+     "country": "PL",
+     "source": "PL 9542355997",
+     "size": 55,
+     "real": 45665.5,
+     "calculated": 25126.6,
+     "error": -0.449768
+    },
+    {
+     "id": "pl22-co-15b",
+     "country": "PL",
+     "source": "PL 8272030309",
+     "size": 15,
+     "real": 7680.69,
+     "calculated": 8654.31,
+     "error": 0.126762
+    },
+    {
+     "id": "pl21-co-15b",
+     "country": "PL",
+     "source": "PL 5833130947",
+     "size": 15,
+     "real": 10380.3,
+     "calculated": 7827.62,
+     "error": -0.245915
+    },
+    {
+     "id": "pl20-co-75",
+     "country": "PL",
+     "source": "PL 8471611687",
+     "size": 75,
+     "real": 34286.4,
+     "calculated": 27705.4,
+     "error": -0.191941
+    }
+   ],
+   "country left out": [
+    {
+     "id": "cz26-co-5p5",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 5.5,
+     "real": 6023.63,
+     "calculated": 4241.85,
+     "error": -0.295798
+    },
+    {
+     "id": "cz26-co-11",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 11,
+     "real": 7158.54,
+     "calculated": 8315.08,
+     "error": 0.161562
+    },
+    {
+     "id": "cz26-co-7p5a",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 7.5,
+     "real": 2595.13,
+     "calculated": 6996.18,
+     "error": 1.69588
+    },
+    {
+     "id": "cz19-co-7p5",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 7.5,
+     "real": 6015.73,
+     "calculated": 6996.18,
+     "error": 0.162981
+    },
+    {
+     "id": "cz26-co-7p5b",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 7.5,
+     "real": 6246.78,
+     "calculated": 6996.18,
+     "error": 0.119967
+    },
+    {
+     "id": "cz26-co-7p5c",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 7.5,
+     "real": 10829.8,
+     "calculated": 6996.18,
+     "error": -0.353985
+    },
+    {
+     "id": "cz26-co-7p5d",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 7.5,
+     "real": 10003.8,
+     "calculated": 6996.18,
+     "error": -0.300647
+    },
+    {
+     "id": "cz26-co-7p5e",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 7.5,
+     "real": 4342.95,
+     "calculated": 6996.18,
+     "error": 0.610931
+    },
+    {
+     "id": "cz26-co-11b",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 11,
+     "real": 7826.15,
+     "calculated": 8315.08,
+     "error": 0.0624734
+    },
+    {
+     "id": "cz25-co-7p5f",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 7.5,
+     "real": 7607.11,
+     "calculated": 6996.18,
+     "error": -0.0803104
+    },
+    {
+     "id": "cz25-co-7p5g",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 7.5,
+     "real": 7504.89,
+     "calculated": 6996.18,
+     "error": -0.0677839
+    },
+    {
+     "id": "cz25-co-5p5",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 5.5,
+     "real": 6502.78,
+     "calculated": 4241.85,
+     "error": -0.347687
+    },
+    {
+     "id": "cz24-co-75",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 75,
+     "real": 20605.1,
+     "calculated": 33528.1,
+     "error": 0.627177
+    },
+    {
+     "id": "cz24-co-11c",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 11,
+     "real": 4891.22,
+     "calculated": 8315.08,
+     "error": 0.700001
+    },
+    {
+     "id": "cz24-co-11d",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 11,
+     "real": 7600.1,
+     "calculated": 8315.08,
+     "error": 0.0940746
+    },
+    {
+     "id": "cz24-co-11e",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 11,
+     "real": 7208.31,
+     "calculated": 8315.08,
+     "error": 0.153541
+    },
+    {
+     "id": "cz24-co-7p5h",
+     "country": "CZ",
+     "source": "CZ",
+     "size": 7.5,
+     "real": 5971.95,
+     "calculated": 6996.18,
+     "error": 0.171506
+    },
+    {
+     "id": "pl22-co-45",
+     "country": "PL",
+     "source": "PL",
+     "size": 45,
+     "real": 20871.4,
+     "calculated": 13107.1,
+     "error": -0.372007
+    },
+    {
+     "id": "pl26-co-11",
+     "country": "PL",
+     "source": "PL",
+     "size": 11,
+     "real": 6645.74,
+     "calculated": 6446.99,
+     "error": -0.0299067
+    },
+    {
+     "id": "pl25-co-15",
+     "country": "PL",
+     "source": "PL",
+     "size": 15,
+     "real": 6359.74,
+     "calculated": 7452.89,
+     "error": 0.171886
+    },
+    {
+     "id": "pl25-co-5p5",
+     "country": "PL",
+     "source": "PL",
+     "size": 5.5,
+     "real": 5586.89,
+     "calculated": 5885.17,
+     "error": 0.0533902
+    },
+    {
+     "id": "pl25-co-15b",
+     "country": "PL",
+     "source": "PL",
+     "size": 15,
+     "real": 19314.7,
+     "calculated": 7452.89,
+     "error": -0.614133
+    },
+    {
+     "id": "pl24-co-7",
+     "country": "PL",
+     "source": "PL",
+     "size": 7,
+     "real": 4046.46,
+     "calculated": 6283.5,
+     "error": 0.552839
+    },
+    {
+     "id": "pl24-co-15",
+     "country": "PL",
+     "source": "PL",
+     "size": 15,
+     "real": 10229.7,
+     "calculated": 7452.89,
+     "error": -0.271449
+    },
+    {
+     "id": "pl21-co-55",
+     "country": "PL",
+     "source": "PL",
+     "size": 55,
+     "real": 27574.0,
+     "calculated": 14396.2,
+     "error": -0.477906
+    },
+    {
+     "id": "pl21-co-30",
+     "country": "PL",
+     "source": "PL",
+     "size": 30,
+     "real": 29613.9,
+     "calculated": 10844.0,
+     "error": -0.63382
+    },
+    {
+     "id": "pl23-co-25",
+     "country": "PL",
+     "source": "PL",
+     "size": 25,
+     "real": 7005.15,
+     "calculated": 9463.1,
+     "error": 0.350877
+    },
+    {
+     "id": "pl22-co-11",
+     "country": "PL",
+     "source": "PL",
+     "size": 11,
+     "real": 14192.6,
+     "calculated": 6446.99,
+     "error": -0.54575
+    },
+    {
+     "id": "pl22-co-22",
+     "country": "PL",
+     "source": "PL",
+     "size": 22,
+     "real": 8653.02,
+     "calculated": 8914.16,
+     "error": 0.0301786
+    },
+    {
+     "id": "pl21-co-55b",
+     "country": "PL",
+     "source": "PL",
+     "size": 55,
+     "real": 24032.9,
+     "calculated": 14396.2,
+     "error": -0.400979
+    },
+    {
+     "id": "pl21-co-18p5",
+     "country": "PL",
+     "source": "PL",
+     "size": 18.5,
+     "real": 8486.97,
+     "calculated": 8220.58,
+     "error": -0.0313885
+    },
+    {
+     "id": "pl21-co-15",
+     "country": "PL",
+     "source": "PL",
+     "size": 15,
+     "real": 8272.19,
+     "calculated": 7452.89,
+     "error": -0.0990424
+    },
+    {
+     "id": "pl21-co-11",
+     "country": "PL",
+     "source": "PL",
+     "size": 11,
+     "real": 6095.3,
+     "calculated": 6446.99,
+     "error": 0.0576985
+    },
+    {
+     "id": "pl23-co-15",
+     "country": "PL",
+     "source": "PL",
+     "size": 15,
+     "real": 4884.6,
+     "calculated": 7452.89,
+     "error": 0.525794
+    },
+    {
+     "id": "pl23-co-5p5",
+     "country": "PL",
+     "source": "PL",
+     "size": 5.5,
+     "real": 4032.03,
+     "calculated": 5885.17,
+     "error": 0.459604
+    },
+    {
+     "id": "pl21-co-5",
+     "country": "PL",
+     "source": "PL",
+     "size": 5,
+     "real": 3134.72,
+     "calculated": 5628.72,
+     "error": 0.795602
+    },
+    {
+     "id": "pl25-co-7p5",
+     "country": "PL",
+     "source": "PL",
+     "size": 7.5,
+     "real": 6917.1,
+     "calculated": 6489.46,
+     "error": -0.0618242
+    },
+    {
+     "id": "pl21-co-40",
+     "country": "PL",
+     "source": "PL",
+     "size": 40,
+     "real": 35120.5,
+     "calculated": 12404.9,
+     "error": -0.646789
+    },
+    {
+     "id": "pl22-co-15",
+     "country": "PL",
+     "source": "PL",
+     "size": 15,
+     "real": 7548.63,
+     "calculated": 7452.89,
+     "error": -0.0126827
+    },
+    {
+     "id": "pl21-co-8",
+     "country": "PL",
+     "source": "PL",
+     "size": 8,
+     "real": 12190.1,
+     "calculated": 6688.23,
+     "error": -0.451338
+    },
+    {
+     "id": "pl24-co-55",
+     "country": "PL",
+     "source": "PL",
+     "size": 55,
+     "real": 45665.5,
+     "calculated": 14396.2,
+     "error": -0.684747
+    },
+    {
+     "id": "pl22-co-15b",
+     "country": "PL",
+     "source": "PL",
+     "size": 15,
+     "real": 7680.69,
+     "calculated": 7452.89,
+     "error": -0.0296588
+    },
+    {
+     "id": "pl21-co-15b",
+     "country": "PL",
+     "source": "PL",
+     "size": 15,
+     "real": 10380.3,
+     "calculated": 7452.89,
+     "error": -0.282015
+    },
+    {
+     "id": "pl20-co-75",
+     "country": "PL",
+     "source": "PL",
+     "size": 75,
+     "real": 34286.4,
+     "calculated": 16642.4,
+     "error": -0.514607
+    }
+   ]
+  }
+ },
+ "B": {
+  "judged": {
+   "inside the accepted limits": {
+    "prices": 4,
+    "calculated": 4,
+    "sources": 3,
+    "inside": 1,
+    "median_abs_error": 16.1765,
+    "median_error": 16.1765,
+    "worst": [
+     -0.191279,
+     23.9651
+    ],
+    "verdict": "too few to judge"
+   }
+  },
+  "shown": {
+   "all that can be calculated": {
+    "prices": 6,
+    "calculated": 6,
+    "sources": 3,
+    "inside": 2,
+    "median_abs_error": 16.1765,
+    "median_error": 16.1765,
+    "worst": [
+     -0.285872,
+     30.0745
+    ],
+    "verdict": "fails"
+   },
+   "process": {
+    "prices": 2,
+    "calculated": 2,
+    "sources": 1,
+    "inside": 2,
+    "median_abs_error": 0.238576,
+    "median_error": -0.238576,
+    "worst": [
+     -0.285872,
+     -0.191279
+    ],
+    "verdict": "too few to judge"
+   },
+   "helical tubes": {
+    "prices": 4,
+    "calculated": 4,
+    "sources": 2,
+    "inside": 0,
+    "median_abs_error": 20.4089,
+    "median_error": 20.4089,
+    "worst": [
+     15.5003,
+     30.0745
+    ],
+    "verdict": "too few to judge"
+   }
+  },
+  "one thing changed, error": {
+   "tubes 3 m long, as for Ukraine": {
+    "pl22-hx-80": -0.0298407,
+    "pl23-hx-24p4": -0.232631,
+    "pl23-hx-10p2": 15.4026,
+    "pl21-hx-5p7": 22.698,
+    "pl21-hx-5p7b": 15.9397,
+    "pl21-hx-2p2": 27.0051
+   },
+   "tubes as printed (the two process units)": {
+    "pl22-hx-80": -0.0297922,
+    "pl23-hx-24p4": -0.0792208
+   },
+   "US shop rate of 2022": {
+    "pl22-hx-80": 0.433146,
+    "pl23-hx-24p4": 0.536463,
+    "pl23-hx-10p2": 36.0345,
+    "pl21-hx-5p7": 60.5212,
+    "pl21-hx-5p7b": 46.3545,
+    "pl21-hx-2p2": 76.8717
+   }
+  },
+  "rows": [
+   {
+    "id": "pl22-hx-80",
+    "source": "9930501149",
+    "group": "process",
+    "size": 80,
+    "real": 64541.7,
+    "calculated": 52196.2,
+    "parts": {
+     "tube material": 8267.18,
+     "body material": 6901.4,
+     "bolts": 326.917,
+     "drilling": 1787.91,
+     "tube joints": 1869.06,
+     "cutting, inserting, handling, testing the tubes": 6327.08,
+     "body, with nozzles, inspection, test and papers": 26716.7,
+     "seams of thick walls": 0.0
+    },
+    "tubes": 219.137,
+    "shell_d": 0.389636,
+    "body_kg": 871.827,
+    "tube_kg": 964.535,
+    "body_in_range": true,
+    "error": -0.191279,
+    "judged": true,
+    "why": null
+   },
+   {
+    "id": "pl23-hx-24p4",
+    "source": "9930501149",
+    "group": "process",
+    "size": 24.4,
+    "real": 34462.7,
+    "calculated": 24610.8,
+    "parts": {
+     "tube material": 2593.34,
+     "body material": 3181.65,
+     "bolts": 124.464,
+     "drilling": 751.593,
+     "tube joints": 475.648,
+     "cutting, inserting, handling, testing the tubes": 1610.14,
+     "body, with nozzles, inspection, test and papers": 15874.0,
+     "seams of thick walls": 0.0
+    },
+    "tubes": 66.8367,
+    "shell_d": 0.215184,
+    "body_kg": 421.588,
+    "tube_kg": 294.183,
+    "body_in_range": true,
+    "error": -0.285872,
+    "judged": false,
+    "why": "one price for two units, and the shell of one works at 30 bar; the method is accepted to 16 bar"
+   },
+   {
+    "id": "pl23-hx-10p2",
+    "source": "1182082061",
+    "group": "helical tubes",
+    "size": 10.2,
+    "real": 1028.37,
+    "calculated": 16968.5,
+    "parts": {
+     "tube material": 1084.1,
+     "body material": 1866.83,
+     "bolts": 63.5992,
+     "drilling": 467.936,
+     "tube joints": 198.937,
+     "cutting, inserting, handling, testing the tubes": 673.433,
+     "body, with nozzles, inspection, test and papers": 12613.6,
+     "seams of thick walls": 0.0
+    },
+    "tubes": 27.9399,
+    "shell_d": 0.139128,
+    "body_kg": 257.491,
+    "tube_kg": 122.978,
+    "body_in_range": true,
+    "error": 15.5003,
+    "judged": true,
+    "why": null
+   },
+   {
+    "id": "pl21-hx-5p7",
+    "source": "1182082061",
+    "group": "helical tubes",
+    "size": 5.7,
+    "real": 504.54,
+    "calculated": 12595.9,
+    "parts": {
+     "tube material": 498.024,
+     "body material": 1082.07,
+     "bolts": 34.0545,
+     "drilling": 319.585,
+     "tube joints": 104.275,
+     "cutting, inserting, handling, testing the tubes": 352.988,
+     "body, with nozzles, inspection, test and papers": 10204.9,
+     "seams of thick walls": 0.0
+    },
+    "tubes": 15.6135,
+    "shell_d": 0.104004,
+    "body_kg": 187.645,
+    "tube_kg": 68.7231,
+    "body_in_range": true,
+    "error": 23.9651,
+    "judged": true,
+    "why": null
+   },
+   {
+    "id": "pl21-hx-5p7b",
+    "source": "8133527259",
+    "group": "helical tubes",
+    "size": 5.7,
+    "real": 655.48,
+    "calculated": 11702.1,
+    "parts": {
+     "tube material": 498.024,
+     "body material": 1082.07,
+     "bolts": 34.0545,
+     "drilling": 293.574,
+     "tube joints": 95.7882,
+     "cutting, inserting, handling, testing the tubes": 324.258,
+     "body, with nozzles, inspection, test and papers": 9374.32,
+     "seams of thick walls": 0.0
+    },
+    "tubes": 15.6135,
+    "shell_d": 0.104004,
+    "body_kg": 187.645,
+    "tube_kg": 68.7231,
+    "body_in_range": true,
+    "error": 16.8527,
+    "judged": true,
+    "why": null
+   },
+   {
+    "id": "pl21-hx-2p2",
+    "source": "8133527259",
+    "group": "helical tubes",
+    "size": 2.2,
+    "real": 303.08,
+    "calculated": 9418.05,
+    "parts": {
+     "tube material": 192.22,
+     "body material": 650.545,
+     "bolts": 18.1635,
+     "drilling": 196.67,
+     "tube joints": 40.5802,
+     "cutting, inserting, handling, testing the tubes": 137.37,
+     "body, with nozzles, inspection, test and papers": 8182.5,
+     "seams of thick walls": 0.0
+    },
+    "tubes": 6.02626,
+    "shell_d": 0.0646139,
+    "body_kg": 114.922,
+    "tube_kg": 26.5247,
+    "body_in_range": false,
+    "error": 30.0745,
+    "judged": false,
+    "why": "2.2 m2, below the accepted sizes of about 6 to 400 m2"
+   },
+   {
+    "id": "pl26-hx-10",
+    "source": "9930501149",
+    "group": "helical tubes",
+    "size": 10,
+    "calculated": null,
+    "error": null,
+    "why": "the material is not printed",
+    "judged": false
+   },
+   {
+    "id": "pl21-hx-2p2b",
+    "source": "8133527259",
+    "group": "helical tubes",
+    "size": 2.2,
+    "calculated": null,
+    "error": null,
+    "why": "the material and the pressure are not printed; 2.2 m2 is below the accepted sizes",
+    "judged": false
+   }
+  ]
+ },
+ "C": {
+  "judged": {
+   "vessel and jacket, without a mixer": {
+    "prices": 21,
+    "calculated": 15,
+    "sources": 11,
+    "inside": 4,
+    "median_abs_error": 0.649524,
+    "median_error": -0.632779,
+    "worst": [
+     -0.826146,
+     0.918046
+    ],
+    "verdict": "fails"
+   }
+  },
+  "by group": {
+   "tanks": {
+    "prices": 11,
+    "calculated": 8,
+    "sources": 6,
+    "inside": 4,
+    "median_abs_error": 0.53047,
+    "median_error": -0.292489,
+    "worst": [
+     -0.774214,
+     0.918046
+    ],
+    "verdict": "fails"
+   },
+   "reactors": {
+    "prices": 5,
+    "calculated": 4,
+    "sources": 4,
+    "inside": 0,
+    "median_abs_error": 0.67275,
+    "median_error": -0.67275,
+    "worst": [
+     -0.815509,
+     -0.632779
+    ],
+    "verdict": "too few to judge"
+   },
+   "vacuum mixers with homogenizer": {
+    "prices": 5,
+    "calculated": 3,
+    "sources": 3,
+    "inside": 0,
+    "median_abs_error": 0.719287,
+    "median_error": -0.719287,
+    "worst": [
+     -0.826146,
+     -0.70172
+    ],
+    "verdict": "too few to judge"
+   }
+  },
+  "shown": {
+   "with the mixer at the US line": {
+    "prices": 21,
+    "calculated": 15,
+    "sources": 11,
+    "inside": 11,
+    "median_abs_error": 0.314711,
+    "median_error": -0.163265,
+    "worst": [
+     -0.78044,
+     1.23463
+    ],
+    "verdict": "fails"
+   },
+   "all materials taken as stainless, no mixer": {
+    "prices": 21,
+    "calculated": 20,
+    "sources": 16,
+    "inside": 4,
+    "median_abs_error": 0.698848,
+    "median_error": -0.67275,
+    "worst": [
+     -0.882951,
+     0.918046
+    ],
+    "verdict": "fails"
+   },
+   "all materials taken as stainless, mixer at the US line": {
+    "prices": 21,
+    "calculated": 20,
+    "sources": 16,
+    "inside": 11,
+    "median_abs_error": 0.389321,
+    "median_error": -0.281517,
+    "worst": [
+     -0.794626,
+     1.23463
+    ],
+    "verdict": "fails"
+   },
+   "as judged, vessel as tall as wide": {
+    "prices": 21,
+    "calculated": 15,
+    "sources": 11,
+    "inside": 4,
+    "median_abs_error": 0.690808,
+    "median_error": -0.675041,
+    "worst": [
+     -0.844465,
+     0.701693
+    ],
+    "verdict": "fails"
+   }
+  },
+  "with the mixer at the US line, by group": {
+   "tanks": {
+    "prices": 11,
+    "calculated": 8,
+    "sources": 6,
+    "inside": 7,
+    "median_abs_error": 0.272931,
+    "median_error": 0.0979732,
+    "worst": [
+     -0.399706,
+     1.23463
+    ],
+    "verdict": "passes"
+   },
+   "reactors": {
+    "prices": 5,
+    "calculated": 4,
+    "sources": 4,
+    "inside": 3,
+    "median_abs_error": 0.147862,
+    "median_error": -0.147862,
+    "worst": [
+     -0.78044,
+     0.0580274
+    ],
+    "verdict": "too few to judge"
+   },
+   "vacuum mixers with homogenizer": {
+    "prices": 5,
+    "calculated": 3,
+    "sources": 3,
+    "inside": 1,
+    "median_abs_error": 0.378936,
+    "median_error": -0.378936,
+    "worst": [
+     -0.737763,
+     -0.331883
+    ],
+    "verdict": "too few to judge"
+   }
+  },
+  "printed weights": {
+   "pl20-ar-15p5": {
+    "kg printed": 7500,
+    "kg calculated": 3105.18,
+    "error with the printed weight": -0.469356
+   },
+   "pl20-at-15p5": {
+    "kg printed": 6500,
+    "kg calculated": 3105.18,
+    "error with the printed weight": -0.139159
+   }
+  },
+  "rows": [
+   {
+    "id": "pl22-ar-3",
+    "source": "4970063144",
+    "group": "reactors",
+    "size": 3,
+    "kg": 1041.01,
+    "jacket_kg": 335.489,
+    "wall_mm": 6.0,
+    "d": 1.04645,
+    "material": 6673.89,
+    "hours": 553.563,
+    "work": 26877.2,
+    "calculated": 33551.1,
+    "kW": 9.9,
+    "kW_printed": false,
+    "mixer_US_line": 37388.5,
+    "refused": null,
+    "real": 91365.0,
+    "error": -0.632779,
+    "error_with_US_mixer": -0.223557
+   },
+   {
+    "id": "pl20-ar-15p5",
+    "source": "8883086411",
+    "group": "reactors",
+    "size": 15.5,
+    "kg": 3105.18,
+    "jacket_kg": 1002.66,
+    "wall_mm": 6.0,
+    "d": 1.80907,
+    "material": 12344.2,
+    "hours": 922.511,
+    "work": 35127.1,
+    "calculated": 47471.3,
+    "kW": 55.0,
+    "kW_printed": true,
+    "mixer_US_line": 117732.0,
+    "refused": null,
+    "real": 156143.0,
+    "error": -0.695975,
+    "error_with_US_mixer": 0.0580274
+   },
+   {
+    "id": "pl20-at-15p5",
+    "source": "8883086411",
+    "group": "tanks",
+    "size": 15.5,
+    "kg": 3105.18,
+    "jacket_kg": 1002.66,
+    "wall_mm": 6.0,
+    "d": 1.80907,
+    "material": 12344.2,
+    "hours": 922.511,
+    "work": 35127.1,
+    "calculated": 47471.3,
+    "kW": 22.0,
+    "kW_printed": true,
+    "mixer_US_line": 57532.8,
+    "refused": null,
+    "real": 87646.7,
+    "error": -0.458379,
+    "error_with_US_mixer": 0.198038
+   },
+   {
+    "id": "pl21-ar-1p5",
+    "source": "8151662163",
+    "group": "reactors",
+    "size": 1.5,
+    "kg": 445.232,
+    "jacket_kg": 0.0,
+    "wall_mm": 6.0,
+    "d": 0.830566,
+    "material": 2256.37,
+    "hours": 372.21,
+    "work": 13979.2,
+    "calculated": 16235.6,
+    "kW": 0.525,
+    "kW_printed": false,
+    "mixer_US_line": 3284.57,
+    "refused": "the material is not printed",
+    "real": 37484.7,
+    "error": null,
+    "error_with_US_mixer": null
+   },
+   {
+    "id": "pl21-at-5",
+    "source": "7341976734",
+    "group": "tanks",
+    "size": 5,
+    "kg": 990.712,
+    "jacket_kg": 0.0,
+    "wall_mm": 6.0,
+    "d": 1.2407,
+    "material": 5020.78,
+    "hours": 540.899,
+    "work": 20489.9,
+    "calculated": 25510.7,
+    "kW": 0.875,
+    "kW_printed": false,
+    "mixer_US_line": 4896.06,
+    "refused": null,
+    "real": 23128.1,
+    "error": 0.103018,
+    "error_with_US_mixer": 0.314711
+   },
+   {
+    "id": "pl23-at-1",
+    "source": "7122482819",
+    "group": "tanks",
+    "size": 1,
+    "kg": 501.481,
+    "jacket_kg": 161.286,
+    "wall_mm": 6.0,
+    "d": 0.725566,
+    "material": 3051.9,
+    "hours": 393.49,
+    "work": 18176.2,
+    "calculated": 21228.1,
+    "kW": 4.0,
+    "kW_printed": true,
+    "mixer_US_line": 19837.9,
+    "refused": null,
+    "real": 53412.3,
+    "error": -0.602561,
+    "error_with_US_mixer": -0.231151
+   },
+   {
+    "id": "pl24-at-6",
+    "source": "6443323685",
+    "group": "tanks",
+    "size": 6,
+    "kg": 1650.93,
+    "jacket_kg": 532.556,
+    "wall_mm": 6.0,
+    "d": 1.31844,
+    "material": 9172.8,
+    "hours": 686.688,
+    "work": 31770.4,
+    "calculated": 40943.2,
+    "kW": 19.8,
+    "kW_printed": false,
+    "mixer_US_line": 71771.0,
+    "refused": "the material is not printed",
+    "real": 215004.0,
+    "error": null,
+    "error_with_US_mixer": null
+   },
+   {
+    "id": "pl21-at-3p2",
+    "source": "8722076235",
+    "group": "vacuum mixers with homogenizer",
+    "size": 3.2,
+    "kg": 1086.67,
+    "jacket_kg": 350.239,
+    "wall_mm": 6.0,
+    "d": 1.0692,
+    "material": 5507.08,
+    "hours": 564.78,
+    "work": 22772.1,
+    "calculated": 28279.2,
+    "kW": 10.56,
+    "kW_printed": false,
+    "mixer_US_line": 34287.2,
+    "refused": null,
+    "real": 100741.0,
+    "error": -0.719287,
+    "error_with_US_mixer": -0.378936
+   },
+   {
+    "id": "pl22-at-3p2",
+    "source": "8722076235",
+    "group": "tanks",
+    "size": 3.2,
+    "kg": 1086.67,
+    "jacket_kg": 350.239,
+    "wall_mm": 6.0,
+    "d": 1.0692,
+    "material": 6966.62,
+    "hours": 564.78,
+    "work": 26817.0,
+    "calculated": 33783.6,
+    "kW": 10.56,
+    "kW_printed": false,
+    "mixer_US_line": 39322.6,
+    "refused": null,
+    "real": 87370.8,
+    "error": -0.61333,
+    "error_with_US_mixer": -0.163265
+   },
+   {
+    "id": "pl20-at-6p5",
+    "source": "8722076235",
+    "group": "tanks",
+    "size": 6.5,
+    "kg": 1741.26,
+    "jacket_kg": 561.746,
+    "wall_mm": 6.0,
+    "d": 1.35409,
+    "material": 6922.1,
+    "hours": 703.995,
+    "work": 27084.1,
+    "calculated": 34006.2,
+    "kW": 21.45,
+    "kW_printed": false,
+    "mixer_US_line": 56405.7,
+    "refused": null,
+    "real": 150613.0,
+    "error": -0.774214,
+    "error_with_US_mixer": -0.399706
+   },
+   {
+    "id": "pl22-at-0p1",
+    "source": "sole trader 102129",
+    "group": "tanks",
+    "size": 0.1,
+    "kg": 108.867,
+    "jacket_kg": 34.7481,
+    "wall_mm": 6.0,
+    "d": 0.336778,
+    "material": 697.942,
+    "hours": 192.723,
+    "work": 9519.7,
+    "calculated": 10217.6,
+    "kW": 0.385,
+    "kW_printed": false,
+    "mixer_US_line": 2956.14,
+    "refused": "lighter or heavier than twice the vessels the hours come from",
+    "real": 10716.1,
+    "error": null,
+    "error_with_US_mixer": null
+   },
+   {
+    "id": "pl22-at-0p3",
+    "source": "sole trader 102129",
+    "group": "vacuum mixers with homogenizer",
+    "size": 0.3,
+    "kg": 225.468,
+    "jacket_kg": 72.279,
+    "wall_mm": 6.0,
+    "d": 0.485718,
+    "material": 1445.47,
+    "hours": 270.829,
+    "work": 13377.8,
+    "calculated": 14823.3,
+    "kW": 1.275,
+    "kW_printed": false,
+    "mixer_US_line": 7535.81,
+    "refused": null,
+    "real": 85263.0,
+    "error": -0.826146,
+    "error_with_US_mixer": -0.737763
+   },
+   {
+    "id": "pl21-at-4",
+    "source": "7341976734",
+    "group": "tanks",
+    "size": 4,
+    "kg": 1260.56,
+    "jacket_kg": 406.416,
+    "wall_mm": 6.0,
+    "d": 1.15176,
+    "material": 6388.35,
+    "hours": 605.349,
+    "work": 24849.5,
+    "calculated": 31237.9,
+    "kW": 0.775,
+    "kW_printed": false,
+    "mixer_US_line": 4453.06,
+    "refused": null,
+    "real": 35765.8,
+    "error": -0.126598,
+    "error_with_US_mixer": -0.00209204
+   },
+   {
+    "id": "pl23-ar-4",
+    "source": "7831791568",
+    "group": "reactors",
+    "size": 4,
+    "kg": 1260.56,
+    "jacket_kg": 406.416,
+    "wall_mm": 6.0,
+    "d": 1.15176,
+    "material": 7671.5,
+    "hours": 605.349,
+    "work": 26158.2,
+    "calculated": 33829.7,
+    "kW": 15.0,
+    "kW_printed": true,
+    "mixer_US_line": 55729.6,
+    "refused": null,
+    "real": 96525.1,
+    "error": -0.649524,
+    "error_with_US_mixer": -0.0721657
+   },
+   {
+    "id": "pl23-ar-1",
+    "source": "5242764382",
+    "group": "reactors",
+    "size": 1,
+    "kg": 501.481,
+    "jacket_kg": 161.286,
+    "wall_mm": 6.0,
+    "d": 0.725566,
+    "material": 3051.9,
+    "hours": 393.49,
+    "work": 16690.3,
+    "calculated": 19742.2,
+    "kW": 0.475,
+    "kW_printed": false,
+    "mixer_US_line": 3752.73,
+    "refused": null,
+    "real": 107009.0,
+    "error": -0.815509,
+    "error_with_US_mixer": -0.78044
+   },
+   {
+    "id": "pl21-at-24p5",
+    "source": "5932250175",
+    "group": "tanks",
+    "size": 24.5,
+    "kg": 2851.39,
+    "jacket_kg": 0.0,
+    "wall_mm": 6.0,
+    "d": 2.10733,
+    "material": 14450.4,
+    "hours": 886.475,
+    "work": 34454.8,
+    "calculated": 48905.3,
+    "kW": 2.825,
+    "kW_printed": false,
+    "mixer_US_line": 12235.6,
+    "refused": null,
+    "real": 40434.7,
+    "error": 0.209488,
+    "error_with_US_mixer": 0.512089
+   },
+   {
+    "id": "pl24-at-2p5",
+    "source": "9552208631",
+    "group": "tanks",
+    "size": 2.5,
+    "kg": 922.129,
+    "jacket_kg": 297.092,
+    "wall_mm": 6.0,
+    "d": 0.984745,
+    "material": 5123.47,
+    "hours": 523.066,
+    "work": 24083.6,
+    "calculated": 29207.1,
+    "kW": 0.625,
+    "kW_printed": false,
+    "mixer_US_line": 4820.88,
+    "refused": null,
+    "real": 15227.5,
+    "error": 0.918046,
+    "error_with_US_mixer": 1.23463
+   },
+   {
+    "id": "pl25-at-2",
+    "source": "6783167037",
+    "group": "tanks",
+    "size": 2,
+    "kg": 794.966,
+    "jacket_kg": 256.026,
+    "wall_mm": 6.0,
+    "d": 0.914156,
+    "material": 4426.7,
+    "hours": 488.024,
+    "work": 26015.7,
+    "calculated": 30442.4,
+    "kW": 0.575,
+    "kW_printed": false,
+    "mixer_US_line": 4760.32,
+    "refused": "the material is not printed",
+    "real": 123256.0,
+    "error": null,
+    "error_with_US_mixer": null
+   },
+   {
+    "id": "pl21-at-0p75",
+    "source": "sole trader 41023",
+    "group": "vacuum mixers with homogenizer",
+    "size": 0.75,
+    "kg": 414.239,
+    "jacket_kg": 133.139,
+    "wall_mm": 6.0,
+    "d": 0.659221,
+    "material": 2099.3,
+    "hours": 359.869,
+    "work": 14510.0,
+    "calculated": 16609.3,
+    "kW": 5.5,
+    "kW_printed": true,
+    "mixer_US_line": 20593.9,
+    "refused": null,
+    "real": 55683.7,
+    "error": -0.70172,
+    "error_with_US_mixer": -0.331883
+   },
+   {
+    "id": "pl21-at-0p35",
+    "source": "7122689785",
+    "group": "vacuum mixers with homogenizer",
+    "size": 0.35,
+    "kg": 249.748,
+    "jacket_kg": 80.102,
+    "wall_mm": 6.0,
+    "d": 0.511328,
+    "material": 1265.69,
+    "hours": 284.087,
+    "work": 11491.5,
+    "calculated": 12757.2,
+    "kW": 1.425,
+    "kW_printed": false,
+    "mixer_US_line": 7167.51,
+    "refused": "the material is not printed",
+    "real": 83585.4,
+    "error": null,
+    "error_with_US_mixer": null
+   },
+   {
+    "id": "pl23-at-0p02",
+    "source": "6793195578",
+    "group": "vacuum mixers with homogenizer",
+    "size": 0.02,
+    "kg": 25.7237,
+    "jacket_kg": 0.0,
+    "wall_mm": 6.0,
+    "d": 0.196949,
+    "material": 156.549,
+    "hours": 98.204,
+    "work": 4486.17,
+    "calculated": 4642.72,
+    "kW": 0.435,
+    "kW_printed": false,
+    "mixer_US_line": 3503.41,
+    "refused": "the material is not printed",
+    "real": 39664.8,
+    "error": null,
+    "error_with_US_mixer": null
+   }
+  ]
+ },
+ "D": {
+  "verdict": "none: one machine is one source",
+  "bids": [
+   {
+    "bidder": "1",
+    "price_USD": 10673000,
+    "allowance_printed_USD": 0,
+    "shipping_USD": 1067300,
+    "total_USD": 11740300,
+    "lines_USD": {
+     "base": 10200000,
+     "motor spares": 56000,
+     "gearbox spares": 42000,
+     "start-up spares": 75000,
+     "performance test": 300000
+    },
+    "note": "the only qualified bidder; the drive is confirmed in the bid. The report used it with a scope allowance of 15 % (1,600,950) and shipping of 1,227,395: 13,501,345"
+   },
+   {
+    "bidder": "2",
+    "price_USD": 12100000,
+    "allowance_printed_USD": -635000,
+    "shipping_USD": 1146500,
+    "total_USD": 12611500,
+    "note": "marked \"Option\"; scope not printed line by line"
+   },
+   {
+    "bidder": "3",
+    "price_USD": 15575000,
+    "allowance_printed_USD": 0,
+    "shipping_USD": 1557500,
+    "total_USD": 17132500,
+    "note": "marked \"Informal Quote\"; scope not printed line by line"
+   }
+  ],
+  "formulas": {
+   "ig-compressor": {
+    "price": 3746290.0,
+    "limits": "power inside 1.5 to 200 MW; made for 65-90 to 245-345 bar, here to 83 bar; without the driver",
+    "error": {
+     "1": -0.648994,
+     "2": -0.69039,
+     "3": -0.759468
+    },
+    "middle error if the bids are of 2019": -0.695271,
+    "middle error if the bids are of 2021": -0.672559
+   },
+   "ig-compressor with motor-synchronous (kind E, comparison only)": {
+    "price": 4894390.0,
+    "limits": "as above; the motor inside 0.15 to 15 MW, from a cost program",
+    "error": {
+     "1": -0.541423,
+     "2": -0.595505,
+     "3": -0.685753
+    },
+    "middle error if the bids are of 2019": -0.601883,
+    "middle error if the bids are of 2021": -0.57221
+   },
+   "compressor": {
+    "price": 2010420.0,
+    "limits": "outside: 9,975 kW of fluid power against 450 to 3,000; without its motor",
+    "error": {
+     "1": -0.811635,
+     "2": -0.83385,
+     "3": -0.87092
+    },
+    "middle error if the bids are of 2019": -0.836469,
+    "middle error if the bids are of 2021": -0.824281
+   },
+   "compressor-guthrie": {
+    "price": 9731040.0,
+    "limits": "range not printed",
+    "error": {
+     "1": -0.0882564,
+     "2": -0.195782,
+     "3": -0.375214
+    },
+    "middle error if the bids are of 2019": -0.208462,
+    "middle error if the bids are of 2021": -0.149467
+   }
+  }
+ }
+}

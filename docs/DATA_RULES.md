@@ -732,6 +732,13 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - A price older than its index names the stand-in index and shows the result with another one.
 - After a change: `python validation/python/condensers_kettles.py --write`, then `condensers_kettles_check.py`.
 
+**Follow-up tests** (`follow-up-tests.json`, `poland-shop-rate.json`, `co2-compressor-bids.json`; decision [2026-12-25-14](decisions/2026-12-25-14-follow-up-tests.md)):
+
+- Before a comparison the rule says which prices were already seen, by whom and where. A print-out of records for such a test hides every money field.
+- A level is shared by two countries only if each country's prices predict the other's. The same average is not enough.
+- Bids for one machine are one source. They are kept in a file of their own and never set a level.
+- After a change of a price, index or shop rate: `python validation/python/follow_up_tests.py --compare --write`, then `follow_up_tests_check.py`.
+
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
 books, also when a free page repeats them; a price with no traceable origin.

@@ -1,0 +1,24 @@
+{
+ "_about": "Three bids for one CO2 compressor (decision 2026-12-25-14, test D). One machine is one source: shown beside formulas, never a price record that sets a level.",
+ "source": {
+  "citation": "Bechtel National, Inc., Front-End Engineering Design (FEED) Study for a Carbon Capture Plant Retrofit to a Natural Gas-Fired Gas Turbine Combined Cycle Power Plant, final report DE-FE0031848, US Department of Energy, March 2022",
+  "link": "https://www.osti.gov/servlets/purl/1836563",
+  "kind": "report for the US Department of Energy",
+  "access": "free to read at OSTI; only single facts are recorded"
+ },
+ "machine": {
+  "type": "three-stage in-line compressor for CO2 from an absorption plant; not integrally geared",
+  "shaft_power_kW": 13300, "power_printed": "brake horsepower is approximately 13,300 kW", "outlet_bar_abs": [5, 22, 83], "flow_m3_h": 76537,
+  "drive": "induction motor, high-speed double helical gear, variable frequency drive",
+  "where": "PDF page 161 (page 4-8); flow: PDF page 770"
+ },
+ "year": "not printed; the project ran from 2019-10-01 to 2022-01-31 (PDF page 1). Taken as 2020",
+ "where": "PDF page 770 (page AC-12), 3.9.5 Compressor Cost Summary, a picture read by eye",
+ "price_used": "the printed subtotal, before allowances and 10 % shipping",
+ "bids": [
+  {"bidder": "1", "price_USD": 10673000, "allowance_printed_USD": 0, "shipping_USD": 1067300, "total_USD": 11740300, "lines_USD": {"base": 10200000, "motor spares": 56000, "gearbox spares": 42000, "start-up spares": 75000, "performance test": 300000},
+   "note": "the only qualified bidder; the drive is confirmed in the bid. The report used it with a scope allowance of 15 % (1,600,950) and shipping of 1,227,395: 13,501,345"},
+  {"bidder": "2", "price_USD": 12100000, "allowance_printed_USD": -635000, "shipping_USD": 1146500, "total_USD": 12611500, "note": "marked \"Option\"; scope not printed line by line"},
+  {"bidder": "3", "price_USD": 15575000, "allowance_printed_USD": 0, "shipping_USD": 1557500, "total_USD": 17132500, "note": "marked \"Informal Quote\"; scope not printed line by line"}
+ ]
+}

@@ -1,5 +1,5 @@
 {
- "_about": "Prices of distillation, stripping and absorption columns (decision docs/decisions/2026-12-25-12-column-prices.md). list: real = a maker's quote or a paid purchase; unclear = the source mixes quotes with other data or does not say. Estimates of programs and textbooks stand in column-estimates.json.",
+ "_about": "Prices of distillation, stripping and absorption columns (decision docs/decisions/2026-12-25-12-column-prices.md). list: real = a maker's quote or a paid purchase; unclear = the source mixes quotes with other data or does not say. Estimates of programs and textbooks stand in column-estimates.json. The three bids for a CO2 compressor of the same report are in co2-compressor-bids.json.",
  "sources": {
   "bechtel-2022": {
    "citation": "W. R. Elliott et al. (Bechtel National), Front-End Engineering Design (FEED) Study for a Carbon Capture Plant Retrofit to a Natural Gas-Fired Gas Turbine Combined Cycle Power Plant, DE-FE0031848, 2022",
@@ -635,51 +635,6 @@
   }
  ],
  "side_prices": [
-  {
-   "id": "bechtel-co2-compressor-1",
-   "kind_of_item": "CO2 compressor",
-   "duty": "three stages in line, CO2 from about stripper pressure to 5, 22 and 83 bara, 76,537 m3/h, about 13,300 kW brake power, induction motor, gear, variable speed drive",
-   "shaft_kW": 13300,
-   "price": 10200000,
-   "where": "PDF page 770, Appendix AC 3.9.5; duty on PDF page 161",
-   "note": "base cost; with spares and the test 10,673,000. The only bidder found to comply; the engineer added 15 %",
-   "source": "bechtel-2022",
-   "currency": "USD",
-   "year": 2020,
-   "basis": "purchased, without shipping",
-   "evidence": "quote",
-   "index": "WPU114"
-  },
-  {
-   "id": "bechtel-co2-compressor-2",
-   "kind_of_item": "CO2 compressor",
-   "duty": "three stages in line, CO2 from about stripper pressure to 5, 22 and 83 bara, 76,537 m3/h, about 13,300 kW brake power, induction motor, gear, variable speed drive",
-   "shaft_kW": 13300,
-   "price": 12100000,
-   "where": "PDF page 770, Appendix AC 3.9.5; duty on PDF page 161",
-   "note": "\"Option\"; 635,000 taken off by the engineer",
-   "source": "bechtel-2022",
-   "currency": "USD",
-   "year": 2020,
-   "basis": "purchased, without shipping",
-   "evidence": "quote",
-   "index": "WPU114"
-  },
-  {
-   "id": "bechtel-co2-compressor-3",
-   "kind_of_item": "CO2 compressor",
-   "duty": "three stages in line, CO2 from about stripper pressure to 5, 22 and 83 bara, 76,537 m3/h, about 13,300 kW brake power, induction motor, gear, variable speed drive",
-   "shaft_kW": 13300,
-   "price": 15575000,
-   "where": "PDF page 770, Appendix AC 3.9.5; duty on PDF page 161",
-   "note": "informal quote",
-   "source": "bechtel-2022",
-   "currency": "USD",
-   "year": 2020,
-   "basis": "purchased, without shipping",
-   "evidence": "quote",
-   "index": "WPU114"
-  },
   {
    "id": "bechtel-plate-reboiler-1",
    "kind_of_item": "plate and frame exchanger as reboiler, not a kettle",
