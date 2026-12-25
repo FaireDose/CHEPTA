@@ -1,4 +1,4 @@
-"""The worked examples of docs/COST_METHOD.md, computed with price_test.py (proposal 0032, step C2).
+"""The worked examples of docs/COST_METHOD.md, computed with price_test.py and exchanger_built_up.py (proposal 0032, step C2).
 
 --write puts them into the page, between the lines <!-- example: NAME --> and <!-- end: NAME -->. Without it the page is
 compared with the calculation, and any difference is an error. Standard library only, about a second:
@@ -10,6 +10,7 @@ import re
 import statistics as st
 import sys
 
+import exchanger_built_up as b
 import price_test as t
 
 PAGE = pathlib.Path(__file__).resolve().parents[2] / "docs/COST_METHOD.md"
@@ -67,7 +68,7 @@ def vessel():
 def pressure():
     base = t.ordinary_vessels()
     low, high = t.vessel(VOLUME, 10), t.vessel(VOLUME, HIGH)
-    a, b = t.predict(base, low["kg"], 0.7), t.predict(base, high["kg"], 0.7)
+    a, up = t.predict(base, low["kg"], 0.7), t.predict(base, high["kg"], 0.7)
     d, p, s = high["d"], HIGH / 10, t.STRESS
     shell, head = t.wall(p, d, s, 1.0), t.head_wall(p, d, s, 1.0)
     out = [f"1. **Size.** 10 m³ = (3 π/4 + π/12) D³, so D = **{d:.4f} m** and the cylinder is L = 3 D = {high['length']:.4f} m.",
@@ -76,30 +77,34 @@ def pressure():
            f"3. **Weight.** Cylinder π (D + t) t L = {math.pi * (d + high['wall_mm'] / 1000) * high['wall_mm'] / 1000 * high['length']:.4f} m³. "
            f"Two heads of {t.head_area(d + head + t.CORROSION):.4f} m² = {2 * t.head_area(d + head + t.CORROSION) * (head + t.CORROSION):.4f} m³. × 7,850 × 1.15 = **{usd(high['kg'])} kg**.",
            f"4. **At 10 bar** the same steps (E = 0.85) give {low['wall_mm']:.2f} mm and {usd(low['kg'])} kg: 100 bar needs {high['kg'] / low['kg']:.1f} times the steel.",
-           f"5. **Price from weight.** Line through the nine vessels, price against weight: n = **{b['slope']:.4f}**, s = {b['scatter']:.4f}. The three nearest in weight:", ""]
-    out += nearest(base, b, high["kg"], "kg")
-    out += ["", f"6. **Price at 100 bar = {usd(b['price'])} $,** {b['price'] / high['kg']:.2f} $ per kg, range {percent(b['low'], b['high'])}. By the same weight route the 10 bar vessel costs {usd(a['price'])} $ "
+           f"5. **Price from weight.** Line through the nine vessels, price against weight: n = **{up['slope']:.4f}**, s = {up['scatter']:.4f}. The three nearest in weight:", ""]
+    out += nearest(base, up, high["kg"], "kg")
+    out += ["", f"6. **Price at 100 bar = {usd(up['price'])} $,** {up['price'] / high['kg']:.2f} $ per kg, range {percent(up['low'], up['high'])}. By the same weight route the 10 bar vessel costs {usd(a['price'])} $ "
             f"({a['price'] / low['kg']:.2f} $ per kg); example 1 gave {usd(t.predict(VESSELS, VOLUME, 0.7)['price'])} $ from the volume. The two routes differ by {100 * (1 - a['price'] / t.predict(VESSELS, VOLUME, 0.7)['price']):.0f} %.",
             "", "**This price must not be used.** No price between 21 and 200 bar exists to check it, and the one welded vessel above 200 bar is missed by 93 %."]
     return out
 
 
 def exchanger():
-    x, q = t.exchanger(AREA, carbon_shell=True), t.predict(EXCHANGERS, AREA, 0.7)
-    f = t.line(t.MAKING, 0.7)
-    a = math.exp(st.fmean(math.log(p["price"]) for p in t.MAKING) - f["slope"] * st.fmean(math.log(p["size"]) for p in t.MAKING))
-    steel, plate, tube = t.trade("720852"), t.trade("721922"), t.trade("730640")
-    sheet = 2 * math.pi / 4 * (1.2 * x["shell_d"]) ** 2 * x["tube_sheet_mm"] / 1000 * t.STAINLESS
-    return ["200 m², one shell, stainless tubes, carbon steel shell, 10 bar.", "",
+    x, q, i = b.build(AREA), t.predict(EXCHANGERS, AREA, 0.7), t.USD_PER_EUR
+    kg, parts, h, d = x["kg"], x["parts"], x["hours"], x["shell_d"]
+    tube, thin, thick, ring, clad = (b.per_kg(c) for c in ("730640", "720852", "720851", "730791", "721921"))
+    sheet, holes, (c, n) = x["sheet_mm"] / 1000, h["drilling"] / b.DRILL / x["tubes"], b.FIT["carbon"]
+    handling, body = h["cutting, inserting, handling, testing the tubes"], h["body, with nozzles, inspection, test and papers"]
+    return ["200 m², one shell, stainless tubes, carbon steel body, 10 bar, made in the United States.", "",
             f"1. **Tubes.** Each has π × 0.01905 × 6.1 = {math.pi * t.TUBE_OD * 6.1:.5f} m², so N = **{x['tubes']:.1f}**. Weight {usd(x['tube_kg'])} kg.",
-            f"2. **Shell.** Diameter √(N × 0.8660 × (1.25 × 0.01905)² × 4/π) / 0.95 = **{x['shell_d']:.4f} m**. Tube sheets 0.5 D √(P/S) = {x['tube_sheet_mm']:.1f} mm.",
-            f"3. **Weight without the tubes,** in kg: " + ", ".join(f"{k} {usd(v)}" for k, v in x["kg"].items() if k != "tubes") + f": **{usd(x['body_kg'])} kg**. The tube sheets are stainless.",
-            f"4. **Material,** at the 2025 trade values: tubes {usd(x['tube_kg'])} kg × {tube:.3f} $ = {usd(x['parts']['tube material'])} $; steel {usd(x['body_kg'] - sheet)} kg × {steel:.3f} $ and tube sheets {usd(sheet)} kg × {plate:.3f} $ = {usd(x['parts']['body material'])} $.",
-            f"5. **Making the body** = {usd(a)} × W^{f['slope']:.4f} = {usd(x['parts']['making the body'])} $ for W = {usd(x['body_kg'])} kg.",
-            f"6. **Drilling and tube fixing:** {x['metres']:.0f} m of holes / 0.3 m per minute = {x['hours_drill']:.1f} h × 31.70 €; tubes {x['hours_fix']:.1f} h × 22 €. × 2 × 119.3/92.7 × 1.129983 = {usd(x['parts']['drilling and tube fixing'])} $.",
-            f"7. **Built-up price = {usd(x['price'])} $.** The test shows that this route is always too low.", "",
+            f"2. **Shell.** Diameter √(N × 0.8660 × (1.25 × 0.01905)² × 4/π) / 0.95 = **{d:.4f} m**. Tube sheets 0.5 D √(P/S) = {1000 * sheet:.1f} mm. Baffles: 6.1 / (0.6 D), rounded down = {math.floor(x['length'] / (0.6 * d))}.",
+            "3. **Weight without the tubes,** in kg: " + ", ".join(f"{k} {usd(v)}" for k, v in kg.items() if k != "tubes") + f": **{usd(x['body_kg'])} kg**. The tube sheets are stainless.",
+            f"4. **Prices per kg** = trade value × {i:.6f} / (1 − 0.182): stainless tube {tube:.3f} $, steel plate to 10 mm {thin:.3f} $, thicker {thick:.3f} $, steel flanges {ring:.3f} $, thick stainless plate {clad:.3f} $.",
+            f"5. **Material.** Tubes {usd(x['tube_kg'])} × {tube:.3f} = {usd(parts['tube material'])} $. Body ({usd(kg['shell'])} + {usd(kg['channels'])}) × {thin:.3f} + {usd(kg['flanges'])} × {ring:.3f} + 4/π × ({usd(kg['covers'])} × {thick:.3f} + {usd(kg['tube sheets'])} × {clad:.3f} + "
+            f"{usd(kg['baffles'])} × {thin:.3f}) = {usd(parts['body material'])} $. Bolts, 2.11 % of all material: {usd(parts['bolts'])} $.",
+            f"6. **Hours for the tubes.** Handling {x['tubes']:.1f} × {b.HANDLE:.4f} = {handling:.1f}. Joints 2 × {x['tubes']:.1f} × {b.ROLL:.4f} = {h['tube joints']:.1f}. Drilling {x['tubes']:.1f} × {holes:.4f} m of hole per tube × {b.DRILL:.4f} = {h['drilling']:.1f}.",
+            f"7. **Hours for the body** = {c:.2f} × W^{n:.4f} = {body:.1f} for W = {usd(x['body_kg'])} kg.",
+            f"8. **Shop rate** = 3,179.334 M$ / 28.9 M hours × 27.2817 / 24.3208 = {b.RATE_US:.2f} $ per hour.",
+            f"9. **Built-up price** = {usd(parts['tube material'])} + {usd(parts['body material'])} + {usd(parts['bolts'])} + {sum(h.values()):.1f} × {b.RATE_US:.2f} = **{usd(x['price'])} $**. "
+            f"With the ±60 % rule the real price lies between {usd(0.4 * x['price'])} and {usd(1.6 * x['price'])} $.", "",
             f"**From the published prices** (step 3): n = {q['slope']:.4f}, s = {q['scatter']:.4f}, three nearest:", ""] + nearest(EXCHANGERS, q, AREA, "m²") + \
-           ["", f"Price **{usd(q['price'])} $**, range {percent(q['low'], q['high'])}. That is {q['price'] / x['price']:.1f} times the built-up price, and the range is too wide to be of use. **CHEPTA must refuse this price.**"]
+           ["", f"Price **{usd(q['price'])} $**, range {percent(q['low'], q['high'])}: {q['price'] / x['price']:.1f} times the built-up price. The three are not alike (one is all stainless, one has a floating head), and the range is too wide to be of use."]
 
 
 def plant_items():
@@ -145,7 +150,20 @@ def effects():
         return t.predict(t.ordinary_vessels(bar, ld), t.vessel(VOLUME, HIGH, ld)["kg"], 0.7)["price"]
 
     def hx(**k):
-        return t.exchanger(AREA, carbon_shell=True, **k)["price"]
+        return b.build(AREA, **k)["price"]
+
+    def hours(**change):
+        old = {k: getattr(b, k) for k in change}
+        try:
+            for k, v in change.items():
+                setattr(b, k, v)
+            return hx()
+        finally:
+            for k, v in old.items():
+                setattr(b, k, v)
+
+    def body(f):
+        return hours(FIT={k: (f * c, n) for k, (c, n) in b.FIT.items()})
     v0, x0 = thick(), hx()
 
     def row(what, origin, values, base):
@@ -159,11 +177,13 @@ def effects():
             row("Allowable stress 20,000 psi, SA-516 grade 70", source + ": NRC ML040150682, PDF page 399", [("17,500 psi, the older rule", with_values(thick, STRESS=17500 * t.PSI))], v0),
             row("Steel weighs 7,850 kg/m³", ours + ", checked: gives 36,300 lb where Nexant prints 36,900", [("2 % more", with_values(thick, STEEL=7850 * 1.02))], v0),
             "| *Exchanger of example 3, built up* | | |",
-            row("Welded tubes", ours, [("seamless", hx(tubes="730441"))], x0),
-            row("Tubes 19.05 × 1.65 mm", ours, [("wall 2.1 mm", with_values(hx, TUBE_WALL=0.0021))], x0),
+            row("Welded tubes", ours, [("seamless", hx(tube="730441"))], x0),
+            row("Tubes 19.05 × 1.65 mm", ours, [("wall 2.1 mm", hx(tw=0.0021))], x0),
             row("Tubes 6.1 m long", ours, [("3 m", hx(length=3.0)), ("9 m", hx(length=9.0))], x0),
             row("Tube distance 1.25 × diameter", ours, [("1.5 ×", with_values(hx, PITCH=1.5))], x0),
-            row("Overhead and profit double the drilling and fixing work", ours, [("1 ×", hx(overhead=1.0)), ("4 ×", hx(overhead=4.0))], x0),
+            row("Tube handling 0.55 h per tube", source + ": Lockheed 1978, Tables H-3 and H-10", [("half", hours(HANDLE=b.HANDLE / 2)), ("double", hours(HANDLE=b.HANDLE * 2))], x0),
+            row("Body hours from ordinary vessels", "from the vessel prices", [("30 % fewer", body(0.7)), ("30 % more", body(1.3))], x0),
+            row("Metal merchant's margin 18.2 %", source + ": US Census", [("none", hours(MARGIN=1.0))], x0),
             row("10 bar where no pressure is printed", ours, [("20 bar", hx(bar=20.0))], x0)]
 
 
@@ -176,10 +196,10 @@ def main():
     text = PAGE.read_text()
     new = text
     for name, make in (("vessel", vessel), ("pressure", pressure), ("exchanger", exchanger), ("plant", plant), ("effects", effects)):
-        a, b = f"<!-- example: {name} -->\n", f"<!-- end: {name} -->"
-        if text.count(a) != 1 or text.count(b) != 1:
+        a, z = f"<!-- example: {name} -->\n", f"<!-- end: {name} -->"
+        if text.count(a) != 1 or text.count(z) != 1:
             sys.exit(f"{PAGE.name}: the marks of {name} are missing")
-        new = re.sub(re.escape(a) + ".*?" + re.escape(b), lambda _: a + "\n".join(make()) + "\n" + b, new, flags=re.S)
+        new = re.sub(re.escape(a) + ".*?" + re.escape(z), lambda _: a + "\n".join(make()) + "\n" + z, new, flags=re.S)
     if "--write" in sys.argv:
         PAGE.write_text(new)
     elif new != text:

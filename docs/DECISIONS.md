@@ -125,6 +125,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **The built-up exchanger price** (docs/decisions/2026-12-24-04-exchanger-built-up.md): material at a small shop's price plus shop hours times what
+  the trade earns per hour, no fitted factor. On 17 Ukrainian contract prices kept aside: 14 within ±60 %, median error 36 %, a narrow pass. US,
+  ordinary: 4 of 5. Near 3,000 psig: 0 of 6, the gap stays open. Nothing in the engine. To decide: accept it for ordinary exchangers inside its limits (recommended:
+  yes); refuse high pressure (yes); direct route first where three like prices exist (yes); which country's shop rate is the default (US). Still
+  open: the person's check of 10 rows of values.
 - **A release replay through the command line, for 0.6.4** (docs/decisions/2026-12-03-01-release-replay.md): built.
   `npm run replay` (not in `npm test`) replays seven public requests through `chepta request --summary` and
   `chepta section --verify` with a time limit each: an analytic recycle, Cavett, an expected refusal, a P-H flash, a
