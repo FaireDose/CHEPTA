@@ -142,6 +142,15 @@ c = np.linalg.solve(A.T @ A, A.T @ a[1:])
 same(FACTORS["steel"]["yearly changes 1949 to 2025"]["same year"][0], c[1], "steel, same year", 1e-6)
 same(FACTORS["steel"]["yearly changes 1949 to 2025"]["year after"][0], c[2], "steel, year after", 1e-6)
 
+eu, land = read("shop-accounts-europe.json")["values"]["C2529"]["2023"], read("vessels-countries.json")
+xy = []
+for k, v in eu.items():
+    if len(k) == 2 and v["AV_MEUR"] and v["VAL_OUT_MEUR"] and v["HW_NR"]:
+        same(v["AV_MEUR"] * 1e6 / v["HW_NR"], v["AV_HW_EUR"], f"Eurostat, {k}: value added per hour", 0.01)
+        xy.append((math.log(v["AV_MEUR"]), math.log(v["VAL_OUT_MEUR"] - v["AV_MEUR"]), math.log(v["HW_NR"])))
+xy = np.array(xy)
+same(land["inputs_against_value_added"]["value added per hour"][0], np.polyfit(xy[:, 0] - xy[:, 2], xy[:, 1] - xy[:, 2], 1)[0], "inputs per hour, exponent", 1e-6)
+
 both = [r for r in rows.values() if r["error"]["1 by volume"] is not None and r["error"]["2 by weight"] is not None]
 for k in ("1 by volume", "2 by weight"):
     e = [r["error"][k] for r in both]

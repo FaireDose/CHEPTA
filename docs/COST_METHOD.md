@@ -659,6 +659,9 @@ comes from nine unlike vessels.
 | the part never tried before | 11 of 18, 41 % | 14 of 17, 31 % | the reason for "provisional" |
 | US, carbon steel | 3 of 8, 79 % | 4 of 8, 72 % | no |
 | Stainless, clad, reactors, above 4.5 t | too few prices | – | no |
+| Western Europe | no real price | – | no; calculated figures by country in the decision, untested |
+
+The Ukrainian prices never set the level of another country.
 
 **Worked example: 10 m³, Ukrainian level.** 10 bar: 2,132 kg, 14,200 $. 40 bar: 7,507 kg, 33,300 $ (heavier than any vessel tested). Every step is in the decision.
 

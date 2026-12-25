@@ -10,6 +10,7 @@ Branch `claude/cost-vessels-weight-c2j`. Records, scripts and rules only, nothin
 - **The blind part fails:** of the prices never tried before, 11 of 18 inside (by volume 14 of 17). The older Ukrainian prices held no water filter shells, which cost about half as much again per weight.
   I therefore recommend "provisional", not "accepted".
 - **For the United States nothing passes** except the route whose hours come from those same prices. There is still no usable US or West European vessel price.
+- **Ukraine proves nothing about the West.** Its prices test the slope, not the level elsewhere. For Western Europe there are only calculated figures, untested (Part 5).
 - **Metal price:** 10 % more for steel goes with about 3 % more for tanks in the same year and 1.5 % in the next. Prices are moved with the tank index, not with steel.
 
 ## Part 1: written before the comparison
@@ -131,6 +132,48 @@ pipework and 11 valves; the bare vessel by weight comes to 63,000 $.
 
 The slope hardly matters. The blind failure comes from the level: five of the seven misses are 2 m filter shells, compared with air receivers. Averaging more prices would have helped. The method was **not** changed for it.
 
+## Part 5: other countries (added after the result, in no verdict)
+
+Asked by the coordinator after the test had been run: do Ukrainian prices say anything about Western Europe or the US?
+
+**Slope and level are two questions.** The slope comes from British vessels, and Ukrainian prices agree with it. They say nothing about the level elsewhere. The US level has its own test above, and it fails.
+
+**One vessel, 10 m³, carbon steel, dollars of 2025:**
+
+| Country | 10 bar | 40 bar | What it is |
+|---|---|---|---|
+| **Ukraine** | 14,200 | 33,300 | **measured level**, 34 contracts by weight |
+| US | 28,900 | 50,200 | from nine real prices by weight; **failed its test**, not usable |
+| US | 34,500 | 62,700 | calculated: plate + hours of section 10 × shop rate; the hours come from those nine prices |
+| Belgium | 42,900 | 78,700 | calculated, **untested** |
+| Austria | 39,700 | 73,300 | calculated, untested |
+| Netherlands | 39,100 | 72,300 | calculated, untested |
+| Germany | 34,300 | 64,400 | calculated, untested |
+| Italy | 32,300 | 60,900 | calculated, untested |
+| France | 26,700 | 51,600 | calculated, untested |
+| Spain | 23,500 | 46,300 | calculated, untested |
+| Poland | 17,400 | 36,100 | calculated, untested |
+| Czechia | 17,300 | 36,000 | calculated; two real prices of other vessels: −24 % and −50 % (the second prints no pressure) |
+| Ukraine | 7,500 | 19,600 | calculated the same way: about half the measured level |
+
+The shop rate is Eurostat's value added per hour worked (sbs_ovw_act, C25.29, 2023: Germany 51.74, Netherlands 59.70, Belgium 66.11, Austria 60.71, Italy 48.27, France 38.92, Spain 33.61, Poland 23.33, Czechia 23.21 €),
+brought to the US quantity with the two US shares, as for Ukraine. **No real West European vessel price was found, so these are calculations, not prices to use.**
+
+**Are more hours spent where the hour is cheap? Yes, by the accounts of the trade; how many more is open.** No vessel price is used here:
+
+| Tank and vessel shops, 2023, $ per hour of all employees | Value added | Purchased inputs, mostly metal |
+|---|---|---|
+| Germany | 56 | 97 |
+| Czechia | 25 | 62 |
+| Ukraine (steam generators) | 7 | 12 |
+| US (heat exchangers and boilers, 2022) | 61 | 101 |
+
+- Over 24 European countries the material worked per hour rises in step with the value of an hour (exponent 1.08 ± 0.09, R² 0.86). Ukraine was not in the fit and lies on the line: 12.1 against 12.7.
+- So the low hours in Ukraine fit a real cause: hours measured on US prices are too few for a shop with cheap labour.
+- **The full correction is wrong too.** It would make a vessel cost nearly the same everywhere, and the Ukrainian prices would come out 4 times too high (10 of 34 inside). The accounts cover different products and bought-in parts. I fitted no number in between.
+- For Western Europe it matters little, because the hour costs about as much as in the US: Germany 34,300 or 37,500 $, France 26,700 or 38,300 $.
+- Oak Ridge's 1,425 hours against about 960 by our formula is a **US** case, so wages do not explain it. It is a layered, clad vessel for 430 bar; the formula was made from thin ones.
+
 ## Worked example, with a calculator
 
 Carbon steel, 10 m³, length = 3 × diameter, level of Ukrainian contracts.
@@ -175,7 +218,7 @@ So 40 bar costs 2.3 times 10 bar. The vessel for 40 bar is heavier than any that
 ## For the maintainer to decide
 
 1. **Price by weight for carbon steel vessels at the Ukrainian level?** Recommended: **yes, "provisional"**, from 0.4 to 4.5 t and up to 63 bar, slope 0.86, named "Ukraine, public contracts". It replaces the price by volume there, because only weight sees the pressure.
-2. **Vessels at the US level, stainless, and above 4.5 t:** recommended: still **no price**.
+2. **Vessels at the US and West European level, stainless, and above 4.5 t:** recommended: still **no price**. The calculated figures of Part 5 may be shown as "calculated, untested", never in a total.
 3. **Filter shells as a family of their own?** Recommended: yes, like air receivers. It is also what the blind test showed.
 4. **Refuse the two built-up routes from material share and shop records, and the published formula, for vessels?** Recommended: yes.
 5. **The thesis table.** Recommended: keep it as cited facts in the repository only, never in the package. If you prefer no whole table without a licence, only the fitted slope and the counts stay.
@@ -199,7 +242,7 @@ So 40 bar costs 2.3 times 10 bar. The vessel for 40 bar is heavier than any that
 ## Checks
 
 - Second reading: all 41 rows of the thesis typed again from the turned and enlarged page, no difference; what was read once is said in `vessel-prices.json`.
-- `python validation/python/vessels_by_weight.py`, `vessels_factors.py`, and the independent `vessels_by_weight_check.py` (formulas written again): no difference. `test/vessels-by-weight.test.js`.
+- `python validation/python/vessels_by_weight.py`, `vessels_factors.py`, `vessels_countries.py`, and the independent `vessels_by_weight_check.py` (formulas written again): no difference. `test/vessels-by-weight.test.js`.
 - What was searched and not taken: `validation/data/searches/2026-12-25-vessels-by-weight.json`.
 - Order of the commits: rule and records `adc109c`, script, result. The method was not changed after the first run.
 - **No person has checked a value yet.**

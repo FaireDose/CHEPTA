@@ -48,3 +48,11 @@ test("the worked example, 10 m3 at 10 bar, by hand", () => {
   const price = Math.cbrt(ex.nearest.reduce((a, [, w, p]) => a * p * (kg / w) ** 0.86, 1));
   near(price, ex.Ukraine_by_weight, 2e-3, "price");
 });
+
+test("other countries: calculated and untested, outside the test, and the Ukrainian level is kept apart", () => {
+  const c = read("vessels-countries.json"), row = c.same_vessel["10 m3, 10 bar"];
+  near(row["measured level, Ukraine"], factors.example_10_m3["10"].Ukraine_by_weight, 1e-9, "one level");
+  assert.ok(row.calculated.DE > 2 * row["measured level, Ukraine"]);
+  assert.equal(read("shop-accounts-europe.json").values.C2529["2023"].DE.AV_HW_EUR, 51.74);
+  assert.ok(!Object.keys(result.tests).some(k => /Europe|German/.test(k)));
+});

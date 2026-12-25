@@ -1,0 +1,895 @@
+{
+ "_about": "Accounts of the tank and vessel trade by country, for the price of a shop hour and the material worked per hour (decision 2026-12-25-08, part 5). Values as published; missing ones are null.",
+ "source": {
+  "citation": "Eurostat, Enterprises by detailed NACE Rev. 2 activity and special aggregates, dataset sbs_ovw_act, updated 2026-09-30",
+  "link": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table",
+  "kind": "official statistics",
+  "rights": "Eurostat's reuse policy: free reuse with the source named"
+ },
+ "activities": {
+  "C2529": "other tanks, reservoirs and containers of metal",
+  "C252": "tanks, reservoirs and containers of metal",
+  "C253": "steam generators"
+ },
+ "indicators": {
+  "AV_HW_EUR": "value added per hour worked by employees, EUR",
+  "AV_MEUR": "value added, million EUR",
+  "VAL_OUT_MEUR": "value of output, million EUR",
+  "HW_NR": "hours worked by employees",
+  "PUR_MEUR": "purchases of goods and services, million EUR"
+ },
+ "values": {
+  "C2529": {
+   "2022": {
+    "EU27_2020": {
+     "AV_HW_EUR": 35.74,
+     "AV_MEUR": 3783.13,
+     "VAL_OUT_MEUR": 11313.03,
+     "HW_NR": 105847040,
+     "PUR_MEUR": 8171.83
+    },
+    "BE": {
+     "AV_HW_EUR": 62.65,
+     "AV_MEUR": 92.53,
+     "VAL_OUT_MEUR": 408.22,
+     "HW_NR": 1477002,
+     "PUR_MEUR": 327.56
+    },
+    "BG": {
+     "AV_HW_EUR": 11.15,
+     "AV_MEUR": 24.0,
+     "VAL_OUT_MEUR": 78.74,
+     "HW_NR": 2152155,
+     "PUR_MEUR": 59.09
+    },
+    "CZ": {
+     "AV_HW_EUR": 22.97,
+     "AV_MEUR": 156.74,
+     "VAL_OUT_MEUR": 588.26,
+     "HW_NR": 6824862,
+     "PUR_MEUR": 487.76
+    },
+    "DK": {
+     "AV_HW_EUR": 50.85,
+     "AV_MEUR": 37.6,
+     "VAL_OUT_MEUR": 120.07,
+     "HW_NR": 739566,
+     "PUR_MEUR": 94.01
+    },
+    "DE": {
+     "AV_HW_EUR": 50.52,
+     "AV_MEUR": 978.88,
+     "VAL_OUT_MEUR": 2768.52,
+     "HW_NR": 19376222,
+     "PUR_MEUR": 1857.35
+    },
+    "EL": {
+     "AV_HW_EUR": 21.38,
+     "AV_MEUR": 16.35,
+     "VAL_OUT_MEUR": 52.32,
+     "HW_NR": 764655,
+     "PUR_MEUR": 40.71
+    },
+    "ES": {
+     "AV_HW_EUR": 30.82,
+     "AV_MEUR": 601.17,
+     "VAL_OUT_MEUR": 1787.37,
+     "HW_NR": 19506984,
+     "PUR_MEUR": 1209.02
+    },
+    "HR": {
+     "AV_HW_EUR": 17.75,
+     "AV_MEUR": 16.43,
+     "VAL_OUT_MEUR": 47.79,
+     "HW_NR": 925672,
+     "PUR_MEUR": 37.38
+    },
+    "IT": {
+     "AV_HW_EUR": 42.14,
+     "AV_MEUR": 595.1,
+     "VAL_OUT_MEUR": 2011.85,
+     "HW_NR": 14121067,
+     "PUR_MEUR": 1444.83
+    },
+    "CY": {
+     "AV_HW_EUR": 13.57,
+     "AV_MEUR": 1.49,
+     "VAL_OUT_MEUR": 6.81,
+     "HW_NR": 109983,
+     "PUR_MEUR": 5.29
+    },
+    "LV": {
+     "AV_HW_EUR": 16.38,
+     "AV_MEUR": 3.16,
+     "VAL_OUT_MEUR": 10.45,
+     "HW_NR": 192877,
+     "PUR_MEUR": 7.12
+    },
+    "LT": {
+     "AV_HW_EUR": 20.0,
+     "AV_MEUR": 4.24,
+     "VAL_OUT_MEUR": 11.67,
+     "HW_NR": 212231,
+     "PUR_MEUR": 7.42
+    },
+    "HU": {
+     "AV_HW_EUR": 16.58,
+     "AV_MEUR": 48.33,
+     "VAL_OUT_MEUR": 137.91,
+     "HW_NR": 2915655,
+     "PUR_MEUR": 110.61
+    },
+    "NL": {
+     "AV_HW_EUR": 61.62,
+     "AV_MEUR": 168.7,
+     "VAL_OUT_MEUR": 455.57,
+     "HW_NR": 2737712,
+     "PUR_MEUR": 320.56
+    },
+    "AT": {
+     "AV_HW_EUR": 65.82,
+     "AV_MEUR": 150.0,
+     "VAL_OUT_MEUR": 368.3,
+     "HW_NR": 2278891,
+     "PUR_MEUR": 242.38
+    },
+    "PL": {
+     "AV_HW_EUR": 25.15,
+     "AV_MEUR": 325.46,
+     "VAL_OUT_MEUR": 886.02,
+     "HW_NR": 12941848,
+     "PUR_MEUR": 720.83
+    },
+    "PT": {
+     "AV_HW_EUR": 25.25,
+     "AV_MEUR": 89.98,
+     "VAL_OUT_MEUR": 286.71,
+     "HW_NR": 3562830,
+     "PUR_MEUR": 233.2
+    },
+    "RO": {
+     "AV_HW_EUR": 14.43,
+     "AV_MEUR": 30.55,
+     "VAL_OUT_MEUR": 103.05,
+     "HW_NR": 2116775,
+     "PUR_MEUR": 72.76
+    },
+    "SI": {
+     "AV_HW_EUR": 21.89,
+     "AV_MEUR": 8.38,
+     "VAL_OUT_MEUR": 19.96,
+     "HW_NR": 383040,
+     "PUR_MEUR": 12.5
+    },
+    "SK": {
+     "AV_HW_EUR": 24.37,
+     "AV_MEUR": 32.92,
+     "VAL_OUT_MEUR": 142.94,
+     "HW_NR": 1350751,
+     "PUR_MEUR": 113.7
+    },
+    "FI": {
+     "AV_HW_EUR": 45.53,
+     "AV_MEUR": 37.58,
+     "VAL_OUT_MEUR": 134.13,
+     "HW_NR": 825400,
+     "PUR_MEUR": 103.37
+    },
+    "SE": {
+     "AV_HW_EUR": 47.04,
+     "AV_MEUR": 52.69,
+     "VAL_OUT_MEUR": 143.15,
+     "HW_NR": 1120160,
+     "PUR_MEUR": 127.58
+    },
+    "BA": {
+     "AV_HW_EUR": 8.6,
+     "AV_MEUR": 2.83,
+     "VAL_OUT_MEUR": 7.76,
+     "HW_NR": 328700,
+     "PUR_MEUR": 5.05
+    }
+   },
+   "2023": {
+    "EU27_2020": {
+     "AV_HW_EUR": 37.16,
+     "AV_MEUR": 4048.69,
+     "VAL_OUT_MEUR": 11607.95,
+     "HW_NR": 108944932,
+     "PUR_MEUR": 7896.0
+    },
+    "BE": {
+     "AV_HW_EUR": 66.11,
+     "AV_MEUR": 118.25,
+     "VAL_OUT_MEUR": 485.18,
+     "HW_NR": 1788785,
+     "PUR_MEUR": 367.58
+    },
+    "BG": {
+     "AV_HW_EUR": 12.83,
+     "AV_MEUR": 27.44,
+     "VAL_OUT_MEUR": 72.71,
+     "HW_NR": 2138650,
+     "PUR_MEUR": 45.48
+    },
+    "CZ": {
+     "AV_HW_EUR": 23.21,
+     "AV_MEUR": 152.6,
+     "VAL_OUT_MEUR": 530.45,
+     "HW_NR": 6575110,
+     "PUR_MEUR": 411.84
+    },
+    "DK": {
+     "AV_HW_EUR": 62.05,
+     "AV_MEUR": 40.45,
+     "VAL_OUT_MEUR": 109.62,
+     "HW_NR": 651886,
+     "PUR_MEUR": 80.19
+    },
+    "DE": {
+     "AV_HW_EUR": 51.74,
+     "AV_MEUR": 1061.07,
+     "VAL_OUT_MEUR": 2906.28,
+     "HW_NR": 20508783,
+     "PUR_MEUR": 1891.61
+    },
+    "EL": {
+     "AV_HW_EUR": 22.15,
+     "AV_MEUR": 17.67,
+     "VAL_OUT_MEUR": 56.83,
+     "HW_NR": 797564,
+     "PUR_MEUR": 40.03
+    },
+    "ES": {
+     "AV_HW_EUR": 33.61,
+     "AV_MEUR": 697.15,
+     "VAL_OUT_MEUR": 1902.14,
+     "HW_NR": 20741251,
+     "PUR_MEUR": 1198.93
+    },
+    "FR": {
+     "AV_HW_EUR": 38.92,
+     "AV_MEUR": 145.03,
+     "VAL_OUT_MEUR": 432.07,
+     "HW_NR": 3725990,
+     "PUR_MEUR": 297.64
+    },
+    "HR": {
+     "AV_HW_EUR": 15.44,
+     "AV_MEUR": 12.99,
+     "VAL_OUT_MEUR": 34.99,
+     "HW_NR": 841020,
+     "PUR_MEUR": 18.08
+    },
+    "IT": {
+     "AV_HW_EUR": 48.27,
+     "AV_MEUR": 692.0,
+     "VAL_OUT_MEUR": 1997.92,
+     "HW_NR": 14336264,
+     "PUR_MEUR": 1297.9
+    },
+    "CY": {
+     "AV_HW_EUR": 21.34,
+     "AV_MEUR": 1.54,
+     "VAL_OUT_MEUR": 6.21,
+     "HW_NR": 72066,
+     "PUR_MEUR": 4.63
+    },
+    "LV": {
+     "AV_HW_EUR": 14.36,
+     "AV_MEUR": 3.0,
+     "VAL_OUT_MEUR": 9.28,
+     "HW_NR": 208923,
+     "PUR_MEUR": 6.36
+    },
+    "LT": {
+     "AV_HW_EUR": 17.68,
+     "AV_MEUR": 3.19,
+     "VAL_OUT_MEUR": 7.95,
+     "HW_NR": 180459,
+     "PUR_MEUR": 4.44
+    },
+    "HU": {
+     "AV_HW_EUR": 13.23,
+     "AV_MEUR": 45.1,
+     "VAL_OUT_MEUR": 143.9,
+     "HW_NR": 3410020,
+     "PUR_MEUR": 120.69
+    },
+    "NL": {
+     "AV_HW_EUR": 59.7,
+     "AV_MEUR": 166.03,
+     "VAL_OUT_MEUR": 427.12,
+     "HW_NR": 2781093,
+     "PUR_MEUR": 288.59
+    },
+    "AT": {
+     "AV_HW_EUR": 60.71,
+     "AV_MEUR": 168.09,
+     "VAL_OUT_MEUR": 486.59,
+     "HW_NR": 2768866,
+     "PUR_MEUR": 371.52
+    },
+    "PL": {
+     "AV_HW_EUR": 23.33,
+     "AV_MEUR": 296.73,
+     "VAL_OUT_MEUR": 840.73,
+     "HW_NR": 12717525,
+     "PUR_MEUR": 625.47
+    },
+    "PT": {
+     "AV_HW_EUR": 25.98,
+     "AV_MEUR": 104.64,
+     "VAL_OUT_MEUR": 287.39,
+     "HW_NR": 4027856,
+     "PUR_MEUR": 192.59
+    },
+    "SI": {
+     "AV_HW_EUR": 20.3,
+     "AV_MEUR": 7.68,
+     "VAL_OUT_MEUR": 18.75,
+     "HW_NR": 378349,
+     "PUR_MEUR": 11.42
+    },
+    "SK": {
+     "AV_HW_EUR": 23.62,
+     "AV_MEUR": 31.87,
+     "VAL_OUT_MEUR": 145.04,
+     "HW_NR": 1349359,
+     "PUR_MEUR": 112.01
+    },
+    "FI": {
+     "AV_HW_EUR": 47.08,
+     "AV_MEUR": 36.91,
+     "VAL_OUT_MEUR": 129.19,
+     "HW_NR": 784000,
+     "PUR_MEUR": 95.99
+    },
+    "SE": {
+     "AV_HW_EUR": 43.85,
+     "AV_MEUR": 48.67,
+     "VAL_OUT_MEUR": 130.76,
+     "HW_NR": 1110003,
+     "PUR_MEUR": 112.71
+    },
+    "BA": {
+     "AV_HW_EUR": 10.91,
+     "AV_MEUR": 3.39,
+     "VAL_OUT_MEUR": 7.54,
+     "HW_NR": 311264,
+     "PUR_MEUR": 3.98
+    },
+    "RS": {
+     "AV_HW_EUR": 13.54,
+     "AV_MEUR": 13.6,
+     "VAL_OUT_MEUR": 37.58,
+     "HW_NR": 1004624,
+     "PUR_MEUR": 24.99
+    }
+   }
+  },
+  "C252": {
+   "2022": {
+    "EU27_2020": {
+     "AV_HW_EUR": 41.84,
+     "AV_MEUR": 8137.2,
+     "VAL_OUT_MEUR": 24966.51,
+     "HW_NR": 194489259,
+     "PUR_MEUR": 21288.46
+    },
+    "BE": {
+     "AV_HW_EUR": 63.65,
+     "AV_MEUR": 173.89,
+     "VAL_OUT_MEUR": 678.41,
+     "HW_NR": 2732030,
+     "PUR_MEUR": 584.28
+    },
+    "BG": {
+     "AV_HW_EUR": 12.23,
+     "AV_MEUR": 35.12,
+     "VAL_OUT_MEUR": null,
+     "HW_NR": 2871827,
+     "PUR_MEUR": 86.01
+    },
+    "CZ": {
+     "AV_HW_EUR": 23.93,
+     "AV_MEUR": 281.02,
+     "VAL_OUT_MEUR": 992.62,
+     "HW_NR": 11742023,
+     "PUR_MEUR": 845.97
+    },
+    "DE": {
+     "AV_HW_EUR": 64.77,
+     "AV_MEUR": 2727.59,
+     "VAL_OUT_MEUR": 7137.41,
+     "HW_NR": 42110569,
+     "PUR_MEUR": 6871.55
+    },
+    "EE": {
+     "AV_HW_EUR": 14.36,
+     "AV_MEUR": 10.08,
+     "VAL_OUT_MEUR": 39.34,
+     "HW_NR": 701770,
+     "PUR_MEUR": 33.99
+    },
+    "EL": {
+     "AV_HW_EUR": 20.57,
+     "AV_MEUR": 25.88,
+     "VAL_OUT_MEUR": 84.54,
+     "HW_NR": 1257800,
+     "PUR_MEUR": 66.32
+    },
+    "ES": {
+     "AV_HW_EUR": 31.02,
+     "AV_MEUR": 687.76,
+     "VAL_OUT_MEUR": 2060.2,
+     "HW_NR": 22168213,
+     "PUR_MEUR": 1446.58
+    },
+    "HR": {
+     "AV_HW_EUR": 21.49,
+     "AV_MEUR": 34.86,
+     "VAL_OUT_MEUR": 98.54,
+     "HW_NR": 1622480,
+     "PUR_MEUR": 87.43
+    },
+    "IT": {
+     "AV_HW_EUR": 43.41,
+     "AV_MEUR": 900.43,
+     "VAL_OUT_MEUR": 3188.94,
+     "HW_NR": 20742070,
+     "PUR_MEUR": 2338.24
+    },
+    "CY": {
+     "AV_HW_EUR": 13.57,
+     "AV_MEUR": 1.49,
+     "VAL_OUT_MEUR": 6.81,
+     "HW_NR": 109983,
+     "PUR_MEUR": 5.29
+    },
+    "LV": {
+     "AV_HW_EUR": 19.83,
+     "AV_MEUR": 13.83,
+     "VAL_OUT_MEUR": 37.01,
+     "HW_NR": 697650,
+     "PUR_MEUR": 22.8
+    },
+    "LT": {
+     "AV_HW_EUR": 24.87,
+     "AV_MEUR": 17.07,
+     "VAL_OUT_MEUR": 47.21,
+     "HW_NR": 686339,
+     "PUR_MEUR": 31.33
+    },
+    "HU": {
+     "AV_HW_EUR": 19.55,
+     "AV_MEUR": 114.48,
+     "VAL_OUT_MEUR": 345.12,
+     "HW_NR": 5856428,
+     "PUR_MEUR": 287.14
+    },
+    "NL": {
+     "AV_HW_EUR": 75.48,
+     "AV_MEUR": 492.28,
+     "VAL_OUT_MEUR": 1561.49,
+     "HW_NR": 6521822,
+     "PUR_MEUR": 1178.34
+    },
+    "PL": {
+     "AV_HW_EUR": 21.8,
+     "AV_MEUR": 742.48,
+     "VAL_OUT_MEUR": 2386.76,
+     "HW_NR": 34065309,
+     "PUR_MEUR": 2164.18
+    },
+    "PT": {
+     "AV_HW_EUR": 24.14,
+     "AV_MEUR": 99.58,
+     "VAL_OUT_MEUR": 310.53,
+     "HW_NR": 4125087,
+     "PUR_MEUR": 258.57
+    },
+    "RO": {
+     "AV_HW_EUR": 12.06,
+     "AV_MEUR": 49.95,
+     "VAL_OUT_MEUR": 193.03,
+     "HW_NR": 4143425,
+     "PUR_MEUR": 152.05
+    },
+    "SK": {
+     "AV_HW_EUR": 32.78,
+     "AV_MEUR": 176.64,
+     "VAL_OUT_MEUR": 1287.71,
+     "HW_NR": 5388628,
+     "PUR_MEUR": 1208.48
+    },
+    "FI": {
+     "AV_HW_EUR": 45.3,
+     "AV_MEUR": 53.93,
+     "VAL_OUT_MEUR": 185.88,
+     "HW_NR": 1190600,
+     "PUR_MEUR": 180.61
+    },
+    "SE": {
+     "AV_HW_EUR": 50.01,
+     "AV_MEUR": 76.12,
+     "VAL_OUT_MEUR": 228.2,
+     "HW_NR": 1522193,
+     "PUR_MEUR": 190.64
+    },
+    "NO": {
+     "AV_HW_EUR": 53.14,
+     "AV_MEUR": 30.24,
+     "VAL_OUT_MEUR": 85.69,
+     "HW_NR": 569014,
+     "PUR_MEUR": 58.08
+    },
+    "BA": {
+     "AV_HW_EUR": 11.83,
+     "AV_MEUR": 32.23,
+     "VAL_OUT_MEUR": 100.81,
+     "HW_NR": 2724934,
+     "PUR_MEUR": 83.37
+    }
+   },
+   "2023": {
+    "EU27_2020": {
+     "AV_HW_EUR": 45.47,
+     "AV_MEUR": 8617.26,
+     "VAL_OUT_MEUR": 24415.4,
+     "HW_NR": 189499107,
+     "PUR_MEUR": 19917.18
+    },
+    "BE": {
+     "AV_HW_EUR": 62.06,
+     "AV_MEUR": 186.1,
+     "VAL_OUT_MEUR": 728.4,
+     "HW_NR": 2998814,
+     "PUR_MEUR": 618.4
+    },
+    "BG": {
+     "AV_HW_EUR": 13.34,
+     "AV_MEUR": 36.8,
+     "VAL_OUT_MEUR": 100.36,
+     "HW_NR": 2759553,
+     "PUR_MEUR": 61.56
+    },
+    "CZ": {
+     "AV_HW_EUR": 25.53,
+     "AV_MEUR": 285.45,
+     "VAL_OUT_MEUR": 902.93,
+     "HW_NR": 11181274,
+     "PUR_MEUR": 708.92
+    },
+    "DE": {
+     "AV_HW_EUR": 74.11,
+     "AV_MEUR": 3459.88,
+     "VAL_OUT_MEUR": 8332.94,
+     "HW_NR": 46683354,
+     "PUR_MEUR": 7969.22
+    },
+    "EE": {
+     "AV_HW_EUR": 18.73,
+     "AV_MEUR": 13.45,
+     "VAL_OUT_MEUR": 37.83,
+     "HW_NR": 717750,
+     "PUR_MEUR": 25.49
+    },
+    "EL": {
+     "AV_HW_EUR": 21.31,
+     "AV_MEUR": 29.14,
+     "VAL_OUT_MEUR": 89.1,
+     "HW_NR": 1367540,
+     "PUR_MEUR": 61.64
+    },
+    "ES": {
+     "AV_HW_EUR": 33.46,
+     "AV_MEUR": 772.76,
+     "VAL_OUT_MEUR": 2113.5,
+     "HW_NR": 23093383,
+     "PUR_MEUR": 1366.39
+    },
+    "FR": {
+     "AV_HW_EUR": 49.95,
+     "AV_MEUR": 314.07,
+     "VAL_OUT_MEUR": 864.09,
+     "HW_NR": 6287193,
+     "PUR_MEUR": 578.55
+    },
+    "HR": {
+     "AV_HW_EUR": 21.05,
+     "AV_MEUR": 31.23,
+     "VAL_OUT_MEUR": 81.4,
+     "HW_NR": 1483428,
+     "PUR_MEUR": 52.88
+    },
+    "IT": {
+     "AV_HW_EUR": 49.16,
+     "AV_MEUR": 1001.13,
+     "VAL_OUT_MEUR": 3031.53,
+     "HW_NR": 20362687,
+     "PUR_MEUR": 2014.62
+    },
+    "CY": {
+     "AV_HW_EUR": 21.34,
+     "AV_MEUR": 1.54,
+     "VAL_OUT_MEUR": 6.21,
+     "HW_NR": 72066,
+     "PUR_MEUR": 4.63
+    },
+    "LV": {
+     "AV_HW_EUR": 18.8,
+     "AV_MEUR": 13.12,
+     "VAL_OUT_MEUR": 34.54,
+     "HW_NR": 697843,
+     "PUR_MEUR": 21.79
+    },
+    "LT": {
+     "AV_HW_EUR": 27.37,
+     "AV_MEUR": 18.6,
+     "VAL_OUT_MEUR": 47.25,
+     "HW_NR": 679606,
+     "PUR_MEUR": 27.95
+    },
+    "HU": {
+     "AV_HW_EUR": 15.34,
+     "AV_MEUR": 92.35,
+     "VAL_OUT_MEUR": 300.49,
+     "HW_NR": 6020539,
+     "PUR_MEUR": 248.11
+    },
+    "NL": {
+     "AV_HW_EUR": 76.78,
+     "AV_MEUR": 484.64,
+     "VAL_OUT_MEUR": 1520.3,
+     "HW_NR": 6311743,
+     "PUR_MEUR": 1131.32
+    },
+    "PL": {
+     "AV_HW_EUR": 20.57,
+     "AV_MEUR": 592.58,
+     "VAL_OUT_MEUR": 1972.23,
+     "HW_NR": 28811930,
+     "PUR_MEUR": 1726.07
+    },
+    "PT": {
+     "AV_HW_EUR": 25.27,
+     "AV_MEUR": 118.06,
+     "VAL_OUT_MEUR": 316.34,
+     "HW_NR": 4672038,
+     "PUR_MEUR": 212.09
+    },
+    "SI": {
+     "AV_HW_EUR": 20.61,
+     "AV_MEUR": 9.75,
+     "VAL_OUT_MEUR": 23.68,
+     "HW_NR": 472986,
+     "PUR_MEUR": 14.81
+    },
+    "SK": {
+     "AV_HW_EUR": 28.36,
+     "AV_MEUR": 147.62,
+     "VAL_OUT_MEUR": 1114.32,
+     "HW_NR": 5205833,
+     "PUR_MEUR": 1017.62
+    },
+    "FI": {
+     "AV_HW_EUR": 44.99,
+     "AV_MEUR": 51.96,
+     "VAL_OUT_MEUR": 215.1,
+     "HW_NR": 1155000,
+     "PUR_MEUR": 168.08
+    },
+    "NO": {
+     "AV_HW_EUR": 45.79,
+     "AV_MEUR": 31.96,
+     "VAL_OUT_MEUR": 96.82,
+     "HW_NR": 697954,
+     "PUR_MEUR": 71.83
+    },
+    "BA": {
+     "AV_HW_EUR": 11.24,
+     "AV_MEUR": 24.88,
+     "VAL_OUT_MEUR": 72.13,
+     "HW_NR": 2213639,
+     "PUR_MEUR": 54.32
+    },
+    "RS": {
+     "AV_HW_EUR": 10.55,
+     "AV_MEUR": 30.91,
+     "VAL_OUT_MEUR": 86.0,
+     "HW_NR": 2928578,
+     "PUR_MEUR": 59.38
+    }
+   }
+  },
+  "C253": {
+   "2022": {
+    "EU27_2020": {
+     "AV_HW_EUR": 35.4,
+     "AV_MEUR": 1142.1,
+     "VAL_OUT_MEUR": 4173.22,
+     "HW_NR": 32263235,
+     "PUR_MEUR": 3236.79
+    },
+    "CZ": {
+     "AV_HW_EUR": 25.59,
+     "AV_MEUR": 67.65,
+     "VAL_OUT_MEUR": 201.13,
+     "HW_NR": 2644019,
+     "PUR_MEUR": 132.6
+    },
+    "DE": {
+     "AV_HW_EUR": 65.93,
+     "AV_MEUR": 359.19,
+     "VAL_OUT_MEUR": 1117.77,
+     "HW_NR": 5448329,
+     "PUR_MEUR": 829.97
+    },
+    "ES": {
+     "AV_HW_EUR": 39.12,
+     "AV_MEUR": 65.06,
+     "VAL_OUT_MEUR": 190.06,
+     "HW_NR": 1663210,
+     "PUR_MEUR": 128.76
+    },
+    "FR": {
+     "AV_HW_EUR": 30.16,
+     "AV_MEUR": 15.29,
+     "VAL_OUT_MEUR": 46.14,
+     "HW_NR": 507132,
+     "PUR_MEUR": 33.22
+    },
+    "HR": {
+     "AV_HW_EUR": 12.54,
+     "AV_MEUR": 27.62,
+     "VAL_OUT_MEUR": 91.43,
+     "HW_NR": 2202318,
+     "PUR_MEUR": 65.93
+    },
+    "IT": {
+     "AV_HW_EUR": 33.26,
+     "AV_MEUR": 115.18,
+     "VAL_OUT_MEUR": 657.32,
+     "HW_NR": 3462611,
+     "PUR_MEUR": 539.43
+    },
+    "LU": {
+     "AV_HW_EUR": 40.25,
+     "AV_MEUR": 24.63,
+     "VAL_OUT_MEUR": 46.22,
+     "HW_NR": 611959,
+     "PUR_MEUR": 28.33
+    },
+    "HU": {
+     "AV_HW_EUR": 9.2,
+     "AV_MEUR": 5.15,
+     "VAL_OUT_MEUR": 11.22,
+     "HW_NR": 559050,
+     "PUR_MEUR": 8.25
+    },
+    "PT": {
+     "AV_HW_EUR": 20.32,
+     "AV_MEUR": 10.87,
+     "VAL_OUT_MEUR": 35.89,
+     "HW_NR": 535065,
+     "PUR_MEUR": 26.45
+    },
+    "RO": {
+     "AV_HW_EUR": 11.71,
+     "AV_MEUR": 5.33,
+     "VAL_OUT_MEUR": 25.01,
+     "HW_NR": 455325,
+     "PUR_MEUR": 19.49
+    },
+    "FI": {
+     "AV_HW_EUR": 31.38,
+     "AV_MEUR": 47.71,
+     "VAL_OUT_MEUR": 296.59,
+     "HW_NR": 1520300,
+     "PUR_MEUR": 252.75
+    },
+    "SE": {
+     "AV_HW_EUR": 71.48,
+     "AV_MEUR": 7.36,
+     "VAL_OUT_MEUR": 16.29,
+     "HW_NR": 102970,
+     "PUR_MEUR": 9.75
+    }
+   },
+   "2023": {
+    "BE": {
+     "AV_HW_EUR": 71.89,
+     "AV_MEUR": 45.55,
+     "VAL_OUT_MEUR": 138.94,
+     "HW_NR": 633612,
+     "PUR_MEUR": 113.07
+    },
+    "CZ": {
+     "AV_HW_EUR": 24.97,
+     "AV_MEUR": 66.48,
+     "VAL_OUT_MEUR": 202.76,
+     "HW_NR": 2662864,
+     "PUR_MEUR": 146.68
+    },
+    "DE": {
+     "AV_HW_EUR": 58.3,
+     "AV_MEUR": 287.76,
+     "VAL_OUT_MEUR": 1061.21,
+     "HW_NR": 4935761,
+     "PUR_MEUR": 818.34
+    },
+    "EL": {
+     "AV_HW_EUR": 16.83,
+     "AV_MEUR": 2.67,
+     "VAL_OUT_MEUR": 7.89,
+     "HW_NR": 158400,
+     "PUR_MEUR": 5.11
+    },
+    "ES": {
+     "AV_HW_EUR": 40.49,
+     "AV_MEUR": 75.35,
+     "VAL_OUT_MEUR": 214.9,
+     "HW_NR": 1860765,
+     "PUR_MEUR": 140.66
+    },
+    "FR": {
+     "AV_HW_EUR": 40.55,
+     "AV_MEUR": 32.33,
+     "VAL_OUT_MEUR": 128.73,
+     "HW_NR": 797130,
+     "PUR_MEUR": 95.56
+    },
+    "HR": {
+     "AV_HW_EUR": 15.89,
+     "AV_MEUR": 37.5,
+     "VAL_OUT_MEUR": 104.2,
+     "HW_NR": 2359440,
+     "PUR_MEUR": 64.53
+    },
+    "IT": {
+     "AV_HW_EUR": 39.59,
+     "AV_MEUR": 139.59,
+     "VAL_OUT_MEUR": 638.67,
+     "HW_NR": 3526250,
+     "PUR_MEUR": 470.17
+    },
+    "LU": {
+     "AV_HW_EUR": 30.52,
+     "AV_MEUR": 18.71,
+     "VAL_OUT_MEUR": 42.07,
+     "HW_NR": 613062,
+     "PUR_MEUR": 31.89
+    },
+    "HU": {
+     "AV_HW_EUR": 16.97,
+     "AV_MEUR": 6.37,
+     "VAL_OUT_MEUR": 12.69,
+     "HW_NR": 375151,
+     "PUR_MEUR": 10.14
+    },
+    "PT": {
+     "AV_HW_EUR": 23.02,
+     "AV_MEUR": 12.23,
+     "VAL_OUT_MEUR": 38.75,
+     "HW_NR": 531435,
+     "PUR_MEUR": 27.13
+    },
+    "FI": {
+     "AV_HW_EUR": 49.29,
+     "AV_MEUR": 68.52,
+     "VAL_OUT_MEUR": 299.92,
+     "HW_NR": 1390100,
+     "PUR_MEUR": 234.38
+    },
+    "RS": {
+     "AV_HW_EUR": 22.75,
+     "AV_MEUR": 9.13,
+     "VAL_OUT_MEUR": 27.45,
+     "HW_NR": 401182,
+     "PUR_MEUR": 18.53
+    }
+   }
+  }
+ }
+}
