@@ -1,0 +1,25 @@
+{
+ "_about": "Search for price formulas printed in open papers (decision 2026-12-25-01). Constants known from the first papers were used as search words; values were taken only from documents that were opened.",
+ "date": "2026-12-25",
+ "indexes": {
+  "OpenAlex, full text, CC BY": "12 word queries, 587 works; 23 queries by constant, 420 works",
+  "Europe PMC, full text, open access": "16 word queries and 23 by constant",
+  "CORE": "7 queries, nothing returned; its download server asks for a browser check and was not used",
+  "web search": "4 queries"
+ },
+ "read": "210 documents from repositories and publishers that serve scripts were scanned for the constants; about 25 were read",
+ "not_opened": [
+  "10.3390/modelling6020034",
+  "10.3390/pr14091493",
+  "10.3390/en14092665",
+  "10.3390/su132011133"
+ ],
+ "why_not_opened": "www.mdpi.com answers 403 to scripts, the Birmingham repository too, and core.ac.uk shows a browser check; none was worked around",
+ "read_and_left_out": {
+  "10.3390/en13236315": "prices from Aspen, kind E",
+  "10.1021/acsomega.1c05817": "CC BY-NC-ND; its constants are in another money",
+  "10.1038/s41598-024-79870-6": "CC BY-NC-ND",
+  "10.3390/en9070485": "its evaporator is the plate exchanger of other papers",
+  "10.1016/j.desal.2025.119052": "bare module factors only"
+ }
+}

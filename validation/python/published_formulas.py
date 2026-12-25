@@ -304,6 +304,81 @@ def groups(rows):
     return out
 
 
+# ---------------------------------------------------------------- whole plants, and what was added after the first run
+
+def plant(name, rows):
+    """The purchased price of every line that has a counted real price here is multiplied by formula / real; the other lines stay the source's own."""
+    pl, m = pt.PLANTS[name], pt.FACTORS["plant_multiplier"]
+    items = [i for i in pl["items"] if i["area"] not in pl["not_in_the_total"]]
+    extra = (1 + sum(m["additional direct, share of installed equipment"].values())) * (1 + sum(m["indirect, share of total direct cost"].values()))
+    prefixes = {"davis-2013": ("davis13-", "humbird11-"), "wooley-1999": ("wooley99-",)}[name]
+    test = {r["id"]: r for r in rows if not r["outside_limits"]}
+    out = {}
+    for label, skip in (("chosen formulas", ("tanks, stainless",)), ("chosen formulas and stainless tanks", ())):
+        used, bought, installed, before, covered = [], 0.0, 0.0, 0.0, 0.0
+        for i in items:
+            r = next((test[k + i["id"].lower()] for k in prefixes if k + i["id"].lower() in test), None)
+            if r and r["group"].startswith(skip or ("-",)):
+                r = None
+            new = i["purchased"] * (1 + r["error"] if r else 1)
+            before += i["purchased"]
+            bought += new
+            installed += new * pt.type_factor(i)
+            if r:
+                used.append(i["id"])
+                covered += i["purchased"]
+        out[label] = {"lines": len(used), "of": len(items), "share_of_equipment_cost": covered / before, "these_lines": (bought - before) / covered, "equipment_total": bought / before - 1,
+                      "plant_total_by_type": installed * extra / pl["printed_fixed_capital"] - 1, "used": used}
+    return out
+
+
+def federal_contracts():
+    """The five US contract prices of tender-prices.json, overlooked in the first run; the same settings, the printed diameter where there is one."""
+    rows = []
+    for r in TENDERS.values():
+        if r["tender"]["country"] == "US":
+            v, p, mat = r["size_SI"]["value"], bar_of(r), SS if "stainless" in r["material"] else CS
+            if r["family"] == "pressure vessel":
+                value = vessel(v, mat, 10.0 if p is None else p, 23 * 0.0254 if r["id"] == "us11-pv-259gal" else None)
+            else:
+                value = tank(v) * (3.1 if mat == SS else 1)
+            rows.append(row(r["id"], r["family"] + ", " + mat, tender_money(r), value, source=r["tender"]["buyer_code"], bar=p))
+    return rows
+
+
+def after_the_run(us):
+    """Marked as such in the decision file; in no verdict."""
+    ix = lambda s, a, b: pt.index_ratio(s, a, b)
+    tanks = [r for r in us if r["group"].startswith("tanks, stainless") and not r["outside_limits"]]
+    low = [r for r in us if r["group"].startswith("pressure vessels") and "other" in r]
+    ordinary = [r for r in us if r["group"].startswith("exchangers") and "3,000" not in r["group"]]
+    return {"us_federal_contracts": federal_contracts(), "stainless_tanks_contractors": count([r for r in tanks if r["source"] != "EPA"]), "stainless_tanks_EPA": count([r for r in tanks if r["source"] == "EPA"]),
+            "vessels_at_1_bar_where_not_printed": count(low, lambda r: r["other"]["error"]),
+            "all_seven_exchangers_not_near_3000_psig": count(ordinary),
+            "index_2001_to_2018": {s: ix(s, 2001, 2018) for s in ("WPU1072", "WPU1075", "WPU114")} | {"Marshall and Swift, 1110 and 1638.2 as printed": 1638.2 / 1110},
+            "index_2001_to_2024": {s: ix(s, 2001, 2024) for s in ("WPU1072", "WPU1075", "WPU114")} | {"CEPCI, 397 and 796 as printed": 796 / 397},
+            "index_2001_to_2025": {s: ix(s, 2001, 2025) for s in ("WPU1072", "WPU1075", "WPU114")}}
+
+
+def other_routes(us, ua):
+    """The same exchanger prices by the direct route (decision 2026-12-24-02, whole source out) and built up (decision 2026-12-24-04, read from its branch)."""
+    built_file = pt.COST / "exchanger-built-up.json"
+    stored = pt.COST / "published-formula-test.json"
+    if built_file.exists():
+        built = {r["id"]: r["error"] for r in json.loads(built_file.read_text())["rows"] if "error" in r}
+    else:  # pull request 326 is not merged: the copy made on 2026-12-25 from its branch
+        built = json.loads(stored.read_text())["exchangers_by_three_routes"]["built_up_copy"] if stored.exists() else {}
+    fam = pt.load("price-test.json")["families"]
+    direct = {r["id"]: r["error"] for n in fam if n.startswith("shell-and-tube") for r in fam[n]["source_out_rows"] if r["error"] is not None}
+    rows = [{"id": r["id"], "formula": r["error"], "built_up": built.get(r["id"]), "direct": direct.get(r["id"])} for r in us if r["group"].startswith("exchangers")]
+    near = {r["id"] for r in us if "3,000" in r["group"]}
+    ordinary = [r for r in rows if r["id"] not in near]
+    tally = lambda xs, k: {"prices": sum(r[k] is not None for r in xs), "inside_60": sum(r[k] is not None and inside(r[k]) for r in xs),
+                           "median_abs_error": st.median(abs(r[k]) for r in xs if r[k] is not None) if any(r[k] is not None for r in xs) else None}
+    return {"rows": rows, "ordinary": {k: tally(ordinary, k) for k in ("formula", "built_up", "direct")},
+            "near 3,000 psig": {k: tally([r for r in rows if r["id"] in near], k) for k in ("formula", "built_up", "direct")}, "built_up_copy": built}
+
+
 def rounded(x):
     if isinstance(x, float):
         return float(f"{x:.6g}")
@@ -316,6 +391,9 @@ def main():
     us, ua = us_rows(), ua_rows()
     out = {"_about": "How far the published formulas (kind G) are from the real prices; made by validation/python/published_formulas.py. error = formula / real - 1; inside: -37.5 to +150 %. All 2025 USD, purchased. Rules: docs/decisions/2026-12-25-01-published-formulas.md, part 1.",
            "frozen": FROZEN, "us": {"groups": groups(us), "rows": us}, "ukraine": {"groups": groups(ua), "rows": ua}}
+    out["plants"] = {n: plant(n, us) for n in pt.PLANTS}
+    out["after_the_run"] = after_the_run(us)
+    out["exchangers_by_three_routes"] = other_routes(us, ua)
     out = rounded(out)
     for place in ("us", "ukraine"):
         print("==", place)
@@ -329,6 +407,9 @@ def main():
         if "--rows" in sys.argv:
             for r in out[place]["rows"]:
                 print(f"  {r['id']:28} {r['real']:>12,.0f} {r['formula']:>12,.0f} {r['error']:+.0%} {r.get('other', {}).get('error', 0):+.0%} {r['outside_limits']}")
+    for k in ("plants", "after_the_run"):
+        print(json.dumps(out[k], indent=1))
+    print({k: v for k, v in out["exchangers_by_three_routes"].items() if k not in ("rows", "built_up_copy")})
     if "--write" in sys.argv:
         (pt.COST / "published-formula-test.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 
