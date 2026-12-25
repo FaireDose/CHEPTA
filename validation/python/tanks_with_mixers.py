@@ -371,7 +371,7 @@ def other_country(file, country):
         like = [{"id": q["id"], "size": q["size_SI"]["value"], "price": usd(q), "epa": False, "group": q["tender"]["buyer_code"]} for q in units if metal(q) == kind and q["tender"]["buyer_code"] != g]
         direct_rows.append(row(r["id"], usd(r), level(like, v, c2.HARRIS["package"]), g, v, metal=kind))
         jacket = "jacket" in text(r) or "płaszcz" in text(r)
-        tanks = [{"id": q["id"], "size": tank_weight(q["size_SI"]["value"])["kg"], "price": usd(q), "epa": False, "group": q["tender"]["buyer_code"]} for q in bare if metal(q) == kind and q["tender"]["buyer_code"] != g]
+        tanks = [{"id": q["id"], "size": tank_weight(q["size_SI"]["value"])["kg"], "price": usd(q), "epa": False, "group": q["tender"]["buyer_code"]} for q in bare if q["index"] and metal(q) == kind and q["tender"]["buyer_code"] != g]
         kw = (r.get("mixer") or {}).get("kW")
         kw = kw if isinstance(kw, (int, float)) else motor(0.8 * v * 0.1)
         a, b = level(tanks, tank_weight(v, jacket=jacket)["kg"], VESSEL_EXPONENT), level([p for p in mix if p["group"] != g], kw, MIXER_EXPONENT)

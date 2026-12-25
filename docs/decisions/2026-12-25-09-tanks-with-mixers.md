@@ -206,7 +206,19 @@ The coil factor of 1.565 also holds other differences: two of the four tanks are
 - Seven of the 19 Ukrainian records have no signed document that could be read, only the contract record. For the 170 litre reactor the metal is not printed.
 - **Not done:** the Czech years 2016 to 2021 (the scan was slow and broke off). No price of a digester mixer with its power was found, and no price of a coil or jacket alone.
 
+## Part 8: the frozen command on the Polish units (added after the decision)
+
+Run by the coordinator on 2026-12-25 on `tender-prices.json` of pull request 334 (commit 2e49eae).
+
+- **The first run stopped with an error:** two plastic tanks have no price index. The script now leaves tanks without an index out. Nothing else was changed.
+- **The sum of the parts gave no result:** 26 of 26 units refused. Poland has no price of a plain stainless tank and none of a mixer alone, and the rule takes no price from another country.
+- **Direct, by volume:** 13 of 24 inside, 2 refused, middle error 60 %. Fails. The 26 units also hold mixers for solids and vacuum mixers, which the command does not tell apart.
+
+So the US route for large tanks has no blind proof. It stays "provisional".
+
 ## For the maintainer to decide
+
+**All seven accepted by the maintainer, 2026-12-25** (passed on by the coordinator). Point 7 is done, see Part 8.
 
 1. **Accept the sum for stainless tanks with mixer, US level, 45 to 3,800 m³ up to about 1 psig, as "provisional"?** Recommended: yes, always with the parts shown and the target range beside it.
 2. **Show it from 0.7 to 45 m³ with jacket as a first guess, never in a total?** Recommended: yes. It replaces the textbook formula for agitated vessels.

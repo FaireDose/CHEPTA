@@ -1,0 +1,3286 @@
+{
+ "_about": "Vessel prices calculated by five routes against real prices (decision docs/decisions/2026-12-25-08-vessels-by-weight.md). Written by validation/python/vessels_by_weight.py --write. error: calculated over real, less one.",
+ "slope": 0.86,
+ "shop_records": {
+  "weights_kg": [
+   66037.01796247505,
+   54381
+  ],
+  "hours": [
+   922,
+   1425
+  ],
+  "W0": 59926.28032689292,
+  "H0": 1146.2329606149008
+ },
+ "tests": {
+  "Ukraine, kept aside (blind)": {
+   "tables": {
+    "all": {
+     "1 by volume": {
+      "prices": 17,
+      "refused": 3,
+      "sources": 11,
+      "inside": 14,
+      "median_abs_error": 0.3134937701047167,
+      "median_error": -0.29460209785498315,
+      "worst": [
+       -0.6467707847277804,
+       0.8338263476108707
+      ],
+      "passes": true
+     },
+     "2 by weight": {
+      "prices": 18,
+      "refused": 2,
+      "sources": 12,
+      "inside": 11,
+      "median_abs_error": 0.4143426428929628,
+      "median_error": -0.09346997277177577,
+      "worst": [
+       -0.5422945467259139,
+       1.8193539377096797
+      ],
+      "passes": false
+     },
+     "3a hours of section 10": {
+      "prices": 20,
+      "refused": 0,
+      "sources": 12,
+      "inside": 13,
+      "median_abs_error": 0.32873554771256625,
+      "median_error": -0.32366595654137953,
+      "worst": [
+       -0.6819989955983838,
+       0.3608547711458485
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 20,
+      "refused": 0,
+      "sources": 12,
+      "inside": 2,
+      "median_abs_error": 0.5994968363160085,
+      "median_error": -0.5994968363160085,
+      "worst": [
+       -0.7832256552032199,
+       0.0811230351637231
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 20,
+      "refused": 0,
+      "sources": 12,
+      "inside": 1,
+      "median_abs_error": 0.672963254773149,
+      "median_error": -0.672963254773149,
+      "worst": [
+       -0.825680329974578,
+       -0.2318597282938466
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 18,
+      "refused": 2,
+      "sources": 11,
+      "inside": 2,
+      "median_abs_error": 2.8301493742186112,
+      "median_error": 2.8301493742186112,
+      "worst": [
+       1.2721514910355491,
+       21.85830242093912
+      ],
+      "passes": false
+     }
+    },
+    "filter shell": {
+     "1 by volume": {
+      "prices": 8,
+      "refused": 2,
+      "sources": 7,
+      "inside": 8,
+      "median_abs_error": 0.30178563508948325,
+      "median_error": -0.30178563508948325,
+      "worst": [
+       -0.36858993095459924,
+       0.17494809425875224
+      ],
+      "passes": true
+     },
+     "2 by weight": {
+      "prices": 9,
+      "refused": 1,
+      "sources": 8,
+      "inside": 4,
+      "median_abs_error": 0.49739809481564334,
+      "median_error": -0.4869486058625536,
+      "worst": [
+       -0.5422945467259139,
+       0.6962917414317193
+      ],
+      "passes": false
+     },
+     "3a hours of section 10": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 8,
+      "inside": 5,
+      "median_abs_error": 0.4520982786117145,
+      "median_error": -0.4520982786117145,
+      "worst": [
+       -0.6819989955983838,
+       -0.01389952147285678
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 8,
+      "inside": 0,
+      "median_abs_error": 0.6968583936575614,
+      "median_error": -0.6968583936575614,
+      "worst": [
+       -0.7832256552032199,
+       -0.5355280752470871
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 8,
+      "inside": 0,
+      "median_abs_error": 0.7563914484726201,
+      "median_error": -0.7563914484726201,
+      "worst": [
+       -0.825680329974578,
+       -0.6443236646238861
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 8,
+      "refused": 2,
+      "sources": 7,
+      "inside": 1,
+      "median_abs_error": 2.522673713005558,
+      "median_error": 2.522673713005558,
+      "worst": [
+       1.491923829608596,
+       5.062463599081583
+      ],
+      "passes": false
+     }
+    },
+    "vessel": {
+     "1 by volume": {
+      "prices": 9,
+      "refused": 1,
+      "sources": 5,
+      "inside": 6,
+      "median_abs_error": 0.37578716455644545,
+      "median_error": -0.2087205452275972,
+      "worst": [
+       -0.6467707847277804,
+       0.8338263476108707
+      ],
+      "passes": false
+     },
+     "2 by weight": {
+      "prices": 9,
+      "refused": 1,
+      "sources": 5,
+      "inside": 7,
+      "median_abs_error": 0.22174788658425304,
+      "median_error": 0.01329496004437103,
+      "worst": [
+       -0.4177278055485808,
+       1.8193539377096797
+      ],
+      "passes": false
+     },
+     "3a hours of section 10": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 5,
+      "inside": 8,
+      "median_abs_error": 0.2888377465640283,
+      "median_error": -0.24072796841776223,
+      "worst": [
+       -0.6059305936663075,
+       0.3608547711458485
+      ],
+      "passes": true
+     },
+     "3b share of material": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 5,
+      "inside": 2,
+      "median_abs_error": 0.4714830555250653,
+      "median_error": -0.4714830555250653,
+      "worst": [
+       -0.7599760263702784,
+       0.0811230351637231
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 5,
+      "inside": 1,
+      "median_abs_error": 0.5952248471073183,
+      "median_error": -0.5952248471073183,
+      "worst": [
+       -0.7865785518107192,
+       -0.2318597282938466
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 5,
+      "inside": 1,
+      "median_abs_error": 4.445743635433711,
+      "median_error": 4.445743635433711,
+      "worst": [
+       1.2721514910355491,
+       21.85830242093912
+      ],
+      "passes": false
+     }
+    },
+    "to 10 bar": {
+     "1 by volume": {
+      "prices": 9,
+      "refused": 2,
+      "sources": 8,
+      "inside": 9,
+      "median_abs_error": 0.30896917232398335,
+      "median_error": -0.29460209785498315,
+      "worst": [
+       -0.36858993095459924,
+       0.37578716455644545
+      ],
+      "passes": true
+     },
+     "2 by weight": {
+      "prices": 10,
+      "refused": 1,
+      "sources": 9,
+      "inside": 4,
+      "median_abs_error": 0.49987687895178523,
+      "median_error": -0.31619151972088516,
+      "worst": [
+       -0.5422945467259139,
+       1.8193539377096797
+      ],
+      "passes": false
+     },
+     "3a hours of section 10": {
+      "prices": 11,
+      "refused": 0,
+      "sources": 9,
+      "inside": 6,
+      "median_abs_error": 0.3608547711458485,
+      "median_error": -0.32490675065478714,
+      "worst": [
+       -0.6819989955983838,
+       0.3608547711458485
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 11,
+      "refused": 0,
+      "sources": 9,
+      "inside": 0,
+      "median_abs_error": 0.6926479290595953,
+      "median_error": -0.6926479290595953,
+      "worst": [
+       -0.7832256552032199,
+       -0.4206990786986081
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 11,
+      "refused": 0,
+      "sources": 9,
+      "inside": 0,
+      "median_abs_error": 0.7400714539668602,
+      "median_error": -0.7400714539668602,
+      "worst": [
+       -0.825680329974578,
+       -0.530901863770848
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 9,
+      "refused": 2,
+      "sources": 8,
+      "inside": 2,
+      "median_abs_error": 2.508395695183889,
+      "median_error": 2.508395695183889,
+      "worst": [
+       1.2721514910355491,
+       5.062463599081583
+      ],
+      "passes": false
+     }
+    },
+    "10 to 25 bar": {
+     "1 by volume": {
+      "prices": 5,
+      "refused": 1,
+      "sources": 4,
+      "inside": 4,
+      "median_abs_error": 0.32368241969131095,
+      "median_error": -0.2087205452275972,
+      "worst": [
+       -0.5159754622118755,
+       0.8338263476108707
+      ],
+      "passes": true
+     },
+     "2 by weight": {
+      "prices": 5,
+      "refused": 1,
+      "sources": 4,
+      "inside": 4,
+      "median_abs_error": 0.18914388378621783,
+      "median_error": -0.04150551196433483,
+      "worst": [
+       -0.4177278055485808,
+       0.54405442222096
+      ],
+      "passes": true
+     },
+     "3a hours of section 10": {
+      "prices": 6,
+      "refused": 0,
+      "sources": 4,
+      "inside": 5,
+      "median_abs_error": 0.2844545666240793,
+      "median_error": -0.2844545666240793,
+      "worst": [
+       -0.6059305936663075,
+       -0.016725798074780585
+      ],
+      "passes": true
+     },
+     "3b share of material": {
+      "prices": 6,
+      "refused": 0,
+      "sources": 4,
+      "inside": 1,
+      "median_abs_error": 0.5095632506036499,
+      "median_error": -0.5095632506036499,
+      "worst": [
+       -0.7599760263702784,
+       0.0811230351637231
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 6,
+      "refused": 0,
+      "sources": 4,
+      "inside": 1,
+      "median_abs_error": 0.6202819046856923,
+      "median_error": -0.6202819046856923,
+      "worst": [
+       -0.7865785518107192,
+       -0.2318597282938466
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 6,
+      "refused": 0,
+      "sources": 4,
+      "inside": 0,
+      "median_abs_error": 3.687550281422381,
+      "median_error": 3.687550281422381,
+      "worst": [
+       2.139133354403012,
+       21.85830242093912
+      ],
+      "passes": false
+     }
+    },
+    "above 25 bar": {
+     "1 by volume": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 2,
+      "inside": 1,
+      "median_abs_error": 0.4819411883590068,
+      "median_error": -0.4819411883590068,
+      "worst": [
+       -0.6467707847277804,
+       0.1711093791311915
+      ],
+      "passes": "too few"
+     },
+     "2 by weight": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 2,
+      "inside": 3,
+      "median_abs_error": 0.22174788658425304,
+      "median_error": 0.01329496004437103,
+      "worst": [
+       -0.22174788658425304,
+       0.4109574802373448
+      ],
+      "passes": "too few"
+     },
+     "3a hours of section 10": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 2,
+      "inside": 2,
+      "median_abs_error": 0.2451111483577112,
+      "median_error": -0.2451111483577112,
+      "worst": [
+       -0.4733572643979741,
+       -0.05285555081653115
+      ],
+      "passes": "too few"
+     },
+     "3b share of material": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 2,
+      "inside": 1,
+      "median_abs_error": 0.43767158654009863,
+      "median_error": -0.43767158654009863,
+      "worst": [
+       -0.5551239389411851,
+       -0.3445282862188843
+      ],
+      "passes": "too few"
+     },
+     "3c hours of shop records": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 2,
+      "inside": 0,
+      "median_abs_error": 0.586080379334194,
+      "median_error": -0.586080379334194,
+      "worst": [
+       -0.6536044848220537,
+       -0.5207104175528974
+      ],
+      "passes": "too few"
+     },
+     "4 published formula": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 2,
+      "inside": 0,
+      "median_abs_error": 5.532128601700106,
+      "median_error": 5.532128601700106,
+      "worst": [
+       5.017234860779104,
+       6.090766522582251
+      ],
+      "passes": "too few"
+     }
+    }
+   },
+   "rows": [
+    {
+     "id": "ua24-pv-d1400-18",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 2321.770600895997,
+     "weight": "calculated",
+     "volume": 7.799527361312259,
+     "bar": 18.0,
+     "wall_mm": 10.0,
+     "price": 21710.83199842246,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 9.350980665378401,
+     "error": {
+      "1 by volume": -0.5159754622118755,
+      "2 by weight": -0.4177278055485808,
+      "3a hours of section 10": -0.6059305936663075,
+      "3b share of material": -0.7333544249445204,
+      "3c hours of shop records": -0.7865785518107192,
+      "4 published formula": 3.020606811815468
+     }
+    },
+    {
+     "id": "ua24-pv-d1400-40",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 4418.750789612869,
+     "weight": "calculated",
+     "volume": 7.95346540133816,
+     "bar": 40.0,
+     "wall_mm": 18.0,
+     "price": 24866.761847811995,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.627554716655699,
+     "error": {
+      "1 by volume": -0.6467707847277804,
+      "2 by weight": -0.22174788658425304,
+      "3a hours of section 10": -0.4733572643979741,
+      "3b share of material": -0.5551239389411851,
+      "3c hours of shop records": -0.6536044848220537,
+      "4 published formula": 6.090766522582251
+     }
+    },
+    {
+     "id": "ua17-fv-2000b",
+     "kind": "filter shell",
+     "source": "34674102",
+     "kg": 1638.2288557339853,
+     "weight": "calculated",
+     "volume": 11.205013797803595,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 20463.219282397422,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 12.491062656340018,
+     "error": {
+      "1 by volume": -0.36858993095459924,
+      "2 by weight": -0.5422945467259139,
+      "3a hours of section 10": -0.6819989955983838,
+      "3b share of material": -0.7439598559766301,
+      "3c hours of shop records": -0.8066099272944192,
+      "4 published formula": 2.2530905610463607
+     }
+    },
+    {
+     "id": "ua17-fv-2000",
+     "kind": "filter shell",
+     "source": "31657751",
+     "kg": 1698.507364845097,
+     "weight": "calculated",
+     "volume": 11.7,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 19223.469662400224,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 11.317860646517358,
+     "error": {
+      "1 by volume": -0.30896917232398335,
+      "2 by weight": -0.49739809481564334,
+      "3a hours of section 10": -0.6520149661606034,
+      "3b share of material": -0.717418902615808,
+      "3c hours of shop records": -0.7865866542172231,
+      "4 published formula": 2.56556111635896
+     }
+    },
+    {
+     "id": "ua17-fv-1000a",
+     "kind": "filter shell",
+     "source": "00135390",
+     "kg": 944.4001040558186,
+     "weight": "calculated",
+     "volume": 2.303834612632515,
+     "bar": 6,
+     "wall_mm": 10.0,
+     "price": 6502.854066713346,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.885698168378215,
+     "error": {
+      "1 by volume": -0.01103242706236185,
+      "2 by weight": 0.14649900653858738,
+      "3a hours of section 10": -0.3128803206552092,
+      "3b share of material": -0.5355280752470871,
+      "3c hours of shop records": -0.6443236646238861,
+      "4 published formula": 1.527026990683202
+     }
+    },
+    {
+     "id": "ua17-fv-1000b",
+     "kind": "filter shell",
+     "source": "00135390",
+     "kg": 944.4001040558186,
+     "weight": "calculated",
+     "volume": 2.303834612632515,
+     "bar": 6,
+     "wall_mm": 10.0,
+     "price": 6594.458284722027,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.98269542368905,
+     "error": {
+      "1 by volume": -0.024770265296138017,
+      "2 by weight": 0.13057288487594576,
+      "3a hours of section 10": -0.3224251624279719,
+      "3b share of material": -0.5419800968714489,
+      "3c hours of shop records": -0.6492643968507936,
+      "4 published formula": 1.491923829608596
+     }
+    },
+    {
+     "id": "ua18-pv-3p5a",
+     "kind": "vessel",
+     "source": "14373207",
+     "kg": 1576.0686155877784,
+     "weight": "calculated",
+     "volume": 3.5,
+     "bar": 12,
+     "wall_mm": 12.0,
+     "price": 11172.972266144814,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 7.089140761792259,
+     "error": {
+      "1 by volume": -0.2087205452275972,
+      "2 by weight": -0.18914388378621783,
+      "3a hours of section 10": -0.33256434477034535,
+      "3b share of material": -0.5138319766972679,
+      "3c hours of shop records": -0.6361944944909421,
+      "4 published formula": 2.139133354403012
+     }
+    },
+    {
+     "id": "ua18-pv-3p5b",
+     "kind": "vessel",
+     "source": "14373207",
+     "kg": 1544.3945795200002,
+     "weight": "calculated",
+     "volume": 3.5,
+     "bar": 18,
+     "wall_mm": 12.0,
+     "price": 9288.389202348337,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.014259131390619,
+     "error": {
+      "1 by volume": -0.04817259372518168,
+      "2 by weight": -0.04150551196433483,
+      "3a hours of section 10": -0.2077195145951677,
+      "3b share of material": -0.42694295743148936,
+      "3c hours of shop records": -0.5708854359635349,
+      "4 published formula": 4.023987659331166
+     }
+    },
+    {
+     "id": "ua20-pv-0p5",
+     "kind": "vessel",
+     "source": "42225136",
+     "kg": 620,
+     "weight": "printed",
+     "volume": 0.5,
+     "bar": 2,
+     "wall_mm": null,
+     "price": 3119.2850880716182,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.0311049807606745,
+     "error": {
+      "1 by volume": 0.37578716455644545,
+      "2 by weight": 1.8193539377096797,
+      "3a hours of section 10": 0.3608547711458485,
+      "3b share of material": -0.4206990786986081,
+      "3c hours of shop records": -0.530901863770848,
+      "4 published formula": 1.2721514910355491
+     }
+    },
+    {
+     "id": "ua21-fv-2000",
+     "kind": "filter shell",
+     "source": "33126849",
+     "kg": 1698.507364845097,
+     "weight": "calculated",
+     "volume": 11.7,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 18831.93884078532,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 11.087346001883708,
+     "error": {
+      "1 by volume": -0.29460209785498315,
+      "2 by weight": -0.4869486058625536,
+      "3a hours of section 10": -0.5792898065686418,
+      "3b share of material": -0.6867546680930805,
+      "3c hours of shop records": -0.7727114429783799,
+      "4 published formula": 2.639691936621754
+     }
+    },
+    {
+     "id": "ua21-pv-d500",
+     "kind": "vessel",
+     "source": "30019775",
+     "kg": 1393.4163943257206,
+     "weight": "calculated",
+     "volume": 2.0940122804788,
+     "bar": 55,
+     "wall_mm": 9.0,
+     "price": 7383.1071188580245,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.298564843160711,
+     "error": {
+      "1 by volume": 0.1711093791311915,
+      "2 by weight": 0.4109574802373448,
+      "3a hours of section 10": -0.05285555081653115,
+      "3b share of material": -0.3445282862188843,
+      "3c hours of shop records": -0.5207104175528974,
+      "4 published formula": 5.017234860779104
+     }
+    },
+    {
+     "id": "ua21-pv-d700",
+     "kind": "vessel",
+     "source": "30019775",
+     "kg": 1924.5732523789761,
+     "weight": "calculated",
+     "volume": 3.150222711234564,
+     "bar": 55,
+     "wall_mm": 11.0,
+     "price": 11075.201912879655,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.75462736956857,
+     "error": {
+      "1 by volume": -0.4819411883590068,
+      "2 by weight": 0.01329496004437103,
+      "3a hours of section 10": -0.2451111483577112,
+      "3b share of material": -0.43767158654009863,
+      "3c hours of shop records": -0.586080379334194,
+      "4 published formula": 5.532128601700106
+     }
+    },
+    {
+     "id": "ua23-pv-5",
+     "kind": "vessel",
+     "source": "30019775",
+     "kg": 2077.717715953487,
+     "weight": "calculated",
+     "volume": 5,
+     "bar": 16,
+     "wall_mm": 12.598169913507466,
+     "price": 11494.530250894732,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.532286779207524,
+     "error": {
+      "1 by volume": -0.32368241969131095,
+      "2 by weight": 0.04278100399936435,
+      "3a hours of section 10": -0.3442430719476609,
+      "3b share of material": -0.505294524510032,
+      "3c hours of shop records": -0.6043693148804425,
+      "4 published formula": 4.867499611536257
+     }
+    },
+    {
+     "id": "ua23-fv-700",
+     "kind": "filter shell",
+     "source": "41022900",
+     "kg": 575,
+     "weight": "printed",
+     "volume": null,
+     "bar": 6,
+     "wall_mm": null,
+     "price": 4859.16464681931,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 8.450721124903149,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": 0.6962917414317193,
+      "3a hours of section 10": -0.3217142206369056,
+      "3b share of material": -0.6926479290595953,
+      "3c hours of shop records": -0.7400714539668602,
+      "4 published formula": null
+     }
+    },
+    {
+     "id": "ua24-fv-2000c",
+     "kind": "filter shell",
+     "source": "05471158",
+     "kg": 1698.507364845097,
+     "weight": "calculated",
+     "volume": 11.7,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 19536.69480436635,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 11.502272647577296,
+     "error": {
+      "1 by volume": -0.32004823310008834,
+      "2 by weight": -0.5054561391614367,
+      "3a hours of section 10": -0.639075170953223,
+      "3b share of material": -0.7832256552032199,
+      "3c hours of shop records": -0.8241471613634904,
+      "4 published formula": 2.508395695183889
+     }
+    },
+    {
+     "id": "ua24-fv-2000",
+     "kind": "filter shell",
+     "source": "40538421",
+     "kg": 1638.2288557339853,
+     "weight": "calculated",
+     "volume": 11.205013797803595,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 18820.925633785722,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 11.488581444473015,
+     "error": {
+      "1 by volume": -0.3134937701047167,
+      "2 by weight": -0.5023556630879271,
+      "3a hours of section 10": -0.6424355885170276,
+      "3b share of material": -0.7829673202994064,
+      "3c hours of shop records": -0.825680329974578,
+      "4 published formula": 2.536951730827227
+     }
+    },
+    {
+     "id": "ua24-pv-200b",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 47114.912007018575,
+     "weight": "calculated",
+     "volume": 200,
+     "bar": 18,
+     "wall_mm": 20.0,
+     "price": 109104.34005226273,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 2.315707180690686,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": -0.23634478847781326,
+      "3b share of material": 0.0811230351637231,
+      "3c hours of shop records": -0.2318597282938466,
+      "4 published formula": 21.85830242093912
+     }
+    },
+    {
+     "id": "ua25-fv-2000",
+     "kind": "filter shell",
+     "source": "03342184",
+     "kg": 1698.507364845097,
+     "weight": "calculated",
+     "volume": 11.7,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 11306.04,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.656456270963009,
+     "error": {
+      "1 by volume": 0.17494809425875224,
+      "2 by weight": -0.1454344335792167,
+      "3a hours of section 10": -0.32490675065478714,
+      "3b share of material": -0.6438697336908319,
+      "3c hours of shop records": -0.6923220247242443,
+      "4 published formula": 5.062463599081583
+     }
+    },
+    {
+     "id": "ua26-fv-700",
+     "kind": "filter shell",
+     "source": "00135390",
+     "kg": 575,
+     "weight": "printed",
+     "volume": null,
+     "bar": 6,
+     "wall_mm": null,
+     "price": 4559.83,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 7.930139130434783,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": -0.01389952147285678,
+      "3b share of material": -0.7010688582555274,
+      "3c hours of shop records": -0.7184143274466137,
+      "4 published formula": null
+     }
+    },
+    {
+     "id": "ua26-pv-1",
+     "kind": "vessel",
+     "source": "03327121",
+     "kg": 369.6327742981333,
+     "weight": "calculated",
+     "volume": 1,
+     "bar": 16.2,
+     "wall_mm": 6.6435428887737515,
+     "price": 3650.63,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 9.876369883411705,
+     "error": {
+      "1 by volume": 0.8338263476108707,
+      "2 by weight": 0.54405442222096,
+      "3a hours of section 10": -0.016725798074780585,
+      "3b share of material": -0.7599760263702784,
+      "3c hours of shop records": -0.7686396984104815,
+      "4 published formula": 3.351112903513596
+     }
+    }
+   ]
+  },
+  "Ukraine, all": {
+   "tables": {
+    "all": {
+     "1 by volume": {
+      "prices": 27,
+      "refused": 7,
+      "sources": 16,
+      "inside": 23,
+      "median_abs_error": 0.28651240565080105,
+      "median_error": 0.017252522235277068,
+      "worst": [
+       -0.754738644898568,
+       1.0221163908005453
+      ],
+      "passes": true
+     },
+     "2 by weight": {
+      "prices": 29,
+      "refused": 5,
+      "sources": 16,
+      "inside": 25,
+      "median_abs_error": 0.18123107580571096,
+      "median_error": 0.12034471976685346,
+      "worst": [
+       -0.7879598445856418,
+       1.606111631633428
+      ],
+      "passes": true
+     },
+     "3a hours of section 10": {
+      "prices": 34,
+      "refused": 0,
+      "sources": 16,
+      "inside": 19,
+      "median_abs_error": 0.35870879323783617,
+      "median_error": -0.355125140741376,
+      "worst": [
+       -0.7603600448225887,
+       0.3608547711458485
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 34,
+      "refused": 0,
+      "sources": 16,
+      "inside": 5,
+      "median_abs_error": 0.5398572379642748,
+      "median_error": -0.5398572379642748,
+      "worst": [
+       -0.9335835840128577,
+       0.0811230351637231
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 34,
+      "refused": 0,
+      "sources": 16,
+      "inside": 1,
+      "median_abs_error": 0.6467940307373399,
+      "median_error": -0.6467940307373399,
+      "worst": [
+       -0.9369906000660166,
+       -0.2318597282938466
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 32,
+      "refused": 2,
+      "sources": 16,
+      "inside": 3,
+      "median_abs_error": 3.985249215047692,
+      "median_error": 3.985249215047692,
+      "worst": [
+       -0.0918182509055202,
+       21.85830242093912
+      ],
+      "passes": false
+     }
+    },
+    "air receiver": {
+     "1 by volume": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 5,
+      "inside": 5,
+      "median_abs_error": 0.22450078126831707,
+      "median_error": 0.19036685950945942,
+      "worst": [
+       -0.32727324936593094,
+       0.6236521619088073
+      ],
+      "passes": true
+     },
+     "2 by weight": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 5,
+      "inside": 4,
+      "median_abs_error": 0.4055986874143085,
+      "median_error": 0.117843766556877,
+      "worst": [
+       -0.4055986874143085,
+       0.7603265409875648
+      ],
+      "passes": true
+     },
+     "3a hours of section 10": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 5,
+      "inside": 4,
+      "median_abs_error": 0.17110177489419032,
+      "median_error": -0.17110177489419032,
+      "worst": [
+       -0.4469199533137076,
+       -0.1040302701294108
+      ],
+      "passes": true
+     },
+     "3b share of material": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 5,
+      "inside": 1,
+      "median_abs_error": 0.4942323777772262,
+      "median_error": -0.4942323777772262,
+      "worst": [
+       -0.6820853625757834,
+       -0.35362259238825644
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 5,
+      "inside": 0,
+      "median_abs_error": 0.6251918855063072,
+      "median_error": -0.6251918855063072,
+      "worst": [
+       -0.7623659328868404,
+       -0.5233646641424581
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 5,
+      "inside": 0,
+      "median_abs_error": 4.388842090461146,
+      "median_error": 4.388842090461146,
+      "worst": [
+       2.4067453393113465,
+       5.553342103901083
+      ],
+      "passes": false
+     }
+    },
+    "filter shell": {
+     "1 by volume": {
+      "prices": 8,
+      "refused": 2,
+      "sources": 7,
+      "inside": 8,
+      "median_abs_error": 0.17231305476754627,
+      "median_error": -0.03642837241545288,
+      "worst": [
+       -0.18123107580571096,
+       0.6977827511240804
+      ],
+      "passes": true
+     },
+     "2 by weight": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 8,
+      "inside": 10,
+      "median_abs_error": 0.14331123973050036,
+      "median_error": -0.028601614495487926,
+      "worst": [
+       -0.18123107580571096,
+       0.6977827511240804
+      ],
+      "passes": true
+     },
+     "3a hours of section 10": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 8,
+      "inside": 5,
+      "median_abs_error": 0.4520982786117145,
+      "median_error": -0.4520982786117145,
+      "worst": [
+       -0.6819989955983838,
+       -0.01389952147285678
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 8,
+      "inside": 0,
+      "median_abs_error": 0.6968583936575614,
+      "median_error": -0.6968583936575614,
+      "worst": [
+       -0.7832256552032199,
+       -0.5355280752470871
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 10,
+      "refused": 0,
+      "sources": 8,
+      "inside": 0,
+      "median_abs_error": 0.7563914484726201,
+      "median_error": -0.7563914484726201,
+      "worst": [
+       -0.825680329974578,
+       -0.6443236646238861
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 8,
+      "refused": 2,
+      "sources": 7,
+      "inside": 1,
+      "median_abs_error": 2.522673713005558,
+      "median_error": 2.522673713005558,
+      "worst": [
+       1.491923829608596,
+       5.062463599081583
+      ],
+      "passes": false
+     }
+    },
+    "vessel": {
+     "1 by volume": {
+      "prices": 14,
+      "refused": 5,
+      "sources": 5,
+      "inside": 10,
+      "median_abs_error": 0.3363459887485799,
+      "median_error": -0.03544223961981169,
+      "worst": [
+       -0.754738644898568,
+       1.0221163908005453
+      ],
+      "passes": false
+     },
+     "2 by weight": {
+      "prices": 14,
+      "refused": 5,
+      "sources": 5,
+      "inside": 11,
+      "median_abs_error": 0.33572554659425063,
+      "median_error": 0.15017087265079854,
+      "worst": [
+       -0.7879598445856418,
+       1.606111631633428
+      ],
+      "passes": false
+     },
+     "3a hours of section 10": {
+      "prices": 19,
+      "refused": 0,
+      "sources": 5,
+      "inside": 10,
+      "median_abs_error": 0.36892726387024877,
+      "median_error": -0.36892726387024877,
+      "worst": [
+       -0.7603600448225887,
+       0.3608547711458485
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 19,
+      "refused": 0,
+      "sources": 5,
+      "inside": 4,
+      "median_abs_error": 0.505294524510032,
+      "median_error": -0.505294524510032,
+      "worst": [
+       -0.9335835840128577,
+       0.0811230351637231
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 19,
+      "refused": 0,
+      "sources": 5,
+      "inside": 1,
+      "median_abs_error": 0.6043693148804425,
+      "median_error": -0.6043693148804425,
+      "worst": [
+       -0.9369906000660166,
+       -0.2318597282938466
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 19,
+      "refused": 0,
+      "sources": 5,
+      "inside": 2,
+      "median_abs_error": 5.017234860779104,
+      "median_error": 5.017234860779104,
+      "worst": [
+       -0.0918182509055202,
+       21.85830242093912
+      ],
+      "passes": false
+     }
+    },
+    "to 10 bar": {
+     "1 by volume": {
+      "prices": 16,
+      "refused": 3,
+      "sources": 14,
+      "inside": 16,
+      "median_abs_error": 0.23696313695432702,
+      "median_error": 0.20743382038888825,
+      "worst": [
+       -0.32727324936593094,
+       0.6977827511240804
+      ],
+      "passes": true
+     },
+     "2 by weight": {
+      "prices": 18,
+      "refused": 1,
+      "sources": 14,
+      "inside": 16,
+      "median_abs_error": 0.16017247624398795,
+      "median_error": 0.09225089501957884,
+      "worst": [
+       -0.4055986874143085,
+       1.606111631633428
+      ],
+      "passes": true
+     },
+     "3a hours of section 10": {
+      "prices": 19,
+      "refused": 0,
+      "sources": 14,
+      "inside": 11,
+      "median_abs_error": 0.3565628153298238,
+      "median_error": -0.35368746615292823,
+      "worst": [
+       -0.6819989955983838,
+       0.3608547711458485
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 19,
+      "refused": 0,
+      "sources": 14,
+      "inside": 2,
+      "median_abs_error": 0.6438697336908319,
+      "median_error": -0.6438697336908319,
+      "worst": [
+       -0.7832256552032199,
+       -0.18743690691632287
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 19,
+      "refused": 0,
+      "sources": 14,
+      "inside": 0,
+      "median_abs_error": 0.6923220247242443,
+      "median_error": -0.6923220247242443,
+      "worst": [
+       -0.825680329974578,
+       -0.3911058403015375
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 17,
+      "refused": 2,
+      "sources": 14,
+      "inside": 2,
+      "median_abs_error": 2.639691936621754,
+      "median_error": 2.639691936621754,
+      "worst": [
+       1.2721514910355491,
+       8.241375788553727
+      ],
+      "passes": false
+     }
+    },
+    "10 to 25 bar": {
+     "1 by volume": {
+      "prices": 7,
+      "refused": 4,
+      "sources": 4,
+      "inside": 5,
+      "median_abs_error": 0.32058393337870306,
+      "median_error": 0.01670294463879296,
+      "worst": [
+       -0.754738644898568,
+       1.0221163908005453
+      ],
+      "passes": false
+     },
+     "2 by weight": {
+      "prices": 7,
+      "refused": 4,
+      "sources": 4,
+      "inside": 5,
+      "median_abs_error": 0.4272696080485612,
+      "median_error": 0.12034471976685346,
+      "worst": [
+       -0.7879598445856418,
+       0.6769701264311618
+      ],
+      "passes": false
+     },
+     "3a hours of section 10": {
+      "prices": 11,
+      "refused": 0,
+      "sources": 4,
+      "inside": 6,
+      "median_abs_error": 0.36892726387024877,
+      "median_error": -0.36892726387024877,
+      "worst": [
+       -0.7603600448225887,
+       -0.016725798074780585
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 11,
+      "refused": 0,
+      "sources": 4,
+      "inside": 2,
+      "median_abs_error": 0.5138319766972679,
+      "median_error": -0.5138319766972679,
+      "worst": [
+       -0.9335835840128577,
+       0.0811230351637231
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 11,
+      "refused": 0,
+      "sources": 4,
+      "inside": 1,
+      "median_abs_error": 0.6344688065521882,
+      "median_error": -0.6344688065521882,
+      "worst": [
+       -0.9369906000660166,
+       -0.2318597282938466
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 11,
+      "refused": 0,
+      "sources": 4,
+      "inside": 1,
+      "median_abs_error": 4.867499611536257,
+      "median_error": 4.867499611536257,
+      "worst": [
+       -0.0918182509055202,
+       21.85830242093912
+      ],
+      "passes": false
+     }
+    },
+    "above 25 bar": {
+     "1 by volume": {
+      "prices": 4,
+      "refused": 0,
+      "sources": 2,
+      "inside": 2,
+      "median_abs_error": 0.333579845902682,
+      "median_error": -0.333579845902682,
+      "worst": [
+       -0.6411588215655191,
+       -0.08758742387841634
+      ],
+      "passes": "too few"
+     },
+     "2 by weight": {
+      "prices": 4,
+      "refused": 0,
+      "sources": 2,
+      "inside": 4,
+      "median_abs_error": 0.19575082263934418,
+      "median_error": 0.18732758949087158,
+      "worst": [
+       -0.16023829283994795,
+       0.3686023025263965
+      ],
+      "passes": "too few"
+     },
+     "3a hours of section 10": {
+      "prices": 4,
+      "refused": 0,
+      "sources": 2,
+      "inside": 2,
+      "median_abs_error": 0.3217537104324534,
+      "median_error": -0.3217537104324534,
+      "worst": [
+       -0.4733572643979741,
+       -0.05285555081653115
+      ],
+      "passes": "too few"
+     },
+     "3b share of material": {
+      "prices": 4,
+      "refused": 0,
+      "sources": 2,
+      "inside": 1,
+      "median_abs_error": 0.4539073263570457,
+      "median_error": -0.4539073263570457,
+      "worst": [
+       -0.5551239389411851,
+       -0.3445282862188843
+      ],
+      "passes": "too few"
+     },
+     "3c hours of shop records": {
+      "prices": 4,
+      "refused": 0,
+      "sources": 2,
+      "inside": 0,
+      "median_abs_error": 0.5792235380082229,
+      "median_error": -0.5792235380082229,
+      "worst": [
+       -0.6536044848220537,
+       -0.5207104175528974
+      ],
+      "passes": "too few"
+     },
+     "4 published formula": {
+      "prices": 4,
+      "refused": 0,
+      "sources": 2,
+      "inside": 0,
+      "median_abs_error": 5.811447562141178,
+      "median_error": 5.811447562141178,
+      "worst": [
+       5.017234860779104,
+       7.701884873105849
+      ],
+      "passes": "too few"
+     }
+    }
+   },
+   "rows": [
+    {
+     "id": "ua16-pv-4",
+     "kind": "vessel",
+     "source": "30019775",
+     "kg": 4076.061632561426,
+     "weight": "calculated",
+     "volume": 4,
+     "bar": 63.0,
+     "wall_mm": 28.639321677778952,
+     "price": 17063.54971618497,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 4.186283538961631,
+     "error": {
+      "1 by volume": -0.47656350843124395,
+      "2 by weight": 0.3686023025263965,
+      "3a hours of section 10": -0.39839627250719556,
+      "3b share of material": -0.4701430661739928,
+      "3c hours of shop records": -0.5723666966822517,
+      "4 published formula": 7.701884873105849
+     }
+    },
+    {
+     "id": "ua17-pv-10",
+     "kind": "vessel",
+     "source": "30019775",
+     "kg": 1541.3507527669212,
+     "weight": "calculated",
+     "volume": 10,
+     "bar": 6.0,
+     "wall_mm": 6.0,
+     "price": 10841.901508752275,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 7.0340261548448195,
+     "error": {
+      "1 by volume": 0.35210804411845675,
+      "2 by weight": 0.15694991875859432,
+      "3a hours of section 10": -0.43327489588632384,
+      "3b share of material": -0.5453224922498467,
+      "3c hours of shop records": -0.6578820022982451,
+      "4 published formula": 3.7900277487412026
+     }
+    },
+    {
+     "id": "ua23-pv-12p5",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 4118.821469648697,
+     "weight": "calculated",
+     "volume": 12.5,
+     "bar": 16.0,
+     "wall_mm": 15.35083739188433,
+     "price": 19501.397950646486,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 4.73470338405073,
+     "error": {
+      "1 by volume": 0.01670294463879296,
+      "2 by weight": 0.007991180611453874,
+      "3a hours of section 10": -0.36892726387024877,
+      "3b share of material": -0.4219590247460796,
+      "3c hours of shop records": -0.5469988355611197,
+      "4 published formula": 6.5272949076038325
+     }
+    },
+    {
+     "id": "ua23-pv-20",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 2706.839567848825,
+     "weight": "calculated",
+     "volume": 20,
+     "bar": 6.0,
+     "wall_mm": 6.643919290963689,
+     "price": 19976.24908574033,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 7.379916166075488,
+     "error": {
+      "1 by volume": 0.24942549264033698,
+      "2 by weight": -0.3028487906621048,
+      "3a hours of section 10": -0.5579495688023361,
+      "3b share of material": -0.6480520130271299,
+      "3c hours of shop records": -0.7175844793713977,
+      "4 published formula": 3.9465107707642186
+     }
+    },
+    {
+     "id": "ua23-pv-100",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 23237.40662607806,
+     "weight": "calculated",
+     "volume": 100,
+     "bar": null,
+     "wall_mm": 18.0,
+     "price": 78267.59102415317,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 3.3681723732594913,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": -0.3565628153298238,
+      "3b share of material": -0.18743690691632287,
+      "3c hours of shop records": -0.3911058403015375,
+      "4 published formula": 8.241375788553727
+     }
+    },
+    {
+     "id": "ua24-pv-200",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 46911.288292234356,
+     "weight": "calculated",
+     "volume": 200,
+     "bar": 18.0,
+     "wall_mm": 20.0,
+     "price": 173089.62585447516,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 3.6897222855235086,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": -0.5194849578658911,
+      "3b share of material": -0.32147620281304456,
+      "3c hours of shop records": -0.5168401751555598,
+      "4 published formula": 13.408373627477701
+     }
+    },
+    {
+     "id": "ua26-pv-80",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 21194.49107911361,
+     "weight": "calculated",
+     "volume": 80,
+     "bar": 16.0,
+     "wall_mm": 20.0,
+     "price": 106986.64,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.0478513308315005,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": -0.5918773486694422,
+      "3b share of material": -0.5377343790571008,
+      "3c hours of shop records": -0.6344688065521882,
+      "4 published formula": 7.533179780366547
+     }
+    },
+    {
+     "id": "ua26-pv-100",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 24956.426824057056,
+     "weight": "calculated",
+     "volume": 100,
+     "bar": 16.0,
+     "wall_mm": 20.0,
+     "price": 172101.09,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.896062934542417,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": -0.7126241789951817,
+      "3b share of material": -0.6616260390858659,
+      "3c hours of shop records": -0.7351630871115844,
+      "4 published formula": 5.890021273963957
+     }
+    },
+    {
+     "id": "ua26-pv-0p9",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 471.7183421249818,
+     "weight": "calculated",
+     "volume": 0.9,
+     "bar": 20,
+     "wall_mm": 8.0,
+     "price": 16836.79,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 35.69246411779149,
+     "error": {
+      "1 by volume": -0.754738644898568,
+      "2 by weight": -0.7879598445856418,
+      "3a hours of section 10": -0.7603600448225887,
+      "3b share of material": -0.9335835840128577,
+      "3c hours of shop records": -0.9369906000660166,
+      "4 published formula": -0.0918182509055202
+     }
+    },
+    {
+     "id": "ua24-pv-d1400-18",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 2321.770600895997,
+     "weight": "calculated",
+     "volume": 7.799527361312259,
+     "bar": 18.0,
+     "wall_mm": 10.0,
+     "price": 21710.83199842246,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 9.350980665378401,
+     "error": {
+      "1 by volume": -0.537225007764739,
+      "2 by weight": -0.4378511796865501,
+      "3a hours of section 10": -0.6059305936663075,
+      "3b share of material": -0.7333544249445204,
+      "3c hours of shop records": -0.7865785518107192,
+      "4 published formula": 3.020606811815468
+     }
+    },
+    {
+     "id": "ua24-pv-d1400-40",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 4418.750789612869,
+     "weight": "calculated",
+     "volume": 7.95346540133816,
+     "bar": 40.0,
+     "wall_mm": 18.0,
+     "price": 24866.761847811995,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.627554716655699,
+     "error": {
+      "1 by volume": -0.6411588215655191,
+      "2 by weight": -0.16023829283994795,
+      "3a hours of section 10": -0.4733572643979741,
+      "3b share of material": -0.5551239389411851,
+      "3c hours of shop records": -0.6536044848220537,
+      "4 published formula": 6.090766522582251
+     }
+    },
+    {
+     "id": "ua18-ar-10",
+     "kind": "air receiver",
+     "source": "41149437",
+     "kg": 1784.2522795329155,
+     "weight": "calculated",
+     "volume": 10,
+     "bar": 8.0,
+     "wall_mm": 6.944044437527093,
+     "price": 9457.08454679713,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.300306831763063,
+     "error": {
+      "1 by volume": 0.6236521619088073,
+      "2 by weight": 0.6008781463758337,
+      "3a hours of section 10": -0.17110177489419032,
+      "3b share of material": -0.35362259238825644,
+      "3c hours of shop records": -0.5233646641424581,
+      "4 published formula": 5.553342103901083
+     }
+    },
+    {
+     "id": "ua19-ar-6p3",
+     "kind": "air receiver",
+     "source": "40081237",
+     "kg": 1152.7390196574697,
+     "weight": "calculated",
+     "volume": 6.3,
+     "bar": 7.845,
+     "wall_mm": 6.291536164356604,
+     "price": 7736.326283152637,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.711255671254579,
+     "error": {
+      "1 by volume": 0.22450078126831707,
+      "2 by weight": 0.06665802348228067,
+      "3a hours of section 10": -0.1040302701294108,
+      "3b share of material": -0.5079426849514228,
+      "3c hours of shop records": -0.6251918855063072,
+      "4 published formula": 4.437256817518277
+     }
+    },
+    {
+     "id": "ua19-ar-6p3b",
+     "kind": "air receiver",
+     "source": "40081195",
+     "kg": 1167.1215887785195,
+     "weight": "calculated",
+     "volume": 6.3,
+     "bar": 8.0,
+     "wall_mm": 6.179461398909553,
+     "price": 12123.417315093191,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 10.387450143717468,
+     "error": {
+      "1 by volume": -0.32727324936593094,
+      "2 by weight": -0.4055986874143085,
+      "3a hours of section 10": -0.4469199533137076,
+      "3b share of material": -0.6820853625757834,
+      "3c hours of shop records": -0.7623659328868404,
+      "4 published formula": 2.4067453393113465
+     }
+    },
+    {
+     "id": "ua22-ar-6p3",
+     "kind": "air receiver",
+     "source": "41022900",
+     "kg": 1230.8099640777634,
+     "weight": "calculated",
+     "volume": 6.3,
+     "bar": 8.0,
+     "wall_mm": 6.3848597827753375,
+     "price": 7902.117032720247,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.420257605438906,
+     "error": {
+      "1 by volume": 0.19036685950945942,
+      "2 by weight": 0.117843766556877,
+      "3a hours of section 10": -0.35368746615292823,
+      "3b share of material": -0.48903035650715865,
+      "3c hours of shop records": -0.6279056863314977,
+      "4 published formula": 4.388842090461146
+     }
+    },
+    {
+     "id": "ua24-ar-6p3",
+     "kind": "air receiver",
+     "source": "30149623",
+     "kg": 1800,
+     "weight": "printed",
+     "volume": 6.3,
+     "bar": 8.0,
+     "wall_mm": null,
+     "price": 8873.869170608206,
+     "aside": false,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 4.929927317004559,
+     "error": {
+      "1 by volume": 0.01981503061500378,
+      "2 by weight": 0.7603265409875648,
+      "3a hours of section 10": -0.15627485420158505,
+      "3b share of material": -0.4942323777772262,
+      "3c hours of shop records": -0.5859210500844345,
+      "4 published formula": 3.6542713939842155
+     }
+    },
+    {
+     "id": "ua17-fv-2000b",
+     "kind": "filter shell",
+     "source": "34674102",
+     "kg": 1638.2288557339853,
+     "weight": "calculated",
+     "volume": 11.205013797803595,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 20463.219282397422,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 12.491062656340018,
+     "error": {
+      "1 by volume": -0.09010926706618283,
+      "2 by weight": -0.09255969748200277,
+      "3a hours of section 10": -0.6819989955983838,
+      "3b share of material": -0.7439598559766301,
+      "3c hours of shop records": -0.8066099272944192,
+      "4 published formula": 2.2530905610463607
+     }
+    },
+    {
+     "id": "ua17-fv-2000",
+     "kind": "filter shell",
+     "source": "31657751",
+     "kg": 1698.507364845097,
+     "weight": "calculated",
+     "volume": 11.7,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 19223.469662400224,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 11.317860646517358,
+     "error": {
+      "1 by volume": -0.16339503372938158,
+      "2 by weight": -0.16339503372938158,
+      "3a hours of section 10": -0.6520149661606034,
+      "3b share of material": -0.717418902615808,
+      "3c hours of shop records": -0.7865866542172231,
+      "4 published formula": 2.56556111635896
+     }
+    },
+    {
+     "id": "ua17-fv-1000a",
+     "kind": "filter shell",
+     "source": "00135390",
+     "kg": 944.4001040558186,
+     "weight": "calculated",
+     "volume": 2.303834612632515,
+     "bar": 6,
+     "wall_mm": 10.0,
+     "price": 6502.854066713346,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.885698168378215,
+     "error": {
+      "1 by volume": 0.3451002855058418,
+      "2 by weight": 0.14649900653858738,
+      "3a hours of section 10": -0.3128803206552092,
+      "3b share of material": -0.5355280752470871,
+      "3c hours of shop records": -0.6443236646238861,
+      "4 published formula": 1.527026990683202
+     }
+    },
+    {
+     "id": "ua17-fv-1000b",
+     "kind": "filter shell",
+     "source": "00135390",
+     "kg": 944.4001040558186,
+     "weight": "calculated",
+     "volume": 2.303834612632515,
+     "bar": 6,
+     "wall_mm": 10.0,
+     "price": 6594.458284722027,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.98269542368905,
+     "error": {
+      "1 by volume": 0.32641537546819954,
+      "2 by weight": 0.13057288487594576,
+      "3a hours of section 10": -0.3224251624279719,
+      "3b share of material": -0.5419800968714489,
+      "3c hours of shop records": -0.6492643968507936,
+      "4 published formula": 1.491923829608596
+     }
+    },
+    {
+     "id": "ua18-pv-3p5a",
+     "kind": "vessel",
+     "source": "14373207",
+     "kg": 1576.0686155877784,
+     "weight": "calculated",
+     "volume": 3.5,
+     "bar": 12,
+     "wall_mm": 12.0,
+     "price": 11172.972266144814,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 7.089140761792259,
+     "error": {
+      "1 by volume": 0.06951200206077757,
+      "2 by weight": 0.41866385325933186,
+      "3a hours of section 10": -0.33256434477034535,
+      "3b share of material": -0.5138319766972679,
+      "3c hours of shop records": -0.6361944944909421,
+      "4 published formula": 2.139133354403012
+     }
+    },
+    {
+     "id": "ua18-pv-3p5b",
+     "kind": "vessel",
+     "source": "14373207",
+     "kg": 1544.3945795200002,
+     "weight": "calculated",
+     "volume": 3.5,
+     "bar": 18,
+     "wall_mm": 12.0,
+     "price": 9288.389202348337,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.014259131390619,
+     "error": {
+      "1 by volume": 0.28651240565080105,
+      "2 by weight": 0.6769701264311618,
+      "3a hours of section 10": -0.2077195145951677,
+      "3b share of material": -0.42694295743148936,
+      "3c hours of shop records": -0.5708854359635349,
+      "4 published formula": 4.023987659331166
+     }
+    },
+    {
+     "id": "ua20-pv-0p5",
+     "kind": "vessel",
+     "source": "42225136",
+     "kg": 620,
+     "weight": "printed",
+     "volume": 0.5,
+     "bar": 2,
+     "wall_mm": null,
+     "price": 3119.2850880716182,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.0311049807606745,
+     "error": {
+      "1 by volume": 0.3932872515695893,
+      "2 by weight": 1.606111631633428,
+      "3a hours of section 10": 0.3608547711458485,
+      "3b share of material": -0.4206990786986081,
+      "3c hours of shop records": -0.530901863770848,
+      "4 published formula": 1.2721514910355491
+     }
+    },
+    {
+     "id": "ua21-fv-2000",
+     "kind": "filter shell",
+     "source": "33126849",
+     "kg": 1698.507364845097,
+     "weight": "calculated",
+     "volume": 11.7,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 18831.93884078532,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 11.087346001883708,
+     "error": {
+      "1 by volume": -0.14012347292241334,
+      "2 by weight": -0.14012347292241334,
+      "3a hours of section 10": -0.5792898065686418,
+      "3b share of material": -0.6867546680930805,
+      "3c hours of shop records": -0.7727114429783799,
+      "4 published formula": 2.639691936621754
+     }
+    },
+    {
+     "id": "ua21-pv-d500",
+     "kind": "vessel",
+     "source": "30019775",
+     "kg": 1393.4163943257206,
+     "weight": "calculated",
+     "volume": 2.0940122804788,
+     "bar": 55,
+     "wall_mm": 9.0,
+     "price": 7383.1071188580245,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.298564843160711,
+     "error": {
+      "1 by volume": -0.08758742387841634,
+      "2 by weight": 0.2312633524387404,
+      "3a hours of section 10": -0.05285555081653115,
+      "3b share of material": -0.3445282862188843,
+      "3c hours of shop records": -0.5207104175528974,
+      "4 published formula": 5.017234860779104
+     }
+    },
+    {
+     "id": "ua21-pv-d700",
+     "kind": "vessel",
+     "source": "30019775",
+     "kg": 1924.5732523789761,
+     "weight": "calculated",
+     "volume": 3.150222711234564,
+     "bar": 55,
+     "wall_mm": 11.0,
+     "price": 11075.201912879655,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.75462736956857,
+     "error": {
+      "1 by volume": -0.1905961833741201,
+      "2 by weight": 0.14339182654300275,
+      "3a hours of section 10": -0.2451111483577112,
+      "3b share of material": -0.43767158654009863,
+      "3c hours of shop records": -0.586080379334194,
+      "4 published formula": 5.532128601700106
+     }
+    },
+    {
+     "id": "ua23-pv-5",
+     "kind": "vessel",
+     "source": "30019775",
+     "kg": 2077.717715953487,
+     "weight": "calculated",
+     "volume": 5,
+     "bar": 16,
+     "wall_mm": 12.598169913507466,
+     "price": 11494.530250894732,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 5.532286779207524,
+     "error": {
+      "1 by volume": -0.32058393337870306,
+      "2 by weight": 0.12034471976685346,
+      "3a hours of section 10": -0.3442430719476609,
+      "3b share of material": -0.505294524510032,
+      "3c hours of shop records": -0.6043693148804425,
+      "4 published formula": 4.867499611536257
+     }
+    },
+    {
+     "id": "ua23-fv-700",
+     "kind": "filter shell",
+     "source": "41022900",
+     "kg": 575,
+     "weight": "printed",
+     "volume": null,
+     "bar": 6,
+     "wall_mm": null,
+     "price": 4859.16464681931,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 8.450721124903149,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": 0.3237143536786362,
+      "3a hours of section 10": -0.3217142206369056,
+      "3b share of material": -0.6926479290595953,
+      "3c hours of shop records": -0.7400714539668602,
+      "4 published formula": null
+     }
+    },
+    {
+     "id": "ua24-fv-2000c",
+     "kind": "filter shell",
+     "source": "05471158",
+     "kg": 1698.507364845097,
+     "weight": "calculated",
+     "volume": 11.7,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 19536.69480436635,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 11.502272647577296,
+     "error": {
+      "1 by volume": -0.18123107580571096,
+      "2 by weight": -0.18123107580571096,
+      "3a hours of section 10": -0.639075170953223,
+      "3b share of material": -0.7832256552032199,
+      "3c hours of shop records": -0.8241471613634904,
+      "4 published formula": 2.508395695183889
+     }
+    },
+    {
+     "id": "ua24-fv-2000",
+     "kind": "filter shell",
+     "source": "40538421",
+     "kg": 1638.2288557339853,
+     "weight": "calculated",
+     "volume": 11.205013797803595,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 18820.925633785722,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 11.488581444473015,
+     "error": {
+      "1 by volume": 0.017252522235277068,
+      "2 by weight": 0.014523325154698341,
+      "3a hours of section 10": -0.6424355885170276,
+      "3b share of material": -0.7829673202994064,
+      "3c hours of shop records": -0.825680329974578,
+      "4 published formula": 2.536951730827227
+     }
+    },
+    {
+     "id": "ua24-pv-200b",
+     "kind": "vessel",
+     "source": "00135390",
+     "kg": 47114.912007018575,
+     "weight": "calculated",
+     "volume": 200,
+     "bar": 18,
+     "wall_mm": 20.0,
+     "price": 109104.34005226273,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 2.315707180690686,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": -0.23634478847781326,
+      "3b share of material": 0.0811230351637231,
+      "3c hours of shop records": -0.2318597282938466,
+      "4 published formula": 21.85830242093912
+     }
+    },
+    {
+     "id": "ua25-fv-2000",
+     "kind": "filter shell",
+     "source": "03342184",
+     "kg": 1698.507364845097,
+     "weight": "calculated",
+     "volume": 11.7,
+     "bar": 6,
+     "wall_mm": 6.7222497868046105,
+     "price": 11306.04,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 6.656456270963009,
+     "error": {
+      "1 by volume": 0.6977827511240804,
+      "2 by weight": 0.6977827511240804,
+      "3a hours of section 10": -0.32490675065478714,
+      "3b share of material": -0.6438697336908319,
+      "3c hours of shop records": -0.6923220247242443,
+      "4 published formula": 5.062463599081583
+     }
+    },
+    {
+     "id": "ua26-fv-700",
+     "kind": "filter shell",
+     "source": "00135390",
+     "kg": 575,
+     "weight": "printed",
+     "volume": null,
+     "bar": 6,
+     "wall_mm": null,
+     "price": 4559.83,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 7.930139130434783,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": -0.07172655414567419,
+      "3a hours of section 10": -0.01389952147285678,
+      "3b share of material": -0.7010688582555274,
+      "3c hours of shop records": -0.7184143274466137,
+      "4 published formula": null
+     }
+    },
+    {
+     "id": "ua26-pv-1",
+     "kind": "vessel",
+     "source": "03327121",
+     "kg": 369.6327742981333,
+     "weight": "calculated",
+     "volume": 1,
+     "bar": 16.2,
+     "wall_mm": 6.6435428887737515,
+     "price": 3650.63,
+     "aside": true,
+     "country": "UA",
+     "stainless": false,
+     "usd_per_kg": 9.876369883411705,
+     "error": {
+      "1 by volume": 1.0221163908005453,
+      "2 by weight": 0.4272696080485612,
+      "3a hours of section 10": -0.016725798074780585,
+      "3b share of material": -0.7599760263702784,
+      "3c hours of shop records": -0.7686396984104815,
+      "4 published formula": 3.351112903513596
+     }
+    }
+   ]
+  },
+  "US, carbon steel": {
+   "tables": {
+    "all": {
+     "1 by volume": {
+      "prices": 8,
+      "refused": 1,
+      "sources": 2,
+      "inside": 4,
+      "median_abs_error": 0.7193322211780355,
+      "median_error": -0.2947182448308824,
+      "worst": [
+       -0.7413298547679088,
+       4.441408623207052
+      ],
+      "passes": false
+     },
+     "2 by weight": {
+      "prices": 8,
+      "refused": 1,
+      "sources": 2,
+      "inside": 3,
+      "median_abs_error": 0.7908111365636947,
+      "median_error": -0.002546423744026638,
+      "worst": [
+       -0.8043190635241684,
+       5.0661044745197135
+      ],
+      "passes": false
+     },
+     "3a hours of section 10": {
+      "prices": 9,
+      "refused": 0,
+      "sources": 2,
+      "inside": 6,
+      "median_abs_error": 0.3340952320773264,
+      "median_error": -0.2683491428218686,
+      "worst": [
+       -0.4790093096485266,
+       2.443551582467906
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 9,
+      "refused": 0,
+      "sources": 2,
+      "inside": 1,
+      "median_abs_error": 0.7440829008966258,
+      "median_error": -0.7440829008966258,
+      "worst": [
+       -0.9641394343568447,
+       0.0207514167073255
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 9,
+      "refused": 0,
+      "sources": 2,
+      "inside": 2,
+      "median_abs_error": 0.6932064508830462,
+      "median_error": -0.5958673694264398,
+      "worst": [
+       -0.9121766007779546,
+       0.787126876516953
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 9,
+      "refused": 0,
+      "sources": 2,
+      "inside": 3,
+      "median_abs_error": 2.2079502701172125,
+      "median_error": 2.2079502701172125,
+      "worst": [
+       -0.5051633620447006,
+       13.08844124722944
+      ],
+      "passes": false
+     }
+    },
+    "air receiver": {
+     "1 by volume": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 1,
+      "inside": 2,
+      "median_abs_error": 1.4028959731191692,
+      "median_error": 1.4028959731191692,
+      "worst": [
+       0.8960203613437365,
+       4.441408623207052
+      ],
+      "passes": "too few"
+     },
+     "2 by weight": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 1,
+      "inside": 1,
+      "median_abs_error": 2.131988402650394,
+      "median_error": 2.131988402650394,
+      "worst": [
+       1.4520936970522862,
+       5.0661044745197135
+      ],
+      "passes": "too few"
+     },
+     "3a hours of section 10": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 1,
+      "inside": 2,
+      "median_abs_error": 1.0699949701412588,
+      "median_error": 1.0699949701412588,
+      "worst": [
+       0.3303241576000937,
+       2.443551582467906
+      ],
+      "passes": "too few"
+     },
+     "3b share of material": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 1,
+      "inside": 1,
+      "median_abs_error": 0.6739619279819347,
+      "median_error": -0.6739619279819347,
+      "worst": [
+       -0.721872469343496,
+       0.0207514167073255
+      ],
+      "passes": "too few"
+     },
+     "3c hours of shop records": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 1,
+      "inside": 2,
+      "median_abs_error": 0.48333494868172844,
+      "median_error": -0.3549104883006394,
+      "worst": [
+       -0.48333494868172844,
+       0.787126876516953
+      ],
+      "passes": "too few"
+     },
+     "4 published formula": {
+      "prices": 3,
+      "refused": 0,
+      "sources": 1,
+      "inside": 0,
+      "median_abs_error": 3.128137717365976,
+      "median_error": 3.128137717365976,
+      "worst": [
+       2.2079502701172125,
+       13.08844124722944
+      ],
+      "passes": "too few"
+     }
+    },
+    "vessel": {
+     "1 by volume": {
+      "prices": 5,
+      "refused": 1,
+      "sources": 2,
+      "inside": 2,
+      "median_abs_error": 0.5242769767672835,
+      "median_error": -0.5242769767672835,
+      "worst": [
+       -0.7413298547679088,
+       -0.23713372219172046
+      ],
+      "passes": false
+     },
+     "2 by weight": {
+      "prices": 5,
+      "refused": 1,
+      "sources": 2,
+      "inside": 2,
+      "median_abs_error": 0.6394331602708533,
+      "median_error": -0.6394331602708533,
+      "worst": [
+       -0.8043190635241684,
+       0.31084425138452243
+      ],
+      "passes": false
+     },
+     "3a hours of section 10": {
+      "prices": 6,
+      "refused": 0,
+      "sources": 2,
+      "inside": 4,
+      "median_abs_error": 0.33330833188504017,
+      "median_error": -0.33330833188504017,
+      "worst": [
+       -0.4790093096485266,
+       -0.2540282966042694
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 6,
+      "refused": 0,
+      "sources": 2,
+      "inside": 0,
+      "median_abs_error": 0.8715765856695876,
+      "median_error": -0.8715765856695876,
+      "worst": [
+       -0.9641394343568447,
+       -0.6774782745776476
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 6,
+      "refused": 0,
+      "sources": 2,
+      "inside": 0,
+      "median_abs_error": 0.7565161649879839,
+      "median_error": -0.7565161649879839,
+      "worst": [
+       -0.9121766007779546,
+       -0.48915498745903285
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 6,
+      "refused": 0,
+      "sources": 2,
+      "inside": 3,
+      "median_abs_error": 0.9027605915901917,
+      "median_error": 0.7300505686284207,
+      "worst": [
+       -0.5051633620447006,
+       4.286565784201245
+      ],
+      "passes": false
+     }
+    },
+    "to 10 bar": {
+     "1 by volume": {
+      "prices": 6,
+      "refused": 1,
+      "sources": 2,
+      "inside": 3,
+      "median_abs_error": 0.6108057821777229,
+      "median_error": -0.4382898721186639,
+      "worst": [
+       -0.7413298547679088,
+       0.8960203613437365
+      ],
+      "passes": false
+     },
+     "2 by weight": {
+      "prices": 6,
+      "refused": 1,
+      "sources": 2,
+      "inside": 3,
+      "median_abs_error": 0.7083681849370371,
+      "median_error": -0.4776851295717145,
+      "worst": [
+       -0.8043190635241684,
+       1.4520936970522862
+      ],
+      "passes": false
+     },
+     "3a hours of section 10": {
+      "prices": 7,
+      "refused": 0,
+      "sources": 2,
+      "inside": 5,
+      "median_abs_error": 0.33252143169275394,
+      "median_error": -0.33252143169275394,
+      "worst": [
+       -0.4790093096485266,
+       0.3303241576000937
+      ],
+      "passes": false
+     },
+     "3b share of material": {
+      "prices": 7,
+      "refused": 0,
+      "sources": 2,
+      "inside": 0,
+      "median_abs_error": 0.8298862651237471,
+      "median_error": -0.8298862651237471,
+      "worst": [
+       -0.9641394343568447,
+       -0.6774782745776476
+      ],
+      "passes": false
+     },
+     "3c hours of shop records": {
+      "prices": 7,
+      "refused": 0,
+      "sources": 2,
+      "inside": 0,
+      "median_abs_error": 0.6932064508830462,
+      "median_error": -0.6932064508830462,
+      "worst": [
+       -0.9121766007779546,
+       -0.48333494868172844
+      ],
+      "passes": false
+     },
+     "4 published formula": {
+      "prices": 7,
+      "refused": 0,
+      "sources": 2,
+      "inside": 3,
+      "median_abs_error": 1.300357821135683,
+      "median_error": 1.300357821135683,
+      "worst": [
+       -0.5051633620447006,
+       4.286565784201245
+      ],
+      "passes": false
+     }
+    },
+    "10 to 25 bar": {
+     "1 by volume": {
+      "prices": 2,
+      "refused": 0,
+      "sources": 1,
+      "inside": 1,
+      "median_abs_error": 2.9221522981631107,
+      "median_error": 2.9221522981631107,
+      "worst": [
+       1.4028959731191692,
+       4.441408623207052
+      ],
+      "passes": "too few"
+     },
+     "2 by weight": {
+      "prices": 2,
+      "refused": 0,
+      "sources": 1,
+      "inside": 0,
+      "median_abs_error": 3.599046438585054,
+      "median_error": 3.599046438585054,
+      "worst": [
+       2.131988402650394,
+       5.0661044745197135
+      ],
+      "passes": "too few"
+     },
+     "3a hours of section 10": {
+      "prices": 2,
+      "refused": 0,
+      "sources": 1,
+      "inside": 1,
+      "median_abs_error": 1.7567732763045825,
+      "median_error": 1.7567732763045825,
+      "worst": [
+       1.0699949701412588,
+       2.443551582467906
+      ],
+      "passes": "too few"
+     },
+     "3b share of material": {
+      "prices": 2,
+      "refused": 0,
+      "sources": 1,
+      "inside": 1,
+      "median_abs_error": 0.3473566723446301,
+      "median_error": -0.3266052556373046,
+      "worst": [
+       -0.6739619279819347,
+       0.0207514167073255
+      ],
+      "passes": "too few"
+     },
+     "3c hours of shop records": {
+      "prices": 2,
+      "refused": 0,
+      "sources": 1,
+      "inside": 2,
+      "median_abs_error": 0.5710186824087962,
+      "median_error": 0.2161081941081568,
+      "worst": [
+       -0.3549104883006394,
+       0.787126876516953
+      ],
+      "passes": "too few"
+     },
+     "4 published formula": {
+      "prices": 2,
+      "refused": 0,
+      "sources": 1,
+      "inside": 0,
+      "median_abs_error": 8.108289482297709,
+      "median_error": 8.108289482297709,
+      "worst": [
+       3.128137717365976,
+       13.08844124722944
+      ],
+      "passes": "too few"
+     }
+    }
+   },
+   "rows": [
+    {
+     "id": "epa-vessel-cs-plint-180",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 258.8250037985859,
+     "weight": "calculated",
+     "volume": 0.68137,
+     "bar": null,
+     "wall_mm": 6.0,
+     "price": 18808.46905966748,
+     "aside": false,
+     "country": "US",
+     "stainless": false,
+     "usd_per_kg": 72.66867104657314,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": -0.2683491428218686,
+      "3b share of material": -0.9641394343568447,
+      "3c hours of shop records": -0.9121766007779546,
+      "4 published formula": -0.5051633620447006
+     }
+    },
+    {
+     "id": "epa-vessel-cs-plint-1400",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 1181.212188018742,
+     "weight": "calculated",
+     "volume": 5.2996,
+     "bar": null,
+     "wall_mm": 7.011534490222737,
+     "price": 35490.11731807043,
+     "aside": false,
+     "country": "US",
+     "stainless": false,
+     "usd_per_kg": 30.045505522253652,
+     "error": {
+      "1 by volume": -0.6973345875881622,
+      "2 by weight": -0.7773032096032211,
+      "3a hours of section 10": -0.2540282966042694,
+      "3b share of material": -0.9132669062154283,
+      "3c hours of shop records": -0.8198258790929215,
+      "4 published formula": 0.15974331612115833
+     }
+    },
+    {
+     "id": "epa-vessel-cs-plint-2000",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 1644.3073777246473,
+     "weight": "calculated",
+     "volume": 7.5708,
+     "bar": null,
+     "wall_mm": 7.696291978798963,
+     "price": 53680.46245499825,
+     "aside": false,
+     "country": "US",
+     "stainless": false,
+     "usd_per_kg": 32.64624557561736,
+     "error": {
+      "1 by volume": -0.7413298547679088,
+      "2 by weight": -0.8043190635241684,
+      "3a hours of section 10": -0.4284257656519389,
+      "3b share of material": -0.9201764367596131,
+      "3c hours of shop records": -0.8398487922551963,
+      "4 published formula": 0.044160115237951825
+     }
+    },
+    {
+     "id": "epa-vessel-cs-plint-6800",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 5201.879573405648,
+     "weight": "calculated",
+     "volume": 25.741,
+     "bar": null,
+     "wall_mm": 10.773290794397834,
+     "price": 78438.89217279058,
+     "aside": false,
+     "country": "US",
+     "stainless": false,
+     "usd_per_kg": 15.078951956866808,
+     "error": {
+      "1 by volume": -0.5242769767672835,
+      "2 by weight": -0.6394331602708533,
+      "3a hours of section 10": -0.33252143169275394,
+      "3b share of material": -0.8298862651237471,
+      "3c hours of shop records": -0.6932064508830462,
+      "4 published formula": 1.300357821135683
+     }
+    },
+    {
+     "id": "epa-vessel-cs-plint-27100",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 19594.864081137763,
+     "weight": "calculated",
+     "volume": 102.58,
+     "bar": null,
+     "wall_mm": 16.15088431172936,
+     "price": 155845.33901833813,
+     "aside": false,
+     "country": "US",
+     "stainless": false,
+     "usd_per_kg": 7.953376883504725,
+     "error": {
+      "1 by volume": -0.3523027674700443,
+      "2 by weight": -0.3159370988725757,
+      "3a hours of section 10": -0.3340952320773264,
+      "3b share of material": -0.6774782745776476,
+      "3c hours of shop records": -0.48915498745903285,
+      "4 published formula": 4.286565784201245
+     }
+    },
+    {
+     "id": "humbird11-t-533",
+     "kind": "air receiver",
+     "source": "NREL/Harris",
+     "kg": 2103.349299291493,
+     "weight": "calculated",
+     "volume": 5.1103,
+     "bar": 20.68427187,
+     "wall_mm": 12.732785315624659,
+     "price": 16548.309011688223,
+     "aside": false,
+     "country": "US",
+     "stainless": false,
+     "usd_per_kg": 7.867599079840173,
+     "error": {
+      "1 by volume": 1.4028959731191692,
+      "2 by weight": 2.131988402650394,
+      "3a hours of section 10": 1.0699949701412588,
+      "3b share of material": -0.6739619279819347,
+      "3c hours of shop records": -0.3549104883006394,
+      "4 published formula": 3.128137717365976
+     }
+    },
+    {
+     "id": "humbird11-t-534",
+     "kind": "air receiver",
+     "source": "NREL/Harris",
+     "kg": 6996.680054970356,
+     "weight": "calculated",
+     "volume": 34.069,
+     "bar": 10.342135935,
+     "wall_mm": 12.019828220835784,
+     "price": 17582.578324918737,
+     "aside": false,
+     "country": "US",
+     "stainless": false,
+     "usd_per_kg": 2.512988758493864,
+     "error": {
+      "1 by volume": 4.441408623207052,
+      "2 by weight": 5.0661044745197135,
+      "3a hours of section 10": 2.443551582467906,
+      "3b share of material": 0.0207514167073255,
+      "3c hours of shop records": 0.787126876516953,
+      "4 published formula": 13.08844124722944
+     }
+    },
+    {
+     "id": "humbird11-t-706",
+     "kind": "vessel",
+     "source": "NREL/Harris",
+     "kg": 20224.531861767082,
+     "weight": "calculated",
+     "volume": 105.99,
+     "bar": null,
+     "wall_mm": 16.3105021676271,
+     "price": 202716.7853931807,
+     "aside": false,
+     "country": "US",
+     "stainless": false,
+     "usd_per_kg": 10.023311628606898,
+     "error": {
+      "1 by volume": -0.23713372219172046,
+      "2 by weight": 0.31084425138452243,
+      "3a hours of section 10": -0.4790093096485266,
+      "3b share of material": -0.7440829008966258,
+      "3c hours of shop records": -0.5958673694264398,
+      "4 published formula": 3.223296226970789
+     }
+    },
+    {
+     "id": "humbird11-t-904",
+     "kind": "air receiver",
+     "source": "NREL/Harris",
+     "kg": 3468.0830059173304,
+     "weight": "calculated",
+     "volume": 14.385,
+     "bar": null,
+     "wall_mm": 9.428964257860743,
+     "price": 32494.499869417603,
+     "aside": false,
+     "country": "US",
+     "stainless": false,
+     "usd_per_kg": 9.3695853916918,
+     "error": {
+      "1 by volume": 0.8960203613437365,
+      "2 by weight": 1.4520936970522862,
+      "3a hours of section 10": 0.3303241576000937,
+      "3b share of material": -0.721872469343496,
+      "3c hours of shop records": -0.48333494868172844,
+      "4 published formula": 2.2079502701172125
+     }
+    }
+   ]
+  },
+  "US, stainless, one price out": {
+   "tables": {
+    "all": {
+     "1 by volume": {
+      "prices": 3,
+      "refused": 2,
+      "sources": 1,
+      "inside": 3,
+      "median_abs_error": 0.20622799343724063,
+      "median_error": 0.054404852333940434,
+      "worst": [
+       -0.20622799343724063,
+       0.516772680577468
+      ],
+      "passes": "too few"
+     },
+     "2 by weight": {
+      "prices": 3,
+      "refused": 2,
+      "sources": 1,
+      "inside": 3,
+      "median_abs_error": 0.24431626231923376,
+      "median_error": 0.23673333027250631,
+      "worst": [
+       -0.24431626231923376,
+       0.3414663789873891
+      ],
+      "passes": "too few"
+     },
+     "3a hours of section 10": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 5,
+      "median_abs_error": 0.031330533126041615,
+      "median_error": 0.02091388839192998,
+      "worst": [
+       -0.24450236125781866,
+       0.269614775411656
+      ],
+      "passes": "too few"
+     },
+     "3b share of material": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 0,
+      "median_abs_error": 0.8054838967895148,
+      "median_error": -0.8054838967895148,
+      "worst": [
+       -0.9228721075398366,
+       -0.4164889041845894
+      ],
+      "passes": "too few"
+     },
+     "3c hours of shop records": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 0,
+      "median_abs_error": 0.8272558251316107,
+      "median_error": -0.8272558251316107,
+      "worst": [
+       -0.9253439778064184,
+       -0.5629147225677467
+      ],
+      "passes": "too few"
+     },
+     "4 published formula": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 3,
+      "median_abs_error": 1.197993379122019,
+      "median_error": 1.197993379122019,
+      "worst": [
+       -0.23060342131395473,
+       6.151897756699699
+      ],
+      "passes": "too few"
+     }
+    },
+    "vessel": {
+     "1 by volume": {
+      "prices": 3,
+      "refused": 2,
+      "sources": 1,
+      "inside": 3,
+      "median_abs_error": 0.20622799343724063,
+      "median_error": 0.054404852333940434,
+      "worst": [
+       -0.20622799343724063,
+       0.516772680577468
+      ],
+      "passes": "too few"
+     },
+     "2 by weight": {
+      "prices": 3,
+      "refused": 2,
+      "sources": 1,
+      "inside": 3,
+      "median_abs_error": 0.24431626231923376,
+      "median_error": 0.23673333027250631,
+      "worst": [
+       -0.24431626231923376,
+       0.3414663789873891
+      ],
+      "passes": "too few"
+     },
+     "3a hours of section 10": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 5,
+      "median_abs_error": 0.031330533126041615,
+      "median_error": 0.02091388839192998,
+      "worst": [
+       -0.24450236125781866,
+       0.269614775411656
+      ],
+      "passes": "too few"
+     },
+     "3b share of material": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 0,
+      "median_abs_error": 0.8054838967895148,
+      "median_error": -0.8054838967895148,
+      "worst": [
+       -0.9228721075398366,
+       -0.4164889041845894
+      ],
+      "passes": "too few"
+     },
+     "3c hours of shop records": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 0,
+      "median_abs_error": 0.8272558251316107,
+      "median_error": -0.8272558251316107,
+      "worst": [
+       -0.9253439778064184,
+       -0.5629147225677467
+      ],
+      "passes": "too few"
+     },
+     "4 published formula": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 3,
+      "median_abs_error": 1.197993379122019,
+      "median_error": 1.197993379122019,
+      "worst": [
+       -0.23060342131395473,
+       6.151897756699699
+      ],
+      "passes": "too few"
+     }
+    },
+    "to 10 bar": {
+     "1 by volume": {
+      "prices": 3,
+      "refused": 2,
+      "sources": 1,
+      "inside": 3,
+      "median_abs_error": 0.20622799343724063,
+      "median_error": 0.054404852333940434,
+      "worst": [
+       -0.20622799343724063,
+       0.516772680577468
+      ],
+      "passes": "too few"
+     },
+     "2 by weight": {
+      "prices": 3,
+      "refused": 2,
+      "sources": 1,
+      "inside": 3,
+      "median_abs_error": 0.24431626231923376,
+      "median_error": 0.23673333027250631,
+      "worst": [
+       -0.24431626231923376,
+       0.3414663789873891
+      ],
+      "passes": "too few"
+     },
+     "3a hours of section 10": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 5,
+      "median_abs_error": 0.031330533126041615,
+      "median_error": 0.02091388839192998,
+      "worst": [
+       -0.24450236125781866,
+       0.269614775411656
+      ],
+      "passes": "too few"
+     },
+     "3b share of material": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 0,
+      "median_abs_error": 0.8054838967895148,
+      "median_error": -0.8054838967895148,
+      "worst": [
+       -0.9228721075398366,
+       -0.4164889041845894
+      ],
+      "passes": "too few"
+     },
+     "3c hours of shop records": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 0,
+      "median_abs_error": 0.8272558251316107,
+      "median_error": -0.8272558251316107,
+      "worst": [
+       -0.9253439778064184,
+       -0.5629147225677467
+      ],
+      "passes": "too few"
+     },
+     "4 published formula": {
+      "prices": 5,
+      "refused": 0,
+      "sources": 1,
+      "inside": 3,
+      "median_abs_error": 1.197993379122019,
+      "median_error": 1.197993379122019,
+      "worst": [
+       -0.23060342131395473,
+       6.151897756699699
+      ],
+      "passes": "too few"
+     }
+    }
+   },
+   "rows": [
+    {
+     "id": "epa-vessel-ss-180",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 263.770704508113,
+     "weight": "calculated",
+     "volume": 0.68137,
+     "bar": null,
+     "wall_mm": 6.0,
+     "price": 37499.60883949651,
+     "aside": false,
+     "country": "US",
+     "stainless": true,
+     "usd_per_kg": 142.1674514970373,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": -0.0017766887779995244,
+      "3b share of material": -0.9228721075398366,
+      "3c hours of shop records": -0.9253439778064184,
+      "4 published formula": -0.23060342131395473
+     }
+    },
+    {
+     "id": "epa-vessel-ss-1400",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 1029.78970364148,
+     "weight": "calculated",
+     "volume": 5.2996,
+     "bar": null,
+     "wall_mm": 6.0,
+     "price": 58050.321211490525,
+     "aside": false,
+     "country": "US",
+     "stainless": true,
+     "usd_per_kg": 56.37104450182061,
+     "error": {
+      "1 by volume": 0.516772680577468,
+      "2 by weight": 0.3414663789873891,
+      "3a hours of section 10": 0.269614775411656,
+      "3b share of material": -0.8054838967895148,
+      "3c hours of shop records": -0.8272558251316107,
+      "4 published formula": 1.197993379122019
+     }
+    },
+    {
+     "id": "epa-vessel-ss-2000",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 1328.1085066756325,
+     "weight": "calculated",
+     "volume": 7.5708,
+     "bar": null,
+     "wall_mm": 6.108791978798964,
+     "price": 111109.5850427999,
+     "aside": false,
+     "country": "US",
+     "stainless": true,
+     "usd_per_kg": 83.66002061150603,
+     "error": {
+      "1 by volume": -0.20622799343724063,
+      "2 by weight": -0.24431626231923376,
+      "3a hours of section 10": -0.24450236125781866,
+      "3b share of material": -0.8689329045074258,
+      "3c hours of shop records": -0.8853468319567084,
+      "4 published formula": 0.5638443191780793
+     }
+    },
+    {
+     "id": "epa-vessel-ss-6800",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 4515.618041731053,
+     "weight": "calculated",
+     "volume": 25.741,
+     "bar": null,
+     "wall_mm": 9.185790794397834,
+     "price": 155874.91938598067,
+     "aside": false,
+     "country": "US",
+     "stainless": true,
+     "usd_per_kg": 34.519066481146915,
+     "error": {
+      "1 by volume": 0.054404852333940434,
+      "2 by weight": 0.23673333027250631,
+      "3a hours of section 10": 0.031330533126041615,
+      "3b share of material": -0.6823472640435475,
+      "3c hours of shop records": -0.7404807002033595,
+      "4 published formula": 2.5884946172558543
+     }
+    },
+    {
+     "id": "epa-vessel-ss-27100",
+     "kind": "vessel",
+     "source": "EPA",
+     "kg": 17995.108920429328,
+     "weight": "calculated",
+     "volume": 102.58,
+     "bar": null,
+     "wall_mm": 14.563384311729362,
+     "price": 357114.80521940714,
+     "aside": false,
+     "country": "US",
+     "stainless": true,
+     "usd_per_kg": 19.845103844522164,
+     "error": {
+      "1 by volume": null,
+      "2 by weight": null,
+      "3a hours of section 10": 0.02091388839192998,
+      "3b share of material": -0.4164889041845894,
+      "3c hours of shop records": -0.5629147225677467,
+      "4 published formula": 6.151897756699699
+     }
+    }
+   ]
+  }
+ }
+}

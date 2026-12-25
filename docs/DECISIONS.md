@@ -127,7 +127,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
 - **Tanks with mixers as a sum of parts** (docs/decisions/2026-12-25-09-tanks-with-mixers.md): 27 new real prices; rule fixed before the run, nothing changed after it. US, stainless, 48 to 3,785 m³ near ordinary
   pressure: 11 of 11 inside ±60 % (ten from one report, most prices known before), though the mixers alone (15 of 20) and the tanks alone (15 of 19) just miss. 0.7 to 45 m³ with jacket: 3 of 4. No route for Ukraine, pressure
-  or vacuum, US carbon steel, glass-lined and high-pressure reactors. Nothing in the engine. To decide: its seven points. Still open: the frozen test on the Polish units; the person's check of ten values.
+  or vacuum, US carbon steel, glass-lined and high-pressure reactors. Nothing in the engine. **Accepted by the maintainer, 2026-12-25:**
+  all seven points as recommended. The frozen test on the Polish units gave no proof: the sum could not be calculated (Part 8). Still open: the person's check of ten values.
+- **Vessels by weight** (docs/decisions/2026-12-25-08-vessels-by-weight.md): 41 British vessels, 21 new Ukrainian contracts. Slope 0.86 with weight. Ukraine: 25 of 29 inside ±60 % with a whole buyer left out, but only 11 of 18 of the
+  prices never tried before; US: 3 of 8; Western Europe: calculated only, untested. Nothing in the engine. **Accepted by the maintainer, 2026-12-25**
+  (merge of #332): all six points as recommended: "provisional" at the Ukrainian level (0.4 to 4.5 t), no US price, filter shells apart, the thesis table as cited facts in the repository only. Still open: the person's check of the values listed there.
 - **More textbook formulas in open papers, and the compressor formula up to the customer** (docs/decisions/2026-12-25-07-textbook-formulas.md): the DOE formula with the distributor's share hits 6 of 6 US contracts (median 12 %) and is accepted for use as
   recorded there. Eleven more Turton rows (19 now, none of Perry): none is good enough to set a price; plant coverage stays at 28 and 38 %. **Accepted by the maintainer, 2026-12-25**
   (merge of #331): all six points of its Part 7 as recommended. Still open: the person's check of ten values, the DOE markups among them.

@@ -685,6 +685,15 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - City and state purchase orders count when the portal's terms allow reuse and the order has a quantity field.
 - After a change of a price, index or formula: `python validation/python/compressors_crushers.py --write`, then `compressors_crushers_check.py`.
 
+**Vessels with weight or shape** (`vessel-prices.json`, `steel-and-tanks-index.json`; decision [2026-12-25-08](decisions/2026-12-25-08-vessels-by-weight.md), accepted 2026-12-25):
+
+- The record says where each dimension stands and whether the weight is printed. A weight from the passport of the same type code counts as printed, and names the tender it comes from.
+- A printed ratio (cost per kg, per m³) checks its row. A slip is marked with both values, never corrected in silence.
+- A maker's estimate, a fabricator's cost and a contract are three things and stand in three lists. Only contracts set a level.
+- A vessel sold with pipework, valves or a frame is a system. It shows the effect of a factor, never the price of a vessel.
+- `shop-accounts-europe.json` holds Eurostat's accounts of the trade. A price built from them is "calculated, untested" until a real price of that country exists.
+- After a change of a price or index: `python validation/python/vessels_by_weight.py --write`, `vessels_factors.py --write`, `vessels_countries.py --write`, then `vessels_by_weight_check.py`.
+
 **Tanks with mixers** (`mixing-tank-prices.json`; decision [2026-12-25-09](decisions/2026-12-25-09-tanks-with-mixers.md)):
 
 - A mixer is recorded with its motor power, and says whether motor, gear, shaft and impeller are in the price. Mixers with a shaft, slow mixers for flocculation, submersible and side-mounted ones are different kinds.
