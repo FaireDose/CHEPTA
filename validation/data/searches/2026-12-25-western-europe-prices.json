@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-25",
+ "task": "Prices of process equipment with sizes in public contracts of Western Europe: signed contract, award or accepted order, new equipment, one kind and size per price",
+ "stopped_because": "TO FILL",
+ "searched": [
+  {"where": "Germany, Datenservice Öffentlicher Einkauf (oeffentlichevergabe.de), open data interface, 48 monthly files, December 2022 to November 2026. It holds the national notices, also below the EU threshold, and the eForms field 'value of the winning tender' for each lot; the earlier TED search used neither", "terms": "CC0", "read_by_script": "326,570 result notices filtered by German words for equipment and procurement codes; about 400 texts read", "result": "9 prices used"},
+  {"where": "Italy, ANAC open contracting data 2020 to 2026, copy in the Data Registry of the Open Contracting Partnership. The portal of ANAC itself refuses scripts and was not used", "terms": "CC BY 4.0", "read_by_script": "1,009,811 lots, 522,309 of them with an award, filtered by Italian words: 2,443 titles, 81 with a size", "result": "19 prices used"},
+  {"where": "Catalonia (Spain), register of public contracts and publications of the contract platform (analisi.transparenciacatalunya.cat)", "terms": "reuse allowed with source and date", "read_by_script": "1,548,215 supply contracts filtered by words: 20,516 titles; 9,577 publications by procurement code", "result": "TO FILL"},
+  {"where": "Spain, state platform (contrataciondelsectorpublico.gob.es, contrataciondelestado.es)", "result": "the connection was closed at three requests; not pursued"},
+  {"where": "Portugal, Portal BASE, open contracting data 2008 to 2020, copy in the Data Registry of the Open Contracting Partnership", "terms": "CC BY 4.0", "read_by_script": "1,153,040 contracts filtered by Portuguese words: 5,544 titles, 256 with a size", "result": "41 prices used. The contract documents could not be opened: every page of base.gov.pt answered 404 on that day. The newer files lie in a folder that the robots.txt of dados.gov.pt closes; they were not taken"},
+  {"where": "Austria, core data of awarded contracts (Kerndaten), daily file of OffeneVergaben.at", "terms": "core data sets under CC BY 4.0 on data.gv.at", "read_by_script": "251,061 notices, 155,580 with a value; 817 with words for equipment", "result": "6 prices used"},
+  {"where": "France, essential data of public contracts, 17 of 64 monthly files of marches-publics.info (data.gouv.fr)", "terms": "Licence Ouverte 2.0", "read_by_script": "55,023 contracts, 449 with words for equipment, 15 with a size", "result": "1 price used. Below 1 in 10: stopped. The server often closed the connection"},
+  {"where": "Netherlands, TenderNed data set 2025", "terms": "data set of the ministry, published for reuse", "read_by_script": "25,781 notices, 6,522 with a value, 54 with words for equipment", "result": "none with a size. 2,050 reverse osmosis elements of 8 inch for 731,249 EUR, area not printed (notice 401876)"},
+  {"where": "Belgium", "result": "not read: no open file of national awards with values was looked for in the time"},
+  {"where": "Italian regional price lists: Toscana 2026 (province of Lucca), Puglia 2026", "terms": "CC BY 4.0", "result": "99 reference prices, kept apart. Campania: the files answer 404. Piemonte, Veneto, Umbria: no answer. Lombardia: not read"},
+  {"where": "Spain, Andalusia (juntadeandalucia.es), Euskadi", "result": "no answer, and no file with contracts found"}
+ ],
+ "robots_and_terms": "Four catalogue requests were sent in the same step that read robots.txt, and robots.txt turned out to close that path: dati.toscana.it (/api/, one request; the data set files themselves are open), datos.comunidad.madrid (all scripts, one request) and opendata-ajuntament.barcelona.cat and dati.gov.it (robots.txt refused, one request each). Nothing from Madrid or Barcelona was used, and the sites were not asked again. contractaciopublica.cat allows visits from 18:00 to 07:00; its documents were read in that time only.",
+ "seen_and_not_taken": []
+}

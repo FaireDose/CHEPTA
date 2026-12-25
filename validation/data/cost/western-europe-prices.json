@@ -4266,7 +4266,7 @@
    "index": "C2813",
    "source": "pt-base",
    "where": "text of the contract and price: signed contract, field \"contracts\" of the open data",
-   "price_date": "2017-01-16",
+   "price_date": "2017-01-11",
    "group": "pumps, submersible or for wells",
    "erected": false,
    "tender": {
@@ -4277,8 +4277,8 @@
     "buyer_code": "505176300",
     "procedure": "direct award",
     "net_from": "\"preço contratual\", without VAT by law",
-    "rate_to_USD": 0.943931,
-    "price_each_USD": 9745.42,
+    "rate_to_USD": 0.952109,
+    "price_each_USD": 9661.71,
     "bidders": 0,
     "bids_net": [],
     "bids_cover": "not published"
