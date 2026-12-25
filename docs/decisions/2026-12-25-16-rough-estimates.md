@@ -8,11 +8,11 @@ Branch `claude/cost-rough-estimates`. Records, scripts, a test and documents; no
 - **A rough estimate is not a price.** It keeps its own column, never changes the state of an item and never counts for the aim of 80 %.
 - 67 of the 131 items had no price. 62 now have a rough estimate; four motors are inside the price of their compressors; the steam ejectors have no size and no number.
 - **Ethyl acetate and butyl acetate hardly need them:** 9 and 4 % of the total. Methanol and ethylene glycol are almost only rough estimates.
-- **Methanol's six reactors are half of its total,** and the two numbers for them differ 3.5 times.
+- **Methanol's six reactors are a third of its total** and rest on one textbook figure. A first version had 261 M$; the maintainer doubted it, rightly (see below).
 
 | Plant | Tested | Provisional | Rough | **Total, M$** | Range, M$ | Rough part |
 |---|---|---|---|---|---|---|
-| Methanol | 4.9 | 13.8 | 242 | **261** | 173 to 480 | 93 % |
+| Methanol | 4.9 | 13.8 | 182 | **201** | 142 to 347 | 91 % |
 | Ethyl acetate | 1.8 | 6.7 | 0.9 | **9.4** | 5.8 to 13.1 | 9 % |
 | Butyl acetate | 1.3 | 13.8 | 0.6 | **15.7** | 7.5 to 23.9 | 4 % |
 | Ethylene glycol, without its steam ejectors | 0.2 | 0.1 | 16.4 | **16.7** | 9.5 to 34.7 | 98 % |
@@ -33,7 +33,7 @@ The maintainer agreed on 2026-12-25: if the last search finds little, show the m
 |---|---|
 | Compressors of 10 to 12 MW, with motor | three bids for one CO₂ compressor of 13.3 MW, moved with the exponent 0.69 of the methanol paper's line |
 | Vacuum condensers; kettles | real prices per m² of 1978 and 1979: 1,216 and 1,291 $/m² in the middle. **Not** a new level for the built-up price |
-| Methanol reactors | the paper's textbook cost, and our built-up price of the bare tubes |
+| Methanol reactors | the paper's textbook cost only |
 | Exchangers above 16 bar or below 6 m² | the built-up price outside its limits |
 | Drums, other reactors | published vessel formula, and weight × US price of steel vessels (half the stainless price for carbon steel) |
 | Vacuum columns | two published formulas; packed column: formula and the paper's cost |
@@ -44,11 +44,29 @@ The maintainer agreed on 2026-12-25: if the last search finds little, show the m
 
 ## What to keep in mind
 
-- **Methanol:** the paper's own total is 157 M$ in dollars of 2025, all from one textbook, and it leaves out pressure for the drums. Ours is 1.7 times that. Without the reactors: ours 133, the paper 89.
+- **Methanol:** the paper's own total is 157 M$ in dollars of 2025, all from one textbook, and it leaves out pressure for the drums. Ours is 1.3 times that. Without the reactors: ours 133, the paper 89.
 - **Ethylene glycol:** condensers and kettles are two thirds of the total. The largest kettle has 4,708 m², the real ones 290 to 550 m². A constant price per m² is probably too high for it.
 - **Probably too low:** reactors calculated as empty vessels; exchangers above 25 bar.
 - **Probably far too high:** the motor of 63 kW (benzene).
 - **Sizes** may be wrong too: a factor of 2 in an exchanger's area is not in the ranges.
+
+## Is the methanol plant too expensive?
+
+**The question of the maintainer:** 261 M$ bought, times about 4 installed, is more than 1,000 M$. Is the plant so large?
+
+- **One mistake was ours.** The first version took the middle of two figures for the six reactors: the paper's 68 M$ and our built-up price of 241 M$. That price draws each reactor as one shell 10.4 m wide with tube sheets 1.17 m thick, 9,700 t. Nobody builds that. It is no
+  longer used. The other exchangers above 16 bar were checked: shells of 0.6 to 1.4 m, 5 to 40 t, 490 to 620 $/m², reasonable shapes.
+- **The plant is very large.** 145.8 t/h of methanol, about 1.17 million t a year at 8,000 h. The benzene, butyl acetate and glycol plants are far smaller.
+- **Installed, with the factor 3.9 for fluids of COST_METHOD.md:** 201 × 3.9 = **about 780 M$** of 2025, range 550 to 1,350.
+
+| Compared with | Methanol a year | Investment |
+|---|---|---|
+| The paper: 85.5 M€ × 4.86 (Table S15) | 1.17 million t | 416 M€, 470 M$ of 2020 |
+| Ours | 1.17 million t | about 780 M$ of 2025 |
+| [Methanex, Geismar 3](https://opportunitylouisiana.gov/news/methanex-announces-investment-in-third-louisiana-methanol-plant), announced, from natural gas | 1.8 million t | 1,300 to 1,400 M$, 2019 |
+
+- **780 M$ is possible, but probably on the high side.** The real plant also makes its own synthesis gas from natural gas; ours buys hydrogen and CO₂.
+- **One factor for all is too simple for very large machines.** The four compressors (64 M$) and the turbine (14 M$) are bought as packages; their installation probably costs less than the factor says. We have no tested factor for them.
 
 ## For the maintainer to decide
 
@@ -84,7 +102,7 @@ M$ of 2025.
 | FLASH2 | 46 m3 | published vessel formula; weight, US price of steel vessels | 0.32 | 0.13 to 0.80 | – |
 | FLASH3 | 164.8 m3 | published vessel formula; weight, US price of steel vessels | 3.64 | 1.40 to 9.42 | – |
 | FLASH4 | 115.6 m3 | published vessel formula; weight, US price of steel vessels | 0.16 | 0.065 to 0.41 | – |
-| REACTOR1, REACTOR2 | 6 × 48,596 m2 inside the tubes | the paper's textbook cost; built-up price of the bare tube bundle | 128.39 | 51.36 to 320.98 | the two differ 3.5 times |
+| REACTOR1, REACTOR2 | 6 × 48,596 m2 inside the tubes | the paper's textbook cost | 68.42 | 27.37 to 171.05 | one figure only; our built-up price is not used: it draws one shell 10 m wide of 9,700 t |
 | COLUMN | 2 × 5 m diameter | published formulas, shell and packing; the paper's textbook cost | 3.64 | 1.46 to 9.10 | – |
 | COLUMN reboiler | 2 × 2,580 m2 | real prices of kettles per m2, 1978 to 1979 | 6.66 | 2.67 to 16.66 | far larger than the real ones |
 | COLUMN reflux drum | 95.75 m3 | published vessel formula; weight, US price of steel vessels | 0.14 | 0.057 to 0.35 | – |

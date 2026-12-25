@@ -4,12 +4,12 @@
   "methanol": {
    "tested_USD_2025": 4913250.0,
    "provisional_USD_2025": 13821600.0,
-   "rough_USD_2025": 242276000.0,
-   "total_USD_2025": 261011000.0,
-   "range_USD_2025": [173067000.0, 480004000.0],
-   "share_rough": 0.928222,
+   "rough_USD_2025": 182303000.0,
+   "total_USD_2025": 201038000.0,
+   "range_USD_2025": [142004000.0, 347327000.0],
+   "share_rough": 0.906809,
    "inside_60": false,
-   "rough_groups": {"tubular reactors": 128392000.0, "large compressors with motor": 63500900.0, "other exchangers": 24513200.0, "fired heaters": 9000820.0, "vacuum condensers and kettles": 6664190.0, "drums": 4527080.0, "vacuum and packed columns": 3641270.0, "small compressors and motors": 1778670.0, "other": 258212.0},
+   "rough_groups": {"tubular reactors": 68418600.0, "large compressors with motor": 63500900.0, "other exchangers": 24513200.0, "fired heaters": 9000820.0, "vacuum condensers and kettles": 6664190.0, "drums": 4527080.0, "vacuum and packed columns": 3641270.0, "small compressors and motors": 1778670.0, "other": 258212.0},
    "no_number": []
   },
   "ethyl acetate": {
@@ -78,7 +78,7 @@
   {"plant": "methanol", "item": "FLASH2", "kind": "drum", "group": "drums", "size": 46.0, "unit": "m3", "state": "failed", "number": 1, "remark": "", "estimates": [{"from": "published vessel formula", "each_USD_2025": 596326.0}, {"from": "weight, US price of steel vessels", "each_USD_2025": 170296.0}], "rough_USD_2025": 318672.0, "factor": 2.5, "range_USD_2025": [127469.0, 796680.0]},
   {"plant": "methanol", "item": "FLASH3", "kind": "drum", "group": "drums", "size": 164.8, "unit": "m3", "state": "none", "number": 1, "remark": "", "estimates": [{"from": "published vessel formula", "each_USD_2025": 9421850.0}, {"from": "weight, US price of steel vessels", "each_USD_2025": 1402720.0}], "rough_USD_2025": 3635410.0, "factor": 2.59169, "range_USD_2025": [1402720.0, 9421850.0]},
   {"plant": "methanol", "item": "FLASH4", "kind": "drum", "group": "drums", "size": 115.6, "unit": "m3", "state": "failed", "number": 1, "remark": "", "estimates": [{"from": "published vessel formula", "each_USD_2025": 228077.0}, {"from": "weight, US price of steel vessels", "each_USD_2025": 115172.0}], "rough_USD_2025": 162074.0, "factor": 2.5, "range_USD_2025": [64829.7, 405185.0]},
-  {"plant": "methanol", "item": "REACTOR1, REACTOR2", "kind": "tubular reactor", "group": "tubular reactors", "size": 48596.5, "unit": "m2 inside the tubes", "state": "none", "number": 6, "remark": "the two differ 3.5 times", "estimates": [{"from": "the paper's textbook cost", "each_USD_2025": 11403100.0}, {"from": "built-up price of the bare tube bundle", "each_USD_2025": 40155800.0}], "rough_USD_2025": 128392000.0, "factor": 2.5, "range_USD_2025": [51356700.0, 320979000.0]},
+  {"plant": "methanol", "item": "REACTOR1, REACTOR2", "kind": "tubular reactor", "group": "tubular reactors", "size": 48596.5, "unit": "m2 inside the tubes", "state": "none", "number": 6, "remark": "one figure only; our built-up price is not used: it draws one shell 10 m wide of 9,700 t", "estimates": [{"from": "the paper's textbook cost", "each_USD_2025": 11403100.0}], "rough_USD_2025": 68418600.0, "factor": 2.5, "range_USD_2025": [27367400.0, 171046000.0]},
   {"plant": "methanol", "item": "COLUMN", "kind": "packed column", "group": "vacuum and packed columns", "size": 5.0, "unit": "m diameter", "state": "none", "number": 2, "remark": "", "estimates": [{"from": "published formulas, shell and packing", "each_USD_2025": 1513630.0}, {"from": "the paper's textbook cost", "each_USD_2025": 2189900.0}], "rough_USD_2025": 3641270.0, "factor": 2.5, "range_USD_2025": [1456510.0, 9103170.0]},
   {"plant": "methanol", "item": "COLUMN reboiler", "kind": "reboiler", "group": "vacuum condensers and kettles", "size": 2580, "unit": "m2", "state": "failed", "number": 2, "remark": "far larger than the real ones", "estimates": [{"from": "real prices of kettles per m2, 1978 to 1979", "each_USD_2025": 3332090.0}], "rough_USD_2025": 6664190.0, "factor": 2.5, "range_USD_2025": [2665670.0, 16660500.0]},
   {"plant": "methanol", "item": "COLUMN reflux drum", "kind": "drum", "group": "drums", "size": 95.7545, "unit": "m3", "state": "failed", "number": 1, "remark": "", "estimates": [{"from": "published vessel formula", "each_USD_2025": 193137.0}, {"from": "weight, US price of steel vessels", "each_USD_2025": 104333.0}], "rough_USD_2025": 141952.0, "factor": 2.5, "range_USD_2025": [56781.0, 354881.0]},

@@ -810,7 +810,7 @@ Range of the total: errors of one kind of equipment add up, errors of different 
 
 | Plant | Tested | Provisional | Rough | **Total, M$** | Range, M$ | Rough part |
 |---|---|---|---|---|---|---|
-| Methanol | 4.9 | 13.8 | 242 | **261** | 173 to 480 | 93 % |
+| Methanol | 4.9 | 13.8 | 182 | **201** | 142 to 347 | 91 % |
 | Ethyl acetate | 1.8 | 6.7 | 0.9 | **9.4** | 5.8 to 13.1 | 9 % |
 | Butyl acetate | 1.3 | 13.8 | 0.6 | **15.7** | 7.5 to 23.9 | 4 % |
 | Ethylene glycol, without its steam ejectors | 0.2 | 0.1 | 16.4 | **16.7** | 9.5 to 34.7 | 98 % |

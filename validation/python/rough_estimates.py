@@ -65,7 +65,7 @@ def estimates(i):
     if kind == "motor" and size > 5000:
         return "large compressors with motor", None, "in the price of the compressor"
     if kind == "tubular reactor" and i["plant"] == "methanol":
-        return "tubular reactors", [("the paper's textbook cost", each), ("built-up price of the bare tube bundle", ours)], "the two differ 3.5 times"
+        return "tubular reactors", [("the paper's textbook cost", each)], "one figure only; our built-up price is not used: it draws one shell 10 m wide of 9,700 t"
     if kind in ("condenser", "reboiler") and i["state"] == "failed":
         group = "kettles" if kind == "reboiler" else "vacuum condensers"
         return "vacuum condensers and kettles", [(f"real prices of {group} per m2, 1978 to 1979", per_m2(group) * size)], "far larger than the real ones" if kind == "reboiler" else "the real ones are all stainless and hold ejectors"

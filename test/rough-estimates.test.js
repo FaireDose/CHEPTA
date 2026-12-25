@@ -31,3 +31,9 @@ test("the largest kettle by hand: 4,708 m2 at the middle of three real prices pe
   const r = out.items.find(i => i.item === "Dehydration Tower reboiler");
   near(r.rough_USD_2025, 4708.38 * Math.cbrt(2156.62 * 770.542 * 1296.35), 1e-4, "kettle");
 });
+
+test("the methanol reactors rest on the paper's figure alone: the built-up price draws a shell 10 m wide", () => {
+  const r = out.items.find(i => i.item === "REACTOR1, REACTOR2");
+  assert.equal(r.estimates.length, 1);
+  near(r.rough_USD_2025, list.find(i => i.item === r.item).paper_USD_2025, 1e-4, "reactors");
+});
