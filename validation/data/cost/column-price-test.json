@@ -240,6 +240,8 @@
    "id": "wooley99-d-501",
    "real": 2049090.0,
    "kg": 18586.0,
+   "guthrie": 2941350.0,
+   "guthrie_error": 0.435443,
    "by_weight": 1248640.0,
    "by_weight_error": -0.390637,
    "heavier": 1679060.0,
@@ -249,6 +251,8 @@
    "id": "wooley99-d-502",
    "real": 1691450.0,
    "kg": 16960.5,
+   "guthrie": 2742890.0,
+   "guthrie_error": 0.621624,
    "by_weight": 1147400.0,
    "by_weight_error": -0.321643,
    "heavier": 1661930.0,
@@ -561,6 +565,169 @@
    "heavier_error": -0.236797
   }
  ],
+ "initial_price": {
+  "engineering_companies": [
+   {
+    "id": "nrel14-solvent-column",
+    "covers": "whole packed column",
+    "figure": 1450070.0,
+    "formula": 632390.0,
+    "error": -0.563889,
+    "inside": false
+   },
+   {
+    "id": "ucg-t-105",
+    "covers": "shell",
+    "figure": 611136.0,
+    "formula": 443969.0,
+    "error": -0.273535,
+    "inside": true
+   },
+   {
+    "id": "ucg-t-505",
+    "covers": "shell",
+    "figure": 575187.0,
+    "formula": 453744.0,
+    "error": -0.211135,
+    "inside": true
+   },
+   {
+    "id": "ucg-t-805",
+    "covers": "shell",
+    "figure": 235667.0,
+    "formula": 212277.0,
+    "error": -0.0992512,
+    "inside": true
+   },
+   {
+    "id": "ucg-t-810",
+    "covers": "shell",
+    "figure": 191729.0,
+    "formula": 167339.0,
+    "error": -0.127213,
+    "inside": true
+   },
+   {
+    "id": "ucg-t-310",
+    "covers": "shell",
+    "figure": 251644.0,
+    "formula": 340556.0,
+    "error": 0.353322,
+    "inside": true
+   },
+   {
+    "id": "brady-stripping",
+    "covers": "whole tray column",
+    "figure": 337408.0,
+    "formula": 992095.0,
+    "error": 1.94034,
+    "inside": false
+   },
+   {
+    "id": "brady-enriching",
+    "covers": "whole tray column",
+    "figure": 185030.0,
+    "formula": 178470.0,
+    "error": -0.035454,
+    "inside": true
+   },
+   {
+    "id": "brady-dehydration",
+    "covers": "whole tray column",
+    "figure": 348292.0,
+    "formula": 334505.0,
+    "error": -0.0395857,
+    "inside": true
+   },
+   {
+    "id": "brady-hydrocarbon",
+    "covers": "whole tray column",
+    "figure": 69658.4,
+    "formula": 88098.6,
+    "error": 0.264723,
+    "inside": true
+   },
+   {
+    "id": "katzen-t-523",
+    "covers": "whole tray column",
+    "figure": 891624.0,
+    "formula": 976125.0,
+    "error": 0.0947726,
+    "inside": true
+   },
+   {
+    "id": "eerc-stripper",
+    "covers": "packed column",
+    "figure": 951084.0,
+    "formula": 1049590.0,
+    "error": 0.103578,
+    "inside": true
+   },
+   {
+    "id": "eerc-absorber",
+    "covers": "packed column",
+    "figure": 3783490.0,
+    "formula": 4443060.0,
+    "error": 0.174328,
+    "inside": true
+   },
+   {
+    "id": "wooley99-d-501",
+    "covers": "whole tray column",
+    "figure": 2049090.0,
+    "formula": 2941350.0,
+    "error": 0.435443,
+    "inside": true
+   },
+   {
+    "id": "wooley99-d-502",
+    "covers": "whole tray column",
+    "figure": 1691450.0,
+    "formula": 2742890.0,
+    "error": 0.621624,
+    "inside": true
+   }
+  ],
+  "inside": [
+   13,
+   15
+  ],
+  "whole_tray_columns": [
+   6,
+   7
+  ],
+  "median_abs_error": 0.211135,
+  "makers": [
+   {
+    "id": "ut-stripper",
+    "covers": "shell",
+    "figure": 2817390.0,
+    "formula": 1965630.0,
+    "error": -0.302321,
+    "inside": true
+   },
+   {
+    "id": "bechtel-stripper-1",
+    "covers": "shell",
+    "figure": 13808300.0,
+    "formula": 6407170.0,
+    "error": -0.535992,
+    "inside": false
+   },
+   {
+    "id": "bechtel-absorber-1",
+    "covers": "shell",
+    "figure": 12078100.0,
+    "formula": 11864400.0,
+    "error": -0.0176941,
+    "inside": true
+   }
+  ],
+  "makers_inside": [
+   2,
+   3
+  ]
+ },
  "estimates": [
   {
    "id": "nrel11-d-504",

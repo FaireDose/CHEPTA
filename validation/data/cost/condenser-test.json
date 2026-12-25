@@ -986,30 +986,30 @@
   {
    "plant": "ethylene glycol",
    "item": "E-101",
-   "kind": "vacuum condenser",
+   "kind": "kettle",
    "size": 559.071,
    "unit": "m2",
    "bar": 0.1,
    "shells": 1,
    "number": 1,
    "before": 277195.0,
-   "price": 277195.0,
+   "price": 293889.0,
    "state": "without a price",
-   "share": 0.0197827
+   "share": 0.0346052
   },
   {
    "plant": "ethylene glycol",
    "item": "Dehydration Tower condenser",
-   "kind": "vacuum condenser",
+   "kind": "kettle",
    "size": 2093.98,
    "unit": "m2",
    "bar": 0.2,
    "shells": 3,
    "number": 1,
    "before": 1028010.0,
-   "price": 1028010.0,
+   "price": 1081900.0,
    "state": "without a price",
-   "share": 0.075092
+   "share": 0.128337
   },
   {
    "plant": "ethylene glycol",
@@ -1023,21 +1023,21 @@
    "before": 2295360.0,
    "price": 2395010.0,
    "state": "without a price",
-   "share": 0.167667
+   "share": 0.286554
   },
   {
    "plant": "ethylene glycol",
    "item": "Purification Tower condenser",
-   "kind": "vacuum condenser",
+   "kind": "kettle",
    "size": 651.662,
    "unit": "m2",
    "bar": 0.13,
    "shells": 1,
    "number": 1,
    "before": 321755.0,
-   "price": 321755.0,
+   "price": 339265.0,
    "state": "without a price",
-   "share": 0.0235029
+   "share": 0.0401681
   },
   {
    "plant": "ethylene glycol",
@@ -1051,7 +1051,7 @@
    "before": 522226.0,
    "price": 554522.0,
    "state": "without a price",
-   "share": 0.0381466
+   "share": 0.065195
   },
   {
    "plant": "benzene (HDA)",

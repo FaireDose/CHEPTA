@@ -654,7 +654,7 @@ the source does not state.
   offer**. `evidence` and `tender.status` say so, and it is never called a contract. The field "Cena brutto" is not proof that a price is gross: VAT is taken out only by the cases A to D
   of the decision (`tender.net_case`), and both numbers stand in the record; everything else is left out. A notice that also allows a used machine is left out. Installation is often asked for only in an attachment: read it before `includes` is written.
   A buyer who is a private person or a partnership of persons is "sole trader" and the number of the notice. Zloty move with `PL-C25` and `PL-C28`, then with the mean rate of 2025. After a change run `python validation/python/polish_prices.py`.
-- **Western Europe** (proposed, decision [2026-12-25-10](decisions/2026-12-25-10-western-europe-prices.md)): `western-europe-prices.json`, in euros without VAT, moved with the EU index. An award counts beside a signed
+- **Western Europe** (accepted 2026-12-25, decision [2026-12-25-10](decisions/2026-12-25-10-western-europe-prices.md)): `western-europe-prices.json`, in euros without VAT, moved with the EU index. An award counts beside a signed
   contract; `evidence` says which. A text in the singular is one unit, and `units_basis` says so. `group` is written when the record is made: only the same group is compared. Without a printed material or build: no group.
   **Regional price lists** (`western-europe-price-lists.json`) are kind B: the part for the goods only, never among contracts, never a price alone. After a change run
   `python validation/python/western_europe_prices.py --write`, then `western_europe_prices_check.py`.
@@ -717,9 +717,9 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - A cost printed in a process paper is the authors' estimate. It gives shares and a comparison, never a price record.
 - After a change of a price, index or formula: `python validation/python/five_plants.py --write`, then `five_plants_check.py`.
 
-**Columns** (`column-prices.json`, `column-estimates.json`; decision [2026-12-25-12](decisions/2026-12-25-12-column-prices.md), waiting for the maintainer):
+**Columns** (`column-prices.json`, `column-estimates.json`; decision [2026-12-25-12](decisions/2026-12-25-12-column-prices.md), accepted 2026-12-25):
 
-- `list` is "real" (a maker's quote or a paid purchase) or "unclear" (quotes mixed with other data, or no origin printed). Only "real" is in the test. Estimates stand in their own file.
+- `list` is "real" (a maker's quote or a paid purchase) or "unclear" (quotes mixed with other data, or no origin printed). Only "real" is in the test. Estimates stand in their own file. A price set on figures of engineering companies is "provisional" and says so; it is never "tested".
 - The record says what the price covers: shell, internals, trays, platforms, assembly on site. A paid price goes before a quote for the same goods.
 - Where a bid table leaves lines empty, check with the sum or the average what a price covers.
 - After a change of a price or index: `python validation/python/column_prices.py --write`, then `column_prices_check.py`.

@@ -9,7 +9,7 @@ Branch `claude/cost-columns-c2n`. Records, scripts and rules only, nothing in `s
 - **The method I proposed is wrong for columns.** Shell by weight on the price line of stainless tanks reads 59 and 88 % too low on the two large ones (1 of 3 inside ±60 %). It should not be used.
 - **The formula we already have is not reliable either.** It read 44 and 58 % too high on the two US tray columns of 1996, and now reads 30 and 54 % too low on the two large quotes. The real price was between 0.6 and 2.2 times the formula.
 - **Simulation papers print estimates, not prices.** About 260 papers and reports were searched by machine and about 30 read; four of them, from three projects, hold a real column price.
-- **For the five plants nothing changes:** every column stays "without a price".
+- **For the five plants the test changes nothing. The maintainer then decided** to use the published formula as an initial, provisional price for tray columns to 5 m: it agrees with 13 of 15 figures of engineering companies.
 - **A find on the side:** three bids for a 13.3 MW CO₂ compressor, 10.2 to 15.6 million $ in 2020. The methanol plant needs two of 10 to 11 MW.
 
 - **Corrected in the review, after the run:** the NREL column counted as a quote in the run. Its report calls the price a contractor's cost estimate "based on input from vendors", so by the rule of Part 1 it is "unclear". Both results are shown.
@@ -126,7 +126,30 @@ Contract portals of single states and court files were not searched one by one: 
 - Prices move with the US index for metal tanks, which rose 27 % from 2020 to 2021. That makes recent prices sensitive to their year.
 - The packed height of the NREL column is not printed; half the height is assumed.
 
+## The initial price for columns (added after the run)
+
+**Decided by the maintainer, 2026-12-25:** use the published formula with the figures of engineering companies behind it as the initial price of a column, aim ±60 %. It is **provisional, not tested**.
+
+> price = shell + trays by the published formula of [COST_METHOD.md](../COST_METHOD.md), section 25
+
+| The formula against | Inside ±60 % | Middle error |
+|---|---|---|
+| figures of engineering companies (six projects, 1978 to 2019, carbon and stainless steel, 0.6 to 4.2 m wide, to 6.5 bar) | **13 of 15** | 21 % |
+| of these, whole tray columns | 6 of 7; stainless ones 2 of 3 | – |
+| makers' quotes, shells of 3.8, 6.7 and 11.8 m | 2 of 3 | – |
+| the program ICARUS (1998), six columns of the plants | 6 of 6, 0.7 to 1.1 times the program | – |
+
+- **What this proves:** the formula agrees with what engineering companies write in their studies. **What it does not prove:** that a maker sells at this price. Some of these companies may use the same kind of cost charts.
+- **Used for** trays, 0.6 to 5 m wide, 1 to 6.5 bar, carbon or stainless steel. Not for vacuum, wider columns or packing.
+- **Expect a real price above the formula for wide columns:** the two quotes for shells of 3.8 and 6.7 m were 1.4 and 2.2 times the formula.
+- **It changes** with the first five real prices of tray columns.
+
+**In the five plants:** ethyl acetate and butyl acetate now have a tested or provisional price for 90 and 95 % of their equipment cost; tested alone it stays 19 and 8 %.
+
 ## For the maintainer to decide
+
+**Accepted by the maintainer, 2026-12-25** (passed on by the coordinator): points 2, 4 and 6 as recommended. Point 1: no quotes for now; first a search by buyer (state oil companies, US states). Point 3: changed, see the section above. Point 5: yes,
+also with the scaling line for compressors that the methanol paper prints, the one exception to point 6.
 
 1. **Ask two or three makers for a budget price of our own columns** (for example ethyl acetate 11, butyl acetate T-101 and T-102, ethylene glycol's purification tower)? **Recommended: yes.** Each answer is a real price of exactly the size needed.
 2. **Reject shell by weight on the tank line for columns?** Recommended: yes. Section 21 and 22 stay as they are for vessels and tanks.

@@ -10,6 +10,7 @@ import json
 import math
 import sys
 
+import column_prices as cp
 import compressors_crushers as cc
 import exchanger_built_up as hx
 import missing_equipment as me
@@ -115,6 +116,8 @@ def exchanger(area, bar, material=MIX, special=None):
     if ok:
         return price, PROVISIONAL if material == SS else TESTED, f"built-up exchanger price, {n} shell{'s' if n > 1 else ''}"
     why = special or ("above 16 bar" if bar > 16 else "below 6 m2")
+    if special in ("kettle", "vacuum"):
+        return price, FAILED, f"built-up exchanger price, which failed on ten real prices of vacuum condensers and kettles, probably too low: {why}"
     return price, FAILED if bar > 25 and special is None else FEW, f"built-up exchanger price outside its test: {why}"
 
 
@@ -139,11 +142,13 @@ def vessel(m3, bar, material, d=None):
     return price, FAILED if bar <= 21 else NONE, "published vessel formula, " + ("which failed its test" if bar <= 21 else "no test at this pressure")
 
 
-def tray_column(d, h, n, material, shells=1):
-    """n trays in all; the height h is per shell."""
+def tray_column(d, h, n, material, shells=1, bar=1.0):
+    """n trays in all; the height h is per shell. State: COST_METHOD.md, section 25 (set by the maintainer on figures of engineering companies)."""
     s, t = pf.tray_column([(d, h, n, 0.0)], material, material)
     t *= n * SPACING / (h * shells)       # the tray formula takes the height of the tray stack
-    return shells * (s + t), FEW, "published formula for shell and trays: two US prices only, both read about 50 % high"
+    if cp.INITIAL_D[0] * 0.95 <= d <= cp.INITIAL_D[1] and cp.INITIAL_BAR[0] <= bar <= cp.INITIAL_BAR[1]:
+        return shells * (s + t), PROVISIONAL, "published formula for shell and trays, initial price: agrees with figures of engineering companies, not proven on real prices"
+    return shells * (s + t), FEW, "published formula for shell and trays, outside the figures it was compared with (vacuum, or wider than 5 m)"
 
 
 def compressor(kw):
@@ -196,7 +201,7 @@ def column_parts(plant, tag, name, d, bar, material, group, c, real=None, shells
     n = real or trays(run["stages"], ends)
     each = height(math.ceil(n / shells))
     dims = {"diameter_m": d, "height_m": each, "trays": n, "shells": shells}
-    add(plant, tag, name, "tray column", d, "m diameter", bar, run["T_bottom_K"], material, tray_column(d, each, n, material, shells), group,
+    add(plant, tag, name, "tray column", d, "m diameter", bar, run["T_bottom_K"], material, tray_column(d, each, n, material, shells, bar), group,
         origin([CALC, f"diameter: 80 % of flooding on the saved profile; {'trays printed' if real else f'{run['stages']} stages less ends / {EFFICIENCY}'}; {SPACING} m per tray + {ENDS:g} m"], where, mat),
         dims=dims, lab_addition=lab_addition)
     if run["condenser"] != "none" and run.get("condenser_kW"):

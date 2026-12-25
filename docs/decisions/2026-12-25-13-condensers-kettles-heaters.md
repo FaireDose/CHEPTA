@@ -9,7 +9,7 @@ Branch `claude/cost-condensers-c2o`. Records, scripts and documents only, nothin
 - **The prices are old, 1978 and 1979.** Which index moves them to 2025 matters: with the machinery index 5 of 10 are inside. That still fails.
 - **The steel is not the problem.** For two kettles with a printed weight ours is 14 % too heavy and 3 % too light. What is missing is money per kilogram.
 - **Fired heaters: no verdict.** One real price fits the test, five are needed. The textbook formula is 77 % above it.
-- **Ethylene glycol cannot reach 80 % now:** its condensers and kettles are 32 % of the cost.
+- **Ethylene glycol cannot reach 80 % now:** its condensers and kettles are 55 % of the cost.
 - **Poor yield:** about 125 reports searched by program, about 30 read at their tables, 5 with real prices that could be used.
 
 ## The real prices and the test
@@ -70,15 +70,15 @@ Dollars of 2025, thousands. Error: calculated over real, less one. Inside: −37
 |---|---|---|---|---|---|
 | Methanol | COLUMN reboiler | kettle | 2,580 m² | 0.6% | **without a price** |
 | Methanol | FIRED-HT, HE9-FH, HE10-FH | fired heater | 51.0 MW | 4.1% | **without a price** |
-| Ethylene glycol | E-101 | vacuum condenser | 559 m² | 2.0% | **without a price** |
-| Ethylene glycol | Dehydration Tower condenser | vacuum condenser | 2,094 m² | 7.5% | **without a price** |
-| Ethylene glycol | Dehydration Tower reboiler | kettle | 4,708 m² | 16.8% | **without a price** |
-| Ethylene glycol | Purification Tower condenser | vacuum condenser | 652 m² | 2.4% | **without a price** |
-| Ethylene glycol | Purification Tower reboiler | kettle | 1,046 m² | 3.8% | **without a price** |
+| Ethylene glycol | E-101 | vacuum condenser | 559 m² | 3.5% | **without a price** |
+| Ethylene glycol | Dehydration Tower condenser | vacuum condenser | 2,094 m² | 12.8% | **without a price** |
+| Ethylene glycol | Dehydration Tower reboiler | kettle | 4,708 m² | 28.7% | **without a price** |
+| Ethylene glycol | Purification Tower condenser | vacuum condenser | 652 m² | 4.0% | **without a price** |
+| Ethylene glycol | Purification Tower reboiler | kettle | 1,046 m² | 6.5% | **without a price** |
 | Benzene (HDA) | furnace | fired heater | 5.8 MW | 19.0% | **without a price** |
 
 - **The shares in tested and provisional prices do not change:** these items had no price before.
-- **Ethylene glycol:** at most about 68 % is left for all other items together. The two searches named for it in pull request 336 are not enough.
+- **Ethylene glycol:** at most about 45 % is left for all other items together. The two searches named for it in pull request 336 are not enough.
 - **Its condensers and kettles are probably undervalued** in the ranking. By the ten prices they cost about 2.5 times our number.
 - **Methanol's column condenser** keeps its state. It runs at 1 bar, in shells of up to 400 m².
 
@@ -191,6 +191,8 @@ Nothing is changed after the run.
 carbon steel vacuum condenser and a kettle of about 1,000 m².
 
 ## For the maintainer to decide
+
+**All six accepted by the maintainer, 2026-12-25** (passed on by the coordinator). The route is marked "failed" in the list of the five plants. A last search by buyer (state oil companies, US states) will look at these kinds too, together with all others.
 
 1. **Mark the built-up price as "failed" for vacuum condensers and kettles?** Recommended: yes. It is then shown for ranking only, with the words "probably too low".
 2. **Show the real prices per m² above beside it, for orientation?** Recommended: yes, never in a total.

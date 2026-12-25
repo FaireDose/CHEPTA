@@ -28,6 +28,7 @@ SLOPE = vw.SLOPE        # 0.86, the accepted exponent for a weight
 ENDS_M = 4.0            # m above and below the trays where only trays and spacing are printed (the choice of pull request 335)
 SPACING_M = 0.6         # m, where no spacing is printed
 LIMIT_BAR = 21.0
+INITIAL_D, INITIAL_BAR = (0.6, 5.0), (0.95, 6.5)     # m and bar absolute: where the published formula is the initial price (maintainer, 2026-12-25); the figures behind it: 0.6 to 4.2 m, to 6.5 bar
 
 
 def index(year):
@@ -179,7 +180,8 @@ def wooley():
         kg = [vw.weight(d=d, length=h, bar=0.0, stainless=True)["kg"] for d, h, *_ in pf.COLUMNS[i]]
         tray = sum(trays(d, h, True) for d, h, *_ in pf.COLUMNS[i])
         a, b = sum(map(shell, kg)) + tray, sum(shell(TALL * w) for w in kg) + tray
-        out.append({"id": i, "real": real, "kg": sum(kg), "by_weight": a, "by_weight_error": a / real - 1, "heavier": b, "heavier_error": b / real - 1})
+        g = sum(pf.tray_column(pf.COLUMNS[i]))
+        out.append({"id": i, "real": real, "kg": sum(kg), "guthrie": g, "guthrie_error": g / real - 1, "by_weight": a, "by_weight_error": a / real - 1, "heavier": b, "heavier_error": b / real - 1})
     return out
 
 
@@ -266,8 +268,18 @@ def results():
     return {"_about": "Written by validation/python/column_prices.py --write (decision 2026-12-25-12). Error = calculated over real, less one. USD of 2025.",
             "packing_per_m3": packing_per_m3(), "switch_kg": SWITCH_KG,
             "real": real, "real_tally": {k: tally(real, k) for k in ROUTES}, "verdict": "none: %d prices, five are needed" % len(real) if len(real) < 5 else "see tally",
-            "first_run": before, "first_run_tally": {k: tally(before, k) for k in ROUTES}, "shown": shown, "contractor_database": wooley(), "unclear": low, "unclear_tally": {k: tally(low, k) for k in ROUTES}, "above_21_bar": high,
+            "first_run": before, "first_run_tally": {k: tally(before, k) for k in ROUTES}, "shown": shown, "contractor_database": wooley(), "unclear": low, "unclear_tally": {k: tally(low, k) for k in ROUTES}, "above_21_bar": high, "initial_price": initial(low, wooley(), real, shown),
             "estimates": estimates(), "plants": plants()}
+
+
+def initial(unclear, contractor, real, shown):
+    """Added after the run on the maintainer's word: the published formula against the figures of engineering companies (the prices of unclear origin up to
+    21 bar and the contractor's own data), and beside it against the makers' quotes. No test on real prices."""
+    pick = lambda rows: [{"id": r["id"], "covers": r.get("covers", "whole tray column"), "figure": r["real"], "formula": r["guthrie"], "error": r["guthrie_error"], "inside": inside(r["guthrie_error"])} for r in rows if r.get("guthrie")]
+    a, b = pick(unclear + contractor), pick(real + shown)
+    count = lambda rows: [sum(r["inside"] for r in rows), len(rows)]
+    return {"engineering_companies": a, "inside": count(a), "whole_tray_columns": count([r for r in a if r["covers"] == "whole tray column"]), "median_abs_error": st.median(abs(r["error"]) for r in a),
+            "makers": b, "makers_inside": count(b)}
 
 
 def rounded(x):
@@ -297,6 +309,7 @@ def main():
         print(r)
     for r in out["plants"]:
         print({k: (round(v) if isinstance(v, float) and v > 100 else v) for k, v in r.items()})
+    print("initial price:", {k: v for k, v in out["initial_price"].items() if not isinstance(v, list) or len(v) == 2})
     print("packing", out["packing_per_m3"], out["verdict"])
 
 

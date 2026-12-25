@@ -154,6 +154,8 @@ Italian regions print a price for goods in public works. 99 of them are recorded
 
 ## For the maintainer to decide
 
+**All six accepted by the maintainer, 2026-12-25** (passed on by the coordinator).
+
 1. **Accept these prices as kind A**, with the label "public contracts of Western Europe" and the country beside each? Recommended: **yes**.
 2. **Set a West European level?** Recommended: **no** for process equipment. The estimate goes on with the US level and says so.
 3. **Use the prices of hot-water cylinders** (0.8 to 3 m³) in the estimate, for Portugal, Spain and Italy? Recommended: **yes**, as three nearest real prices.

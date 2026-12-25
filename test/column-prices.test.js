@@ -36,3 +36,14 @@ test("the Texas stripper by hand: printed wall of 19.05 mm", () => {
   near(by("ut-stripper").by_weight, 1033 * kg ** 0.6478, 0.003, "price");
   near(by("ut-stripper").real, 1.9e6 * 388.817 / 262.212, 1e-5, "real price in 2025 dollars");
 });
+
+test("the initial price: 13 of 15 figures of engineering companies inside; provisional only for tray columns to 5 m that are not under vacuum", () => {
+  const p = result.initial_price;
+  assert.deepEqual(p.inside, [13, 15]);
+  assert.deepEqual(p.makers_inside, [2, 3]);
+  const columns = JSON.parse(readFileSync(new URL("../validation/data/cost/five-plants-equipment.json", import.meta.url))).items.filter(i => i.kind === "tray column");
+  assert.equal(columns.length, 11);
+  for (const c of columns) assert.equal(c.state, c.pressure_bar >= 0.95 && c.size <= 5 ? "provisional" : "too few prices", c.item);
+  const D = 2.73237 / 0.3048, H = 34.6 / 0.3048, T = 30.6 / 0.3048, index = 1638.2 / 280 * 2.02905;      // column 11 of ethyl acetate by hand
+  near(columns.find(c => c.item === "11").price_USD_2025, index * (101.9 * D ** 1.066 * H ** 0.802 * 3.67 + 4.7 * D ** 1.55 * T * 2.7), 0.001, "column 11");
+});
