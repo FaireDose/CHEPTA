@@ -125,6 +125,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **Prices of distillation columns** (docs/decisions/2026-12-25-12-column-prices.md): four real prices from four sources, none a tray column of useful size, so no verdict. Shell by weight on the tank line reads 59 to
+  88 % too low on the three large ones; the published formula was 30 to 56 % too low there and 44 to 58 % too high on the two of 1996. Six points to decide; recommended first: ask makers for a budget price of our own columns.
 - **Tanks with mixers as a sum of parts** (docs/decisions/2026-12-25-09-tanks-with-mixers.md): 27 new real prices; rule fixed before the run, nothing changed after it. US, stainless, 48 to 3,785 m³ near ordinary
   pressure: 11 of 11 inside ±60 % (ten from one report, most prices known before), though the mixers alone (15 of 20) and the tanks alone (15 of 19) just miss. 0.7 to 45 m³ with jacket: 3 of 4. No route for Ukraine, pressure
   or vacuum, US carbon steel, glass-lined and high-pressure reactors. Nothing in the engine. **Accepted by the maintainer, 2026-12-25:**

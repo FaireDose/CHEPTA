@@ -686,3 +686,15 @@ W is the weight in kg: section 9 below 45 m³; above it a cylinder full of water
 | Large stainless tank with mixer, 48 to 3,785 m³, ordinary pressure | 11 of 11, ten from one report; the mixers alone 15 of 20, the tanks alone 15 of 19 | 10 % | provisional |
 | Stainless with jacket, 0.7 to 45 m³ | 3 of 4, one source | 32 % | first guess, never in a total |
 | Pressure above about 1 psig, vacuum; carbon steel (US); glass-lined; high-pressure reactors | – | – | no price |
+
+## 23. Distillation columns
+
+**No method passes** (decision [2026-12-25-12](decisions/2026-12-25-12-column-prices.md), waiting for the maintainer). Four real prices of stainless columns, 0.3 to 6.7 m wide, from four sources; five are needed.
+
+| Route | Inside ±60 % | Error on the three large ones |
+|---|---|---|
+| Shell by weight on the line of section 22, plus packing | 1 of 4 | −80, −59, −88 % |
+| Published formula of section 17 | 1 of 3 | −56, −30, −54 % (on the two tray columns of 1996: +44, +58 %) |
+
+**Proposed:** no price for a column; the published formula only as a first guess for stainless columns 3 to 7 m wide, with the range 0.6 to 2.3 times. The wall formula of section 9 gives less than half the printed weight of tall
+columns at low pressure (36 to 48 % on four): wind, skirt and ladders are not in it.

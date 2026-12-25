@@ -512,6 +512,7 @@
    "by_weight": 581654.0,
    "heavier": 831525.0,
    "guthrie": 1282650.0,
+   "module": 1017760.0,
    "program_1998": 1255790.0
   },
   {
@@ -526,6 +527,7 @@
    "by_weight": 1087130.0,
    "heavier": 1498410.0,
    "guthrie": 2557730.0,
+   "module": 2214250.0,
    "program_1998": 2607870.0
   },
   {
@@ -540,6 +542,7 @@
    "by_weight": 748343.0,
    "heavier": 1053210.0,
    "guthrie": 1710720.0,
+   "module": 1410660.0,
    "program_1998": 1564790.0
   },
   {
@@ -554,6 +557,7 @@
    "by_weight": 194038.0,
    "heavier": 380376.0,
    "guthrie": 473108.0,
+   "module": 239387.0,
    "program_1998": null
   },
   {
@@ -568,6 +572,7 @@
    "by_weight": 4855720.0,
    "heavier": 6206340.0,
    "guthrie": 11612700.0,
+   "module": 19811300.0,
    "program_1998": 15458500.0
   },
   {
@@ -582,6 +587,7 @@
    "by_weight": 680168.0,
    "heavier": 988688.0,
    "guthrie": 1512610.0,
+   "module": 955665.0,
    "program_1998": 1799760.0
   },
   {
@@ -596,6 +602,7 @@
    "by_weight": 394730.0,
    "heavier": 592533.0,
    "guthrie": 822202.0,
+   "module": 462683.0,
    "program_1998": null
   },
   {
@@ -610,6 +617,7 @@
    "by_weight": 741959.0,
    "heavier": 1003920.0,
    "guthrie": 1173220.0,
+   "module": 5094110.0,
    "program_1998": null
   },
   {
@@ -624,6 +632,7 @@
    "by_weight": 561317.0,
    "heavier": 778059.0,
    "guthrie": 904210.0,
+   "module": 1859760.0,
    "program_1998": 1302940.0
   },
   {
@@ -638,6 +647,7 @@
    "by_weight": 47495.7,
    "heavier": 70834.2,
    "guthrie": 52022.1,
+   "module": 46014.1,
    "program_1998": null
   },
   {
@@ -652,6 +662,7 @@
    "by_weight": 208639.0,
    "heavier": 320173.0,
    "guthrie": 277637.0,
+   "module": 240174.0,
    "program_1998": null
   }
  ]

@@ -236,8 +236,14 @@ def plants():
              "covers": "whole tray column", "wall_mm": None, "weight_kg": None}
         p = program(d, n)
         out.append({"plant": plant, "item": name, "d": d, "h": r["height_m"], "trays": total, "shells": shells, "stainless": ss, "kg_each": kilograms(r)[0],
-                    "by_weight": shells * calculated(r), "heavier": heavier(r) and shells * heavier(r), "guthrie": shells * guthrie(r), "program_1998": p and shells * p * (2.8 if ss else 1.0)})
+                    "by_weight": shells * calculated(r), "heavier": heavier(r) and shells * heavier(r), "guthrie": shells * guthrie(r), "module": shells * module(d, r["height_m"], n, ss), "program_1998": p and shells * p * (2.8 if ss else 1.0)})
     return out
+
+
+def module(d, h, n, stainless):
+    """Added after the run, for the spread only: the other published formula of section 17, vessel + sieve trays."""
+    m = "stainless steel" if stainless else "carbon steel"
+    return sum(pf.tray_column_module([(d, h, n, 0)], m, m))
 
 
 def tally(rows, route):

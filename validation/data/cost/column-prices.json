@@ -632,5 +632,116 @@
    "printed": "4.2 m x 40.5 m, four packed beds",
    "in_test": false
   }
- ]
+ ],
+ "side_prices": [
+  {
+   "id": "bechtel-co2-compressor-1",
+   "kind_of_item": "CO2 compressor",
+   "duty": "three stages in line, CO2 from about stripper pressure to 5, 22 and 83 bara, 76,537 m3/h, about 13,300 kW brake power, induction motor, gear, variable speed drive",
+   "shaft_kW": 13300,
+   "price": 10200000,
+   "where": "PDF page 770, Appendix AC 3.9.5; duty on PDF page 161",
+   "note": "base cost; with spares and the test 10,673,000. The only bidder found to comply; the engineer added 15 %",
+   "source": "bechtel-2022",
+   "currency": "USD",
+   "year": 2020,
+   "basis": "purchased, without shipping",
+   "evidence": "quote",
+   "index": "WPU114"
+  },
+  {
+   "id": "bechtel-co2-compressor-2",
+   "kind_of_item": "CO2 compressor",
+   "duty": "three stages in line, CO2 from about stripper pressure to 5, 22 and 83 bara, 76,537 m3/h, about 13,300 kW brake power, induction motor, gear, variable speed drive",
+   "shaft_kW": 13300,
+   "price": 12100000,
+   "where": "PDF page 770, Appendix AC 3.9.5; duty on PDF page 161",
+   "note": "\"Option\"; 635,000 taken off by the engineer",
+   "source": "bechtel-2022",
+   "currency": "USD",
+   "year": 2020,
+   "basis": "purchased, without shipping",
+   "evidence": "quote",
+   "index": "WPU114"
+  },
+  {
+   "id": "bechtel-co2-compressor-3",
+   "kind_of_item": "CO2 compressor",
+   "duty": "three stages in line, CO2 from about stripper pressure to 5, 22 and 83 bara, 76,537 m3/h, about 13,300 kW brake power, induction motor, gear, variable speed drive",
+   "shaft_kW": 13300,
+   "price": 15575000,
+   "where": "PDF page 770, Appendix AC 3.9.5; duty on PDF page 161",
+   "note": "informal quote",
+   "source": "bechtel-2022",
+   "currency": "USD",
+   "year": 2020,
+   "basis": "purchased, without shipping",
+   "evidence": "quote",
+   "index": "WPU114"
+  },
+  {
+   "id": "bechtel-plate-reboiler-1",
+   "kind_of_item": "plate and frame exchanger as reboiler, not a kettle",
+   "area_m2": 855,
+   "units": 8,
+   "price": 410400,
+   "where": "PDF pages 773-774, Appendix AC 3.9.8",
+   "source": "bechtel-2022",
+   "currency": "USD",
+   "year": 2020,
+   "basis": "purchased, without shipping",
+   "evidence": "quote",
+   "index": "WPU114"
+  },
+  {
+   "id": "bechtel-plate-reboiler-2",
+   "kind_of_item": "plate and frame exchanger as reboiler, not a kettle",
+   "area_m2": 845,
+   "units": 8,
+   "price": 555250,
+   "where": "PDF pages 773-774, Appendix AC 3.9.8",
+   "source": "bechtel-2022",
+   "currency": "USD",
+   "year": 2020,
+   "basis": "purchased, without shipping",
+   "evidence": "quote",
+   "index": "WPU114"
+  },
+  {
+   "id": "bechtel-plate-condenser-1",
+   "kind_of_item": "plate and frame exchanger as overhead condenser of a stripper, not vacuum",
+   "area_m2": 513,
+   "units": 2,
+   "price": 467600,
+   "where": "PDF pages 773-774, Appendix AC 3.9.8",
+   "source": "bechtel-2022",
+   "currency": "USD",
+   "year": 2020,
+   "basis": "purchased, without shipping",
+   "evidence": "quote",
+   "index": "WPU114"
+  },
+  {
+   "id": "bechtel-plate-condenser-2",
+   "kind_of_item": "plate and frame exchanger as overhead condenser of a stripper, not vacuum",
+   "area_m2": 159.8,
+   "units": 4,
+   "price": 285000,
+   "where": "PDF pages 773-774, Appendix AC 3.9.8",
+   "source": "bechtel-2022",
+   "currency": "USD",
+   "year": 2020,
+   "basis": "purchased, without shipping",
+   "evidence": "quote",
+   "index": "WPU114"
+  }
+ ],
+ "second_reading": {
+  "done": "2026-12-25, by another route: tables printed as pictures or scans read from the rendered page (Bechtel, Pritchard, Brady, Katzen); born-digital tables extracted a second time in another reading order",
+  "corrected": [
+   "the page text of Pritchard 1981 reads 1441000 for 144,000 and W1 for WT: taken from the picture"
+  ],
+  "not_repeated": [],
+  "a person must still compare": true
+ }
 }

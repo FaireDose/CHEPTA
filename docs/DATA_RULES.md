@@ -706,6 +706,13 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - Power per volume: each value with its duty, its volume and its source. A "typical" value is our own choice and says so.
 - After a change of a price or index: `python validation/python/tanks_with_mixers.py --write`, then `tanks_with_mixers_check.py`.
 
+**Columns** (`column-prices.json`, `column-estimates.json`; decision [2026-12-25-12](decisions/2026-12-25-12-column-prices.md), waiting for the maintainer):
+
+- `list` is "real" (a maker's quote or a paid purchase) or "unclear" (quotes mixed with other data, or no origin printed). Only "real" is in the test. Estimates stand in their own file.
+- The record says what the price covers: shell, internals, trays, platforms, assembly on site. A paid price goes before a quote for the same goods.
+- Where a bid table leaves lines empty, check with the sum or the average what a price covers.
+- After a change of a price or index: `python validation/python/column_prices.py --write`, then `column_prices_check.py`.
+
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
 books, also when a free page repeats them; a price with no traceable origin.
