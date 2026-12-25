@@ -716,3 +716,15 @@ The rule, the test and all prices: [decision 2026-12-25-10](decisions/2026-12-25
 
 **Worked example: a hot-water cylinder of 2.5 m³.** The slope of the seven prices without erection is 0.156. The three nearest in size, in euros of 2025: 5,133 × (2.5/3)^0.156 = 4,989; 9,969 × (2.5/3)^0.156 = 9,690;
 9,074 × (2.5/2)^0.156 = 9,395. Cube root of the product: **7,690 EUR.** By the target the real price should lie between 3,100 and 12,300 EUR.
+
+## 25. Distillation columns
+
+**No method passes** (decision [2026-12-25-12](decisions/2026-12-25-12-column-prices.md), waiting for the maintainer). Three real prices of stainless columns, 0.3 to 6.7 m wide, from three sources; five are needed.
+
+| Route | Inside ±60 % | Error on the two large ones |
+|---|---|---|
+| Shell by weight on the line of section 22, plus packing | 1 of 3 | −59, −88 % |
+| Published formula of section 17 | 1 of 2 | −30, −54 % (on the two tray columns of 1996: +44, +58 %) |
+
+**Proposed:** no price for a column; the published formula only as a first guess for stainless columns 3 to 7 m wide, with the range 0.6 to 2.3 times. The wall formula of section 9 gives less than half the printed weight of tall
+columns at low pressure (36 to 48 % on four): wind, skirt and ladders are not in it.
