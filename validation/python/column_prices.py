@@ -138,5 +138,140 @@ def weights():
             print(f"{r['id']:26s} printed {r['weight_kg'] or 0:9.0f}  calculated {sum(kilograms(r, False)) if r['diameter_m'] else 0:9.0f} kg")
     print(f"large tanks from {SWITCH_KG:.0f} kg; lines from {min(p['size'] for p in SMALL):.0f} to {max(p['size'] for p in SMALL):.0f} and {min(p['size'] for p in LARGE):.0f} to {max(p['size'] for p in LARGE):.0f} kg")
 
-if __name__ == "__main__" and "--weights" in sys.argv:
-    weights()
+
+def without_nrel(r):
+    """Route 1 with the tanks of the NREL reports (Harris Group's quotes) left out."""
+    kg = kilograms(r)
+    out = {p["group"] for p in LARGE if "NREL" in p["group"] or "Harris" in p["group"]}
+    base = sum(shell(w, not is_stainless(r)) for w in kg)
+    return calculated(r) - base + sum(shell(w, not is_stainless(r), out) for w in kg)
+
+
+TALL = 2.3              # printed over calculated weight of the four columns of Pritchard 1981 up to 2 bar
+
+
+def heavier(r):
+    """Route 1b: calculated weight x 2.3 for a column below 10 bar without a printed weight or wall."""
+    if r["weight_kg"] or r.get("weights_each_kg") or r["wall_mm"] or r["design_pressure_barg"] >= 10:
+        return calculated(r)
+    w = kilograms(r)[0]
+    return calculated(r) - shell(w, not is_stainless(r)) + shell(TALL * w, not is_stainless(r))
+
+
+def compare(r, pool):
+    out = row(r, pool)
+    for name, v in (("without_nrel", without_nrel(r)), ("heavier", heavier(r))):
+        out[name], out[name + "_error"] = v, v / out["real"] - 1
+    return out
+
+
+def wooley():
+    """The two US tray columns of 1996, from a contractor's own database; sections as in published_formulas.py."""
+    out = []
+    for i in ("wooley99-d-501", "wooley99-d-502"):
+        real = money(pt.PRICES[i]["price"], 1996)
+        kg = [vw.weight(d=d, length=h, bar=0.0, stainless=True)["kg"] for d, h, *_ in pf.COLUMNS[i]]
+        tray = sum(trays(d, h, True) for d, h, *_ in pf.COLUMNS[i])
+        a, b = sum(map(shell, kg)) + tray, sum(shell(TALL * w) for w in kg) + tray
+        out.append({"id": i, "real": real, "kg": sum(kg), "by_weight": a, "by_weight_error": a / real - 1, "heavier": b, "heavier_error": b / real - 1})
+    return out
+
+
+def program(d, n):
+    """ICARUS table of Loh 2002 (kind E): valve trays, 15 psig, nearest table widths, straight line in both; x 2.8 for 304 steel; to 2025."""
+    t = pt.load("program-tables-1998.json")
+    rows = t["tables"]["valve tray column"]["15"]
+
+    def at(width):
+        c = sorted((k, p) for w, k, p in rows if w == width)
+        lo = max((x for x in c if x[0] <= n), default=c[0])
+        hi = min((x for x in c if x[0] >= n), default=c[-1])
+        return lo[1] if lo[0] == hi[0] else lo[1] + (hi[1] - lo[1]) * (n - lo[0]) / (hi[0] - lo[0])
+    widths = sorted({w for w, *_ in rows})
+    ft = d / 0.3048
+    if not widths[0] <= ft <= widths[-1]:
+        return None
+    lo, hi = max(w for w in widths if w <= ft), min(w for w in widths if w >= ft)
+    p = at(lo) if lo == hi else at(lo) + (at(hi) - at(lo)) * (ft - lo) / (hi - lo)
+    return money(p, 1998)
+
+
+def estimates():
+    """Printed estimates against the same column by the routes."""
+    out = []
+    for e in pt.load("column-estimates.json")["estimates"]:
+        r = {**e, "covers": "whole tray column", "wall_mm": None, "weight_kg": None, "design_pressure_barg": e.get("design_pressure_barg", 0.0)}
+        ref = money(e["price"], e["year"])
+        out.append({"id": e["id"], "printed": ref, "by_weight_over_printed": calculated(r) / ref, "heavier_over_printed": heavier(r) / ref, "guthrie_over_printed": guthrie(r) / ref})
+    return out
+
+
+# Tray and packed columns of the five plants, sizes from pull request 335 (five-plants-equipment.json there): plant, item, width m, trays, bar absolute, stainless
+PLANTS = [__PLANTS__]
+
+
+def plants():
+    out = []
+    for plant, name, d, n, bar, ss in PLANTS:
+        r = {"diameter_m": d, "height_m": n * SPACING_M + ENDS_M, "trays": n, "design_pressure_barg": max(bar - 1.01325, 0.0), "material": "304 stainless steel" if ss else "carbon steel",
+             "covers": "whole tray column", "wall_mm": None, "weight_kg": None}
+        p = program(d, n)
+        out.append({"plant": plant, "item": name, "d": d, "h": r["height_m"], "trays": n, "stainless": ss, "kg": kilograms(r)[0], "by_weight": calculated(r), "heavier": heavier(r),
+                    "guthrie": guthrie(r), "program_1998": p and p * (2.8 if ss else 1.0)})
+    return out
+
+
+def tally(rows, route):
+    e = [r[route + "_error"] for r in rows if r.get(route + "_error") is not None]
+    return {"inside": sum(map(inside, e)), "tested": len(e), "median_abs_error": st.median(map(abs, e)) if e else None, "geometric_mean_ratio": math.exp(st.fmean(math.log(1 + x) for x in e)) if e else None}
+
+
+ROUTES = ("by_weight", "heavier", "without_nrel", "by_other_columns", "guthrie")
+
+
+def results():
+    pool = [r for r in PRICES.values() if r["in_test"]]
+    real = [compare(r, pool) for r in pool]
+    shown = [compare(PRICES[i], pool) for i in ("bechtel-absorber-1", "okstate-quote")]
+    unclear = [r for r in PRICES.values() if r["list"] == "unclear" and r["id"] != "katzen-t-514"]
+    low = [compare(r, pool) for r in unclear if r["design_pressure_barg"] <= LIMIT_BAR]
+    high = [compare(r, pool) for r in unclear if r["design_pressure_barg"] > LIMIT_BAR]
+    return {"_about": "Written by validation/python/column_prices.py --write (decision 2026-12-25-12). Error = calculated over real, less one. USD of 2025.",
+            "packing_per_m3": packing_per_m3(), "switch_kg": SWITCH_KG,
+            "real": real, "real_tally": {k: tally(real, k) for k in ROUTES}, "verdict": "none: %d prices, five are needed" % len(real) if len(real) < 5 else "see tally",
+            "shown": shown, "contractor_database": wooley(), "unclear": low, "unclear_tally": {k: tally(low, k) for k in ROUTES}, "above_21_bar": high,
+            "estimates": estimates(), "plants": plants()}
+
+
+def rounded(x):
+    if isinstance(x, dict):
+        return {k: rounded(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [rounded(v) for v in x]
+    return float("%.6g" % x) if isinstance(x, float) else x
+
+
+def main():
+    if "--weights" in sys.argv:
+        return weights()
+    out = rounded(results())
+    if "--write" in sys.argv:
+        (pt.COST / "column-price-test.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    pct = lambda e: "    –" if e is None else f"{100 * e:+5.0f}"
+    for part in ("real", "shown", "unclear", "above_21_bar"):
+        print("##", part, "| error in % by", ", ".join(ROUTES))
+        for r in out[part]:
+            print(f"{r['id']:24s} {r['kg']:8.0f} kg  real {r['real']:11,.0f}  " + " ".join(pct(r[k + "_error"]) for k in ROUTES))
+    for k in ("real_tally", "unclear_tally"):
+        print(k, {a: (b["inside"], b["tested"], round(b["median_abs_error"], 2), round(b["geometric_mean_ratio"], 2)) for a, b in out[k].items()})
+    for r in out["contractor_database"]:
+        print(r["id"], round(r["real"]), pct(r["by_weight_error"]), pct(r["heavier_error"]))
+    for r in out["estimates"]:
+        print(r)
+    for r in out["plants"]:
+        print({k: (round(v) if isinstance(v, float) and v > 100 else v) for k, v in r.items()})
+    print("packing", out["packing_per_m3"], out["verdict"])
+
+
+if __name__ == "__main__":
+    main()
