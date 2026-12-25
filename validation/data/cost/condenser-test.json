@@ -1,0 +1,1069 @@
+{
+ "_about": "Built-up price against real prices of condensers and kettles; fired heater formulas against real heaters (decision docs/decisions/2026-12-25-13-condensers-kettles-heaters.md). Written by validation/python/condensers_kettles.py --write. Dollars of 2025. error: calculated over real, less one.",
+ "tests": {
+  "all": {
+   "prices": 10,
+   "sources": 3,
+   "inside_60": 3,
+   "within_30": 1,
+   "median_error": -0.610322,
+   "median_abs_error": 0.610322,
+   "verdict": "does not pass"
+  },
+  "vacuum condensers": {
+   "prices": 6,
+   "sources": 1,
+   "inside_60": 1,
+   "within_30": 0,
+   "median_error": -0.694298,
+   "median_abs_error": 0.694298,
+   "verdict": "no verdict"
+  },
+  "large condensers, no vacuum": {
+   "prices": 1,
+   "sources": 1,
+   "inside_60": 1,
+   "within_30": 1,
+   "median_error": -0.219812,
+   "median_abs_error": 0.219812,
+   "verdict": "no verdict"
+  },
+  "kettles": {
+   "prices": 3,
+   "sources": 2,
+   "inside_60": 1,
+   "within_30": 0,
+   "median_error": -0.567142,
+   "median_abs_error": 0.567142,
+   "verdict": "no verdict"
+  },
+  "source geysers-retrofit-1979": {
+   "prices": 6,
+   "sources": 1,
+   "inside_60": 1,
+   "within_30": 0,
+   "median_error": -0.694298,
+   "median_abs_error": 0.694298,
+   "verdict": "no verdict"
+  },
+  "source raft-river-1983": {
+   "prices": 2,
+   "sources": 1,
+   "inside_60": 1,
+   "within_30": 1,
+   "median_error": -0.465915,
+   "median_abs_error": 0.465915,
+   "verdict": "no verdict"
+  },
+  "source mti-heat-pump-1979": {
+   "prices": 2,
+   "sources": 1,
+   "inside_60": 1,
+   "within_30": 0,
+   "median_error": -0.439922,
+   "median_abs_error": 0.439922,
+   "verdict": "no verdict"
+  }
+ },
+ "rows": [
+  {
+   "id": "gey79-graham-1",
+   "group": "vacuum condensers",
+   "source": "geysers-retrofit-1979",
+   "m2": 2601.28,
+   "real": 2581890.0,
+   "calculated": 1554660.0,
+   "error": -0.397858,
+   "inside": false,
+   "real_USD_m2": 992.543,
+   "weight_kg": 46367.8,
+   "printed_weight_kg": null,
+   "shell_wall_mm": 9.52663,
+   "bundle_d": 2.22182,
+   "kettle_d": 2.22182,
+   "parts": {
+    "tube material": 136869.0,
+    "body material": 324496.0,
+    "bolts": 9943.48,
+    "drilling": 116877.0,
+    "tube joints": 143035.0,
+    "cutting, inserting, handling, testing the tubes": 484197.0,
+    "body, with nozzles, inspection, test and papers": 339243.0,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "gey79-delaval-1",
+   "group": "vacuum condensers",
+   "source": "geysers-retrofit-1979",
+   "m2": 2136.77,
+   "real": 2853670.0,
+   "calculated": 755950.0,
+   "error": -0.735095,
+   "inside": false,
+   "real_USD_m2": 1335.5,
+   "weight_kg": 36186.2,
+   "printed_weight_kg": null,
+   "shell_wall_mm": 8.63424,
+   "bundle_d": 2.01369,
+   "kettle_d": 2.01369,
+   "parts": {
+    "tube material": 112428.0,
+    "body material": 245186.0,
+    "bolts": 7707.39,
+    "drilling": 91809.2,
+    "tube joints": 0.0,
+    "cutting, inserting, handling, testing the tubes": 0.0,
+    "body, with nozzles, inspection, test and papers": 298819.0,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "gey79-ecolaire-1",
+   "group": "vacuum condensers",
+   "source": "geysers-retrofit-1979",
+   "m2": 2415.48,
+   "real": 3768880.0,
+   "calculated": 855475.0,
+   "error": -0.773016,
+   "inside": false,
+   "real_USD_m2": 1560.3,
+   "weight_kg": 42131.0,
+   "printed_weight_kg": null,
+   "shell_wall_mm": 9.18009,
+   "bundle_d": 2.141,
+   "kettle_d": 2.141,
+   "parts": {
+    "tube material": 127093.0,
+    "body material": 291301.0,
+    "bolts": 9017.35,
+    "drilling": 105155.0,
+    "tube joints": 0.0,
+    "cutting, inserting, handling, testing the tubes": 0.0,
+    "body, with nozzles, inspection, test and papers": 322908.0,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "gey79-graham-3",
+   "group": "vacuum condensers",
+   "source": "geysers-retrofit-1979",
+   "m2": 5388.38,
+   "real": 5095830.0,
+   "calculated": 3428400.0,
+   "error": -0.327215,
+   "inside": true,
+   "real_USD_m2": 945.708,
+   "weight_kg": 120441.0,
+   "printed_weight_kg": null,
+   "shell_wall_mm": 13.7112,
+   "bundle_d": 3.19774,
+   "kettle_d": 3.19774,
+   "parts": {
+    "tube material": 283515.0,
+    "body material": 943293.0,
+    "bolts": 26440.5,
+    "drilling": 324190.0,
+    "tube joints": 296288.0,
+    "cutting, inserting, handling, testing the tubes": 1002980.0,
+    "body, with nozzles, inspection, test and papers": 551691.0,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "gey79-delaval-3",
+   "group": "vacuum condensers",
+   "source": "geysers-retrofit-1979",
+   "m2": 4180.64,
+   "real": 4552280.0,
+   "calculated": 1577360.0,
+   "error": -0.653501,
+   "inside": false,
+   "real_USD_m2": 1088.9,
+   "weight_kg": 85898.9,
+   "printed_weight_kg": null,
+   "shell_wall_mm": 12.0772,
+   "bundle_d": 2.81667,
+   "kettle_d": 2.81667,
+   "parts": {
+    "tube material": 219969.0,
+    "body material": 649887.0,
+    "bolts": 18747.4,
+    "drilling": 223993.0,
+    "tube joints": 0.0,
+    "cutting, inserting, handling, testing the tubes": 0.0,
+    "body, with nozzles, inspection, test and papers": 464761.0,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "gey79-ecolaire-3",
+   "group": "vacuum condensers",
+   "source": "geysers-retrofit-1979",
+   "m2": 4998.18,
+   "real": 7602980.0,
+   "calculated": 1946360.0,
+   "error": -0.744,
+   "inside": false,
+   "real_USD_m2": 1521.15,
+   "weight_kg": 108927.0,
+   "printed_weight_kg": null,
+   "shell_wall_mm": 13.2054,
+   "bundle_d": 3.07979,
+   "kettle_d": 3.07979,
+   "parts": {
+    "tube material": 262985.0,
+    "body material": 844648.0,
+    "bolts": 23872.0,
+    "drilling": 290525.0,
+    "tube joints": 0.0,
+    "cutting, inserting, handling, testing the tubes": 0.0,
+    "body, with nozzles, inspection, test and papers": 524332.0,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "raft78-condenser",
+   "group": "large condensers, no vacuum",
+   "source": "raft-river-1983",
+   "m2": 5295.1,
+   "real": 2974290.0,
+   "calculated": 2320510.0,
+   "error": -0.219812,
+   "inside": true,
+   "real_USD_m2": 561.706,
+   "weight_kg": 151438.0,
+   "printed_weight_kg": null,
+   "shell_wall_mm": null,
+   "bundle_d": 3.16994,
+   "kettle_d": null,
+   "parts": {
+    "tube material": 319753.0,
+    "body material": 250790.0,
+    "bolts": 12296.5,
+    "drilling": 316035.0,
+    "tube joints": 291159.0,
+    "cutting, inserting, handling, testing the tubes": 985619.0,
+    "body, with nozzles, inspection, test and papers": 144854.0,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "raft78-kettles",
+   "group": "kettles",
+   "source": "raft-river-1983",
+   "m2": 551.658,
+   "real": 1189720.0,
+   "calculated": 342618.0,
+   "error": -0.712017,
+   "inside": false,
+   "real_USD_m2": 2156.62,
+   "weight_kg": 16351.4,
+   "printed_weight_kg": null,
+   "shell_wall_mm": 13.1917,
+   "bundle_d": 1.02317,
+   "kettle_d": 2.04635,
+   "parts": {
+    "tube material": 109252.0,
+    "body material": 18457.5,
+    "bolts": 2752.42,
+    "drilling": 21501.7,
+    "tube joints": 30333.7,
+    "cutting, inserting, handling, testing the tubes": 102684.0,
+    "body, with nozzles, inspection, test and papers": 57636.2,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "mti78-kettle-steam",
+   "group": "kettles",
+   "source": "mti-heat-pump-1979",
+   "m2": 532.892,
+   "real": 410615.0,
+   "calculated": 282215.0,
+   "error": -0.312702,
+   "inside": true,
+   "real_USD_m2": 770.542,
+   "weight_kg": 14053.7,
+   "printed_weight_kg": 12311.9,
+   "shell_wall_mm": 11.6132,
+   "bundle_d": 1.00562,
+   "kettle_d": 2.01124,
+   "parts": {
+    "tube material": 61737.0,
+    "body material": 19004.8,
+    "bolts": 1740.17,
+    "drilling": 17962.5,
+    "tube joints": 29301.8,
+    "cutting, inserting, handling, testing the tubes": 99191.3,
+    "body, with nozzles, inspection, test and papers": 53277.5,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "mti78-kettle-freon",
+   "group": "kettles",
+   "source": "mti-heat-pump-1979",
+   "m2": 293.574,
+   "real": 380574.0,
+   "calculated": 164734.0,
+   "error": -0.567142,
+   "inside": false,
+   "real_USD_m2": 1296.35,
+   "weight_kg": 7339.06,
+   "printed_weight_kg": 7541.0,
+   "shell_wall_mm": 8.20846,
+   "bundle_d": 0.746403,
+   "kettle_d": 1.49281,
+   "parts": {
+    "tube material": 34011.4,
+    "body material": 8826.36,
+    "bolts": 923.25,
+    "drilling": 10082.7,
+    "tube joints": 16142.6,
+    "cutting, inserting, handling, testing the tubes": 54645.2,
+    "body, with nozzles, inspection, test and papers": 40102.9,
+    "seams of thick walls": 0.0
+   }
+  }
+ ],
+ "shown": [
+  {
+   "id": "gey79-ecolaire-1-alt",
+   "group": "vacuum condensers",
+   "source": "geysers-retrofit-1979",
+   "m2": 2002.06,
+   "real": 3113360.0,
+   "calculated": 705535.0,
+   "error": -0.773385,
+   "inside": false,
+   "real_USD_m2": 1555.08,
+   "weight_kg": 33293.1,
+   "printed_weight_kg": null,
+   "shell_wall_mm": 8.35765,
+   "bundle_d": 1.94919,
+   "kettle_d": 1.94919,
+   "parts": {
+    "tube material": 105341.0,
+    "body material": 223102.0,
+    "bolts": 7078.67,
+    "drilling": 83789.2,
+    "tube joints": 0.0,
+    "cutting, inserting, handling, testing the tubes": 0.0,
+    "body, with nozzles, inspection, test and papers": 286224.0,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "mti78-condenser",
+   "group": "large condensers, no vacuum",
+   "source": "mti-heat-pump-1979",
+   "m2": 879.885,
+   "real": 297897.0,
+   "calculated": 430193.0,
+   "error": 0.444102,
+   "inside": true,
+   "real_USD_m2": 338.563,
+   "weight_kg": 18382.8,
+   "printed_weight_kg": 8618.3,
+   "shell_wall_mm": null,
+   "bundle_d": 1.29219,
+   "kettle_d": null,
+   "parts": {
+    "tube material": 101937.0,
+    "body material": 29531.5,
+    "bolts": 2833.45,
+    "drilling": 30040.2,
+    "tube joints": 48381.8,
+    "cutting, inserting, handling, testing the tubes": 163780.0,
+    "body, with nozzles, inspection, test and papers": 53689.2,
+    "seams of thick walls": 0.0
+   }
+  },
+  {
+   "id": "mti78-preheater",
+   "group": "other",
+   "source": "mti-heat-pump-1979",
+   "m2": 89.28,
+   "real": 124008.0,
+   "calculated": 61134.6,
+   "error": -0.507009,
+   "inside": false,
+   "real_USD_m2": 1388.97,
+   "weight_kg": 1990.9,
+   "printed_weight_kg": 2497.0,
+   "shell_wall_mm": 6.0,
+   "bundle_d": 0.411615,
+   "kettle_d": 0.411615,
+   "parts": {
+    "tube material": 10343.3,
+    "body material": 2146.03,
+    "bolts": 269.174,
+    "drilling": 4404.5,
+    "tube joints": 4909.19,
+    "cutting, inserting, handling, testing the tubes": 16618.4,
+    "body, with nozzles, inspection, test and papers": 22444.0,
+    "seams of thick walls": 0.0
+   }
+  }
+ ],
+ "variants": {
+  "the frozen price without the two additions": {
+   "errors": {
+    "gey79-graham-1": -0.397858,
+    "gey79-delaval-1": -0.735095,
+    "gey79-ecolaire-1": -0.773016,
+    "gey79-graham-3": -0.327215,
+    "gey79-delaval-3": -0.653501,
+    "gey79-ecolaire-3": -0.744,
+    "raft78-condenser": -0.219812,
+    "raft78-kettles": -0.725367,
+    "mti78-kettle-steam": -0.352364,
+    "mti78-kettle-freon": -0.592528
+   },
+   "all": {
+    "prices": 10,
+    "sources": 3,
+    "inside_60": 3,
+    "within_30": 1,
+    "median_error": -0.623015,
+    "median_abs_error": 0.623015,
+    "verdict": "does not pass"
+   },
+   "vacuum condensers": {
+    "prices": 6,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.694298,
+    "median_abs_error": 0.694298,
+    "verdict": "no verdict"
+   },
+   "large condensers, no vacuum": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_error": -0.219812,
+    "median_abs_error": 0.219812,
+    "verdict": "no verdict"
+   },
+   "kettles": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.592528,
+    "median_abs_error": 0.592528,
+    "verdict": "no verdict"
+   }
+  },
+  "printed pressures, no 10 bar floor": {
+   "errors": {
+    "gey79-graham-1": -0.464753,
+    "gey79-delaval-1": -0.781171,
+    "gey79-ecolaire-1": -0.814407,
+    "gey79-graham-3": -0.416633,
+    "gey79-delaval-3": -0.725347,
+    "gey79-ecolaire-3": -0.798282,
+    "raft78-condenser": -0.289545,
+    "raft78-kettles": -0.712017,
+    "mti78-kettle-steam": -0.340852,
+    "mti78-kettle-freon": -0.567142
+   },
+   "all": {
+    "prices": 10,
+    "sources": 3,
+    "inside_60": 2,
+    "within_30": 1,
+    "median_error": -0.63958,
+    "median_abs_error": 0.63958,
+    "verdict": "does not pass"
+   },
+   "vacuum condensers": {
+    "prices": 6,
+    "sources": 1,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_error": -0.753259,
+    "median_abs_error": 0.753259,
+    "verdict": "no verdict"
+   },
+   "large condensers, no vacuum": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_error": -0.289545,
+    "median_abs_error": 0.289545,
+    "verdict": "no verdict"
+   },
+   "kettles": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.567142,
+    "median_abs_error": 0.567142,
+    "verdict": "no verdict"
+   }
+  },
+  "printed number and length of tubes": {
+   "errors": {
+    "gey79-graham-1": -0.611194,
+    "gey79-delaval-1": -0.735095,
+    "gey79-ecolaire-1": -0.867603,
+    "gey79-graham-3": -0.678909,
+    "gey79-delaval-3": -0.653501,
+    "gey79-ecolaire-3": -0.858501,
+    "raft78-condenser": -0.707983,
+    "raft78-kettles": -0.712017,
+    "mti78-kettle-steam": -0.312702,
+    "mti78-kettle-freon": -0.567142
+   },
+   "all": {
+    "prices": 10,
+    "sources": 3,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.693446,
+    "median_abs_error": 0.693446,
+    "verdict": "does not pass"
+   },
+   "vacuum condensers": {
+    "prices": 6,
+    "sources": 1,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_error": -0.707002,
+    "median_abs_error": 0.707002,
+    "verdict": "no verdict"
+   },
+   "large condensers, no vacuum": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_error": -0.707983,
+    "median_abs_error": 0.707983,
+    "verdict": "no verdict"
+   },
+   "kettles": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.567142,
+    "median_abs_error": 0.567142,
+    "verdict": "no verdict"
+   }
+  },
+  "kettle shell 1.67 times the bundle": {
+   "errors": {
+    "gey79-graham-1": -0.397858,
+    "gey79-delaval-1": -0.735095,
+    "gey79-ecolaire-1": -0.773016,
+    "gey79-graham-3": -0.327215,
+    "gey79-delaval-3": -0.653501,
+    "gey79-ecolaire-3": -0.744,
+    "raft78-condenser": -0.219812,
+    "raft78-kettles": -0.717055,
+    "mti78-kettle-steam": -0.324744,
+    "mti78-kettle-freon": -0.577453
+   },
+   "all": {
+    "prices": 10,
+    "sources": 3,
+    "inside_60": 3,
+    "within_30": 1,
+    "median_error": -0.615477,
+    "median_abs_error": 0.615477,
+    "verdict": "does not pass"
+   },
+   "vacuum condensers": {
+    "prices": 6,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.694298,
+    "median_abs_error": 0.694298,
+    "verdict": "no verdict"
+   },
+   "large condensers, no vacuum": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_error": -0.219812,
+    "median_abs_error": 0.219812,
+    "verdict": "no verdict"
+   },
+   "kettles": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.577453,
+    "median_abs_error": 0.577453,
+    "verdict": "no verdict"
+   }
+  },
+  "kettle shell 2.5 times the bundle": {
+   "errors": {
+    "gey79-graham-1": -0.397858,
+    "gey79-delaval-1": -0.735095,
+    "gey79-ecolaire-1": -0.773016,
+    "gey79-graham-3": -0.327215,
+    "gey79-delaval-3": -0.653501,
+    "gey79-ecolaire-3": -0.744,
+    "raft78-condenser": -0.219812,
+    "raft78-kettles": -0.703371,
+    "mti78-kettle-steam": -0.293458,
+    "mti78-kettle-freon": -0.550059
+   },
+   "all": {
+    "prices": 10,
+    "sources": 3,
+    "inside_60": 3,
+    "within_30": 2,
+    "median_error": -0.60178,
+    "median_abs_error": 0.60178,
+    "verdict": "does not pass"
+   },
+   "vacuum condensers": {
+    "prices": 6,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.694298,
+    "median_abs_error": 0.694298,
+    "verdict": "no verdict"
+   },
+   "large condensers, no vacuum": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_error": -0.219812,
+    "median_abs_error": 0.219812,
+    "verdict": "no verdict"
+   },
+   "kettles": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_error": -0.550059,
+    "median_abs_error": 0.550059,
+    "verdict": "no verdict"
+   }
+  },
+  "machinery index WPU114 for all years": {
+   "errors": {
+    "gey79-graham-1": -0.112392,
+    "gey79-delaval-1": -0.609508,
+    "gey79-ecolaire-1": -0.665406,
+    "gey79-graham-3": -0.00825805,
+    "gey79-delaval-3": -0.489232,
+    "gey79-ecolaire-3": -0.622634,
+    "raft78-condenser": 0.153119,
+    "raft78-kettles": -0.574361,
+    "mti78-kettle-steam": 0.0158274,
+    "mti78-kettle-freon": -0.360236
+   },
+   "all": {
+    "prices": 10,
+    "sources": 3,
+    "inside_60": 5,
+    "within_30": 4,
+    "median_error": -0.424734,
+    "median_abs_error": 0.424734,
+    "verdict": "does not pass"
+   },
+   "vacuum condensers": {
+    "prices": 6,
+    "sources": 1,
+    "inside_60": 2,
+    "within_30": 2,
+    "median_error": -0.54937,
+    "median_abs_error": 0.54937,
+    "verdict": "no verdict"
+   },
+   "large condensers, no vacuum": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_error": 0.153119,
+    "median_abs_error": 0.153119,
+    "verdict": "no verdict"
+   },
+   "kettles": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 2,
+    "within_30": 1,
+    "median_error": -0.360236,
+    "median_abs_error": 0.360236,
+    "verdict": "no verdict"
+   }
+  },
+  "heat pump quotes as printed, with the contractor's overhead": {
+   "errors": {
+    "gey79-graham-1": -0.397858,
+    "gey79-delaval-1": -0.735095,
+    "gey79-ecolaire-1": -0.773016,
+    "gey79-graham-3": -0.327215,
+    "gey79-delaval-3": -0.653501,
+    "gey79-ecolaire-3": -0.744,
+    "raft78-condenser": -0.219812,
+    "raft78-kettles": -0.712017,
+    "mti78-kettle-steam": -0.47932,
+    "mti78-kettle-freon": -0.672077
+   },
+   "all": {
+    "prices": 10,
+    "sources": 3,
+    "inside_60": 2,
+    "within_30": 1,
+    "median_error": -0.662789,
+    "median_abs_error": 0.662789,
+    "verdict": "does not pass"
+   },
+   "vacuum condensers": {
+    "prices": 6,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.694298,
+    "median_abs_error": 0.694298,
+    "verdict": "no verdict"
+   },
+   "large condensers, no vacuum": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_error": -0.219812,
+    "median_abs_error": 0.219812,
+    "verdict": "no verdict"
+   },
+   "kettles": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_error": -0.672077,
+    "median_abs_error": 0.672077,
+    "verdict": "no verdict"
+   }
+  },
+  "the tubing work counted for every maker": {
+   "errors": {
+    "gey79-graham-1": -0.397858,
+    "gey79-delaval-1": -0.554546,
+    "gey79-ecolaire-1": -0.618479,
+    "gey79-graham-3": -0.327215,
+    "gey79-delaval-3": -0.432062,
+    "gey79-ecolaire-3": -0.585486,
+    "raft78-condenser": -0.219812,
+    "raft78-kettles": -0.712017,
+    "mti78-kettle-steam": -0.312702,
+    "mti78-kettle-freon": -0.567142
+   },
+   "all": {
+    "prices": 10,
+    "sources": 3,
+    "inside_60": 3,
+    "within_30": 1,
+    "median_error": -0.493304,
+    "median_abs_error": 0.493304,
+    "verdict": "does not pass"
+   },
+   "vacuum condensers": {
+    "prices": 6,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.493304,
+    "median_abs_error": 0.493304,
+    "verdict": "no verdict"
+   },
+   "large condensers, no vacuum": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_error": -0.219812,
+    "median_abs_error": 0.219812,
+    "verdict": "no verdict"
+   },
+   "kettles": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_error": -0.567142,
+    "median_abs_error": 0.567142,
+    "verdict": "no verdict"
+   }
+  }
+ },
+ "split_in_shells": [
+  {
+   "id": "gey79-graham-1",
+   "error": -0.390334
+  },
+  {
+   "id": "gey79-delaval-1",
+   "error": -0.717192
+  },
+  {
+   "id": "gey79-ecolaire-1",
+   "error": -0.762284
+  },
+  {
+   "id": "gey79-graham-3",
+   "error": -0.361739
+  },
+  {
+   "id": "gey79-delaval-3",
+   "error": -0.661076
+  },
+  {
+   "id": "gey79-ecolaire-3",
+   "error": -0.76438
+  },
+  {
+   "id": "raft78-condenser",
+   "error": -0.253193
+  }
+ ],
+ "makers_formula": [
+  {
+   "m2": 32.2716,
+   "makers_USD_2025": 145380.0,
+   "calculated": 35037.8,
+   "error": -0.758992
+  },
+  {
+   "m2": 56.2308,
+   "makers_USD_2025": 165707.0,
+   "calculated": 49550.2,
+   "error": -0.700977
+  },
+  {
+   "m2": 410.729,
+   "makers_USD_2025": 393278.0,
+   "calculated": 240173.0,
+   "error": -0.389305
+  },
+  {
+   "m2": 2004.75,
+   "makers_USD_2025": 1235510.0,
+   "calculated": 1119120.0,
+   "error": -0.0942071
+  }
+ ],
+ "estimates": [
+  {
+   "what": "kettle, carbon steel, 4 units",
+   "m2_each": 1048.85,
+   "program": 626859.0,
+   "calculated": 492553.0,
+   "ratio": 0.785747
+  },
+  {
+   "what": "kettle, stainless tubes, 2 units",
+   "m2_each": 1004.75,
+   "program": 502117.0,
+   "calculated": 545149.0,
+   "ratio": 1.0857
+  },
+  {
+   "what": "kettle, carbon steel, 1 unit",
+   "m2_each": 383.782,
+   "program": 210921.0,
+   "calculated": 195344.0,
+   "ratio": 0.926148
+  }
+ ],
+ "heaters": [
+  {
+   "id": "soleras81-furnace",
+   "MW": 1.7115,
+   "real": 660387.0,
+   "textbook": 1167710.0,
+   "textbook_error": 0.768218,
+   "quote_formula": null,
+   "quote_formula_error": null,
+   "counted": true,
+   "why": "a maker's price inside the printed limits of the textbook formula"
+  },
+  {
+   "id": "sunshot-heater-1",
+   "MW": 35,
+   "real": 5744630.0,
+   "textbook": 4032650.0,
+   "textbook_error": -0.298015,
+   "quote_formula": 8268580.0,
+   "quote_formula_error": 0.439357,
+   "counted": false,
+   "why": "above 40 bar, alloy coils; the quote formula of the repository was fitted to quotes of the same laboratories, perhaps to these"
+  },
+  {
+   "id": "sunshot-heater-2",
+   "MW": 35,
+   "real": 6401160.0,
+   "textbook": 4032650.0,
+   "textbook_error": -0.370013,
+   "quote_formula": 8268580.0,
+   "quote_formula_error": 0.291731,
+   "counted": false,
+   "why": "above 40 bar; the lowest of three other makers; the quote formula of the repository was fitted to quotes of the same laboratories, perhaps to these"
+  },
+  {
+   "id": "sunshot-heater-3",
+   "MW": 35,
+   "real": 7221830.0,
+   "textbook": 4032650.0,
+   "textbook_error": -0.441603,
+   "quote_formula": 8268580.0,
+   "quote_formula_error": 0.144943,
+   "counted": false,
+   "why": "above 40 bar, nickel alloy coils; the quote formula of the repository was fitted to quotes of the same laboratories, perhaps to these"
+  },
+  {
+   "id": "sunshot-heater-4",
+   "MW": 35,
+   "real": 10504500.0,
+   "textbook": 4032650.0,
+   "textbook_error": -0.616102,
+   "quote_formula": 8268580.0,
+   "quote_formula_error": -0.212852,
+   "counted": false,
+   "why": "above 40 bar; only the top of the printed range, conditions not printed; the quote formula of the repository was fitted to quotes of the same laboratories, perhaps to these"
+  },
+  {
+   "id": "harris13-a-h-401a",
+   "MW": 17.584,
+   "real": 2011560.0,
+   "textbook": 2639260.0,
+   "textbook_error": 0.312045,
+   "quote_formula": 5470920.0,
+   "quote_formula_error": 1.71974,
+   "counted": false,
+   "why": "a package with pumps and tank; the source does not say that it is a maker's price; known before"
+  }
+ ],
+ "five_plants": [
+  {
+   "plant": "methanol",
+   "item": "COLUMN reboiler",
+   "kind": "kettle",
+   "size": 2580,
+   "unit": "m2",
+   "bar": 1.43,
+   "shells": 3,
+   "number": 2,
+   "before": 1082800.0,
+   "price": 1137590.0,
+   "state": "without a price",
+   "share": 0.00584727
+  },
+  {
+   "plant": "methanol",
+   "item": "FIRED-HT, HE9-FH, HE10-FH",
+   "kind": "fired heater",
+   "size": 51.0048,
+   "unit": "MW",
+   "bar": 38.07,
+   "before": 11426000.0,
+   "price": null,
+   "state": "without a price",
+   "share": 0.0413987
+  },
+  {
+   "plant": "ethylene glycol",
+   "item": "E-101",
+   "kind": "vacuum condenser",
+   "size": 559.071,
+   "unit": "m2",
+   "bar": 0.1,
+   "shells": 1,
+   "number": 1,
+   "before": 277195.0,
+   "price": 277195.0,
+   "state": "without a price",
+   "share": 0.0197827
+  },
+  {
+   "plant": "ethylene glycol",
+   "item": "Dehydration Tower condenser",
+   "kind": "vacuum condenser",
+   "size": 2093.98,
+   "unit": "m2",
+   "bar": 0.2,
+   "shells": 3,
+   "number": 1,
+   "before": 1028010.0,
+   "price": 1028010.0,
+   "state": "without a price",
+   "share": 0.075092
+  },
+  {
+   "plant": "ethylene glycol",
+   "item": "Dehydration Tower reboiler",
+   "kind": "kettle",
+   "size": 4708.38,
+   "unit": "m2",
+   "bar": 0.2,
+   "shells": 5,
+   "number": 1,
+   "before": 2295360.0,
+   "price": 2395010.0,
+   "state": "without a price",
+   "share": 0.167667
+  },
+  {
+   "plant": "ethylene glycol",
+   "item": "Purification Tower condenser",
+   "kind": "vacuum condenser",
+   "size": 651.662,
+   "unit": "m2",
+   "bar": 0.13,
+   "shells": 1,
+   "number": 1,
+   "before": 321755.0,
+   "price": 321755.0,
+   "state": "without a price",
+   "share": 0.0235029
+  },
+  {
+   "plant": "ethylene glycol",
+   "item": "Purification Tower reboiler",
+   "kind": "kettle",
+   "size": 1045.54,
+   "unit": "m2",
+   "bar": 0.13,
+   "shells": 2,
+   "number": 1,
+   "before": 522226.0,
+   "price": 554522.0,
+   "state": "without a price",
+   "share": 0.0381466
+  },
+  {
+   "plant": "benzene (HDA)",
+   "item": "furnace",
+   "kind": "fired heater",
+   "size": 5.80669,
+   "unit": "MW",
+   "bar": 25.2,
+   "before": 1589550.0,
+   "price": null,
+   "state": "without a price",
+   "share": 0.189971
+  }
+ ]
+}

@@ -724,6 +724,14 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - Where a bid table leaves lines empty, check with the sum or the average what a price covers.
 - After a change of a price or index: `python validation/python/column_prices.py --write`, then `column_prices_check.py`.
 
+**Condensers, kettles and fired heaters** (`condenser-prices.json`; decision [2026-12-25-13](decisions/2026-12-25-13-condensers-kettles-heaters.md)):
+
+- The record says whether ejectors, a tank or the work of putting the tubes in are in the price. Offers of several makers for one project are one source.
+- An area with fins is not compared with an area of plain tubes.
+- A price that holds a contractor's overhead is stored with the printed number beside it, and how the overhead was found.
+- A price older than its index names the stand-in index and shows the result with another one.
+- After a change: `python validation/python/condensers_kettles.py --write`, then `condensers_kettles_check.py`.
+
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
 books, also when a free page repeats them; a price with no traceable origin.

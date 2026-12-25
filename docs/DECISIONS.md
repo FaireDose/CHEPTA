@@ -10,6 +10,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Vacuum condensers, kettles, fired heaters** (docs/decisions/2026-12-25-13-condensers-kettles-heaters.md): ten real US prices of 1978 and 1979 found; the built-up price fails on them (3 of 10 inside, too low). Fired heaters: no verdict. To decide, six points: mark it "failed" for these kinds; show the real prices per m²
+  for orientation; no new fit; stop this search and ask makers for budget quotes; ordinary exchangers unchanged; heaters without a price. By hand: 10 values to check.
 - **All equipment of the five published plants** (docs/decisions/2026-12-25-11-five-plants-equipment.md): 131 items with sizes. Tested prices cover 6 % of the cost of the average plant (1 to 19 %), provisional ones 12 %;
   the aim is 80 %. **Accepted by the maintainer, 2026-12-25** (merge of #335), five points: search tray columns first, then vacuum condensers and kettles, then fired heaters; totals of methanol and ethylene glycol as "at least";
   the glycol paper's reactor cost not used; vacuum condensers and kettles not provisional before two or three real prices; the ethyl acetate reactor priced as a stirred tank, provisional. Still open: one paper to download, 11 values to check.

@@ -728,3 +728,17 @@ The rule, the test and all prices: [decision 2026-12-25-10](decisions/2026-12-25
 
 **Proposed:** no price for a column; the published formula only as a first guess for stainless columns 3 to 7 m wide, with the range 0.6 to 2.3 times. The wall formula of section 9 gives less than half the printed weight of tall
 columns at low pressure (36 to 48 % on four): wind, skirt and ladders are not in it.
+
+## 26. Vacuum condensers, kettles and fired heaters
+
+**No price.** The built-up price of section 10 was tested on ten real US prices of 1978 and 1979, 290 to 5,400 m²: 3 inside ±60 %, the middle one 61 % too low ([decision 2026-12-25-13](decisions/2026-12-25-13-condensers-kettles-heaters.md)). It may rank such items, never price them.
+
+Two rules were added for the test. Wall of a shell that holds a vacuum, thickest of this and section 9:
+
+> 3 × 0.1013 = 2.60 E (t/D)^2.5 / (L/D − 0.45 √(t/D)), then + c
+
+E = 200,000 MPa, L = distance of the baffles, in a kettle the whole length ([Windenburg and Trilling 1934](https://dome.mit.edu/handle/1721.3/48059), formula 10; the 3 is our own choice). A kettle's shell is twice as wide as its bundle ([NPTEL](https://archive.nptel.ac.in/content/storage2/courses/103103027/pdf/mod1.pdf), PDF page 36).
+
+Example: a kettle of 533 m² with a bundle of 1.01 m. D = 2.01 m, L = 6.1 m: t = 10.0 mm, with corrosion **11.6 mm**. Calculated weight 14.1 t, printed 12.3 t. Calculated price 282,000 $, real price 411,000 $ in dollars of 2025.
+
+Fired heaters: one real price inside the limits of the textbook formula, which is 77 % above it. No verdict.
