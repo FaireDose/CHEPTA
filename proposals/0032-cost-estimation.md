@@ -28,6 +28,11 @@ The search, the values read and the checks behind this text are in
 The values were read a second time in step C1; the records are in
 [validation/data/cost/](../validation/data/cost/prices.json), and what follows holds the corrected numbers.
 
+> **State on 2026-12-25.** The maintainer accepted ("ok with all recommendations") the built-up exchanger price
+> ([2026-12-24-04](../docs/decisions/2026-12-24-04-exchanger-built-up.md), Part 8) and published formulas as kind G ([2026-12-25-01](../docs/decisions/2026-12-25-01-published-formulas.md), Part 6). The six recommendations
+> of the price test (2026-12-24-02) are still open. Proposed since: prices for boilers, turbines, solids equipment ([2026-12-25-03](../docs/decisions/2026-12-25-03-missing-equipment.md)) and
+> [the general cost block](#the-general-cost-block-proposed). Nothing is in the engine.
+
 ## Corrected by the second reading (step C1, 2026-12-24)
 
 1. **EPA's prices are installed prices, not purchased ones.** They hold delivery, installation and the contractor's
@@ -319,6 +324,62 @@ CHEPTA.costFlowsheet(project, result, { year, currency, factors, phases, prices,
 
 The workbench gets a Cost tab: one row per unit (size, price, range, kind of evidence), its factor, the plant total by
 both routes, and the missing items at the top.
+
+### The general cost block (**proposed**)
+
+> The maintainer: "We need also the conveyers, crushers and so on because maybe even if the equipment is not in chepta we can add it as a
+> general block to add the cost".
+
+Proposed 2026-12-25, not accepted, no code ([decision 2026-12-25-03](../docs/decisions/2026-12-25-03-missing-equipment.md)). **A cost item is a piece of equipment
+with a cost and no simulation.**
+
+**What the user gives.**
+
+| Field | Example | Needed |
+|---|---|---|
+| name | K-101 | yes |
+| kind of equipment, from the list of kinds with a route, or "other" | belt conveyor | yes |
+| size with its unit; the unit belongs to the kind | 24 in wide, 20 m long | unless a price is typed |
+| material | carbon steel | no; else "not given", priced as the evidence prints it |
+| number | 2 | no; 1 |
+| own price of one unit, its currency and year, purchased or installed | 45,000 EUR, 2024, purchased | no; it wins (kind F) |
+| electric power of one unit | 7.5 kW | no |
+| plant section, or a block it stands beside | solids handling | no |
+
+**How its price is found.** By the same function, in the same order and with the same refusals as for simulated equipment: the user's price, real prices, a quote formula, a published formula, a stand-in, built up, else no
+price. It says which one, with the range and the evidence. "Other" has only the user's price. A formula "not tested" is shown beside the item and never enters a total.
+
+**Lang factor.** By type: the factor of its kind (solids handling 1.7, boilers and packages 1.8, and so on). A price typed as installed gets none. By phase: each kind has a default phase (conveyors, mills, dryers: solids; chillers,
+turbines: fluids), counted to the section it is put in; the user can change it. That can move a plant from "fluids" to "solids and fluids", and CHEPTA says so.
+
+**Electric power.** Number × power × operating hours × the user's price of electricity goes into the operating cost, on a line of its own. No power given: the line says "not given", never zero. No power is estimated.
+
+**Without a price** the item stays in the list, marked "no price", with the reason. The plant total then reads "at least ...", as for simulated equipment, and is not used to compare routes.
+
+**It must not touch the balance.** The items are not blocks. They live in `cost.items` of the project file, beside `flowsheet`, not in it: `flowsheet` refuses unknown keys (`src/flowsheet/document.js`), and a block type (`registerUnit`, `src/units/units.js`)
+must have ports, a solver and a closed balance. So the solver never sees them, and a file without items is written as today. Tests: the solved result is equal, byte for byte, with and without items; an item cannot be the end of a stream; a power given
+here is never added to an energy stream.
+
+```json
+"cost": { "items": [
+  { "id": "K-101", "kind": "belt-conveyor", "size": { "width_in": 24, "length_m": 20 }, "material": "carbon steel", "number": 2, "power_kW": 7.5, "section": "solids" },
+  { "id": "X-1", "kind": "other", "note": "bagging line", "price": { "value": 180000, "currency": "EUR", "year": 2024, "basis": "purchased" } } ] }
+```
+
+**In the workbench.** In the Cost tab, under the simulated equipment, a table "Other equipment" with a button "Add equipment": kind, size, number, price, range, evidence. On the drawing, if wanted, a grey box with a dashed border and the price tag as symbol,
+without ports; it can stand anywhere and is only a view of the same list entry. Deleting a block never deletes an item.
+
+**In the command line.** `chepta run project.chepta.json` solves as today; the cost request (step C4) reads `cost.items` and returns them with `"simulated": false`. An assistant can add an item to the file by hand.
+
+**Step.** After C4: C4b, the list and the command line; the drawing with C6.
+
+**Questions for the maintainer**
+
+1. A list in the Cost tab first, the symbol on the drawing later? Recommended: yes.
+2. May an item be priced by a **provisional** route (boilers, dryers, conveyors)? Recommended: yes, marked, and counted in the total.
+3. "Other" with a typed price: which installation factor? Recommended: ask the user; the default is 1.7 (solids) or 1.8 (package), whichever the user picks.
+4. If the power is not given, may CHEPTA suggest one? Recommended: no, only "not given".
+5. A typed price without a year? Recommended: refuse; the year is needed to move it to today.
 
 ## What each unit has today
 

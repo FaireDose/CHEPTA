@@ -1,0 +1,5120 @@
+{
+ "_about": "How far the published formulas (kind G) are from the real prices; made by validation/python/published_formulas.py. error = formula / real - 1; inside: -37.5 to +150 %. All 2025 USD, purchased. Rules: docs/decisions/2026-12-25-01-published-formulas.md, part 1.",
+ "frozen": true,
+ "us": {
+  "groups": {
+   "tray columns, stainless": {
+    "prices": 2,
+    "sources": 1,
+    "inside_60": 2,
+    "within_30": 0,
+    "median_abs_error": 0.505906,
+    "ratio": 1.50426,
+    "scatter": 0.0662206,
+    "lowest": 0.435443,
+    "highest": 0.576369,
+    "known_before": 2,
+    "verdict": "too few to judge",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "vessel + trays-module",
+     "prices": 2,
+     "sources": 1,
+     "inside_60": 2,
+     "within_30": 0,
+     "median_abs_error": 0.740444,
+     "ratio": 1.74007,
+     "scatter": 0.0292653,
+     "lowest": 0.704433,
+     "highest": 0.776455
+    }
+   },
+   "package of two tray columns": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_abs_error": 0.556377,
+    "ratio": 0.443623,
+    "scatter": null,
+    "lowest": -0.556377,
+    "highest": -0.556377,
+    "known_before": 0,
+    "verdict": "shown, not judged",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "vessel + trays-module",
+     "prices": 1,
+     "sources": 1,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 0.450556,
+     "ratio": 0.549444,
+     "scatter": null,
+     "lowest": -0.450556,
+     "highest": -0.450556
+    }
+   },
+   "pressure vessels, carbon steel": {
+    "prices": 6,
+    "sources": 2,
+    "inside_60": 3,
+    "within_30": 2,
+    "median_abs_error": 0.902761,
+    "ratio": 1.77025,
+    "scatter": 0.905964,
+    "lowest": -0.505163,
+    "highest": 4.28657,
+    "known_before": 0,
+    "verdict": "does not pass",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "prices": 6,
+     "sources": 2,
+     "inside_60": 4,
+     "within_30": 2,
+     "median_abs_error": 0.415147,
+     "ratio": 0.775438,
+     "scatter": 0.482134,
+     "lowest": -0.573742,
+     "highest": 0.494389
+    }
+   },
+   "air receivers": {
+    "prices": 3,
+    "sources": 1,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_abs_error": 3.12745,
+    "ratio": 5.71348,
+    "scatter": 0.791568,
+    "lowest": 2.20795,
+    "highest": 13.0862,
+    "known_before": 0,
+    "verdict": "too few to judge",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "prices": 3,
+     "sources": 1,
+     "inside_60": 1,
+     "within_30": 0,
+     "median_abs_error": 3.12745,
+     "ratio": 4.27155,
+     "scatter": 1.17644,
+     "lowest": 0.340546,
+     "highest": 13.0862
+    }
+   },
+   "pressure vessels, stainless steel": {
+    "prices": 5,
+    "sources": 1,
+    "inside_60": 3,
+    "within_30": 1,
+    "median_abs_error": 1.19799,
+    "ratio": 2.32456,
+    "scatter": 0.841776,
+    "lowest": -0.230603,
+    "highest": 6.1519,
+    "known_before": 0,
+    "verdict": "does not pass",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "prices": 5,
+     "sources": 1,
+     "inside_60": 5,
+     "within_30": 2,
+     "median_abs_error": 0.320487,
+     "ratio": 1.11223,
+     "scatter": 0.440932,
+     "lowest": -0.337233,
+     "highest": 1.02167
+    }
+   },
+   "column shells for packing, stainless": {
+    "prices": 12,
+    "sources": 1,
+    "inside_60": 3,
+    "within_30": 1,
+    "median_abs_error": 2.08706,
+    "ratio": 2.72272,
+    "scatter": 0.383572,
+    "lowest": 0.00638813,
+    "highest": 2.73012,
+    "known_before": 0,
+    "verdict": "does not pass",
+    "outside_limits": {
+     "prices": 0
+    }
+   },
+   "vessels above 200 bar": {
+    "prices": 3,
+    "sources": 2,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_abs_error": 3.86356,
+    "ratio": 4.00011,
+    "scatter": 0.379743,
+    "lowest": 1.58226,
+    "highest": 4.09638,
+    "known_before": 0,
+    "verdict": "too few to judge",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "vessel in carbon steel",
+     "prices": 1,
+     "sources": 1,
+     "inside_60": 1,
+     "within_30": 1,
+     "median_abs_error": 0.167014,
+     "ratio": 0.832986,
+     "scatter": null,
+     "lowest": -0.167014,
+     "highest": -0.167014
+    }
+   },
+   "exchangers, ordinary": {
+    "prices": 4,
+    "sources": 2,
+    "inside_60": 4,
+    "within_30": 2,
+    "median_abs_error": 0.247426,
+    "ratio": 1.25641,
+    "scatter": 0.493746,
+    "lowest": -0.154898,
+    "highest": 1.46376,
+    "known_before": 2,
+    "verdict": "too few to judge",
+    "outside_limits": {
+     "prices": 1,
+     "sources": 1,
+     "inside_60": 1,
+     "within_30": 1,
+     "median_abs_error": 0.24185,
+     "ratio": 0.75815,
+     "scatter": null,
+     "lowest": -0.24185,
+     "highest": -0.24185
+    },
+    "other": {
+     "formula": "exchanger-guthrie",
+     "prices": 4,
+     "sources": 2,
+     "inside_60": 3,
+     "within_30": 0,
+     "median_abs_error": 1.36557,
+     "ratio": 2.65713,
+     "scatter": 0.558771,
+     "lowest": 0.53814,
+     "highest": 4.79716
+    }
+   },
+   "exchangers, number of shells unclear": {
+    "prices": 2,
+    "sources": 1,
+    "inside_60": 2,
+    "within_30": 1,
+    "median_abs_error": 0.329503,
+    "ratio": 1.32244,
+    "scatter": 0.146129,
+    "lowest": 0.192614,
+    "highest": 0.466392,
+    "known_before": 0,
+    "verdict": "shown, not judged",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "exchanger-guthrie",
+     "prices": 2,
+     "sources": 1,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 2.62506,
+     "ratio": 3.60349,
+     "scatter": 0.154636,
+     "lowest": 2.23025,
+     "highest": 3.01986
+    }
+   },
+   "exchangers near 3,000 psig": {
+    "prices": 0,
+    "known_before": 0,
+    "verdict": "shown, not judged",
+    "outside_limits": {
+     "prices": 6,
+     "sources": 2,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 0.693143,
+     "ratio": 0.292875,
+     "scatter": 0.426692,
+     "lowest": -0.81806,
+     "highest": -0.542513
+    }
+   },
+   "compressors, air or CO2": {
+    "prices": 2,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_abs_error": 0.500276,
+    "ratio": 0.39984,
+    "scatter": 0.979896,
+    "lowest": -0.800029,
+    "highest": -0.200524,
+    "known_before": 0,
+    "verdict": "too few to judge",
+    "outside_limits": {
+     "prices": 3,
+     "sources": 1,
+     "inside_60": 2,
+     "within_30": 1,
+     "median_abs_error": 0.417003,
+     "ratio": 0.925273,
+     "scatter": 0.501402,
+     "lowest": -0.417003,
+     "highest": 0.577101
+    },
+    "other": {
+     "formula": "compressor-guthrie",
+     "prices": 2,
+     "sources": 2,
+     "inside_60": 1,
+     "within_30": 0,
+     "median_abs_error": 1.07398,
+     "ratio": 1.36264,
+     "scatter": 1.02304,
+     "lowest": -0.338981,
+     "highest": 1.80898
+    }
+   },
+   "pumps, carbon steel or water": {
+    "prices": 26,
+    "sources": 2,
+    "inside_60": 26,
+    "within_30": 20,
+    "median_abs_error": 0.102578,
+    "ratio": 1.09322,
+    "scatter": 0.221162,
+    "lowest": -0.304702,
+    "highest": 1.08749,
+    "known_before": 0,
+    "verdict": "passes",
+    "outside_limits": {
+     "prices": 7,
+     "sources": 2,
+     "inside_60": 6,
+     "within_30": 2,
+     "median_abs_error": 1.06084,
+     "ratio": 1.66412,
+     "scatter": 0.499869,
+     "lowest": -0.270793,
+     "highest": 1.65599
+    },
+    "after_common_ratio": {
+     "prices": 26,
+     "sources": 2,
+     "inside_60": 24,
+     "within_30": 21,
+     "median_abs_error": 0.231924,
+     "ratio": 0.879293,
+     "scatter": 0.266099,
+     "lowest": -0.460569,
+     "highest": 0.61953
+    }
+   },
+   "pumps, stainless": {
+    "prices": 9,
+    "sources": 1,
+    "inside_60": 9,
+    "within_30": 2,
+    "median_abs_error": 0.387469,
+    "ratio": 1.377,
+    "scatter": 0.152269,
+    "lowest": 0.0968552,
+    "highest": 0.776406,
+    "known_before": 0,
+    "verdict": "passes, one source",
+    "outside_limits": {
+     "prices": 1,
+     "sources": 1,
+     "inside_60": 1,
+     "within_30": 1,
+     "median_abs_error": 0.000198328,
+     "ratio": 0.999802,
+     "scatter": null,
+     "lowest": -0.000198328,
+     "highest": -0.000198328
+    }
+   },
+   "feed pumps, 7 to 34 bar": {
+    "prices": 35,
+    "sources": 1,
+    "inside_60": 34,
+    "within_30": 23,
+    "median_abs_error": 0.232473,
+    "ratio": 1.0486,
+    "scatter": 0.382736,
+    "lowest": -0.408581,
+    "highest": 1.19447,
+    "known_before": 0,
+    "verdict": "passes, one source",
+    "outside_limits": {
+     "prices": 7,
+     "sources": 1,
+     "inside_60": 7,
+     "within_30": 0,
+     "median_abs_error": 1.14616,
+     "ratio": 2.14585,
+     "scatter": 0.0861078,
+     "lowest": 0.885964,
+     "highest": 1.49616
+    }
+   },
+   "pumps above 200 bar": {
+    "prices": 0,
+    "known_before": 0,
+    "verdict": "too few to judge",
+    "outside_limits": {
+     "prices": 2,
+     "sources": 2,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 2.84161,
+     "ratio": 3.66772,
+     "scatter": 0.433777,
+     "lowest": 1.6989,
+     "highest": 3.98432
+    }
+   },
+   "tanks, carbon steel, fixed roof": {
+    "prices": 10,
+    "sources": 3,
+    "inside_60": 5,
+    "within_30": 0,
+    "median_abs_error": 0.991822,
+    "ratio": 1.93967,
+    "scatter": 0.564399,
+    "lowest": -0.47389,
+    "highest": 2.90842,
+    "known_before": 0,
+    "verdict": "does not pass",
+    "outside_limits": {
+     "prices": 1,
+     "sources": 1,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 11.6223,
+     "ratio": 12.6223,
+     "scatter": null,
+     "lowest": 11.6223,
+     "highest": 11.6223
+    },
+    "after_common_ratio": {
+     "prices": 10,
+     "sources": 3,
+     "inside_60": 7,
+     "within_30": 1,
+     "median_abs_error": 0.65881,
+     "ratio": 1.49061,
+     "scatter": 0.719193,
+     "lowest": -0.755871,
+     "highest": 2.33806
+    }
+   },
+   "tanks, carbon steel, floating roof": {
+    "prices": 2,
+    "sources": 1,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_abs_error": 0.626411,
+    "ratio": 0.372969,
+    "scatter": 0.0815086,
+    "lowest": -0.647919,
+    "highest": -0.604903,
+    "known_before": 0,
+    "verdict": "shown, not judged",
+    "outside_limits": {
+     "prices": 0
+    }
+   },
+   "tanks, stainless (factor not in a licensed paper)": {
+    "prices": 20,
+    "sources": 3,
+    "inside_60": 16,
+    "within_30": 9,
+    "median_abs_error": 0.381981,
+    "ratio": 1.43847,
+    "scatter": 0.692411,
+    "lowest": -0.430719,
+    "highest": 6.94141,
+    "known_before": 0,
+    "verdict": "shown, not judged",
+    "outside_limits": {
+     "prices": 6,
+     "sources": 1,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 14.6804,
+     "ratio": 16.8535,
+     "scatter": 0.476561,
+     "lowest": 9.13764,
+     "highest": 34.8055
+    },
+    "after_common_ratio": {
+     "prices": 20,
+     "sources": 3,
+     "inside_60": 7,
+     "within_30": 4,
+     "median_abs_error": 0.55637,
+     "ratio": 0.775646,
+     "scatter": 0.980041,
+     "lowest": -0.75805,
+     "highest": 6.46188
+    }
+   }
+  },
+  "rows": [
+   {
+    "id": "wooley99-d-501",
+    "group": "tray columns, stainless",
+    "source": "Wooley 1999",
+    "real": 2049090.0,
+    "formula": 2941350.0,
+    "error": 0.435443,
+    "outside_limits": [],
+    "known_before": true,
+    "shell": 2294510.0,
+    "trays": 646837.0,
+    "with_valve_trays_and_spacing": 0.482209,
+    "other": {
+     "formula": "vessel + trays-module",
+     "error": 0.704433
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "wooley99-d-502",
+    "group": "tray columns, stainless",
+    "source": "Wooley 1999",
+    "real": 1691450.0,
+    "formula": 2666340.0,
+    "error": 0.576369,
+    "outside_limits": [],
+    "known_before": true,
+    "shell": 2149650.0,
+    "trays": 516695.0,
+    "with_valve_trays_and_spacing": 0.66688,
+    "other": {
+     "formula": "vessel + trays-module",
+     "error": 0.776455
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-d-501",
+    "group": "package of two tray columns",
+    "source": "NREL/Harris",
+    "real": 6919300.0,
+    "formula": 3069560.0,
+    "error": -0.556377,
+    "outside_limits": [],
+    "known_before": false,
+    "shell": 2385210.0,
+    "trays": 684346.0,
+    "with_valve_trays_and_spacing": -0.541725,
+    "other": {
+     "formula": "vessel + trays-module",
+     "error": -0.450556
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-cs-plint-180",
+    "group": "pressure vessels, carbon steel",
+    "source": "EPA",
+    "real": 18808.5,
+    "formula": 9307.12,
+    "error": -0.505163,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": -0.573742
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-cs-plint-1400",
+    "group": "pressure vessels, carbon steel",
+    "source": "EPA",
+    "real": 35490.1,
+    "formula": 41159.4,
+    "error": 0.159743,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": -0.359054
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-cs-plint-2000",
+    "group": "pressure vessels, carbon steel",
+    "source": "EPA",
+    "real": 53680.5,
+    "formula": 56051.0,
+    "error": 0.0441601,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": -0.471239
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-cs-plint-6800",
+    "group": "pressure vessels, carbon steel",
+    "source": "EPA",
+    "real": 78438.9,
+    "formula": 180438.0,
+    "error": 1.30036,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": -0.153519
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-cs-plint-27100",
+    "group": "pressure vessels, carbon steel",
+    "source": "EPA",
+    "real": 155845.0,
+    "formula": 823887.0,
+    "error": 4.28657,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": 0.494389
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-t-533",
+    "group": "air receivers",
+    "source": "NREL/Harris",
+    "real": 16548.3,
+    "formula": 68302.3,
+    "error": 3.12745,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": 3.12745
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-t-534",
+    "group": "air receivers",
+    "source": "NREL/Harris",
+    "real": 17582.6,
+    "formula": 247672.0,
+    "error": 13.0862,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": 13.0862
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-t-706",
+    "group": "pressure vessels, carbon steel",
+    "source": "NREL/Harris",
+    "real": 202717.0,
+    "formula": 856133.0,
+    "error": 3.2233,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": 0.189733
+    },
+    "error_after_common_ratio": 2.64158
+   },
+   {
+    "id": "humbird11-t-904",
+    "group": "air receivers",
+    "source": "NREL/Harris",
+    "real": 32494.5,
+    "formula": 104241.0,
+    "error": 2.20795,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": 0.340546
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-ss-180",
+    "group": "pressure vessels, stainless steel",
+    "source": "EPA",
+    "real": 37499.6,
+    "formula": 28852.1,
+    "error": -0.230603,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": -0.337233
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-ss-1400",
+    "group": "pressure vessels, stainless steel",
+    "source": "EPA",
+    "real": 58050.3,
+    "formula": 127594.0,
+    "error": 1.19799,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": 0.214748
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-ss-2000",
+    "group": "pressure vessels, stainless steel",
+    "source": "EPA",
+    "real": 111110.0,
+    "formula": 173758.0,
+    "error": 0.563844,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": -0.208072
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-ss-6800",
+    "group": "pressure vessels, stainless steel",
+    "source": "EPA",
+    "real": 155875.0,
+    "formula": 559356.0,
+    "error": 2.58849,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": 0.320487
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-vessel-ss-27100",
+    "group": "pressure vessels, stainless steel",
+    "source": "EPA",
+    "real": 357115.0,
+    "formula": 2554050.0,
+    "error": 6.1519,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, 1 bar where no pressure is printed",
+     "error": 1.02167
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-523",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 40443.8,
+    "formula": 40702.2,
+    "error": 0.00638813,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-1903",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 46622.4,
+    "formula": 85256.1,
+    "error": 0.828652,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-4318",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 43784.6,
+    "formula": 147728.0,
+    "error": 2.37397,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-6022",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 82228.6,
+    "formula": 187999.0,
+    "error": 1.28629,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-6755",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 69895.6,
+    "formula": 204803.0,
+    "error": 1.93013,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-8090",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 64947.0,
+    "formula": 234862.0,
+    "error": 2.61621,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-11162",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 93143.4,
+    "formula": 302157.0,
+    "error": 2.244,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-15415",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 153404.0,
+    "formula": 392812.0,
+    "error": 1.56064,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-17295",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 115906.0,
+    "formula": 432344.0,
+    "error": 2.73012,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-21890",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 144267.0,
+    "formula": 528156.0,
+    "error": 2.66095,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-24087",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 215067.0,
+    "formula": 573707.0,
+    "error": 1.66758,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-shell-ss-27024",
+    "group": "column shells for packing, stainless",
+    "source": "EPA",
+    "real": 174003.0,
+    "formula": 634477.0,
+    "error": 2.64636,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "harris13-a-v-302a",
+    "group": "vessels above 200 bar",
+    "source": "NREL/Harris",
+    "real": 2842160.0,
+    "formula": 7339180.0,
+    "error": 1.58226,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel in carbon steel",
+     "error": -0.167014
+    },
+    "error_after_common_ratio": -0.481329
+   },
+   {
+    "id": "nexant08-vessel-16in",
+    "group": "vessels above 200 bar",
+    "source": "Nexant 2008",
+    "real": 41527.2,
+    "formula": 211638.0,
+    "error": 4.09638,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "nexant08-vessel-20in",
+    "group": "vessels above 200 bar",
+    "source": "Nexant 2008",
+    "real": 43219.1,
+    "formula": 210198.0,
+    "error": 3.86356,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "harris13-b-e-306",
+    "group": "exchangers, ordinary",
+    "source": "NREL/Harris",
+    "real": 119418.0,
+    "formula": 294217.0,
+    "error": 1.46376,
+    "outside_limits": [],
+    "known_before": true,
+    "size": 302.4,
+    "material": "stainless steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 4.79716
+    },
+    "error_after_common_ratio": 1.31526
+   },
+   {
+    "id": "harris13-a-e-303",
+    "group": "exchangers, ordinary",
+    "source": "NREL/Harris",
+    "real": 190620.0,
+    "formula": 170255.0,
+    "error": -0.106834,
+    "outside_limits": [],
+    "known_before": true,
+    "size": 80.64,
+    "material": "stainless steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 0.53814
+    },
+    "error_after_common_ratio": -0.16067
+   },
+   {
+    "id": "wooley99-e-502",
+    "group": "exchangers, ordinary",
+    "source": "Wooley 1999",
+    "real": 1339630.0,
+    "formula": 1015640.0,
+    "error": -0.24185,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": true,
+    "size": 2069.7,
+    "material": "stainless steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 0.804106
+    }
+   },
+   {
+    "id": "wooley99-h-504",
+    "group": "exchangers, ordinary",
+    "source": "Wooley 1999",
+    "real": 90848.1,
+    "formula": 121732.0,
+    "error": 0.339954,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 81.755,
+    "material": "carbon steel shell, stainless tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 1.44006
+    },
+    "error_after_common_ratio": -0.0967154
+   },
+   {
+    "id": "wooley99-h-505",
+    "group": "exchangers, ordinary",
+    "source": "Wooley 1999",
+    "real": 264986.0,
+    "formula": 223940.0,
+    "error": -0.154898,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 385.18,
+    "material": "carbon steel shell, stainless tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 1.29108
+    },
+    "error_after_common_ratio": -0.430303
+   },
+   {
+    "id": "wooley99-h-501",
+    "group": "exchangers, number of shells unclear",
+    "source": "Wooley 1999",
+    "real": 487002.0,
+    "formula": 714135.0,
+    "error": 0.466392,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 430.433,
+    "material": "carbon steel shell, stainless tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.01986
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "wooley99-h-517",
+    "group": "exchangers, number of shells unclear",
+    "source": "Wooley 1999",
+    "real": 373848.0,
+    "formula": 445856.0,
+    "error": 0.192614,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 381.97,
+    "material": "carbon steel shell, stainless tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 2.23025
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "harris13-b-e-303a",
+    "group": "exchangers near 3,000 psig",
+    "source": "NREL/Harris",
+    "real": 1836430.0,
+    "formula": 355727.0,
+    "error": -0.806294,
+    "outside_limits": [
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 139.35,
+    "material": "stainless steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": -0.772175
+    }
+   },
+   {
+    "id": "harris13-dl-e-304",
+    "group": "exchangers near 3,000 psig",
+    "source": "NREL/Harris",
+    "real": 1955180.0,
+    "formula": 355727.0,
+    "error": -0.81806,
+    "outside_limits": [
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 139.35,
+    "material": "stainless steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": -0.786013
+    }
+   },
+   {
+    "id": "harris13-dl-e-306",
+    "group": "exchangers near 3,000 psig",
+    "source": "NREL/Harris",
+    "real": 2550130.0,
+    "formula": 581339.0,
+    "error": -0.772036,
+    "outside_limits": [
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 394.84,
+    "material": "stainless steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": -0.677138
+    }
+   },
+   {
+    "id": "harris13-a-e-302a",
+    "group": "exchangers near 3,000 psig",
+    "source": "NREL/Harris",
+    "real": 1840170.0,
+    "formula": 709844.0,
+    "error": -0.614251,
+    "outside_limits": [
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 560.39,
+    "material": "stainless steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": -0.438219
+    }
+   },
+   {
+    "id": "hypowers-h-100",
+    "group": "exchangers near 3,000 psig",
+    "source": "PNNL 2024",
+    "real": 754317.0,
+    "formula": 335761.0,
+    "error": -0.554881,
+    "outside_limits": [
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 133.87,
+    "material": "stainless steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": -0.459623
+    }
+   },
+   {
+    "id": "hypowers-h-101",
+    "group": "exchangers near 3,000 psig",
+    "source": "PNNL 2024",
+    "real": 1042140.0,
+    "formula": 476767.0,
+    "error": -0.542513,
+    "outside_limits": [
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 293.02,
+    "material": "stainless steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": -0.349178
+    }
+   },
+   {
+    "id": "humbird11-m-505",
+    "group": "compressors, air or CO2",
+    "source": "NREL/Harris",
+    "real": 135317.0,
+    "formula": 78889.3,
+    "error": -0.417003,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 111.85,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 1.04048
+    }
+   },
+   {
+    "id": "humbird11-m-507",
+    "group": "compressors, air or CO2",
+    "source": "NREL/Harris",
+    "real": 364384.0,
+    "formula": 313937.0,
+    "error": -0.138443,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 521.99,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 1.67994
+    }
+   },
+   {
+    "id": "humbird11-m-904",
+    "group": "compressors, air or CO2",
+    "source": "NREL/Harris",
+    "real": 50021.7,
+    "formula": 78889.3,
+    "error": 0.577101,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 111.85,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 4.51981
+    }
+   },
+   {
+    "id": "wooley99-m-401",
+    "group": "compressors, air or CO2",
+    "source": "Wooley 1999",
+    "real": 1451600.0,
+    "formula": 1160520.0,
+    "error": -0.200524,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 2982.8,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 1.80898
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "redtrail-c-201",
+    "group": "compressors, air or CO2",
+    "source": "Red Trail 2017",
+    "real": 4147530.0,
+    "formula": 829388.0,
+    "error": -0.800029,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 1838.2,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": -0.338981
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-40psi-10",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 3678.93,
+    "formula": 9195.51,
+    "error": 1.49951,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.231999
+   },
+   {
+    "id": "epa-pump-40psi-30",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 4139.94,
+    "formula": 8531.75,
+    "error": 1.06084,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.696007
+   },
+   {
+    "id": "epa-pump-40psi-200",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 11295.0,
+    "formula": 10957.6,
+    "error": -0.0298699,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 4.64008,
+    "error_after_common_ratio": -0.247346
+   },
+   {
+    "id": "epa-pump-40psi-250",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 11848.6,
+    "formula": 11647.3,
+    "error": -0.0169959,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 5.80007,
+    "error_after_common_ratio": -0.237358
+   },
+   {
+    "id": "epa-pump-40psi-300",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 13116.3,
+    "formula": 12303.4,
+    "error": -0.0619743,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 6.96007,
+    "error_after_common_ratio": -0.272254
+   },
+   {
+    "id": "epa-pump-40psi-500",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 15029.1,
+    "formula": 14688.8,
+    "error": -0.0226454,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 11.5999,
+    "error_after_common_ratio": -0.241741
+   },
+   {
+    "id": "epa-pump-40psi-750",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 13443.6,
+    "formula": 17332.0,
+    "error": 0.289242,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 17.3999,
+    "error_after_common_ratio": 0.000229888
+   },
+   {
+    "id": "epa-pump-40psi-1000",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 14564.1,
+    "formula": 19752.5,
+    "error": 0.356246,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 23.1999,
+    "error_after_common_ratio": 0.0522138
+   },
+   {
+    "id": "epa-pump-40psi-1500",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 23619.8,
+    "formula": 24199.1,
+    "error": 0.0245264,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 34.8009,
+    "error_after_common_ratio": -0.205144
+   },
+   {
+    "id": "epa-pump-40psi-2000",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 28648.3,
+    "formula": 28323.0,
+    "error": -0.0113521,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 46.4008,
+    "error_after_common_ratio": -0.232979
+   },
+   {
+    "id": "epa-pump-75psi-4",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 3626.11,
+    "formula": 9630.9,
+    "error": 1.65599,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.173995
+   },
+   {
+    "id": "epa-pump-75psi-10",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 3816.9,
+    "formula": 8637.52,
+    "error": 1.26297,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.434977
+   },
+   {
+    "id": "epa-pump-75psi-30",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 4210.09,
+    "formula": 8788.51,
+    "error": 1.08749,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 1.30495,
+    "error_after_common_ratio": 0.61953
+   },
+   {
+    "id": "epa-pump-75psi-75",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 7689.5,
+    "formula": 10086.7,
+    "error": 0.311746,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 3.26233,
+    "error_after_common_ratio": 0.0176893
+   },
+   {
+    "id": "epa-pump-75psi-100",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 11782.7,
+    "formula": 10779.1,
+    "error": -0.0851799,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 4.34977,
+    "error_after_common_ratio": -0.290257
+   },
+   {
+    "id": "epa-pump-75psi-250",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 15046.7,
+    "formula": 14335.8,
+    "error": -0.0472487,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 10.8746,
+    "error_after_common_ratio": -0.260829
+   },
+   {
+    "id": "epa-pump-75psi-300",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 17088.0,
+    "formula": 15377.0,
+    "error": -0.100128,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 13.0495,
+    "error_after_common_ratio": -0.301854
+   },
+   {
+    "id": "epa-pump-75psi-500",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 17701.4,
+    "formula": 19162.8,
+    "error": 0.0825565,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 21.7488,
+    "error_after_common_ratio": -0.160122
+   },
+   {
+    "id": "epa-pump-75psi-750",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 21170.7,
+    "formula": 23394.3,
+    "error": 0.105028,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 32.6233,
+    "error_after_common_ratio": -0.142689
+   },
+   {
+    "id": "epa-pump-75psi-1000",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 39282.8,
+    "formula": 27313.2,
+    "error": -0.304702,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 43.4977,
+    "error_after_common_ratio": -0.460569
+   },
+   {
+    "id": "epa-pump-75psi-1500",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 32170.7,
+    "formula": 34620.8,
+    "error": 0.0761612,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 65.2484,
+    "error_after_common_ratio": -0.165084
+   },
+   {
+    "id": "epa-pump-75psi-2000",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 37089.8,
+    "formula": 41511.5,
+    "error": 0.119218,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 86.9973,
+    "error_after_common_ratio": -0.131679
+   },
+   {
+    "id": "epa-pump-75psi-3000",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 47637.5,
+    "formula": 54629.7,
+    "error": 0.146778,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 130.495,
+    "error_after_common_ratio": -0.110298
+   },
+   {
+    "id": "epa-pump-75psi-3500",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 60107.7,
+    "formula": 60992.4,
+    "error": 0.014718,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 152.246,
+    "error_after_common_ratio": -0.212754
+   },
+   {
+    "id": "epa-pump-75psi-4000",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 62144.0,
+    "formula": 67271.8,
+    "error": 0.0825149,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 173.995,
+    "error_after_common_ratio": -0.160155
+   },
+   {
+    "id": "epa-pump-75psi-6000",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 117371.0,
+    "formula": 91915.4,
+    "error": -0.216884,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 260.982,
+    "error_after_common_ratio": -0.392437
+   },
+   {
+    "id": "epa-pump-75psi-10000",
+    "group": "pumps, carbon steel or water",
+    "source": "EPA",
+    "real": 145145.0,
+    "formula": 140529.0,
+    "error": -0.0318037,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 434.977
+   },
+   {
+    "id": "humbird11-p-701",
+    "group": "pumps, carbon steel or water",
+    "source": "NREL/Harris",
+    "real": 8277.36,
+    "formula": 10388.1,
+    "error": 0.255006,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 3.7285,
+    "error_after_common_ratio": 0.230868
+   },
+   {
+    "id": "humbird11-p-704",
+    "group": "pumps, carbon steel or water",
+    "source": "NREL/Harris",
+    "real": 26991.4,
+    "formula": 43430.2,
+    "error": 0.60904,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 93.2125,
+    "error_after_common_ratio": 0.578093
+   },
+   {
+    "id": "humbird11-p-720",
+    "group": "pumps, carbon steel or water",
+    "source": "NREL/Harris",
+    "real": 5398.28,
+    "formula": 8728.38,
+    "error": 0.616883,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.37285
+   },
+   {
+    "id": "humbird11-p-902",
+    "group": "pumps, carbon steel or water",
+    "source": "NREL/Harris",
+    "real": 168925.0,
+    "formula": 123181.0,
+    "error": -0.270793,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 372.85
+   },
+   {
+    "id": "humbird11-p-912",
+    "group": "pumps, carbon steel or water",
+    "source": "NREL/Harris",
+    "real": 12262.5,
+    "formula": 16233.1,
+    "error": 0.323803,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 14.914,
+    "error_after_common_ratio": 0.298342
+   },
+   {
+    "id": "humbird11-p-914",
+    "group": "pumps, carbon steel or water",
+    "source": "NREL/Harris",
+    "real": 27319.0,
+    "formula": 31555.3,
+    "error": 0.155067,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 55.9275,
+    "error_after_common_ratio": 0.132851
+   },
+   {
+    "id": "humbird11-p-209",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 40487.1,
+    "formula": 57672.6,
+    "error": 0.424469,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 74.57,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-p-300",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 16986.6,
+    "formula": 24890.7,
+    "error": 0.465319,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 14.914,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-p-301",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 14755.3,
+    "formula": 19282.7,
+    "error": 0.306836,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 7.457,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-p-302",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 21863.0,
+    "formula": 34259.5,
+    "error": 0.567008,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 29.828,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-p-306",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 48224.6,
+    "formula": 66593.0,
+    "error": 0.380893,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 93.2125,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-p-400",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 13143.2,
+    "formula": 14416.2,
+    "error": 0.0968552,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 2.2371,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-p-531",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 32465.9,
+    "formula": 57672.6,
+    "error": 0.776406,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 74.57,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-p-703",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 13386.2,
+    "formula": 13383.5,
+    "error": -0.000198328,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.37285
+   },
+   {
+    "id": "harris13-a-p-201",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 14279.5,
+    "formula": 15928.5,
+    "error": 0.115477,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 3.7285,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "harris13-a-p-202",
+    "group": "pumps, stainless",
+    "source": "NREL/Harris",
+    "real": 17939.7,
+    "formula": 24890.7,
+    "error": 0.387469,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 14.914,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-100psi-5",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 3581.18,
+    "formula": 8939.22,
+    "error": 1.49616,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.289999
+   },
+   {
+    "id": "epa-pump-100psi-10",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 4235.82,
+    "formula": 8542.63,
+    "error": 1.01676,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.579997
+   },
+   {
+    "id": "epa-pump-100psi-30",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 5138.24,
+    "formula": 9066.88,
+    "error": 0.764589,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 1.74002,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-100psi-75",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 7689.5,
+    "formula": 10779.2,
+    "error": 0.401806,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 4.34998,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-100psi-100",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 15882.7,
+    "formula": 11647.2,
+    "error": -0.266674,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 5.79997,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-100psi-250",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 19536.4,
+    "formula": 16045.7,
+    "error": -0.178679,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 14.5002,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-100psi-500",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 23057.4,
+    "formula": 22027.5,
+    "error": -0.044664,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 28.9999,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-150psi-5",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 4077.1,
+    "formula": 8750.11,
+    "error": 1.14616,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.434893
+   },
+   {
+    "id": "epa-pump-150psi-10",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 4603.28,
+    "formula": 8681.63,
+    "error": 0.885964,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.869785
+   },
+   {
+    "id": "epa-pump-150psi-30",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 5673.19,
+    "formula": 9779.03,
+    "error": 0.723725,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 2.60939,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-150psi-75",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 12949.7,
+    "formula": 12217.0,
+    "error": -0.0565806,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 6.52339,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-150psi-100",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 17585.1,
+    "formula": 13408.0,
+    "error": -0.237537,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 8.69785,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-150psi-250",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 23102.1,
+    "formula": 19410.8,
+    "error": -0.159784,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 21.745,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-150psi-500",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 32085.6,
+    "formula": 27666.0,
+    "error": -0.137744,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 43.4893,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-150psi-2000",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 34092.8,
+    "formula": 68138.2,
+    "error": 0.998609,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 173.961,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-200psi-5",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 4430.49,
+    "formula": 9684.62,
+    "error": 1.1859,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.579997
+   },
+   {
+    "id": "epa-pump-200psi-30",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 6214.93,
+    "formula": 11595.7,
+    "error": 0.865776,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 3.48003,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-200psi-75",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 17542.4,
+    "formula": 15006.2,
+    "error": -0.144572,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 8.69996,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-200psi-100",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 21755.1,
+    "formula": 16652.4,
+    "error": -0.234552,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 11.5999,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-200psi-250",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 30309.9,
+    "formula": 24972.4,
+    "error": -0.176096,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 29.0004,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-200psi-500",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 36566.0,
+    "formula": 36554.6,
+    "error": -0.000312684,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 57.9997,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-200psi-600",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 36442.0,
+    "formula": 40841.0,
+    "error": 0.120713,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 69.5986,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-200psi-2000",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 160564.0,
+    "formula": 94960.8,
+    "error": -0.408581,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 232.004,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-250psi-5",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 4947.85,
+    "formula": 10556.5,
+    "error": 1.13356,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.725102
+   },
+   {
+    "id": "epa-pump-250psi-55",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 8704.1,
+    "formula": 15900.9,
+    "error": 0.826829,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 7.97637,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-250psi-100",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 29870.4,
+    "formula": 19848.3,
+    "error": -0.33552,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 14.502,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-250psi-250",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 38876.4,
+    "formula": 30589.9,
+    "error": -0.21315,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 36.2557,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-250psi-300",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 39888.2,
+    "formula": 33788.3,
+    "error": -0.152927,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 43.5067,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-250psi-2000",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 166103.0,
+    "formula": 123766.0,
+    "error": -0.254888,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 290.047,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-300psi-5",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 5161.81,
+    "formula": 11379.8,
+    "error": 1.20461,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.869785
+   },
+   {
+    "id": "epa-pump-300psi-10",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 5705.69,
+    "formula": 12039.1,
+    "error": 1.11002,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 1.73957,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-300psi-30",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 7362.61,
+    "formula": 15013.1,
+    "error": 1.0391,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 5.21879,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-300psi-55",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 19634.2,
+    "formula": 18169.6,
+    "error": -0.0745947,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 9.56795,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-300psi-80",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 31088.9,
+    "formula": 20952.3,
+    "error": -0.326051,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 13.9169,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-300psi-90",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 18864.8,
+    "formula": 21997.2,
+    "error": 0.166047,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 15.6563,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-300psi-100",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 29787.2,
+    "formula": 23012.1,
+    "error": -0.227452,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 17.3957,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-300psi-225",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 37450.7,
+    "formula": 34221.0,
+    "error": -0.0862398,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 39.1411,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-350psi-71",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 21742.5,
+    "formula": 22569.7,
+    "error": 0.0380477,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 14.4119,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-350psi-100",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 34104.9,
+    "formula": 26176.5,
+    "error": -0.232473,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 20.2978,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-500psi-5",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 6553.99,
+    "formula": 14382.5,
+    "error": 1.19447,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 1.44978,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-500psi-33",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 20880.1,
+    "formula": 22168.1,
+    "error": 0.0616867,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 9.56874,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "epa-pump-500psi-75",
+    "group": "feed pumps, 7 to 34 bar",
+    "source": "EPA",
+    "real": 24843.2,
+    "formula": 31042.9,
+    "error": 0.249552,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 21.7467,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "harris13-a-p-301a",
+    "group": "pumps above 200 bar",
+    "source": "NREL/Harris",
+    "real": 641422.0,
+    "formula": 3197050.0,
+    "error": 3.98432,
+    "outside_limits": [
+     "size",
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 2087.53
+   },
+   {
+    "id": "ohio15-pump-8p5",
+    "group": "pumps above 200 bar",
+    "source": "Ohio 2015",
+    "real": 35720.9,
+    "formula": 96407.0,
+    "error": 1.6989,
+    "outside_limits": [
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 18.4909
+   },
+   {
+    "id": "epa-tank-steel-1000",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "EPA",
+    "real": 11136.3,
+    "formula": 140566.0,
+    "error": 11.6223,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false
+   },
+   {
+    "id": "epa-tank-steel-10000",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "EPA",
+    "real": 29522.7,
+    "formula": 115387.0,
+    "error": 2.90842,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 2.33806
+   },
+   {
+    "id": "epa-tank-steel-14500",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "EPA",
+    "real": 65055.7,
+    "formula": 118961.0,
+    "error": 0.828595,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 0.561748
+   },
+   {
+    "id": "epa-tank-steel-20000",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "EPA",
+    "real": 35978.8,
+    "formula": 123864.0,
+    "error": 2.44268,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 1.94029
+   },
+   {
+    "id": "epa-tank-steel-35000",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "EPA",
+    "real": 51429.5,
+    "formula": 137059.0,
+    "error": 1.66499,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 1.27608
+   },
+   {
+    "id": "epa-tank-steel-44800",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "EPA",
+    "real": 85615.1,
+    "formula": 145120.0,
+    "error": 0.695033,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 0.447677
+   },
+   {
+    "id": "epa-tank-steel-50000",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "EPA",
+    "real": 69243.3,
+    "formula": 149223.0,
+    "error": 1.15505,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 0.840561
+   },
+   {
+    "id": "epa-tank-steel-134100",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "EPA",
+    "real": 131555.0,
+    "formula": 205160.0,
+    "error": 0.559504,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 0.331926
+   },
+   {
+    "id": "epa-tank-steel-289000",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "EPA",
+    "real": 194304.0,
+    "formula": 286034.0,
+    "error": 0.472098,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 0.257274
+   },
+   {
+    "id": "humbird11-t-701",
+    "group": "tanks, carbon steel, floating roof",
+    "source": "NREL/Harris",
+    "real": 1360710.0,
+    "formula": 479079.0,
+    "error": -0.647919,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-t-710",
+    "group": "tanks, carbon steel, floating roof",
+    "source": "NREL/Harris",
+    "real": 406181.0,
+    "formula": 160481.0,
+    "error": -0.604903,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "humbird11-t-914",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "NREL/Harris",
+    "real": 507727.0,
+    "formula": 267120.0,
+    "error": -0.47389,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.755871
+   },
+   {
+    "id": "wooley99-t-630",
+    "group": "tanks, carbon steel, fixed roof",
+    "source": "Wooley 1999",
+    "real": 45233.7,
+    "formula": 117869.0,
+    "error": 1.60577,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 0.425015
+   },
+   {
+    "id": "epa-tank-ss-1100",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "EPA",
+    "real": 11912.7,
+    "formula": 426540.0,
+    "error": 34.8055,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false
+   },
+   {
+    "id": "epa-tank-ss-2400",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "EPA",
+    "real": 16391.6,
+    "formula": 373764.0,
+    "error": 21.8022,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false
+   },
+   {
+    "id": "epa-tank-ss-3000",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "EPA",
+    "real": 19760.9,
+    "formula": 365000.0,
+    "error": 17.4709,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false
+   },
+   {
+    "id": "epa-tank-ss-4300",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "EPA",
+    "real": 27614.8,
+    "formula": 355949.0,
+    "error": 11.8898,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false
+   },
+   {
+    "id": "epa-tank-ss-5100",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "EPA",
+    "real": 30419.0,
+    "formula": 353742.0,
+    "error": 10.629,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false
+   },
+   {
+    "id": "epa-tank-ss-6100",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "EPA",
+    "real": 34803.5,
+    "formula": 352825.0,
+    "error": 9.13764,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false
+   },
+   {
+    "id": "epa-tank-ss-8000",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "EPA",
+    "real": 44594.5,
+    "formula": 354143.0,
+    "error": 6.94141,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 6.46188
+   },
+   {
+    "id": "epa-tank-ss-10000",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "EPA",
+    "real": 53106.7,
+    "formula": 357699.0,
+    "error": 5.73548,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 5.32878
+   },
+   {
+    "id": "epa-tank-ss-30000",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "EPA",
+    "real": 119921.0,
+    "formula": 411579.0,
+    "error": 2.43207,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 2.22483
+   },
+   {
+    "id": "humbird11-f-300",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 1714080.0,
+    "formula": 1774460.0,
+    "error": 0.0352235,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.56002
+   },
+   {
+    "id": "humbird11-t-301",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 891568.0,
+    "formula": 902846.0,
+    "error": 0.0126496,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.569615
+   },
+   {
+    "id": "humbird11-t-306",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 1291660.0,
+    "formula": 1176180.0,
+    "error": -0.089404,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.612988
+   },
+   {
+    "id": "humbird11-t-310",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 974835.0,
+    "formula": 828072.0,
+    "error": -0.150552,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.638977
+   },
+   {
+    "id": "humbird11-t-410",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 503807.0,
+    "formula": 530207.0,
+    "error": 0.0524012,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.55272
+   },
+   {
+    "id": "humbird11-t-204",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 1037790.0,
+    "formula": 590796.0,
+    "error": -0.430719,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.75805
+   },
+   {
+    "id": "humbird11-t-209",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 479294.0,
+    "formula": 606092.0,
+    "error": 0.264552,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.462554
+   },
+   {
+    "id": "humbird11-t-530",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 213059.0,
+    "formula": 366784.0,
+    "error": 0.721509,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.268343
+   },
+   {
+    "id": "humbird11-t-531",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 361581.0,
+    "formula": 384817.0,
+    "error": 0.064263,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.547678
+   },
+   {
+    "id": "humbird11-t-703",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 198580.0,
+    "formula": 363808.0,
+    "error": 0.832052,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.221361
+   },
+   {
+    "id": "humbird11-t-760",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 207152.0,
+    "formula": 364317.0,
+    "error": 0.758692,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.25254
+   },
+   {
+    "id": "harris13-bl-t-204",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 241563.0,
+    "formula": 370125.0,
+    "error": 0.532209,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.348797
+   },
+   {
+    "id": "wooley99-f-300",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "Wooley 1999",
+    "real": 1537580.0,
+    "formula": 1732120.0,
+    "error": 0.126526,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 0.0585032
+   },
+   {
+    "id": "wooley99-f-305",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "Wooley 1999",
+    "real": 458866.0,
+    "formula": 740172.0,
+    "error": 0.613046,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 0.515646
+   },
+   {
+    "id": "wooley99-t-301",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "Wooley 1999",
+    "real": 503580.0,
+    "formula": 802290.0,
+    "error": 0.593174,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": 0.496974
+   },
+   {
+    "id": "davis13-t-306",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 2733070.0,
+    "formula": 1997070.0,
+    "error": -0.269291,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.689442
+   },
+   {
+    "id": "humbird17-200m3",
+    "group": "tanks, stainless (factor not in a licensed paper)",
+    "source": "NREL/Harris",
+    "real": 703974.0,
+    "formula": 469379.0,
+    "error": -0.333243,
+    "outside_limits": [],
+    "known_before": false,
+    "error_after_common_ratio": -0.716622
+   }
+  ]
+ },
+ "ukraine": {
+  "groups": {
+   "exchangers, complete units": {
+    "prices": 22,
+    "sources": 12,
+    "inside_60": 2,
+    "within_30": 2,
+    "median_abs_error": 3.57266,
+    "ratio": 3.95937,
+    "scatter": 0.499647,
+    "lowest": 0.179803,
+    "highest": 8.86816,
+    "known_before": 0,
+    "verdict": "does not pass",
+    "outside_limits": {
+     "prices": 2,
+     "sources": 2,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 22.4138,
+     "ratio": 21.924,
+     "scatter": 0.518438,
+     "lowest": 14.1954,
+     "highest": 30.6322
+    },
+    "other": {
+     "formula": "exchanger-guthrie",
+     "prices": 22,
+     "sources": 12,
+     "inside_60": 2,
+     "within_30": 0,
+     "median_abs_error": 3.20573,
+     "ratio": 4.03979,
+     "scatter": 0.424517,
+     "lowest": 0.643148,
+     "highest": 11.3689
+    },
+    "after_common_ratio": {
+     "prices": 22,
+     "sources": 12,
+     "inside_60": 18,
+     "within_30": 11,
+     "median_abs_error": 0.297113,
+     "ratio": 0.869517,
+     "scatter": 0.507422,
+     "lowest": -0.742702,
+     "highest": 1.15809
+    }
+   },
+   "exchanger, heater sections": {
+    "prices": 9,
+    "sources": 4,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_abs_error": 7.67903,
+    "ratio": 8.87135,
+    "scatter": 0.440041,
+    "lowest": 3.02343,
+    "highest": 15.2126,
+    "known_before": 0,
+    "verdict": "does not pass",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "exchanger-guthrie",
+     "prices": 9,
+     "sources": 4,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 5.68512,
+     "ratio": 6.32148,
+     "scatter": 0.373468,
+     "lowest": 1.63472,
+     "highest": 8.19054
+    },
+    "after_common_ratio": {
+     "prices": 9,
+     "sources": 4,
+     "inside_60": 7,
+     "within_30": 4,
+     "median_abs_error": 0.379195,
+     "ratio": 0.953969,
+     "scatter": 0.446467,
+     "lowest": -0.534423,
+     "highest": 0.876062
+    }
+   },
+   "exchanger modules, 160 bar": {
+    "prices": 0,
+    "known_before": 0,
+    "verdict": "shown, not judged",
+    "outside_limits": {
+     "prices": 2,
+     "sources": 1,
+     "inside_60": 2,
+     "within_30": 2,
+     "median_abs_error": 0.208332,
+     "ratio": 0.789008,
+     "scatter": 0.11608,
+     "lowest": -0.273168,
+     "highest": -0.143497
+    }
+   },
+   "air coolers (outside area; not judged)": {
+    "prices": 12,
+    "sources": 2,
+    "inside_60": 2,
+    "within_30": 0,
+    "median_abs_error": 3.02517,
+    "ratio": 3.79976,
+    "scatter": 0.473208,
+    "lowest": 0.51262,
+    "highest": 5.58045,
+    "known_before": 0,
+    "verdict": "shown, not judged",
+    "outside_limits": {
+     "prices": 0
+    },
+    "after_common_ratio": {
+     "prices": 12,
+     "sources": 2,
+     "inside_60": 9,
+     "within_30": 2,
+     "median_abs_error": 0.658933,
+     "ratio": 1.16619,
+     "scatter": 0.6412,
+     "lowest": -0.594389,
+     "highest": 1.33993
+    }
+   },
+   "pressure vessels, carbon steel": {
+    "prices": 9,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 1,
+    "median_abs_error": 5.89002,
+    "ratio": 6.24626,
+    "scatter": 0.788351,
+    "lowest": 0.0154354,
+    "highest": 16.7113,
+    "known_before": 0,
+    "verdict": "does not pass",
+    "outside_limits": {
+     "prices": 0
+    },
+    "after_common_ratio": {
+     "prices": 9,
+     "sources": 2,
+     "inside_60": 7,
+     "within_30": 4,
+     "median_abs_error": 0.304788,
+     "ratio": 0.953603,
+     "scatter": 0.788191,
+     "lowest": -0.842719,
+     "highest": 1.7433
+    }
+   },
+   "air receivers": {
+    "prices": 5,
+    "sources": 5,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_abs_error": 4.22662,
+    "ratio": 4.91372,
+    "scatter": 0.239186,
+    "lowest": 2.40675,
+    "highest": 5.55334,
+    "known_before": 0,
+    "verdict": "does not pass",
+    "outside_limits": {
+     "prices": 0
+    },
+    "after_common_ratio": {
+     "prices": 5,
+     "sources": 5,
+     "inside_60": 5,
+     "within_30": 3,
+     "median_abs_error": 0.113552,
+     "ratio": 0.970764,
+     "scatter": 0.267096,
+     "lowest": -0.351155,
+     "highest": 0.328698
+    }
+   },
+   "tray column": {
+    "prices": 1,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_abs_error": 0.97733,
+    "ratio": 1.97733,
+    "scatter": null,
+    "lowest": 0.97733,
+    "highest": 0.97733,
+    "known_before": 0,
+    "verdict": "too few to judge",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "vessel + trays-module",
+     "prices": 1,
+     "sources": 1,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 2.18198,
+     "ratio": 3.18198,
+     "scatter": null,
+     "lowest": 2.18198,
+     "highest": 2.18198
+    }
+   },
+   "tanks, horizontal, no pressure": {
+    "prices": 14,
+    "sources": 7,
+    "inside_60": 0,
+    "within_30": 0,
+    "median_abs_error": 7.08185,
+    "ratio": 8.33782,
+    "scatter": 0.495119,
+    "lowest": 2.11397,
+    "highest": 15.0529,
+    "known_before": 0,
+    "verdict": "does not pass",
+    "outside_limits": {
+     "prices": 8,
+     "sources": 4,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 22.916,
+     "ratio": 19.5464,
+     "scatter": 0.779813,
+     "lowest": 2.93645,
+     "highest": 43.3515
+    },
+    "other": {
+     "formula": "vessel, no pressure",
+     "prices": 14,
+     "sources": 7,
+     "inside_60": 1,
+     "within_30": 0,
+     "median_abs_error": 6.37635,
+     "ratio": 6.86773,
+     "scatter": 0.456612,
+     "lowest": 0.777009,
+     "highest": 10.7613
+    },
+    "after_common_ratio": {
+     "prices": 14,
+     "sources": 7,
+     "inside_60": 13,
+     "within_30": 3,
+     "median_abs_error": 0.352356,
+     "ratio": 1.08762,
+     "scatter": 0.601128,
+     "lowest": -0.665152,
+     "highest": 1.33868
+    }
+   },
+   "tanks, vertical, as a kit": {
+    "prices": 2,
+    "sources": 1,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_abs_error": 1.69314,
+    "ratio": 2.67655,
+    "scatter": 0.157405,
+    "lowest": 1.39462,
+    "highest": 1.99166,
+    "known_before": 0,
+    "verdict": "too few to judge",
+    "outside_limits": {
+     "prices": 0
+    },
+    "other": {
+     "formula": "vessel, no pressure",
+     "prices": 2,
+     "sources": 1,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 29.0176,
+     "ratio": 29.5864,
+     "scatter": 0.241146,
+     "lowest": 23.9481,
+     "highest": 34.087
+    }
+   },
+   "compressors, air": {
+    "prices": 2,
+    "sources": 2,
+    "inside_60": 1,
+    "within_30": 0,
+    "median_abs_error": 1.45972,
+    "ratio": 2.45313,
+    "scatter": 0.103617,
+    "lowest": 1.27982,
+    "highest": 1.63962,
+    "known_before": 0,
+    "verdict": "too few to judge",
+    "outside_limits": {
+     "prices": 20,
+     "sources": 12,
+     "inside_60": 13,
+     "within_30": 2,
+     "median_abs_error": 0.70086,
+     "ratio": 1.6387,
+     "scatter": 0.768398,
+     "lowest": -0.762841,
+     "highest": 4.02773
+    },
+    "other": {
+     "formula": "compressor-guthrie",
+     "prices": 2,
+     "sources": 2,
+     "inside_60": 0,
+     "within_30": 0,
+     "median_abs_error": 6.65194,
+     "ratio": 7.63144,
+     "scatter": 0.103617,
+     "lowest": 6.09229,
+     "highest": 7.21158
+    }
+   }
+  },
+  "rows": [
+   {
+    "id": "ua17-hx-53p9",
+    "group": "exchangers, complete units",
+    "source": "31657751",
+    "real": 16576.1,
+    "formula": 76007.5,
+    "error": 3.58537,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 53.9,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.71921
+    },
+    "error_after_common_ratio": 0.00130423
+   },
+   {
+    "id": "ua18-hx-53p9",
+    "group": "exchangers, complete units",
+    "source": "12602750",
+    "real": 15193.8,
+    "formula": 76007.5,
+    "error": 4.00252,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 53.9,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 4.14854
+    },
+    "error_after_common_ratio": 0.141919
+   },
+   {
+    "id": "ua19-hx-53p9",
+    "group": "exchangers, complete units",
+    "source": "12602750",
+    "real": 16668.5,
+    "formula": 76007.5,
+    "error": 3.55995,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 53.9,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.69304
+    },
+    "error_after_common_ratio": 0.0408922
+   },
+   {
+    "id": "ua23-hx-53p9",
+    "group": "exchangers, complete units",
+    "source": "32598423",
+    "real": 15998.8,
+    "formula": 75990.2,
+    "error": 3.74976,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 53.9,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.88951
+    },
+    "error_after_common_ratio": 0.0416263
+   },
+   {
+    "id": "ua25-hx-53p9",
+    "group": "exchangers, complete units",
+    "source": "00130850",
+    "real": 26576.8,
+    "formula": 75696.2,
+    "error": 1.84821,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 53.9,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 1.9434
+    },
+    "error_after_common_ratio": -0.390593
+   },
+   {
+    "id": "ua25-hx-41",
+    "group": "exchangers, complete units",
+    "source": "00130850",
+    "real": 23435.9,
+    "formula": 70818.8,
+    "error": 2.02181,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 41,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 1.79413
+    },
+    "error_after_common_ratio": -0.353449
+   },
+   {
+    "id": "ua26-hx-53p9",
+    "group": "exchangers, complete units",
+    "source": "00130850",
+    "real": 23656.3,
+    "formula": 76353.0,
+    "error": 2.2276,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 53.9,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 2.30678
+    },
+    "error_after_common_ratio": -0.309417
+   },
+   {
+    "id": "ua26-hx-49",
+    "group": "exchangers, complete units",
+    "source": "00130850",
+    "real": 22291.5,
+    "formula": 74511.7,
+    "error": 2.34261,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 49,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 2.29843
+    },
+    "error_after_common_ratio": -0.284809
+   },
+   {
+    "id": "ua20-hx-32",
+    "group": "exchangers, complete units",
+    "source": "14314452",
+    "real": 12831.4,
+    "formula": 67562.8,
+    "error": 4.26543,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 32,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.34402
+    },
+    "error_after_common_ratio": 0.154713
+   },
+   {
+    "id": "ua21-hx-76p8",
+    "group": "exchangers, complete units",
+    "source": "14310052",
+    "real": 17208.2,
+    "formula": 112847.0,
+    "error": 5.55775,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 76.8,
+    "material": "carbon steel shell, stainless tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 11.3689
+    },
+    "error_after_common_ratio": 0.43812
+   },
+   {
+    "id": "ua20-hx-125",
+    "group": "exchangers, complete units",
+    "source": "42399765",
+    "real": 40311.9,
+    "formula": 103675.0,
+    "error": 1.57183,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 125,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 2.35256
+    },
+    "error_after_common_ratio": -0.439122
+   },
+   {
+    "id": "ua25-hx-125",
+    "group": "exchangers, complete units",
+    "source": "31657751",
+    "real": 33931.0,
+    "formula": 99701.2,
+    "error": 1.93835,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 125,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 2.98303
+    },
+    "error_after_common_ratio": -0.358354
+   },
+   {
+    "id": "ua24-hx-200",
+    "group": "exchangers, complete units",
+    "source": "33126849",
+    "real": 97635.7,
+    "formula": 126041.0,
+    "error": 0.290933,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 200,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 0.878795
+    },
+    "error_after_common_ratio": -0.717683
+   },
+   {
+    "id": "ua25-hx-140",
+    "group": "exchangers, complete units",
+    "source": "21313677",
+    "real": 68105.4,
+    "formula": 80351.0,
+    "error": 0.179803,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 140,
+    "material": "carbon steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 0.643148
+    },
+    "error_after_common_ratio": -0.742702
+   },
+   {
+    "id": "ua21-hx-22p5",
+    "group": "exchangers, complete units",
+    "source": "03342250",
+    "real": 6821.69,
+    "formula": 49459.5,
+    "error": 6.25032,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 22.5,
+    "material": "carbon steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.99921
+    },
+    "error_after_common_ratio": 0.590002
+   },
+   {
+    "id": "ua20-hx-12",
+    "group": "exchangers, complete units",
+    "source": "33126849",
+    "real": 6171.27,
+    "formula": 60899.1,
+    "error": 8.86816,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 12,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.77432
+    },
+    "error_after_common_ratio": 1.15809
+   },
+   {
+    "id": "ua21-hx-6",
+    "group": "exchangers, complete units",
+    "source": "33126849",
+    "real": 3942.62,
+    "formula": 59909.7,
+    "error": 14.1954,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 6,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.76246
+    }
+   },
+   {
+    "id": "ua21-hx-13p8",
+    "group": "exchanger, heater sections",
+    "source": "21313677",
+    "real": 3787.7,
+    "formula": 61408.4,
+    "error": 15.2126,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 13.8,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 7.51852
+    },
+    "error_after_common_ratio": 0.876062
+   },
+   {
+    "id": "ua18-hx-96",
+    "group": "exchangers, complete units",
+    "source": "30019775",
+    "real": 12957.4,
+    "formula": 78724.1,
+    "error": 5.0756,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 96,
+    "material": "carbon steel",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 5.75823
+    },
+    "error_after_common_ratio": 0.390728
+   },
+   {
+    "id": "ua18-hx-92",
+    "group": "exchangers, complete units",
+    "source": "30019775",
+    "real": 17708.5,
+    "formula": 90091.9,
+    "error": 4.0875,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 92,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 5.25315
+    },
+    "error_after_common_ratio": 0.164548
+   },
+   {
+    "id": "ua23-hx-37",
+    "group": "exchangers, complete units",
+    "source": "00131771",
+    "real": 16548.2,
+    "formula": 69260.4,
+    "error": 3.18537,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 37,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 2.70167
+    },
+    "error_after_common_ratio": -0.0846926
+   },
+   {
+    "id": "ua24-hx-37",
+    "group": "exchangers, complete units",
+    "source": "00131771",
+    "real": 15060.1,
+    "formula": 69260.4,
+    "error": 3.59892,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 37,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.06744
+    },
+    "error_after_common_ratio": 0.00574858
+   },
+   {
+    "id": "ua25-hx-37",
+    "group": "exchangers, complete units",
+    "source": "00131771",
+    "real": 13997.5,
+    "formula": 69260.4,
+    "error": 3.94806,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 37,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 3.37622
+    },
+    "error_after_common_ratio": 0.0821022
+   },
+   {
+    "id": "ua26-hx-31",
+    "group": "exchangers, complete units",
+    "source": "00131771",
+    "real": 18379.5,
+    "formula": 66888.6,
+    "error": 2.63931,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 31,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 1.97078
+    },
+    "error_after_common_ratio": -0.204112
+   },
+   {
+    "id": "ua21-hx-56p8",
+    "group": "exchanger, heater sections",
+    "source": "12602750",
+    "real": 14239.7,
+    "formula": 78173.9,
+    "error": 4.48986,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 56.8,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 4.68387
+    },
+    "error_after_common_ratio": -0.410782
+   },
+   {
+    "id": "ua25-hx-28p5",
+    "group": "exchanger, heater sections",
+    "source": "00130850",
+    "real": 7731.43,
+    "formula": 67101.3,
+    "error": 7.67903,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 28.49,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 5.68512
+    },
+    "error_after_common_ratio": -0.132295
+   },
+   {
+    "id": "ua25-hx-20p6",
+    "group": "exchanger, heater sections",
+    "source": "00130850",
+    "real": 7429.42,
+    "formula": 63928.4,
+    "error": 7.60477,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 20.6,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 4.63479
+    },
+    "error_after_common_ratio": -0.139719
+   },
+   {
+    "id": "ua26-hx-28p5",
+    "group": "exchanger, heater sections",
+    "source": "00130850",
+    "real": 8643.63,
+    "formula": 65888.7,
+    "error": 6.6228,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 28.49,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 4.97961
+    },
+    "error_after_common_ratio": -0.237893
+   },
+   {
+    "id": "ua26-hx-20p6",
+    "group": "exchanger, heater sections",
+    "source": "00130850",
+    "real": 4549.28,
+    "formula": 62757.8,
+    "error": 12.7951,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 20.56,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 8.19054
+    },
+    "error_after_common_ratio": 0.379195
+   },
+   {
+    "id": "ua25-hx-20p6b",
+    "group": "exchanger, heater sections",
+    "source": "31700972",
+    "real": 5283.78,
+    "formula": 63928.4,
+    "error": 11.099,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 20.6,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 6.92296
+    },
+    "error_after_common_ratio": 0.400052
+   },
+   {
+    "id": "ua25-hx-28p5b",
+    "group": "exchanger, heater sections",
+    "source": "31700972",
+    "real": 6708.6,
+    "formula": 67101.3,
+    "error": 9.00228,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 28.49,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 6.70436
+    },
+    "error_after_common_ratio": 0.157428
+   },
+   {
+    "id": "ua22-hx-20p6",
+    "group": "exchanger, heater sections",
+    "source": "31700972",
+    "real": 15889.0,
+    "formula": 63928.4,
+    "error": 3.02343,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 20.6,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 1.63472
+    },
+    "error_after_common_ratio": -0.534423
+   },
+   {
+    "id": "ua21-hx-0p83",
+    "group": "exchangers, complete units",
+    "source": "32121458",
+    "real": 2749.59,
+    "formula": 86975.4,
+    "error": 30.6322,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 0.83,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": 0.887783
+    }
+   },
+   {
+    "id": "ua25-hx-50hp",
+    "group": "exchanger modules, 160 bar",
+    "source": "30019775",
+    "real": 133613.0,
+    "formula": 114440.0,
+    "error": -0.143497,
+    "outside_limits": [
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 50,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": -0.442427
+    }
+   },
+   {
+    "id": "ua26-hx-50hp",
+    "group": "exchanger modules, 160 bar",
+    "source": "30019775",
+    "real": 157450.0,
+    "formula": 114440.0,
+    "error": -0.273168,
+    "outside_limits": [
+     "pressure"
+    ],
+    "known_before": false,
+    "size": 50,
+    "material": "carbon steel shell, copper alloy tubes",
+    "other": {
+     "formula": "exchanger-guthrie",
+     "error": -0.526842
+    }
+   },
+   {
+    "id": "ua26-ac-2930",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019775",
+    "real": 526732.0,
+    "formula": 796746.0,
+    "error": 0.51262,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 2930,
+    "error_after_common_ratio": -0.462129
+   },
+   {
+    "id": "ua25-ac-11370",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019775",
+    "real": 586290.0,
+    "formula": 1816990.0,
+    "error": 2.09912,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 11370,
+    "error_after_common_ratio": 0.102014
+   },
+   {
+    "id": "ua25-ac-2145",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019775",
+    "real": 101297.0,
+    "formula": 666578.0,
+    "error": 5.58045,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 2145,
+    "error_after_common_ratio": 1.33993
+   },
+   {
+    "id": "ua25-ac-5100",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019775",
+    "real": 192285.0,
+    "formula": 1105340.0,
+    "error": 4.74843,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 5100,
+    "error_after_common_ratio": 1.04408
+   },
+   {
+    "id": "ua26-ac-4806",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019775",
+    "real": 220055.0,
+    "formula": 1066570.0,
+    "error": 3.84683,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 4806,
+    "error_after_common_ratio": 0.723478
+   },
+   {
+    "id": "ua26-ac-4752",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019775",
+    "real": 209052.0,
+    "formula": 1059360.0,
+    "error": 4.06746,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 4752,
+    "error_after_common_ratio": 0.801933
+   },
+   {
+    "id": "ua26-ac-2145",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019775",
+    "real": 101775.0,
+    "formula": 666578.0,
+    "error": 5.5495,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 2145,
+    "error_after_common_ratio": 1.32893
+   },
+   {
+    "id": "ua26-ac-8665",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019775",
+    "real": 485856.0,
+    "formula": 1530570.0,
+    "error": 2.15026,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 8665,
+    "error_after_common_ratio": 0.120198
+   },
+   {
+    "id": "ua26-ac-9000",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019775",
+    "real": 287909.0,
+    "formula": 1567370.0,
+    "error": 4.44399,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 9000,
+    "error_after_common_ratio": 0.935823
+   },
+   {
+    "id": "ua26-ac-9930",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019801",
+    "real": 592918.0,
+    "formula": 1667430.0,
+    "error": 1.81224,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 9930,
+    "error_after_common_ratio": -0.44504
+   },
+   {
+    "id": "ua25-ac-10430",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019801",
+    "real": 536925.0,
+    "formula": 1720050.0,
+    "error": 2.20351,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 10430,
+    "error_after_common_ratio": -0.367827
+   },
+   {
+    "id": "ua25-ac-2700",
+    "group": "air coolers (outside area; not judged)",
+    "source": "30019801",
+    "real": 369774.0,
+    "formula": 760039.0,
+    "error": 1.05542,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 2700,
+    "error_after_common_ratio": -0.594389
+   },
+   {
+    "id": "ua16-pv-4",
+    "group": "pressure vessels, carbon steel",
+    "source": "30019775",
+    "real": 17063.5,
+    "formula": 148485.0,
+    "error": 7.70188,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 63.0,
+    "error_after_common_ratio": 0.262969
+   },
+   {
+    "id": "ua17-pv-10",
+    "group": "pressure vessels, carbon steel",
+    "source": "30019775",
+    "real": 10841.9,
+    "formula": 51933.0,
+    "error": 3.79003,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 6.0,
+    "error_after_common_ratio": -0.304788
+   },
+   {
+    "id": "ua23-pv-12p5",
+    "group": "pressure vessels, carbon steel",
+    "source": "00135390",
+    "real": 19501.4,
+    "formula": 126716.0,
+    "error": 5.49777,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 16.0,
+    "error_after_common_ratio": 0.00644228
+   },
+   {
+    "id": "ua23-pv-20",
+    "group": "pressure vessels, carbon steel",
+    "source": "00135390",
+    "real": 19976.2,
+    "formula": 98812.7,
+    "error": 3.94651,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 6.0,
+    "error_after_common_ratio": -0.233833
+   },
+   {
+    "id": "ua23-pv-100",
+    "group": "pressure vessels, carbon steel",
+    "source": "00135390",
+    "real": 78267.6,
+    "formula": 799675.0,
+    "error": 9.21719,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 10.0,
+    "error_after_common_ratio": 0.582544
+   },
+   {
+    "id": "ua24-pv-200",
+    "group": "pressure vessels, carbon steel",
+    "source": "00135390",
+    "real": 173090.0,
+    "formula": 3065640.0,
+    "error": 16.7113,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 18.0,
+    "error_after_common_ratio": 1.7433
+   },
+   {
+    "id": "ua26-pv-80",
+    "group": "pressure vessels, carbon steel",
+    "source": "00135390",
+    "real": 106987.0,
+    "formula": 912936.0,
+    "error": 7.53318,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 16.0,
+    "error_after_common_ratio": 0.321707
+   },
+   {
+    "id": "ua26-pv-100",
+    "group": "pressure vessels, carbon steel",
+    "source": "00135390",
+    "real": 172101.0,
+    "formula": 1185780.0,
+    "error": 5.89002,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 16.0,
+    "error_after_common_ratio": 0.0671977
+   },
+   {
+    "id": "ua26-pv-0p9",
+    "group": "pressure vessels, carbon steel",
+    "source": "00135390",
+    "real": 16836.8,
+    "formula": 17096.7,
+    "error": 0.0154354,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 20,
+    "error_after_common_ratio": -0.842719
+   },
+   {
+    "id": "ua18-ar-10",
+    "group": "air receivers",
+    "source": "41149437",
+    "real": 9457.08,
+    "formula": 61975.5,
+    "error": 5.55334,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 8.0,
+    "error_after_common_ratio": 0.328698
+   },
+   {
+    "id": "ua19-ar-6p3",
+    "group": "air receivers",
+    "source": "40081237",
+    "real": 7736.33,
+    "formula": 40804.7,
+    "error": 4.27443,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 7.845,
+    "error_after_common_ratio": 0.069398
+   },
+   {
+    "id": "ua19-ar-6p3b",
+    "group": "air receivers",
+    "source": "40081195",
+    "real": 12123.4,
+    "formula": 41301.4,
+    "error": 2.40675,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 8.0,
+    "error_after_common_ratio": -0.351155
+   },
+   {
+    "id": "ua22-ar-6p3",
+    "group": "air receivers",
+    "source": "41022900",
+    "real": 7902.12,
+    "formula": 41301.4,
+    "error": 4.22662,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 8.0,
+    "error_after_common_ratio": 0.0548907
+   },
+   {
+    "id": "ua24-ar-6p3",
+    "group": "air receivers",
+    "source": "30149623",
+    "real": 8873.87,
+    "formula": 41301.4,
+    "error": 3.65427,
+    "outside_limits": [],
+    "known_before": false,
+    "pressure": 8.0,
+    "error_after_common_ratio": -0.113552
+   },
+   {
+    "id": "ua23-tc-d1000",
+    "group": "tray column",
+    "source": "00135390",
+    "real": 98436.3,
+    "formula": 194641.0,
+    "error": 0.97733,
+    "outside_limits": [],
+    "known_before": false,
+    "shell": 128695.0,
+    "trays": 65946.5,
+    "with_valve_trays_and_spacing": 1.07658,
+    "other": {
+     "formula": "vessel + trays-module",
+     "error": 2.18198
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "ua26-st-10",
+    "group": "tanks, horizontal, no pressure",
+    "source": "00135390",
+    "real": 4571.43,
+    "formula": 119254.0,
+    "error": 25.0867,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 6.4408
+    }
+   },
+   {
+    "id": "ua26-st-50",
+    "group": "tanks, horizontal, no pressure",
+    "source": "00135390",
+    "real": 17170.8,
+    "formula": 117861.0,
+    "error": 5.86406,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 5.50101
+    },
+    "error_after_common_ratio": -0.29922
+   },
+   {
+    "id": "ua26-st-50h",
+    "group": "tanks, horizontal, no pressure",
+    "source": "00135390",
+    "real": 18508.7,
+    "formula": 117861.0,
+    "error": 5.36786,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 5.03105
+    },
+    "error_after_common_ratio": -0.349879
+   },
+   {
+    "id": "ua25-st-8",
+    "group": "tanks, horizontal, no pressure",
+    "source": "00135390",
+    "real": 31132.9,
+    "formula": 122553.0,
+    "error": 2.93645,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": -0.0555461
+    }
+   },
+   {
+    "id": "ua26-st-25",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019775",
+    "real": 7630.57,
+    "formula": 113830.0,
+    "error": 13.9176,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 7.51287
+    },
+    "error_after_common_ratio": 1.1733
+   },
+   {
+    "id": "ua26-st-75",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019775",
+    "real": 13301.0,
+    "formula": 123695.0,
+    "error": 8.29965,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 10.7613
+    },
+    "error_after_common_ratio": 0.354833
+   },
+   {
+    "id": "ua17-st-75",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019775",
+    "real": 26122.4,
+    "formula": 123695.0,
+    "error": 3.7352,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 4.98862
+    },
+    "error_after_common_ratio": -0.310146
+   },
+   {
+    "id": "ua17-st-50",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019775",
+    "real": 19873.0,
+    "formula": 117861.0,
+    "error": 4.93072,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 4.61704
+    },
+    "error_after_common_ratio": -0.135974
+   },
+   {
+    "id": "ua17-st-10",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019775",
+    "real": 9294.41,
+    "formula": 119254.0,
+    "error": 11.8307,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 2.65974
+    }
+   },
+   {
+    "id": "ua21-st-10",
+    "group": "tanks, horizontal, no pressure",
+    "source": "39585756",
+    "real": 5484.13,
+    "formula": 119254.0,
+    "error": 20.7452,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 5.20246
+    }
+   },
+   {
+    "id": "ua25-st-25",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019775",
+    "real": 7090.96,
+    "formula": 113830.0,
+    "error": 15.0529,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 8.16068
+    },
+    "error_after_common_ratio": 1.33868
+   },
+   {
+    "id": "ua25-st-10",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019775",
+    "real": 3752.55,
+    "formula": 119254.0,
+    "error": 30.7794,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 8.06453
+    }
+   },
+   {
+    "id": "ua24-st-25",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019801",
+    "real": 7726.03,
+    "formula": 113830.0,
+    "error": 13.7333,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 7.40769
+    },
+    "error_after_common_ratio": 1.22851
+   },
+   {
+    "id": "ua26-st-25b",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019801",
+    "real": 7872.08,
+    "formula": 113830.0,
+    "error": 13.46,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 7.2517
+    },
+    "error_after_common_ratio": 1.18716
+   },
+   {
+    "id": "ua18-st-10d",
+    "group": "tanks, horizontal, no pressure",
+    "source": "30019775",
+    "real": 8374.02,
+    "formula": 119254.0,
+    "error": 13.2409,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 3.06198
+    }
+   },
+   {
+    "id": "ua24-st-50",
+    "group": "tanks, horizontal, no pressure",
+    "source": "43811869",
+    "real": 18707.0,
+    "formula": 117861.0,
+    "error": 5.30037,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 4.96714
+    },
+    "error_after_common_ratio": -0.322515
+   },
+   {
+    "id": "ua24-st-50b",
+    "group": "tanks, horizontal, no pressure",
+    "source": "14323511",
+    "real": 11101.0,
+    "formula": 117861.0,
+    "error": 9.61715,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 9.05559
+    },
+    "error_after_common_ratio": 0.328875
+   },
+   {
+    "id": "ua25-st-50",
+    "group": "tanks, horizontal, no pressure",
+    "source": "14323511",
+    "real": 18795.9,
+    "formula": 117861.0,
+    "error": 5.27058,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 4.93892
+    },
+    "error_after_common_ratio": -0.215155
+   },
+   {
+    "id": "ua26-st-50b",
+    "group": "tanks, horizontal, no pressure",
+    "source": "33248535",
+    "real": 11424.5,
+    "formula": 117861.0,
+    "error": 9.31649,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 8.77083
+    },
+    "error_after_common_ratio": 0.502972
+   },
+   {
+    "id": "ua18-st-25",
+    "group": "tanks, horizontal, no pressure",
+    "source": "20572069",
+    "real": 36554.7,
+    "formula": 113830.0,
+    "error": 2.11397,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 0.777009
+    },
+    "error_after_common_ratio": -0.665152
+   },
+   {
+    "id": "ua23-st-10",
+    "group": "tanks, horizontal, no pressure",
+    "source": "03359090",
+    "real": 3218.56,
+    "formula": 119254.0,
+    "error": 36.0519,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 9.56842
+    }
+   },
+   {
+    "id": "ua24-st-10",
+    "group": "tanks, horizontal, no pressure",
+    "source": "03359090",
+    "real": 2688.83,
+    "formula": 119254.0,
+    "error": 43.3515,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 11.6505
+    }
+   },
+   {
+    "id": "ua26-st-1000",
+    "group": "tanks, vertical, as a kit",
+    "source": "30019775",
+    "real": 91613.4,
+    "formula": 274077.0,
+    "error": 1.99166,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 23.9481
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "ua26-st-2000",
+    "group": "tanks, vertical, as a kit",
+    "source": "30019775",
+    "real": 163351.0,
+    "formula": 391165.0,
+    "error": 1.39462,
+    "outside_limits": [],
+    "known_before": false,
+    "other": {
+     "formula": "vessel, no pressure",
+     "error": 34.087
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "ua16-co-630",
+    "group": "compressors, air",
+    "source": "19355964",
+    "real": 138750.0,
+    "formula": 366248.0,
+    "error": 1.63962,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 630,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 7.21158
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "ua16-co-630b",
+    "group": "compressors, air",
+    "source": "05510177",
+    "real": 160648.0,
+    "formula": 366248.0,
+    "error": 1.27982,
+    "outside_limits": [],
+    "known_before": false,
+    "size": 630,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 6.09229
+    },
+    "error_after_common_ratio": null
+   },
+   {
+    "id": "ua16-co-315",
+    "group": "compressors, air",
+    "source": "05510177",
+    "real": 87822.7,
+    "formula": 204320.0,
+    "error": 1.3265,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 315,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 6.34869
+    }
+   },
+   {
+    "id": "ua24-co-315",
+    "group": "compressors, air",
+    "source": "14309787",
+    "real": 139448.0,
+    "formula": 204320.0,
+    "error": 0.465202,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 315,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 3.62811
+    }
+   },
+   {
+    "id": "ua26-co-315",
+    "group": "compressors, air",
+    "source": "14309787",
+    "real": 96623.3,
+    "formula": 204320.0,
+    "error": 1.1146,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 315,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 5.67935
+    }
+   },
+   {
+    "id": "ua23-co-160",
+    "group": "compressors, air",
+    "source": "00480247",
+    "real": 38834.3,
+    "formula": 110820.0,
+    "error": 1.85367,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 160,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 8.53596
+    }
+   },
+   {
+    "id": "ua23-co-132",
+    "group": "compressors, air",
+    "source": "40081216",
+    "real": 21885.0,
+    "formula": 92454.1,
+    "error": 3.22454,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 132,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 13.4519
+    }
+   },
+   {
+    "id": "ua23-co-132b",
+    "group": "compressors, air",
+    "source": "40081195",
+    "real": 23561.1,
+    "formula": 92454.1,
+    "error": 2.92402,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 132,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 12.4238
+    }
+   },
+   {
+    "id": "ua25-co-110",
+    "group": "compressors, air",
+    "source": "45462724",
+    "real": 15440.0,
+    "formula": 77628.5,
+    "error": 4.02773,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 110,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 16.6399
+    }
+   },
+   {
+    "id": "ua25-co-55",
+    "group": "compressors, air",
+    "source": "45462724",
+    "real": 7961.4,
+    "formula": 38876.8,
+    "error": 3.88316,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 55,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 18.378
+    }
+   },
+   {
+    "id": "ua26-co-37",
+    "group": "compressors, air",
+    "source": "08305644",
+    "real": 19923.3,
+    "formula": 25678.1,
+    "error": 0.28885,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 37,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 4.59456
+    }
+   },
+   {
+    "id": "ua26-co-22",
+    "group": "compressors, air",
+    "source": "14321512",
+    "real": 7262.89,
+    "formula": 14591.8,
+    "error": 1.00909,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 22,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 9.02026
+    }
+   },
+   {
+    "id": "ua25-co-22",
+    "group": "compressors, air",
+    "source": "08305644",
+    "real": 9033.22,
+    "formula": 14591.8,
+    "error": 0.615351,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 22,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 7.05649
+    }
+   },
+   {
+    "id": "ua21-co-18",
+    "group": "compressors, air",
+    "source": "07985602",
+    "real": 21763.3,
+    "formula": 11656.4,
+    "error": -0.464401,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 18,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 1.83662
+    }
+   },
+   {
+    "id": "ua23-co-45hp",
+    "group": "compressors, air",
+    "source": "00100227",
+    "real": 21909.9,
+    "formula": 31569.6,
+    "error": 0.440882,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 45,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 4.97304
+    }
+   },
+   {
+    "id": "ua24-co-45hp",
+    "group": "compressors, air",
+    "source": "00100227",
+    "real": 22337.9,
+    "formula": 31569.6,
+    "error": 0.413272,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 45,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 4.85859
+    }
+   },
+   {
+    "id": "ua25-co-45hp",
+    "group": "compressors, air",
+    "source": "00100227",
+    "real": 19262.9,
+    "formula": 31569.6,
+    "error": 0.638879,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 45,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 5.79382
+    }
+   },
+   {
+    "id": "ua25-co-45hpb",
+    "group": "compressors, air",
+    "source": "00100227",
+    "real": 16641.4,
+    "formula": 31569.6,
+    "error": 0.897046,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 45,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 6.86403
+    }
+   },
+   {
+    "id": "ua25-co-45hpc",
+    "group": "compressors, air",
+    "source": "00100227",
+    "real": 22850.9,
+    "formula": 31569.6,
+    "error": 0.381545,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 45,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 4.72707
+    }
+   },
+   {
+    "id": "ua21-co-45hp",
+    "group": "compressors, air",
+    "source": "14310862",
+    "real": 133115.0,
+    "formula": 31569.6,
+    "error": -0.762841,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 45,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": -0.016877
+    }
+   },
+   {
+    "id": "ua23-co-55hp",
+    "group": "compressors, air",
+    "source": "00135390",
+    "real": 49957.6,
+    "formula": 38876.8,
+    "error": -0.221804,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 55,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 2.08814
+    }
+   },
+   {
+    "id": "ua24-co-55hp",
+    "group": "compressors, air",
+    "source": "00135390",
+    "real": 60364.4,
+    "formula": 38876.8,
+    "error": -0.355965,
+    "outside_limits": [
+     "size"
+    ],
+    "known_before": false,
+    "size": 55,
+    "other": {
+     "formula": "compressor-guthrie",
+     "error": 1.55575
+    }
+   }
+  ]
+ },
+ "plants": {
+  "davis-2013": {
+   "chosen formulas": {
+    "lines": 14,
+    "of": 119,
+    "share_of_equipment_cost": 0.00702733,
+    "these_lines": -0.215496,
+    "equipment_total": -0.00151436,
+    "plant_total_by_type": 0.194858,
+    "used": [
+     "P-209",
+     "P-300",
+     "P-301",
+     "P-302",
+     "P-306",
+     "P-400",
+     "P-701",
+     "P-704",
+     "T-701",
+     "T-706",
+     "P-912",
+     "P-914",
+     "T-904",
+     "T-914"
+    ]
+   },
+   "chosen formulas and stainless tanks": {
+    "lines": 23,
+    "of": 119,
+    "share_of_equipment_cost": 0.0690671,
+    "these_lines": -0.0767773,
+    "equipment_total": -0.00530279,
+    "plant_total_by_type": 0.189582,
+    "used": [
+     "P-209",
+     "T-204",
+     "T-209",
+     "F-300",
+     "P-300",
+     "P-301",
+     "P-302",
+     "P-306",
+     "T-301",
+     "T-306",
+     "T-310",
+     "P-400",
+     "T-410",
+     "P-701",
+     "P-704",
+     "T-701",
+     "T-703",
+     "T-706",
+     "T-760",
+     "P-912",
+     "P-914",
+     "T-904",
+     "T-914"
+    ]
+   }
+  },
+  "wooley-1999": {
+   "chosen formulas": {
+    "lines": 8,
+    "of": 181,
+    "share_of_equipment_cost": 0.0445671,
+    "these_lines": 0.0446232,
+    "equipment_total": 0.00198873,
+    "plant_total_by_type": 0.401041,
+    "used": [
+     "M-401",
+     "D-501",
+     "D-502",
+     "H-501",
+     "H-504",
+     "H-505",
+     "H-517",
+     "T-630"
+    ]
+   },
+   "chosen formulas and stainless tanks": {
+    "lines": 11,
+    "of": 181,
+    "share_of_equipment_cost": 0.135186,
+    "these_lines": 0.115356,
+    "equipment_total": 0.0155945,
+    "plant_total_by_type": 0.416838,
+    "used": [
+     "F-300",
+     "F-305",
+     "T-301",
+     "M-401",
+     "D-501",
+     "D-502",
+     "H-501",
+     "H-504",
+     "H-505",
+     "H-517",
+     "T-630"
+    ]
+   }
+  }
+ },
+ "after_the_run": {
+  "us_federal_contracts": [
+   {
+    "id": "us11-pv-259gal",
+    "group": "pressure vessel, stainless steel",
+    "source": "NASA Ames",
+    "real": 120835.0,
+    "formula": 193221.0,
+    "error": 0.599044,
+    "outside_limits": [],
+    "known_before": false,
+    "bar": 103.421
+   },
+   {
+    "id": "us14-pv-500l",
+    "group": "pressure vessel, stainless steel",
+    "source": "NASA Glenn",
+    "real": 22790.2,
+    "formula": 24082.7,
+    "error": 0.0567166,
+    "outside_limits": [],
+    "known_before": false,
+    "bar": null
+   },
+   {
+    "id": "us16-st-10000gal",
+    "group": "storage tank, stainless steel",
+    "source": "FAA",
+    "real": 366219.0,
+    "formula": 357699.0,
+    "error": -0.0232655,
+    "outside_limits": [],
+    "known_before": false,
+    "bar": null
+   },
+   {
+    "id": "us10-st-50000gal",
+    "group": "storage tank, carbon steel",
+    "source": "NASA Dryden",
+    "real": 616894.0,
+    "formula": 149223.0,
+    "error": -0.758107,
+    "outside_limits": [],
+    "known_before": false,
+    "bar": null
+   },
+   {
+    "id": "us10-st-50000galb",
+    "group": "storage tank, carbon steel",
+    "source": "NASA Dryden",
+    "real": 627237.0,
+    "formula": 149223.0,
+    "error": -0.762095,
+    "outside_limits": [],
+    "known_before": false,
+    "bar": null
+   }
+  ],
+  "stainless_tanks_contractors": {
+   "prices": 17,
+   "sources": 2,
+   "inside_60": 16,
+   "within_30": 9,
+   "median_abs_error": 0.269291,
+   "ratio": 1.12875,
+   "scatter": 0.358054,
+   "lowest": -0.430719,
+   "highest": 0.832052
+  },
+  "stainless_tanks_EPA": {
+   "prices": 3,
+   "sources": 1,
+   "inside_60": 0,
+   "within_30": 0,
+   "median_abs_error": 5.73548,
+   "ratio": 5.68339,
+   "scatter": 0.444504,
+   "lowest": 2.43207,
+   "highest": 6.94141
+  },
+  "vessels_at_1_bar_where_not_printed": {
+   "prices": 11,
+   "sources": 2,
+   "inside_60": 9,
+   "within_30": 4,
+   "median_abs_error": 0.337233,
+   "ratio": 0.913589,
+   "scatter": 0.479038,
+   "lowest": -0.573742,
+   "highest": 1.02167
+  },
+  "all_seven_exchangers_not_near_3000_psig": {
+   "prices": 7,
+   "sources": 2,
+   "inside_60": 7,
+   "within_30": 4,
+   "median_abs_error": 0.24185,
+   "ratio": 1.18617,
+   "scatter": 0.406191,
+   "lowest": -0.24185,
+   "highest": 1.46376
+  },
+  "index_2001_to_2018": {
+   "WPU1072": 1.48279,
+   "WPU1075": 1.77214,
+   "WPU114": 1.56599,
+   "Marshall and Swift, 1110 and 1638.2 as printed": 1.47586
+  },
+  "index_2001_to_2024": {
+   "WPU1072": 2.80572,
+   "WPU1075": 2.63315,
+   "WPU114": 2.2262,
+   "CEPCI, 397 and 796 as printed": 2.00504
+  },
+  "index_2001_to_2025": {
+   "WPU1072": 3.00865,
+   "WPU1075": 2.8759,
+   "WPU114": 2.34624
+  }
+ },
+ "exchangers_by_three_routes": {
+  "rows": [
+   {
+    "id": "harris13-b-e-306",
+    "formula": 1.46376,
+    "built_up": 1.00246,
+    "direct": 1.09985
+   },
+   {
+    "id": "harris13-a-e-303",
+    "formula": -0.106834,
+    "built_up": -0.463093,
+    "direct": -0.563478
+   },
+   {
+    "id": "wooley99-e-502",
+    "formula": -0.24185,
+    "built_up": 0.0178372,
+    "direct": null
+   },
+   {
+    "id": "wooley99-h-504",
+    "formula": 0.339954,
+    "built_up": -0.338693,
+    "direct": 0.0557633
+   },
+   {
+    "id": "wooley99-h-505",
+    "formula": -0.154898,
+    "built_up": -0.220163,
+    "direct": 0.0711843
+   },
+   {
+    "id": "wooley99-h-501",
+    "formula": 0.466392,
+    "built_up": 0.403978,
+    "direct": null
+   },
+   {
+    "id": "wooley99-h-517",
+    "formula": 0.192614,
+    "built_up": 0.0987583,
+    "direct": null
+   },
+   {
+    "id": "harris13-b-e-303a",
+    "formula": -0.806294,
+    "built_up": -0.811645,
+    "direct": -0.622525
+   },
+   {
+    "id": "harris13-dl-e-304",
+    "formula": -0.81806,
+    "built_up": -0.823086,
+    "direct": -0.645452
+   },
+   {
+    "id": "harris13-dl-e-306",
+    "formula": -0.772036,
+    "built_up": -0.736792,
+    "direct": -0.436467
+   },
+   {
+    "id": "harris13-a-e-302a",
+    "formula": -0.614251,
+    "built_up": -0.481925,
+    "direct": -0.00213291
+   },
+   {
+    "id": "hypowers-h-100",
+    "formula": -0.554881,
+    "built_up": -0.555574,
+    "direct": 1.70076
+   },
+   {
+    "id": "hypowers-h-101",
+    "formula": -0.542513,
+    "built_up": -0.377251,
+    "direct": 0.958175
+   }
+  ],
+  "ordinary": {
+   "formula": {
+    "prices": 7,
+    "inside_60": 7,
+    "median_abs_error": 0.24185
+   },
+   "built_up": {
+    "prices": 7,
+    "inside_60": 6,
+    "median_abs_error": 0.338693
+   },
+   "direct": {
+    "prices": 4,
+    "inside_60": 3,
+    "median_abs_error": 0.317331
+   }
+  },
+  "near 3,000 psig": {
+   "formula": {
+    "prices": 6,
+    "inside_60": 0,
+    "median_abs_error": 0.693143
+   },
+   "built_up": {
+    "prices": 6,
+    "inside_60": 0,
+    "median_abs_error": 0.646183
+   },
+   "direct": {
+    "prices": 6,
+    "inside_60": 2,
+    "median_abs_error": 0.633989
+   }
+  },
+  "built_up_copy": {
+   "harris13-b-e-306": 1.00246,
+   "harris13-a-e-303": -0.463093,
+   "harris13-b-e-303a": -0.811645,
+   "harris13-dl-e-304": -0.823086,
+   "harris13-dl-e-306": -0.736792,
+   "harris13-a-e-302a": -0.481925,
+   "wooley99-e-502": 0.0178372,
+   "wooley99-h-501": 0.403978,
+   "wooley99-h-504": -0.338693,
+   "wooley99-h-505": -0.220163,
+   "wooley99-h-517": 0.0987583,
+   "hypowers-h-100": -0.555574,
+   "hypowers-h-101": -0.377251,
+   "ua17-hx-53p9": -0.0180787,
+   "ua18-hx-53p9": 0.257793,
+   "ua19-hx-53p9": 0.227407,
+   "ua23-hx-53p9": 0.146825,
+   "ua25-hx-53p9": -0.228385,
+   "ua25-hx-41": -0.312501,
+   "ua26-hx-53p9": -0.138898,
+   "ua26-hx-49": -0.138017,
+   "ua20-hx-32": -0.17366,
+   "ua21-hx-76p8": 0.359335,
+   "ua20-hx-125": 0.0997061,
+   "ua25-hx-125": 0.383736,
+   "ua24-hx-200": -0.412345,
+   "ua25-hx-140": -0.491334,
+   "ua21-hx-22p5": 0.034945,
+   "ua20-hx-12": -0.201853,
+   "ua21-hx-6": -0.0803706,
+   "ua21-hx-13p8": 0.594228,
+   "ua18-hx-96": 0.406044,
+   "ua18-hx-92": 0.364389,
+   "ua23-hx-37": -0.0720474,
+   "ua24-hx-37": 0.151582,
+   "ua25-hx-37": 0.325609,
+   "ua26-hx-31": -0.184342,
+   "ua21-hx-56p8": 0.439565,
+   "ua25-hx-28p5": 0.299365,
+   "ua25-hx-20p6": 0.0668277,
+   "ua26-hx-28p5": 0.216541,
+   "ua26-hx-20p6": 0.826014,
+   "ua25-hx-20p6b": 0.495908,
+   "ua25-hx-28p5b": 0.493531,
+   "ua22-hx-20p6": -0.549306,
+   "ua21-hx-0p83": -0.507172
+  }
+ }
+}

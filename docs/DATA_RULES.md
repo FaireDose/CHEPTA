@@ -598,6 +598,7 @@ ones above it are empty, with its own wider range and its name printed beside th
 |---|---|---|
 | A | a published real price: a quote, an average of quotes, a purchase, an award, a contractor's own project prices | sets the price level |
 | B | a formula a public laboratory fitted to vendor quotes | where A is empty; only inside its printed size limits |
+| G | a formula printed in an open paper that passed its test (below; accepted 2026-12-25) | after A and B, inside its printed limits |
 | C | a stand-in part that has real prices (a support plate for a tray) | where A and B are empty; named "stand-in" |
 | D | a price built up from weight, trade price per kg and work | where A is thin, and as a check |
 | E | output of a program (Aspen, ICARUS) or a textbook table | **comparison only:** never sets, shapes or replaces a price |
@@ -627,6 +628,8 @@ the source does not state.
 - **A price stays with its size.** A price a report scaled to another size is not a second price.
 - A formula keeps its size limits, its printed uncertainty, and the pressure and temperature of the quotes behind it.
 - A trade price per kg is an average over a customs code. It is never the price of an item.
+- **Shop figures** (`shop-work.json`): hours only from a maker's or fabricator's own printed figures, with the hourly rate they were priced at; overhead
+  and profit only from published accounts of the trade. Never a factor chosen to make prices agree.
 
 **Prices of public contracts** (kind A, `tender-prices.json`, checked also by `validation/python/tender_prices.py` and
 `test/tender-prices.test.js`). They stand in a file of their own, with the field `tender`:
@@ -647,6 +650,25 @@ the source does not state.
 - **Plate exchangers** (proposed): the size is the area in the maker's document for the exact type and number of plates. Where that is not open, the area
   per plate may be used if the maker's documents print the area for two or more other numbers of plates and they agree; `design` then says "calculated".
 - Crowns move with the Czech index (`CZ-C25`, `CZ-C28`), then with the mean rate of 2025. After a change run `python validation/python/czech_prices.py`.
+
+**Published formulas** (kind G, `published-formulas.json`; **accepted by the maintainer, 2026-12-25**, decision
+[2026-12-25-01](decisions/2026-12-25-01-published-formulas.md)). Place in the order: after A and B, before C and D. Only for a kind that passed its test, today pumps; stainless tanks from 48 to 4,540 m³ are
+provisional. A textbook formula without that test stays kind E. No more formulas that go back to the same textbook without asking the maintainer.
+
+- A price formula printed in an open paper may set a price when: every constant for the material is printed in a paper under CC BY; a second open document prints the same
+  constants; its year is printed; and it passes the test for that kind of equipment (at least 8 of 10 real prices inside ±60 %).
+- One formula per kind, chosen before its error is seen, by what is printed (limits, year, basis, material, pressure). All others found are shown beside it.
+- Never fitted, never used outside its printed size and pressure limits, never as an installed price and a purchased price at once.
+- Single formulas a kind of equipment needs. Never a book's table, also not row by row from many papers. A document without a licence, or with NC or ND, only confirms.
+- Papers copy with mistakes: a constant that two documents print differently is not used until it is settled. The mistakes are listed.
+- After a change of a price, index or formula: `python validation/python/published_formulas.py --write`, then `published_formulas_check.py`.
+
+**Equipment without a route** (`missing-equipment-prices.json`, `missing-equipment-formulas.json`; decision [2026-12-25-03](decisions/2026-12-25-03-missing-equipment.md)):
+
+- A formula without a real price of the same thing is recorded with the status "not tested" and may not set a price.
+- A contract counts only when it prints the number of units. A text in the singular is not a proof: two orders with the same words differed by a factor of 2.
+- The year of a price is the year of its money. Check a table's note on the year against an older print of the same table: one such note was wrong.
+- After a change of a price, index or formula: `python validation/python/missing_equipment.py --write`, then `missing_equipment_check.py`.
 
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost

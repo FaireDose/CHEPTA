@@ -1,0 +1,445 @@
+{
+ "_about": "Price formulas of US Government documents for the kinds without a route (docs/decisions/2026-12-25-03-missing-equipment.md). All kind B: made by a public body from vendor prices. status: tested, or \"not tested\" where no real price of the same thing was found; such a formula may not set a price. index_value: WPU114 at the money of the formula; to 2025 with the yearly mean in indexes.json. Checked against pictures of the pages.",
+ "index_extension": {
+  "series": "WPU114",
+  "source": "bls-ppi",
+  "values": {
+   "January 1984": 102.2,
+   "January 1985": 104.7,
+   "July, August, September 1990": [
+    123.8,
+    124.1,
+    124.3
+   ]
+  },
+  "annual_mean": {
+   "1990": 123.658,
+   "1994": 134.783
+  },
+  "note": "indexes.json starts in 1996"
+ },
+ "formulas": [
+  {
+   "id": "refrigeration-epa",
+   "kind": "B",
+   "for": "air-cooled refrigeration unit, one stage, 10 tons and more",
+   "form": "C = exp(9.26 - 0.007 T + 0.627 ln R)",
+   "a": 9.26,
+   "b": 0.627,
+   "size": "cooling capacity R; T is the condensing temperature of the cooled stream, degF",
+   "unit": "ton",
+   "range": [
+    10,
+    174
+   ],
+   "money": "third quarter of 1990",
+   "index_value": 124.067,
+   "basis": "purchased",
+   "source": "epa-ccm-2002",
+   "where": "PDF page 253, Equation 2.26; range for 40 degF in Table 1.2 on the same page",
+   "origin": "regression of cost data that vendors gave to EPA (two vendors)",
+   "status": "tested",
+   "temperature_coefficient": -0.007,
+   "note": "Printed without \"exp\": C = (9.83 ...) and (9.26 ...); Equation 2.27 beside it prints \"exp\", and the curve of Figure 2.5 agrees with exp"
+  },
+  {
+   "id": "conveyor-usbm",
+   "kind": "B",
+   "for": "belt conveyor, 18 to 36 in wide, 10 to 100 ft long, with motor",
+   "form": "purchased = 0.89 * 4728.36 X^0.287 * 0.304 L^0.330, L in ft",
+   "a": 4728.36,
+   "b": 0.287,
+   "size": "volume flow X: 18 in 96, 24 in 192, 30 in 320, 36 in 480 yd3/h",
+   "unit": "yd3/h",
+   "range": [
+    96,
+    480
+   ],
+   "money": "January 1985",
+   "index_value": 104.7,
+   "basis": "purchased share 89 %",
+   "source": "usbm-ic9170",
+   "where": "PDF page 45 (printed 35)",
+   "origin": "cost estimates of the Bureau of Mines from the capacities listed on the page, in dollars of January 1985; discounts are not taken off",
+   "status": "tested",
+   "purchased_share": 0.89,
+   "length_factor": [
+    0.304,
+    0.33
+   ],
+   "length_range_ft": [
+    10,
+    100
+   ],
+   "flow_by_width_ft": {
+    "1.5": 96,
+    "2": 192,
+    "2.5": 320,
+    "3": 480
+   }
+  },
+  {
+   "id": "dryer-usbm",
+   "kind": "B",
+   "for": "rotary dryer with cyclone, wet scrubber, fan and conveyor",
+   "form": "purchased = a X^b",
+   "a": 48569.361,
+   "b": 0.333,
+   "size": "dry solids X",
+   "unit": "t/d",
+   "range": [
+    4,
+    400
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 108 (printed 94), Y_E small",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "tested"
+  },
+  {
+   "id": "centrifuge-usbm",
+   "kind": "B",
+   "for": "screen bowl centrifuge, stainless steel",
+   "form": "purchased = a X^b",
+   "a": 1474.189,
+   "b": 0.835,
+   "size": "solids X",
+   "unit": "t/d",
+   "range": [
+    5,
+    30000
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 105 (printed 91), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "tested",
+   "note": "0.873 of it for a solid bowl"
+  },
+  {
+   "id": "thickener-usbm",
+   "kind": "B",
+   "for": "thickener with tank, rake and pumps",
+   "form": "purchased = a X^b",
+   "a": 2568.866,
+   "b": 0.625,
+   "size": "dry solids X = settling area / 0.77 m2 per t/d",
+   "unit": "t/d",
+   "range": [
+    5,
+    100000
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 86 (printed 72), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "tested"
+  },
+  {
+   "id": "bagfilter-epa-custom",
+   "kind": "B",
+   "for": "bag filter built on site, reverse air, without bags",
+   "form": "C = a + b S",
+   "a": 43930,
+   "b": 5.943,
+   "size": "gross cloth area S",
+   "unit": "ft2",
+   "range": [
+    75000,
+    490000
+   ],
+   "money": "second quarter of 1998",
+   "index_value": 147.225,
+   "basis": "purchased",
+   "source": "epa-ccm-2002",
+   "where": "PDF page 603, Figure 1.12",
+   "origin": "quotes of vendors, regression by EPA",
+   "status": "tested",
+   "note": "The figure prints 439,300 as the constant, but its own line passes through about 0.45 M$ at 75,000 ft2 and 2.92 M$ at 490,000 ft2; only 43,930 fits. A misprint; the corrected value is used and marked"
+  },
+  {
+   "id": "bagfilter-epa-pulse",
+   "kind": "B",
+   "for": "bag filter, pulse jet, one housing, without bags and fan",
+   "form": "C = a + b S",
+   "a": 2307,
+   "b": 7.163,
+   "size": "gross cloth area S",
+   "unit": "ft2",
+   "range": [
+    500,
+    21000
+   ],
+   "money": "second quarter of 1998",
+   "index_value": 147.225,
+   "basis": "purchased",
+   "source": "epa-ccm-2002",
+   "where": "PDF page 601, Figure 1.8",
+   "origin": "quotes of vendors, regression by EPA",
+   "status": "tested"
+  },
+  {
+   "id": "crushing-usbm",
+   "kind": "B",
+   "for": "whole crushing section: crushers, screens, feeders, conveyors",
+   "form": "purchased = a X^b",
+   "a": 1746.519,
+   "b": 0.775,
+   "size": "ore X",
+   "unit": "t/d",
+   "range": [
+    500,
+    100000
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 39 (printed 25), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "not tested"
+  },
+  {
+   "id": "impact-crushing-usbm",
+   "kind": "B",
+   "for": "whole impact crushing section; half of it is the crushers",
+   "form": "purchased = a X^b",
+   "a": 5461.968,
+   "b": 0.609,
+   "size": "ore X",
+   "unit": "t/d",
+   "range": [
+    1200,
+    20000
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 45 (printed 31), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "not tested"
+  },
+  {
+   "id": "grinding-usbm",
+   "kind": "B",
+   "for": "whole rod and ball mill section",
+   "form": "purchased = a X^b",
+   "a": 3164.78,
+   "b": 0.806,
+   "size": "ore X",
+   "unit": "t/d",
+   "range": [
+    380,
+    100000
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 48 (printed 34), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "not tested"
+  },
+  {
+   "id": "rollermill-usbm",
+   "kind": "B",
+   "for": "Raymond roller mill with separator, fan, cyclone, bag filter, bins and conveyors",
+   "form": "purchased = a X^b",
+   "a": 4672.777,
+   "b": 0.792,
+   "size": "ore X",
+   "unit": "t/d",
+   "range": [
+    115,
+    1290
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 55 (printed 41), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "not tested",
+   "note": "The printed total 5,509.259 times the printed share 82.9 % gives 4,567, not 4,672.777"
+  },
+  {
+   "id": "vacuum-filter-usbm",
+   "kind": "B",
+   "for": "rotary disk or drum vacuum filter with pumps, blowers and conveyor",
+   "form": "purchased = a X^b",
+   "a": 3887.538,
+   "b": 0.65,
+   "size": "dry cake X at 490 kg/(m2 h)",
+   "unit": "t/d",
+   "range": [
+    5,
+    60000
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 97 (printed 83), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "not tested"
+  },
+  {
+   "id": "sand-filter-usbm",
+   "kind": "B",
+   "for": "pressure sand filter with pumps",
+   "form": "purchased = a X^b",
+   "a": 35.907,
+   "b": 0.98,
+   "size": "solution X at 12 gpm/ft2",
+   "unit": "t/d",
+   "range": [
+    1900,
+    31900
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 100 (printed 86), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "not tested"
+  },
+  {
+   "id": "kiln-usbm",
+   "kind": "B",
+   "for": "rotary kiln with cooler, coal mill, fans, bag filter, conveyors and bins",
+   "form": "purchased = a X^b",
+   "a": 32418.868,
+   "b": 0.759,
+   "size": "feed X",
+   "unit": "t/d",
+   "range": [
+    100,
+    6000
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 155 (printed 141), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "not tested"
+  },
+  {
+   "id": "long-conveyor-usbm",
+   "kind": "B",
+   "for": "belt conveyor of 1 km",
+   "form": "purchased = a X^b",
+   "a": 52027.06,
+   "b": 0.309,
+   "size": "flow X",
+   "unit": "t/d",
+   "range": [
+    15000,
+    150000
+   ],
+   "money": "January 1984",
+   "index_value": 102.2,
+   "basis": "purchased equipment, as printed",
+   "source": "usbm-ic9143",
+   "where": "PDF page 188 (printed 174), Y_E",
+   "origin": "cost estimates of the Bureau of Mines for at least three capacities, with vendor prices as of January 1984; PDF page 5 warns not to use the handbook for a single component",
+   "status": "not tested"
+  },
+  {
+   "id": "feeder-usbm",
+   "kind": "B",
+   "for": "vibrating feeder with hopper",
+   "form": "purchased = 0.82 a X^b",
+   "a": 458.48,
+   "b": 0.47,
+   "size": "volume flow X",
+   "unit": "yd3/h",
+   "range": [
+    16,
+    522
+   ],
+   "money": "January 1985",
+   "index_value": 104.7,
+   "basis": "purchased share 82 %",
+   "source": "usbm-ic9170",
+   "where": "PDF page 46 (printed 36)",
+   "origin": "cost estimates of the Bureau of Mines from the capacities listed on the page, in dollars of January 1985; discounts are not taken off",
+   "status": "not tested",
+   "purchased_share": 0.82
+  },
+  {
+   "id": "trommel-usbm",
+   "kind": "B",
+   "for": "trommel screen",
+   "form": "purchased = 0.64 a X^b",
+   "a": 7176.21,
+   "b": 0.559,
+   "size": "volume flow X",
+   "unit": "yd3/h",
+   "range": [
+    40,
+    500
+   ],
+   "money": "January 1985",
+   "index_value": 104.7,
+   "basis": "purchased share 64 %",
+   "source": "usbm-ic9170",
+   "where": "PDF page 51 (printed 41)",
+   "origin": "cost estimates of the Bureau of Mines from the capacities listed on the page, in dollars of January 1985; discounts are not taken off",
+   "status": "not tested",
+   "purchased_share": 0.64
+  },
+  {
+   "id": "vibrating-screen-usbm",
+   "kind": "B",
+   "for": "vibrating screen",
+   "form": "purchased = 0.75 a X^b",
+   "a": 1870.2,
+   "b": 0.631,
+   "size": "volume flow X = screen area / 0.624 ft2",
+   "unit": "yd3/h",
+   "range": [
+    47,
+    218
+   ],
+   "money": "January 1985",
+   "index_value": 104.7,
+   "basis": "purchased share 75 %",
+   "source": "usbm-ic9170",
+   "where": "PDF page 52 (printed 42)",
+   "origin": "cost estimates of the Bureau of Mines from the capacities listed on the page, in dollars of January 1985; discounts are not taken off",
+   "status": "not tested",
+   "purchased_share": 0.75
+  },
+  {
+   "id": "venturi-epa",
+   "kind": "B",
+   "for": "venturi scrubber, low energy, carbon steel, with cyclone, without fan and pump",
+   "form": "C = a Q^b",
+   "a": 150,
+   "b": 0.56,
+   "size": "saturated gas flow Q",
+   "unit": "cfm",
+   "range": [
+    1000,
+    90000
+   ],
+   "money": "2002",
+   "index_value": 154.217,
+   "basis": "purchased",
+   "source": "epa-ccm-2002",
+   "where": "PDF page 667, Table 2.5",
+   "origin": "regression of cost data of three vendors",
+   "status": "not tested"
+  }
+ ]
+}

@@ -125,6 +125,16 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **Prices for equipment that had no route** (docs/decisions/2026-12-25-03-missing-equipment.md): 61 records and 19 US Government formulas, tested without fitting. Belt filter presses
+  (6 of 6) and air-cooled chillers (5 of 6) pass; solid-fuel boilers (4 of 4, median 10 %) and steam turbines (3 of 3, 7 %) have too few prices for a verdict; Bureau of Mines formulas for
+  conveyors, dryers, centrifuges and thickeners hit 7 of 7. EPA's formulas for refrigeration units and bag filters and the compressor formula miss. With boilers and turbines 28 and 38 % of the equipment cost of the two
+  plants is covered. Nothing in the engine. To decide: boilers and turbines provisional (recommended: yes); the four Bureau formulas provisional (yes); refuse the three bad ones (yes); "not
+  tested" formulas shown outside the total (yes); the general cost block and its five questions in proposal 0032. Still open: the person's check of nine rows, and one document to download by hand (EP 1110-1-8).
+- **The built-up exchanger price** (docs/decisions/2026-12-24-04-exchanger-built-up.md): material at a small shop's price plus shop hours times what
+  the trade earns per hour, no fitted factor. On 17 Ukrainian contract prices kept aside: 14 within ±60 %, median error 36 %, a narrow pass. US,
+  ordinary: 4 of 5. Near 3,000 psig: 0 of 6, the gap stays open. Nothing in the engine. **Accepted by the maintainer, 2026-12-25** ("ok with all recommendations"): for ordinary exchangers up to 16 bar, carbon steel body, about
+  6 to 400 m²; 21-25 bar and all stainless provisional; high pressure refused; three like real prices first, else built up with the formula beside it at the US level, else no price; the US
+  shop rate as the start. Still open: the person's check of 10 rows of values.
 - **A release replay through the command line, for 0.6.4** (docs/decisions/2026-12-03-01-release-replay.md): built.
   `npm run replay` (not in `npm test`) replays seven public requests through `chepta request --summary` and
   `chepta section --verify` with a time limit each: an analytic recycle, Cavett, an expected refusal, a P-H flash, a
@@ -140,6 +150,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   vessels); the 1998 program tables stand beside it as a comparison. **The maintainer (2026-12-24): ±60 % is the target for each kind and the whole plant,
   no longer ±30 %.** Six recommendations listed there are not accepted yet. The paper on 410 exchangers was read: it prints a formula,
   not the prices. Also open: the check of 11 rows of values.
+- **Price formulas printed in free papers** (docs/decisions/2026-12-25-01-published-formulas.md): tested without fitting. Pumps pass (26 of 26, 9 of 9, 34 of 35 inside ±60 %);
+  stainless tanks 16 of 17 contractors' prices, not judged; ordinary exchangers 7 of 7 and tray columns 2 of 2 (+44, +58 %), too few; vessels, carbon steel tanks and high pressure
+  fail. Nothing in the engine. **Accepted by the maintainer, 2026-12-25** ("ok with all recommendations"): kind G "published formula" after A and B; stainless tanks provisional; exchangers built up first, formula beside
+  it; tray columns as a first guess, never in a total; the formulas for vessels, carbon steel tanks, compressors and high pressure refused; no more rows from the same book without asking. Still open: the person's check of nine rows of values.
 - **The cost records, step C1 of proposal 0032** (docs/decisions/2026-12-24-01-cost-records.md): decisions 7 and 8 accepted
   2026-12-24. 426 published prices, formulas, factors, indexes and trade prices in `validation/data/cost/`; rules in
   DATA_RULES section 14; nothing in the engine. The second reading corrected 0032: EPA's prices are installed prices, the

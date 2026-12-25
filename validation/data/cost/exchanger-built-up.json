@@ -1,0 +1,2407 @@
+{
+ "_about": "The built-up exchanger price against real prices (decision docs/decisions/2026-12-24-04-exchanger-built-up.md). Written by validation/python/exchanger_built_up.py --write. error: calculated over real, less one. US prices in dollars of 2025, Ukrainian ones in dollars of the day of the contract.",
+ "inputs": {
+  "shop_rate_US_2022": 110.01155709342561,
+  "shop_rate_US_2025": 123.40475219383036,
+  "shop_rate_UA_USD": {
+   "2017": 6.405364535421082,
+   "2018": 9.44331404627943,
+   "2019": 12.818713228440004,
+   "2023": 13.10802916527529,
+   "2025": 23.105890246900586,
+   "2026": 24.967123474875383,
+   "2020": 11.070897563834311,
+   "2021": 13.935193702900332,
+   "2024": 18.291148418823187,
+   "2022": 13.088102013424454
+  },
+  "production_workers_share": 0.6596998176462336,
+  "bought_services_share": 0.1552847231527106,
+  "merchant_factor": 1.2224938875305622,
+  "bolts_share": 0.02109756784606354,
+  "hours_per_tube_total": 1.0166522223596617,
+  "roll_h": 0.08133333333333333,
+  "weld_expand_h": 0.15066666666666664,
+  "drill_h_per_m": 0.6003937007874016,
+  "handling_h": 0.5506522223596618,
+  "seam_h_per_m_m2": 811.10726525915,
+  "body_hours": {
+   "carbon": {
+    "a": 11.298640947184104,
+    "exponent": 0.4075218008522792,
+    "vessels": 9
+   },
+   "stainless": {
+    "a": 21.530492744454637,
+    "exponent": 0.4673187404015162,
+    "vessels": 5
+   }
+  }
+ },
+ "frozen": true,
+ "tests": {
+  "US, ordinary": {
+   "n": 5,
+   "inside_60": 4,
+   "share_inside_60": 0.8,
+   "within_30": 2,
+   "median_abs_error": 0.33869334354091807,
+   "median_error": -0.220162943070213,
+   "worst": [
+    -0.46309289758339023,
+    1.002457631251318
+   ]
+  },
+  "US, near 3,000 psig": {
+   "n": 6,
+   "inside_60": 0,
+   "share_inside_60": 0.0,
+   "within_30": 0,
+   "median_abs_error": 0.6461831730976495,
+   "median_error": -0.6461831730976495,
+   "worst": [
+    -0.8230857868175623,
+    -0.3772514224249036
+   ]
+  },
+  "Ukraine, open": {
+   "n": 16,
+   "inside_60": 15,
+   "share_inside_60": 0.9375,
+   "within_30": 11,
+   "median_abs_error": 0.2091969637537801,
+   "median_error": -0.02271278657267739,
+   "worst": [
+    -0.412344932573372,
+    0.8260136856756093
+   ]
+  },
+  "Ukraine, kept aside": {
+   "n": 17,
+   "inside_60": 14,
+   "share_inside_60": 0.8235294117647058,
+   "within_30": 7,
+   "median_abs_error": 0.35933484883529276,
+   "median_error": 0.22740659341203084,
+   "worst": [
+    -0.5493060877991165,
+    0.5942281157905778
+   ]
+  },
+  "Ukraine, all": {
+   "n": 33,
+   "inside_60": 29,
+   "share_inside_60": 0.8787878787878788,
+   "within_30": 18,
+   "median_abs_error": 0.2577934691719266,
+   "median_error": 0.09970608701996952,
+   "worst": [
+    -0.5493060877991165,
+    0.8260136856756093
+   ]
+  }
+ },
+ "rows": [
+  {
+   "id": "harris13-b-e-306",
+   "real": 119417.82580410904,
+   "built_up": 239129.1365888787,
+   "error": 1.002457631251318,
+   "inside": true,
+   "group": "US, ordinary",
+   "shells_known": true,
+   "old_price": 73896.58779167965,
+   "old_error": -0.3811929894545364,
+   "parts": {
+    "tube material": 35033.87416750834,
+    "body material": 19439.867305544853,
+    "bolts": 1174.0326909065625,
+    "drilling": 10377.839473736327,
+    "tube joints": 16627.905615269246,
+    "cutting, inserting, handling, testing the tubes": 56288.072829311735,
+    "body, with nozzles, inspection, test and papers": 100187.54450660163,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 84.09594678684641,
+    "tube joints": 134.7428305609495,
+    "cutting, inserting, handling, testing the tubes": 456.1256501767512,
+    "body, with nozzles, inspection, test and papers": 811.8613159178689,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 828.3370731205912,
+   "shell_d": 0.7575395514379253,
+   "tube_kg": 3645.943937007875,
+   "body_kg": 2362.3604417754855,
+   "body_in_range": true
+  },
+  {
+   "id": "harris13-a-e-303",
+   "real": 190620.0036309722,
+   "built_up": 102345.23381214892,
+   "error": -0.46309289758339023,
+   "inside": false,
+   "group": "US, ordinary",
+   "shells_known": true,
+   "old_price": 33724.03040113105,
+   "old_error": -0.8230824165420826,
+   "parts": {
+    "tube material": 9342.366444668889,
+    "body material": 6315.671523254763,
+    "bolts": 337.4662351564776,
+    "drilling": 4109.91947397746,
+    "tube joints": 4434.1081640717985,
+    "cutting, inserting, handling, testing the tubes": 15010.152754483132,
+    "body, with nozzles, inspection, test and papers": 62795.54921653639,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 33.30438577861296,
+    "tube joints": 35.931421482919866,
+    "cutting, inserting, handling, testing the tubes": 121.63350671380033,
+    "body, with nozzles, inspection, test and papers": 508.8584361638211,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 220.889886165491,
+   "shell_d": 0.3911917422416695,
+   "tube_kg": 972.2517165354332,
+   "body_kg": 869.3596986011759,
+   "body_in_range": true
+  },
+  {
+   "id": "harris13-b-e-303a",
+   "real": 1836430.6294454448,
+   "built_up": 345899.9852676366,
+   "error": -0.811645493316516,
+   "inside": false,
+   "group": "US, near 3,000 psig",
+   "shells_known": true,
+   "old_price": 136245.9804448589,
+   "old_error": -0.925809350889556,
+   "parts": {
+    "tube material": 61494.191188462195,
+    "body material": 53323.41360747907,
+    "bolts": 2474.579822807053,
+    "drilling": 10406.913665669512,
+    "tube joints": 14194.213893557437,
+    "cutting, inserting, handling, testing the tubes": 25938.30340199931,
+    "body, with nozzles, inspection, test and papers": 172995.0621409753,
+    "seams of thick walls": 5073.307546686706
+   },
+   "hours": {
+    "drilling": 84.33154704871897,
+    "tube joints": 115.02161498013265,
+    "cutting, inserting, handling, testing the tubes": 210.1888536776795,
+    "body, with nozzles, inspection, test and papers": 1401.8508936289102,
+    "seams of thick walls": 41.111119762374486
+   },
+   "tubes": 381.70889927035176,
+   "shell_d": 0.5142424279394867,
+   "tube_kg": 1680.100157480315,
+   "body_kg": 7602.656723538135,
+   "body_in_range": true
+  },
+  {
+   "id": "harris13-dl-e-304",
+   "real": 1955184.8268456375,
+   "built_up": 345899.9852676366,
+   "error": -0.8230857868175623,
+   "inside": false,
+   "group": "US, near 3,000 psig",
+   "shells_known": true,
+   "old_price": 136245.9804448589,
+   "old_error": -0.9303155494180727,
+   "parts": {
+    "tube material": 61494.191188462195,
+    "body material": 53323.41360747907,
+    "bolts": 2474.579822807053,
+    "drilling": 10406.913665669512,
+    "tube joints": 14194.213893557437,
+    "cutting, inserting, handling, testing the tubes": 25938.30340199931,
+    "body, with nozzles, inspection, test and papers": 172995.0621409753,
+    "seams of thick walls": 5073.307546686706
+   },
+   "hours": {
+    "drilling": 84.33154704871897,
+    "tube joints": 115.02161498013265,
+    "cutting, inserting, handling, testing the tubes": 210.1888536776795,
+    "body, with nozzles, inspection, test and papers": 1401.8508936289102,
+    "seams of thick walls": 41.111119762374486
+   },
+   "tubes": 381.70889927035176,
+   "shell_d": 0.5142424279394867,
+   "tube_kg": 1680.100157480315,
+   "body_kg": 7602.656723538135,
+   "body_in_range": true
+  },
+  {
+   "id": "harris13-dl-e-306",
+   "real": 2550133.745115585,
+   "built_up": 671215.2651828515,
+   "error": -0.736792132385814,
+   "inside": false,
+   "group": "US, near 3,000 psig",
+   "shells_known": true,
+   "old_price": 267859.34379346797,
+   "old_error": -0.8949626291928751,
+   "parts": {
+    "tube material": 174240.16109689572,
+    "body material": 113481.65631633028,
+    "bolts": 6201.057801349575,
+    "drilling": 36108.80912340185,
+    "tube joints": 40218.467267543725,
+    "cutting, inserting, handling, testing the tubes": 73494.65170610267,
+    "body, with nozzles, inspection, test and papers": 218431.7500793891,
+    "seams of thick walls": 9038.711791838574
+   },
+   "hours": {
+    "drilling": 292.60468889144704,
+    "tube joints": 325.90695700578095,
+    "cutting, inserting, handling, testing the tubes": 595.5577107003586,
+    "body, with nozzles, inspection, test and papers": 1770.0432616752148,
+    "seams of thick walls": 73.24443857430691
+   },
+   "tubes": 1081.5496360811317,
+   "shell_d": 0.8656154326341308,
+   "tube_kg": 4760.464629921261,
+   "body_kg": 12522.629351415479,
+   "body_in_range": true
+  },
+  {
+   "id": "harris13-a-e-302a",
+   "real": 1840170.7035794184,
+   "built_up": 953346.015581003,
+   "error": -0.4819252291504279,
+   "inside": false,
+   "group": "US, near 3,000 psig",
+   "shells_known": true,
+   "old_price": 379625.1111169311,
+   "old_error": -0.7937011439327335,
+   "parts": {
+    "tube material": 247296.23107357256,
+    "body material": 187744.16187457254,
+    "bolts": 9376.107265160323,
+    "drilling": 57298.703538899455,
+    "tube joints": 57081.41746545139,
+    "cutting, inserting, handling, testing the tubes": 104309.7656508532,
+    "body, with nozzles, inspection, test and papers": 274956.5662150285,
+    "seams of thick walls": 15283.062497465042
+   },
+   "hours": {
+    "drilling": 464.3152108834599,
+    "tube joints": 462.55445151572684,
+    "cutting, inserting, handling, testing the tubes": 845.265387243881,
+    "body, with nozzles, inspection, test and papers": 2228.087341265088,
+    "seams of thick walls": 123.8450077956489
+   },
+   "tubes": 1535.025834676085,
+   "shell_d": 1.0312396610400918,
+   "tube_kg": 6756.4501417322845,
+   "body_kg": 20491.401850200917,
+   "body_in_range": true
+  },
+  {
+   "id": "wooley99-e-502",
+   "real": 1339628.5624490457,
+   "built_up": 1363523.8060706381,
+   "error": 0.017837215696497433,
+   "inside": true,
+   "group": "US, ordinary",
+   "shells_known": true,
+   "old_price": 399576.75248656067,
+   "old_error": -0.7017257143606483,
+   "parts": {
+    "tube material": 239780.45424765866,
+    "body material": 234106.65308583522,
+    "bolts": 10213.342075720755,
+    "drilling": 87788.00817234635,
+    "tube joints": 113805.4770235541,
+    "cutting, inserting, handling, testing the tubes": 385249.4190966485,
+    "body, with nozzles, inspection, test and papers": 292580.4523688745,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 711.382719155408,
+    "tube joints": 922.2130833730065,
+    "cutting, inserting, handling, testing the tubes": 3121.836171199808,
+    "body, with nozzles, inspection, test and papers": 2370.901016107726,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 5669.342725653729,
+   "shell_d": 1.981837851695951,
+   "tube_kg": 24953.737322834644,
+   "body_kg": 23404.958600776536,
+   "body_in_range": true
+  },
+  {
+   "id": "wooley99-h-501",
+   "real": 487001.7994934125,
+   "built_up": 683739.8082455174,
+   "error": 0.4039779913683177,
+   "inside": true,
+   "group": "US, ordinary",
+   "shells_known": false,
+   "old_price": 283472.0488423319,
+   "old_error": -0.4179240217650031,
+   "parts": {
+    "tube material": 149600.66703870206,
+    "body material": 47628.688148402696,
+    "bolts": 4250.739977363713,
+    "drilling": 42244.459947604504,
+    "tube joints": 71050.60683499783,
+    "cutting, inserting, handling, testing the tubes": 240517.46651861147,
+    "body, with nozzles, inspection, test and papers": 128447.17977983516,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 342.32441779269277,
+    "tube joints": 575.7525992467413,
+    "cutting, inserting, handling, testing the tubes": 1949.0130018723555,
+    "body, with nozzles, inspection, test and papers": 1040.8608866057664,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 1179.8209000957813,
+   "shell_d": 1.0413999999999999,
+   "tube_kg": 5189.60251968504,
+   "body_kg": 4461.555436427951,
+   "body_in_range": true
+  },
+  {
+   "id": "wooley99-h-504",
+   "real": 90848.1263605982,
+   "built_up": 60078.47068909938,
+   "error": -0.33869334354091807,
+   "inside": true,
+   "group": "US, ordinary",
+   "shells_known": true,
+   "old_price": 35756.55455709844,
+   "old_error": -0.6064139571225495,
+   "parts": {
+    "tube material": 9471.542270385724,
+    "body material": 3127.657569118295,
+    "bolts": 271.5413351616321,
+    "drilling": 3426.1478147725034,
+    "tube joints": 4089.4252879728297,
+    "cutting, inserting, handling, testing the tubes": 13843.347067598601,
+    "body, with nozzles, inspection, test and papers": 25848.809344089794,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 27.76349981555892,
+    "tube joints": 33.13831287104421,
+    "cutting, inserting, handling, testing the tubes": 112.17839525219435,
+    "body, with nozzles, inspection, test and papers": 209.46364612838718,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 203.71913650232096,
+   "shell_d": 0.508,
+   "tube_kg": 985.6949291338582,
+   "body_kg": 1293.2792327262005,
+   "body_in_range": true
+  },
+  {
+   "id": "wooley99-h-505",
+   "real": 264986.00192926446,
+   "built_up": 206645.90387210847,
+   "error": -0.220162943070213,
+   "inside": true,
+   "group": "US, ordinary",
+   "shells_known": true,
+   "old_price": 87206.87393805107,
+   "old_error": -0.6709000728222235,
+   "parts": {
+    "tube material": 44624.16551534676,
+    "body material": 13920.092687659599,
+    "bolts": 1261.7615595434106,
+    "drilling": 12891.951909281328,
+    "tube joints": 21193.582235502567,
+    "cutting, inserting, handling, testing the tubes": 71743.60547792053,
+    "body, with nozzles, inspection, test and papers": 41010.74448685429,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 104.46884483858526,
+    "tube joints": 171.7404059303491,
+    "cutting, inserting, handling, testing the tubes": 581.3682552940402,
+    "body, with nozzles, inspection, test and papers": 332.3271086225205,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 1055.781183998048,
+   "shell_d": 0.9905999999999999,
+   "tube_kg": 4643.996976377954,
+   "body_kg": 4014.0730932898305,
+   "body_in_range": true
+  },
+  {
+   "id": "wooley99-h-517",
+   "real": 373847.54300081526,
+   "built_up": 410768.09242476895,
+   "error": 0.09875830432801092,
+   "inside": true,
+   "group": "US, ordinary",
+   "shells_known": false,
+   "old_price": 173771.6766687667,
+   "old_error": -0.5351803698536337,
+   "parts": {
+    "tube material": 88504.55632118494,
+    "body material": 27840.185375319197,
+    "bolts": 2507.493087001278,
+    "drilling": 25569.026796760936,
+    "tube joints": 42033.91975956652,
+    "cutting, inserting, handling, testing the tubes": 142291.4221112275,
+    "body, with nozzles, inspection, test and papers": 82021.48897370858,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 207.19645185624597,
+    "tube joints": 340.6183231383533,
+    "cutting, inserting, handling, testing the tubes": 1153.0465365525963,
+    "body, with nozzles, inspection, test and papers": 664.654217245041,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 1046.9825506301843,
+   "shell_d": 0.9905999999999999,
+   "tube_kg": 4605.294992125986,
+   "body_kg": 4014.0730932898305,
+   "body_in_range": true
+  },
+  {
+   "id": "hypowers-h-100",
+   "real": 754316.6872731692,
+   "built_up": 335237.78677800304,
+   "error": -0.555574213809485,
+   "inside": false,
+   "group": "US, near 3,000 psig",
+   "shells_known": true,
+   "old_price": 131881.38045185793,
+   "old_error": -0.8251644399799706,
+   "parts": {
+    "tube material": 59075.90509077457,
+    "body material": 50895.89618705794,
+    "bolts": 2370.141765311333,
+    "drilling": 10100.157323839783,
+    "tube joints": 13636.020193258228,
+    "cutting, inserting, handling, testing the tubes": 24918.26821977501,
+    "body, with nozzles, inspection, test and papers": 169434.94956441855,
+    "seams of thick walls": 4806.448433567615
+   },
+   "hours": {
+    "drilling": 81.84577290812584,
+    "tube joints": 110.49833941435493,
+    "cutting, inserting, handling, testing the tubes": 201.92308462024369,
+    "body, with nozzles, inspection, test and papers": 1373.0018216663902,
+    "seams of thick walls": 38.94864944923826
+   },
+   "tubes": 366.698029029939,
+   "shell_d": 0.5040296102723772,
+   "tube_kg": 1614.029480314961,
+   "body_kg": 7271.782216618814,
+   "body_in_range": true
+  },
+  {
+   "id": "hypowers-h-101",
+   "real": 1042144.040385329,
+   "built_up": 648993.7187783275,
+   "error": -0.3772514224249036,
+   "inside": false,
+   "group": "US, near 3,000 psig",
+   "shells_known": true,
+   "old_price": 260055.374998182,
+   "old_error": -0.7504611983368178,
+   "parts": {
+    "tube material": 129307.6993329257,
+    "body material": 131844.59507158113,
+    "bolts": 5628.424313167732,
+    "drilling": 24770.784097624208,
+    "tube joints": 29847.06533972156,
+    "cutting, inserting, handling, testing the tubes": 54542.100199884015,
+    "body, with nozzles, inspection, test and papers": 259044.1541736086,
+    "seams of thick walls": 14008.896249814517
+   },
+   "hours": {
+    "drilling": 200.72795947693356,
+    "tube joints": 241.86317632923192,
+    "cutting, inserting, handling, testing the tubes": 441.97730824997234,
+    "body, with nozzles, inspection, test and papers": 2099.1424525267153,
+    "seams of thick walls": 113.5199090859233
+   },
+   "tubes": 802.6432842784246,
+   "shell_d": 0.7456981249203083,
+   "tube_kg": 3532.8521574803153,
+   "body_kg": 18037.23111810321,
+   "body_in_range": true
+  },
+  {
+   "id": "ua17-hx-53p9",
+   "real": 9716.05,
+   "built_up": 9540.396726259947,
+   "error": -0.018078671243977995,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "31657751",
+   "year": 2017,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 4724.03658898885,
+    "body material": 1616.302087010963,
+    "bolts": 136.64868018520923,
+    "drilling": 151.15760992808023,
+    "tube joints": 372.42606923427456,
+    "cutting, inserting, handling, testing the tubes": 1260.7207542327455,
+    "body, with nozzles, inspection, test and papers": 1279.1049366798245,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 23.59859600373912,
+    "tube joints": 58.14283748798251,
+    "cutting, inserting, handling, testing the tubes": 196.82263940812027,
+    "body, with nozzles, inspection, test and papers": 199.69276215373705,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 357.43547636054825,
+   "shell_d": 0.63,
+   "tube_kg": 431.03156249999995,
+   "body_kg": 1150.2275784333067,
+   "body_in_range": true
+  },
+  {
+   "id": "ua18-hx-53p9",
+   "real": 9362.48,
+   "built_up": 11776.066199252778,
+   "error": 0.2577934691719266,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "12602750",
+   "year": 2018,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 5293.153598847122,
+    "body material": 1813.4203244088585,
+    "bolts": 153.1627878061924,
+    "drilling": 222.84895311458322,
+    "tube joints": 549.0610739408074,
+    "cutting, inserting, handling, testing the tubes": 1858.6579953484932,
+    "body, with nozzles, inspection, test and papers": 1885.761465786722,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 23.59859600373912,
+    "tube joints": 58.14283748798251,
+    "cutting, inserting, handling, testing the tubes": 196.82263940812027,
+    "body, with nozzles, inspection, test and papers": 199.69276215373705,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 357.43547636054825,
+   "shell_d": 0.63,
+   "tube_kg": 431.03156249999995,
+   "body_kg": 1150.2275784333067,
+   "body_in_range": true
+  },
+  {
+   "id": "ua19-hx-53p9",
+   "real": 10589.67,
+   "built_up": 12997.83078005758,
+   "error": 0.22740659341203084,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "12602750",
+   "year": 2019,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 4937.369460949246,
+    "body material": 1784.9430189295772,
+    "bolts": 144.88108208559507,
+    "drilling": 302.5036347657421,
+    "tube joints": 745.3163600462387,
+    "cutting, inserting, handling, testing the tubes": 2523.0129714373484,
+    "body, with nozzles, inspection, test and papers": 2559.8042518438324,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 23.59859600373912,
+    "tube joints": 58.14283748798251,
+    "cutting, inserting, handling, testing the tubes": 196.82263940812027,
+    "body, with nozzles, inspection, test and papers": 199.69276215373705,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 357.43547636054825,
+   "shell_d": 0.63,
+   "tube_kg": 431.03156249999995,
+   "body_kg": 1150.2275784333067,
+   "body_in_range": true
+  },
+  {
+   "id": "ua23-hx-53p9",
+   "real": 13668.37,
+   "built_up": 15675.234083674759,
+   "error": 0.1468254139794838,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "32598423",
+   "year": 2023,
+   "printed_kg": 1519,
+   "parts": {
+    "tube material": 6483.832441773846,
+    "body material": 2723.9485336031194,
+    "bolts": 198.44856592322796,
+    "drilling": 309.33108467656126,
+    "tube joints": 762.1380095443362,
+    "cutting, inserting, handling, testing the tubes": 2579.956897748102,
+    "body, with nozzles, inspection, test and papers": 2617.5785504055666,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 23.59859600373912,
+    "tube joints": 58.14283748798251,
+    "cutting, inserting, handling, testing the tubes": 196.82263940812027,
+    "body, with nozzles, inspection, test and papers": 199.69276215373705,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 357.43547636054825,
+   "shell_d": 0.63,
+   "tube_kg": 431.03156249999995,
+   "body_kg": 1150.2275784333067,
+   "body_in_range": true
+  },
+  {
+   "id": "ua25-hx-53p9",
+   "real": 26576.79,
+   "built_up": 20507.054418778673,
+   "error": -0.22838482680644756,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "00130850",
+   "year": 2025,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 6640.188980882951,
+    "body material": 2616.8062525022488,
+    "bolts": 199.50924481544175,
+    "drilling": 545.2665692433429,
+    "tube joints": 1343.442021640701,
+    "cutting, inserting, handling, testing the tubes": 4547.762304269317,
+    "body, with nozzles, inspection, test and papers": 4614.079045424672,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 23.59859600373912,
+    "tube joints": 58.14283748798251,
+    "cutting, inserting, handling, testing the tubes": 196.82263940812027,
+    "body, with nozzles, inspection, test and papers": 199.69276215373705,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 357.43547636054825,
+   "shell_d": 0.63,
+   "tube_kg": 431.03156249999995,
+   "body_kg": 1150.2275784333067,
+   "body_in_range": true
+  },
+  {
+   "id": "ua25-hx-41",
+   "real": 23435.9,
+   "built_up": 16112.168673089247,
+   "error": -0.31250053665149424,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "00130850",
+   "year": 2025,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 5050.978631098349,
+    "body material": 1871.7731801896734,
+    "bolts": 149.20100433169713,
+    "drilling": 461.689910435826,
+    "tube joints": 1021.913226108882,
+    "cutting, inserting, handling, testing the tubes": 3459.336817718776,
+    "body, with nozzles, inspection, test and papers": 4097.275903206044,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 19.981481150580507,
+    "tube joints": 44.227390296981135,
+    "cutting, inserting, handling, testing the tubes": 149.71666448484103,
+    "body, with nozzles, inspection, test and papers": 177.3260350250149,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 271.88969444865455,
+   "shell_d": 0.53,
+   "tube_kg": 327.871875,
+   "body_kg": 859.3889431624757,
+   "body_in_range": true
+  },
+  {
+   "id": "ua26-hx-53p9",
+   "real": 23656.26,
+   "built_up": 20370.456100728217,
+   "error": -0.13889786040869445,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "00130850",
+   "year": 2026,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 6710.085706997507,
+    "body material": 2616.8062525022497,
+    "bolts": 201.01567780915164,
+    "drilling": 496.15920863920456,
+    "tube joints": 1222.4500233617455,
+    "cutting, inserting, handling, testing the tubes": 4138.185381687084,
+    "body, with nozzles, inspection, test and papers": 4985.753849731275,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 19.872501897885577,
+    "tube joints": 48.96238946356423,
+    "cutting, inserting, handling, testing the tubes": 165.74538055420655,
+    "body, with nozzles, inspection, test and papers": 199.69276215373705,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 300.998295882567,
+   "shell_d": 0.63,
+   "tube_kg": 435.5687368421052,
+   "body_kg": 1150.2275784333067,
+   "body_in_range": true
+  },
+  {
+   "id": "ua26-hx-49",
+   "real": 22291.47,
+   "built_up": 19214.865383629884,
+   "error": -0.13801712567049718,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "00130850",
+   "year": 2026,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 6100.077915452281,
+    "body material": 2616.8062525022488,
+    "bolts": 187.8686262276831,
+    "drilling": 451.0538260356406,
+    "tube joints": 1111.3182030561322,
+    "cutting, inserting, handling, testing the tubes": 3761.9867106246224,
+    "body, with nozzles, inspection, test and papers": 4985.753849731275,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 18.065910816259617,
+    "tube joints": 44.51126314869475,
+    "cutting, inserting, handling, testing the tubes": 150.67761868564233,
+    "body, with nozzles, inspection, test and papers": 199.69276215373705,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 273.6348144386973,
+   "shell_d": 0.63,
+   "tube_kg": 395.9715789473684,
+   "body_kg": 1150.2275784333067,
+   "body_in_range": true
+  },
+  {
+   "id": "ua20-hx-32",
+   "real": 8313.16,
+   "built_up": 6869.499610115429,
+   "error": -0.1736596420476173,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "14314452",
+   "year": 2020,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 2853.5594374210264,
+    "body material": 566.6747768695527,
+    "bolts": 73.71380539595602,
+    "drilling": 240.73947868332544,
+    "tube joints": 382.1556351169543,
+    "cutting, inserting, handling, testing the tubes": 1293.656863305854,
+    "body, with nozzles, inspection, test and papers": 1458.9996133227603,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 21.74525392320109,
+    "tube joints": 34.51893876837552,
+    "cutting, inserting, handling, testing the tubes": 116.85203081743691,
+    "body, with nozzles, inspection, test and papers": 131.78693099725947,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 212.2065907891938,
+   "shell_d": 0.3220373169491987,
+   "tube_kg": 255.89999999999995,
+   "body_kg": 414.8463516192296,
+   "body_in_range": true
+  },
+  {
+   "id": "ua21-hx-76p8",
+   "real": 12157.42,
+   "built_up": 16526.004677927165,
+   "error": 0.35933484883529276,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "14310052",
+   "year": 2021,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 6710.215424401176,
+    "body material": 2409.5527827111982,
+    "bolts": 196.5516911287744,
+    "drilling": 438.0695367797068,
+    "tube joints": 969.6314419519871,
+    "cutting, inserting, handling, testing the tubes": 3282.3547646352367,
+    "body, with nozzles, inspection, test and papers": 2519.629036319084,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 31.436200035635775,
+    "tube joints": 69.58148287168608,
+    "cutting, inserting, handling, testing the tubes": 235.5442510965657,
+    "body, with nozzles, inspection, test and papers": 180.81047813455754,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 427.7550176538079,
+   "shell_d": 0.5443764375399148,
+   "tube_kg": 925.9540157480315,
+   "body_kg": 901.4206990773711,
+   "body_in_range": true
+  },
+  {
+   "id": "ua20-hx-125",
+   "real": 26117.11,
+   "built_up": 28721.144842370115,
+   "error": 0.09970608701996952,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "42399765",
+   "year": 2020,
+   "printed_kg": 4550,
+   "parts": {
+    "tube material": 11264.050410872474,
+    "body material": 7893.715054367753,
+    "bolts": 412.89330111534485,
+    "drilling": 598.2661469453687,
+    "tube joints": 1113.453437036008,
+    "cutting, inserting, handling, testing the tubes": 3769.2148131017316,
+    "body, with nozzles, inspection, test and papers": 3669.5516789314343,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 55.937224015213424,
+    "tube joints": 104.10666666666665,
+    "cutting, inserting, handling, testing the tubes": 352.41742231018355,
+    "body, with nozzles, inspection, test and papers": 343.09902933306716,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 640,
+   "shell_d": 1.02,
+   "tube_kg": 1010.1315789473684,
+   "body_kg": 4340.905359579935,
+   "body_in_range": true
+  },
+  {
+   "id": "ua25-hx-125",
+   "real": 33931.0,
+   "built_up": 46951.54333119334,
+   "error": 0.3837359149802051,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "31657751",
+   "year": 2025,
+   "printed_kg": 4550,
+   "parts": {
+    "tube material": 15561.423253704797,
+    "body material": 11215.877807950517,
+    "bolts": 577.1115765231889,
+    "drilling": 1281.2761828715095,
+    "tube joints": 2384.6266028837063,
+    "cutting, inserting, handling, testing the tubes": 8072.335686736989,
+    "body, with nozzles, inspection, test and papers": 7858.892220522628,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 55.937224015213424,
+    "tube joints": 104.10666666666665,
+    "cutting, inserting, handling, testing the tubes": 352.41742231018355,
+    "body, with nozzles, inspection, test and papers": 343.09902933306716,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 640,
+   "shell_d": 1.02,
+   "tube_kg": 1010.1315789473684,
+   "body_kg": 4340.905359579935,
+   "body_in_range": true
+  },
+  {
+   "id": "ua24-hx-200",
+   "real": 89394.71,
+   "built_up": 52533.254332633864,
+   "error": -0.412344932573372,
+   "inside": false,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "33126849",
+   "year": 2024,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 25057.677537876716,
+    "body material": 6871.863362377571,
+    "bolts": 688.15403181146,
+    "drilling": 1510.6922251065457,
+    "tube joints": 3034.867345651143,
+    "cutting, inserting, handling, testing the tubes": 10273.50275686211,
+    "body, with nozzles, inspection, test and papers": 5096.497072948317,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 82.59143660722319,
+    "tube joints": 165.92,
+    "cutting, inserting, handling, testing the tubes": 561.665266806855,
+    "body, with nozzles, inspection, test and papers": 278.6318800903489,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 1020,
+   "shell_d": 0.8384177608226014,
+   "tube_kg": 1616.2105263157894,
+   "body_kg": 2604.83046236789,
+   "body_in_range": true
+  },
+  {
+   "id": "ua25-hx-140",
+   "real": 68105.43,
+   "built_up": 34642.89744292188,
+   "error": -0.4913342821134543,
+   "inside": false,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "21313677",
+   "year": 2025,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 8454.130623594043,
+    "body material": 5690.8738763135225,
+    "bolts": 304.85693192428937,
+    "drilling": 1409.6341958645469,
+    "tube joints": 2905.884038879145,
+    "cutting, inserting, handling, testing the tubes": 9836.873999559046,
+    "body, with nozzles, inspection, test and papers": 6040.643776787286,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 61.53024475494782,
+    "tube joints": 126.84124481817776,
+    "cutting, inserting, handling, testing the tubes": 429.3775410614479,
+    "body, with nozzles, inspection, test and papers": 263.6728671548838,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 779.7617509314207,
+   "shell_d": 0.8,
+   "tube_kg": 1656.288188976378,
+   "body_kg": 2274.950229730749,
+   "body_in_range": true
+  },
+  {
+   "id": "ua21-hx-22p5",
+   "real": 4819.47,
+   "built_up": 4987.886604860697,
+   "error": 0.03494504683309496,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "03342250",
+   "year": 2021,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 1060.0970441543097,
+    "body material": 868.2228009506875,
+    "bolts": 41.55966664777462,
+    "drilling": 157.07932661204984,
+    "tube joints": 201.79265212733532,
+    "cutting, inserting, handling, testing the tubes": 683.0998300190616,
+    "body, with nozzles, inspection, test and papers": 1976.0352843494786,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 11.335871344786067,
+    "tube joints": 14.56267729290842,
+    "cutting, inserting, handling, testing the tubes": 49.29695050110619,
+    "body, with nozzles, inspection, test and papers": 142.60362734726093,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 89.52465548919112,
+   "shell_d": 0.325,
+   "tube_kg": 267.38817187499995,
+   "body_kg": 503.44502005883464,
+   "body_in_range": true
+  },
+  {
+   "id": "ua20-hx-12",
+   "real": 3998.22,
+   "built_up": 3191.1664529877767,
+   "error": -0.20185321143214308,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "33126849",
+   "year": 2020,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 1070.084789032885,
+    "body material": 268.33327143736733,
+    "bolts": 28.845945121451575,
+    "drilling": 128.90588173042335,
+    "tube joints": 139.07392254198666,
+    "cutting, inserting, handling, testing the tubes": 470.78707696733875,
+    "body, with nozzles, inspection, test and papers": 1085.135566156324,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 11.998189947308157,
+    "tube joints": 12.94460203814082,
+    "cutting, inserting, handling, testing the tubes": 43.81951155653884,
+    "body, with nozzles, inspection, test and papers": 101.00130782667425,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 79.57747154594767,
+   "shell_d": 0.19720677616511936,
+   "tube_kg": 95.96249999999999,
+   "body_kg": 215.95117910670064,
+   "body_in_range": true
+  },
+  {
+   "id": "ua21-hx-6",
+   "real": 2785.43,
+   "built_up": 2561.5632639934265,
+   "error": -0.08037061997844974,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "33126849",
+   "year": 2021,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 649.0792896766501,
+    "body material": 225.10725951947575,
+    "bolts": 18.84070304248785,
+    "drilling": 109.25106095227041,
+    "tube joints": 89.27026699596551,
+    "cutting, inserting, handling, testing the tubes": 302.19387855718514,
+    "body, with nozzles, inspection, test and papers": 1167.820805249392,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 7.920954836707952,
+    "tube joints": 6.47230101907041,
+    "cutting, inserting, handling, testing the tubes": 21.90975577826942,
+    "body, with nozzles, inspection, test and papers": 84.66971190137546,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 39.78873577297384,
+   "shell_d": 0.13944624872229353,
+   "tube_kg": 47.981249999999996,
+   "body_kg": 140.0853879613671,
+   "body_in_range": true
+  },
+  {
+   "id": "ua21-hx-13p8",
+   "real": 2675.98,
+   "built_up": 4266.12255329327,
+   "error": 0.5942281157905778,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "21313677",
+   "year": 2021,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 1492.8823662562952,
+    "body material": 415.95541840734813,
+    "bolts": 41.13978405432946,
+    "drilling": 163.54889616136774,
+    "tube joints": 136.9607123439751,
+    "cutting, inserting, handling, testing the tubes": 463.6335284518787,
+    "body, with nozzles, inspection, test and papers": 1552.001847618076,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 11.848953999558546,
+    "tube joints": 9.922666666666666,
+    "cutting, inserting, handling, testing the tubes": 33.58978556393937,
+    "body, with nozzles, inspection, test and papers": 112.44098206271053,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 61,
+   "shell_d": 0.219,
+   "tube_kg": 110.35687499999999,
+   "body_kg": 280.99557535895804,
+   "body_in_range": true
+  },
+  {
+   "id": "ua18-hx-96",
+   "real": 7984.4,
+   "built_up": 11226.417609634027,
+   "error": 0.4060439869788621,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "30019775",
+   "year": 2018,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 4138.061216888439,
+    "body material": 2955.509733634699,
+    "bolts": 152.88254424930585,
+    "drilling": 240.99402963106076,
+    "tube joints": 311.65099364025747,
+    "cutting, inserting, handling, testing the tubes": 1054.9875752987991,
+    "body, with nozzles, inspection, test and papers": 2372.331516291466,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 25.62515117632505,
+    "tube joints": 33.1381812176405,
+    "cutting, inserting, handling, testing the tubes": 112.17794958473944,
+    "body, with nozzles, inspection, test and papers": 252.25253023236763,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 203.71832715762605,
+   "shell_d": 0.6,
+   "tube_kg": 1161.3729600000004,
+   "body_kg": 2040.7248820090886,
+   "body_in_range": true
+  },
+  {
+   "id": "ua18-hx-92",
+   "real": 10912.02,
+   "built_up": 14888.238721425632,
+   "error": 0.3643888777170159,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "30019775",
+   "year": 2018,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 3878.1169126447758,
+    "body material": 4457.663775449598,
+    "bolts": 179.65498178404954,
+    "drilling": 338.1350299740143,
+    "tube joints": 783.8990434958357,
+    "cutting, inserting, handling, testing the tubes": 2653.6214164339863,
+    "body, with nozzles, inspection, test and papers": 2597.1475616433727,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 35.954256934747534,
+    "tube joints": 83.35281802337396,
+    "cutting, inserting, handling, testing the tubes": 282.1623841260943,
+    "body, with nozzles, inspection, test and papers": 276.1574591545721,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 512.4148648977907,
+   "shell_d": 0.9,
+   "tube_kg": 1088.4179527559056,
+   "body_kg": 2548.432620949296,
+   "body_in_range": true
+  },
+  {
+   "id": "ua23-hx-37",
+   "real": 14137.81,
+   "built_up": 13119.217115095795,
+   "error": -0.07204743060659358,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "00131771",
+   "year": 2023,
+   "printed_kg": 1077,
+   "parts": {
+    "tube material": 4450.868280995034,
+    "body material": 1459.3689329808813,
+    "bolts": 127.37901808438673,
+    "drilling": 329.8447717079317,
+    "tube joints": 1087.442099551238,
+    "cutting, inserting, handling, testing the tubes": 3681.1623492131907,
+    "body, with nozzles, inspection, test and papers": 1983.151662563133,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 25.163567119741337,
+    "tube joints": 82.96,
+    "cutting, inserting, handling, testing the tubes": 280.8326334034275,
+    "body, with nozzles, inspection, test and papers": 151.292893657632,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 510,
+   "shell_d": 0.49924284980623357,
+   "tube_kg": 295.88437500000003,
+   "body_kg": 582.085267725422,
+   "body_in_range": true
+  },
+  {
+   "id": "ua24-hx-37",
+   "real": 13788.98,
+   "built_up": 15879.134921205896,
+   "error": 0.1515815470909303,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "00131771",
+   "year": 2024,
+   "printed_kg": 1077,
+   "parts": {
+    "tube material": 4587.38211175191,
+    "body material": 1472.5666030964476,
+    "bolts": 130.60564051706618,
+    "drilling": 451.2719225068388,
+    "tube joints": 1487.7667587039693,
+    "cutting, inserting, handling, testing the tubes": 5036.324213318677,
+    "body, with nozzles, inspection, test and papers": 2713.217671310987,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 25.163567119741337,
+    "tube joints": 82.96,
+    "cutting, inserting, handling, testing the tubes": 280.8326334034275,
+    "body, with nozzles, inspection, test and papers": 151.292893657632,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 510,
+   "shell_d": 0.49924284980623357,
+   "tube_kg": 295.88437500000003,
+   "body_kg": 582.085267725422,
+   "body_in_range": true
+  },
+  {
+   "id": "ua25-hx-37",
+   "real": 13997.49,
+   "built_up": 18555.204328731492,
+   "error": 0.3256094005947847,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "00131771",
+   "year": 2025,
+   "printed_kg": 1077,
+   "parts": {
+    "tube material": 4558.200228064364,
+    "body material": 1399.6706998555628,
+    "bolts": 128.40563266688653,
+    "drilling": 580.7741358283718,
+    "tube joints": 1914.713525274511,
+    "cutting, inserting, handling, testing the tubes": 6481.606093490853,
+    "body, with nozzles, inspection, test and papers": 3491.8340135509443,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 25.163567119741337,
+    "tube joints": 82.96,
+    "cutting, inserting, handling, testing the tubes": 280.8326334034275,
+    "body, with nozzles, inspection, test and papers": 151.292893657632,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 510,
+   "shell_d": 0.49924284980623357,
+   "tube_kg": 295.88437500000003,
+   "body_kg": 582.085267725422,
+   "body_in_range": true
+  },
+  {
+   "id": "ua26-hx-31",
+   "real": 18379.49,
+   "built_up": 14991.380599778799,
+   "error": -0.18434186151091259,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "00131771",
+   "year": 2026,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 3819.0326235133857,
+    "body material": 926.7057292993909,
+    "bolts": 102.28142620692614,
+    "drilling": 541.6978942090918,
+    "tube joints": 1493.4783306867544,
+    "cutting, inserting, handling, testing the tubes": 5055.658781795037,
+    "body, with nozzles, inspection, test and papers": 3052.5258140682135,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 21.830240133317403,
+    "tube joints": 60.18666666666666,
+    "cutting, inserting, handling, testing the tubes": 203.74132227307487,
+    "body, with nozzles, inspection, test and papers": 123.01574779343285,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 370,
+   "shell_d": 0.42523365328192314,
+   "tube_kg": 247.903125,
+   "body_kg": 350.33894701294764,
+   "body_in_range": true
+  },
+  {
+   "id": "ua21-hx-56p8",
+   "real": 10060.23,
+   "built_up": 14482.35474811549,
+   "error": 0.4395649749673207,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "12602750",
+   "year": 2021,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 6144.61727560562,
+    "body material": 1202.7877531943423,
+    "bolts": 158.35324440509646,
+    "drilling": 504.51435771709305,
+    "tube joints": 648.1266024999724,
+    "cutting, inserting, handling, testing the tubes": 2194.0103731784448,
+    "body, with nozzles, inspection, test and papers": 3629.9451415149206,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 35.7709717991027,
+    "tube joints": 45.95333723539991,
+    "cutting, inserting, handling, testing the tubes": 155.55926602571287,
+    "body, with nozzles, inspection, test and papers": 257.36961357645197,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 141.2500119940571,
+   "shell_d": 0.325,
+   "tube_kg": 227.11124999999996,
+   "body_kg": 391.292892369695,
+   "body_in_range": true
+  },
+  {
+   "id": "ua25-hx-28p5",
+   "real": 7731.43,
+   "built_up": 10045.950346206935,
+   "error": 0.29936510402434413,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "00130850",
+   "year": 2025,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 3509.8141756095597,
+    "body material": 620.1378354810754,
+    "bolts": 89.00983376172609,
+    "drilling": 424.93357384017156,
+    "tube joints": 567.5422801712034,
+    "cutting, inserting, handling, testing the tubes": 1921.2197819221904,
+    "body, with nozzles, inspection, test and papers": 2913.2928654210095,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 18.390703379073305,
+    "tube joints": 24.562666666666665,
+    "cutting, inserting, handling, testing the tubes": 83.14848557630893,
+    "body, with nozzles, inspection, test and papers": 126.08442411396797,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 151,
+   "shell_d": 0.325,
+   "tube_kg": 227.83096874999998,
+   "body_kg": 372.17437798861994,
+   "body_in_range": true
+  },
+  {
+   "id": "ua25-hx-20p6",
+   "real": 7429.42,
+   "built_up": 7925.9110982797565,
+   "error": 0.06682770637273916,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "00130850",
+   "year": 2025,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 2537.808775625024,
+    "body material": 505.7087823205143,
+    "bolts": 65.59470694965461,
+    "drilling": 348.8788795927597,
+    "tube joints": 402.1657217107203,
+    "cutting, inserting, handling, testing the tubes": 1361.394150103804,
+    "body, with nozzles, inspection, test and papers": 2704.3600819772796,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 15.099131687408503,
+    "tube joints": 17.40533333333333,
+    "cutting, inserting, handling, testing the tubes": 58.91978779248382,
+    "body, with nozzles, inspection, test and papers": 117.04202058780407,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 107,
+   "shell_d": 0.273,
+   "tube_kg": 164.735625,
+   "body_kg": 310.05500234899745,
+   "body_in_range": true
+  },
+  {
+   "id": "ua26-hx-28p5",
+   "real": 8643.63,
+   "built_up": 10515.327829690958,
+   "error": 0.21654071607541714,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "00130850",
+   "year": 2026,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 3509.8141756095597,
+    "body material": 620.1378354810754,
+    "bolts": 89.00983376172609,
+    "drilling": 459.1629620551312,
+    "tube joints": 613.2591315388725,
+    "cutting, inserting, handling, testing the tubes": 2075.9785061325997,
+    "body, with nozzles, inspection, test and papers": 3147.965385111994,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 18.390703379073305,
+    "tube joints": 24.562666666666665,
+    "cutting, inserting, handling, testing the tubes": 83.14848557630893,
+    "body, with nozzles, inspection, test and papers": 126.08442411396797,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 151,
+   "shell_d": 0.325,
+   "tube_kg": 227.83096874999998,
+   "body_kg": 372.17437798861994,
+   "body_in_range": true
+  },
+  {
+   "id": "ua26-hx-20p6",
+   "real": 4549.28,
+   "built_up": 8307.047539970335,
+   "error": 0.8260136856756093,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": false,
+   "buyer": "00130850",
+   "year": 2026,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 2532.880991594684,
+    "body material": 505.24151727200615,
+    "bolts": 65.47843140447756,
+    "drilling": 376.98188520293155,
+    "tube joints": 434.56110645469766,
+    "cutting, inserting, handling, testing the tubes": 1471.0576169283986,
+    "body, with nozzles, inspection, test and papers": 2920.8459911131404,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 15.099131687408503,
+    "tube joints": 17.40533333333333,
+    "cutting, inserting, handling, testing the tubes": 58.91978779248382,
+    "body, with nozzles, inspection, test and papers": 116.98768558790569,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 107,
+   "shell_d": 0.273,
+   "tube_kg": 164.41574999999997,
+   "body_kg": 309.7019174190909,
+   "body_in_range": true
+  },
+  {
+   "id": "ua25-hx-20p6b",
+   "real": 5283.78,
+   "built_up": 7904.050365014255,
+   "error": 0.49590830144598286,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "31700972",
+   "year": 2025,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 2537.808775625024,
+    "body material": 505.7087823205143,
+    "bolts": 65.59470694965461,
+    "drilling": 347.2955151234187,
+    "tube joints": 400.3405183183941,
+    "cutting, inserting, handling, testing the tubes": 1355.2155498728032,
+    "body, with nozzles, inspection, test and papers": 2692.086516804446,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 15.099131687408503,
+    "tube joints": 17.40533333333333,
+    "cutting, inserting, handling, testing the tubes": 58.91978779248382,
+    "body, with nozzles, inspection, test and papers": 117.04202058780407,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 107,
+   "shell_d": 0.273,
+   "tube_kg": 164.735625,
+   "body_kg": 310.05500234899745,
+   "body_in_range": true
+  },
+  {
+   "id": "ua25-hx-28p5b",
+   "real": 6708.6,
+   "built_up": 10019.504931778085,
+   "error": 0.4935314270903146,
+   "inside": true,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "31700972",
+   "year": 2025,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 3509.8141756095597,
+    "body material": 620.1378354810754,
+    "bolts": 89.00983376172609,
+    "drilling": 423.00504000793154,
+    "tube joints": 564.9665258511917,
+    "cutting, inserting, handling, testing the tubes": 1912.5004488859183,
+    "body, with nozzles, inspection, test and papers": 2900.0710721806827,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 18.390703379073305,
+    "tube joints": 24.562666666666665,
+    "cutting, inserting, handling, testing the tubes": 83.14848557630893,
+    "body, with nozzles, inspection, test and papers": 126.08442411396797,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 151,
+   "shell_d": 0.325,
+   "tube_kg": 227.83096874999998,
+   "body_kg": 372.17437798861994,
+   "body_in_range": true
+  },
+  {
+   "id": "ua22-hx-20p6",
+   "real": 12767.09,
+   "built_up": 5754.049739520778,
+   "error": -0.5493060877991165,
+   "inside": false,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "31700972",
+   "year": 2022,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 2393.2296114309324,
+    "body material": 568.5590124235459,
+    "bolts": 63.83326303518955,
+    "drilling": 197.61897583893222,
+    "tube joints": 227.80277824432372,
+    "cutting, inserting, handling, testing the tubes": 771.1481932373489,
+    "body, with nozzles, inspection, test and papers": 1531.8579053105047,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 15.099131687408503,
+    "tube joints": 17.40533333333333,
+    "cutting, inserting, handling, testing the tubes": 58.91978779248382,
+    "body, with nozzles, inspection, test and papers": 117.04202058780407,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 107,
+   "shell_d": 0.273,
+   "tube_kg": 164.735625,
+   "body_kg": 310.05500234899745,
+   "body_in_range": true
+  },
+  {
+   "id": "ua21-hx-0p83",
+   "real": 1942.56,
+   "built_up": 957.3478365976559,
+   "error": -0.5071720633608969,
+   "inside": false,
+   "group": "Ukraine",
+   "aside": true,
+   "buyer": "32121458",
+   "year": 2021,
+   "printed_kg": null,
+   "parts": {
+    "tube material": 38.930447256939686,
+    "body material": 75.8551906609681,
+    "bolts": 2.4738908640753294,
+    "drilling": 28.68108037886265,
+    "tube joints": 10.25208549286664,
+    "cutting, inserting, handling, testing the tubes": 34.70492004386227,
+    "body, with nozzles, inspection, test and papers": 766.4502219000813,
+    "seams of thick walls": 0.0
+   },
+   "hours": {
+    "drilling": 2.103748598710984,
+    "tube joints": 0.7519873799934823,
+    "cutting, inserting, handling, testing the tubes": 2.545595422007155,
+    "body, with nozzles, inspection, test and papers": 56.21889269876797,
+    "seams of thick walls": 0.0
+   },
+   "tubes": 4.622873237664851,
+   "shell_d": 0.056592353513437,
+   "tube_kg": 9.819422834645671,
+   "body_kg": 51.284341882258055,
+   "body_in_range": false
+  }
+ ],
+ "groups": {
+  "Ukraine: complete units": {
+   "n": 24,
+   "inside_60": 21,
+   "share_inside_60": 0.875,
+   "within_30": 15,
+   "median_abs_error": 0.21462990242208696,
+   "median_error": -0.045063050925285786,
+   "worst": [
+    -0.5071720633608969,
+    0.4060439869788621
+   ]
+  },
+  "Ukraine: heater sections": {
+   "n": 9,
+   "inside_60": 8,
+   "share_inside_60": 0.8888888888888888,
+   "within_30": 3,
+   "median_abs_error": 0.4935314270903146,
+   "median_error": 0.4395649749673207,
+   "worst": [
+    -0.5493060877991165,
+    0.8260136856756093
+   ]
+  },
+  "carbon steel body, brass or steel tubes": {
+   "n": 32,
+   "inside_60": 28,
+   "share_inside_60": 0.875,
+   "within_30": 18,
+   "median_abs_error": 0.24308914798918707,
+   "median_error": 0.08326689669635434,
+   "worst": [
+    -0.5493060877991165,
+    0.8260136856756093
+   ]
+  },
+  "carbon steel body, stainless tubes": {
+   "n": 3,
+   "inside_60": 3,
+   "share_inside_60": 1.0,
+   "within_30": 1,
+   "median_abs_error": 0.33869334354091807,
+   "median_error": -0.220162943070213,
+   "worst": [
+    -0.33869334354091807,
+    0.35933484883529276
+   ]
+  },
+  "all stainless, ordinary": {
+   "n": 3,
+   "inside_60": 2,
+   "share_inside_60": 0.6666666666666666,
+   "within_30": 1,
+   "median_abs_error": 0.46309289758339023,
+   "median_error": 0.017837215696497433,
+   "worst": [
+    -0.46309289758339023,
+    1.002457631251318
+   ]
+  },
+  "US and Ukraine, below 21 bar": {
+   "n": 37,
+   "inside_60": 32,
+   "share_inside_60": 0.8648648648648649,
+   "within_30": 20,
+   "median_abs_error": 0.2577934691719266,
+   "median_error": 0.03494504683309496,
+   "worst": [
+    -0.5493060877991165,
+    1.002457631251318
+   ]
+  },
+  "21 to 25 bar": {
+   "n": 1,
+   "inside_60": 1,
+   "share_inside_60": 1.0,
+   "within_30": 0,
+   "median_abs_error": 0.4060439869788621,
+   "median_error": 0.4060439869788621,
+   "worst": [
+    0.4060439869788621,
+    0.4060439869788621
+   ]
+  },
+  "US, shells unclear": {
+   "n": 2,
+   "inside_60": 2,
+   "share_inside_60": 1.0,
+   "within_30": 1,
+   "median_abs_error": 0.2513681478481643,
+   "median_error": 0.2513681478481643,
+   "worst": [
+    0.09875830432801092,
+    0.4039779913683177
+   ]
+  },
+  "one price per buyer and size": {
+   "n": 27,
+   "inside_60": 23,
+   "share_inside_60": 0.8518518518518519,
+   "within_30": 13,
+   "median_abs_error": 0.31250053665149424,
+   "median_error": 0.03494504683309496,
+   "worst": [
+    -0.5493060877991165,
+    0.8260136856756093
+   ]
+  }
+ },
+ "steps": [
+  {
+   "id": "harris13-b-e-306",
+   "old": 73896.58779167965,
+   "material": 16828.66803876716,
+   "drilling and joints": 25296.34640050715,
+   "tube handling and testing": 56288.072829311735,
+   "body work": 66819.461528613,
+   "thick seams": 0.0,
+   "new": 239129.1365888787,
+   "real": 119417.82580410904
+  },
+  {
+   "id": "harris13-a-e-303",
+   "old": 33724.03040113105,
+   "material": 4675.196183368979,
+   "drilling and joints": 7881.671265954988,
+   "tube handling and testing": 15010.152754483132,
+   "body work": 41054.183207210765,
+   "thick seams": 0.0,
+   "new": 102345.23381214892,
+   "real": 190620.0036309722
+  },
+  {
+   "id": "harris13-b-e-303a",
+   "old": 136245.9804448589,
+   "material": 35834.23652057861,
+   "drilling and joints": 23326.321636094042,
+   "tube handling and testing": 25938.30340199931,
+   "body work": 119481.83571741902,
+   "thick seams": 5073.307546686706,
+   "new": 345899.9852676366,
+   "real": 1836430.6294454448
+  },
+  {
+   "id": "harris13-dl-e-304",
+   "old": 136245.9804448589,
+   "material": 35834.23652057861,
+   "drilling and joints": 23326.321636094042,
+   "tube handling and testing": 25938.30340199931,
+   "body work": 119481.83571741902,
+   "thick seams": 5073.307546686706,
+   "new": 345899.9852676366,
+   "real": 1955184.8268456375
+  },
+  {
+   "id": "harris13-dl-e-306",
+   "old": 267859.34379346797,
+   "material": 97292.77529492651,
+   "drilling and joints": 72628.59783156097,
+   "tube handling and testing": 73494.65170610267,
+   "body work": 150901.18476495479,
+   "thick seams": 9038.711791838574,
+   "new": 671215.2651828515,
+   "real": 2550133.745115585
+  },
+  {
+   "id": "harris13-a-e-302a",
+   "old": 379625.1111169311,
+   "material": 153484.74272556943,
+   "drilling and joints": 108844.0886711084,
+   "tube handling and testing": 104309.7656508532,
+   "body work": 191799.2449190759,
+   "thick seams": 15283.062497465042,
+   "new": 953346.015581003,
+   "real": 1840170.7035794184
+  },
+  {
+   "id": "wooley99-e-502",
+   "old": 399576.75248656067,
+   "material": 184274.1445508808,
+   "drilling and joints": 190680.90869813497,
+   "tube handling and testing": 385249.4190966485,
+   "body work": 203742.5812384132,
+   "thick seams": 0.0,
+   "new": 1363523.8060706381,
+   "real": 1339628.5624490457
+  },
+  {
+   "id": "wooley99-h-501",
+   "old": 283472.0488423319,
+   "material": 56175.296200764424,
+   "drilling and joints": 106743.34627598939,
+   "tube handling and testing": 240517.46651861147,
+   "body work": -3168.3495921797876,
+   "thick seams": 0.0,
+   "new": 683739.8082455174,
+   "real": 487001.7994934125
+  },
+  {
+   "id": "wooley99-h-504",
+   "old": 35756.55455709844,
+   "material": 3412.983811099963,
+   "drilling and joints": 6956.1057866628935,
+   "tube handling and testing": 13843.347067598601,
+   "body work": 109.4794666394846,
+   "thick seams": 0.0,
+   "new": 60078.47068909938,
+   "real": 90848.1263605982
+  },
+  {
+   "id": "wooley99-h-505",
+   "old": 87206.87393805107,
+   "material": 16550.791815195465,
+   "drilling and joints": 32065.82931804085,
+   "tube handling and testing": 71743.60547792053,
+   "body work": -921.1966770994331,
+   "thick seams": 0.0,
+   "new": 206645.90387210847,
+   "real": 264986.00192926446
+  },
+  {
+   "id": "wooley99-h-517",
+   "old": 173771.6766687667,
+   "material": 32950.186601174835,
+   "drilling and joints": 63597.20039779877,
+   "tube handling and testing": 142291.4221112275,
+   "body work": -1842.3933541988663,
+   "thick seams": 0.0,
+   "new": 410768.09242476895,
+   "real": 373847.54300081526
+  },
+  {
+   "id": "hypowers-h-100",
+   "old": 131881.38045185793,
+   "material": 34223.08966460456,
+   "drilling and joints": 22488.6874841738,
+   "tube handling and testing": 24918.26821977501,
+   "body work": 116919.91252402411,
+   "thick seams": 4806.448433567615,
+   "new": 335237.78677800304,
+   "real": 754316.6872731692
+  },
+  {
+   "id": "hypowers-h-101",
+   "old": 260055.374998182,
+   "material": 86627.7433099141,
+   "drilling and joints": 51944.201519593305,
+   "tube handling and testing": 54542.100199884015,
+   "body work": 181815.4025009395,
+   "thick seams": 14008.896249814517,
+   "new": 648993.7187783275,
+   "real": 1042144.040385329
+  }
+ ],
+ "sensitivity": {
+  "as frozen": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 4,
+    "median_abs_error": 0.33869334354091807,
+    "median_error": -0.220162943070213
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 29,
+    "median_abs_error": 0.2577934691719266,
+    "median_error": 0.09970608701996952
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 14,
+    "median_abs_error": 0.35933484883529276,
+    "median_error": 0.22740659341203084
+   }
+  },
+  "no merchant's margin": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 4,
+    "median_abs_error": 0.3644778587271894,
+    "median_error": -0.26123943585676246
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 29,
+    "median_abs_error": 0.2323486125024572,
+    "median_error": -0.009336843782040583
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 14,
+    "median_abs_error": 0.23701158913809928,
+    "median_error": 0.10938315847236568
+   }
+  },
+  "Roma Tre's times for tube work, no handling": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 1,
+    "median_abs_error": 0.5680034446223268,
+    "median_error": -0.5680034446223268
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 22,
+    "median_abs_error": 0.2548617143482955,
+    "median_error": -0.1983204703073158
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 12,
+    "median_abs_error": 0.1983204703073158,
+    "median_error": -0.11536817976643876
+   }
+  },
+  "tube handling halved": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 3,
+    "median_abs_error": 0.4148828458574051,
+    "median_error": -0.35553538719100053
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 28,
+    "median_abs_error": 0.24279721015986389,
+    "median_error": -0.02479412615953136
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 14,
+    "median_abs_error": 0.26478369301891624,
+    "median_error": 0.09408195912167594
+   }
+  },
+  "body hours -30 %": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 3,
+    "median_abs_error": 0.4240516565175323,
+    "median_error": -0.26659265353220374
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 29,
+    "median_abs_error": 0.250770968556949,
+    "median_error": 0.05755496449226882
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 14,
+    "median_abs_error": 0.2971597565134245,
+    "median_error": 0.15488863246016438
+   }
+  },
+  "body hours +30 %": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 5,
+    "median_abs_error": 0.25333503056430384,
+    "median_error": -0.17373323260822215
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 29,
+    "median_abs_error": 0.3182185317339845,
+    "median_error": 0.17602977390872243
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 14,
+    "median_abs_error": 0.4004478326326202,
+    "median_error": 0.29992455436389687
+   }
+  },
+  "Ukrainian rate without the two US shares": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 4,
+    "median_abs_error": 0.33869334354091807,
+    "median_error": -0.220162943070213
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 25,
+    "median_abs_error": 0.21102141318716483,
+    "median_error": -0.15767227321489985
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 13,
+    "median_abs_error": 0.13253136939045884,
+    "median_error": -0.05623818367042799
+   }
+  },
+  "US shop rate in Ukraine too": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 4,
+    "median_abs_error": 0.33869334354091807,
+    "median_error": -0.220162943070213
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 4,
+    "median_abs_error": 4.14272874104146,
+    "median_error": 4.14272874104146
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 2,
+    "median_abs_error": 4.267857258199849,
+    "median_error": 4.267857258199849
+   }
+  },
+  "tubes 2.0 m long where not printed": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 4,
+    "median_abs_error": 0.33869334354091807,
+    "median_error": -0.220162943070213
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 29,
+    "median_abs_error": 0.29936510402434413,
+    "median_error": 0.09970608701996952
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 14,
+    "median_abs_error": 0.3837359149802051,
+    "median_error": 0.3256094005947847
+   }
+  },
+  "tubes 4.0 m long where not printed": {
+   "US, ordinary": {
+    "n": 5,
+    "inside_60": 4,
+    "median_abs_error": 0.33869334354091807,
+    "median_error": -0.220162943070213
+   },
+   "Ukraine, all": {
+    "n": 33,
+    "inside_60": 29,
+    "median_abs_error": 0.23553233543168273,
+    "median_error": 0.09970608701996952
+   },
+   "Ukraine, kept aside": {
+    "n": 17,
+    "inside_60": 14,
+    "median_abs_error": 0.3256094005947847,
+    "median_error": 0.1773018020085242
+   }
+  }
+ },
+ "direct_route": {
+  "rows": [
+   {
+    "id": "ua17-hx-53p9",
+    "error": -0.03823778965904234,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua18-hx-53p9",
+    "error": 0.26189441879857656,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua19-hx-53p9",
+    "error": 0.15025373396671338,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua23-hx-53p9",
+    "error": 0.008314446225177852,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua25-hx-53p9",
+    "error": -0.3930127670986703,
+    "inside": false,
+    "aside": false
+   },
+   {
+    "id": "ua25-hx-41",
+    "error": -0.3095419295842179,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua26-hx-53p9",
+    "error": -0.318075967143592,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua26-hx-49",
+    "error": -0.3185803750161774,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua20-hx-32",
+    "error": -0.18661003746848337,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua21-hx-76p8",
+    "error": -0.15719958970395487,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua20-hx-125",
+    "error": -0.20390402398022534,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua25-hx-125",
+    "error": 0.002113232388138986,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua24-hx-200",
+    "error": -0.39630879903808347,
+    "inside": false,
+    "aside": false
+   },
+   {
+    "id": "ua25-hx-140",
+    "error": -0.26919373051796724,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua21-hx-22p5",
+    "error": 0.32772587200961834,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua20-hx-12",
+    "error": -0.17786221424401039,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua21-hx-6",
+    "error": -0.1553345484190085,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua21-hx-13p8",
+    "error": 0.7624277153881112,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua18-hx-96",
+    "error": 1.0597368591678835,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua18-hx-92",
+    "error": 0.46283172007529494,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua23-hx-37",
+    "error": -0.14334793951340075,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua24-hx-37",
+    "error": -0.05870244050924556,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua25-hx-37",
+    "error": 0.012758283369590284,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua26-hx-31",
+    "error": -0.510226534738911,
+    "inside": false,
+    "aside": true
+   },
+   {
+    "id": "ua21-hx-56p8",
+    "error": 0.3947885496302448,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua25-hx-28p5",
+    "error": 0.44484296464815887,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua25-hx-20p6",
+    "error": 0.09722176473927568,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua26-hx-28p5",
+    "error": 0.29236238040842966,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua26-hx-20p6",
+    "error": 0.7896735528647485,
+    "inside": true,
+    "aside": false
+   },
+   {
+    "id": "ua25-hx-20p6b",
+    "error": 0.13864698019637345,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua25-hx-28p5b",
+    "error": 0.5669146166818593,
+    "inside": true,
+    "aside": true
+   },
+   {
+    "id": "ua22-hx-20p6",
+    "error": -0.6213512000217258,
+    "inside": false,
+    "aside": true
+   }
+  ],
+  "refused": [
+   "ua21-hx-0p83"
+  ],
+  "all": {
+   "n": 32,
+   "inside_60": 28,
+   "share_inside_60": 0.875,
+   "within_30": 17,
+   "median_abs_error": 0.28077805546319845,
+   "median_error": -0.01806227863545168,
+   "worst": [
+    -0.6213512000217258,
+    1.0597368591678835
+   ]
+  },
+  "kept aside": {
+   "n": 16,
+   "inside_60": 14,
+   "share_inside_60": 0.875,
+   "within_30": 11,
+   "median_abs_error": 0.15372666183533412,
+   "median_error": 0.005213839306658419,
+   "worst": [
+    -0.6213512000217258,
+    0.7624277153881112
+   ]
+  },
+  "built up, the same prices": {
+   "n": 32,
+   "inside_60": 29,
+   "share_inside_60": 0.90625,
+   "within_30": 18,
+   "median_abs_error": 0.24308914798918707,
+   "median_error": 0.12326575049972666,
+   "worst": [
+    -0.5493060877991165,
+    0.8260136856756093
+   ]
+  },
+  "built up, the same prices, kept aside": {
+   "n": 16,
+   "inside_60": 14,
+   "share_inside_60": 0.875,
+   "within_30": 7,
+   "median_abs_error": 0.34247212471503874,
+   "median_error": 0.2426000312919787,
+   "worst": [
+    -0.5493060877991165,
+    0.5942281157905778
+   ]
+  }
+ },
+ "modules_160_bar": [
+  {
+   "id": "ua25-hx-50hp",
+   "real_module": 133612.67,
+   "built_up_bare_exchanger": 12773.465251083751
+  },
+  {
+   "id": "ua26-hx-50hp",
+   "real_module": 157449.94,
+   "built_up_bare_exchanger": 13212.930209644512
+  }
+ ],
+ "example_200_m2": {
+  "price": 111754.79006280952,
+  "parts": {
+   "tube material": 23170.551698087525,
+   "body material": 4249.717670051108,
+   "bolts": 590.969001965531,
+   "drilling": 7354.291894670207,
+   "tube joints": 10997.29207359077,
+   "cutting, inserting, handling, testing the tubes": 37227.56139504745,
+   "body, with nozzles, inspection, test and papers": 28164.40632939693,
+   "seams of thick walls": 0.0
+  },
+  "hours": {
+   "drilling": 59.59488402131312,
+   "tube joints": 89.11562867787664,
+   "cutting, inserting, handling, testing the tubes": 301.6704035560524,
+   "body, with nozzles, inspection, test and papers": 228.2278909742425,
+   "seams of thick walls": 0.0
+  },
+  "tubes": 547.8419795771106,
+  "shell_d": 0.6160690862580586,
+  "kg": {
+   "tubes": 2411.338582677166,
+   "shell": 645.7093495049282,
+   "channels": 130.42674391402838,
+   "covers": 176.78108360168488,
+   "flanges": 162.04932663487781,
+   "tube sheets": 180.15906609088904,
+   "baffles": 301.20612850325267
+  },
+  "tube_kg": 2411.338582677166,
+  "body_kg": 1596.331698249661,
+  "sheet_mm": 26.231609106872774
+ }
+}
