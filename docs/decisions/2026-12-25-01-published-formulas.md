@@ -68,8 +68,9 @@ The formulas, with every constant, limit, source, page and second reading: `vali
 ## Part 2: the runs, in their order
 
 1. **The five known prices** (commit `aa523e05`). Exchangers by the second family: +480, +54 and +80 %, as the coordinator had found. **The tray columns
-   came out at +44 and +58 %, not +11 and +6 %.** The +11 % appears only when the trays are left out (shell alone: +12 %); the +6 % could not be
-   reproduced (shell of the wide section alone: +9 %). The printed formula has shell and trays, so +44 and +58 % hold.
+   came out at +44 and +58 %, not +11 and +6 %.** **The coordinator's first look was wrong,** found when it was redone:
+   it moved the formula from 2018 with the exchanger index (1.62) and the real price with the vessel index (2.03 from 2018), counted trays only
+   over the tray stack, and left out the narrow upper section of D-502. So +44 and +58 % hold.
 2. **The method was frozen as it was** (commit `9f216bc1`), then run once on all prices. No formula, setting or limit was changed after that.
 3. **Added later,** in no verdict: the plants, the three routes for exchangers, the stainless tanks by source, the comparison of indexes, and the five US federal
    contracts of `tender-prices.json`, which the first run had overlooked (same settings).
