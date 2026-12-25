@@ -160,7 +160,8 @@ def heavier(r):
     if r["weight_kg"] or r.get("weights_each_kg") or r["wall_mm"] or r["design_pressure_barg"] >= 10:
         return calculated(r)
     w = kilograms(r)[0]
-    return calculated(r) - shell(w, not is_stainless(r)) + shell(TALL * w, not is_stainless(r))
+    more = shell(TALL * w, not is_stainless(r))
+    return more and calculated(r) - shell(w, not is_stainless(r)) + more
 
 
 def compare(r, pool):
@@ -207,7 +208,7 @@ def estimates():
     for e in pt.load("column-estimates.json")["estimates"]:
         r = {**e, "covers": "whole tray column", "wall_mm": None, "weight_kg": None, "design_pressure_barg": e.get("design_pressure_barg", 0.0)}
         ref = money(e["price"], e["year"])
-        out.append({"id": e["id"], "printed": ref, "by_weight_over_printed": calculated(r) / ref, "heavier_over_printed": heavier(r) / ref, "guthrie_over_printed": guthrie(r) / ref})
+        out.append({"id": e["id"], "printed": ref, "by_weight_over_printed": calculated(r) / ref, "heavier_over_printed": heavier(r) and heavier(r) / ref, "guthrie_over_printed": guthrie(r) / ref})
     return out
 
 
@@ -235,7 +236,7 @@ def plants():
              "covers": "whole tray column", "wall_mm": None, "weight_kg": None}
         p = program(d, n)
         out.append({"plant": plant, "item": name, "d": d, "h": r["height_m"], "trays": total, "shells": shells, "stainless": ss, "kg_each": kilograms(r)[0],
-                    "by_weight": shells * calculated(r), "heavier": shells * heavier(r), "guthrie": shells * guthrie(r), "program_1998": p and shells * p * (2.8 if ss else 1.0)})
+                    "by_weight": shells * calculated(r), "heavier": heavier(r) and shells * heavier(r), "guthrie": shells * guthrie(r), "program_1998": p and shells * p * (2.8 if ss else 1.0)})
     return out
 
 
