@@ -640,6 +640,13 @@ the source does not state.
 - The bids belong to the record. A type code gives a size only with an open document that prints the size of that code.
 - One portal is not one source: say whether results are grouped by buyer or by portal. A country's level is never mixed
   into another's without saying so.
+- **In the Czech register of contracts** (added 2026-12-25, proposed) an order that the seller accepted counts as signed. The price is a line of the
+  order, or of the offer the order accepts, not the value of the register, which may hold work and transport. Where installation cannot be taken out,
+  `includes` says it in capitals. A "greatest pressure" or "working pressure" is a `service_pressure`. A size that is only the buyer's least value or a
+  pump's greatest flow is said in `design` and `note`.
+- **Plate exchangers** (proposed): the size is the area in the maker's document for the exact type and number of plates. Where that is not open, the area
+  per plate may be used if the maker's documents print the area for two or more other numbers of plates and they agree; `design` then says "calculated".
+- Crowns move with the Czech index (`CZ-C25`, `CZ-C28`), then with the mean rate of 2025. After a change run `python validation/python/czech_prices.py`.
 
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost

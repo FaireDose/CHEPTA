@@ -1,5 +1,5 @@
 // The prices of signed public contracts, validation/data/cost/tender-prices.json (docs/DATA_RULES.md, section 14;
-// docs/decisions/2026-12-24-03-tender-prices.md). The engine does not use them. The conversions, moves and comparisons are
+// docs/decisions/2026-12-24-03-tender-prices.md, 2026-12-25-05-czech-contract-prices.md). The engine does not use them. The conversions, moves and comparisons are
 // recomputed by validation/python/tender_prices.py; the shared checks of all cost records by check_cost_records.py.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -45,6 +45,20 @@ test("the worked example: an air cooler of 2,930 m2 at 16 MPa, bought in 2026", 
   assert.deepEqual([r.size.value, r.design_pressure.value, r.design_pressure.unit], [2930, 16, "MPa"]);
   near(r.price, 28250000 / 1.2, 1e-8, "without 20 % VAT");
   near(r.tender.price_each_USD, 526732, 1e-5, "dollars");
+});
+
+test("Czech prices: crowns without VAT, a buyer number, and what is inside the price", () => {
+  const cz = prices.filter(r => r.source === "cz-registr-smluv");
+  assert.equal(cz.length, 88);
+  for (const r of cz) {
+    assert.deepEqual([r.currency, r.tender.country], ["CZK", "CZ"], r.id);
+    assert.match(r.tender.buyer_code, /^\d{8}$/, r.id);
+    assert.ok(r.index === null ? r.material.startsWith("plastic") : /^CZ-C2[58]$/.test(r.index), `${r.id}: index`);
+    assert.ok(r.tender.rate_to_USD > 19 && r.tender.rate_to_USD < 26, `${r.id}: rate`);
+  }
+  // shell-and-tube, JAD X 12.114: 172,800 CZK without transport, 18.4 m2 in the maker's table
+  const hx = cz.find(r => r.tender.number === "27567639");
+  assert.deepEqual([hx.price, hx.size.value, hx.units_in_price], [172800, 18.4, 1]);
 });
 
 test("no person, contact or supplier is recorded, and no nuclear-class equipment", () => {

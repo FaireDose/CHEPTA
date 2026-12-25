@@ -1,5 +1,5 @@
 {
- "_about": "Prices of signed public contracts (tenders), one record per kind of item (kind A of docs/DATA_RULES.md section 14; decision docs/decisions/2026-12-24-03-tender-prices.md; Czech records: 2026-12-25-01-czech-contract-prices.md). Same fields as prices.json, plus 'tender'. They are in a file of their own so that nothing that reads prices.json changes until the maintainer accepts them. price and price_each are WITHOUT VAT in the currency of the contract. tender.rate_to_USD: units of that currency for one US dollar on the day of the contract (price_date), National Bank of Ukraine for hryvnia, Czech National Bank for crowns; price_each_USD = price_each / rate. tender.bids_net: all valid bids without VAT, in the contract's currency, for what bids_cover says. tender.net_from: how the price without VAT is known. buyer_code: the register code of the buying organisation, used to group the prices. size is as printed ('at least' where design says so). A type code gives the size only with the document named in 'where'. design_pressure only where the source calls it design, calculated or nominal (розрахунковий, номінальний, Ру, PN); a working pressure is in service_pressure. No supplier, person or contact is recorded and no tender file is stored. Checked by validation/python/tender_prices.py, check_cost_records.py and test/tender-prices.test.js. Not used by the engine.",
+ "_about": "Prices of signed public contracts (tenders), one record per kind of item (kind A of docs/DATA_RULES.md section 14; decision docs/decisions/2026-12-24-03-tender-prices.md; Czech records: 2026-12-25-05-czech-contract-prices.md). Same fields as prices.json, plus 'tender'. They are in a file of their own so that nothing that reads prices.json changes until the maintainer accepts them. price and price_each are WITHOUT VAT in the currency of the contract. tender.rate_to_USD: units of that currency for one US dollar on the day of the contract (price_date), National Bank of Ukraine for hryvnia, Czech National Bank for crowns; price_each_USD = price_each / rate. tender.bids_net: all valid bids without VAT, in the contract's currency, for what bids_cover says. tender.net_from: how the price without VAT is known. buyer_code: the register code of the buying organisation, used to group the prices. size is as printed ('at least' where design says so). A type code gives the size only with the document named in 'where'. design_pressure only where the source calls it design, calculated or nominal (розрахунковий, номінальний, Ру, PN); a working pressure is in service_pressure. No supplier, person or contact is recorded and no tender file is stored. Checked by validation/python/tender_prices.py, check_cost_records.py and test/tender-prices.test.js. Not used by the engine.",
  "prices": [
   {
    "id": "ua17-hx-53p9",
@@ -8575,7 +8575,7 @@
     "value": 33.04,
     "unit": "m2"
    },
-   "design": "type CB 300-120MIX, 120 plates",
+   "design": "type CB 300-120MIX, 120 plates; area calculated from the area per plate that the maker's documents print for other numbers of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 296248,
@@ -8621,7 +8621,7 @@
     "value": 13.44,
     "unit": "m2"
    },
-   "design": "type CB 300-50MIX, 50 plates",
+   "design": "type CB 300-50MIX, 50 plates; area calculated from the area per plate that the maker's documents print for other numbers of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 385412,
@@ -8667,7 +8667,7 @@
     "value": 34.71,
     "unit": "m2"
    },
-   "design": "type SWEP B427M1x180, 180 plates",
+   "design": "type SWEP B427M1x180, 180 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 116000,
@@ -8697,7 +8697,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP's sheet for 180 plates prints 34.7 m² (type H; at 240 plates the types L, H and M have the same area): https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138762.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz25-phe-34p7b",
@@ -8713,7 +8713,7 @@
     "value": 34.71,
     "unit": "m2"
    },
-   "design": "type SWEP B427M1x180, 180 plates",
+   "design": "type SWEP B427M1x180, 180 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 232000,
@@ -8743,7 +8743,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP's sheet for 180 plates prints 34.7 m² (type H; at 240 plates the types L, H and M have the same area): https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138762.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz25-phe-46p4",
@@ -8759,7 +8759,7 @@
     "value": 46.41,
     "unit": "m2"
    },
-   "design": "type SWEP B427M1x240, 240 plates",
+   "design": "type SWEP B427M1x240, 240 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 149150,
@@ -8789,7 +8789,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP's sheet for 240 plates prints 46.4 m²: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz25-phe-46p4b",
@@ -8805,7 +8805,7 @@
     "value": 46.41,
     "unit": "m2"
    },
-   "design": "type SWEP B427M1x240, 240 plates",
+   "design": "type SWEP B427M1x240, 240 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 150550,
@@ -8835,7 +8835,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP's sheet for 240 plates prints 46.4 m²: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz26-phe-54p2",
@@ -8851,7 +8851,7 @@
     "value": 54.21,
     "unit": "m2"
    },
-   "design": "type SWEP B427Hx280, 280 plates",
+   "design": "type SWEP B427Hx280, 280 plates; area calculated from the area per plate that the maker's documents print for other numbers of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 157920,
@@ -8881,7 +8881,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP prints 46.4 m² for 240, 58.1 m² for 300 and 77.6 m² for 400 plates of B427: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz26-phe-26p9",
@@ -8897,7 +8897,7 @@
     "value": 26.91,
     "unit": "m2"
    },
-   "design": "type SWEP B427Hx140, 140 plates",
+   "design": "type SWEP B427Hx140, 140 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 112900,
@@ -8927,7 +8927,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP's sheet for 140 plates prints 26.9 m²: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138759.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz25-phe-26p9",
@@ -8943,7 +8943,7 @@
     "value": 26.91,
     "unit": "m2"
    },
-   "design": "type SWEP B427Hx140, 140 plates",
+   "design": "type SWEP B427Hx140, 140 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 106875,
@@ -8973,7 +8973,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP's sheet for 140 plates prints 26.9 m²: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138759.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz25-phe-23",
@@ -8989,7 +8989,7 @@
     "value": 23.01,
     "unit": "m2"
    },
-   "design": "type SWEP B427x120, 120 plates",
+   "design": "type SWEP B427x120, 120 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 108000,
@@ -9019,7 +9019,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP's sheet for 120 plates prints 23.0 m² (type H; at 240 plates the types L, H and M have the same area): https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138756.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz25-phe-15p7",
@@ -9035,7 +9035,7 @@
     "value": 15.73,
     "unit": "m2"
    },
-   "design": "type SWEP B56x140H, 140 plates",
+   "design": "type SWEP B56x140H, 140 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 57280,
@@ -9065,7 +9065,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 22.6 m² (22.572 on its product page) for B56Hx200: 0.114 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0156248.1&languageCode=en"
+   "note": "SWEP's sheet for 140 plates prints 15.7 m²: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0156242.1&languageCode=en"
   },
   {
    "id": "cz26-phe-20p3",
@@ -9081,7 +9081,7 @@
     "value": 20.29,
     "unit": "m2"
    },
-   "design": "type SWEP B56Hx180, 180 plates",
+   "design": "type SWEP B56Hx180, 180 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 57000,
@@ -9111,7 +9111,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 22.6 m² (22.572 on its product page) for B56Hx200: 0.114 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0156248.1&languageCode=en"
+   "note": "SWEP's sheet for 180 plates prints 20.3 m²: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0156246.1&languageCode=en"
   },
   {
    "id": "cz25-phe-11p2",
@@ -9127,7 +9127,7 @@
     "value": 11.17,
     "unit": "m2"
    },
-   "design": "type SWEP B56Hx100, 100 plates",
+   "design": "type SWEP B56Hx100, 100 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 62920,
@@ -9157,7 +9157,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 22.6 m² (22.572 on its product page) for B56Hx200: 0.114 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0156248.1&languageCode=en"
+   "note": "SWEP's sheet for 100 plates prints 11.2 m²: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0156238.1&languageCode=en"
   },
   {
    "id": "cz26-phe-14p6",
@@ -9173,7 +9173,7 @@
     "value": 14.63,
     "unit": "m2"
    },
-   "design": "type SWEP B320HTLx120, 120 plates",
+   "design": "type SWEP B320HTLx120, 120 plates; area calculated from the area per plate that the maker's documents print for other numbers of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 59600,
@@ -9219,7 +9219,7 @@
     "value": 5.82,
     "unit": "m2"
    },
-   "design": "type Alfa Laval CB110-54H, 54 plates",
+   "design": "type Alfa Laval CB110-54H, 54 plates; area calculated from the area per plate that the maker's documents print for other numbers of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 54800,
@@ -9265,7 +9265,7 @@
     "value": 5.82,
     "unit": "m2"
    },
-   "design": "type Alfa Laval CB110-54M, 54 plates",
+   "design": "type Alfa Laval CB110-54M, 54 plates; area calculated from the area per plate that the maker's documents print for other numbers of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 92700,
@@ -9311,7 +9311,7 @@
     "value": 22.85,
     "unit": "m2"
    },
-   "design": "type Alfa Laval CB110-206H, 206 plates",
+   "design": "type Alfa Laval CB110-206H, 206 plates; area calculated from the area per plate that the maker's documents print for other numbers of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 93400,
@@ -11562,7 +11562,7 @@
     "value": 38.61,
     "unit": "m2"
    },
-   "design": "type SWEP B427x200, 200 plates",
+   "design": "type SWEP B427x200, 200 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 134880,
@@ -11592,7 +11592,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP's sheet for 200 plates prints 38.6 m² (type H; at 240 plates the types L, H and M have the same area): https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138763.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz24-phe-23",
@@ -11608,7 +11608,7 @@
     "value": 23.01,
     "unit": "m2"
    },
-   "design": "type SWEP B427x120, 120 plates",
+   "design": "type SWEP B427x120, 120 plates; area printed for this number of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 101365,
@@ -11638,7 +11638,7 @@
     "bids_net": [],
     "bids_cover": "the register does not give the offers"
    },
-   "note": "SWEP prints 46.4 m² for B427M1x240: 0.195 m² for each of the plates less two: https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138767.0-Preconfig&languageCode=en"
+   "note": "SWEP's sheet for 120 plates prints 23.0 m² (type H; at 240 plates the types L, H and M have the same area): https://sweppim.azurewebsites.net/pdf/GetSpecificationSheet?itemnumber=0138756.0-Preconfig&languageCode=en"
   },
   {
    "id": "cz24-phe-4p9",
@@ -11654,7 +11654,7 @@
     "value": 4.93,
     "unit": "m2"
    },
-   "design": "type Alfa Laval CB110-46H-F, 46 plates",
+   "design": "type Alfa Laval CB110-46H-F, 46 plates; area calculated from the area per plate that the maker's documents print for other numbers of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 52849.02,
@@ -11700,7 +11700,7 @@
     "value": 4.93,
     "unit": "m2"
    },
-   "design": "type Alfa Laval CB110-46H, 46 plates",
+   "design": "type Alfa Laval CB110-46H, 46 plates; area calculated from the area per plate that the maker's documents print for other numbers of plates",
    "design_pressure": "not stated",
    "design_temperature": "not stated",
    "price": 69133,
@@ -12437,6 +12437,141 @@
     "net_from": "line of the order without VAT",
     "rate_to_USD": 21.173,
     "price_each_USD": 10343.36,
+    "bidders": 0,
+    "bids_net": [],
+    "bids_cover": "the register does not give the offers"
+   }
+  },
+  {
+   "id": "cz24-pu-48",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible borehole pump",
+   "material": "stainless steel (nerezové)",
+   "size": {
+    "value": 48,
+    "unit": "m3/h"
+   },
+   "size_SI": {
+    "value": 48,
+    "unit": "m3/h"
+   },
+   "design": "48 m³/h at 86.8 m, 15 kW, UPA C 150-048/10",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 408108.28,
+   "currency": "CZK",
+   "year": 2024,
+   "units_in_price": 2,
+   "units_basis": "number of units in the order",
+   "price_each": 204054.14,
+   "basis": "purchased",
+   "includes": "delivery is inside the price",
+   "evidence": "signed public contract",
+   "index": "CZ-C28",
+   "source": "cz-registr-smluv",
+   "where": "contract, article on price; offer line 1",
+   "price_date": "2024-08-02",
+   "tender": {
+    "portal": "Registr smluv",
+    "country": "CZ",
+    "number": "29754716",
+    "link": "https://smlouvy.gov.cz/smlouva/29754716",
+    "buyer_code": "00002739",
+    "procedure": "purchase contract",
+    "net_from": "printed total without VAT",
+    "rate_to_USD": 23.317,
+    "price_each_USD": 8751.3,
+    "bidders": 0,
+    "bids_net": [],
+    "bids_cover": "the register does not give the offers"
+   }
+  },
+  {
+   "id": "cz24-pu-14a",
+   "kind": "A",
+   "family": "pump",
+   "type": "centrifugal pump, horizontal, explosion-proof (Ex II 2G c T1-T5)",
+   "material": "not printed",
+   "size": {
+    "value": 14.4,
+    "unit": "m3/h"
+   },
+   "size_SI": {
+    "value": 14.4,
+    "unit": "m3/h"
+   },
+   "design": "14.4 m³/h at 36 m, type ZLND 032-160, on a bearing bracket",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 44564,
+   "currency": "CZK",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "one unit in the order",
+   "price_each": 44564.0,
+   "basis": "purchased",
+   "includes": "not printed; no motor is named",
+   "evidence": "signed public contract",
+   "index": "CZ-C28",
+   "source": "cz-registr-smluv",
+   "where": "order line 1",
+   "price_date": "2024-05-28",
+   "tender": {
+    "portal": "Registr smluv",
+    "country": "CZ",
+    "number": "28868364",
+    "link": "https://smlouvy.gov.cz/smlouva/28868364",
+    "buyer_code": "00002739",
+    "procedure": "not stated in the register",
+    "net_from": "line of the order without VAT",
+    "rate_to_USD": 22.65,
+    "price_each_USD": 1967.51,
+    "bidders": 0,
+    "bids_net": [],
+    "bids_cover": "the register does not give the offers"
+   }
+  },
+  {
+   "id": "cz24-pu-14b",
+   "kind": "A",
+   "family": "pump",
+   "type": "centrifugal pump, horizontal, explosion-proof (Ex II 2G c T1-T5)",
+   "material": "not printed",
+   "size": {
+    "value": 14.4,
+    "unit": "m3/h"
+   },
+   "size_SI": {
+    "value": 14.4,
+    "unit": "m3/h"
+   },
+   "design": "14.4 m³/h at 19.2 m, type ZLND 040-250, on a bearing bracket",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 53950,
+   "currency": "CZK",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "one unit in the order",
+   "price_each": 53950.0,
+   "basis": "purchased",
+   "includes": "not printed; no motor is named",
+   "evidence": "signed public contract",
+   "index": "CZ-C28",
+   "source": "cz-registr-smluv",
+   "where": "order line 2",
+   "price_date": "2024-05-28",
+   "tender": {
+    "portal": "Registr smluv",
+    "country": "CZ",
+    "number": "28868364",
+    "link": "https://smlouvy.gov.cz/smlouva/28868364",
+    "buyer_code": "00002739",
+    "procedure": "not stated in the register",
+    "net_from": "line of the order without VAT",
+    "rate_to_USD": 22.65,
+    "price_each_USD": 2381.9,
     "bidders": 0,
     "bids_net": [],
     "bids_cover": "the register does not give the offers"

@@ -151,6 +151,11 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   means "missing". C1 and C2 are done (above). Order for 0.8: C1-C4, heat
   integration (0031) with C5, C6, then the P&ID trial (proposal 0034, accepted for the trial). It replaces the version
   accepted on 2026-12-04 (2026-12-03-04).
+- **Czech contract prices** (docs/decisions/2026-12-25-05-czech-contract-prices.md): 88 prices of 47 buyers from the public register of contracts, in
+  `tender-prices.json`; nothing in the engine. Reuse is allowed. A whole buyer left out, brazed plate exchangers (19 of 21) and screw compressors of 5.5 to
+  11 kW (14 of 16) are within ±60 %; dry pumps are not; the rest is too few. No stable ratio to Ukrainian or US prices; three shell-and-tube prices only.
+  To decide: accept them as kind A (recommended: yes); accept the area per plate for 9 exchangers (yes); a worker for the Polish database, which prints
+  price and size (yes). Still open: the person's check of 12 records (listed there).
 - **Contract prices from public tenders** (docs/decisions/2026-12-24-03-tender-prices.md): 158 signed prices, 152 of them
   Ukrainian, in `validation/data/cost/tender-prices.json`, apart from `prices.json`; nothing in the engine. First prices of air
   coolers, 22 prices between 21 and 200 bar. Ukrainian prices are about 0.3 to 0.6 of our US prices for simple steel equipment.

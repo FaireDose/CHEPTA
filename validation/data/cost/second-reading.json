@@ -148,6 +148,15 @@
    "first": "the notice through the search interface",
    "second": "not read a second time",
    "differences": 0
+  },
+  {
+   "source": "cz-registr-smluv",
+   "date": "2026-12-25",
+   "records": 26,
+   "of": 88,
+   "first": "pdftotext, or the text of the Word file; pictures by OCR",
+   "second": "the file downloaded again, every page turned into a picture and read by OCR (tesseract, Czech). Prices: 26 of 26 the same. Sizes: 24 of 26 seen; cz25-bl-160 and cz26-pu-12 not legible that way. All 88 prices were also found by a script as digits in the text of their documents",
+   "differences": 0
   }
  ],
  "corrected": [

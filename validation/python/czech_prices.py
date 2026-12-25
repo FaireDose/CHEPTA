@@ -1,5 +1,5 @@
 """How well do Czech contract prices predict each other, and how do they compare with Ukrainian and US prices of the same kind
-and size (docs/decisions/2026-12-25-01-czech-contract-prices.md, whose Part 1 states the rule and was committed before the run).
+and size (docs/decisions/2026-12-25-05-czech-contract-prices.md, whose Part 1 states the rule and was committed before the run).
 
 - inside Czechia: each price is calculated from the prices of the other buyers with predict() of price_test.py, unchanged;
   inside the target when calculated over real, less one, is between -37.5 % and +150 % (a shown 100 means 40 to 160);
@@ -71,6 +71,20 @@ def result(pts, exponent):
     return out
 
 
+def make(r):
+    """Maker of a brazed plate exchanger, from the type code."""
+    return "SWEP" if "SWEP" in r["design"] else "Alfa Laval"
+
+
+def after_the_run():
+    """Asked after the first run, not part of the rule: does the pass of the plate exchangers hold with a stricter reading?"""
+    plates = [r for r in CZ if r["family"] == "plate exchanger"]
+    exact = [r for r in plates if "calculated" not in r["design"]]
+    yield "plate exchangers, only sizes the maker prints for the exact type", result(points(lambda r: r in exact), "exchanger")
+    other = [{**p, "group": make(next(r for r in plates if r["id"] == p["id"]))} for p in points(lambda r: r in plates)]
+    yield "plate exchangers, a whole maker left out", result(other, "exchanger")
+
+
 def like(family, words=(), without=(), unit_=None, material=lambda m: True):
     def test(r):
         return (r["family"] == family and (not words or any(w in r["type"] for w in words)) and not any(w in r["type"] for w in without)
@@ -120,6 +134,9 @@ def main():
         if "--rows" in sys.argv:
             for p, e in sorted(r["rows"], key=lambda t: t[0]["size"]):
                 print(f"      {p['id']}: {p['size']:g}, {p['price']:,.0f} USD of 2025, " + ("refused, size too far away" if e is None else f"{e:+.0%}"))
+    print("Asked after the first run:")
+    for name, r in after_the_run():
+        print(f"  {name}: {r['prices']} prices, {r['calculated']} calculated, {r.get('inside', 0)} inside, median error {r['median']:.0%}")
     print("Czech over other prices, USD of 2025: factor (its own error), prices, sizes, slope")
     for name, cz_test, other, caution in PAIRS:
         for country in ("UA", "US"):
