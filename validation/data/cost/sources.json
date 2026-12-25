@@ -176,7 +176,7 @@
    "link": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_a",
    "kind": "official statistics",
    "access": "Free reuse with the source named (Eurostat copyright policy)",
-   "basis": "EU-27 and, for the series CZ-C25 and CZ-C28, Czechia; 2021 = 100."
+   "basis": "EU-27 and, for the series CZ-C25, CZ-C28, PL-C25 and PL-C28, Czechia and Poland; 2021 = 100."
   },
   "bls-ppi": {
    "citation": "US Bureau of Labor Statistics, Producer Price Index by Commodity, series WPU1072, WPU1075, WPU114, through FRED, Federal Reserve Bank of St. Louis",
@@ -297,6 +297,20 @@
    "kind": "official statistics",
    "access": "Free to read; only single daily rates and yearly means are used",
    "basis": "Crowns for one US dollar on the day of the contract, or on the last working day before it."
+  },
+  "pl-baza-konkurencyjnosci": {
+   "citation": "Ministerstwo Funduszy i Polityki Regionalnej (Ministry of Development Funds and Regional Policy of Poland), Baza Konkurencyjności, the database of tenders of EU-funded projects: settled notices with the chosen offer; read 2026-12-25, the data were processed",
+   "link": "https://bazakonkurencyjnosci.funduszeeuropejskie.gov.pl/regulamin",
+   "kind": "public procurement portal",
+   "access": "The rules of the database (chapter II, point 5) allow use for other purposes if the full name of the ministry is given as the source, with the date and a note that the data were processed. Only facts are recorded, no document, person or supplier",
+   "basis": "Price of the chosen offer, not of a signed contract; without VAT, in zloty."
+  },
+  "nbp-exr": {
+   "citation": "National Bank of Poland, mean exchange rates, table A, daily, through its public interface",
+   "link": "https://api.nbp.pl/api/exchangerates/rates/a/usd/2025-01-01/2025-12-31/?format=json",
+   "kind": "official statistics",
+   "access": "Free to read through the bank's open interface; only single daily rates and yearly means are used",
+   "basis": "Zloty for one US dollar on the last day for offers, or on the last working day before it."
   }
  }
 }
