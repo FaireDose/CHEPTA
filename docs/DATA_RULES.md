@@ -584,8 +584,12 @@ it against the article before it is added (AGENTS.md rule 4).
 ## 14. Equipment prices, factors and indexes (proposal 0032, step C1)
 
 The records are in `validation/data/cost/`: `prices.json`, `formulas.json`, `trade-prices.json`, `factors.json`,
-`indexes.json`, `sources.json`, and `second-reading.json` (what was read twice, and what the second reading corrected).
+`indexes.json`, `sources.json`, `tender-prices.json` (public contracts), and `second-reading.json` (what was read twice, and what the second reading corrected).
 `validation/python/check_cost_records.py` and `test/cost-records.test.js` check them. The engine does not use them yet.
+Step C2 added `plant-totals.json` (two priced equipment lists with their printed totals) `price-test.json` (how far the
+method is off for each kind of equipment), `price-compare.json` and `program-tables-1998.json` (kind E, comparison only: never a price record). After a change of any price, index or factor run
+`python validation/python/price_test.py --write`, `python validation/python/price_compare.py --write` and then `python validation/python/price_test_check.py` and
+`python validation/python/cost_examples.py --write` (the worked examples of [COST_METHOD.md](COST_METHOD.md)).
 
 **The kinds of evidence, in their order** (accepted by the maintainer, 2026-12-24). A lower kind is used only where the
 ones above it are empty, with its own wider range and its name printed beside the price:
@@ -625,6 +629,19 @@ the source does not state.
 - A trade price per kg is an average over a customs code. It is never the price of an item.
 - **Shop figures** (`shop-work.json`): hours only from a maker's or fabricator's own printed figures, with the hourly rate they were priced at; overhead
   and profit only from published accounts of the trade. Never a factor chosen to make prices agree.
+
+**Prices of public contracts** (kind A, `tender-prices.json`, checked also by `validation/python/tender_prices.py` and
+`test/tender-prices.test.js`). They stand in a file of their own, with the field `tender`:
+
+- Only from a portal whose terms clearly allow reuse; the words of the terms go into the decision file. Only facts are
+  recorded: no document, no person, no contact, no supplier.
+- Only a **signed contract** for new equipment, with one kind and size per price. An estimate or a bid is not a price. In a
+  contract with several kinds of item, only a line of the signed specification counts.
+- **Without VAT.** Compare the net amount of the record with the VAT mark; a record that contradicts itself is left out.
+- The rate is the central bank's on the day of the contract. A contract younger than the last index year stays in its own money.
+- The bids belong to the record. A type code gives a size only with an open document that prints the size of that code.
+- One portal is not one source: say whether results are grouped by buyer or by portal. A country's level is never mixed
+  into another's without saying so.
 
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost

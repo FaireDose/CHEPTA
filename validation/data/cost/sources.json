@@ -129,6 +129,41 @@
    "access": "Free to read; only results are used here",
    "basis": "29 refinery projects, all fluid plants."
   },
+  "prozorro": {
+   "citation": "Prozorro, the public electronic procurement system of Ukraine: tenders, bids, signed contracts and their documents",
+   "link": "https://prozorro.gov.ua/openprocurement",
+   "kind": "public procurement portal",
+   "access": "Open data: anyone may copy, publish, spread and use it, also commercially, with a link to the source (the portal's open data page; Law of Ukraine on Access to Public Information, article 10-1). Only facts are recorded, no document is stored",
+   "basis": "Prices of signed contracts, without VAT. Every record links to its tender. Read through the public API, https://public-api.prozorro.gov.ua/api/2.5/."
+  },
+  "nbu-exr": {
+   "citation": "National Bank of Ukraine, official exchange rate of the hryvnia against foreign currencies, daily",
+   "link": "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange",
+   "kind": "official statistics",
+   "access": "Open data of the National Bank of Ukraine, published through its open data interface",
+   "basis": "Hryvnia for one US dollar on the day of the contract; the Czech price through the hryvnia rates of both currencies of that day."
+  },
+  "ted": {
+   "citation": "Tenders Electronic Daily (TED), Supplement to the Official Journal of the European Union: contract award notices",
+   "link": "https://ted.europa.eu/en/legal-notice",
+   "kind": "public procurement portal",
+   "access": "\"Unless otherwise noted, the procurement notices published in the Supplement to the Official Journal of the European Union can be freely reused, for commercial or non-commercial purposes\"",
+   "basis": "Value of the winning tender, without VAT."
+  },
+  "usaspending": {
+   "citation": "USAspending.gov, US Department of the Treasury: federal contract awards",
+   "link": "https://www.usaspending.gov/about?section=licensing",
+   "kind": "US government spending record",
+   "access": "\"The data on this site is available to copy, adapt, redistribute, or otherwise use for non-commercial or for commercial purposes\", except Dun & Bradstreet data; no supplier is recorded here",
+   "basis": "Obligated amount of the award; the size is what the award description says."
+  },
+  "chdtu-2025": {
+   "citation": "V. V. Tychkov, R. V. Trembovetska et al., Avtomatyzatsiia vyrobnychykh protsesiv. Teploobminni protsesy (Automation of production processes: heat exchange), Cherkasy State Technological University, 2025, tables of standard exchangers",
+   "link": "https://er.chdtu.edu.ua/bitstream/ChSTU/9907/1/6497-25-3-73-515.pdf",
+   "kind": "open textbook",
+   "access": "Free to read in the university's repository",
+   "basis": "No prices: only the area of two exchangers whose tender prints the type code and not the area (PDF pages 144 and 171)."
+  },
   "eurostat-comext": {
    "citation": "Eurostat, EU trade since 1988 by HS2-4-6 and CN8 (DS-045409)",
    "link": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/ds-045409",
@@ -219,6 +254,35 @@
    "kind": "US national laboratory report",
    "access": "Free at OSTI; prepared for the US Department of Energy",
    "basis": "Appendix B marks each line with its origin; only \"Vendor Budget Estimate\" (reference 2) is taken, Aspen lines are not."
+  },
+  "nrc-ml040150682": {
+   "citation": "ASME, course text 'ASME B&PV Code: Sec VIII, Div. 1 + Alteration & Repair', October 2001, as filed with the US Nuclear Regulatory Commission, ML040150682",
+   "link": "https://www.nrc.gov/docs/ML0401/ML040150682.pdf",
+   "kind": "course text filed with a US agency",
+   "access": "Free to read in the NRC's public library; copyright stays with ASME, so only the formula and single values are used",
+   "basis": "Wall formulas, allowable stress of SA-516 grade 70, joint efficiency; used by the price test only."
+  },
+  "cfr-46-54.01-35": {
+   "citation": "US Code of Federal Regulations, title 46, section 54.01-35",
+   "link": "https://www.ecfr.gov/current/title-46/section-54.01-35",
+   "kind": "US law",
+   "access": "Free; not subject to copyright",
+   "basis": "Corrosion allowance; used by the price test only."
+  },
+  "roma-tre-2016": {
+   "citation": "A. C. Caputo, P. M. Pelagagge, P. Salini, Manufacturing cost model for heat exchangers optimization, Applied Thermal Engineering 94 (2016) 513-533, author copy",
+   "doi": "10.1016/j.applthermaleng.2015.10.123",
+   "link": "https://core.ac.uk/download/53953115.pdf",
+   "kind": "author copy of an article",
+   "access": "Free to read in the repository of Roma Tre University; only the method and single values are used",
+   "basis": "Geometry and work of a shell-and-tube exchanger; a manufacturing cost, not a price."
+  },
+  "loh-2002": {
+   "citation": "H. P. Loh, J. Lyons, C. W. White, Process Equipment Cost Estimation, Final Report, DOE/NETL-2002/1169, January 2002",
+   "link": "https://www.osti.gov/servlets/purl/797810",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; work of the US Department of Energy and its contractor",
+   "basis": "Output of the cost program ICARUS, 1st quarter 1998 dollars: kind E, comparison only, never a price."
   }
  }
 }

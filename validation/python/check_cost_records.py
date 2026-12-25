@@ -5,7 +5,9 @@
 - size_SI, price_each and the trade prices per kg are recomputed;
 - every price is moved to 2025 with its index, two ways (directly, and year by year), and to euros;
 - the two sums of the phase factors are recomputed from the item shares;
-- the formulas keep their limits, and no record of a program sits among the prices.
+- the formulas keep their limits, and no record of a program sits among the prices;
+- the prices of public contracts (tender-prices.json) pass the same checks. A contract of 2026 stays in its own money: no index value for 2026
+  is stored. Their dollar prices, bids and comparisons are recomputed by tender_prices.py.
 
 Standard library only, about a second: python3 validation/python/check_cost_records.py [--table]
 """
@@ -20,12 +22,13 @@ UNITS = {  # printed unit: (SI unit, factor); scfm has no SI size: the reference
     "gal": ("m3", 0.003785411784), "ft2": ("m2", 0.3048 ** 2), "m2": ("m2", 1), "m3": ("m3", 1), "ft3": ("m3", 0.3048 ** 3),
     "ft": ("m", 0.3048), "in": ("m", 0.0254), "m": ("m", 1), "hp": ("kW", 0.745699872), "kW": ("kW", 1),
     "gpm": ("m3/h", 0.003785411784 * 60), "cfm": ("m3/h", 0.3048 ** 3 * 60), "psi": ("bar", 0.0689475729),
-    "lb/h": ("kg/h", 0.45359237), "kg/h": ("kg/h", 1), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
+    "m3/h": ("m3/h", 1), "lb/h": ("kg/h", 0.45359237), "kg/h": ("kg/h", 1), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
 FIELDS = ["id", "kind", "family", "type", "material", "size", "design", "design_pressure", "design_temperature", "price", "currency", "year", "units_in_price",
           "units_basis", "price_each", "basis", "includes", "evidence", "index", "source", "where"]
 EVIDENCE = {"quote", "average of quotes, may include published cost data", "contractor's own database or experience",
             "quote or contractor's estimate, not told apart", "average price from studies, catalogues and stakeholders", "supplier survey: estimated purchase price", "not stated"}
-BAR = {"psi": 0.0689475729, "psig": 0.0689475729, "psia": 0.0689475729, "bar": 1, "atm": 1.01325}
+TENDER = "signed public contract"
+BAR = {"psi": 0.0689475729, "psig": 0.0689475729, "psia": 0.0689475729, "bar": 1, "atm": 1.01325, "MPa": 10, "kgf/cm2": 0.980665}
 NO_INDEX = ("plastic", "polymer")
 errors = []
 
@@ -68,9 +71,10 @@ def conditions_ok(name, r):
         need(not f.startswith("service") or v.get("what"), f"{name}: {f} does not say what it is")
 
 
-def prices(sources, indexes):
-    rows = load("prices.json")["prices"]
-    seen, families = set(), collections.defaultdict(list)
+def prices(sources, indexes, file="prices.json", seen=None):
+    tenders = file == "tender-prices.json"
+    rows = load(file)["prices"]
+    seen, families = set() if seen is None else seen, collections.defaultdict(list)
     for r in rows:
         name = r.get("id", "?")
         for f in FIELDS:
@@ -80,7 +84,7 @@ def prices(sources, indexes):
         need(name not in seen, f"{name}: id used twice")
         seen.add(name)
         need(r["kind"] == "A", f"{name}: kind {r['kind']} among the prices")
-        need(r["evidence"] in EVIDENCE, f"{name}: evidence {r['evidence']}")
+        need((r["evidence"] == TENDER and "tender" in r) if tenders else (r["evidence"] in EVIDENCE and "tender" not in r), f"{name}: evidence {r['evidence']}")
         need(r["basis"] in ("purchased", "installed"), f"{name}: basis {r['basis']}")
         need((r["source"] == "epa-wbs-2023") == (r["basis"] == "installed"), f"{name}: only the EPA prices are installed prices")
         need(r["source"] in sources, f"{name}: unknown source {r['source']}")
@@ -103,9 +107,13 @@ def prices(sources, indexes):
         need(series is not None, f"{name}: unknown index {r['index']}")
         if series is None:
             continue
+        if tenders:  # in dollars of the day of the contract
+            each, year = r["price_each"] / r["tender"]["rate_to_USD"], min(r["year"], 2025)
+        else:
+            each, year = r["price_each"], r["year"]
         need((r["currency"] == "EUR") == (series["place"] == "EU-27"), f"{name}: index of another place")
-        need(str(r["year"]) in series["annual_mean"], f"{name}: no index value for {r['year']}")
-        now = moved(r["price_each"], series, r["year"])
+        need(str(year) in series["annual_mean"], f"{name}: no index value for {year}")
+        now = moved(each, series, year)
         rate = indexes["usd_per_eur"]["annual_mean"]["2025"]
         eur = now if r["currency"] == "EUR" else now / rate
         need(close(eur * rate, now if r["currency"] == "USD" else eur * rate, 1e-12), f"{name}: currency")
@@ -172,14 +180,17 @@ def main():
         need(f"`{name}`" in licences, f"source {name}: not in src/data/LICENSES.md")
     ix = load("indexes.json")
     indexes_ok(ix, src)
-    rows, families = prices(src, ix)
+    seen = set()
+    rows, families = prices(src, ix, seen=seen)
+    tenders, tender_families = prices(src, ix, "tender-prices.json", seen)
     trade_ok(src)
     formulas_ok(src)
     phases = factors_ok(src)
-    print(f"{len(rows)} prices, {len(src)} sources")
+    print(f"{len(rows)} prices, {len(tenders)} prices of public contracts, {len(src)} sources")
     if "--table" in sys.argv:
         print("family, basis: records, sizes in one unit, EUR of 2025 each")
-        for (family, basis), v in sorted(families.items()):
+        contracts = [((f"{family} (public contracts)", basis), v) for (family, basis), v in tender_families.items()]
+        for (family, basis), v in sorted([*families.items(), *contracts], key=lambda t: t[0]):
             by = collections.defaultdict(list)
             for r, eur in v:
                 by[r.get("size_SI", r["size"])["unit"] if r["size"]["unit"] != "scfm" else "scfm"].append((r.get("size_SI", r["size"])["value"], eur))

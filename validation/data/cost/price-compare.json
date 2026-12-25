@@ -1,0 +1,2269 @@
+{
+ "_about": "Beside the price test, after its first run: families split by what the item is, the 1998 program tables (kind E, comparison only), and a candidate method for a decision. Written by validation/python/price_compare.py --write. None of it is in a verdict. Errors are predicted or table / printed - 1; money is 2025 USD.",
+ "split": {
+  "storage tank, carbon steel": {
+   "before": {
+    "prices": 13,
+    "sources": {"EPA": 9, "NREL/Harris": 3, "Wooley 1999": 1},
+    "testable": "a whole source out",
+    "passes": false,
+    "one_out": {"n": 11, "refused": 2, "inside": 10, "median_abs_error": 0.43983, "median_error": 0.180972, "needed_factor": 2.22213},
+    "source_out": {"n": 11, "refused": 2, "inside": 7, "median_abs_error": 0.957094, "median_error": 0.957094, "needed_factor": 3.25477}
+   },
+   "kinds": {
+    "fixed roof or plain": {
+     "ids": ["epa-tank-steel-1000", "epa-tank-steel-10000", "epa-tank-steel-14500", "epa-tank-steel-20000", "epa-tank-steel-35000", "epa-tank-steel-44800", "epa-tank-steel-50000", "epa-tank-steel-134100", "epa-tank-steel-289000", "humbird11-t-914", "wooley99-t-630"],
+     "prices": 11,
+     "sources": {"EPA": 9, "NREL/Harris": 1, "Wooley 1999": 1},
+     "testable": "a whole source out",
+     "passes": true,
+     "one_out": {"n": 10, "refused": 1, "inside": 9, "median_abs_error": 0.312162, "median_error": 0.0880224, "needed_factor": 1.53203},
+     "source_out": {"n": 10, "refused": 1, "inside": 9, "median_abs_error": 0.82414, "median_error": 0.747019, "needed_factor": 2.08425}
+    },
+    "floating roof": {
+     "ids": ["humbird11-t-701", "humbird11-t-710"],
+     "prices": 2,
+     "sources": {"NREL/Harris": 2},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 2},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {
+    "n": 10,
+    "refused": 1,
+    "inside": 9,
+    "share_inside": 0.9,
+    "median_abs_error": 0.82414,
+    "within_30": 0.2,
+    "median_error": 0.747019,
+    "worst": [-0.663287, 1.41551],
+    "bias": "none",
+    "needed_factor": 2.08425,
+    "median_range": [-0.628325, 1.7168]
+   },
+   "same_prices": {"n": 10, "median_abs_ln_before": 0.937151, "median_abs_ln_after": 0.692262}
+  },
+  "storage tank, stainless": {
+   "before": {
+    "prices": 26,
+    "sources": {"EPA": 9, "NREL/Harris": 14, "Wooley 1999": 3},
+    "testable": "a whole source out",
+    "passes": false,
+    "one_out": {"n": 25, "refused": 1, "inside": 23, "median_abs_error": 0.178711, "median_error": 0.0275153, "needed_factor": 1.59494},
+    "source_out": {"n": 20, "refused": 6, "inside": 4, "median_abs_error": 0.658292, "median_error": -0.350175, "needed_factor": 3.44852}
+   },
+   "kinds": {
+    "plain tank, to 114 m3": {
+     "ids": ["epa-tank-ss-1100", "epa-tank-ss-2400", "epa-tank-ss-3000", "epa-tank-ss-4300", "epa-tank-ss-5100", "epa-tank-ss-6100", "epa-tank-ss-8000", "epa-tank-ss-10000", "epa-tank-ss-30000", "humbird11-t-530", "humbird11-t-531", "humbird11-t-703", "humbird11-t-760", "harris13-bl-t-204"],
+     "prices": 14,
+     "sources": {"EPA": 9, "NREL/Harris": 5},
+     "testable": "a whole source out",
+     "passes": false,
+     "one_out": {"n": 13, "refused": 1, "inside": 12, "median_abs_error": 0.0533621, "median_error": -0.00559413, "needed_factor": 1.77111},
+     "source_out": {"n": 8, "refused": 6, "inside": 0, "median_abs_error": 0.729053, "median_error": -0.688309, "needed_factor": 3.41366}
+    },
+    "plain tank, 200 m3 and more": {
+     "ids": ["humbird11-f-300", "humbird11-t-301", "humbird11-t-306", "humbird11-t-410", "humbird11-t-209", "wooley99-f-300", "wooley99-f-305", "wooley99-t-301", "davis13-t-306", "humbird17-200m3"],
+     "prices": 10,
+     "sources": {"NREL/Harris": 7, "Wooley 1999": 3},
+     "testable": "a whole source out",
+     "passes": false,
+     "one_out": {"n": 10, "refused": 0, "inside": 9, "median_abs_error": 0.247388, "median_error": -0.0890568, "needed_factor": 1.29662},
+     "source_out": {"n": 8, "refused": 2, "inside": 4, "median_abs_error": 0.31661, "median_error": -0.180634, "needed_factor": 1.54527}
+    },
+    "tall tank, 120 ft": {
+     "ids": ["humbird11-t-310"],
+     "prices": 1,
+     "sources": {"NREL/Harris": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "flash tank": {
+     "ids": ["humbird11-t-204"],
+     "prices": 1,
+     "sources": {"NREL/Harris": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {
+    "n": 16,
+    "refused": 8,
+    "inside": 4,
+    "share_inside": 0.25,
+    "median_abs_error": 0.615354,
+    "within_30": 0.25,
+    "median_error": -0.289999,
+    "worst": [-0.753732, 2.41366],
+    "bias": "none",
+    "needed_factor": 3.33938,
+    "median_range": [-0.3, 0.358785]
+   },
+   "same_prices": {"n": 16, "median_abs_ln_before": 0.822857, "median_abs_ln_after": 0.802987}
+  },
+  "vessel, carbon steel, ordinary": {
+   "before": {
+    "prices": 9,
+    "sources": {"EPA": 5, "NREL/Harris": 4},
+    "testable": "a whole source out",
+    "passes": false,
+    "one_out": {"n": 8, "refused": 1, "inside": 7, "median_abs_error": 0.500779, "median_error": -0.358599, "needed_factor": 2.53763},
+    "source_out": {"n": 8, "refused": 1, "inside": 5, "median_abs_error": 0.719332, "median_error": -0.294718, "needed_factor": 3.86593}
+   },
+   "kinds": {
+    "process or storage vessel": {
+     "ids": ["epa-vessel-cs-plint-180", "epa-vessel-cs-plint-1400", "epa-vessel-cs-plint-2000", "epa-vessel-cs-plint-6800", "epa-vessel-cs-plint-27100", "humbird11-t-706"],
+     "prices": 6,
+     "sources": {"EPA": 5, "NREL/Harris": 1},
+     "testable": "one price out only",
+     "passes": true,
+     "one_out": {"n": 5, "refused": 1, "inside": 5, "median_abs_error": 0.194073, "median_error": 0.125054, "needed_factor": 1.23061},
+     "source_out": {"n": 2, "refused": 4, "inside": 2, "median_abs_error": 0.254226, "median_error": 0.0170924, "needed_factor": 1.31085}
+    },
+    "air receiver": {
+     "ids": ["humbird11-t-533", "humbird11-t-534", "humbird11-t-904"],
+     "prices": 3,
+     "sources": {"NREL/Harris": 3},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 1, "refused": 2, "inside": 1, "median_abs_error": 0.442348, "median_error": -0.442348, "needed_factor": 1.79323},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {
+    "n": 2,
+    "refused": 4,
+    "inside": 2,
+    "share_inside": 1.0,
+    "median_abs_error": 0.254226,
+    "within_30": 1.0,
+    "median_error": 0.0170924,
+    "worst": [-0.237134, 0.271318],
+    "bias": "none",
+    "needed_factor": 1.31085,
+    "median_range": [-0.35, 0.519951]
+   },
+   "same_prices": {"n": 2, "median_abs_ln_before": 0.352502, "median_abs_ln_after": 0.255364}
+  },
+  "vessel, stainless, ordinary": {
+   "before": {
+    "prices": 5,
+    "sources": {"EPA": 5},
+    "testable": "one price out only",
+    "passes": false,
+    "one_out": {"n": 3, "refused": 2, "inside": 2, "median_abs_error": 0.206228, "median_error": 0.0544049, "needed_factor": 1.51677},
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "kinds": {
+    "process or storage vessel": {
+     "ids": ["epa-vessel-ss-180", "epa-vessel-ss-1400", "epa-vessel-ss-2000", "epa-vessel-ss-6800", "epa-vessel-ss-27100"],
+     "prices": 5,
+     "sources": {"EPA": 5},
+     "testable": "one price out only",
+     "passes": false,
+     "one_out": {"n": 3, "refused": 2, "inside": 2, "median_abs_error": 0.206228, "median_error": 0.0544049, "needed_factor": 1.51677},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {"n": 0, "refused": 0},
+   "same_prices": {"n": 0, "median_abs_ln_before": null, "median_abs_ln_after": null}
+  },
+  "centrifugal pump, stainless": {
+   "before": {
+    "prices": 17,
+    "sources": {"NREL/Harris": 13, "Wooley 1999": 4},
+    "testable": "a whole source out",
+    "passes": false,
+    "one_out": {"n": 17, "refused": 0, "inside": 16, "median_abs_error": 0.280932, "median_error": -0.0962493, "needed_factor": 1.64914},
+    "source_out": {"n": 13, "refused": 4, "inside": 6, "median_abs_error": 0.478488, "median_error": -0.300788, "needed_factor": 4.08736}
+   },
+   "kinds": {
+    "head above 200 ft": {
+     "ids": ["humbird11-p-201", "humbird11-p-302", "humbird11-p-531"],
+     "prices": 3,
+     "sources": {"NREL/Harris": 3},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 1, "refused": 2, "inside": 1, "median_abs_error": 0.714012, "median_error": 0.714012, "needed_factor": 1.71401},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "head to 200 ft": {
+     "ids": ["humbird11-p-209", "humbird11-p-300", "humbird11-p-301", "humbird11-p-306", "humbird11-p-400", "humbird11-p-515", "humbird11-p-530", "humbird11-p-703", "harris13-a-p-201", "harris13-a-p-202", "wooley99-p-504", "wooley99-p-505", "wooley99-p-503", "wooley99-p-515"],
+     "prices": 14,
+     "sources": {"NREL/Harris": 10, "Wooley 1999": 4},
+     "testable": "a whole source out",
+     "passes": false,
+     "one_out": {"n": 14, "refused": 0, "inside": 12, "median_abs_error": 0.334166, "median_error": -0.152815, "needed_factor": 1.94514},
+     "source_out": {"n": 11, "refused": 3, "inside": 7, "median_abs_error": 0.319036, "median_error": -0.265613, "needed_factor": 1.9175}
+    }
+   },
+   "after_source_out": {
+    "n": 11,
+    "refused": 3,
+    "inside": 7,
+    "share_inside": 0.636364,
+    "median_abs_error": 0.319036,
+    "within_30": 0.272727,
+    "median_error": -0.265613,
+    "worst": [-0.755343, 2.97721],
+    "bias": "none",
+    "needed_factor": 1.9175,
+    "median_range": [-0.381551, 0.616948]
+   },
+   "same_prices": {"n": 11, "median_abs_ln_before": 0.384246, "median_abs_ln_after": 0.384246}
+  },
+  "pump above 200 bar": {
+   "before": {
+    "prices": 2,
+    "sources": {"NREL/Harris": 1, "Ohio 2015": 1},
+    "testable": "not testable",
+    "passes": null,
+    "one_out": {"n": 0, "refused": 2},
+    "source_out": {"n": 0, "refused": 2}
+   },
+   "kinds": {
+    "canned-motor recycle pump": {
+     "ids": ["harris13-a-p-301a"],
+     "prices": 1,
+     "sources": {"NREL/Harris": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "plunger pump with motor": {
+     "ids": ["ohio15-pump-8p5"],
+     "prices": 1,
+     "sources": {"Ohio 2015": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {"n": 0, "refused": 0},
+   "same_prices": {"n": 0, "median_abs_ln_before": null, "median_abs_ln_after": null}
+  },
+  "agitator, stainless": {
+   "before": {
+    "prices": 20,
+    "sources": {"NREL/Harris": 16, "Wooley 1999": 4},
+    "testable": "a whole source out",
+    "passes": false,
+    "one_out": {"n": 20, "refused": 0, "inside": 17, "median_abs_error": 0.31899, "median_error": 0.0660265, "needed_factor": 1.65232},
+    "source_out": {"n": 16, "refused": 4, "inside": 6, "median_abs_error": 0.755608, "median_error": -0.666566, "needed_factor": 4.19325}
+   },
+   "kinds": {
+    "tank agitator": {
+     "ids": ["humbird11-a-209", "humbird11-a-300", "humbird11-a-301", "humbird11-a-304", "humbird11-a-305", "humbird11-a-306", "humbird11-a-410", "humbird11-a-530", "humbird11-a-720", "humbird11-a-760", "harris13-a-a-201", "davis13-a-303", "davis13-a-304", "davis13-a-305"],
+     "prices": 14,
+     "sources": {"NREL/Harris": 14},
+     "testable": "one price out only",
+     "passes": false,
+     "one_out": {"n": 14, "refused": 0, "inside": 10, "median_abs_error": 0.119798, "median_error": 0.0480928, "needed_factor": 1.59793},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "fermentor agitator": {
+     "ids": ["humbird11-a-400", "wooley99-a-400", "davis13-a-300b"],
+     "prices": 3,
+     "sources": {"NREL/Harris": 2, "Wooley 1999": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 2, "refused": 1, "inside": 2, "median_abs_error": 0.320568, "median_error": -0.320568, "needed_factor": 2.06255},
+     "source_out": {"n": 2, "refused": 1, "inside": 2, "median_abs_error": 0.498193, "median_error": -0.0169709, "needed_factor": 2.06255}
+    },
+    "propeller, Wooley (1,800 rpm or side-mounted)": {
+     "ids": ["wooley99-a-300", "wooley99-a-301", "wooley99-a-305"],
+     "prices": 3,
+     "sources": {"Wooley 1999": 3},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 2, "refused": 1, "inside": 2, "median_abs_error": 0.0704253, "median_error": -0.0424952, "needed_factor": 1.12729},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {
+    "n": 2,
+    "refused": 1,
+    "inside": 2,
+    "share_inside": 1.0,
+    "median_abs_error": 0.498193,
+    "within_30": 0.0,
+    "median_error": -0.0169709,
+    "worst": [-0.515164, 0.481222],
+    "bias": "none",
+    "needed_factor": 2.06255,
+    "median_range": [-0.614396, 2.72042]
+   },
+   "same_prices": {"n": 2, "median_abs_ln_before": 0.298904, "median_abs_ln_after": 0.558406}
+  },
+  "compressor, air or CO2 (size: shaft power)": {
+   "before": {
+    "prices": 5,
+    "sources": {"NREL/Harris": 3, "Red Trail 2017": 1, "Wooley 1999": 1},
+    "testable": "one price out only",
+    "passes": false,
+    "one_out": {"n": 5, "refused": 0, "inside": 3, "median_abs_error": 0.714159, "median_error": 0.602636, "needed_factor": 3.49845},
+    "source_out": {"n": 2, "refused": 3, "inside": 0, "median_abs_error": 2.2575, "median_error": 1.54334, "needed_factor": 4.80085}
+   },
+   "kinds": {
+    "air compressor, type not printed": {
+     "ids": ["humbird11-m-505", "humbird11-m-507", "humbird11-m-904"],
+     "prices": 3,
+     "sources": {"NREL/Harris": 3},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 2, "refused": 1, "inside": 1, "median_abs_error": 1.08392, "median_error": 0.712412, "needed_factor": 2.79633},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "centrifugal, air": {
+     "ids": ["wooley99-m-401"],
+     "prices": 1,
+     "sources": {"Wooley 1999": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "reciprocating, CO2, with coolers": {
+     "ids": ["redtrail-c-201"],
+     "prices": 1,
+     "sources": {"Red Trail 2017": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {"n": 0, "refused": 0},
+   "same_prices": {"n": 0, "median_abs_ln_before": null, "median_abs_ln_after": null}
+  },
+  "compressor, hydrogen, 414 to 950 bar": {
+   "before": {
+    "prices": 11,
+    "sources": {"NREL 2014": 1, "Nexant 2008": 10},
+    "testable": "a whole source out",
+    "passes": false,
+    "one_out": {"n": 10, "refused": 1, "inside": 8, "median_abs_error": 0.269455, "median_error": 0.14832, "needed_factor": 1.89812},
+    "source_out": {"n": 5, "refused": 6, "inside": 0, "median_abs_error": 1.95183, "median_error": 1.95183, "needed_factor": 3.72523}
+   },
+   "kinds": {
+    "reciprocating": {
+     "ids": ["nexant08-greenfield-87", "nexant08-rix-171", "nexant08-knox-251"],
+     "prices": 3,
+     "sources": {"Nexant 2008": 3},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 3, "refused": 0, "inside": 3, "median_abs_error": 0.46693, "median_error": -0.118078, "needed_factor": 2.12709},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "diaphragm": {
+     "ids": ["nexant08-pdc-50", "nexant08-pdc-100", "nexant08-pdc-164", "nexant08-fluitron-50", "nexant08-ppi-33"],
+     "prices": 5,
+     "sources": {"Nexant 2008": 5},
+     "testable": "one price out only",
+     "passes": true,
+     "one_out": {"n": 5, "refused": 0, "inside": 4, "median_abs_error": 0.339794, "median_error": 0.000912922, "needed_factor": 1.65224},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "hydraulic": {
+     "ids": ["nexant08-hydropac-9", "nexant08-hydropac-30"],
+     "prices": 2,
+     "sources": {"Nexant 2008": 2},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 2},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "complete system to 950 bar": {
+     "ids": ["nrel14-compressor-33"],
+     "prices": 1,
+     "sources": {"NREL 2014": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {"n": 0, "refused": 0},
+   "same_prices": {"n": 0, "median_abs_ln_before": null, "median_abs_ln_after": null}
+  },
+  "shell-and-tube exchanger, ordinary": {
+   "before": {
+    "prices": 5,
+    "sources": {"NREL/Harris": 2, "Wooley 1999": 3},
+    "testable": "one price out only",
+    "passes": false,
+    "one_out": {"n": 4, "refused": 1, "inside": 3, "median_abs_error": 0.380657, "median_error": 0.0623562, "needed_factor": 3.09177},
+    "source_out": {"n": 4, "refused": 1, "inside": 2, "median_abs_error": 0.317331, "median_error": 0.0634738, "needed_factor": 2.29083}
+   },
+   "kinds": {
+    "water cooler": {
+     "ids": ["harris13-b-e-306"],
+     "prices": 1,
+     "sources": {"NREL/Harris": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "heat recovery steam generator": {
+     "ids": ["harris13-a-e-303"],
+     "prices": 1,
+     "sources": {"NREL/Harris": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "evaporator effect": {
+     "ids": ["wooley99-e-502"],
+     "prices": 1,
+     "sources": {"Wooley 1999": 1},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 0},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "condenser, carbon steel shell": {
+     "ids": ["wooley99-h-504", "wooley99-h-505"],
+     "prices": 2,
+     "sources": {"Wooley 1999": 2},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 2},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {"n": 0, "refused": 0},
+   "same_prices": {"n": 0, "median_abs_ln_before": null, "median_abs_ln_after": null}
+  },
+  "shell-and-tube exchanger, near 3,000 psig": {
+   "before": {
+    "prices": 6,
+    "sources": {"NREL/Harris": 4, "PNNL 2024": 2},
+    "testable": "a whole source out",
+    "passes": false,
+    "one_out": {"n": 6, "refused": 0, "inside": 5, "median_abs_error": 0.542726, "median_error": 0.115816, "needed_factor": 1.92388},
+    "source_out": {"n": 6, "refused": 0, "inside": 2, "median_abs_error": 0.633989, "median_error": -0.2193, "needed_factor": 2.70076}
+   },
+   "kinds": {
+    "both sides at pressure": {
+     "ids": ["harris13-b-e-303a", "harris13-dl-e-304"],
+     "prices": 2,
+     "sources": {"NREL/Harris": 2},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 2, "refused": 0, "inside": 2, "median_abs_error": 0.0627019, "median_error": 0.00196384, "needed_factor": 1.06467},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "hot-oil heater, one side at pressure": {
+     "ids": ["harris13-dl-e-306", "harris13-a-e-302a"],
+     "prices": 2,
+     "sources": {"NREL/Harris": 2},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 2, "refused": 0, "inside": 0, "median_abs_error": 0.602998, "median_error": 0.167736, "needed_factor": 1.77073},
+     "source_out": {"n": 0, "refused": 0}
+    },
+    "type not printed (PNNL)": {
+     "ids": ["hypowers-h-100", "hypowers-h-101"],
+     "prices": 2,
+     "sources": {"PNNL 2024": 2},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 0, "refused": 2},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {"n": 0, "refused": 0},
+   "same_prices": {"n": 0, "median_abs_ln_before": null, "median_abs_ln_after": null}
+  },
+  "plate exchanger, stainless": {
+   "before": {
+    "prices": 3,
+    "sources": {"Wooley 1999": 3},
+    "testable": "not testable",
+    "passes": null,
+    "one_out": {"n": 3, "refused": 0, "inside": 3, "median_abs_error": 0.0840709, "median_error": -0.0517904, "needed_factor": 1.15142},
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "kinds": {
+    "plate and frame exchanger": {
+     "ids": ["wooley99-h-512", "wooley99-h-301", "wooley99-h-302"],
+     "prices": 3,
+     "sources": {"Wooley 1999": 3},
+     "testable": "not testable",
+     "passes": null,
+     "one_out": {"n": 3, "refused": 0, "inside": 3, "median_abs_error": 0.0840709, "median_error": -0.0517904, "needed_factor": 1.15142},
+     "source_out": {"n": 0, "refused": 0}
+    }
+   },
+   "after_source_out": {"n": 0, "refused": 0},
+   "same_prices": {"n": 0, "median_abs_ln_before": null, "median_abs_ln_after": null}
+  }
+ },
+ "program_1998": {
+  "rows": [
+   {"id": "epa-tank-steel-50000", "group": "tanks, carbon steel, fixed roof", "table": "storage tank, cone roof", "origin": "EPA", "source": "EPA", "size": 189.27, "printed": 69243.3, "table_now": 132133.0, "error": 0.908244, "error_15_psig": null, "epa": true},
+   {"id": "epa-tank-steel-134100", "group": "tanks, carbon steel, fixed roof", "table": "storage tank, cone roof", "origin": "EPA", "source": "EPA", "size": 507.62, "printed": 131555.0, "table_now": 217227.0, "error": 0.651231, "error_15_psig": null, "epa": true},
+   {"id": "epa-tank-steel-289000", "group": "tanks, carbon steel, fixed roof", "table": "storage tank, cone roof", "origin": "EPA", "source": "EPA", "size": 1094.0, "printed": 194304.0, "table_now": 339028.0, "error": 0.744833, "error_15_psig": null, "epa": true},
+   {"id": "epa-vessel-cs-plint-180", "group": "vessels, carbon steel", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 0.68137, "printed": 18808.5, "table_now": 22884.4, "error": 0.216708, "error_15_psig": 0.116564, "epa": true},
+   {"id": "epa-vessel-cs-plint-1400", "group": "vessels, carbon steel", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 5.2996, "printed": 35490.1, "table_now": 48825.5, "error": 0.375751, "error_15_psig": 0.127502, "epa": true},
+   {"id": "epa-vessel-cs-plint-2000", "group": "vessels, carbon steel", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 7.5708, "printed": 53680.5, "table_now": 59026.2, "error": 0.0995839, "error_15_psig": -0.138344, "epa": true},
+   {"id": "epa-vessel-cs-plint-6800", "group": "vessels, carbon steel", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 25.741, "printed": 78438.9, "table_now": 122034.0, "error": 0.555781, "error_15_psig": -0.0255901, "epa": true},
+   {"id": "epa-vessel-cs-plint-27100", "group": "vessels, carbon steel", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 102.58, "printed": 155845.0, "table_now": 300863.0, "error": 0.93052, "error_15_psig": -0.162622, "epa": true},
+   {"id": "epa-vessel-ss-180", "group": "vessels, stainless", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 0.68137, "printed": 37499.6, "table_now": 64076.4, "error": 0.708721, "error_15_psig": 0.568081, "epa": true},
+   {"id": "epa-vessel-ss-1400", "group": "vessels, stainless", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 5.2996, "printed": 58050.3, "table_now": 136712.0, "error": 1.35505, "error_15_psig": 0.930093, "epa": true},
+   {"id": "epa-vessel-ss-2000", "group": "vessels, stainless", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 7.5708, "printed": 111110.0, "table_now": 165273.0, "error": 0.48748, "error_15_psig": 0.16562, "epa": true},
+   {"id": "epa-vessel-ss-6800", "group": "vessels, stainless", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 25.741, "printed": 155875.0, "table_now": 341694.0, "error": 1.19211, "error_15_psig": 0.372951, "epa": true},
+   {"id": "epa-vessel-ss-27100", "group": "vessels, stainless", "table": "horizontal vessel", "origin": "EPA", "source": "EPA", "size": 102.58, "printed": 357115.0, "table_now": 842415.0, "error": 1.35895, "error_15_psig": 0.0232114, "epa": true},
+   {"id": "epa-pump-booster-200", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 45.425, "printed": 12035.4, "table_now": 9980.08, "error": -0.170771, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-500", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 113.56, "printed": 13865.3, "table_now": 14118.2, "error": 0.0182378, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-750", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 170.34, "printed": 17627.3, "table_now": 17897.2, "error": 0.0153115, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-1000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 227.12, "printed": 18230.8, "table_now": 21177.2, "error": 0.161621, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-1500", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 340.69, "printed": 23033.9, "table_now": 23242.3, "error": 0.0090483, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-2000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 454.25, "printed": 33292.9, "table_now": 24828.5, "error": -0.25424, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-3000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 681.37, "printed": 37960.5, "table_now": 36999.3, "error": -0.025321, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-3500", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 794.94, "printed": 41581.3, "table_now": 42283.1, "error": 0.0168761, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-4000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 908.5, "printed": 43958.3, "table_now": 47466.2, "error": 0.0798023, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-6000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 1362.7, "printed": 81718.2, "table_now": 69130.3, "error": -0.15404, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-booster-10000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 2271.2, "printed": 88508.7, "table_now": 124629.0, "error": 0.408102, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-40psi-200", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 45.425, "printed": 11295.0, "table_now": 9980.08, "error": -0.116417, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-40psi-250", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 56.781, "printed": 11848.6, "table_now": 10759.1, "error": -0.0919531, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-40psi-300", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 68.137, "printed": 13116.3, "table_now": 11440.6, "error": -0.127759, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-40psi-500", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 113.56, "printed": 15029.1, "table_now": 14118.2, "error": -0.0606112, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-40psi-750", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 170.34, "printed": 13443.6, "table_now": 17897.2, "error": 0.331282, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-40psi-1000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 227.12, "printed": 14564.1, "table_now": 21177.2, "error": 0.45407, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-40psi-1500", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 340.69, "printed": 23619.8, "table_now": 23242.3, "error": -0.0159821, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-40psi-2000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 454.25, "printed": 28648.3, "table_now": 24828.5, "error": -0.133334, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-100", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 22.712, "printed": 11782.7, "table_now": 8276.16, "error": -0.297601, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-250", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 56.781, "printed": 15046.7, "table_now": 10759.1, "error": -0.284952, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-300", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 68.137, "printed": 17088.0, "table_now": 11440.6, "error": -0.330491, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-500", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 113.56, "printed": 17701.4, "table_now": 14118.2, "error": -0.202428, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-750", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 170.34, "printed": 21170.7, "table_now": 17897.2, "error": -0.154626, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-1000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 227.12, "printed": 39282.8, "table_now": 21177.2, "error": -0.460903, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-1500", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 340.69, "printed": 32170.7, "table_now": 23242.3, "error": -0.277531, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-2000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 454.25, "printed": 37089.8, "table_now": 24828.5, "error": -0.330584, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-3000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 681.37, "printed": 47637.5, "table_now": 36999.3, "error": -0.223316, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-3500", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 794.94, "printed": 60107.7, "table_now": 42283.1, "error": -0.296545, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-4000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 908.5, "printed": 62144.0, "table_now": 47466.2, "error": -0.23619, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-6000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 1362.7, "printed": 117371.0, "table_now": 69130.3, "error": -0.411012, "error_15_psig": null, "epa": true},
+   {"id": "epa-pump-75psi-10000", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "EPA", "source": "EPA", "size": 2271.2, "printed": 145145.0, "table_now": 124629.0, "error": -0.141346, "error_15_psig": null, "epa": true},
+   {"id": "epa-blower-pd-135", "group": "blowers, positive displacement", "table": "rotary blower", "origin": "EPA", "source": "EPA", "size": 229.37, "printed": 19890.7, "table_now": 13496.0, "error": -0.321491, "error_15_psig": null, "epa": true},
+   {"id": "epa-blower-pd-250", "group": "blowers, positive displacement", "table": "rotary blower", "origin": "EPA", "source": "EPA", "size": 424.75, "printed": 18372.7, "table_now": 18145.4, "error": -0.0123744, "error_15_psig": null, "epa": true},
+   {"id": "epa-blower-pd-280", "group": "blowers, positive displacement", "table": "rotary blower", "origin": "EPA", "source": "EPA", "size": 475.72, "printed": 14134.6, "table_now": 19160.7, "error": 0.355582, "error_15_psig": null, "epa": true},
+   {"id": "epa-blower-pd-400", "group": "blowers, positive displacement", "table": "rotary blower", "origin": "EPA", "source": "EPA", "size": 679.6, "printed": 28879.5, "table_now": 22741.9, "error": -0.212523, "error_15_psig": null, "epa": true},
+   {"id": "epa-blower-pd-500", "group": "blowers, positive displacement", "table": "rotary blower", "origin": "EPA", "source": "EPA", "size": 849.51, "printed": 33323.3, "table_now": 25315.3, "error": -0.240312, "error_15_psig": null, "epa": true},
+   {"id": "epa-blower-pd-3000", "group": "blowers, positive displacement", "table": "rotary blower", "origin": "EPA", "source": "EPA", "size": 5097.0, "printed": 103209.0, "table_now": 68400.0, "error": -0.33727, "error_15_psig": null, "epa": true},
+   {"id": "epa-mixer-impeller-2", "group": "mixers, EPA impeller", "table": "agitator", "origin": "EPA", "source": "EPA", "size": 1.4914, "printed": 6023.03, "table_now": 18743.1, "error": 2.1119, "error_15_psig": null, "epa": true},
+   {"id": "epa-mixer-impeller-3", "group": "mixers, EPA impeller", "table": "agitator", "origin": "EPA", "source": "EPA", "size": 2.2371, "printed": 7323.26, "table_now": 21750.4, "error": 1.97004, "error_15_psig": null, "epa": true},
+   {"id": "epa-mixer-impeller-5", "group": "mixers, EPA impeller", "table": "agitator", "origin": "EPA", "source": "EPA", "size": 3.7285, "printed": 8074.0, "table_now": 26235.3, "error": 2.24936, "error_15_psig": null, "epa": true},
+   {"id": "epa-mixer-impeller-7p5", "group": "mixers, EPA impeller", "table": "agitator", "origin": "EPA", "source": "EPA", "size": 5.5927, "printed": 11231.8, "table_now": 30444.7, "error": 1.71058, "error_15_psig": null, "epa": true},
+   {"id": "epa-mixer-impeller-10", "group": "mixers, EPA impeller", "table": "agitator", "origin": "EPA", "source": "EPA", "size": 7.457, "printed": 14267.5, "table_now": 33834.9, "error": 1.37147, "error_15_psig": null, "epa": true},
+   {"id": "epa-mixer-impeller-20", "group": "mixers, EPA impeller", "table": "agitator", "origin": "EPA", "source": "EPA", "size": 14.914, "printed": 25750.7, "table_now": 43710.0, "error": 0.697429, "error_15_psig": null, "epa": true},
+   {"id": "epa-mixer-impeller-30", "group": "mixers, EPA impeller", "table": "agitator", "origin": "EPA", "source": "EPA", "size": 22.371, "printed": 39022.2, "table_now": 55526.8, "error": 0.422953, "error_15_psig": null, "epa": true},
+   {"id": "humbird11-p-209", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 402.24, "printed": 40487.1, "table_now": 43461.4, "error": 0.073463, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-300", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 77.222, "printed": 16986.6, "table_now": 21698.1, "error": 0.277368, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-301", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 43.154, "printed": 14755.3, "table_now": 17717.0, "error": 0.200721, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-302", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 43.154, "printed": 21863.0, "table_now": 17717.0, "error": -0.189637, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-306", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 488.77, "printed": 48224.6, "table_now": 48030.9, "error": -0.00401715, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-515", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 24.529, "printed": 11336.4, "table_now": 15210.0, "error": 0.341697, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-530", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 134.0, "printed": 23295.8, "table_now": 26440.8, "error": 0.135003, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-531", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 230.3, "printed": 32465.9, "table_now": 36116.4, "error": 0.11244, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-701", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 34.069, "printed": 8277.36, "table_now": 9233.99, "error": 0.115572, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-704", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 567.81, "printed": 26991.4, "table_now": 30923.8, "error": 0.145692, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-912", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 155.58, "printed": 12262.5, "table_now": 16972.8, "error": 0.384129, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-p-914", "group": "pumps, carbon steel or water pump", "table": "centrifugal pump", "origin": "origin not proven", "source": "NREL/Harris", "size": 518.98, "printed": 27319.0, "table_now": 28305.5, "error": 0.0361098, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-f-300", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "quote", "source": "NREL/Harris", "size": 3785.4, "printed": 1714080.0, "table_now": 2321930.0, "error": 0.354616, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-f-305", "group": "tanks, stainless, with cooling coil", "table": "storage tank, cone roof", "origin": "quote", "source": "NREL/Harris", "size": 757.08, "printed": 1198230.0, "table_now": 759845.0, "error": -0.365863, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-t-301", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "quote", "source": "NREL/Harris", "size": 1135.6, "printed": 891568.0, "table_now": 1008420.0, "error": 0.13106, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-t-306", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "quote", "source": "NREL/Harris", "size": 1892.7, "printed": 1291660.0, "table_now": 1426100.0, "error": 0.104088, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-t-310", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "quote", "source": "NREL/Harris", "size": 946.35, "printed": 974835.0, "table_now": 860360.0, "error": -0.11743, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-f-400", "group": "tanks, stainless, with cooling coil", "table": "storage tank, cone roof", "origin": "quote", "source": "NREL/Harris", "size": 302.83, "printed": 813378.0, "table_now": 461291.0, "error": -0.432869, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-t-410", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "origin not proven", "source": "NREL/Harris", "size": 302.83, "printed": 503807.0, "table_now": 445385.0, "error": -0.115961, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-t-204", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "origin not proven", "source": "NREL/Harris", "size": 416.4, "printed": 1037790.0, "table_now": 564171.0, "error": -0.456374, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-t-209", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "origin not proven", "source": "NREL/Harris", "size": 446.68, "printed": 479294.0, "table_now": 566430.0, "error": 0.1818, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-t-534", "group": "vessels, carbon steel", "table": "horizontal vessel", "origin": "origin not proven", "source": "NREL/Harris", "size": 34.069, "printed": 17582.6, "table_now": 149448.0, "error": 7.49978, "error_15_psig": 3.96731, "epa": false},
+   {"id": "humbird11-t-701", "group": "tanks, carbon steel, floating roof", "table": "storage tank, floating roof", "origin": "origin not proven", "source": "NREL/Harris", "size": 2839.1, "printed": 1360710.0, "table_now": 1046160.0, "error": -0.231167, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-t-706", "group": "vessels, carbon steel", "table": "horizontal vessel", "origin": "quote", "source": "NREL/Harris", "size": 105.99, "printed": 202717.0, "table_now": 309121.0, "error": 0.524892, "error_15_psig": -0.344835, "epa": false},
+   {"id": "humbird11-t-710", "group": "tanks, carbon steel, floating roof", "table": "storage tank, floating roof", "origin": "origin not proven", "source": "NREL/Harris", "size": 246.05, "printed": 406181.0, "table_now": 387995.0, "error": -0.0447742, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-t-904", "group": "vessels, carbon steel", "table": "vertical vessel", "origin": "origin not proven", "source": "NREL/Harris", "size": 14.385, "printed": 32494.5, "table_now": 77203.5, "error": 1.37589, "error_15_psig": 0.773412, "epa": false},
+   {"id": "humbird11-t-914", "group": "tanks, carbon steel, fixed roof", "table": "storage tank, cone roof", "origin": "origin not proven", "source": "NREL/Harris", "size": 946.35, "printed": 507727.0, "table_now": 307272.0, "error": -0.394809, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-209", "group": "agitators, stainless", "table": "agitator", "origin": "origin not proven", "source": "NREL/Harris", "size": 7.457, "printed": 39407.4, "table_now": 94737.7, "error": 1.40406, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-300", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "NREL/Harris", "size": 22.371, "printed": 94469.8, "table_now": 155475.0, "error": 0.645763, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-301", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "NREL/Harris", "size": 11.185, "printed": 57221.7, "table_now": 110048.0, "error": 0.923177, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-304", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "NREL/Harris", "size": 5.5927, "printed": 23392.5, "table_now": 85245.2, "error": 2.64412, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-305", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "NREL/Harris", "size": 7.457, "printed": 38687.7, "table_now": 94737.7, "error": 1.44878, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-306", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "NREL/Harris", "size": 14.914, "printed": 61450.4, "table_now": 122388.0, "error": 0.991657, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-410", "group": "agitators, stainless", "table": "agitator", "origin": "origin not proven", "source": "NREL/Harris", "size": 7.457, "printed": 48404.5, "table_now": 98121.2, "error": 1.02711, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-530", "group": "agitators, stainless", "table": "agitator", "origin": "origin not proven", "source": "NREL/Harris", "size": 5.5927, "printed": 46785.1, "table_now": 85245.2, "error": 0.82206, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-720", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "NREL/Harris", "size": 7.457, "printed": 38147.8, "table_now": 94737.7, "error": 1.48344, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-a-760", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "NREL/Harris", "size": 4.1013, "printed": 17634.4, "table_now": 76073.8, "error": 3.31395, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-m-505", "group": "compressors", "table": "reciprocating compressor, 440 psia", "origin": "origin not proven", "source": "NREL/Harris", "size": 111.85, "printed": 135317.0, "table_now": 865102.0, "error": 5.39316, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-m-507", "group": "compressors", "table": "reciprocating compressor, 60 psia", "origin": "origin not proven", "source": "NREL/Harris", "size": 521.99, "printed": 364384.0, "table_now": 1534340.0, "error": 3.21077, "error_15_psig": null, "epa": false},
+   {"id": "humbird11-m-904", "group": "compressors", "table": "reciprocating compressor, 60 psia", "origin": "origin not proven", "source": "NREL/Harris", "size": 111.85, "printed": 50021.7, "table_now": 793865.0, "error": 14.8704, "error_15_psig": null, "epa": false},
+   {"id": "harris13-b-e-306", "group": "exchangers, ordinary, shells known", "table": "shell-and-tube exchanger", "origin": "origin not proven", "source": "NREL/Harris", "size": 302.4, "printed": 119418.0, "table_now": 398404.0, "error": 2.33622, "error_15_psig": null, "epa": false},
+   {"id": "harris13-a-e-303", "group": "exchangers, ordinary, shells known", "table": "shell-and-tube exchanger", "origin": "origin not proven", "source": "NREL/Harris", "size": 80.64, "printed": 190620.0, "table_now": 166474.0, "error": -0.126673, "error_15_psig": null, "epa": false},
+   {"id": "harris13-a-a-201", "group": "agitators, stainless", "table": "agitator", "origin": "origin not proven", "source": "NREL/Harris", "size": 22.371, "printed": 66683.7, "table_now": 161028.0, "error": 1.4148, "error_15_psig": null, "epa": false},
+   {"id": "harris13-a-b-201", "group": "fans", "table": "centrifugal fan", "origin": "origin not proven", "source": "NREL/Harris", "size": 93446.0, "printed": 67024.2, "table_now": 35590.8, "error": -0.468985, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-e-502", "group": "exchangers, ordinary, shells known", "table": "shell-and-tube exchanger", "origin": "origin not proven", "source": "Wooley 1999", "size": 2069.7, "printed": 1339630.0, "table_now": 2307000.0, "error": 0.722123, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-h-501", "group": "exchangers, shells unclear", "table": "shell-and-tube exchanger", "origin": "origin not proven", "source": "Wooley 1999", "size": 1291.3, "printed": 487002.0, "table_now": 851967.0, "error": 0.749412, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-h-504", "group": "exchangers, ordinary, shells known", "table": "shell-and-tube exchanger", "origin": "origin not proven", "source": "Wooley 1999", "size": 81.755, "printed": 90848.1, "table_now": 98326.5, "error": 0.0823176, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-h-505", "group": "exchangers, ordinary, shells known", "table": "shell-and-tube exchanger", "origin": "origin not proven", "source": "Wooley 1999", "size": 385.18, "printed": 264986.0, "table_now": 272137.0, "error": 0.0269855, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-h-517", "group": "exchangers, shells unclear", "table": "shell-and-tube exchanger", "origin": "origin not proven", "source": "Wooley 1999", "size": 763.94, "printed": 373848.0, "table_now": 542793.0, "error": 0.451909, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-d-501", "group": "tray columns, stainless", "table": "valve tray column", "origin": "origin not proven", "source": "Wooley 1999", "size": 4.1148, "printed": 2049090.0, "table_now": 3284540.0, "error": 0.602927, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-d-502", "group": "tray columns, stainless", "table": "valve tray column", "origin": "origin not proven", "source": "Wooley 1999", "size": 3.5052, "printed": 1691450.0, "table_now": 3741060.0, "error": 1.21175, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-m-401", "group": "compressors", "table": "centrifugal compressor, 50 psia", "origin": "quote", "source": "Wooley 1999", "size": 2982.8, "printed": 1451600.0, "table_now": 5228630.0, "error": 2.60199, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-p-504", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "Wooley 1999", "size": 34.977, "printed": 11966.4, "table_now": 15809.8, "error": 0.321184, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-p-505", "group": "pumps, stainless", "table": "centrifugal pump", "origin": "origin not proven", "source": "Wooley 1999", "size": 99.253, "printed": 11640.2, "table_now": 22729.9, "error": 0.95271, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-f-300", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "quote", "source": "Wooley 1999", "size": 3644.0, "printed": 1537580.0, "table_now": 2257050.0, "error": 0.467929, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-f-305", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "quote", "source": "Wooley 1999", "size": 736.26, "printed": 458866.0, "table_now": 748140.0, "error": 0.63041, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-t-301", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "quote", "source": "Wooley 1999", "size": 883.26, "printed": 503580.0, "table_now": 827938.0, "error": 0.644106, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-a-300", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "Wooley 1999", "size": 55.927, "printed": 49471.3, "table_now": 342146.0, "error": 5.91606, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-a-301", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "Wooley 1999", "size": 17.151, "printed": 31556.9, "table_now": 128874.0, "error": 3.08385, "error_15_psig": null, "epa": false},
+   {"id": "wooley99-a-305", "group": "agitators, stainless", "table": "agitator", "origin": "quote", "source": "Wooley 1999", "size": 14.168, "printed": 25997.8, "table_now": 120091.0, "error": 3.61926, "error_15_psig": null, "epa": false},
+   {"id": "davis13-a-303", "group": "agitators, stainless", "table": "agitator", "origin": "origin not proven", "source": "NREL/Harris", "size": 3.7285, "printed": 18054.6, "table_now": 76082.4, "error": 3.21402, "error_15_psig": null, "epa": false},
+   {"id": "davis13-a-304", "group": "agitators, stainless", "table": "agitator", "origin": "origin not proven", "source": "NREL/Harris", "size": 11.185, "printed": 59087.7, "table_now": 113978.0, "error": 0.92896, "error_15_psig": null, "epa": false},
+   {"id": "davis13-a-305", "group": "agitators, stainless", "table": "agitator", "origin": "origin not proven", "source": "NREL/Harris", "size": 29.828, "printed": 185470.0, "table_now": 206244.0, "error": 0.112011, "error_15_psig": null, "epa": false},
+   {"id": "davis13-t-306", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "origin not proven", "source": "NREL/Harris", "size": 4542.5, "printed": 2733070.0, "table_now": 2748190.0, "error": 0.00553227, "error_15_psig": null, "epa": false},
+   {"id": "humbird17-200m3", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "quote", "source": "NREL/Harris", "size": 200.0, "printed": 703974.0, "table_now": 377219.0, "error": -0.464158, "error_15_psig": null, "epa": false},
+   {"id": "humbird17-300m3", "group": "tanks, stainless", "table": "storage tank, cone roof", "origin": "quote", "source": "NREL/Harris", "size": 300.0, "printed": 874035.0, "table_now": 458420.0, "error": -0.475513, "error_15_psig": null, "epa": false},
+   {"id": "redtrail-c-201", "group": "compressors", "table": "reciprocating compressor, 5000 psia", "origin": "origin not proven", "source": "Red Trail 2017", "size": 1838.2, "printed": 4147530.0, "table_now": 2154360.0, "error": -0.480567, "error_15_psig": null, "epa": false}
+  ],
+  "groups": {
+   "exchangers, ordinary, shells known": {
+    "all": {
+     "n": 5,
+     "median_abs_error": 0.126673,
+     "ratio": 1.41021,
+     "scatter": 0.543514,
+     "within_30": 0.6,
+     "worst": [-0.126673, 2.33622]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {
+     "n": 5,
+     "median_abs_error": 0.126673,
+     "ratio": 1.41021,
+     "scatter": 0.543514,
+     "within_30": 0.6,
+     "worst": [-0.126673, 2.33622]
+    },
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 5,
+     "median_abs_error": 0.126673,
+     "ratio": 1.41021,
+     "scatter": 0.543514,
+     "within_30": 0.6,
+     "worst": [-0.126673, 2.33622]
+    }
+   },
+   "exchangers, shells unclear": {
+    "all": {
+     "n": 2,
+     "median_abs_error": 0.600661,
+     "ratio": 1.59373,
+     "scatter": 0.131805,
+     "within_30": 0.0,
+     "worst": [0.451909, 0.749412]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {
+     "n": 2,
+     "median_abs_error": 0.600661,
+     "ratio": 1.59373,
+     "scatter": 0.131805,
+     "within_30": 0.0,
+     "worst": [0.451909, 0.749412]
+    },
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 2,
+     "median_abs_error": 0.600661,
+     "ratio": 1.59373,
+     "scatter": 0.131805,
+     "within_30": 0.0,
+     "worst": [0.451909, 0.749412]
+    }
+   },
+   "tanks, carbon steel, floating roof": {
+    "all": {
+     "n": 2,
+     "median_abs_error": 0.13797,
+     "ratio": 0.856977,
+     "scatter": 0.153494,
+     "within_30": 1.0,
+     "worst": [-0.231167, -0.0447742]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {
+     "n": 2,
+     "median_abs_error": 0.13797,
+     "ratio": 0.856977,
+     "scatter": 0.153494,
+     "within_30": 1.0,
+     "worst": [-0.231167, -0.0447742]
+    },
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 2,
+     "median_abs_error": 0.13797,
+     "ratio": 0.856977,
+     "scatter": 0.153494,
+     "within_30": 1.0,
+     "worst": [-0.231167, -0.0447742]
+    }
+   },
+   "tanks, carbon steel, fixed roof": {
+    "all": {
+     "n": 4,
+     "median_abs_error": 0.698032,
+     "ratio": 1.35059,
+     "scatter": 0.538476,
+     "within_30": 0.0,
+     "worst": [-0.394809, 0.908244]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {
+     "n": 1,
+     "median_abs_error": 0.394809,
+     "ratio": 0.605191,
+     "scatter": null,
+     "within_30": 0.0,
+     "worst": [-0.394809, -0.394809]
+    },
+    "EPA": {
+     "n": 3,
+     "median_abs_error": 0.744833,
+     "ratio": 1.76495,
+     "scatter": 0.0730091,
+     "within_30": 0.0,
+     "worst": [0.651231, 0.908244]
+    },
+    "contractors": {
+     "n": 1,
+     "median_abs_error": 0.394809,
+     "ratio": 0.605191,
+     "scatter": null,
+     "within_30": 0.0,
+     "worst": [-0.394809, -0.394809]
+    }
+   },
+   "tanks, stainless": {
+    "all": {
+     "n": 13,
+     "median_abs_error": 0.354616,
+     "ratio": 0.995488,
+     "scatter": 0.406845,
+     "within_30": 0.461538,
+     "worst": [-0.475513, 0.644106]
+    },
+    "quote": {
+     "n": 9,
+     "median_abs_error": 0.464158,
+     "ratio": 1.05729,
+     "scatter": 0.439317,
+     "within_30": 0.333333,
+     "worst": [-0.475513, 0.644106]
+    },
+    "origin not proven": {
+     "n": 4,
+     "median_abs_error": 0.148881,
+     "ratio": 0.869316,
+     "scatter": 0.33474,
+     "within_30": 0.75,
+     "worst": [-0.456374, 0.1818]
+    },
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 13,
+     "median_abs_error": 0.354616,
+     "ratio": 0.995488,
+     "scatter": 0.406845,
+     "within_30": 0.461538,
+     "worst": [-0.475513, 0.644106]
+    }
+   },
+   "tanks, stainless, with cooling coil": {
+    "all": {
+     "n": 2,
+     "median_abs_error": 0.399366,
+     "ratio": 0.599699,
+     "scatter": 0.078967,
+     "within_30": 0.0,
+     "worst": [-0.432869, -0.365863]
+    },
+    "quote": {
+     "n": 2,
+     "median_abs_error": 0.399366,
+     "ratio": 0.599699,
+     "scatter": 0.078967,
+     "within_30": 0.0,
+     "worst": [-0.432869, -0.365863]
+    },
+    "origin not proven": {"n": 0},
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 2,
+     "median_abs_error": 0.399366,
+     "ratio": 0.599699,
+     "scatter": 0.078967,
+     "within_30": 0.0,
+     "worst": [-0.432869, -0.365863]
+    }
+   },
+   "vessels, carbon steel": {
+    "all": {
+     "n": 8,
+     "median_abs_error": 0.540337,
+     "ratio": 1.90056,
+     "scatter": 0.653027,
+     "within_30": 0.25,
+     "worst": [0.0995839, 7.49978]
+    },
+    "quote": {
+     "n": 1,
+     "median_abs_error": 0.524892,
+     "ratio": 1.52489,
+     "scatter": null,
+     "within_30": 0.0,
+     "worst": [0.524892, 0.524892]
+    },
+    "origin not proven": {
+     "n": 2,
+     "median_abs_error": 4.43783,
+     "ratio": 4.49384,
+     "scatter": 0.901325,
+     "within_30": 0.0,
+     "worst": [1.37589, 7.49978]
+    },
+    "EPA": {
+     "n": 5,
+     "median_abs_error": 0.375751,
+     "ratio": 1.40772,
+     "scatter": 0.21941,
+     "within_30": 0.4,
+     "worst": [0.0995839, 0.93052]
+    },
+    "contractors": {
+     "n": 3,
+     "median_abs_error": 1.37589,
+     "ratio": 3.13443,
+     "scatter": 0.89194,
+     "within_30": 0.0,
+     "worst": [0.524892, 7.49978]
+    }
+   },
+   "vessels, stainless": {
+    "all": {
+     "n": 5,
+     "median_abs_error": 1.19211,
+     "ratio": 1.98674,
+     "scatter": 0.208909,
+     "within_30": 0.0,
+     "worst": [0.48748, 1.35895]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {"n": 0},
+    "EPA": {
+     "n": 5,
+     "median_abs_error": 1.19211,
+     "ratio": 1.98674,
+     "scatter": 0.208909,
+     "within_30": 0.0,
+     "worst": [0.48748, 1.35895]
+    },
+    "contractors": {"n": 0}
+   },
+   "tray columns, stainless": {
+    "all": {
+     "n": 2,
+     "median_abs_error": 0.90734,
+     "ratio": 1.88289,
+     "scatter": 0.227656,
+     "within_30": 0.0,
+     "worst": [0.602927, 1.21175]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {
+     "n": 2,
+     "median_abs_error": 0.90734,
+     "ratio": 1.88289,
+     "scatter": 0.227656,
+     "within_30": 0.0,
+     "worst": [0.602927, 1.21175]
+    },
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 2,
+     "median_abs_error": 0.90734,
+     "ratio": 1.88289,
+     "scatter": 0.227656,
+     "within_30": 0.0,
+     "worst": [0.602927, 1.21175]
+    }
+   },
+   "pumps, carbon steel or water pump": {
+    "all": {
+     "n": 36,
+     "median_abs_error": 0.158124,
+     "ratio": 0.901278,
+     "scatter": 0.240497,
+     "within_30": 0.777778,
+     "worst": [-0.460903, 0.45407]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {
+     "n": 4,
+     "median_abs_error": 0.130632,
+     "ratio": 1.16356,
+     "scatter": 0.123294,
+     "within_30": 0.75,
+     "worst": [0.0361098, 0.384129]
+    },
+    "EPA": {
+     "n": 32,
+     "median_abs_error": 0.166196,
+     "ratio": 0.872957,
+     "scatter": 0.233153,
+     "within_30": 0.78125,
+     "worst": [-0.460903, 0.45407]
+    },
+    "contractors": {
+     "n": 4,
+     "median_abs_error": 0.130632,
+     "ratio": 1.16356,
+     "scatter": 0.123294,
+     "within_30": 0.75,
+     "worst": [0.0361098, 0.384129]
+    }
+   },
+   "pumps, stainless": {
+    "all": {
+     "n": 10,
+     "median_abs_error": 0.195179,
+     "ratio": 1.19234,
+     "scatter": 0.229102,
+     "within_30": 0.7,
+     "worst": [-0.189637, 0.95271]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {
+     "n": 10,
+     "median_abs_error": 0.195179,
+     "ratio": 1.19234,
+     "scatter": 0.229102,
+     "within_30": 0.7,
+     "worst": [-0.189637, 0.95271]
+    },
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 10,
+     "median_abs_error": 0.195179,
+     "ratio": 1.19234,
+     "scatter": 0.229102,
+     "within_30": 0.7,
+     "worst": [-0.189637, 0.95271]
+    }
+   },
+   "compressors": {
+    "all": {
+     "n": 5,
+     "median_abs_error": 3.21077,
+     "ratio": 3.80669,
+     "scatter": 1.25375,
+     "within_30": 0.0,
+     "worst": [-0.480567, 14.8704]
+    },
+    "quote": {
+     "n": 1,
+     "median_abs_error": 2.60199,
+     "ratio": 3.60199,
+     "scatter": null,
+     "within_30": 0.0,
+     "worst": [2.60199, 2.60199]
+    },
+    "origin not proven": {
+     "n": 4,
+     "median_abs_error": 4.30197,
+     "ratio": 3.85966,
+     "scatter": 1.44726,
+     "within_30": 0.0,
+     "worst": [-0.480567, 14.8704]
+    },
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 5,
+     "median_abs_error": 3.21077,
+     "ratio": 3.80669,
+     "scatter": 1.25375,
+     "within_30": 0.0,
+     "worst": [-0.480567, 14.8704]
+    }
+   },
+   "blowers, positive displacement": {
+    "all": {
+     "n": 6,
+     "median_abs_error": 0.280901,
+     "ratio": 0.843491,
+     "scatter": 0.272466,
+     "within_30": 0.5,
+     "worst": [-0.33727, 0.355582]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {"n": 0},
+    "EPA": {
+     "n": 6,
+     "median_abs_error": 0.280901,
+     "ratio": 0.843491,
+     "scatter": 0.272466,
+     "within_30": 0.5,
+     "worst": [-0.33727, 0.355582]
+    },
+    "contractors": {"n": 0}
+   },
+   "fans": {
+    "all": {
+     "n": 1,
+     "median_abs_error": 0.468985,
+     "ratio": 0.531015,
+     "scatter": null,
+     "within_30": 0.0,
+     "worst": [-0.468985, -0.468985]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {
+     "n": 1,
+     "median_abs_error": 0.468985,
+     "ratio": 0.531015,
+     "scatter": null,
+     "within_30": 0.0,
+     "worst": [-0.468985, -0.468985]
+    },
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 1,
+     "median_abs_error": 0.468985,
+     "ratio": 0.531015,
+     "scatter": null,
+     "within_30": 0.0,
+     "worst": [-0.468985, -0.468985]
+    }
+   },
+   "agitators, stainless": {
+    "all": {
+     "n": 17,
+     "median_abs_error": 1.4148,
+     "ratio": 2.64562,
+     "scatter": 0.466167,
+     "within_30": 0.0588235,
+     "worst": [0.112011, 5.91606]
+    },
+    "quote": {
+     "n": 10,
+     "median_abs_error": 2.06378,
+     "ratio": 3.08715,
+     "scatter": 0.464703,
+     "within_30": 0.0,
+     "worst": [0.645763, 5.91606]
+    },
+    "origin not proven": {
+     "n": 7,
+     "median_abs_error": 1.02711,
+     "ratio": 2.12212,
+     "scatter": 0.398943,
+     "within_30": 0.142857,
+     "worst": [0.112011, 3.21402]
+    },
+    "EPA": {"n": 0},
+    "contractors": {
+     "n": 17,
+     "median_abs_error": 1.4148,
+     "ratio": 2.64562,
+     "scatter": 0.466167,
+     "within_30": 0.0588235,
+     "worst": [0.112011, 5.91606]
+    }
+   },
+   "mixers, EPA impeller": {
+    "all": {
+     "n": 7,
+     "median_abs_error": 1.71058,
+     "ratio": 2.40567,
+     "scatter": 0.319588,
+     "within_30": 0.0,
+     "worst": [0.422953, 2.24936]
+    },
+    "quote": {"n": 0},
+    "origin not proven": {"n": 0},
+    "EPA": {
+     "n": 7,
+     "median_abs_error": 1.71058,
+     "ratio": 2.40567,
+     "scatter": 0.319588,
+     "within_30": 0.0,
+     "worst": [0.422953, 2.24936]
+    },
+    "contractors": {"n": 0}
+   }
+  },
+  "all": {
+   "every price": {
+    "n": 125,
+    "median_abs_error": 0.375751,
+    "ratio": 1.35559,
+    "scatter": 0.62912,
+    "within_30": 0.416,
+    "worst": [-0.480567, 14.8704]
+   },
+   "quotes": {
+    "n": 23,
+    "median_abs_error": 0.644106,
+    "ratio": 1.71859,
+    "scatter": 0.73322,
+    "within_30": 0.130435,
+    "worst": [-0.475513, 5.91606]
+   },
+   "origin not proven": {
+    "n": 44,
+    "median_abs_error": 0.389469,
+    "ratio": 1.50381,
+    "scatter": 0.709353,
+    "within_30": 0.431818,
+    "worst": [-0.480567, 14.8704]
+   },
+   "EPA": {
+    "n": 58,
+    "median_abs_error": 0.297073,
+    "ratio": 1.14045,
+    "scatter": 0.460991,
+    "within_30": 0.517241,
+    "worst": [-0.460903, 2.24936]
+   }
+  }
+ },
+ "vessel_pressure": {
+  "EPA, carbon steel": {
+   "at_150_psig": {
+    "n": 5,
+    "median_abs_error": 0.375751,
+    "ratio": 1.40772,
+    "scatter": 0.21941,
+    "within_30": 0.4,
+    "worst": [0.0995839, 0.93052]
+   },
+   "at_15_psig": {
+    "n": 5,
+    "median_abs_error": 0.127502,
+    "ratio": 0.975887,
+    "scatter": 0.139571,
+    "within_30": 1.0,
+    "worst": [-0.162622, 0.127502]
+   }
+  },
+  "EPA, stainless": {
+   "at_150_psig": {
+    "n": 5,
+    "median_abs_error": 1.19211,
+    "ratio": 1.98674,
+    "scatter": 0.208909,
+    "within_30": 0.0,
+    "worst": [0.48748, 1.35895]
+   },
+   "at_15_psig": {
+    "n": 5,
+    "median_abs_error": 0.372951,
+    "ratio": 1.37729,
+    "scatter": 0.248429,
+    "within_30": 0.4,
+    "worst": [0.0232114, 0.930093]
+   }
+  }
+ },
+ "tray_column_d_502_as_60_trays_of_11_5_ft": 1.55532,
+ "candidate": {
+  "exchangers, ordinary, shells known, all": {
+   "prices": 5,
+   "sources": {"NREL/Harris": 2, "Wooley 1999": 3},
+   "level": 0.709116,
+   "scatter": 0.543514,
+   "candidate": {
+    "one_out": {
+     "n": 5,
+     "refused": 0,
+     "inside": 4,
+     "share_inside": 0.8,
+     "median_abs_error": 0.327253,
+     "within_30": 0.4,
+     "median_error": -0.281644,
+     "worst": [-0.450627, 1.93403],
+     "bias": "none",
+     "needed_factor": 1.82026,
+     "median_range": [-0.662545, 1.96335]
+    },
+    "source_out": {
+     "n": 5,
+     "refused": 0,
+     "inside": 4,
+     "share_inside": 0.8,
+     "median_abs_error": 0.365928,
+     "within_30": 0.4,
+     "median_error": -0.296632,
+     "worst": [-0.398344, 1.68696],
+     "bias": "none",
+     "needed_factor": 1.66208,
+     "median_range": [-0.97191, 34.5995]
+    }
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 4,
+     "refused": 1,
+     "inside": 3,
+     "share_inside": 0.75,
+     "median_abs_error": 0.380657,
+     "within_30": 0.5,
+     "median_error": 0.0623562,
+     "worst": [-0.67656, 1.4197],
+     "bias": "none",
+     "needed_factor": 3.09177,
+     "median_range": [-0.718818, 2.85979]
+    },
+    "source_out": {
+     "n": 4,
+     "refused": 1,
+     "inside": 2,
+     "share_inside": 0.5,
+     "median_abs_error": 0.317331,
+     "within_30": 0.5,
+     "median_error": 0.0634738,
+     "worst": [-0.563478, 1.09985],
+     "bias": "none",
+     "needed_factor": 2.29083,
+     "median_range": [-0.723862, 20.4257]
+    }
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "harris13-b-e-306", "source": "NREL/Harris", "size": 302.4, "printed": 119418.0, "predicted": 350376.0, "error": 1.93403, "low": 0.586498, "high": 1.70504, "inside": false},
+     {"id": "harris13-a-e-303", "source": "NREL/Harris", "size": 80.64, "printed": 190620.0, "predicted": 104721.0, "error": -0.450627, "low": 0.367916, "high": 2.71802, "inside": true},
+     {"id": "wooley99-e-502", "source": "Wooley 1999", "size": 2069.7, "printed": 1339630.0, "predicted": 1719730.0, "error": 0.283738, "low": 0.324772, "high": 3.07908, "inside": true},
+     {"id": "wooley99-h-504", "source": "Wooley 1999", "size": 81.755, "printed": 90848.1, "predicted": 65261.3, "error": -0.281644, "low": 0.330954, "high": 3.02157, "inside": true},
+     {"id": "wooley99-h-505", "source": "Wooley 1999", "size": 385.18, "printed": 264986.0, "predicted": 178269.0, "error": -0.327253, "low": 0.337455, "high": 2.96335, "inside": true}
+    ],
+    "source_out": [
+     {"id": "harris13-b-e-306", "source": "NREL/Harris", "size": 302.4, "printed": 119418.0, "predicted": 320871.0, "error": 1.68696, "low": 0.538226, "high": 1.85796, "inside": false},
+     {"id": "harris13-a-e-303", "source": "NREL/Harris", "size": 80.64, "printed": 190620.0, "predicted": 134076.0, "error": -0.296632, "low": 0.538226, "high": 1.85796, "inside": true},
+     {"id": "wooley99-e-502", "source": "Wooley 1999", "size": 2069.7, "printed": 1339630.0, "predicted": 1351550.0, "error": 0.00890025, "low": 0.0280903, "high": 35.5995, "inside": true},
+     {"id": "wooley99-h-504", "source": "Wooley 1999", "size": 81.755, "printed": 90848.1, "predicted": 57604.3, "error": -0.365928, "low": 0.0280903, "high": 35.5995, "inside": true},
+     {"id": "wooley99-h-505", "source": "Wooley 1999", "size": 385.18, "printed": 264986.0, "predicted": 159430.0, "error": -0.398344, "low": 0.0280903, "high": 35.5995, "inside": true}
+    ]
+   }
+  },
+  "tanks, carbon steel, all": {
+   "prices": 6,
+   "sources": {"EPA": 3, "NREL/Harris": 3},
+   "level": 0.861646,
+   "scatter": 0.483595,
+   "candidate": {
+    "one_out": {
+     "n": 6,
+     "refused": 0,
+     "inside": 5,
+     "share_inside": 0.833333,
+     "median_abs_error": 0.534474,
+     "within_30": 0.166667,
+     "median_error": 0.159183,
+     "worst": [-0.542211, 0.816165],
+     "bias": "none",
+     "needed_factor": 1.81617,
+     "median_range": [-0.567715, 1.32289]
+    },
+    "source_out": {
+     "n": 6,
+     "refused": 0,
+     "inside": 0,
+     "share_inside": 0.0,
+     "median_abs_error": 0.910404,
+     "within_30": 0.0,
+     "median_error": 0.352462,
+     "worst": [-0.657105, 1.50048],
+     "bias": "none",
+     "needed_factor": 2.50048,
+     "median_range": [-0.362174, 0.572367]
+    }
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 5,
+     "refused": 1,
+     "inside": 4,
+     "share_inside": 0.8,
+     "median_abs_error": 1.21008,
+     "within_30": 0.0,
+     "median_error": 1.21008,
+     "worst": [-0.786245, 1.5462],
+     "bias": "none",
+     "needed_factor": 2.5462,
+     "median_range": [-0.806424, 4.17945]
+    },
+    "source_out": {
+     "n": 5,
+     "refused": 1,
+     "inside": 0,
+     "share_inside": 0.0,
+     "median_abs_error": 2.76055,
+     "within_30": 0.0,
+     "median_error": 2.76055,
+     "worst": [-0.797342, 3.52924],
+     "bias": "none",
+     "needed_factor": 4.52924,
+     "median_range": [-0.728792, 2.71455]
+    }
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "epa-tank-steel-50000", "source": "EPA", "size": 189.27, "printed": 69243.3, "predicted": 125757.0, "error": 0.816165, "low": 0.450397, "high": 2.22995, "inside": true},
+     {"id": "epa-tank-steel-134100", "source": "EPA", "size": 507.62, "printed": 131555.0, "predicted": 200849.0, "error": 0.526737, "low": 0.423002, "high": 2.37362, "inside": true},
+     {"id": "epa-tank-steel-289000", "source": "EPA", "size": 1094.0, "printed": 194304.0, "predicted": 316943.0, "error": 0.63117, "low": 0.431923, "high": 2.32482, "inside": true},
+     {"id": "humbird11-t-701", "source": "NREL/Harris", "size": 2839.1, "printed": 1360710.0, "predicted": 830153.0, "error": -0.389911, "low": 0.432646, "high": 2.32096, "inside": true},
+     {"id": "humbird11-t-710", "source": "NREL/Harris", "size": 246.05, "printed": 406181.0, "predicted": 321545.0, "error": -0.20837, "low": 0.405807, "high": 2.47373, "inside": true},
+     {"id": "humbird11-t-914", "source": "NREL/Harris", "size": 946.35, "printed": 507727.0, "predicted": 232432.0, "error": -0.542211, "low": 0.497763, "high": 2.019, "inside": false}
+    ],
+    "source_out": [
+     {"id": "epa-tank-steel-50000", "source": "EPA", "size": 189.27, "printed": 69243.3, "predicted": 173141.0, "error": 1.50048, "low": 0.575653, "high": 1.76736, "inside": false},
+     {"id": "epa-tank-steel-134100", "source": "EPA", "size": 507.62, "printed": 131555.0, "predicted": 284645.0, "error": 1.1637, "low": 0.575653, "high": 1.76736, "inside": false},
+     {"id": "epa-tank-steel-289000", "source": "EPA", "size": 1094.0, "printed": 194304.0, "predicted": 444248.0, "error": 1.28635, "low": 0.575653, "high": 1.76736, "inside": false},
+     {"id": "humbird11-t-701", "source": "NREL/Harris", "size": 2839.1, "printed": 1360710.0, "predicted": 592741.0, "error": -0.564387, "low": 0.7, "high": 1.37737, "inside": false},
+     {"id": "humbird11-t-710", "source": "NREL/Harris", "size": 246.05, "printed": 406181.0, "predicted": 219834.0, "error": -0.45878, "low": 0.7, "high": 1.37737, "inside": false},
+     {"id": "humbird11-t-914", "source": "NREL/Harris", "size": 946.35, "printed": 507727.0, "predicted": 174097.0, "error": -0.657105, "low": 0.7, "high": 1.37737, "inside": false}
+    ]
+   }
+  },
+  "tanks, carbon steel, without EPA": {
+   "prices": 3,
+   "sources": {"NREL/Harris": 3},
+   "level": 1.31036,
+   "scatter": 0.228292,
+   "candidate": {
+    "one_out": {
+     "n": 3,
+     "refused": 0,
+     "inside": 3,
+     "share_inside": 1.0,
+     "median_abs_error": 0.293807,
+     "within_30": 0.666667,
+     "median_error": 0.0111903,
+     "worst": [-0.293807, 0.400373],
+     "bias": "none",
+     "needed_factor": 1.41604,
+     "median_range": [-0.471598, 0.892499]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 1,
+     "refused": 2,
+     "inside": 1,
+     "share_inside": 1.0,
+     "median_abs_error": 0.597266,
+     "within_30": 0.0,
+     "median_error": 0.597266,
+     "worst": [0.597266, 0.597266],
+     "bias": "high",
+     "needed_factor": 1.59727,
+     "median_range": [-0.738355, 2.82197]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "humbird11-t-701", "source": "NREL/Harris", "size": 2839.1, "printed": 1360710.0, "predicted": 1375930.0, "error": 0.0111903, "low": 0.296272, "high": 3.37527, "inside": true},
+     {"id": "humbird11-t-710", "source": "NREL/Harris", "size": 246.05, "printed": 406181.0, "predicted": 568805.0, "error": 0.400373, "low": 0.528402, "high": 1.8925, "inside": true},
+     {"id": "humbird11-t-914", "source": "NREL/Harris", "size": 946.35, "printed": 507727.0, "predicted": 358553.0, "error": -0.293807, "low": 0.560695, "high": 1.7835, "inside": true}
+    ],
+    "source_out": []
+   }
+  },
+  "tanks, stainless, all": {
+   "prices": 13,
+   "sources": {"NREL/Harris": 10, "Wooley 1999": 3},
+   "level": 1.00453,
+   "scatter": 0.406845,
+   "candidate": {
+    "one_out": {
+     "n": 13,
+     "refused": 0,
+     "inside": 10,
+     "share_inside": 0.769231,
+     "median_abs_error": 0.396138,
+     "within_30": 0.461538,
+     "median_error": 0.118703,
+     "worst": [-0.500533, 0.722073],
+     "bias": "none",
+     "needed_factor": 1.92589,
+     "median_range": [-0.444127, 0.798973]
+    },
+    "source_out": {
+     "n": 13,
+     "refused": 0,
+     "inside": 1,
+     "share_inside": 0.0769231,
+     "median_abs_error": 0.440965,
+     "within_30": 0.230769,
+     "median_error": -0.300653,
+     "worst": [-0.667781, 0.896602],
+     "bias": "none",
+     "needed_factor": 2.90409,
+     "median_range": [-0.3, 0.3]
+    }
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 13,
+     "refused": 0,
+     "inside": 13,
+     "share_inside": 1.0,
+     "median_abs_error": 0.367555,
+     "within_30": 0.384615,
+     "median_error": -0.0793872,
+     "worst": [-0.382828, 0.792054],
+     "bias": "none",
+     "needed_factor": 1.60378,
+     "median_range": [-0.449293, 0.815849]
+    },
+    "source_out": {
+     "n": 10,
+     "refused": 3,
+     "inside": 4,
+     "share_inside": 0.4,
+     "median_abs_error": 0.348761,
+     "within_30": 0.4,
+     "median_error": -0.289999,
+     "worst": [-0.720811, 0.587257],
+     "bias": "none",
+     "needed_factor": 1.58726,
+     "median_range": [-0.3, 0.3]
+    }
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "humbird11-f-300", "source": "NREL/Harris", "size": 3785.4, "printed": 1714080.0, "predicted": 2393100.0, "error": 0.396138, "low": 0.555873, "high": 1.79897, "inside": true},
+     {"id": "humbird11-t-301", "source": "NREL/Harris", "size": 1135.6, "printed": 891568.0, "predicted": 1023820.0, "error": 0.148339, "low": 0.548625, "high": 1.82274, "inside": true},
+     {"id": "humbird11-t-306", "source": "NREL/Harris", "size": 1892.7, "printed": 1291660.0, "predicted": 1444980.0, "error": 0.118703, "low": 0.54812, "high": 1.82442, "inside": true},
+     {"id": "humbird11-t-310", "source": "NREL/Harris", "size": 946.35, "printed": 974835.0, "predicted": 855632.0, "error": -0.12228, "low": 0.548461, "high": 1.82328, "inside": true},
+     {"id": "humbird11-t-410", "source": "NREL/Harris", "size": 302.83, "printed": 503807.0, "predicted": 442999.0, "error": -0.120698, "low": 0.548425, "high": 1.8234, "inside": true},
+     {"id": "humbird11-t-204", "source": "NREL/Harris", "size": 416.4, "printed": 1037790.0, "predicted": 538865.0, "error": -0.480759, "low": 0.583043, "high": 1.71514, "inside": false},
+     {"id": "humbird11-t-209", "source": "NREL/Harris", "size": 446.68, "printed": 479294.0, "predicted": 577190.0, "error": 0.204251, "low": 0.549818, "high": 1.81878, "inside": true},
+     {"id": "wooley99-f-300", "source": "Wooley 1999", "size": 3644.0, "printed": 1537580.0, "predicted": 2341860.0, "error": 0.523087, "low": 0.561193, "high": 1.78192, "inside": true},
+     {"id": "wooley99-f-305", "source": "Wooley 1999", "size": 736.26, "printed": 458866.0, "predicted": 783072.0, "error": 0.706537, "low": 0.570309, "high": 1.75343, "inside": true},
+     {"id": "wooley99-t-301", "source": "Wooley 1999", "size": 883.26, "printed": 503580.0, "predicted": 867201.0, "error": 0.722073, "low": 0.571149, "high": 1.75086, "inside": true},
+     {"id": "davis13-t-306", "source": "NREL/Harris", "size": 4542.5, "printed": 2733070.0, "predicted": 2762950.0, "error": 0.0109351, "low": 0.547162, "high": 1.82761, "inside": true},
+     {"id": "humbird17-200m3", "source": "NREL/Harris", "size": 200.0, "printed": 703974.0, "predicted": 359866.0, "error": -0.488808, "low": 0.584945, "high": 1.70956, "inside": false},
+     {"id": "humbird17-300m3", "source": "NREL/Harris", "size": 300.0, "printed": 874035.0, "predicted": 436552.0, "error": -0.500533, "low": 0.587885, "high": 1.70101, "inside": false}
+    ],
+    "source_out": [
+     {"id": "humbird11-f-300", "source": "NREL/Harris", "size": 3785.4, "printed": 1714080.0, "predicted": 1470750.0, "error": -0.141964, "low": 0.7, "high": 1.3, "inside": true},
+     {"id": "humbird11-t-301", "source": "NREL/Harris", "size": 1135.6, "printed": 891568.0, "predicted": 638748.0, "error": -0.283568, "low": 0.7, "high": 1.3, "inside": false},
+     {"id": "humbird11-t-306", "source": "NREL/Harris", "size": 1892.7, "printed": 1291660.0, "predicted": 903317.0, "error": -0.300653, "low": 0.7, "high": 1.3, "inside": false},
+     {"id": "humbird11-t-310", "source": "NREL/Harris", "size": 946.35, "printed": 974835.0, "predicted": 544967.0, "error": -0.440965, "low": 0.7, "high": 1.3, "inside": false},
+     {"id": "humbird11-t-410", "source": "NREL/Harris", "size": 302.83, "printed": 503807.0, "predicted": 282114.0, "error": -0.440035, "low": 0.7, "high": 1.3, "inside": false},
+     {"id": "humbird11-t-204", "source": "NREL/Harris", "size": 416.4, "printed": 1037790.0, "predicted": 357355.0, "error": -0.655658, "low": 0.7, "high": 1.3, "inside": false},
+     {"id": "humbird11-t-209", "source": "NREL/Harris", "size": 446.68, "printed": 479294.0, "predicted": 358786.0, "error": -0.251428, "low": 0.7, "high": 1.3, "inside": false},
+     {"id": "wooley99-f-300", "source": "Wooley 1999", "size": 3644.0, "printed": 1537580.0, "predicted": 2603680.0, "error": 0.693368, "low": 0.595553, "high": 1.67911, "inside": false},
+     {"id": "wooley99-f-305", "source": "Wooley 1999", "size": 736.26, "printed": 458866.0, "predicted": 863036.0, "error": 0.880802, "low": 0.595553, "high": 1.67911, "inside": false},
+     {"id": "wooley99-t-301", "source": "Wooley 1999", "size": 883.26, "printed": 503580.0, "predicted": 955090.0, "error": 0.896602, "low": 0.595553, "high": 1.67911, "inside": false},
+     {"id": "davis13-t-306", "source": "NREL/Harris", "size": 4542.5, "printed": 2733070.0, "predicted": 1740750.0, "error": -0.363079, "low": 0.7, "high": 1.3, "inside": false},
+     {"id": "humbird17-200m3", "source": "NREL/Harris", "size": 200.0, "printed": 703974.0, "predicted": 238937.0, "error": -0.660589, "low": 0.7, "high": 1.3, "inside": false},
+     {"id": "humbird17-300m3", "source": "NREL/Harris", "size": 300.0, "printed": 874035.0, "predicted": 290371.0, "error": -0.667781, "low": 0.7, "high": 1.3, "inside": false}
+    ]
+   }
+  },
+  "vessels, carbon steel, all": {
+   "prices": 8,
+   "sources": {"EPA": 5, "NREL/Harris": 3},
+   "level": 0.526161,
+   "scatter": 0.653027,
+   "candidate": {
+    "one_out": {
+     "n": 8,
+     "refused": 0,
+     "inside": 7,
+     "share_inside": 0.875,
+     "median_abs_error": 0.2997,
+     "within_30": 0.5,
+     "median_error": -0.213498,
+     "worst": [-0.464947, 4.53935],
+     "bias": "none",
+     "needed_factor": 1.86897,
+     "median_range": [-0.658853, 1.93626]
+    },
+    "source_out": {
+     "n": 8,
+     "refused": 0,
+     "inside": 6,
+     "share_inside": 0.75,
+     "median_abs_error": 0.586454,
+     "within_30": 0.125,
+     "median_error": -0.443869,
+     "worst": [-0.649191, 5.03799],
+     "bias": "none",
+     "needed_factor": 2.85056,
+     "median_range": [-0.858704, 6.11233]
+    }
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 7,
+     "refused": 1,
+     "inside": 6,
+     "share_inside": 0.857143,
+     "median_abs_error": 0.446332,
+     "within_30": 0.285714,
+     "median_error": -0.31781,
+     "worst": [-0.616583, 3.20643],
+     "bias": "none",
+     "needed_factor": 2.60812,
+     "median_range": [-0.711646, 2.47995]
+    },
+    "source_out": {
+     "n": 6,
+     "refused": 2,
+     "inside": 4,
+     "share_inside": 0.666667,
+     "median_abs_error": 0.689001,
+     "within_30": 0.333333,
+     "median_error": -0.197092,
+     "worst": [-0.80987, 4.44141],
+     "bias": "none",
+     "needed_factor": 5.25957,
+     "median_range": [-0.641461, 29.0667]
+    }
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "epa-vessel-cs-plint-180", "source": "EPA", "size": 0.68137, "printed": 18808.5, "predicted": 11297.6, "error": -0.399332, "low": 0.350437, "high": 2.85841, "inside": true},
+     {"id": "epa-vessel-cs-plint-1400", "source": "EPA", "size": 5.2996, "printed": 35490.1, "predicted": 24531.1, "error": -0.308791, "low": 0.34345, "high": 2.91647, "inside": true},
+     {"id": "epa-vessel-cs-plint-2000", "source": "EPA", "size": 7.5708, "printed": 53680.5, "predicted": 28721.9, "error": -0.464947, "low": 0.358181, "high": 2.79671, "inside": true},
+     {"id": "epa-vessel-cs-plint-6800", "source": "EPA", "size": 25.741, "printed": 78438.9, "predicted": 62399.3, "error": -0.204486, "low": 0.338844, "high": 2.95605, "inside": true},
+     {"id": "epa-vessel-cs-plint-27100", "source": "EPA", "size": 102.58, "printed": 155845.0, "predicted": 158656.0, "error": 0.0180368, "low": 0.336053, "high": 2.98056, "inside": true},
+     {"id": "humbird11-t-534", "source": "NREL/Harris", "size": 34.069, "printed": 17582.6, "predicted": 97396.0, "error": 4.53935, "low": 0.642483, "high": 1.5737, "inside": false},
+     {"id": "humbird11-t-706", "source": "NREL/Harris", "size": 105.99, "printed": 202717.0, "predicted": 157610.0, "error": -0.22251, "low": 0.336496, "high": 2.98527, "inside": true},
+     {"id": "humbird11-t-904", "source": "NREL/Harris", "size": 14.385, "printed": 32494.5, "predicted": 41937.7, "error": 0.29061, "low": 0.336588, "high": 2.98445, "inside": true}
+    ],
+    "source_out": [
+     {"id": "epa-vessel-cs-plint-180", "source": "EPA", "size": 0.68137, "printed": 18808.5, "predicted": 7300.99, "error": -0.611824, "low": 0.141296, "high": 7.11233, "inside": true},
+     {"id": "epa-vessel-cs-plint-1400", "source": "EPA", "size": 5.2996, "printed": 35490.1, "predicted": 15577.2, "error": -0.561084, "low": 0.141296, "high": 7.11233, "inside": true},
+     {"id": "epa-vessel-cs-plint-2000", "source": "EPA", "size": 7.5708, "printed": 53680.5, "predicted": 18831.6, "error": -0.649191, "low": 0.141296, "high": 7.11233, "inside": true},
+     {"id": "epa-vessel-cs-plint-6800", "source": "EPA", "size": 25.741, "printed": 78438.9, "predicted": 38933.4, "error": -0.503647, "low": 0.141296, "high": 7.11233, "inside": true},
+     {"id": "epa-vessel-cs-plint-27100", "source": "EPA", "size": 102.58, "printed": 155845.0, "predicted": 95986.5, "error": -0.384091, "low": 0.141296, "high": 7.11233, "inside": true},
+     {"id": "humbird11-t-534", "source": "NREL/Harris", "size": 34.069, "printed": 17582.6, "predicted": 106163.0, "error": 5.03799, "low": 0.64396, "high": 1.58655, "inside": false},
+     {"id": "humbird11-t-706", "source": "NREL/Harris", "size": 105.99, "printed": 202717.0, "predicted": 219590.0, "error": 0.0832377, "low": 0.64396, "high": 1.58655, "inside": true},
+     {"id": "humbird11-t-904", "source": "NREL/Harris", "size": 14.385, "printed": 32494.5, "predicted": 54843.0, "error": 0.687763, "low": 0.64396, "high": 1.58655, "inside": false}
+    ]
+   }
+  },
+  "vessels, carbon steel, without EPA": {
+   "prices": 3,
+   "sources": {"NREL/Harris": 3},
+   "level": 0.319038,
+   "scatter": 0.89194,
+   "candidate": {
+    "one_out": {
+     "n": 3,
+     "refused": 0,
+     "inside": 2,
+     "share_inside": 0.666667,
+     "median_abs_error": 0.66067,
+     "within_30": 0.0,
+     "median_error": -0.340061,
+     "worst": [-0.66067, 3.46554],
+     "bias": "none",
+     "needed_factor": 4.46554,
+     "median_range": [-0.966541, 28.8873]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 1,
+     "refused": 2,
+     "inside": 0,
+     "share_inside": 0.0,
+     "median_abs_error": 3.19573,
+     "within_30": 0.0,
+     "median_error": 3.19573,
+     "worst": [3.19573, 3.19573],
+     "bias": "high",
+     "needed_factor": 4.19573,
+     "median_range": [-0.684429, 2.16886]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "humbird11-t-534", "source": "NREL/Harris", "size": 34.069, "printed": 17582.6, "predicted": 78515.8, "error": 3.46554, "low": 0.30668, "high": 3.26073, "inside": false},
+     {"id": "humbird11-t-706", "source": "NREL/Harris", "size": 105.99, "printed": 202717.0, "predicted": 68787.8, "error": -0.66067, "low": 0.033459, "high": 29.8873, "inside": true},
+     {"id": "humbird11-t-904", "source": "NREL/Harris", "size": 14.385, "printed": 32494.5, "predicted": 21444.4, "error": -0.340061, "low": 0.0102612, "high": 97.4544, "inside": true}
+    ],
+    "source_out": []
+   }
+  },
+  "vessels, stainless, all": {
+   "prices": 5,
+   "sources": {"EPA": 5},
+   "level": 0.503338,
+   "scatter": 0.208909,
+   "candidate": {
+    "one_out": {
+     "n": 5,
+     "refused": 0,
+     "inside": 4,
+     "share_inside": 0.8,
+     "median_abs_error": 0.236873,
+     "within_30": 0.8,
+     "median_error": 0.130841,
+     "worst": [-0.303553, 0.239431],
+     "bias": "none",
+     "needed_factor": 1.23943,
+     "median_range": [-0.325181, 0.48188]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 3,
+     "refused": 2,
+     "inside": 2,
+     "share_inside": 0.666667,
+     "median_abs_error": 0.206228,
+     "within_30": 0.666667,
+     "median_error": 0.0544049,
+     "worst": [-0.206228, 0.516773],
+     "bias": "none",
+     "needed_factor": 1.51677,
+     "median_range": [-0.457329, 0.842739]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "epa-vessel-ss-180", "source": "EPA", "size": 0.68137, "printed": 37499.6, "predicted": 31059.2, "error": -0.171747, "low": 0.667531, "high": 1.49806, "inside": true},
+     {"id": "epa-vessel-ss-1400", "source": "EPA", "size": 5.2996, "printed": 58050.3, "predicted": 71800.9, "error": 0.236873, "low": 0.674819, "high": 1.48188, "inside": true},
+     {"id": "epa-vessel-ss-2000", "source": "EPA", "size": 7.5708, "printed": 111110.0, "predicted": 77382.0, "error": -0.303553, "low": 0.7, "high": 1.3224, "inside": false},
+     {"id": "epa-vessel-ss-6800", "source": "EPA", "size": 25.741, "printed": 155875.0, "predicted": 176270.0, "error": 0.130841, "low": 0.653036, "high": 1.53131, "inside": true},
+     {"id": "epa-vessel-ss-27100", "source": "EPA", "size": 102.58, "printed": 357115.0, "predicted": 442619.0, "error": 0.239431, "low": 0.675497, "high": 1.48039, "inside": true}
+    ],
+    "source_out": []
+   }
+  },
+  "tray columns, stainless, all": {
+   "prices": 2,
+   "sources": {"Wooley 1999": 2},
+   "level": 0.531098,
+   "scatter": 0.227656,
+   "candidate": {
+    "one_out": {
+     "n": 2,
+     "refused": 0,
+     "inside": 2,
+     "share_inside": 1.0,
+     "median_abs_error": 0.327545,
+     "within_30": 0.5,
+     "median_error": 0.0522764,
+     "worst": [-0.275268, 0.379821],
+     "bias": "none",
+     "needed_factor": 1.37982,
+     "median_range": [-0.4, 0.6]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 2,
+     "refused": 0,
+     "inside": 2,
+     "share_inside": 1.0,
+     "median_abs_error": 0.0796552,
+     "within_30": 1.0,
+     "median_error": 0.00316746,
+     "worst": [-0.0764877, 0.0828227],
+     "bias": "none",
+     "needed_factor": 1.08282,
+     "median_range": [-0.4, 0.6]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "wooley99-d-501", "source": "Wooley 1999", "size": 4.1148, "printed": 2049090.0, "predicted": 1485040.0, "error": -0.275268, "low": 0.6, "high": 1.6, "inside": true},
+     {"id": "wooley99-d-502", "source": "Wooley 1999", "size": 3.5052, "printed": 1691450.0, "predicted": 2333890.0, "error": 0.379821, "low": 0.6, "high": 1.6, "inside": true}
+    ],
+    "source_out": []
+   }
+  },
+  "pumps, carbon steel or water pump, all": {
+   "prices": 36,
+   "sources": {"EPA": 32, "NREL/Harris": 4},
+   "level": 1.10954,
+   "scatter": 0.240497,
+   "candidate": {
+    "one_out": {
+     "n": 36,
+     "refused": 0,
+     "inside": 30,
+     "share_inside": 0.833333,
+     "median_abs_error": 0.155356,
+     "within_30": 0.833333,
+     "median_error": -0.026656,
+     "worst": [-0.410572, 0.635542],
+     "bias": "none",
+     "needed_factor": 1.35766,
+     "median_range": [-0.3, 0.382342]
+    },
+    "source_out": {
+     "n": 36,
+     "refused": 0,
+     "inside": 23,
+     "share_inside": 0.638889,
+     "median_abs_error": 0.267498,
+     "within_30": 0.611111,
+     "median_error": -0.245492,
+     "worst": [-0.536681, 0.585564],
+     "bias": "low",
+     "needed_factor": 1.61053,
+     "median_range": [-0.3, 0.430556]
+    }
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 36,
+     "refused": 0,
+     "inside": 32,
+     "share_inside": 0.888889,
+     "median_abs_error": 0.205575,
+     "within_30": 0.777778,
+     "median_error": -0.0106987,
+     "worst": [-0.590078, 0.538687],
+     "bias": "none",
+     "needed_factor": 1.37081,
+     "median_range": [-0.359181, 0.560504]
+    },
+    "source_out": {
+     "n": 32,
+     "refused": 4,
+     "inside": 23,
+     "share_inside": 0.71875,
+     "median_abs_error": 0.288657,
+     "within_30": 0.59375,
+     "median_error": -0.257039,
+     "worst": [-0.566021, 0.370392],
+     "bias": "low",
+     "needed_factor": 1.6027,
+     "median_range": [-0.344396, 0.559724]
+    }
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "epa-pump-booster-200", "source": "EPA", "size": 45.425, "printed": 12035.4, "predicted": 11046.9, "error": -0.0821283, "low": 0.7, "high": 1.38322, "inside": true},
+     {"id": "epa-pump-booster-500", "source": "EPA", "size": 113.56, "printed": 13865.3, "predicted": 15719.3, "error": 0.133716, "low": 0.7, "high": 1.38232, "inside": true},
+     {"id": "epa-pump-booster-750", "source": "EPA", "size": 170.34, "printed": 17627.3, "predicted": 19925.3, "error": 0.130365, "low": 0.7, "high": 1.3824, "inside": true},
+     {"id": "epa-pump-booster-1000", "source": "EPA", "size": 227.12, "printed": 18230.8, "predicted": 23667.9, "error": 0.298238, "low": 0.7, "high": 1.37668, "inside": true},
+     {"id": "epa-pump-booster-1500", "source": "EPA", "size": 340.69, "printed": 23033.9, "predicted": 25871.5, "error": 0.123194, "low": 0.7, "high": 1.38257, "inside": true},
+     {"id": "epa-pump-booster-2000", "source": "EPA", "size": 454.25, "printed": 33292.9, "predicted": 27399.4, "error": -0.177019, "low": 0.7, "high": 1.37994, "inside": true},
+     {"id": "epa-pump-booster-3000", "source": "EPA", "size": 681.37, "printed": 37960.5, "predicted": 41144.0, "error": 0.0838627, "low": 0.7, "high": 1.38332, "inside": true},
+     {"id": "epa-pump-booster-3500", "source": "EPA", "size": 794.94, "printed": 41581.3, "predicted": 47076.6, "error": 0.132157, "low": 0.7, "high": 1.38236, "inside": true},
+     {"id": "epa-pump-booster-4000", "source": "EPA", "size": 908.5, "printed": 43958.3, "predicted": 52938.1, "error": 0.204281, "low": 0.7, "high": 1.3803, "inside": true},
+     {"id": "epa-pump-booster-6000", "source": "EPA", "size": 1362.7, "printed": 81718.2, "predicted": 76563.8, "error": -0.063075, "low": 0.7, "high": 1.38356, "inside": true},
+     {"id": "epa-pump-booster-10000", "source": "EPA", "size": 2271.2, "printed": 88508.7, "predicted": 140055.0, "error": 0.582383, "low": 0.7, "high": 1.36108, "inside": false},
+     {"id": "epa-pump-40psi-200", "source": "EPA", "size": 45.425, "printed": 11295.0, "predicted": 11067.0, "error": -0.0201892, "low": 0.7, "high": 1.38397, "inside": true},
+     {"id": "epa-pump-40psi-250", "source": "EPA", "size": 56.781, "printed": 11848.6, "predicted": 11940.2, "error": 0.00772555, "low": 0.7, "high": 1.384, "inside": true},
+     {"id": "epa-pump-40psi-300", "source": "EPA", "size": 68.137, "printed": 13116.3, "predicted": 12681.9, "error": -0.0331228, "low": 0.7, "high": 1.38389, "inside": true},
+     {"id": "epa-pump-40psi-500", "source": "EPA", "size": 113.56, "printed": 15029.1, "predicted": 15683.1, "error": 0.0435192, "low": 0.7, "high": 1.38382, "inside": true},
+     {"id": "epa-pump-40psi-750", "source": "EPA", "size": 170.34, "printed": 13443.6, "predicted": 20080.1, "error": 0.493659, "low": 0.7, "high": 1.36656, "inside": false},
+     {"id": "epa-pump-40psi-1000", "source": "EPA", "size": 227.12, "printed": 14564.1, "predicted": 23820.2, "error": 0.635542, "low": 0.7, "high": 1.35758, "inside": false},
+     {"id": "epa-pump-40psi-1500", "source": "EPA", "size": 340.69, "printed": 23619.8, "predicted": 25852.9, "error": 0.0945459, "low": 0.7, "high": 1.38314, "inside": true},
+     {"id": "epa-pump-40psi-2000", "source": "EPA", "size": 454.25, "printed": 28648.3, "predicted": 27517.3, "error": -0.0394785, "low": 0.7, "high": 1.38384, "inside": true},
+     {"id": "epa-pump-75psi-100", "source": "EPA", "size": 22.712, "printed": 11782.7, "predicted": 9117.52, "error": -0.226196, "low": 0.7, "high": 1.37694, "inside": true},
+     {"id": "epa-pump-75psi-250", "source": "EPA", "size": 56.781, "printed": 15046.7, "predicted": 11858.9, "error": -0.211858, "low": 0.7, "high": 1.37792, "inside": true},
+     {"id": "epa-pump-75psi-300", "source": "EPA", "size": 68.137, "printed": 17088.0, "predicted": 12586.4, "error": -0.263438, "low": 0.7, "high": 1.37393, "inside": true},
+     {"id": "epa-pump-75psi-500", "source": "EPA", "size": 113.56, "printed": 17701.4, "predicted": 15610.0, "error": -0.118151, "low": 0.7, "high": 1.38232, "inside": true},
+     {"id": "epa-pump-75psi-750", "source": "EPA", "size": 170.34, "printed": 21170.7, "predicted": 19821.3, "error": -0.0637423, "low": 0.7, "high": 1.38355, "inside": true},
+     {"id": "epa-pump-75psi-1000", "source": "EPA", "size": 227.12, "printed": 39282.8, "predicted": 23154.4, "error": -0.410572, "low": 0.7, "high": 1.3534, "inside": false},
+     {"id": "epa-pump-75psi-1500", "source": "EPA", "size": 340.69, "printed": 32170.7, "predicted": 25625.7, "error": -0.203444, "low": 0.7, "high": 1.37845, "inside": true},
+     {"id": "epa-pump-75psi-2000", "source": "EPA", "size": 454.25, "printed": 37089.8, "predicted": 27315.0, "error": -0.263544, "low": 0.7, "high": 1.37392, "inside": true},
+     {"id": "epa-pump-75psi-3000", "source": "EPA", "size": 681.37, "printed": 47637.5, "predicted": 40877.9, "error": -0.141897, "low": 0.7, "high": 1.3815, "inside": true},
+     {"id": "epa-pump-75psi-3500", "source": "EPA", "size": 794.94, "printed": 60107.7, "predicted": 46583.6, "error": -0.224999, "low": 0.7, "high": 1.37702, "inside": true},
+     {"id": "epa-pump-75psi-4000", "source": "EPA", "size": 908.5, "printed": 62144.0, "predicted": 52417.0, "error": -0.156523, "low": 0.7, "high": 1.3809, "inside": true},
+     {"id": "epa-pump-75psi-6000", "source": "EPA", "size": 1362.7, "printed": 117371.0, "predicted": 75775.9, "error": -0.354392, "low": 0.7, "high": 1.3632, "inside": false},
+     {"id": "epa-pump-75psi-10000", "source": "EPA", "size": 2271.2, "printed": 145145.0, "predicted": 138089.0, "error": -0.0486114, "low": 0.7, "high": 1.38375, "inside": true},
+     {"id": "humbird11-p-701", "source": "NREL/Harris", "size": 34.069, "printed": 8277.36, "predicted": 10308.1, "error": 0.245333, "low": 0.678369, "high": 1.50435, "inside": true},
+     {"id": "humbird11-p-704", "source": "NREL/Harris", "size": 567.81, "printed": 26991.4, "predicted": 34547.1, "error": 0.27993, "low": 0.678931, "high": 1.50316, "inside": true},
+     {"id": "humbird11-p-912", "source": "NREL/Harris", "size": 155.58, "printed": 12262.5, "predicted": 19064.2, "error": 0.55468, "low": 0.684918, "high": 1.49069, "inside": false},
+     {"id": "humbird11-p-914", "source": "NREL/Harris", "size": 518.98, "printed": 27319.0, "predicted": 31531.3, "error": 0.154189, "low": 0.677162, "high": 1.5069, "inside": true}
+    ],
+    "source_out": [
+     {"id": "epa-pump-booster-200", "source": "EPA", "size": 45.425, "printed": 12035.4, "predicted": 8577.23, "error": -0.287331, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-booster-500", "source": "EPA", "size": 113.56, "printed": 13865.3, "predicted": 12133.6, "error": -0.124891, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-booster-750", "source": "EPA", "size": 170.34, "printed": 17627.3, "predicted": 15381.5, "error": -0.127406, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-booster-1000", "source": "EPA", "size": 227.12, "printed": 18230.8, "predicted": 18200.5, "error": -0.00166196, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-booster-1500", "source": "EPA", "size": 340.69, "printed": 23033.9, "predicted": 19975.2, "error": -0.132789, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-booster-2000", "source": "EPA", "size": 454.25, "printed": 33292.9, "predicted": 21338.5, "error": -0.359068, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-booster-3000", "source": "EPA", "size": 681.37, "printed": 37960.5, "predicted": 31798.5, "error": -0.162327, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-booster-3500", "source": "EPA", "size": 794.94, "printed": 41581.3, "predicted": 36339.5, "error": -0.126061, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-booster-4000", "source": "EPA", "size": 908.5, "printed": 43958.3, "predicted": 40794.1, "error": -0.07198, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-booster-6000", "source": "EPA", "size": 1362.7, "printed": 81718.2, "predicted": 59413.0, "error": -0.272953, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-booster-10000", "source": "EPA", "size": 2271.2, "printed": 88508.7, "predicted": 107111.0, "error": 0.210172, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-40psi-200", "source": "EPA", "size": 45.425, "printed": 11295.0, "predicted": 8577.23, "error": -0.240618, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-40psi-250", "source": "EPA", "size": 56.781, "printed": 11848.6, "predicted": 9246.77, "error": -0.219593, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-40psi-300", "source": "EPA", "size": 68.137, "printed": 13116.3, "predicted": 9832.43, "error": -0.250365, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-40psi-500", "source": "EPA", "size": 113.56, "printed": 15029.1, "predicted": 12133.6, "error": -0.192656, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-40psi-750", "source": "EPA", "size": 170.34, "printed": 13443.6, "predicted": 15381.5, "error": 0.14415, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-40psi-1000", "source": "EPA", "size": 227.12, "printed": 14564.1, "predicted": 18200.5, "error": 0.249679, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-40psi-1500", "source": "EPA", "size": 340.69, "printed": 23619.8, "predicted": 19975.2, "error": -0.154301, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-40psi-2000", "source": "EPA", "size": 454.25, "printed": 28648.3, "predicted": 21338.5, "error": -0.255157, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-75psi-100", "source": "EPA", "size": 22.712, "printed": 11782.7, "predicted": 7112.82, "error": -0.396334, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-250", "source": "EPA", "size": 56.781, "printed": 15046.7, "predicted": 9246.77, "error": -0.385463, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-300", "source": "EPA", "size": 68.137, "printed": 17088.0, "predicted": 9832.43, "error": -0.4246, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-500", "source": "EPA", "size": 113.56, "printed": 17701.4, "predicted": 12133.6, "error": -0.314538, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-750", "source": "EPA", "size": 170.34, "printed": 21170.7, "predicted": 15381.5, "error": -0.273456, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "epa-pump-75psi-1000", "source": "EPA", "size": 227.12, "printed": 39282.8, "predicted": 18200.5, "error": -0.536681, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-1500", "source": "EPA", "size": 340.69, "printed": 32170.7, "predicted": 19975.2, "error": -0.379085, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-2000", "source": "EPA", "size": 454.25, "printed": 37089.8, "predicted": 21338.5, "error": -0.42468, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-3000", "source": "EPA", "size": 681.37, "printed": 47637.5, "predicted": 31798.5, "error": -0.33249, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-3500", "source": "EPA", "size": 794.94, "printed": 60107.7, "predicted": 36339.5, "error": -0.395426, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-4000", "source": "EPA", "size": 908.5, "printed": 62144.0, "predicted": 40794.1, "error": -0.343555, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-6000", "source": "EPA", "size": 1362.7, "printed": 117371.0, "predicted": 59413.0, "error": -0.493803, "low": 0.7, "high": 1.43056, "inside": false},
+     {"id": "epa-pump-75psi-10000", "source": "EPA", "size": 2271.2, "printed": 145145.0, "predicted": 107111.0, "error": -0.262043, "low": 0.7, "high": 1.43056, "inside": true},
+     {"id": "humbird11-p-701", "source": "NREL/Harris", "size": 34.069, "printed": 8277.36, "predicted": 10577.8, "error": 0.277923, "low": 0.675389, "high": 1.51645, "inside": true},
+     {"id": "humbird11-p-704", "source": "NREL/Harris", "size": 567.81, "printed": 26991.4, "predicted": 35424.2, "error": 0.312426, "low": 0.675389, "high": 1.51645, "inside": true},
+     {"id": "humbird11-p-912", "source": "NREL/Harris", "size": 155.58, "printed": 12262.5, "predicted": 19442.9, "error": 0.585564, "low": 0.675389, "high": 1.51645, "inside": false},
+     {"id": "humbird11-p-914", "source": "NREL/Harris", "size": 518.98, "printed": 27319.0, "predicted": 32424.8, "error": 0.186897, "low": 0.675389, "high": 1.51645, "inside": true}
+    ]
+   }
+  },
+  "pumps, carbon steel or water pump, without EPA": {
+   "prices": 4,
+   "sources": {"NREL/Harris": 4},
+   "level": 0.859435,
+   "scatter": 0.123294,
+   "candidate": {
+    "one_out": {
+     "n": 4,
+     "refused": 0,
+     "inside": 4,
+     "share_inside": 1.0,
+     "median_abs_error": 0.0989551,
+     "within_30": 1.0,
+     "median_error": -0.03751,
+     "worst": [-0.143307, 0.260432],
+     "bias": "none",
+     "needed_factor": 1.26043,
+     "median_range": [-0.3, 0.338665]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 3,
+     "refused": 1,
+     "inside": 3,
+     "share_inside": 1.0,
+     "median_abs_error": 0.128412,
+     "within_30": 1.0,
+     "median_error": -0.0489546,
+     "worst": [-0.128412, 0.295479],
+     "bias": "none",
+     "needed_factor": 1.29548,
+     "median_range": [-0.508522, 1.03468]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "humbird11-p-701", "source": "NREL/Harris", "size": 34.069, "printed": 8277.36, "predicted": 7825.39, "error": -0.0546029, "low": 0.7, "high": 1.37733, "inside": true},
+     {"id": "humbird11-p-704", "source": "NREL/Harris", "size": 567.81, "printed": 26991.4, "predicted": 26440.3, "error": -0.0204171, "low": 0.7, "high": 1.38768, "inside": true},
+     {"id": "humbird11-p-912", "source": "NREL/Harris", "size": 155.58, "printed": 12262.5, "predicted": 15456.0, "error": 0.260432, "low": 0.7, "high": 1.3, "inside": true},
+     {"id": "humbird11-p-914", "source": "NREL/Harris", "size": 518.98, "printed": 27319.0, "predicted": 23404.0, "error": -0.143307, "low": 0.7, "high": 1.3, "inside": true}
+    ],
+    "source_out": []
+   }
+  },
+  "pumps, stainless, all": {
+   "prices": 10,
+   "sources": {"NREL/Harris": 8, "Wooley 1999": 2},
+   "level": 0.838686,
+   "scatter": 0.229102,
+   "candidate": {
+    "one_out": {
+     "n": 10,
+     "refused": 0,
+     "inside": 8,
+     "share_inside": 0.8,
+     "median_abs_error": 0.115455,
+     "within_30": 0.8,
+     "median_error": -0.0227376,
+     "worst": [-0.348906, 0.729981],
+     "bias": "none",
+     "needed_factor": 1.22133,
+     "median_range": [-0.3, 0.423645]
+    },
+    "source_out": {
+     "n": 10,
+     "refused": 0,
+     "inside": 9,
+     "share_inside": 0.9,
+     "median_abs_error": 0.300387,
+     "within_30": 0.5,
+     "median_error": -0.272905,
+     "worst": [-0.495479, 0.76436],
+     "bias": "low",
+     "needed_factor": 1.61268,
+     "median_range": [-0.647014, 1.83297]
+    }
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 10,
+     "refused": 0,
+     "inside": 8,
+     "share_inside": 0.8,
+     "median_abs_error": 0.110049,
+     "within_30": 0.8,
+     "median_error": -0.00150485,
+     "worst": [-0.345383, 0.740356],
+     "bias": "none",
+     "needed_factor": 1.27525,
+     "median_range": [-0.366817, 0.579321]
+    },
+    "source_out": {
+     "n": 7,
+     "refused": 3,
+     "inside": 6,
+     "share_inside": 0.857143,
+     "median_abs_error": 0.376524,
+     "within_30": 0.428571,
+     "median_error": -0.137345,
+     "worst": [-0.579218, 0.731961],
+     "bias": "none",
+     "needed_factor": 1.93633,
+     "median_range": [-0.899499, 8.95018]
+    }
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "humbird11-p-209", "source": "NREL/Harris", "size": 402.24, "printed": 40487.1, "predicted": 36027.6, "error": -0.110147, "low": 0.7, "high": 1.42349, "inside": true},
+     {"id": "humbird11-p-300", "source": "NREL/Harris", "size": 77.222, "printed": 16986.6, "predicted": 18337.7, "error": 0.0795413, "low": 0.7, "high": 1.4273, "inside": true},
+     {"id": "humbird11-p-301", "source": "NREL/Harris", "size": 43.154, "printed": 14755.3, "predicted": 14870.6, "error": 0.00781192, "low": 0.699237, "high": 1.43013, "inside": true},
+     {"id": "humbird11-p-302", "source": "NREL/Harris", "size": 43.154, "printed": 21863.0, "predicted": 14234.9, "error": -0.348906, "low": 0.7, "high": 1.33413, "inside": false},
+     {"id": "humbird11-p-306", "source": "NREL/Harris", "size": 488.77, "printed": 48224.6, "predicted": 39485.4, "error": -0.181218, "low": 0.7, "high": 1.41043, "inside": true},
+     {"id": "humbird11-p-515", "source": "NREL/Harris", "size": 24.529, "printed": 11336.4, "predicted": 12924.8, "error": 0.140115, "low": 0.7, "high": 1.42173, "inside": true},
+     {"id": "humbird11-p-530", "source": "NREL/Harris", "size": 134.0, "printed": 23295.8, "predicted": 22054.5, "error": -0.0532872, "low": 0.699939, "high": 1.4287, "inside": true},
+     {"id": "humbird11-p-531", "source": "NREL/Harris", "size": 230.3, "printed": 32465.9, "predicted": 30057.7, "error": -0.0741751, "low": 0.7, "high": 1.42726, "inside": true},
+     {"id": "wooley99-p-504", "source": "Wooley 1999", "size": 34.977, "printed": 11966.4, "predicted": 13411.5, "error": 0.120764, "low": 0.7, "high": 1.4238, "inside": true},
+     {"id": "wooley99-p-505", "source": "Wooley 1999", "size": 99.253, "printed": 11640.2, "predicted": 20137.3, "error": 0.729981, "low": 0.7, "high": 1.3, "inside": false}
+    ],
+    "source_out": [
+     {"id": "humbird11-p-209", "source": "NREL/Harris", "size": 402.24, "printed": 40487.1, "predicted": 27058.5, "error": -0.331677, "low": 0.352986, "high": 2.83297, "inside": true},
+     {"id": "humbird11-p-300", "source": "NREL/Harris", "size": 77.222, "printed": 16986.6, "predicted": 13508.9, "error": -0.204729, "low": 0.352986, "high": 2.83297, "inside": true},
+     {"id": "humbird11-p-301", "source": "NREL/Harris", "size": 43.154, "printed": 14755.3, "predicted": 11030.4, "error": -0.252448, "low": 0.352986, "high": 2.83297, "inside": true},
+     {"id": "humbird11-p-302", "source": "NREL/Harris", "size": 43.154, "printed": 21863.0, "predicted": 11030.4, "error": -0.495479, "low": 0.352986, "high": 2.83297, "inside": true},
+     {"id": "humbird11-p-306", "source": "NREL/Harris", "size": 488.77, "printed": 48224.6, "predicted": 29903.4, "error": -0.379915, "low": 0.352986, "high": 2.83297, "inside": true},
+     {"id": "humbird11-p-515", "source": "NREL/Harris", "size": 24.529, "printed": 11336.4, "predicted": 9469.53, "error": -0.164678, "low": 0.352986, "high": 2.83297, "inside": true},
+     {"id": "humbird11-p-530", "source": "NREL/Harris", "size": 134.0, "printed": 23295.8, "predicted": 16461.7, "error": -0.293363, "low": 0.352986, "high": 2.83297, "inside": true},
+     {"id": "humbird11-p-531", "source": "NREL/Harris", "size": 230.3, "printed": 32465.9, "predicted": 22485.5, "error": -0.30741, "low": 0.352986, "high": 2.83297, "inside": true},
+     {"id": "wooley99-p-504", "source": "Wooley 1999", "size": 34.977, "printed": 11966.4, "predicted": 14284.8, "error": 0.193748, "low": 0.7, "high": 1.3, "inside": true},
+     {"id": "wooley99-p-505", "source": "Wooley 1999", "size": 99.253, "printed": 11640.2, "predicted": 20537.5, "error": 0.76436, "low": 0.7, "high": 1.3, "inside": false}
+    ]
+   }
+  },
+  "compressors, all": {
+   "prices": 5,
+   "sources": {"NREL/Harris": 3, "Red Trail 2017": 1, "Wooley 1999": 1},
+   "level": 0.262695,
+   "scatter": 1.25375,
+   "candidate": {
+    "one_out": {
+     "n": 5,
+     "refused": 0,
+     "inside": 4,
+     "share_inside": 0.8,
+     "median_abs_error": 0.911879,
+     "within_30": 0.4,
+     "median_error": 0.134404,
+     "worst": [-0.917067, 4.95731],
+     "bias": "none",
+     "needed_factor": 5.95731,
+     "median_range": [-0.924152, 12.1842]
+    },
+    "source_out": {
+     "n": 5,
+     "refused": 0,
+     "inside": 4,
+     "share_inside": 0.8,
+     "median_abs_error": 2.0784,
+     "within_30": 0.2,
+     "median_error": 2.0784,
+     "worst": [-0.917067, 10.6025],
+     "bias": "none",
+     "needed_factor": 11.6025,
+     "median_range": [-0.994267, 173.42]
+    }
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 5,
+     "refused": 0,
+     "inside": 3,
+     "share_inside": 0.6,
+     "median_abs_error": 0.714159,
+     "within_30": 0.0,
+     "median_error": 0.602636,
+     "worst": [-0.714159, 3.80085],
+     "bias": "none",
+     "needed_factor": 3.49845,
+     "median_range": [-0.827944, 4.81207]
+    },
+    "source_out": {
+     "n": 2,
+     "refused": 3,
+     "inside": 0,
+     "share_inside": 0.0,
+     "median_abs_error": 2.2575,
+     "within_30": 0.0,
+     "median_error": 1.54334,
+     "worst": [-0.714159, 3.80085],
+     "bias": "none",
+     "needed_factor": 4.80085,
+     "median_range": [-0.708812, 2.50679]
+    }
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "humbird11-m-505", "source": "NREL/Harris", "size": 111.85, "printed": 135317.0, "predicted": 258709.0, "error": 0.911879, "low": 0.0758484, "high": 13.1842, "inside": true},
+     {"id": "humbird11-m-507", "source": "NREL/Harris", "size": 521.99, "printed": 364384.0, "predicted": 413358.0, "error": 0.134404, "low": 0.0707828, "high": 14.1277, "inside": true},
+     {"id": "humbird11-m-904", "source": "NREL/Harris", "size": 111.85, "printed": 50021.7, "predicted": 297995.0, "error": 4.95731, "low": 0.129464, "high": 7.72415, "inside": true},
+     {"id": "wooley99-m-401", "source": "Wooley 1999", "size": 2982.8, "printed": 1451600.0, "predicted": 1354690.0, "error": -0.0667582, "low": 0.0706499, "high": 14.1543, "inside": true},
+     {"id": "redtrail-c-201", "source": "Red Trail 2017", "size": 1838.2, "printed": 4147530.0, "predicted": 343967.0, "error": -0.917067, "low": 0.295668, "high": 3.38217, "inside": false}
+    ],
+    "source_out": [
+     {"id": "humbird11-m-505", "source": "NREL/Harris", "size": 111.85, "printed": 135317.0, "predicted": 632458.0, "error": 3.6739, "low": 0.00573328, "high": 174.42, "inside": true},
+     {"id": "humbird11-m-507", "source": "NREL/Harris", "size": 521.99, "printed": 364384.0, "predicted": 1121720.0, "error": 2.0784, "low": 0.00573328, "high": 174.42, "inside": true},
+     {"id": "humbird11-m-904", "source": "NREL/Harris", "size": 111.85, "printed": 50021.7, "predicted": 580377.0, "error": 10.6025, "low": 0.00573328, "high": 174.42, "inside": true},
+     {"id": "wooley99-m-401", "source": "Wooley 1999", "size": 2982.8, "printed": 1451600.0, "predicted": 1354690.0, "error": -0.0667582, "low": 0.0706499, "high": 14.1543, "inside": true},
+     {"id": "redtrail-c-201", "source": "Red Trail 2017", "size": 1838.2, "printed": 4147530.0, "predicted": 343967.0, "error": -0.917067, "low": 0.295668, "high": 3.38217, "inside": false}
+    ]
+   }
+  },
+  "blowers, positive displacement, all": {
+   "prices": 6,
+   "sources": {"EPA": 6},
+   "level": 1.18555,
+   "scatter": 0.272466,
+   "candidate": {
+    "one_out": {
+     "n": 6,
+     "refused": 0,
+     "inside": 5,
+     "share_inside": 0.833333,
+     "median_abs_error": 0.219135,
+     "within_30": 0.833333,
+     "median_error": -0.0985781,
+     "worst": [-0.251301, 0.767072],
+     "bias": "none",
+     "needed_factor": 1.33565,
+     "median_range": [-0.381634, 0.617324]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 5,
+     "refused": 1,
+     "inside": 3,
+     "share_inside": 0.6,
+     "median_abs_error": 0.201118,
+     "within_30": 0.6,
+     "median_error": -0.194758,
+     "worst": [-0.458881, 0.572492],
+     "bias": "none",
+     "needed_factor": 1.57249,
+     "median_range": [-0.464878, 0.868733]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "epa-blower-pd-135", "source": "EPA", "size": 229.37, "printed": 19890.7, "predicted": 15318.6, "error": -0.22986, "low": 0.624485, "high": 1.60132, "inside": true},
+     {"id": "epa-blower-pd-250", "source": "EPA", "size": 424.75, "printed": 18372.7, "predicted": 22201.8, "error": 0.208409, "low": 0.612247, "high": 1.63333, "inside": true},
+     {"id": "epa-blower-pd-280", "source": "EPA", "size": 475.72, "printed": 14134.6, "predicted": 24976.9, "error": 0.767072, "low": 0.7, "high": 1.30603, "inside": false},
+     {"id": "epa-blower-pd-400", "source": "EPA", "size": 679.6, "printed": 28879.5, "predicted": 26593.6, "error": -0.0791504, "low": 0.60187, "high": 1.66149, "inside": true},
+     {"id": "epa-blower-pd-500", "source": "EPA", "size": 849.51, "printed": 33323.3, "predicted": 29391.0, "error": -0.118006, "low": 0.605019, "high": 1.65284, "inside": true},
+     {"id": "epa-blower-pd-3000", "source": "EPA", "size": 5097.0, "printed": 103209.0, "predicted": 77272.9, "error": -0.251301, "low": 0.630638, "high": 1.5857, "inside": true}
+    ],
+    "source_out": []
+   }
+  },
+  "agitators, stainless, all": {
+   "prices": 17,
+   "sources": {"NREL/Harris": 14, "Wooley 1999": 3},
+   "level": 0.377983,
+   "scatter": 0.466167,
+   "candidate": {
+    "one_out": {
+     "n": 17,
+     "refused": 0,
+     "inside": 15,
+     "share_inside": 0.882353,
+     "median_abs_error": 0.327159,
+     "within_30": 0.470588,
+     "median_error": -0.0924405,
+     "worst": [-0.601842, 1.77597],
+     "bias": "none",
+     "needed_factor": 1.6812,
+     "median_range": [-0.480454, 0.924759]
+    },
+    "source_out": {
+     "n": 17,
+     "refused": 0,
+     "inside": 3,
+     "share_inside": 0.176471,
+     "median_abs_error": 0.607312,
+     "within_30": 0.176471,
+     "median_error": -0.523883,
+     "worst": [-0.780749, 2.00536],
+     "bias": "low",
+     "needed_factor": 2.78358,
+     "median_range": [-0.451181, 0.822095]
+    }
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 17,
+     "refused": 0,
+     "inside": 15,
+     "share_inside": 0.882353,
+     "median_abs_error": 0.30588,
+     "within_30": 0.470588,
+     "median_error": 0.0791263,
+     "worst": [-0.63243, 2.9711],
+     "bias": "none",
+     "needed_factor": 1.62689,
+     "median_range": [-0.511869, 1.04863]
+    },
+    "source_out": {
+     "n": 13,
+     "refused": 4,
+     "inside": 0,
+     "share_inside": 0.0,
+     "median_abs_error": 0.573171,
+     "within_30": 0.0,
+     "median_error": -0.499002,
+     "worst": [-0.795715, 3.46489],
+     "bias": "none",
+     "needed_factor": 2.82773,
+     "median_range": [-0.3, 0.322111]
+    }
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "humbird11-a-209", "source": "NREL/Harris", "size": 7.457, "printed": 39407.4, "predicted": 35595.6, "error": -0.0967281, "low": 0.514596, "high": 1.94327, "inside": true},
+     {"id": "humbird11-a-300", "source": "NREL/Harris", "size": 22.371, "printed": 94469.8, "predicted": 57049.0, "error": -0.396114, "low": 0.526243, "high": 1.90026, "inside": true},
+     {"id": "humbird11-a-301", "source": "NREL/Harris", "size": 11.185, "printed": 57221.7, "predicted": 40775.2, "error": -0.287418, "low": 0.519502, "high": 1.92492, "inside": true},
+     {"id": "humbird11-a-304", "source": "NREL/Harris", "size": 5.5927, "printed": 23392.5, "predicted": 32872.6, "error": 0.405261, "low": 0.519546, "high": 1.92476, "inside": true},
+     {"id": "humbird11-a-305", "source": "NREL/Harris", "size": 7.457, "printed": 38687.7, "predicted": 35636.6, "error": -0.0788624, "low": 0.514429, "high": 1.9439, "inside": true},
+     {"id": "humbird11-a-306", "source": "NREL/Harris", "size": 14.914, "printed": 61450.4, "predicted": 45446.9, "error": -0.260429, "low": 0.518373, "high": 1.92911, "inside": true},
+     {"id": "humbird11-a-410", "source": "NREL/Harris", "size": 7.457, "printed": 48404.5, "predicted": 36476.0, "error": -0.246434, "low": 0.517856, "high": 1.93104, "inside": true},
+     {"id": "humbird11-a-530", "source": "NREL/Harris", "size": 5.5927, "printed": 46785.1, "predicted": 31478.9, "error": -0.327159, "low": 0.521516, "high": 1.91749, "inside": true},
+     {"id": "humbird11-a-720", "source": "NREL/Harris", "size": 7.457, "printed": 38147.8, "predicted": 35668.0, "error": -0.0650067, "low": 0.514325, "high": 1.9443, "inside": true},
+     {"id": "humbird11-a-760", "source": "NREL/Harris", "size": 4.1013, "printed": 17634.4, "predicted": 29646.9, "error": 0.6812, "low": 0.527006, "high": 1.89751, "inside": true},
+     {"id": "harris13-a-a-201", "source": "NREL/Harris", "size": 22.371, "printed": 66683.7, "predicted": 60519.4, "error": -0.0924405, "low": 0.514552, "high": 1.94344, "inside": true},
+     {"id": "wooley99-a-300", "source": "Wooley 1999", "size": 55.927, "printed": 49471.3, "predicted": 137331.0, "error": 1.77597, "low": 0.569112, "high": 1.75712, "inside": false},
+     {"id": "wooley99-a-301", "source": "Wooley 1999", "size": 17.151, "printed": 31556.9, "predicted": 50051.9, "error": 0.586083, "low": 0.524209, "high": 1.90763, "inside": true},
+     {"id": "wooley99-a-305", "source": "Wooley 1999", "size": 14.168, "printed": 25997.8, "predicted": 47001.2, "error": 0.807892, "low": 0.531026, "high": 1.88315, "inside": true},
+     {"id": "davis13-a-303", "source": "NREL/Harris", "size": 3.7285, "printed": 18054.6, "predicted": 29606.8, "error": 0.639853, "low": 0.525765, "high": 1.90199, "inside": true},
+     {"id": "davis13-a-304", "source": "NREL/Harris", "size": 11.185, "printed": 59087.7, "predicted": 42239.4, "error": -0.285141, "low": 0.519399, "high": 1.9253, "inside": true},
+     {"id": "davis13-a-305", "source": "NREL/Harris", "size": 29.828, "printed": 185470.0, "predicted": 73846.2, "error": -0.601842, "low": 0.55768, "high": 1.79314, "inside": false}
+    ],
+    "source_out": [
+     {"id": "humbird11-a-209", "source": "NREL/Harris", "size": 7.457, "printed": 39407.4, "predicted": 18679.1, "error": -0.526, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "humbird11-a-300", "source": "NREL/Harris", "size": 22.371, "printed": 94469.8, "predicted": 30654.4, "error": -0.675511, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "humbird11-a-301", "source": "NREL/Harris", "size": 11.185, "printed": 57221.7, "predicted": 21697.7, "error": -0.620814, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "humbird11-a-304", "source": "NREL/Harris", "size": 5.5927, "printed": 23392.5, "predicted": 16807.5, "error": -0.281501, "low": 0.548819, "high": 1.82209, "inside": true},
+     {"id": "humbird11-a-305", "source": "NREL/Harris", "size": 7.457, "printed": 38687.7, "predicted": 18679.1, "error": -0.517182, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "humbird11-a-306", "source": "NREL/Harris", "size": 14.914, "printed": 61450.4, "predicted": 24130.8, "error": -0.607312, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "humbird11-a-410", "source": "NREL/Harris", "size": 7.457, "printed": 48404.5, "predicted": 19346.2, "error": -0.600322, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "humbird11-a-530", "source": "NREL/Harris", "size": 5.5927, "printed": 46785.1, "predicted": 16807.5, "error": -0.640751, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "humbird11-a-720", "source": "NREL/Harris", "size": 7.457, "printed": 38147.8, "predicted": 18679.1, "error": -0.510349, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "humbird11-a-760", "source": "NREL/Harris", "size": 4.1013, "printed": 17634.4, "predicted": 14999.2, "error": -0.149433, "low": 0.548819, "high": 1.82209, "inside": true},
+     {"id": "harris13-a-a-201", "source": "NREL/Harris", "size": 22.371, "printed": 66683.7, "predicted": 31749.3, "error": -0.523883, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "wooley99-a-300", "source": "Wooley 1999", "size": 55.927, "printed": 49471.3, "predicted": 148679.0, "error": 2.00536, "low": 0.59603, "high": 1.67777, "inside": false},
+     {"id": "wooley99-a-301", "source": "Wooley 1999", "size": 17.151, "printed": 31556.9, "predicted": 56001.8, "error": 0.774629, "low": 0.59603, "high": 1.67777, "inside": false},
+     {"id": "wooley99-a-305", "source": "Wooley 1999", "size": 14.168, "printed": 25997.8, "predicted": 52185.2, "error": 1.00729, "low": 0.59603, "high": 1.67777, "inside": false},
+     {"id": "davis13-a-303", "source": "NREL/Harris", "size": 3.7285, "printed": 18054.6, "predicted": 15000.9, "error": -0.169136, "low": 0.548819, "high": 1.82209, "inside": true},
+     {"id": "davis13-a-304", "source": "NREL/Harris", "size": 11.185, "printed": 59087.7, "predicted": 22472.6, "error": -0.619674, "low": 0.548819, "high": 1.82209, "inside": false},
+     {"id": "davis13-a-305", "source": "NREL/Harris", "size": 29.828, "printed": 185470.0, "predicted": 40664.5, "error": -0.780749, "low": 0.548819, "high": 1.82209, "inside": false}
+    ]
+   }
+  },
+  "mixers, EPA impeller, all": {
+   "prices": 7,
+   "sources": {"EPA": 7},
+   "level": 0.415685,
+   "scatter": 0.319588,
+   "candidate": {
+    "one_out": {
+     "n": 7,
+     "refused": 0,
+     "inside": 6,
+     "share_inside": 0.857143,
+     "median_abs_error": 0.334243,
+     "within_30": 0.428571,
+     "median_error": 0.149384,
+     "worst": [-0.458065, 0.42011],
+     "bias": "none",
+     "needed_factor": 1.50205,
+     "median_range": [-0.406494, 0.684904]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "accepted_method_same_prices": {
+    "one_out": {
+     "n": 7,
+     "refused": 0,
+     "inside": 5,
+     "share_inside": 0.714286,
+     "median_abs_error": 0.123185,
+     "within_30": 1.0,
+     "median_error": -0.0432083,
+     "worst": [-0.257903, 0.144246],
+     "bias": "none",
+     "needed_factor": 1.33781,
+     "median_range": [-0.3, 0.310808]
+    },
+    "source_out": {"n": 0, "refused": 0}
+   },
+   "candidate_rows": {
+    "one_out": [
+     {"id": "epa-mixer-impeller-2", "source": "EPA", "size": 1.4914, "printed": 6023.03, "predicted": 8132.74, "error": 0.350274, "low": 0.593506, "high": 1.6849, "inside": true},
+     {"id": "epa-mixer-impeller-3", "source": "EPA", "size": 2.2371, "printed": 7323.26, "predicted": 9364.53, "error": 0.278738, "low": 0.586268, "high": 1.7057, "inside": true},
+     {"id": "epa-mixer-impeller-5", "source": "EPA", "size": 3.7285, "printed": 8074.0, "predicted": 11466.0, "error": 0.42011, "low": 0.601808, "high": 1.66166, "inside": true},
+     {"id": "epa-mixer-impeller-7p5", "source": "EPA", "size": 5.5927, "printed": 11231.8, "predicted": 12909.6, "error": 0.149384, "low": 0.576675, "high": 1.73408, "inside": true},
+     {"id": "epa-mixer-impeller-10", "source": "EPA", "size": 7.457, "printed": 14267.5, "predicted": 14031.1, "error": -0.016563, "low": 0.572361, "high": 1.74715, "inside": true},
+     {"id": "epa-mixer-impeller-20", "source": "EPA", "size": 14.914, "printed": 25750.7, "predicted": 17143.7, "error": -0.334243, "low": 0.613087, "high": 1.63109, "inside": true},
+     {"id": "epa-mixer-impeller-30", "source": "EPA", "size": 22.371, "printed": 39022.2, "predicted": 21147.5, "error": -0.458065, "low": 0.680672, "high": 1.46914, "inside": false}
+    ],
+    "source_out": []
+   }
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "date": "2026-12-24",
+ "task": "Contract prices of process equipment from public tenders (after the price test of proposal 0032, step C2): signed contract, new equipment, one kind per price, a readable size. Prozorro first, then other countries.",
+ "stopped_because": "Prozorro: the last queries returned tenders already seen, or kinds without a printed size. The portal is not exhausted: at most 1,000 titles were read per query. Other countries: size and price almost never stand together in what is open",
+ "searched": [
+  {
+   "where": "Prozorro, completed tenders: about 150 queries by words in the title and about 30 procurement codes (heat exchangers, air coolers, tanks, vessels, separators, columns, compressors, blowers, pumps, mixers)",
+   "read_by_script": "titles, at most 1,000 per query; about 290 tenders opened with their documents",
+   "result": "122 tenders of 49 buyers used, 152 prices"
+  },
+  {
+   "where": "TED, award notices and full texts for vessels, exchangers, columns, compressors",
+   "result": "one usable price (853420-2026); values are in the notices, sizes in attachments that are not"
+  },
+  {
+   "where": "USAspending, contract awards by words in the description",
+   "result": "five usable prices"
+  },
+  {
+   "where": "UK Contracts Finder (Open Government Licence v3.0)",
+   "result": "nothing with a size"
+  },
+  {
+   "where": "CanadaBuys, two complete contract history files (Open Government Licence - Canada)",
+   "result": "8 titles of the wanted kinds, none with a size"
+  },
+  {
+   "where": "India: eprocure.gov.in (login, \"All rights reserved\"), gem.gov.in (not reachable)",
+   "result": "nothing recorded: reuse not clearly allowed"
+  },
+  {
+   "where": "Australia, tenders.gov.au",
+   "result": "access refused (403), not pursued"
+  },
+  {
+   "where": "zakon.rada.gov.ua, the text of article 10-1",
+   "result": "a check for humans, not bypassed; read at protocol.ua"
+  }
+ ],
+ "seen_and_not_taken": [
+  {
+   "what": "UA-2024-11-06-006702-a and the other tenders of the nuclear operator",
+   "why": "nuclear-class equipment"
+  },
+  {
+   "what": "UA-2018-11-21-001162-c, distillation column DN950, 958,455.80 UAH with VAT",
+   "why": "height, trays and material not printed; commissioning included"
+  },
+  {
+   "what": "UA-2017-02-17-000843-c, three-phase separator",
+   "why": "a package with automation, no volume printed"
+  },
+  {
+   "what": "UA-2018-06-20-001002-a and UA-2018-08-17-000066-c, air coolers; UA-2021-08-25-001460-c, exchanger",
+   "why": "area not printed"
+  },
+  {
+   "what": "UA-2026-08-14-007919-a, lots 1 and 2",
+   "why": "lot 1 has no contract, lot 2 mixes two sizes"
+  },
+  {
+   "what": "UA-2023-07-18-008272-a, eight different welded plate exchangers",
+   "why": "one price for all"
+  },
+  {
+   "what": "UA-2023-05-31-001490-a, UA-2023-05-29-010265-a, UA-2023-06-13-001941-a, tanks",
+   "why": "the record contradicts itself on VAT"
+  },
+  {
+   "what": "UA-2025-10-15-008888-a, compressor package; UA-2018-11-07-000248-b, no documents; UA-2019-01-25-001017-a, contract not opened; UA-2020-07-07-000534-b; UA-2024-06-11-010233-a",
+   "why": "content or size of the price not clear"
+  },
+  {
+   "what": "gas separators of downhole pumps, filter separators and gas cleaning blocks given only by their pipe size, deaerators, mud tanks, cryogenic vessels",
+   "why": "another kind of equipment, or no size"
+  },
+  {
+   "what": "TED 279784-2026, two vessels of 270 and 390 litres, 19,660 EUR",
+   "why": "one price for two sizes"
+  },
+  {
+   "what": "USAspending NNM10AA84P, N0017424P0225, NNS08AA31C, W911PT16P0214, N0018911CPX74, W911QX20C0050",
+   "why": "kind, number or size unclear, or cryogenic"
+  },
+  {
+   "what": "agitated vessels",
+   "why": "no contract with a readable size found"
+  }
+ ]
+}
