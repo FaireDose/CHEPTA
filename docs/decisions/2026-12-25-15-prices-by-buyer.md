@@ -60,7 +60,7 @@ Line: 9.15 million EUR of 2020 at 11.5 MW, exponent 0.69, 1.13 USD per EUR. At 1
 | 1, base price only | 10,200,000 | +12 % | +16 % |
 
 - **No verdict: three bids for one project are one source.**
-- **Read by me:** the bids (PDF page 770), 13,300 kW (page 161); in the paper the form of the line and 1.13 USD per EUR (PDF page 11). **Not read by me:** 9.15 is in our record of the paper's supplement; **11.5 MW and 0.69 are as given in the task.** The supplement refused the script.
+- **Read by me:** the bids (PDF page 770), 13,300 kW (page 161); in the paper the form of the line and 1.13 USD per EUR (PDF page 11). **Not read by me:** 9.15 is in our record of the paper's supplement; **11.5 MW and 0.69 were given in the task;** the supplement refused the script. The coordinator then compared all three with Table S17 of the supplement: they agree (2026-12-25).
 - By our own numbers for that plant this machine has 10.9 MW of shaft power and 11.5 MW of electric power, so the last column may be the right one. It changes little.
 - "10.2 million" is the base price of bid 1. With spares and test it is 10,673,000.
 
@@ -120,7 +120,7 @@ Not usable now. If the drawings or data sheets can be opened by hand, some becom
 
 1. **Accept the 13 prices as kind A**, Peru and Colombia each apart, the trays marked "trays only"? Recommended: **yes**.
 2. **Change the provisional column price because of the trays?** Recommended: **no**, one foreign contract is too little. Add the warning "trays probably too low".
-3. **Use the compressor line of the methanol paper** for CO₂ compressors of 10 to 14 MW? Recommended: only as orientation beside the three bids, "not tested", never in a total. Someone should first compare 11.5 MW and 0.69 with Table S17.
+3. **Use the compressor line of the methanol paper** for CO₂ compressors of 10 to 14 MW? Recommended: only as orientation beside the three bids, "not tested", never in a total.
 4. **Try to open by hand** the two Petroperú awards and the Ecopetrol towers (976203)? Recommended: **yes, these three only**. The column would be the first real price of a tray column in our size.
 5. **End the search in open documents?** Recommended: **yes**. For condensers, kettles, heaters and reactors only makers' budget quotes are left.
 

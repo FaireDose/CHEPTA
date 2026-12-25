@@ -654,6 +654,10 @@ the source does not state.
   offer**. `evidence` and `tender.status` say so, and it is never called a contract. The field "Cena brutto" is not proof that a price is gross: VAT is taken out only by the cases A to D
   of the decision (`tender.net_case`), and both numbers stand in the record; everything else is left out. A notice that also allows a used machine is left out. Installation is often asked for only in an attachment: read it before `includes` is written.
   A buyer who is a private person or a partnership of persons is "sole trader" and the number of the notice. Zloty move with `PL-C25` and `PL-C28`, then with the mean rate of 2025. After a change run `python validation/python/polish_prices.py`.
+- **Western Europe** (accepted 2026-12-25, decision [2026-12-25-10](decisions/2026-12-25-10-western-europe-prices.md)): `western-europe-prices.json`, in euros without VAT, moved with the EU index. An award counts beside a signed
+  contract; `evidence` says which. A text in the singular is one unit, and `units_basis` says so. `group` is written when the record is made: only the same group is compared. Without a printed material or build: no group.
+  **Regional price lists** (`western-europe-price-lists.json`) are kind B: the part for the goods only, never among contracts, never a price alone. After a change run
+  `python validation/python/western_europe_prices.py --write`, then `western_europe_prices_check.py`.
 
 **Published formulas** (kind G, `published-formulas.json`; **accepted by the maintainer, 2026-12-25**, decision
 [2026-12-25-01](decisions/2026-12-25-01-published-formulas.md)). Place in the order: after A and B, before C and D. Only for a kind that passed its test, today pumps; stainless tanks from 48 to 4,540 m³ are
@@ -712,6 +716,28 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - A number from a route that failed or was not tested is "for ranking only, not a price". It never enters a total that is shown.
 - A cost printed in a process paper is the authors' estimate. It gives shares and a comparison, never a price record.
 - After a change of a price, index or formula: `python validation/python/five_plants.py --write`, then `five_plants_check.py`.
+
+**Columns** (`column-prices.json`, `column-estimates.json`; decision [2026-12-25-12](decisions/2026-12-25-12-column-prices.md), accepted 2026-12-25):
+
+- `list` is "real" (a maker's quote or a paid purchase) or "unclear" (quotes mixed with other data, or no origin printed). Only "real" is in the test. Estimates stand in their own file. A price set on figures of engineering companies is "provisional" and says so; it is never "tested".
+- The record says what the price covers: shell, internals, trays, platforms, assembly on site. A paid price goes before a quote for the same goods.
+- Where a bid table leaves lines empty, check with the sum or the average what a price covers.
+- After a change of a price or index: `python validation/python/column_prices.py --write`, then `column_prices_check.py`.
+
+**Condensers, kettles and fired heaters** (`condenser-prices.json`; decision [2026-12-25-13](decisions/2026-12-25-13-condensers-kettles-heaters.md)):
+
+- The record says whether ejectors, a tank or the work of putting the tubes in are in the price. Offers of several makers for one project are one source.
+- An area with fins is not compared with an area of plain tubes.
+- A price that holds a contractor's overhead is stored with the printed number beside it, and how the overhead was found.
+- A price older than its index names the stand-in index and shows the result with another one.
+- After a change: `python validation/python/condensers_kettles.py --write`, then `condensers_kettles_check.py`.
+
+**Follow-up tests** (`follow-up-tests.json`, `poland-shop-rate.json`, `co2-compressor-bids.json`; decision [2026-12-25-14](decisions/2026-12-25-14-follow-up-tests.md)):
+
+- Before a comparison the rule says which prices were already seen, by whom and where. A print-out of records for such a test hides every money field.
+- A level is shared by two countries only if each country's prices predict the other's. The same average is not enough.
+- Bids for one machine are one source. They are kept in a file of their own and never set a level.
+- After a change of a price, index or shop rate: `python validation/python/follow_up_tests.py --compare --write`, then `follow_up_tests_check.py`.
 
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost

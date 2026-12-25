@@ -1,0 +1,2672 @@
+{
+ "_about": "Published reference prices of goods from two Italian regional price lists for public works (decision docs/decisions/2026-12-25-10-western-europe-prices.md). Kind B, NOT contracts: a region surveys makers and dealers and prints one price. Only the part for the goods is taken (Toscana: \"Prezzo senza S. G.\" of a product; Puglia: \"TOTALE_PR\"): delivered to the site, without labour, overhead (15 or 16 %), profit (10 %) and VAT. A chosen part of each list, not a copy of it: only process-like equipment with a size. Never mixed with contracts, never used to set a price alone. where: the code of the item in the list. Written from the lists by script; checked by validation/python/check_cost_records.py and test/western-europe-prices.test.js.",
+ "prices": [
+  {
+   "id": "tos-pu-001",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 0.55,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 0.55,
+    "unit": "kW"
+   },
+   "design": "6.6 to 15 m³/h. 12 to 8 m. 0.55 kW",
+   "price_each": 1732.65,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.001",
+   "size_2": {
+    "value": 15.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-002",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 0.75,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 0.75,
+    "unit": "kW"
+   },
+   "design": "10.8 to 21 m³/h. 16.5 to 8.5 m. 0.75 kW",
+   "price_each": 1889.2,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.002",
+   "size_2": {
+    "value": 21.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-003",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 1.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "kW"
+   },
+   "design": "16.8 to 24 m³/h. 22.5 to 12.5 m. 1.5 kW",
+   "price_each": 2114.17,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.003",
+   "size_2": {
+    "value": 24.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-004",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 2.2,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 2.2,
+    "unit": "kW"
+   },
+   "design": "19.8 to 27 m³/h. 28 to 15 m. 2.2 kW",
+   "price_each": 1991.82,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.004",
+   "size_2": {
+    "value": 27.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-005",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 3.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "kW"
+   },
+   "design": "12 to 18.9 m³/h. 33 to 22 m. 3 kW",
+   "price_each": 2129.3,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.005",
+   "size_2": {
+    "value": 18.9,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-006",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 4.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 4.0,
+    "unit": "kW"
+   },
+   "design": "13.2 to 18 m³/h. 52 to 46 m. 4 kW",
+   "price_each": 2408.21,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.006",
+   "size_2": {
+    "value": 18.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-007",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 1.1,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 1.1,
+    "unit": "kW"
+   },
+   "design": "15 to 30 m³/h. 14 to 8 m. 1.1 kW",
+   "price_each": 2077.99,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.007",
+   "size_2": {
+    "value": 30.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-008",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 2.2,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 2.2,
+    "unit": "kW"
+   },
+   "design": "21 to 30 m³/h. 24 to 18 m. 2.2 kW",
+   "price_each": 2458.86,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.008",
+   "size_2": {
+    "value": 30.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-009",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 4.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 4.0,
+    "unit": "kW"
+   },
+   "design": "24 to 33 m³/h. 35 to 30 m. 4 kW",
+   "price_each": 2754.87,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.009",
+   "size_2": {
+    "value": 33.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-010",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "design": "15 to 33 m³/h. 51 to 40 m. 5.5 kW",
+   "price_each": 2705.53,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.010",
+   "size_2": {
+    "value": 33.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-011",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 7.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 7.5,
+    "unit": "kW"
+   },
+   "design": "15 to 42 m³/h. 59 to 40 m. 7.5 kW",
+   "price_each": 3129.81,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.011",
+   "size_2": {
+    "value": 42.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-012",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 9.2,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 9.2,
+    "unit": "kW"
+   },
+   "design": "16.8 to 30 m³/h. 63 to 55 m. 9.2 kW",
+   "price_each": 3651.39,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.012",
+   "size_2": {
+    "value": 30.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-013",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 2.2,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 2.2,
+    "unit": "kW"
+   },
+   "design": "30 to 66 m³/h. 15 to 6 m. 2.2 kW",
+   "price_each": 2395.71,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.013",
+   "size_2": {
+    "value": 66.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-014",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "design": "37 to 75 m³/h. 30 to 17 m. 5.5 kW",
+   "price_each": 3061.4,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.014",
+   "size_2": {
+    "value": 75.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-015",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 9.2,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 9.2,
+    "unit": "kW"
+   },
+   "design": "24 to 60 m³/h. 48 to 37 m. 9.2 kW",
+   "price_each": 3256.19,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.015",
+   "size_2": {
+    "value": 60.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-016",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 11.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 11.0,
+    "unit": "kW"
+   },
+   "design": "27 to 54 m³/h. 55 to 48 m. 11 kW",
+   "price_each": 3525.81,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.016",
+   "size_2": {
+    "value": 54.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-017",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "design": "4 to 54 m³/h. 71 to 60 m. 15 kW",
+   "price_each": 3802.74,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.017",
+   "size_2": {
+    "value": 54.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-018",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 4.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 4.0,
+    "unit": "kW"
+   },
+   "design": "37 to 96 m³/h. 18 to 8 m. 4 kW",
+   "price_each": 3162.7,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.018",
+   "size_2": {
+    "value": 96.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-019",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 5.5,
+    "unit": "kW"
+   },
+   "design": "48 to 96 m³/h. 20 to 13 m. 5.5 kW",
+   "price_each": 3408.72,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.019",
+   "size_2": {
+    "value": 96.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-020",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "design": "48 to 132 m³/h. 44 to 27 m. 15 kW",
+   "price_each": 4980.86,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.020",
+   "size_2": {
+    "value": 132.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-021",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 18.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 18.5,
+    "unit": "kW"
+   },
+   "design": "60 to 120 m³/h. 49 to 39 m. 18.5 kW",
+   "price_each": 4115.85,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.021",
+   "size_2": {
+    "value": 120.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-022",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "design": "66 to 96 m³/h. 61.5 to 50 m. 15 kW",
+   "price_each": 3877.73,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.022",
+   "size_2": {
+    "value": 96.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-023",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 7.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 7.5,
+    "unit": "kW"
+   },
+   "design": "75 to 150 m³/h. 20 to 13 m. 7.5 kW",
+   "price_each": 4032.97,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.023",
+   "size_2": {
+    "value": 150.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-024",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 22.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 22.0,
+    "unit": "kW"
+   },
+   "design": "84 to 168 m³/h. 46 to 36 m. 22 kW",
+   "price_each": 5991.9,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.024",
+   "size_2": {
+    "value": 168.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-025",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 30.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 30.0,
+    "unit": "kW"
+   },
+   "design": "96 to 180 m³/h. 62 to 45 m. 30 kW",
+   "price_each": 5393.96,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.025",
+   "size_2": {
+    "value": 180.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-026",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 45.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 45.0,
+    "unit": "kW"
+   },
+   "design": "108 to 192 m³/h. 81 to 63 m. 45 kW",
+   "price_each": 7585.09,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.026",
+   "size_2": {
+    "value": 192.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-027",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 18.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 18.5,
+    "unit": "kW"
+   },
+   "design": "108 to 240 m³/h. 30 to 19 m. 18.5 kW",
+   "price_each": 5765.62,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.027",
+   "size_2": {
+    "value": 240.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-028",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 22.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 22.0,
+    "unit": "kW"
+   },
+   "design": "120 to 270 m³/h. 35 to 19 m. 22 kW",
+   "price_each": 6179.37,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.028",
+   "size_2": {
+    "value": 270.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-029",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 55.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 55.0,
+    "unit": "kW"
+   },
+   "design": "132 to 300 m³/h. 72 to 48 m. 55 kW",
+   "price_each": 9389.44,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.029",
+   "size_2": {
+    "value": 300.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-030",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 75.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 75.0,
+    "unit": "kW"
+   },
+   "design": "150 to 300 m³/h. 89 to 67 m. 75 kW",
+   "price_each": 9891.85,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.030",
+   "size_2": {
+    "value": 300.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-031",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "design": "84 to 330 m³/h. 22 to 9.3 m. 15 kW",
+   "price_each": 5409.75,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.031",
+   "size_2": {
+    "value": 330.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-032",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 18.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 18.5,
+    "unit": "kW"
+   },
+   "design": "84 to 330 m³/h. 27 to 9 m. 18.5 kW",
+   "price_each": 5849.16,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.032",
+   "size_2": {
+    "value": 330.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-033",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 22.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 22.0,
+    "unit": "kW"
+   },
+   "design": "84 to 330 m³/h. 32 to 14.3 m. 22 kW",
+   "price_each": 6244.5,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.033",
+   "size_2": {
+    "value": 330.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-034",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 30.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 30.0,
+    "unit": "kW"
+   },
+   "design": "84 to 330 m³/h. 37 to 21 m. 30 kW",
+   "price_each": 6813.49,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.034",
+   "size_2": {
+    "value": 330.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-pu-036",
+   "kind": "B",
+   "group": "pumps, dry",
+   "family": "pump",
+   "type": "centrifugal pump on a base plate, cast iron, with motor",
+   "material": "cast iron",
+   "size": {
+    "value": 45.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 45.0,
+    "unit": "kW"
+   },
+   "design": "84 to 330 m³/h. 51 to 31 m. 45 kW",
+   "price_each": 8999.27,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.126.036",
+   "size_2": {
+    "value": 330.0,
+    "unit": "m3/h",
+    "what": "greatest flow"
+   }
+  },
+  {
+   "id": "tos-hc-001",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "design": "500 litres",
+   "price_each": 1335.33,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.152.001"
+  },
+  {
+   "id": "tos-hc-002",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "design": "1000 litres",
+   "price_each": 2392.01,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.152.002"
+  },
+  {
+   "id": "tos-hc-003",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "design": "1500 litres",
+   "price_each": 2575.61,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.152.003"
+  },
+  {
+   "id": "tos-hc-004",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "design": "2000 litres",
+   "price_each": 3167.69,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.152.004"
+  },
+  {
+   "id": "tos-hc-005",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "design": "3000 litres",
+   "price_each": 4385.1,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.152.005"
+  },
+  {
+   "id": "tos-hc-006",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "design": "5000 litres",
+   "price_each": 6483.49,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P30.152.006"
+  },
+  {
+   "id": "tos-co-003",
+   "kind": "B",
+   "group": "air compressors",
+   "family": "compressor",
+   "type": "air compressor, screw, silenced",
+   "material": "not printed",
+   "size": {
+    "value": 7.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 7.5,
+    "unit": "kW"
+   },
+   "design": "aria resa a 10 bar 930 l/min; - 55.8 mc/h; - potenza 7.5 kW",
+   "price_each": 9010.85,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P98.007.003",
+   "pressure_bar": 10
+  },
+  {
+   "id": "tos-co-005",
+   "kind": "B",
+   "group": "air compressors",
+   "family": "compressor",
+   "type": "air compressor, screw, silenced",
+   "material": "not printed",
+   "size": {
+    "value": 11.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 11.0,
+    "unit": "kW"
+   },
+   "design": "aria resa a 10 bar 1500 l/min; - 90 mc/h; - potenza 11 kW",
+   "price_each": 10298.11,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P98.007.005",
+   "pressure_bar": 10
+  },
+  {
+   "id": "tos-co-007",
+   "kind": "B",
+   "group": "air compressors",
+   "family": "compressor",
+   "type": "air compressor, screw, silenced",
+   "material": "not printed",
+   "size": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 15.0,
+    "unit": "kW"
+   },
+   "design": "aria resa a 10 bar 2000 l/min; - 120 mc/h; - potenza 15 kW",
+   "price_each": 12357.53,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P98.007.007",
+   "pressure_bar": 10
+  },
+  {
+   "id": "tos-co-009",
+   "kind": "B",
+   "group": "air compressors",
+   "family": "compressor",
+   "type": "air compressor, screw, silenced",
+   "material": "not printed",
+   "size": {
+    "value": 18.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 18.5,
+    "unit": "kW"
+   },
+   "design": "aria resa a 10 bar 2500 l/min; - 150 mc/h; - potenza 18.5 kW",
+   "price_each": 12512.37,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P98.007.009",
+   "pressure_bar": 10
+  },
+  {
+   "id": "tos-co-011",
+   "kind": "B",
+   "group": "air compressors",
+   "family": "compressor",
+   "type": "air compressor, screw, silenced",
+   "material": "not printed",
+   "size": {
+    "value": 22.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 22.0,
+    "unit": "kW"
+   },
+   "design": "aria resa a 10 bar 2950 l/min; - 177 mc/h; - potenza 22 kW",
+   "price_each": 13001.16,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P98.007.011",
+   "pressure_bar": 10
+  },
+  {
+   "id": "tos-co-013",
+   "kind": "B",
+   "group": "air compressors",
+   "family": "compressor",
+   "type": "air compressor, screw, silenced",
+   "material": "not printed",
+   "size": {
+    "value": 30.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 30.0,
+    "unit": "kW"
+   },
+   "design": "aria resa a 10 bar 4100 l/min; - 246 mc/h; - potenza 30 kW",
+   "price_each": 22952.16,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P98.007.013",
+   "pressure_bar": 10
+  },
+  {
+   "id": "tos-co-015",
+   "kind": "B",
+   "group": "air compressors",
+   "family": "compressor",
+   "type": "air compressor, screw, silenced",
+   "material": "not printed",
+   "size": {
+    "value": 37.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 37.0,
+    "unit": "kW"
+   },
+   "design": "aria resa a 10 bar 5100 l/min; - 306 mc/h; - potenza 37 kW",
+   "price_each": 27809.76,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P98.007.015",
+   "pressure_bar": 10
+  },
+  {
+   "id": "tos-co-017",
+   "kind": "B",
+   "group": "air compressors",
+   "family": "compressor",
+   "type": "air compressor, screw, silenced",
+   "material": "not printed",
+   "size": {
+    "value": 45.0,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 45.0,
+    "unit": "kW"
+   },
+   "design": "aria resa a 10 bar 6200 l/min; - 372 mc/h; - potenza 45 kW",
+   "price_each": 32545.92,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2813",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-toscana-2026",
+   "where": "TOS26_PR.P98.007.017",
+   "pressure_bar": 10
+  },
+  {
+   "id": "pug-st-001",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.1,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.1,
+    "unit": "m3"
+   },
+   "design": "capacità 100 l, diametro 500 mm, altezza 935 mm, peso 15 kg",
+   "price_each": 309.37,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.001"
+  },
+  {
+   "id": "pug-st-003",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.2,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.2,
+    "unit": "m3"
+   },
+   "design": "capacità 200 l, diametro 500 mm, altezza 1.310 mm, peso 20 kg",
+   "price_each": 348.33,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.003"
+  },
+  {
+   "id": "pug-st-005",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.3,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.3,
+    "unit": "m3"
+   },
+   "design": "capacità 300 l, diametro 500 mm, altezza 1.835 mm, peso 26 kg",
+   "price_each": 387.28,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.005"
+  },
+  {
+   "id": "pug-st-007",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.3,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.3,
+    "unit": "m3"
+   },
+   "design": "capacità 300 l, diametro 600 mm, altezza 1.360 mm, peso 27 kg",
+   "price_each": 299.82,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.007"
+  },
+  {
+   "id": "pug-st-009",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "design": "capacità 500 l, diametro 650 mm, altezza 1.590 mm, peso 34 kg",
+   "price_each": 372.58,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.009"
+  },
+  {
+   "id": "pug-st-011",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.75,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.75,
+    "unit": "m3"
+   },
+   "design": "capacità 750 l, diametro 750 mm, altezza 1.910 mm, peso 47 kg",
+   "price_each": 502.68,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.011"
+  },
+  {
+   "id": "pug-st-013",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "design": "capacità 1.000 l, diametro 850 mm, altezza 1.880 mm, peso 55 kg",
+   "price_each": 559.27,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.013"
+  },
+  {
+   "id": "pug-st-015",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "design": "capacità 1.500 l, diametro 1.100 mm, altezza 1.900 mm, peso 86 kg",
+   "price_each": 962.14,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.015"
+  },
+  {
+   "id": "pug-st-017",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "design": "capacità 2.000 l, diametro 1.100 mm, altezza 2.400 mm, peso 117 kg",
+   "price_each": 1147.36,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.017"
+  },
+  {
+   "id": "pug-st-019",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "design": "capacità 3.000 l, diametro 1.270 mm, altezza 2.580 mm, peso 159 kg",
+   "price_each": 1789.02,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.019"
+  },
+  {
+   "id": "pug-st-021",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 4.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 4.0,
+    "unit": "m3"
+   },
+   "design": "capacità 4.000 l, diametro 1.430 mm, altezza 2.570 mm, peso 198 kg",
+   "price_each": 2206.5,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.021"
+  },
+  {
+   "id": "pug-st-023",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "design": "capacità 5.000 l, diametro 1.600 mm, altezza 2.585 mm, peso 228 kg",
+   "price_each": 2506.38,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.023"
+  },
+  {
+   "id": "pug-st-025",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 6.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 6.0,
+    "unit": "m3"
+   },
+   "design": "capacità 6.000 l, diametro 1.600 mm, altezza 3.205 mm, peso 379 kg",
+   "price_each": 3828.64,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.025"
+  },
+  {
+   "id": "pug-st-027",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 8.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 8.0,
+    "unit": "m3"
+   },
+   "design": "capacità 8.000 l, diametro 1.600 mm, altezza 4.205 mm, peso 547 kg",
+   "price_each": 5142.82,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.027"
+  },
+  {
+   "id": "pug-st-029",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "standing water tank",
+   "material": "galvanised steel",
+   "size": {
+    "value": 10.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 10.0,
+    "unit": "m3"
+   },
+   "design": "capacità 10.000 l, diametro 1.600 mm, altezza 4.955 mm, peso 627 kg",
+   "price_each": 5753.61,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.017.029"
+  },
+  {
+   "id": "pug-pv6-001",
+   "kind": "B",
+   "group": "pressure vessels",
+   "family": "pressure vessel",
+   "type": "water vessel for pressure boosting, 6 bar, with safety valve and gauge",
+   "material": "galvanised steel",
+   "size": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "design": "1.500 l",
+   "price_each": 2964.8,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.021.001",
+   "pressure_bar": 6
+  },
+  {
+   "id": "pug-pv6-003",
+   "kind": "B",
+   "group": "pressure vessels",
+   "family": "pressure vessel",
+   "type": "water vessel for pressure boosting, 6 bar, with safety valve and gauge",
+   "material": "galvanised steel",
+   "size": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "design": "2.000 l",
+   "price_each": 3550.4,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.021.003",
+   "pressure_bar": 6
+  },
+  {
+   "id": "pug-pv6-005",
+   "kind": "B",
+   "group": "pressure vessels",
+   "family": "pressure vessel",
+   "type": "water vessel for pressure boosting, 6 bar, with safety valve and gauge",
+   "material": "galvanised steel",
+   "size": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "design": "3.000 l",
+   "price_each": 5429.0,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.021.005",
+   "pressure_bar": 6
+  },
+  {
+   "id": "pug-pv8-001",
+   "kind": "B",
+   "group": "pressure vessels",
+   "family": "pressure vessel",
+   "type": "water vessel for pressure boosting, 8 bar, with safety valve and gauge",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "design": "500 l",
+   "price_each": 1740.8,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.023.001",
+   "pressure_bar": 8
+  },
+  {
+   "id": "pug-pv8-003",
+   "kind": "B",
+   "group": "pressure vessels",
+   "family": "pressure vessel",
+   "type": "water vessel for pressure boosting, 8 bar, with safety valve and gauge",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.8,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.8,
+    "unit": "m3"
+   },
+   "design": "800 l",
+   "price_each": 2060.6,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.023.003",
+   "pressure_bar": 8
+  },
+  {
+   "id": "pug-pv8-005",
+   "kind": "B",
+   "group": "pressure vessels",
+   "family": "pressure vessel",
+   "type": "water vessel for pressure boosting, 8 bar, with safety valve and gauge",
+   "material": "galvanised steel",
+   "size": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "design": "1.000 l",
+   "price_each": 2273.0,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.023.005",
+   "pressure_bar": 8
+  },
+  {
+   "id": "pug-pv8-007",
+   "kind": "B",
+   "group": "pressure vessels",
+   "family": "pressure vessel",
+   "type": "water vessel for pressure boosting, 8 bar, with safety valve and gauge",
+   "material": "galvanised steel",
+   "size": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "design": "1.500 l",
+   "price_each": 3337.4,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.023.007",
+   "pressure_bar": 8
+  },
+  {
+   "id": "pug-pv8-009",
+   "kind": "B",
+   "group": "pressure vessels",
+   "family": "pressure vessel",
+   "type": "water vessel for pressure boosting, 8 bar, with safety valve and gauge",
+   "material": "galvanised steel",
+   "size": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "design": "2.000 l",
+   "price_each": 3975.8,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.023.009",
+   "pressure_bar": 8
+  },
+  {
+   "id": "pug-pv8-011",
+   "kind": "B",
+   "group": "pressure vessels",
+   "family": "pressure vessel",
+   "type": "water vessel for pressure boosting, 8 bar, with safety valve and gauge",
+   "material": "galvanised steel",
+   "size": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "design": "3.000 l",
+   "price_each": 5997.2,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I05.023.011",
+   "pressure_bar": 8
+  },
+  {
+   "id": "pug-hs-001",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with one coil, insulated",
+   "material": "stainless steel 316",
+   "size": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "design": "500 l",
+   "price_each": 1527.15,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.007.001"
+  },
+  {
+   "id": "pug-hs-003",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with one coil, insulated",
+   "material": "stainless steel 316",
+   "size": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "design": "1.000 l",
+   "price_each": 2782.74,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.007.003"
+  },
+  {
+   "id": "pug-hs-005",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with one coil, insulated",
+   "material": "stainless steel 316",
+   "size": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "design": "1.500 l",
+   "price_each": 2980.3,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.007.005"
+  },
+  {
+   "id": "pug-hs-007",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with one coil, insulated",
+   "material": "stainless steel 316",
+   "size": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "design": "2.000 l",
+   "price_each": 3636.87,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.007.007"
+  },
+  {
+   "id": "pug-hs-009",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with one coil, insulated",
+   "material": "stainless steel 316",
+   "size": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "design": "3.000 l",
+   "price_each": 4373.43,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.007.009"
+  },
+  {
+   "id": "pug-hs-011",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with one coil, insulated",
+   "material": "stainless steel 316",
+   "size": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "design": "5.000 l",
+   "price_each": 6252.05,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.007.011"
+  },
+  {
+   "id": "pug-hc-001",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.3,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.3,
+    "unit": "m3"
+   },
+   "design": "300 l",
+   "price_each": 1150.78,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.011.001"
+  },
+  {
+   "id": "pug-hc-003",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 0.5,
+    "unit": "m3"
+   },
+   "design": "500 l",
+   "price_each": 1447.12,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.011.003"
+  },
+  {
+   "id": "pug-hc-005",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.0,
+    "unit": "m3"
+   },
+   "design": "1.000 l",
+   "price_each": 2428.87,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.011.005"
+  },
+  {
+   "id": "pug-hc-007",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "design": "1.500 l",
+   "price_each": 3726.32,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.011.007"
+  },
+  {
+   "id": "pug-hc-009",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 2.0,
+    "unit": "m3"
+   },
+   "design": "2.000 l",
+   "price_each": 4563.31,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.011.009"
+  },
+  {
+   "id": "pug-hc-011",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "design": "3.000 l",
+   "price_each": 5652.86,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.011.011"
+  },
+  {
+   "id": "pug-hc-013",
+   "kind": "B",
+   "group": "hot-water cylinders",
+   "family": "hot-water cylinder",
+   "type": "standing cylinder with a pull-out copper coil, insulated",
+   "material": "galvanised steel",
+   "size": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "design": "5.000 l",
+   "price_each": 8585.02,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/05.I06.011.013"
+  },
+  {
+   "id": "pug-su-001",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "m3"
+   },
+   "design": "C = 1500 S = 3 D = 1,10.",
+   "price_each": 2607.69,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.001"
+  },
+  {
+   "id": "pug-su-003",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "design": "C = 3000 S = 3 D = 1,27.",
+   "price_each": 3716.92,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.003"
+  },
+  {
+   "id": "pug-su-005",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 3.0,
+    "unit": "m3"
+   },
+   "design": "C = 3000 S = 4 D = 1,27.",
+   "price_each": 4661.54,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.005"
+  },
+  {
+   "id": "pug-su-007",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "design": "C = 5000 S = 3 D = 1,56.",
+   "price_each": 4887.69,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.007"
+  },
+  {
+   "id": "pug-su-009",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 5.0,
+    "unit": "m3"
+   },
+   "design": "C = 5000 S = 4 D = 1,56.",
+   "price_each": 5980.0,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.009"
+  },
+  {
+   "id": "pug-su-011",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 8.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 8.0,
+    "unit": "m3"
+   },
+   "design": "C = 8000 S = 4 D = 1,96.",
+   "price_each": 7750.77,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.011"
+  },
+  {
+   "id": "pug-su-013",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 8.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 8.0,
+    "unit": "m3"
+   },
+   "design": "C = 8000 S = 5 D = 1,96.",
+   "price_each": 9173.85,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.013"
+  },
+  {
+   "id": "pug-su-015",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 10.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 10.0,
+    "unit": "m3"
+   },
+   "design": "C = 10000 S = 4 D = 2,01.",
+   "price_each": 8766.92,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.015"
+  },
+  {
+   "id": "pug-su-017",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 10.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 10.0,
+    "unit": "m3"
+   },
+   "design": "C = 10000 S = 5 D = 2,01.",
+   "price_each": 10403.85,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.017"
+  },
+  {
+   "id": "pug-su-019",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 15.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 15.0,
+    "unit": "m3"
+   },
+   "design": "C = 15000 S = 4 D = 2,28.",
+   "price_each": 10929.23,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.019"
+  },
+  {
+   "id": "pug-su-021",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 15.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 15.0,
+    "unit": "m3"
+   },
+   "design": "C = 15000 S = 5 D = 2,28.",
+   "price_each": 12995.38,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.021"
+  },
+  {
+   "id": "pug-su-023",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 25.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 25.0,
+    "unit": "m3"
+   },
+   "design": "C = 25000 S = 4 D = 2,47.",
+   "price_each": 15229.23,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.023"
+  },
+  {
+   "id": "pug-su-025",
+   "kind": "B",
+   "group": "tanks, steel or metal",
+   "family": "storage tank",
+   "type": "buried double-wall fuel tank with manhole and leak detection",
+   "material": "steel",
+   "size": {
+    "value": 25.0,
+    "unit": "m3"
+   },
+   "size_SI": {
+    "value": 25.0,
+    "unit": "m3"
+   },
+   "design": "C = 25000 S = 5 D = 2,47.",
+   "price_each": 17929.23,
+   "currency": "EUR",
+   "year": 2026,
+   "index": "C2529",
+   "basis": "published reference price of goods delivered to the site, without labour, overhead, profit and VAT",
+   "evidence": "regional price list for public works, surveyed by the region",
+   "source": "it-puglia-2026",
+   "where": "PUG2026/07.T02.001.025"
+  }
+ ]
+}

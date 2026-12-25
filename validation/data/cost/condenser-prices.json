@@ -1,0 +1,1014 @@
+{
+ "_about": "Real prices of condensers, kettles and fired heaters (decision docs/decisions/2026-12-25-13-condensers-kettles-heaters.md). prices: counted in the test. shown: real, not counted, with the reason. heaters: fired heaters. estimates: never in a test. Makers are A, B, C. Written by hand from the sources; tested by validation/python/condensers_kettles.py.",
+ "markup": {
+  "factor": 1.32,
+  "source": "mti-heat-pump-1979",
+  "why": "the prices of Table 8-1 hold the contractor's overhead, and the percentage is not printed. Divided by 1.32 most of them become round numbers",
+  "round": {
+   "3960": 3000,
+   "792": 600,
+   "1056": 800,
+   "1584": 1200,
+   "26400": 20000,
+   "3300": 2500,
+   "363": 275,
+   "4191": 3175,
+   "8778": 6650,
+   "1518": 1150,
+   "264": 200
+  }
+ },
+ "index_before_1980": {
+  "_about": "Means of the monthly values. WPU1075 starts in June 1980. A price of 1978 or 1979 goes to June to December 1980 with WPU1072 and from there with WPU1075.",
+  "source": "bls-ppi",
+  "WPU1072": {
+   "1978": 71.5167,
+   "1979": 78.2667,
+   "1981": 97.3417,
+   "1982": 100.0083,
+   "1986": 96.4,
+   "1980, June to December": 91.7429
+  },
+  "WPU1075": {
+   "1981": 93.5083,
+   "1982": 100.0083,
+   "1986": 111.8167,
+   "1980, June to December": 85.2429
+  },
+  "WPU114": {
+   "1978": 71.2333,
+   "1979": 77.75,
+   "1981": 94.9667,
+   "1982": 99.9917,
+   "1986": 107.1917,
+   "1980, June to December": 88.8143
+  }
+ },
+ "prices": [
+  {
+   "id": "gey79-graham-1",
+   "kind": "A",
+   "family": "vacuum surface condenser",
+   "type": "steam surface condenser under vacuum, one shell",
+   "material": "304L stainless steel: tubes, shell, tube sheets, supports; channel cover carbon steel, epoxy lined",
+   "size": {
+    "value": 28000,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 2601.285,
+    "unit": "m2"
+   },
+   "design": "main condenser of a geothermal steam turbine; shell side full vacuum and 14.6 psi, tube side 75 psi, 150 degF; 3/4 in tubes, 22 gauge",
+   "design_pressure": {
+    "value": 75,
+    "unit": "psi",
+    "bar": 5.171
+   },
+   "design_temperature": {
+    "value": 150,
+    "unit": "degF",
+    "degC": 65.6
+   },
+   "price": 380000,
+   "currency": "USD",
+   "year": 1979,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 380000.0,
+   "basis": "purchased",
+   "includes": "inter- and aftercondenser and steam ejectors; tubes; tubes put in at the factory",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "geysers-retrofit-1979",
+   "where": "PDF page 26, Table 6",
+   "maker": "A",
+   "project": "Geysers Units 1 and 2",
+   "model": {
+    "kind": "vacuum condenser",
+    "shell": "stainless",
+    "tube": "730640",
+    "tube_od_m": 0.01905,
+    "tube_wall_m": 0.000711,
+    "tube_bar": 5.1710679675,
+    "shell_bar": 0.0,
+    "tubing_included": true
+   },
+   "printed": {
+    "tube_length_ft": 34,
+    "passes": 4,
+    "overall": "9 ft 2 in wide, 40 ft long, 14 ft 6 in high"
+   }
+  },
+  {
+   "id": "gey79-delaval-1",
+   "kind": "A",
+   "family": "vacuum surface condenser",
+   "type": "steam surface condenser under vacuum, one shell",
+   "material": "304L stainless steel: tubes, shell, tube sheets, supports; channel cover carbon steel, epoxy lined",
+   "size": {
+    "value": 23000,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 2136.77,
+    "unit": "m2"
+   },
+   "design": "main condenser of a geothermal steam turbine; shell side full vacuum and 14.6 psi, tube side 75 psi, 150 degF; 3/4 in tubes, 22 gauge",
+   "design_pressure": {
+    "value": 75,
+    "unit": "psi",
+    "bar": 5.171
+   },
+   "design_temperature": {
+    "value": 150,
+    "unit": "degF",
+    "degC": 65.6
+   },
+   "price": 420000,
+   "currency": "USD",
+   "year": 1979,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 420000.0,
+   "basis": "purchased",
+   "includes": "inter- and aftercondenser and steam ejectors; tubes; not the work of putting the tubes in, which is done at the site",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "geysers-retrofit-1979",
+   "where": "PDF page 26, Table 6; page 20",
+   "maker": "B",
+   "project": "Geysers Units 1 and 2",
+   "model": {
+    "kind": "vacuum condenser",
+    "shell": "stainless",
+    "tube": "730640",
+    "tube_od_m": 0.01905,
+    "tube_wall_m": 0.000711,
+    "tube_bar": 5.1710679675,
+    "shell_bar": 0.0,
+    "tubing_included": false
+   },
+   "note": "370,000 quoted without main tubes, plus 50,000, the maker's own estimate of the tubes, which the report finds low"
+  },
+  {
+   "id": "gey79-ecolaire-1",
+   "kind": "A",
+   "family": "vacuum surface condenser",
+   "type": "steam surface condenser under vacuum, one shell",
+   "material": "304L stainless steel: tubes, shell, tube sheets, supports; channel cover carbon steel, epoxy lined",
+   "size": {
+    "value": 26000,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 2415.479,
+    "unit": "m2"
+   },
+   "design": "main condenser of a geothermal steam turbine; shell side full vacuum and 14.6 psi, tube side 75 psi, 150 degF; 3/4 in tubes, 22 gauge",
+   "design_pressure": {
+    "value": 75,
+    "unit": "psi",
+    "bar": 5.171
+   },
+   "design_temperature": {
+    "value": 150,
+    "unit": "degF",
+    "degC": 65.6
+   },
+   "price": 554700,
+   "currency": "USD",
+   "year": 1979,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 554700.0,
+   "basis": "purchased",
+   "includes": "inter- and aftercondenser and steam ejectors; tubes; not the work of putting the tubes in, which is done at the site",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "geysers-retrofit-1979",
+   "where": "PDF page 26, Table 6",
+   "maker": "C",
+   "project": "Geysers Units 1 and 2",
+   "model": {
+    "kind": "vacuum condenser",
+    "shell": "stainless",
+    "tube": "730640",
+    "tube_od_m": 0.01905,
+    "tube_wall_m": 0.000711,
+    "tube_bar": 5.1710679675,
+    "shell_bar": 0.0,
+    "tubing_included": false
+   },
+   "printed": {
+    "tube_length_ft": 48,
+    "passes": 2,
+    "overall": "8 ft diameter, 54 ft long"
+   },
+   "note": "154,700 of it is the tubes, at 1.19 USD per ft by a local quotation"
+  },
+  {
+   "id": "gey79-graham-3",
+   "kind": "A",
+   "family": "vacuum surface condenser",
+   "type": "steam surface condenser under vacuum, one shell",
+   "material": "304L stainless steel: tubes, shell, tube sheets, supports; channel cover carbon steel, epoxy lined",
+   "size": {
+    "value": 58000,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 5388.376,
+    "unit": "m2"
+   },
+   "design": "main condenser of a geothermal steam turbine; shell side full vacuum and 14.6 psi, tube side 75 psi, 150 degF; 3/4 in tubes, 22 gauge",
+   "design_pressure": {
+    "value": 75,
+    "unit": "psi",
+    "bar": 5.171
+   },
+   "design_temperature": {
+    "value": 150,
+    "unit": "degF",
+    "degC": 65.6
+   },
+   "price": 750000,
+   "currency": "USD",
+   "year": 1979,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 750000.0,
+   "basis": "purchased",
+   "includes": "inter- and aftercondenser and steam ejectors; tubes; tubes put in at the factory",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "geysers-retrofit-1979",
+   "where": "PDF page 64, Table 4.3; page 62",
+   "maker": "A",
+   "project": "Geysers Units 3 and 4",
+   "model": {
+    "kind": "vacuum condenser",
+    "shell": "stainless",
+    "tube": "730640",
+    "tube_od_m": 0.01905,
+    "tube_wall_m": 0.000711,
+    "tube_bar": 5.1710679675,
+    "shell_bar": 0.0,
+    "tubing_included": true
+   },
+   "printed": {
+    "tube_length_ft": 46.5,
+    "passes": 2,
+    "overall": "9 ft 10 in wide, 59 ft long, 17 ft high"
+   }
+  },
+  {
+   "id": "gey79-delaval-3",
+   "kind": "A",
+   "family": "vacuum surface condenser",
+   "type": "steam surface condenser under vacuum, one shell",
+   "material": "304L stainless steel: tubes, shell, tube sheets, supports; channel cover carbon steel, epoxy lined",
+   "size": {
+    "value": 45000,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 4180.637,
+    "unit": "m2"
+   },
+   "design": "main condenser of a geothermal steam turbine; shell side full vacuum and 14.6 psi, tube side 75 psi, 150 degF; 3/4 in tubes, 22 gauge",
+   "design_pressure": {
+    "value": 75,
+    "unit": "psi",
+    "bar": 5.171
+   },
+   "design_temperature": {
+    "value": 150,
+    "unit": "degF",
+    "degC": 65.6
+   },
+   "price": 670000,
+   "currency": "USD",
+   "year": 1979,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 670000.0,
+   "basis": "purchased",
+   "includes": "inter- and aftercondenser and steam ejectors; tubes; not the work of putting the tubes in, which is done at the site",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "geysers-retrofit-1979",
+   "where": "PDF page 64, Table 4.3; page 62",
+   "maker": "B",
+   "project": "Geysers Units 3 and 4",
+   "model": {
+    "kind": "vacuum condenser",
+    "shell": "stainless",
+    "tube": "730640",
+    "tube_od_m": 0.01905,
+    "tube_wall_m": 0.000711,
+    "tube_bar": 5.1710679675,
+    "shell_bar": 0.0,
+    "tubing_included": false
+   },
+   "note": "the text on page 62 says about 560,000 without tubes and about 100,000 for tubes, 10,000 less than the table"
+  },
+  {
+   "id": "gey79-ecolaire-3",
+   "kind": "A",
+   "family": "vacuum surface condenser",
+   "type": "steam surface condenser under vacuum, one shell",
+   "material": "304L stainless steel: tubes, shell, tube sheets, supports; channel cover carbon steel, epoxy lined",
+   "size": {
+    "value": 53800,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 4998.184,
+    "unit": "m2"
+   },
+   "design": "main condenser of a geothermal steam turbine; shell side full vacuum and 14.6 psi, tube side 75 psi, 150 degF; 3/4 in tubes, 22 gauge",
+   "design_pressure": {
+    "value": 75,
+    "unit": "psi",
+    "bar": 5.171
+   },
+   "design_temperature": {
+    "value": 150,
+    "unit": "degF",
+    "degC": 65.6
+   },
+   "price": 1119000,
+   "currency": "USD",
+   "year": 1979,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 1119000.0,
+   "basis": "purchased",
+   "includes": "inter- and aftercondenser and steam ejectors; tubes; not the work of putting the tubes in, which is done at the site",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "geysers-retrofit-1979",
+   "where": "PDF page 64, Table 4.3",
+   "maker": "C",
+   "project": "Geysers Units 3 and 4",
+   "model": {
+    "kind": "vacuum condenser",
+    "shell": "stainless",
+    "tube": "730640",
+    "tube_od_m": 0.01905,
+    "tube_wall_m": 0.000711,
+    "tube_bar": 5.1710679675,
+    "shell_bar": 0.0,
+    "tubing_included": false
+   },
+   "printed": {
+    "tube_length_ft": 41,
+    "passes": 2,
+    "overall": "18 ft wide, 47.5 ft long"
+   },
+   "note": "about 329,000 of it is the tubes, at 1.19 USD per ft; page 62, written earlier, says that nothing had come from this maker yet"
+  },
+  {
+   "id": "raft78-condenser",
+   "kind": "A",
+   "family": "large condenser",
+   "type": "isobutane condenser, split flow, two water passes, 3,637 tubes",
+   "material": "carbon steel throughout, tubes included",
+   "size": {
+    "value": 56996,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 5295.102,
+    "unit": "m2"
+   },
+   "design": "design operating pressure 65.6 psig in the shell, 40 psig in the tubes; 152.8 million Btu/h",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 400000,
+   "currency": "USD",
+   "year": 1978,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 400000.0,
+   "basis": "purchased",
+   "includes": "THE CONDENSATE STORAGE TANK, size not printed",
+   "evidence": "actual cost of the built plant",
+   "index": "WPU1075",
+   "source": "raft-river-1983",
+   "where": "price: PDF page 23, Table 3; area and pressures: page 43; material: page 19; tubes: page 46",
+   "service_pressure": {
+    "value": 65.6,
+    "unit": "psig",
+    "bar": 4.523,
+    "what": "design operating pressure, shell"
+   },
+   "printed": {
+    "tubes": 3637
+   },
+   "model": {
+    "kind": "condenser",
+    "shell": "carbon",
+    "tube": "730431",
+    "tube_bar": 2.757902916,
+    "shell_bar": 4.52296078224,
+    "tubing_included": true
+   }
+  },
+  {
+   "id": "raft78-kettles",
+   "kind": "A",
+   "family": "kettle",
+   "type": "two kettle boilers for isobutane, the same area each",
+   "material": "admiralty brass tubes; tube sheets of carbon steel clad with aluminium bronze; shell not printed",
+   "size": {
+    "value": 5938,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 551.658,
+    "unit": "m2"
+   },
+   "design": "design operating pressures: low-pressure boiler 191.5 psig shell, 150 psig tubes; high-pressure boiler 170 psig shell, 370 psig tubes",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 320000,
+   "currency": "USD",
+   "year": 1978,
+   "units_in_price": 2,
+   "units_basis": "one price for the high- and the low-pressure boiler",
+   "price_each": 160000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "actual cost of the built plant",
+   "index": "WPU1075",
+   "source": "raft-river-1983",
+   "where": "price: PDF page 23, Table 3; area and pressures: page 51; material: page 19",
+   "service_pressure": {
+    "value": 191.5,
+    "unit": "psig",
+    "bar": 13.203,
+    "what": "design operating pressure, shell of the low-pressure boiler"
+   },
+   "model": {
+    "kind": "kettle",
+    "shell": "carbon",
+    "tube": "741121",
+    "pressures": [
+     [
+      10.342135935,
+      13.20346021035
+     ],
+     [
+      25.510601973,
+      11.721087393000001
+     ]
+    ],
+    "tubing_included": true
+   }
+  },
+  {
+   "id": "mti78-kettle-steam",
+   "kind": "A",
+   "family": "kettle",
+   "type": "kettle reboiler that makes steam at 9.3 psia, straight tubes",
+   "material": "stainless steel tubes and wetted parts; shell not printed",
+   "size": {
+    "value": 5736,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 532.892,
+    "unit": "m2"
+   },
+   "design": "shell full vacuum to 50 psig, tubes 0-65 psia, 300 degF",
+   "design_pressure": {
+    "value": 50,
+    "unit": "psig",
+    "bar": 3.447
+   },
+   "design_temperature": {
+    "value": 300,
+    "unit": "degF",
+    "degC": 148.9
+   },
+   "price": 55221.97,
+   "currency": "USD",
+   "year": 1978,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 55221.97,
+   "basis": "purchased",
+   "includes": "not printed; printed price 72,893 USD holds the contractor's overhead; divided by 1.32 (see markup)",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "mti-heat-pump-1979",
+   "where": "price: PDF page 112, Table 8-1; size and weight: page 82, Table 6-10; pressures: pages 80 and 84",
+   "printed_price": 72893,
+   "weight_kg": 12311.9,
+   "printed": {
+    "shell_diameter_in": 60,
+    "length_ft": 26,
+    "weight_lb": 27143
+   },
+   "model": {
+    "kind": "kettle",
+    "vacuum": true,
+    "shell": "carbon",
+    "tube": "730640",
+    "tube_bar": 3.447378645,
+    "shell_bar": 3.447378645,
+    "tubing_included": true
+   }
+  },
+  {
+   "id": "mti78-kettle-freon",
+   "kind": "A",
+   "family": "kettle",
+   "type": "kettle reboiler that boils R-11 at 60 psia, straight tubes",
+   "material": "stainless steel tubes and wetted parts; shell not printed",
+   "size": {
+    "value": 3160,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 293.574,
+    "unit": "m2"
+   },
+   "design": "shell 150 psig, tubes 0-65 psia; 240 and 300 degF",
+   "design_pressure": {
+    "value": 150,
+    "unit": "psig",
+    "bar": 10.342
+   },
+   "design_temperature": {
+    "value": 240,
+    "unit": "degF",
+    "degC": 115.6
+   },
+   "price": 51181.82,
+   "currency": "USD",
+   "year": 1978,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 51181.82,
+   "basis": "purchased",
+   "includes": "not printed; printed price 67,560 USD holds the contractor's overhead; divided by 1.32 (see markup)",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "mti-heat-pump-1979",
+   "where": "price: PDF page 112, Table 8-1; size and weight: page 82, Table 6-10; pressures: pages 83 and 86",
+   "printed_price": 67560,
+   "weight_kg": 7541.0,
+   "printed": {
+    "shell_diameter_in": 48,
+    "length_ft": 27,
+    "weight_lb": 16625
+   },
+   "model": {
+    "kind": "kettle",
+    "shell": "carbon",
+    "tube": "730640",
+    "tube_bar": 3.447378645,
+    "shell_bar": 10.342135935,
+    "tubing_included": true
+   }
+  }
+ ],
+ "shown": [
+  {
+   "id": "gey79-ecolaire-1-alt",
+   "kind": "A",
+   "family": "vacuum surface condenser",
+   "type": "steam surface condenser under vacuum, one shell",
+   "material": "304L stainless steel: tubes, shell, tube sheets, supports; channel cover carbon steel, epoxy lined",
+   "size": {
+    "value": 21550,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 2002.061,
+    "unit": "m2"
+   },
+   "design": "main condenser of a geothermal steam turbine; shell side full vacuum and 14.6 psi, tube side 75 psi, 150 degF; 3/4 in tubes, 22 gauge",
+   "design_pressure": {
+    "value": 75,
+    "unit": "psi",
+    "bar": 5.171
+   },
+   "design_temperature": {
+    "value": 150,
+    "unit": "degF",
+    "degC": 65.6
+   },
+   "price": 458222,
+   "currency": "USD",
+   "year": 1979,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 458222.0,
+   "basis": "purchased",
+   "includes": "inter- and aftercondenser and steam ejectors; tubes; not the work of putting the tubes in, which is done at the site",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "geysers-retrofit-1979",
+   "where": "PDF page 26, Table 6, alternative 2",
+   "maker": "C",
+   "project": "Geysers Units 1 and 2",
+   "model": {
+    "kind": "vacuum condenser",
+    "shell": "stainless",
+    "tube": "730640",
+    "tube_od_m": 0.01905,
+    "tube_wall_m": 0.000711,
+    "tube_bar": 5.1710679675,
+    "shell_bar": 0.0,
+    "tubing_included": false
+   },
+   "note": "128,000 of it is the tubes",
+   "why_not_counted": "a second offer of one maker for the same unit"
+  },
+  {
+   "id": "mti78-condenser",
+   "kind": "A",
+   "family": "large condenser",
+   "type": "R-11 condenser, U-tubes, cross flow",
+   "material": "tubes finned, material not printed; shell not printed",
+   "size": {
+    "value": 9471,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 879.885,
+    "unit": "m2"
+   },
+   "design": "shell 0-165 psia, 240 degF",
+   "design_pressure": {
+    "value": 150,
+    "unit": "psig",
+    "bar": 10.342
+   },
+   "design_temperature": "not stated",
+   "price": 40062.88,
+   "currency": "USD",
+   "year": 1978,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 40062.88,
+   "basis": "purchased",
+   "includes": "not printed; printed price 52,883 USD holds the contractor's overhead; divided by 1.32 (see markup)",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "mti-heat-pump-1979",
+   "where": "price: PDF page 111; size and weight: page 82; pressures: page 83",
+   "printed_price": 52883,
+   "weight_kg": 8618.3,
+   "printed": {
+    "shell_diameter_in": 48,
+    "length_ft": 14.5,
+    "weight_lb": 19000
+   },
+   "model": {
+    "kind": "condenser",
+    "shell": "carbon",
+    "tube": "730640",
+    "tube_bar": 3.447378645,
+    "shell_bar": 10.342135935,
+    "tubing_included": true
+   },
+   "why_not_counted": "finned tubes: the printed area holds the fins, the method counts bare tubes"
+  },
+  {
+   "id": "mti78-preheater",
+   "kind": "A",
+   "family": "ordinary exchanger",
+   "type": "R-11 preheater, counter flow",
+   "material": "stainless steel tubes and wetted parts; shell not printed",
+   "size": {
+    "value": 961,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 89.28,
+    "unit": "m2"
+   },
+   "design": "shell 150 psig, tubes 0-65 psia",
+   "design_pressure": {
+    "value": 150,
+    "unit": "psig",
+    "bar": 10.342
+   },
+   "design_temperature": "not stated",
+   "price": 16677.27,
+   "currency": "USD",
+   "year": 1978,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 16677.27,
+   "basis": "purchased",
+   "includes": "not printed; printed price 22,014 USD holds the contractor's overhead; divided by 1.32 (see markup)",
+   "evidence": "quote",
+   "index": "WPU1075",
+   "source": "mti-heat-pump-1979",
+   "where": "price: PDF page 112; size and weight: page 82",
+   "printed_price": 22014,
+   "weight_kg": 2497.0,
+   "printed": {
+    "shell_diameter_in": 16,
+    "length_ft": 27,
+    "weight_lb": 5505
+   },
+   "model": {
+    "kind": "ordinary",
+    "shell": "carbon",
+    "tube": "730640",
+    "tube_bar": 3.447378645,
+    "shell_bar": 10.342135935,
+    "tubing_included": true
+   },
+   "why_not_counted": "an ordinary exchanger, no condenser and no kettle; the text calls it one unit with the kettle, the table gives it its own shell and price"
+  }
+ ],
+ "heaters": [
+  {
+   "id": "soleras81-furnace",
+   "kind": "A",
+   "family": "fired heater",
+   "type": "oil-fired furnace for molten salt, coil",
+   "material": "carbon steel coils",
+   "size": {
+    "value": 5.84,
+    "unit": "MMBtu/h"
+   },
+   "size_SI": {
+    "value": 1.7115,
+    "unit": "MW"
+   },
+   "design": "salt from 422 to 750 degF, 47,800 lb/h",
+   "design_pressure": "not stated",
+   "design_temperature": {
+    "value": 800,
+    "unit": "degF",
+    "degC": 426.7
+   },
+   "price": 175000,
+   "currency": "USD",
+   "year": 1981,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 175000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "soleras-exxon-1985",
+   "where": "PDF page 363, the maker's letter of 16 July 1981; duty and design temperature also page 102",
+   "note": "a budget price. The report prints 523,000 USD for three, in money of mid-1980 (page 346)"
+  },
+  {
+   "id": "sunshot-heater-1",
+   "kind": "A",
+   "family": "fired heater",
+   "type": "gas-fired heater for CO2, three coils",
+   "material": "347 stainless steel coils",
+   "size": {
+    "value": 35,
+    "unit": "MW"
+   },
+   "size_SI": {
+    "value": 35,
+    "unit": "MW"
+   },
+   "design": "CO2 at 233 bar, 600 degC",
+   "design_pressure": "not stated",
+   "service_pressure": {
+    "value": 23.31,
+    "unit": "MPa",
+    "bar": 233.1,
+    "what": "inlet of the hottest coil"
+   },
+   "design_temperature": "not stated",
+   "price": 3500000,
+   "currency": "USD",
+   "year": 2013,
+   "year_not_printed": {
+    "range": [
+     2012,
+     2014
+    ],
+    "why": "the project ran in these years, the report is of 2014"
+   },
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 3500000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "nrel-sunshot-2014",
+   "where": "PDF pages 22 and 23, text; pressure: page 22, Table 9",
+   "why_not_counted": "above 40 bar, alloy coils; the quote formula of the repository was fitted to quotes of the same laboratories, perhaps to these"
+  },
+  {
+   "id": "sunshot-heater-2",
+   "kind": "A",
+   "family": "fired heater",
+   "type": "gas-fired heater for CO2, three coils",
+   "material": "not printed",
+   "size": {
+    "value": 35,
+    "unit": "MW"
+   },
+   "size_SI": {
+    "value": 35,
+    "unit": "MW"
+   },
+   "design": "CO2 at 233 bar, 600 degC",
+   "design_pressure": "not stated",
+   "service_pressure": {
+    "value": 23.31,
+    "unit": "MPa",
+    "bar": 233.1,
+    "what": "inlet of the hottest coil"
+   },
+   "design_temperature": "not stated",
+   "price": 3900000,
+   "currency": "USD",
+   "year": 2013,
+   "year_not_printed": {
+    "range": [
+     2012,
+     2014
+    ],
+    "why": "the project ran in these years, the report is of 2014"
+   },
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 3900000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "nrel-sunshot-2014",
+   "where": "PDF pages 22 and 23, text; pressure: page 22, Table 9",
+   "why_not_counted": "above 40 bar; the lowest of three other makers; the quote formula of the repository was fitted to quotes of the same laboratories, perhaps to these"
+  },
+  {
+   "id": "sunshot-heater-3",
+   "kind": "A",
+   "family": "fired heater",
+   "type": "gas-fired heater for CO2, three coils",
+   "material": "Inconel 625 coils",
+   "size": {
+    "value": 35,
+    "unit": "MW"
+   },
+   "size_SI": {
+    "value": 35,
+    "unit": "MW"
+   },
+   "design": "CO2 at 233 bar, 700 degC",
+   "design_pressure": "not stated",
+   "service_pressure": {
+    "value": 23.31,
+    "unit": "MPa",
+    "bar": 233.1,
+    "what": "inlet of the hottest coil"
+   },
+   "design_temperature": "not stated",
+   "price": 4400000,
+   "currency": "USD",
+   "year": 2013,
+   "year_not_printed": {
+    "range": [
+     2012,
+     2014
+    ],
+    "why": "the project ran in these years, the report is of 2014"
+   },
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 4400000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "nrel-sunshot-2014",
+   "where": "PDF pages 22 and 23, text; pressure: page 22, Table 9",
+   "why_not_counted": "above 40 bar, nickel alloy coils; the quote formula of the repository was fitted to quotes of the same laboratories, perhaps to these"
+  },
+  {
+   "id": "sunshot-heater-4",
+   "kind": "A",
+   "family": "fired heater",
+   "type": "gas-fired heater for CO2, three coils",
+   "material": "not printed",
+   "size": {
+    "value": 35,
+    "unit": "MW"
+   },
+   "size_SI": {
+    "value": 35,
+    "unit": "MW"
+   },
+   "design": "CO2 at 233 bar",
+   "design_pressure": "not stated",
+   "service_pressure": {
+    "value": 23.31,
+    "unit": "MPa",
+    "bar": 233.1,
+    "what": "inlet of the hottest coil"
+   },
+   "design_temperature": "not stated",
+   "price": 6400000,
+   "currency": "USD",
+   "year": 2013,
+   "year_not_printed": {
+    "range": [
+     2012,
+     2014
+    ],
+    "why": "the project ran in these years, the report is of 2014"
+   },
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 6400000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "nrel-sunshot-2014",
+   "where": "PDF pages 22 and 23, text; pressure: page 22, Table 9",
+   "why_not_counted": "above 40 bar; only the top of the printed range, conditions not printed; the quote formula of the repository was fitted to quotes of the same laboratories, perhaps to these"
+  }
+ ],
+ "vendor_formula": {
+  "what": "price of a water-cooled steam condenser under vacuum with its ejector package, carbon steel shell, admiralty tubes; dollars, FOB",
+  "a": 0.606,
+  "b": 32124,
+  "size": "steam flow, lb/h",
+  "range": [
+   6600,
+   465000
+  ],
+  "area_ft2": "heat duty in Btu/h over 19,000",
+  "from": "enquiries to four makers; which price is whose is not printed",
+  "table_kUSD": {
+   "6600": 32.9,
+   "11500": 37.5,
+   "84000": 89.0,
+   "410000": 279.6
+  },
+  "year": 1986,
+  "year_basis": "not printed; the report is of 1987 and cites articles up to October 1986",
+  "source": "heat-engine-1987",
+  "where": "formula: PDF page 59; table: page 63; area: page 54"
+ },
+ "estimates": [
+  {
+   "what": "kettle, carbon steel, 4 units",
+   "area_ft2_total": 45159,
+   "units": 4,
+   "price": 1593000,
+   "year": 2019,
+   "from": "scaled from another item priced by a program",
+   "source": "mtr-duke-2020",
+   "where": "PDF page 91"
+  },
+  {
+   "what": "kettle, stainless tubes, 2 units",
+   "area_ft2_total": 21630,
+   "units": 2,
+   "price": 638000,
+   "year": 2019,
+   "from": "a program (Aspen)",
+   "source": "mtr-duke-2020",
+   "where": "PDF page 91"
+  },
+  {
+   "what": "kettle, carbon steel, 1 unit",
+   "area_ft2_total": 4131,
+   "units": 1,
+   "price": 134000,
+   "year": 2019,
+   "from": "a program (Aspen)",
+   "source": "mtr-duke-2020",
+   "where": "PDF page 91"
+  }
+ ],
+ "other_equipment": [
+  {
+   "what": "two direct contact condensers of a geothermal steam turbine with one two-stage steam jet ejector set and its intercondenser",
+   "material": "steel plate clad with 316L stainless steel",
+   "weight_lb": 250000,
+   "price": 1000000,
+   "currency": "USD",
+   "year": 1977,
+   "evidence": "a maker's budget price, letter of 23 June 1977, FOB factory",
+   "source": "utah-geothermal-1977",
+   "where": "PDF page 75",
+   "use": "seen on the way, not used: one price for condensers and ejectors together"
+  }
+ ]
+}

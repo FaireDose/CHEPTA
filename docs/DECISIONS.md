@@ -10,9 +10,15 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
-- **All equipment of the five published plants** (docs/decisions/2026-12-25-11-five-plants-equipment.md): 131 items with sizes. Tested prices cover 6 % of the cost of the average plant (1 to 19 %), provisional ones 10 %;
-  the aim is 80 %. To decide, five points: search tray columns first (recommended); totals of methanol and ethylene glycol as "at least"; the glycol paper's reactor cost not used; vacuum condensers and kettles not provisional
-  yet; is the ethyl acetate reactor a stirred tank? By hand: one supplement and one paper to download, 11 values to check.
+- **Three follow-up tests on recorded prices** (docs/decisions/2026-12-25-14-follow-up-tests.md): Czech and Polish screw compressors together pass (37 of 44), but do not share one level; the built-up exchanger price with the Polish
+  shop rate has too few prices for a verdict (process units −19 and −29 %, helical heaters 17 to 31 times too high); stirred tanks in Poland fail (4 of 15). Three bids for one CO₂ compressor shown beside the formulas. Nothing in the
+  engine. **Accepted by the maintainer, 2026-12-25**, all six points: Polish compressors 5 to 75 kW tested, narrow; no common level with Czechia; exchangers in Poland provisional; built-up method refused for helical and catalogue
+  heaters everywhere; no price for Polish stirred tanks; quote formula for CO₂ refused below 245 bar. By hand: five rows to check.
+- **Vacuum condensers, kettles, fired heaters** (docs/decisions/2026-12-25-13-condensers-kettles-heaters.md): ten real US prices of 1978 and 1979 found; the built-up price fails on them (3 of 10 inside, too low). Fired heaters: no verdict. **Accepted by the maintainer, 2026-12-25**, six points: "failed" for these kinds; the real prices per m²
+  shown for orientation; no new fit; no more search in old US reports; ordinary exchangers unchanged; heaters without a price. By hand: 10 values to check.
+- **All equipment of the five published plants** (docs/decisions/2026-12-25-11-five-plants-equipment.md): 131 items with sizes. Tested prices cover 6 % of the cost of the average plant (1 to 19 %), provisional ones 42 %;
+  the aim is 80 %. **Accepted by the maintainer, 2026-12-25** (merge of #335), five points: search tray columns first, then vacuum condensers and kettles, then fired heaters; totals of methanol and ethylene glycol as "at least";
+  the glycol paper's reactor cost not used; vacuum condensers and kettles not provisional before two or three real prices; the ethyl acetate reactor priced as a stirred tank, provisional. Still open: one paper to download, 11 values to check.
 - **Release 0.7.0** (docs/decisions/2026-12-23-01-release-0.7.0.md: the gate, the checks, the release notes with every
   known miss): released 2026-12-23 (`v0.7.0`, `3722c93`, npm `chepta@0.7.0`). Ethylene glycol counts as complete (the
   maintainer, with the release). It holds everything the items below call "on `main` after v0.6.4, not released", and
@@ -128,6 +134,9 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **Prices of distillation columns** (docs/decisions/2026-12-25-12-column-prices.md): three real prices from three sources, none a tray column of useful size, so no verdict. Shell by weight on the tank line reads 59 and
+  88 % too low on the two large ones; the published formula was 30 and 54 % too low there and 44 to 58 % too high on the two of 1996. **Decided by the maintainer, 2026-12-25:** the published formula is the initial price of tray columns to 5 m,
+  aim ±60 %, **provisional**: 13 of 15 figures of engineering companies agree with it, real prices do not prove it. No shell by weight; no further textbook formulas, except one compressor line to test; next a search by buyer (state oil companies, US states).
 - **Tanks with mixers as a sum of parts** (docs/decisions/2026-12-25-09-tanks-with-mixers.md): 27 new real prices; rule fixed before the run, nothing changed after it. US, stainless, 48 to 3,785 m³ near ordinary
   pressure: 11 of 11 inside ±60 % (ten from one report, most prices known before), though the mixers alone (15 of 20) and the tanks alone (15 of 19) just miss. 0.7 to 45 m³ with jacket: 3 of 4. No route for Ukraine, pressure
   or vacuum, US carbon steel, glass-lined and high-pressure reactors. Nothing in the engine. **Accepted by the maintainer, 2026-12-25:**
@@ -193,6 +202,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   prices of tanks and reactors with agitator, dryers, shredders, steam generators. No kind passes (screw compressors 23 of 29); Polish and Czech
   compressors at one level; eight exchangers as a blind set. **Accepted by the maintainer, 2026-12-25:** all seven points as recommended.
   Still open: compressors again with the Czech prices and without two pipe networks, the built-up exchanger on the blind set, agitated tanks by parts; the person's check of 11 records.
+- **Prices in Western Europe** (docs/decisions/2026-12-25-10-western-europe-prices.md): 124 contract prices of 92 buyers (Catalonia 48, Portugal 41, Italy 19, Germany 9,
+  Austria 6, France 1) in `western-europe-prices.json`, 99 Italian list prices apart; nothing in the engine. **No West European level for process equipment:** no exchanger with an area, no
+  tower. Hot-water cylinders (7 of 7) and, narrowly, submersible pumps (14 of 17) pass; one level for several countries only for the cylinders. **Accepted by the maintainer, 2026-12-25:** all six
+  (kind A; no West European level; cylinders yes, pumps provisional; lists never alone; no more registers now). Still open: the person's check of ten records.
 - **Contract prices from public tenders** (docs/decisions/2026-12-24-03-tender-prices.md): 158 signed prices, 152 of them
   Ukrainian, in `validation/data/cost/tender-prices.json`, apart from `prices.json`; nothing in the engine. First prices of air
   coolers, 22 prices between 21 and 200 bar. Ukrainian prices are about 0.3 to 0.6 of our US prices for simple steel equipment.

@@ -103,7 +103,7 @@ for k in ("CP1-CO2", "CP-H2"):
     i = ITEMS["methanol", k]
     same(f"price {k}", C(i["size"] / 1000, 1230000, 0.3992), i["price_USD_2025"])
 if abs(sum(m["cost_MEUR_2020"].values()) - m["equipment_cost_MEUR_2020_printed"]) > 0.05:
-    errors.append("the bars read off Figure 11a do not add up to the printed total")
+    errors.append("the costs of Table S17 do not add up to the printed total")
 t = PAPER["ethylene glycol"]
 same("Table 7 adds up", sum(t["cost_USD_installed"].values()), t["cost_total_printed"], 1e-9)
 
@@ -113,6 +113,13 @@ for (plant, tag), i in ITEMS.items():
         rise = {"ethyl acetate": 3, "butyl acetate": 2}[plant] if "reflux" not in tag else 4
         x = math.log10(max(1.0, i["size"] / 36 * rise / 0.75))
         same(f"pump {tag}", 10 ** (3.3892 + 0.0536 * x + 0.1538 * x * x) * 2.3 * move("WPU114", 2001), i["price_each_USD_2025"])
+
+# --- the stirred reactor of ethyl acetate: a cylinder as high as wide, full of water; vessel and mixer by the lines of COST_METHOD.md, section 22
+i, dd = ITEMS["ethyl acetate", "4"], (4 * 300 / math.pi) ** (1 / 3)
+same("weight of the stirred reactor", i["dimensions"]["vessel_kg"], 13321, 0.001)
+same("price of the stirred reactor", 1033 * i["dimensions"]["vessel_kg"] ** 0.6478 + 7336 * i["dimensions"]["motor_kW"] ** 0.7815, i["price_USD_2025"], 0.005)
+if not 1.15 * 7900 * 0.006 * (math.pi * dd * dd + math.pi / 4 * dd * dd) < i["dimensions"]["vessel_kg"] < 1.15 * 7900 * 0.012 * (math.pi * dd * dd + math.pi / 2 * dd * dd):
+    errors.append("the stirred reactor weighs less than 6 mm plate or more than 12 mm plate")
 
 # --- rules of the marks and the sums
 for (plant, tag), i in ITEMS.items():
