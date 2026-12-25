@@ -723,6 +723,275 @@
    }
   },
   {
+   "id": "es22-bl-7400",
+   "kind": "A",
+   "family": "blower",
+   "type": "turbo compressor with magnetic bearings for aeration",
+   "material": "not printed",
+   "size": {
+    "value": 7400,
+    "unit": "m3/h"
+   },
+   "size_SI": {
+    "value": 7400,
+    "unit": "m3/h"
+   },
+   "design": "2,800 to 7,400 Nm³/h at 0.85 bar, 190 kW",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 115473,
+   "currency": "EUR",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "one unit: the text is in the singular, no number is printed",
+   "price_each": 115473.0,
+   "basis": "purchased",
+   "includes": "ERECTION OR INSTALLATION IS INSIDE THE PRICE. removal of the old machine, erection, air pipe where needed, commissioning",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: award in the publication of the portal; size: technical specification of the tender",
+   "price_date": "2022-04-19",
+   "group": "blowers",
+   "erected": true,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "SIMMAR/PO/2022/002",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/ybgg-dgi6.json?codi_expedient=SIMMAR%2FPO%2F2022%2F002",
+    "buyer_code": "Consell Comarcal del Maresme",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.925669,
+    "price_each_USD": 124745.45,
+    "bidders": 0,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "service_pressure": {
+    "value": 0.85,
+    "unit": "bar",
+    "bar": 0.85,
+    "what": "pressure rise"
+   },
+   "size_2": {
+    "value": 190,
+    "unit": "kW"
+   }
+  },
+  {
+   "id": "es24-bl-3",
+   "kind": "A",
+   "family": "blower",
+   "type": "side-channel blower (Airtech)",
+   "material": "not printed",
+   "size": {
+    "value": 3,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 3,
+    "unit": "kW"
+   },
+   "design": "Airtech ASC0210, 3 kW",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 1325,
+   "currency": "EUR",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "one unit: the text is in the singular, no number is printed",
+   "price_each": 1325.0,
+   "basis": "purchased",
+   "includes": "ERECTION OR INSTALLATION IS INSIDE THE PRICE. delivery and installation",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "text of the contract and price: award in the public register of contracts",
+   "price_date": "2024-10-28",
+   "group": null,
+   "erected": true,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "SUBMINIST 2024/394",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=SUBMINIST%202024%2F394",
+    "buyer_code": "Sant Iscle de Vallalta",
+    "procedure": "minor contract",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.924385,
+    "price_each_USD": 1433.39,
+    "bidders": 0,
+    "bids_net": [],
+    "bids_cover": "not published"
+   }
+  },
+  {
+   "id": "es24-bl-8700",
+   "kind": "A",
+   "family": "blower",
+   "type": "turbo compressor with magnetic bearings for aeration (Xylem MAX200-C070S1 or equal)",
+   "material": "not printed",
+   "size": {
+    "value": 8686,
+    "unit": "m3/h"
+   },
+   "size_SI": {
+    "value": 8686,
+    "unit": "m3/h"
+   },
+   "design": "3,180 to 8,686 Nm³/h at 0.57 to 0.60 bar, at most 190 kW",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 123600,
+   "currency": "EUR",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "number of units printed",
+   "price_each": 123600.0,
+   "basis": "purchased",
+   "includes": "suction silencer, filter",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: signed contract; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/9e1687f4-ee0f-4a7c-af88-0a09ca8f8366/300225607)",
+   "price_date": "2024-06-27",
+   "group": "blowers",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "2024/1430",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=2024%2F1430",
+    "buyer_code": "CCB Serveis Mediambientals",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.934929,
+    "price_each_USD": 132202.55,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "service_pressure": {
+    "value": 0.6,
+    "unit": "bar",
+    "bar": 0.6,
+    "what": "working pressure, over the atmosphere"
+   },
+   "size_2": {
+    "value": 190,
+    "unit": "kW"
+   }
+  },
+  {
+   "id": "es25-bl-12000",
+   "kind": "A",
+   "family": "blower",
+   "type": "turbo compressor for aeration",
+   "material": "not printed",
+   "size": {
+    "value": 12000,
+    "unit": "m3/h"
+   },
+   "size_SI": {
+    "value": 12000,
+    "unit": "m3/h"
+   },
+   "design": "to 12,000 Nm³/h at up to 0.9 bar, at most 300 kW",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 168898.53,
+   "currency": "EUR",
+   "year": 2025,
+   "units_in_price": 1,
+   "units_basis": "number of units printed",
+   "price_each": 168898.53,
+   "basis": "purchased",
+   "includes": "transport, help with the erection, commissioning",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: signed contract; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/db9132a8-d9e1-49e8-8406-5392c843c6b3/300621723)",
+   "price_date": "2025-10-14",
+   "group": "blowers",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "2025-115",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=2025-115",
+    "buyer_code": "Depuradores d'Osona",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.865576,
+    "price_each_USD": 195128.48,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "service_pressure": {
+    "value": 0.9,
+    "unit": "bar",
+    "bar": 0.9,
+    "what": "outlet pressure, over the atmosphere"
+   },
+   "size_2": {
+    "value": 300,
+    "unit": "kW"
+   }
+  },
+  {
+   "id": "es25-bl-1300",
+   "kind": "A",
+   "family": "blower",
+   "type": "screw blower in a sound-proof cabin",
+   "material": "not printed",
+   "size": {
+    "value": 1300,
+    "unit": "m3/h"
+   },
+   "size_SI": {
+    "value": 1300,
+    "unit": "m3/h"
+   },
+   "design": "two of 291 to 1,300 m³/h, 22 kW",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 59590.59,
+   "currency": "EUR",
+   "year": 2025,
+   "units_in_price": 2,
+   "units_basis": "number of units printed",
+   "price_each": 29795.29,
+   "basis": "purchased",
+   "includes": "ERECTION OR INSTALLATION IS INSIDE THE PRICE. erection, connection to the pipes, commissioning, control panel",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: signed contract; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/b1d7aea8-1972-475a-aa5b-c19a0cca8b51/300671257)",
+   "price_date": "2025-12-11",
+   "group": "blowers",
+   "erected": true,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "2025-160",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=2025-160",
+    "buyer_code": "Depuradores d'Osona",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.853679,
+    "price_each_USD": 34902.22,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 22,
+    "unit": "kW"
+   }
+  },
+  {
    "id": "es22-co-2p9",
    "kind": "A",
    "family": "compressor",
@@ -767,6 +1036,59 @@
     "bidders": 0,
     "bids_net": [],
     "bids_cover": "not published"
+   }
+  },
+  {
+   "id": "es22-co-90",
+   "kind": "A",
+   "family": "compressor",
+   "type": "air compressor, screw, oil-injected, variable speed",
+   "material": "not printed",
+   "size": {
+    "value": 90,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 90,
+    "unit": "kW"
+   },
+   "design": "90 kW, over 300 l/s at 7 bar, up to 13 bar",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 42500,
+   "currency": "EUR",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "one unit: the text is in the singular, no number is printed",
+   "price_each": 42500.0,
+   "basis": "purchased",
+   "includes": "ERECTION OR INSTALLATION IS INSIDE THE PRICE. installation, training",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: award in the publication of the portal; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/568bff74-ec1f-5db3-8f4a-6bc94215f9a0/300108181)",
+   "price_date": "2022-05-17",
+   "group": "air compressors",
+   "erected": true,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "CO 15/2022",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=CO%2015%2F2022",
+    "buyer_code": "SECOMSA",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.948677,
+    "price_each_USD": 44799.23,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "service_pressure": {
+    "value": 13,
+    "unit": "bar",
+    "bar": 13,
+    "what": "greatest working pressure"
    }
   },
   {
@@ -1388,6 +1710,155 @@
    "note": "The register holds the same contract twice (also X2022003642)."
   },
   {
+   "id": "es22-pu-250",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible pump for brackish water",
+   "material": "stainless steel 316",
+   "size": {
+    "value": 250,
+    "unit": "m3/h"
+   },
+   "size_SI": {
+    "value": 250,
+    "unit": "m3/h"
+   },
+   "design": "250 m³/h at 47 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 29165,
+   "currency": "EUR",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "number of units printed",
+   "price_each": 29165.0,
+   "basis": "purchased",
+   "includes": "cooling sleeve, 10 m of cable, delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: award in the publication of the portal; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/b80e8d2d-4def-57c5-b43c-8aa09c8e24bd/300440134)",
+   "price_date": "2022-06-16",
+   "group": "flow only",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "C-2022-04",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=C-2022-04",
+    "buyer_code": "Aigües del Prat",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.961538,
+    "price_each_USD": 30331.61,
+    "bidders": 2,
+    "bids_net": [],
+    "bids_cover": "not published"
+   }
+  },
+  {
+   "id": "es23-pu-13p5s",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible waste water pump",
+   "material": "cast iron, hardened impeller, stainless shaft",
+   "size": {
+    "value": 13.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 13.5,
+    "unit": "kW"
+   },
+   "design": "model 3: at most 13.5 kW; 215 m³/h at 15.5 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 19249.62,
+   "currency": "EUR",
+   "year": 2023,
+   "units_in_price": 2,
+   "units_basis": "number of units printed",
+   "price_each": 9624.81,
+   "basis": "purchased",
+   "includes": "delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: contract, table of prices by model; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/243c1230-33c1-49e1-96f9-4130dc5cd89f/200091356)",
+   "price_date": "2023-06-01",
+   "group": "pumps, submersible or for wells",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "10215",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=10215",
+    "buyer_code": "Aigües de Manresa",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.934842,
+    "price_each_USD": 10295.65,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 215,
+    "unit": "m3/h"
+   }
+  },
+  {
+   "id": "es23-pu-15bs",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible waste water pump",
+   "material": "cast iron, hardened impeller, stainless shaft",
+   "size": {
+    "value": 15,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 15,
+    "unit": "kW"
+   },
+   "design": "model 2: at most 15 kW; 90 m³/h at 33 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 8484.83,
+   "currency": "EUR",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "number of units printed",
+   "price_each": 8484.83,
+   "basis": "purchased",
+   "includes": "delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: contract, table of prices by model; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/243c1230-33c1-49e1-96f9-4130dc5cd89f/200091356)",
+   "price_date": "2023-06-01",
+   "group": "pumps, submersible or for wells",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "10215",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=10215",
+    "buyer_code": "Aigües de Manresa",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.934842,
+    "price_each_USD": 9076.22,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 90,
+    "unit": "m3/h"
+   }
+  },
+  {
    "id": "es23-pu-18p5",
    "kind": "A",
    "family": "pump",
@@ -1435,6 +1906,57 @@
    }
   },
   {
+   "id": "es23-pu-22bs",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible waste water pump",
+   "material": "cast iron, hardened impeller, stainless shaft",
+   "size": {
+    "value": 22,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 22,
+    "unit": "kW"
+   },
+   "design": "model 1: at most 22 kW; 100 m³/h at 51 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 34665.12,
+   "currency": "EUR",
+   "year": 2023,
+   "units_in_price": 2,
+   "units_basis": "number of units printed",
+   "price_each": 17332.56,
+   "basis": "purchased",
+   "includes": "delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: contract, table of prices by model; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/243c1230-33c1-49e1-96f9-4130dc5cd89f/200091356)",
+   "price_date": "2023-06-01",
+   "group": "pumps, submersible or for wells",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "10215",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=10215",
+    "buyer_code": "Aigües de Manresa",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.934842,
+    "price_each_USD": 18540.63,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 100,
+    "unit": "m3/h"
+   }
+  },
+  {
    "id": "es23-pu-30",
    "kind": "A",
    "family": "pump",
@@ -1479,6 +2001,57 @@
     "bidders": 0,
     "bids_net": [],
     "bids_cover": "not published"
+   }
+  },
+  {
+   "id": "es23-pu-37s",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible axial pump",
+   "material": "not printed",
+   "size": {
+    "value": 37,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 37,
+    "unit": "kW"
+   },
+   "design": "model 4: at most 37 kW; 4,200 m³/h at 1.75 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 43022.32,
+   "currency": "EUR",
+   "year": 2023,
+   "units_in_price": 2,
+   "units_basis": "number of units printed",
+   "price_each": 21511.16,
+   "basis": "purchased",
+   "includes": "delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: contract, table of prices by model; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/243c1230-33c1-49e1-96f9-4130dc5cd89f/200091356)",
+   "price_date": "2023-06-01",
+   "group": "pumps, submersible or for wells",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "10215",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=10215",
+    "buyer_code": "Aigües de Manresa",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.934842,
+    "price_each_USD": 23010.48,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 4200,
+    "unit": "m3/h"
    }
   },
   {
@@ -1537,6 +2110,108 @@
    }
   },
   {
+   "id": "es23-pu-3s",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible waste water pump",
+   "material": "not printed",
+   "size": {
+    "value": 3,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 3,
+    "unit": "kW"
+   },
+   "design": "model 6: at most 3 kW; 100 m³/h at 7.3 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 4867.92,
+   "currency": "EUR",
+   "year": 2023,
+   "units_in_price": 2,
+   "units_basis": "number of units printed",
+   "price_each": 2433.96,
+   "basis": "purchased",
+   "includes": "delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: contract, table of prices by model; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/243c1230-33c1-49e1-96f9-4130dc5cd89f/200091356)",
+   "price_date": "2023-06-01",
+   "group": "pumps, submersible or for wells",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "10215",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=10215",
+    "buyer_code": "Aigües de Manresa",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.934842,
+    "price_each_USD": 2603.61,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 100,
+    "unit": "m3/h"
+   }
+  },
+  {
+   "id": "es23-pu-75s",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible waste water pump",
+   "material": "not printed",
+   "size": {
+    "value": 75,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 75,
+    "unit": "kW"
+   },
+   "design": "model 5: at most 75 kW; 280 m³/h at 59 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 16959.65,
+   "currency": "EUR",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "number of units printed",
+   "price_each": 16959.65,
+   "basis": "purchased",
+   "includes": "delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: contract, table of prices by model; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/243c1230-33c1-49e1-96f9-4130dc5cd89f/200091356)",
+   "price_date": "2023-06-01",
+   "group": "pumps, submersible or for wells",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "10215",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=10215",
+    "buyer_code": "Aigües de Manresa",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.934842,
+    "price_each_USD": 18141.73,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 280,
+    "unit": "m3/h"
+   }
+  },
+  {
    "id": "es23-pu-7p5",
    "kind": "A",
    "family": "pump",
@@ -1579,6 +2254,100 @@
     "rate_to_USD": 0.925669,
     "price_each_USD": 7021.95,
     "bidders": 0,
+    "bids_net": [],
+    "bids_cover": "not published"
+   }
+  },
+  {
+   "id": "es24-pu-15",
+   "kind": "A",
+   "family": "pump",
+   "type": "immersible screw-centrifugal head pump with prerotation",
+   "material": "not printed",
+   "size": {
+    "value": 15,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 15,
+    "unit": "kW"
+   },
+   "design": "15 kW at 970 rpm, 120 mm free passage, 576 kg",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 22241.05,
+   "currency": "EUR",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "number of units printed",
+   "price_each": 22241.05,
+   "basis": "purchased",
+   "includes": "delivery, accessories, lifting support",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: signed contract; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/29db0355-b9a5-44d0-befa-b3f644b66cc5/300542919)",
+   "price_date": "2024-08-22",
+   "group": "pumps, submersible or for wells",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "1431-0478/2023",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=1431-0478%2F2023",
+    "buyer_code": "Mancomunitat Penedès-Garraf",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.898069,
+    "price_each_USD": 24765.41,
+    "bidders": 2,
+    "bids_net": [],
+    "bids_cover": "not published"
+   }
+  },
+  {
+   "id": "es24-pu-250",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible pump for brackish water (Indar UGP-M-1030-02)",
+   "material": "stainless steel 316",
+   "size": {
+    "value": 250,
+    "unit": "m3/h"
+   },
+   "size_SI": {
+    "value": 250,
+    "unit": "m3/h"
+   },
+   "design": "250 m³/h at 47 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 33947,
+   "currency": "EUR",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "number of units printed",
+   "price_each": 33947.0,
+   "basis": "purchased",
+   "includes": "cooling sleeve, 10 m of cable, delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: award in the publication of the portal; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/52a89560-fd1a-4812-93d0-e4de964f2ea3/300347114)",
+   "price_date": "2024-12-18",
+   "group": "flow only",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "C-2024-08",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=C-2024-08",
+    "buyer_code": "Aigües del Prat",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.952744,
+    "price_each_USD": 35630.77,
+    "bidders": 2,
     "bids_net": [],
     "bids_cover": "not published"
    }
@@ -1628,6 +2397,159 @@
     "bidders": 0,
     "bids_net": [],
     "bids_cover": "not published"
+   }
+  },
+  {
+   "id": "es25-pu-1p5",
+   "kind": "A",
+   "family": "pump",
+   "type": "centrifugal pump for hot water",
+   "material": "cast iron, stainless shaft",
+   "size": {
+    "value": 1.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "kW"
+   },
+   "design": "at most 1.5 kW, 35 m³/h at 10 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 6482.7,
+   "currency": "EUR",
+   "year": 2025,
+   "units_in_price": 3,
+   "units_basis": "number of units printed",
+   "price_each": 2160.9,
+   "basis": "purchased",
+   "includes": "delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: signed contract, lot 1; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/eb19177c-d534-43d8-b0cf-873311962cbc/300573497)",
+   "price_date": "2025-09-22",
+   "group": "pumps, dry",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "11658",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=11658",
+    "buyer_code": "Aigües de Manresa",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.848824,
+    "price_each_USD": 2545.76,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 35,
+    "unit": "m3/h"
+   }
+  },
+  {
+   "id": "es25-pu-4",
+   "kind": "A",
+   "family": "pump",
+   "type": "submersible waste water pump",
+   "material": "cast iron, stainless shaft",
+   "size": {
+    "value": 4,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 4,
+    "unit": "kW"
+   },
+   "design": "at most 4 kW, 80 m³/h at 9.2 m",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 6838.6,
+   "currency": "EUR",
+   "year": 2025,
+   "units_in_price": 2,
+   "units_basis": "number of units printed",
+   "price_each": 3419.3,
+   "basis": "purchased",
+   "includes": "delivery",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: signed contract, lot 2; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/eb19177c-d534-43d8-b0cf-873311962cbc/300573497)",
+   "price_date": "2025-09-22",
+   "group": "pumps, submersible or for wells",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "11658",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=11658",
+    "buyer_code": "Aigües de Manresa",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.848824,
+    "price_each_USD": 4028.28,
+    "bidders": 1,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 80,
+    "unit": "m3/h"
+   }
+  },
+  {
+   "id": "es25-pu-50",
+   "kind": "A",
+   "family": "pump",
+   "type": "vertical immersed-column pump for chemicals (Tecnium BTSKK)",
+   "material": "plastic (polypropylene)",
+   "size": {
+    "value": 7.5,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 7.5,
+    "unit": "kW"
+   },
+   "design": "two of 50 m³/h at 10 m, 7.5 kW installed, 2.8 m long",
+   "design_pressure": "not stated",
+   "design_temperature": "not stated",
+   "price": 15825,
+   "currency": "EUR",
+   "year": 2025,
+   "units_in_price": 2,
+   "units_basis": "number of units printed",
+   "price_each": 7912.5,
+   "basis": "purchased",
+   "includes": "foot valve, flushing valve",
+   "evidence": "signed public contract",
+   "index": "C2813",
+   "source": "es-cat-contractes",
+   "where": "price: award in the publication of the portal, lot 1; size: technical specification of the tender (https://contractaciopublica.cat/ca/detall-publicacio/167f6d8e-100b-4133-9a6b-4c2e23bc3b26/300471949)",
+   "price_date": "2025-05-05",
+   "group": "pumps, dry",
+   "erected": false,
+   "tender": {
+    "portal": "Registre públic de contractes, Catalunya",
+    "country": "ES",
+    "number": "EC25/000017",
+    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=EC25%2F000017",
+    "buyer_code": "ATL",
+    "procedure": "open procedure",
+    "net_from": "field \"import_adjudicacio\", without VAT",
+    "rate_to_USD": 0.881601,
+    "price_each_USD": 8975.15,
+    "bidders": 0,
+    "bids_net": [],
+    "bids_cover": "not published"
+   },
+   "size_2": {
+    "value": 50,
+    "unit": "m3/h"
    }
   },
   {
@@ -1954,53 +2876,6 @@
     "net_from": "field \"import_adjudicacio\", without VAT",
     "rate_to_USD": 0.915583,
     "price_each_USD": 6028.95,
-    "bidders": 0,
-    "bids_net": [],
-    "bids_cover": "not published"
-   }
-  },
-  {
-   "id": "es24-st-40",
-   "kind": "A",
-   "family": "storage tank",
-   "type": "fuel oil tank",
-   "material": "not printed",
-   "size": {
-    "value": 40,
-    "unit": "m3"
-   },
-   "size_SI": {
-    "value": 40,
-    "unit": "m3"
-   },
-   "design": "40,000 litres",
-   "design_pressure": "not stated",
-   "design_temperature": "not stated",
-   "price": 32955,
-   "currency": "EUR",
-   "year": 2024,
-   "units_in_price": 1,
-   "units_basis": "one unit: the text is in the singular, no number is printed",
-   "price_each": 32955.0,
-   "basis": "purchased",
-   "includes": "not printed",
-   "evidence": "signed public contract",
-   "index": "C2529",
-   "source": "es-cat-contractes",
-   "where": "text of the contract and price: award in the public register of contracts",
-   "price_date": "2024-03-05",
-   "group": null,
-   "erected": false,
-   "tender": {
-    "portal": "Registre públic de contractes, Catalunya",
-    "country": "ES",
-    "number": "1431-0551/2023",
-    "link": "https://analisi.transparenciacatalunya.cat/resource/hb6v-jcbf.json?codi_expedient=1431-0551%2F2023",
-    "buyer_code": "Consorci del Bages",
-    "procedure": "open procedure",
-    "net_from": "field \"import_adjudicacio\", without VAT",
-    "rate_to_USD": 0.921744,
-    "price_each_USD": 35752.88,
     "bidders": 0,
     "bids_net": [],
     "bids_cover": "not published"
