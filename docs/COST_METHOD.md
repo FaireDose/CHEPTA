@@ -701,14 +701,14 @@ Where a paper prints no size, simple rules give one. Example: condenser E-104 of
 
 On the methanol paper these rules give 0.7 to 1.03 times the printed area for heavy gases and steam, but 2 to 5 times for hydrogen-rich gas, because the film for gas is that of air. Drums come out at 0.5 to 2 times the printed volume.
 
-## 24. Distillation columns
+## 25. Distillation columns
 
-**No method passes** (decision [2026-12-25-12](decisions/2026-12-25-12-column-prices.md), waiting for the maintainer). Four real prices of stainless columns, 0.3 to 6.7 m wide, from four sources; five are needed.
+**No method passes** (decision [2026-12-25-12](decisions/2026-12-25-12-column-prices.md), waiting for the maintainer). Three real prices of stainless columns, 0.3 to 6.7 m wide, from three sources; five are needed.
 
-| Route | Inside ±60 % | Error on the three large ones |
+| Route | Inside ±60 % | Error on the two large ones |
 |---|---|---|
-| Shell by weight on the line of section 22, plus packing | 1 of 4 | −80, −59, −88 % |
-| Published formula of section 17 | 1 of 3 | −56, −30, −54 % (on the two tray columns of 1996: +44, +58 %) |
+| Shell by weight on the line of section 22, plus packing | 1 of 3 | −59, −88 % |
+| Published formula of section 17 | 1 of 2 | −30, −54 % (on the two tray columns of 1996: +44, +58 %) |
 
 **Proposed:** no price for a column; the published formula only as a first guess for stainless columns 3 to 7 m wide, with the range 0.6 to 2.3 times. The wall formula of section 9 gives less than half the printed weight of tall
 columns at low pressure (36 to 48 % on four): wind, skirt and ladders are not in it.

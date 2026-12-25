@@ -257,6 +257,8 @@ ROUTES = ("by_weight", "heavier", "without_nrel", "by_other_columns", "guthrie")
 def results():
     pool = [r for r in PRICES.values() if r["in_test"]]
     real = [compare(r, pool) for r in pool]
+    first = [r for r in PRICES.values() if r["in_test"] or r.get("in_first_run")]        # the run as made, before the review moved one price
+    before = [compare(r, first) for r in first]
     shown = [compare(PRICES[i], pool) for i in ("bechtel-absorber-1", "okstate-quote")]
     unclear = [r for r in PRICES.values() if r["list"] == "unclear" and r["id"] != "katzen-t-514"]
     low = [compare(r, pool) for r in unclear if r["design_pressure_barg"] <= LIMIT_BAR]
@@ -264,7 +266,7 @@ def results():
     return {"_about": "Written by validation/python/column_prices.py --write (decision 2026-12-25-12). Error = calculated over real, less one. USD of 2025.",
             "packing_per_m3": packing_per_m3(), "switch_kg": SWITCH_KG,
             "real": real, "real_tally": {k: tally(real, k) for k in ROUTES}, "verdict": "none: %d prices, five are needed" % len(real) if len(real) < 5 else "see tally",
-            "shown": shown, "contractor_database": wooley(), "unclear": low, "unclear_tally": {k: tally(low, k) for k in ROUTES}, "above_21_bar": high,
+            "first_run": before, "first_run_tally": {k: tally(before, k) for k in ROUTES}, "shown": shown, "contractor_database": wooley(), "unclear": low, "unclear_tally": {k: tally(low, k) for k in ROUTES}, "above_21_bar": high,
             "estimates": estimates(), "plants": plants()}
 
 
@@ -283,11 +285,11 @@ def main():
     if "--write" in sys.argv:
         (pt.COST / "column-price-test.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     pct = lambda e: "    –" if e is None else f"{100 * e:+5.0f}"
-    for part in ("real", "shown", "unclear", "above_21_bar"):
+    for part in ("real", "first_run", "shown", "unclear", "above_21_bar"):
         print("##", part, "| error in % by", ", ".join(ROUTES))
         for r in out[part]:
             print(f"{r['id']:24s} {r['kg']:8.0f} kg  real {r['real']:11,.0f}  " + " ".join(pct(r[k + "_error"]) for k in ROUTES))
-    for k in ("real_tally", "unclear_tally"):
+    for k in ("real_tally", "first_run_tally", "unclear_tally"):
         print(k, {a: (b["inside"], b["tested"], round(b["median_abs_error"], 2), round(b["geometric_mean_ratio"], 2)) for a, b in out[k].items()})
     for r in out["contractor_database"]:
         print(r["id"], round(r["real"]), pct(r["by_weight_error"]), pct(r["heavier_error"]))

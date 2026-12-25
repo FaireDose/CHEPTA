@@ -20,7 +20,7 @@
    "link": "https://www.osti.gov/servlets/purl/1159351",
    "doi": "10.2172/1159351",
    "access": "Free at OSTI; prepared for the US Department of Energy",
-   "basis": "Harris Group, \"based on input from vendors\"; for the column: \"The costs were quoted as\"."
+   "basis": "Harris Group (an engineering contractor) \"supplied cost estimates\", \"based on input from vendors\"; for the column: \"The costs were quoted as\". Not told apart."
   },
   "mukherjee-2009": {
    "citation": "A. Mukherjee, On Farm Ethanol Dewatering: Detailed Design of Distillation Unit, MSc thesis, Oklahoma State University, 2009",
@@ -96,7 +96,7 @@
   },
   {
    "id": "nrel14-solvent-column",
-   "list": "real",
+   "list": "unclear",
    "source": "davis-2014",
    "where": "PDF page 41",
    "price": 714000,
@@ -105,7 +105,7 @@
    "units_in_price": 1,
    "price_each": 714000.0,
    "basis": "purchased",
-   "evidence": "quote",
+   "evidence": "quote or contractor's estimate, not told apart",
    "material": "304 stainless steel",
    "diameter_m": 3.048,
    "height_m": 6.096,
@@ -116,14 +116,15 @@
    "includes": "packed tower; reboiler apart (150,000 USD)",
    "index": "WPU1072",
    "printed": "10-ft-diameter x 20-ft-height, 304SS, per unit",
-   "note": "packing type, packed height and pressure not printed",
-   "in_test": true
+   "note": "packing type, packed height and pressure not printed. Counted as a quote in the run; moved to unclear in the review after it: the report calls it a cost estimate supplied by Harris Group, an engineering contractor, \"based on input from vendors\", and then says \"The costs were quoted as\"",
+   "in_test": false,
+   "in_first_run": true
   },
   {
    "id": "ut-stripper",
    "list": "real",
    "source": "ut-aecom-2022",
-   "where": "PDF pages 77, 1218, 1626-1627",
+   "where": "PDF pages 74, 77, 1218, 1626-1627",
    "price": 3800000,
    "currency": "USD",
    "year": 2021,
@@ -138,10 +139,10 @@
    "wall_mm": 19.05,
    "weight_kg": null,
    "covers": "shell",
-   "includes": "freight; \"$3.8MM for both vessels\"; internals are a separate item of the equipment list",
+   "includes": "freight; internals were a separate package",
    "index": "WPU1072",
    "printed": "12.5 ft, 69 ft 5 in, 3/4 in 304SS, 150 psig",
-   "note": "random packing, 2 beds of 12.2 ft. It is not printed whether the 3.8 million hold the internals",
+   "note": "random packing, 2 beds of 12.2 ft. Quote: page 74 prints that the internals for the strippers were sent out for budgetary quotes and then \"the shells were updated as necessary and sent out to relevant suppliers for budgetary bid\". Page 60: several bids were averaged, a single one was \"obfuscated\", so 3.8 million is not one maker's exact figure; Aspen was used where no bids were asked for, chiefly tanks and small pumps",
    "in_test": true
   },
   {

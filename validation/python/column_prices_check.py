@@ -84,7 +84,7 @@ def guthrie_shell(d, h, ss):
 
 
 same(TEST["packing_per_m3"], BED, 1e-5, "packing")
-for part in ("real", "shown", "unclear", "above_21_bar"):
+for part in ("real", "first_run", "shown", "unclear", "above_21_bar"):
     for t in TEST[part]:
         r = P[t["id"]]
         ss, d = "304" in r["material"] or r["material"] == "not printed", r["diameter_m"]
@@ -105,7 +105,7 @@ for t in TEST["plants"]:
     h = math.ceil(t["trays"] / t["shells"]) * 0.6 + 4
     same(t["h"], h, 1e-9, t["item"] + " height")
     same(t["guthrie"], t["shells"] * (guthrie_shell(t["d"], h, t["stainless"]) + tray_part(t["d"], h, t["stainless"])), 2e-3, t["item"] + " Guthrie")
-for name, rows in (("real_tally", TEST["real"]), ("unclear_tally", TEST["unclear"])):
+for name, rows in (("real_tally", TEST["real"]), ("first_run_tally", TEST["first_run"]), ("unclear_tally", TEST["unclear"])):
     for route, v in TEST[name].items():
         e = [r[route + "_error"] for r in rows if r[route + "_error"] is not None]
         checks += 1

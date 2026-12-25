@@ -21,11 +21,12 @@ test("every price has its source and place; only a quote or a paid purchase is t
   for (const e of estimates) assert.ok(e.origin && !ids.has(e.id), e.id);
 });
 
-test("four prices give no verdict, and the shell by weight is too low on the three large ones", () => {
-  assert.equal(result.real.length, 4);
+test("three prices give no verdict, and the shell by weight is too low on both large ones; the run with four is kept", () => {
+  assert.equal(result.real.length, 3);
   assert.match(result.verdict, /^none/);
-  assert.deepEqual([result.real_tally.by_weight.inside, result.real_tally.by_weight.tested], [1, 4]);
-  for (const id of ["nrel14-solvent-column", "ut-stripper", "bechtel-stripper-1"]) assert.ok(by(id).by_weight_error < -0.375, id);
+  assert.deepEqual([result.real_tally.by_weight.inside, result.real_tally.by_weight.tested], [1, 3]);
+  assert.deepEqual([result.first_run_tally.by_weight.inside, result.first_run_tally.by_weight.tested], [1, 4]);
+  for (const id of ["ut-stripper", "bechtel-stripper-1"]) assert.ok(by(id).by_weight_error < -0.375, id);
 });
 
 test("the Texas stripper by hand: printed wall of 19.05 mm", () => {

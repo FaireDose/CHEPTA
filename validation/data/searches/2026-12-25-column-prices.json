@@ -73,14 +73,14 @@
  "with_a_real_column_price": [
   "OSTI 1836563",
   "OSTI 1878608",
-  "OSTI 1159351",
   "Oklahoma State 2009",
   "Oklahoma State 2014"
  ],
  "quotes_not_told_apart": [
   "OSTI 6356638",
   "OSTI 5985734",
-  "OSTI 1899941"
+  "OSTI 1899941",
+  "OSTI 1159351"
  ],
  "origin_not_printed": [
   "OSTI 6013864"
