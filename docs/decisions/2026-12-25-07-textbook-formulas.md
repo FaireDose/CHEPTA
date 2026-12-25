@@ -165,6 +165,8 @@ Low priority: there is only one evaporator price with an area, and none of a mix
 
 ## Part 7: for the maintainer to decide
 
+**All six accepted by the maintainer, 2026-12-25** (merge of pull request 331; passed on by the coordinator), as recommended below.
+
 1. **DOE compressor formula:** keep the use you accepted? My result agrees. Recommended: yes, marked "formula, US level".
 2. **Agitated vessels:** show the formula as a first guess up to 10 m³, never in a total? Recommended: yes. The real prices of the one source stay the route.
 3. **Refuse** the formulas for plate exchangers and fans? Recommended: yes.

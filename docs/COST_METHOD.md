@@ -513,6 +513,8 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 18, boilers, turbines, solids equipment; the general cost block | accepted 2026-12-25. **Not built** |
 | Section 19, compressors, crushers, conveyors, filter presses | accepted 2026-12-25. **Not built** |
 | Section 20, the compressor formula up to the customer; more textbook formulas | the first accepted 2026-12-25, the second proposed. **Not built** |
+| Section 21, vessels by weight | accepted 2026-12-25: provisional, Ukrainian level only. **Not built** |
+| Section 22, tanks with mixers | accepted 2026-12-25: provisional from 45 m³, US level only. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -644,7 +646,7 @@ From 500 cfm the two factors are 1.40 and 1.26. For variable speed the first fac
 
 ## 21. Vessels by weight
 
-**Proposed** (2026-12-25), not accepted and not built. The rule, the test, the factors and all prices: [decision 2026-12-25-08](decisions/2026-12-25-08-vessels-by-weight.md). It replaces the last line of section 9: the slope no longer
+**Accepted** by the maintainer on 2026-12-25, not built. The rule, the test, the factors and all prices: [decision 2026-12-25-08](decisions/2026-12-25-08-vessels-by-weight.md). It replaces the last line of section 9: the slope no longer
 comes from nine unlike vessels.
 
 > W = printed weight, or section 9
@@ -653,7 +655,7 @@ comes from nine unlike vessels.
 
 0.86 is the slope of 41 British vessels of 1970 to 1973 (± 0.03). Like: same country, same class of steel.
 
-| Prices | By weight, inside ±60 % | By volume | Proposed use |
+| Prices | By weight, inside ±60 % | By volume | Use |
 |---|---|---|---|
 | Ukraine, carbon steel, a whole buyer left out | 25 of 29, median 18 % | 23 of 27, 29 % | provisional, 0.4 to 4.5 t, to 63 bar |
 | the part never tried before | 11 of 18, 41 % | 14 of 17, 31 % | the reason for "provisional" |
@@ -666,3 +668,21 @@ The Ukrainian prices never set the level of another country.
 **Worked example: 10 m³, Ukrainian level.** 10 bar: 2,132 kg, 14,200 $. 40 bar: 7,507 kg, 33,300 $ (heavier than any vessel tested). Every step is in the decision.
 
 **Steel price.** +10 % on steel goes with about +3 % on tanks in the same year and +1.5 % in the next. So prices move with the tank index (section 6).
+
+## 22. Tanks with mixers
+
+**Accepted** by the maintainer on 2026-12-25, not built ([decision 2026-12-25-09](decisions/2026-12-25-09-tanks-with-mixers.md), with two worked examples, the table of power by duty and the limits). US level, stainless steel, dollars of 2025:
+
+> price = vessel + mixer with motor and gear
+>
+> from 45 m³: vessel = 1,033 × W^0.6478, with a coil × 1.565; from 0.7 to 45 m³: vessel = 1,821 × W^0.5361
+>
+> mixer = 7,336 × P^0.7815
+
+W is the weight in kg: section 9 below 45 m³; above it a cylinder full of water with flat bottom and 5 mm roof, wall at least 6 mm; a jacket adds 4 mm of plate. P is the motor power in kW. All from real prices, by the line through all of them.
+
+| Case | Inside ±60 % | Middle error | Use |
+|---|---|---|---|
+| Large stainless tank with mixer, 48 to 3,785 m³, ordinary pressure | 11 of 11, ten from one report; the mixers alone 15 of 20, the tanks alone 15 of 19 | 10 % | provisional |
+| Stainless with jacket, 0.7 to 45 m³ | 3 of 4, one source | 32 % | first guess, never in a total |
+| Pressure above about 1 psig, vacuum; carbon steel (US); glass-lined; high-pressure reactors | – | – | no price |

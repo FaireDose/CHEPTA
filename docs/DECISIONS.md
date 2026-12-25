@@ -125,10 +125,16 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **Tanks with mixers as a sum of parts** (docs/decisions/2026-12-25-09-tanks-with-mixers.md): 27 new real prices; rule fixed before the run, nothing changed after it. US, stainless, 48 to 3,785 m³ near ordinary
+  pressure: 11 of 11 inside ±60 % (ten from one report, most prices known before), though the mixers alone (15 of 20) and the tanks alone (15 of 19) just miss. 0.7 to 45 m³ with jacket: 3 of 4. No route for Ukraine, pressure
+  or vacuum, US carbon steel, glass-lined and high-pressure reactors. Nothing in the engine. **Accepted by the maintainer, 2026-12-25:**
+  all seven points as recommended. The frozen test on the Polish units gave no proof: the sum could not be calculated (Part 8). Still open: the person's check of ten values.
 - **Vessels by weight** (docs/decisions/2026-12-25-08-vessels-by-weight.md): 41 British vessels, 21 new Ukrainian contracts. Slope 0.86 with weight. Ukraine: 25 of 29 inside ±60 % with a whole buyer left out, but only 11 of 18 of the
-  prices never tried before; US: 3 of 8; Western Europe: calculated only, untested. Nothing in the engine. To decide: the route as "provisional" at the Ukrainian level (0.4 to 4.5 t), no US price, filter shells apart, the thesis table as cited facts, the Polish prices as the next blind test.
+  prices never tried before; US: 3 of 8; Western Europe: calculated only, untested. Nothing in the engine. **Accepted by the maintainer, 2026-12-25**
+  (merge of #332): all six points as recommended: "provisional" at the Ukrainian level (0.4 to 4.5 t), no US price, filter shells apart, the thesis table as cited facts in the repository only. Still open: the person's check of the values listed there.
 - **More textbook formulas in open papers, and the compressor formula up to the customer** (docs/decisions/2026-12-25-07-textbook-formulas.md): the DOE formula with the distributor's share hits 6 of 6 US contracts (median 12 %) and is accepted for use as
-  recorded there. Eleven more Turton rows (19 now, none of Perry): none is good enough to set a price; plant coverage stays at 28 and 38 %. To decide: six points in its Part 7. Still open: the person's check of ten values, the DOE markups among them.
+  recorded there. Eleven more Turton rows (19 now, none of Perry): none is good enough to set a price; plant coverage stays at 28 and 38 %. **Accepted by the maintainer, 2026-12-25**
+  (merge of #331): all six points of its Part 7 as recommended. Still open: the person's check of ten values, the DOE markups among them.
 - **Prices for compressors, crushers and conveyors** (docs/decisions/2026-12-25-04-compressors-crushers.md): real contracts and orders, US Government formulas, the Army's list prices; rule fixed before the run, nothing
   fitted. Air screw compressors pass by real prices (6 of 6, median 20 %) and narrowly by the DOE formula (5 of 6); conveyors 18 of 20; plate filter presses 8 of 8 (list prices); large process gas piston compressors 3 of 3, too
   few. Small piston compressors, gas boilers and motors do not pass; crushers have list prices only. Nothing in the engine. **Accepted by the maintainer, 2026-12-25** (merge of #329): all seven points as recommended; point 2

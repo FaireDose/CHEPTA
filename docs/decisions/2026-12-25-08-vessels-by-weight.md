@@ -217,6 +217,9 @@ So 40 bar costs 2.3 times 10 bar. The vessel for 40 bar is heavier than any that
 
 ## For the maintainer to decide
 
+**All six accepted by the maintainer, 2026-12-25** (merge of pull request 332; passed on by the coordinator). Point 6 was done the same day by the coordinator on the file of pull request 334: it holds only two
+Polish pressure vessels, of 1 and 3 m³. Both are refused by the limits of the method, so there is no result, and "provisional" stays.
+
 1. **Price by weight for carbon steel vessels at the Ukrainian level?** Recommended: **yes, "provisional"**, from 0.4 to 4.5 t and up to 63 bar, slope 0.86, named "Ukraine, public contracts". It replaces the price by volume there, because only weight sees the pressure.
 2. **Vessels at the US and West European level, stainless, and above 4.5 t:** recommended: still **no price**. The calculated figures of Part 5 may be shown as "calculated, untested", never in a total.
 3. **Filter shells as a family of their own?** Recommended: yes, like air receivers. It is also what the blind test showed.
