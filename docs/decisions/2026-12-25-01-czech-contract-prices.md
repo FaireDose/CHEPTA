@@ -21,3 +21,5 @@ Written after the first sample was read and before any price was compared with a
   is called stable only if at least three kinds can be compared and their factors lie within a factor of 1.5 of each other.
 - **Shell-and-tube exchangers:** if five or more are found, they are listed here as a blind set for the built-up price of
   decision 2026-12-24-04. That method is not run on them.
+- **The groups** are the twelve of `validation/python/czech_prices.py` (list `GROUPS`), committed with this line, before the records
+  were added and before the script was run on them. A dry pump and a submersible one, and flow and motor power, are not mixed.

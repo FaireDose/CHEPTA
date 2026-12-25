@@ -176,7 +176,7 @@
    "link": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_a",
    "kind": "official statistics",
    "access": "Free reuse with the source named (Eurostat copyright policy)",
-   "basis": "EU-27, 2021 = 100."
+   "basis": "EU-27 and, for the series CZ-C25 and CZ-C28, Czechia; 2021 = 100."
   },
   "bls-ppi": {
    "citation": "US Bureau of Labor Statistics, Producer Price Index by Commodity, series WPU1072, WPU1075, WPU114, through FRED, Federal Reserve Bank of St. Louis",
@@ -227,6 +227,20 @@
    "kind": "US national laboratory report",
    "access": "Free at OSTI; work of the US Department of Energy and its contractor",
    "basis": "Output of the cost program ICARUS, 1st quarter 1998 dollars: kind E, comparison only, never a price."
+  },
+  "cz-registr-smluv": {
+   "citation": "Registr smluv, the public register of contracts of the Czech Republic (Act 340/2015), operator: Digitální a informační agentura: monthly files with all records, contracts and orders",
+   "link": "https://smlouvy.gov.cz/stranka/otevrena-data",
+   "kind": "public procurement portal",
+   "access": "The operator calls the metadata open data; Act 106/1999, section 3(5), defines open data as free in the way and purpose of reuse. A public register and its collection of documents are outside copyright (Act 121/2000, section 3 a). Only facts are recorded, no document, person or supplier",
+   "basis": "Signed contracts and accepted orders, net of VAT, in crowns."
+  },
+  "cnb-exr": {
+   "citation": "Czech National Bank, central bank exchange rate fixing, daily, by year",
+   "link": "https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/rok.txt?rok=2025",
+   "kind": "official statistics",
+   "access": "Free to read; only single daily rates and yearly means are used",
+   "basis": "Crowns for one US dollar on the day of the contract, or on the last working day before it."
   }
  }
 }

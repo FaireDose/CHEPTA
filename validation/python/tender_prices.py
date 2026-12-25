@@ -33,8 +33,12 @@ EPA = load("sources.json")["sources"]["epa-wbs-2023"]["installation_multiplier"]
 
 
 def usd_2025(r):
-    """One unit, uninstalled, in dollars of 2025."""
+    """One unit, uninstalled, in dollars of 2025. Plastic has no index here: dollars of the day of the contract."""
+    if r["index"] is None:
+        return r["price_each"] / r["tender"]["rate_to_USD"]
     mean = INDEX["series"][r["index"]]["annual_mean"]
+    if INDEX["series"][r["index"]]["place"] == "CZ":  # crowns, moved by the Czech index, then the mean rate of 2025
+        return r["price_each"] * mean[str(LAST)] / mean[str(min(r["year"], LAST))] / INDEX["czk_per_usd"]["annual_mean"][str(LAST)]
     each = r["price_each"] / (r["tender"]["rate_to_USD"] if "tender" in r else 1)
     if r["currency"] == "EUR":
         return each * mean[str(LAST)] / mean[str(r["year"])] * INDEX["usd_per_eur"]["annual_mean"][str(LAST)]
