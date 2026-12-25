@@ -516,7 +516,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 21, vessels by weight | accepted 2026-12-25: provisional, Ukrainian level only. **Not built** |
 | Section 22, tanks with mixers | accepted 2026-12-25: provisional from 45 m³, US level only. **Not built** |
 | Section 23, sizes for five published plants | a list for the search, proposed. **Not built** |
-| Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | proposed. **Not built** |
+| Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | accepted 2026-12-25. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -704,9 +704,9 @@ On the methanol paper these rules give 0.7 to 1.03 times the printed area for he
 
 ## 27. Follow-up tests: compressors in Czechia and Poland, exchangers and stirred tanks in Poland
 
-**Proposed**, not built. The rule, the tests and all numbers: [decision 2026-12-25-14](decisions/2026-12-25-14-follow-up-tests.md). None of these prices sets the US level.
+**Accepted by the maintainer, 2026-12-25**, not built. The rule, the tests and all numbers: [decision 2026-12-25-14](decisions/2026-12-25-14-follow-up-tests.md). None of these prices sets the US level.
 
-| Equipment | Route | Inside ±60 % | Middle error | Proposed use |
+| Equipment | Route | Inside ±60 % | Middle error | Use |
 |---|---|---|---|---|
 | Air screw compressors, Czech and Polish prices, a whole buyer left out | real prices | 37 of 44 | 23 % | Poland 5 to 75 kW; Czechia stays at 5.5 to 11 kW |
 | the same, a whole country left out | real prices | 34 of 44 | 30 % | no common level |

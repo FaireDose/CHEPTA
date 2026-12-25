@@ -12,7 +12,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 - **Three follow-up tests on recorded prices** (docs/decisions/2026-12-25-14-follow-up-tests.md): Czech and Polish screw compressors together pass (37 of 44), but do not share one level; the built-up exchanger price with the Polish
   shop rate has too few prices for a verdict (process units −19 and −29 %, helical heaters 17 to 31 times too high); stirred tanks in Poland fail (4 of 15). Three bids for one CO₂ compressor shown beside the formulas. Nothing in the
-  engine. To decide, six points; by hand: five rows to check.
+  engine. **Accepted by the maintainer, 2026-12-25**, all six points: Polish compressors 5 to 75 kW tested, narrow; no common level with Czechia; exchangers in Poland provisional; built-up method refused for helical and catalogue
+  heaters everywhere; no price for Polish stirred tanks; quote formula for CO₂ refused below 245 bar. By hand: five rows to check.
 - **All equipment of the five published plants** (docs/decisions/2026-12-25-11-five-plants-equipment.md): 131 items with sizes. Tested prices cover 6 % of the cost of the average plant (1 to 19 %), provisional ones 10 %;
   the aim is 80 %. To decide, five points: search tray columns first (recommended); totals of methanol and ethylene glycol as "at least"; the glycol paper's reactor cost not used; vacuum condensers and kettles not provisional
   yet; is the ethyl acetate reactor a stirred tank? By hand: one supplement and one paper to download, 11 values to check.

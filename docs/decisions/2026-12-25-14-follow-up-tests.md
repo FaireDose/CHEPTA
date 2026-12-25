@@ -13,7 +13,7 @@ Branch `claude/cost-followup-tests-c2p`. Records, scripts, a test and documents;
 
 ## What it changes
 
-| Kind | Size | Country | State, as proposed |
+| Kind | Size | Country | State |
 |---|---|---|---|
 | Air screw compressors | 5 to 75 kW | Poland | **tested**: from Polish prices (22 of 27 inside, a narrow pass) |
 | Air screw compressors | 5.5 to 11 kW | Czechia | **tested**, as accepted before; above 11 kW there is one price only: no price |
@@ -111,6 +111,8 @@ The [report](https://www.osti.gov/servlets/purl/1836563) (133 MB) prints the bid
 - After the run nothing was changed in the rules or settings. The script ran a second time when the bids of D were recorded; A, B and C came out the same.
 
 ## For the maintainer to decide
+
+**All six accepted by the maintainer, 2026-12-25** (passed on by the coordinator).
 
 1. **Use Polish prices for screw compressors, 5 to 75 kW, at the Polish level?** Recommended: yes, marked "tested, narrow". Czech ones stay as accepted, 5.5 to 11 kW.
 2. **One common level for Czechia and Poland?** Recommended: no, until there are Czech prices from 15 to 55 kW.
