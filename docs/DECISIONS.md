@@ -145,6 +145,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   vessels); the 1998 program tables stand beside it as a comparison. **The maintainer (2026-12-24): ±60 % is the target for each kind and the whole plant,
   no longer ±30 %.** Six recommendations listed there are not accepted yet. The paper on 410 exchangers was read: it prints a formula,
   not the prices. Also open: the check of 11 rows of values.
+- **Price formulas printed in free papers** (docs/decisions/2026-12-25-01-published-formulas.md): tested without fitting. Pumps pass (26 of 26, 9 of 9, 34 of 35 inside ±60 %);
+  stainless tanks 16 of 17 contractors' prices, not judged; ordinary exchangers 7 of 7 and tray columns 2 of 2 (+44, +58 %), too few; vessels, carbon steel tanks and high pressure
+  fail. Nothing in the engine. To decide: kind G "published formula" after A and B (recommended: yes); stainless tanks provisional (yes); exchangers built up first, formula beside it
+  (yes); tray columns as a first guess only (yes); no more rows from the same book (yes). Still open: the person's check of nine rows of values.
 - **The cost records, step C1 of proposal 0032** (docs/decisions/2026-12-24-01-cost-records.md): decisions 7 and 8 accepted
   2026-12-24. 426 published prices, formulas, factors, indexes and trade prices in `validation/data/cost/`; rules in
   DATA_RULES section 14; nothing in the engine. The second reading corrected 0032: EPA's prices are installed prices, the

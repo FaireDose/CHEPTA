@@ -643,6 +643,17 @@ the source does not state.
 - One portal is not one source: say whether results are grouped by buyer or by portal. A country's level is never mixed
   into another's without saying so.
 
+**Published formulas** (kind G, `published-formulas.json`; **proposed 2026-12-25, not accepted yet**, decision
+[2026-12-25-01](decisions/2026-12-25-01-published-formulas.md)). Place in the order: after A and B, before C and D. Until it is accepted, a textbook formula stays kind E.
+
+- A price formula printed in an open paper may set a price when: every constant for the material is printed in a paper under CC BY; a second open document prints the same
+  constants; its year is printed; and it passes the test for that kind of equipment (at least 8 of 10 real prices inside ±60 %).
+- One formula per kind, chosen before its error is seen, by what is printed (limits, year, basis, material, pressure). All others found are shown beside it.
+- Never fitted, never used outside its printed size and pressure limits, never as an installed price and a purchased price at once.
+- Single formulas a kind of equipment needs. Never a book's table, also not row by row from many papers. A document without a licence, or with NC or ND, only confirms.
+- Papers copy with mistakes: a constant that two documents print differently is not used until it is settled. The mistakes are listed.
+- After a change of a price, index or formula: `python validation/python/published_formulas.py --write`, then `published_formulas_check.py`.
+
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
 books, also when a free page repeats them; a price with no traceable origin.

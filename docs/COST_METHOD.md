@@ -509,3 +509,40 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Step 10, built-up exchanger | proposed: passes for ordinary exchangers, fails near 3,000 psig. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
+
+## 17. Published formulas
+
+**Proposed** (2026-12-25), not accepted and not built. A price formula printed in a free paper may give a price where the real prices of that kind fail, if it
+passes the same test. The rule, the test and the rights: [decision 2026-12-25-01](decisions/2026-12-25-01-published-formulas.md).
+
+| Equipment | Tested on US prices, inside ±60 % | Median error | Proposed use |
+|---|---|---|---|
+| Pumps: carbon steel; stainless; 7 to 34 bar | 26 of 26; 9 of 9; 34 of 35 | 10; 39; 23 % | yes, 1 to 300 kW |
+| Storage tanks, stainless, 48 to 4,540 m³ | 16 of 17 contractors' prices | 27 % | provisional |
+| Exchangers, ordinary | 7 of 7 | 24 % | beside the built-up price |
+| Tray columns, stainless | 2 of 2, both too high | 51 % | first guess only |
+| Vessels, column shells, carbon steel tanks, compressors, high pressure | fail, or too few prices | 50 to 390 % | no |
+
+### Worked example: a stainless tray column
+
+2 m wide, 22 m high, 30 sieve trays 24 inches apart, all stainless steel, ordinary pressure. The formulas are Guthrie's, as printed in Molecules 27 (2022) 3802, Equations 7
+and 9, here in metres (101.9 / 0.3048^1.868 = 937.6; 4.7 / 0.3048^2.55 = 97.24):
+
+> shell = 937.6 D^1.066 H^0.802 × 3.67 × M/280
+>
+> trays = 97.24 D^1.55 H × (1 + 1.7) × M/280
+
+| Symbol | Meaning | Value |
+|---|---|---|
+| D, H | diameter and height, m | 2; 22 |
+| 3.67 | shell in stainless steel, against 1 for carbon steel | printed in the paper |
+| 1 + 1.7 | trays 24 inches apart, plus stainless steel | printed in the paper |
+| M/280 | Marshall and Swift index over Guthrie's base; 1638.2 for 2018 | 5.851 (Di Pretoro 2022, PDF page 18) |
+
+1. **Shell:** 2^1.066 = 2.0936 and 22^0.802 = 11.930. 937.6 × 2.0936 × 11.930 = 23,418 $; × 3.67 = **85,945 $** of Guthrie's base.
+2. **Trays:** 2^1.55 = 2.9282. 97.24 × 2.9282 × 22 = 6,264 $; × 2.7 = **16,914 $**, all 30 together.
+3. **To 2018:** (85,945 + 16,914) × 5.851 = **601,799 $**.
+4. **To 2025:** × 388.817 / 191.625 (metal tanks, BLS) = 2.0291: **1,221,080 $**, purchased. By the target of ±60 % the real price should lie between 488,000 and 1,954,000 $.
+
+**How far to trust it:** this formula came out 44 and 58 % too high on the only two US columns with a known price, so the real price is probably in the lower half. "Purchased = base × 3.67" is our
+reading of the printed "installed = base × (2.18 + 3.67)", not a printed statement.
