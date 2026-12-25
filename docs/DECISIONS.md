@@ -14,6 +14,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   shop rate has too few prices for a verdict (process units −19 and −29 %, helical heaters 17 to 31 times too high); stirred tanks in Poland fail (4 of 15). Three bids for one CO₂ compressor shown beside the formulas. Nothing in the
   engine. **Accepted by the maintainer, 2026-12-25**, all six points: Polish compressors 5 to 75 kW tested, narrow; no common level with Czechia; exchangers in Poland provisional; built-up method refused for helical and catalogue
   heaters everywhere; no price for Polish stirred tanks; quote formula for CO₂ refused below 245 bar. By hand: five rows to check.
+- **Rough estimates and full totals of the five plants** (docs/decisions/2026-12-25-16-rough-estimates.md): methanol 261, ethyl acetate 9.4, butyl acetate 15.7, ethylene glycol 16.7, benzene 7.9 million $ of 2025, purchased equipment. The rough part (93, 9, 4,
+  98 and 48 %) stands apart and never counts as a price. **To decide:** three points there.
 - **Vacuum condensers, kettles, fired heaters** (docs/decisions/2026-12-25-13-condensers-kettles-heaters.md): ten real US prices of 1978 and 1979 found; the built-up price fails on them (3 of 10 inside, too low). Fired heaters: no verdict. **Accepted by the maintainer, 2026-12-25**, six points: "failed" for these kinds; the real prices per m²
   shown for orientation; no new fit; no more search in old US reports; ordinary exchangers unchanged; heaters without a price. By hand: 10 values to check.
 - **All equipment of the five published plants** (docs/decisions/2026-12-25-11-five-plants-equipment.md): 131 items with sizes. Tested prices cover 6 % of the cost of the average plant (1 to 19 %), provisional ones 42 %;

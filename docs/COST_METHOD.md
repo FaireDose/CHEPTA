@@ -520,6 +520,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 25, tray columns | accepted 2026-12-25: provisional, on figures of engineering companies. **Not built** |
 | Section 26, vacuum condensers, kettles, fired heaters | accepted 2026-12-25: failed or no verdict, no price. **Not built** |
 | Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | accepted 2026-12-25. **Not built** |
+| Section 29, rough estimates and full totals of the five plants | proposed. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -775,3 +776,25 @@ Fired heaters: one real price inside the limits of the textbook formula, which i
 3. **Material:** tubes 8,270 + body 6,900 + bolts 330 = 15,500 $.
 4. **Work:** drilling 1,790 + joints 1,870 + handling 6,330 + body 26,720 = 36,700 $.
 5. **Price: 52,200 $** of 2022. The real price was 64,500 $, with installation: 19 % too low.
+
+## 29. Rough estimates: a full total for each plant
+
+**Proposed** ([decision 2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md), with every item). For items without a tested or provisional price. A rough estimate is not a price and stands apart in every total.
+
+> rough = geometric mean of the figures we have; range = rough ÷ f to rough × f
+>
+> f = 2.5, or the distance to the furthest figure if that is more
+>
+> total = tested + provisional + rough
+
+Range of the total: errors of one kind of equipment add up, errors of different kinds are combined as the root of the sum of squares.
+
+| Plant | Tested | Provisional | Rough | **Total, M$** | Range, M$ | Rough part |
+|---|---|---|---|---|---|---|
+| Methanol | 4.9 | 13.8 | 242 | **261** | 173 to 480 | 93 % |
+| Ethyl acetate | 1.8 | 6.7 | 0.9 | **9.4** | 5.8 to 13.1 | 9 % |
+| Butyl acetate | 1.3 | 13.8 | 0.6 | **15.7** | 7.5 to 23.9 | 4 % |
+| Ethylene glycol, without its steam ejectors | 0.2 | 0.1 | 16.4 | **16.7** | 9.5 to 34.7 | 98 % |
+| Benzene (HDA) | 0.2 | 4.0 | 3.8 | **7.9** | 5.4 to 11.5 | 48 % |
+
+**Worked example: the kettle of 4,708 m² of the ethylene glycol plant.** Real prices of three kettles in dollars of 2025: 2,157, 771 and 1,296 $/m²; cube root of the product 1,291. 4,708 × 1,291 = **6.1 million $**, range 2.4 to 15.2.
