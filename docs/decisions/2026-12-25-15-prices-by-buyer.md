@@ -9,7 +9,7 @@ Branch `claude/cost-by-buyer-c2q`. Records, scripts, a test and documents; nothi
 - **Beside them the tray part of our provisional column price is far too low:** 0 of 12 inside, 66 to 88 % too low. One contract in another country gives no verdict, but it is a warning.
 - **One compressor package for propane** (Colombia, 2018, about 1.9 million dollars). Its power is not printed, so it cannot be compared.
 - **The compressor line of the methanol paper fits the three bids for one CO₂ compressor:** +7, −6 and −27 %. One project, so no verdict.
-- **State oil companies do buy what we need, and their prices are open. The sizes are not:** they stand in files on sites that refuse a script. 22 such prices are listed below for a person to open.
+- **State oil companies do buy what we need, and their prices are open. The sizes are not:** they stand in files on sites that refuse a script. 23 such prices are listed below for a person to open.
 - **No person has checked a value yet.**
 
 ## The prices
@@ -50,7 +50,7 @@ Branch `claude/cost-by-buyer-c2q`. Records, scripts, a test and documents; nothi
 
 ## The CO₂ compressor line
 
-Line: 9.15 million EUR of 2020 at 11.5 MW, exponent 0.69, 1.13 USD per EUR. At 13.3 MW: **11.4 million USD**. The bids are the record of decision 2026-12-25-14 (same file, no second record).
+Line: 9.15 million EUR of 2020 at 11.5 MW, exponent 0.69, 1.13 USD per EUR. At 13.3 MW: **11.4 million USD**. The bids are the record of decision 2026-12-25-14 (pull request 341; the same file, no second record).
 
 | Bid | USD, about 2020 | Error | If 11.5 MW is electric power |
 |---|---|---|---|
@@ -76,6 +76,7 @@ Line: 9.15 million EUR of 2020 at 11.5 MW, exponent 0.69, 1.13 USD per EUR. At 1
 | Pemex | Mexico | 12 reports of the federal auditor; open data portals did not answer | nothing with a size |
 | Petrobras | Brazil | transparency portal | the company says it has no open data plan; no list with sizes |
 | US federal buyers | United States | USAspending, 12 words | repairs, packing, heaters for tents |
+| **Contracts and cost papers between oil companies and a state** (asked for by the coordinator during the work) | several | nine web searches (US state filings, North Dakota's grants, contract annexes, regulators in Latin America, gas utilities, state-funded CO₂ projects), four documents opened; resourcecontracts.org refuses scripts | no usable price. Nearest: the Mexican state pipelines' two gas turbine compressors, about 9.2 million USD each, **power not printed** |
 | Kyrgyz and Bolivian open data | – | 219 and 90 records | nothing |
 | ENAP; Indian state companies; US cities and states | Chile, India, US | **one web search each, no data set** | nothing usable; this part is thin |
 
@@ -111,6 +112,7 @@ Not usable now. If the drawings or data sheets can be opened by hand, some becom
 | Ecuador, Petroecuador | LICB-EPP-2021310-21 | air cooler PE2 | 840,653 USD, 2022 |
 | Ecuador, Petroecuador | SIE-EPP-2024-089 | vessels for the catalytic units | 1,149,984 USD, 2024 |
 | Ecuador, Petroecuador | SIE-EPP-274-2023 | heat exchangers for three catalytic units | 4,660,000 USD, 2023 |
+| Mexico, CENAGAS (state gas pipelines) | CENAGAS/SERV/031/2019-P | two gas turbine compressors, Cempoala station | advance 9,234,956 USD, 2019; the order is about 18.4 million by the agent's printed fee of 0.8 % ([audit](https://www.asf.gob.mx/Trans/Informes/IR2019c/Documentos/Auditorias/2019_0377_a.pdf), page 2) |
 
 **The two most valuable, Peru, Petroperú, Conchán refinery:** award price of `CMA-5-2010-OPC` (the tray column above, fabrication and erection, budget 1,074,000 USD) and of `CMA-6-2008-OPC` (two process furnaces, budget 1,847,284.60 USD). A budget is not a price, so neither is recorded.
 
@@ -140,6 +142,8 @@ If a link to a Peruvian file stops working: data set [Peru, OECE](https://data.o
 - The tax rate of 19 % is printed on another award sheet of the same buyer (January 2005); the contract says only "with tax". With 18 % the prices would be 0.8 % higher.
 - The type of cap and the tray spacing are not printed. 0.6 m is our own rule.
 - The list was filtered by Spanish words for equipment. An item with an unusual name can be missed.
+- **A slip:** seven search requests went to resourcecontracts.org in the same step that read its robots.txt, which turned out to forbid them. All seven were refused, and they were not repeated.
+- The group "contracts with a state" was searched by web search only, so it is thin. Its documents are many and have no common index.
 - No supplier or person is recorded. The linked files name some.
 
 ## Checks

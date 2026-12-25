@@ -21,5 +21,9 @@
   "Petroperú CMA-5-2010-OPC and CMA-6-2008-OPC: budget only",
   "Petroperú CME-PROC-208-2016-OTL (vessel O-V5) and SEL-PROC-65-2023-OPS (vessel 311-D-3): files refused",
   "Petropar 361477, two LPG compressors, 950,000,000 PYG: price holds piping, electrical and civil work, motor size a range"
- ]
+ ],
+ "contracts_with_a_state": {
+  "searched": "nine web searches; opened: ASF audits 2019_0377 (CENAGAS) and 2013_0357 (Pemex), NREL/SR-510-39945, a grant application of North Dakota, a heater maker's case studies (revamps only)",
+  "resourcecontracts.org": "seven search requests, refused (403); its robots.txt forbids /search, read in the same step; not repeated"
+ }
 }

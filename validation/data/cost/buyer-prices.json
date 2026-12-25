@@ -760,6 +760,15 @@
    "price": 4660000,
    "currency": "USD",
    "year": 2023
+  },
+  {
+   "buyer": "Mexico, CENAGAS (state gas pipelines)",
+   "number": "CENAGAS/SERV/031/2019-P",
+   "item": "two gas turbine compressors, Cempoala station",
+   "price": 9234956.23,
+   "currency": "USD",
+   "year": 2019,
+   "note": "advance payment for the two. The agent's fee, 147,508.15 USD, is printed as 0.8 % of the order, which gives about 18.4 million USD for both; another page of the same audit prints 8 %. Power not printed. https://www.asf.gob.mx/Trans/Informes/IR2019c/Documentos/Auditorias/2019_0377_a.pdf, pages 2, 18 and 19"
   }
  ]
 }
