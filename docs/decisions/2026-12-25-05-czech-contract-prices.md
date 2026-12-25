@@ -137,6 +137,8 @@ The buyers are companies, also chemical ones, so tanks with agitators and reacto
 
 ## For the maintainer to decide
 
+**All five accepted by the maintainer, 2026-12-25** ("ok with all recommendations", with the merge of pull request 330; passed on by the coordinator). The Polish search is running.
+
 1. **Accept these prices as kind A**, as the Ukrainian ones? Recommended: yes, shown as "Czech public contracts".
 2. **Accept the area per plate** for the 9 plate exchangers? Recommended: yes, only when the maker prints the area for two or more other plate numbers and they agree (the rule is in
    DATA_RULES section 14, marked as proposed).

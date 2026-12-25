@@ -1,0 +1,26 @@
+{
+ "_about": "Search for more price formulas of Turton's and Perry's books printed in open papers (decision 2026-12-25-07).",
+ "date": "2026-12-25",
+ "indexes": {
+  "OpenAlex, full text, open access": "about 165 queries: kinds of equipment with the words bare module, purchased, module costing, Turton, Perry; then constants. 1,400 works listed, about 590 full texts read by script",
+  "Europe PMC, full text, open access": "74 queries; 130 papers read by script; the second round found only 19 new ones, so this index is exhausted",
+  "CORE": "one query answered with nothing, then 403; not pursued",
+  "web search": "4 queries"
+ },
+ "search_words": "First only words. Then constants seen in the opened documents, and some remembered constants of the same book, as search words only: no value was taken that does not stand in an opened document",
+ "refused_by_the_site_not_worked_around": {
+  "downloads.regulations.gov": "refuses scripts; the document was read by the coordinator from the maintainer's copy",
+  "www.mdpi.com, pubs.acs.org, pubs.rsc.org, www.e3s-conferences.org, deepblue.lib.umich.edu, sciencedirect.com": "403, a check for bots, or not asked because scripts are refused there. The download script asked e3s-conferences three times before it was stopped"
+ },
+ "licensed_papers_not_opened_that_may_help": {
+  "10.1051/e3sconf/201911803053": "evaporator by area (CC BY)",
+  "10.3390/pr6110224": "mixing tank by volume (CC BY)",
+  "10.1021/acs.iecr.5c03758": "agitated reactor (CC BY)",
+  "10.3390/en12040630": "read in the reprint book"
+ },
+ "perry": "15 queries for its cost table and for base price with exponent; two reports for the US Department of Energy (OSTI 882504, 882500) name it among five books behind a list of exponents, without a price. Nothing usable",
+ "not_used": {
+  "scribd.com, slideshare.net, epdf.pub and a copy of a book on a university page": "copies of books: seen as titles and short excerpts in the web search, not opened",
+  "github.com": "a list of the book's constants, not opened"
+ }
+}
