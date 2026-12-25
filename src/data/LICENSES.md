@@ -697,6 +697,25 @@ Prices and formulas of decision 2026-12-25-04. In the repository only, not in th
 | US Bureau of Mines, IC 9143, Cost Estimating System Handbook, part 2 ([link](https://archive.org/details/bureauofminescos01unse))<br>`usbm-ic9143` | the impact crushing formula | US Government work; the impact crushing section was written by a contractor (decision 2026-12-25-03) |
 | US Bureau of Mines, IC 9170, Cost Estimation Handbook for Small Placer Mines, 1987 ([link](https://archive.org/details/costestimationha00steb))<br>`usbm-ic9170` | the conveyor formula, as above | US Government work |
 
+### Tanks with mixers (`validation/data/cost/mixing-tank-prices.json`)
+
+Prices and power per volume of decision 2026-12-25-09. Single facts with their citation; in the repository only, not in the built files. No supplier is recorded.
+
+| Source | Taken from it | Rights |
+|---|---|---|
+| R. Davis and others (NREL), Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels and Coproducts: 2018 Biochemical Design Case Update, NREL/TP-5100-71949, 2018 ([link](https://www.osti.gov/servlets/purl/1483234))<br>`davis-2018` | three mixers, one value of power | US national laboratory report, free at OSTI: single facts |
+| D. Humbird and others, NREL/TP-5100-47764 (2011) ([link](https://www.osti.gov/servlets/purl/1013269))<br>`humbird-2011` | power per volume, one carbon steel mixer | Report of a US national laboratory, free at OSTI: single facts |
+| R. Wooley and others, NREL/TP-580-26157 (1999) ([link](https://www.osti.gov/servlets/purl/12150))<br>`wooley-1999` | a tank of 1,000 m³, power per volume | Report of a US national laboratory, free at OSTI: single facts |
+| R. Davis and others, NREL/TP-5100-60223 (2013) ([link](https://www.osti.gov/servlets/purl/1107470))<br>`davis-2013` | one value of power per volume | Report of a US national laboratory, free at OSTI: single facts |
+| Gwinnett County, Georgia, BL047-25, Rapid and Flocculator Mixers at Lanier Filter Plant: award notice with tabulation (19 August 2025) and invitation to bid ([link](https://www.gwinnettcounty.com/static/upload/bid/801680/BL047-25%20Award%20Tabulation.pdf))<br>`gwinnett-bl047-25` | two mixers | public record of a county; no licence printed: two facts |
+| City of Santa Fe, New Mexico, approval of an emergency purchase of a mixer, 22 April 2022 ([link](https://santafenm.gov/media/rfps_docs/CPO_PUD_JCH_MIXER_final_signed.pdf))<br>`santa-fe-2022` | one submersible mixer | public record of a city; no licence printed: one fact |
+| Prozorro, public procurement of Ukraine ([link](https://prozorro.gov.ua))<br>`prozorro` | prices of 13 contracts | free reuse with a link to the source (decision 2026-12-24-03) |
+| K. Dombrowski, A. Sexton, A. Vance, Preliminary Techno-Economic Analysis for Intensified Flue Gas Desulfurization Water Treatment, DE-FE0031555, 2020 ([link](https://www.osti.gov/servlets/purl/1593904))<br>`trimeric-2020` | two values of power per volume; its prices are not used | report to the US Department of Energy, free at OSTI: single facts. Its prices are from a program and a cost curve and are not used |
+| US patent 11,046,792 B2, column 4 ([link](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11046792))<br>`us11046792` | power for thick liquids | patent text: single facts |
+| C. Schirmer and others, Development, Engineering and Biological Characterization of Stirred Tank Bioreactors, book chapter, 2019 ([link](https://pdfs.semanticscholar.org/5030/699952d8ba566f71ec9f83d2e9b568c407fb.pdf))<br>`schirmer-2019` | one value of power per volume | open chapter: single facts |
+| Bureau of Indian Standards, IS 9522:1980, Code of practice for agitator equipment ([link](https://law.resource.org/pub/in/bis/S08/is.9522.1980.pdf))<br>`is-9522-1980` | gland and gear losses | read free at Public Resource; copyright of the bureau: two facts |
+| D. F. Windenburg, C. Trilling, Collapse by Instability of Thin Cylindrical Shells Under External Pressure, US Experimental Model Basin, 1934 ([link](https://dome.mit.edu/handle/1721.3/48059))<br>`windenburg-1934` | the formula for collapse under outside pressure | US Navy work |
+
 ## Artistic License 2.0
 
 

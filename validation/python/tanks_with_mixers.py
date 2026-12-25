@@ -290,6 +290,56 @@ def examples():
     return out
 
 
+# ---------------------------------------------------------------- added after the first run, in no verdict
+
+NEW_MIXERS = {"nrel18-a-401", "nrel18-a-402", "nrel18-a-403", "us25-mx-rapid-15"}
+
+
+def first_look():
+    """The coordinator's first look, repeated: 17 mixers and six large tanks by volume, one line, the whole report left out."""
+    mix = [p for p in shaft_mixers() if p["id"] not in NEW_MIXERS]
+    six = [large_tank(i, True) for i in ("humbird11-f-304", "humbird11-f-305", "humbird11-f-400", "humbird17-200m3", "humbird17-300m3", "wooley99-f-305")]
+    small = [p for p in mix if p["size"] <= 35]
+    return {"17 mixers": {**verdict(leave_group_out(mix, 0.5)), "slope": c2.line(mix, 0.5)["slope"], "at 1 kW": c2.predict(mix, 4, 0.5, nearest=ALL)["price"] / 4 ** c2.line(mix, 0.5)["slope"]},
+            "large mixers from those to 35 kW": {p["id"]: level(small, 59, 0.5) * (p["size"] / 59) ** c2.line(small, 0.5)["slope"] / p["price"] - 1 for p in mix if p["size"] > 35},
+            "six tanks by volume": {**verdict(leave_group_out(six, 0.7)), "slope": c2.line(six, 0.7)["slope"]},
+            "300 m3 with coil and 600 kW, two real prices": [money(rec("humbird11-f-400")), money(rec("humbird11-a-400"))]}
+
+
+def effects():
+    """One assumption changed at a time: the two examples, the 11 tanks with their mixers, the large tanks and the mixers."""
+    def now():
+        t = tests()[0]
+        e = [example(v, next(d for d in NEW["power"]["duties"] if d["duty"] == duty)["typical"], **how)["sum"] for v, duty, how in EXAMPLES.values()]
+        return e, [f"{verdict(t[k])['inside']} of {verdict(t[k])['tested']}" for k in ("US: tank with its mixer, two real prices", "US: large tanks by weight", "US: mixers by power")]
+    base = now()
+    out = {"as fixed": {"examples": base[0], "inside": base[1]}}
+    for name, var, value in (("least wall 5 mm", "FLOOR", 0.005), ("least wall 8 mm", "FLOOR", 0.008), ("jacket 3 mm", "JACKET_WALL", 0.003), ("jacket 6 mm", "JACKET_WALL", 0.006),
+                             ("no rings for vacuum", "RING_SHARE", 0.0)):
+        old = globals()[var]
+        globals()[var] = value
+        x = now()
+        globals()[var] = old
+        out[name] = {"examples": [a / b - 1 for a, b in zip(x[0], base[0])], "inside": x[1]}
+    keep = NEW["prices"], dict(NEWP)
+    del NEWP["us25-mx-rapid-15"]
+    x = now()
+    NEWP.update({k: v for k, v in keep[1].items() if k not in NEWP})
+    out["without the Gwinnett mixer"] = {"examples": [a / b - 1 for a, b in zip(x[0], base[0])], "inside": x[1]}
+    return out
+
+
+def beside_the_program():
+    """Fig. 2 of Humbird 2017 comes from a cost program: it is never used. Here only what the sum gives at its sizes, bare 316 vessel, 45 psig and vacuum, and without pressure."""
+    size = {200: (15 * FT, 40 * FT), 500: (21 * FT, 51 * FT), 1000: (26 * FT, 66.5 * FT)}
+    out = {}
+    for v, (d, h) in size.items():
+        for kw in (373, 746):
+            m = us_mixer(kw)
+            out[f"{v} m3, {kw} kW"] = [us_vessel(v, d=d, h=h)["price"] + m, us_vessel(v, d=d, h=h, gauge=45 * BAR, vacuum=1.01325)["price"] + m]
+    return out
+
+
 # ---------------------------------------------------------------- another country, frozen
 
 def other_country(file, country):
@@ -354,10 +404,11 @@ def main():
     show(t, "--rows" in sys.argv)
     print("shown, not judged:")
     show(shown)
-    print(json.dumps({"lines": lines, "examples": ex}, indent=1))
+    added = {"first look, repeated": first_look(), "effects": effects(), "at the sizes of Fig. 2 of Humbird 2017, without and with 45 psig and vacuum": beside_the_program()}
+    print(json.dumps({"lines": lines, "added": added}, indent=1))
     if "--write" in sys.argv:
         out = {"_about": "Result of validation/python/tanks_with_mixers.py (decision 2026-12-25-09). Dollars of 2025, one unit.", "target": [LOW, HIGH],
-               "judged": {k: {**verdict(v), "rows": v} for k, v in t.items()}, "shown": {k: {**verdict(v), "rows": v} for k, v in shown.items()}, "lines": lines, "examples": ex}
+               "judged": {k: {**verdict(v), "rows": v} for k, v in t.items()}, "shown": {k: {**verdict(v), "rows": v} for k, v in shown.items()}, "lines": lines, "examples": ex, "added_after_the_first_run": added}
         (c2.COST / "mixing-tank-test.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 
 

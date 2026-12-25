@@ -513,6 +513,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 18, boilers, turbines, solids equipment; the general cost block | accepted 2026-12-25. **Not built** |
 | Section 19, compressors, crushers, conveyors, filter presses | accepted 2026-12-25. **Not built** |
 | Section 20, the compressor formula up to the customer; more textbook formulas | the first accepted 2026-12-25, the second proposed. **Not built** |
+| Section 21, tanks with mixers | proposed 2026-12-25. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -641,3 +642,21 @@ From 500 cfm the two factors are 1.40 and 1.26. For variable speed the first fac
 | Fired heaters | one package, +31 % | shown, never in a total |
 | Crystallizers, drum filters, kettle and double-pipe exchangers, steam boilers for gas and oil, packing, small gas turbines | not tested | shown, never in a total |
 | Evaporators, mixers, centrifuges, dryers, conveyors, crushers, dust collectors, cooling towers, vacuum equipment, blowers | no usable formula in an open paper | – |
+
+## 21. Tanks with mixers
+
+**Proposed** ([decision 2026-12-25-09](decisions/2026-12-25-09-tanks-with-mixers.md), with two worked examples, the table of power by duty and the limits). US level, stainless steel, dollars of 2025:
+
+> price = vessel + mixer with motor and gear
+>
+> from 45 m³: vessel = 1,033 × W^0.6478, with a coil × 1.565; from 0.7 to 45 m³: vessel = 1,821 × W^0.5361
+>
+> mixer = 7,336 × P^0.7815
+
+W is the weight in kg: section 9 below 45 m³; above it a cylinder full of water with flat bottom and 5 mm roof, wall at least 6 mm; a jacket adds 4 mm of plate. P is the motor power in kW. All from real prices, by the line through all of them.
+
+| Case | Inside ±60 % | Middle error | Proposed use |
+|---|---|---|---|
+| Large stainless tank with mixer, 48 to 3,785 m³, ordinary pressure | 11 of 11, ten from one report; the mixers alone 15 of 20, the tanks alone 15 of 19 | 10 % | provisional |
+| Stainless with jacket, 0.7 to 45 m³ | 3 of 4, one source | 32 % | first guess, never in a total |
+| Pressure above about 1 psig, vacuum; carbon steel (US); glass-lined; high-pressure reactors | – | – | no price |

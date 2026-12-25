@@ -685,6 +685,14 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - City and state purchase orders count when the portal's terms allow reuse and the order has a quantity field.
 - After a change of a price, index or formula: `python validation/python/compressors_crushers.py --write`, then `compressors_crushers_check.py`.
 
+**Tanks with mixers** (`mixing-tank-prices.json`; decision [2026-12-25-09](decisions/2026-12-25-09-tanks-with-mixers.md)):
+
+- A mixer is recorded with its motor power, and says whether motor, gear, shaft and impeller are in the price. Mixers with a shaft, slow mixers for flocculation, submersible and side-mounted ones are different kinds.
+- A complete unit is recorded as one price. Two prices of one tank, vessel and mixer, may be added for a test only when one report prints both.
+- When a later report prints the same quote with other numbers, both are named, and the record says which is used.
+- Power per volume: each value with its duty, its volume and its source. A "typical" value is our own choice and says so.
+- After a change of a price or index: `python validation/python/tanks_with_mixers.py --write`, then `tanks_with_mixers_check.py`.
+
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
 books, also when a free page repeats them; a price with no traceable origin.

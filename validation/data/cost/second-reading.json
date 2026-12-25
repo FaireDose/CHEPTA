@@ -171,6 +171,34 @@
    "first": "pdftotext, or the text of the Word file; pictures by OCR",
    "second": "the file downloaded again, every page turned into a picture and read by OCR (tesseract, Czech). Prices: 26 of 26 the same. Sizes: 24 of 26 seen; cz25-bl-160 and cz26-pu-12 not legible that way. All 88 prices were also found by a script as digits in the text of their documents",
    "differences": 0
+  },
+  {
+   "source": "davis-2018",
+   "records": 3,
+   "first": "pdftotext, layout mode, PDF page 125",
+   "second": "the same lines in the report of 2021 (OSTI 1819430) and, with two prices exchanged, in that of 2011",
+   "differences": 0
+  },
+  {
+   "source": "wooley-1999, F-400",
+   "records": 1,
+   "first": "pdftotext, layout mode, PDF page 91",
+   "second": "the page read as a picture; 11 x 179,952 = 1,979,472 as printed",
+   "differences": 0
+  },
+  {
+   "source": "gwinnett-bl047-25",
+   "records": 2,
+   "first": "pdftotext, layout mode",
+   "second": "the page read as a picture; 8 x 17,452.97 and 12 x 27,602.19 (rounded) give the printed totals",
+   "differences": 0
+  },
+  {
+   "source": "prozorro, tanks with mixers and mixers",
+   "records": 19,
+   "first": "the contract record by script",
+   "second": "signed contracts read as pictures or text for 10 records, the report on the contract for 2; 7 stand in the contract record only",
+   "differences": 1
   }
  ],
  "corrected": [
@@ -207,6 +235,8 @@
   "davis-2013: T-303 (5,500 gal) 168,000 USD and T-305 (30,000 gal) 51,600 USD contradict each other: neither taken",
   "humbird-2011: P-204 and P-208, the same pump, 30,000 and 17,408 USD: both kept, marked",
   "davis-2013, Appendix A and Table 27 (found in step C2): the purchased column of area 300 prints 58,133,435 USD, its lines add up to 14,250,001 less; area 500 prints 16,278,215, its lines 1,189,740 less. The installed columns add up. So the printed purchased total of 209.3 million, and the Lang factor of 3.2 under it, hold 15.4 million of equipment that no line shows",
-  "davis-2013: S-505, pressure filter, 1,540,751 USD purchased with factor 1.7, installed cost printed as 0"
+  "davis-2013: S-505, pressure filter, 1,540,751 USD purchased with factor 1.7, installed cost printed as 0",
+  "humbird-2011, PDF page 109: the prices of the mixers A-402 (8 hp, 63,000 USD) and A-403 (80 hp, 11,000 USD) are exchanged; the reports of 2018 and 2021 print 11,000 USD at 8 hp and 63,000 USD at 80 hp",
+  "UA-2018-05-30-002377-a: the contract record marks the prices for one as with VAT, the signed specification says without VAT; the specification is used"
  ]
 }

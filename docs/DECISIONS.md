@@ -125,6 +125,9 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **Tanks with mixers as a sum of parts** (docs/decisions/2026-12-25-09-tanks-with-mixers.md): 27 new real prices; rule fixed before the run, nothing changed after it. US, stainless, 48 to 3,785 m³ near ordinary
+  pressure: 11 of 11 inside ±60 % (ten from one report, most prices known before), though the mixers alone (15 of 20) and the tanks alone (15 of 19) just miss. 0.7 to 45 m³ with jacket: 3 of 4. No route for Ukraine, pressure
+  or vacuum, US carbon steel, glass-lined and high-pressure reactors. Nothing in the engine. To decide: its seven points. Still open: the frozen test on the Polish units; the person's check of ten values.
 - **More textbook formulas in open papers, and the compressor formula up to the customer** (docs/decisions/2026-12-25-07-textbook-formulas.md): the DOE formula with the distributor's share hits 6 of 6 US contracts (median 12 %) and is accepted for use as
   recorded there. Eleven more Turton rows (19 now, none of Perry): none is good enough to set a price; plant coverage stays at 28 and 38 %. **Accepted by the maintainer, 2026-12-25**
   (merge of #331): all six points of its Part 7 as recommended. Still open: the person's check of ten values, the DOE markups among them.
