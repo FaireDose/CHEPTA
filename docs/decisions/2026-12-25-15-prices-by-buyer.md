@@ -118,6 +118,9 @@ Not usable now. If the drawings or data sheets can be opened by hand, some becom
 
 ## For the maintainer to decide
 
+**Accepted by the maintainer, 2026-12-25** (passed on by the coordinator): points 1, 2, 3 and 5 as recommended. **Point 4 is dropped:** the Ecopetrol page was closed for the maintainer too, and no other open source was found for the two award prices or for the size of the towers.
+Both Petroperú contracts include erection, so an award price would not be a clean price of the equipment.
+
 1. **Accept the 13 prices as kind A**, Peru and Colombia each apart, the trays marked "trays only"? Recommended: **yes**.
 2. **Change the provisional column price because of the trays?** Recommended: **no**, one foreign contract is too little. Add the warning "trays probably too low".
 3. **Use the compressor line of the methanol paper** for CO₂ compressors of 10 to 14 MW? Recommended: only as orientation beside the three bids, "not tested", never in a total.

@@ -520,6 +520,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 25, tray columns | accepted 2026-12-25: provisional, on figures of engineering companies. **Not built** |
 | Section 26, vacuum condensers, kettles, fired heaters | accepted 2026-12-25: failed or no verdict, no price. **Not built** |
 | Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | accepted 2026-12-25. **Not built** |
+| Section 28, prices searched by buyer | accepted 2026-12-25: nothing in the method changes; the compressor line for orientation only. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -738,6 +739,8 @@ D width, H height, H_t height of the tray stack, in feet; 1 ft = 0.3048 m. f = 1
 This shows that the formula agrees with engineering studies. It is no proof on real prices: only three were found, five are needed. The two quotes for shells of 3.8 and 6.7 m were 1.4 and 2.2 times the formula.
 
 **Worked example:** column 11 of the ethyl acetate plant, stainless, D = 2.732 m = 8.96 ft, 51 trays, H_t = 30.6 m = 100.4 ft, H = 34.6 m = 113.5 ft. Shell 2,046,000 $, trays 453,000 $, together **2.50 million $** of 2025. By the target the real price lies between 1.0 and 4.0 million $.
+
+**Warning: the trays are probably too low.** Beside 123 replacement trays bought in Peru in 2006 the tray part was 66 to 88 % too low (section 28; one contract, no verdict). In the example, trays 3.7 times dearer would make the column 3.7 million $.
 
 **Not to be used:** the shell by weight on the line of section 22. It is 59 and 88 % too low on the two large quotes.
 
