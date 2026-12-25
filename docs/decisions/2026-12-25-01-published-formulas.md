@@ -242,6 +242,8 @@ and the number of rows of the book was not counted, since the book was not opene
 
 ## Part 6: for the maintainer to decide
 
+**All six accepted by the maintainer, 2026-12-25** ("ok with all recommendations"), as recommended below.
+
 1. **Accept "published formula" as a kind of its own (G),** after A and B and before C and D, only for a kind that passed its test? Recommended: yes. Today that means pumps: stainless as the
    price, carbon steel and feed pumps as a check beside the real prices.
 2. **Stainless tanks from 48 to 4,540 m³ by the formula,** marked provisional? Recommended: yes, with 3.1 as printed for vessels.

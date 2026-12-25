@@ -261,6 +261,8 @@ calculator: 111,755 $, where the old route gave 50,620 $. `python validation/pyt
 
 ## Part 8: for the maintainer
 
+**All four accepted by the maintainer, 2026-12-25** ("ok with all recommendations"), as recommended below.
+
 1. **Accept the built-up price for ordinary exchangers,** inside the limits of Part 5? Recommended: yes, always shown with its name and −60/+60 %.
 2. **High pressure:** refuse, or show the built-up price as "at least"? Recommended: refuse.
 3. **Direct route first, built up second?** Recommended: yes, with the rule of Part 5.
