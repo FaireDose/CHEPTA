@@ -713,6 +713,13 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - A cost printed in a process paper is the authors' estimate. It gives shares and a comparison, never a price record.
 - After a change of a price, index or formula: `python validation/python/five_plants.py --write`, then `five_plants_check.py`.
 
+**Follow-up tests** (`follow-up-tests.json`, `poland-shop-rate.json`, `co2-compressor-bids.json`; decision [2026-12-25-14](decisions/2026-12-25-14-follow-up-tests.md)):
+
+- Before a comparison the rule says which prices were already seen, by whom and where. A print-out of records for such a test hides every money field.
+- A level is shared by two countries only if each country's prices predict the other's. The same average is not enough.
+- Bids for one machine are one source. They are kept in a file of their own and never set a level.
+- After a change of a price, index or shop rate: `python validation/python/follow_up_tests.py --compare --write`, then `follow_up_tests_check.py`.
+
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
 books, also when a free page repeats them; a price with no traceable origin.

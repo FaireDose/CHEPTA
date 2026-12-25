@@ -2,6 +2,138 @@
 
 Branch `claude/cost-followup-tests-c2p`. Records, scripts, a test and documents; nothing in the engine or the interface.
 
+## In short
+
+- **A. Air screw compressors: Czech and Polish prices together pass.** 37 of 44 inside ±60 % with a whole buyer left out (84 %), median error 23 %, from 5 to 75 kW.
+- **But the two countries do not get one level.** On average they cost the same (factor 0.99, own error 1.13). Czech prices still predict only 18 of 27 Polish ones, because above 11 kW there is a single Czech price.
+- **B. The built-up exchanger price with the Polish shop rate has no verdict:** too few prices. The two process exchangers come out 19 and 29 % too low, which is good. The heaters with helical tubes come out **17 to 31 times too high**: the method must never be used for them.
+- **C. Stirred tanks and reactors, Poland: fails,** 4 of 15 inside. The mixer cannot be priced at a Polish level. With the US mixer price it also fails, 11 of 15.
+- **D. One large CO₂ compressor, three bids of 10.7 to 15.6 million dollars:** the quote formula in the repository is 65 to 76 % too low. No verdict, one machine.
+- Polish, Czech and Ukrainian prices never set the US level. **No person has checked a value yet.**
+
+## What it changes
+
+| Kind | Size | Country | State |
+|---|---|---|---|
+| Air screw compressors | 5 to 75 kW | Poland | **tested**: from Polish prices (22 of 27 inside, a narrow pass) |
+| Air screw compressors | 5.5 to 11 kW | Czechia | **tested**, as accepted before; above 11 kW there is one price only: no price |
+| Process shell-and-tube exchangers, stainless, to 16 bar | 24 to 80 m² | Poland | **provisional**, built up: two prices, one buyer |
+| Heaters with helical tubes (JAD) | 2 to 10 m² | Poland | **no price** from the built-up method |
+| Stirred tanks, reactors, vacuum mixers | 0.3 to 25 m³ | Poland | **no price** |
+| CO₂ compressors to about 80 bar | 13 MW | United States | **no tested price**; the three bids are shown as what they are |
+
+None of this changes a US price.
+
+## A. Air screw compressors
+
+| Test | Prices | Inside | Median error | Verdict |
+|---|---|---|---|---|
+| **Both countries, a whole buyer left out** | 44 | 37 (84 %) | 23 % | **passes** |
+| – of these Czech; Polish | 17; 27 | 15; 22 | – | – |
+| **Both countries, a whole country left out** | 44 | 34 (77 %) | 30 % | **fails** |
+| – Czech prices from Polish ones | 17 | 16 (94 %) | 17 % | passes |
+| – Polish prices from Czech ones | 27 | 18 (67 %) | 37 % | **fails** |
+| – up to 11 kW, both directions | 25 | 22 (88 %) | 17 % | reported only |
+| – above 11 kW, both directions | 19 | 12 (63 %) | 37 % | reported only |
+
+**The level of each country,** dollars of 2025, one machine, slope 0.72:
+
+| | 7.5 kW | 15 kW | 55 kW |
+|---|---|---|---|
+| Czechia (17 prices, 16 of them up to 11 kW) | 5,900 | 9,800 | 25,100 |
+| Poland (27 prices) | 5,900 | 9,700 | 24,900 |
+
+**May they share one level?** By the rule written before: no. The average is the same, but one direction fails. The Czech figures for 15 and 55 kW rest on one price of 75 kW. The Polish prices also hold more dryers, receivers and installation.
+
+## B. The built-up exchanger price
+
+Dollars of the day of the offer, one unit.
+
+| Unit | Real | Calculated | Error | Counted? |
+|---|---|---|---|---|
+| **`pl22-hx-80`**, 80 m², 304 | 64,500 | 52,200 | **−19 %** | yes |
+| **`pl23-hx-24p4`**, 24.4 m², 316L | 34,500 | 24,600 | **−29 %** | no, one shell at 30 bar |
+| `pl23-hx-10p2`, helical, 10.2 m² | 1,030 | 17,000 | +1,550 % | yes |
+| `pl21-hx-5p7`, helical, 5.7 m² | 505 | 12,600 | +2,397 % | yes |
+| `pl21-hx-5p7b`, helical, 5.7 m² | 655 | 11,700 | +1,685 % | yes |
+| `pl21-hx-2p2`, helical, 2.2 m² | 303 | 9,400 | +3,007 % | no, too small |
+| `pl26-hx-10`, `pl21-hx-2p2b` | – | – | – | cannot be calculated: material not printed |
+
+- **Judged: 1 of 4 inside, too few for a verdict.**
+- **Why the helical ones fail:** they are catalogue heaters, bought at about 90 to 140 dollars per m². The method prices a single exchanger made to order, with 210 to 320 hours of shop work.
+- The two process units are from one buyer, and their prices were known. With the tubes as the notice prints them the errors are −3 and −8 %; with 3 m tubes −3 and −23 %; with the US shop rate +43 and +54 %.
+- The price of `pl22-hx-80` includes installation, the calculated one does not.
+
+## C. Stirred tanks and reactors, Poland
+
+| Group | Units | Calculated | Vessel and jacket, no mixer: inside, middle error | With the US mixer price: inside, middle error |
+|---|---|---|---|---|
+| **All** | 21 | 15 | **4, −63 %: fails** | 11, −16 %: fails too |
+| Tanks | 11 | 8 | 4, −29 % | 7, +10 % |
+| Reactors | 5 | 4 | 0, −67 % | 3, −15 % |
+| Vacuum mixers with homogenizer | 5 | 3 | 0, −72 % | 1, −38 % |
+
+- **Could not be calculated:** five units without a printed material (`pl21-ar-1p5`, `pl24-at-6`, `pl25-at-2`, `pl21-at-0p35`, `pl23-at-0p02`) and one that is too light (`pl22-at-0p1`). Taking all as stainless changes nothing: 4 of 20 and 11 of 20 inside.
+- **"7 of 8 tanks" is not a pass.** It is one part of a test that failed, with a mixer price whose country level could not be justified. It would need new prices to be tested.
+- **What is missing:** the mixer, controls, installation, insulation, and weight. Where a weight is printed, the real vessel weighs more than twice the calculated one; with the printed weight the errors are −47 % (reactor) and −14 % (tank).
+- Weight does not order these prices: the 1 m³ reactor `pl23-ar-1` costs more (107,000 dollars) than the 3 m³ one, `pl22-ar-3` (91,000).
+- It is no better than direct scaling by volume (13 of 24 inside), which fails too.
+
+## D. Three bids for one large CO₂ compressor
+
+The [report](https://www.osti.gov/servlets/purl/1836563) (133 MB) prints the bids on PDF page 770, as a picture, and the machine on page 161.
+
+| | Bid 1 | Bid 2 | Bid 3 |
+|---|---|---|---|
+| Subtotal as printed, dollars | **10,673,000** | **12,100,000** | **15,575,000** |
+| Allowance; shipping | 0; 1,067,300 | −635,000; 1,146,500 | 0; 1,557,500 |
+| Marked | the only qualified bidder | "Option" | "Informal Quote" |
+
+| Formula of the repository, dollars of 2020 | Price | Against bid 1, 2, 3 | Its limits |
+|---|---|---|---|
+| Weiland, geared compressor (kind B) | 3.75 M$ | −65, −69, −76 % | made for 245 to 345 bar; without the motor |
+| the same with the motor formula of the same paper (comparison only) | 4.89 M$ | −54, −60, −69 % | the motor from a cost program |
+| `compressor` (Turton form) | 2.01 M$ | −81, −83, −87 % | far above its 3,000 kW |
+| `compressor-guthrie` | 9.73 M$ | −9, −20, −38 % | its range is not printed |
+
+- If the bids are of 2019 or 2021, the middle errors move by at most 5 points.
+- The machine is an **in-line** compressor with gear, motor and variable speed drive. Weiland's quotes are for geared ones, bare. So the gap is partly a different scope.
+- The nearest formula, Guthrie's, is close for one machine only. That is no reason to use it.
+- **The comparison uses the printed subtotal,** without allowances and shipping. Part 1 did not say which sum; it was fixed when the bids were recorded, before the formulas were put against them (commit "Three bids ...").
+- Pull request 338 (not merged) also records these bids. Nothing of it was read or copied; one of the two records should go when both are merged.
+
+## Limits
+
+- No test is fully blind; what was known is in Part 1.
+- The Polish prices are chosen offers, not signed contracts.
+- Many Polish compressors include a dryer, a receiver or installation. The method does not tell them apart; it is part of the scatter.
+- The Polish shop hour is that of makers of tanks and vessels. No Polish figure for exchanger makers was found.
+- After the run nothing was changed in the rules, settings or numbers.
+
+## For the maintainer to decide
+
+1. **Use Polish prices for screw compressors, 5 to 75 kW, at the Polish level?** Recommended: yes, marked "tested, narrow". Czech ones stay as accepted, 5.5 to 11 kW.
+2. **One common level for Czechia and Poland?** Recommended: no, until there are Czech prices from 15 to 55 kW.
+3. **Built-up exchanger price for Poland?** Recommended: provisional, for stainless process exchangers to 16 bar.
+4. **Refuse the built-up method for heaters with helical tubes and other catalogue heaters, in every country?** Recommended: yes.
+5. **Stirred tanks and reactors in Poland: no price?** Recommended: yes, no price. Do not try again without Polish mixer prices or printed weights.
+6. **Weiland's formula for CO₂ below 245 bar: refuse?** Recommended: yes; the three bids point the same way as the earlier misses. Show the bids beside it.
+
+## For a person to check against the source
+
+| What | Link |
+|---|---|
+| Bids 10,673,000, 12,100,000 and 15,575,000 dollars, PDF page 770; 13,300 kW, 5, 22 and 83 bara, PDF page 161 | [OSTI 1836563](https://www.osti.gov/servlets/purl/1836563) |
+| Value added per hour, Poland, C25.29: 18.75, 25.15, 23.33 and 23.86 € in 2021 to 2024 | [Eurostat sbs_ovw_act](https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table) |
+| Labour cost index, Poland, manufacturing, 2020 = 100: 108.1 in 2021, 149.4 in 2024, 162.2 in 2025 | [Eurostat lc_lci_r2_a](https://ec.europa.eu/eurostat/databrowser/view/lc_lci_r2_a/default/table) |
+| `pl22-hx-80`: at least 80 m², 304, tubes 0.8 MPa, shell 0.5 MPa | [notice 86966](https://bazakonkurencyjnosci.funduszeeuropejskie.gov.pl/ogloszenia/86966) |
+| `pl20-ar-15p5` and `pl20-at-15p5`: weights 7,500 and 6,500 kg | [notice 14761](https://bazakonkurencyjnosci.funduszeeuropejskie.gov.pl/ogloszenia/14761) |
+
+## Checks
+
+- `python validation/python/follow_up_tests.py --compare --write`: every calculated number. `follow_up_tests_check.py`: the same from the raw records by another route; all agree. `test/follow-up-cost-tests.test.js`.
+- The bids were read once from the picture; their sums, the 10 % shipping and the total add up.
+
 ## Part 1: the rules, written and committed before the first comparison
 
 Script: `validation/python/follow_up_tests.py`, committed together with this part. Without `--compare` it prints sizes, weights and rates only.
