@@ -1,0 +1,2264 @@
+{
+ "_about": "Prices of compressors, boilers and motors for the test of decision 2026-12-25-04. Kind A. 'counted': the number of units is printed. No supplier is recorded.",
+ "sources": {
+  "austin-po": {
+   "citation": "City of Austin, Texas: Purchase Order Quantity Price detail for Commodity/Goods procurements, dataset 3ebq-e9iz",
+   "link": "https://datahub.austintexas.gov/d/3ebq-e9iz",
+   "rights": "The portal's terms of use: data are \"offered free and without restriction\"; unless noted otherwise the datasets \"are in the public domain\" (https://data.austintexas.gov/stories/s/ranj-cccq)"
+  },
+  "brla-po": {
+   "citation": "City of Baton Rouge, Louisiana: Legacy Purchase Orders, dataset 54bn-2sqf",
+   "link": "https://data.brla.gov/d/54bn-2sqf",
+   "rights": "Licence field of the dataset: Public Domain"
+  },
+  "delaware-spend": {
+   "citation": "State of Delaware, Government Support Services: Central Contract Line Item Spend, dataset 75y3-eci7",
+   "link": "https://data.delaware.gov/d/75y3-eci7",
+   "rights": "Licence field of the dataset: Public Domain"
+  },
+  "usaspending": {
+   "citation": "USAspending.gov, US federal contracts",
+   "link": "https://www.usaspending.gov/",
+   "rights": "Free to copy, adapt and reuse, except supplier data of Dun & Bradstreet, which is not recorded (decision 2026-12-24-03)"
+  },
+  "netl-2023": {
+   "citation": "National Energy Technology Laboratory, Cost of Capturing CO2 from Industrial Sources, OSTI 2007619",
+   "link": "https://www.osti.gov/servlets/purl/2007619",
+   "rights": "Report of a US national laboratory, free at OSTI; no sentence on reuse was looked for beyond the title pages, so only single facts are taken"
+  },
+  "usace-ep-1110-1-8-2016": {
+   "citation": "US Army Corps of Engineers, EP 1110-1-8, Volume 1, Construction Equipment Ownership and Operating Expense Schedule, Region I, 30 November 2016",
+   "link": "https://www.nww.usace.army.mil/Portals/28/EP_1110-1-8_Vol_01.pdf",
+   "rights": "US Government work; PDF page 3: \"Approved for public release. Distribution is unlimited.\""
+  },
+  "doe-compressors-2016": {
+   "citation": "US Department of Energy, Energy Conservation Standards for Compressors, notice of proposed rulemaking, April 2016 (81 FR 31680)",
+   "link": "https://www.energy.gov/sites/prod/files/2016/04/f30/Compressors%20ECS%20NOPR.pdf",
+   "rights": "US Government work"
+  },
+  "vhk-2014": {
+   "citation": "VHK for the European Commission, Ecodesign Preparatory Study on Electric Motor Systems / Compressors, Lot 31, Tasks 6-7-8, 3 June 2014",
+   "link": "https://www.eco-compressors.eu/downloads/FINAL_REPORT_Lot31_Task6-7-8%2020140603.pdf",
+   "rights": "Prints no permission: single formulas and facts only"
+  },
+  "vhk-2017": {
+   "citation": "VHK for the European Commission, Ecodesign Preparatory Study on Low pressure & Oil-free Compressor Packages, final report, 7 June 2017",
+   "link": "https://www.eco-compressors.eu/downloads/FINAL_REPORT_LOT31_LP-OF_20170607.pdf",
+   "rights": "PDF page 2: \"Reproduction is authorised provided the source is acknowledged.\""
+  },
+  "doe-boilers-2016": {
+   "citation": "US Department of Energy (PNNL and Navigant), Technical Support Document: Commercial Packaged Boilers, 4 March 2016",
+   "link": "https://mercatus.org/media/47346/download",
+   "rights": "US Government work; the copy opened is on a third party's site, the original is in docket EERE-2013-BT-STD-0030"
+  },
+  "usbm-ic9143": {
+   "citation": "US Bureau of Mines, IC 9143, Cost Estimating System Handbook, part 2",
+   "link": "https://archive.org/details/bureauofminescos01unse",
+   "rights": "US Government work; the impact crushing section was written by a contractor (decision 2026-12-25-03)"
+  },
+  "usbm-ic9170": {
+   "citation": "US Bureau of Mines, IC 9170, Cost Estimation Handbook for Small Placer Mines, 1987",
+   "link": "https://archive.org/details/costestimationha00steb",
+   "rights": "US Government work"
+  }
+ },
+ "prices": [
+  {
+   "id": "us10-sc-25",
+   "kind": "A",
+   "family": "screw compressor, lubricated",
+   "type": "rotary screw air compressor",
+   "size": {
+    "value": 25,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 18.6425,
+    "unit": "kW"
+   },
+   "price": 12487,
+   "currency": "USD",
+   "year": 2010,
+   "units_in_price": 1,
+   "units_basis": "printed in the text",
+   "price_each": 12487.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "US Army Corps of Engineers 2010",
+   "counted": true,
+   "flow_control": "fixed",
+   "price_date": "2010-09-08",
+   "bidders": 12,
+   "link": "https://www.usaspending.gov/award/CONT_AWD_W912GY10P0105_9700_-NONE-_-NONE-"
+  },
+  {
+   "id": "us09-sc-15v",
+   "kind": "A",
+   "family": "screw compressor, lubricated",
+   "type": "variable speed rotary screw air compressor, type IRN15H-150",
+   "size": {
+    "value": 15,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 11.1855,
+    "unit": "kW"
+   },
+   "price": 9070,
+   "currency": "USD",
+   "year": 2009,
+   "units_in_price": 1,
+   "units_basis": "printed in the text",
+   "price_each": 9070.0,
+   "basis": "purchased",
+   "includes": "base plate, coolant, low sound enclosure, line filter",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description; 15 hp from the type code",
+   "group": "Veterans Affairs 2009",
+   "counted": true,
+   "flow_control": "variable",
+   "price_date": "2009-12-11",
+   "bidders": 1,
+   "link": "https://www.usaspending.gov/award/CONT_AWD_V637A00060_3600_-NONE-_-NONE-"
+  },
+  {
+   "id": "us14-sc-30v",
+   "kind": "A",
+   "family": "screw compressor, lubricated",
+   "type": "variable speed rotary screw air compressor, type IRN30H-CC",
+   "size": {
+    "value": 30,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 22.371,
+    "unit": "kW"
+   },
+   "price": 64310,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 3,
+   "units_basis": "printed in the text",
+   "price_each": 21436.67,
+   "basis": "purchased",
+   "includes": "base plates, dust filter, coolant, controller, start-up and training; the dryer is deducted",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description; 30 hp from the type code",
+   "group": "National Institutes of Health 2014",
+   "counted": true,
+   "flow_control": "variable",
+   "price_date": "2014-10-20",
+   "bidders": 2,
+   "link": "https://www.usaspending.gov/award/CONT_AWD_HHSN292201500008P_7529_-NONE-_-NONE-"
+  },
+  {
+   "id": "us23-sc-40",
+   "kind": "A",
+   "family": "screw compressor, lubricated",
+   "type": "direct drive rotary screw air compressor, type BSD 40T, with dryer",
+   "size": {
+    "value": 40,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 29.828,
+    "unit": "kW"
+   },
+   "price": 39500,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "printed in the text",
+   "price_each": 39500.0,
+   "basis": "purchased",
+   "includes": "dryer (T in the type code)",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description; 40 hp and 193 cfm at 125 psig from the maker's open brochure of January 2024",
+   "group": "US Department of Commerce 2023",
+   "counted": true,
+   "flow_control": "fixed",
+   "flow_cfm": 193,
+   "size_document": "https://mmequip.com/wp-content/uploads/2024/08/PDF_USASDBSD_ASD_BSD_Series_1-10-2024_46-37068.pdf",
+   "price_date": "2023-07-06",
+   "bidders": 1,
+   "link": "https://www.usaspending.gov/award/CONT_AWD_1305M323PNFFP0403_1330_-NONE-_-NONE-"
+  },
+  {
+   "id": "tx20-sc-40",
+   "kind": "A",
+   "family": "screw compressor, lubricated",
+   "type": "rotary screw air compressor",
+   "size": {
+    "value": 40,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 29.828,
+    "unit": "kW"
+   },
+   "price": 42140,
+   "currency": "USD",
+   "year": 2020,
+   "units_in_price": 2,
+   "units_basis": "quantity field of the order",
+   "price_each": 21070.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order CT220020091801199",
+   "group": "City of Austin 2020",
+   "counted": true,
+   "flow_control": "fixed",
+   "price_date": "2020-09-30"
+  },
+  {
+   "id": "de23-sc-10",
+   "kind": "A",
+   "family": "screw compressor, lubricated",
+   "type": "rotary screw air compressor, horizontal",
+   "size": {
+    "value": 10,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 7.457,
+    "unit": "kW"
+   },
+   "price": 9542.08,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 9542.08,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 4RU68, August 2023",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "flow_control": "fixed",
+   "price_date": "2023-08"
+  },
+  {
+   "id": "us26-of-900",
+   "kind": "A",
+   "family": "screw compressor, oil-free",
+   "type": "fixed speed oil-free air compressor, type E90-160i, more than 900 cfm, enclosure for outdoor use",
+   "size": {
+    "value": 160,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 160,
+    "unit": "kW"
+   },
+   "price": 245174.5,
+   "currency": "USD",
+   "year": 2026,
+   "units_in_price": 1,
+   "units_basis": "printed in the text",
+   "price_each": 245174.5,
+   "basis": "purchased",
+   "includes": "outdoor enclosure and frost protection",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description; power: the top of the type range, which more than 900 cfm needs",
+   "group": "US Army 2026",
+   "counted": true,
+   "flow_control": "fixed",
+   "flow_cfm": 900,
+   "price_date": "2026-05-28",
+   "bidders": 1,
+   "link": "https://www.usaspending.gov/award/CONT_AWD_W911QX26PA055_9700_-NONE-_-NONE-"
+  },
+  {
+   "id": "us08-of-20",
+   "kind": "A",
+   "family": "screw compressor, oil-free",
+   "type": "oil-free scroll air compressor",
+   "size": {
+    "value": 20,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 14.914,
+    "unit": "kW"
+   },
+   "price": 20542,
+   "currency": "USD",
+   "year": 2008,
+   "units_in_price": 1,
+   "units_basis": "printed in the text",
+   "price_each": 20542.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Veterans Affairs 2008",
+   "counted": true,
+   "flow_control": "fixed",
+   "price_date": "2008-02-01",
+   "link": "https://www.usaspending.gov/award/CONT_AWD_V558A85032_3600_-NONE-_-NONE-"
+  },
+  {
+   "id": "us18-of-100",
+   "kind": "A",
+   "family": "screw compressor, oil-free",
+   "type": "air compressor, type ZT75",
+   "size": {
+    "value": 100,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 74.57,
+    "unit": "kW"
+   },
+   "price": 106822,
+   "currency": "USD",
+   "year": 2018,
+   "units_in_price": 1,
+   "units_basis": "not printed; the text is in the singular",
+   "price_each": 106822.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "US Navy 2018",
+   "counted": false,
+   "flow_control": "fixed",
+   "price_date": "2018-09-26",
+   "bidders": 2,
+   "link": "https://www.usaspending.gov/award/CONT_AWD_N0017418P0287_9700_-NONE-_-NONE-"
+  },
+  {
+   "id": "us26-sc-250",
+   "kind": "A",
+   "family": "screw compressor, lubricated",
+   "type": "rotary screw compressor",
+   "size": {
+    "value": 250,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 186.425,
+    "unit": "kW"
+   },
+   "price": 288768,
+   "currency": "USD",
+   "year": 2026,
+   "units_in_price": 2,
+   "units_basis": "printed in the text",
+   "price_each": 144384.0,
+   "basis": "purchased",
+   "includes": "freight, installation, start-up and removal of the old machines",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "US Air Force 2026",
+   "counted": false,
+   "flow_control": "fixed",
+   "price_date": "2026-09-21",
+   "link": "https://www.usaspending.gov/award/CONT_AWD_FA302026P0127_9700_-NONE-_-NONE-"
+  },
+  {
+   "id": "de-pi-35wc82",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "electric air compressor, two stages",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 2210.04,
+   "currency": "USD",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 2210.04,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 35WC82, 2022-11",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2022-11"
+  },
+  {
+   "id": "de-pi-3fru3",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "electric air compressor, two stages",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 3872.53,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 3872.53,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 3FRU3, 2024-03",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2024-03"
+  },
+  {
+   "id": "de-pi-4l977",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "electric air compressor, two stages",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 1954.94,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 1954.94,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 4L977, 2024-06",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2024-06"
+  },
+  {
+   "id": "de-pi-35wc47",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "electric air compressor, two stages",
+   "size": {
+    "value": 7.5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 5.5927,
+    "unit": "kW"
+   },
+   "price": 3024.77,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 3024.77,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 35WC47, 2023-09",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-09"
+  },
+  {
+   "id": "de-pi-35wc50",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "electric air compressor, two stages",
+   "size": {
+    "value": 7.5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 5.5927,
+    "unit": "kW"
+   },
+   "price": 3312.09,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 3312.09,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 35WC50, 2023-10",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-10"
+  },
+  {
+   "id": "de-pi-3fru4",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "electric air compressor, two stages",
+   "size": {
+    "value": 7.5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 5.5927,
+    "unit": "kW"
+   },
+   "price": 4310.9,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 4310.9,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 3FRU4, 2023-12",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-12"
+  },
+  {
+   "id": "de-pi-16v897",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "electric air compressor, two stages",
+   "size": {
+    "value": 15,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 11.1855,
+    "unit": "kW"
+   },
+   "price": 6793.92,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 6793.92,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 16V897, 2023-07",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-07"
+  },
+  {
+   "id": "de-pi-4yw09",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "electric air compressor, one stage",
+   "size": {
+    "value": 3,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 2.2371,
+    "unit": "kW"
+   },
+   "price": 1343.13,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 1343.13,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 4YW09, 2024-02",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2024-02"
+  },
+  {
+   "id": "tx13-pi-10",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "stationary air compressor, 120 gal receiver",
+   "size": {
+    "value": 10,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 7.457,
+    "unit": "kW"
+   },
+   "price": 3682.62,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 3682.62,
+   "basis": "purchased",
+   "includes": "receiver of 120 gal",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order PO810013071605317",
+   "group": "City of Austin 2013",
+   "counted": true,
+   "price_date": "2013-07-16"
+  },
+  {
+   "id": "us12-pi-10",
+   "kind": "A",
+   "family": "piston compressor",
+   "type": "duplex air compressor, 5 hp",
+   "size": {
+    "value": 10,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 7.457,
+    "unit": "kW"
+   },
+   "price": 4860,
+   "currency": "USD",
+   "year": 2012,
+   "units_in_price": 1,
+   "units_basis": "printed in the text",
+   "price_each": 4860.0,
+   "basis": "purchased",
+   "includes": "two machines of 5 hp on one receiver: 'duplex'",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "US Army 2012",
+   "counted": false,
+   "price_date": "2012-05-15",
+   "link": "https://www.usaspending.gov/award/CONT_AWD_W911S112F0107_9700_GS07F0353T_4730"
+  },
+  {
+   "id": "tx15-tr-185",
+   "kind": "A",
+   "family": "trailer-mounted diesel compressor",
+   "type": "air compressor, 185 cfm, on a trailer",
+   "size": {
+    "value": 185,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 314.317,
+    "unit": "m3/h"
+   },
+   "price": 81599.7,
+   "currency": "USD",
+   "year": 2015,
+   "units_in_price": 3,
+   "units_basis": "quantity field of the order",
+   "price_each": 27199.9,
+   "basis": "purchased",
+   "includes": "trailer",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order CT780015030900364",
+   "group": "City of Austin 2015",
+   "counted": true,
+   "price_date": "2015-03-09"
+  },
+  {
+   "id": "tx12-tr-185",
+   "kind": "A",
+   "family": "trailer-mounted diesel compressor",
+   "type": "air compressor, 185 cfm, on a trailer",
+   "size": {
+    "value": 185,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 314.317,
+    "unit": "m3/h"
+   },
+   "price": 15983.1,
+   "currency": "USD",
+   "year": 2012,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 15983.1,
+   "basis": "purchased",
+   "includes": "trailer",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order CT780012090501357",
+   "group": "City of Austin 2012",
+   "counted": true,
+   "price_date": "2012-09-05"
+  },
+  {
+   "id": "tx15-tr-185b",
+   "kind": "A",
+   "family": "trailer-mounted diesel compressor",
+   "type": "air compressor, 185 cfm, on a trailer",
+   "size": {
+    "value": 185,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 314.317,
+    "unit": "m3/h"
+   },
+   "price": 13636,
+   "currency": "USD",
+   "year": 2015,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 13636.0,
+   "basis": "purchased",
+   "includes": "trailer",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order CT810015010700206",
+   "group": "City of Austin 2015",
+   "counted": true,
+   "price_date": "2015-01-07"
+  },
+  {
+   "id": "la15-tr-185",
+   "kind": "A",
+   "family": "trailer-mounted diesel compressor",
+   "type": "air compressor, type CPS 185",
+   "size": {
+    "value": 185,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 314.317,
+    "unit": "m3/h"
+   },
+   "price": 18570,
+   "currency": "USD",
+   "year": 2015,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 18570.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "brla-po",
+   "where": "order PO151035",
+   "group": "City of Baton Rouge",
+   "counted": true,
+   "price_date": "2015-10-06"
+  },
+  {
+   "id": "us13-tr-250",
+   "kind": "A",
+   "family": "trailer-mounted diesel compressor",
+   "type": "air compressor, 250 cfm, on a trailer",
+   "size": {
+    "value": 250,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 424.7527,
+    "unit": "m3/h"
+   },
+   "price": 97500,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 5,
+   "units_basis": "printed in the text",
+   "price_each": 19500.0,
+   "basis": "purchased",
+   "includes": "trailer",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "US Army 2013",
+   "counted": true,
+   "price_date": "2013-09-25",
+   "link": "https://www.usaspending.gov/award/CONT_AWD_W56HZV13F0043_9700_GS07F5353R_4730"
+  },
+  {
+   "id": "us21-bo-962",
+   "kind": "A",
+   "family": "gas hot-water boiler",
+   "type": "indoor gas-fired boiler for hot water, 82 % efficient",
+   "size": {
+    "value": 962,
+    "unit": "kBtu/h"
+   },
+   "size_SI": {
+    "value": 281.9344,
+    "unit": "kW"
+   },
+   "price": 18950,
+   "currency": "USD",
+   "year": 2021,
+   "units_in_price": 2,
+   "units_basis": "printed in the text",
+   "price_each": 9475.0,
+   "basis": "purchased",
+   "includes": "pump, tank thermostats, draft hood, controls",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Bureau of Prisons 2021",
+   "counted": true,
+   "condensing": false,
+   "price_date": "2021-06-02",
+   "bidders": 1,
+   "link": "https://www.usaspending.gov/award/CONT_AWD_15B50821PW7S30002_1540_-NONE-_-NONE-"
+  },
+  {
+   "id": "la12-bo-2100",
+   "kind": "A",
+   "family": "gas hot-water boiler",
+   "type": "hot-water boiler of 50 hp, 100 psig, with gas burner",
+   "size": {
+    "value": 2100,
+    "unit": "kBtu/h"
+   },
+   "size_SI": {
+    "value": 615.4492,
+    "unit": "kW"
+   },
+   "price": 45500,
+   "currency": "USD",
+   "year": 2012,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 45500.0,
+   "basis": "purchased",
+   "includes": "burner",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "brla-po",
+   "where": "order PO120642; 'hot water' in order PO120896 for its installation",
+   "group": "City of Baton Rouge",
+   "counted": true,
+   "condensing": false,
+   "price_date": "2012-04-23"
+  },
+  {
+   "id": "la14-bo-624",
+   "kind": "A",
+   "family": "gas hot-water boiler",
+   "type": "commercial heating boiler, 82 % efficient, model H5-0624",
+   "size": {
+    "value": 624,
+    "unit": "kBtu/h"
+   },
+   "size_SI": {
+    "value": 182.8763,
+    "unit": "kW"
+   },
+   "price": 7856,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 7856.0,
+   "basis": "purchased",
+   "includes": "controls",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "brla-po",
+   "where": "order PO141564; 624 from the model number, which gives the input in thousand Btu/h (maker's manual)",
+   "group": "City of Baton Rouge",
+   "counted": true,
+   "condensing": false,
+   "price_date": "2014-09-26"
+  },
+  {
+   "id": "us24-bo-1000",
+   "kind": "A",
+   "family": "gas hot-water boiler",
+   "type": "condensing boiler; the text breaks off after 'EM'",
+   "size": {
+    "value": 1000,
+    "unit": "kBtu/h"
+   },
+   "size_SI": {
+    "value": 293.0711,
+    "unit": "kW"
+   },
+   "price": 185217,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "printed in the text",
+   "price_each": 185217.0,
+   "basis": "purchased",
+   "includes": "not known, the text is cut",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Defense Logistics Agency 2024",
+   "counted": true,
+   "condensing": true,
+   "price_date": "2024-01-05",
+   "link": "https://www.usaspending.gov/award/CONT_AWD_SPE8E324FJ0Z7_9700_SPE8E323D0009_9700"
+  },
+  {
+   "id": "us24-bo-2000",
+   "kind": "A",
+   "family": "gas hot-water boiler",
+   "type": "condensing boiler; the text breaks off after 'EM'",
+   "size": {
+    "value": 2000,
+    "unit": "kBtu/h"
+   },
+   "size_SI": {
+    "value": 586.1421,
+    "unit": "kW"
+   },
+   "price": 720811,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 3,
+   "units_basis": "printed in the text",
+   "price_each": 240270.33,
+   "basis": "purchased",
+   "includes": "not known, the text is cut",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Defense Logistics Agency 2024",
+   "counted": true,
+   "condensing": true,
+   "price_date": "2024-01-05",
+   "link": "https://www.usaspending.gov/award/CONT_AWD_SPE8E324FJ0Z8_9700_SPE8E323D0009_9700"
+  },
+  {
+   "id": "us24-bo-3000",
+   "kind": "A",
+   "family": "gas hot-water boiler",
+   "type": "condensing boiler; the text breaks off after 'EM'",
+   "size": {
+    "value": 3000,
+    "unit": "kBtu/h"
+   },
+   "size_SI": {
+    "value": 879.2132,
+    "unit": "kW"
+   },
+   "price": 827294,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 3,
+   "units_basis": "printed in the text",
+   "price_each": 275764.67,
+   "basis": "purchased",
+   "includes": "not known, the text is cut",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Defense Logistics Agency 2024",
+   "counted": true,
+   "condensing": true,
+   "price_date": "2024-01-05",
+   "link": "https://www.usaspending.gov/award/CONT_AWD_SPE8E324FJ0Z9_9700_SPE8E323D0009_9700"
+  },
+  {
+   "id": "us24-bo-4000",
+   "kind": "A",
+   "family": "gas hot-water boiler",
+   "type": "condensing boiler; the text breaks off after 'EM'",
+   "size": {
+    "value": 4000,
+    "unit": "kBtu/h"
+   },
+   "size_SI": {
+    "value": 1172.2843,
+    "unit": "kW"
+   },
+   "price": 329816.5,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "printed in the text",
+   "price_each": 329816.5,
+   "basis": "purchased",
+   "includes": "not known, the text is cut",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Defense Logistics Agency 2024",
+   "counted": true,
+   "condensing": true,
+   "price_date": "2024-01-05",
+   "link": "https://www.usaspending.gov/award/CONT_AWD_SPE8E324FJ0ZB_9700_SPE8E323D0009_9700"
+  },
+  {
+   "id": "netl23-co2-recip",
+   "kind": "A",
+   "family": "reciprocating gas compressor",
+   "type": "five-stage reciprocating CO2 compressor, 17.4 to 2,200 psia, with drying",
+   "size": {
+    "value": 1720,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 1720,
+    "unit": "kW"
+   },
+   "price": 3053000,
+   "currency": "USD",
+   "year": 2018,
+   "units_in_price": 1,
+   "units_basis": "one train",
+   "price_each": 3053000.0,
+   "basis": "purchased",
+   "includes": "coolers and drying",
+   "evidence": "quote, moved by the report to December 2018",
+   "index": "WPU114",
+   "source": "netl-2023",
+   "where": "PDF page 76, line 5.4, ethanol case (36,000 lb/h; the quote is for 35,991 lb/h); quote and 1.72 MW on PDF page 47",
+   "group": "NETL quote, reciprocating",
+   "counted": true
+  },
+  {
+   "id": "netl23-co2-geared",
+   "kind": "A",
+   "family": "integrally geared CO2 compressor",
+   "type": "seven-stage integrally geared CO2 compressor, 28 to 2,215 psia, with drying",
+   "size": {
+    "value": 3160,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 3160,
+    "unit": "kW"
+   },
+   "price": 7402000,
+   "currency": "USD",
+   "year": 2018,
+   "units_in_price": 1,
+   "units_basis": "one train",
+   "price_each": 7402000.0,
+   "basis": "purchased",
+   "includes": "coolers and drying",
+   "evidence": "quote, moved by the report to December 2018",
+   "index": "WPU114",
+   "source": "netl-2023",
+   "where": "PDF page 108, line 5.4, refinery case at 99 % capture; its own quote (PDF page 48); power in Exhibit 7-3",
+   "group": "NETL quote, geared, refinery",
+   "counted": true
+  },
+  {
+   "id": "de-mo-36vf37",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 538.04,
+   "currency": "USD",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 538.04,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 36VF37, 2022-11; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2022-11"
+  },
+  {
+   "id": "de-mo-6ajc2",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 761.63,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 761.63,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 6AJC2, 2023-06; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-06"
+  },
+  {
+   "id": "de-mo-44z061",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 783.55,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 783.55,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 44Z061, 2023-06; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-06"
+  },
+  {
+   "id": "de-mo-39e467",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 833.91,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 833.91,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 39E467, 2023-10; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-10"
+  },
+  {
+   "id": "de-mo-39e435",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 883.64,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 883.64,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 39E435, 2023-12; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-12"
+  },
+  {
+   "id": "de-mo-36vf38",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 800.5,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 800.5,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 36VF38, 2024-07; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2024-07"
+  },
+  {
+   "id": "de-mo-36vf05",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 577.03,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 577.03,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 36VF05, 2024-09; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2024-09"
+  },
+  {
+   "id": "de-mo-2mxu7",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 825.33,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 825.33,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 2MXU7, 2024-10; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2024-10"
+  },
+  {
+   "id": "de-mo-44n958",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 3.7285,
+    "unit": "kW"
+   },
+   "price": 708.77,
+   "currency": "USD",
+   "year": 2026,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 708.77,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 44N958, 2026-03; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2026-03"
+  },
+  {
+   "id": "de-mo-36vf41",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 7.5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 5.5927,
+    "unit": "kW"
+   },
+   "price": 664.69,
+   "currency": "USD",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 664.69,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 36VF41, 2022-07; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2022-07"
+  },
+  {
+   "id": "de-mo-36vf32",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 7.5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 5.5927,
+    "unit": "kW"
+   },
+   "price": 591.41,
+   "currency": "USD",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 591.41,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 36VF32, 2022-08; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2022-08"
+  },
+  {
+   "id": "de-mo-39e477",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 7.5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 5.5927,
+    "unit": "kW"
+   },
+   "price": 1363.92,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 1363.92,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 39E477, 2024-09; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2024-09"
+  },
+  {
+   "id": "de-mo-33hp14",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 7.5,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 5.5927,
+    "unit": "kW"
+   },
+   "price": 809.63,
+   "currency": "USD",
+   "year": 2025,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 809.63,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 33HP14, 2025-03; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2025-03"
+  },
+  {
+   "id": "de-mo-44z330",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 10,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 7.457,
+    "unit": "kW"
+   },
+   "price": 753.49,
+   "currency": "USD",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 753.49,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 44Z330, 2022-09; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2022-09"
+  },
+  {
+   "id": "de-mo-482r08",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 10,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 7.457,
+    "unit": "kW"
+   },
+   "price": 1004.78,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 1004.78,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 482R08, 2023-02; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-02"
+  },
+  {
+   "id": "de-mo-39e442",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 10,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 7.457,
+    "unit": "kW"
+   },
+   "price": 1542.59,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 1542.59,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 39E442, 2024-10; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2024-10"
+  },
+  {
+   "id": "de-mo-2mxw1",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 20,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 14.914,
+    "unit": "kW"
+   },
+   "price": 2063.95,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 2063.95,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 2MXW1, 2023-04; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-04"
+  },
+  {
+   "id": "de-mo-44z388",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase general purpose motor, 1,750 to 3,520 rpm",
+   "size": {
+    "value": 100,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 74.57,
+    "unit": "kW"
+   },
+   "price": 7402.8,
+   "currency": "USD",
+   "year": 2023,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 7402.8,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "delaware-spend",
+   "where": "contract 577, item 44Z388, 2023-10; rate for one",
+   "group": "State of Delaware, contract 577",
+   "counted": true,
+   "price_date": "2023-10"
+  },
+  {
+   "id": "tx-mo-250",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase motor",
+   "size": {
+    "value": 250,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 186.425,
+    "unit": "kW"
+   },
+   "price": 9986.49,
+   "currency": "USD",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 9986.49,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order CT2200AW220822077",
+   "group": "City of Austin",
+   "counted": true,
+   "price_date": "2022-08-25"
+  },
+  {
+   "id": "tx-mo-50",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase motor",
+   "size": {
+    "value": 50,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 37.285,
+    "unit": "kW"
+   },
+   "price": 3786.54,
+   "currency": "USD",
+   "year": 2022,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 3786.54,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order PO220022013100968",
+   "group": "City of Austin",
+   "counted": true,
+   "price_date": "2022-01-31"
+  },
+  {
+   "id": "tx-mo-30",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase motor",
+   "size": {
+    "value": 30,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 22.371,
+    "unit": "kW"
+   },
+   "price": 3550,
+   "currency": "USD",
+   "year": 2009,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 3550.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order PO220009122802409",
+   "group": "City of Austin",
+   "counted": true,
+   "price_date": "2009-12-28"
+  },
+  {
+   "id": "tx-mo-125",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase motor",
+   "size": {
+    "value": 125,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 93.2125,
+    "unit": "kW"
+   },
+   "price": 5300,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 5300.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order CT2200AW130405113",
+   "group": "City of Austin",
+   "counted": true,
+   "price_date": "2013-04-05"
+  },
+  {
+   "id": "tx-mo-15",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase motor",
+   "size": {
+    "value": 15,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 11.1855,
+    "unit": "kW"
+   },
+   "price": 2197.72,
+   "currency": "USD",
+   "year": 2015,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 2197.72,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order PO220015051103032",
+   "group": "City of Austin",
+   "counted": true,
+   "price_date": "2015-05-11"
+  },
+  {
+   "id": "tx-mo-25",
+   "kind": "A",
+   "family": "electric motor",
+   "type": "three-phase motor",
+   "size": {
+    "value": 25,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 18.6425,
+    "unit": "kW"
+   },
+   "price": 2315.5,
+   "currency": "USD",
+   "year": 2011,
+   "units_in_price": 1,
+   "units_basis": "quantity field of the order",
+   "price_each": 2315.5,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "public purchase order",
+   "index": "WPU114",
+   "source": "austin-po",
+   "where": "order DO810011062819809",
+   "group": "City of Austin",
+   "counted": true,
+   "price_date": "2011-06-28"
+  }
+ ],
+ "_number_not_printed": "Federal contracts for one kind of electric screw compressor whose text prints a power and no number; chosen by words, in no verdict.",
+ "number_not_printed": [
+  {
+   "award": "FA480308P0217_9700_-NONE-_-NONE-",
+   "value": 15.0,
+   "unit": "hp",
+   "price": 11295.0,
+   "year": 2008
+  },
+  {
+   "award": "M0068108F0061_9700_GS06F0032K_4730",
+   "value": 7.5,
+   "unit": "hp",
+   "price": 33369.0,
+   "year": 2008
+  },
+  {
+   "award": "W9124708P0727_9700_-NONE-_-NONE-",
+   "value": 125.0,
+   "unit": "hp",
+   "price": 45886.5,
+   "year": 2008
+  },
+  {
+   "award": "AG6395P090932_12K3_-NONE-_-NONE-",
+   "value": 30.0,
+   "unit": "hp",
+   "price": 16136.8,
+   "year": 2009
+  },
+  {
+   "award": "AG9160D090005_12H2_GS06F0010N_4730",
+   "value": 10.0,
+   "unit": "hp",
+   "price": 7429.73,
+   "year": 2009
+  },
+  {
+   "award": "FA442711P0322_9700_-NONE-_-NONE-",
+   "value": 20.0,
+   "unit": "hp",
+   "price": 37824.0,
+   "year": 2011
+  },
+  {
+   "award": "V58915858_3600_-NONE-_-NONE-",
+   "value": 10.0,
+   "unit": "hp",
+   "price": 4399.0,
+   "year": 2011
+  },
+  {
+   "award": "N4002712M0006_9700_-NONE-_-NONE-",
+   "value": 60.0,
+   "unit": "hp",
+   "price": 21747.0,
+   "year": 2012
+  },
+  {
+   "award": "FA670313F0001_9700_GS06F0046M_4730",
+   "value": 40.0,
+   "unit": "hp",
+   "price": 15973.76,
+   "year": 2013
+  },
+  {
+   "award": "NNA13AC93P_8000_-NONE-_-NONE-",
+   "value": 15.0,
+   "unit": "hp",
+   "price": 10590.0,
+   "year": 2013
+  },
+  {
+   "award": "AG7482P140015_12C3_-NONE-_-NONE-",
+   "value": 5.0,
+   "unit": "hp",
+   "price": 6100.0,
+   "year": 2014
+  },
+  {
+   "award": "W911WN14F0012_9700_GS06F0046M_4730",
+   "value": 60.0,
+   "unit": "hp",
+   "price": 16926.0,
+   "year": 2014
+  },
+  {
+   "award": "W911WN14P0069_9700_-NONE-_-NONE-",
+   "value": 150.0,
+   "unit": "hp",
+   "price": 46857.89,
+   "year": 2014
+  },
+  {
+   "award": "W912JF14P0081_9700_-NONE-_-NONE-",
+   "value": 20.0,
+   "unit": "hp",
+   "price": 10197.0,
+   "year": 2014
+  },
+  {
+   "award": "065G_9700_SPM8EG14D0001_9700",
+   "value": 37.0,
+   "unit": "kW",
+   "price": 25329.74,
+   "year": 2015
+  },
+  {
+   "award": "FA820415M0018_9700_-NONE-_-NONE-",
+   "value": 15.0,
+   "unit": "hp",
+   "price": 25084.0,
+   "year": 2015
+  },
+  {
+   "award": "FX71_9700_SPE8E315D0021_9700",
+   "value": 75.0,
+   "unit": "hp",
+   "price": 57983.82,
+   "year": 2015
+  },
+  {
+   "award": "INP15PD00525_1443_GS06F0046M_4730",
+   "value": 30.0,
+   "unit": "hp",
+   "price": 16616.0,
+   "year": 2015
+  },
+  {
+   "award": "00AZ_9700_SPE8E315D0014_9700",
+   "value": 130.0,
+   "unit": "hp",
+   "price": 30599.99,
+   "year": 2016
+  },
+  {
+   "award": "DJBP0406SP140013_1540_GS06F0032K_4730",
+   "value": 3.0,
+   "unit": "hp",
+   "price": 4925.0,
+   "year": 2016,
+   "flow_cfm": 3.0
+  },
+  {
+   "award": "W912L716P0146_9700_-NONE-_-NONE-",
+   "value": 20.0,
+   "unit": "hp",
+   "price": 16821.28,
+   "year": 2016
+  },
+  {
+   "award": "10DK_9700_SPM8EG14D0002_9700",
+   "value": 75.0,
+   "unit": "hp",
+   "price": 29614.99,
+   "year": 2017
+  },
+  {
+   "award": "973A_9700_SPE8E315D0033_9700",
+   "value": 100.0,
+   "unit": "hp",
+   "price": 35564.99,
+   "year": 2017
+  },
+  {
+   "award": "N6660417P2785_9700_-NONE-_-NONE-",
+   "value": 5.0,
+   "unit": "hp",
+   "price": 4995.0,
+   "year": 2017
+  },
+  {
+   "award": "15B41818PTP240304_1540_-NONE-_-NONE-",
+   "value": 15.0,
+   "unit": "hp",
+   "price": 7725.0,
+   "year": 2018
+  },
+  {
+   "award": "19CT2018P0270_1900_-NONE-_-NONE-",
+   "value": 7.5,
+   "unit": "hp",
+   "price": 6950.0,
+   "year": 2018
+  },
+  {
+   "award": "47QSCC18F1FBH_4732_47QSCC18A0006_4732",
+   "value": 75.0,
+   "unit": "hp",
+   "price": 27253.71,
+   "year": 2018
+  },
+  {
+   "award": "SPE8E318FJEJX_9700_SPE8E315D0016_9700",
+   "value": 5.0,
+   "unit": "hp",
+   "price": 5024.99,
+   "year": 2018
+  },
+  {
+   "award": "SPE8E319F647G_9700_SPE8E315D0033_9700",
+   "value": 75.0,
+   "unit": "hp",
+   "price": 76266.74,
+   "year": 2019
+  },
+  {
+   "award": "SPE8E319FJSFG_9700_SPE8E315D0029_9700",
+   "value": 30.0,
+   "unit": "hp",
+   "price": 25600.99,
+   "year": 2019
+  },
+  {
+   "award": "47QSHA20F3L2J_4732_GS06Q16GVAM021_4732",
+   "value": 10.0,
+   "unit": "hp",
+   "price": 6464.13,
+   "year": 2020
+  },
+  {
+   "award": "47QSHA20F3L95_4732_GS06Q16GVAM021_4732",
+   "value": 10.0,
+   "unit": "hp",
+   "price": 6464.13,
+   "year": 2020
+  },
+  {
+   "award": "47QSHA20F3L96_4732_GS06Q16GVAM021_4732",
+   "value": 10.0,
+   "unit": "hp",
+   "price": 6464.13,
+   "year": 2020
+  },
+  {
+   "award": "47QSHA20F3LAU_4732_GS06Q16GVAM021_4732",
+   "value": 10.0,
+   "unit": "hp",
+   "price": 6464.13,
+   "year": 2020
+  },
+  {
+   "award": "47QSHA21F0HDS_4732_GS06Q16GVAM021_4732",
+   "value": 15.0,
+   "unit": "hp",
+   "price": 9299.46,
+   "year": 2020
+  },
+  {
+   "award": "SPE8E320F654E_9700_SPE8E315D0033_9700",
+   "value": 15.0,
+   "unit": "hp",
+   "price": 23510.0,
+   "year": 2020
+  },
+  {
+   "award": "47QSCC21F5JKA_4732_47QSCC21A0001_4732",
+   "value": 75.0,
+   "unit": "hp",
+   "price": 34632.02,
+   "year": 2021
+  },
+  {
+   "award": "SPE8E321F7519_9700_SPE8E321D0002_9700",
+   "value": 50.0,
+   "unit": "hp",
+   "price": 21271.99,
+   "year": 2021
+  },
+  {
+   "award": "SPE8E321FJDMB_9700_SPE8E321D0001_9700",
+   "value": 40.0,
+   "unit": "hp",
+   "price": 25731.5,
+   "year": 2021
+  },
+  {
+   "award": "47QSCC22F47MB_4732_47QSCC21A0001_4732",
+   "value": 40.0,
+   "unit": "hp",
+   "price": 20383.91,
+   "year": 2022
+  },
+  {
+   "award": "47QSCC23F6JUH_4732_47QSCC21A0001_4732",
+   "value": 15.0,
+   "unit": "hp",
+   "price": 6668.17,
+   "year": 2023
+  },
+  {
+   "award": "47QSCC24F0LXP_4732_47QSCC21A0001_4732",
+   "value": 25.0,
+   "unit": "hp",
+   "price": 15787.38,
+   "year": 2023
+  },
+  {
+   "award": "47QSHA23F4SUJ_4732_47QSHA19A000U_4732",
+   "value": 30.0,
+   "unit": "hp",
+   "price": 24613.67,
+   "year": 2023
+  },
+  {
+   "award": "47QSSC24F0J70_4732_47QSHA21A000Z_4732",
+   "value": 5.0,
+   "unit": "hp",
+   "price": 6742.43,
+   "year": 2023
+  },
+  {
+   "award": "SPE8E323FB6SQ_9700_SPE8E323D0007_9700",
+   "value": 30.0,
+   "unit": "hp",
+   "price": 31207.51,
+   "year": 2023
+  },
+  {
+   "award": "SPE8E323FBDN6_9700_SPE8E323D0012_9700",
+   "value": 25.0,
+   "unit": "hp",
+   "price": 26516.26,
+   "year": 2023
+  },
+  {
+   "award": "SPE8E323FBGFY_9700_SPE8E323D0012_9700",
+   "value": 30.0,
+   "unit": "hp",
+   "price": 20831.76,
+   "year": 2023
+  },
+  {
+   "award": "SPE8E323FJ07T_9700_SPE8E323D0009_9700",
+   "value": 40.0,
+   "unit": "hp",
+   "price": 29483.92,
+   "year": 2023
+  },
+  {
+   "award": "47QSCC25F1ATY_4732_47QSCC21A0001_4732",
+   "value": 40.0,
+   "unit": "hp",
+   "price": 15481.15,
+   "year": 2024,
+   "flow_cfm": 184.0
+  },
+  {
+   "award": "SPE8E324FBB3G_9700_SPE8E324D0007_9700",
+   "value": 20.0,
+   "unit": "hp",
+   "price": 24056.24,
+   "year": 2024
+  },
+  {
+   "award": "47QSCC25F24QL_4732_47QSCC21A0001_4732",
+   "value": 15.0,
+   "unit": "hp",
+   "price": 23523.8,
+   "year": 2025
+  },
+  {
+   "award": "47QSCC25F2NS2_4732_47QSCC21A0001_4732",
+   "value": 15.0,
+   "unit": "hp",
+   "price": 9056.16,
+   "year": 2025
+  },
+  {
+   "award": "47QSCC25F49RY_4732_47QSCC23A0001_4732",
+   "value": 40.0,
+   "unit": "hp",
+   "price": 16580.82,
+   "year": 2025
+  },
+  {
+   "award": "47QSCC25F59SH_4732_47QSCC21A0001_4732",
+   "value": 30.0,
+   "unit": "hp",
+   "price": 14902.91,
+   "year": 2025
+  },
+  {
+   "award": "47QSCC25F5L9S_4732_47QSCC21A0001_4732",
+   "value": 50.0,
+   "unit": "hp",
+   "price": 47315.88,
+   "year": 2025
+  },
+  {
+   "award": "47QSCC25F5SNM_4732_47QSCC21A0001_4732",
+   "value": 50.0,
+   "unit": "hp",
+   "price": 81398.4,
+   "year": 2025
+  },
+  {
+   "award": "N6660425P0306_9700_-NONE-_-NONE-",
+   "value": 25.0,
+   "unit": "hp",
+   "price": 25440.0,
+   "year": 2025
+  },
+  {
+   "award": "47QSCC26F1RUK_4732_47QSCC21A0001_4732",
+   "value": 40.0,
+   "unit": "hp",
+   "price": 17055.83,
+   "year": 2026,
+   "flow_cfm": 184.0
+  },
+  {
+   "award": "47QSCC26F1W2E_4732_47QSCC21A0001_4732",
+   "value": 50.0,
+   "unit": "hp",
+   "price": 37689.76,
+   "year": 2026,
+   "flow_cfm": 220.0
+  },
+  {
+   "award": "47QSCC26F3V1M_4732_47QSCC21A0001_4732",
+   "value": 75.0,
+   "unit": "kW",
+   "price": 46365.28,
+   "year": 2026,
+   "flow_cfm": 499.0
+  },
+  {
+   "award": "47QSCC26F4Y7W_4732_47QSCC21A0001_4732",
+   "value": 50.0,
+   "unit": "hp",
+   "price": 28533.69,
+   "year": 2026,
+   "flow_cfm": 220.0
+  },
+  {
+   "award": "47QSCC26F5CT8_4732_47QSCC26A0001_4732",
+   "value": 25.0,
+   "unit": "hp",
+   "price": 14350.15,
+   "year": 2026
+  },
+  {
+   "award": "47QSCC26F62YF_4732_47QSCC26A0001_4732",
+   "value": 75.0,
+   "unit": "kW",
+   "price": 47588.7,
+   "year": 2026,
+   "flow_cfm": 499.0
+  },
+  {
+   "award": "47QSCC26F6493_4732_47QSCC26A0001_4732",
+   "value": 50.0,
+   "unit": "hp",
+   "price": 29157.64,
+   "year": 2026,
+   "flow_cfm": 220.0
+  },
+  {
+   "award": "47QSCC26F6494_4732_47QSCC26A0001_4732",
+   "value": 50.0,
+   "unit": "hp",
+   "price": 58315.28,
+   "year": 2026,
+   "flow_cfm": 220.0
+  },
+  {
+   "award": "47QSCC26F6R0K_4732_47QSCC26A0001_4732",
+   "value": 50.0,
+   "unit": "hp",
+   "price": 28533.6,
+   "year": 2026,
+   "flow_cfm": 220.0
+  }
+ ]
+}
