@@ -1,0 +1,18 @@
+{
+ "_about": "What a Polish vessel shop earns per hour, by year, for the built-up prices of decision 2026-12-25-14. Values as published. 2022 and 2023 repeat shop-accounts-europe.json.",
+ "value_added_per_hour_EUR": {
+  "source": "Eurostat, Enterprises by detailed NACE Rev. 2 activity and special aggregates, dataset sbs_ovw_act, updated 2026-09-30, read 2026-12-25",
+  "link": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table",
+  "where": "geo PL, nace_r2 C2529 (other tanks, reservoirs and containers of metal), indic_sbs AV_HW_EUR; the years 2021 to 2024 are all the dataset holds",
+  "rights": "Eurostat's reuse policy: free reuse with the source named",
+  "2021": 18.75, "2022": 25.15, "2023": 23.33, "2024": 23.86
+ },
+ "labour_cost_index": {
+  "source": "Eurostat, Labour cost index by NACE Rev. 2 activity, nominal value, annual data, dataset lc_lci_r2_a, updated 2026-12-17, read 2026-12-25",
+  "link": "https://ec.europa.eu/eurostat/databrowser/view/lc_lci_r2_a/default/table",
+  "where": "geo PL, nace_r2 C (manufacturing), lcstruct D1_D4_MD5, unit I20 (2020 = 100)",
+  "rights": "Eurostat's reuse policy: free reuse with the source named",
+  "2020": 100.0, "2021": 108.1, "2022": 120.2, "2023": 133.8, "2024": 149.4, "2025": 162.2
+ },
+ "no_accounts": "Activity C253 (steam generators), the one used for Ukraine, has no Polish value in shop-accounts-europe.json. C2529 is used, as in vessels_countries.py."
+}

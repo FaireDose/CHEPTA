@@ -495,7 +495,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | No published price, formula, similar part or weight route | accepted |
 | Vessels, column shells and exchangers above 21 bar, pumps above 34 bar | proposed |
 | Shell-and-tube exchangers outside the limits of section 10 | accepted 2026-12-25 |
-| Tray columns, compressors other than for carbon dioxide to 245-345 bar | proposed, until comparable prices are found |
+| Tray columns outside section 25, compressors other than for carbon dioxide to 245-345 bar | proposed, until comparable prices are found |
 | Vacuum, high or low temperature, materials other than carbon steel, 304 and 316 stainless | proposed: no prices were found |
 | Plastic items in today's money | proposed: no index |
 | A single plant total while a main item is missing | accepted: "at least ..." only |
@@ -515,7 +515,11 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 20, the compressor formula up to the customer; more textbook formulas | the first accepted 2026-12-25, the second proposed. **Not built** |
 | Section 21, vessels by weight | accepted 2026-12-25: provisional, Ukrainian level only. **Not built** |
 | Section 22, tanks with mixers | accepted 2026-12-25: provisional from 45 m³, US level only. **Not built** |
-| Section 23, sizes for five published plants | a list for the search, proposed. **Not built** |
+| Section 23, sizes for five published plants | a list for the search, accepted 2026-12-25. **Not built** |
+| Section 24, Western Europe | accepted 2026-12-25: no level for process equipment. **Not built** |
+| Section 25, tray columns | accepted 2026-12-25: provisional, on figures of engineering companies. **Not built** |
+| Section 26, vacuum condensers, kettles, fired heaters | accepted 2026-12-25: failed or no verdict, no price. **Not built** |
+| Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | accepted 2026-12-25. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -529,7 +533,7 @@ passes the same test. The rule, the test and the rights: [decision 2026-12-25-01
 | Pumps: carbon steel; stainless; 7 to 34 bar | 26 of 26; 9 of 9; 34 of 35 | 10; 39; 23 % | yes, 1 to 300 kW |
 | Storage tanks, stainless, 48 to 4,540 m³ | 16 of 17 contractors' prices | 27 % | provisional |
 | Exchangers, ordinary | 7 of 7 | 24 % | beside the built-up price |
-| Tray columns, stainless | 2 of 2, both too high | 51 % | first guess only |
+| Tray columns, stainless | 2 of 2, both too high | 51 % | first guess only; since 2026-12-25 provisional for tray columns to 5 m, section 25 |
 | Vessels, column shells, carbon steel tanks, compressors, high pressure | fail, or too few prices | 50 to 390 % | no |
 
 ### Worked example: a stainless tray column
@@ -691,7 +695,7 @@ W is the weight in kg: section 9 below 45 m³; above it a cylinder full of water
 ## 23. Five published plants: what has a price today
 
 131 items of methanol, ethyl acetate, butyl acetate, ethylene glycol and benzene plants, each with a size and the state of its price ([decision 2026-12-25-11](decisions/2026-12-25-11-five-plants-equipment.md)). Tested prices cover 1 to 19 % of the
-equipment cost of a plant, 6 % on average; the aim is 80 %. Pumps and exchangers up to 16 bar are done. Tray columns, reactors, vacuum condensers and large compressors hold the rest.
+equipment cost of a plant, 6 % on average; the aim is 80 %. Pumps and exchangers up to 16 bar are done. With provisional prices (section 25) ethyl acetate reaches 90 % and butyl acetate 95 %. Reactors, vacuum condensers, large compressors and vacuum columns hold the rest.
 
 Where a paper prints no size, simple rules give one. Example: condenser E-104 of the ethylene glycol plant.
 
@@ -700,3 +704,74 @@ Where a paper prints no size, simple rules give one. Example: condenser E-104 of
 12,886 kW from 174.4 to 143.5 °C against water from 20 to 30 °C: ΔT₁ = 144.4 K, ΔT₂ = 123.5 K, ΔT = 133.7 K. With U = 1,500 W/(m² K): A = **64.3 m²**.
 
 On the methanol paper these rules give 0.7 to 1.03 times the printed area for heavy gases and steam, but 2 to 5 times for hydrogen-rich gas, because the film for gas is that of air. Drums come out at 0.5 to 2 times the printed volume.
+
+## 24. Prices in Western Europe
+
+The rule, the test and all prices: [decision 2026-12-25-10](decisions/2026-12-25-10-western-europe-prices.md). **Accepted by the maintainer, 2026-12-25.**
+
+**There is no West European level for process equipment.** 124 public contracts of six countries hold no exchanger with an area, no tower and three pressure vessels. The estimate stays at the US level and says so.
+
+| Kind | Inside ±60 %, a buyer left out | A country left out | Use |
+|---|---|---|---|
+| Hot-water cylinders, 0.8 to 3 m³ | 7 of 7, median error 28 % | 6 of 7 | three nearest real prices; Portugal, Spain, Italy at one level |
+| Submersible and well pumps, 3 to 75 kW | 14 of 17, 30 %; with erection inside 13 of 21 | 14 of 17 | provisional; the countries differ by 1.58 |
+| Dry pumps; pumps by flow; membrane elements | 5 of 7; 4 of 16; 2 of 5 | – | no |
+| All others | too few | – | shown only |
+
+**Worked example: a hot-water cylinder of 2.5 m³.** The slope of the seven prices without erection is 0.156. The three nearest in size, in euros of 2025: 5,133 × (2.5/3)^0.156 = 4,989; 9,969 × (2.5/3)^0.156 = 9,690;
+9,074 × (2.5/2)^0.156 = 9,395. Cube root of the product: **7,690 EUR.** By the target the real price should lie between 3,100 and 12,300 EUR.
+
+## 25. Distillation columns
+
+**Provisional: an initial price for tray columns** (set by the maintainer, 2026-12-25; [decision 2026-12-25-12](decisions/2026-12-25-12-column-prices.md)). 0.6 to 5 m wide, 1 to 6.5 bar, carbon or stainless steel. Not for vacuum, wider columns or packing.
+
+> shell = 101.9 × D^1.066 × H^0.802 × f, trays = 4.7 × D^1.55 × H_t × g, both × M/280
+
+D width, H height, H_t height of the tray stack, in feet; 1 ft = 0.3048 m. f = 1 for carbon and 3.67 for stainless steel; g = 1 for carbon and 2.7 for stainless trays. M is the Marshall and Swift index, 1638.2 for 2018; then × 2.03, the index for tanks from
+2018 to 2025. Trays = stages / 0.65; H_t = 0.6 m per tray; H = H_t + 4 m.
+
+| The formula against | Inside ±60 % |
+|---|---|
+| figures of engineering companies, 1978 to 2019 | 13 of 15, middle error 21 % |
+| makers' quotes for three shells, 3.8 to 11.8 m | 2 of 3 |
+
+This shows that the formula agrees with engineering studies. It is no proof on real prices: only three were found, five are needed. The two quotes for shells of 3.8 and 6.7 m were 1.4 and 2.2 times the formula.
+
+**Worked example:** column 11 of the ethyl acetate plant, stainless, D = 2.732 m = 8.96 ft, 51 trays, H_t = 30.6 m = 100.4 ft, H = 34.6 m = 113.5 ft. Shell 2,046,000 $, trays 453,000 $, together **2.50 million $** of 2025. By the target the real price lies between 1.0 and 4.0 million $.
+
+**Not to be used:** the shell by weight on the line of section 22. It is 59 and 88 % too low on the two large quotes.
+
+## 26. Vacuum condensers, kettles and fired heaters
+
+**No price.** The built-up price of section 10 was tested on ten real US prices of 1978 and 1979, 290 to 5,400 m²: 3 inside ±60 %, the middle one 61 % too low ([decision 2026-12-25-13](decisions/2026-12-25-13-condensers-kettles-heaters.md)). It may rank such items, never price them.
+
+Two rules were added for the test. Wall of a shell that holds a vacuum, thickest of this and section 9:
+
+> 3 × 0.1013 = 2.60 E (t/D)^2.5 / (L/D − 0.45 √(t/D)), then + c
+
+E = 200,000 MPa, L = distance of the baffles, in a kettle the whole length ([Windenburg and Trilling 1934](https://dome.mit.edu/handle/1721.3/48059), formula 10; the 3 is our own choice). A kettle's shell is twice as wide as its bundle ([NPTEL](https://archive.nptel.ac.in/content/storage2/courses/103103027/pdf/mod1.pdf), PDF page 36).
+
+Example: a kettle of 533 m² with a bundle of 1.01 m. D = 2.01 m, L = 6.1 m: t = 10.0 mm, with corrosion **11.6 mm**. Calculated weight 14.1 t, printed 12.3 t. Calculated price 282,000 $, real price 411,000 $ in dollars of 2025.
+
+Fired heaters: one real price inside the limits of the textbook formula, which is 77 % above it. No verdict.
+
+## 27. Follow-up tests: compressors in Czechia and Poland, exchangers and stirred tanks in Poland
+
+**Accepted by the maintainer, 2026-12-25**, not built. The rule, the tests and all numbers: [decision 2026-12-25-14](decisions/2026-12-25-14-follow-up-tests.md). None of these prices sets the US level.
+
+| Equipment | Route | Inside ±60 % | Middle error | Use |
+|---|---|---|---|---|
+| Air screw compressors, Czech and Polish prices, a whole buyer left out | real prices | 37 of 44 | 23 % | Poland 5 to 75 kW; Czechia stays at 5.5 to 11 kW |
+| the same, a whole country left out | real prices | 34 of 44 | 30 % | no common level |
+| Process exchangers, stainless, Poland | section 10 with the Polish shop rate | 2 of 2, one buyer | 24 %, low | provisional |
+| Heaters with helical tubes | the same | 0 of 4, 17 to 31 times too high | – | never |
+| Stirred tanks and reactors, Poland | weight, jacket, hours; no mixer price | 4 of 15 | 65 %, low | no price |
+| One CO₂ compressor, 13.3 MW to 83 bar, three US bids | formula of section 8 | – | 65 to 76 % low | refuse the formula below 245 bar |
+
+**Worked example: a stainless exchanger of 80 m² in Poland, 2022** (`pl22-hx-80`, tubes 8 bar, shell 5 bar).
+
+1. **Shop hour:** 25.15 € of value added × 1.053049 $/€ × 4.4615 zł/$ = 118.2 zł per hour of all employees; divided by the two US shares of section 10 = **212.0 zł** per production hour, 52.4 $ at the rate of the offer.
+2. **Size:** 80 / (π × 0.01905 × 6.1) = 219 tubes, shell 0.39 m, tubes 965 kg, body 872 kg.
+3. **Material:** tubes 8,270 + body 6,900 + bolts 330 = 15,500 $.
+4. **Work:** drilling 1,790 + joints 1,870 + handling 6,330 + body 26,720 = 36,700 $.
+5. **Price: 52,200 $** of 2022. The real price was 64,500 $, with installation: 19 % too low.

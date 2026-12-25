@@ -208,6 +208,24 @@
    "first": "the contract record by script",
    "second": "signed contracts read as pictures or text for 10 records, the report on the contract for 2; 7 stand in the contract record only",
    "differences": 1
+  },
+  {
+   "source": "western-europe (pt-base, it-anac, es-cat-contractes, de-oeffentlichevergabe, at-kerndaten, fr-decp)",
+   "date": "2026-12-25",
+   "records": 104,
+   "of": 124,
+   "first": "open data of the portals; tender documents by pdftotext",
+   "second": "Portugal 41 of 41: the contract block against the award block of the same data. Catalonia 48 of 48 prices: against the register or the publications, asked for again one by one; for the six pumps of contract 10215 the prices by model add up to the lot totals; sizes of the 17 records from tender documents found again as printed numbers, all others in the title. Austria 6 of 6: the page of the notice. Germany 8 of 9: the page of the notice (de26-hs-600 did not load; de25-bw-3 and de25-hs-75 print 0 EUR as the value of the notice, the price is the value of the winning tender). France 1 of 1: the monthly file again. Italy 19: only the same table read again by another script, not counted here, because the portal refuses scripts and the contract table holds no price",
+   "differences": 1,
+   "what": "the date of one Portuguese contract and the date of one Catalan contract were corrected before the comparison; twelve links pointed to the data set that does not hold the contract and were corrected after it; no price or size changed"
+  },
+  {
+   "source": "geysers-retrofit-1979, raft-river-1983, mti-heat-pump-1979, soleras-exxon-1985, nrel-sunshot-2014",
+   "date": "2026-12-25",
+   "records": 19,
+   "first": "the text layer of the PDF",
+   "second": "the same pages as pictures: prices, areas, pressures, weights and materials. The tubes of two offers follow from the printed price of 1.19 USD per ft and the area within 2 %",
+   "differences": 0
   }
  ],
  "corrected": [
