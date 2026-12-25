@@ -103,6 +103,7 @@ US prices, inside the printed limits of each formula. Ratio = formula over real,
 
 - **The pump result adds little for carbon steel:** real prices already passed there. For stainless pumps it is new: the direct route had 8 of 13. It always reads
   high (1.38). Outside the limits (below 1 kW) it is up to 2.7 times too high.
+  Two things blur it: the formula leaves the motor out and the price lists mostly do not say, and EPA prints no material (1.5 for carbon steel is used; with 1 the formula would be a third lower).
 - **Stainless tanks** are not judged because the stainless factor for a tank, 3.1, is confirmed only by a report without a licence (the same 3.1 is
   printed for vessels in a CC BY paper). By source, looked at after the run: **contractors 16 of 17 inside, median 27 %, 48 to 4,540 m³**; EPA 0 of 3,
   formula 3 to 8 times higher. EPA's water-works tanks are another class of goods, as the price test had already found.
