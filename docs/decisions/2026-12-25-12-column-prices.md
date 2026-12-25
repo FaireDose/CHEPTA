@@ -5,7 +5,7 @@ Branch `claude/cost-columns-c2n`. Records, scripts and rules only, nothing in `s
 ## In short
 
 - **No method for columns passes, and no verdict is possible.** The search found four real prices of usable size from four sources; the rule asks for five.
-- **All four are packed or mostly packed columns.** No real price of a tray column between 1.3 and 5 m was found.
+- **No real price of a tray column between 1.3 and 5 m was found.** Three of the four are packed; the fourth is a pair of 0.3 m columns, one of them with trays.
 - **The method I proposed is wrong for columns.** Shell by weight on the price line of stainless tanks reads 59 to 88 % too low on the three large ones (1 of 4 inside ±60 %). It should not be used.
 - **The formula we already have is not reliable either.** It read 44 and 58 % too high on the two US tray columns of 1996, and now reads 30, 54 and 56 % too low on the three large quotes. The real price was between 0.6 and 2.3 times the formula.
 - **Simulation papers print estimates, not prices.** About 260 papers and reports were searched by machine and about 30 read; five of them, from four projects, hold a real column price.
@@ -57,7 +57,7 @@ The same column by five methods, 2025 $: ethyl acetate column 11, 2.7 m wide, 35
 | Route 1, shell by weight | 1,090,000 |
 | Route 1b, weight × 2.3 | 1,500,000 |
 | Published formula, vessel + sieve trays | 2,210,000 |
-| Published formula, shell + trays (used in pull request 335) | 2,560,000 |
+| Published formula, shell + trays (used in the list of the five plants) | 2,560,000 |
 | Program ICARUS, table of 1998, × 2.8 for stainless | 2,610,000 |
 
 **For the eleven tray columns of the plants the highest is 1.5 to 7 times the lowest, mostly 2 to 2.5 times.** The published formula against five estimates printed in reports, 2 to 4 m wide: 0.97 to 2.4 times. For the smallest, 0.76 m: 0.3 times.
@@ -67,7 +67,7 @@ study and a sunflower oil study use textbook or magazine charts (`column-estimat
 
 ## What it means for the five plants
 
-Million 2025 $. "Formula" is what pull request 335 uses (its numbers differ by a few percent, because it counts only the height with trays). "Range" is 0.6 to 2.3 times the formula, the spread seen on the five US prices of 3 to 7 m.
+Million 2025 $. "Formula" is what the list of the five plants (decision 2026-12-25-11) uses (its numbers differ by a few percent, because it counts only the height with trays). "Range" is 0.6 to 2.3 times the formula, the spread seen on the five US prices of 3 to 7 m.
 
 | Plant | Column | Width, m; trays | Formula | Range | State |
 |---|---|---|---|---|---|
