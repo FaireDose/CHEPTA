@@ -76,7 +76,7 @@ def shown_rows():
 def other_countries():
     rows = []
     for r in pf.TENDERS.values():
-        if r["family"] == "plate exchanger" and r["size_SI"]["unit"] == "m2":
+        if r["family"] == "plate exchanger" and r["size_SI"]["unit"] == "m2" and r["tender"]["country"] in ("UA", "CZ"):
             land = r["tender"]["country"]
             real = pf.tender_money(r) if land == "UA" else crowns(r)
             a = r["size_SI"]["value"]
@@ -115,7 +115,7 @@ def compressor_rows():
         real = r["price"] * pt.index_ratio("WPU114", min(r["year"], 2025))
         rows.append(compressor_row(r["award"], "US, number not printed", r["award"], real, r.get("flow_cfm") or hp * cc.CFM["screw"], "fixed", hp * cc.HP))
     for r in cc.TENDER:
-        if r["family"] != "compressor" or "screw" not in r["type"]:
+        if r["family"] != "compressor" or "screw" not in r["type"] or r["tender"]["country"] not in ("UA", "CZ"):  # the Polish records came later
             continue
         kw, land = r["size_SI"]["value"], r["tender"]["country"]
         flow = next((float(m[1].replace(",", "")) * k for p, k in ((r"([\d.]+) m³/min", 1 / 0.3048 ** 3), (r"([\d.]+) m³/h", 1 / 0.3048 ** 3 / 60), (r"([\d.]+) l/s", 1 / cc.LS))

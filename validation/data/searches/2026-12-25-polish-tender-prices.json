@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-25",
+ "task": "Prices of process equipment with sizes in Polish tenders of EU-funded projects: chosen offer of a settled notice, new equipment, one kind and size per price.",
+ "stopped_because": "About 120 records were reached, the size named in the task; columns, evaporators, crystallizers and fired heaters stayed empty in the searches made for them",
+ "searched": [
+  {
+   "where": "bazakonkurencyjnosci.funduszeeuropejskie.gov.pl, search of settled notices, first 100 results of each",
+   "read_by_script": "194 searches with Polish and English words for equipment, one request at a time with a pause of two seconds; for a few minutes two scripts ran side by side by mistake",
+   "result": "about 1,200 titles with a fitting word, laboratories, repairs, services and building work dropped by words, then by eye"
+  },
+  {
+   "where": "the same, notices with lots, offers and settlement",
+   "read_by_script": "802 notices",
+   "result": "97 buyers, 117 prices. First sample: 44 notices over 25 kinds, 12 usable"
+  },
+  {
+   "where": "the same, attachments (requests for offers, specifications, offer forms)",
+   "read_by_script": "attachments of 169 notices; scanned pages read by eye",
+   "result": "sizes, materials, pressures, what the price includes, whether net or gross prices are compared"
+  },
+  {
+   "where": "Hexonic table of JAD exchangers",
+   "result": "area of three type codes: JAD 3.18 and 6.50"
+  },
+  {
+   "where": "Terms: /regulamin of the database",
+   "result": "reuse allowed with source, date and a note on processing; words in the decision file"
+  }
+ ],
+ "seen_and_not_taken": [
+  {
+   "what": "36973 (vacuum evaporator, 130 l/h, 684,405), 128200 (evaporator 200 kg/h)",
+   "why": "bidder from abroad, no printed net price: case E"
+  },
+  {
+   "what": "274026 (titanium distillation column, 700 mm wide), 151496, 183867, 272914, 278687 (mixers), 121750 (tanks and reactors)",
+   "why": "no offer was chosen"
+  },
+  {
+   "what": "134655 (tanks and reactors, 8.5 million zloty), 145763 (two sulphuric acid tanks), 163463 (candle filters), 164991 (dryer with cyclone)",
+   "why": "size only in documents given against a promise of secrecy"
+  },
+  {
+   "what": "196463, 196832, 105105, 126545, 135677, 195841, 195842, 158032, 37168, 172057, 227333, 154112, 197644, 191020, 202023",
+   "why": "several sizes, pumps or pipework in one price"
+  },
+  {
+   "what": "130581 part 4 (buffer tank 2 m³), 258914 (sludge centrifuge)",
+   "why": "control system, washing station or building work inside the price"
+  },
+  {
+   "what": "14761 parts B and D (coolers of 0.84, 6.53 and 48 m², two mixing tanks)",
+   "why": "several sizes in one price"
+  },
+  {
+   "what": "54979 parts 1 to 3, 64699, 72739, 36694, 101884, 263144 (JAD and plate exchangers)",
+   "why": "several types in one price"
+  },
+  {
+   "what": "55882, 249732, 197357, 144375, 82949 (exchangers)",
+   "why": "duty or drawing, no area, or bidder from abroad"
+  },
+  {
+   "what": "175367 (plate exchanger sold as JAD 6/50, 5.5 m², 5,661 zloty)",
+   "why": "the text describes plates under the name of a tubular type; not clear what was bought"
+  },
+  {
+   "what": "53425 (three chemical tanks)",
+   "why": "net or gross not clear; volumes only in drawings"
+  },
+  {
+   "what": "82296 (tank of 2,000 to 5,000 litres), 7564 (vertical mill, 200 to 650 kW)",
+   "why": "range of sizes too wide"
+  },
+  {
+   "what": "150582 (timber dryer), 90520 (small spray dryer), 203684 (shredder 160 kW)",
+   "why": "a used machine was allowed"
+  },
+  {
+   "what": "219297, 147241, 104891, 150188, 275421, 224458, 227859, 88600, 162881, 246044, 173799",
+   "why": "net or gross not clear: case E"
+  },
+  {
+   "what": "194778, 194555, 222079, 159116, 171587, 171502 and others",
+   "why": "mobile crushers on tracks, not process equipment"
+  },
+  {
+   "what": "193164, 77005, 77007, 198838, 229866 (silos)",
+   "why": "bins for solids, not in the list of kinds; several with conveyors"
+  },
+  {
+   "what": "195296 (compressor 37 kW with a heat recovery system)",
+   "why": "two things in one price"
+  },
+  {
+   "what": "238329, 273474, 268641, 78240, 113422 and other compressors",
+   "why": "read, not recorded: compressors stand last in the list of the task. Nothing was added after the test was run"
+  },
+  {
+   "what": "70010, 75430, 145109, 12476, 23738, 101643",
+   "why": "laboratory size, or a set with other equipment"
+  }
+ ]
+}

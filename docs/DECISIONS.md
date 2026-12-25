@@ -184,6 +184,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   11 kW (14 of 16) are within ±60 %; dry pumps are not; the rest is too few. No stable ratio to Ukrainian or US prices; three shell-and-tube prices only.
   **Accepted by the maintainer, 2026-12-25** (merge of #330): all five points as recommended (kind A; the area per plate; brazed plate exchangers and small
   screw compressors in the estimate; the Polish search; no common level with Ukraine). Still open: the person's check of 12 records (listed there).
+- **Polish tender prices** (docs/decisions/2026-12-25-06-polish-tender-prices.md): 117 chosen offers of 97 buyers, in `tender-prices.json`; first
+  prices of tanks and reactors with agitator, dryers, shredders, steam generators. No kind passes (screw compressors 23 of 29); Polish and Czech
+  compressors at one level; eight exchangers as a blind set. **Accepted by the maintainer, 2026-12-25:** all seven points as recommended.
+  Still open: compressors again with the Czech prices and without two pipe networks, the built-up exchanger on the blind set, agitated tanks by parts; the person's check of 11 records.
 - **Contract prices from public tenders** (docs/decisions/2026-12-24-03-tender-prices.md): 158 signed prices, 152 of them
   Ukrainian, in `validation/data/cost/tender-prices.json`, apart from `prices.json`; nothing in the engine. First prices of air
   coolers, 22 prices between 21 and 200 bar. Ukrainian prices are about 0.3 to 0.6 of our US prices for simple steel equipment.

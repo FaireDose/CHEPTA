@@ -650,6 +650,10 @@ the source does not state.
 - **Plate exchangers** (accepted 2026-12-25): the size is the area in the maker's document for the exact type and number of plates. Where that is not open, the area
   per plate may be used if the maker's documents print the area for two or more other numbers of plates and they agree; `design` then says "calculated".
 - Crowns move with the Czech index (`CZ-C25`, `CZ-C28`), then with the mean rate of 2025. After a change run `python validation/python/czech_prices.py`.
+- **Polish tenders of EU-funded projects** (accepted 2026-12-25; decision [2026-12-25-06](decisions/2026-12-25-06-polish-tender-prices.md)): the price is that of the **chosen
+  offer**. `evidence` and `tender.status` say so, and it is never called a contract. The field "Cena brutto" is not proof that a price is gross: VAT is taken out only by the cases A to D
+  of the decision (`tender.net_case`), and both numbers stand in the record; everything else is left out. A notice that also allows a used machine is left out. Installation is often asked for only in an attachment: read it before `includes` is written.
+  A buyer who is a private person or a partnership of persons is "sole trader" and the number of the notice. Zloty move with `PL-C25` and `PL-C28`, then with the mean rate of 2025. After a change run `python validation/python/polish_prices.py`.
 
 **Published formulas** (kind G, `published-formulas.json`; **accepted by the maintainer, 2026-12-25**, decision
 [2026-12-25-01](decisions/2026-12-25-01-published-formulas.md)). Place in the order: after A and B, before C and D. Only for a kind that passed its test, today pumps; stainless tanks from 48 to 4,540 m³ are
