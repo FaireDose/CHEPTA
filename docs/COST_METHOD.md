@@ -700,3 +700,19 @@ Where a paper prints no size, simple rules give one. Example: condenser E-104 of
 12,886 kW from 174.4 to 143.5 °C against water from 20 to 30 °C: ΔT₁ = 144.4 K, ΔT₂ = 123.5 K, ΔT = 133.7 K. With U = 1,500 W/(m² K): A = **64.3 m²**.
 
 On the methanol paper these rules give 0.7 to 1.03 times the printed area for heavy gases and steam, but 2 to 5 times for hydrogen-rich gas, because the film for gas is that of air. Drums come out at 0.5 to 2 times the printed volume.
+
+## 24. Prices in Western Europe
+
+The rule, the test and all prices: [decision 2026-12-25-10](decisions/2026-12-25-10-western-europe-prices.md). **Proposed, not accepted yet.**
+
+**There is no West European level for process equipment.** 124 public contracts of six countries hold no exchanger with an area, no tower and three pressure vessels. The estimate stays at the US level and says so.
+
+| Kind | Inside ±60 %, a buyer left out | A country left out | Proposed use |
+|---|---|---|---|
+| Hot-water cylinders, 0.8 to 3 m³ | 7 of 7, median error 28 % | 6 of 7 | three nearest real prices; Portugal, Spain, Italy at one level |
+| Submersible and well pumps, 3 to 75 kW | 14 of 17, 30 %; with erection inside 13 of 21 | 14 of 17 | provisional; the countries differ by 1.58 |
+| Dry pumps; pumps by flow; membrane elements | 5 of 7; 4 of 16; 2 of 5 | – | no |
+| All others | too few | – | shown only |
+
+**Worked example: a hot-water cylinder of 2.5 m³.** The slope of the seven prices without erection is 0.156. The three nearest in size, in euros of 2025: 5,133 × (2.5/3)^0.156 = 4,989; 9,969 × (2.5/3)^0.156 = 9,690;
+9,074 × (2.5/2)^0.156 = 9,395. Cube root of the product: **7,690 EUR.** By the target the real price should lie between 3,100 and 12,300 EUR.

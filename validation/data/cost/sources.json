@@ -311,6 +311,69 @@
    "kind": "official statistics",
    "access": "Free to read through the bank's open interface; only single daily rates and yearly means are used",
    "basis": "Zloty for one US dollar on the last day for offers, or on the last working day before it."
+  },
+  "pt-base": {
+   "citation": "Portal BASE, public contracts of Portugal, publisher: IMPIC, Instituto dos Mercados Públicos, do Imobiliário e da Construção; copy of the open contracting data (contracts published 2008 to 2020) in the Data Registry of the Open Contracting Partnership",
+   "link": "https://data.open-contracting.org/en/publication/38",
+   "kind": "public procurement portal",
+   "access": "CC BY 4.0 (publisher's licence printed by the registry); the national portal dados.gov.pt lists the same contracts as \"Outra (Domínio Público)\". Only facts are recorded, no person or supplier",
+   "basis": "Signed contracts, price without VAT, in euros."
+  },
+  "it-anac": {
+   "citation": "Autorità Nazionale Anticorruzione (ANAC), Banca dati nazionale dei contratti pubblici, open contracting data 2020 to 2026; copy in the Data Registry of the Open Contracting Partnership",
+   "link": "https://data.open-contracting.org/en/publication/117",
+   "kind": "public procurement portal",
+   "access": "CC BY 4.0. Only facts are recorded, no person or supplier",
+   "basis": "Awards by lot (CIG), net of VAT, in euros."
+  },
+  "es-cat-contractes": {
+   "citation": "Generalitat de Catalunya, Contractació pública a Catalunya: inscripcions al Registre públic de contractes (hb6v-jcbf) and publicacions a la Plataforma de serveis de contractació pública (ybgg-dgi6), read 2026-12-25",
+   "link": "https://analisi.transparenciacatalunya.cat/d/hb6v-jcbf",
+   "kind": "public procurement portal",
+   "access": "The Generalitat allows the reuse of data and documents, also commercially, if the source and the date of update are named (web.gencat.cat/ca/avis-legal; Llei 37/2007). Only facts are recorded, no person or supplier",
+   "basis": "Awards and minor contracts of all public bodies in Catalonia, without VAT, in euros."
+  },
+  "de-oeffentlichevergabe": {
+   "citation": "Datenservice Öffentlicher Einkauf, Bekanntmachungsservice (Beschaffungsamt des Bundesministeriums des Innern): notices of December 2022 to November 2026, open data interface",
+   "link": "https://oeffentlichevergabe.de/documentation/swagger-ui/opendata/index.html",
+   "kind": "public procurement portal",
+   "access": "CC0: \"The data provided as Open Data is under the Creative Commons CC Zero licence\" (publication policy)",
+   "basis": "Award notices with the value of the winning tender, in euros."
+  },
+  "at-kerndaten": {
+   "citation": "Kerndaten of awarded contracts under the Austrian procurement act (BVergG 2018), published by the contracting bodies through data.gv.at; daily collection of OffeneVergaben.at (Forum Informationsfreiheit), 24 December 2026",
+   "link": "https://offenevergaben.at/downloads",
+   "kind": "public procurement portal",
+   "access": "The core data sets of the bodies are on data.gv.at under CC BY 4.0. Only facts are recorded, no supplier",
+   "basis": "Contract value without VAT, in euros."
+  },
+  "fr-decp": {
+   "citation": "Données essentielles de la commande publique, marches-publics.info (AWSolutions), monthly files 2024 to 2026",
+   "link": "https://www.data.gouv.fr/datasets/68caf6b135f19236a4f37a32/",
+   "kind": "public procurement portal",
+   "access": "Licence Ouverte 2.0 (Etalab): free reuse with the source and date named",
+   "basis": "Signed contracts, amount without VAT, in euros."
+  },
+  "it-toscana-2026": {
+   "citation": "Regione Toscana, Prezzario dei Lavori 2026, province of Lucca, with its Nota metodologica",
+   "link": "https://dati.toscana.it/dataset/prezzario-lavori-2026",
+   "kind": "official price list for public works",
+   "access": "CC BY 4.0",
+   "basis": "Reference prices of products delivered to the site, without overhead and profit, from a yearly survey of makers and dealers."
+  },
+  "it-puglia-2026": {
+   "citation": "Regione Puglia, Prezzario regionale delle opere pubbliche 2026 (D.G.R. 774 of 16 June 2026)",
+   "link": "https://dati.puglia.it/ckan/dataset/ca4dc50e-4761-4e43-b01c-bc9010a19701",
+   "kind": "official price list for public works",
+   "access": "CC BY 4.0",
+   "basis": "Reference prices with their parts; only the part for products (TOTALE_PR) is used, from a survey of selected firms."
+  },
+  "eurostat-sbs-c2529": {
+   "citation": "Eurostat, Enterprises by detailed NACE Rev. 2 activity and special aggregates (sbs_ovw_act), AV_HW_EUR, C25.29, updated 2026-09-30",
+   "link": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table",
+   "kind": "official statistics",
+   "access": "Free reuse with the source named (Eurostat copyright policy)",
+   "basis": "Value added per hour worked by employees, euros, 2021 to 2024."
   }
  }
 }

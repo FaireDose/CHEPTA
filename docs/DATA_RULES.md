@@ -654,6 +654,10 @@ the source does not state.
   offer**. `evidence` and `tender.status` say so, and it is never called a contract. The field "Cena brutto" is not proof that a price is gross: VAT is taken out only by the cases A to D
   of the decision (`tender.net_case`), and both numbers stand in the record; everything else is left out. A notice that also allows a used machine is left out. Installation is often asked for only in an attachment: read it before `includes` is written.
   A buyer who is a private person or a partnership of persons is "sole trader" and the number of the notice. Zloty move with `PL-C25` and `PL-C28`, then with the mean rate of 2025. After a change run `python validation/python/polish_prices.py`.
+- **Western Europe** (proposed, decision [2026-12-25-10](decisions/2026-12-25-10-western-europe-prices.md)): `western-europe-prices.json`, in euros without VAT, moved with the EU index. An award counts beside a signed
+  contract; `evidence` says which. A text in the singular is one unit, and `units_basis` says so. `group` is written when the record is made: only the same group is compared. Without a printed material or build: no group.
+  **Regional price lists** (`western-europe-price-lists.json`) are kind B: the part for the goods only, never among contracts, never a price alone. After a change run
+  `python validation/python/western_europe_prices.py --write`, then `western_europe_prices_check.py`.
 
 **Published formulas** (kind G, `published-formulas.json`; **accepted by the maintainer, 2026-12-25**, decision
 [2026-12-25-01](decisions/2026-12-25-01-published-formulas.md)). Place in the order: after A and B, before C and D. Only for a kind that passed its test, today pumps; stainless tanks from 48 to 4,540 m³ are
