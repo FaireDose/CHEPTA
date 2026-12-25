@@ -38,6 +38,16 @@ def tray(r):
             "calculated_each_USD_2025": round(calc, 1), "error": round(calc / real - 1, 4), "inside": inside(calc / real - 1)}
 
 
+def after_the_run(rows):
+    """Added after the result was seen, in no verdict: what two other choices would change."""
+    bubble = 1.8      # published-formulas.json, note of trays-guthrie: the factor for bubble caps, left out of the accepted formula
+    cap = [(1 + r["error"]) * (1 + bubble) - 1 for r in rows]
+    other = index("WPU1072", 2025) / index("WPU1072", 2006) / (index("WPU114", 2025) / index("WPU114", 2006))
+    machine = [(1 + r["error"]) * other - 1 for r in rows]
+    return {"bubble_cap_factor_1.8": {"errors": [round(e, 4) for e in cap], "inside": sum(map(inside, cap)), "median_error": round(st.median(cap), 4)},
+            "machinery_index": {"inside": sum(map(inside, machine)), "median_error": round(st.median(machine), 4)}}
+
+
 def verdict(rows, sources):
     if len(rows) < 5 or sources < 2:
         return f"no verdict: {len(rows)} prices from {sources} source, 5 from 2 are needed"
@@ -64,7 +74,7 @@ def result():
     package = [{"id": r["id"], "country": r["tender"]["country"], "USD_2025": round(r["tender"]["price_each_USD"] * index(r["index"], 2025) / index(r["index"], r["year"])),
                 "compared": False, "why": r["note"]} for r in whole]
     return {"_about": "Written by validation/python/buyer_prices.py --write. Nothing here sets a price.",
-            "trays": {"rows": rows, "inside": sum(r["inside"] for r in rows), "median_error": round(st.median(errors), 4), "verdict": verdict(rows, 1)},
+            "trays": {"rows": rows, "inside": sum(r["inside"] for r in rows), "median_error": round(st.median(errors), 4), "verdict": verdict(rows, 1), "after_the_run": after_the_run(rows)},
             "whole_equipment": package, "co2_compressor": compressor()}
 
 

@@ -700,3 +700,20 @@ Where a paper prints no size, simple rules give one. Example: condenser E-104 of
 12,886 kW from 174.4 to 143.5 °C against water from 20 to 30 °C: ΔT₁ = 144.4 K, ΔT₂ = 123.5 K, ΔT = 133.7 K. With U = 1,500 W/(m² K): A = **64.3 m²**.
 
 On the methanol paper these rules give 0.7 to 1.03 times the printed area for heavy gases and steam, but 2 to 5 times for hydrogen-rich gas, because the film for gas is that of air. Drums come out at 0.5 to 2 times the printed volume.
+
+## 28. Prices searched by buyer
+
+State oil companies and public buyers of eight countries ([decision 2026-12-25-15](decisions/2026-12-25-15-prices-by-buyer.md)). **Nothing in the method changes.** No price of a whole column, condenser, kettle, heater or reactor with a size was found.
+
+| Found | Beside our route | Verdict |
+|---|---|---|
+| 123 column trays, 0.9 to 2.3 m, Peru 2006, one contract | tray part of the provisional column price 66 to 88 % too low, 0 of 12 inside | none, one source; a warning |
+| propane compressor package, 8 MMscfd, Colombia 2018, 1.9 million USD | not possible: no power printed | – |
+| three bids for one CO₂ compressor, 13.3 MW, 10.7 to 15.6 million USD of about 2020 | line of the methanol paper +7, −6, −27 % | none, one project |
+
+**Worked example, the line of the methanol paper** (textbook line, not tested, for orientation only):
+
+> price = 9.15 million EUR × 1.13 USD/EUR × (13.3 / 11.5)^0.69 = **11.4 million USD** of 2020
+
+The 11.5 MW and the exponent still have to be compared with the paper's supplement.
+
