@@ -254,20 +254,10 @@ Nothing was rebuilt here.
   maker's or fabricator's estimate, times the shop rate. Not proven here.
 - **High pressure:** the same gap is to be expected for thick vessels.
 
-## Part 7: worked example, 200 m², stainless tubes, carbon steel body, 10 bar, US, 2025
+## Part 7: the method page and a worked example
 
-The same exchanger as example 3 of the method page, which gave 50,620 $. This part and the method in Part 1 are the new text for section 10
-of `docs/COST_METHOD.md`, to be moved there when pull request 324 is on `main`.
-
-1. **Tubes:** 547.8 of 19.05 mm and 6.1 m, 2,411 kg. Shell 0.616 m, tube sheets 26.2 mm, 16 baffles.
-2. **Body, kg:** shell 646, channels 130, covers 177, flanges 162, tube sheets 180, baffles 301: **1,596 kg**.
-3. **Prices per kg** = Eurostat × 1.129983 / (1 − 0.182): stainless tube 6.956 € = 9.609 $; steel plate to 10 mm 0.958 € = 1.323 $; thicker 0.943 € = 1.303 $; steel flanges 4.793 € =
-   6.621 $; thick stainless plate 4.257 € = 5.881 $.
-4. **Material:** tubes 2,411 × 9.609 = 23,171 $. Body: (646 + 130) × 1.323 + 162 × 6.621 + 1.273 × (177 × 1.303 + 180 × 5.881 + 301 × 1.323) = 4,250 $. Bolts 2.1/97.9 of both = 591 $.
-5. **Hours for the tubes:** handling 547.8 × 0.5507 = 301.7; joints 2 × 547.8 × 0.0813 = 89.1; drilling: 547.8 × (2 × 0.02623 + 16 × 0.8045 × 0.010) m = 99.3 m, × 0.6004 h per m = 59.6.
-6. **Hours for the body:** 11.30 × 1,596^0.4075 = 228.2.
-7. **Shop rate:** 3,179.3 M$ / 28.9 M h × 27.28 / 24.32 = 123.40 $.
-8. **Price** = 23,171 + 4,250 + 591 + 678.6 × 123.40 = **111,755 $**. Range −60/+60 %: a real price from about 45,000 to 179,000 $.
+The method, with every number, is section 10 of [docs/COST_METHOD.md](../COST_METHOD.md#10-the-built-up-exchanger). Example 3 there builds up a 200 m² exchanger step by step for a
+calculator: 111,755 $, where the old route gave 50,620 $. `python validation/python/cost_examples.py` checks the page against the calculation.
 
 ## Part 8: for the maintainer
 
@@ -313,5 +303,4 @@ of `docs/COST_METHOD.md`, to be moved there when pull request 324 is on `main`.
 - `python validation/python/exchanger_built_up_check.py` recomputes three prices from the raw records with its own formulas (1e-9) and every count.
 - `python validation/python/check_cost_records.py`; `test/exchanger-built-up.test.js`.
 - Second reading (`second-reading.json`): the printed sums of Tables H-10 and H-17 and of the Census line agree. **No person has checked a value yet.**
-- The scripts need `price_test.py` (pull request 324) and `tender-prices.json` (pull request 325).
 - No error was found in the results of 324 or 325.

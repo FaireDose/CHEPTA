@@ -129,7 +129,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   the trade earns per hour, no fitted factor. On 17 Ukrainian contract prices kept aside: 14 within ±60 %, median error 36 %, a narrow pass. US,
   ordinary: 4 of 5. Near 3,000 psig: 0 of 6, the gap stays open. Nothing in the engine. To decide: accept it for ordinary exchangers inside its limits (recommended:
   yes); refuse high pressure (yes); direct route first where three like prices exist (yes); which country's shop rate is the default (US). Still
-  open: the person's check of 10 rows of values; section 10 of the cost method page once #324 is merged.
+  open: the person's check of 10 rows of values.
 - **A release replay through the command line, for 0.6.4** (docs/decisions/2026-12-03-01-release-replay.md): built.
   `npm run replay` (not in `npm test`) replays seven public requests through `chepta request --summary` and
   `chepta section --verify` with a time limit each: an analytic recycle, Cavett, an expected refusal, a P-H flash, a

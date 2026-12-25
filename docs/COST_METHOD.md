@@ -4,7 +4,8 @@ For a chemical engineer. Every step can be repeated with a calculator. Money is 
 says otherwise.
 
 **Read this first.** Nothing on this page is built into CHEPTA yet. The method was tested on published prices on 2026-12-24, and
-no kind of equipment came out "good". The measured errors are in [section 13](#13-how-far-off-it-is), the full result in
+no kind of equipment came out "good". The built-up exchanger price was redone the same day and meets the ±60 % target for ordinary exchangers,
+narrowly ([decision](decisions/2026-12-24-04-exchanger-built-up.md)); the maintainer has not decided on it yet. The measured errors are in [section 13](#13-how-far-off-it-is), the full result in
 [the price test](decisions/2026-12-24-02-price-test.md).
 
 **The target is ±60 %** for each kind of equipment and for the whole plant (the maintainer, 2026-12-24): a shown price of 100 means a
@@ -202,31 +203,43 @@ see section 13. **Proposed:** no price above 21 bar.)
 
 ## 10. The built-up exchanger
 
-> C = tubes + body material + making the body + drilling and tube fixing
+> price = material at the price a small shop pays + shop hours × what the trade earns per production hour
 
-(Accepted as a route to test. **It failed: always too low.**)
+(**Proposed.** The route itself was accepted for a test. Its first form failed, always 38 to 93 % too low; this one replaces it. Its result is
+in section 13, the whole story in [the decision file](decisions/2026-12-24-04-exchanger-built-up.md).)
+
+**Why this form:** it is how the trade's own accounts add up. Value of shipments = cost of materials + value added. Wages, supervision,
+engineering, sales, overhead and profit are all in the hourly rate, so none is added a second time, and no factor is fitted to an exchanger price.
 
 | Part | How | From |
 |---|---|---|
-| Number of tubes | N = A / (π d L), d = 0.01905 m, L = 6.1 m | our own choice of tube |
+| Number of tubes | N = A / (π d L), d = 0.01905 m, L = 6.1 m, unless known | our own choice of tube |
 | Shell diameter | D = √(N × 0.866 × (1.25 d)² × 4/π) / 0.95 | geometry, triangular pattern; 1.25 and 0.95 our own choice |
-| Shell and channel wall | step 9 | – |
+| Shell and channel wall | step 9; 15 % more weight for nozzles and supports | step 9 |
 | Tube sheets, two | thickness 0.5 D √(P/S), at least 25 mm | Caputo 2016, Eq. 21 and text |
 | Flanges (six), covers (two) | as thick as a tube sheet, 1.2 D wide | our own choice; shapes from Caputo 2016 |
 | Channels, two | one diameter long | our own choice |
 | Baffles | 10 mm, cut at a quarter of the diameter, which leaves 80 % of the circle; one every 0.6 D, rounded down | distance from Caputo 2016, Eq. 27; the rest our own choice |
-| Material price | weight × 2025 value per kg of EU exports | Eurostat, [trade-prices.json](../validation/data/cost/trade-prices.json) |
-| Making the body | price of an ordinary vessel of that weight, less its plate | the nine vessels |
-| Drilling | total depth of holes / 0.3 m per minute × 31.70 € per hour | Caputo 2016, Table 2 |
-| Tube fixing | 15 s for each tube end, 3 s for each hole a tube passes, 22 € per hour | Caputo 2016, Table 4 |
-| Overhead and profit on that work | × 2 | our own choice |
+| Material price | weight × 2025 value per kg of EU exports / (1 − 0.182), the metal merchant's margin; round parts are cut from squares: × 4/π | Eurostat, [trade-prices.json](../validation/data/cost/trade-prices.json); US Census 2022 |
+| Bolts | 2.1 % of all material | US Census 2022 |
+| Tube joints | 0.081 h for each rolled end; 0.151 h welded and expanded | Foster Wheeler, Table H-17 |
+| Drilling | 0.600 h per metre of hole | the same |
+| Cutting, inserting, handling, testing the tubes | 0.551 h per tube | the same, Tables H-3 and H-10: 1.02 h per tube in all, less joints and holes |
+| Body: rolling, welding, nozzles, inspection, water test, papers | 11.30 × W^0.4075 h in carbon steel, 21.53 × W^0.4673 h in stainless, W in kg | prices of ordinary US vessels less their plate, divided by the shop rate |
+| Seams above 25 mm | 0.638 h per foot at 2 in, with the square of the wall | Foster Wheeler, Table H-17 |
+| Shop rate, United States | 110.0 $ per hour in 2022, 123.4 $ in 2025 | US Census 2022, NAICS 332410: value added / production hours; moved with wages (BLS) |
+| Shop rate, Ukraine | 6 to 25 $ per hour, 2017 to 2026 | State Statistics Service of Ukraine, activity 25.3 |
 
 Caputo 2016 is A. C. Caputo, P. M. Pelagagge and P. Salini, *Applied Thermal Engineering* 94 (2016) 513-533,
-[author copy](https://core.ac.uk/download/53953115.pdf). Its wages are moved from 2015 to 2025 with the European machinery index
-(119.3 / 92.7).
+[author copy](https://core.ac.uk/download/53953115.pdf). Foster Wheeler's hours are in Lockheed's report to the US Department of Energy, 1978
+([OSTI 6944727](https://www.osti.gov/servlets/purl/6944727), PDF pages 102, 386, 393 and 411 to 413). Every value with its place:
+[shop-work.json](../validation/data/cost/shop-work.json).
 
-**A second way, found after the test (proposed, not proven):** the weight of the whole exchanger × 24.80 € per kg, the 2025 trade value of finished
-exchangers. It put 4 of 5 ordinary exchangers within −40 % / +60 %.
+**Where it may be used (proposed):** up to 16 bar, carbon steel body, tubes of brass, carbon or stainless steel, about 6 to 400 m². From 21 to 25 bar there is
+one price. All-stainless units at ordinary pressure are provisional (2 of 3 inside). Above 25 bar and in other alloys: no price.
+
+**Which route (proposed):** published prices first (step 3) where at least three like ones exist, of the same country and kind and within a factor of 2
+in size. Otherwise the built-up price, with its name beside it.
 
 ## 11. From the item to the plant
 
@@ -355,15 +368,17 @@ The nine ordinary carbon steel vessels. "Installed" prices are divided by 1.36. 
 ### Example 3: a shell-and-tube exchanger, 200 m²
 
 <!-- example: exchanger -->
-200 m², one shell, stainless tubes, carbon steel shell, 10 bar.
+200 m², one shell, stainless tubes, carbon steel body, 10 bar, made in the United States.
 
 1. **Tubes.** Each has π × 0.01905 × 6.1 = 0.36507 m², so N = **547.8**. Weight 2,411 kg.
-2. **Shell.** Diameter √(N × 0.8660 × (1.25 × 0.01905)² × 4/π) / 0.95 = **0.6161 m**. Tube sheets 0.5 D √(P/S) = 26.2 mm.
-3. **Weight without the tubes,** in kg: shell 561, channels 113, covers 177, flanges 162, tube sheets 180, baffles 301: **1,495 kg**. The tube sheets are stainless.
-4. **Material,** at the 2025 trade values: tubes 2,411 kg × 7.860 $ = 18,954 $; steel 1,315 kg × 1.083 $ and tube sheets 180 kg × 4.555 $ = 2,244 $.
-5. **Making the body** = 1,293 × W^0.4216 = 28,188 $ for W = 1,495 kg.
-6. **Drilling and tube fixing:** 99 m of holes / 0.3 m per minute = 5.5 h × 31.70 €; tubes 11.4 h × 22 €. × 2 × 119.3/92.7 × 1.129983 = 1,235 $.
-7. **Built-up price = 50,620 $.** The test shows that this route is always too low.
+2. **Shell.** Diameter √(N × 0.8660 × (1.25 × 0.01905)² × 4/π) / 0.95 = **0.6161 m**. Tube sheets 0.5 D √(P/S) = 26.2 mm. Baffles: 6.1 / (0.6 D), rounded down = 16.
+3. **Weight without the tubes,** in kg: shell 646, channels 130, covers 177, flanges 162, tube sheets 180, baffles 301: **1,596 kg**. The tube sheets are stainless.
+4. **Prices per kg** = trade value × 1.129983 / (1 − 0.182): stainless tube 9.609 $, steel plate to 10 mm 1.323 $, thicker 1.303 $, steel flanges 6.621 $, thick stainless plate 5.881 $.
+5. **Material.** Tubes 2,411 × 9.609 = 23,171 $. Body (646 + 130) × 1.323 + 162 × 6.621 + 4/π × (177 × 1.303 + 180 × 5.881 + 301 × 1.323) = 4,250 $. Bolts, 2.11 % of all material: 591 $.
+6. **Hours for the tubes.** Handling 547.8 × 0.5507 = 301.7. Joints 2 × 547.8 × 0.0813 = 89.1. Drilling 547.8 × 0.1812 m of hole per tube × 0.6004 = 59.6.
+7. **Hours for the body** = 11.30 × W^0.4075 = 228.2 for W = 1,596 kg.
+8. **Shop rate** = 3,179.334 M$ / 28.9 M hours × 27.2817 / 24.3208 = 123.40 $ per hour.
+9. **Built-up price** = 23,171 + 4,250 + 591 + 678.6 × 123.40 = **111,755 $**. With the ±60 % rule the real price lies between 44,702 and 178,808 $.
 
 **From the published prices** (step 3): n = 0.6830, s = 0.6065, three nearest:
 
@@ -373,7 +388,7 @@ The nine ordinary carbon steel vessels. "Installed" prices are divided by 1.36. 
 | `wooley99-h-505` | 385.18 | 264,986 | 169,366 |
 | `wooley99-h-504` | 81.75 | 90,848 | 167,364 |
 
-Price **136,660 $**, range −68 % / +215 %. That is 2.7 times the built-up price, and the range is too wide to be of use. **CHEPTA must refuse this price.**
+Price **136,660 $**, range −68 % / +215 %: 1.2 times the built-up price. The three are not alike (one is all stainless, one has a floating head), and the range is too wide to be of use.
 <!-- end: exchanger -->
 
 ### Example 4: a small plant by both routes
@@ -407,7 +422,8 @@ Measured by leaving out a whole source and predicting its prices from the others
 | Storage tanks, carbon steel; stainless | 96 %; 66 % | not good enough |
 | Ordinary carbon steel vessels, by volume; by weight | 72 %; 82 % | not good enough |
 | Vessels above 200 bar, by weight | two gas bottles −19 % and −23 %; one welded drum −93 % | not good enough |
-| Shell-and-tube exchangers, built up | −38 % to −93 %, always low | not good enough |
+| Shell-and-tube exchangers, ordinary, built up (section 10; new form) | 36 % on 17 Ukrainian prices kept aside, 14 within ±60 %; 34 % on five US prices known before, 4 within | meets ±60 %, narrowly |
+| Shell-and-tube exchangers near 3,000 psig, built up | 65 %, always low, 0 of 6 within ±60 % | not good enough |
 | Shell-and-tube exchangers, published prices, near 3,000 psig | 63 % | not good enough |
 | Tray columns from support plates | −52 % and −68 % | not good enough |
 | Compressors by the formula | 0 of 6 ordinary ones inside its range | not good enough |
@@ -441,12 +457,14 @@ How much the price changes when one assumption is replaced:
 | Allowable stress 20,000 psi, SA-516 grade 70 | from a source: NRC ML040150682, PDF page 399 | 17,500 psi, the older rule: +1 % |
 | Steel weighs 7,850 kg/m³ | our own choice, checked: gives 36,300 lb where Nexant prints 36,900 | 2 % more: +0 % |
 | *Exchanger of example 3, built up* | | |
-| Welded tubes | our own choice | seamless: +105 % |
-| Tubes 19.05 × 1.65 mm | our own choice | wall 2.1 mm: +9 % |
-| Tubes 6.1 m long | our own choice | 3 m: +16 %; 9 m: −1 % |
-| Tube distance 1.25 × diameter | our own choice | 1.5 ×: +10 % |
-| Overhead and profit double the drilling and fixing work | our own choice | 1 ×: −1 %; 4 ×: +2 % |
-| 10 bar where no pressure is printed | our own choice | 20 bar: +6 % |
+| Welded tubes | our own choice | seamless: +59 % |
+| Tubes 19.05 × 1.65 mm | our own choice | wall 2.1 mm: +5 % |
+| Tubes 6.1 m long | our own choice | 3 m: +56 %; 9 m: −14 % |
+| Tube distance 1.25 × diameter | our own choice | 1.5 ×: +5 % |
+| Tube handling 0.55 h per tube | from a source: Lockheed 1978, Tables H-3 and H-10 | half: −17 %; double: +33 % |
+| Body hours from ordinary vessels | from the vessel prices | 30 % fewer: −8 %; 30 % more: +8 % |
+| Metal merchant's margin 18.2 % | from a source: US Census | none: −5 % |
+| 10 bar where no pressure is printed | our own choice | 20 bar: +4 % |
 <!-- end: effects -->
 
 EPA's carbon steel vessels fit the 1998 table for 15 psig (1 bar) much better than the one for 150 psig (10 bar): 13 % against 38 % off. So "10 bar" may be
@@ -474,7 +492,8 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | More than a factor of 2 outside the sizes with prices | accepted |
 | No published price, formula, similar part or weight route | accepted |
 | Vessels, column shells and exchangers above 21 bar, pumps above 34 bar | proposed |
-| Tray columns, shell-and-tube exchangers, compressors other than for carbon dioxide to 245-345 bar | proposed, until comparable prices are found |
+| Shell-and-tube exchangers outside the limits of section 10 | proposed |
+| Tray columns, compressors other than for carbon dioxide to 245-345 bar | proposed, until comparable prices are found |
 | Vacuum, high or low temperature, materials other than carbon steel, 304 and 316 stainless | proposed: no prices were found |
 | Plastic items in today's money | proposed: no index |
 | A single plant total while a main item is missing | accepted: "at least ..." only |
@@ -486,6 +505,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Records of prices, indexes and factors | built and checked, in `validation/data/cost/` |
 | The price test | built, `validation/python/price_test.py`; it is not part of CHEPTA itself |
 | Steps 2 to 8 and 11 | accepted, with the readings and proposals marked above. **Not built** |
-| Step 9, higher pressure; step 10, built-up exchanger | tested and failed. **Not built** |
+| Step 9, higher pressure | tested and failed. **Not built** |
+| Step 10, built-up exchanger | proposed: passes for ordinary exchangers, fails near 3,000 psig. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
