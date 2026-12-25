@@ -107,6 +107,8 @@ No price went in or out. Everything else in this file uses the corrected script.
 
 **How sure is a pass of 14 in 17?** Not very: a method that is right only 7 times in 10 would still get 14 or more in one try out of five.
 Several prices are alike (three times the same oil cooler); counted once per buyer and size, all Ukrainian prices give 23 of 27.
+The sources for hours and shop rate were searched and chosen while it was known that the old US prices were 38 to 93 % too low. So the US result shows
+that the method can explain those prices; only the Ukrainian prices kept aside test it.
 
 ## Part 3: what was missing, part by part
 
