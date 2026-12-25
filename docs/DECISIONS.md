@@ -125,6 +125,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **Vessels by weight** (docs/decisions/2026-12-25-08-vessels-by-weight.md): 41 British vessels, 21 new Ukrainian contracts. Slope 0.86 with weight. Ukraine: 25 of 29 inside ±60 % with a whole buyer left out, but only 11 of 18 of the
+  prices never tried before; US: 3 of 8; Western Europe: calculated only, untested. Nothing in the engine. To decide: the route as "provisional" at the Ukrainian level (0.4 to 4.5 t), no US price, filter shells apart, the thesis table as cited facts, the Polish prices as the next blind test.
 - **More textbook formulas in open papers, and the compressor formula up to the customer** (docs/decisions/2026-12-25-07-textbook-formulas.md): the DOE formula with the distributor's share hits 6 of 6 US contracts (median 12 %) and is accepted for use as
   recorded there. Eleven more Turton rows (19 now, none of Perry): none is good enough to set a price; plant coverage stays at 28 and 38 %. To decide: six points in its Part 7. Still open: the person's check of ten values, the DOE markups among them.
 - **Prices for compressors, crushers and conveyors** (docs/decisions/2026-12-25-04-compressors-crushers.md): real contracts and orders, US Government formulas, the Army's list prices; rule fixed before the run, nothing
@@ -178,7 +180,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   screw compressors in the estimate; the Polish search; no common level with Ukraine). Still open: the person's check of 12 records (listed there).
 - **Polish tender prices** (docs/decisions/2026-12-25-06-polish-tender-prices.md): 117 chosen offers of 97 buyers, in `tender-prices.json`; first
   prices of tanks and reactors with agitator, dryers, shredders, steam generators. No kind passes (screw compressors 23 of 29); Polish and Czech
-  compressors at one level; eight exchangers as a blind set. To decide: seven points listed there. Still open: the person's check of 11 records.
+  compressors at one level; eight exchangers as a blind set. **Accepted by the maintainer, 2026-12-25:** all seven points as recommended.
+  Still open: compressors again with the Czech prices and without two pipe networks, the built-up exchanger on the blind set, agitated tanks by parts; the person's check of 11 records.
 - **Contract prices from public tenders** (docs/decisions/2026-12-24-03-tender-prices.md): 158 signed prices, 152 of them
   Ukrainian, in `validation/data/cost/tender-prices.json`, apart from `prices.json`; nothing in the engine. First prices of air
   coolers, 22 prices between 21 and 200 bar. Ukrainian prices are about 0.3 to 0.6 of our US prices for simple steel equipment.

@@ -142,6 +142,8 @@ The prices stand in this pull request, so "blind" holds only for whoever fixes t
 
 ## For the maintainer to decide
 
+**All seven accepted by the maintainer, 2026-12-25** (passed on by the coordinator). Points 4 to 6 are work still to be done.
+
 1. **Accept these prices as kind A**, with the label "Polish tenders, chosen offer"? Recommended: yes. They are one step weaker than a signed contract, and the label says it.
 2. **Accept the rule for net and gross** (cases A to E of Part 1)? Recommended: yes.
 3. **Use Polish prices alone for an estimate?** Recommended: no, no kind passed.
