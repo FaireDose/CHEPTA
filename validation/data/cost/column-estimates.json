@@ -1,0 +1,99 @@
+{
+ "_about": "Estimates of columns by programs, textbooks and spreadsheets: comparison only (kind E), never a price, never in a verdict (decision 2026-12-25-12).",
+ "seen_and_not_stored": [
+  "Campos 2022: one textbook (Peters, Timmerhaus, West), found by the coordinator",
+  "sunflower oil study 1986 (AgEcon 23363): towers from Hall 1982, packing from a magazine figure",
+  "UPenn design reports: the correlations of Seider's textbook",
+  "NREL 2002, PNNL 2011: the NREL figures of 1998 and Icarus, scaled",
+  "Butanol by extraction 1982 (OSTI 5250443): Peters and Timmerhaus",
+  "IH2 2013: NREL studies or Aspen IPE"
+ ],
+ "estimates": [
+  {
+   "id": "nrel11-d-504",
+   "source": "Dutta et al., NREL/TP-5100-51400, 2011",
+   "link": "https://www.osti.gov/servlets/purl/1015885",
+   "where": "PDF pages 82 and 91, D-504",
+   "price": 1984906,
+   "currency": "USD",
+   "year": 2007,
+   "diameter_m": 2.7432,
+   "height_m": 70.104,
+   "trays": 100,
+   "material": "304 stainless steel",
+   "origin": "Aspen Icarus 2006.5",
+   "design_pressure_barg": 3.447
+  },
+  {
+   "id": "nrel11-d-505",
+   "source": "Dutta et al., NREL/TP-5100-51400, 2011",
+   "link": "https://www.osti.gov/servlets/purl/1015885",
+   "where": "PDF pages 82 and 91, D-505",
+   "price": 3855479,
+   "currency": "USD",
+   "year": 2007,
+   "diameter_m": 3.6576,
+   "height_m": 91.44,
+   "trays": 135,
+   "material": "304 stainless steel",
+   "origin": "Aspen Icarus 2006.5",
+   "design_pressure_barg": 3.447
+  },
+  {
+   "id": "seri83-stripping",
+   "source": "Evaluation of nondistillation ethanol-separation processes, SERI/TR-1887, 1983",
+   "link": "https://www.osti.gov/servlets/purl/5848880",
+   "where": "PDF page 12, Table 2-1",
+   "price": 105500,
+   "currency": "USD",
+   "year": 1983,
+   "diameter_m": 2.0726,
+   "height_m": 16.4592,
+   "trays": 25,
+   "material": "304 stainless steel",
+   "origin": "not printed in the report"
+  },
+  {
+   "id": "maiorella91-beer",
+   "source": "The ultimate ethanol: technoeconomic evaluation of ethanol manufacture, 1991",
+   "link": "https://www.osti.gov/servlets/purl/5138781",
+   "where": "PDF page 102",
+   "price": 367800,
+   "currency": "USD",
+   "year": 1986,
+   "diameter_m": 4.0234,
+   "height_m": 17.2517,
+   "trays": 28,
+   "material": "304 stainless steel",
+   "origin": "the author's own spreadsheet, third quarter 1986"
+  },
+  {
+   "id": "maiorella91-beer-2",
+   "source": "The ultimate ethanol: technoeconomic evaluation of ethanol manufacture, 1991",
+   "link": "https://www.osti.gov/servlets/purl/5138781",
+   "where": "PDF page 102",
+   "price": 140800,
+   "currency": "USD",
+   "year": 1986,
+   "diameter_m": 2.1336,
+   "height_m": 11.491,
+   "trays": 15,
+   "material": "304 stainless steel",
+   "origin": "the author's own spreadsheet, third quarter 1986"
+  },
+  {
+   "id": "epa94-stripper",
+   "source": "US EPA, Alternative Control Techniques: Industrial Wastewater, 1994",
+   "link": "https://19january2021snapshot.epa.gov/sites/static/files/2020-09/documents/199404_voc_nrid_industrial_wastewateract.pdf",
+   "where": "Table 5-2",
+   "price": 52000,
+   "currency": "USD",
+   "year": 1989,
+   "diameter_m": 0.76,
+   "height_m": 9.0,
+   "trays": 10,
+   "material": "carbon steel shell, stainless trays",
+   "origin": "published cost equations"
+  }
+ ]
+}
