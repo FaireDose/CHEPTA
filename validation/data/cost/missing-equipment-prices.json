@@ -1,0 +1,2602 @@
+{
+ "_about": "Prices for equipment that had no route, found on 2026-12-25 (docs/decisions/2026-12-25-03-missing-equipment.md). Same fields as prices.json, with its rules; group = who gave the price, for leaving out a whole source; counted = false: shown, not in a verdict, because the number of units is not printed. source \"prices.json\" marks a price that stands there already. year_not_printed gives the range of the year. The sources, with what each says on rights, are in sources. chillers_number_not_printed: contracts with one size and a text in the singular, shown only.",
+ "sources": {
+  "aden-2002": {
+   "citation": "A. Aden and others, Lignocellulosic Biomass to Ethanol Process Design and Economics, NREL/TP-510-32438 (2002)",
+   "link": "https://www.osti.gov/servlets/purl/15001119",
+   "rights": "report of a national laboratory for the US Department of Energy; the US Government keeps a licence to publish; no licence is printed for others. Only single facts (a price, a size, a year) are recorded, no table"
+  },
+  "dutta-2011": {
+   "citation": "A. Dutta and others, Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol, NREL/TP-5100-51400 (2011)",
+   "link": "https://www.osti.gov/servlets/purl/1015885",
+   "rights": "report of a national laboratory for the US Department of Energy; the US Government keeps a licence to publish; no licence is printed for others. Only single facts (a price, a size, a year) are recorded, no table"
+  },
+  "dutta-2015": {
+   "citation": "A. Dutta and others, Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels, NREL/TP-5100-62455 (2015)",
+   "link": "https://www.osti.gov/servlets/purl/1215007",
+   "rights": "report of a national laboratory for the US Department of Energy; the US Government keeps a licence to publish; no licence is printed for others. Only single facts (a price, a size, a year) are recorded, no table"
+  },
+  "davis-2015": {
+   "citation": "R. Davis and others, Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbons, NREL/TP-5100-62498 (2015)",
+   "link": "https://www.osti.gov/servlets/purl/1176746",
+   "rights": "report of a national laboratory for the US Department of Energy; the US Government keeps a licence to publish; no licence is printed for others. Only single facts (a price, a size, a year) are recorded, no table"
+  },
+  "davis-2016": {
+   "citation": "R. Davis and others, Process Design and Economics for the Production of Algal Biomass, NREL/TP-5100-64772 (2016)",
+   "link": "https://www.osti.gov/servlets/purl/1239893",
+   "rights": "report of a national laboratory for the US Department of Energy; the US Government keeps a licence to publish; no licence is printed for others. Only single facts (a price, a size, a year) are recorded, no table"
+  },
+  "davis-2018": {
+   "citation": "R. Davis and others, Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels and Coproducts: 2018 Biochemical Design Case Update, NREL/TP-5100-71949 (2018)",
+   "link": "https://www.osti.gov/servlets/purl/1483234",
+   "rights": "report of a national laboratory for the US Department of Energy; the US Government keeps a licence to publish; no licence is printed for others. Only single facts (a price, a size, a year) are recorded, no table"
+  },
+  "mbi-2015": {
+   "citation": "F. Teymouri and others, Process Improvements to Biomass Pretreatment for Fuels and Chemicals, final report DE-EE0005071, Michigan Biotechnology Institute (2015)",
+   "link": "https://www.osti.gov/servlets/purl/1235580",
+   "rights": "report of a contractor for the US Department of Energy; no licence is printed. Only single facts are recorded, no table"
+  },
+  "epa-chp-2015": {
+   "citation": "US EPA, Catalog of CHP Technologies, Section 4, Steam Turbines (2015), prepared by ICF International",
+   "link": "https://www.epa.gov/sites/default/files/2015-07/documents/catalog_of_chp_technologies_section_4._technology_characterization_-_steam_turbines.pdf",
+   "rights": "published by EPA, prepared by a contractor; no reservation of rights is printed. Three single facts are recorded"
+  },
+  "epa-biochp-2007": {
+   "citation": "US EPA, Biomass Combined Heat and Power Catalog of Technologies (2007), prepared by Energy and Environmental Analysis and Eastern Research Group",
+   "link": "https://www.epa.gov/sites/default/files/2015-07/documents/biomass_combined_heat_and_power_catalog_of_technologies_v.1.1.pdf",
+   "rights": "published by EPA, prepared by contractors; no reservation of rights is printed. Three single facts are recorded"
+  },
+  "epa-ccm-2002": {
+   "citation": "US EPA, Air Pollution Control Cost Manual, sixth edition, EPA/452/B-02-001 (2002)",
+   "link": "https://www.epa.gov/sites/default/files/2020-07/documents/c_allchs.pdf",
+   "rights": "US Government work, not protected in the US (17 USC 105)"
+  },
+  "usbm-ic9143": {
+   "citation": "Bureau of Mines Cost Estimating System Handbook, part 2, Mineral Processing, Information Circular 9143 (1987), compiled by the staff of the Bureau of Mines",
+   "link": "https://archive.org/download/bureauofminescos01unse/bureauofminescos01unse.pdf",
+   "rights": "US Government work, not protected in the US (17 USC 105); the scan of the Bureau of Land Management Library says \"No Copyright\". Some sections were written by a contractor (Pincock, Allen and Holt)"
+  },
+  "usbm-ic9170": {
+   "citation": "S. A. Stebbins, Cost Estimation Handbook for Small Placer Mines, Bureau of Mines Information Circular 9170 (1987)",
+   "link": "https://archive.org/download/costestimationha00steb/costestimationha00steb.pdf",
+   "rights": "US Government work, not protected in the US (17 USC 105); the scan is of the Library of Congress, which \"is unaware of any copyright restrictions for this item\""
+  },
+  "usaspending": {
+   "citation": "USAspending.gov, US federal contracts",
+   "link": "https://www.usaspending.gov/",
+   "rights": "free to copy, adapt and reuse, except supplier data of Dun & Bradstreet, which is not recorded (decision 2026-12-24-03)"
+  },
+  "bls-ppi": {
+   "citation": "US Bureau of Labor Statistics, producer price index WPU114, monthly, through FRED",
+   "link": "https://fred.stlouisfed.org/series/WPU114",
+   "rights": "US Government work, not protected in the US (17 USC 105)"
+  }
+ },
+ "prices": [
+  {
+   "id": "aden02-boiler-752",
+   "kind": "A",
+   "family": "solid-fuel boiler",
+   "type": "circulating fluidized bed boiler, biomass residue",
+   "material": "carbon steel",
+   "size": {
+    "value": 752000,
+    "unit": "lb/h"
+   },
+   "size_SI": {
+    "value": 341101.46224,
+    "unit": "kg/h"
+   },
+   "design": "915-1265 psia, 950 degF",
+   "design_pressure": "not stated",
+   "price": 24900000.0,
+   "currency": "USD",
+   "year": 1998,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 24900000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 59, Table 19; the table gives its prices in 1998 dollars; the same price in Appendix B, PDF page 112, item M-803",
+   "group": "Foster Wheeler 1998",
+   "note": "purchased: the report multiplies it by an installation factor of 1.3"
+  },
+  {
+   "id": "aden02-boiler-694",
+   "kind": "A",
+   "family": "solid-fuel boiler",
+   "type": "circulating fluidized bed boiler",
+   "material": "not printed",
+   "size": {
+    "value": 694000,
+    "unit": "lb/h"
+   },
+   "size_SI": {
+    "value": 314793.10478,
+    "unit": "kg/h"
+   },
+   "design": "1515 psia, 950 degF",
+   "design_pressure": "not stated",
+   "price": 22900000.0,
+   "currency": "USD",
+   "year": 1998,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 22900000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 59, Table 19; the table gives its prices in 1998 dollars",
+   "group": "Foster Wheeler 1994",
+   "note": "quote of 1994; the table calls it \"Total Cost\" and does not say whether it is installed"
+  },
+  {
+   "id": "aden02-boiler-434",
+   "kind": "A",
+   "family": "solid-fuel boiler",
+   "type": "fluidized bed boiler with fuel dryer",
+   "material": "not printed",
+   "size": {
+    "value": 434000,
+    "unit": "lb/h"
+   },
+   "size_SI": {
+    "value": 196859.08858,
+    "unit": "kg/h"
+   },
+   "design": "1100 psia, 875 degF",
+   "design_pressure": "not stated",
+   "price": 19800000.0,
+   "currency": "USD",
+   "year": 1998,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 19800000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 59, Table 19; the table gives its prices in 1998 dollars",
+   "group": "ABB 1990",
+   "note": "quote of 1990; the table calls it \"Total Cost\" and does not say whether it is installed. A fourth line of the table (279,000 to 385,000 lb/h, 18 to 24 M$) gives ranges and is left out"
+  },
+  {
+   "id": "epachp-turbine-500",
+   "kind": "A",
+   "family": "steam turbine-generator",
+   "type": "back-pressure steam turbine with gearbox, generator, control and oil system",
+   "material": "not printed",
+   "size": {
+    "value": 500,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 500,
+    "unit": "kW"
+   },
+   "design": "500 to 700 psig inlet",
+   "design_pressure": "not stated",
+   "price": 334000,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 334000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "not stated",
+   "index": "WPU114",
+   "source": "epa-chp-2015",
+   "where": "PDF page 12, Table 4-2: 668 $/kW",
+   "group": "Elliott",
+   "note": "values for a typical unit, provided to EPA by a manufacturer (footnote 67); \"for typical systems available in 2014\" (PDF page 13). price = $/kW x kW"
+  },
+  {
+   "id": "epachp-turbine-3000",
+   "kind": "A",
+   "family": "steam turbine-generator",
+   "type": "back-pressure steam turbine with gearbox, generator, control and oil system",
+   "material": "not printed",
+   "size": {
+    "value": 3000,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 3000,
+    "unit": "kW"
+   },
+   "design": "500 to 700 psig inlet",
+   "design_pressure": "not stated",
+   "price": 1203000,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 1203000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "not stated",
+   "index": "WPU114",
+   "source": "epa-chp-2015",
+   "where": "PDF page 12, Table 4-2: 401 $/kW",
+   "group": "Elliott",
+   "note": "values for a typical unit, provided to EPA by a manufacturer (footnote 67); \"for typical systems available in 2014\" (PDF page 13). price = $/kW x kW"
+  },
+  {
+   "id": "epachp-turbine-15000",
+   "kind": "A",
+   "family": "steam turbine-generator",
+   "type": "back-pressure steam turbine with gearbox, generator, control and oil system",
+   "material": "not printed",
+   "size": {
+    "value": 15000,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 15000,
+    "unit": "kW"
+   },
+   "design": "500 to 700 psig inlet",
+   "design_pressure": "not stated",
+   "price": 5880000,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 5880000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "not stated",
+   "index": "WPU114",
+   "source": "epa-chp-2015",
+   "where": "PDF page 12, Table 4-2: 392 $/kW",
+   "group": "Elliott",
+   "note": "values for a typical unit, provided to EPA by a manufacturer (footnote 67); \"for typical systems available in 2014\" (PDF page 13). price = $/kW x kW"
+  },
+  {
+   "id": "dutta11-m-602",
+   "kind": "A",
+   "family": "steam turbine-generator",
+   "type": "extraction steam turbine with generator",
+   "material": "not printed",
+   "size": {
+    "value": 30140,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 30140,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 7700000.0,
+   "currency": "USD",
+   "year": 2010,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 7700000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "dutta-2011",
+   "where": "PDF page 92, Appendix B, items M-602A and B; size and origin on PDF page 83",
+   "group": "Shin Nippon",
+   "note": "without the condenser. The same price stands in dutta-2015"
+  },
+  {
+   "id": "davis15-m-811",
+   "kind": "A",
+   "family": "steam turbine-generator",
+   "type": "turbine with generator, two extractions",
+   "material": "not printed",
+   "size": {
+    "value": 42200,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 42200,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 9500000.0,
+   "currency": "USD",
+   "year": 2010,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 9500000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "davis-2015",
+   "where": "PDF page 111, item M-811; origin on PDF page 57",
+   "group": "Harris Group",
+   "note": "the description says \"23.6 KW\"; the scaling value 42,200 KW is used as the size. The same price stands in davis-2018"
+  },
+  {
+   "id": "aden02-m-811",
+   "kind": "A",
+   "family": "steam turbine-generator",
+   "type": "steam turbine with generator",
+   "material": "not printed",
+   "size": {
+    "value": 56500,
+    "unit": "kW"
+   },
+   "size_SI": {
+    "value": 56500,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 10000000.0,
+   "currency": "USD",
+   "year": 1998,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 10000000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 112, Appendix B, item M-811; size in Appendix A, PDF pages 101-104 (52-61 MW)",
+   "group": "ABB",
+   "note": "the size is printed as 52 to 61 MW; the middle is used"
+  },
+  {
+   "id": "aden02-s-102",
+   "kind": "A",
+   "family": "belt filter press",
+   "type": "belt press; the size is the belt width",
+   "material": "304 stainless steel",
+   "size": {
+    "value": 1.5,
+    "unit": "m"
+   },
+   "size_SI": {
+    "value": 1.5,
+    "unit": "m"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 100000,
+   "currency": "USD",
+   "year": 2000,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 100000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 106, Appendix B, item S-102; size in Appendix A, PDF pages 101-104; origin on PDF page 30",
+   "group": "Harris Group"
+  },
+  {
+   "id": "aden02-c-101",
+   "kind": "A",
+   "family": "belt conveyor",
+   "type": "bale transport conveyor, belt",
+   "material": "carbon steel",
+   "size": {
+    "value": 3200,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 297.289728,
+    "unit": "m2"
+   },
+   "design": "50 hp",
+   "design_pressure": "not stated",
+   "price": 400000,
+   "currency": "USD",
+   "year": 2000,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 400000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "contractor's own database or experience",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 106, Appendix B, item C-101; size in Appendix A, PDF pages 101-104",
+   "group": "Harris Group",
+   "belt_width_ft": 8,
+   "length_ft": 400
+  },
+  {
+   "id": "aden02-c-103",
+   "kind": "A",
+   "family": "belt conveyor",
+   "type": "belt conveyor",
+   "material": "carbon steel",
+   "size": {
+    "value": 150,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 13.935456,
+    "unit": "m2"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 50000,
+   "currency": "USD",
+   "year": 2000,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 50000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "contractor's own database or experience",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 106, Appendix B, item C-103; size in Appendix A, PDF pages 101-104",
+   "group": "Harris Group",
+   "belt_width_ft": 3,
+   "length_ft": 50
+  },
+  {
+   "id": "aden02-c-104",
+   "kind": "A",
+   "family": "belt conveyor",
+   "type": "belt conveyor",
+   "material": "carbon steel",
+   "size": {
+    "value": 240,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 22.29673,
+    "unit": "m2"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 60000,
+   "currency": "USD",
+   "year": 2000,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 60000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "contractor's own database or experience",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 106, Appendix B, item C-104; size in Appendix A, PDF pages 101-104",
+   "group": "Harris Group",
+   "belt_width_ft": 8,
+   "length_ft": 30
+  },
+  {
+   "id": "aden02-c-202",
+   "kind": "A",
+   "family": "belt conveyor",
+   "type": "belt conveyor",
+   "material": "not printed",
+   "size": {
+    "value": 240,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 22.29673,
+    "unit": "m2"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 80000,
+   "currency": "USD",
+   "year": 2000,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 80000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "contractor's own database or experience",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 107, Appendix B, item C-202; size in Appendix A, PDF pages 101-104",
+   "group": "Harris Group",
+   "belt_width_ft": 4,
+   "length_ft": 60
+  },
+  {
+   "id": "humbird11-c-501-area",
+   "kind": "A",
+   "family": "belt conveyor",
+   "type": "enclosed belt conveyor",
+   "material": "304 stainless steel",
+   "size": {
+    "value": 200,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 18.580608,
+    "unit": "m2"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 70000,
+   "currency": "USD",
+   "year": 2009,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 70000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "contractor's own database or experience",
+   "index": "WPU114",
+   "source": "prices.json",
+   "where": "prices.json, humbird11-c-501: 24 in wide, 100 ft",
+   "group": "Harris Group",
+   "note": "the same price as humbird11-c-501, with the belt area as its size; not a second price",
+   "belt_width_ft": 2,
+   "length_ft": 100
+  },
+  {
+   "id": "us16-cv-36x80",
+   "kind": "A",
+   "family": "belt conveyor",
+   "type": "portable radial stacking conveyor",
+   "material": "not printed",
+   "size": {
+    "value": 240,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 22.29673,
+    "unit": "m2"
+   },
+   "design": "printed 36X80: read as 36 in and 80 ft",
+   "design_pressure": "not stated",
+   "price": 47250,
+   "currency": "USD",
+   "year": 2016,
+   "units_in_price": 1,
+   "units_basis": "not printed; the text is in the singular, counted as one",
+   "price_each": 47250.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "DLA",
+   "belt_width_ft": 3,
+   "length_ft": 80,
+   "price_date": "2016-04-18",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "5180",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_5180_9700_SPE8E315D0014_9700",
+    "buyer_code": "DLA",
+    "bidders": 8
+   }
+  },
+  {
+   "id": "us14-sc-6x13",
+   "kind": "A",
+   "family": "screw conveyor",
+   "type": "inclined tubular screw conveyor, 6 in; the size is the length",
+   "material": "not printed",
+   "size": {
+    "value": 13,
+    "unit": "ft"
+   },
+   "size_SI": {
+    "value": 3.9624,
+    "unit": "m"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 23647,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "not printed; the text is in the singular, counted as one",
+   "price_each": 23647.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "USDA APHIS",
+   "price_date": "2014-04-10",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "AG74DFP140025",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_AG74DFP140025_12K3_-NONE-_-NONE-",
+    "buyer_code": "USDA APHIS",
+    "bidders": 2
+   }
+  },
+  {
+   "id": "us11-ch-100",
+   "kind": "A",
+   "family": "refrigeration unit",
+   "type": "air-cooled water chiller; the size is the cooling capacity",
+   "material": "not printed",
+   "size": {
+    "value": 100,
+    "unit": "ton"
+   },
+   "size_SI": {
+    "value": 351.6853,
+    "unit": "kW"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 234184.04,
+   "currency": "USD",
+   "year": 2011,
+   "units_in_price": 2,
+   "units_basis": "number of units in the award text",
+   "price_each": 117092.02,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Veterans Affairs, office VA69D",
+   "price_date": "2011-09-12",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "VA69D676C10303",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_VA69D676C10303_3600_GS07F7823C_4730",
+    "buyer_code": "Veterans Affairs, office VA69D",
+    "bidders": 1
+   }
+  },
+  {
+   "id": "us24-ch-50",
+   "kind": "A",
+   "family": "refrigeration unit",
+   "type": "air-cooled water chiller; the size is the cooling capacity",
+   "material": "not printed",
+   "size": {
+    "value": 50,
+    "unit": "ton"
+   },
+   "size_SI": {
+    "value": 175.84265,
+    "unit": "kW"
+   },
+   "design": "208 V",
+   "design_pressure": "not stated",
+   "price": 165476,
+   "currency": "USD",
+   "year": 2024,
+   "units_in_price": 2,
+   "units_basis": "number of units in the award text",
+   "price_each": 82738.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Air Force, office FA4417",
+   "price_date": "2024-07-16",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "FA441724F0169",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_FA441724F0169_9700_GS07F0248K_4730",
+    "buyer_code": "Air Force, office FA4417",
+    "bidders": 1
+   }
+  },
+  {
+   "id": "us15-ch-140",
+   "kind": "A",
+   "family": "refrigeration unit",
+   "type": "air-cooled water chiller; the size is the cooling capacity",
+   "material": "not printed",
+   "size": {
+    "value": 140,
+    "unit": "ton"
+   },
+   "size_SI": {
+    "value": 492.35942,
+    "unit": "kW"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 130920,
+   "currency": "USD",
+   "year": 2015,
+   "units_in_price": 2,
+   "units_basis": "number of units in the award text",
+   "price_each": 65460.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Air Force, office FA4661",
+   "price_date": "2015-07-16",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "FA466115P0104",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_FA466115P0104_9700_-NONE-_-NONE-",
+    "buyer_code": "Air Force, office FA4661",
+    "bidders": 3
+   }
+  },
+  {
+   "id": "us19-ch-60",
+   "kind": "A",
+   "family": "refrigeration unit",
+   "type": "air-cooled water chiller; the size is the cooling capacity",
+   "material": "not printed",
+   "size": {
+    "value": 60,
+    "unit": "ton"
+   },
+   "size_SI": {
+    "value": 211.01118,
+    "unit": "kW"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 100835,
+   "currency": "USD",
+   "year": 2019,
+   "units_in_price": 2,
+   "units_basis": "number of units in the award text",
+   "price_each": 50417.5,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "FAA",
+   "price_date": "2019-03-07",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "697DCK19P00100",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_697DCK19P00100_6920_-NONE-_-NONE-",
+    "buyer_code": "FAA",
+    "bidders": 1
+   }
+  },
+  {
+   "id": "us25-ch-60",
+   "kind": "A",
+   "family": "refrigeration unit",
+   "type": "air-cooled water chiller; the size is the cooling capacity",
+   "material": "not printed",
+   "size": {
+    "value": 60,
+    "unit": "ton"
+   },
+   "size_SI": {
+    "value": 211.01118,
+    "unit": "kW"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 51684,
+   "currency": "USD",
+   "year": 2025,
+   "units_in_price": 1,
+   "units_basis": "number of units in the award text",
+   "price_each": 51684.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Air Force, office FA4690",
+   "price_date": "2025-09-19",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "FA469025P0073",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_FA469025P0073_9700_-NONE-_-NONE-",
+    "buyer_code": "Air Force, office FA4690",
+    "bidders": 21
+   }
+  },
+  {
+   "id": "us16-ch-100",
+   "kind": "A",
+   "family": "refrigeration unit",
+   "type": "air-cooled water chiller; the size is the cooling capacity",
+   "material": "not printed",
+   "size": {
+    "value": 100,
+    "unit": "ton"
+   },
+   "size_SI": {
+    "value": 351.6853,
+    "unit": "kW"
+   },
+   "design": "with delivery and factory start-up",
+   "design_pressure": "not stated",
+   "price": 44381.88,
+   "currency": "USD",
+   "year": 2016,
+   "units_in_price": 1,
+   "units_basis": "number of units in the award text",
+   "price_each": 44381.88,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Bureau of Prisons",
+   "price_date": "2016-10-26",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "DJBP0509S4X10001",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_DJBP0509S4X10001_1540_-NONE-_-NONE-",
+    "buyer_code": "Bureau of Prisons",
+    "bidders": 7
+   }
+  },
+  {
+   "id": "us18-dc-20000",
+   "kind": "A",
+   "family": "dust collector",
+   "type": "dust collector, electric",
+   "material": "not printed",
+   "size": {
+    "value": 20000,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 33980.21591,
+    "unit": "m3/h"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 237039.52,
+   "currency": "USD",
+   "year": 2018,
+   "units_in_price": 2,
+   "units_basis": "number of units in the award text",
+   "price_each": 118519.76,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "DLA",
+   "price_date": "2018-02-01",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "2832",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_2832_9700_SPE8E315D0024_9700",
+    "buyer_code": "DLA",
+    "bidders": null
+   }
+  },
+  {
+   "id": "us26-dc-7500",
+   "kind": "A",
+   "family": "dust collector",
+   "type": "industrial dust collector with fan, filter medium, hopper, support and cleaning system",
+   "material": "not printed",
+   "size": {
+    "value": 7500,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 12742.580966,
+    "unit": "m3/h"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 136164.92,
+   "currency": "USD",
+   "year": 2026,
+   "units_in_price": 1,
+   "units_basis": "number of units in the award text",
+   "price_each": 136164.92,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "US Navy",
+   "note": "a price of 2026; the last index year is 2025, so it is not moved",
+   "price_date": "2026-09-25",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "N4446626P0104",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_N4446626P0104_9700_-NONE-_-NONE-",
+    "buyer_code": "US Navy",
+    "bidders": 11
+   }
+  },
+  {
+   "id": "us25-dc-10000",
+   "kind": "A",
+   "family": "dust collector",
+   "type": "dust collector for work on a base",
+   "material": "not printed",
+   "size": {
+    "value": 10000,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 16990.107955,
+    "unit": "m3/h"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 146050,
+   "currency": "USD",
+   "year": 2025,
+   "units_in_price": 1,
+   "units_basis": "number of units in the award text",
+   "price_each": 146050.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Air Force, office FA8126",
+   "note": "the text ends with \"on-base installation\": it may hold the installation",
+   "price_date": "2025-03-17",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "FA812625P0023",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_FA812625P0023_9700_-NONE-_-NONE-",
+    "buyer_code": "Air Force, office FA8126",
+    "bidders": 9
+   }
+  },
+  {
+   "id": "us10-dc-6000",
+   "kind": "A",
+   "family": "dust collector",
+   "type": "portable dust collector",
+   "material": "not printed",
+   "size": {
+    "value": 6000,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 10194.064773,
+    "unit": "m3/h"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 21797,
+   "currency": "USD",
+   "year": 2010,
+   "units_in_price": 1,
+   "units_basis": "number of units in the award text",
+   "price_each": 21797.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "US Coast Guard",
+   "price_date": "2010-01-11",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "HSCG4010P60625",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_HSCG4010P60625_7008_-NONE-_-NONE-",
+    "buyer_code": "US Coast Guard",
+    "bidders": 13
+   }
+  },
+  {
+   "id": "us11-dc-20000",
+   "kind": "A",
+   "family": "dust collector",
+   "type": "portable dust collector, 75 hp",
+   "material": "not printed",
+   "size": {
+    "value": 20000,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 33980.21591,
+    "unit": "m3/h"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 264367.82,
+   "currency": "USD",
+   "year": 2011,
+   "units_in_price": 1,
+   "units_basis": "not printed; the text is in the singular, counted as one",
+   "price_each": 264367.82,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "DLA",
+   "price_date": "2011-10-17",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "FDBH",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_FDBH_9700_SPM50004DBP25_9700",
+    "buyer_code": "DLA",
+    "bidders": 6
+   },
+   "counted": false
+  },
+  {
+   "id": "us17-dc-12000",
+   "kind": "A",
+   "family": "dust collector",
+   "type": "dust collector on a skid",
+   "material": "not printed",
+   "size": {
+    "value": 12000,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 20388.129546,
+    "unit": "m3/h"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 176220,
+   "currency": "USD",
+   "year": 2017,
+   "units_in_price": 1,
+   "units_basis": "not printed; the text is in the singular, counted as one",
+   "price_each": 176220.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "DLA",
+   "note": "twice the price of us16-dc-12000 under the same framework contract: probably two units. A text in the singular does not prove one unit",
+   "price_date": "2017-08-09",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "19TQ",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_19TQ_9700_SPE8E314D0001_9700",
+    "buyer_code": "DLA",
+    "bidders": 5
+   },
+   "counted": false
+  },
+  {
+   "id": "us16-dc-12000",
+   "kind": "A",
+   "family": "dust collector",
+   "type": "dust collector on a skid",
+   "material": "not printed",
+   "size": {
+    "value": 12000,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 20388.129546,
+    "unit": "m3/h"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 84722,
+   "currency": "USD",
+   "year": 2016,
+   "units_in_price": 1,
+   "units_basis": "not printed; the text is in the singular, counted as one",
+   "price_each": 84722.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "DLA",
+   "price_date": "2016-10-07",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "14LG",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_14LG_9700_SPE8E314D0001_9700",
+    "buyer_code": "DLA",
+    "bidders": 5
+   },
+   "counted": false
+  },
+  {
+   "id": "aden02-m-804",
+   "kind": "A",
+   "family": "bag filter",
+   "type": "fabric filter for combustion gas, 545,000 cfm (printed \"Pulse Shaker\")",
+   "material": "carbon steel; fabric",
+   "size": {
+    "value": 135135,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 12554.45231,
+    "unit": "m2"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 2536300,
+   "currency": "USD",
+   "year": 1998,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 2536300.0,
+   "basis": "purchased",
+   "includes": "bags, as the report says for the replacement cost",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 112, Appendix B, item M-804; size in Appendix A, PDF pages 101-104",
+   "group": "Hamon Research-Cottrell"
+  },
+  {
+   "id": "aden02-m-902",
+   "kind": "A",
+   "family": "cooling tower",
+   "type": "induced draft, five cells, counterflow; the size is the water flow",
+   "material": "glass-fibre plastic",
+   "size": {
+    "value": 71000,
+    "unit": "gpm"
+   },
+   "size_SI": {
+    "value": 16125.8542,
+    "unit": "m3/h"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 1659000,
+   "currency": "USD",
+   "year": 1998,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 1659000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 113, Appendix B, item M-902; size in Appendix A, PDF pages 101-104; verbal quote, PDF page 62",
+   "group": "Marley"
+  },
+  {
+   "id": "dutta11-m-701",
+   "kind": "A",
+   "family": "cooling tower",
+   "type": "induced draft; the size is the water flow",
+   "material": "glass-fibre plastic",
+   "size": {
+    "value": 15000,
+    "unit": "gpm"
+   },
+   "size_SI": {
+    "value": 3406.870606,
+    "unit": "m3/h"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 260852,
+   "currency": "USD",
+   "year": 2010,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 260852.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "dutta-2011",
+   "where": "PDF page 93, item M-701; size and origin on PDF page 84",
+   "group": "Cooling Tower Depot"
+  },
+  {
+   "id": "us14-ct-360",
+   "kind": "A",
+   "family": "cooling tower by duty",
+   "type": "cooling tower; the size is the duty in tons, not comparable with a water flow",
+   "material": "not printed",
+   "size": {
+    "value": 360,
+    "unit": "ton"
+   },
+   "size_SI": {
+    "value": 1266.06708,
+    "unit": "kW"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 114960,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "not printed; the text is in the singular, counted as one",
+   "price_each": 114960.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Air Force, office FA2521",
+   "price_date": "2014-08-27",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "FA252114P0112",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_FA252114P0112_9700_-NONE-_-NONE-",
+    "buyer_code": "Air Force, office FA2521",
+    "bidders": 8
+   }
+  },
+  {
+   "id": "us13-ct-150",
+   "kind": "A",
+   "family": "cooling tower by duty",
+   "type": "cooling tower; the size is the duty in tons, not comparable with a water flow",
+   "material": "not printed",
+   "size": {
+    "value": 150,
+    "unit": "ton"
+   },
+   "size_SI": {
+    "value": 527.52795,
+    "unit": "kW"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 38580,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "not printed; the text is in the singular, counted as one",
+   "price_each": 38580.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "Air Force, office FA2521",
+   "price_date": "2013-02-14",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "FA252113P0039",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_FA252113P0039_9700_-NONE-_-NONE-",
+    "buyer_code": "Air Force, office FA2521",
+    "bidders": 10
+   }
+  },
+  {
+   "id": "dutta15-k-201",
+   "kind": "A",
+   "family": "compressor",
+   "type": "two-stage reciprocating gas compressor",
+   "material": "stainless steel",
+   "size": {
+    "value": 3648,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 2720.313133,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 4700000.0,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 4700000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "dutta-2015",
+   "where": "PDF page 91, Appendix, item K-201; size and origin on PDF page 86",
+   "group": "Harris Group 2014"
+  },
+  {
+   "id": "dutta15-k-202",
+   "kind": "A",
+   "family": "compressor",
+   "type": "multi-stage oil-free centrifugal air compressor",
+   "material": "stainless steel",
+   "size": {
+    "value": 10000,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 7456.99872,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 2600000.0,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 2600000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "dutta-2015",
+   "where": "PDF page 91, Appendix, item K-202; size and origin on PDF page 86",
+   "group": "Harris Group 2014"
+  },
+  {
+   "id": "dutta15-k-412",
+   "kind": "A",
+   "family": "compressor",
+   "type": "four-stage reciprocating hydrogen compressor",
+   "material": "not printed",
+   "size": {
+    "value": 1051,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 783.730565,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 1890000.0,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 1890000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "dutta-2015",
+   "where": "PDF page 92, Appendix, item K-412; size and origin on PDF page 87",
+   "group": "Harris Group 2014",
+   "note": "1,050 hp in the description"
+  },
+  {
+   "id": "dutta15-k-442",
+   "kind": "A",
+   "family": "compressor",
+   "type": "one-stage reciprocating hydrogen recycle compressor",
+   "material": "not printed",
+   "size": {
+    "value": 146,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 108.872181,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 1200000.0,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 1200000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "dutta-2015",
+   "where": "PDF page 92, Appendix, item K-442; size and origin on PDF page 87",
+   "group": "Harris Group 2014"
+  },
+  {
+   "id": "davis15-recycle",
+   "kind": "A",
+   "family": "compressor",
+   "type": "centrifugal recycle compressor",
+   "material": "not printed",
+   "size": {
+    "value": 6300,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 4697.909194,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 2900000.0,
+   "currency": "USD",
+   "year": 2014,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 2900000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "not stated",
+   "index": "WPU114",
+   "source": "davis-2015",
+   "where": "PDF page 109, line Recycle Compressor",
+   "group": "Harris Group 2014"
+  },
+  {
+   "id": "davis18-cf-salt",
+   "kind": "A",
+   "family": "centrifuge",
+   "type": "centrifuge for sodium sulfate; the size is the solids flow",
+   "material": "not printed",
+   "size": {
+    "value": 276.6,
+    "unit": "t/d"
+   },
+   "size_SI": {
+    "value": 276.6,
+    "unit": "t/d"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 327680,
+   "currency": "USD",
+   "year": 2011,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 327680.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "davis-2018",
+   "where": "PDF page 127, line Centrifuge (25,410 lb/h solids)",
+   "group": "Nexant 2011",
+   "note": "25,410 lb/h x 24 h = 276.6 t/d"
+  },
+  {
+   "id": "davis18-dr-salt",
+   "kind": "A",
+   "family": "dryer",
+   "type": "dryer for sodium sulfate; the size is the solids flow",
+   "material": "not printed",
+   "size": {
+    "value": 276.6,
+    "unit": "t/d"
+   },
+   "size_SI": {
+    "value": 276.6,
+    "unit": "t/d"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 555008,
+   "currency": "USD",
+   "year": 2011,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 555008.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "davis-2018",
+   "where": "PDF page 127, line Dryer (25,410 lb/h solids)",
+   "group": "Nexant 2011",
+   "note": "PDF page 128 uses the same price for a \"fluidized bed drier\""
+  },
+  {
+   "id": "mbi15-dryer",
+   "kind": "A",
+   "family": "dryer",
+   "type": "biomass dryer, 3.8 t/h of water removed; the size is the dry solids flow",
+   "material": "not printed",
+   "size": {
+    "value": 98.4,
+    "unit": "t/d"
+   },
+   "size_SI": {
+    "value": 98.4,
+    "unit": "t/d"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 350000,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 350000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "mbi-2015",
+   "where": "PDF page 54: 4.1 metric tons/h dry",
+   "group": "Baker-Rullman",
+   "year_not_printed": {
+    "range": [
+     2011,
+     2014
+    ],
+    "why": "the project ran from September 2011 to February 2015; the quote is not dated"
+   }
+  },
+  {
+   "id": "mbi15-hammer",
+   "kind": "A",
+   "family": "mill",
+   "type": "hammer mill for treated straw through 1/4 in; the size is the flow",
+   "material": "not printed",
+   "size": {
+    "value": 100,
+    "unit": "t/d"
+   },
+   "size_SI": {
+    "value": 100,
+    "unit": "t/d"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 91000,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 91000.0,
+   "basis": "purchased",
+   "includes": "motor and a magnetic plate",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "mbi-2015",
+   "where": "PDF page 55",
+   "group": "Bliss",
+   "year_not_printed": {
+    "range": [
+     2011,
+     2014
+    ],
+    "why": "the project ran from September 2011 to February 2015; the quote is not dated"
+   }
+  },
+  {
+   "id": "mbi15-grinder",
+   "kind": "A",
+   "family": "mill",
+   "type": "bale grinder to 1 in; the size is the flow",
+   "material": "not printed",
+   "size": {
+    "value": 174.2,
+    "unit": "t/d"
+   },
+   "size_SI": {
+    "value": 174.2,
+    "unit": "t/d"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 164000,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 164000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "mbi-2015",
+   "where": "PDF page 52: 8 US dry tons/h",
+   "group": "Warren & Baerg",
+   "note": "8 x 0.90718474 x 24 = 174.2 t/d",
+   "year_not_printed": {
+    "range": [
+     2011,
+     2014
+    ],
+    "why": "the project ran from September 2011 to February 2015; the quote is not dated"
+   }
+  },
+  {
+   "id": "mbi15-pelletizer",
+   "kind": "A",
+   "family": "pelletizer",
+   "type": "pellet mill; the size is the flow",
+   "material": "not printed",
+   "size": {
+    "value": 120,
+    "unit": "t/d"
+   },
+   "size_SI": {
+    "value": 120,
+    "unit": "t/d"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 296000,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 296000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "mbi-2015",
+   "where": "PDF page 56: 120 tons/day",
+   "group": "Bliss",
+   "note": "the kind of ton is not printed; the plant is given in metric tons",
+   "year_not_printed": {
+    "range": [
+     2011,
+     2014
+    ],
+    "why": "the project ran from September 2011 to February 2015; the quote is not dated"
+   }
+  },
+  {
+   "id": "mbi15-reactor",
+   "kind": "A",
+   "family": "pressure vessel",
+   "type": "batch reactor 5 ft x 35 ft, quick-opening hatch",
+   "material": "stainless steel",
+   "size": {
+    "value": 5140.9,
+    "unit": "gal"
+   },
+   "size_SI": {
+    "value": 19.460423,
+    "unit": "m3"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 1068000,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 4,
+   "units_basis": "four reactors at 267,000 $",
+   "price_each": 267000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU1072",
+   "source": "mbi-2015",
+   "where": "PDF page 53",
+   "group": "Kennedy Tank",
+   "note": "volume from the diameter and height, 687.2 ft3. Table 7 on PDF page 57 has 280,000 $ each, the text 267,000 $",
+   "year_not_printed": {
+    "range": [
+     2011,
+     2014
+    ],
+    "why": "the project ran from September 2011 to February 2015; the quote is not dated"
+   }
+  },
+  {
+   "id": "aden02-m-105",
+   "kind": "A",
+   "family": "mill",
+   "type": "shredder for straw, 28 t/h; the size is the flow",
+   "material": "alloy steel",
+   "size": {
+    "value": 609.6,
+    "unit": "t/d"
+   },
+   "size_SI": {
+    "value": 609.6,
+    "unit": "t/d"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 302000,
+   "currency": "USD",
+   "year": 2000,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 302000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 106, Appendix B, item M-105; size in Appendix A, PDF pages 101-104; origin on PDF page 30",
+   "group": "shredder vendor 2000",
+   "note": "28 ton/h read as US tons: 609.6 t/d"
+  },
+  {
+   "id": "davis18-szego",
+   "kind": "A",
+   "family": "mill",
+   "type": "Szego roller mill; the size is the dry flow of one",
+   "material": "not printed",
+   "size": {
+    "value": 125.0,
+    "unit": "t/d"
+   },
+   "size_SI": {
+    "value": 125.0,
+    "unit": "t/d"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 578000,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "578,000 $ per unit, eleven units",
+   "price_each": 578000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "davis-2018",
+   "where": "PDF page 125, line Milling Equipment-Szego Mill; quote, PDF page 26",
+   "group": "Szego",
+   "note": "57,306 kg/h over eleven units, 5,210 kg/h each = 125.0 t/d; 62,942 kg/h is the design flow. The kind of duty is fine wet milling"
+  },
+  {
+   "id": "davis18-refiner",
+   "kind": "A",
+   "family": "mill",
+   "type": "disc refiner; the size is the dry flow of one",
+   "material": "not printed",
+   "size": {
+    "value": 188.8,
+    "unit": "t/d"
+   },
+   "size_SI": {
+    "value": 188.8,
+    "unit": "t/d"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 2466700,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "2,466,700 $ per unit, eight units",
+   "price_each": 2466700.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "davis-2018",
+   "where": "PDF page 125, line Milling Equipment; quote, PDF page 26",
+   "group": "disc refiner vendor",
+   "note": "62,942 kg/h over eight units = 188.8 t/d; 200 kWh per dry ton. With motor, surge bins and conveyors (davis-2015)"
+  },
+  {
+   "id": "us25-hm-16x12",
+   "kind": "A",
+   "family": "hammer mill by opening",
+   "type": "hammer mill, 16 in x 12 in; the size is the first number",
+   "material": "not printed",
+   "size": {
+    "value": 16,
+    "unit": "in"
+   },
+   "size_SI": {
+    "value": 0.4064,
+    "unit": "m"
+   },
+   "design": "nothing more printed",
+   "design_pressure": "not stated",
+   "price": 30493,
+   "currency": "USD",
+   "year": 2025,
+   "units_in_price": 1,
+   "units_basis": "not printed; the text is in the singular, counted as one",
+   "price_each": 30493.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "signed public contract",
+   "index": "WPU114",
+   "source": "usaspending",
+   "where": "award description",
+   "group": "DLA",
+   "price_date": "2025-10-14",
+   "tender": {
+    "portal": "USAspending",
+    "country": "US",
+    "number": "SPE8EN26F0125",
+    "link": "https://www.usaspending.gov/award/CONT_AWD_SPE8EN26F0125_9700_SPE8EZ21D0009_9700",
+    "buyer_code": "DLA",
+    "bidders": 17
+   }
+  },
+  {
+   "id": "aden02-thickener",
+   "kind": "A",
+   "family": "thickener",
+   "type": "clarifier-thickener of 80 ft diameter, 5,000 gpm: mechanism and concrete tank; the size is the settling area",
+   "material": "carbon steel; concrete tank",
+   "size": {
+    "value": 5026.5,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 466.977131,
+    "unit": "m2"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 270000,
+   "currency": "USD",
+   "year": 2000,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 270000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 106, Appendix B, item S-101 and T-102; size in Appendix A, PDF pages 101-104; origin on PDF page 30",
+   "group": "Harris Group",
+   "note": "two lines of 135,000 $ added"
+  },
+  {
+   "id": "aden02-s-205",
+   "kind": "A",
+   "family": "pressure filter",
+   "type": "automatic pressure filter",
+   "material": "316 stainless steel",
+   "size": {
+    "value": 360,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 33.445094,
+    "unit": "m2"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 1575000,
+   "currency": "USD",
+   "year": 2000,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 1575000.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 107, Appendix B, item S-205; size in Appendix A, PDF pages 101-104",
+   "group": "Pneumapress"
+  },
+  {
+   "id": "aden02-s-505",
+   "kind": "A",
+   "family": "pressure filter",
+   "type": "automatic pressure filter",
+   "material": "316 stainless steel",
+   "size": {
+    "value": 303.5,
+    "unit": "ft2"
+   },
+   "size_SI": {
+    "value": 28.196073,
+    "unit": "m2"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 1418750,
+   "currency": "USD",
+   "year": 2000,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 1418750.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "aden-2002",
+   "where": "PDF page 109, Appendix B, item S-505; size in Appendix A, PDF pages 101-104",
+   "group": "Pneumapress",
+   "note": "mean of three of 300 and one of 314 ft2, as the price"
+  },
+  {
+   "id": "davis15-s-205",
+   "kind": "A",
+   "family": "vacuum belt filter",
+   "type": "horizontal vacuum belt filter, 660 hp",
+   "material": "304 stainless steel",
+   "size": {
+    "value": 170,
+    "unit": "m2"
+   },
+   "size_SI": {
+    "value": 170,
+    "unit": "m2"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 2152500,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 2152500.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "not stated",
+   "index": "WPU114",
+   "source": "davis-2015",
+   "where": "PDF page 108, item S-205",
+   "group": "Harris Group"
+  },
+  {
+   "id": "davis15-s-611",
+   "kind": "A",
+   "family": "centrifuge by power",
+   "type": "sludge centrifuge with its pumps and polymer feed; the size is the motor power",
+   "material": "carbon steel",
+   "size": {
+    "value": 165,
+    "unit": "hp"
+   },
+   "size_SI": {
+    "value": 123.040479,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 686800,
+   "currency": "USD",
+   "year": 2012,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 686800.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "not stated",
+   "index": "WPU114",
+   "source": "davis-2015",
+   "where": "PDF page 109, item S-611",
+   "group": "Brown and Caldwell"
+  },
+  {
+   "id": "davis16-centrifuge",
+   "kind": "A",
+   "family": "centrifuge by flow",
+   "type": "bowl centrifuge for algae; the size is the feed flow",
+   "material": "not printed",
+   "size": {
+    "value": 678.1,
+    "unit": "gpm"
+   },
+   "size_SI": {
+    "value": 154.013264,
+    "unit": "m3/h"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 747500,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 747500.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "davis-2016",
+   "where": "PDF page 58, text",
+   "group": "Harris Group",
+   "note": "154 m3/h"
+  },
+  {
+   "id": "davis18-crystallizer",
+   "kind": "A",
+   "family": "crystallizer",
+   "type": "Oslo type, two in series; the size is the feed flow of the pair",
+   "material": "316 stainless steel",
+   "size": {
+    "value": 190,
+    "unit": "gpm"
+   },
+   "size_SI": {
+    "value": 43.153694,
+    "unit": "m3/h"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 7104192,
+   "currency": "USD",
+   "year": 2011,
+   "units_in_price": 1,
+   "units_basis": "two in series, one price",
+   "price_each": 7104192.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "not stated",
+   "index": "WPU114",
+   "source": "davis-2018",
+   "where": "PDF page 128, line CCM Crystallizer",
+   "group": "Nexant 2011"
+  },
+  {
+   "id": "dutta11-m-703",
+   "kind": "A",
+   "family": "gas scrubber",
+   "type": "flue gas scrubber; the size is the gas flow",
+   "material": "304 stainless steel",
+   "size": {
+    "value": 160000,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 271841.727283,
+    "unit": "m3/h"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 436250,
+   "currency": "USD",
+   "year": 2010,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 436250.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "dutta-2011",
+   "where": "PDF page 93, item M-703; size and origin on PDF page 84",
+   "group": "TurboSonic"
+  },
+  {
+   "id": "mbi15-scrubber",
+   "kind": "A",
+   "family": "gas scrubber",
+   "type": "ammonia scrubber; the size is the gas flow",
+   "material": "not printed",
+   "size": {
+    "value": 20000,
+    "unit": "cfm"
+   },
+   "size_SI": {
+    "value": 33980.21591,
+    "unit": "m3/h"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 180000,
+   "currency": "USD",
+   "year": 2013,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 180000.0,
+   "basis": "purchased",
+   "includes": "installation, as the text says",
+   "evidence": "quote",
+   "index": "WPU114",
+   "source": "mbi-2015",
+   "where": "PDF page 54",
+   "group": "Pollution Systems",
+   "year_not_printed": {
+    "range": [
+     2011,
+     2014
+    ],
+    "why": "the project ran from September 2011 to February 2015; the quote is not dated"
+   }
+  },
+  {
+   "id": "dutta15-m-708",
+   "kind": "A",
+   "family": "centrifugal chiller",
+   "type": "water-cooled centrifugal chiller; the size is the cooling capacity",
+   "material": "not printed",
+   "size": {
+    "value": 2350,
+    "unit": "ton"
+   },
+   "size_SI": {
+    "value": 8264.60455,
+    "unit": "kW"
+   },
+   "design": "not printed",
+   "design_pressure": "not stated",
+   "price": 637500,
+   "currency": "USD",
+   "year": 2011,
+   "units_in_price": 1,
+   "units_basis": "one unit",
+   "price_each": 637500.0,
+   "basis": "purchased",
+   "includes": "not printed",
+   "evidence": "not stated",
+   "index": "WPU114",
+   "source": "dutta-2015",
+   "where": "PDF page 93, item M-708; size and maker on PDF page 89",
+   "group": "Trane",
+   "note": "davis-2015 has two for 1,275,750 $ of 2010: the same price"
+  }
+ ],
+ "chillers_number_not_printed": [
+  {
+   "award": "CONT_AWD_00LT_9700_SPE8E315D0022_9700",
+   "tons": 80.0,
+   "price": 55163.94,
+   "year": 2015,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_06SC_9700_SPE8E315D0015_9700",
+   "tons": 60.0,
+   "price": 76313.0,
+   "year": 2016,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_4329_9700_SPE8EG14D0010_9700",
+   "tons": 80.0,
+   "price": 138536.0,
+   "year": 2015,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_47QSCC21F552T_4732_47QSCC20A0001_4732",
+   "tons": 130.0,
+   "price": 72904.72,
+   "year": 2021,
+   "buyer": "Federal Acquisition Service"
+  },
+  {
+   "award": "CONT_AWD_47QSCC21F5SGT_4732_47QSCC19A0003_4732",
+   "tons": 130.0,
+   "price": 237603.45,
+   "year": 2021,
+   "buyer": "Federal Acquisition Service"
+  },
+  {
+   "award": "CONT_AWD_47QSCC24F6PV8_4732_47QSCC21A0004_4732",
+   "tons": 35.0,
+   "price": 70588.24,
+   "year": 2024,
+   "buyer": "Federal Acquisition Service"
+  },
+  {
+   "award": "CONT_AWD_F11R_9700_SPE8E315D0031_9700",
+   "tons": 50.0,
+   "price": 45195.32,
+   "year": 2015,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_F1H8_9700_SPE8E315D0031_9700",
+   "tons": 50.0,
+   "price": 45195.32,
+   "year": 2015,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_FA252112P0057_9700_-NONE-_-NONE-",
+   "tons": 80.0,
+   "price": 47721.0,
+   "year": 2012,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA441714F0104_9700_GS07F0248K_4730",
+   "tons": 170.0,
+   "price": 96575.4,
+   "year": 2014,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA441716F0027_9700_GS07F0248K_4730",
+   "tons": 100.0,
+   "price": 116664.99,
+   "year": 2016,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA441717F0319_9700_GS07F0248K_4730",
+   "tons": 20.0,
+   "price": 174718.93,
+   "year": 2017,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA441723F0275_9700_47QSWA20D002A_4732",
+   "tons": 25.0,
+   "price": 46612.62,
+   "year": 2023,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA446012F0096_9700_GS07F0248K_4730",
+   "tons": 50.0,
+   "price": 34175.35,
+   "year": 2012,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA446012F0099_9700_GS07F0248K_4730",
+   "tons": 70.0,
+   "price": 39304.67,
+   "year": 2012,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA446012F0117_9700_GS07F0248K_4730",
+   "tons": 50.0,
+   "price": 34175.35,
+   "year": 2012,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA446013F0012_9700_GS07F0248K_4730",
+   "tons": 50.0,
+   "price": 34782.97,
+   "year": 2013,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA446013F0016_9700_GS07F0248K_4730",
+   "tons": 50.0,
+   "price": 34782.97,
+   "year": 2013,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA446013F0017_9700_GS07F0248K_4730",
+   "tons": 50.0,
+   "price": 34782.97,
+   "year": 2013,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA446013F0018_9700_GS07F0248K_4730",
+   "tons": 50.0,
+   "price": 34782.97,
+   "year": 2013,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA446013F0028_9700_GS07F0248K_4730",
+   "tons": 30.0,
+   "price": 25068.64,
+   "year": 2013,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA460823P0020_9700_-NONE-_-NONE-",
+   "tons": 100.0,
+   "price": 101500.0,
+   "year": 2023,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA466115P0102_9700_-NONE-_-NONE-",
+   "tons": 80.0,
+   "price": 43944.0,
+   "year": 2015,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA468613F0029_9700_GS07F0248K_4730",
+   "tons": 50.0,
+   "price": 159293.71,
+   "year": 2013,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA480908F0010_9700_GS07F0248K_4730",
+   "tons": 50.0,
+   "price": 26253.73,
+   "year": 2008,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA485524F0023_9700_47QSHA23D0002_4732",
+   "tons": 100.0,
+   "price": 140801.4,
+   "year": 2024,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA489717FG183_9700_GS07F0248K_4730",
+   "tons": 40.0,
+   "price": 48986.64,
+   "year": 2017,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_FA930124P0040_9700_-NONE-_-NONE-",
+   "tons": 30.0,
+   "price": 30200.0,
+   "year": 2024,
+   "buyer": "Department of the Air Force"
+  },
+  {
+   "award": "CONT_AWD_INP14PD02755_1443_GS06F0079R_4730",
+   "tons": 60.0,
+   "price": 50674.0,
+   "year": 2014,
+   "buyer": "National Park Service"
+  },
+  {
+   "award": "CONT_AWD_N0017323P1241_9700_-NONE-_-NONE-",
+   "tons": 157.0,
+   "price": 416546.8,
+   "year": 2023,
+   "buyer": "Department of the Navy"
+  },
+  {
+   "award": "CONT_AWD_N0017325P1502_9700_-NONE-_-NONE-",
+   "tons": 150.0,
+   "price": 234492.57,
+   "year": 2024,
+   "buyer": "Department of the Navy"
+  },
+  {
+   "award": "CONT_AWD_N0018910F0416_9700_GS07F0248K_4730",
+   "tons": 100.0,
+   "price": 123735.0,
+   "year": 2010,
+   "buyer": "Department of the Navy"
+  },
+  {
+   "award": "CONT_AWD_N0040620C0024_9700_-NONE-_-NONE-",
+   "tons": 160.0,
+   "price": 477838.0,
+   "year": 2020,
+   "buyer": "Department of the Navy"
+  },
+  {
+   "award": "CONT_AWD_N6553808F0146_9700_GS07F0248K_4730",
+   "tons": 50.0,
+   "price": 30908.0,
+   "year": 2008,
+   "buyer": "Department of the Navy"
+  },
+  {
+   "award": "CONT_AWD_SPE8E319F543E_9700_SPE8EG14D0010_9700",
+   "tons": 100.0,
+   "price": 56108.89,
+   "year": 2019,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E320FJGZH_9700_SPE8E320D0008_9700",
+   "tons": 70.0,
+   "price": 59109.36,
+   "year": 2020,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E321FBBCG_9700_SPE8E321D0003_9700",
+   "tons": 50.0,
+   "price": 152008.53,
+   "year": 2021,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E321FBHQF_9700_SPE8E321D0003_9700",
+   "tons": 30.0,
+   "price": 87252.96,
+   "year": 2021,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E322F582F_9700_SPE8E322D0004_9700",
+   "tons": 100.0,
+   "price": 139883.99,
+   "year": 2022,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E322F886H_9700_SPE8E322D0004_9700",
+   "tons": 60.0,
+   "price": 67763.98,
+   "year": 2022,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E323FJ6YT_9700_SPE8E323D0010_9700",
+   "tons": 100.0,
+   "price": 301616.0,
+   "year": 2023,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E324F840M_9700_SPE8E321D0006_9700",
+   "tons": 40.0,
+   "price": 67900.0,
+   "year": 2024,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E324F853N_9700_SPE8E321D0006_9700",
+   "tons": 30.0,
+   "price": 52700.0,
+   "year": 2024,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E324FB1N5_9700_SPE8E324D0002_9700",
+   "tons": 52.0,
+   "price": 107531.14,
+   "year": 2023,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E324FBLS8_9700_SPE8E323D0012_9700",
+   "tons": 50.0,
+   "price": 96445.93,
+   "year": 2023,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E324FJ6JL_9700_SPE8E324D0006_9700",
+   "tons": 35.0,
+   "price": 79723.37,
+   "year": 2024,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E324FJ74Z_9700_SPE8E324D0009_9700",
+   "tons": 52.0,
+   "price": 89688.16,
+   "year": 2024,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E325FBE84_9700_SPE8E325D0015_9700",
+   "tons": 60.0,
+   "price": 94161.16,
+   "year": 2025,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E325FJ511_9700_SPE8E324D0009_9700",
+   "tons": 160.0,
+   "price": 272025.0,
+   "year": 2024,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E326FB6KJ_9700_SPE8E325D0008_9700",
+   "tons": 110.0,
+   "price": 139917.65,
+   "year": 2026,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E326FB6MZ_9700_SPE8E325D0008_9700",
+   "tons": 26.0,
+   "price": 75832.72,
+   "year": 2026,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_SPE8E326FBCTS_9700_SPE8E326D0009_9700",
+   "tons": 90.0,
+   "price": 122107.62,
+   "year": 2026,
+   "buyer": "Defense Logistics Agency"
+  },
+  {
+   "award": "CONT_AWD_VA516A92218_3600_GS07F0248K_4730",
+   "tons": 90.0,
+   "price": 115138.54,
+   "year": 2009,
+   "buyer": "Department of Veterans Affairs"
+  },
+  {
+   "award": "CONT_AWD_W50S7223P0006_9700_-NONE-_-NONE-",
+   "tons": 80.0,
+   "price": 96380.0,
+   "year": 2023,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W50S7823P0011_9700_-NONE-_-NONE-",
+   "tons": 60.0,
+   "price": 124500.0,
+   "year": 2023,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W912HZ09F0017_9700_GS07F0248K_4730",
+   "tons": 100.0,
+   "price": 83777.9,
+   "year": 2008,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W912P616P0010_9700_-NONE-_-NONE-",
+   "tons": 100.0,
+   "price": 59775.0,
+   "year": 2016,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W912P617P0007_9700_-NONE-_-NONE-",
+   "tons": 100.0,
+   "price": 54118.0,
+   "year": 2017,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W912PQ08P0134_9700_-NONE-_-NONE-",
+   "tons": 50.0,
+   "price": 25940.0,
+   "year": 2008,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W91QVN10P0909_9700_-NONE-_-NONE-",
+   "tons": 50.0,
+   "price": 57899.0,
+   "year": 2010,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W91QVN10P0910_9700_-NONE-_-NONE-",
+   "tons": 20.0,
+   "price": 44865.0,
+   "year": 2010,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W91QVN11P0893_9700_-NONE-_-NONE-",
+   "tons": 25.0,
+   "price": 67377.0,
+   "year": 2011,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W91QVN12P0554_9700_-NONE-_-NONE-",
+   "tons": 30.0,
+   "price": 99685.0,
+   "year": 2012,
+   "buyer": "Department of the Army"
+  },
+  {
+   "award": "CONT_AWD_W91QVN17P0102_9700_-NONE-_-NONE-",
+   "tons": 11.0,
+   "price": 78302.0,
+   "year": 2017,
+   "buyer": "Department of the Army"
+  }
+ ]
+}
