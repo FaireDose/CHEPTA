@@ -3,6 +3,20 @@
  "date": "2026-12-24",
  "routes": [
   {
+   "source": "lockheed-otec-1978",
+   "records": 21,
+   "first": "PDF pages 386, 393, 411, 412 and 413 read as pictures",
+   "second": "the printed sums: labour, tubes, plate, demister and weld wire add up to the printed total in all five columns of Table H-10; production, inspection and rework add up to the overall cost for each operation used from Table H-17",
+   "differences": 0
+  },
+  {
+   "source": "census-2022-basic",
+   "records": 10,
+   "first": "the data file, read by script",
+   "second": "value added = shipments - materials + change of finished goods and work in progress (7,103,848 - 4,071,384 + 31,944 + 114,926 = 3,179,334)",
+   "differences": 0
+  },
+  {
    "source": "epa-wbs-2023",
    "records": 269,
    "first": "spreadsheet library (openpyxl), cached cell values",
@@ -126,20 +140,6 @@
    "records": 92,
    "first": "the search record of 2026-12-23",
    "second": "PyMuPDF text: all 184 amounts found",
-   "differences": 0
-  },
-  {
-   "source": "lockheed-otec-1978",
-   "records": 21,
-   "first": "PDF pages 386, 393, 411, 412 and 413 read as pictures",
-   "second": "the printed sums: labour, tubes, plate, demister and weld wire add up to the printed total in all five columns of Table H-10; production, inspection and rework add up to the overall cost for each operation used from Table H-17",
-   "differences": 0
-  },
-  {
-   "source": "census-2022-basic",
-   "records": 10,
-   "first": "the data file, read by script",
-   "second": "value added = shipments - materials + change of finished goods and work in progress (7,103,848 - 4,071,384 + 31,944 + 114,926 = 3,179,334)",
    "differences": 0
   }
  ],
