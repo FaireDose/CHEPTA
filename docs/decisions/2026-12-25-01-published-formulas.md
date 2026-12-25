@@ -250,7 +250,8 @@ and the number of rows of the book was not counted, since the book was not opene
 3. **Exchangers:** keep the built-up price first and show the formula beside it at the US level? Recommended: yes. They check each other, and only the built-up price was tested blind.
 4. **Tray columns:** show the formula as "first guess, probably high", never inside a total? Recommended: yes, until three more prices are found.
 5. **Refuse** the formulas for vessels, carbon steel tanks, compressors and everything above the printed pressure limits? Recommended: yes.
-6. **The eight rows of one book:** stay at these, no more without asking? Recommended: yes.
+6. **The eight rows of one book:** stay at these, no more without asking? Recommended: yes. **Changed by the maintainer, 2026-12-25:** further formulas that go back to Turton's or Perry's book may be used when they are
+   printed in open papers ([decision 2026-12-25-07](2026-12-25-07-textbook-formulas.md)). The source rule stays: open sources only, single formulas, never a table.
 
 ## For a person to check against the source
 
