@@ -1,0 +1,99 @@
+{
+ "date": "2026-12-25",
+ "task": "Prices of process equipment with sizes in Czech public contracts (after the Ukrainian search of 2026-12-24): signed contract or accepted order, new equipment, one kind and size per price.",
+ "stopped_because": "Enough for a test of two kinds; the last months gave the same kinds of small equipment again. Shell-and-tube exchangers, columns and reactors stay almost empty in this register",
+ "searched": [
+  {
+   "where": "data.smlouvy.gov.cz, monthly files: 2019-05, 2022-09, 2024-01 to 2025-12, 2026-01 to 2026-11 (37 files), one at a time",
+   "read_by_script": "3,378,019 records filtered by about 45 Czech words for equipment in the title",
+   "result": "14,697 titles; repairs, hospitals, laboratories and household goods dropped by words, the rest chosen by eye"
+  },
+  {
+   "where": "smlouvy.gov.cz, attached contracts, orders and offers, one at a time with pauses",
+   "read_by_script": "535 files of 446 records; scanned pages by OCR",
+   "result": "81 records used, 88 prices"
+  },
+  {
+   "where": "Makers' open documents for type codes: SWEP specification sheets, Alfa Laval refrigeration manual and data sheets, Hexonic JAD table, ATMOS, Ceccato, SCR sheets",
+   "result": "sizes of 24 exchangers, power of 6 compressors"
+  },
+  {
+   "where": "Terms: smlouvy.gov.cz open data page; acts 106/1999, 121/2000, 340/2015",
+   "result": "reuse allowed; words in the decision file"
+  },
+  {
+   "where": "data.gov.cz and opendata.gov.cz",
+   "result": "no answer or refused; not pursued"
+  },
+  {
+   "where": "Poland, bazakonkurencyjnosci.funduszeeuropejskie.gov.pl, in a browser",
+   "result": "one look, no records: settled notices print the chosen offer's price and the size; terms allow reuse with the source named"
+  }
+ ],
+ "seen_and_not_taken": [
+  {
+   "what": "36952061 (JAD X 9.88, two units)",
+   "why": "price blacked out"
+  },
+  {
+   "what": "29039288 (JAD exchangers and tanks), 34279753, 32829252, 33628913, 30362608 (tanks and vessels)",
+   "why": "one price for equipment, pipework and building work"
+  },
+  {
+   "what": "32393752, 38072845, 34089677, 31128432, 28577127, 21629821 (ELTE MAX exchangers)",
+   "why": "shell-and-tube, but the maker prints no area openly"
+  },
+  {
+   "what": "40372701 (HCT-810 shell-and-tube, 269,100 CZK, 347 kW)",
+   "why": "duty, no area"
+  },
+  {
+   "what": "31659108, 36421693, 36879093, 37036769, 27719967, 27800743, 29901692, 37954037, 38905742, 28818096 (Alfa Laval CB210, CB200)",
+   "why": "no open area for this plate"
+  },
+  {
+   "what": "37974153, 38626632, 38626680, 38746040, 38779908, 39205874, 40140277, 37220645, 39206178 (gasketed T10, T6, GXD)",
+   "why": "number of plates or area not printed"
+  },
+  {
+   "what": "38126849, 30682548, 38785964, 21582543, 36198637, 35708349, 32813764",
+   "why": "number of plates missing, no area, or several sizes in one price"
+  },
+  {
+   "what": "36342569, 36780337, 36992205, 38217061, 34100541, 32417620, 36646329",
+   "why": "volume or price not printed, or a package with heater, pump and controls"
+  },
+  {
+   "what": "33536740, 35871613, 35253329, 32021024, 28421559 (diesel tanks of 9 m³ with dispensing pump)",
+   "why": "a filling station, not a tank"
+  },
+  {
+   "what": "31134084 (stainless vessels AZN 160)",
+   "why": "volume only as a type code"
+  },
+  {
+   "what": "38570840, 39767977, 32881180, 33754677, 35080409, 40384121, 32229548 (compressors)",
+   "why": "motor power only as an upper limit, or not in the open file"
+  },
+  {
+   "what": "37106565, 37903957, 38983910, 32132672, 39892789, 37304221, 37153053, 39360009, 35605553 (blowers)",
+   "why": "flow not printed, two sizes in one price, or building work inside"
+  },
+  {
+   "what": "31907068, 40231457, 40354605, 39741613, 34649641, 34335253, 36078749, 34694177, 36875853 and others (pumps)",
+   "why": "size only as a type code, two sizes in one price, or installation"
+  },
+  {
+   "what": "37900661 (hose pump), 32087832 (gear pumps), 38264050 (sludge pump with accessories)",
+   "why": "another kind of pump, or accessories inside"
+  },
+  {
+   "what": "27514679, 32005384, 32345104, 21587023, 29092272, 9193151, 39362949 (reactors and autoclaves)",
+   "why": "laboratory sets of 10 ml to 20 litres"
+  },
+  {
+   "what": "columns, air coolers, evaporators, agitated process vessels",
+   "why": "no contract with a readable size found"
+  }
+ ]
+}

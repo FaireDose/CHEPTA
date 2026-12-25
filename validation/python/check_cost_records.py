@@ -107,11 +107,13 @@ def prices(sources, indexes, file="prices.json", seen=None):
         need(series is not None, f"{name}: unknown index {r['index']}")
         if series is None:
             continue
-        if tenders:  # in dollars of the day of the contract
+        if series["place"] == "CZ":  # in crowns, moved by the Czech index; dollars at the mean rate of 2025
+            each, year = r["price_each"] / indexes["czk_per_usd"]["annual_mean"]["2025"], min(r["year"], 2025)
+        elif tenders:  # in dollars of the day of the contract
             each, year = r["price_each"] / r["tender"]["rate_to_USD"], min(r["year"], 2025)
         else:
             each, year = r["price_each"], r["year"]
-        need((r["currency"] == "EUR") == (series["place"] == "EU-27"), f"{name}: index of another place")
+        need((r["currency"] == "EUR") == (series["place"] == "EU-27") and (series["place"] != "CZ" or r["currency"] == "CZK"), f"{name}: index of another place")
         need(str(year) in series["annual_mean"], f"{name}: no index value for {year}")
         now = moved(each, series, year)
         rate = indexes["usd_per_eur"]["annual_mean"]["2025"]
@@ -128,6 +130,7 @@ def indexes_ok(ix, sources):
         need(years == list(range(years[0], 2026)), f"{name}: years are missing")
         need(all(v > 0 for v in s["annual_mean"].values()), f"{name}: value")
     need(ix["usd_per_eur"]["source"] in sources, "exchange rate: source")
+    need(ix["czk_per_usd"]["source"] in sources and all(19 < v < 26 for v in ix["czk_per_usd"]["annual_mean"].values()), "crown rate: source or range")
     need(all(0.8 < v < 1.7 for v in ix["usd_per_eur"]["annual_mean"].values()), "exchange rate out of its historical range")
 
 
