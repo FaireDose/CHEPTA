@@ -311,6 +311,69 @@
    "kind": "official statistics",
    "access": "Free to read through the bank's open interface; only single daily rates and yearly means are used",
    "basis": "Zloty for one US dollar on the last day for offers, or on the last working day before it."
+  },
+  "geysers-retrofit-1979": {
+   "citation": "Rogers Engineering Company, PG and E Geysers Retrofit Project: Milestone Report No. 1, 1979",
+   "link": "https://www.osti.gov/servlets/purl/883325",
+   "kind": "US government-funded report (DOE)",
+   "access": "Free at OSTI, prepared as an account of work sponsored by the US Government",
+   "basis": "Makers' prices by telephone and data sheet, May 1979, purchased; two of the three makers call them accurate within 15 to 20 %"
+  },
+  "raft-river-1983": {
+   "citation": "C. J. Bliem and L. F. Walrath, Raft River Binary-Cycle Geothermal Pilot Power Plant Final Report, EG&G Idaho, April 1983",
+   "link": "https://www.osti.gov/servlets/purl/6058153",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI, work sponsored by the US Government",
+   "basis": "Cost of the components of the built plant, dollars of about 1978, purchased; the report says that the material cost includes some installation"
+  },
+  "mti-heat-pump-1979": {
+   "citation": "Mechanical Technology Incorporated, High COP Heat Pump System, Phase I Results, Technical Report No. 1, HCP/M5056-01, April 1979",
+   "link": "https://www.osti.gov/servlets/purl/6261252",
+   "kind": "US government-funded report (DOE)",
+   "access": "Free at OSTI, work sponsored by the US Government",
+   "basis": "Fixed price quotations to a specification, dollars of 1978, with the contractor's overhead"
+  },
+  "soleras-exxon-1985": {
+   "citation": "Exxon Research and Engineering, SOLERAS Solar Energy Water Desalination Project: System design final report, Volume 3, Appendices, 1985",
+   "link": "https://www.osti.gov/servlets/purl/5098961",
+   "kind": "US government-funded report (DOE)",
+   "access": "Free at OSTI, work sponsored by the US Government",
+   "basis": "A maker's budget price, July 1981"
+  },
+  "nrel-sunshot-2014": {
+   "citation": "National Renewable Energy Laboratory, 10 MW Supercritical CO2 Turbine Test, nonproprietary final report, DE-EE0001589, January 2014",
+   "link": "https://www.osti.gov/servlets/purl/1117025",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI, work of a US national laboratory",
+   "basis": "Quotes of four makers for one enquiry; no year printed"
+  },
+  "heat-engine-1987": {
+   "citation": "Mechanical Technology Incorporated, Central Heat Engine Cost and Availability Study, SAND87-7020, Sandia National Laboratories, November 1987",
+   "link": "https://www.osti.gov/servlets/purl/5692099",
+   "kind": "US government-funded report (DOE)",
+   "access": "Free at OSTI, work sponsored by the US Government",
+   "basis": "A formula made from enquiries to makers, FOB; comparison only"
+  },
+  "mtr-duke-2020": {
+   "citation": "Membrane Technology and Research, Initial Engineering Design of a Post-Combustion CO2 Capture System for Duke Energy's East Bend Station Using Membrane-Based Technology, 2020",
+   "link": "https://www.osti.gov/servlets/purl/1686164",
+   "kind": "US government-funded report (DOE)",
+   "access": "Free at OSTI, work sponsored by the US Government",
+   "basis": "Prices from a program; comparison only"
+  },
+  "dtmb-385-1934": {
+   "citation": "D. F. Windenburg and C. Trilling, Collapse by Instability of Thin Cylindrical Shells Under External Pressure, US Experimental Model Basin, Report 385, July 1934",
+   "link": "https://dome.mit.edu/handle/1721.3/48059",
+   "kind": "US government report",
+   "access": "Free at MIT Libraries; work of the US Navy",
+   "basis": "No price: the wall of a shell under vacuum, formula [10]"
+  },
+  "nptel-exchangers": {
+   "citation": "NPTEL, Process Design of Heat Exchanger, module 1 of course 103103027",
+   "link": "https://archive.nptel.ac.in/content/storage2/courses/103103027/pdf/mod1.pdf",
+   "kind": "open lecture",
+   "access": "Free to read; one fact with a citation",
+   "basis": "No price: the tube bundle of a kettle is usually 40 to 60 % of the inside diameter of the shell, PDF page 36"
   }
  }
 }
