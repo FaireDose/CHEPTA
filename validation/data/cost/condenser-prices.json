@@ -996,5 +996,19 @@
    "source": "mtr-duke-2020",
    "where": "PDF page 91"
   }
+ ],
+ "other_equipment": [
+  {
+   "what": "two direct contact condensers of a geothermal steam turbine with one two-stage steam jet ejector set and its intercondenser",
+   "material": "steel plate clad with 316L stainless steel",
+   "weight_lb": 250000,
+   "price": 1000000,
+   "currency": "USD",
+   "year": 1977,
+   "evidence": "a maker's budget price, letter of 23 June 1977, FOB factory",
+   "source": "utah-geothermal-1977",
+   "where": "PDF page 75",
+   "use": "seen on the way, not used: one price for condensers and ejectors together"
+  }
  ]
 }

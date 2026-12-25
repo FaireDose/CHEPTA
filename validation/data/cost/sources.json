@@ -374,6 +374,13 @@
    "kind": "open lecture",
    "access": "Free to read; one fact with a citation",
    "basis": "No price: the tube bundle of a kettle is usually 40 to 60 % of the inside diameter of the shell, PDF page 36"
+  },
+  "utah-geothermal-1977": {
+   "citation": "Rogers Engineering Company, Report on Geothermal Power Plant Cost and Comparative Cost of Geothermal and Coal Fired Steam Power Plants, for Utah Power and Light Company, 1977",
+   "link": "https://www.osti.gov/servlets/purl/883361",
+   "kind": "US government-funded report (DOE)",
+   "access": "Free at OSTI, work sponsored by the US Government",
+   "basis": "Makers' budget prices, 1977; one is recorded as seen, not used"
   }
  }
 }

@@ -613,6 +613,7 @@ their citation; no source's table is copied under "all rights reserved". This li
 | Membrane Technology and Research, Initial Engineering Design of a Post-Combustion CO2 Capture System for Duke Energy's East Bend Station Using Membrane-Based Technology, 2020 ([link](https://www.osti.gov/servlets/purl/1686164))<br>`mtr-duke-2020` | US government-funded report (DOE) | Free at OSTI, work sponsored by the US Government |
 | D. F. Windenburg and C. Trilling, Collapse by Instability of Thin Cylindrical Shells Under External Pressure, US Experimental Model Basin, Report 385, July 1934 ([link](https://dome.mit.edu/handle/1721.3/48059))<br>`dtmb-385-1934` | US government report | Free at MIT Libraries; work of the US Navy |
 | NPTEL, Process Design of Heat Exchanger, module 1 of course 103103027 ([link](https://archive.nptel.ac.in/content/storage2/courses/103103027/pdf/mod1.pdf))<br>`nptel-exchangers` | open lecture | Free to read; one fact with a citation |
+| Rogers Engineering Company, Report on Geothermal Power Plant Cost and Comparative Cost of Geothermal and Coal Fired Steam Power Plants, for Utah Power and Light Company, 1977 ([link](https://www.osti.gov/servlets/purl/883361))<br>`utah-geothermal-1977` | US government-funded report (DOE) | Free at OSTI, work sponsored by the US Government |
 
 ### Published formulas (`validation/data/cost/published-formulas.json`)
 
