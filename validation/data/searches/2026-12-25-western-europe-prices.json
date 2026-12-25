@@ -1,20 +1,81 @@
 {
  "date": "2026-12-25",
  "task": "Prices of process equipment with sizes in public contracts of Western Europe: signed contract, award or accepted order, new equipment, one kind and size per price",
- "stopped_because": "TO FILL",
+ "stopped_because": "time: Belgium and the Spanish state platform were not read, France only in part. Germany, Italy, Portugal, Austria and the Catalan register were read to the end for the years named, by word filter. In no source did 1 in 10 of the titles with a word for equipment give price and size; among the titles with a size the share was higher (Portugal 41 of 256, Italy 19 of 81)",
  "searched": [
-  {"where": "Germany, Datenservice Öffentlicher Einkauf (oeffentlichevergabe.de), open data interface, 48 monthly files, December 2022 to November 2026. It holds the national notices, also below the EU threshold, and the eForms field 'value of the winning tender' for each lot; the earlier TED search used neither", "terms": "CC0", "read_by_script": "326,570 result notices filtered by German words for equipment and procurement codes; about 400 texts read", "result": "9 prices used"},
-  {"where": "Italy, ANAC open contracting data 2020 to 2026, copy in the Data Registry of the Open Contracting Partnership. The portal of ANAC itself refuses scripts and was not used", "terms": "CC BY 4.0", "read_by_script": "1,009,811 lots, 522,309 of them with an award, filtered by Italian words: 2,443 titles, 81 with a size", "result": "19 prices used"},
-  {"where": "Catalonia (Spain), register of public contracts and publications of the contract platform (analisi.transparenciacatalunya.cat)", "terms": "reuse allowed with source and date", "read_by_script": "1,548,215 supply contracts filtered by words: 20,516 titles; 9,577 publications by procurement code", "result": "TO FILL"},
-  {"where": "Spain, state platform (contrataciondelsectorpublico.gob.es, contrataciondelestado.es)", "result": "the connection was closed at three requests; not pursued"},
-  {"where": "Portugal, Portal BASE, open contracting data 2008 to 2020, copy in the Data Registry of the Open Contracting Partnership", "terms": "CC BY 4.0", "read_by_script": "1,153,040 contracts filtered by Portuguese words: 5,544 titles, 256 with a size", "result": "41 prices used. The contract documents could not be opened: every page of base.gov.pt answered 404 on that day. The newer files lie in a folder that the robots.txt of dados.gov.pt closes; they were not taken"},
-  {"where": "Austria, core data of awarded contracts (Kerndaten), daily file of OffeneVergaben.at", "terms": "core data sets under CC BY 4.0 on data.gv.at", "read_by_script": "251,061 notices, 155,580 with a value; 817 with words for equipment", "result": "6 prices used"},
-  {"where": "France, essential data of public contracts, 17 of 64 monthly files of marches-publics.info (data.gouv.fr)", "terms": "Licence Ouverte 2.0", "read_by_script": "55,023 contracts, 449 with words for equipment, 15 with a size", "result": "1 price used. Below 1 in 10: stopped. The server often closed the connection"},
-  {"where": "Netherlands, TenderNed data set 2025", "terms": "data set of the ministry, published for reuse", "read_by_script": "25,781 notices, 6,522 with a value, 54 with words for equipment", "result": "none with a size. 2,050 reverse osmosis elements of 8 inch for 731,249 EUR, area not printed (notice 401876)"},
-  {"where": "Belgium", "result": "not read: no open file of national awards with values was looked for in the time"},
-  {"where": "Italian regional price lists: Toscana 2026 (province of Lucca), Puglia 2026", "terms": "CC BY 4.0", "result": "99 reference prices, kept apart. Campania: the files answer 404. Piemonte, Veneto, Umbria: no answer. Lombardia: not read"},
-  {"where": "Spain, Andalusia (juntadeandalucia.es), Euskadi", "result": "no answer, and no file with contracts found"}
+  {
+   "where": "Germany, Datenservice Öffentlicher Einkauf (oeffentlichevergabe.de), open data interface, 48 monthly files, December 2022 to November 2026. It holds the national notices, also below the EU threshold, and the eForms field 'value of the winning tender' for each lot; the earlier TED search used neither",
+   "terms": "CC0",
+   "read_by_script": "326,570 result notices filtered by German words for equipment and procurement codes; about 400 texts read",
+   "result": "9 prices used"
+  },
+  {
+   "where": "Italy, ANAC open contracting data 2020 to 2026, copy in the Data Registry of the Open Contracting Partnership. The portal of ANAC itself refuses scripts and was not used",
+   "terms": "CC BY 4.0",
+   "read_by_script": "1,009,811 lots, 522,309 of them with an award, filtered by Italian words: 2,443 titles, 81 with a size",
+   "result": "19 prices used"
+  },
+  {
+   "where": "Catalonia (Spain), register of public contracts and publications of the contract platform (analisi.transparenciacatalunya.cat)",
+   "terms": "reuse allowed with source and date",
+   "read_by_script": "1,548,215 supply contracts filtered by words: 20,516 titles; 9,577 publications by procurement code",
+   "result": "48 prices used: 31 with the size in the title of the contract, 17 with the size in the tender documents (documents of about 25 of 45 chosen tenders opened, all after 18:01 UTC, as robots.txt of contractaciopublica.cat asks)"
+  },
+  {
+   "where": "Spain, state platform (contrataciondelsectorpublico.gob.es, contrataciondelestado.es)",
+   "result": "the connection was closed at three requests; not pursued"
+  },
+  {
+   "where": "Portugal, Portal BASE, open contracting data 2008 to 2020, copy in the Data Registry of the Open Contracting Partnership",
+   "terms": "CC BY 4.0",
+   "read_by_script": "1,153,040 contracts filtered by Portuguese words: 5,544 titles, 256 with a size",
+   "result": "41 prices used. The contract documents could not be opened: every page of base.gov.pt answered 404 on that day. The newer files lie in a folder that the robots.txt of dados.gov.pt closes; they were not taken"
+  },
+  {
+   "where": "Austria, core data of awarded contracts (Kerndaten), daily file of OffeneVergaben.at",
+   "terms": "core data sets under CC BY 4.0 on data.gv.at",
+   "read_by_script": "251,061 notices, 155,580 with a value; 817 with words for equipment",
+   "result": "6 prices used"
+  },
+  {
+   "where": "France, essential data of public contracts, 17 of 64 monthly files of marches-publics.info (data.gouv.fr)",
+   "terms": "Licence Ouverte 2.0",
+   "read_by_script": "55,023 contracts, 449 with words for equipment, 15 with a size",
+   "result": "1 price used. Below 1 in 10: stopped. The server often closed the connection"
+  },
+  {
+   "where": "Netherlands, TenderNed data set 2025",
+   "terms": "data set of the ministry, published for reuse",
+   "read_by_script": "25,781 notices, 6,522 with a value, 54 with words for equipment",
+   "result": "none with a size. 2,050 reverse osmosis elements of 8 inch for 731,249 EUR, area not printed (notice 401876)"
+  },
+  {
+   "where": "Belgium",
+   "result": "not read: no open file of national awards with values was looked for in the time"
+  },
+  {
+   "where": "Italian regional price lists: Toscana 2026 (province of Lucca), Puglia 2026",
+   "terms": "CC BY 4.0",
+   "result": "99 reference prices, kept apart. Campania: the files answer 404. Piemonte, Veneto, Umbria: no answer. Lombardia: not read"
+  },
+  {
+   "where": "Spain, Andalusia (juntadeandalucia.es), Euskadi",
+   "result": "no answer, and no file with contracts found"
+  }
  ],
- "robots_and_terms": "Four catalogue requests were sent in the same step that read robots.txt, and robots.txt turned out to close that path: dati.toscana.it (/api/, one request; the data set files themselves are open), datos.comunidad.madrid (all scripts, one request) and opendata-ajuntament.barcelona.cat and dati.gov.it (robots.txt refused, one request each). Nothing from Madrid or Barcelona was used, and the sites were not asked again. contractaciopublica.cat allows visits from 18:00 to 07:00; its documents were read in that time only.",
- "seen_and_not_taken": []
+ "robots_and_terms": "Four catalogue requests were sent in the same step that read robots.txt, and robots.txt turned out to close that path: dati.toscana.it (/api/, one request; the data set files themselves are open), datos.comunidad.madrid (all scripts, one request) and opendata-ajuntament.barcelona.cat and dati.gov.it (robots.txt refused, one request each). Nothing from Madrid or Barcelona was used, and the sites were not asked again. contractaciopublica.cat allows visits from 18:00 to 07:00; its documents were read in that time only. robots.txt of www.data.gouv.fr could not be read (the connection was reset); its catalogue and files were nevertheless used, one at a time.",
+ "seen_and_not_taken": [
+  "Shell-and-tube and plate exchangers without a printed area: university ETSEIB 17,900 EUR; plate exchangers 14,549 and 11,140 EUR (Catalonia); district heating 18 MW 131,890 EUR (Austria)",
+  "Vessels without a printed size: 186,786.50 and 104,940.50 EUR (Germany, research institutes)",
+  "Two synthesis gas and hydrogen compressors, 426,740 EUR for two different sizes (Germany)",
+  "Falling-film evaporator 629,565 EUR, no size (Germany); thin-film evaporator of 0.05 m2, laboratory (Catalonia)",
+  "Batch reactor 425,000 EUR, no size (Italy)",
+  "Steam boilers and auxiliary steam generator 7,151,894 and 1,798,000 EUR, with demolition, building or chimney (Germany)",
+  "Heat stores 5,142,000 EUR (several sizes) and 362,500 EUR (number of vessels not printed) (Germany); buffer 200 m3 246,174 EUR with piping (Austria)",
+  "Steam turbine 5.5 to 6.5 MW with an option inside the price; wood boiler 10 MW with the building (Austria)",
+  "Turbo blowers known only by a type code (Italy)",
+  "Bitumen tank 50 m3 125,900 EUR with pump, valves and dismantling; waste heat boiler 1,823 kW and 152 m2 182,670 EUR with 380 m of pipe; five glass-fibre tanks 38,500 EUR, unit prices only in the budget; diesel tank 40 m3 32,955 EUR with the removal of the old one (Catalonia)",
+  "Three pumps 159,421.61 EUR with valves and erection; high-pressure and booster pumps 652,277 EUR, two kinds (Catalonia)",
+  "Portuguese contracts 1047994 and 5068551 (number or size not clear), 1333398 and 1444182 (piping inside)"
+ ]
 }

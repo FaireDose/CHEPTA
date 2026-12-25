@@ -29,6 +29,7 @@ EVIDENCE = {"quote", "average of quotes, may include published cost data", "cont
             "quote or contractor's estimate, not told apart", "average price from studies, catalogues and stakeholders", "supplier survey: estimated purchase price", "not stated"}
 TENDER = "signed public contract"
 CHOSEN = "chosen offer in a public tender, not a signed contract"  # Poland
+AWARD = "award of a public contract"  # Western Europe, where the portal gives the award and not the contract
 OWN = {"CZ": ("CZK", "czk_per_usd"), "PL": ("PLN", "pln_per_usd")}  # place of an index: its currency and the yearly rates
 BAR = {"psi": 0.0689475729, "psig": 0.0689475729, "psia": 0.0689475729, "bar": 1, "atm": 1.01325, "MPa": 10, "kgf/cm2": 0.980665}
 NO_INDEX = ("plastic", "polymer")
@@ -86,7 +87,7 @@ def prices(sources, indexes, file="prices.json", seen=None):
         need(name not in seen, f"{name}: id used twice")
         seen.add(name)
         need(r["kind"] == "A", f"{name}: kind {r['kind']} among the prices")
-        need(("tender" in r and r["evidence"] == (CHOSEN if r["tender"]["country"] == "PL" else TENDER)) if tenders else (r["evidence"] in EVIDENCE and "tender" not in r), f"{name}: evidence {r['evidence']}")
+        need(("tender" in r and (r["evidence"] == (CHOSEN if r["tender"]["country"] == "PL" else TENDER) or file == "western-europe-prices.json" and r["evidence"] == AWARD)) if tenders else (r["evidence"] in EVIDENCE and "tender" not in r), f"{name}: evidence {r['evidence']}")
         need(r["basis"] in ("purchased", "installed"), f"{name}: basis {r['basis']}")
         need((r["source"] == "epa-wbs-2023") == (r["basis"] == "installed"), f"{name}: only the EPA prices are installed prices")
         need(r["source"] in sources, f"{name}: unknown source {r['source']}")

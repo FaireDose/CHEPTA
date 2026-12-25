@@ -20,7 +20,8 @@ test("every contract price has its fields, one id, a link that names the contrac
     for (const f of ["id", "family", "type", "material", "design", "units_basis", "includes", "where", "price_date"]) assert.ok(typeof r[f] === "string" && r[f].length, `${r.id}: ${f}`);
     assert.ok(!ids.has(r.id), `${r.id}: twice`);
     ids.add(r.id);
-    assert.deepEqual([r.kind, r.basis, r.evidence, r.currency], ["A", "purchased", "signed public contract", "EUR"], r.id);
+    assert.deepEqual([r.kind, r.basis, r.currency], ["A", "purchased", "EUR"], r.id);
+    assert.ok(["signed public contract", "award of a public contract"].includes(r.evidence), r.id);
     assert.ok(r.size.value > 0 && r.size_SI.value > 0 && r.price > 0, r.id);
     assert.equal(r.source, PORTAL[r.tender.country], r.id);
     assert.ok(sources[r.source], r.id);
