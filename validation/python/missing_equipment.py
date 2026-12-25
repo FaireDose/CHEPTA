@@ -141,7 +141,10 @@ def tally(errors):
     return {"prices": len(errors), "inside_60": sum(map(pf.inside, errors)), "within_30": sum(abs(e) <= 0.3 for e in errors), "median_abs_error": pt.st.median(map(abs, errors)), "median_error": pt.st.median(errors)}
 
 
-def after_the_run(direct):
+def after_the_run(direct, rows):
+    handbook = [r["error"] for r in rows if r["counted"] and r["group"] in ("belt conveyors", "dryers", "centrifuges", "thickeners")]
+    boilers = points("solid-fuel boiler")  # EPA 2007, Table 5-4 (epa-biochp-2007, PDF page 49): budget estimates, no quotes, so a comparison only
+    epa = {f"{lb:,} lb/h": pt.predict(boilers, lb * 0.45359237, DIRECT["solid-fuel boiler"][1])["price"] / (usd * pt.index_ratio("WPU114", 2007)) - 1 for lb, usd in ((260000, 19.79e6),)}
     six = points("refrigeration unit")
     singular = []
     for r in DATA["chillers_number_not_printed"]:
@@ -150,7 +153,8 @@ def after_the_run(direct):
             singular.append(q["price"] / (r["price"] * pt.index_ratio("WPU114", min(r["year"], 2025))) - 1)
     geared, big = pt.FORMULAS["ig-compressor"], NEW["dutta15-k-202"]
     kw = big["size_SI"]["value"] / 1000
-    return {"chillers whose number of units is not printed, from the six counted ones": tally(singular),
+    return {"Bureau of Mines formulas for single machines, all together": tally(handbook), "boiler route against EPA's budget estimate of 2007": epa,
+            "chillers whose number of units is not printed, from the six counted ones": tally(singular),
             "10,000 hp centrifugal compressor by the formula for CO2 to 245-345 bar (decision 2026-12-24-02)": geared["a"] * kw ** geared["b"] * pt.index_ratio("WPU114", 2017) / money(big) - 1,
             "plants": {n: plants(n, direct) for n in pt.PLANTS}}
 
@@ -181,7 +185,7 @@ def main():
     direct = {f: direct_rows(f) for f in DIRECT}
     out = {"_about": "How far the routes for the missing kinds are from the real prices; made by validation/python/missing_equipment.py. error = predicted / real - 1; inside: -37.5 to +150 %. 2025 USD, purchased. Rules: docs/decisions/2026-12-25-03-missing-equipment.md, part 1.",
            "formula": {"groups": formula, "rows": rows}, "real_prices": {"groups": {f: judge(r) for f, r in direct.items()}, "rows": [x for r in direct.values() for x in r]}}
-    out["after_the_run"] = after_the_run(direct)
+    out["after_the_run"] = after_the_run(direct, rows)
     out = pf.rounded(out)
     for route in ("formula", "real_prices"):
         print("==", route)

@@ -5,7 +5,7 @@ says otherwise.
 
 **Read this first.** Nothing on this page is built into CHEPTA yet. The method was tested on published prices on 2026-12-24, and
 no kind of equipment came out "good". The built-up exchanger price was redone the same day and meets the ±60 % target for ordinary exchangers,
-narrowly ([decision](decisions/2026-12-24-04-exchanger-built-up.md)); the maintainer has not decided on it yet. The measured errors are in [section 13](#13-how-far-off-it-is), the full result in
+narrowly ([decision](decisions/2026-12-24-04-exchanger-built-up.md)); the maintainer accepted it on 2026-12-25. The measured errors are in [section 13](#13-how-far-off-it-is), the full result in
 [the price test](decisions/2026-12-24-02-price-test.md).
 
 **The target is ±60 %** for each kind of equipment and for the whole plant (the maintainer, 2026-12-24): a shown price of 100 means a
@@ -61,6 +61,7 @@ by flow. (Reading.)
 |---|---|
 | A | a published real price: a quote, an average of quotes, a purchase, a contractor's own project prices |
 | B | a formula that a public laboratory fitted to quotes, only inside its limits |
+| G | a formula printed in a free paper that passed its test (section 17; accepted 2026-12-25) |
 | C | a similar part that has real prices, such as a support plate for a tray |
 | D | a price built up from weight, material price and work |
 | E | the output of a cost program or a textbook table: **shown for comparison only, never used** |
@@ -205,7 +206,7 @@ see section 13. **Proposed:** no price above 21 bar.)
 
 > price = material at the price a small shop pays + shop hours × what the trade earns per production hour
 
-(**Proposed.** The route itself was accepted for a test. Its first form failed, always 38 to 93 % too low; this one replaces it. Its result is
+(**Accepted** by the maintainer, 2026-12-25. The first form of this route failed, always 38 to 93 % too low; this one replaces it. Its result is
 in section 13, the whole story in [the decision file](decisions/2026-12-24-04-exchanger-built-up.md).)
 
 **Why this form:** it is how the trade's own accounts add up. Value of shipments = cost of materials + value added. Wages, supervision,
@@ -235,11 +236,12 @@ Caputo 2016 is A. C. Caputo, P. M. Pelagagge and P. Salini, *Applied Thermal Eng
 ([OSTI 6944727](https://www.osti.gov/servlets/purl/6944727), PDF pages 102, 386, 393 and 411 to 413). Every value with its place:
 [shop-work.json](../validation/data/cost/shop-work.json).
 
-**Where it may be used (proposed):** up to 16 bar, carbon steel body, tubes of brass, carbon or stainless steel, about 6 to 400 m². From 21 to 25 bar there is
+**Where it may be used (accepted 2026-12-25):** up to 16 bar, carbon steel body, tubes of brass, carbon or stainless steel, about 6 to 400 m². From 21 to 25 bar there is
 one price. All-stainless units at ordinary pressure are provisional (2 of 3 inside). Above 25 bar and in other alloys: no price.
 
-**Which route (proposed):** published prices first (step 3) where at least three like ones exist, of the same country and kind and within a factor of 2
-in size. Otherwise the built-up price, with its name beside it.
+**Which route (accepted 2026-12-25):** published prices first (step 3) where at least three like ones exist, of the same country and kind and within a factor of 2
+in size. Otherwise the built-up price, with its name beside it, and at the US level the published formula of section 17 beside it as a check. Else no price. The shop rate starts with the United States; the user can
+choose another country or type a rate.
 
 ## 11. From the item to the plant
 
@@ -492,7 +494,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | More than a factor of 2 outside the sizes with prices | accepted |
 | No published price, formula, similar part or weight route | accepted |
 | Vessels, column shells and exchangers above 21 bar, pumps above 34 bar | proposed |
-| Shell-and-tube exchangers outside the limits of section 10 | proposed |
+| Shell-and-tube exchangers outside the limits of section 10 | accepted 2026-12-25 |
 | Tray columns, compressors other than for carbon dioxide to 245-345 bar | proposed, until comparable prices are found |
 | Vacuum, high or low temperature, materials other than carbon steel, 304 and 316 stainless | proposed: no prices were found |
 | Plastic items in today's money | proposed: no index |
@@ -506,16 +508,18 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | The price test | built, `validation/python/price_test.py`; it is not part of CHEPTA itself |
 | Steps 2 to 8 and 11 | accepted, with the readings and proposals marked above. **Not built** |
 | Step 9, higher pressure | tested and failed. **Not built** |
-| Step 10, built-up exchanger | proposed: passes for ordinary exchangers, fails near 3,000 psig. **Not built** |
+| Step 10, built-up exchanger | accepted 2026-12-25 for ordinary exchangers; high pressure is refused. **Not built** |
+| Section 17, published formulas (kind G) | accepted 2026-12-25 for the uses listed there. **Not built** |
+| Section 18, boilers, turbines, solids equipment; the general cost block | proposed 2026-12-25. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
 ## 17. Published formulas
 
-**Proposed** (2026-12-25), not accepted and not built. A price formula printed in a free paper may give a price where the real prices of that kind fail, if it
+**Accepted** by the maintainer on 2026-12-25 as kind G, after A and B and before C and D; not built. A price formula printed in a free paper may give a price where the real prices of that kind fail, if it
 passes the same test. The rule, the test and the rights: [decision 2026-12-25-01](decisions/2026-12-25-01-published-formulas.md).
 
-| Equipment | Tested on US prices, inside ±60 % | Median error | Proposed use |
+| Equipment | Tested on US prices, inside ±60 % | Median error | Accepted use |
 |---|---|---|---|
 | Pumps: carbon steel; stainless; 7 to 34 bar | 26 of 26; 9 of 9; 34 of 35 | 10; 39; 23 % | yes, 1 to 300 kW |
 | Storage tanks, stainless, 48 to 4,540 m³ | 16 of 17 contractors' prices | 27 % | provisional |
@@ -546,3 +550,31 @@ and 9, here in metres (101.9 / 0.3048^1.868 = 937.6; 4.7 / 0.3048^2.55 = 97.24):
 
 **How far to trust it:** this formula came out 44 and 58 % too high on the only two US columns with a known price, so the real price is probably in the lower half. "Purchased = base × 3.67" is our
 reading of the printed "installed = base × (2.18 + 3.67)", not a printed statement.
+
+## 18. Boilers, turbines and solids equipment
+
+**Proposed** (2026-12-25), not accepted and not built. The rule, the test and all prices: [decision 2026-12-25-03](decisions/2026-12-25-03-missing-equipment.md).
+
+| Equipment | Route | Inside ±60 % | Median error | Proposed use |
+|---|---|---|---|---|
+| Belt filter presses, 1 to 3 m wide | real prices | 6 of 6 | 7 % | yes |
+| Air-cooled chillers, 175 to 490 kW of cold | real prices | 5 of 6 | 45 % | yes |
+| Solid-fuel boilers, 200 to 340 t/h of steam | real prices | 4 of 4 | 10 % | provisional |
+| Steam turbine-generators, 15 to 60 MW | real prices | 3 of 3 | 7 % | provisional |
+| Belt conveyors to 36 in and 30 m; dryers; centrifuges; thickeners | formulas of the US Bureau of Mines (kind B) | 3 of 3; 2 of 2; 1 of 1; 1 of 1 | 28; 26; 0; 23 % | provisional |
+| Hammer mill, grinder, pellet mill, crystallizer, vacuum and pressure filter, scrubber | one real price | – | – | −40/+60 %, within a factor of 2 in size |
+| Refrigeration units and bag filters by EPA's formulas; compressors | – | 1 of 6; 0 of 5; 1 of 4 | 67 to 349 % | no |
+| Crushing and grinding sections, screens, feeders, kilns | formula | not tested | – | shown, never in a total |
+
+**Worked example: a steam boiler for biomass, 250 t/h.** Four quotes, moved to 2025 with WPU114 (358.370):
+
+| Quote | Steam, t/h | Printed price | Index of its year | 2025 $ |
+|---|---|---|---|---|
+| Harris Group, 2010 | 238.14 | 28.55 M$ | 200.600 | 51.00 M$ |
+| Foster Wheeler, 1994 | 314.79 | 22.9 M$ | 134.783 | 60.89 M$ |
+| ABB, 1990 | 196.86 | 19.8 M$ | 123.658 | 57.38 M$ |
+| Foster Wheeler, 1998 | 341.10 | 24.9 M$ | 147.225 | 60.61 M$ |
+
+1. The sizes span less than a factor of 3, so the exponent is 0.6 (packages, Harris Table 5-1).
+2. The three nearest, moved to 250 t/h: 51.00 × (250/238.14)^0.6 = 52.51; 60.89 × (250/314.79)^0.6 = 53.03; 57.38 × (250/196.86)^0.6 = 66.23 M$.
+3. Price = cube root of the product = **56.92 M$**, purchased. By the target of ±60 % the real price should lie between 22.8 and 91.1 M$.

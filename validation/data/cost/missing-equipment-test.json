@@ -1056,6 +1056,16 @@
   ]
  },
  "after_the_run": {
+  "Bureau of Mines formulas for single machines, all together": {
+   "prices": 7,
+   "inside_60": 7,
+   "within_30": 5,
+   "median_abs_error": 0.230095,
+   "median_error": -0.000520366
+  },
+  "boiler route against EPA's budget estimate of 2007": {
+   "260,000 lb/h": -0.0601611
+  },
   "chillers whose number of units is not printed, from the six counted ones": {
    "prices": 61,
    "inside_60": 39,

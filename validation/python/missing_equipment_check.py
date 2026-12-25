@@ -122,4 +122,10 @@ for name, p in plants.items():
     items = [i for i in p["items"] if i["area"] not in p["not_in_the_total"]]
     share = sum(i["purchased"] for i in items if i["id"] in ("M-803", "M-811")) / sum(i["purchased"] for i in items)
     close(TEST["after_the_run"]["plants"][name]["boilers and turbines alone"]["share_of_equipment_cost"], share, 1e-4, name)
+# 6. the worked example of docs/COST_METHOD.md, section 18: a boiler of 250 t/h
+page = (ROOT / "docs/COST_METHOD.md").read_text().split("## 18. Boilers")[1]
+moved = [now(NEW.get(n) or OLD[n]) * math.exp(0.6 * math.log(250000 / pt_(n)[0])) / 1e6 for n in ("humbird11-m-803", "aden02-boiler-694", "aden02-boiler-434")]
+for x in [now(NEW.get(n) or OLD[n]) / 1e6 for n in boilers] + moved + [math.exp(st.fmean(map(math.log, moved)))]:
+    assert f"{x:.2f}" in page, f"{x:.2f} is not in the worked example"
+close(by_neighbours(250000, [pt_(n) for n in boilers], 0.6) / 1e6, math.exp(st.fmean(map(math.log, moved))), 1e-9, "the three nearest")
 print(f"{len(NEW)} prices, {len(F)} formulas, {len(DATA['sources'])} sources, {len(expected)} rows recomputed, all counts: no problems")

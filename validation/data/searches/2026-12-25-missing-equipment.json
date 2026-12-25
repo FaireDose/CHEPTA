@@ -1,0 +1,41 @@
+{
+ "_about": "Search for prices and formulas of equipment that had no route (decision 2026-12-25-03).",
+ "date": "2026-12-25",
+ "indexes": {
+  "USAspending, contracts since October 2007": "84 keywords (up to 400 contracts each), 63 pairs of product code and keyword (up to 500 each), 21 keywords for high pressure and boilers; kept only texts that print a size",
+  "OSTI": "14 queries; 22 reports downloaded and searched for equipment lines with a price",
+  "OpenAlex, open access under CC BY, full text": "12 queries",
+  "Europe PMC, open access under CC BY, full text": "7 queries, the first four papers of each scanned",
+  "archive.org": "5 queries",
+  "web search": "4 queries"
+ },
+ "read": [
+  "aden-2002",
+  "wooley-1999",
+  "dutta-2011",
+  "dutta-2015",
+  "davis-2015",
+  "davis-2016",
+  "davis-2018",
+  "mbi-2015",
+  "epa-ccm-2002",
+  "epa-chp-2015",
+  "epa-biochp-2007",
+  "usbm-ic9143",
+  "usbm-ic9170",
+  "OSTI 1893821"
+ ],
+ "refused_by_the_site_not_worked_around": {
+  "www.nww.usace.army.mil, www.publications.usace.army.mil, usace.contentdm.oclc.org": "403, access denied or a check for bots",
+  "webarchive.library.unt.edu": "503, \"Service Temporarily Unavailable due to Abusive Bot Scraping\"",
+  "nepis.epa.gov, babel.hathitrust.org, www.wbdg.org": "403 or a check for bots",
+  "www.nrel.gov": "no answer"
+ },
+ "found_and_not_used": {
+  "EP 1110-1-8 of 2003 on tpub.com": "the first digits of every price are lost in the text and the pictures of the pages are empty; not reconstructed",
+  "contract N4215819P0008, four dust collectors": "its product code W043 is for renting",
+  "OSTI 902168, 1239893 and others": "most lines come from a cost program or from an older report",
+  "OSTI 1130169, pellet plant": "prices without sizes",
+  "OSTI 12150, rotary dryer 1.62 M$": "no size printed for the price"
+ }
+}
