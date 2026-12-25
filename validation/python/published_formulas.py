@@ -13,7 +13,7 @@ import sys
 
 import price_test as pt
 
-FROZEN = False  # False: only the five prices whose result was known before; True: all prices
+FROZEN = True  # False: only the five prices whose result was known before. Set in a commit of its own, before the first run on the others
 KNOWN = {"wooley99-d-501", "wooley99-d-502", "wooley99-e-502", "harris13-a-e-303", "harris13-b-e-306"}
 BOOK = pt.load("published-formulas.json")
 F = {f["id"]: f for f in BOOK["formulas"]}
