@@ -724,6 +724,21 @@ Prices and power per volume of decision 2026-12-25-09. Single facts with their c
 | Bureau of Indian Standards, IS 9522:1980, Code of practice for agitator equipment ([link](https://law.resource.org/pub/in/bis/S08/is.9522.1980.pdf))<br>`is-9522-1980` | gland and gear losses | read free at Public Resource; copyright of the bureau: two facts |
 | D. F. Windenburg, C. Trilling, Collapse by Instability of Thin Cylindrical Shells Under External Pressure, US Experimental Model Basin, 1934 ([link](https://dome.mit.edu/handle/1721.3/48059))<br>`windenburg-1934` | the formula for collapse under outside pressure | US Navy work |
 
+### Five published plants (`validation/data/cost/five-plants-paper.json`, `five-plants-lab.json`)
+
+Sizes, duties and cost groups of decision 2026-12-25-11. In the repository only, not in the built files.
+
+| Source | Taken from it | Rights |
+|---|---|---|
+| B. Lacerda de Oliveira Campos and others, Processes 10 (2022) 1535, doi:10.3390/pr10081535 ([link](https://publikationen.bibliothek.kit.edu/1000150599/149283830)) | sizes, duties, cost groups read off Figure 11a | CC BY 4.0 |
+| W. M. Shehata and others, Scientific Reports 14 (2024) 28375, doi:10.1038/s41598-024-77713-y ([link](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11570614)) | reactor size, trays, Table 7 | CC BY 4.0 |
+| Piotrowski and Kubica, Processes 9 (2021) 1425, doi:10.3390/pr9081425 | reactor volume | CC BY 4.0 |
+| A. A. Al-Rabiah and others, Processes 10 (2022) 1801, doi:10.3390/pr10091801 | reactor volume | CC BY 4.0 |
+| Almutaz and A. A. Al-Rabiah, Processes 14 (2026) 3786, doi:10.3390/pr14233786 | membrane area and the paper's cost assumptions | CC BY 4.0 |
+| CHEPTA-Lab, commit 2507a46 ([link](https://github.com/FaireDose/CHEPTA-Lab)) | flows, duties and column profiles of saved results; transcriptions of the papers above | this project's own sister repository |
+| J. H. Lienhard V and J. H. Lienhard IV, A Heat Transfer Textbook, 6th edition | film and fouling values, already in `src/data/heat-transfer.json` | see `lienhard-ahtt-6` |
+| D. R. Lewin, Plant Design, lecture 7, Technion ([link](https://userpages.umbc.edu/~dfrey1/ench445/heat_exch_design.pdf)) | one range of U for light organics, slide 34 | free to read; one fact |
+
 ## Artistic License 2.0
 
 

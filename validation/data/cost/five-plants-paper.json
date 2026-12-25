@@ -1,0 +1,63 @@
+{
+ "_about": "Numbers printed in the five papers (or in their supplements, as transcribed by CHEPTA-Lab at commit 2507a46) that validation/python/five_plants.py needs, and the few assumptions with their reason. Prepared by an AI session; no person has checked them.",
+ "methanol": {
+  "source": "Lacerda de Oliveira Campos et al., Processes 10 (2022) 1535, doi 10.3390/pr10081535, CC BY 4.0, one-step process; open copy https://publikationen.bibliothek.kit.edu/1000150599/149283830. Tables S9, S13 and S14 of the supplement through CHEPTA-Lab, cases/methanol-co2-campos-2022/equipment.json",
+  "exchangers_where": "Supplement Table S14, p. 26 (duty, U, area); pressures and temperatures: the higher of the two sides, Table S9",
+  "exchangers": {
+   "HE1": {"service": "CO2 after stage 1, cooling water", "duty_MW": 13.6, "U": 50, "area_m2": 5800, "bar": 4.12, "T_C": 154.9},
+   "HE2": {"service": "CO2 after stage 2 against recycle gas", "duty_MW": 11.1, "U": 70, "area_m2": 3610, "bar": 70, "T_C": 158.9},
+   "HE3": {"service": "CO2 after stage 3 against boiler water", "duty_MW": 5.6, "U": 200, "area_m2": 1160, "bar": 70, "T_C": 177.9},
+   "HE4": {"service": "reactor feed against reactor product", "duty_MW": 105.5, "U": 150, "area_m2": 27270, "bar": 70, "T_C": 247.9},
+   "HE5": {"service": "column feed against reactor product", "duty_MW": 103.3, "U": 300, "area_m2": 8520, "bar": 69.25, "T_C": 132.9},
+   "HE6": {"service": "crude methanol against reactor product", "duty_MW": 5.0, "U": 600, "area_m2": 240, "bar": 69.25, "T_C": 61.9},
+   "HE7": {"service": "reactor product cooler, cooling water", "duty_MW": 24.2, "U": 300, "area_m2": 4280, "bar": 69.25, "T_C": 56.9},
+   "HE8": {"service": "condenser of the steam cycle, cooling water", "duty_MW": 41.8, "U": 1500, "area_m2": 340, "bar": 1.43, "T_C": 109.9}
+  },
+  "drums_where": "Supplement Table S13, p. 23",
+  "drums": {
+   "FLASH1": {"D_m": 4.59, "H_m": 7.48, "volume_m3": 123.5, "bar": 4.12, "T_C": 30},
+   "FLASH2": {"D_m": 3.25, "H_m": 5.54, "volume_m3": 46.0, "bar": 16.98, "T_C": 45},
+   "FLASH3": {"D_m": 4.33, "H_m": 11.18, "volume_m3": 164.8, "bar": 69.25, "T_C": 30},
+   "FLASH4": {"D_m": 3.77, "H_m": 10.37, "volume_m3": 115.6, "bar": 1.0, "T_C": 30}
+  },
+  "reactor_where": "article p. 4; Supplement p. 9",
+  "reactor": {"modules": 6, "tubes": 33000, "tube_length_m": 12.5, "tube_inner_m": 0.0375},
+  "column_where": "Supplement Section G.2, p. 24",
+  "column": {"number": 2, "D_m": 5.0, "packed_m": 30.0},
+  "column_duties_kW": {"where": "Supplement Table S14, p. 26", "condenser": 143600, "reboiler": 53700},
+  "turbine_MW": 30.3,
+  "USD_per_EUR_printed": 1.13,
+  "equipment_cost_MEUR_2020_printed": 85.5,
+  "cost_where": "article p. 19, Figure 11a, one-step bars, READ OFF THE FIGURE at 600 dpi (one million EUR = 35.8 pixels; +-0.05 M EUR). Their sum is 84.2, the printed total 85.5. The bars of the flash drums and the pump are too short to see: 0.05 is written for each",
+  "cost_MEUR_2020_read_off_figure": {"Reactor modules": 32.1, "Carbon dioxide compressor": 27.0, "Hydrogen compressor": 9.9, "Reactor preheaters": 2.9, "Heat exchangers (except preheaters)": 2.4, "Furnace and blower": 4.0,
+   "Distillation column": 2.9, "Turbine and generator": 2.7, "Recycle compressor": 0.4, "Flash drums": 0.05, "Pump": 0.05},
+  "valves": 3
+ },
+ "ethyl acetate": {
+  "source": "Piotrowski and Kubica, Processes 9 (2021) 1425, doi 10.3390/pr9081425, CC BY 4.0, strategy S2; through CHEPTA-Lab, cases/ethyl-acetate-piotrowski-2021/equipment.json. The paper prints no equipment cost",
+  "reactor_m3": 300, "reactor_where": "Table 1, p. 11",
+  "extraction_stages_lab": 2, "decanter_lab_m3": 0.486,
+  "decanter_where": "CHEPTA-Lab, finishing-column/results-chepta-73ed65a/size-closed-cooled40-n10-bu1.3-horizontal.output.json: 0.54 m wide, 2.15 m long",
+  "valves": 0
+ },
+ "butyl acetate": {
+  "source": "Al-Rabiah et al., Processes 10 (2022) 1801, doi 10.3390/pr10091801, CC BY 4.0, conventional process; through CHEPTA-Lab, cases/butyl-acetate-al-rabiah-2022/equipment.json. Whether it prints equipment costs is not known to us: the paper refuses scripts",
+  "reactor_m3": 41, "reactor_where": "Table 6, p. 12",
+  "valves": 3
+ },
+ "ethylene glycol": {
+  "source": "Shehata et al., Scientific Reports 14 (2024) 28375, doi 10.1038/s41598-024-77713-y, CC BY 4.0, direct hydration; text read at Europe PMC, PMC11570614",
+  "reactor": {"D_m": 0.55, "L_m": 77.8, "where": "p. 8"},
+  "trays_dehydration": 15, "trays_purification": 26, "trays_where": "Table 1, p. 3",
+  "cost_where": "Table 7, 'Cost of direct hydration', from the Aspen economic analyzer; the text says that installation is included; the year of the money is not printed",
+  "cost_USD_installed": {"Reactors": 25212300, "Columns": 31433000, "Heat Exchangers": 4143600, "Pumps": 352800, "Vessels and Separators": 354800, "Evaporators and ejectors": 8635600},
+  "cost_total_printed": 70132100,
+  "valves": 3
+ },
+ "benzene (HDA)": {
+  "source": "Almutaz and Al-Rabiah, Processes 14 (2026) 3786, doi 10.3390/pr14233786, CC BY 4.0, plant with membrane at 5 bar; text and supplement in CHEPTA-Lab, cases/hda-almutaz-2026/source/",
+  "membrane_m2": 4000, "membrane_USD_m2": 100, "pretreatment_USD": 150000, "incremental_capex_USD": 3070000, "cost_where": "main text, Tables 7 and 9",
+  "residence_s_assumed": 30, "residence_why": "the paper prints no volume and no open source could be opened that does; 30 s is our own choice, doubling it is shown in size_uncertainty",
+  "valves": 4
+ }
+}
