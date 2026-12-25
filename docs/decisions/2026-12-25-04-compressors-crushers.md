@@ -175,6 +175,10 @@ the first by name. That is at the very edge (twice the largest machine), so only
 
 ## Part 7: for the maintainer to decide
 
+**All seven accepted by the maintainer, 2026-12-25** ("ok with all recommendations", with the merge of pull request 329; passed on by the coordinator). Point 2 was changed the same day: the
+missing DOE document was found, and the formula may now set a price at the US level where no real price of similar size exists
+([decision 2026-12-25-07](2026-12-25-07-textbook-formulas.md), Part 2).
+
 1. **Air compressors by real prices,** 4 to 60 kW, and to 520 kW marked provisional? Recommended: yes.
 2. **The DOE formula** only beside it, as a second number that reads low, never corrected by a factor? Recommended: yes.
 3. **Reciprocating compressors for process gas by real prices,** provisional, 0.5 to 3 MW, though they have 3 judged prices and the rule asks for 5? Recommended: yes.
