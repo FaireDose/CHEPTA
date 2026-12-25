@@ -102,7 +102,7 @@ C = lambda mw, a, b: a * mw ** b * move("WPU114", 2017)
 for k in ("CP1-CO2", "CP-H2"):
     i = ITEMS["methanol", k]
     same(f"price {k}", C(i["size"] / 1000, 1230000, 0.3992), i["price_USD_2025"])
-if abs(sum(m["cost_MEUR_2020_read_off_figure"].values()) / m["equipment_cost_MEUR_2020_printed"] - 1) > 0.02:
+if abs(sum(m["cost_MEUR_2020"].values()) - m["equipment_cost_MEUR_2020_printed"]) > 0.05:
     errors.append("the bars read off Figure 11a do not add up to the printed total")
 t = PAPER["ethylene glycol"]
 same("Table 7 adds up", sum(t["cost_USD_installed"].values()), t["cost_total_printed"], 1e-9)

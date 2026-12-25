@@ -43,7 +43,8 @@ test("two sizes by hand: the condenser E-104 and a reflux drum", () => {
   near(out.items.find(i => i.item === "11 reflux drum").size, 59.31 * (4 / 3) / 60 * 5 * 2, 0.001, "reflux drum");
 });
 
-test("the methanol paper: printed areas follow from its printed duties and U, the read-off bars add up to its total", () => {
+test("the methanol paper: printed areas follow from its printed duties and U, its printed costs add up to its total", () => {
   for (const r of out.method_check.exchangers) near(r.our_dT_K, r.paper_dT_K, 0.11, r.item);
-  near(Object.values(paper.methanol.cost_MEUR_2020_read_off_figure).reduce((a, b) => a + b, 0), 85.5, 0.02, "Figure 11a");
+  near(Object.values(paper.methanol.cost_MEUR_2020).reduce((a, b) => a + b, 0), 85.5, 0.001, "Table S17");
+  for (const [k, v] of Object.entries(paper.methanol.cost_MEUR_2020)) near(out.items.find(i => i.plant === "methanol" && i.item === k).share, v / 85.51, 0.001, k);
 });

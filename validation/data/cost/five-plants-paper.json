@@ -25,12 +25,15 @@
   "column_where": "Supplement Section G.2, p. 24",
   "column": {"number": 2, "D_m": 5.0, "packed_m": 30.0},
   "column_duties_kW": {"where": "Supplement Table S14, p. 26", "condenser": 143600, "reboiler": 53700},
+  "column_areas_m2": {"where": "Supplement Tables S14 and S17: area of one unit; two units of each", "condenser": 2360, "reboiler": 2580, "units": 2, "U": 1000},
   "turbine_MW": 30.3,
   "USD_per_EUR_printed": 1.13,
   "equipment_cost_MEUR_2020_printed": 85.5,
-  "cost_where": "article p. 19, Figure 11a, one-step bars, READ OFF THE FIGURE at 600 dpi (one million EUR = 35.8 pixels; +-0.05 M EUR). Their sum is 84.2, the printed total 85.5. The bars of the flash drums and the pump are too short to see: 0.05 is written for each",
-  "cost_MEUR_2020_read_off_figure": {"Reactor modules": 32.1, "Carbon dioxide compressor": 27.0, "Hydrogen compressor": 9.9, "Reactor preheaters": 2.9, "Heat exchangers (except preheaters)": 2.4, "Furnace and blower": 4.0,
-   "Distillation column": 2.9, "Turbine and generator": 2.7, "Recycle compressor": 0.4, "Flash drums": 0.05, "Pump": 0.05},
+  "cost_where": "Supplement Table S17, pp. 29-30, one-step approach, downloaded by the maintainer on 2026-12-25: total cost in 2020, all units of an item together. The table says: all equipment is built with carbon steel; reference prices from Peters, Timmerhaus and West, except the generator (Hennig and Haase). So these are textbook prices scaled by size, not quotes",
+  "cost_MEUR_2020": {"CP1-CO2": 9.15, "CP2-CO2": 8.89, "CP3-CO2": 9.06, "CP-H2": 10.02, "CP-REC": 0.52, "PUMP": 0.11, "FLASH1": 0.05, "FLASH2": 0.03, "FLASH3": 0.05, "FLASH4": 0.05,
+   "HE1": 0.52, "HE2": 0.40, "HE3": 0.13, "HE4": 3.01, "HE5": 0.94, "HE6": 0.04, "HE7": 0.48, "HE8": 0.04, "REACTOR1, REACTOR2": 32.18, "COLUMN condenser": 0.43, "COLUMN reboiler": 0.50, "COLUMN": 2.06,
+   "FIRED-HT, HE9-FH, HE10-FH": 3.54, "air blower": 0.56, "TURBINE": 2.75},
+  "cost_note": "TURBINE is the steam turbine (1.04) and the generator (1.71) together",
   "valves": 3
  },
  "ethyl acetate": {

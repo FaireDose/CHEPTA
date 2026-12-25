@@ -11,7 +11,7 @@ Branch `claude/cost-five-plants-c2m`. Records, scripts and documents only, nothi
 - **One search helps most: tray columns 1.3 to 5 m wide.** It alone would lift ethyl acetate to about 85 % and butyl acetate to about 95 %, if the provisional pump prices pass too.
 - **Methanol and ethylene glycol look out of reach** without a real price of their reactors.
 - **Our sizes agree with the methanol paper** for heavy gases and steam (0.7 to 1.03 times its area) and are 2 to 5 times too large where hydrogen-rich gas gives the heat. Drums: 0.5 to 2 times its volume.
-- **Our prices do not agree with the methanol paper.** Only 1 of its 11 cost groups is inside ±60 %. Its own numbers are estimates too, and its four drums cost less than the steel in one of them.
+- **Our prices do not agree with the methanol paper.** Item by item 8 of 25 are inside ±60 %. But its numbers are no real prices: all but the generator are scaled from one textbook, and its four drums cost less than the steel in one of them.
 
 ## 1. How much of the cost has a price
 
@@ -25,9 +25,9 @@ Share of the purchased equipment cost. "Tested": the route passed the ±60 % tes
 | Ethylene glycol | 23 | 1 % | 0 % | 99 % |
 | Benzene (HDA) | 23 | 2 % | 44 % | 54 % |
 | **All five, each plant counts the same** | 131 | 6 % | 10 % | 83 % |
-| All five, by money (methanol dominates) | 131 | 2 % | 5 % | 93 % |
+| All five, by money (methanol dominates) | 131 | 3 % | 5 % | 93 % |
 
-**Where the shares come from.** Methanol and ethylene glycol: the paper's own cost groups, spread inside a group by our numbers. The other three papers give no equipment list we could read, so the shares are our numbers. Because most of
+**Where the shares come from.** Methanol: the cost the paper prints for each item. Ethylene glycol: the paper's own cost groups, spread inside a group by our numbers. The other three papers give no equipment list we could read, so the shares are our numbers. Because most of
 those numbers are not tested, read each share as "about". Example: the column formula read about 50 % too high on its two real prices. If it does so here, the columns of ethyl acetate are 53 % of the plant and not 63 %, and the tested share is 24 % and not 19 %.
 
 ## 2. What to search for next
@@ -36,19 +36,19 @@ Ranked by the average share in the five plants.
 
 | # | Gap | Size | Pressure | Material | In which plants, share of the cost | Mean | Where a real price is most likely |
 |---|---|---|---|---|---|---|---|
-| 1 | Distillation columns with trays or packing | 0.6 to 8.0 m diameter | 0.13 to 3.24 bar | carbon steel; stainless steel | methanol 3 %, ethyl acetate 63 %, butyl acetate 86 %, ethylene glycol 14 %, benzene (HDA) 4 % | 33.9 % | public contracts of state refineries and chemical plants; national laboratory reports; theses |
+| 1 | Distillation columns with trays or packing | 0.6 to 8.0 m diameter | 0.13 to 3.24 bar | carbon steel; stainless steel | methanol 2 %, ethyl acetate 63 %, butyl acetate 86 %, ethylene glycol 14 %, benzene (HDA) 4 % | 33.8 % | public contracts of state refineries and chemical plants; national laboratory reports; theses |
 | 2 | Tubular reactors | 48,596 m2 inside the tubes; 18.5 m3 | 34.8 to 70 bar | carbon steel | methanol 38 %, ethylene glycol 36 % | 14.8 % | court or regulator filings on methanol and ammonia plants; theses with a maker's quote |
-| 3 | Vacuum condensers and kettle reboilers | 559 to 4,708 m2 | 0.1 to 1.43 bar | carbon steel; carbon steel shell, stainless tubes | methanol < 1 %, ethylene glycol 32 % | 6.5 % | public contracts for power plant condensers; regulator filings |
-| 4 | Large compressors for CO2, 10 to 11 MW | 10,612 to 10,929 kW shaft | 4.12 to 70 bar | carbon steel | methanol 32 % | 6.4 % | carbon capture design studies of the US Department of Energy (vendor quotes); regulator filings on CO2 pipelines |
-| 5 | Fired heaters and their blowers | 5.8 to 51.0 MW; 54,606 m3/h | 1.1 to 38.07 bar | carbon steel; alloy tubes above 500 °C | methanol 5 %, benzene (HDA) 19 % | 4.7 % | air permit filings with cost analyses; refinery contracts |
+| 3 | Vacuum condensers and kettle reboilers | 559 to 4,708 m2 | 0.1 to 1.43 bar | carbon steel; carbon steel shell, stainless tubes | methanol 1 %, ethylene glycol 32 % | 6.6 % | public contracts for power plant condensers; regulator filings |
+| 4 | Large compressors for CO2, 10 to 11 MW | 10,612 to 10,929 kW shaft | 4.12 to 70 bar | carbon steel | methanol 32 % | 6.3 % | carbon capture design studies of the US Department of Energy (vendor quotes); regulator filings on CO2 pipelines |
+| 5 | Fired heaters and their blowers | 5.8 to 51.0 MW; 54,606 m3/h | 1.1 to 38.07 bar | carbon steel; alloy tubes above 500 °C | methanol 5 %, benzene (HDA) 19 % | 4.8 % | air permit filings with cost analyses; refinery contracts |
 | 6 | Other reactors, filled or lined | 26.7 to 300 m3 | 1 to 24 bar | not printed; heat-resistant lining or alloy needed; stainless steel | ethyl acetate 6 %, butyl acetate 2 %, benzene (HDA) 12 % | 4.0 % | national laboratory reports with vendor quotes; public contracts for fixed-bed vessels |
 | 7 | Process drums, 0.4 to 21 bar | 0.5 to 124 m3; 42.1 m3 per stage | 0.13 to 16.98 bar | carbon steel; stainless steel | methanol < 1 %, ethyl acetate 10 %, butyl acetate 2 %, ethylene glycol 1 %, benzene (HDA) < 1 % | 2.6 % | public contracts for ASME vessels with a printed size and pressure |
-| 8 | Heat exchangers above 16 bar | 194 to 27,270 m2 | 24 to 70 bar | carbon steel; carbon steel shell, stainless tubes; stainless steel | methanol 5 %, ethylene glycol 3 %, benzene (HDA) 4 % | 2.5 % | public contracts of refineries, power plants and utilities; regulator filings on feedwater heaters |
+| 8 | Heat exchangers above 16 bar | 194 to 27,270 m2 | 24 to 70 bar | carbon steel; carbon steel shell, stainless tubes; stainless steel | methanol 6 %, ethylene glycol 3 %, benzene (HDA) 4 % | 2.7 % | public contracts of refineries, power plants and utilities; regulator filings on feedwater heaters |
 | 9 | Evaporators and steam ejectors | 127 to 182 m2 | 0.13 to 16 bar | carbon steel shell, stainless tubes; not printed | ethylene glycol 12 % | 2.5 % | public contracts (sugar, desalination, waste water) |
 | 10 | Large hydrogen compressors, 12 MW | 11,939 kW shaft | 70 bar | carbon steel | methanol 12 % | 2.3 % | US national laboratory reports on hydrogen with vendor quotes |
 | 11 | Gas membranes and pretreatment | 4,000 m2 | 23.9 bar | not printed; polymer | benzene (HDA) 7 % | 1.3 % | biogas upgrading contracts; national laboratory reports |
 | 12 | Motors for compressors | 62.8 to 12,568 kW | – | – | methanol < 1 %, benzene (HDA) 6 % | 1.1 % | public contracts of water utilities (motors to 5 MW) |
-| 13 | Small recycle compressors | 59.7 to 572 kW shaft | 25.5 to 70 bar | carbon steel | methanol < 1 %, benzene (HDA) 2 % | 0.5 % | public contracts of gas utilities |
+| 13 | Small recycle compressors | 59.7 to 572 kW shaft | 25.5 to 70 bar | carbon steel | methanol 1 %, benzene (HDA) 2 % | 0.5 % | public contracts of gas utilities |
 
 Below 0.3 % each and left out: pumps above 34 bar, exchangers below 6 m², drums above 21 bar. The last column is a suggestion. No price was searched for.
 
@@ -63,7 +63,7 @@ Each step assumes that the route then passes its test. The figure is the share r
 | Ethyl acetate | 19 % | 22 % | stainless tray columns 1.3 to 3.3 m: 85 % | **within reach** |
 | Butyl acetate | 8 % | 10 % | the same up to 4.9 m: 95 % | **within reach**; one column, T-101, is 71 % of the plant |
 | Benzene (HDA) | 2 % | 46 % | fired heater 65 %; reactor 77 %; membrane and pretreatment 83 % | **hard:** reactor at 679 °C and a new membrane. Without these two, the best is about 81 %, with everything else priced |
-| Methanol | 1 % | 4 % | tubular reactors 42 %; CO₂ compressors 74 %; hydrogen compressor 86 % | **looks out of reach:** the reactors are 38 % and each piece is far larger than any open price we have |
+| Methanol | 1 % | 4 % | tubular reactors 42 %; CO₂ compressors 74 %; hydrogen compressor 85 % | **looks out of reach:** the reactors are 38 % and each piece is far larger than any open price we have |
 | Ethylene glycol | 1 % | 1 % | reactor 37 %; vacuum condensers and kettles 70 %; columns 84 % | **looks out of reach on the paper's table.** If its reactor price is wrong (section 4), exchangers and columns are enough |
 
 ## 4. The check on the methanol paper
@@ -89,31 +89,49 @@ Each step assumes that the route then passes its test. The figure is the share r
 | FLASH4 | 3.77 / 2.99 | 10.37 / 9.0 | 115.6 / 63 | 0.55 |
 
 - **The temperature differences agree within 11 %.** All misses come from U. The film for gas is that of air, and hydrogen carries heat much better. So for the benzene plant's effluent cooler, the same service, the paper's printed 300 W/(m² K) is taken instead.
-- **Not covered by this check:** condensers and boilers for organic liquids, which are most exchangers of the other four plants. The paper has them too, but CHEPTA-Lab did not copy their areas.
+- **The column's condenser and reboiler** (Table S17, two units of each): condenser 4,720 m², ours 5,831, 1.24 times. Reboiler 5,160 m², ours 3,442, 0.67 times. The register uses the printed areas.
+- **Hardly covered by this check:** condensers and boilers for organic liquids, most exchangers of the other four plants. These two, with methanol and water, are the only ones.
 - **Column:** the paper has two packed columns of 5 m. As one column that is 7.1 m. Our flooding method for trays gives 8.5 m, 44 % more area. Packing and trays differ, so this is a rough agreement only.
 
-**Prices.** The paper's supplement (Table S17) prints a cost for each item, but MDPI refuses scripts and no other copy was found. Figure 11a of the article prints the same costs by group, as bars. They were read off the figure
-(±0.05 M€). They are the authors' estimates from textbook formulas, not real prices.
+**Prices.** The maintainer downloaded the supplement on 2026-12-25. Its Table S17 prints the size and cost of every item. They add up to the 85.5 M€ of the article.
 
-| Group | Paper, M€ of 2020 | Paper, M$ of 2025 | Ours, M$ of 2025 | Ours / paper | State of our route |
-|---|---|---|---|---|---|
-| Reactor modules | 32.1 | 68.2 | 240.9 | 3.5 | none |
-| Carbon dioxide compressor | 27.0 | 43.6 | 14.8 | 0.3 | failed |
-| Hydrogen compressor | 9.9 | 16.0 | 5.1 | 0.3 | failed |
-| Reactor preheaters | 2.9 | 5.1 | 14.8 | 2.9 | failed |
-| Heat exchangers (except preheaters) | 2.4 | 4.2 | 16.5 | 3.9 | failed, tested, too few prices |
-| Furnace and blower | 4.0 | 7.0 | 11.4 | 1.6 | failed, too few prices |
-| Distillation column | 2.9 | 6.2 | 3.3 | 0.5 | failed, none, tested |
-| Turbine and generator | 2.7 | 4.4 | 13.8 | 3.2 | provisional |
-| Recycle compressor | 0.4 | 0.6 | 2.8 | 4.4 | too few prices |
-| Flash drums | too short to read, < 0.1 | < 0.2 | 10.8 | – | failed, none |
-| Pump | too short to read, < 0.1 | < 0.2 | 0.3 | – | none |
+**These are not real prices.** The table says so itself: every reference price is from one textbook (Peters, Timmerhaus and West), scaled by size, and the generator's from another paper. All is carbon steel. So this table compares two calculations; it is no test.
+Our motors, reflux drum and reflux pump have no line in the paper and are left out.
 
-- **Exchangers: ours are 3 to 4 times higher.** Only HE1, HE8 and the column condenser are inside our tested range. The paper's 2.4 M€ buys more than 20,000 m², about 100 € per m².
-- **Compressors: ours are a third,** without motors. With motors about 0.43. The formula was made for another machine and failed its test, so the paper may well be nearer.
-- **Turbine: ours is 3 times higher,** and ours rests on real prices. The provisional route deserves to stay.
-- **Drums: the paper is too low.** By our wall formula, FLASH3 (4.3 m wide, 69 bar) weighs about 172 t. The plate alone costs about 0.2 M$, more than all four drums in the figure. Our own 9.4 M$ for it is probably far too high.
+| Item | Size | Paper, M€ of 2020 | Paper, M$ of 2025 | Ours, M$ of 2025 | Ours / paper | State of our route | Inside ±60 % |
+|---|---|---|---|---|---|---|---|
+| CP1-CO2 | 10,929 kW shaft | 9.15 | 14.8 | 4.94 | 0.34 | failed | no |
+| CP2-CO2 | 10,612 kW shaft | 8.89 | 14.3 | 4.89 | 0.34 | failed | no |
+| CP3-CO2 | 10,806 kW shaft | 9.06 | 14.6 | 4.92 | 0.34 | failed | no |
+| CP-H2 | 11,939 kW shaft | 10.02 | 16.2 | 5.12 | 0.32 | failed | no |
+| CP-REC | 572 kW shaft | 0.52 | 0.84 | 2.83 | 3.37 | too few prices | no |
+| HE1 | 5,800 m2 | 0.52 | 0.91 | 2.59 | 2.86 | tested | no |
+| HE2 | 3,610 m2 | 0.40 | 0.70 | 1.96 | 2.81 | failed | no |
+| HE3 | 1,160 m2 | 0.13 | 0.23 | 0.63 | 2.79 | failed | no |
+| HE4 | 27,270 m2 | 3.01 | 5.25 | 14.8 | 2.83 | failed | no |
+| HE5 | 8,520 m2 | 0.94 | 1.64 | 4.62 | 2.82 | failed | no |
+| HE6 | 240 m2 | 0.04 | 0.07 | 0.14 | 2.02 | failed | yes |
+| HE7 | 4,280 m2 | 0.48 | 0.84 | 2.32 | 2.77 | failed | no |
+| HE8 | 340 m2 | 0.04 | 0.07 | 0.15 | 2.21 | tested | yes |
+| FLASH1 | 124 m3 | 0.05 | 0.11 | 0.55 | 5.17 | failed | no |
+| FLASH2 | 46 m3 | 0.03 | 0.06 | 0.60 | 9.35 | failed | no |
+| FLASH3 | 165 m3 | 0.05 | 0.11 | 9.42 | 88.63 | none | no |
+| FLASH4 | 116 m3 | 0.05 | 0.11 | 0.23 | 2.15 | failed | yes |
+| Reactors, six | 48,596 m2 inside the tubes each | 32.18 | 68.4 | 240.9 | 3.52 | none | no |
+| Column, two shells with packing | 5 m diameter each | 2.06 | 4.38 | 3.03 | 0.69 | none | yes |
+| Its condensers, two | 2,360 m2 each | 0.43 | 0.91 | 2.10 | 2.30 | tested | yes |
+| Its reboilers, two | 2,580 m2 each | 0.50 | 1.06 | 2.17 | 2.04 | too few prices | yes |
+| Fired heater | 51 MW | 3.54 | 6.17 | 11.4 | 1.85 | too few prices | yes |
+| Air blower | 54,606 m3/h | 0.56 | 0.98 | 0.01 | 0.01 | failed | no |
+| Boiler feed pump | 153 m3/h | 0.11 | 0.18 | 0.26 | 1.46 | none | yes |
+| Steam turbine and generator | 30,300 kW | 2.75 | 4.44 | 13.8 | 3.12 | provisional | no |
+
+- **Exchangers: ours are 2 to 3 times higher.** Only HE1, HE8 and the column condensers are inside our tested range, and there our price rests on real contracts. The paper pays 80 to 170 € per m², from 240 to 27,270 m² and from 1 to 70 bar.
+- **Large compressors: ours are a third,** without motors. With motors about 0.43. Our formula was made for another machine and failed its test, so the paper may well be nearer.
+- **Turbine and generator: ours is 3 times higher,** and ours rests on real prices. The provisional route deserves to stay.
+- **Drums: the paper is too low.** By our wall formula, FLASH3 (4.3 m wide, 69 bar) weighs about 172 t. The plate alone costs about 0.2 M$. The paper has 0.05 M€ for it, the same as for a drum at 1 bar, so pressure was probably left out. Our own 9.4 M$ is probably far too high.
 - **Reactors: ours is 3.5 times higher** and is only the bare tube bundle by a formula never meant for it. It is not used for any share.
+- **Air blower: ours is 0.01 M$ against 1.0 M$.** Our fan formula is for ventilation, not for a burner's blower. It had failed its test before.
 
 **Ethylene glycol,** Table 7 of the paper, dollars with installation, year not printed, from Aspen's cost program:
 
@@ -192,7 +210,6 @@ A tested exchanger price can therefore be wrong by a factor of 2 from the size a
 
 | Paper | What for |
 |---|---|
-| [Methanol: supplement of Processes 10, 1535](https://www.mdpi.com/article/10.3390/pr10081535/s1) | Table S17: size and cost of every item; Table S14: areas of the column condenser and reboiler |
 | [Butyl acetate: Processes 10, 1801](https://doi.org/10.3390/pr10091801) | does it print equipment costs? |
 
 Tried once and refused by the site: a thesis with equipment data of the benzene process ([Chulalongkorn University](https://cuir.car.chula.ac.th/bitstream/123456789/46715/1/Patcharee.pdf), Tables 5.1 and A.5), which may give the reactor volume.
@@ -201,7 +218,7 @@ Tried once and refused by the site: a thesis with equipment data of the benzene 
 
 | # | Value | Where |
 |---|---|---|
-| 1 | Bars of Figure 11a, one-step: reactors 32.1, CO₂ compressors 27.0, H₂ compressor 9.9, furnace 4.0, preheaters 2.9, column 2.9, turbine 2.7, exchangers 2.4, recycle compressor 0.4 M€ | [article](https://publikationen.bibliothek.kit.edu/1000150599/149283830), p. 19 |
+| 1 | One-step: reactors 32.18, CO₂ compressors 9.15, 8.89 and 9.06, H₂ compressor 10.02, HE4 3.01, fired heater 3.54, packed columns 2.06 M€ | [supplement](https://www.mdpi.com/article/10.3390/pr10081535/s1), Table S17, pp. 29 and 30 |
 | 2 | Total 85.5 M€, 1.13 $ per €, carbon steel | the same, pp. 19 and 11 |
 | 3 | 33,000 tubes, 12.5 m, 3.75 cm | the same, p. 4 |
 | 4 | HE4: 105.5 MW, U 150, 27,270 m² | [supplement](https://www.mdpi.com/article/10.3390/pr10081535/s1), Table S14 |
@@ -230,36 +247,36 @@ Dollars of 2025, purchased, all units together. **In brackets: for ranking only,
 |---|---|---|---|---|---|---|---|---|---|
 | CP1-CO2 | compressor | 10,929 kW shaft | 4.1 | 155 | carbon steel | 1 | failed | (4,944,910) | 10.7 % |
 | CP1-CO2 motor | motor | 11,504 kW | – | – | - | 1 | failed | (1,497,440) | 0.0 % |
-| CP2-CO2 | compressor | 10,612 kW shaft | 17.0 | 159 | carbon steel | 1 | failed | (4,887,270) | 10.6 % |
+| CP2-CO2 | compressor | 10,612 kW shaft | 17.0 | 159 | carbon steel | 1 | failed | (4,887,270) | 10.4 % |
 | CP2-CO2 motor | motor | 11,171 kW | – | – | - | 1 | failed | (1,470,310) | 0.0 % |
-| CP3-CO2 | compressor | 10,806 kW shaft | 70.0 | 178 | carbon steel | 1 | failed | (4,922,680) | 10.7 % |
+| CP3-CO2 | compressor | 10,806 kW shaft | 70.0 | 178 | carbon steel | 1 | failed | (4,922,680) | 10.6 % |
 | CP3-CO2 motor | motor | 11,375 kW | – | – | - | 1 | failed | (1,486,960) | 0.0 % |
 | CP-H2 | compressor | 11,939 kW shaft | 70.0 | 127 | carbon steel | 1 | failed | (5,122,610) | 11.7 % |
 | CP-H2 motor | motor | 12,568 kW | – | – | - | 1 | failed | (1,582,230) | 0.0 % |
-| CP-REC | compressor | 572 kW shaft | 70.0 | 31.2 | carbon steel | 1 | too few prices | (2,827,440) | 0.5 % |
+| CP-REC | compressor | 572 kW shaft | 70.0 | 31.2 | carbon steel | 1 | too few prices | (2,827,440) | 0.6 % |
 | CP-REC motor | motor | 602 kW | – | – | - | 1 | failed | (238,610) | 0.0 % |
-| HE1 | heat exchanger | 5,800 m2 | 4.1 | 155 | carbon steel | 1 | tested | 2,589,640 | 0.4 % |
-| HE2 | heat exchanger | 3,610 m2 | 70.0 | 159 | carbon steel | 1 | failed | (1,960,300) | 0.3 % |
-| HE3 | heat exchanger | 1,160 m2 | 70.0 | 178 | carbon steel | 1 | failed | (633,646) | 0.1 % |
-| HE4 | heat exchanger | 27,270 m2 | 70.0 | 248 | carbon steel | 1 | failed | (14,840,100) | 3.4 % |
-| HE5 | heat exchanger | 8,520 m2 | 69.2 | 133 | carbon steel | 1 | failed | (4,622,180) | 0.8 % |
+| HE1 | heat exchanger | 5,800 m2 | 4.1 | 155 | carbon steel | 1 | tested | 2,589,640 | 0.6 % |
+| HE2 | heat exchanger | 3,610 m2 | 70.0 | 159 | carbon steel | 1 | failed | (1,960,300) | 0.5 % |
+| HE3 | heat exchanger | 1,160 m2 | 70.0 | 178 | carbon steel | 1 | failed | (633,646) | 0.2 % |
+| HE4 | heat exchanger | 27,270 m2 | 70.0 | 248 | carbon steel | 1 | failed | (14,840,100) | 3.5 % |
+| HE5 | heat exchanger | 8,520 m2 | 69.2 | 133 | carbon steel | 1 | failed | (4,622,180) | 1.1 % |
 | HE6 | heat exchanger | 240 m2 | 69.2 | 61.9 | carbon steel | 1 | failed | (140,630) | 0.0 % |
-| HE7 | heat exchanger | 4,280 m2 | 69.2 | 56.9 | carbon steel | 1 | failed | (2,316,330) | 0.4 % |
+| HE7 | heat exchanger | 4,280 m2 | 69.2 | 56.9 | carbon steel | 1 | failed | (2,316,330) | 0.6 % |
 | HE8 | heat exchanger | 340 m2 | 1.4 | 110 | carbon steel | 1 | tested | 154,485 | 0.0 % |
-| FLASH1 | drum | 124 m3 | 4.1 | 30.0 | carbon steel | 1 | failed | (549,488) | 0.0 % |
+| FLASH1 | drum | 124 m3 | 4.1 | 30.0 | carbon steel | 1 | failed | (549,488) | 0.1 % |
 | FLASH2 | drum | 46.0 m3 | 17.0 | 45.0 | carbon steel | 1 | failed | (596,326) | 0.0 % |
 | FLASH3 | drum | 165 m3 | 69.2 | 30.0 | carbon steel | 1 | none | (9,421,850) | 0.1 % |
-| FLASH4 | drum | 116 m3 | 1.0 | 30.0 | carbon steel | 1 | failed | (228,077) | 0.0 % |
-| REACTOR1, REACTOR2 | tubular reactor | 48,596 m2 inside the tubes | 70.0 | 248 | carbon steel | 6 | none | (240,935,000) | 38.0 % |
-| COLUMN | packed column | 5.0 m diameter | 1.0 | 99.6 | carbon steel | 2 | none | (3,027,260) | 3.2 % |
-| COLUMN condenser | condenser | 5,831 m2 | 1.0 | 53.0 | carbon steel | 1 | tested | 2,602,050 | 0.4 % |
-| COLUMN reboiler | reboiler | 3,442 m2 | 1.4 | 99.6 | carbon steel | 1 | too few prices | (1,444,690) | 0.2 % |
-| COLUMN reflux drum | drum | 95.8 m3 | 1.0 | 53.0 | carbon steel | 1 | failed | (193,137) | 0.2 % |
-| COLUMN reflux pump | pump | 575 m3/h | 5.0 | 53.0 | carbon steel | 1+1 | tested | 64,936 | 0.1 % |
-| FIRED-HT, HE9-FH, HE10-FH | fired heater | 51.0 MW | 38.1 | 529 | not printed | 1 | too few prices | (11,426,000) | 4.7 % |
-| air blower | blower | 54,606 m3/h | 1.1 | 25.0 | carbon steel | 1 | failed | (13,324) | 0.0 % |
+| FLASH4 | drum | 116 m3 | 1.0 | 30.0 | carbon steel | 1 | failed | (228,077) | 0.1 % |
+| REACTOR1, REACTOR2 | tubular reactor | 48,596 m2 inside the tubes | 70.0 | 248 | carbon steel | 6 | none | (240,935,000) | 37.6 % |
+| COLUMN | packed column | 5.0 m diameter | 1.0 | 99.6 | carbon steel | 2 | none | (3,027,260) | 2.4 % |
+| COLUMN condenser | condenser | 2,360 m2 | 1.0 | 53.0 | carbon steel | 2 | tested | 2,104,190 | 0.5 % |
+| COLUMN reboiler | reboiler | 2,580 m2 | 1.4 | 99.6 | carbon steel | 2 | too few prices | (2,165,610) | 0.6 % |
+| COLUMN reflux drum | drum | 95.8 m3 | 1.0 | 53.0 | carbon steel | 1 | failed | (193,137) | 0.0 % |
+| COLUMN reflux pump | pump | 575 m3/h | 5.0 | 53.0 | carbon steel | 1+1 | tested | 64,936 | 0.0 % |
+| FIRED-HT, HE9-FH, HE10-FH | fired heater | 51.0 MW | 38.1 | 529 | carbon steel | 1 | too few prices | (11,426,000) | 4.1 % |
+| air blower | blower | 54,606 m3/h | 1.1 | 25.0 | carbon steel | 1 | failed | (13,324) | 0.7 % |
 | PUMP | pump | 153 m3/h | 38.1 | 100 | carbon steel | 1+1 | none | (258,212) | 0.1 % |
-| TURBINE | steam turbine-generator | 30,300 kW | 38.1 | 529 | not printed | 1 | provisional | 13,821,600 | 3.2 % |
+| TURBINE | steam turbine-generator | 30,300 kW | 38.1 | 529 | carbon steel | 1 | provisional | 13,821,600 | 3.2 % |
 
 ### ethyl acetate
 

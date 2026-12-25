@@ -234,6 +234,7 @@ def methanol():
     p, m, own = "methanol", PAPER["methanol"], "the supplement, as transcribed by CHEPTA-Lab"
     s = LAB["methanol_paper_streams"]["streams"]
     steel = [PRINTED, "article p. 11: carbon steel"]
+    all_steel = [PRINTED, "Table S17: all equipment is built with carbon steel"]
 
     def power(a, b):
         return s[a]["F_kmol_h"] * (s[b]["H_MJ_kmol"] - s[a]["H_MJ_kmol"]) / 3.6
@@ -266,30 +267,27 @@ def methanol():
     column = "Distillation column"
     add(p, "COLUMN", "methanol and water, packed", "packed column", c["D_m"], "m diameter", 1.0, 372.75, CS, (shell + packing, NONE, "published formulas for shell and loose packing, not tested"), column,
         origin([PRINTED, "Supplement p. 24: two columns of 5 m, 30 m of packing"], table9, steel, [PRINTED, "Supplement p. 24"]), number=c["number"], dims={"diameter_m": c["D_m"], "packed_height_m": c["packed_m"]})
-    duty = m["column_duties_kW"]
-    u = overall("condensing organic", "water")
-    a = duty["condenser"] / u / lmtd(337.7, 326.15, *CW) * 1000
-    rest = "Heat exchangers (except preheaters)"
-    add(p, "COLUMN condenser", "overhead condenser, cooling water", "condenser", a, "m2", 1.0, 326.15, CS, exchanger(a, 1.0, CS), rest,
-        origin([CALC, f"143.6 MW (Table S14), U {u:.0f}, water 20 to 30 C"], table9, steel), note="the paper prints an area; CHEPTA-Lab did not copy it")
-    a = 1000 * duty["reboiler"] / CONDENSER / (s["61W"]["T_K"] - 372.75)
-    add(p, "COLUMN reboiler", "kettle, condensing turbine steam at 1.43 bar", "reboiler", a, "m2", 1.43, 372.75, CS, exchanger(a, 1.43, CS, "kettle"), rest,
-        origin([CALC, f"53.7 MW (Table S14), U {CONDENSER:.0f}, {s['61W']['T_K'] - 372.75:.0f} K"], table9, steel), note="kettle type is printed")
+    areas = m["column_areas_m2"]
+    printed = [PRINTED, "Tables S14 and S17: area of one of two units"]
+    two = [PRINTED, "Table S17: two units of each"]
+    add(p, "COLUMN condenser", "overhead condenser, cooling water", "condenser", areas["condenser"], "m2", 1.0, 326.15, CS, exchanger(areas["condenser"], 1.0, CS), column, origin(printed, table9, steel, two), number=areas["units"])
+    add(p, "COLUMN reboiler", "kettle, condensing turbine steam at 1.43 bar", "reboiler", areas["reboiler"], "m2", 1.43, 372.75, CS, exchanger(areas["reboiler"], 1.43, CS, "kettle"), column, origin(printed, table9, steel, two),
+        number=areas["units"], note="kettle type is printed")
     q = 3 * s["31-MEOH"]["kg_h"] / 760.8
     v = reflux_drum(q)
     add(p, "COLUMN reflux drum", "reflux drum", "drum", v, "m3", 1.0, 326.15, CS, vessel(v, 1.0, CS), column, origin([CALC, f"{HOLDUP:g} min of {q:.0f} m3/h (reflux ratio 2), half full"], table9, steel), named=False)
     add(p, "COLUMN reflux pump", "reflux and distillate", "pump", q, "m3/h", 5.0, 326.15, CS, pump(q, 4, 5, CS), column, origin([CALC, "reflux ratio 2; 4 bar assumed"], table9, steel, [ASSUMED, "one spare"]), spare=1, named=False)
     kw = s["47"]["F_kmol_h"] * (s["47"]["H_MJ_kmol"] - s["49-FLUE"]["H_MJ_kmol"]) / 3.6
     fire = "Furnace and blower"
-    add(p, "FIRED-HT, HE9-FH, HE10-FH", "purge gas burner that heats water and superheats steam to 529 C", "fired heater", kw / 1000, "MW", 38.07, 801.95, "not printed",
-        (old_index("gas-heater", kw / 1000, "WPU1075"), FEW, "quote formula for gas-fired heaters, 10 to 50 MW, no real price"), fire, origin([CALC, "flue gas 47 to 49, Table S9"], table9, [ASSUMED, "not printed"]))
+    add(p, "FIRED-HT, HE9-FH, HE10-FH", "purge gas burner that heats water and superheats steam to 529 C", "fired heater", kw / 1000, "MW", 38.07, 801.95, CS,
+        (old_index("gas-heater", kw / 1000, "WPU1075"), FEW, "quote formula for gas-fired heaters, 10 to 50 MW, no real price"), fire, origin([CALC, "flue gas 47 to 49, Table S9; Table S17 prints 51.00 MW"], table9, all_steel), note="tubes at 529 C need an alloy; the paper prices carbon steel")
     q = s["46-AIR"]["F_kmol_h"] * 24.465 / 3600
     add(p, "air blower", "combustion air", "blower", 3600 * q, "m3/h", 1.1, 298.15, CS, (tb.value("fan-radial", q), FAILED, "published fan formula, which failed on its one price"), fire,
-        origin([CALC, "2,232 kmol/h at 25 C, 1 atm"], [ASSUMED, "near ambient"], steel), named=False, note="named in the cost figure")
+        origin([CALC, "2,232 kmol/h at 25 C, 1 atm"], [ASSUMED, "near ambient"], steel), named=False, note="Table S17 prints 15.36 m3/s")
     q = s["50W"]["kg_h"] / 958.3
     add(p, "PUMP", "boiler feed water, 1.4 to 38 bar", "pump", q, "m3/h", 38.07, 373.15, CS, pump(q, 36.6, 38.07, CS), "Pump", origin([CALC, "146.3 t/h, Table S9"], table9, steel, [ASSUMED, "one spare"]), spare=1)
-    add(p, "TURBINE", "steam 38 to 1.4 bar, with generator", "steam turbine-generator", 1000 * m["turbine_MW"], "kW", 38.07, 801.95, "not printed", turbine(1000 * m["turbine_MW"]), "Turbine and generator",
-        origin([PRINTED, "Supplement p. 11: 30.3 MW"], table9, [ASSUMED, "not printed"]))
+    add(p, "TURBINE", "steam 38 to 1.4 bar, with generator", "steam turbine-generator", 1000 * m["turbine_MW"], "kW", 38.07, 801.95, CS, turbine(1000 * m["turbine_MW"]), "Turbine and generator",
+        origin([PRINTED, "Supplement p. 11: 30.3 MW; Table S17: 29.82 MW"], table9, all_steel))
 
 
 def ethyl_acetate():
@@ -472,8 +470,15 @@ BUCKET = {TESTED: "tested", PROVISIONAL: "provisional"}
 
 
 def paper_groups():
-    """Printed cost of each group in the paper's own money; what a group costs is spread over its items by our numbers."""
-    return {"methanol": PAPER["methanol"]["cost_MEUR_2020_read_off_figure"], "ethylene glycol": {k: v / 1e6 for k, v in PAPER["ethylene glycol"]["cost_USD_installed"].items()}}
+    """Printed cost of each group in the paper's own money. Methanol: printed for each item, added up. Ethylene glycol: a group's cost is spread over its items by our numbers."""
+    printed, sums = PAPER["methanol"]["cost_MEUR_2020"], {}
+    for i in ITEMS:
+        if i["plant"] == "methanol" and i["item"] in printed:
+            i["paper_MEUR_2020"] = printed[i["item"]]
+            sums[i["group"]] = sums.get(i["group"], 0) + printed[i["item"]]
+    if abs(sum(sums.values()) - sum(printed.values())) > 1e-9:
+        raise ValueError("a printed cost has no item")
+    return {"methanol": sums, "ethylene glycol": {k: v / 1e6 for k, v in PAPER["ethylene glycol"]["cost_USD_installed"].items()}}
 
 
 def shares():
@@ -483,6 +488,8 @@ def shares():
         costs = groups.get(i["plant"])
         if costs is None:
             i["share"] = i["share_by_our_numbers"]
+        elif i["plant"] == "methanol":
+            i["share"] = i.get("paper_MEUR_2020", 0.0) / sum(costs.values())     # nothing printed: motors, reflux drum and pump
         elif i["group"] not in costs:
             i["share"] = 0.0                       # the paper's total holds no such group (motors)
         else:
@@ -569,11 +576,15 @@ INSTALL = {"Reactors": 3.1, "Columns": 3.0, "Heat Exchangers": 2.1, "Pumps": 3.1
 
 def beside_the_papers():
     out = {"methanol": [], "ethylene glycol": [], "benzene (HDA)": []}
-    for g, cost in PAPER["methanol"]["cost_MEUR_2020_read_off_figure"].items():
+    for g, cost in paper_groups()["methanol"].items():
         mine = [i for i in ITEMS if i["plant"] == "methanol" and i["group"] == g]
         usd = 1e6 * cost * PAPER["methanol"]["USD_per_EUR_printed"] * pt.index_ratio(INDEX_OF[g], 2020)
         ours = sum(i["price_USD_2025"] for i in mine)
         out["methanol"].append({"group": g, "paper_MEUR_2020": cost, "paper_USD_2025": usd, "ours_USD_2025": ours, "ratio": ours / usd if usd else None, "states": sorted({i["state"] for i in mine})})
+        for i in mine:
+            if "paper_MEUR_2020" in i:
+                i["paper_USD_2025"] = 1e6 * i["paper_MEUR_2020"] * PAPER["methanol"]["USD_per_EUR_printed"] * pt.index_ratio(INDEX_OF[g], 2020)
+                i["ours_over_paper"] = i["price_USD_2025"] / i["paper_USD_2025"]
     for g, cost in PAPER["ethylene glycol"]["cost_USD_installed"].items():
         ours = sum(i["price_USD_2025"] for i in ITEMS if i["plant"] == "ethylene glycol" and i["group"] == g)
         out["ethylene glycol"].append({"group": g, "paper_USD_installed": cost, "ours_USD_2025_purchased": ours, "ours_USD_2025_installed": ours * INSTALL[g], "ratio": ours * INSTALL[g] / cost if ours else None})
@@ -607,7 +618,7 @@ def build():
         f()
     summary = shares()
     return {"_about": "Equipment of five published plants: sizes, price routes and shares, by validation/python/five_plants.py. Money: US dollars of 2025, purchased. A number whose 'use' is 'for ranking only, not a price' must never be shown as a price. "
-            "share: part of the plant's equipment cost, by the paper's own cost groups where it prints them (methanol, ethylene glycol), else by our numbers.",
+            "share: part of the plant's equipment cost, by the paper's own costs where it prints them (methanol: each item; ethylene glycol: groups), else by our numbers.",
             "lab_commit": LAB["lab_commit"], "method_check": method_check(), "summary": summary, "gaps": gaps(), "reach_80": reach(), "beside_the_papers": beside_the_papers(), "size_uncertainty": uncertainty(), "items": ITEMS}
 
 

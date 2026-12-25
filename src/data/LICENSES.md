@@ -730,7 +730,7 @@ Sizes, duties and cost groups of decision 2026-12-25-11. In the repository only,
 
 | Source | Taken from it | Rights |
 |---|---|---|
-| B. Lacerda de Oliveira Campos and others, Processes 10 (2022) 1535, doi:10.3390/pr10081535 ([link](https://publikationen.bibliothek.kit.edu/1000150599/149283830)) | sizes, duties, cost groups read off Figure 11a | CC BY 4.0 |
+| B. Lacerda de Oliveira Campos and others, Processes 10 (2022) 1535, doi:10.3390/pr10081535 ([link](https://publikationen.bibliothek.kit.edu/1000150599/149283830)) | sizes, duties, cost of each item (Supplement, Table S17) | CC BY 4.0 |
 | W. M. Shehata and others, Scientific Reports 14 (2024) 28375, doi:10.1038/s41598-024-77713-y ([link](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11570614)) | reactor size, trays, Table 7 | CC BY 4.0 |
 | Piotrowski and Kubica, Processes 9 (2021) 1425, doi:10.3390/pr9081425 | reactor volume | CC BY 4.0 |
 | A. A. Al-Rabiah and others, Processes 10 (2022) 1801, doi:10.3390/pr10091801 | reactor volume | CC BY 4.0 |
