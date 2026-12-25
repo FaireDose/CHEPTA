@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-24",
+ "task": "Proposal 0032, step C2: one more price of an ordinary shell-and-tube exchanger, because the test of the direct prices (3 of 4 inside) and of the weight route found after the first run (4 of 5) would be decided by one or two more. The open references of the wall formula and the exchanger work are listed too.",
+ "stopped_because": "one paper found that may decide it and could not be read by script; the reports opened gave no quoted exchanger with an area",
+ "searched": [
+  {"where": "web search, 3 queries (budgetary and vendor quotes with an area; theses with a quotation; laboratory reports, geothermal, OTEC, waste heat)", "usable": []},
+  {"where": "OSTI, 2 full-text queries; 12 reports opened and scanned by script for an exchanger with an area and a price", "opened": [17426770, 3226168, 3031097, 3012388, 3005324, 3019653, 2001054, 2468700, 3409945, 2551766, 2396356, 1975226], "usable": []},
+  {"where": "CORE, 3 exact-phrase queries (no hit); OpenAlex, 3 queries", "usable": []}
+ ],
+ "to_open_by_a_person": [
+  {
+   "citation": "New method for the cost assessment analysis of shell-and-tube heat exchangers, Latin American Applied Research, 2021",
+   "doi": "10.52292/j.laar.2021.713",
+   "license": "CC BY-NC-ND, as OpenAlex records it",
+   "why": "its abstract compares a method with the average real FOB cost of 410 shell-and-tube exchangers of 5 to 1,150 m2: it may print real prices by area, or a formula fitted to them (kind A or B)",
+   "why_not_read": "the journal's site answers a script with a browser check; the check was not worked around. CORE holds the abstract only"
+  }
+ ],
+ "seen_and_not_taken": [
+  {"what": "OSTI 1975226, liquid air combined cycle: exchangers of 187 to 837 m2 with prices", "why": "the prices come from the EDR program (Aspen): kind E"},
+  {"what": "web 'cost guide' pages with prices per ft2", "why": "no traceable origin"},
+  {"what": "arXiv 1810.02243, cost factors by material", "why": "textbook factors, no prices"}
+ ],
+ "method_sources": {
+  "nrc-ml040150682": {"citation": "ASME, course text 'ASME B&PV Code: Sec VIII, Div. 1 + Alteration & Repair', October 2001, as filed with the US Nuclear Regulatory Commission, ML040150682", "link": "https://www.nrc.gov/docs/ML0401/ML040150682.pdf", "access": "public document of the NRC, free to read; copyright stays with ASME: only the formula and single values are used", "used": "wall thickness, thin and thick (PDF pages 178-179); basis of the allowable stress, tensile strength / 3.5 or 2/3 of the yield strength (PDF page 171); SA-516 grade 70: 20.0 ksi at 100 degF (PDF page 399) and at 400 degF (PDF page 371); joint efficiency 1.0, 0.85, 0.70 (UW-12)"},
+  "46-cfr-54.01-35": {"citation": "US Code of Federal Regulations, title 46, section 54.01-35", "link": "https://www.ecfr.gov/current/title-46/section-54.01-35", "access": "US law, free", "used": "corrosion allowance of 1/16 inch, or a sixth of the wall if smaller; none for resistant material"},
+  "roma-tre-2016": {"citation": "A. C. Caputo, P. M. Pelagagge, P. Salini, Manufacturing cost model for heat exchangers optimization, Applied Thermal Engineering 94 (2016) 513-533, author copy", "doi": "10.1016/j.applthermaleng.2015.10.123", "link": "https://core.ac.uk/download/53953115.pdf", "access": "author copy in the repository of Roma Tre University, text read through the CORE interface", "used": "geometry (Eq. 21-28, 36, 37, 42, 46, 47, 49-51), drilling speed and hourly rate (Table 2), labour rate, insertion and rolling times (Table 4). The paper says it gives manufacturing cost, not price, and is not validated against prices"}
+ }
+}

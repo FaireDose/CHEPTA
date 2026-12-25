@@ -46,6 +46,7 @@ instruction itself.
 | [../README.md](../README.md) | What CHEPTA is, how to use it, licences |
 | [USE_FROM_CODE.md](USE_FROM_CODE.md) | CHEPTA in a web page or from JavaScript, with examples |
 | [VALIDATION.md](VALIDATION.md) | How the numbers are checked, and the known limits |
+| [COST_METHOD.md](COST_METHOD.md) | How CHEPTA estimates a cost: each step with its formula, sources and reasons, worked examples, limits. Tested, not built yet |
 | [HANDOVER.md](HANDOVER.md) | For agent sessions: the working rules now in force (at most two workers, CHEPTA and CHEPTA-Lab in turns, Opus or Sonnet only, one task per worker), the release gate, and where the state of each item is kept; the page up to 2026-11-27 is in [history/](history/HANDOVER-to-2026-11-27.md) |
 | [DECISIONS.md](DECISIONS.md) | What is pending, and the standing rules; the decisions of each pull request are in [decisions/](decisions/), one file each, by date |
 | [../ROADMAP.md](../ROADMAP.md) | Where the project is going: tracks and releases |

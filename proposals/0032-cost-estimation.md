@@ -3,7 +3,8 @@
 - **Status:** Accepted (the maintainer, 2026-12-23) with changes: the 1998 tables are a comparison only; the factors go by
   equipment type and by phase. The second round (new phase factors, and other ways to a price where no quote is
   published: decisions 7 and 8) was accepted on 2026-12-24 ("I accept"). Step C1 (the records) is done; it corrected four
-  statements of this text, listed under "Corrected by the second reading". It replaces the text accepted on 2026-12-04
+  statements of this text, listed under "Corrected by the second reading". Step C2 (the price test) is done and is a
+  **stop**: no kind of equipment is "good", see "What the price test showed". The changes it suggests are open decisions. It replaces the text accepted on 2026-12-04
   (in this file's git history); what stays from it is listed under "What stays".
 - **Author(s):** the CHEPTA coordinator (Claude Code); first version by worker Z
 - **Discussion:** pull request #291
@@ -38,6 +39,44 @@ The values were read a second time in step C1; the records are in
 4. **The geared compressors were quoted for 245 to 345 bar,** not "up to 250 bar" (that is the barrel type).
 
 The agreement between sources is therefore weaker than this proposal first said: see "The equipment prices".
+
+## What the price test showed (step C2, 2026-12-24)
+
+The method, step by step with worked examples, is in [docs/COST_METHOD.md](../docs/COST_METHOD.md). The full result, the pass rules written before it, and the maintainer's open decisions are in
+[2026-12-24-02](../docs/decisions/2026-12-24-02-price-test.md). Each price was predicted from the others, once with one
+price left out and once with its whole source left out.
+
+| Kind | Verdict | Median error, whole source out |
+|---|---|---|
+| Centrifugal pumps, carbon steel or water | usable with a wide range | 23 % |
+| Feed pumps to 34 bar, blowers, packed column shells and internals, mixers, small jacketed vessels, belt presses | usable with a wide range, **one source each** | not testable |
+| Storage tanks, carbon steel; stainless | not good enough | 96 %; 66 % |
+| Vessels, carbon steel, ordinary; by weight | not good enough | 72 %; 82 % |
+| Stainless pumps; agitators | not good enough | 48 %; 76 % |
+| Shell-and-tube exchangers, ordinary; near 3,000 psig | not good enough | not testable (3 of 4 inside with one price out); 63 % |
+| Tray columns from support plates; compressors | not good enough | −52 and −68 %; formula 0 of 6 ordinary ones |
+
+It disproves these statements of this text:
+
+1. "Ready" for storage tanks and low-pressure vessels: the sources disagree by more than their ranges.
+2. "Usable above 1.5 MW" for compressors: the formula misses both ordinary compressors in its size range (+103 %, −41 %). It
+   holds for what it was quoted for, CO₂ to 245-345 bar.
+3. The support plate as a tray is not "on the high side": the two tray columns come out 52 and 68 % too low.
+4. The built-up exchanger is not between −23 and +58 %: with the work included it is too low for all 11 clear exchangers, −38 to −93 %.
+5. The weight route does not give prices at high pressure: two gas bottles fit (−19 and −23 %), the welded drum is missed by 93 %.
+6. The phase route's 3.9 with 10 % delivery is 4.29, which holds 46 of the 92 real plants, not 60. On Davis 2013 the route by
+   type gives +19 % and the route by phase +23 %; on Wooley 1999 +39 and +45 %.
+7. The ±30 % for a whole plant needs an equipment total good to about a factor of 1.3. The main equipment is at 2.3 to 4.
+
+The exponents of Harris Table 5-1 are not from quotes: the report takes them from a 1994 study by Chem Systems.
+
+**Part of the failure was sorting:** without the air receivers the carbon steel vessels agree within about 25 % (two prices only), and exchangers,
+ordinary compressors and high-pressure items are too unlike each other to be tested at all. Stainless tanks and pumps truly disagree. The 1998
+program tables, for comparison only, follow pumps (13 to 20 % off) and two condensers, and miss agitators and compressors.
+
+**Open decisions (not accepted text), six in the decision file:** no plant total yet; compare only like with like; EPA's prices not for process tanks,
+and −40/+60 % at least for one source; the 1998 tables stay a comparison; refuse what cannot be tested; no 10 % delivery and site extras on process
+areas only. Exchangers wait for one paper with 410 real prices that a person has to open.
 
 ## The short answer
 
@@ -283,6 +322,8 @@ both routes, and the missing items at the top.
 
 ## What each unit has today
 
+State before the price test; where the two differ, the table under "What the price test showed" holds.
+
 | Unit | Evidence now | State |
 |---|---|---|
 | Storage tanks | EPA (installed), NREL lists, weight route | ready, but the sources lie up to a factor of 2 apart |
@@ -349,7 +390,7 @@ project files. Vessel weight is added to `src/sizing/`. Nothing existing changes
 | # | Step | Test |
 |---|---|---|
 | C1 (done 2026-12-24) | Price and factor records (type, material, size) from EPA, Harris, Davis, Humbird, the EU pump review; the indexes; the rule text in DATA_RULES | second reading of every value; indexes against their source |
-| C2 | **Price test before any interface:** the method of section 2 on every family, with the hold-out result, and both factor routes on Davis 2013, brought to the maintainer | the hold-out test |
+| C2 (done 2026-12-24, [result](../docs/decisions/2026-12-24-02-price-test.md); stopped for the maintainer) | **Price test before any interface:** the method of section 2 on every family, with the hold-out result, and both factor routes on Davis 2013, brought to the maintainer | the hold-out test |
 | C3 | Shell thickness and weight in sizing, and the weight route | hand calculation; a published vessel weight |
 | C4 | `costUnit` and `costFlowsheet` with both plant routes | Davis 2013; the HDA plant as the worked example |
 | C5 | Operating cost and economics | EPA's worked example |
