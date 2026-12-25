@@ -103,10 +103,11 @@ PAIRS = [  # kind, Czech records, records of the other country, what is not alik
 ]
 
 
-def ratio(cz_test, other_test, country):
-    """Common slope of the two countries and the factor Czech over other, over the sizes both have."""
-    pool = [r for r in tp.TENDERS if r["tender"]["country"] == country] + ([r for r in tp.PRICES if r["currency"] == "USD"] if country == "US" else [])
-    a = [(tp.size(r), tp.usd_2025(r)) for r in CZ if cz_test(r)]
+def ratio(cz_test, other_test, country, own=None, extra=()):
+    """Common slope of the two countries and the factor Czech over other, over the sizes both have. own: records of another
+    country in place of the Czech ones (polish_prices.py); extra: more records for the other side."""
+    pool = [*extra] + [r for r in tp.TENDERS if r["tender"]["country"] == country] + ([r for r in tp.PRICES if r["currency"] == "USD"] if country == "US" else [])
+    a = [(tp.size(r), tp.usd_2025(r)) for r in (CZ if own is None else own) if cz_test(r)]
     b = [(tp.size(r), tp.usd_2025(r)) for r in pool if other_test(r)]
     if min(len(a), len(b)) < 2:
         return None

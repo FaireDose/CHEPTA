@@ -68,8 +68,33 @@ GROUPS = [  # name, exponent of price_test.py, records
 ]
 
 
+def small(test):
+    """Heaters from a catalogue, up to 20 m2."""
+    return lambda r: test(r) and tp.size(r) <= 20
+
+
+HEATER = cz.like("shell-and-tube exchanger", without=("high pressure", "multi-tube"))
+US_SCREW = [r for r in tp.load("compressor-crusher-prices.json")["prices"] if r["family"] == "screw compressor, lubricated" and r["counted"]]
+PAIRS = [  # kind, Polish records, records of the other country, country, what is not alike
+    ("screw compressors", kind("compressor", "kW", ("screw",)), cz.like("compressor", ("screw",)), "CZ", "alike; more dryers and installation in the Polish prices"),
+    ("screw compressors", kind("compressor", "kW", ("screw",)), cz.like("compressor", without=("piston", "hydrogen"), unit_="kW"), "UA", "alike"),
+    ("screw compressors", kind("compressor", "kW", ("screw",)), lambda r: r in US_SCREW, "US", "alike; US orders of decision 2026-12-25-04"),
+    ("heaters with helical tubes", kind("shell-and-tube exchanger", "m2", ("helical",)), small(cz.like("shell-and-tube exchanger")), "CZ", "the same type (JAD)"),
+    ("heaters with helical tubes", kind("shell-and-tube exchanger", "m2", ("helical",)), small(HEATER), "UA", "UA: straight tubes, brass or carbon steel"),
+    ("process exchangers, stainless", kind("shell-and-tube exchanger", "m2", without=("helical",)), HEATER, "UA", "UA: mostly heaters with brass or carbon steel tubes"),
+    ("process exchangers, stainless", kind("shell-and-tube exchanger", "m2", without=("helical",)), HEATER, "US", "US: larger, from two design reports"),
+    ("tanks, steel", kind("storage tank", "m3", material=steel), cz.like("storage tank", without=("glass", "fermentation", "floating", "vertical cylindrical", "flash"), material=lambda m: "steel" in m), "UA", "PL: for acid, salt solution or insulated; UA: fuel tanks"),
+]
+
+
 def points(test):
     return [{"id": r["id"], "size": tp.size(r), "price": tp.usd_2025(r), "epa": False, "group": r["tender"]["buyer_code"]} for r in PL if test(r)]
+
+
+def after_the_run():
+    """Asked after the first run, in no verdict: two compressor prices turned out to hold hundreds of metres of pipework."""
+    test = kind("compressor", "kW", ("screw",), ("oil-free",))
+    return cz.result(points(lambda r: test(r) and not any(w in r["includes"] for w in ("RING MAIN", "METRES OF PIPE"))), "compressor")
 
 
 def main():
@@ -84,6 +109,12 @@ def main():
         if "--rows" in sys.argv:
             for p, e in sorted(r["rows"], key=lambda t: t[0]["size"]):
                 print(f"      {p['id']}: {p['size']:g}, {p['price']:,.0f} USD of 2025, " + ("refused, size too far away" if e is None else f"{e:+.0%}"))
+    r = after_the_run()
+    print(f"Asked after the first run: screw compressors without the two prices that hold a pipe network: {r['calculated']} calculated, {r['inside']} inside, median error {r['median']:.0%}")
+    print("Polish over other prices, USD of 2025: factor (its own error), prices, sizes, slope")
+    for name, test, other, country, caution in PAIRS:
+        c = cz.ratio(test, other, country, own=PL, extra=US_SCREW if other(US_SCREW[0]) else ())
+        print(f"  {name}, over {country}: " + (f"{c['factor']:.2f} (x/ {c['error']:.2f}), {c['n'][0]} and {c['n'][1]}, {c['sizes'][0]:.3g} to {c['sizes'][1]:.3g}, {c['slope']:.2f}. {caution}" if c else "cannot be told"))
 
 
 if __name__ == "__main__":

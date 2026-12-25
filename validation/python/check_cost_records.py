@@ -22,7 +22,7 @@ UNITS = {  # printed unit: (SI unit, factor); scfm has no SI size: the reference
     "gal": ("m3", 0.003785411784), "ft2": ("m2", 0.3048 ** 2), "m2": ("m2", 1), "m3": ("m3", 1), "ft3": ("m3", 0.3048 ** 3),
     "ft": ("m", 0.3048), "in": ("m", 0.0254), "m": ("m", 1), "hp": ("kW", 0.745699872), "kW": ("kW", 1),
     "gpm": ("m3/h", 0.003785411784 * 60), "cfm": ("m3/h", 0.3048 ** 3 * 60), "psi": ("bar", 0.0689475729),
-    "m3/h": ("m3/h", 1), "lb/h": ("kg/h", 0.45359237), "kg/h": ("kg/h", 1), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
+    "m3/h": ("m3/h", 1), "lb/h": ("kg/h", 0.45359237), "kg/h": ("kg/h", 1), "kg": ("kg", 1), "MMBtu/h": ("MW", 0.29307107), "scfm": None}
 FIELDS = ["id", "kind", "family", "type", "material", "size", "design", "design_pressure", "design_temperature", "price", "currency", "year", "units_in_price",
           "units_basis", "price_each", "basis", "includes", "evidence", "index", "source", "where"]
 EVIDENCE = {"quote", "average of quotes, may include published cost data", "contractor's own database or experience",
