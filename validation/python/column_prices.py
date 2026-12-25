@@ -31,7 +31,7 @@ LIMIT_BAR = 21.0
 
 
 def index(year):
-    recent = pt.INDEX["WPU1072"]["annual_mean"] if hasattr(pt, "INDEX") else json.loads((pt.COST / "indexes.json").read_text())["series"]["WPU1072"]["annual_mean"]
+    recent = pt.INDEX["series"]["WPU1072"]["annual_mean"]
     return recent.get(str(year)) or LONG[str(year)]
 
 
@@ -206,18 +206,31 @@ def estimates():
     return out
 
 
-# Tray and packed columns of the five plants, sizes from pull request 335 (five-plants-equipment.json there): plant, item, width m, trays, bar absolute, stainless
-PLANTS = [__PLANTS__]
+# Tray columns of the five plants, sizes from pull request 335 (five-plants-equipment.json there): plant, item, width m,
+# trays in all, shells in series, bar absolute, stainless
+PLANTS = [
+    ('ethyl acetate', '5', 3.284, 13, 1, 1.0, True),
+    ('ethyl acetate', '11', 2.732, 51, 1, 1.0, True),
+    ('ethyl acetate', '15', 2.982, 25, 1, 1.0, True),
+    ('ethyl acetate', 'finishing column', 1.32, 14, 1, 1.0, True),
+    ('butyl acetate', 'T-101', 4.942, 120, 2, 3.24, True),
+    ('butyl acetate', 'T-102', 1.577, 59, 1, 1.42, True),
+    ('butyl acetate', 'T-103', 1.473, 28, 1, 1.42, True),
+    ('ethylene glycol', 'Dehydration Tower', 7.985, 15, 1, 0.2, False),
+    ('ethylene glycol', 'Purification Tower', 4.811, 26, 1, 0.13, False),
+    ('benzene (HDA)', 'stabiliser', 0.591, 13, 1, 2.8, False),
+    ('benzene (HDA)', 'benzene column', 1.39, 39, 1, 2.8, False)]
 
 
 def plants():
     out = []
-    for plant, name, d, n, bar, ss in PLANTS:
+    for plant, name, d, total, shells, bar, ss in PLANTS:
+        n = math.ceil(total / shells)
         r = {"diameter_m": d, "height_m": n * SPACING_M + ENDS_M, "trays": n, "design_pressure_barg": max(bar - 1.01325, 0.0), "material": "304 stainless steel" if ss else "carbon steel",
              "covers": "whole tray column", "wall_mm": None, "weight_kg": None}
         p = program(d, n)
-        out.append({"plant": plant, "item": name, "d": d, "h": r["height_m"], "trays": n, "stainless": ss, "kg": kilograms(r)[0], "by_weight": calculated(r), "heavier": heavier(r),
-                    "guthrie": guthrie(r), "program_1998": p and p * (2.8 if ss else 1.0)})
+        out.append({"plant": plant, "item": name, "d": d, "h": r["height_m"], "trays": total, "shells": shells, "stainless": ss, "kg_each": kilograms(r)[0],
+                    "by_weight": shells * calculated(r), "heavier": shells * heavier(r), "guthrie": shells * guthrie(r), "program_1998": p and shells * p * (2.8 if ss else 1.0)})
     return out
 
 
