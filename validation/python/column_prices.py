@@ -65,7 +65,8 @@ SWITCH_KG = tm.tank_weight(45.0)["kg"]
 def shell(kg, carbon=False, out=()):
     """Route 1. Accepted line of section 22 through stainless tanks: the large ones from the weight of a 45 m3 tank up, EPA's vessels below."""
     points = LARGE if kg >= SWITCH_KG else SMALL
-    return tm.level([p for p in points if p["group"] not in out], kg, tm.VESSEL_EXPONENT) / (CARBON if carbon else 1.0)
+    price = tm.level([p for p in points if p["group"] not in out], kg, tm.VESSEL_EXPONENT)
+    return price and price / (CARBON if carbon else 1.0)
 
 
 def packing_per_m3():
@@ -84,7 +85,10 @@ def trays(d, h, stainless):
 def calculated(r, printed=True):
     """Route 1 for what the price covers."""
     kg = kilograms(r, printed)
-    total = sum(shell(w, not is_stainless(r)) for w in kg)
+    parts = [shell(w, not is_stainless(r)) for w in kg]
+    if not all(parts):
+        raise SystemExit(f"{r.get('id')}: {kg} kg is outside the tanks behind the line")
+    total = sum(parts)
     if "packed" in r["covers"]:
         total += packing_per_m3() * math.pi / 4 * r["diameter_m"] ** 2 * height(r) / 2      # half the height is packed
     if "tray" in r["covers"]:
@@ -144,7 +148,8 @@ def without_nrel(r):
     kg = kilograms(r)
     out = {p["group"] for p in LARGE if "NREL" in p["group"] or "Harris" in p["group"]}
     base = sum(shell(w, not is_stainless(r)) for w in kg)
-    return calculated(r) - base + sum(shell(w, not is_stainless(r), out) for w in kg)
+    rest = [shell(w, not is_stainless(r), out) for w in kg]
+    return calculated(r) - base + sum(rest) if all(rest) else None      # refused: more than a factor of 2 outside the tanks that remain
 
 
 TALL = 2.3              # printed over calculated weight of the four columns of Pritchard 1981 up to 2 bar
@@ -161,7 +166,7 @@ def heavier(r):
 def compare(r, pool):
     out = row(r, pool)
     for name, v in (("without_nrel", without_nrel(r)), ("heavier", heavier(r))):
-        out[name], out[name + "_error"] = v, v / out["real"] - 1
+        out[name], out[name + "_error"] = v, v / out["real"] - 1 if v else None
     return out
 
 
