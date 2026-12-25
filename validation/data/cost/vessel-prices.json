@@ -1643,5 +1643,12 @@
    "source": "ornl-2012",
    "where": "Tables 3 and 4"
   }
- ]
+ ],
+ "second_reading": {
+  "date": "2026-12-25",
+  "uk_1970_1973": "all 41 rows read a second time from the page turned upright and enlarged, typed again and compared: no difference. Both printed ratios recomputed: seven rows do not agree, each marked under 'slip'",
+  "fabricator_1957": "each total recomputed from the two prices per lb and the weight: agree within 0.6 %. The gross weight of vessel D is faint; 650 tons follows from the total and from 'approximately 1,300,000 pounds' in section 1.2143",
+  "ukraine": "price of the contract record against the signed specification or contract where that is open (11 of 21); net price from the marked VAT; rates read from the National Bank for the day. The others were read once, from the contract record",
+  "us_water": "read once"
+ }
 }

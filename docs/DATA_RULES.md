@@ -680,6 +680,14 @@ provisional. A textbook formula without that test stays kind E. No more formulas
 - City and state purchase orders count when the portal's terms allow reuse and the order has a quantity field.
 - After a change of a price, index or formula: `python validation/python/compressors_crushers.py --write`, then `compressors_crushers_check.py`.
 
+**Vessels with weight or shape** (`vessel-prices.json`, `steel-and-tanks-index.json`; decision [2026-12-25-08](decisions/2026-12-25-08-vessels-by-weight.md), proposed):
+
+- The record says where each dimension stands and whether the weight is printed. A weight from the passport of the same type code counts as printed, and names the tender it comes from.
+- A printed ratio (cost per kg, per m³) checks its row. A slip is marked with both values, never corrected in silence.
+- A maker's estimate, a fabricator's cost and a contract are three things and stand in three lists. Only contracts set a level.
+- A vessel sold with pipework, valves or a frame is a system. It shows the effect of a factor, never the price of a vessel.
+- After a change of a price or index: `python validation/python/vessels_by_weight.py --write`, `vessels_factors.py --write`, then `vessels_by_weight_check.py`.
+
 **Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
 books, also when a free page repeats them; a price with no traceable origin.

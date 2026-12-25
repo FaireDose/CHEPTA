@@ -164,5 +164,13 @@
    "2024": 291.3839,
    "2025": 298.4261
   }
+ },
+ "usd_per_gbp": {
+  "annual_mean": {
+   "1971": 2.44414,
+   "1972": 2.50093,
+   "1973": 2.45096
+  },
+  "source": "Board of Governors of the Federal Reserve System, G.5, series EXUSUK, monthly, read at FRED, https://fred.stlouisfed.org/series/EXUSUK; mean of 12 months"
  }
 }

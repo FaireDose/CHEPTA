@@ -125,6 +125,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   0.19 K below the measured, Gomis et al.'s first bubbles 1.5-4.3 K above, PR (k_ij) 6.9-7.8 times the measured water
   in liquid CO2 (it warns). To decide: the order of two liquids (an equation of state: liquid 1 the lighter; activity
   models unchanged; recommended: keep). Open: two liquids on equation-of-state column stages (answer 4: later).
+- **Vessels by weight** (docs/decisions/2026-12-25-08-vessels-by-weight.md): 41 British vessels, 21 new Ukrainian contracts. Slope 0.86 with weight. Ukraine: 25 of 29 inside ±60 % with a whole buyer left out, but only 11 of 18 of the
+  prices never tried before; US: 3 of 8. Nothing in the engine. To decide: the route as "provisional" at the Ukrainian level (0.4 to 4.5 t), no US price, filter shells apart, the thesis table as cited facts, the Polish prices as the next blind test.
 - **Prices for compressors, crushers and conveyors** (docs/decisions/2026-12-25-04-compressors-crushers.md): real contracts and orders, US Government formulas, the Army's list prices; rule fixed before the run, nothing
   fitted. Air screw compressors pass by real prices (6 of 6, median 20 %) and narrowly by the DOE formula (5 of 6); conveyors 18 of 20; plate filter presses 8 of 8 (list prices); large process gas piston compressors 3 of 3, too
   few. Small piston compressors, gas boilers and motors do not pass; crushers have list prices only. Nothing in the engine. To decide: seven points in its Part 7 (recommended: yes to all). Still open: the person's check of ten

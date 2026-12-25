@@ -602,3 +602,25 @@ Cube root of the product: **71,700 $.** The formula gives 62,500 $.
 
 **Worked example: 1 MW, process gas, reciprocating.** The exponent of the five prices is 0.363. The three nearest, moved to 1,000 kW: 3,320,000; 3,757,000; 3,326,000 $. Price: **3,461,900 $,** provisional. Plant air of the same power: 403,200 $, at
 the edge of its evidence (exponent 0.753; two contracts are equally near, with the other one it is 454,800 $).
+
+## 20. Vessels by weight
+
+**Proposed** (2026-12-25), not accepted and not built. The rule, the test, the factors and all prices: [decision 2026-12-25-08](decisions/2026-12-25-08-vessels-by-weight.md). It replaces the last line of section 9: the slope no longer
+comes from nine unlike vessels.
+
+> W = printed weight, or section 9
+>
+> price = geometric mean of the three like prices nearest in weight, each × (W / W_i)^0.86
+
+0.86 is the slope of 41 British vessels of 1970 to 1973 (± 0.03). Like: same country, same class of steel.
+
+| Prices | By weight, inside ±60 % | By volume | Proposed use |
+|---|---|---|---|
+| Ukraine, carbon steel, a whole buyer left out | 25 of 29, median 18 % | 23 of 27, 29 % | provisional, 0.4 to 4.5 t, to 63 bar |
+| the part never tried before | 11 of 18, 41 % | 14 of 17, 31 % | the reason for "provisional" |
+| US, carbon steel | 3 of 8, 79 % | 4 of 8, 72 % | no |
+| Stainless, clad, reactors, above 4.5 t | too few prices | – | no |
+
+**Worked example: 10 m³, Ukrainian level.** 10 bar: 2,132 kg, 14,200 $. 40 bar: 7,507 kg, 33,300 $ (heavier than any vessel tested). Every step is in the decision.
+
+**Steel price.** +10 % on steel goes with about +3 % on tanks in the same year and +1.5 % in the next. So prices move with the tank index (section 6).

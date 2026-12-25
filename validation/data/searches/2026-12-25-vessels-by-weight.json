@@ -1,0 +1,56 @@
+{
+ "_about": "Search for prices of pressure vessels with weight or shape (decision 2026-12-25-08).",
+ "date": "2026-12-25",
+ "used": [
+  "Oxford University Research Archive: Aswed 1975",
+  "OSTI 4331302 (1957), 1072154 (2012)",
+  "Orange County Water District: agendas of 2021-09-08, 2022-03-09, 2024-07-17, 2024-11-13, 2025-03-12",
+  "Prozorro: 70 word queries, first three pages each, about 2,000 titles; 35 tenders opened, 17 with their documents",
+  "FRED: WPU1072, WPU1017, EXUSUK"
+ ],
+ "web_search": "17 queries: city bid tabulations for GAC, ion exchange, pressure filter, surge and propane tanks; laboratory and AEC reports with vessel cost per weight; theses of fabricators",
+ "seen_and_not_taken": [
+  {
+   "what": "Santa Clarita Valley Water Agency, September 2020: vessels for one well, bids 512,802 and 564,610 USD",
+   "why": "size, number and pressure of the vessels not in the memo; pre-filters may be included"
+  },
+  {
+   "what": "Orange County Water District: 859,827 and 889,185 USD for two systems (2021); 398,762.50 USD each for four systems from stock (2024)",
+   "why": "tax and freight not told apart; the same kind as the quote taken"
+  },
+  {
+   "what": "Newark, Delaware, 2023; Madison, Wisconsin, 2024; Fayetteville 2025; Boone County 2019; Iowa 2026",
+   "why": "building work, carbon only, or no vessel price"
+  },
+  {
+   "what": "US EPA Air Pollution Control Cost Manual: knock-out drum 14.2 [d t (h + 0.812 d)]^0.737, carbon vessel 271 S^0.778",
+   "why": "the first goes back to a cost book and a program (Mulet 1981, Richardson 1988): kind E. The second rests on four points of one vendor, without pressure"
+  },
+  {
+   "what": "NASA paper ICES-2017-89: horizontal vessel, exp(8.114 - 0.16449 ln M + 0.04333 (ln M)^2)",
+   "why": "from the makers of the Aspen program: kind E"
+  },
+  {
+   "what": "OSTI 797810, Process Equipment Cost Estimation",
+   "why": "program output, already in program-tables-1998.json (kind E)"
+  },
+  {
+   "what": "Caputo and Pelagagge, COBEM 2005: 68 vessels of one Italian maker",
+   "why": "weights, hours and coefficients withheld. Usable statement: shop hours go with total weight, correlation 0.97"
+  },
+  {
+   "what": "Prozorro: water filters bought with a salt dissolver (UA-2024-07-17-006537-a), cryogenic vessels, oxygen cylinders, membrane tanks, plastic tanks, tanks without pressure",
+   "why": "one price for two kinds, or another kind"
+  }
+ ],
+ "refused_by_the_site_not_worked_around": [
+  "cityoffullerton.com, core.ac.uk (one file): 403",
+  "cityoftracy.org, psdschools.org, one file of art.inl.gov: 404"
+ ],
+ "not_searched": [
+  "US federal awards again (done on 2026-12-24)",
+  "Poland: another worker",
+  "ammonia storage outside Ukraine",
+  "coal conversion reactors of the 1970s and 1980s, beyond one query"
+ ]
+}
