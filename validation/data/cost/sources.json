@@ -30,6 +30,20 @@
    "access": "Free to download from the US Department of Energy",
    "basis": "Vessels: a quote of CP Industries for three vessels, taken from another report, and a budgetary price obtained by the authors. Compressors: a survey of suppliers for \"estimated purchase prices\"; the year of these prices is not printed. Rows the authors raised by 15 % for another pressure, and the row they call an unofficial quote and an outlier, are not taken."
   },
+  "seace-peru": {
+   "citation": "Peru, OECE (formerly OSCE), open contracting data of SEACE, and the tender files they link to",
+   "link": "https://data.open-contracting.org/en/publication/135",
+   "kind": "public contracts",
+   "access": "Free to download without login; the publisher releases it as open data. Only facts are recorded, no file",
+   "basis": "Prices as awarded; the currency field of the old records is wrong, read the award sheet"
+  },
+  "secop-i-colombia": {
+   "citation": "Colombia Compra Eficiente, SECOP I, Procesos de Compra Pública, open data",
+   "link": "https://www.datos.gov.co/resource/f789-7hwg.json",
+   "kind": "public contracts",
+   "access": "CC BY-SA 4.0, printed on the data set's page; only single facts are recorded",
+   "basis": "Contract value and currency as registered; the currency field is sometimes wrong"
+  },
   "nrel-58564": {
    "citation": "G. Parks, R. Boyd, J. Cornish, R. Remick, Hydrogen Station Compression, Storage, and Dispensing: Technical Status and Costs, Independent Review, NREL/BK-6A10-58564, May 2014",
    "link": "https://www.osti.gov/servlets/purl/1130621",
