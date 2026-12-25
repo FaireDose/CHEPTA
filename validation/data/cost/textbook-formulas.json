@@ -1,0 +1,577 @@
+{
+ "_about": "More price formulas that go back to a textbook and are printed in open papers, and the way from the maker's price of an air compressor to the customer (docs/decisions/2026-12-25-07-textbook-formulas.md). Only formulas that a kind of equipment needs, never a table. log10 C = K1 + K2 log10 S + K3 (log10 S)^2, carbon steel at ordinary pressure, purchased, in dollars of 2001. purchased = C * material factor.",
+ "money": {
+  "currency": "USD",
+  "year": 2001,
+  "index_printed": {
+   "name": "CEPCI",
+   "value": 397,
+   "where": "padova-plastic-2023, PDF page 51"
+  },
+  "note": "ventimiglia's group (morgante-2022, PDF page 18) prints 394.3 for the same year"
+ },
+ "book": {
+  "name": "R. Turton and others, Analysis, Synthesis, and Design of Chemical Processes (named by the papers; the book was not opened)",
+  "rows_before": 8,
+  "rows_added": 11,
+  "rows_now": 19
+ },
+ "books_without_a_row": {
+  "Perry": "no open document quotes a base price, a base size and an exponent from its table; two reports for the US Department of Energy (osti.gov/servlets/purl/882504 and 882500) name it among five books behind a list of exponents, without a price"
+ },
+ "formulas": [
+  {
+   "id": "fired-heater",
+   "kind": "G",
+   "book": "Turton",
+   "for": "fired heater without reaction (process heater)",
+   "form": "log",
+   "K": [7.3488, -1.1666, 0.2028],
+   "size": "heat duty",
+   "unit": "kW",
+   "range": [1000, null],
+   "range_from": "lower end from okstate-nylon-b-2017, PDF page 76 (3,600 MJ/h); no upper limit is printed in a document that was opened",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "base case",
+   "index": "WPU114",
+   "source": "cellulose-2023",
+   "where": "Table 3, row Furnace",
+   "checked_against": ["padova-plastic-2023", "okstate-nylon-2017", "okstate-nylon-b-2017"],
+   "status": "shown, not judged",
+   "pressure_factor": "only the ordinary-pressure case is used",
+   "why_not_judged": "the only real price is a package with pumps and tank"
+  },
+  {
+   "id": "agitated-vessel",
+   "kind": "G",
+   "book": "Turton",
+   "for": "jacketed vessel with agitator (reactor)",
+   "form": "log",
+   "K": [4.1052, 0.532, -0.0005],
+   "size": "volume",
+   "unit": "m3",
+   "range": [0.1, 35],
+   "range_from": "okstate-nylon-c-2017, PDF page 114",
+   "material_factor": {
+    "carbon steel": 1,
+    "stainless steel": 3.1
+   },
+   "material_factor_from": "3.1 is the factor printed for stainless vessels (cloete-2020 of published-formulas.json). cellulose-2023 treats this row the same way: vessel constants 2.25 + 1.82 FM. saba-2019 and two student reports print one factor (4.00, with installation) for every material",
+   "index": "WPU1072",
+   "source": "cellulose-2023",
+   "where": "Table 3, row CSTR",
+   "checked_against": ["saba-2019", "okstate-nylon-2017", "okstate-nylon-c-2017"],
+   "status": "judged",
+   "pressure_factor": "not printed"
+  },
+  {
+   "id": "crystallizer",
+   "kind": "G",
+   "book": "Turton",
+   "for": "crystallizer, batch",
+   "form": "log",
+   "K": [4.5097, 0.1731, 0.1344],
+   "size": "volume",
+   "unit": "m3",
+   "range": [null, null],
+   "range_from": "not printed in a document that was opened",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "base case",
+   "index": "WPU114",
+   "source": "ventimiglia-2025",
+   "where": "PDF page 6, Table 3",
+   "checked_against": ["morgante-2022", "ghaebi-2025"],
+   "status": "not tested",
+   "pressure_factor": "not printed",
+   "note": "ghaebi-2025 prints -0.8269 for the second constant: the cost per m3, the same formula (0.1731 - 1), and calls it a dryer"
+  },
+  {
+   "id": "drum-filter",
+   "kind": "G",
+   "book": "Turton",
+   "for": "vacuum drum filter",
+   "form": "log",
+   "K": [4.8123, 0.2858, 0.042],
+   "size": "filter area",
+   "unit": "m2",
+   "range": [null, null],
+   "range_from": "not printed in a document that was opened",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "base case",
+   "index": "WPU114",
+   "source": "ventimiglia-2025",
+   "where": "PDF page 6, Table 3",
+   "checked_against": ["morgante-2022"],
+   "status": "not tested",
+   "pressure_factor": "none",
+   "note": "both papers are of one research group (Palermo): a weak second reading"
+  },
+  {
+   "id": "steam-boiler",
+   "kind": "G",
+   "book": "Turton",
+   "for": "steam boiler fired with gas or oil",
+   "form": "log",
+   "K": [6.9617, -1.48, 0.3161],
+   "size": "heat duty",
+   "unit": "kW",
+   "range": [null, null],
+   "range_from": "not printed in a document that was opened; the formula turns at 219 kW, below that a smaller boiler would cost more",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "base case",
+   "index": "WPU114",
+   "source": "borisut-2019",
+   "where": "PDF page 4, Table 1",
+   "checked_against": ["okstate-stemcell-2016"],
+   "status": "not tested",
+   "pressure_factor": "not printed",
+   "note": "okstate-stemcell-2016 calls the same constants an electric heater; the fuel is not named by either"
+  },
+  {
+   "id": "exchanger-kettle",
+   "kind": "G",
+   "book": "Turton",
+   "for": "kettle reboiler",
+   "form": "log",
+   "K": [4.4646, -0.5277, 0.3955],
+   "size": "area",
+   "unit": "m2",
+   "range": [null, null],
+   "range_from": "not printed in a document that was opened",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "as exchanger-fixed of published-formulas.json",
+   "index": "WPU1075",
+   "source": "dipretoro-2022",
+   "where": "PDF page 18, Table A1",
+   "checked_against": ["cellulose-2023", "padova-ccc-2023", "okstate-ceres-2026"],
+   "status": "not tested",
+   "pressure_factor": "as exchanger-fixed"
+  },
+  {
+   "id": "exchanger-double-pipe",
+   "kind": "G",
+   "book": "Turton",
+   "for": "double-pipe exchanger",
+   "form": "log",
+   "K": [3.3444, 0.2745, -0.0472],
+   "size": "area",
+   "unit": "m2",
+   "range": [1, 10],
+   "range_from": "sherbrooke-2020, PDF page 132",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "base case",
+   "index": "WPU1075",
+   "source": "cellulose-2023",
+   "where": "Table 3, row Heat exchanger (the type is named by the papers that check it)",
+   "checked_against": ["white-2019", "salano-2025", "sherbrooke-2020"],
+   "status": "not tested",
+   "pressure_factor": "not used"
+  },
+  {
+   "id": "exchanger-plate",
+   "kind": "G",
+   "book": "Turton",
+   "for": "plate exchanger",
+   "form": "log",
+   "K": [4.6656, -0.1557, 0.1547],
+   "size": "area",
+   "unit": "m2",
+   "range": [10, 1000],
+   "range_from": "antwerp-2015, PDF page 10",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "base case; for stainless plates the papers print 1, 2.4, 2.45 and 2.5 without naming the material",
+   "index": "WPU1075",
+   "source": "antwerp-2015",
+   "where": "PDF page 10, Table 5",
+   "checked_against": ["jmse-2026", "qyyum-2021"],
+   "status": "shown, not judged",
+   "pressure_factor": "none",
+   "factors_printed": [1, 2.45],
+   "why_not_judged": "the factor for stainless plates is not settled, so both ends are shown"
+  },
+  {
+   "id": "turbine-axial",
+   "kind": "G",
+   "book": "Turton",
+   "for": "axial gas turbine or expander, without generator",
+   "form": "log",
+   "K": [2.7051, 1.4398, -0.1776],
+   "size": "fluid power",
+   "unit": "kW",
+   "range": [100, 4000],
+   "range_from": "sharma-2018, PDF page 30",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "base case",
+   "index": "WPU114",
+   "source": "mokarram-2023",
+   "where": "PDF page 8, Table 6",
+   "checked_against": ["jmse-2026", "sharma-2018"],
+   "status": "shown, not judged",
+   "pressure_factor": "none",
+   "why_not_judged": "the real prices are of steam turbines with generator, another machine",
+   "note": "about ten other papers print 2.6259 for the first constant and do not say which turbine it is; not used"
+  },
+  {
+   "id": "fan-radial",
+   "kind": "G",
+   "book": "Turton",
+   "for": "centrifugal radial fan",
+   "form": "log",
+   "K": [3.54, -0.35, 0.45],
+   "size": "gas flow",
+   "unit": "m3/s",
+   "range": [1, 100],
+   "range_from": "buhler-2019, PDF page 36",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "base case",
+   "index": "WPU114",
+   "source": "white-2019",
+   "where": "PDF page 6, Table 2 (rounded to two digits)",
+   "checked_against": ["buhler-2019", "salano-2025"],
+   "status": "judged",
+   "pressure_factor": "not used",
+   "exact_elsewhere": [3.5391, -0.3533, 0.4477],
+   "note": "the exact constants stand only in documents without an open licence; the difference is under 4 % from 1 to 100 m3/s"
+  },
+  {
+   "id": "packing-loose",
+   "kind": "G",
+   "book": "Turton",
+   "for": "loose tower packing",
+   "form": "log",
+   "K": [2.4493, 0.9744, 0.0055],
+   "size": "volume",
+   "unit": "m3",
+   "range": [null, null],
+   "range_from": "not printed in a document that was opened",
+   "material_factor": {
+    "carbon steel": 1
+   },
+   "material_factor_from": "base case",
+   "index": "WPU1072",
+   "source": "borisut-2019",
+   "where": "PDF page 4, Table 1",
+   "checked_against": ["ventimiglia-2025", "padova-tar-2010"],
+   "status": "shown, not judged",
+   "pressure_factor": "none",
+   "why_not_judged": "the two real prices are for plastic pieces, per ft3, without a volume; and the result was seen while the constants were read"
+  }
+ ],
+ "found_and_not_usable": [
+  {
+   "for": "falling-film evaporator",
+   "why": "printed only in a CC BY-NC paper (10.1016/j.enconman.2026.121050, PDF page 7) and a student report (okstate-nylon-2017, PDF page 149)"
+  },
+  {
+   "for": "evaporator by area, two other rows",
+   "why": "only in papers under NC-ND and in student reports"
+  },
+  {
+   "for": "mixers: impeller and propeller type, by shaft power",
+   "why": "only in two student reports without a licence, and one of them loses a digit"
+  },
+  {
+   "for": "mixing tank by volume, 0.04 to 6 m3",
+   "why": "only in student reports without a licence"
+  },
+  {
+   "for": "centrifuge",
+   "why": "only in one thesis without a licence"
+  },
+  {
+   "for": "drum dryer",
+   "why": "one thesis only (Padova 2025), no second document"
+  },
+  {
+   "for": "rotary gas-fired dryer; stationary screen; short-tube evaporator",
+   "why": "only in one student report without a licence"
+  },
+  {
+   "for": "leaf filter",
+   "why": "one CC BY paper (saba-2019, PDF page 101), no second document"
+  },
+  {
+   "for": "furnace of a reformer",
+   "why": "one CC BY paper with constants rounded to two digits (white-2019), confirmed by two documents rounded the same way; no kind of equipment here needs it"
+  },
+  {
+   "for": "air cooler",
+   "why": "unchanged since decision 2026-12-25-01: no paper says which area is meant"
+  },
+  {
+   "for": "vacuum equipment, conveyors, crushers and mills, dust collectors, cooling towers, blowers",
+   "why": "no formula of either book was found in an open document"
+  }
+ ],
+ "copying_errors_found": [
+  {
+   "paper": "white-2019",
+   "what": "prints 4.11, 0.47, 0.00 for the agitated reactor. With a minus sign, -0.47 is the cost per m3 (0.5320 - 1)",
+   "result": "not used; cellulose-2023 and saba-2019 agree on 4.1052, 0.5320, -0.0005"
+  },
+  {
+   "paper": "ghaebi-2025",
+   "what": "uses the cost per m3 of a crystallizer as the cost of a dryer, and prints + for x in a vessel formula",
+   "result": "used only to confirm the constants"
+  },
+  {
+   "paper": "okstate-nylon-b-2017",
+   "what": "0.07009 for a mixer constant another report prints as 0.7009",
+   "result": "mixers are not used"
+  },
+  {
+   "paper": "padova-tar-2010",
+   "what": "3.3829 for the pump instead of 3.3892",
+   "result": "pump unchanged"
+  },
+  {
+   "paper": "jmse-2026",
+   "what": "takes the constants as prices of 2017",
+   "result": "2001"
+  },
+  {
+   "paper": "mokarram-2023",
+   "what": "2.2898 for the compressor instead of 2.2897",
+   "result": "no effect"
+  }
+ ],
+ "compressor_to_customer": {
+  "_about": "From the maker's price to the price the customer pays. Formula of the maker's price: screw-fixed-doe and screw-variable-doe of compressor-crusher-formulas.json. customer = (baseline * m0 + (price - baseline) * m1) / 1.0711",
+  "source": "doe-compressor-tsd-2016",
+  "status": "values read by the coordinator from the maintainer's copy, still to be checked by a person",
+  "flow_cfm": [20, 50, 100, 200, 500, 1000],
+  "fixed": {
+   "baseline": [2437, 3350, 4975, 8517, 20350, 41492],
+   "EL3": [3742, 5506, 8264, 13877, 31572, 62159],
+   "where": "PDF page 129, Table 5.9.1",
+   "d_baseline": -49
+  },
+  "variable": {
+   "baseline": [3606, 4935, 7577, 13526, 33464, 68234],
+   "EL3": [4565, 6943, 10883, 19101, 45292, 90093],
+   "where": "PDF page 131, Table 5.9.2",
+   "d_baseline": -30
+  },
+  "d_baseline_from": "calculated here: the one efficiency level d that gives the printed baseline prices with the formula already recorded (-48.5 to -48.9 and -30.2 to -30.7)",
+  "markups": {
+   "below 500 cfm": {
+    "baseline": 1.44,
+    "incremental": 1.29
+   },
+   "from 500 cfm": {
+    "baseline": 1.4,
+    "incremental": 1.26
+   }
+  },
+  "markups_where": "PDF page 150, Table 6.7.2, all sales routes, sales tax inside",
+  "sales_tax": 0.0711,
+  "sales_tax_where": "PDF page 148",
+  "rule_where": "PDF page 149",
+  "distributor_alone": {
+   "baseline": 1.39,
+   "incremental": 1.23,
+   "where": "PDF page 147, Table 6.4.1"
+  },
+  "accepted_use": {
+   "by": "the maintainer, 2026-12-25",
+   "text": "a price at the US level only, up to about 110 kW, when no real price of similar size exists; never for Czech or Ukrainian prices"
+  },
+  "limit_kW": 110
+ },
+ "sources": {
+  "cellulose-2023": {
+   "citation": "T. Masuda, N. Ikesaka, Y. Muranaka, K. Tanabe, Proposal, design, and cost analysis of a hydrogen production process from cellulose via supercritical water gasification, RSC Advances 13 (2023) 30306",
+   "doi": "10.1039/d3ra05367a",
+   "link": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10577642/fullTextXML",
+   "licence": "CC BY (as listed by Europe PMC)",
+   "use": "values"
+  },
+  "ventimiglia-2025": {
+   "citation": "L. Ventimiglia and others, Pilot scale production of Mg(OH)2 compounds from a real industrial reverse osmosis desalination brine, Desalination 613 (2025) 119052",
+   "doi": "10.1016/j.desal.2025.119052",
+   "link": "https://iris.unipa.it/bitstream/10447/683384/2/1-s2.0-S0011916425005284-main.pdf",
+   "licence": "CC BY 4.0",
+   "use": "values"
+  },
+  "borisut-2019": {
+   "citation": "P. Borisut, A. Nuchitprasittichai, Methanol Production via CO2 Hydrogenation: Sensitivity Analysis and Simulation-Based Optimization, Frontiers in Energy Research 7 (2019) 81",
+   "doi": "10.3389/fenrg.2019.00081",
+   "link": "https://www.frontiersin.org/articles/10.3389/fenrg.2019.00081/pdf",
+   "licence": "CC BY 4.0",
+   "use": "values"
+  },
+  "dipretoro-2022": {
+   "citation": "A. Di Pretoro and others, Uncertain Operating Conditions Implications on Multistage Operations Optimal Design and Environmental Impact, Processes 10 (2022) 344",
+   "doi": "10.3390/pr10020344",
+   "link": "https://hal.science/hal-03997256v1/file/DiPretoro2022.pdf",
+   "licence": "CC BY 4.0",
+   "use": "values"
+  },
+  "antwerp-2015": {
+   "citation": "S. Lecompte, S. Lemmens and others, Multi-Objective Thermo-Economic Optimization Strategy for ORCs Applied to Subcritical and Transcritical Cycles for Waste Heat Recovery, Energies 8 (2015) 2714-2741",
+   "doi": "10.3390/en8042714",
+   "link": "https://repository.uantwerpen.be/docman/irua/2b6609/98c00664.pdf",
+   "licence": "CC BY 4.0",
+   "use": "values"
+  },
+  "mokarram-2023": {
+   "citation": "N. H. Mokarram, Z. Yu, M. A. Imran, A techno-economic survey on high- to low-temperature waste heat recovery cycles for UK glass sector, International Journal of Green Energy 20 (2023) 1384",
+   "doi": "10.1080/15435075.2023.2197993",
+   "link": "https://doi.org/10.1080/15435075.2023.2197993",
+   "licence": "CC BY 4.0",
+   "use": "values"
+  },
+  "white-2019": {
+   "citation": "R. J. White and others, Techno-Economic and Life Cycle Impacts Analysis of Direct Methanation of Glycerol to Bio-Synthetic Natural Gas at a Biodiesel Refinery, Energies 12 (2019) 678",
+   "doi": "10.3390/en12040678",
+   "link": "https://eprints.whiterose.ac.uk/140474/7/energies-12-00678-1.pdf",
+   "licence": "CC BY 4.0",
+   "use": "values"
+  },
+  "saba-2019": {
+   "citation": "A. Saba, K. McGaughy, M. T. Reza, Techno-Economic Assessment of Co-Hydrothermal Carbonization of a Coal-Miscanthus Blend, Energies 12 (2019) 630, read in the reprint book Hydrothermal Technology in Biomass Utilization & Conversion",
+   "doi": "10.3390/en12040630",
+   "link": "https://mdpi-res.com/bookfiles/book/2254/Hydrothermal_Technology_in_Biomass_Utilization__Conversion.pdf",
+   "licence": "CC BY 4.0 for the article; the book as a whole CC BY-NC-ND",
+   "use": "second reading"
+  },
+  "morgante-2022": {
+   "citation": "C. Morgante and others, Valorisation of SWRO brines in a remote island through a circular approach, Desalination 542 (2022) 116005",
+   "doi": "10.1016/j.desal.2022.116005",
+   "link": "https://doi.org/10.1016/j.desal.2022.116005",
+   "licence": "CC BY 4.0",
+   "use": "second reading"
+  },
+  "ghaebi-2025": {
+   "citation": "H. Ghaebi, G. Abbaspour, Optimization of a Hybrid Solar Tower System for Power, Hydrogen, and Superheated Water Production, preprint, Research Square 2025",
+   "doi": "10.21203/rs.3.rs-6083627/v1",
+   "link": "https://www.researchsquare.com/article/rs-6083627/latest.pdf",
+   "licence": "CC BY 4.0",
+   "use": "second reading"
+  },
+  "jmse-2026": {
+   "citation": "L. A. Diaz-Secades and others, Techno-Economic Assessment of Integrated CO2 Liquefaction and Waste Energy Recovery Using Low-GWP Zeotropic Mixtures for Maritime Applications, Journal of Marine Science and Engineering 14 (2026) 420",
+   "doi": "10.3390/jmse14050420",
+   "link": "https://doi.org/10.3390/jmse14050420",
+   "licence": "CC BY 4.0",
+   "use": "second reading"
+  },
+  "qyyum-2021": {
+   "citation": "M. A. Qyyum and others, Process Systems Engineering Evaluation of Prospective Working Fluids for Organic Rankine Cycles, Frontiers in Energy Research 9 (2021) 663261",
+   "doi": "10.3389/fenrg.2021.663261",
+   "link": "https://www.frontiersin.org/articles/10.3389/fenrg.2021.663261/pdf",
+   "licence": "CC BY 4.0",
+   "use": "second reading"
+  },
+  "salano-2025": {
+   "citation": "L. Salano and others, Comparative techno-economic analysis on a biogas reforming plant, Chemical Engineering Science 321 (2025) 122602",
+   "doi": "10.1016/j.ces.2025.122602",
+   "link": "https://doi.org/10.1016/j.ces.2025.122602",
+   "licence": "CC BY-NC-ND: confirms only",
+   "use": "second reading"
+  },
+  "buhler-2019": {
+   "citation": "F. Buhler and others, A comparative assessment of electrification strategies for industrial sites: Case of milk powder production, Applied Energy 250 (2019) 1383, authors' version",
+   "doi": "10.1016/j.apenergy.2019.05.071",
+   "link": "https://backend.orbit.dtu.dk/ws/files/179171069/Journal_Electric_Dairy_08.pdf",
+   "licence": "free to read, no licence printed",
+   "use": "size limits; second reading"
+  },
+  "sharma-2018": {
+   "citation": "S. Sharma, F. Marechal, Robust Multi-Objective Optimization of Solid Oxide Fuel Cell-Gas Turbine Hybrid Cycle and Uncertainty Analysis, Journal of Electrochemical Energy Conversion and Storage 15 (2018) 041007, authors' version",
+   "doi": "10.1115/1.4039944",
+   "link": "https://infoscience.epfl.ch/bitstreams/49b1fd79-7c61-483c-ace7-dd6607844719/download",
+   "licence": "free to read, no licence printed",
+   "use": "size limits; second reading"
+  },
+  "sherbrooke-2020": {
+   "citation": "M. Cheayb, Systeme integre de stockage de l'electricite renouvelable par air comprime, doctoral thesis, Universite de Sherbrooke, 2020",
+   "doi": null,
+   "link": "https://usherbrooke.scholaris.ca/bitstreams/cc03a0d3-f688-42d2-b2a9-c8824edec630/download",
+   "licence": "free to read, no licence printed",
+   "use": "size limits; second reading"
+  },
+  "padova-plastic-2023": {
+   "citation": "S. Bizzo, Techno-economic analysis of mixed plastic waste-to-chemical plants, MSc thesis, University of Padova, 2023",
+   "doi": null,
+   "link": "https://thesis.unipd.it/bitstream/20.500.12608/74508/1/Bizzo_Sara.pdf",
+   "licence": "free to read; public domain as listed by OpenAlex, not printed in the PDF",
+   "use": "second reading; index 397"
+  },
+  "padova-ccc-2023": {
+   "citation": "D. Rubinaccio, Techno-economic analysis of a cryogenic carbon capture plant applied to cement production, MSc thesis, University of Padova, 2024",
+   "doi": null,
+   "link": "https://thesis.unipd.it/bitstream/20.500.12608/74513/1/Master%20Thesis.pdf",
+   "licence": "free to read; public domain as listed by OpenAlex",
+   "use": "second reading"
+  },
+  "padova-tar-2010": {
+   "citation": "M. Gheno, Processo di rimozione dei tar da syngas tramite lavaggio con acqua, thesis, University of Padova, 2010",
+   "doi": null,
+   "link": "https://thesis.unipd.it/bitstream/20.500.12608/13791/1/TESI.pdf",
+   "licence": "free to read; public domain as listed by OpenAlex",
+   "use": "second reading"
+  },
+  "okstate-nylon-2017": {
+   "citation": "Proposed manufacturing facility for nylon 6,6, student design report, Oklahoma State University, 2017",
+   "doi": null,
+   "link": "https://openresearch.okstate.edu/server/api/core/bitstreams/15a6f144-583b-4b07-8f23-7b276f47d7ed/content",
+   "licence": "free to read, no licence printed",
+   "use": "second reading only"
+  },
+  "okstate-nylon-b-2017": {
+   "citation": "Manufacturing Facility for Nylon-6,6, student design report, Oklahoma State University, 2017",
+   "doi": null,
+   "link": "https://openresearch.okstate.edu/server/api/core/bitstreams/d2e9f509-638b-494c-9a44-031240906529/content",
+   "licence": "free to read, no licence printed",
+   "use": "size limit; second reading only"
+  },
+  "okstate-nylon-c-2017": {
+   "citation": "AIChE 2017 Student Design Competition: Manufacturing facility for Nylon 6 6, Oklahoma State University, 2017",
+   "doi": null,
+   "link": "https://openresearch.okstate.edu/server/api/core/bitstreams/81a32ff1-a0e4-4524-94f6-8188a9055803/content",
+   "licence": "free to read, no licence printed",
+   "use": "size limits; second reading only"
+  },
+  "okstate-stemcell-2016": {
+   "citation": "Design for Neural Stem Cell Manufacturing Facility, thesis, Oklahoma State University, 2016",
+   "doi": null,
+   "link": "https://openresearch.okstate.edu/server/api/core/bitstreams/f82b7ad6-1c46-4579-afa6-f5e93e50d977/content",
+   "licence": "free to read, no licence printed",
+   "use": "second reading only"
+  },
+  "okstate-ceres-2026": {
+   "citation": "Project CERES: Cow excrement for renewable energy supplies, student design report, Oklahoma State University, 2026",
+   "doi": null,
+   "link": "https://openresearch.okstate.edu/server/api/core/bitstreams/36ce00d7-08a5-4cd0-9324-bbab8c5c860f/content",
+   "licence": "free to read, no licence printed",
+   "use": "second reading only"
+  },
+  "doe-compressor-tsd-2016": {
+   "citation": "US Department of Energy, Technical Support Document: Energy Efficiency Program for Consumer Products and Commercial and Industrial Equipment: Air Compressors, December 2016",
+   "doi": null,
+   "link": "https://downloads.regulations.gov/EERE-2013-BT-STD-0040-0082/attachment_1.pdf",
+   "licence": "work of the US Government, no copyright in the US",
+   "use": "values",
+   "read_by": "the coordinator, from a copy the maintainer downloaded by hand; the site refuses scripts. Not opened by the author of this file. Still to be checked by a person"
+  }
+ }
+}
