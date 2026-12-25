@@ -515,6 +515,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 20, the compressor formula up to the customer; more textbook formulas | the first accepted 2026-12-25, the second proposed. **Not built** |
 | Section 21, vessels by weight | accepted 2026-12-25: provisional, Ukrainian level only. **Not built** |
 | Section 22, tanks with mixers | accepted 2026-12-25: provisional from 45 m³, US level only. **Not built** |
+| Section 23, sizes for five published plants | a list for the search, proposed. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -687,7 +688,20 @@ W is the weight in kg: section 9 below 45 m³; above it a cylinder full of water
 | Stainless with jacket, 0.7 to 45 m³ | 3 of 4, one source | 32 % | first guess, never in a total |
 | Pressure above about 1 psig, vacuum; carbon steel (US); glass-lined; high-pressure reactors | – | – | no price |
 
-## 23. Prices in Western Europe
+## 23. Five published plants: what has a price today
+
+131 items of methanol, ethyl acetate, butyl acetate, ethylene glycol and benzene plants, each with a size and the state of its price ([decision 2026-12-25-11](decisions/2026-12-25-11-five-plants-equipment.md)). Tested prices cover 1 to 19 % of the
+equipment cost of a plant, 6 % on average; the aim is 80 %. Pumps and exchangers up to 16 bar are done. Tray columns, reactors, vacuum condensers and large compressors hold the rest.
+
+Where a paper prints no size, simple rules give one. Example: condenser E-104 of the ethylene glycol plant.
+
+> A = Q / (U ΔT), ΔT = (ΔT₁ − ΔT₂) / ln(ΔT₁ / ΔT₂)
+
+12,886 kW from 174.4 to 143.5 °C against water from 20 to 30 °C: ΔT₁ = 144.4 K, ΔT₂ = 123.5 K, ΔT = 133.7 K. With U = 1,500 W/(m² K): A = **64.3 m²**.
+
+On the methanol paper these rules give 0.7 to 1.03 times the printed area for heavy gases and steam, but 2 to 5 times for hydrogen-rich gas, because the film for gas is that of air. Drums come out at 0.5 to 2 times the printed volume.
+
+## 24. Prices in Western Europe
 
 The rule, the test and all prices: [decision 2026-12-25-10](decisions/2026-12-25-10-western-europe-prices.md). **Proposed, not accepted yet.**
 
