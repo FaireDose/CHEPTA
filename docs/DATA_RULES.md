@@ -732,6 +732,13 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - A price older than its index names the stand-in index and shows the result with another one.
 - After a change: `python validation/python/condensers_kettles.py --write`, then `condensers_kettles_check.py`.
 
+**Rough estimates** (`rough-estimates.json`; decision [2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md)):
+
+- They fill the items of the five plants without a price. They never go into a price record, a test or a share of priced cost.
+- `engineering-figures.json` holds quotes and figures of engineering companies for large items. They test a rule; they are not price records.
+- Text hidden under a black-out box of a report is never used.
+- After a change of `five-plants-equipment.json` or an index: `python validation/python/rough_estimates.py --write`, then `rough_estimates_check.py`.
+
 **Follow-up tests** (`follow-up-tests.json`, `poland-shop-rate.json`, `co2-compressor-bids.json`; decision [2026-12-25-14](decisions/2026-12-25-14-follow-up-tests.md)):
 
 - Before a comparison the rule says which prices were already seen, by whom and where. A print-out of records for such a test hides every money field.

@@ -1,0 +1,413 @@
+{
+ "_about": "Quotes and engineering figures for the large items of the five plants (decision docs/decisions/2026-12-25-16-rough-estimates.md, section 'What supports them'). Read from open reports by hand, single facts only. Not price records: many are figures of engineering companies or of the program ICARUS, like the ones the maintainer accepted for columns. Used by validation/python/engineering_figures.py.",
+ "sources": {
+  "bechtel-feed-2022": {
+   "citation": "see co2-compressor-bids.json",
+   "link": "https://www.osti.gov/servlets/purl/1836563"
+  },
+  "nrel-51400": {
+   "citation": "A. Dutta et al., Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol: Thermochemical Pathway by Indirect Gasification and Mixed Alcohol Synthesis, NREL/TP-5100-51400, 2011",
+   "link": "https://www.osti.gov/servlets/purl/1015885"
+  },
+  "dutta-2015": {
+   "citation": "A. Dutta et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels: Thermochemical Research Pathways with In Situ and Ex Situ Upgrading of Fast Pyrolysis Vapors, NREL, 2015",
+   "link": "https://www.osti.gov/servlets/purl/1215007"
+  },
+  "netl-2023": {
+   "citation": "Cost of Capturing CO2 from Industrial Sources, US National Energy Technology Laboratory",
+   "link": "https://www.osti.gov/servlets/purl/1887586"
+  },
+  "netl-bbr4a-2022": {
+   "citation": "Cost and Performance Baseline for Fossil Energy Plants, Volume 1, Revision 4a, US National Energy Technology Laboratory, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1893822"
+  },
+  "doe-reactors-1991": {
+   "citation": "A. Prakash, P. G. Bendale, Comparison of Slurry versus Fixed-Bed Reactor Costs for Indirect Liquefaction Applications, DOE/PC/89870-T1 (Suppl.), December 1991",
+   "link": "https://www.osti.gov/servlets/purl/10135224"
+  },
+  "wooley-1999": {
+   "citation": "see sources.json",
+   "link": "see sources.json"
+  }
+ },
+ "index_before_1996": {
+  "_about": "Annual means of the twelve monthly values, read from the public interface of the US Bureau of Labor Statistics on 2026-12-25",
+  "source": "bls-ppi",
+  "WPU1075": {
+   "1991": 144.242
+  }
+ },
+ "compressors": {
+  "_about": "One train with motor, for process gas, to 80 bar or more. USD and kW as printed (hp x 0.7457).",
+  "figures": [
+   {
+    "id": "bids-co2",
+    "machine": "CO2, 1 to 83 bar, motor, gear",
+    "kW": 13300,
+    "price_USD": "three bids in co2-compressor-bids.json",
+    "year": 2020,
+    "kind": "three bids",
+    "source": "bechtel-feed-2022",
+    "where": "see co2-compressor-bids.json",
+    "counted": true
+   },
+   {
+    "id": "nrel11-syngas",
+    "machine": "synthesis gas, six stages to 207 bar, with the recycle compressor, motors and frequency drives",
+    "kW": 58824,
+    "hp": [
+     78374,
+     510
+    ],
+    "price_USD": 38716300,
+    "year": 2010,
+    "kind": "quote of a maker",
+    "source": "nrel-51400",
+    "where": "PDF pages 80 and 89, K-410 and K-414",
+    "counted": true
+   },
+   {
+    "id": "netl22-igcc",
+    "machine": "CO2, eight geared stages to 153 bar, with drying",
+    "kW": 31930,
+    "price_USD": 32478000,
+    "year": 2018,
+    "kind": "estimate with a maker's data",
+    "source": "netl-bbr4a-2022",
+    "where": "PDF pages 244 and 262, Case B4B, line 5.4",
+    "counted": true
+   },
+   {
+    "id": "netl23-refinery",
+    "machine": "CO2, seven geared stages to 153 bar, with drying",
+    "kW": 3160,
+    "price_USD": 6991000,
+    "year": 2018,
+    "kind": "quote of a maker",
+    "source": "netl-2023",
+    "where": "see netl23-co2-geared in compressor-crusher-prices.json",
+    "counted": true
+   },
+   {
+    "id": "nrel15-hydrogen",
+    "machine": "hydrogen, piston compressor, four stages",
+    "kW": 784,
+    "hp": [
+     1051
+    ],
+    "price_USD": 1890000,
+    "year": 2014,
+    "kind": "quote of a maker",
+    "source": "dutta-2015",
+    "where": "PDF page 92, K-412",
+    "counted": false,
+    "why": "piston machine: a check only"
+   },
+   {
+    "id": "nrel15-gas",
+    "machine": "process gas, piston compressor, two stages",
+    "kW": 2720,
+    "hp": [
+     3648
+    ],
+    "price_USD": 4700000,
+    "year": 2014,
+    "kind": "quote of a maker",
+    "source": "dutta-2015",
+    "where": "PDF page 91, K-201",
+    "counted": false,
+    "why": "piston machine: a check only"
+   },
+   {
+    "id": "nrel15-air",
+    "machine": "air, low pressure, oil-free",
+    "kW": 7457,
+    "hp": [
+     10000
+    ],
+    "price_USD": 2600000,
+    "year": 2014,
+    "kind": "quote of a maker",
+    "source": "dutta-2015",
+    "where": "PDF page 91, K-202",
+    "counted": false,
+    "why": "low pressure air: another, much cheaper machine. The price must not be used for it"
+   }
+  ]
+ },
+ "tubular_reactors": {
+  "_about": "Tubes full of catalyst, boiling water outside. One reactor.",
+  "figures": [
+   {
+    "id": "doe91-methanol-cs",
+    "what": "methanol, 1,488 t a day, Lurgi design, 4.8 m wide; carbon steel tubes",
+    "tubes": 9600,
+    "tube_od_m": 0.0381,
+    "tube_wall_m": 0.0021,
+    "tube_length_m": 7.0,
+    "tube_bar": 60,
+    "shell_bar": 45,
+    "tube": "730431",
+    "price_USD": 2450000,
+    "year": 1991,
+    "kind": "estimate by charts, 20 to 30 % uncertain by its own words",
+    "source": "doe-reactors-1991",
+    "where": "PDF pages 14 (Table 5) and 15; Table 1. Tube wall not printed, assumed",
+    "counted": true
+   },
+   {
+    "id": "doe91-methanol-ss",
+    "what": "the same with stainless tubes",
+    "tubes": 9600,
+    "tube_od_m": 0.0381,
+    "tube_wall_m": 0.0021,
+    "tube_length_m": 7.0,
+    "tube_bar": 60,
+    "shell_bar": 45,
+    "tube": "730640",
+    "price_USD": 3200000,
+    "year": 1991,
+    "kind": "estimate by charts",
+    "source": "doe-reactors-1991",
+    "where": "as before",
+    "counted": true
+   },
+   {
+    "id": "nrel11-alcohol",
+    "what": "mixed alcohols; tubes of 2.25 Cr 1 Mo",
+    "tubes": 4500,
+    "tube_od_m": 0.0381,
+    "tube_wall_m": 0.00406,
+    "tube_length_m": 18.288,
+    "tube_bar": 228,
+    "shell_bar": 93,
+    "tube": "730431",
+    "price_USD": 5763000,
+    "year": 2010,
+    "kind": "figure of a maker",
+    "source": "nrel-51400",
+    "where": "PDF pages 45, 81 and 90, R-410. Shell pressure: steam of 305 degC",
+    "counted": true
+   }
+  ],
+  "industrial_load": {
+   "space_velocity_h": 8771,
+   "methanol_t_day": 1488,
+   "where": "doe-reactors-1991, Table 1"
+  }
+ },
+ "exchangers": {
+  "_about": "Purchase prices of the program ICARUS (nrel-51400) and of a contractor's files (wooley-1999, records in prices.json). The high-pressure ones are ALL exchangers of the report on the reactor effluent, at about 204 bar. Its shell pressures are not printed: assumed.",
+  "figures": [
+   {
+    "id": "nrel11-H-305",
+    "group": "high pressure",
+    "area_ft2": 894,
+    "price_USD": 32363,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 1,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-401",
+    "group": "high pressure",
+    "area_ft2": 46034,
+    "price_USD": 2353181,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 207,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-402",
+    "group": "high pressure",
+    "area_ft2": 49332,
+    "price_USD": 2152502,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 207,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-415",
+    "group": "high pressure",
+    "area_ft2": 5980,
+    "price_USD": 258230,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 150,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-416",
+    "group": "high pressure",
+    "area_ft2": 215,
+    "price_USD": 28534,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 10,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-417",
+    "group": "high pressure",
+    "area_ft2": 3608,
+    "price_USD": 48163,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 10,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-418",
+    "group": "high pressure",
+    "area_ft2": 1953,
+    "price_USD": 79563,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 70,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-421",
+    "group": "high pressure",
+    "area_ft2": 783,
+    "price_USD": 29363,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 70,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-424",
+    "group": "high pressure",
+    "area_ft2": 1192,
+    "price_USD": 35963,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 10,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-507",
+    "group": "high pressure",
+    "area_ft2": 505,
+    "price_USD": 24080,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 10,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-508",
+    "group": "high pressure",
+    "area_ft2": 340,
+    "price_USD": 20880,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 10,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-607",
+    "group": "high pressure",
+    "area_ft2": 14178,
+    "price_USD": 164512,
+    "year": 2007,
+    "tube_bar": 207,
+    "shell_bar": 60,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 163 and 164, pinch table"
+   },
+   {
+    "id": "nrel11-H-504R",
+    "group": "large, low pressure",
+    "what": "kettle",
+    "area_ft2": 7480,
+    "price_USD": 142353,
+    "year": 2007,
+    "tube_bar": 10,
+    "shell_bar": 3.4,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 82 and 91"
+   },
+   {
+    "id": "nrel11-H-505R",
+    "group": "large, low pressure",
+    "what": "kettle",
+    "area_ft2": 18860,
+    "price_USD": 299853,
+    "year": 2007,
+    "tube_bar": 10,
+    "shell_bar": 3.4,
+    "tube": "730431",
+    "source": "nrel-51400",
+    "where": "PDF pages 82 and 91"
+   },
+   {
+    "id": "wooley99-h-501",
+    "group": "large, low pressure",
+    "what": "reboiler",
+    "area_m2": 1291.3,
+    "price_USD": 158374,
+    "year": 1996,
+    "tube_bar": 10,
+    "shell_bar": 3.4,
+    "tube": "730640",
+    "source": "wooley-1999",
+    "where": "record in prices.json"
+   },
+   {
+    "id": "wooley99-h-505",
+    "group": "large, low pressure",
+    "what": "condenser",
+    "area_m2": 385.18,
+    "price_USD": 86174,
+    "year": 1996,
+    "tube_bar": 10,
+    "shell_bar": 3.4,
+    "tube": "730640",
+    "source": "wooley-1999",
+    "where": "record in prices.json"
+   },
+   {
+    "id": "wooley99-h-517",
+    "group": "large, low pressure",
+    "what": "condenser",
+    "area_m2": 763.94,
+    "price_USD": 121576,
+    "year": 1996,
+    "tube_bar": 10,
+    "shell_bar": 3.4,
+    "tube": "730640",
+    "source": "wooley-1999",
+    "where": "record in prices.json"
+   }
+  ]
+ }
+}
