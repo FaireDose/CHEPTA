@@ -458,6 +458,20 @@
    "kind": "US government-funded report (DOE)",
    "access": "Free at OSTI, work sponsored by the US Government",
    "basis": "Makers' budget prices, 1977; one is recorded as seen, not used"
+  },
+  "abb-lv-motors-2010": {
+   "citation": "ABB, Low voltage process performance motors, catalogue 9AKK104556 EN 04-2010",
+   "link": "https://library.e.abb.com/public/28e5206d6766e183c1257b130056f4f6/Catalog_process%20performance%20motors_EN_04_2010_lowres.pdf",
+   "kind": "maker's catalogue",
+   "access": "Free to download; copyright of ABB. Only single weights are used, no text or table",
+   "basis": "Weight and power of standard motors; no prices."
+  },
+  "abb-hv-motors": {
+   "citation": "ABB, High voltage general purpose motors, technical catalogue",
+   "link": "https://elexim.net/elektrotechnika/wp-content/uploads/sites/5/2019/05/ABB_General_purpose_motors_catalog_LR.pdf",
+   "kind": "maker's catalogue",
+   "access": "Free to download; copyright of ABB. Only single weights are used, no text or table",
+   "basis": "Weight and power of standard motors; no prices."
   }
  }
 }
