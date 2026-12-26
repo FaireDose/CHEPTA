@@ -1,0 +1,764 @@
+{
+ "_about": "Our price of 17 machines beside other open programs, dollars of 2025, one unit, purchased. Written by validation/python/other_programs.py --write (decision 2026-12-26-03). Comparison only (kind E): it sets, tests and changes no price.",
+ "plant_index": {
+  "2001": 397.0,
+  "2006": 499.6,
+  "2013": 567.3,
+  "2025": 810.0
+ },
+ "summary": {
+  "BioSTEAM": {
+   "machines": 17,
+   "plant index": {
+    "inside our range": 13,
+    "middle of theirs / ours": 0.702098
+   },
+   "our index": {
+    "inside our range": 12,
+    "middle of theirs / ours": 0.899237
+   }
+  },
+  "IDAES": {
+   "machines": 16,
+   "plant index": {
+    "inside our range": 13,
+    "middle of theirs / ours": 0.842501
+   },
+   "our index": {
+    "inside our range": 10,
+    "middle of theirs / ours": 1.12721
+   }
+  },
+  "Turton": {
+   "machines": 15,
+   "plant index": {
+    "inside our range": 11,
+    "middle of theirs / ours": 0.643364
+   },
+   "our index": {
+    "inside our range": 12,
+    "middle of theirs / ours": 0.851167
+   }
+  },
+  "BioSTEAM / IDAES, the same book": {
+   "lowest": 0.446525,
+   "highest": 1.15753,
+   "machines": 15
+  },
+  "2025 by our index / by the plant index": {
+   "WPU1072": 1.42251,
+   "WPU1075": 1.29028,
+   "WPU114": 1.14953
+  }
+ },
+ "rows": [
+  {
+   "id": "pump-575",
+   "plant": "methanol",
+   "item": "COLUMN reflux pump",
+   "kind": "pump",
+   "size": 574.527,
+   "unit": "m3/h",
+   "pressure_bar": 5.0,
+   "material": "carbon steel",
+   "ours": {
+    "price": 32467.9,
+    "low": 12987.2,
+    "high": 51948.6,
+    "label": "tested"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 50727.2,
+     "our index": 58312.6,
+     "plant index / ours": 1.56238,
+     "plant index inside our range": true,
+     "our index / ours": 1.79601,
+     "our index inside our range": false
+    },
+    "IDAES": {
+     "plant index": 62345.8,
+     "our index": 78497.5,
+     "plant index / ours": 1.92023,
+     "plant index inside our range": false,
+     "our index / ours": 2.4177,
+     "our index inside our range": false
+    },
+    "Turton": {
+     "plant index": 35590.0,
+     "our index": 40926.7,
+     "inside its size limits": true,
+     "plant index / ours": 1.09616,
+     "plant index inside our range": true,
+     "our index / ours": 1.26053,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "pump-35bar",
+   "plant": "ethylene glycol",
+   "item": "P-100",
+   "kind": "pump",
+   "size": 184.056,
+   "unit": "m3/h",
+   "pressure_bar": 35.0,
+   "material": "carbon steel",
+   "ours": {
+    "price": 99294.0,
+    "low": 39717.6,
+    "high": 158870.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 281167.0,
+     "our index": 323211.0,
+     "plant index / ours": 2.83166,
+     "plant index inside our range": false,
+     "our index / ours": 3.25509,
+     "our index inside our range": false
+    },
+    "IDAES": {
+     "plant index": 242903.0,
+     "our index": 305831.0,
+     "plant index / ours": 2.4463,
+     "plant index inside our range": false,
+     "our index / ours": 3.08005,
+     "our index inside our range": false
+    },
+    "Turton": {
+     "plant index": 119709.0,
+     "our index": 137659.0,
+     "inside its size limits": true,
+     "plant index / ours": 1.2056,
+     "plant index inside our range": true,
+     "our index / ours": 1.38638,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "exchanger-108",
+   "plant": "benzene (HDA)",
+   "item": "benzene column reboiler",
+   "kind": "reboiler",
+   "size": 107.709,
+   "unit": "m2",
+   "pressure_bar": 2.8,
+   "material": "carbon steel",
+   "ours": {
+    "price": 63163.0,
+    "low": 25265.2,
+    "high": 101061.0,
+    "label": "tested"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 44876.0,
+     "our index": 57902.8,
+     "plant index / ours": 0.710479,
+     "plant index inside our range": true,
+     "our index / ours": 0.91672,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 46650.2,
+     "our index": 61038.9,
+     "plant index / ours": 0.738569,
+     "plant index inside our range": true,
+     "our index / ours": 0.966371,
+     "our index inside our range": true
+    },
+    "Turton": {
+     "plant index": 49371.0,
+     "our index": 69590.6,
+     "inside its size limits": true,
+     "plant index / ours": 0.781645,
+     "plant index inside our range": true,
+     "our index / ours": 1.10176,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "exchanger-476",
+   "plant": "ethyl acetate",
+   "item": "6",
+   "kind": "condenser",
+   "size": 476.406,
+   "unit": "m2",
+   "pressure_bar": 1.0,
+   "material": "carbon steel shell, stainless tubes",
+   "ours": {
+    "price": 259234.0,
+    "low": 103694.0,
+    "high": 414774.0,
+    "label": "tested"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 337507.0,
+     "our index": 435480.0,
+     "plant index / ours": 1.30194,
+     "plant index inside our range": true,
+     "our index / ours": 1.67987,
+     "our index inside our range": false
+    },
+    "IDAES": {
+     "plant index": 359964.0,
+     "our index": 470990.0,
+     "plant index / ours": 1.38857,
+     "plant index inside our range": true,
+     "our index / ours": 1.81685,
+     "our index inside our range": false
+    },
+    "Turton": {
+     "plant index": 178846.0,
+     "our index": 252091.0,
+     "inside its size limits": true,
+     "plant index / ours": 0.689902,
+     "plant index inside our range": true,
+     "our index / ours": 0.972447,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "exchanger-1160-70bar",
+   "plant": "methanol",
+   "item": "HE3",
+   "kind": "heat exchanger",
+   "size": 1160,
+   "unit": "m2",
+   "pressure_bar": 70,
+   "material": "carbon steel",
+   "ours": {
+    "price": 633646.0,
+    "low": 253458.0,
+    "high": 1013830.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 261496.0,
+     "our index": 337404.0,
+     "plant index / ours": 0.412685,
+     "plant index inside our range": true,
+     "our index / ours": 0.532481,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 282333.0,
+     "our index": 369415.0,
+     "plant index / ours": 0.445568,
+     "plant index inside our range": true,
+     "our index / ours": 0.582998,
+     "our index inside our range": true
+    },
+    "Turton": {
+     "plant index": 223136.0,
+     "our index": 314520.0,
+     "inside its size limits": false,
+     "plant index / ours": 0.352146,
+     "plant index inside our range": false,
+     "our index / ours": 0.496365,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "column-ss-3.3m",
+   "plant": "ethyl acetate",
+   "item": "5",
+   "kind": "tray column",
+   "size": 3.28422,
+   "unit": "m diameter",
+   "pressure_bar": 1.0,
+   "material": "stainless steel",
+   "ours": {
+    "price": 1204000.0,
+    "low": 481600.0,
+    "high": 1926400.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 612562.0,
+     "our index": 871377.0,
+     "plant index / ours": 0.508772,
+     "plant index inside our range": true,
+     "our index / ours": 0.723735,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 738942.0,
+     "our index": 1051500.0,
+     "plant index / ours": 0.613739,
+     "plant index inside our range": true,
+     "our index / ours": 0.873336,
+     "our index inside our range": true
+    },
+    "Turton": {
+     "plant index": 690284.0,
+     "our index": 1017900.0,
+     "inside its size limits": true,
+     "plant index / ours": 0.573326,
+     "plant index inside our range": true,
+     "our index / ours": 0.845432,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "column-cs-1.4m",
+   "plant": "benzene (HDA)",
+   "item": "benzene column",
+   "kind": "tray column",
+   "size": 1.39005,
+   "unit": "m diameter",
+   "pressure_bar": 2.8,
+   "material": "carbon steel",
+   "ours": {
+    "price": 269955.0,
+    "low": 107982.0,
+    "high": 431928.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 284302.0,
+     "our index": 404424.0,
+     "plant index / ours": 1.05315,
+     "plant index inside our range": true,
+     "our index / ours": 1.49812,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 328410.0,
+     "our index": 467320.0,
+     "plant index / ours": 1.21654,
+     "plant index inside our range": true,
+     "our index / ours": 1.7311,
+     "our index inside our range": false
+    },
+    "Turton": {
+     "plant index": 162881.0,
+     "our index": 240186.0,
+     "inside its size limits": true,
+     "plant index / ours": 0.603363,
+     "plant index inside our range": true,
+     "our index / ours": 0.889726,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "column-vacuum-8m",
+   "plant": "ethylene glycol",
+   "item": "Dehydration Tower",
+   "kind": "tray column",
+   "size": 7.98508,
+   "unit": "m diameter",
+   "pressure_bar": 0.2,
+   "material": "carbon steel",
+   "ours": {
+    "price": 1610470.0,
+    "low": 644188.0,
+    "high": 2576750.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 1729560.0,
+     "our index": 2460320.0,
+     "plant index / ours": 1.07395,
+     "plant index inside our range": true,
+     "our index / ours": 1.5277,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 2436030.0,
+     "our index": 3466410.0,
+     "plant index / ours": 1.51262,
+     "plant index inside our range": true,
+     "our index / ours": 2.15242,
+     "our index inside our range": false
+    },
+    "Turton": {
+     "plant index": 3454660.0,
+     "our index": 5094280.0,
+     "inside its size limits": false,
+     "plant index / ours": 2.14513,
+     "plant index inside our range": false,
+     "our index / ours": 3.16322,
+     "our index inside our range": false
+    }
+   }
+  },
+  {
+   "id": "drum-FLASH3",
+   "plant": "methanol",
+   "item": "FLASH3",
+   "kind": "drum",
+   "size": 164.8,
+   "unit": "m3",
+   "pressure_bar": 69.25,
+   "material": "carbon steel",
+   "ours": {
+    "price": 3635410.0,
+    "low": 1402720.0,
+    "high": 9421860.0,
+    "label": "rough"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 1436010.0,
+     "our index": 2042750.0,
+     "plant index / ours": 0.395007,
+     "plant index inside our range": true,
+     "our index / ours": 0.561902,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 1532580.0,
+     "our index": 2180830.0,
+     "plant index / ours": 0.42157,
+     "plant index inside our range": true,
+     "our index / ours": 0.599885,
+     "our index inside our range": true
+    },
+    "Turton": {
+     "plant index": 6389380.0,
+     "our index": 9421850.0,
+     "inside its size limits": true,
+     "plant index / ours": 1.75754,
+     "plant index inside our range": true,
+     "our index / ours": 2.59169,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "drum-ss-13",
+   "plant": "ethyl acetate",
+   "item": "11 reflux drum",
+   "kind": "drum",
+   "size": 13.1804,
+   "unit": "m3",
+   "pressure_bar": 1.0,
+   "material": "stainless steel",
+   "ours": {
+    "price": 114901.0,
+    "low": 45960.4,
+    "high": 183842.0,
+    "label": "rough"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 65724.1,
+     "our index": 93493.4,
+     "plant index / ours": 0.572006,
+     "plant index inside our range": true,
+     "our index / ours": 0.813686,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 86174.2,
+     "our index": 122624.0,
+     "plant index / ours": 0.749987,
+     "plant index inside our range": true,
+     "our index / ours": 1.06721,
+     "our index inside our range": true
+    },
+    "Turton": {
+     "plant index": 86188.5,
+     "our index": 127095.0,
+     "inside its size limits": true,
+     "plant index / ours": 0.750111,
+     "plant index inside our range": true,
+     "our index / ours": 1.10612,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "drum-cs-4.5",
+   "plant": "benzene (HDA)",
+   "item": "benzene column reflux drum",
+   "kind": "drum",
+   "size": 4.54801,
+   "unit": "m3",
+   "pressure_bar": 2.8,
+   "material": "carbon steel",
+   "ours": {
+    "price": 27027.6,
+    "low": 10811.0,
+    "high": 43244.2,
+    "label": "rough"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 24172.9,
+     "our index": 34386.3,
+     "plant index / ours": 0.894379,
+     "plant index inside our range": true,
+     "our index / ours": 1.27227,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 33029.7,
+     "our index": 47000.5,
+     "plant index / ours": 1.22207,
+     "plant index inside our range": true,
+     "our index / ours": 1.73898,
+     "our index inside our range": false
+    },
+    "Turton": {
+     "plant index": 14080.0,
+     "our index": 20762.5,
+     "inside its size limits": true,
+     "plant index / ours": 0.520949,
+     "plant index inside our range": true,
+     "our index / ours": 0.768197,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "heater-51MW",
+   "plant": "methanol",
+   "item": "FIRED-HT, HE9-FH, HE10-FH",
+   "kind": "fired heater",
+   "size": 51.0048,
+   "unit": "MW",
+   "pressure_bar": 38.07,
+   "material": "carbon steel",
+   "ours": {
+    "price": 4988330.0,
+    "low": 1995330.0,
+    "high": 7981330.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 3608960.0,
+     "our index": 4148630.0,
+     "plant index / ours": 0.723481,
+     "plant index inside our range": true,
+     "our index / ours": 0.831667,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 4609400.0,
+     "our index": 5803530.0,
+     "plant index / ours": 0.924036,
+     "plant index inside our range": true,
+     "our index / ours": 1.16342,
+     "our index inside our range": true
+    },
+    "Turton": {
+     "plant index": 4581080.0,
+     "our index": 5268010.0,
+     "inside its size limits": true,
+     "plant index / ours": 0.91836,
+     "plant index inside our range": true,
+     "our index / ours": 1.05607,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "heater-5.8MW",
+   "plant": "benzene (HDA)",
+   "item": "furnace",
+   "kind": "fired heater",
+   "size": 5.80669,
+   "unit": "MW",
+   "pressure_bar": 25.2,
+   "material": "not printed; alloy tubes needed",
+   "ours": {
+    "price": 1776600.0,
+    "low": 710640.0,
+    "high": 2842560.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 655529.0,
+     "our index": 753553.0,
+     "plant index / ours": 0.368979,
+     "plant index inside our range": false,
+     "our index / ours": 0.424155,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 1468070.0,
+     "our index": 1848390.0,
+     "plant index / ours": 0.826336,
+     "plant index inside our range": true,
+     "our index / ours": 1.04041,
+     "our index inside our range": true
+    },
+    "Turton": {
+     "plant index": 1382280.0,
+     "our index": 1589550.0,
+     "inside its size limits": true,
+     "plant index / ours": 0.778046,
+     "plant index inside our range": true,
+     "our index / ours": 0.894714,
+     "our index inside our range": true
+    }
+   }
+  },
+  {
+   "id": "compressor-12MW",
+   "plant": "methanol",
+   "item": "CP-H2",
+   "kind": "compressor",
+   "size": 11939.4,
+   "unit": "kW shaft",
+   "pressure_bar": 70.0,
+   "material": "carbon steel",
+   "ours": {
+    "price": 22339600.0,
+    "low": 8935840.0,
+    "high": 35743400.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 6019390.0,
+     "our index": 6919490.0,
+     "plant index / ours": 0.269449,
+     "plant index inside our range": false,
+     "our index / ours": 0.309741,
+     "our index inside our range": false
+    },
+    "IDAES": {
+     "plant index": 7334150.0,
+     "our index": 9234170.0,
+     "plant index / ours": 0.328303,
+     "plant index inside our range": false,
+     "our index / ours": 0.413355,
+     "our index inside our range": true
+    },
+    "Turton": {
+     "plant index": 2353530.0,
+     "our index": 2706440.0,
+     "inside its size limits": false,
+     "plant index / ours": 0.105352,
+     "plant index inside our range": false,
+     "our index / ours": 0.12115,
+     "our index inside our range": false
+    }
+   }
+  },
+  {
+   "id": "compressor-1.1MW",
+   "plant": "benzene (HDA)",
+   "item": "added compressor",
+   "kind": "compressor",
+   "size": 1127.49,
+   "unit": "kW shaft",
+   "pressure_bar": 23.9,
+   "material": "carbon steel",
+   "ours": {
+    "price": 3615930.0,
+    "low": 1446370.0,
+    "high": 5785490.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 1248430.0,
+     "our index": 1435120.0,
+     "plant index / ours": 0.345259,
+     "plant index inside our range": false,
+     "our index / ours": 0.396887,
+     "our index inside our range": false
+    },
+    "IDAES": {
+     "plant index": 1633550.0,
+     "our index": 2056750.0,
+     "plant index / ours": 0.451766,
+     "plant index inside our range": true,
+     "our index / ours": 0.568803,
+     "our index inside our range": true
+    },
+    "Turton": {
+     "plant index": 502982.0,
+     "our index": 578404.0,
+     "inside its size limits": true,
+     "plant index / ours": 0.139102,
+     "plant index inside our range": false,
+     "our index / ours": 0.15996,
+     "our index inside our range": false
+    }
+   }
+  },
+  {
+   "id": "motor-1.2MW",
+   "plant": "benzene (HDA)",
+   "item": "added compressor motor",
+   "kind": "motor",
+   "size": 1186.83,
+   "unit": "kW",
+   "pressure_bar": null,
+   "material": "-",
+   "ours": {
+    "price": 142920.0,
+    "low": 57168.0,
+    "high": 228672.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 82442.7,
+     "our index": 94770.7,
+     "plant index / ours": 0.576845,
+     "plant index inside our range": true,
+     "our index / ours": 0.663103,
+     "our index inside our range": true
+    },
+    "IDAES": null,
+    "Turton": null
+   }
+  },
+  {
+   "id": "stirred-tank-300",
+   "plant": "ethyl acetate",
+   "item": "4",
+   "kind": "stirred reactor",
+   "size": 300,
+   "unit": "m3",
+   "pressure_bar": 1.0,
+   "material": "stainless steel",
+   "ours": {
+    "price": 678829.0,
+    "low": 271532.0,
+    "high": 1086130.0,
+    "label": "provisional"
+   },
+   "others": {
+    "BioSTEAM": {
+     "plant index": 590609.0,
+     "our index": 840149.0,
+     "plant index / ours": 0.870041,
+     "plant index inside our range": true,
+     "our index / ours": 1.23764,
+     "our index inside our range": true
+    },
+    "IDAES": {
+     "plant index": 412346.0,
+     "our index": 586759.0,
+     "plant index / ours": 0.607437,
+     "plant index inside our range": true,
+     "our index / ours": 0.864369,
+     "our index inside our range": true
+    },
+    "Turton": null
+   }
+  }
+ ]
+}

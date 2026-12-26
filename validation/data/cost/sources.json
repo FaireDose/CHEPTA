@@ -472,6 +472,27 @@
    "kind": "maker's catalogue",
    "access": "Free to download; copyright of ABB. Only single weights are used, no text or table",
    "basis": "Weight and power of standard motors; no prices."
+  },
+  "biosteam": {
+   "citation": "BioSTEAM Development Group, BioSTEAM, the biorefinery simulation and techno-economic analysis modules, version 2.56.2",
+   "link": "https://github.com/BioSTEAMDevelopmentGroup/biosteam/tree/dc482ff78f99b8e3aac774283d55ecacadf03e63",
+   "kind": "open program, comparison only",
+   "access": "University of Illinois/NCSA open source licence. The program was run; only its results are saved, no code and no coefficient",
+   "basis": "Prices of 17 machines as the program returns them, dollars at index 567 (2013); formulas of Seider and others."
+  },
+  "idaes-pse": {
+   "citation": "IDAES, Institute for the Design of Advanced Energy Systems, Process Systems Engineering Framework, version 2.14.0",
+   "link": "https://github.com/IDAES/idaes-pse/tree/cb3d4bfabd9047f49e742540fd2312ad81759e62",
+   "kind": "open program, comparison only",
+   "access": "Open licence of the program (BSD type). The program was run; only its results and two values of its plant index are saved",
+   "basis": "Prices of 16 machines as the program returns them, dollars at index 500 (2006); formulas of Seider and others. Plant index of 2006 and 2013."
+  },
+  "neqsim": {
+   "citation": "Equinor, NeqSim, class CostEstimationCalculator",
+   "link": "https://github.com/equinor/neqsim/blob/fbc7a4822a50cdc60c2e1135e53bf516b171abac/src/main/java/neqsim/process/costestimation/CostEstimationCalculator.java",
+   "kind": "open program, comparison only",
+   "access": "Apache License 2.0. Read, not run; two values of its plant index are saved",
+   "basis": "Plant index of 2001 (397) and 2025 (810, which the program calls approximate); no prices."
   }
  }
 }

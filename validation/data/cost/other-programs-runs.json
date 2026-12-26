@@ -1,0 +1,236 @@
+{
+ "_about": "What BioSTEAM and IDAES return for the machines of other-programs-machines.json, in the money of each program's formulas. Written by validation/python/other_programs_run.py. Comparison only (kind E): never a price record, never used by a rule.",
+ "programs": {
+  "BioSTEAM": {
+   "version": "2.56.2",
+   "money": "dollars at index 567",
+   "year": 2013,
+   "book": "Seider and others, 4th edition"
+  },
+  "IDAES": {
+   "version": "2.14.0",
+   "money": "dollars at index 500",
+   "year": 2006,
+   "book": "Seider and others, 3rd edition"
+  }
+ },
+ "prices": {
+  "BioSTEAM": {
+   "pump-575": {
+    "price": 35527.8,
+    "warnings": [],
+    "pumps in parallel": 1,
+    "includes": "motor"
+   },
+   "pump-35bar": {
+    "price": 196921.0,
+    "warnings": [],
+    "pumps in parallel": 1,
+    "includes": "motor"
+   },
+   "exchanger-108": {
+    "price": 31429.8,
+    "warnings": [],
+    "type": "Floating head"
+   },
+   "exchanger-476": {
+    "price": 236380.0,
+    "warnings": [],
+    "type": "Floating head"
+   },
+   "exchanger-1160-70bar": {
+    "price": 183144.0,
+    "warnings": [],
+    "type": "Floating head"
+   },
+   "column-ss-3.3m": {
+    "price": 429020.0,
+    "warnings": [],
+    "wall_in": 0.75,
+    "weight_lb": 50300.6,
+    "shell": 312949.0,
+    "trays": 87259.3,
+    "platforms and ladders": 28811.8
+   },
+   "column-cs-1.4m": {
+    "price": 199117.0,
+    "warnings": [],
+    "wall_in": 0.75,
+    "weight_lb": 41670.8,
+    "shell": 130396.0,
+    "trays": 35878.8,
+    "platforms and ladders": 32842.1
+   },
+   "column-vacuum-8m": {
+    "price": 1211330.0,
+    "warnings": [],
+    "wall_in": 1.625,
+    "weight_lb": 349709.0,
+    "shell": 739416.0,
+    "trays": 417262.0,
+    "platforms and ladders": 54650.0
+   },
+   "drum-FLASH3": {
+    "price": 1005740.0,
+    "warnings": [],
+    "wall_in": 8.53448,
+    "weight_lb": 723800.0,
+    "position": "Vertical"
+   },
+   "drum-ss-13": {
+    "price": 46031.2,
+    "warnings": [],
+    "wall_in": 0.3125,
+    "weight_lb": 4568.01,
+    "position": "Horizontal"
+   },
+   "drum-cs-4.5": {
+    "price": 16930.0,
+    "warnings": [],
+    "wall_in": 0.325466,
+    "weight_lb": 2296.46,
+    "position": "Horizontal"
+   },
+   "heater-51MW": {
+    "price": 2527610.0,
+    "warnings": [],
+    "note": "no factor for material or pressure in this program"
+   },
+   "heater-5.8MW": {
+    "price": 459113.0,
+    "warnings": [],
+    "note": "no factor for material or pressure in this program"
+   },
+   "compressor-12MW": {
+    "price": 4215800.0,
+    "warnings": [],
+    "type": "Centrifugal",
+    "power limits of the program, hp": [
+     200.0,
+     30000.0
+    ]
+   },
+   "compressor-1.1MW": {
+    "price": 874365.0,
+    "warnings": [],
+    "type": "Reciprocating",
+    "power limits of the program, hp": [
+     100.0,
+     20000.0
+    ]
+   },
+   "motor-1.2MW": {
+    "price": 57740.4,
+    "warnings": []
+   },
+   "stirred-tank-300": {
+    "price": 413645.0,
+    "warnings": [
+     "\u001b[38;2;229;63;229m<Vessel>\u001b[0m Vessel length (47.81 ft) is out of recommended bounds (12 to 40 ft) for design/costing"
+    ],
+    "wall_in": 0.327331,
+    "vessel": 304267.0,
+    "mixer": 109378.0,
+    "mixer_kW": 236.4
+   }
+  },
+  "IDAES": {
+   "pump-575": {
+    "price": 38454.3,
+    "type factor": 1.4,
+    "includes": "motor"
+   },
+   "pump-35bar": {
+    "price": 149820.0,
+    "type factor": 2.2,
+    "includes": "motor"
+   },
+   "exchanger-108": {
+    "price": 28773.4,
+    "type": "Floating head"
+   },
+   "exchanger-476": {
+    "price": 222022.0,
+    "type": "Floating head"
+   },
+   "exchanger-1160-70bar": {
+    "price": 174140.0,
+    "type": "Floating head"
+   },
+   "column-ss-3.3m": {
+    "price": 455772.0,
+    "wall_in, from BioSTEAM: this program does not calculate one": 0.75,
+    "weight_lb": 48037.9
+   },
+   "column-cs-1.4m": {
+    "price": 202560.0,
+    "wall_in, from BioSTEAM: this program does not calculate one": 0.75,
+    "weight_lb": 41670.8
+   },
+   "column-vacuum-8m": {
+    "price": 1502520.0,
+    "wall_in, from BioSTEAM: this program does not calculate one": 1.625,
+    "weight_lb": 349709.0
+   },
+   "drum-FLASH3": {
+    "price": 945281.0,
+    "wall_in, from BioSTEAM: this program does not calculate one": 8.53448,
+    "weight_lb": 785853.0
+   },
+   "drum-ss-13": {
+    "price": 53151.4,
+    "wall_in, from BioSTEAM: this program does not calculate one": 0.3125,
+    "weight_lb": 4709.83
+   },
+   "drum-cs-4.5": {
+    "price": 20372.4,
+    "wall_in, from BioSTEAM: this program does not calculate one": 0.325466,
+    "weight_lb": 2488.67
+   },
+   "heater-51MW": {
+    "price": 2843030.0,
+    "material": "CarbonSteel"
+   },
+   "heater-5.8MW": {
+    "price": 905490.0,
+    "material": "StainlessSteel"
+   },
+   "compressor-12MW": {
+    "price": 4523630.0,
+    "type": "Centrifugal",
+    "includes": "motor"
+   },
+   "compressor-1.1MW": {
+    "price": 1007560.0,
+    "type": "Reciprocating",
+    "includes": "motor"
+   },
+   "motor-1.2MW": {
+    "price": null,
+    "note": "no method in this program"
+   },
+   "stirred-tank-300": {
+    "price": 254331.0,
+    "wall_in, from BioSTEAM: this program does not calculate one": 0.327331,
+    "weight_lb": 39506.9,
+    "note": "the vessel alone: the program has no mixer"
+   }
+  }
+ },
+ "probe": {
+  "what": "exchanger HE4 of the methanol plant, 27,270 m2, far outside the size of the formulas; added after the list, not compared",
+  "BioSTEAM": {
+   "exchanger-27270-70bar": {
+    "price": 6135650.0,
+    "warnings": [],
+    "type": "Floating head"
+   }
+  },
+  "IDAES": {
+   "exchanger-27270-70bar": {
+    "price": 6158900.0,
+    "type": "Floating head"
+   }
+  }
+ }
+}
