@@ -2,6 +2,8 @@
 
 Branch `claude/cost-mixing-tanks-c2k`. Records, scripts and documents only, nothing in the engine or the interface.
 
+> **Changed on 2026-12-26:** the first guess for stainless tanks of 0.7 to 45 m³ is now a rough estimate that counts in the total ([2026-12-26-06](2026-12-26-06-cost-of-a-flowsheet.md)).
+
 ## In short
 
 - **For large stainless tanks at the US level the sum works: 11 of 11 inside the target,** middle error 10 %, from 48 to 3,785 m³, near ordinary pressure. These are tanks for which one report prints a real price

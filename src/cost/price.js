@@ -8,14 +8,14 @@
  *
  *  - Outside its limits a rule gives no price and names the limit (status "refused"). A missing field gives status "missing" with its name. Never zero.
  *  - label "tested" | "provisional": the rule passed a test, real price expected between 40 and 160 % of the one shown. "rough": no test, or the figures
- *    disagree; ÷ 2.5 to × 2.5, or 40 to 160 % where two figures agree. "user": a price typed in or taken from the user's file.
+ *    disagree; ÷ 2.5 to × 2.5, wider where our own tests were further off (rough_share), or 40 to 160 % where two figures agree. "user": a price typed in or taken from the user's file.
  *  - Only exchangers (and reactors with tubes, by their rule) are split into several shells; never a compressor or a drum.
  *
  * Pressures: machine.pressure_bar, size.p_shell_bar and size.p_tube_bar are design pressures above atmosphere; names ending in _abs are absolute.
  */
 import DATA from "../data/cost.json" with { type: "json" };
 import { fail } from "../util/errors.js";
-import { buildExchanger, tankWeight, vacuumColumnFactor, vacuumCondenserWeight, vesselWeight } from "./steel.js";
+import { buildExchanger, smallTankWeight, tankWeight, vacuumColumnFactor, vacuumCondenserWeight, vesselWeight } from "./steel.js";
 import { indexRatio, logForm, n0, pumpFormula, tankFormula, textbookPrice, vesselFormula } from "./textbook.js";
 import { ownPriceFor, toBaseYear } from "./own-prices.js";
 
@@ -75,6 +75,10 @@ function nearest(rule, size, field, unit, who) {
 }
 /** What a rule returns: one or more figures for one unit, and what stands behind them. */
 const from = (rule, price, what, more) => ({ label: rule.label, section: rule.section, tested: rule.tested, source_ids: rule.source_ids, figures: [{ from: what, price_each: price }], remarks: [], includes: "", ...more });
+
+/** The range of a rough estimate that our own tests set: `s` is a "seen" record of src/data/cost.json. */
+const times = x => `${x < 1 ? "÷" : "×"} ${n0(x < 1 ? 1 / x : x)}`;
+const seen = s => ({ rough_share: s.share, rough_rests: `no rule passed: ${times(s.share[0])} to ${times(s.share[1])}, because ${s.of} ${s.what} cost ${n0(s.real_over_calculated[0])} to ${n0(s.real_over_calculated[1])} times the calculated price` });
 
 /* ------------------------------------------------------------------ pumps, compressors and drivers */
 
@@ -148,10 +152,13 @@ function blower(m) {
 
 function turbine(m) {
   const T = R["steam turbine"], gas = m.size?.gas;
-  if (gas != null && !/steam|water/i.test(gas)) refuse(`only steam turbines have prices; this one runs on ${gas}`, { field: "size.gas", value: gas });
+  if (gas == null || gas === "") throw new Stop("missing", "the prices are for steam turbines with generator: say what it runs on, size.gas (\"steam\", or the gas of an expander, which has no price)", { missing_field: "size.gas" });
+  if (!/^\s*(steam|water|water vapou?r)\s*$/i.test(gas)) refuse(`only steam turbines have prices, no expander for a process gas; this one runs on ${gas}`, { field: "size.gas", value: gas });
   const kW = within(need(m, "shaft_kW"), ...T.kW, "size.shaft_kW", "kW", "steam turbines");
   const q = nearest(T, kW, "size.shaft_kW", "kW", "steam turbines");
-  return from(T, q.price, "three makers' quotes nearest in power", { group: "steam turbine-generator", evidence: q.evidence, includes: "steam turbine with generator", remarks: gas == null ? ["holds only for a steam turbine with generator: an expander for a process gas has no price"] : [] });
+  return from(T, q.price, "three makers' quotes nearest in power", { group: "steam turbine-generator", evidence: q.evidence, includes: "steam turbine with generator",
+    // a turbine that drives a compressor is outside the test: the quotes hold a generator that it does not have
+    ...(m.drives ?? m.serves ? { label: "rough", tested: null, remarks: ["the quotes hold a generator, which a turbine that drives a machine does not have: probably too high"] } : {}) });
 }
 
 function motor(m) {
@@ -168,21 +175,29 @@ function exchanger(m) {
   const area = need(m, "area_m2"), mat = material(m, [CS, MIX, SS], "exchangers"), s = m.size, kettle = m.kind === "kettle reboiler";
   const one = v => { if (!Number.isFinite(v)) missing("pressure_bar"); return Math.max(v, 0); };
   const pt = one(s.p_tube_bar ?? pressure(m)), ps = one(s.p_shell_bar ?? s.p_tube_bar ?? pressure(m)), sameSide = s.p_shell_bar == null && s.p_tube_bar != null ? ["the pressure of the shell is not known: that of the tubes is taken"] : [], bar = Math.max(pt, ps), X = R.exchanger, O = X.ordinary, H = X["high pressure"], K = X["large kettle"], V = X["vacuum condenser"];
-  const build = shells => buildExchanger({ area_m2: area, tube_bar: Math.max(pt, X.least_design_bar), shell_bar: Math.max(ps, X.least_design_bar), body: mat === SS ? "stainless" : "carbon", tube: mat === CS ? "730431" : "730640", shells }).price;
-  const built = (label, perShell, tested, group, what, remarks = []) => {
+  const build = (shells, shape) => buildExchanger({ ...shape, area_m2: area, tube_bar: Math.max(pt, X.least_design_bar), shell_bar: Math.max(ps, X.least_design_bar), body: mat === SS ? "stainless" : "carbon", tube: mat === CS ? "730431" : "730640", shells }).price;
+  const built = (label, perShell, tested, group, what, remarks = [], shape = {}, more = {}) => {
     const shells = Math.ceil(area / perShell);
     if (shells > 1) remarks = [`${shells} shells of ${n0(area / shells)} m², because the rule goes to ${n0(perShell)} m² in one shell`, ...remarks];
-    return from({ label, tested, section: X.section, source_ids: X.source_ids }, build(shells), what, { group, shells, remarks: [...remarks, ...sameSide], index: "none: material prices and shop rate of 2025", includes: `shell-and-tube exchanger, ${mat === MIX ? "carbon steel body with stainless tubes" : mat === SS ? "all stainless" : "all carbon steel"}; without valves, supports on site and insulation` });
+    return from({ label, tested, section: X.section, source_ids: X.source_ids }, build(shells, shape), what, { ...more, group, shells, remarks: [...remarks, ...sameSide], index: "none: material prices and shop rate of 2025", includes: `shell-and-tube exchanger, ${mat === MIX ? "carbon steel body with stainless tubes" : mat === SS ? "all stainless" : "all carbon steel"}; without valves, supports on site and insulation` });
   };
   const other = "exchangers, large, high pressure or outside the test";
   if (kettle) {
     if (mat === SS) refuse("kettles are priced only with a carbon steel body", { field: "material", value: mat });
-    within(area, K.from_m2, Infinity, "size.area_m2", "m²", "kettles", "small kettles cost two to five times the calculated price (sections 26 and 29)");
+    within(area, X.rough.from_m2, Infinity, "size.area_m2", "m²", "kettles");
     within(bar, 0, K.to_bar, "pressure_bar", "bar", "kettles");
+    if (area < K.from_m2) {
+      const V1 = m.vacuum ? X["under vacuum"] : X["small kettle"];
+      return built("rough", H.shell_m2, null, other, `built-up price, shell twice as wide as the bundle${m.vacuum ? " and thick enough for a vacuum" : ""}`, [], { kettle: true, vacuum: m.vacuum === true }, seen(V1));
+    }
     return built("provisional", H.shell_m2, K.tested, other, "built-up price, tested on large exchangers", ["small kettles of 1978 were 2 to 5 times dearer"]);
   }
+  if (m.vacuum && (m.kind !== "condenser" || area < V.rough_from_m2)) {
+    within(area, X.rough.from_m2, Infinity, "size.area_m2", "m²", "exchangers under vacuum");
+    within(bar, 0, H.to_bar, "pressure_bar", "bar", "exchangers");
+    return built("rough", H.shell_m2, null, other, "built-up price, the shell thick enough for a vacuum", ["ejectors or vacuum pumps are not in it"], { vacuum: true }, seen(X["under vacuum"]));
+  }
   if (m.vacuum) {
-    if (m.kind !== "condenser") refuse("no rule for an exchanger under vacuum, except condensers from 500 m² and kettles from 700 m²", { field: "vacuum", value: true });
     within(area, V.rough_from_m2, V.to_m2, "size.area_m2", "m²", "condensers under vacuum");
     const quotes = V.USD_per_m2 * area, more = { group: "vacuum condensers", covers: ["ejectors"] };
     const base = { section: X.section, source_ids: V.source_ids };
@@ -237,16 +252,18 @@ function packedColumn(m) {
 }
 
 function vessel(m) {
-  const V = R.vessel, v = need(m, "volume_m3"), mat = material(m, [CS, SS], m.kind === "drum" ? "drums" : "reactor vessels"), bar = pressure(m), who = m.kind === "drum" ? "drums" : "reactor vessels";
-  const d = m.size.diameter_m == null ? undefined : need(m, "diameter_m"), length = m.size.length_m == null ? undefined : need(m, "length_m");
-  within(v, ...V.m3, "size.volume_m3", "m³", who);
+  const V = R.vessel, given = need(m, "volume_m3"), mat = material(m, [CS, SS], m.kind === "drum" ? "drums" : "reactor vessels"), bar = pressure(m), who = m.kind === "drum" ? "drums" : "reactor vessels";
+  within(given, V.least_m3, V.m3[1], "size.volume_m3", "m³", who);
+  // a little below the smallest vessel of the formula: the price of the smallest one, as for pumps below 1 kW
+  const small = given < V.m3[0], v = small ? V.m3[0] : given;
+  const d = small || m.size.diameter_m == null ? undefined : need(m, "diameter_m"), length = small || m.size.length_m == null ? undefined : need(m, "length_m");
   within(bar, 0, V.to_bar, "pressure_bar", "bar", who);
   const w = vesselWeight({ m3: v, d, length: d == null ? undefined : length, bar, stainless: mat === SS });
   if (!(w.length > 0)) refuse(`${n0(v)} m³ does not fit a vessel ${n0(d)} m wide`, { field: "size.diameter_m", value: d });
   within(w.kg, ...V.kg, "calculated weight", "kg", who);
   const [, a, n] = V.stainless_lines.find(l => l[0] == null || w.kg <= l[0]);
   const e = from(V, vesselFormula(v, mat, bar, d), "published vessel formula", { group: m.kind === "drum" ? "drums" : "other reactors", weight_kg: w.kg, textbook: true, includes: m.kind === "drum" ? "empty vessel without instruments and platforms" : "empty vessel, without filling, lining or cooling",
-    remarks: [...(m.kind === "drum" ? [] : ["priced as an empty vessel: probably too low"]), ...(m.vacuum ? ["the wall for a vacuum is not in this estimate"] : [])] });
+    remarks: [...(small ? [`${n0(given)} m³: priced as a vessel of ${V.m3[0]} m³, the smallest of the formula`] : []), ...(m.kind === "drum" ? [] : ["priced as an empty vessel: probably too low"]), ...(m.vacuum ? ["the wall for a vacuum is not in this estimate"] : [])] });
   e.figures.push({ from: "weight, US price of steel vessels", price_each: a * w.kg ** n / (mat === SS ? 1 : V.stainless_over_carbon) });
   return e;
 }
@@ -285,24 +302,32 @@ function tubularReactor(m) {
 }
 
 function stirredTank(m) {
-  const T = R["stirred tank"], v = need(m, "volume_m3");
+  const T = R["stirred tank"], v = need(m, "volume_m3"), small = v < T.m3[0];
   material(m, [SS], "stirred tanks");
   if (m.vacuum) refuse("no rule for a stirred tank under vacuum", { field: "vacuum", value: true });
   within(pressure(m), 0, T.to_bar, "pressure_bar", "bar", "stirred tanks");
-  within(v, ...T.m3, "size.volume_m3", "m³", "stirred tanks", "below 45 m³ there is only a first guess that must never enter a total");
-  const kW = need(m, "mixer_kW"), w = tankWeight({ m3: v, d: m.size.diameter_m, h: m.size.length_m, jacket: m.size.jacket === true });
-  within(w.kg, T.vessel.from / 2, T.vessel.to * 2, "calculated weight", "kg", "stirred tanks");
+  within(v, T.small.m3[0], T.m3[1], "size.volume_m3", "m³", "stirred tanks");
+  const kW = need(m, "mixer_kW"), w = (small ? smallTankWeight : tankWeight)({ m3: v, d: m.size.diameter_m, h: m.size.length_m, jacket: m.size.jacket === true });
+  if (!(w.length > 0 || w.h > 0)) refuse(`${n0(v)} m³ does not fit a tank ${n0(m.size.diameter_m)} m wide`, { field: "size.diameter_m", value: m.size.diameter_m });
+  if (small) within(w.kg, ...R.vessel.kg, "calculated weight", "kg", "stirred tanks"); else within(w.kg, T.vessel.from / 2, T.vessel.to * 2, "calculated weight", "kg", "stirred tanks");
   within(kW, T.mixer.from / 2, T.mixer.to * 2, "size.mixer_kW", "kW", "mixers");
-  const tank = T.vessel.a * w.kg ** T.vessel.n * (m.size.coil === true ? T.coil : 1), mixer = T.mixer.a * kW ** T.mixer.n;
-  return from(T, tank + mixer, "tank by weight and mixer by motor power", { group: "stirred tanks", weight_kg: w.kg, parts: { tank, mixer }, index: "WPU1072, metal tanks, for the tank; WPU114, general purpose machinery, for the mixer", covers: ["motor"], includes: `stainless tank${m.size.coil ? " with a coil" : ""}${m.size.jacket ? " with a jacket" : ""} and mixer with motor and gear` });
+  const [, a, n] = R.vessel.stainless_lines[0], coil = m.size.coil === true && !small;      // the line of the small stainless vessels
+  const tank = (small ? a * w.kg ** n : T.vessel.a * w.kg ** T.vessel.n) * (coil ? T.coil : 1), mixer = T.mixer.a * kW ** T.mixer.n;
+  const rough = small ? { label: "rough", tested: null, ...seen(T.small.seen), remarks: m.size.coil === true ? ["the coil is not in this price: its factor holds only from 45 m³"] : [] } : {};
+  return from(T, tank + mixer, "tank by weight and mixer by motor power", { ...rough, group: "stirred tanks", weight_kg: w.kg, parts: { tank, mixer }, index: "WPU1072, metal tanks, for the tank; WPU114, general purpose machinery, for the mixer", covers: ["motor"], includes: `stainless tank${coil ? " with a coil" : ""}${m.size.jacket ? " with a jacket" : ""} and mixer with motor and gear` });
 }
 
 function storageTank(m) {
   const T = R["storage tank"], v = need(m, "volume_m3");
-  if (m.material === CS) refuse("no rule for carbon steel tanks passed its test (section 17)", { field: "material", value: CS });
-  material(m, [SS], "storage tanks");
+  material(m, [CS, SS], "storage tanks");
   if (m.vacuum) refuse("no rule for a storage tank under vacuum", { field: "vacuum", value: true });
   within(Math.max(m.pressure_bar ?? 0, 0), 0, T.to_bar, "pressure_bar", "bar", "storage tanks");
+  if (m.material === CS) {
+    const C = T["carbon steel"];
+    within(v, ...C.m3, "size.volume_m3", "m³", "carbon steel storage tanks");
+    return from({ label: "rough", section: T.section, tested: null, source_ids: C.source_ids }, tankFormula(v, CS), "published tank formula, which failed its test", { ...seen(C), group: "storage tanks", includes: "tank with a fixed roof, no pressure", textbook: true,
+      remarks: [`probably too high: on ${C.of} ${C.what} this formula gave ${n0(C.middle_formula_over_real)} times the real price in the middle`] });
+  }
   within(v, ...T.m3, "size.volume_m3", "m³", "stainless storage tanks");
   return from(T, tankFormula(v, SS), "published tank formula × 3.1 for stainless steel", { group: "storage tanks", includes: "tank with a fixed roof, no pressure", textbook: true });
 }
@@ -350,8 +375,8 @@ function estimate(m) {
   for (const f of m.other_figures ?? []) e.figures.push({ from: f.from ?? "a figure given with the machine", price_each: toBaseYear(f, kind[1], `Machine ${m.id ?? "?"}: other_figures`).price });
   const v = e.figures.map(f => f.price_each), price = geo(v), rule = e.label !== "rough" && e.tested != null, apart = Math.max(...v.map(x => Math.max(x / price, price / x)));
   const agree = v.length > 1 && v.every(x => x >= LOW * price && x <= HIGH * price), factor = Math.max(ROUGH, apart);
-  const share = rule || agree ? [LOW, HIGH] : [1 / factor, factor], t = e.tested;
-  const rests = rule ? `${t.inside} of ${t.of} inside 40 to 160 % (${t.what})` : agree ? `${v.length} figures agree within 40 to 160 % of their middle; no test` : v.length > 1 ? `no test; the figures lie up to ${n0(apart)} times from their middle` : "no test: divided and multiplied by 2.5";
+  const wide = e.rough_share, share = rule || agree ? [LOW, HIGH] : [Math.min(1 / factor, wide?.[0] ?? 1), Math.max(factor, wide?.[1] ?? 1)], t = e.tested;
+  const rests = rule ? `${t.inside} of ${t.of} inside 40 to 160 % (${t.what})` : agree ? `${v.length} figures agree within 40 to 160 % of their middle; no test` : wide && v.length === 1 ? e.rough_rests : v.length > 1 ? `no test; the figures lie up to ${n0(apart)} times from their middle` : "no test: divided and multiplied by 2.5";
   return { ...e, price, share, rests, index: e.index ?? kind[1][0] };
 }
 

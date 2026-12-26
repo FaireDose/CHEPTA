@@ -165,6 +165,8 @@ The four steps: (1) a price for each machine, (2) the whole plant, (3) a general
 
 ## For the maintainer to decide
 
+**Accepted by the maintainer, 2026-12-26:** all five as recommended.
+
 1. **Accept the eight points as the frame for step 1?** Recommended: yes.
 2. **Show Turton's value beside our price as a second opinion,** where the book has the machine and the size is inside its limits, with a remark when it is far off? Recommended: yes, in the details only, marked "textbook, not a price". It needs no new formula.
 3. **Keep our indexes instead of the plant index?** Recommended: yes, and show the index at each price.

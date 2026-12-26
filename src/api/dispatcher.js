@@ -40,6 +40,9 @@ import { checkUserData } from "../thermo/user-data.js";
 import { flowsheetRun, flowsheetDocStatus, normalizeFlowsheet } from "../flowsheet/document.js";
 import { checkProject, readProject } from "../ui/project.js";
 import { sizeDrum, sizeDecanter, flashBlockResult } from "../sizing/sizing.js";
+import { costFlowsheet } from "../cost/cost.js";
+import { costSummary } from "../cost/report.js";
+import { SETTINGS as COST_SETTINGS } from "../cost/section.js";
 
 export const RESULT_FORMAT = 1;
 export const OUTCOMES = Object.freeze(["ok", "invalid_input", "missing_data", "unsupported", "not_converged", "cancelled", "out_of_time", "error"]);
@@ -278,6 +281,30 @@ registerCapability({
   run: input => {
     const { flowsheet, userData } = flowsheetOf(input);
     return solvedFlowsheet(flowsheet, userData, input.column_starts != null ? { columnStarts: input.column_starts } : {});
+  },
+});
+
+// The cost estimate (proposal 0032; docs/models/cost.md): the flowsheet solved, its machines sized and priced (src/cost/cost.js). The user's own
+// price file is read, used and dropped: the answer names no row of it, and nothing is stored.
+registerCapability({
+  name: "cost_flowsheet", summary: "Estimate what the machines of a flowsheet cost: every machine with its size, price, range and label, the total, the installed plant, and what is missing", status: "available",
+  input: { ...FLOWSHEET_INPUT, properties: { ...FLOWSHEET_INPUT.properties,
+    form: { type: "string", enum: ["full", "summary"], description: "\"summary\": total, range, labels, what is missing and the five largest machines, also as text; \"full\" (default): every machine with its assumptions" },
+    site: { type: "string", enum: ["existing", "new"], description: "for the installed plant: an existing site (default) or a new one" },
+    phase: { type: "string", enum: ["solids", "mixed", "fluids"], description: "what the plant handles, for the installed plant; default fluids" },
+    reactors: { type: "string", enum: ["usual", "as drawn"], description: "methanol reactors far from the usual size: count reactors of the usual size (default) or those of the flowsheet; the other total stands beside" },
+    material: { type: "string", enum: ["carbon steel", "stainless", "alloy"], description: "the plant's material; without it CHEPTA proposes one for each machine and marks it: ask the user" },
+    exchanger_material: { type: "string", enum: ["carbon steel", "stainless", "carbon steel, stainless tubes", "alloy"], description: "the material of heat exchangers, when it differs" },
+    assumptions: { type: "object", description: "plant-wide assumptions by name, e.g. { \"steam_levels_K\": [398, 448], \"pressure_margin_bar\": 1.7 }; docs/models/machines.md" },
+    machines: { type: "object", description: "changes to single machines by id, e.g. { \"T1-reboiler\": { \"material\": \"stainless\" }, \"R1\": { \"assume\": { \"residence_s\": 600 } }, \"MB1\": { \"own_price\": { \"price\": 90000, \"currency\": \"EUR\", \"year\": 2024 } } }; fields: kind, size, pressure_bar (above atmosphere), vacuum, material, number, spare, own_price, assume, leave_out, phase, built_on_site, own_includes" },
+    own_prices: { type: ["string", "array", "object"], description: "the user's own price list, as CSV text or rows with equipment, size, unit, material, max. pressure in bar, price, currency, year, includes. It stays in this request: do not copy it into a project, a page or a message" },
+    use_own_prices: { type: ["boolean", "array"], items: { type: "string" }, description: "ids of the machines for which the user's list replaces CHEPTA's estimate; true: wherever it has a price. Without it the user's price only stands beside" } } },
+  run: input => {
+    const { flowsheet, userData } = flowsheetOf(input), cost = input.project != null ? readProject(input.project).cost : undefined;
+    const options = Object.fromEntries([...COST_SETTINGS, "own_prices", "use_own_prices"].filter(k => input[k] !== undefined).map(k => [k, input[k]]));
+    const { value, checks, qualifications, reproduction } = solvedFlowsheet(flowsheet, userData);
+    const c = costFlowsheet({ flowsheet, ...(userData ? { user_data: userData } : {}), ...(cost ? { cost } : {}) }, value, options);
+    return { value: input.form === "summary" ? costSummary(c) : c, checks, qualifications, reproduction };
   },
 });
 

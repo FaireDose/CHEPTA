@@ -190,12 +190,12 @@ test("by hand: compressor with its motor, blower, expander, pump, fired heater, 
   // ideal gas: 100 kmol/h x 8.314 x 300 / 200 = 1,247 m3/h; methane at 2 bar is within 1 % of it
   near(k.size.flow_m3_h, 1247, 0.01, "suction flow");
   assert.deepEqual([k.kind, k.size.shaft_kW, k.size.p_in_bar_abs, k.size.p_out_bar_abs, k.size.gas, k.driver], ["compressor", 200, 2, 6, "methane", "motor"]);
-  near(k.pressure_bar, 6 - 1.01325, 1e-9, "design pressure");
+  near(k.pressure_bar, 6 - 1.01325 + 1.7, 1e-9, "design pressure: 10 %, at least 1.7 bar, on top");
   const motor = find(l, "K1-motor");
   assert.deepEqual([motor.kind, motor.size.shaft_kW, motor.drives, motor.material, motor.pressure_bar], ["motor", 200, "K1", null, null]);
   near(motor.electric_kW, 200 / 0.95, 1e-9, "electricity");
   assert.equal(find(l, "K2").kind, "blower");
-  assert.deepEqual([find(l, "X1").kind, find(l, "X1").size.shaft_kW], ["turbine", 80]);
+  assert.deepEqual([find(l, "X1").kind, find(l, "X1").size], ["turbine", { shaft_kW: 80, gas: "methane" }]);
   const p = find(l, "P1"), rho = pure("benzene").property("liquidDensity", 298.15);
   near(p.size.head_m, 2390e3 / (rho * 9.80665), 1e-9, "head");
   assert.deepEqual([p.size.flow_m3_h, p.size.shaft_kW, p.spare], [16, 14, 1]);
@@ -312,7 +312,7 @@ test("the user changes anything, and the list says so; a material is a proposal 
   near(find(list(m, { machines: { E1: { assume: { U_W_m2K: 1000 } } } }), "E1").size.area_m2, 1000 * 500 / 1000 / lmtd(360, 320, 293.15, 303.15), 1e-9, "own U");
   const c = find(list(m, { assumptions: { cooling_water_K: [298.15, 308.15], pressure_margin_bar: 2 } }), "E1");
   assert.ok(c.size.area_m2 > a.size.area_m2 && c.assumptions.some(t => /Changed by you: cooling water in and out = \[298.15,308.15\]/.test(t)));
-  near(c.pressure_bar, a.pressure_bar + 2, 1e-9, "margin"); near(c.size.p_tube_bar, a.size.p_tube_bar + 2, 1e-9, "margin in the tubes");
+  near(c.pressure_bar, a.pressure_bar + 0.3, 1e-9, "margin of 2 instead of 1.7 bar"); near(c.size.p_tube_bar, a.size.p_tube_bar + 0.3, 1e-9, "margin in the tubes");
   assert.deepEqual([find(list(m, { material: "stainless", exchanger_material: "carbon steel, stainless tubes" }), "E1").material, find(list(m, { material: "stainless" }), "P1").material], ["carbon steel, stainless tubes", "stainless"]);
   const gone = list(m, { machines: { E1: { leave_out: true } } });
   assert.ok(!gone.machines.some(x => x.id === "E1") && gone.no_machine.some(n => /left out by you/.test(n.reason)));

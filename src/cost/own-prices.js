@@ -28,7 +28,8 @@ export function toBaseYear({ price, currency, year }, series, who) {
   return { price: usd, remarks, index: series[cur === "EUR" ? 1 : 0] };
 }
 
-function checkMoney({ price, currency, year }) {
+/** What is wrong with a price of the user, { column, message }, or null. */
+export function checkMoney({ price, currency, year }) {
   if (!(typeof price === "number" && Number.isFinite(price) && price > 0)) return { column: "price", message: `the price must be a number above zero (got ${JSON.stringify(price)})` };
   const cur = String(currency ?? "").trim().toUpperCase();
   if (!firstYear[cur]) return { column: "currency", message: `the currency must be USD or EUR (got ${JSON.stringify(currency ?? "")})` };

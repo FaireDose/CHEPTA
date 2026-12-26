@@ -47,6 +47,15 @@ import { solveFlowsheet, checkFlowsheet, inspectFlowsheet, flowsheetStatus } fro
 import { runFlowsheet, normalizeFlowsheet, flowsheetSystem, flowsheetDocStatus } from "./flowsheet/document.js";
 import { checkProject, readProject, PROJECT_FORMAT } from "./ui/project.js";
 import { run, capabilities, OUTCOMES, RESULT_FORMAT } from "./api/dispatcher.js";
+import { costFlowsheet, saveCost } from "./cost/cost.js";   // the cost estimate of a solved flowsheet (proposal 0032)
+import { costSummary, costText, costCsv } from "./cost/report.js";
+import { listMachines } from "./cost/machines.js";
+import { pricePlant } from "./cost/plant.js";
+import { priceMachine } from "./cost/price.js";
+import { readOwnPrices } from "./cost/own-prices.js";
+import { ASSUMPTIONS as COST_ASSUMPTIONS } from "./cost/sizes.js";
+import { MACHINE_KINDS } from "./cost/machine.js";
+import { ITEM_KINDS } from "./cost/items.js";
 import { sizeDrum, sizeDecanter, flashBlockResult, columnDiameter, membraneArea } from "./sizing/sizing.js";   // the drum, decanter, column and membrane sizes (proposal 0015, M1, M2b, M3)
 import { startRun, runAsync, workerStatus } from "./runtime/browser-worker.js";   // the Web Worker (contract 7, M1)
 import { userDataDoc, readUserDataFile, mergeUserData, userDataPackage, userDataKeys, USER_DATA_FORMAT } from "./ui/user-data-file.js";
@@ -82,6 +91,7 @@ export {
   checkProject, readProject, PROJECT_FORMAT,
   run, capabilities, OUTCOMES, RESULT_FORMAT, startRun, runAsync, workerStatus,
   sizeDrum, sizeDecanter, flashBlockResult, columnDiameter, membraneArea,
+  costFlowsheet, saveCost, costSummary, costText, costCsv, listMachines, priceMachine, pricePlant, readOwnPrices, COST_ASSUMPTIONS, MACHINE_KINDS, ITEM_KINDS,
   userDataDoc, readUserDataFile, mergeUserData, userDataPackage, userDataKeys, USER_DATA_FORMAT,
   checkReaction, checkReactions, reactionBalance, reactionProperties, speciesProperties, formationReference, reactionHeat, reactionRate, rateSpecies, RATE_FORMS, RATE_BASES,
   CheptaError, ERROR_CODES, isCheptaError,

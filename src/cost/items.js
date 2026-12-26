@@ -7,7 +7,7 @@
  *     { "id": "K-101", "kind": "belt-conveyor", "size": { "width_in": 24, "length_m": 20 }, "material": "carbon steel", "number": 2, "power_kW": 7.5, "section": "solids" },
  *     { "id": "X-1", "kind": "other", "note": "bagging line", "price": { "value": 180000, "currency": "EUR", "year": 2024, "basis": "purchased" } } ] }
  *
- * checkCostSection checks the section (src/ui/project.js calls it when a project is read); itemMachines gives the items as
+ * The section also keeps the user's settings and changes (src/cost/section.js checks it); itemMachines gives the items as
  * machines (src/cost/machine.js) with simulated: false. An item without size and price stays in the list as missing.
  * No price and no power is estimated here. The kinds are those with a price route in docs/COST_METHOD.md, sections 18, 19
  * and 22, the kinds of simulated equipment, and "other".
@@ -40,6 +40,8 @@ export const ITEM_KINDS = Object.freeze({
   "solid-fuel-boiler": k("solid-fuel steam boiler", "fluids", { steam_t_h: "steam, t/h" }),
   "air-compressor": k("screw air compressor", "fluids", { shaft_kW: "power, kW" }),
 });
+/** What a project's cost section may hold: the items, and the settings of src/cost/section.js. */
+export const SECTION_KEYS = Object.freeze(["items", "site", "phase", "reactors", "material", "exchanger_material", "assumptions", "machines", "own_price_file"]);
 const KEYS = ["id", "kind", "size", "material", "number", "price", "power_kW", "section", "note", "phase", "installs_like", "pressure_bar", "vacuum"];
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v);
 /** "belt conveyor" and "belt-conveyor", "heat-exchanger" and "heat exchanger" are the same kind. */
@@ -108,18 +110,12 @@ function itemMachine(item, i) {
 export function itemMachines(cost) {
   if (cost == null) return [];
   if (!isObj(cost)) throw fail("BAD_INPUT", "\"cost\" must be an object such as { \"items\": [ ... ] }.");
-  const extra = Object.keys(cost).filter(x => x !== "items");
-  if (extra.length) throw fail("BAD_INPUT", `cost: unknown field "${extra[0]}". Known: items.`);
+  const extra = Object.keys(cost).filter(x => !SECTION_KEYS.includes(x));
+  if (extra.length) throw fail("BAD_INPUT", `cost: unknown field "${extra[0]}". Known: ${SECTION_KEYS.join(", ")}.`);
   if (cost.items == null) return [];
   if (!Array.isArray(cost.items)) throw fail("BAD_INPUT", "cost.items must be a list.");
   const out = cost.items.map(itemMachine);
   const twice = out.find((m, i) => out.findIndex(o => o.id === m.id) !== i);
   if (twice) throw fail("BAD_INPUT", `cost.items: ${twice.id} is there twice; each item needs its own id.`);
   return out;
-}
-
-/** Check a project's cost section; throws BAD_INPUT naming the item. Returns a copy, null when there is none. */
-export function checkCostSection(cost) {
-  itemMachines(cost);
-  return cost == null ? null : JSON.parse(JSON.stringify(cost));
 }

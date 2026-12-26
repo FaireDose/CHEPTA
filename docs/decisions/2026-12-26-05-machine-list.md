@@ -81,6 +81,11 @@ Small choices that the five plants did not need. Each is marked in the code as "
 
 ## For the maintainer to decide
 
+**Decided by the maintainer, 2026-12-26** (built in [2026-12-26-06](2026-12-26-06-cost-of-a-flowsheet.md)):
+
+- Point 1: design pressure = operating pressure + 10 %, at least + 1.7 bar (25 psi), changeable by the user. A common rule of thumb, no code rule.
+- Points 2, 3 and 4: as recommended. The ten small choices hold, reactors without a volume always ask, project format 15.
+
 1. **Design pressure:** how much to add to the operating pressure? Recommended: decide one rule before prices are shown. Until then nothing is added, and thin walls come out too cheap.
 2. **The ten small choices above:** accept them? Recommended: yes.
 3. **Reactors:** ask for a volume or a residence time each time, and never guess? Recommended: yes.

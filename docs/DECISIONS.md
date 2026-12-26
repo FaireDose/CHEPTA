@@ -10,10 +10,16 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **The cost of a flowsheet** (docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md): machine list and prices joined in `costFlowsheet`, `chepta cost` and the request `cost_flowsheet`; project format 15. The design pressure rule moves the five plants by 0 to 0.9 %
+  (methanol as drawn 3.2 %); rough estimates instead of "no price" for four kinds. **To decide,** seven points, first: compare a pump's outlet pressure, not its design pressure, with the limits of 7 and 34 bar; and exchangers with
+  hydrogen-rich gas, whose areas come out about 5 times too large (104 of 220 million $ in the simulated methanol plant). Next: the cost table on the screen.
+- **Machine list** (docs/decisions/2026-12-26-05-machine-list.md): **decided by the maintainer, 2026-12-26:** design pressure = operating pressure + 10 %, at least + 1.7 bar; the ten small sizing choices; reactors without a volume always ask; project format 15.
+- **Price functions** (docs/decisions/2026-12-26-04-price-functions.md): **decided by the maintainer, 2026-12-26:** points 1, 2, 3 and 5 as recommended; point 4 differently: a rough estimate with a wide range, counted in the total, for exchangers under vacuum, small kettles,
+  carbon steel tanks and stainless stirred tanks of 0.7 to 45 m³ (replaces "never in a total" of 2026-12-25-09 for these). Special alloys and membranes need the user's own price.
 - **How other simulators get their prices** (docs/decisions/2026-12-26-03-how-other-simulators-price.md): most open programs use the same three textbooks; no published test of a program's prices, machine by machine, on real purchase prices was
   found; many go on outside their limits without a word. Beside our 17 machines: BioSTEAM inside our range for 13 of 17, IDAES 13 of 16, Turton's book 11 of 15 (by their index); the textbooks are far below our compressor prices. NeqSim and OpenPyTEA
-  were read, not run. **Decided by the maintainer, 2026-12-26:** estimates only, calculated from the size; no further search for prices; Chile's import records not used (weight and value, mostly no dimensions); #344 merged. **To decide**, five
-  points: the eight lessons as the frame for step 1; Turton's value as a second opinion in the details; our indexes stay; compressor prices stay; no later run of NeqSim and OpenPyTEA.
+  were read, not run. **Decided by the maintainer, 2026-12-26:** estimates only, calculated from the size; no further search for prices; Chile's import records not used (weight and value, mostly no dimensions); #344 merged; and all five
+  points as recommended: the eight lessons as the frame for step 1; Turton's value as a second opinion in the details; our indexes stay; compressor prices stay; no later run of NeqSim and OpenPyTEA.
 - **Three follow-up tests on recorded prices** (docs/decisions/2026-12-25-14-follow-up-tests.md): Czech and Polish screw compressors together pass (37 of 44), but do not share one level; the built-up exchanger price with the Polish
   shop rate has too few prices for a verdict (process units −19 and −29 %, helical heaters 17 to 31 times too high); stirred tanks in Poland fail (4 of 15). Three bids for one CO₂ compressor shown beside the formulas. Nothing in the
   engine. **Accepted by the maintainer, 2026-12-25**, all six points: Polish compressors 5 to 75 kW tested, narrow; no common level with Czechia; exchangers in Poland provisional; built-up method refused for helical and catalogue

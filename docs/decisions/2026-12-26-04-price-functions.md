@@ -84,6 +84,13 @@ the methanol plant (packed column, heater, blower, recycle compressor) are the m
 
 ## For the maintainer to decide
 
+**Decided by the maintainer, 2026-12-26** (built in [2026-12-26-06](2026-12-26-06-cost-of-a-flowsheet.md)):
+
+- Points 1, 2, 3 and 5: as recommended.
+- **Point 4: differently.** Exchangers under vacuum, small kettles, carbon steel tanks, and stainless stirred tanks of 0.7 to 45 m³ get a rough estimate with a wide range. It is counted in the total and marked rough.
+  For these tanks this replaces "never in a total" of [2026-12-25-09](2026-12-25-09-tanks-with-mixers.md). Special alloys and membranes still need the user's own price.
+- The user's own price file: as built.
+
 1. **Where the texts disagree, is this choice right?** Recommended: yes to all.
 
 | Question | One text | The other | Built |

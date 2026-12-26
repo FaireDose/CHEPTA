@@ -8,6 +8,10 @@
  * carry `results`, the stream table of the flash as it was at save time, so the mass balance
  * can be read without CHEPTA (it is a record and is never read back into a calculation).
  *
+ * Format 15 is the lowest format that holds a cost section (proposal 0032, decision 2026-12-26-06): `cost`, the equipment that is
+ * not simulated, the user's changes to the machines and the settings of the estimate (src/cost/section.js). CHEPTA 0.7.0 reads such
+ * a file, ignores the section and loses it when the person saves, so the format is raised and the older version says "format 15".
+ * It is written only when the section holds something. The content of the user's own price file is never in it.
  * Format 14 is the lowest format that holds a shortcut column with a pressure drop (finding T3-3 of CHEPTA-Lab, decision
  * 2026-12-09-11): a column block with dP_kPa or P_bottom_kPa. A format-13 reader refuses such a key as unknown without
  * saying why, so the format is raised and the older version says "format 14". It is written only when a column uses one.
@@ -67,8 +71,8 @@
  *     "column": { ...the same },   // optional, format 6: the Column workspace (column-workspace.js)
  *     "results": { "flash": { "columns", "rows", "summary", "model", "spec", "sources" } },  // optional
  *     "user_data": { "properties", "components", "pairs", "groups" },   // optional; format 3 (src/thermo/user-data.js)
- *     "cost": { "items": [...] }   // optional: equipment with a cost and no simulation (proposal 0032; src/cost/items.js),
- *                                  // kept as written; the flowsheet does not see it, a project without it is unchanged
+ *     "cost": { "items", "site", "phase", "machines", ... }   // optional, format 15: what was set for the cost estimate (src/cost/section.js);
+ *                                  // the flowsheet does not see it, a project without it is unchanged
  *   }
  *
  * SI units throughout (K, kPa, J/mol), as in the engine; `units` is only how the workbench
@@ -81,12 +85,12 @@ import { initialState, applyPatch, VIEWS, userOverlay, CHART_DEFAULTS } from "./
 import { PIPE_DEFAULTS } from "./pipe-logic.js";
 import { normalizeFlowsheet, flowsheetDocStatus } from "../flowsheet/document.js";
 import { checkUserData } from "../thermo/user-data.js";
-import { checkCostSection } from "../cost/items.js";
+import { checkCostSection, hasCost } from "../cost/section.js";
 
 /** The newest format this library writes; it reads this one and every older one. Format 3 adds the user's own data
  *  (proposal 0012) and is written only when there is some; format 2 adds the flowsheet (proposal 0006, step 4); a
  *  format 1 file is a format 2 file without it. */
-export const PROJECT_FORMAT = 14;
+export const PROJECT_FORMAT = 15;
 /** The flowsheet block types that need format 4 (proposal 0013). */
 const FORMAT_4_BLOCKS = ["hx", "valve", "pump", "compressor", "expander"];
 /** The flowsheet block types that need format 8 (proposal 0020). */
@@ -184,7 +188,7 @@ export function projectOf(state, { version = "", results, now = new Date() } = {
   const needs12 = usesColumnSpecs0029(flowsheet) || usesColumnSpecs0029(state.reactor) || usesColumnSpecs0029(state.column);
   const needs13 = hasEnergyFeed(flowsheet) || hasEnergyFeed(state.reactor) || hasEnergyFeed(state.column);
   const needs14 = hasColumnPressureDrop(flowsheet) || hasColumnPressureDrop(state.reactor) || hasColumnPressureDrop(state.column);
-  const doc = { fugacity_project: needs14 ? 14 : needs13 ? 13 : needs12 ? 12 : needs11 ? 11 : needs10 ? 10 : needs9 ? 9 : needs8 ? 8 : needs7 ? 7 : needs6 ? 6 : w.chart ? 5 : needs4 ? 4 : state.userData ? 3 : 2, saved_with: `chepta ${version}`.trim(), saved_at: now.toISOString() };
+  const doc = { fugacity_project: hasCost(state.cost) ? 15 : needs14 ? 14 : needs13 ? 13 : needs12 ? 12 : needs11 ? 11 : needs10 ? 10 : needs9 ? 9 : needs8 ? 8 : needs7 ? 7 : needs6 ? 6 : w.chart ? 5 : needs4 ? 4 : state.userData ? 3 : 2, saved_with: `chepta ${version}`.trim(), saved_at: now.toISOString() };
   if (state.title) doc.title = String(state.title);
   doc.workbench = w;
   if (flowsheet) doc.flowsheet = flowsheet;
@@ -195,7 +199,7 @@ export function projectOf(state, { version = "", results, now = new Date() } = {
   if (state.sharedReactions?.length) doc.shared_reactions = copy(state.sharedReactions);
   if (results && Object.keys(results).length) doc.results = copy(results);
   if (state.userData) doc.user_data = copy(state.userData);
-  if (state.cost) doc.cost = copy(state.cost);
+  if (hasCost(state.cost)) doc.cost = copy(state.cost);
   return doc;
 }
 
@@ -256,6 +260,7 @@ export function readProject(input) {
     if (f < 3) throw new Error(`user_data needs format 3 (this file says format ${f}).`);
     checkUserData(doc.user_data);   // throws "user data: ..." naming the problem
   }
+  if (hasCost(doc.cost) && f < 15) throw new Error(`The cost section ("cost": equipment that is not simulated, changes to machines) needs format 15 (this file says format ${f}).`);
   checkCostSection(doc.cost);   // throws "cost.items, K-101: ..." naming the problem
   return doc;
 }

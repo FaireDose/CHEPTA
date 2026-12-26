@@ -852,6 +852,7 @@
   "tray column": [[0.6, 10.0, 10, "carbon steel", 44068.3], [5.0, 40.0, 60, "stainless", 5736460.0]],
   "vacuum column": [[4.8, 20.0, 26, 1503740.0], [8.0, 13.0, 15, 1613100.0]],
   "reactor": [[9600, 11655400.0], [24000, 29138500.0]],
+  "rough exchangers": [[80.0, "heat exchanger", true, "carbon steel, stainless tubes", 56841.9], [900.0, "heat exchanger", true, "carbon steel", 377407.0], [210.0, "heat exchanger", true, "stainless", 182762.0], [300.0, "kettle reboiler", false, "carbon steel", 148358.0], [690.0, "kettle reboiler", false, "carbon steel, stainless tubes", 354970.0], [532.892, "kettle reboiler", true, "carbon steel, stainless tubes", 282215.0]],
   "items": [["belt-conveyor", {"width_in": 24, "length_m": 20}, 78755.6], ["belt-filter-press", {"width_m": 2.2}, 305059.0], ["chiller", {"cooling_kW": 300}, 101713.0], ["solid-fuel-boiler", {"steam_t_h": 250}, 56920100.0], ["dryer", {"solids_t_d": 100}, 789302.0], ["centrifuge", {"solids_t_d": 100}, 241788.0], ["thickener", {"area_m2": 200}, 290877.0], ["plate-filter-press", {"cake_m3": 4}, 278723.0]]
  }
 }

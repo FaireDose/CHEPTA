@@ -170,6 +170,24 @@ functions that list the saved names, return a project, keep a project under a na
 delete one (promises are fine). Only do this with storage the chat platform really offers;
 otherwise leave it out and tell the user to use File > Save or Copy.
 
+**If the user asks what a plant costs,** use CHEPTA's own estimate, never prices from memory. It is in versions after 0.7.0: check that
+`CHEPTA.costFlowsheet` exists, and say so if it does not. With the tools of `chepta-mcp` call `cost_flowsheet` with
+`form: "summary"` first; on the command line `chepta cost project.chepta.json`; in code:
+
+```js
+const result = CHEPTA.runFlowsheet(project);
+const cost = CHEPTA.costFlowsheet(project, result);
+CHEPTA.costSummary(cost).text;   // total with range, labels, the largest machines, what is missing
+```
+
+- Always give the range with the price, and say which part is tested, provisional or rough.
+- Name the machines without a price and ask the user for what `give` names. The total is then "at least": do not compare
+  routes with it.
+- Materials marked `material_assumed` are proposals: ask the user to confirm them.
+- Changes to machines go into the project's `cost` section (format 15); equipment that is not in the flowsheet into `cost.items`.
+- The user's own price list is for that one request (`own_prices`). Never copy its rows into a project, a page or a file.
+- More: https://github.com/FaireDose/CHEPTA/blob/main/docs/COST_USE.md
+
 **Let the workbench do the work.** Whatever the workbench shows, it can also export, and
 it does so on the user's computer at no cost to the chat. So:
 - When the user asks for an Excel file, a CSV or a table of something the workbench can show,

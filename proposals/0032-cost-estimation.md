@@ -6,6 +6,8 @@
   statements of this text, listed under "Corrected by the second reading". Step C2 (the price test) is done and is a
   **stop**: no kind of equipment is "good", see "What the price test showed". The changes it suggests are open decisions. It replaces the text accepted on 2026-12-04
   (in this file's git history); what stays from it is listed under "What stays".
+  **2026-12-26:** steps C3, C4 and C4b (without the drawing) are built: the list of machines, the prices, both ways to the installed plant, the general cost block, the command line and the
+  assistant interface ([decision 2026-12-26-06](../docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md)). Open: C5, operating cost, and C6, the table on the screen.
 - **Author(s):** the CHEPTA coordinator (Claude Code); first version by worker Z
 - **Discussion:** pull request #291
 - **Roadmap item:** Cost engineering track E2, E3, E4, E6; release plan **P5** (v0.8)
@@ -31,7 +33,7 @@ The values were read a second time in step C1; the records are in
 > **State on 2026-12-25.** The maintainer accepted ("ok with all recommendations") the built-up exchanger price
 > ([2026-12-24-04](../docs/decisions/2026-12-24-04-exchanger-built-up.md), Part 8) and published formulas as kind G ([2026-12-25-01](../docs/decisions/2026-12-25-01-published-formulas.md), Part 6). The six recommendations
 > of the price test (2026-12-24-02) are still open. Accepted with the merge of pull request 328: prices for boilers, turbines, solids equipment ([2026-12-25-03](../docs/decisions/2026-12-25-03-missing-equipment.md)) and
-> [the general cost block](#the-general-cost-block-accepted). Proposed since: prices for compressors, crushers, conveyors ([2026-12-25-04](../docs/decisions/2026-12-25-04-compressors-crushers.md)). Nothing is in the engine.
+> [the general cost block](#the-general-cost-block-accepted). Proposed since: prices for compressors, crushers, conveyors ([2026-12-25-04](../docs/decisions/2026-12-25-04-compressors-crushers.md)).
 
 ## Corrected by the second reading (step C1, 2026-12-24)
 
@@ -371,7 +373,7 @@ without ports; it can stand anywhere and is only a view of the same list entry. 
 
 **In the command line.** `chepta run project.chepta.json` solves as today; the cost request (step C4) reads `cost.items` and returns them with `"simulated": false`. An assistant can add an item to the file by hand.
 
-**Step.** After C4: C4b, the list and the command line; the drawing with C6.
+**Step.** After C4: C4b, the list and the command line (done 2026-12-26); the drawing with C6.
 
 **Questions for the maintainer** (all five answered as recommended, 2026-12-25)
 
@@ -452,8 +454,8 @@ project files. Vessel weight is added to `src/sizing/`. Nothing existing changes
 |---|---|---|
 | C1 (done 2026-12-24) | Price and factor records (type, material, size) from EPA, Harris, Davis, Humbird, the EU pump review; the indexes; the rule text in DATA_RULES | second reading of every value; indexes against their source |
 | C2 (done 2026-12-24, [result](../docs/decisions/2026-12-24-02-price-test.md); stopped for the maintainer) | **Price test before any interface:** the method of section 2 on every family, with the hold-out result, and both factor routes on Davis 2013, brought to the maintainer | the hold-out test |
-| C3 | Shell thickness and weight in sizing, and the weight route | hand calculation; a published vessel weight |
-| C4 | `costUnit` and `costFlowsheet` with both plant routes | Davis 2013; the HDA plant as the worked example |
+| C3 (done 2026-12-26) | Shell thickness and weight in sizing, and the weight route | hand calculation; a published vessel weight |
+| C4 (done 2026-12-26, [result](../docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md)) | `costUnit` and `costFlowsheet` with both plant routes | Davis 2013; the HDA plant as the worked example |
 | C5 | Operating cost and economics | EPA's worked example |
 | C6 | Cost tab and manual | interface checks |
 

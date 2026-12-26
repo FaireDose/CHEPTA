@@ -10,6 +10,7 @@
  *   npx chepta request request.json         any request: { "capability": ..., "input": { ... }, "limits": { ... } }
  *   npx chepta summary result.json          a short summary of a saved result (src/api/summary.js)
  *   npx chepta section --request R --result F --block ID ...   a section of a plant as a request (src/api/section.js)
+ *   npx chepta cost project.chepta.json [options]   what the machines of a project cost, as a table (docs/COST_USE.md)
  *   (a file name "-" reads standard input)
  *
  * Options: --time-ms N (limits.time_ms; default 60000), --compact (one line of JSON), --summary (run or request: write
@@ -24,6 +25,9 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { summarizeResult } from "../src/api/summary.js";
 import { buildSection, compareSection } from "../src/api/section.js";
+import { costText, costCsv } from "../src/cost/report.js";
+import { readOwnPrices } from "../src/cost/own-prices.js";
+import { saveCost } from "../src/cost/cost.js";
 import { startNodeRun, closeNodeWorkers } from "../src/runtime/node-worker.js";
 import pkg from "../package.json" with { type: "json" };
 
@@ -43,6 +47,15 @@ Usage:
                                      request of its own; cut inlets become feeds at
                                      the saved (or cited) state, cut outlets products;
                                      --verify replays it and compares every stream
+  chepta cost <project.chepta.json> [--site existing|new] [--phase solids|mixed|fluids]
+                 [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
+                 [--format text|json|csv] [--out FILE] [--save FILE]
+                                     what the machines of the project cost: sizes,
+                                     prices with range and label, total, installed
+                                     plant, and what is missing; --prices: your own
+                                     price file (CSV or JSON), which is only read;
+                                     --save: a copy of the project with these settings
+                                     (never with the prices of your file)
   ("-" as the file reads standard input)
 
 Options:
@@ -74,6 +87,7 @@ function readJson(file) {
 
 const args = process.argv.slice(2);
 if (args[0] === "section") await section(args.slice(1));
+if (args[0] === "cost") await cost(args.slice(1));
 
 const opts = { compact: false, timeMs: null, summary: false, out: null, input: null };
 const valueOf = (a, i) => (a.includes("=") ? a.slice(a.indexOf("=") + 1) : args[i]);
@@ -164,6 +178,49 @@ if (opts.summary) {
   process.stdout.write(format(summarizeResult(result, { inputFile: file === "-" ? null : file, resultFile: out, commit: engine.commit, dirty: engine.dirty })));
 } else process.stdout.write(format(result));
 process.exitCode = EXIT_CODES[result.outcome] ?? EXIT_CODES.error;
+
+/**
+ * chepta cost (src/cost/cost.js; docs/COST_USE.md): the capability cost_flowsheet, printed as a table, as the whole result (JSON) or as one line for
+ * each machine (CSV). Exit code: the outcome's; 0 also when a machine has no price, which the table says.
+ */
+async function cost(argv) {
+  let a, files;
+  try {
+    ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: {
+      site: { type: "string" }, phase: { type: "string" }, reactors: { type: "string" }, prices: { type: "string" }, "use-prices": { type: "string" },
+      format: { type: "string", default: "text" }, out: { type: "string" }, save: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
+  } catch (e) { usage(`cost: ${e.message}`); }
+  if (a.help) { process.stdout.write(HELP); process.exit(0); }
+  if (files.length !== 1) usage("cost needs one project file: chepta cost project.chepta.json");
+  const oneOf = (k, list) => { if (a[k] != null && !list.includes(a[k])) usage(`--${k} is ${list.join(" or ")} (got ${a[k]}).`); };
+  oneOf("site", ["existing", "new"]); oneOf("phase", ["solids", "mixed", "fluids"]); oneOf("reactors", ["usual", "as-drawn"]); oneOf("format", ["text", "json", "csv"]);
+  if (a["use-prices"] != null && !a.prices) usage("--use-prices goes with --prices FILE.");
+  if (a.prices === "-" && files[0] === "-") usage("only one file can come from standard input.");
+  const time = a["time-ms"] == null ? null : Number(a["time-ms"]);
+  if (time != null && !(Number.isFinite(time) && time > 0)) usage(`--time-ms needs a positive number of milliseconds (got ${JSON.stringify(a["time-ms"])}).`);
+  for (const k of ["out", "save"]) if (a[k] && [files[0], a.prices].includes(a[k])) usage(`--${k} ${a[k]} is an input file; give another file.`);
+  if (a.out && a.out === a.save) usage("--out and --save need two files.");
+  const project = readJson(files[0]), input = { project };
+  for (const k of ["site", "phase"]) if (a[k]) input[k] = a[k];
+  if (a.reactors) input.reactors = a.reactors === "usual" ? "usual" : "as drawn";
+  if (a.prices) {
+    try { input.own_prices = readFileSync(a.prices === "-" ? 0 : a.prices, "utf8"); } catch (e) { usage(`cannot read ${a.prices}: ${e.message}`); }
+    // what is wrong in the file, in full, only on the screen of the person who gave it
+    for (const e of readOwnPrices(input.own_prices).errors) process.stderr.write(`chepta cost: ${a.prices}: ${e.message}\n`);
+    if (a["use-prices"]) input.use_own_prices = a["use-prices"] === "all" ? true : a["use-prices"].split(",").map(s => s.trim()).filter(Boolean);
+  }
+  const h = startNodeRun({ capability: "cost_flowsheet", input, ...(time ? { limits: { time_ms: time } } : {}) });
+  process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));
+  const r = await h.result, engine = engineCommit();
+  closeNodeWorkers();
+  const write = (file, text) => { try { writeFileSync(file, text); } catch (e) { usage(`cannot write ${file}: ${e.message}`); } };
+  const print = text => { if (a.out) write(a.out, text); else process.stdout.write(text); };
+  if (a.format === "json") print(`${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n`);
+  else if (r.outcome === "ok") print(a.format === "csv" ? costCsv(r.value) : costText(r.value));
+  if (r.outcome !== "ok") { process.stderr.write(`chepta cost: ${r.outcome}: ${r.error?.message ?? ""}\n`); process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error; }
+  else if (a.save) write(a.save, `${JSON.stringify(saveCost(project, r.value.cost_section), null, 2)}\n`);
+  process.exit();
+}
 
 /**
  * chepta section (src/api/section.js; docs/models/tools.md, "A section of a plant"): the request of the chosen blocks

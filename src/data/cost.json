@@ -190,6 +190,19 @@
     "from_m2": 0.25,
     "own_choice": ["from_m2"]
    },
+   "small kettle": {
+    "share": [0.4, 3.5],
+    "real_over_calculated": [1.454972273, 3.472438693],
+    "of": 3,
+    "what": "real kettles of 1978, 294 to 552 m\u00b2"
+   },
+   "under vacuum": {
+    "share": [0.4, 4.5],
+    "real_over_calculated": [1.454972273, 4.405599228],
+    "of": 7,
+    "what": "real prices of 1978 and 1979: six condensers with their ejectors, one kettle"
+   },
+   "kettle_shell_over_bundle": 2.0,
    "vacuum condenser": {
     "USD_per_m2": 1216.427993,
     "from_m2": 2000,
@@ -295,8 +308,9 @@
    "section": "9, 22, 29",
    "label": "rough",
    "m3": [0.3, 520],
-   "to_bar": 70,
-   "own_choice": ["to_bar"],
+   "least_m3": 0.1,
+   "to_bar": 77,
+   "own_choice": ["least_m3", "to_bar"],
    "stainless_lines": [[36000.0, 1821.0, 0.5361], [null, 1033.0, 0.6478]],
    "stainless_over_carbon": 2.0,
    "kg": [131.8853523, 236642.575],
@@ -313,6 +327,16 @@
    "floor_m": 0.006,
    "roof_m": 0.005,
    "jacket_m": 0.004,
+   "small": {
+    "m3": [0.7, 45],
+    "wall_bar": 10,
+    "seen": {
+     "share": [0.4, 2.5],
+     "real_over_calculated": [0.4914024943, 1.940371102],
+     "of": 4,
+     "what": "complete stainless units with jacket and mixer, one report"
+    }
+   },
    "tested": {"inside": 11, "of": 11, "what": "real prices of tank and mixer, ten from one report"},
    "source_ids": ["davis-2013", "davis-2018", "gwinnett-bl047-25", "harris-2013", "humbird-2011", "humbird-2017", "wooley-1999"]
   },
@@ -323,7 +347,17 @@
    "to_bar": 0.07,
    "own_choice": ["to_bar"],
    "tested": {"inside": 16, "of": 17, "what": "contractors' prices"},
-   "source_ids": ["zendel-2026", "cloete-2020"]
+   "source_ids": ["zendel-2026", "cloete-2020"],
+   "carbon steel": {
+    "m3": [23.7, 4540],
+    "own_choice": ["m3, upper"],
+    "middle_formula_over_real": 1.991827764,
+    "share": [0.25, 2.5],
+    "real_over_calculated": [0.2558581123, 1.900744984],
+    "of": 10,
+    "what": "US prices of tanks with a fixed roof",
+    "source_ids": ["zendel-2026"]
+   }
   }
  },
  "items": {

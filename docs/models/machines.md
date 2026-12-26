@@ -1,10 +1,9 @@
 # From a solved flowsheet to a list of machines
 
-The first half of the cost estimate ([proposal 0032](../../proposals/0032-cost-estimation.md)): which machines a plant needs, and how big they are. **No price is calculated here.** You look at the list, change
-what you know better, and only then prices are added.
+The first half of the cost estimate ([proposal 0032](../../proposals/0032-cost-estimation.md)): which machines a plant needs, and how big they are. **No price is calculated here.** The second half is [cost.md](cost.md);
+`costFlowsheet` runs both. How to ask for a cost: [COST_USE.md](../COST_USE.md).
 
-Code: `src/cost/machines.js` (reads the solved blocks), `sizes.js` (the sizing rules), `machine.js` (what a machine is), `items.js` (equipment that is not simulated). Not yet in the command line, the assistant
-interface or the screen.
+Code: `src/cost/machines.js` (reads the solved blocks), `sizes.js` (the sizing rules), `machine.js` (what a machine is), `items.js` (equipment that is not simulated), `section.js` (what the project file keeps). Not yet on the screen.
 
 ```js
 listMachines(project, result, options)   // → { machines, missing, no_machine, warnings }
@@ -28,8 +27,8 @@ listMachines(project, result, options)   // → { machines, missing, no_machine,
 | Flash drum | drum; an exchanger if the drum is heated or cooled by 1 kW or more | permitted vapour velocity (`src/sizing/`) | 85 % of it; 2 min of liquid. No vapour: 5 min, half full. Two liquids: also the settling of drops |
 | Pump | pump and one spare | flow, pressure rise, power as simulated | one spare; the motor is not a line of its own |
 | Compressor | compressor (a blower up to 1.1 bar absolute) and its motor | power as simulated, flow at the suction | electric drive; you can choose a turbine or none |
-| Expander | turbine | power as simulated | without generator |
-| Plug-flow reactor | tubular reactor; its heat passes the tube walls | tubes as simulated | shells to 4.8 m, tube wall 2 mm |
+| Expander | turbine | power as simulated | without generator; the list says which gas it runs on |
+| Plug-flow reactor | tubular reactor; its heat passes the tube walls | tubes as simulated | shells to 4.8 m, tube wall 2 mm; cooled by water that boils at the reactor's temperature |
 | CSTR | stirred tank, or a vessel for gas; heater or cooler | volume as simulated | tank 80 % full; mixer 0.1 kW/m³, with solids 0.2 |
 | Conversion, yield, equilibrium, Gibbs reactor | reactor vessel, **missing** until you give a volume or a residence time; heater or cooler | – | length 3 times the diameter |
 | Evaporator | for each effect a heating surface and a separator | the block's areas, else coefficients | 2 min of liquid |
@@ -59,11 +58,19 @@ The rules are those of the five published plants, accepted on 2026-12-25 ([decis
 - **Steam:** the lowest of your steam levels that is 10 K hotter, else 25 K above the process.
 - **An area can be wrong by a factor of 2.** With hydrogen-rich gas it came out 2 to 5 times too large; the list says so there.
 
-**Pressure:** the highest operating pressure, above atmosphere, with nothing added. Below 95 kPa the machine is marked as vacuum. The pressure of cooling water is not known, so `p_shell_bar` is empty.
+**Design pressure:** the highest operating pressure above atmosphere, + 10 %, at least + 1.7 bar (25 psi). A common rule of thumb, no code rule (the maintainer, 2026-12-26); you can change both numbers.
+
+| Operating, bar above atmosphere | 0 | 10 | 17 | 30 | 70 |
+|---|---|---|---|---|---|
+| Design | 1.7 | 11.7 | 18.7 | 33 | 77 |
+
+- Each side of an exchanger has its own. The pressure of cooling water is not known, so `p_shell_bar` is empty there.
+- **A vacuum stays a vacuum:** below 95 kPa nothing is added and the machine is marked.
+- **A tank up to 0.07 bar** breathes through a vent and gets nothing.
 
 **Proposed material:** stainless where a component is an acid (exchangers: carbon steel with stainless tubes); above 500 °C stainless exchangers and alloy vessels; else carbon steel. Corrosion is not checked.
 
-**Reactor size.** A methanol reactor is compared with 8,771 m³ of gas (0 °C, 1 atm) per hour and m³. More than a factor of 3 away gives a warning. For other reactions no usual size is recorded; you can give one.
+**Reactor size.** A methanol reactor is compared with 8,771 m³ of gas (0 °C, 1 atm) per hour and m³. More than a factor of 3 away gives a warning. For other reactions no usual size is recorded; you can give one. For a methanol reactor with tubes the list also gives the tonnes a day, from the reactor's balance (`methanol_t_day`), so that the prices can show reactors of the usual size.
 
 ## What you can change
 
@@ -78,10 +85,11 @@ listMachines(project, result, {
     "K2": { leave_out: true } } })
 ```
 
-- Any field of a machine: kind, size, pressure, vacuum, material, units, spares, your own price.
+- Any field of a machine: kind, size, pressure, vacuum, material, units, spares, your own price, phase, built on site, left out.
 - For the plant: every key of `ASSUMPTIONS` in `src/cost/sizes.js`, where each has its value, unit and source.
 - For one machine also: `U_W_m2K`, `coolant_K`, `steam_K`, `residence_s`, `packed_height_m`, `driver`, `usual_space_velocity_1_h`.
 - What you change is written into the machine's assumptions. A wrong name is refused.
+- **The project keeps the same settings** in its `cost` section (format 15), with `site`, `phase` and `reactors` for the prices. What you give in a call goes before what the file holds. A saved change for a machine that is gone gives a warning.
 
 ## Equipment that is not simulated
 
@@ -107,4 +115,4 @@ A conveyor, a crusher or a storage tank goes into `cost.items` of the project fi
 ## Checks
 
 `test/cost-machines.test.js` and `test/cost-items.test.js`: the sizes of the five plants made in Python, one hand calculation for each kind, every block type, and the changes and refusals.
-The comparison is in [decision 2026-12-26-05](../decisions/2026-12-26-05-machine-list.md).
+The comparison is in [decision 2026-12-26-05](../decisions/2026-12-26-05-machine-list.md); the design pressure in [2026-12-26-06](../decisions/2026-12-26-06-cost-of-a-flowsheet.md).
