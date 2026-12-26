@@ -61,6 +61,13 @@ Two of the four are reports of the same laboratory, ten years apart and by diffe
 - **Outside the printed range:** the equation is for Prandtl numbers from 0.6. Mixtures of hydrogen with heavier gas go down to 0.4.
 - **Seen before the rule was written:** the printed coefficients of the methanol paper and of most sources. No comparison had been calculated.
 
+**The same choice as proposal [0031](../../proposals/0031-heat-integration.md), part B** (accepted, not built): Gnielinski's equation with the smooth-tube friction factor for the film, and the Mason and Saxena
+mixture rule, from the same book. So the later step can use this calculation again. Three differences to know:
+
+- **Pressure drop:** 0031 uses Colebrook's equation, rule B used the smooth-tube factor (7.42). With Colebrook, checked afterwards, the coefficients of rule B move by at most 1.7 % and its count stays 2 of 12. Rule A has no pressure drop in it.
+- **Not in rule A:** the corrections of 0031 for gas that is heated, for short tubes and for low flow.
+- **Prandtl number below 0.6:** 0031 keeps to the printed range. Hydrogen mixtures go below it (0.4), so part B has to decide what to do there.
+
 ## 4. The result
 
 Calculated over printed area. Inside a factor of 2 means 0.5 to 2. **Bold** is outside.
