@@ -65,7 +65,7 @@ Dollars of 2025, purchased equipment, with CHEPTA's own proposals for the materi
 |---|---|---|---|
 | Glycol column under vacuum, 5.3 m | 3.4 | 2.0 to 5.6 | every machine has a price |
 | Cavett gas plant | at least 4.6 | 2.3 to 6.8 | two drums lack a liquid density, one is above 520 m³ |
-| **Methanol plant, closed recycles, 32 machines** | **at least 220** | 140 to 301 | with the drawn reactors at least 512. The machine list made from the paper gives 156 |
+| **Methanol plant, closed recycles, 30 machines** | **at least 220** | 140 to 301 | with the drawn reactors at least 512. The machine list made from the paper gives 156 |
 
 **Why 220 and not 156 for methanol,** the same process:
 
