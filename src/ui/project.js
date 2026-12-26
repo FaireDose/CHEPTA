@@ -66,7 +66,9 @@
  *     "flowsheet": { "components", "thermo", "blocks", "streams", "solver" },   // optional; src/flowsheet/document.js
  *     "column": { ...the same },   // optional, format 6: the Column workspace (column-workspace.js)
  *     "results": { "flash": { "columns", "rows", "summary", "model", "spec", "sources" } },  // optional
- *     "user_data": { "properties", "components", "pairs", "groups" }   // optional; format 3 (src/thermo/user-data.js)
+ *     "user_data": { "properties", "components", "pairs", "groups" },   // optional; format 3 (src/thermo/user-data.js)
+ *     "cost": { "items": [...] }   // optional: equipment with a cost and no simulation (proposal 0032; src/cost/items.js),
+ *                                  // kept as written; the flowsheet does not see it, a project without it is unchanged
  *   }
  *
  * SI units throughout (K, kPa, J/mol), as in the engine; `units` is only how the workbench
@@ -79,6 +81,7 @@ import { initialState, applyPatch, VIEWS, userOverlay, CHART_DEFAULTS } from "./
 import { PIPE_DEFAULTS } from "./pipe-logic.js";
 import { normalizeFlowsheet, flowsheetDocStatus } from "../flowsheet/document.js";
 import { checkUserData } from "../thermo/user-data.js";
+import { checkCostSection } from "../cost/items.js";
 
 /** The newest format this library writes; it reads this one and every older one. Format 3 adds the user's own data
  *  (proposal 0012) and is written only when there is some; format 2 adds the flowsheet (proposal 0006, step 4); a
@@ -192,6 +195,7 @@ export function projectOf(state, { version = "", results, now = new Date() } = {
   if (state.sharedReactions?.length) doc.shared_reactions = copy(state.sharedReactions);
   if (results && Object.keys(results).length) doc.results = copy(results);
   if (state.userData) doc.user_data = copy(state.userData);
+  if (state.cost) doc.cost = copy(state.cost);
   return doc;
 }
 
@@ -252,6 +256,7 @@ export function readProject(input) {
     if (f < 3) throw new Error(`user_data needs format 3 (this file says format ${f}).`);
     checkUserData(doc.user_data);   // throws "user data: ..." naming the problem
   }
+  checkCostSection(doc.cost);   // throws "cost.items, K-101: ..." naming the problem
   return doc;
 }
 
@@ -296,6 +301,7 @@ export function stateFromProject(input) {
   if (doc.shared_reactions != null) cfg.sharedReactions = doc.shared_reactions;
   if (doc.user_data != null) cfg.userData = doc.user_data;
   let s = initialState(cfg);
+  if (doc.cost != null) s.cost = copy(doc.cost);   // only carried along: read, kept and saved again
   if (w.inputs != null) {
     if (typeof w.inputs !== "object" || Array.isArray(w.inputs)) throw new Error("workbench.inputs must be an object such as { txy: [\"ethanol\", \"water\"] }.");
     const { steam, ...inputs } = w.inputs;
