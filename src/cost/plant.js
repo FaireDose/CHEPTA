@@ -58,7 +58,7 @@ function installedItem(m, r, price) {
 function insideOf(m, r, results, machines) {
   const what = m.kind === "motor" ? "motor" : m.kind === "other" && /ejector/i.test(m.name ?? "") ? "ejectors" : null;
   if (!what || r.label === "user") return null;
-  const named = m.serves == null ? [] : Array.isArray(m.serves) ? m.serves : [m.serves];
+  const named = [m.serves ?? m.drives ?? []].flat();
   const hosts = named.length ? named : m.block == null ? [] : machines.filter(h => h !== m && h.block === m.block && (what === "motor" ? ["compressor", "blower", "pump", "stirred tank"] : ["condenser"]).includes(h.kind)).map(h => h.id);
   if (!hosts.length) return null;
   return hosts.every(id => { const h = results.get(id); return h.status === "priced" && h.covers.includes(what); }) ? hosts : null;
@@ -74,7 +74,7 @@ export function pricePlant(machines, options = {}) {
   gOf(phase);
   const ids = machines.map(m => m?.id);
   ids.forEach((id, i) => { if (id == null || id === "") throw fail("BAD_INPUT", `${who}: machine ${i + 1} has no id.`); if (ids.indexOf(id) !== i) throw fail("BAD_INPUT", `${who}: the id ${JSON.stringify(id)} stands there twice.`); });
-  for (const m of machines) for (const h of [m.serves ?? []].flat()) if (!ids.includes(h)) throw fail("BAD_INPUT", `${who}: machine ${JSON.stringify(m.id)} serves ${JSON.stringify(h)}, which is not in the list.`);
+  for (const m of machines) for (const h of [m.serves ?? m.drives ?? []].flat()) if (!ids.includes(h)) throw fail("BAD_INPUT", `${who}: machine ${JSON.stringify(m.id)} serves ${JSON.stringify(h)}, which is not in the list.`);
   if (Array.isArray(options.use_own_prices)) for (const id of options.use_own_prices) if (!ids.includes(id)) throw fail("BAD_INPUT", `${who}: use_own_prices names ${JSON.stringify(id)}, which is not in the list.`);
 
   const pass = { ...(options.own_prices ? { own_prices: options.own_prices } : {}), ...(options.use_own_prices != null ? { use_own_prices: options.use_own_prices } : {}) };

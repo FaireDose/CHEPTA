@@ -88,8 +88,8 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 | `size.p_shell_bar`, `size.p_tube_bar` | exchangers, tubular reactors | when the two sides differ; above atmosphere |
 | `size.density_kg_m3`, `size.head_m` | pumps from 7 bar | else the hydraulic power is taken as 75 % of the shaft power |
 | `size.train_kW` | compressor | shaft power of the whole train, when this is one casing of it |
-| `serves` | motor, ejector | id of the machine (or a list) whose price may already hold it |
-| `size.tubes`, `tube_od_m`, `tube_wall_m`, `tube_length_m` | tubular reactor | else the tubes of the usual methanol reactor |
+| `serves` (or `drives`) | motor, ejector | id of the machine (or a list) whose price may already hold it |
+| `size.tubes`, `tube_od_m`, `tube_wall_m`, `tube_length_m` | tubular reactor | else the width from `area_m2` and `volume_m3` (both inside the tubes), the rest from the usual methanol reactor |
 | `size.methanol_t_day` | tubular reactor | tonnes a day of all units together: compares them with the usual size |
 | `size.coil`, `size.jacket` | stirred tank | true or false |
 | `built_on_site` | tanks | true: the installation factor of a tank built on site |
@@ -111,7 +111,7 @@ plant.warnings
 
 - **Range of the total:** errors of one kind of equipment add up; errors of different kinds are combined as the root of the sum of squares.
 - **Installed plant:** by a factor for each type of equipment, and by one factor for the whole plant. Both are always shown; more than 30 % apart gives a remark. Without working capital.
-- **Reactors:** when methanol reactors hold more than twice or less than half the usual volume, the total takes reactors of the usual size and `as_drawn` shows the other one. `reactors: "as drawn"` turns this off.
+- **Reactors:** when methanol reactors hold more than three times or less than a third of the usual volume, the total takes reactors of the usual size and `as_drawn` shows the other one. `reactors: "as drawn"` turns this off.
 
 ## Your own price file
 

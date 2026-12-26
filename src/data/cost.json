@@ -238,7 +238,7 @@
    "shell_bar_to": 93,
    "usual": {"tubes": 9600, "tube_od_m": 0.0381, "tube_wall_m": 0.0021, "tube_length_m": 7.0, "tube_bar": 60, "shell_bar": 45},
    "usual_methanol_t_day": 1488,
-   "far_factor": 2,
+   "far_factor": 3,
    "own_choice": ["far_factor", "least_share_of_a_shell"],
    "tested": {"inside": 5, "of": 6, "what": "figures of three reports, no paid price"},
    "source_ids": ["doe-reactors-1991", "nrel-51400", "bechtel-reactors-1990"]

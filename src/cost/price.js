@@ -149,7 +149,7 @@ function turbine(m) {
   if (gas != null && !/steam|water/i.test(gas)) refuse(`only steam turbines have prices; this one runs on ${gas}`, { field: "size.gas", value: gas });
   const kW = within(need(m, "shaft_kW"), ...T.kW, "size.shaft_kW", "kW", "steam turbines");
   const q = nearest(T, kW, "size.shaft_kW", "kW", "steam turbines");
-  return from(T, q.price, "three makers' quotes nearest in power", { group: "steam turbine-generator", evidence: q.evidence, includes: "steam turbine with generator" });
+  return from(T, q.price, "three makers' quotes nearest in power", { group: "steam turbine-generator", evidence: q.evidence, includes: "steam turbine with generator", remarks: gas == null ? ["holds only for a steam turbine with generator: an expander for a process gas has no price"] : [] });
 }
 
 function motor(m) {
@@ -252,9 +252,10 @@ function vessel(m) {
 /** A shell full of tubes with catalyst inside and boiling water outside, by the bundle in a shell 4.8 m wide. */
 function tubularReactor(m) {
   const T = R["tubular reactor"], U = T.usual, s = m.size ?? {}, mat = material(m, [CS, MIX], "reactors with tubes"), remarks = [], given = name => s[name] == null ? null : need(m, name);
-  const od = given("tube_od_m") ?? U.tube_od_m, tw = given("tube_wall_m") ?? U.tube_wall_m, length = given("tube_length_m") ?? U.tube_length_m, bore = od - 2 * tw;
+  const tw = given("tube_wall_m") ?? U.tube_wall_m, bySize = s.tube_od_m == null && s.area_m2 > 0 && s.volume_m3 > 0;      // both of the inside: bore = 4 V / A
+  const od = given("tube_od_m") ?? (bySize ? 4 * s.volume_m3 / s.area_m2 + 2 * tw : U.tube_od_m), length = given("tube_length_m") ?? U.tube_length_m, bore = od - 2 * tw;
   if (!(bore > 0)) refuse("size.tube_wall_m is too thick for the tube", { field: "size.tube_wall_m", value: tw });
-  const own = ["tube_od_m", "tube_wall_m", "tube_length_m"].filter(k => s[k] == null);
+  const own = ["tube_od_m", "tube_wall_m", "tube_length_m"].filter(k => s[k] == null && !(k === "tube_od_m" && bySize));
   if (own.length) remarks.push(`${own.join(", ")} not given: taken from the usual methanol reactor (${1000 * U.tube_od_m} mm × ${1000 * U.tube_wall_m} mm, ${U.tube_length_m} m)`);
   const tubes = given("tubes") ?? need(m, "area_m2") / (Math.PI * bore * length);
   const pt = Math.max(s.p_tube_bar ?? pressure(m), 0), ps = Math.max(s.p_shell_bar ?? pressure(m), 0);

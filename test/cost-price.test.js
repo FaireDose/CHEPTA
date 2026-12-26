@@ -204,10 +204,12 @@ test("the textbook stands beside the price, inside its own limits only, and neve
 test("reactors far from the usual methanol reactor are named", () => {
   const usual = { tubes: 9600, p_tube_bar: 60, p_shell_bar: 45 }, r = price(M("tubular reactor", { ...usual, methanol_t_day: 1488 }));
   near(r.usual_size.times_the_usual_volume, 1, 1e-9, "the usual one"); assert.equal(r.usual_size.far, false); assert.deepEqual(r.warnings, []); near(r.usual_size.price, r.price, 1e-9, "its price");
-  const big = price(M("tubular reactor", { ...usual, methanol_t_day: 700 })); assert.equal(big.usual_size.far, true); assert.match(big.warnings[0], /2.13 times/);
+  const big = price(M("tubular reactor", { ...usual, methanol_t_day: 400 })); assert.equal(big.usual_size.far, true); assert.match(big.warnings[0], /3.72 times/);
   assert.match(price(M("tubular reactor", usual)).remarks.join(), /known only for methanol/);
   // tubes from the area inside
   near(price(M("tubular reactor", { area_m2: 9600 * Math.PI * 0.0339 * 7, p_tube_bar: 60, p_shell_bar: 45 })).price, r.price, 1e-9, "from the area");
+  const wide = { tubes: 9600, tube_od_m: 0.05, tube_wall_m: 0.0021, tube_length_m: 7 }, A = 9600 * Math.PI * 0.0458 * 7;      // area and volume give the width of the tubes
+  near(price(M("tubular reactor", { area_m2: A, volume_m3: A * 0.0458 / 4 })).price, price(M("tubular reactor", wide)).price, 1e-9, "from area and volume");
 });
 
 test("unknown options are refused", () => { assert.throws(() => priceMachine(hx(10), { year: 2030 }), e => e.code === "BAD_INPUT"); assert.throws(() => priceMachine(null), e => e.code === "BAD_INPUT"); });

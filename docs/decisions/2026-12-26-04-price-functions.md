@@ -91,7 +91,7 @@ the methanol plant (packed column, heater, blower, recycle compressor) are the m
 | Blowers | pressure rise to 0.8 bar |
 | Exchangers below 6 m², rough | from 0.25 m² |
 | Kettles, "low pressure" | to 16 bar |
-| Reactor "far from the usual size" | more than 2 times or less than half |
+| Reactor "far from the usual size" | more than 3 times or less than a third, as in the list of machines (2026-12-26-05) |
 | Reactors with tubes | at least 0.47 of a shell 4.8 m wide, the smallest reactor behind the rule |
 | Pumps below 1 kW | priced as 1 kW, as in Python, and the answer says so |
 
@@ -112,10 +112,13 @@ the methanol plant (packed column, heater, blower, recycle compressor) are the m
 
 ## Fields added to the common format
 
-All optional: `serves`, `size.train_kW`, `size.gas` for turbines, `size.density_kg_m3`, `size.tubes`, `size.tube_od_m`, `size.tube_wall_m`, `size.tube_length_m`, `size.methanol_t_day`, `size.coil`, `size.jacket`, `built_on_site`, `phase`, `other_figures`,
+All optional: `serves` (the other worker's `drives` is read too), `size.train_kW`, `size.gas` for turbines, `size.density_kg_m3`, `size.tubes`, `size.tube_od_m`, `size.tube_wall_m`, `size.tube_length_m`, `size.methanol_t_day`, `size.coil`, `size.jacket`, `built_on_site`, `phase`, `other_figures`,
 `name`, `size.value` and `size.unit` (kind "other"), `own_includes`, and `part: "reboiler"` for a heat exchanger that boils a column's bottom. Their meaning: [docs/models/cost.md](../models/cost.md).
 
 Our reading of the format: `pressure_bar`, `p_shell_bar` and `p_tube_bar` are above atmosphere; the area of a reactor with tubes is the inside of the tubes.
+
+**Beside the other half** (branch `claude/cost-machines-c4b`, read on 2026-12-26, not run together): kinds, units, pressures and the inside area agree. For the pull request that joins them: its turbine is an expander without generator, our
+price is for a steam turbine with generator; its list refuses size fields it does not know, among them the optional ones above; its cost items (conveyors and others) have no price rule yet.
 
 ## Checks
 

@@ -134,7 +134,7 @@ def rules():
         "tubular reactor": {"section": "29", "label": "provisional", "level": level, "tubes_per_shell": ef.DATA["tubular_reactors"]["figures"][0]["tubes"], "tube_od_m": ef.REACTOR_OD, "shell_m": ef.REACTOR_D,
                             "least_share_of_a_shell": min(f["tubes"] for f in ef.DATA["tubular_reactors"]["figures"]) / lurgi["tubes"], "tube_bar_to": max(f["tube_bar"] for f in ef.DATA["tubular_reactors"]["figures"]),
                             "shell_bar_to": max(f["shell_bar"] for f in ef.DATA["tubular_reactors"]["figures"]), "usual": {k: lurgi[k] for k in ("tubes", "tube_od_m", "tube_wall_m", "tube_length_m", "tube_bar", "shell_bar")},
-                            "usual_methanol_t_day": ef.DATA["tubular_reactors"]["industrial_load"]["methanol_t_day"], "far_factor": 2, "own_choice": ["far_factor", "least_share_of_a_shell"],
+                            "usual_methanol_t_day": ef.DATA["tubular_reactors"]["industrial_load"]["methanol_t_day"], "far_factor": 3, "own_choice": ["far_factor", "least_share_of_a_shell"],
                             "tested": fig("tubular reactors", "figures of three reports, no paid price"), "source_ids": ["doe-reactors-1991", "nrel-51400", "bechtel-reactors-1990"]},
         "fired heater": {"section": "29", "label": "provisional", "exponent": ef.HEATER_EXPONENT, "USD": ef.heater(1.0), "stainless": ef.stainless_factor(), "MW": {"plain": [1.7, 140], "stainless": [0.6, 35]},
                          "tested": {"plain": fig("fired heaters, plain tubes", "figures of five reports, one maker's letter"), "stainless": fig("fired heaters, alloy tubes", "quotes and one program figure, two reports")},

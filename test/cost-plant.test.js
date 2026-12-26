@@ -89,7 +89,7 @@ test("motors and ejectors inside another price are not counted twice, others are
   const motor = { id: "KM", block: "C1", part: "motor", kind: "motor", size: { shaft_kW: 9400 } }, m2 = { ...motor, size: { shaft_kW: 1050 } };
   const a = pricePlant([big, motor]); assert.equal(a.machines[1].status, "inside"); assert.deepEqual(a.machines[1].inside, ["K"]); assert.equal(a.missing.length, 0); near(a.total.price, a.machines[0].price, 1e-12, "once");
   assert.equal(pricePlant([small, m2]).machines[1].label, "provisional");
-  assert.equal(pricePlant([big, { ...motor, block: null }]).machines[1].status, "refused"); assert.equal(pricePlant([big, { ...motor, block: null, serves: "K" }]).machines[1].status, "inside");
+  assert.equal(pricePlant([big, { ...motor, block: null }]).machines[1].status, "refused"); assert.equal(pricePlant([big, { ...motor, block: null, serves: "K" }]).machines[1].status, "inside"); assert.equal(pricePlant([big, { ...motor, block: null, drives: "K" }]).machines[1].status, "inside");
   const mine = includes => pricePlant([{ ...small, own_price: own(1e6, includes) }, m2]).machines[1].status;
   assert.equal(mine("with motor"), "inside"); assert.equal(mine("without motor"), "priced"); assert.equal(mine(""), "priced");
   const cond = { id: "C", block: "T", kind: "condenser", size: { area_m2: 2500 }, vacuum: true, pressure_bar: 0, material: CS };
