@@ -1,4 +1,4 @@
-// Estimates for the items of the five plants without a price, validation/data/cost/rough-estimates.json (docs/decisions/2026-12-25-16-rough-estimates.md and 2026-12-26-01-rough-items.md).
+// Estimates for the items of the five plants without a price, validation/data/cost/rough-estimates.json (docs/decisions/2026-12-25-16-rough-estimates.md, 2026-12-26-01-rough-items.md and 2026-12-26-02-customs-and-comparison.md).
 // The engine does not use them. Everything is recomputed by validation/python/rough_estimates_check.py; here the rules and some values by hand.
 import { test } from "node:test";
 import assert from "node:assert/strict";

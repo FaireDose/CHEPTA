@@ -1,5 +1,6 @@
 """Rough estimates for the items of the five plants without a tested or provisional price, and a full total for each plant
-(decisions docs/decisions/2026-12-25-16-rough-estimates.md, which holds the rule, and 2026-12-26-01-rough-items.md).
+(decisions docs/decisions/2026-12-25-16-rough-estimates.md, which holds the rule, 2026-12-26-01-rough-items.md and
+2026-12-26-02-customs-and-comparison.md).
 
 Rules that passed their test and that the maintainer accepted (2026-12-26) count as provisional prices. Rules that passed and wait for the maintainer are
 "supported". A rough estimate is not a price: it never counts for the aim of 80 %, and stands apart in every total.
@@ -13,7 +14,9 @@ import math
 import sys
 
 import column_prices as cp
+import customs_prices as cu
 import engineering_figures as ef
+import five_plants as fp
 import price_test as pt
 import vessels_by_weight as vw
 
@@ -24,7 +27,8 @@ STEEL_LINES = ((36000.0, 1821.0, 0.5361), (math.inf, 1033.0, 0.6478))      # USD
 ITEMS = pt.load("five-plants-equipment.json")["items"]
 PLANTS = ["methanol", "ethyl acetate", "butyl acetate", "ethylene glycol", "benzene (HDA)"]
 PRICED = ("tested", "provisional")
-WAITING = ("tubular reactors", "fired heaters", "wide vacuum columns")      # passed the test, not yet accepted
+WAITING = ("motors",)      # passed the test, not yet accepted
+RECYCLE_DP = pt.load("five-plants-lab.json")["plants"]["ethylene glycol"]["pumps"]["P100"]["dP_kPa"] / 100      # the one pump to 35 bar
 METHANOL_T_DAY = 3500                                                       # 1.17 million t a year
 CO2_TRAIN = sum(i["size"] for i in ITEMS if i["kind"] == "compressor" and i["item"].endswith("-CO2"))
 
@@ -64,11 +68,18 @@ def estimates(i):
         return "large compressors with motor", [("four real machines, exponent 0.69", ef.compressor(size))], "", True
     if kind == "motor" and size > 5000:
         return "large compressors with motor", None, "in the price of the compressor", True
+    if kind == "motor":
+        return "motors", [("weight from a catalogue, customs price per kg", cu.motor(size))], "at the EU border, without the dealer", True
+    if kind == "pump" and 34 < i["pressure_bar"] <= 35:      # absolute; the test reaches 500 psi above the air, 35.5 bar absolute
+        return "feed pumps", [("real prices of feed pumps to 35.5 bar", feed_pump(size, RECYCLE_DP))], "", True
     if kind == "tubular reactor" and i["plant"] == "methanol":
         total, shells = ef.reactors(198000, 0.0415, 0.002, 12.5, 70, 38.07)
         return "tubular reactors", [("built-up price at the level of three reports", total / i["number"])], f"as {shells:.0f} shells 4.8 m wide; the paper's 6 would be 10 m wide", True
     if kind == "condenser" and i["state"] == "failed":
-        return "vacuum condensers", [("six real quotes of vacuum condensers per m2, one report", vacuum_per_m2() * size)], "ejectors included; the real ones are all stainless" + ("" if size > 2000 else ", and three times larger"), size > 2000
+        quotes = ("six real quotes of vacuum condensers per m2, one report", vacuum_per_m2() * size)
+        if size > 2000:
+            return "vacuum condensers", [quotes], "ejectors included; the real ones are all stainless", True
+        return "vacuum condensers", [quotes, ("weight with the wall for vacuum, customs price per kg", cu.vacuum_condenser(size)[1])], "the quotes hold ejectors, are all stainless and three times larger; the customs price holds no ejectors", False
     if kind == "reboiler" and i["state"] == "failed":
         return "exchangers", [("built-up price, tested on large exchangers", ours)], "small kettles of 1978 were 2 to 5 times dearer", True
     if kind in ("heat exchanger", "condenser", "reboiler"):
@@ -89,10 +100,10 @@ def estimates(i):
         name = "drums" if kind == "drum" else "other reactors"
         return name, [("published vessel formula", ours), ("weight, US price of steel vessels", by_weight(i))], "" if kind == "drum" else "empty vessel, without filling, lining or cooling: probably too low", False
     if kind == "compressor":
-        return "small compressors and motors", [("our best number, not tested", ours)] + ([("the paper's textbook cost", each)] if each else []), "", False
+        return "small compressors", [("our best number, not tested", ours)] + ([("the paper's textbook cost", each)] if each else []), "", False
     if kind == "steam ejector":
         return "other", None, "in the quotes of the vacuum condensers", False
-    names = {"motor": ("small compressors and motors", "a program's motor formula", "probably far too high for a small motor" if kind == "motor" and size < 150 else ""), "membrane": ("other", "the paper's assumption", ""), "package": ("other", "the paper's assumption, installed", ""),
+    names = {"membrane": ("other", "the paper's assumption", ""), "package": ("other", "the paper's assumption, installed", ""),
              "pump": ("other", "published pump formula beyond its limits", ""), "extractor": ("other", "published vessel formula", "empty vessel"), "evaporator": ("other", "built-up exchanger plus vessel", "")}
     group, what, remark = names[kind]
     return group, [(what, ours)], remark, False
@@ -120,6 +131,10 @@ def spread(parts):
     return total, [total - math.sqrt(sum(x * x for x in down.values())), total + math.sqrt(sum(x * x for x in up.values()))]
 
 
+def feed_pump(m3_h, dp_bar):
+    return fp.pump(m3_h, dp_bar, 34, fp.CS)[0]          # 34 bar above the air: the test reaches 500 psi, 34.5
+
+
 def result():
     rows = [rough(i) for i in ITEMS if i["state"] not in PRICED]
     plants = {}
@@ -140,9 +155,10 @@ def result():
         if p == "methanol":
             one = ef.usual_reactors(METHANOL_T_DAY)
             total, span = spread(parts + [(r["group"], r["rough_USD_2025"], *r["range_USD_2025"]) for r in mine if r["group"] != "tubular reactors"] + [("tubular reactors", one, AIM[0] * one, AIM[1] * one)])
-            plants[p]["usual_reactors"] = {"reactors_USD_2025": one, "supported_USD_2025": waiting - groups["tubular reactors"] + one, "total_USD_2025": total, "range_USD_2025": span,
-                                           "share_priced": sum(part.values()) / total, "share_priced_if_accepted": (sum(part.values()) + waiting - groups["tubular reactors"] + one) / total}
-    return {"_about": "Written by validation/python/rough_estimates.py --write (decisions 2026-12-25-16 and 2026-12-26-01). accepted: counts as a provisional price. supported and not accepted: passed its test, waits for the maintainer. The rest is rough and never counts as a price. USD of 2025, purchased equipment.",
+            provisional = part["provisional"] - groups["tubular reactors"] + one
+            plants[p]["usual_reactors"] = {"reactors_USD_2025": one, "provisional_USD_2025": provisional, "total_USD_2025": total, "range_USD_2025": span,
+                                           "share_priced": (part["tested"] + provisional) / total, "share_priced_if_accepted": (part["tested"] + provisional + waiting) / total}
+    return {"_about": "Written by validation/python/rough_estimates.py --write (decisions 2026-12-25-16, 2026-12-26-01 and 2026-12-26-02). accepted: counts as a provisional price. supported and not accepted: passed its test, waits for the maintainer. The rest is rough and never counts as a price. USD of 2025, purchased equipment.",
             "test": ef.summary(), "plants": plants, "items": rows}
 
 
@@ -153,7 +169,7 @@ def money(x):
 def tables(o):
     print("| Plant | Tested | Provisional | Supported | Rough | **Total** | Range | Range, % | Priced | Priced if accepted |\n|---|---|---|---|---|---|---|---|---|---|")
     lines = [(p, v) for p, v in o["plants"].items()]
-    lines.insert(1, ("methanol, usual reactors", {**o["plants"]["methanol"], **o["plants"]["methanol"]["usual_reactors"]}))
+    lines.insert(0, ("methanol, reactors of the usual size (main number)", {**o["plants"]["methanol"], **o["plants"]["methanol"]["usual_reactors"]}))
     for p, v in lines:
         t, (lo, hi) = v["total_USD_2025"], v["range_USD_2025"]
         print(f"| {p} | " + " | ".join(money(v[k + '_USD_2025']) for k in ("tested", "provisional", "supported", "rough")) + f" | **{money(t)}** | {money(lo)} to {money(hi)} | {100 * lo / t:.0f} to {100 * hi / t:.0f} | {100 * v['share_priced']:.0f} % | {100 * v['share_priced_if_accepted']:.0f} % |")

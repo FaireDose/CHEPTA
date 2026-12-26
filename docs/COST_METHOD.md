@@ -522,7 +522,8 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | accepted 2026-12-25. **Not built** |
 | Section 28, prices searched by buyer | accepted 2026-12-25: nothing in the method changes; the compressor line for orientation only. **Not built** |
 | Section 29, four rules for large items, full totals of the five plants | accepted 2026-12-26 as provisional. **Not built** |
-| Section 29, fired heaters, vacuum columns, tubular reactors | proposed. **Not built** |
+| Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Not built** |
+| Section 30, motors by weight and customs price | proposed. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -748,7 +749,7 @@ This shows that the formula agrees with engineering studies. It is no proof on r
 
 ## 26. Vacuum condensers, kettles and fired heaters
 
-**Section 29 has newer rules for the large ones (accepted) and for fired heaters (proposed). Outside their limits this section holds.**
+**Section 29 has newer rules for the large ones (accepted) and for fired heaters (accepted). Outside their limits this section holds.**
 
 **No price.** The built-up price of section 10 was tested on ten real US prices of 1978 and 1979, 290 to 5,400 m²: 3 inside ±60 %, the middle one 61 % too low ([decision 2026-12-25-13](decisions/2026-12-25-13-condensers-kettles-heaters.md)). It may rank such items, never price them.
 
@@ -801,7 +802,7 @@ The 11.5 MW, the exponent and 9.15 million EUR stand in Table S17 of the paper's
 
 ## 29. Items without a price: supported and rough estimates, and a full total for each plant
 
-**The first four rules are accepted as provisional prices** (maintainer, 2026-12-26; [decision 2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md)). **The next three are proposed** ([decision 2026-12-26-01](decisions/2026-12-26-01-rough-items.md)). All tests are there. Every total shows its parts apart.
+**All rules here are accepted as provisional prices** (maintainer, 2026-12-26; decisions [2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md) and [2026-12-26-01](decisions/2026-12-26-01-rough-items.md)), except motors ([2026-12-26-02](decisions/2026-12-26-02-customs-and-comparison.md)). All tests are there. Every total shows its parts apart.
 
 | Kind | Price, dollars of 2025 | Test | State |
 |---|---|---|---|
@@ -809,10 +810,11 @@ The 11.5 MW, the exponent and 9.15 million EUR stand in Table S17 of the paper's
 | Exchangers up to 207 bar, carbon steel body, 20 m² and more, shells to 1,000 m² | built-up price of section 21 | 10 of 12 | provisional |
 | Large exchangers from 385 m², kettles from 700 m², low pressure | built-up price of section 21 | 5 of 5 | provisional |
 | Vacuum condensers above 2,000 m², with ejectors | 1,216 $/m² | 6 of 6, one report | provisional |
-| Fired heaters, plain tubes, 1.7 to 140 MW | 381,000 $ × MW^0.6 | 6 of 6 | proposed |
-| Fired heaters, 316 or 347 stainless tubes, 0.6 to 35 MW | the same × 1.62 | 4 of 5 | proposed |
-| Tray columns of carbon steel under vacuum, 4.8 to 8 m wide | formula of section 25, its shell × w, all × 1.18; w = wall for vacuum with a ring every 3 m / wall for 3.45 bar | 5 of 6, none under vacuum | proposed |
-| Tubular reactors with boiling water, shells 4.8 m wide | built-up price × 2.07 | 5 of 6 | proposed |
+| Fired heaters, plain tubes, 1.7 to 140 MW | 381,000 $ × MW^0.6 | 6 of 6 | provisional |
+| Fired heaters, 316 or 347 stainless tubes, 0.6 to 35 MW | the same × 1.62 | 4 of 5 | provisional |
+| Tray columns of carbon steel under vacuum, 4.8 to 8 m wide | formula of section 25, its shell × w, all × 1.18; w = wall for vacuum with a ring every 3 m / wall for 3.45 bar | 5 of 6, none under vacuum | provisional |
+| Tubular reactors with boiling water, shells 4.8 m wide | built-up price × 2.07 | 5 of 6 | provisional |
+| Motors, 3 to 1,700 kW | section 30 | 24 of 24 | proposed |
 | The rest | geometric mean of the figures we have | – | rough, never a price |
 
 > range = 40 to 160 % where the rule passed or two figures agree; else ÷ 2.5 to × 2.5 or wider
@@ -821,17 +823,44 @@ The 11.5 MW, the exponent and 9.15 million EUR stand in Table S17 of the paper's
 
 Range of the total: errors of one kind of equipment add up, errors of different kinds are combined as the root of the sum of squares.
 
-| Plant | Tested | Provisional | New rules, to decide | Rough | **Total, M$** | Range, M$ | Range, % of the total |
+| Plant | Tested | Provisional | New rule, to decide | Rough | **Total, M$** | Range, M$ | Range, % of the total |
 |---|---|---|---|---|---|---|---|
-| Methanol, reactors as drawn in the paper | 4.9 | 107.3 | 318.0 | 10.8 | **441** | 248 to 634 | 56 to 144 |
-| Methanol, reactors of the usual size, at least | 4.9 | 107.3 | 32.4 | 10.8 | **155** | 108 to 203 | 70 to 131 |
+| **Methanol, reactors of the usual size (main number)** | 4.9 | 139.7 | 0.1 | 10.6 | **155** | 108 to 203 | 70 to 131 |
+| Methanol, reactors as drawn in the paper | 4.9 | 425.2 | 0.1 | 10.6 | **441** | 248 to 634 | 56 to 144 |
 | Ethyl acetate | 1.8 | 6.7 | 0 | 0.9 | **9.4** | 5.8 to 13.0 | 62 to 139 |
 | Butyl acetate | 1.3 | 13.8 | 0 | 0.6 | **15.7** | 7.5 to 23.9 | 48 to 152 |
-| Ethylene glycol | 0.2 | 5.9 | 3.1 | 2.5 | **11.6** | 8.0 to 16.3 | 69 to 141 |
-| Benzene (HDA) | 0.2 | 4.2 | 1.8 | 2.0 | **8.1** | 5.6 to 11.0 | 69 to 136 |
+| Ethylene glycol | 0.2 | 9.2 | 0 | 1.8 | **11.1** | 7.6 to 14.6 | 69 to 132 |
+| Benzene (HDA) | 0.2 | 5.9 | 0.2 | 1.5 | **7.7** | 5.3 to 10.5 | 68 to 135 |
 
 **Methanol is shown twice** because the reactors drawn in the paper are about 15 times larger than usual for the same gas. CHEPTA should warn when a reactor is far from the usual size.
 
 **Worked example: the hydrogen compressor of 11,939 kW.** The three bids for 13,300 kW have the middle 18.0 M$ in dollars of 2025. Moved: 18.0 × (11,939 / 13,300)^0.69 = 16.7. The other three machines give 23.0, 24.7 and 26.2. Fourth root of the product: **22.3 million $**, range 8.9 to 35.7.
 
 **Worked example: the furnace of the benzene plant,** 5.81 MW, stainless tubes. 381,000 × 5.81^0.6 = 1,094,000 $; × 1.62 = **1.8 million $**, range 0.7 to 2.8.
+
+## 30. What our prices are compared with, and motors by weight
+
+**Proposed** ([decision 2026-12-26-02](decisions/2026-12-26-02-customs-and-comparison.md), which also holds the full table by kind of equipment).
+
+Every rule is tested the same way: calculate the price of a machine whose price somebody else printed, and see how far apart the two are. Behind the 199 million $ of the five plants stand:
+
+| What the other price is | Share of the money | Examples |
+|---|---|---|
+| Paid or offered: purchase orders, public contracts, customs records, makers' quotes, contractors' records | 15 % | steam turbine, ordinary exchangers, pumps, motors |
+| Mostly offered: three bids, two makers' quotes, one estimate | 34 % | large process compressors |
+| Estimated by engineering companies | 44 % | reactors, large exchangers, columns, fired heaters |
+| Nothing good | 8 % | drums, packed column, membrane |
+
+**Motors, 3 to 1,700 kW, dollars of 2023 to 2025 at the EU border, for the US:**
+
+> price = weight × price per kg
+>
+> weight: catalogue of standard cast iron motors, 4 poles, between two sizes on a straight line of the logarithms
+
+| kW | to 7.5 | to 37 | to 75 | to 375 | to 750 | above |
+|---|---|---|---|---|---|---|
+| $ per kg | 24.5 | 20.9 | 13.2 | 11.4 | 20.4 | 24.8 |
+
+Test: 24 of 24 purchase orders of two US public buyers, 4 to 186 kW. Above that only the shipments themselves, 156 of 174 inside.
+
+**Worked example: 1,187 kW.** The catalogue has 1,170 kW with 5,600 kg and 1,250 kW with 6,340 kg. ln(1,187 / 1,170) / ln(1,250 / 1,170) = 0.216; 5,600 × (6,340 / 5,600)^0.216 = 5,752 kg. × 24.8 = **143,000 $,** range 57,000 to 229,000.

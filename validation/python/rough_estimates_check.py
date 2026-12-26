@@ -1,4 +1,4 @@
-"""Recomputes validation/data/cost/rough-estimates.json with the formulas written again (decisions 2026-12-25-16 and 2026-12-26-01). Imports nothing of the calculation.
+"""Recomputes validation/data/cost/rough-estimates.json with the formulas written again (decisions 2026-12-25-16, 2026-12-26-01 and 2026-12-26-02). Imports nothing of the calculation.
     python3 validation/python/rough_estimates_check.py
 """
 import json
@@ -72,6 +72,8 @@ def wide_column(D, H, trays):
     return m * (101.9 * d ** 1.066 * (H / 0.3048) ** 0.802 * wall + 4.7 * d ** 1.55 * trays * 0.6 / 0.3048) * level
 
 
+CUSTOMS = {k: next(v for kw, v in read("customs-test.json")["motors of the five plants"].items() if abs(float(kw) - i["size"]) < 0.01)
+           for (_, k), i in LIST.items() if i["kind"] == "motor" and i["size"] < 5000}
 for r in OUT["items"]:
     i, name = LIST[r["plant"], r["item"]], f"{r['plant']}, {r['item']}"
     each = [e["each_USD_2025"] for e in r["estimates"]]
@@ -91,6 +93,16 @@ for r in OUT["items"]:
         same(each[0], machine(CO2) * i["size"] / CO2 if "-CO2" in i["item"] else machine(i["size"]), name + ", machines")
     if i["kind"] == "condenser" and i["state"] == "failed":
         same(each[0], i["size"] * VACUUM, name + ", per m2")
+        if i["size"] < 2000:       # the second figure: plain weight 20 to 30 kg per m2, 25 to 40 $ per kg
+            checks += 1
+            if not 500 < each[1] / i["size"] < 1200:
+                wrong.append(f"{name}: {each[1]} by weight")
+    if i["kind"] == "motor":
+        same(each[0], CUSTOMS[i["item"]], name + ", customs")
+    if r["group"] == "feed pumps":          # 178 kW in the water: the three nearest real pumps are 174, 218 and 130 kW
+        checks += 1
+        if not 34000 < each[0] < 170000:
+            wrong.append(f"{name}: {each[0]} outside the nearest real pumps")
     if i["kind"] == "tubular reactor" and i["plant"] == "methanol":        # against the plain price per m2 of the priced reactors
         m2 = lambda g: to2025(g["price_USD"], g["year"], "WPU1075") / (g["tubes"] * math.pi * g["tube_od_m"] * g["tube_length_m"])
         plain = by([(g["source"], m2(g)) for g in FIG["tubular_reactors"]["figures"] if "-ss" not in g["id"]]) * 198000 * math.pi * 0.0415 * 12.5
@@ -125,6 +137,7 @@ for p, v in OUT["plants"].items():
     if "usual_reactors" in v:
         u, drawn = v["usual_reactors"], sum(r["rough_USD_2025"] for r in mine if r["group"] == "tubular reactors")
         same(u["total_USD_2025"], total - drawn + u["reactors_USD_2025"], p + ", usual reactors")
+        same(u["share_priced"], (counted - drawn + u["reactors_USD_2025"]) / u["total_USD_2025"], p + ", priced share, usual reactors")
         checks += 1
         lurgi = [to2025(g["price_USD"], g["year"], "WPU1075") * 3500 / 1488 for g in FIG["tubular_reactors"]["figures"] if g["id"] in ("doe91-methanol-cs", "bechtel90-methanol")]
         if not min(lurgi) < u["reactors_USD_2025"] < max(lurgi):
