@@ -768,6 +768,18 @@ Sizes, duties and cost groups of decision 2026-12-25-11. In the repository only,
 | J. H. Lienhard V and J. H. Lienhard IV, A Heat Transfer Textbook, 6th edition | film and fouling values, already in `src/data/heat-transfer.json` | see `lienhard-ahtt-6` |
 | D. R. Lewin, Plant Design, lecture 7, Technion ([link](https://userpages.umbc.edu/~dfrey1/ench445/heat_exch_design.pdf)) | one range of U for light organics, slide 34 | free to read; one fact |
 
+### Exchangers with hydrogen-rich gas (`validation/data/cost/hydrogen-exchangers.json`)
+
+Areas, duties, temperatures and gas compositions of decision 2026-12-26-09. In the repository only, not in the built files.
+
+| Source | Taken from it | Rights |
+|---|---|---|
+| E. C. D. Tan and others, NREL/TP-5100-62402, 2015 ([link](https://www.osti.gov/servlets/purl/1215006))<br>`nrel-62402` | six exchangers of Appendix J, stream tables of Appendix D | US government report, free to read |
+| P. Spath and others, NREL/TP-510-37408, 2005 ([link](https://www.osti.gov/servlets/purl/15016221))<br>`nrel-37408` | five exchangers of Appendix G, stream tables of Appendix C, one pressure drop | US government report, free to read |
+| L. L. Tovazhnyanskyy and others, Chemical Engineering Transactions 61 (2017) 1483, doi:10.3303/CET1761245 ([link](https://www.aidic.it/cet/17/61/245.pdf))<br>`tovazhnyanskyy-2017` | one exchanger in an ammonia converter, one test | open access, copyright AIDIC: single facts |
+| S. A. Nosherwani, MSc thesis, University of Lisbon, 2020 ([link](https://fenix.tecnico.ulisboa.pt/downloadFile/1126295043837316/thesis%20v4.pdf))<br>`nosherwani-2020` | seven exchangers of Table 12, stream tables | open thesis: single facts |
+| J. H. Lienhard V and J. H. Lienhard IV, A Heat Transfer Textbook, 6th edition | equations (7.41), (7.42), (11.119a to c) | see `lienhard-ahtt-6` |
+
 ## Artistic License 2.0
 
 

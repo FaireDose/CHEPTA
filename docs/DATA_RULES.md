@@ -755,6 +755,12 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - Bids for one machine are one source. They are kept in a file of their own and never set a level.
 - After a change of a price, index or shop rate: `python validation/python/follow_up_tests.py --compare --write`, then `follow_up_tests_check.py`.
 
+**Exchangers with hydrogen-rich gas** (`hydrogen-exchangers.json`; decision [2026-12-26-09](decisions/2026-12-26-09-hydrogen-exchangers.md)):
+
+- Each exchanger says what its area rests on: a real machine, an engineering company's estimate, or a typical coefficient the author chose. A source that contradicts itself is left out before the comparison.
+- Whether an exchanger is covered follows from the limits of the rule, calculated, never marked by hand.
+- After a change: `python validation/python/hydrogen_exchangers.py --write`.
+
 **Web shops, only beside a price** (maintainer, 2026-12-26): single prices of catalogue goods such as motors and pumps, with link, date and size, marked as a shop's asking price. They never set a price or a level and never count in a test. Marketplaces stay refused.
 
 **Refused:** web shops for anything else, and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under

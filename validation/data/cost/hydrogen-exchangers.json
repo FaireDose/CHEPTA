@@ -1,0 +1,776 @@
+{
+ "_about": "Exchangers with hydrogen-rich gas under pressure, with printed area, duty and temperatures. Facts only, transcribed by an AI session on 2026-12-26; no person has checked them. A side is a gas (mole shares, temperatures, mean pressure) or a name of src/cost/sizes.js. validation/python/hydrogen_exchangers.py compares them with its rule; decision 2026-12-26-09.",
+ "sources": {
+  "nrel-62402": {
+   "citation": "E. C. D. Tan et al. (NREL, PNNL and Harris Group), Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbons via Indirect Liquefaction, NREL/TP-5100-62402, March 2015",
+   "link": "https://www.osti.gov/servlets/purl/1215006",
+   "access": "US government report, free to read"
+  },
+  "nrel-37408": {
+   "citation": "P. Spath et al., Biomass to Hydrogen Production Detailed Design and Economics Utilizing the Battelle Columbus Laboratory Indirectly-Heated Gasifier, NREL/TP-510-37408, May 2005",
+   "link": "https://www.osti.gov/servlets/purl/15016221",
+   "access": "US government report, free to read"
+  },
+  "tovazhnyanskyy-2017": {
+   "citation": "L. L. Tovazhnyanskyy et al., Mathematical Model of Heavy Duty Welded Plate Heat Exchanger and its Validation in Industry, Chemical Engineering Transactions 61 (2017) 1483-1488, doi 10.3303/CET1761245",
+   "link": "https://www.aidic.it/cet/17/61/245.pdf",
+   "access": "open access, copyright AIDIC; single facts taken"
+  },
+  "nosherwani-2020": {
+   "citation": "S. A. Nosherwani, Technological Assessment of Commercial Ammonia Synthesis Methods in Coastal Areas of Germany, MSc thesis, University of Lisbon (IST), October 2020",
+   "link": "https://fenix.tecnico.ulisboa.pt/downloadFile/1126295043837316/thesis%20v4.pdf",
+   "access": "open thesis; single facts taken"
+  }
+ },
+ "left_out": [
+  {
+   "what": "Delft methanol plant design FVO 3119 (1994), https://repository.tudelft.nl/file/File_aac66765-94da-48e0-8216-2120d6295cb7",
+   "why": "contradicts itself: for H4 it prints U = 100 W/(m2 K), but its duty, area and temperature difference give about 360. Left out before any comparison."
+  },
+  {
+   "what": "A methanol process paper in Ind. Eng. Chem. Res. (2010), copy on a course page",
+   "why": "paywalled article; no legal open copy found"
+  },
+  {
+   "what": "NREL/TP-510-41168 (2007), ethanol from synthesis gas",
+   "why": "repeats the same exchangers of the 2005 report for other services"
+  },
+  {
+   "what": "PNNL-23053 and PNNL-18284, hydrotreaters",
+   "why": "areas of feed and product exchangers, but oil and hydrogen flow together and duties and end temperatures are not printed beside them"
+  },
+  {
+   "what": "LaPorte and Kingsport liquid phase methanol units (US Department of Energy)",
+   "why": "name the exchangers of feed against product, print no area"
+  },
+  {
+   "what": "docs.nrel.gov and core.ac.uk downloads",
+   "why": "the first could not be reached from here (the same reports are on osti.gov), the second answered with a web page instead of the file"
+  }
+ ],
+ "exchangers": [
+  {
+   "id": "HP-203",
+   "source": "nrel-62402",
+   "where": "Appendix J, p. 147 (duty, temperatures, U, area); stream tables of the flow diagrams, Appendix D",
+   "service": "flue gas against methanol synthesis feed",
+   "basis": "engineering company's estimate for the design",
+   "duty_kW": 7297.5,
+   "U_printed_W_m2K": 170.3,
+   "area_m2": 296.45,
+   "dT_printed_K": 144.33,
+   "hot": {
+    "z": {
+     "nitrogen": 0.7201,
+     "oxygen": 0.0322,
+     "argon": 0.0086,
+     "carbon-dioxide": 0.1388,
+     "water": 0.1002
+    },
+    "T_in_K": 833.21,
+    "T_out_K": 481.32,
+    "P_kPa": 185.5,
+    "stream": "286, A202"
+   },
+   "cold": {
+    "z": {
+     "hydrogen": 0.5834,
+     "carbon-monoxide": 0.2119,
+     "nitrogen": 0.0092,
+     "carbon-dioxide": 0.0501,
+     "water": 0.001,
+     "methane": 0.1222,
+     "ethylene": 0.0138,
+     "methanol": 0.0085
+    },
+    "T_in_K": 436.43,
+    "T_out_K": 498.15,
+    "P_kPa": 5050.4,
+    "stream": "470 and 485, A401"
+   }
+  },
+  {
+   "id": "HP-301",
+   "source": "nrel-62402",
+   "where": "Appendix J, p. 147 (duty, temperatures, U, area); stream tables of the flow diagrams, Appendix D",
+   "service": "compressed synthesis gas, stage 1, against methanol synthesis feed",
+   "basis": "engineering company's estimate for the design",
+   "duty_kW": 5568.4,
+   "U_printed_W_m2K": 198.7,
+   "area_m2": 1372.55,
+   "dT_printed_K": 20.39,
+   "hot": {
+    "z": {
+     "hydrogen": 0.5009,
+     "carbon-monoxide": 0.2378,
+     "nitrogen": 0.0011,
+     "carbon-dioxide": 0.1441,
+     "water": 0.0991,
+     "methane": 0.0151,
+     "ethylene": 0.002
+    },
+    "T_in_K": 468.65,
+    "T_out_K": 363.26,
+    "P_kPa": 413.7,
+    "stream": "315, A302; pressure after stage 1 not printed, about 60 psia guessed"
+   },
+   "cold": {
+    "z": {
+     "hydrogen": 0.5834,
+     "carbon-monoxide": 0.2119,
+     "nitrogen": 0.0092,
+     "carbon-dioxide": 0.0501,
+     "water": 0.001,
+     "methane": 0.1222,
+     "ethylene": 0.0138,
+     "methanol": 0.0085
+    },
+    "T_in_K": 351.37,
+    "T_out_K": 436.43,
+    "P_kPa": 5050.4,
+    "stream": "470 and 485, A401"
+   }
+  },
+  {
+   "id": "HP-303",
+   "source": "nrel-62402",
+   "where": "Appendix J, p. 147 (duty, temperatures, U, area); stream tables of the flow diagrams, Appendix D",
+   "service": "compressed synthesis gas, last stage, against methanol synthesis feed",
+   "basis": "engineering company's estimate for the design",
+   "duty_kW": 4484.0,
+   "U_printed_W_m2K": 255.5,
+   "area_m2": 1129.98,
+   "dT_printed_K": 15.56,
+   "hot": {
+    "z": {
+     "hydrogen": 0.5516,
+     "carbon-monoxide": 0.2618,
+     "nitrogen": 0.0012,
+     "carbon-dioxide": 0.1587,
+     "water": 0.0078,
+     "methane": 0.0166,
+     "ethylene": 0.0022
+    },
+    "T_in_K": 456.32,
+    "T_out_K": 363.26,
+    "P_kPa": 2978.5,
+    "stream": "331, A302 (430 psia after the coolers)"
+   },
+   "cold": {
+    "z": {
+     "hydrogen": 0.5834,
+     "carbon-monoxide": 0.2119,
+     "nitrogen": 0.0092,
+     "carbon-dioxide": 0.0501,
+     "water": 0.001,
+     "methane": 0.1222,
+     "ethylene": 0.0138,
+     "methanol": 0.0085
+    },
+    "T_in_K": 351.37,
+    "T_out_K": 436.43,
+    "P_kPa": 5050.4,
+    "stream": "470 and 485, A401"
+   },
+   "note": "The report says that the coolers between the compressor stages are oversized on purpose for a low pressure drop (p. 22)."
+  },
+  {
+   "id": "HP-403",
+   "source": "nrel-62402",
+   "where": "Appendix J, p. 147 (duty, temperatures, U, area); stream tables of the flow diagrams, Appendix D",
+   "service": "methanol reactor effluent against air",
+   "basis": "engineering company's estimate for the design",
+   "duty_kW": 586.1,
+   "U_printed_W_m2K": 170.3,
+   "area_m2": 258.64,
+   "dT_printed_K": 13.28,
+   "hot": {
+    "z": {
+     "hydrogen": 0.4805,
+     "carbon-monoxide": 0.1429,
+     "nitrogen": 0.0115,
+     "carbon-dioxide": 0.0609,
+     "water": 0.0025,
+     "methane": 0.152,
+     "ethylene": 0.0171,
+     "methanol": 0.1326
+    },
+    "T_in_K": 385.82,
+    "T_out_K": 380.48,
+    "P_kPa": 3978.3,
+    "stream": "471 and 411B, A401"
+   },
+   "cold": {
+    "z": {
+     "nitrogen": 0.7569,
+     "oxygen": 0.203,
+     "argon": 0.0091,
+     "water": 0.031
+    },
+    "T_in_K": 351.37,
+    "T_out_K": 381.21,
+    "P_kPa": 199.9,
+    "stream": "209A, A304"
+   }
+  },
+  {
+   "id": "HP-404",
+   "source": "nrel-62402",
+   "where": "Appendix J, p. 147 (duty, temperatures, U, area); stream tables of the flow diagrams, Appendix D",
+   "service": "methanol reactor effluent against boiler feed water",
+   "basis": "engineering company's estimate for the design",
+   "duty_kW": 820.6,
+   "U_printed_W_m2K": 709.8,
+   "area_m2": 168.15,
+   "dT_printed_K": 6.83,
+   "hot": {
+    "z": {
+     "hydrogen": 0.4805,
+     "carbon-monoxide": 0.1429,
+     "nitrogen": 0.0115,
+     "carbon-dioxide": 0.0609,
+     "water": 0.0025,
+     "methane": 0.152,
+     "ethylene": 0.0171,
+     "methanol": 0.1326
+    },
+    "T_in_K": 393.26,
+    "T_out_K": 385.82,
+    "P_kPa": 3978.3,
+    "stream": "471 and 411B, A401"
+   },
+   "cold": "water",
+   "note": "Water 225.6 to 232.3 F."
+  },
+  {
+   "id": "HP-405",
+   "source": "nrel-62402",
+   "where": "Appendix J, p. 147 (duty, temperatures, U, area); stream tables of the flow diagrams, Appendix D",
+   "service": "methanol reactor effluent against boiler feed water",
+   "basis": "engineering company's estimate for the design",
+   "duty_kW": 14213.9,
+   "U_printed_W_m2K": 709.8,
+   "area_m2": 657.85,
+   "dT_printed_K": 30.44,
+   "hot": {
+    "z": {
+     "hydrogen": 0.4805,
+     "carbon-monoxide": 0.1429,
+     "nitrogen": 0.0115,
+     "carbon-dioxide": 0.0609,
+     "water": 0.0025,
+     "methane": 0.152,
+     "ethylene": 0.0171,
+     "methanol": 0.1326
+    },
+    "T_in_K": 523.15,
+    "T_out_K": 393.26,
+    "P_kPa": 3978.3,
+    "stream": "471 and 411B, A401"
+   },
+   "cold": "water",
+   "note": "Water 233.4 to 345.5 F."
+  },
+  {
+   "id": "H-405",
+   "source": "nrel-37408",
+   "where": "Appendix G (duty, LMTD, U, area; PDF page 151); stream table of the flow diagram, Appendix C (PDF pages 114 to 116, read from the picture)",
+   "service": "shifted gas against boiler feed water",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "duty_kW": 15825.8,
+   "U_printed_W_m2K": 567.8,
+   "area_m2": 203.46,
+   "dT_printed_K": 138.33,
+   "hot": {
+    "z": {
+     "hydrogen": 0.4043,
+     "water": 0.3348,
+     "carbon-monoxide": 0.0352,
+     "nitrogen": 0.0005,
+     "carbon-dioxide": 0.2061,
+     "methane": 0.0191
+    },
+    "T_in_K": 703.71,
+    "T_out_K": 533.15,
+    "P_kPa": 2706.2,
+    "stream": "406 to 407, A402; H-405 and H-406 together, the temperature between them is not printed and set to 500 F"
+   },
+   "cold": "water"
+  },
+  {
+   "id": "H-406",
+   "source": "nrel-37408",
+   "where": "Appendix G (duty, LMTD, U, area; PDF page 151); stream table of the flow diagram, Appendix C (PDF pages 114 to 116, read from the picture)",
+   "service": "shifted gas against deaerator water",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "duty_kW": 5861.4,
+   "U_printed_W_m2K": 567.8,
+   "area_m2": 76.46,
+   "dT_printed_K": 135.56,
+   "hot": {
+    "z": {
+     "hydrogen": 0.4043,
+     "water": 0.3348,
+     "carbon-monoxide": 0.0352,
+     "nitrogen": 0.0005,
+     "carbon-dioxide": 0.2061,
+     "methane": 0.0191
+    },
+    "T_in_K": 533.15,
+    "T_out_K": 473.15,
+    "P_kPa": 2706.2,
+    "stream": "406 to 407, A402"
+   },
+   "cold": "water"
+  },
+  {
+   "id": "H-407",
+   "source": "nrel-37408",
+   "where": "Appendix G (duty, LMTD, U, area; PDF page 151); stream table of the flow diagram, Appendix C (PDF pages 114 to 116, read from the picture)",
+   "service": "shifted gas against deaerator water",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "duty_kW": 6154.5,
+   "U_printed_W_m2K": 567.8,
+   "area_m2": 79.71,
+   "dT_printed_K": 139.44,
+   "hot": {
+    "z": {
+     "hydrogen": 0.4357,
+     "water": 0.3034,
+     "carbon-monoxide": 0.0039,
+     "nitrogen": 0.0005,
+     "carbon-dioxide": 0.2374,
+     "methane": 0.0191
+    },
+    "T_in_K": 507.04,
+    "T_out_K": 440.93,
+    "P_kPa": 2637.2,
+    "stream": "409 to 411, A402"
+   },
+   "cold": "water"
+  },
+  {
+   "id": "H-409",
+   "source": "nrel-37408",
+   "where": "Appendix G (duty, LMTD, U, area; PDF page 151); stream table of the flow diagram, Appendix C (PDF pages 114 to 116, read from the picture)",
+   "service": "shifted gas with condensed water against cooling water",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "duty_kW": 2466.0,
+   "U_printed_W_m2K": 851.7,
+   "area_m2": 211.26,
+   "dT_printed_K": 13.89,
+   "hot": {
+    "z": {
+     "hydrogen": 0.6235,
+     "water": 0.0032,
+     "carbon-monoxide": 0.0056,
+     "nitrogen": 0.0006,
+     "carbon-dioxide": 0.3397,
+     "methane": 0.0274
+    },
+    "T_in_K": 333.15,
+    "T_out_K": 316.48,
+    "P_kPa": 2568.3,
+    "stream": "414 to 417, A403; composition of the gas: 420"
+   },
+   "cold": "water",
+   "note": "30 % of the stream is liquid water already. Duty from Appendix H, QCH409CT."
+  },
+  {
+   "id": "H-502",
+   "source": "nrel-37408",
+   "where": "Appendix G (duty, LMTD, U, area; PDF page 151); stream table of the flow diagram, Appendix C (PDF pages 114 to 116, read from the picture)",
+   "service": "hydrogen after its compressor against cooling water",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "duty_kW": 429.4,
+   "U_printed_W_m2K": 851.7,
+   "area_m2": 36.79,
+   "dT_printed_K": 13.89,
+   "hot": {
+    "z": {
+     "hydrogen": 1.0
+    },
+    "T_in_K": 333.15,
+    "T_out_K": 316.48,
+    "P_kPa": 7013.3,
+    "stream": "502 to 503, A501"
+   },
+   "cold": "water",
+   "note": "Duty from Appendix H, QCH502CT."
+  },
+  {
+   "id": "tubes of 148 m2",
+   "source": "tovazhnyanskyy-2017",
+   "where": "Table 2, test 1, and the text below it, p. 1487",
+   "service": "feed against product inside an ammonia converter, 300 bar",
+   "basis": "real exchanger; duty measured on the plate exchanger that replaced it",
+   "U_printed_W_m2K": null,
+   "area_m2": 148.0,
+   "dT_printed_K": null,
+   "hot": {
+    "z": {
+     "hydrogen": 0.621,
+     "nitrogen": 0.207,
+     "ammonia": 0.172
+    },
+    "T_in_K": 769.15,
+    "T_out_K": 463.15,
+    "P_kPa": 28500.0,
+    "stream": "hot gas"
+   },
+   "cold": {
+    "z": {
+     "hydrogen": 0.7252,
+     "nitrogen": 0.2417,
+     "ammonia": 0.033
+    },
+    "T_in_K": 351.15,
+    "T_out_K": 646.15,
+    "P_kPa": 30000.0,
+    "stream": "cold gas"
+   },
+   "note": "Duty = 5.55 kg/s x heat capacity of the feed (ideal gas) x (373 - 78 C). That the tubes did the same duty is our assumption: the paper only says that the plates took their place. Inert gas is not printed and left out.",
+   "flow_kg_s": 5.55
+  },
+  {
+   "id": "W cool 2",
+   "source": "nosherwani-2020",
+   "where": "Tables 11 and 12, pp. 36-37; streams: appendix, Tables A.1 to A.6, pp. 82-87",
+   "service": "ammonia synthesis gas after stage 2, water",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "duty_kW": 2212,
+   "U_printed_W_m2K": 300,
+   "area_m2": 95,
+   "dT_printed_K": 77.96,
+   "hot": {
+    "z": {
+     "hydrogen": 0.7509,
+     "nitrogen": 0.2466,
+     "argon": 0.0025
+    },
+    "T_in_K": 486.47,
+    "T_out_K": 320,
+    "P_kPa": 1800.0,
+    "stream": "3 to 4"
+   },
+   "cold": "water"
+  },
+  {
+   "id": "W cool 3",
+   "source": "nosherwani-2020",
+   "where": "Tables 11 and 12, pp. 36-37; streams: appendix, Tables A.1 to A.6, pp. 82-87",
+   "service": "ammonia synthesis gas after stage 3, water",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "duty_kW": 1630,
+   "U_printed_W_m2K": 300,
+   "area_m2": 84,
+   "dT_printed_K": 64.43,
+   "hot": {
+    "z": {
+     "hydrogen": 0.7509,
+     "nitrogen": 0.2466,
+     "argon": 0.0025
+    },
+    "T_in_K": 442.09,
+    "T_out_K": 320,
+    "P_kPa": 4250.0,
+    "stream": "5 to 6"
+   },
+   "cold": "water"
+  },
+  {
+   "id": "W cool 4",
+   "source": "nosherwani-2020",
+   "where": "Tables 11 and 12, pp. 36-37; streams: appendix, Tables A.1 to A.6, pp. 82-87",
+   "service": "ammonia synthesis gas after stage 4, water",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "duty_kW": 820,
+   "U_printed_W_m2K": 300,
+   "area_m2": 63,
+   "dT_printed_K": 43.51,
+   "hot": {
+    "z": {
+     "hydrogen": 0.7509,
+     "nitrogen": 0.2466,
+     "argon": 0.0025
+    },
+    "T_in_K": 381.1,
+    "T_out_K": 320,
+    "P_kPa": 6700.0,
+    "stream": "7 to 8"
+   },
+   "cold": "water"
+  },
+  {
+   "id": "W cool 5",
+   "source": "nosherwani-2020",
+   "where": "Tables 11 and 12, pp. 36-37; streams: appendix, Tables A.1 to A.6, pp. 82-87",
+   "service": "ammonia synthesis gas after stage 5, water",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "duty_kW": 554,
+   "U_printed_W_m2K": 300,
+   "area_m2": 52,
+   "dT_printed_K": 35.53,
+   "hot": {
+    "z": {
+     "hydrogen": 0.7509,
+     "nitrogen": 0.2466,
+     "argon": 0.0025
+    },
+    "T_in_K": 361.07,
+    "T_out_K": 320,
+    "P_kPa": 9150.0,
+    "stream": "9 to 10"
+   },
+   "cold": "water"
+  },
+  {
+   "id": "W cool 6",
+   "source": "nosherwani-2020",
+   "where": "Tables 11 and 12, pp. 36-37; streams: appendix, Tables A.1 to A.6, pp. 82-87",
+   "service": "ammonia synthesis gas after stage 6, water",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "duty_kW": 516,
+   "U_printed_W_m2K": 300,
+   "area_m2": 50,
+   "dT_printed_K": 34.22,
+   "hot": {
+    "z": {
+     "hydrogen": 0.7509,
+     "nitrogen": 0.2466,
+     "argon": 0.0025
+    },
+    "T_in_K": 357.97,
+    "T_out_K": 320,
+    "P_kPa": 12250.0,
+    "stream": "11 to 12"
+   },
+   "cold": "water"
+  },
+  {
+   "id": "Cool 7",
+   "source": "nosherwani-2020",
+   "where": "Tables 11 and 12, pp. 36-37; streams: appendix, Tables A.1 to A.6, pp. 82-87",
+   "service": "ammonia converter product, water, ammonia condenses",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "duty_kW": 23571,
+   "U_printed_W_m2K": 300,
+   "area_m2": 811,
+   "dT_printed_K": 96.88,
+   "hot": {
+    "z": {
+     "hydrogen": 0.6299,
+     "nitrogen": 0.0923,
+     "ammonia": 0.2595,
+     "argon": 0.0183
+    },
+    "T_in_K": 695,
+    "T_out_K": 300,
+    "P_kPa": 15500.0,
+    "stream": "15 to 16; composition of 15 in Table A.5"
+   },
+   "cold": "water"
+  },
+  {
+   "id": "HE-01",
+   "source": "nosherwani-2020",
+   "where": "Tables 11 and 12, pp. 36-37; streams: appendix, Tables A.1 to A.6, pp. 82-87",
+   "service": "ammonia converter feed against product",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "duty_kW": 14473,
+   "U_printed_W_m2K": 50,
+   "area_m2": 5777,
+   "dT_printed_K": 50.1,
+   "hot": {
+    "z": {
+     "hydrogen": 0.6299,
+     "nitrogen": 0.0923,
+     "ammonia": 0.2595,
+     "argon": 0.0183
+    },
+    "T_in_K": 695,
+    "T_out_K": 359.78,
+    "P_kPa": 15350.0,
+    "stream": "15 to 16, Table A.6"
+   },
+   "cold": {
+    "z": {
+     "hydrogen": 0.751,
+     "nitrogen": 0.149,
+     "ammonia": 0.0841,
+     "argon": 0.0158
+    },
+    "T_in_K": 315.59,
+    "T_out_K": 638.49,
+    "P_kPa": 15750.0,
+    "stream": "17 to 18, Table A.5"
+   }
+  }
+ ],
+ "methanol_plant_simulated": {
+  "from": "validation/data/columns/lab-requests-0.6.3/plant-vl-boilup.request.json solved with CHEPTA at main 59640bb; HE4 to HE6 carry the block's own mean difference, by zones",
+  "z_reactor_feed": {
+   "carbon-dioxide": 0.22156,
+   "hydrogen": 0.7096,
+   "carbon-monoxide": 0.01521,
+   "methanol": 0.00294,
+   "water": 0.00077,
+   "nitrogen": 0.04992
+  },
+  "z_reactor_product": {
+   "carbon-dioxide": 0.18131,
+   "hydrogen": 0.59601,
+   "carbon-monoxide": 0.01774,
+   "methanol": 0.07499,
+   "water": 0.07287,
+   "nitrogen": 0.05708
+  },
+  "exchangers": {
+   "HE4": {
+    "duty_kW": 114077.4,
+    "dT_mean_K": 10.972,
+    "hot": [
+     {
+      "T_K": 520.89,
+      "VF": 1,
+      "P_kPa": 7000
+     },
+     {
+      "T_K": 399.65,
+      "VF": 0.9395,
+      "P_kPa": 7000
+     }
+    ],
+    "cold": [
+     {
+      "T_K": 340.1,
+      "VF": 1,
+      "P_kPa": 7000
+     },
+     {
+      "T_K": 510.65,
+      "VF": 1,
+      "P_kPa": 7000
+     }
+    ],
+    "cold_side": "gas"
+   },
+   "HE5": {
+    "duty_kW": 93550.5,
+    "dT_mean_K": 15.114,
+    "hot": [
+     {
+      "T_K": 399.65,
+      "VF": 0.9395,
+      "P_kPa": 7000
+     },
+     {
+      "T_K": 334.91,
+      "VF": 0.8605,
+      "P_kPa": 7000
+     }
+    ],
+    "cold": [
+     {
+      "T_K": 303.15,
+      "VF": 0,
+      "P_kPa": 100
+     },
+     {
+      "T_K": 355.88,
+      "VF": 0.8104,
+      "P_kPa": 100
+     }
+    ],
+    "cold_side": "boiling"
+   },
+   "HE6": {
+    "duty_kW": 1201.8,
+    "dT_mean_K": 33.235,
+    "hot": [
+     {
+      "T_K": 334.91,
+      "VF": 0.8605,
+      "P_kPa": 7000
+     },
+     {
+      "T_K": 333.76,
+      "VF": 0.86,
+      "P_kPa": 7000
+     }
+    ],
+    "cold": [
+     {
+      "T_K": 298.99,
+      "VF": 0.0366,
+      "P_kPa": 100
+     },
+     {
+      "T_K": 303.15,
+      "VF": 0.0381,
+      "P_kPa": 100
+     }
+    ],
+    "cold_side": "organic liquid"
+   },
+   "HE7": {
+    "duty_kW": 28714.2,
+    "dT_mean_K": null,
+    "hot": [
+     {
+      "T_K": 333.76,
+      "VF": 0.86,
+      "P_kPa": 7000
+     },
+     {
+      "T_K": 303.15,
+      "VF": 0.8497,
+      "P_kPa": 7000
+     }
+    ],
+    "cold": [
+     {
+      "T_K": 293.15
+     },
+     {
+      "T_K": 303.15
+     }
+    ],
+    "cold_side": "water"
+   }
+  }
+ },
+ "benzene_plant": {
+  "from": "temperatures, duties and today's area and price: validation/data/cost/five-plants-lab.json and five-plants-equipment.json; composition: docs/images/hda-plant/hda-plant.request.json (another run of the same plant) solved with CHEPTA at main 59640bb, streams 4 and 9",
+  "exchangers": {
+   "heater": {
+    "side": "condensing steam",
+    "z": {
+     "hydrogen": 0.609,
+     "methane": 0.265,
+     "benzene": 0.006,
+     "toluene": 0.119
+    },
+    "T_K": [
+     320.8,
+     498.15
+    ],
+    "P_kPa": 2535
+   },
+   "effluent cooler": {
+    "side": "water",
+    "z": {
+     "hydrogen": 0.522,
+     "methane": 0.356,
+     "benzene": 0.093,
+     "toluene": 0.029
+    },
+    "T_K": [
+     952.29,
+     311.15
+    ],
+    "P_kPa": 2395
+   }
+  }
+ }
+}

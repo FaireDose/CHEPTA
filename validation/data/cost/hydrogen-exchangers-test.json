@@ -1,0 +1,755 @@
+{
+ "_about": "Written by validation/python/hydrogen_exchangers.py --write. Ratios are calculated over printed area. Decision 2026-12-26-09.",
+ "rule": {
+  "written": "2026-12-26, before the comparison with the collected exchangers",
+  "main": "A",
+  "covers": "a gas with 50 mol % hydrogen or more, at 10 bar or more, that is cooled or heated in plain tubes (the limit of 50 % is the one of the warning HYDROGEN_AREA)",
+  "A": "same flow as CHEPTA already takes for every gas (Table 1.1: air of 1.2 kg/m3 at 10 m/s in a 20 mm tube, moved with density at the same rho u2 = 120 Pa), but with the gas's own conductivity, viscosity and heat capacity in Gnielinski's equation. No new setting.",
+  "B": "for comparison: the flow that uses a pressure drop of 5 psi on wall friction in 12 m of 20 mm tube. 5 psi: Spath et al., NREL/TP-510-37408 (2005), table of design parameters, 'Heat exchangers and packed beds = 5 psi'. 12 m: own choice, two passes of 6 m.",
+  "table": "for comparison: one row in the table of coefficients, the geometric mean of the printed U of all other sources (the exchanger's own source left out)",
+  "both_sides": "films in series with fouling: 0.0003 m2 K/W for a gas as today; the other side exactly as src/cost/sizes.js has it",
+  "properties_at": "mean of the inlet and outlet temperature of that side; ideal-gas density and heat capacity",
+  "left_out": "Condensation in the gas is not counted (no open source for a method found): the area then comes out on the large side. Corrections for the shell side: none.",
+  "pass": "calculated over printed area between 0.5 and 2 for at least 4 of 5 (80 %) of all collected exchangers inside 'covers', from at least two independent sources; the area is calculated with the printed duty and the printed temperatures",
+  "known_before": "The printed coefficients of the methanol paper (HE4 150, HE5 300, HE6 600, HE7 300 W/(m2 K)) and, from the search, those of the NREL reports, a Delft design (200) and a Lisbon thesis (50 and 300) had been seen as printed numbers. Nothing had been calculated from them. HE4 and HE5 are the test at the end, never a source."
+ },
+ "exchangers": [
+  {
+   "id": "HP-203",
+   "source": "nrel-62402",
+   "basis": "engineering company's estimate for the design",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 296.45,
+   "U_from_area": 170.556,
+   "today": {
+    "U": 30.852,
+    "area_ratio": 5.52819
+   },
+   "A": {
+    "U": 37.3695,
+    "area_ratio": 4.56404
+   },
+   "B": {
+    "U": 40.0749,
+    "area_ratio": 4.25592
+   },
+   "table": {
+    "U": 310.024,
+    "area_ratio": 0.550137
+   }
+  },
+  {
+   "id": "HP-301",
+   "source": "nrel-62402",
+   "basis": "engineering company's estimate for the design",
+   "covered": false,
+   "why_not": "the hydrogen-rich gas is below 10 bar on one side",
+   "area_printed_m2": 1372.55,
+   "U_from_area": 198.969,
+   "today": {
+    "U": 37.9255,
+    "area_ratio": 5.24631
+   },
+   "A": {
+    "U": 105.972,
+    "area_ratio": 1.87756
+   },
+   "B": {
+    "U": 394.645,
+    "area_ratio": 0.504172
+   }
+  },
+  {
+   "id": "HP-303",
+   "source": "nrel-62402",
+   "basis": "engineering company's estimate for the design",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 1129.98,
+   "U_from_area": 255.026,
+   "today": {
+    "U": 61.2641,
+    "area_ratio": 4.16274
+   },
+   "A": {
+    "U": 168.122,
+    "area_ratio": 1.51691
+   },
+   "B": {
+    "U": 600.217,
+    "area_ratio": 0.424891
+   },
+   "table": {
+    "U": 310.024,
+    "area_ratio": 0.822603
+   }
+  },
+  {
+   "id": "HP-403",
+   "source": "nrel-62402",
+   "basis": "engineering company's estimate for the design",
+   "covered": false,
+   "why_not": "less than 50 mol % hydrogen",
+   "area_printed_m2": 258.64,
+   "U_from_area": 170.639,
+   "today": {
+    "U": 37.6765,
+    "area_ratio": 4.52905
+   },
+   "A": {
+    "U": 37.6765,
+    "area_ratio": 4.52905
+   },
+   "B": {
+    "U": 37.6765,
+    "area_ratio": 4.52905
+   }
+  },
+  {
+   "id": "HP-404",
+   "source": "nrel-62402",
+   "basis": "engineering company's estimate for the design",
+   "covered": false,
+   "why_not": "less than 50 mol % hydrogen",
+   "area_printed_m2": 168.15,
+   "U_from_area": 714.519,
+   "today": {
+    "U": 120.5,
+    "area_ratio": 5.92962
+   },
+   "A": {
+    "U": 120.5,
+    "area_ratio": 5.92962
+   },
+   "B": {
+    "U": 120.5,
+    "area_ratio": 5.92962
+   }
+  },
+  {
+   "id": "HP-405",
+   "source": "nrel-62402",
+   "basis": "engineering company's estimate for the design",
+   "covered": false,
+   "why_not": "less than 50 mol % hydrogen",
+   "area_printed_m2": 657.85,
+   "U_from_area": 709.809,
+   "today": {
+    "U": 113.684,
+    "area_ratio": 6.24372
+   },
+   "A": {
+    "U": 113.684,
+    "area_ratio": 6.24372
+   },
+   "B": {
+    "U": 113.684,
+    "area_ratio": 6.24372
+   }
+  },
+  {
+   "id": "H-405",
+   "source": "nrel-37408",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "covered": false,
+   "why_not": "less than 50 mol % hydrogen",
+   "area_printed_m2": 203.46,
+   "U_from_area": 562.303,
+   "today": {
+    "U": 92.7623,
+    "area_ratio": 6.06176
+   },
+   "A": {
+    "U": 92.7623,
+    "area_ratio": 6.06176
+   },
+   "B": {
+    "U": 92.7623,
+    "area_ratio": 6.06176
+   }
+  },
+  {
+   "id": "H-406",
+   "source": "nrel-37408",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "covered": false,
+   "why_not": "less than 50 mol % hydrogen",
+   "area_printed_m2": 76.46,
+   "U_from_area": 565.504,
+   "today": {
+    "U": 100.037,
+    "area_ratio": 5.65295
+   },
+   "A": {
+    "U": 100.037,
+    "area_ratio": 5.65295
+   },
+   "B": {
+    "U": 100.037,
+    "area_ratio": 5.65295
+   }
+  },
+  {
+   "id": "H-407",
+   "source": "nrel-37408",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "covered": false,
+   "why_not": "less than 50 mol % hydrogen",
+   "area_printed_m2": 79.71,
+   "U_from_area": 553.723,
+   "today": {
+    "U": 101.277,
+    "area_ratio": 5.46744
+   },
+   "A": {
+    "U": 101.277,
+    "area_ratio": 5.46744
+   },
+   "B": {
+    "U": 101.277,
+    "area_ratio": 5.46744
+   }
+  },
+  {
+   "id": "H-409",
+   "source": "nrel-37408",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 211.26,
+   "U_from_area": 840.376,
+   "today": {
+    "U": 114.18,
+    "area_ratio": 7.36009
+   },
+   "A": {
+    "U": 250.038,
+    "area_ratio": 3.36099
+   },
+   "B": {
+    "U": 668.598,
+    "area_ratio": 1.25692
+   },
+   "table": {
+    "U": 234.612,
+    "area_ratio": 3.58198
+   }
+  },
+  {
+   "id": "H-502",
+   "source": "nrel-37408",
+   "basis": "typical coefficient from the literature, chosen by the authors",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 36.79,
+   "U_from_area": 840.292,
+   "today": {
+    "U": 75.695,
+    "area_ratio": 11.101
+   },
+   "A": {
+    "U": 547.453,
+    "area_ratio": 1.53491
+   },
+   "B": {
+    "U": 945.567,
+    "area_ratio": 0.888664
+   },
+   "table": {
+    "U": 234.612,
+    "area_ratio": 3.58162
+   }
+  },
+  {
+   "id": "tubes of 148 m2",
+   "source": "tovazhnyanskyy-2017",
+   "basis": "real exchanger; duty measured on the plate exchanger that replaced it",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 148.0,
+   "U_from_area": 318.201,
+   "today": {
+    "U": 100.677,
+    "area_ratio": 3.16061
+   },
+   "A": {
+    "U": 358.859,
+    "area_ratio": 0.886701
+   },
+   "B": {
+    "U": 993.074,
+    "area_ratio": 0.32042
+   },
+   "table": {
+    "U": 287.782,
+    "area_ratio": 1.1057
+   }
+  },
+  {
+   "id": "W cool 2",
+   "source": "nosherwani-2020",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 95,
+   "U_from_area": 298.669,
+   "today": {
+    "U": 71.9762,
+    "area_ratio": 4.14955
+   },
+   "A": {
+    "U": 267.69,
+    "area_ratio": 1.11573
+   },
+   "B": {
+    "U": 670.283,
+    "area_ratio": 0.445586
+   },
+   "table": {
+    "U": 396.288,
+    "area_ratio": 0.753665
+   }
+  },
+  {
+   "id": "W cool 3",
+   "source": "nosherwani-2020",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 84,
+   "U_from_area": 301.176,
+   "today": {
+    "U": 100.978,
+    "area_ratio": 2.98258
+   },
+   "A": {
+    "U": 339.537,
+    "area_ratio": 0.88702
+   },
+   "B": {
+    "U": 771.402,
+    "area_ratio": 0.390427
+   },
+   "table": {
+    "U": 396.288,
+    "area_ratio": 0.759992
+   }
+  },
+  {
+   "id": "W cool 4",
+   "source": "nosherwani-2020",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 63,
+   "U_from_area": 299.147,
+   "today": {
+    "U": 122.626,
+    "area_ratio": 2.4395
+   },
+   "A": {
+    "U": 384.065,
+    "area_ratio": 0.778896
+   },
+   "B": {
+    "U": 823.941,
+    "area_ratio": 0.363068
+   },
+   "table": {
+    "U": 396.288,
+    "area_ratio": 0.754871
+   }
+  },
+  {
+   "id": "W cool 5",
+   "source": "nosherwani-2020",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 52,
+   "U_from_area": 299.855,
+   "today": {
+    "U": 138.34,
+    "area_ratio": 2.16753
+   },
+   "A": {
+    "U": 415.297,
+    "area_ratio": 0.722025
+   },
+   "B": {
+    "U": 855.386,
+    "area_ratio": 0.350549
+   },
+   "table": {
+    "U": 396.288,
+    "area_ratio": 0.756659
+   }
+  },
+  {
+   "id": "W cool 6",
+   "source": "nosherwani-2020",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 50,
+   "U_from_area": 301.578,
+   "today": {
+    "U": 153.391,
+    "area_ratio": 1.96607
+   },
+   "A": {
+    "U": 444.745,
+    "area_ratio": 0.678092
+   },
+   "B": {
+    "U": 881.547,
+    "area_ratio": 0.342101
+   },
+   "table": {
+    "U": 396.288,
+    "area_ratio": 0.761007
+   }
+  },
+  {
+   "id": "Cool 7",
+   "source": "nosherwani-2020",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 811,
+   "U_from_area": 300.001,
+   "today": {
+    "U": 148.521,
+    "area_ratio": 2.01992
+   },
+   "A": {
+    "U": 452.327,
+    "area_ratio": 0.66324
+   },
+   "B": {
+    "U": 883.423,
+    "area_ratio": 0.339589
+   },
+   "table": {
+    "U": 396.288,
+    "area_ratio": 0.757028
+   }
+  },
+  {
+   "id": "HE-01",
+   "source": "nosherwani-2020",
+   "basis": "typical coefficient from a table, chosen by the author",
+   "covered": true,
+   "why_not": "",
+   "area_printed_m2": 5777,
+   "U_from_area": 50.0056,
+   "today": {
+    "U": 78.859,
+    "area_ratio": 0.634114
+   },
+   "A": {
+    "U": 314.507,
+    "area_ratio": 0.158997
+   },
+   "B": {
+    "U": 918.044,
+    "area_ratio": 0.0544697
+   },
+   "table": {
+    "U": 396.288,
+    "area_ratio": 0.126185
+   }
+  }
+ ],
+ "inside_factor_2": {
+  "today": {
+   "all": [
+    2,
+    12
+   ],
+   "by_source": {
+    "nosherwani-2020": [
+     2,
+     7
+    ],
+    "nrel-37408": [
+     0,
+     2
+    ],
+    "nrel-62402": [
+     0,
+     2
+    ],
+    "tovazhnyanskyy-2017": [
+     0,
+     1
+    ]
+   }
+  },
+  "A": {
+   "all": [
+    9,
+    12
+   ],
+   "by_source": {
+    "nosherwani-2020": [
+     6,
+     7
+    ],
+    "nrel-37408": [
+     1,
+     2
+    ],
+    "nrel-62402": [
+     1,
+     2
+    ],
+    "tovazhnyanskyy-2017": [
+     1,
+     1
+    ]
+   }
+  },
+  "B": {
+   "all": [
+    2,
+    12
+   ],
+   "by_source": {
+    "nosherwani-2020": [
+     0,
+     7
+    ],
+    "nrel-37408": [
+     2,
+     2
+    ],
+    "nrel-62402": [
+     0,
+     2
+    ],
+    "tovazhnyanskyy-2017": [
+     0,
+     1
+    ]
+   }
+  },
+  "table": {
+   "all": [
+    9,
+    12
+   ],
+   "by_source": {
+    "nosherwani-2020": [
+     6,
+     7
+    ],
+    "nrel-37408": [
+     0,
+     2
+    ],
+    "nrel-62402": [
+     2,
+     2
+    ],
+    "tovazhnyanskyy-2017": [
+     1,
+     1
+    ]
+   }
+  }
+ },
+ "passed": false,
+ "after_the_result_not_a_test": [
+  {
+   "limit": 0.4,
+   "exchangers": {
+    "HP-203": 4.56404,
+    "HP-303": 1.51691,
+    "HP-403": 3.72268,
+    "HP-404": 2.51595,
+    "HP-405": 2.47316,
+    "H-405": 2.44969,
+    "H-406": 2.4677,
+    "H-407": 2.38997,
+    "H-409": 3.36099,
+    "H-502": 1.53491,
+    "tubes of 148 m2": 0.886701,
+    "W cool 2": 1.11573,
+    "W cool 3": 0.88702,
+    "W cool 4": 0.778896,
+    "W cool 5": 0.722025,
+    "W cool 6": 0.678092,
+    "Cool 7": 0.66324,
+    "HE-01": 0.158997
+   },
+   "inside": [
+    9,
+    18
+   ]
+  }
+ ],
+ "methanol_plant": {
+  "HE4": {
+   "paper": {
+    "duty_kW": 105500.0,
+    "U": 150,
+    "dT_K": 25.7915,
+    "area_m2": 27270
+   },
+   "simulated": {
+    "duty_kW": 114077.0,
+    "dT_K": 10.972
+   },
+   "today": {
+    "U": 74.3258,
+    "area_on_paper_streams_m2": 55048.5,
+    "area_simulated_m2": 139886.0
+   },
+   "A": {
+    "U": 214.813,
+    "area_on_paper_streams_m2": 19046.9,
+    "area_simulated_m2": 48400.9
+   },
+   "B": {
+    "U": 719.939,
+    "area_on_paper_streams_m2": 5683.15,
+    "area_simulated_m2": 14441.7
+   }
+  },
+  "HE5": {
+   "paper": {
+    "duty_kW": 103300.0,
+    "U": 300,
+    "dT_K": 40.4147,
+    "area_m2": 8520
+   },
+   "simulated": {
+    "duty_kW": 93550.5,
+    "dT_K": 15.114
+   },
+   "today": {
+    "U": 152.492,
+    "area_on_paper_streams_m2": 16741.7,
+    "area_simulated_m2": 40590.0
+   },
+   "A": {
+    "U": 350.844,
+    "area_on_paper_streams_m2": 7276.67,
+    "area_simulated_m2": 17642.2
+   },
+   "B": {
+    "U": 875.955,
+    "area_on_paper_streams_m2": 2914.5,
+    "area_simulated_m2": 7066.18
+   }
+  },
+  "HE6": {
+   "paper": {
+    "duty_kW": 5000.0,
+    "U": 600,
+    "dT_K": 34.7222,
+    "area_m2": 240
+   },
+   "simulated": {
+    "duty_kW": 1201.8,
+    "dT_K": 33.235
+   },
+   "today": {
+    "U": 142.457,
+    "area_on_paper_streams_m2": 1005.28,
+    "area_simulated_m2": 253.836
+   },
+   "A": {
+    "U": 283.737,
+    "area_on_paper_streams_m2": 504.723,
+    "area_simulated_m2": 127.444
+   },
+   "B": {
+    "U": 552.093,
+    "area_on_paper_streams_m2": 259.392,
+    "area_simulated_m2": 65.4975
+   }
+  },
+  "HE7": {
+   "paper": {
+    "duty_kW": 24200.0,
+    "U": 300,
+    "dT_K": 18.8474,
+    "area_m2": 4280
+   },
+   "simulated": {
+    "duty_kW": 28714.2,
+    "dT_K": 18.4225
+   },
+   "today": {
+    "U": 157.023,
+    "area_on_paper_streams_m2": 9024.01,
+    "area_simulated_m2": 9926.26
+   },
+   "A": {
+    "U": 335.593,
+    "area_on_paper_streams_m2": 4222.3,
+    "area_simulated_m2": 4644.46
+   },
+   "B": {
+    "U": 790.788,
+    "area_on_paper_streams_m2": 1791.85,
+    "area_simulated_m2": 1971.01
+   }
+  }
+ },
+ "prices_million_USD_2025": {
+  "HE4": {
+   "paper": 14.8401,
+   "today": 76.1897,
+   "A": 26.3516,
+   "B": 7.85622,
+   "A_half_area": 13.1672,
+   "A_twice_area": 52.7214
+  },
+  "HE5": {
+   "paper": 4.63249,
+   "today": 22.1006,
+   "A": 9.60273,
+   "B": 3.83513,
+   "A_half_area": 4.80137,
+   "A_twice_area": 19.2055
+  },
+  "HE6": {
+   "paper": 0.140885,
+   "today": 0.147555,
+   "A": 0.083553,
+   "B": 0.0509909,
+   "A_half_area": 0.0501242,
+   "A_twice_area": 0.148101
+  },
+  "HE7": {
+   "paper": 2.32142,
+   "today": 5.40518,
+   "A": 2.52393,
+   "B": 1.07302,
+   "A_half_area": 1.26221,
+   "A_twice_area": 5.04786
+  }
+ },
+ "benzene_plant": {
+  "heater": {
+   "area_today_m2": 369.119,
+   "U_today": 109.396,
+   "U_A": 332.203,
+   "area_A_m2": 121.553,
+   "price_today": 180577.0,
+   "price_A": 71059.7
+  },
+  "effluent cooler": {
+   "area_today_m2": 202.53,
+   "U_today": 300.0,
+   "U_A": 302.333,
+   "area_A_m2": 200.967,
+   "price_today": 190720.0,
+   "price_A": 189493.0
+  }
+ }
+}
