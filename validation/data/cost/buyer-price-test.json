@@ -1,0 +1,199 @@
+{
+ "_about": "Written by validation/python/buyer_prices.py --write. Nothing here sets a price.",
+ "trays": {
+  "rows": [
+   {
+    "id": "pe06-tr-1",
+    "country": "PE",
+    "diameter_m": 0.9144,
+    "trays": 5,
+    "real_each_USD_2025": 4397.5,
+    "calculated_each_USD_2025": 602.9,
+    "error": -0.8629,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-2",
+    "country": "PE",
+    "diameter_m": 1.3716,
+    "trays": 14,
+    "real_each_USD_2025": 4224.2,
+    "calculated_each_USD_2025": 1130.4,
+    "error": -0.7324,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-3",
+    "country": "PE",
+    "diameter_m": 0.9144,
+    "trays": 4,
+    "real_each_USD_2025": 5206.3,
+    "calculated_each_USD_2025": 602.9,
+    "error": -0.8842,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-4",
+    "country": "PE",
+    "diameter_m": 1.3716,
+    "trays": 14,
+    "real_each_USD_2025": 4224.2,
+    "calculated_each_USD_2025": 1130.4,
+    "error": -0.7324,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-5",
+    "country": "PE",
+    "diameter_m": 1.6764,
+    "trays": 5,
+    "real_each_USD_2025": 8750.5,
+    "calculated_each_USD_2025": 1542.8,
+    "error": -0.8237,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-6",
+    "country": "PE",
+    "diameter_m": 1.6764,
+    "trays": 6,
+    "real_each_USD_2025": 7725.0,
+    "calculated_each_USD_2025": 1542.8,
+    "error": -0.8003,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-7",
+    "country": "PE",
+    "diameter_m": 2.286,
+    "trays": 5,
+    "real_each_USD_2025": 11940.5,
+    "calculated_each_USD_2025": 2495.1,
+    "error": -0.791,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-8",
+    "country": "PE",
+    "diameter_m": 1.524,
+    "trays": 12,
+    "real_each_USD_2025": 4297.3,
+    "calculated_each_USD_2025": 1330.9,
+    "error": -0.6903,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-9",
+    "country": "PE",
+    "diameter_m": 1.524,
+    "trays": 15,
+    "real_each_USD_2025": 4595.1,
+    "calculated_each_USD_2025": 1330.9,
+    "error": -0.7104,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-10",
+    "country": "PE",
+    "diameter_m": 1.524,
+    "trays": 15,
+    "real_each_USD_2025": 4580.9,
+    "calculated_each_USD_2025": 1330.9,
+    "error": -0.7095,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-11",
+    "country": "PE",
+    "diameter_m": 1.9812,
+    "trays": 14,
+    "real_each_USD_2025": 5956.8,
+    "calculated_each_USD_2025": 1998.7,
+    "error": -0.6645,
+    "inside": false
+   },
+   {
+    "id": "pe06-tr-12",
+    "country": "PE",
+    "diameter_m": 1.9812,
+    "trays": 14,
+    "real_each_USD_2025": 5956.8,
+    "calculated_each_USD_2025": 1998.7,
+    "error": -0.6645,
+    "inside": false
+   }
+  ],
+  "inside": 0,
+  "median_error": -0.7324,
+  "verdict": "no verdict: 12 prices from 1 source, 5 from 2 are needed",
+  "after_the_run": {
+   "bubble_cap_factor_1.8": {
+    "errors": [
+     -0.6161,
+     -0.2507,
+     -0.6758,
+     -0.2507,
+     -0.5064,
+     -0.4408,
+     -0.4148,
+     -0.1328,
+     -0.1891,
+     -0.1866,
+     -0.0606,
+     -0.0606
+    ],
+    "inside": 7,
+    "median_error": -0.2507
+   },
+   "machinery_index": {
+    "inside": 0,
+    "median_error": -0.6976
+   }
+  }
+ },
+ "whole_equipment": [
+  {
+   "id": "co18-gc-8",
+   "country": "CO",
+   "USD_2025": 2841707,
+   "compared": false,
+   "why": "no comparison is possible: the route needs the power"
+  }
+ ],
+ "co2_compressor": {
+  "shaft_MW": 13.3,
+  "line_USD_2020": 11430775,
+  "if_11.5_MW_is_electric_USD_2020": 11842581,
+  "verdict": "no verdict: one project",
+  "rows": [
+   {
+    "bid": "1",
+    "bid_USD": 10673000,
+    "error": 0.071,
+    "error_if_electric": 0.1096,
+    "inside": true
+   },
+   {
+    "bid": "2",
+    "bid_USD": 12100000,
+    "error": -0.0553,
+    "error_if_electric": -0.0213,
+    "inside": true
+   },
+   {
+    "bid": "3",
+    "bid_USD": 15575000,
+    "error": -0.2661,
+    "error_if_electric": -0.2396,
+    "inside": true
+   },
+   {
+    "bid": "1, base price without spares and test",
+    "bid_USD": 10200000,
+    "error": 0.1207,
+    "error_if_electric": 0.161,
+    "inside": true
+   }
+  ]
+ }
+}
