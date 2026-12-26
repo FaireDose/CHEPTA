@@ -547,8 +547,8 @@ add the source once to `sources.json` (with why it is open), refer to it by id i
 <a id="cost-records"></a>
 ## Cost records (`validation/data/cost/`)
 
-Published equipment prices, price indexes and plant factors (proposal 0032, step C1). They are in the repository only:
-nothing of them is in the built files or the npm package, so they are not in `sources.json`. Values are taken with
+Published equipment prices, price indexes and plant factors (proposal 0032, step C1). They are in the repository only,
+except the numbers in [`src/data/cost.json`](cost.json) (section "Price functions" below); their sources stand there, not in `sources.json`. Values are taken with
 their citation; no source's table is copied under "all rights reserved". This list is written by hand from
 [`validation/data/cost/sources.json`](../../validation/data/cost/sources.json);
 `validation/python/check_cost_records.py` checks that none is missing.
@@ -842,6 +842,24 @@ General Provisions
 (13) This license includes the non-exclusive, worldwide, free-of-charge patent license to make, have made, use, offer to sell, sell, import and otherwise transfer the Package with respect to any patent claims licensable by the Copyright Holder that are necessarily infringed by the Package. If you institute patent litigation (including a cross-claim or counterclaim) against any party alleging that the Package constitutes direct or contributory patent infringement, then this Artistic License to you shall terminate on the date that such litigation is filed.
 
 (14) Disclaimer of Warranty: THE PACKAGE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS' AND WITHOUT ANY EXPRESS OR IMPLIED WARRANTIES. THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT ARE DISCLAIMED TO THE EXTENT PERMITTED BY YOUR LOCAL LAW. UNLESS REQUIRED BY LAW, NO COPYRIGHT HOLDER OR CONTRIBUTOR WILL BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES ARISING IN ANY WAY OUT OF THE USE OF THE PACKAGE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+### Price functions (`src/data/cost.json`)
+
+This file ships with CHEPTA. `validation/python/cost_data.py` takes it from `validation/data/cost/`: single prices moved to 2025, constants of price formulas from papers under an open licence,
+yearly means of price indexes, factors, and 35 weights of motors. No document and no source's table is in it. Its own block `sources` names every source with its link; their rights stand in
+the sections of this page, and for the nine reports of `engineering-figures.json` here:
+
+| Source | Taken from it | Rights |
+|---|---|---|
+| Bechtel National, Inc., Front-End Engineering Design (FEED) Study for a Carbon Capture Plant Retrofit to a Natural Gas-Fired Gas Turbine Combined Cycle Power Plant, final report DE-FE0031848, US Department of Energy, March 2022 ([link](https://www.osti.gov/servlets/purl/1836563))<br>`bechtel-feed-2022` | three bids for one compressor, single facts | Free at OSTI; prepared for the US Department of Energy or its predecessor |
+| Bechtel Group, Slurry Reactor Design Studies: Slurry vs. Fixed-Bed Reactors for Fischer-Tropsch and Methanol, Final Report, DOE/PC/89867-T2, June 1990 ([link](https://www.osti.gov/servlets/purl/6094135))<br>`bechtel-reactors-1990` | two reactor prices, single facts | Free at OSTI; prepared for the US Department of Energy or its predecessor |
+| A. Prakash, P. G. Bendale, Comparison of Slurry versus Fixed-Bed Reactor Costs for Indirect Liquefaction Applications, DOE/PC/89870-T1 (Suppl.), December 1991 ([link](https://www.osti.gov/servlets/purl/10135224))<br>`doe-reactors-1991` | three reactor prices, the usual methanol reactor, single facts | Free at OSTI; prepared for the US Department of Energy or its predecessor |
+| Predesign cost estimate for re-refined lube oil plant, US Energy Research and Development Administration, June 1977 ([link](https://www.osti.gov/servlets/purl/7305531))<br>`erda-oil-1977` | one fired heater, single facts | Free at OSTI; prepared for the US Department of Energy or its predecessor |
+| Cost and Performance Baseline for Fossil Energy Plants, Volume 1, Revision 4a, US National Energy Technology Laboratory, 2022 ([link](https://www.osti.gov/servlets/purl/1893822))<br>`netl-bbr4a-2022` | one compressor, single facts | Free at OSTI; prepared for the US Department of Energy or its predecessor |
+| Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies, US National Energy Technology Laboratory, 2022 ([link](https://www.osti.gov/servlets/purl/1862910))<br>`netl-hydrogen-2022` | one fired heater, single facts | Free at OSTI; prepared for the US Department of Energy or its predecessor |
+| A. Dutta et al., Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol: Thermochemical Pathway by Indirect Gasification and Mixed Alcohol Synthesis, NREL/TP-5100-51400, 2011 ([link](https://www.osti.gov/servlets/purl/1015885))<br>`nrel-51400` | compressor train, reactor and exchanger prices, single facts | Free at OSTI; prepared for the US Department of Energy or its predecessor |
+| Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels and Coproducts: 2018 Biochemical Design Case Update, NREL, 2018 ([link](https://www.osti.gov/servlets/purl/1483234))<br>`nrel-biochemical-2018` | one fired heater, single facts | Free at OSTI; prepared for the US Department of Energy or its predecessor |
+| S. Jones et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels: Fast Pyrolysis and Hydrotreating Bio-oil Pathway, PNNL and NREL, November 2013 ([link](https://www.osti.gov/servlets/purl/1126275))<br>`pnnl-23053` | two fired heaters, single facts | Free at OSTI; prepared for the US Department of Energy or its predecessor |
 
 ### Distillation columns (`validation/data/cost/column-prices.json`, `column-estimates.json`)
 

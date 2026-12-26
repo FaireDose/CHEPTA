@@ -1,0 +1,504 @@
+{
+ "_about": "Written by validation/python/cost_data.py --write from validation/data/cost/: do not edit. The numbers behind the price functions of src/cost/. USD of 2025, one unit, purchased, US price level. Method: docs/COST_METHOD.md; use: docs/models/cost.md.",
+ "year": 2025,
+ "currency": "USD",
+ "price_level": "US",
+ "range": [0.4, 1.6],
+ "rough_factor": 2.5,
+ "steel": {
+  "stress_MPa": 137.8951458,
+  "density": 7850.0,
+  "density_stainless": 8000.0,
+  "corrosion_m": 0.0015875,
+  "nozzles": 1.15,
+  "least_wall_m": 0.006
+ },
+ "index": {
+  "WPU1072": {
+   "title": "Metal tanks",
+   "place": "US",
+   "source": "bls-ppi",
+   "annual_mean": {"1996": 120.867, "1997": 122.925, "1998": 124.767, "1999": 126.542, "2000": 127.9, "2001": 129.233, "2002": 130.65, "2003": 131.358, "2004": 144.317, "2005": 161.908, "2006": 168.533, "2007": 177.908, "2008": 193.392, "2009": 191.45, "2010": 187.967, "2011": 187.408, "2012": 191.525, "2013": 191.433, "2014": 196.625, "2015": 195.775, "2016": 190.3, "2017": 178.525, "2018": 191.625, "2019": 205.225, "2020": 206.65, "2021": 262.212, "2022": 309.472, "2023": 324.678, "2024": 362.591, "2025": 388.817}
+  },
+  "WPU1075": {
+   "title": "Heat exchangers and steam condensers",
+   "place": "US",
+   "source": "bls-ppi",
+   "annual_mean": {"1996": 160.683, "1997": 164.042, "1998": 167.192, "1999": 168.392, "2000": 169.908, "2001": 171.808, "2002": 174.75, "2003": 174.475, "2004": 186.333, "2005": 214.333, "2006": 232.917, "2007": 240.75, "2008": 251.317, "2009": 247.225, "2010": 248.733, "2011": 255.833, "2012": 264.392, "2013": 268.2, "2014": 271.658, "2015": 280.325, "2016": 287.175, "2017": 289.617, "2018": 304.467, "2019": 313.908, "2020": 320.117, "2021": 349.079, "2022": 397.019, "2023": 422.131, "2024": 452.397, "2025": 494.102}
+  },
+  "WPU114": {
+   "title": "General purpose machinery and equipment",
+   "place": "US",
+   "source": "bls-ppi",
+   "annual_mean": {"1996": 142.533, "1997": 144.95, "1998": 147.225, "1999": 149.308, "2000": 150.75, "2001": 152.742, "2002": 154.217, "2003": 155.592, "2004": 160.1, "2005": 168.625, "2006": 175.558, "2007": 183.8, "2008": 193.142, "2009": 199.158, "2010": 200.6, "2011": 207.575, "2012": 213.875, "2013": 218.342, "2014": 222.842, "2015": 225.817, "2016": 228.05, "2017": 231.567, "2018": 239.192, "2019": 247.075, "2020": 251.033, "2021": 265.49, "2022": 304.48, "2023": 328.008, "2024": 340.034, "2025": 358.37}
+  },
+  "C2529": {
+   "title": "Manufacture of other tanks, reservoirs and containers of metal",
+   "place": "EU-27",
+   "source": "eurostat-ppi",
+   "annual_mean": {"2010": 81.6, "2011": 84.3, "2012": 84.5, "2013": 84.8, "2014": 84.7, "2015": 84.6, "2016": 84.1, "2017": 86.5, "2018": 88.5, "2019": 89.9, "2020": 91.0, "2021": 100.0, "2022": 116.1, "2023": 116.7, "2024": 116.2, "2025": 117.3}
+  },
+  "C2813": {
+   "title": "Manufacture of other pumps and compressors",
+   "place": "EU-27",
+   "source": "eurostat-ppi",
+   "annual_mean": {"2010": 84.3, "2011": 86.1, "2012": 88.3, "2013": 89.8, "2014": 91.0, "2015": 91.7, "2016": 92.5, "2017": 93.5, "2018": 94.6, "2019": 96.3, "2020": 97.9, "2021": 100.0, "2022": 109.3, "2023": 118.7, "2024": 121.8, "2025": 123.1}
+  },
+  "C28": {
+   "title": "Manufacture of machinery and equipment n.e.c.",
+   "place": "EU-27",
+   "source": "eurostat-ppi",
+   "annual_mean": {"2010": 87.5, "2011": 88.9, "2012": 90.4, "2013": 91.3, "2014": 92.0, "2015": 92.7, "2016": 93.3, "2017": 94.3, "2018": 95.5, "2019": 97.0, "2020": 97.9, "2021": 100.0, "2022": 108.8, "2023": 115.5, "2024": 117.6, "2025": 119.3}
+  }
+ },
+ "usd_per_eur": {
+  "source": "ecb-exr",
+  "annual_mean": {"2009": 1.394782, "2010": 1.325717, "2011": 1.391955, "2012": 1.284789, "2013": 1.328118, "2014": 1.328501, "2015": 1.109513, "2016": 1.106903, "2017": 1.129681, "2018": 1.180955, "2019": 1.119475, "2020": 1.142196, "2021": 1.18274, "2022": 1.053049, "2023": 1.081269, "2024": 1.08238, "2025": 1.129983}
+ },
+ "rules": {
+  "centrifugal pump": {
+   "section": "3 to 7",
+   "label": "tested",
+   "points": [["epa-pump-booster-10", 2.2712, 3736.96284], ["epa-pump-booster-30", 6.8137, 4222.926417], ["epa-pump-booster-200", 45.425, 12035.3651], ["epa-pump-booster-500", 113.56, 13865.28665], ["epa-pump-booster-750", 170.34, 17627.29108], ["epa-pump-booster-1000", 227.12, 18230.76053], ["epa-pump-booster-1500", 340.69, 23033.88153], ["epa-pump-booster-2000", 454.25, 33292.86226], ["epa-pump-booster-3000", 681.37, 37960.51255], ["epa-pump-booster-3500", 794.94, 41581.32928], ["epa-pump-booster-4000", 908.5, 43958.25513], ["epa-pump-booster-6000", 1362.7, 81718.19679], ["epa-pump-booster-10000", 2271.2, 88508.7244], ["epa-pump-40psi-10", 2.2712, 3678.929487], ["epa-pump-40psi-30", 6.8137, 4139.940807], ["epa-pump-40psi-200", 45.425, 11295.01554], ["epa-pump-40psi-250", 56.781, 11848.64003], ["epa-pump-40psi-300", 68.137, 13116.30206], ["epa-pump-40psi-500", 113.56, 15029.09011], ["epa-pump-40psi-750", 170.34, 13443.5796], ["epa-pump-40psi-1000", 227.12, 14564.10867], ["epa-pump-40psi-1500", 340.69, 23619.79309], ["epa-pump-40psi-2000", 454.25, 28648.2685], ["epa-pump-75psi-4", 0.9085, 3626.106927], ["epa-pump-75psi-10", 2.2712, 3816.901377], ["epa-pump-75psi-30", 6.8137, 4210.092977], ["epa-pump-75psi-75", 17.034, 7689.503657], ["epa-pump-75psi-100", 22.712, 11782.71605], ["epa-pump-75psi-250", 56.781, 15046.70756], ["epa-pump-75psi-300", 68.137, 17087.99875], ["epa-pump-75psi-500", 113.56, 17701.41337], ["epa-pump-75psi-750", 170.34, 21170.73993], ["epa-pump-75psi-1000", 227.12, 39282.81347], ["epa-pump-75psi-1500", 340.69, 32170.65582], ["epa-pump-75psi-2000", 454.25, 37089.75419], ["epa-pump-75psi-3000", 681.37, 47637.532], ["epa-pump-75psi-3500", 794.94, 60107.72543], ["epa-pump-75psi-4000", 908.5, 62144.01425], ["epa-pump-75psi-6000", 1362.7, 117371.2905], ["epa-pump-75psi-10000", 2271.2, 145144.9993], ["humbird11-p-701", 34.069, 8277.357676], ["humbird11-p-704", 567.81, 26991.38373], ["humbird11-p-720", 1.817, 5398.276745], ["humbird11-p-902", 3661.3, 168925.1849], ["humbird11-p-912", 155.58, 12262.47099], ["humbird11-p-914", 518.98, 27319.01316]],
+   "size": "flow, m3/h",
+   "exponent": 0.8,
+   "below_bar": 7,
+   "tested": {"inside": 39, "of": 46, "what": "real prices, a whole source left out"},
+   "source_ids": ["epa-wbs-2023", "humbird-2011"]
+  },
+  "feed pump": {
+   "section": "3 to 7, 29",
+   "label": "provisional",
+   "points": [["epa-pump-100psi-5", 0.2174989444, 3581.184924], ["epa-pump-100psi-10", 0.4349978889, 4235.81941], ["epa-pump-100psi-30", 1.305012819, 5138.23954], ["epa-pump-100psi-75", 3.262484167, 7689.503657], ["epa-pump-100psi-100", 4.349978889, 15882.70744], ["epa-pump-100psi-250", 10.87513875, 19536.40676], ["epa-pump-100psi-500", 21.74989444, 23057.36484], ["epa-pump-150psi-5", 0.3261695556, 4077.103598], ["epa-pump-150psi-10", 0.6523391111, 4603.284577], ["epa-pump-150psi-30", 1.957046056, 5673.194503], ["epa-pump-150psi-75", 4.892543333, 12949.73532], ["epa-pump-150psi-100", 6.523391111, 17585.13824], ["epa-pump-150psi-250", 16.308765, 23102.10818], ["epa-pump-150psi-500", 32.61695556, 32085.57597], ["epa-pump-150psi-2000", 130.4706944, 34092.79353], ["epa-pump-200psi-5", 0.4349978889, 4430.49466], ["epa-pump-200psi-30", 2.610025639, 6214.92846], ["epa-pump-200psi-75", 6.524968333, 17542.35018], ["epa-pump-200psi-100", 8.699957778, 21755.05351], ["epa-pump-200psi-250", 21.7502775, 30309.86652], ["epa-pump-200psi-500", 43.49978889, 36566.04462], ["epa-pump-200psi-600", 52.19898056, 36442.03766], ["epa-pump-200psi-2000", 174.0029861, 160564.2637], ["epa-pump-250psi-5", 0.5438262222, 4947.852028], ["epa-pump-250psi-55", 5.98228, 8704.099768], ["epa-pump-250psi-100", 10.87652444, 29870.3733], ["epa-pump-250psi-250", 27.19179, 38876.40134], ["epa-pump-250psi-300", 32.63005222, 39888.24814], ["epa-pump-250psi-2000", 217.5352778, 166103.2182], ["epa-pump-300psi-5", 0.6523391111, 5161.812178], ["epa-pump-300psi-10", 1.304678222, 5705.690004], ["epa-pump-300psi-30", 3.914092111, 7362.613203], ["epa-pump-300psi-55", 7.17596, 19634.1811], ["epa-pump-300psi-80", 10.43765556, 31088.93476], ["epa-pump-300psi-90", 11.74221889, 18864.7702], ["epa-pump-300psi-100", 13.04678222, 29787.23881], ["epa-pump-300psi-225", 29.35583444, 37450.70835], ["epa-pump-350psi-71", 10.80889944, 21742.49798], ["epa-pump-350psi-100", 15.22334889, 34104.92227], ["epa-pump-500psi-5", 1.087337, 6553.987358], ["epa-pump-500psi-33", 7.17655825, 20880.10667], ["epa-pump-500psi-75", 16.310055, 24843.23781]],
+   "size": "hydraulic power, kW",
+   "exponent": 0.8,
+   "bar": [7, 34],
+   "tested": {"inside": 38, "of": 42, "what": "real prices of one source, one left out"},
+   "source_ids": ["epa-wbs-2023"]
+  },
+  "stainless pump": {
+   "section": "17",
+   "label": "provisional",
+   "shaft_kW": [1, 300],
+   "to_bar": 34,
+   "beyond_to_bar": 100,
+   "tested": {"inside": 9, "of": 9, "what": "real prices, one source"},
+   "source_ids": ["antwerp-2015", "geothermal-2023", "dipretoro-2022"]
+  },
+  "blower": {
+   "section": "3 to 7, 29",
+   "label": "rough",
+   "points": [["epa-blower-cent-40", 67.96, 14389.36346], ["epa-blower-cent-70", 118.93, 14801.5025], ["epa-blower-cent-290", 492.71, 17873.18098], ["epa-blower-cent-500", 849.51, 27070.94638], ["epa-blower-cent-710", 1206.3, 32412.99246], ["epa-blower-cent-860", 1461.1, 33748.50398], ["epa-blower-cent-1000", 1699.0, 37220.83791], ["epa-blower-cent-2500", 4247.5, 66602.13108], ["epa-blower-cent-3750", 6371.3, 154612.4555], ["epa-blower-cent-5000", 8495.1, 161022.9227], ["wooley99-p-223", 12615.0, 115866.2727]],
+   "size": "flow at suction, m3/h",
+   "exponent": 0.6,
+   "beyond_exponent": 0.6,
+   "beyond_to": 60000,
+   "rise_to_bar": 0.8,
+   "own_choice": ["beyond_to", "rise_to_bar"],
+   "tested": {"inside": 1, "of": 3, "what": "real prices, a whole source left out"},
+   "source_ids": ["epa-wbs-2023", "wooley-1999"]
+  },
+  "air compressor": {
+   "section": "19",
+   "points": [["us10-sc-25", 18.6425, 22307.90723], ["us09-sc-15v", 11.1855, 16320.79003], ["us14-sc-30v", 22.371, 34474.01939], ["us23-sc-40", 29.828, 43156.31021], ["tx20-sc-40", 29.828, 30079.13661], ["de23-sc-10", 7.457, 10425.34087], ["humbird11-m-507", 521.99, 364383.6803], ["humbird11-m-904", 111.85, 50021.7348]],
+   "size": "shaft power, kW",
+   "exponent": 0.6,
+   "tested_kW": [4, 60],
+   "provisional_to_kW": 520,
+   "p_out_barg": [7, 9],
+   "tested": {"inside": 6, "of": 6, "what": "real prices, the other sources"},
+   "source_ids": ["austin-po", "delaware-spend", "humbird-2011", "usaspending"]
+  },
+  "reciprocating compressor": {
+   "section": "19",
+   "label": "provisional",
+   "points": [["netl23-co2-recip", 1720, 4574164.73], ["redtrail-c-201", 1838.2, 4147532.248], ["dutta15-k-201", 2720.313133, 7558444.997], ["dutta15-k-412", 783.730565, 3039459.797], ["dutta15-k-442", 108.872181, 1929815.744]],
+   "size": "shaft power, kW",
+   "exponent": 0.6,
+   "kW": [500, 3000],
+   "tested": {"inside": 3, "of": 3, "what": "real prices, the other sources"},
+   "source_ids": ["dutta-2015", "netl-2023", "red-trail-2017"]
+  },
+  "large compressor": {
+   "section": "29",
+   "label": "provisional",
+   "machines": [["bids-co2", 13300, 18020526.5], ["nrel11-syngas", 58824, 69166303.25], ["netl22-igcc", 31930, 48660243.07], ["netl23-refinery", 3160, 10474282.88]],
+   "exponent": 0.69,
+   "kW": [3000, 59000],
+   "to_bar_abs": 207,
+   "tested": {"inside": 6, "of": 6, "what": "bids, quotes and one estimate"},
+   "source_ids": ["bechtel-feed-2022", "nrel-51400", "netl-bbr4a-2022", "netl-2023"]
+  },
+  "small compressor": {
+   "section": "29, the rest",
+   "label": "rough",
+   "a": 517.5,
+   "b": 0.82,
+   "kW_per_hp": 0.745699872,
+   "money": 8.765847012,
+   "kW": [50, 500],
+   "own_choice": ["kW"],
+   "source_ids": ["membranes-2025", "dipretoro-2022"]
+  },
+  "circulator": {
+   "below_pressure_ratio": 1.2,
+   "own_choice": ["below_pressure_ratio"]
+  },
+  "steam turbine": {
+   "section": "18",
+   "label": "provisional",
+   "points": [["epachp-turbine-500", 500, 537132.0487], ["epachp-turbine-3000", 3000, 1934640.283], ["epachp-turbine-15000", 15000, 9456097.145], ["dutta11-m-602", 30140, 13755977.07], ["davis15-m-811", 42200, 16971660.02], ["aden02-m-811", 56500, 24341653.93]],
+   "size": "shaft power, kW",
+   "exponent": 0.6,
+   "kW": [15000, 60000],
+   "tested": {"inside": 3, "of": 3, "what": "makers' quotes, the other sources"},
+   "source_ids": ["aden-2002", "davis-2015", "dutta-2011", "epa-chp-2015"]
+  },
+  "motor": {
+   "section": "30",
+   "label": "provisional",
+   "kW": [3, 1700],
+   "kW_kg": [[3, 38], [4, 44], [5.5, 70], [7.5, 73], [11, 135], [15, 165], [18.5, 205], [22, 222], [30, 291], [37, 324], [45, 356], [55, 414], [75, 625], [90, 665], [110, 900], [132, 960], [160, 1000], [200, 1160], [250, 1610], [315, 1780], [355, 1820], [400, 2140], [450, 2140], [500, 2500], [560, 3200], [630, 3300], [710, 3400], [800, 4050], [900, 4350], [1000, 4700], [1170, 5600], [1250, 6340], [1400, 6810], [1600, 7350], [1700, 7640]],
+   "USD_per_kg": [[7.5, 24.53264207], [37, 20.89999297], [75, 13.21629574], [375, 11.43321245], [750, 20.40724705], [null, 24.84645364]],
+   "tested": {"inside": 24, "of": 24, "what": "purchase orders of two US public buyers, 4 to 186 kW"},
+   "source_ids": ["eurostat-comext", "abb-lv-motors-2010", "abb-hv-motors"]
+  },
+  "exchanger": {
+   "section": "10, 26, 29",
+   "ordinary": {
+    "to_bar": 16,
+    "from_m2": 6,
+    "shell_m2": 400,
+    "tested": {"inside": 33, "of": 38, "what": "real prices: 4 of 5 US, 29 of 33 Ukrainian contracts at their own wages"}
+   },
+   "stainless": {
+    "tested": {"inside": 2, "of": 3, "what": "US prices"}
+   },
+   "high pressure": {
+    "to_bar": 207,
+    "from_m2": 20,
+    "shell_m2": 1000,
+    "tested": {"inside": 10, "of": 12, "what": "figures of a cost program at 207 bar"}
+   },
+   "large kettle": {
+    "from_m2": 700,
+    "to_bar": 16,
+    "own_choice": ["to_bar"],
+    "tested": {"inside": 5, "of": 5, "what": "figures of two contractors, large exchangers and kettles"}
+   },
+   "rough": {
+    "from_m2": 0.25,
+    "own_choice": ["from_m2"]
+   },
+   "vacuum condenser": {
+    "USD_per_m2": 1216.427993,
+    "from_m2": 2000,
+    "to_m2": 10776.76,
+    "rough_from_m2": 500,
+    "customs_USD_per_kg_at_10_t": 31.27022883,
+    "customs_exponent": -0.06223672704,
+    "customs_from_kg": 2000,
+    "modulus_MPa": 200000.0,
+    "safety": 3.0,
+    "tested": {"inside": 6, "of": 6, "what": "quotes of three makers, one report of 1979"},
+    "source_ids": ["geysers-retrofit-1979", "eurostat-comext"]
+   },
+   "least_design_bar": 10,
+   "tube": {
+    "od": 0.01905,
+    "wall": 0.00165,
+    "length": 6.1,
+    "pitch": 1.25,
+    "density": {"730431": 7850.0, "730640": 8000.0}
+   },
+   "USD_per_kg": {"730431": 5.104263062, "730640": 9.608999692, "720851": 1.302657664, "720852": 1.323378623, "721921": 5.880608351, "721922": 5.568412559, "730791": 6.621037309, "730721": 19.98329349},
+   "bolts_share": 0.02109756785,
+   "shop_rate_USD_h": 123.4047522,
+   "hours": {
+    "roll": 0.08133333333,
+    "drill_per_m": 0.6003937008,
+    "handle": 0.5506522224,
+    "seam_per_m_m2": 811.1072653,
+    "body": {
+     "carbon": [11.29864095, 0.4075218009],
+     "stainless": [21.53049274, 0.4673187404]
+    }
+   },
+   "source_ids": ["lockheed-otec-1978", "nrc-ml040150682", "cfr-46-54.01-35", "census-2022-basic", "census-2022-matfuel", "census-awts-2022", "bls-ces", "eurostat-comext", "roma-tre-2016", "nrel-51400", "wooley-1999"]
+  },
+  "tubular reactor": {
+   "section": "29",
+   "label": "provisional",
+   "level": 0.4826732569,
+   "tubes_per_shell": 9600,
+   "tube_od_m": 0.0381,
+   "shell_m": 4.8,
+   "least_share_of_a_shell": 0.46875,
+   "tube_bar_to": 228,
+   "shell_bar_to": 93,
+   "usual": {"tubes": 9600, "tube_od_m": 0.0381, "tube_wall_m": 0.0021, "tube_length_m": 7.0, "tube_bar": 60, "shell_bar": 45},
+   "usual_methanol_t_day": 1488,
+   "far_factor": 2,
+   "own_choice": ["far_factor", "least_share_of_a_shell"],
+   "tested": {"inside": 5, "of": 6, "what": "figures of three reports, no paid price"},
+   "source_ids": ["doe-reactors-1991", "nrel-51400", "bechtel-reactors-1990"]
+  },
+  "fired heater": {
+   "section": "29",
+   "label": "provisional",
+   "exponent": 0.6,
+   "USD": 380849.7568,
+   "stainless": 1.623601767,
+   "MW": {
+    "plain": [1.7, 140],
+    "stainless": [0.6, 35]
+   },
+   "tested": {
+    "plain": {"inside": 6, "of": 6, "what": "figures of five reports, one maker's letter"},
+    "stainless": {"inside": 4, "of": 5, "what": "quotes and one program figure, two reports"}
+   },
+   "source_ids": ["soleras-exxon-1985", "erda-oil-1977", "netl-hydrogen-2022", "pnnl-23053", "nrel-biochemical-2018", "dutta-2015", "nrel-sunshot-2014"]
+  },
+  "tray column": {
+   "section": "25, 29",
+   "label": "provisional",
+   "D_m": [0.57, 5.0],
+   "bar_abs": [0.95, 6.5],
+   "ft_m": 0.3048,
+   "shell": [101.9, 1.066, 0.802],
+   "trays": [4.7, 1.55, 1],
+   "shell_factor": {"carbon steel": 1, "stainless steel": 3.67},
+   "tray_factor": {"carbon steel": 1, "stainless steel": 2.7},
+   "money": 11.87140079,
+   "tray_spacing_m": 0.6,
+   "ends_m": 4.0,
+   "tested": {"inside": 13, "of": 15, "what": "figures of engineering companies; 2 of 3 makers' quotes"},
+   "vacuum": {
+    "D_m": [4.8, 8],
+    "level": 1.178490254,
+    "ring_m": 3.0,
+    "wall_bar": 3.45,
+    "tested": {"inside": 5, "of": 6, "what": "figures of five reports, none of them under vacuum"}
+   },
+   "source_ids": ["molecules-2022", "dipretoro-2022"]
+  },
+  "packed column": {
+   "section": "29, the rest",
+   "label": "rough",
+   "D_m": [0.6, 5.0],
+   "bar_abs": [0.95, 6.5],
+   "packing_K": [2.4493, 0.9744, 0.0055],
+   "own_choice": ["D_m", "bar_abs"],
+   "source_ids": ["molecules-2022", "dipretoro-2022", "borisut-2019"]
+  },
+  "vessel": {
+   "section": "9, 22, 29",
+   "label": "rough",
+   "m3": [0.3, 520],
+   "to_bar": 70,
+   "own_choice": ["to_bar"],
+   "stainless_lines": [[36000.0, 1821.0, 0.5361], [null, 1033.0, 0.6478]],
+   "stainless_over_carbon": 2.0,
+   "kg": [131.8853523, 236642.575],
+   "source_ids": ["cloete-2020", "davis-2013", "epa-wbs-2023", "harris-2013", "humbird-2011", "humbird-2017", "wooley-1999"]
+  },
+  "stirred tank": {
+   "section": "22",
+   "label": "provisional",
+   "m3": [45, 3785],
+   "to_bar": 0.07,
+   "vessel": {"a": 1032.670048, "n": 0.6477798475, "from": 3952.618657, "to": 118321.2875},
+   "mixer": {"a": 7335.832667, "n": 0.7814728935, "from": 0.55927, "to": 596.56},
+   "coil": 1.564726472,
+   "floor_m": 0.006,
+   "roof_m": 0.005,
+   "jacket_m": 0.004,
+   "tested": {"inside": 11, "of": 11, "what": "real prices of tank and mixer, ten from one report"},
+   "source_ids": ["davis-2013", "davis-2018", "gwinnett-bl047-25", "harris-2013", "humbird-2011", "humbird-2017", "wooley-1999"]
+  },
+  "storage tank": {
+   "section": "17",
+   "label": "provisional",
+   "m3": [48, 4540],
+   "to_bar": 0.07,
+   "own_choice": ["to_bar"],
+   "tested": {"inside": 16, "of": 17, "what": "contractors' prices"},
+   "source_ids": ["zendel-2026", "cloete-2020"]
+  }
+ },
+ "textbook": {
+  "_about": "log10 of USD of 2001 = K1 + K2 log10 S + K3 (log10 S)^2, then the index of the kind to 2025. A comparison, never a price of its own, except where a rule says that it rests on it.",
+  "year": 2001,
+  "formulas": {
+   "vessel": {
+    "K": [3.4974, 0.4485, 0.1074],
+    "unit": "m3",
+    "range": [0.3, 520],
+    "material_factor": {"carbon steel": 1, "stainless steel": 3.1},
+    "index": "WPU1072",
+    "source_id": "cloete-2020",
+    "material_source_ids": {}
+   },
+   "exchanger": {
+    "K": [4.3247, -0.303, 0.1634],
+    "unit": "m2",
+    "range": [10, 1000],
+    "material_factor": {"carbon steel": 1, "carbon steel shell, stainless tubes": 1.81, "stainless steel": 2.7},
+    "pressure_barg": [5, 140],
+    "index": "WPU1075",
+    "source_id": "cloete-2020",
+    "material_source_ids": {"carbon steel shell, stainless tubes": "geothermal-2023"}
+   },
+   "pump": {
+    "K": [3.3892, 0.0536, 0.1538],
+    "unit": "kW",
+    "range": [1, 300],
+    "material_factor": {"carbon steel": 1.5, "stainless steel": 2.3},
+    "pressure_barg": [0, 100],
+    "index": "WPU114",
+    "source_id": "antwerp-2015",
+    "material_source_ids": {}
+   },
+   "compressor": {
+    "K": [2.2897, 1.3604, -0.1027],
+    "unit": "kW",
+    "range": [450, 3000],
+    "material_factor": {"carbon steel": 1},
+    "index": "WPU114",
+    "source_id": "borisut-2019",
+    "material_source_ids": {},
+    "fluid_over_shaft": 0.75
+   },
+   "tank": {
+    "K": [4.8509, -0.3973, 0.1445],
+    "unit": "m3",
+    "range": [23.7, null],
+    "material_factor": {"carbon steel": 1, "stainless steel": 3.1},
+    "index": "WPU1072",
+    "source_id": "zendel-2026",
+    "material_source_ids": {}
+   },
+   "trays": {
+    "K": [2.9949, 0.4465, 0.3961],
+    "unit": "m2",
+    "range": [null, null],
+    "material_factor": {"carbon steel": 1},
+    "index": "WPU1072",
+    "source_id": "dipretoro-2022",
+    "material_source_ids": {}
+   },
+   "fired heater": {
+    "K": [7.3488, -1.1666, 0.2028],
+    "unit": "kW",
+    "range": [1000, null],
+    "material_factor": {"carbon steel": 1},
+    "index": "WPU114",
+    "source_id": "cellulose-2023",
+    "material_source_ids": {}
+   },
+   "fan": {
+    "K": [3.54, -0.35, 0.45],
+    "unit": "m3/s",
+    "range": [1, 100],
+    "material_factor": {"carbon steel": 1},
+    "index": "WPU114",
+    "source_id": "white-2019",
+    "material_source_ids": {}
+   },
+   "agitated vessel": {
+    "K": [4.1052, 0.532, -0.0005],
+    "unit": "m3",
+    "range": [0.1, 35],
+    "material_factor": {"carbon steel": 1, "stainless steel": 3.1},
+    "index": "WPU1072",
+    "source_id": "cellulose-2023",
+    "material_source_ids": {}
+   }
+  }
+ },
+ "plant": {
+  "by_type": {
+   "pump": {"carbon steel": 3.1, "stainless": 2.3, "in_section_11": true},
+   "pressure vessel": {"carbon steel": 3.1, "stainless": 2.0, "in_section_11": true},
+   "storage tank": {"carbon steel": 2.6, "stainless": 1.8, "in_section_11": true},
+   "tank built on site": {"carbon steel": 1.7, "stainless": 1.5, "in_section_11": true},
+   "exchanger": {"carbon steel": 2.1, "stainless": 2.2, "in_section_11": true},
+   "column": {"carbon steel": 3.0, "stainless": 2.4, "in_section_11": true},
+   "compressor": {"carbon steel": 1.6, "stainless": 1.6, "in_section_11": true},
+   "agitator": {"carbon steel": 1.6, "stainless": 1.5, "in_section_11": true},
+   "turbine": {"carbon steel": 1.8, "stainless": 1.8, "in_section_11": false},
+   "boiler": {"carbon steel": 1.8, "stainless": 1.8, "in_section_11": false},
+   "package": {"carbon steel": 1.8, "stainless": 1.8, "in_section_11": false}
+  },
+  "additional_direct": 1.175,
+  "indirect": 1.6,
+  "delivery": 1.1,
+  "by_phase": {
+   "new site": {"solids": 4.0, "mixed": 4.3, "fluids": 5.0},
+   "existing site": {"solids": 3.05, "mixed": 3.2, "fluids": 3.9}
+  },
+  "scatter": 0.19,
+  "z": 1.2816,
+  "warn_apart": 0.3,
+  "warn_one_item": 0.5,
+  "source_ids": ["humbird-2011", "wooley-1999", "harris-2013", "eia-2015", "wijoseno-2023"]
+ },
+ "sources": {
+  "abb-hv-motors": {"citation": "ABB, High voltage general purpose motors, technical catalogue", "link": "https://elexim.net/elektrotechnika/wp-content/uploads/sites/5/2019/05/ABB_General_purpose_motors_catalog_LR.pdf"},
+  "abb-lv-motors-2010": {"citation": "ABB, Low voltage process performance motors, catalogue 9AKK104556 EN 04-2010", "link": "https://library.e.abb.com/public/28e5206d6766e183c1257b130056f4f6/Catalog_process%20performance%20motors_EN_04_2010_lowres.pdf"},
+  "aden-2002": {"citation": "A. Aden et al., Lignocellulosic Biomass to Ethanol Process Design and Economics Utilizing Co-Current Dilute Acid Prehydrolysis and Enzymatic Hydrolysis for Corn Stover, NREL/TP-510-32438, 2002", "link": "https://www.osti.gov/servlets/purl/15001119"},
+  "antwerp-2015": {"citation": "S. Lecompte, S. Lemmens and others, Multi-Objective Thermo-Economic Optimization Strategy for ORCs Applied to Subcritical and Transcritical Cycles for Waste Heat Recovery, Energies 8 (2015) 2714-2741", "link": "https://repository.uantwerpen.be/docman/irua/2b6609/98c00664.pdf"},
+  "austin-po": {"citation": "City of Austin, Texas: Purchase Order Quantity Price detail for Commodity/Goods procurements, dataset 3ebq-e9iz", "link": "https://datahub.austintexas.gov/d/3ebq-e9iz"},
+  "bechtel-feed-2022": {"citation": "Bechtel National, Inc., Front-End Engineering Design (FEED) Study for a Carbon Capture Plant Retrofit to a Natural Gas-Fired Gas Turbine Combined Cycle Power Plant, final report DE-FE0031848, US Department of Energy, March 2022", "link": "https://www.osti.gov/servlets/purl/1836563"},
+  "bechtel-reactors-1990": {"citation": "Bechtel Group, Slurry Reactor Design Studies: Slurry vs. Fixed-Bed Reactors for Fischer-Tropsch and Methanol, Final Report, DOE/PC/89867-T2, June 1990", "link": "https://www.osti.gov/servlets/purl/6094135"},
+  "bls-ces": {"citation": "US Bureau of Labor Statistics, Current Employment Statistics, series CES3133200008", "link": "https://api.bls.gov/publicAPI/v2/timeseries/data/CES3133200008"},
+  "bls-ppi": {"citation": "US Bureau of Labor Statistics, Producer Price Index by Commodity, series WPU1072, WPU1075, WPU114, through FRED, Federal Reserve Bank of St. Louis", "link": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WPU1075"},
+  "borisut-2019": {"citation": "P. Borisut, A. Nuchitprasittichai, Methanol Production via CO2 Hydrogenation: Sensitivity Analysis and Simulation-Based Optimization, Frontiers in Energy Research 7 (2019) 81", "link": "https://www.frontiersin.org/articles/10.3389/fenrg.2019.00081/pdf"},
+  "cellulose-2023": {"citation": "T. Masuda, N. Ikesaka, Y. Muranaka, K. Tanabe, Proposal, design, and cost analysis of a hydrogen production process from cellulose via supercritical water gasification, RSC Advances 13 (2023) 30306", "link": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10577642/fullTextXML"},
+  "census-2022-basic": {"citation": "US Census Bureau, 2022 Economic Census, sector 31-33, summary statistics by industry, file EC2231BASIC", "link": "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/EC2231BASIC.zip"},
+  "census-2022-matfuel": {"citation": "US Census Bureau, 2022 Economic Census, materials consumed by type, file EC2231MATFUEL", "link": "https://www2.census.gov/programs-surveys/economic-census/data/2022/sector31/EC2231MATFUEL.zip"},
+  "census-awts-2022": {"citation": "US Census Bureau, Annual Wholesale Trade Survey 2022, table 4", "link": "https://www2.census.gov/programs-surveys/awts/tables/2022/2022_awts_purchmarg_nomsbo_table4.xlsx"},
+  "cfr-46-54.01-35": {"citation": "US Code of Federal Regulations, title 46, section 54.01-35", "link": "https://www.ecfr.gov/current/title-46/section-54.01-35"},
+  "cloete-2020": {"citation": "S. Cloete, A. Giuffrida, M. C. Romano, A. Zaabout, Economic assessment of the swing adsorption reactor cluster for CO2 capture from cement production, Journal of Cleaner Production 275 (2020) 123024", "link": "https://re.public.polimi.it/bitstream/11311/1152172/2/11311-1152172%20Giuffrida.pdf"},
+  "davis-2013": {"citation": "R. Davis et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbons: Dilute-Acid and Enzymatic Deconstruction of Biomass to Sugars and Biological Conversion of Sugars to Hydrocarbons, NREL/TP-5100-60223, 2013", "link": "https://www.osti.gov/servlets/purl/1107470"},
+  "davis-2015": {"citation": "R. Davis and others, Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbons, NREL/TP-5100-62498 (2015)", "link": "https://www.osti.gov/servlets/purl/1176746"},
+  "davis-2018": {"citation": "R. Davis and others, Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels and Coproducts: 2018 Biochemical Design Case Update, NREL/TP-5100-71949 (2018)", "link": "https://www.osti.gov/servlets/purl/1483234"},
+  "delaware-spend": {"citation": "State of Delaware, Government Support Services: Central Contract Line Item Spend, dataset 75y3-eci7", "link": "https://data.delaware.gov/d/75y3-eci7"},
+  "dipretoro-2022": {"citation": "A. Di Pretoro and others, Uncertain Operating Conditions Implications on Multistage Operations Optimal Design and Environmental Impact, Processes 10 (2022) 344", "link": "https://hal.science/hal-03997256v1/file/DiPretoro2022.pdf"},
+  "doe-reactors-1991": {"citation": "A. Prakash, P. G. Bendale, Comparison of Slurry versus Fixed-Bed Reactor Costs for Indirect Liquefaction Applications, DOE/PC/89870-T1 (Suppl.), December 1991", "link": "https://www.osti.gov/servlets/purl/10135224"},
+  "dutta-2011": {"citation": "A. Dutta and others, Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol, NREL/TP-5100-51400 (2011)", "link": "https://www.osti.gov/servlets/purl/1015885"},
+  "dutta-2015": {"citation": "A. Dutta and others, Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels, NREL/TP-5100-62455 (2015)", "link": "https://www.osti.gov/servlets/purl/1215007"},
+  "ecb-exr": {"citation": "European Central Bank, euro foreign exchange reference rates, EXR.A.USD.EUR.SP00.A", "link": "https://data-api.ecb.europa.eu/service/data/EXR/A.USD.EUR.SP00.A"},
+  "eia-2015": {"citation": "US Energy Information Administration, Engineering Economic Analysis Guide: Liquid Fuels Technologies, December 2015", "link": "https://www.eia.gov/outlooks/documentation/workshops/pdf/eeaguide_1132016.pdf"},
+  "epa-chp-2015": {"citation": "US EPA, Catalog of CHP Technologies, Section 4, Steam Turbines (2015), prepared by ICF International", "link": "https://www.epa.gov/sites/default/files/2015-07/documents/catalog_of_chp_technologies_section_4._technology_characterization_-_steam_turbines.pdf"},
+  "epa-wbs-2023": {"citation": "US EPA, Work Breakdown Structure-based cost models for drinking water treatment technologies, workbooks (sheet \"Cost Data\") and their documentation, March 2023", "link": "https://www.epa.gov/sdwa/drinking-water-treatment-technology-unit-cost-models"},
+  "erda-oil-1977": {"citation": "Predesign cost estimate for re-refined lube oil plant, US Energy Research and Development Administration, June 1977", "link": "https://www.osti.gov/servlets/purl/7305531"},
+  "eurostat-comext": {"citation": "Eurostat, EU trade since 1988 by HS2-4-6 and CN8 (DS-045409)", "link": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/ds-045409"},
+  "eurostat-ppi": {"citation": "Eurostat, Producer prices in industry, domestic market, annual data (sts_inppd_a)", "link": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inppd_a"},
+  "geothermal-2023": {"citation": "P. Schlagermann, K. M. Reinicke and others, Modeling and economic evaluation of deep geothermal heat supply systems using the example of the Wealden near Hannover, Germany, Geothermal Energy 2023, read in the authors' preprint", "link": "https://www.researchsquare.com/article/rs-3065893/latest.pdf"},
+  "geysers-retrofit-1979": {"citation": "Rogers Engineering Company, PG and E Geysers Retrofit Project: Milestone Report No. 1, 1979", "link": "https://www.osti.gov/servlets/purl/883325"},
+  "gwinnett-bl047-25": {"citation": "Gwinnett County, Georgia, BL047-25, Rapid and Flocculator Mixers at Lanier Filter Plant: award notice with tabulation (19 August 2025) and invitation to bid", "link": "https://www.gwinnettcounty.com/static/upload/bid/801680/BL047-25%20Award%20Tabulation.pdf"},
+  "harris-2013": {"citation": "D. Knorr, J. Lukas, P. Schoen (Harris Group), Production of Advanced Biofuels via Liquefaction: Hydrothermal Liquefaction Reactor Design, NREL/SR-5100-60462, 2013", "link": "https://www.ourenergypolicy.org/wp-content/uploads/2015/08/60462.pdf"},
+  "humbird-2011": {"citation": "D. Humbird et al., Process Design and Economics for Biochemical Conversion of Lignocellulosic Biomass to Ethanol, NREL/TP-5100-47764, 2011", "link": "https://www.osti.gov/servlets/purl/1013269"},
+  "humbird-2017": {"citation": "D. Humbird, R. Davis, J. D. McMillan, Aeration costs in stirred-tank and bubble column bioreactors, Biochem. Eng. J. 127 (2017) 161-166", "link": "https://www.osti.gov/servlets/purl/1392775"},
+  "lockheed-otec-1978": {"citation": "Lockheed Missiles & Space Company, with Foster Wheeler, Ocean Thermal Energy Conversion (OTEC) Power System Development: Conceptual Design, LMSC-D566744, 1978, section 4.3 and Appendix H", "link": "https://www.osti.gov/servlets/purl/6944727"},
+  "membranes-2025": {"citation": "Techno-Economic Analysis of Membrane-Based Plants for H2/CH4 separation, Membranes 15 (2025) 336", "link": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12654496/fullTextXML"},
+  "molecules-2022": {"citation": "Enhancing the Performance of Evolutionary Algorithm by Differential Evolution for Optimizing Distillation Sequence, Molecules 27 (2022) 3802", "link": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9227188/fullTextXML"},
+  "netl-2023": {"citation": "National Energy Technology Laboratory, Cost of Capturing CO2 from Industrial Sources, OSTI 2007619", "link": "https://www.osti.gov/servlets/purl/2007619"},
+  "netl-bbr4a-2022": {"citation": "Cost and Performance Baseline for Fossil Energy Plants, Volume 1, Revision 4a, US National Energy Technology Laboratory, 2022", "link": "https://www.osti.gov/servlets/purl/1893822"},
+  "netl-hydrogen-2022": {"citation": "Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies, US National Energy Technology Laboratory, 2022", "link": "https://www.osti.gov/servlets/purl/1862910"},
+  "nrc-ml040150682": {"citation": "ASME, course text 'ASME B&PV Code: Sec VIII, Div. 1 + Alteration & Repair', October 2001, as filed with the US Nuclear Regulatory Commission, ML040150682", "link": "https://www.nrc.gov/docs/ML0401/ML040150682.pdf"},
+  "nrel-51400": {"citation": "A. Dutta et al., Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol: Thermochemical Pathway by Indirect Gasification and Mixed Alcohol Synthesis, NREL/TP-5100-51400, 2011", "link": "https://www.osti.gov/servlets/purl/1015885"},
+  "nrel-biochemical-2018": {"citation": "Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels and Coproducts: 2018 Biochemical Design Case Update, NREL, 2018", "link": "https://www.osti.gov/servlets/purl/1483234"},
+  "nrel-sunshot-2014": {"citation": "National Renewable Energy Laboratory, 10 MW Supercritical CO2 Turbine Test, nonproprietary final report, DE-EE0001589, January 2014", "link": "https://www.osti.gov/servlets/purl/1117025"},
+  "pnnl-23053": {"citation": "S. Jones et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels: Fast Pyrolysis and Hydrotreating Bio-oil Pathway, PNNL and NREL, November 2013", "link": "https://www.osti.gov/servlets/purl/1126275"},
+  "red-trail-2017": {"citation": "Trimeric Corporation, Red Trail Energy Facility, Richardton, ND: CO2 Surface Facility Design Report, Rev 0, 8 May 2017, in: Initial Engineering and Design for CO2 Capture from Ethanol Facilities, 2022-EERC-11-04, University of North Dakota EERC, 2022", "link": "https://www.osti.gov/servlets/purl/1899941"},
+  "roma-tre-2016": {"citation": "A. C. Caputo, P. M. Pelagagge, P. Salini, Manufacturing cost model for heat exchangers optimization, Applied Thermal Engineering 94 (2016) 513-533, author copy", "link": "https://core.ac.uk/download/53953115.pdf"},
+  "soleras-exxon-1985": {"citation": "Exxon Research and Engineering, SOLERAS Solar Energy Water Desalination Project: System design final report, Volume 3, Appendices, 1985", "link": "https://www.osti.gov/servlets/purl/5098961"},
+  "usaspending": {"citation": "USAspending.gov, US Department of the Treasury: federal contract awards", "link": "https://www.usaspending.gov/about?section=licensing"},
+  "white-2019": {"citation": "R. J. White and others, Techno-Economic and Life Cycle Impacts Analysis of Direct Methanation of Glycerol to Bio-Synthetic Natural Gas at a Biodiesel Refinery, Energies 12 (2019) 678", "link": "https://eprints.whiterose.ac.uk/140474/7/energies-12-00678-1.pdf"},
+  "wijoseno-2023": {"citation": "T. Wijoseno, Modifying The Lang Factor using Process Plant Project Data Cost in PERTAMINA for more Precision, Valid, & Reliable AACE Class 4 Estimation Purpose in Indonesia, PM World Journal 12(6), 2023", "link": "https://pmworldlibrary.net/wp-content/uploads/2023/05/pmwj130-Jun2023-Wijoseno-modifying-the-lang-factor-for-better-cost-estimates.pdf"},
+  "wooley-1999": {"citation": "R. Wooley et al., Lignocellulosic Biomass to Ethanol Process Design and Economics Utilizing Co-Current Dilute Acid Prehydrolysis and Enzymatic Hydrolysis: Current and Futuristic Scenarios, NREL/TP-580-26157, 1999", "link": "https://www.osti.gov/servlets/purl/12150"},
+  "zendel-2026": {"citation": "L. Zendel and others, Market-based optimization of the energy-to-power ratio of a latent thermal energy storage, Journal of Energy Storage 178 (2026) 123578", "link": "https://publikationen.bibliothek.kit.edu/1000195571/185785663"}
+ }
+}

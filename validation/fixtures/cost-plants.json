@@ -1,0 +1,856 @@
+{
+ "_about": "Written by validation/python/cost_fixtures.py --write: do not edit. Machines of the five plants in the common format of src/cost/ and what the Python side gives. USD of 2025.",
+ "plants": {
+  "methanol": {
+   "machines": [
+    {"id": "CP1-CO2", "block": null, "kind": "compressor", "size": {"shaft_kW": 10928.8, "gas": "carbon dioxide", "p_in_bar_abs": 1.0, "p_out_bar_abs": 4.12, "train_kW": 32347.4}, "pressure_bar": 3.12, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "CP1-CO2 motor", "block": null, "kind": "motor", "size": {"shaft_kW": 11504.0}, "pressure_bar": null, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": [], "serves": "CP1-CO2"},
+    {"id": "CP2-CO2", "block": null, "kind": "compressor", "size": {"shaft_kW": 10612.5, "gas": "carbon dioxide", "p_in_bar_abs": 4.12, "p_out_bar_abs": 16.98, "train_kW": 32347.4}, "pressure_bar": 15.98, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "CP2-CO2 motor", "block": null, "kind": "motor", "size": {"shaft_kW": 11171.0}, "pressure_bar": null, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": [], "serves": "CP2-CO2"},
+    {"id": "CP3-CO2", "block": null, "kind": "compressor", "size": {"shaft_kW": 10806.1, "gas": "carbon dioxide", "p_in_bar_abs": 16.98, "p_out_bar_abs": 70.0, "train_kW": 32347.4}, "pressure_bar": 69.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "CP3-CO2 motor", "block": null, "kind": "motor", "size": {"shaft_kW": 11374.9}, "pressure_bar": null, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": [], "serves": "CP3-CO2"},
+    {"id": "CP-H2", "block": null, "kind": "compressor", "size": {"shaft_kW": 11939.4, "gas": "hydrogen", "p_in_bar_abs": 30.0, "p_out_bar_abs": 70.0}, "pressure_bar": 69.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "CP-H2 motor", "block": null, "kind": "motor", "size": {"shaft_kW": 12567.8}, "pressure_bar": null, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": [], "serves": "CP-H2"},
+    {"id": "CP-REC", "block": null, "kind": "compressor", "size": {"shaft_kW": 572.267, "gas": "recycle gas", "p_in_bar_abs": 69.25, "p_out_bar_abs": 70.0}, "pressure_bar": 69.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "other_figures": [{"from": "the paper's textbook cost", "price": 838847.0, "currency": "USD", "year": 2025}]},
+    {"id": "CP-REC motor", "block": null, "kind": "motor", "size": {"shaft_kW": 602.386}, "pressure_bar": null, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": [], "serves": "CP-REC"},
+    {"id": "HE1", "block": null, "kind": "heat exchanger", "size": {"area_m2": 5800}, "pressure_bar": 4.12, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "HE2", "block": null, "kind": "heat exchanger", "size": {"area_m2": 3610}, "pressure_bar": 70, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "HE3", "block": null, "kind": "heat exchanger", "size": {"area_m2": 1160}, "pressure_bar": 70, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "HE4", "block": null, "kind": "heat exchanger", "size": {"area_m2": 27270}, "pressure_bar": 70, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "HE5", "block": null, "kind": "heat exchanger", "size": {"area_m2": 8520}, "pressure_bar": 69.25, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "HE6", "block": null, "kind": "heat exchanger", "size": {"area_m2": 240}, "pressure_bar": 69.25, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "HE7", "block": null, "kind": "heat exchanger", "size": {"area_m2": 4280}, "pressure_bar": 69.25, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "HE8", "block": null, "kind": "heat exchanger", "size": {"area_m2": 340}, "pressure_bar": 1.43, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "FLASH1", "block": null, "kind": "drum", "size": {"volume_m3": 123.5, "diameter_m": 4.59, "length_m": 7.48}, "pressure_bar": 3.12, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "FLASH2", "block": null, "kind": "drum", "size": {"volume_m3": 46.0, "diameter_m": 3.25, "length_m": 5.54}, "pressure_bar": 15.98, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "FLASH3", "block": null, "kind": "drum", "size": {"volume_m3": 164.8, "diameter_m": 4.33, "length_m": 11.18}, "pressure_bar": 68.25, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "FLASH4", "block": null, "kind": "drum", "size": {"volume_m3": 115.6, "diameter_m": 3.77, "length_m": 10.37}, "pressure_bar": 0.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "REACTOR1, REACTOR2", "block": null, "kind": "tubular reactor", "size": {"area_m2": 48596.5, "tubes": 33000, "tube_od_m": 0.0415, "tube_wall_m": 0.002, "tube_length_m": 12.5, "volume_m3": 455.592, "shell_diameter_m": 10.0, "p_tube_bar": 70.0, "p_shell_bar": 38.07, "methanol_t_day": 3500}, "pressure_bar": 69.0, "vacuum": false, "material": "carbon steel", "number": 6, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "COLUMN", "block": null, "kind": "packed column", "size": {"diameter_m": 5.0, "height_m": 34.0, "packing_m3": 589.049}, "pressure_bar": 0.0, "vacuum": false, "material": "carbon steel", "number": 2, "spare": 0, "simulated": true, "assumptions": [], "other_figures": [{"from": "the paper's textbook cost", "price": 2189900.0, "currency": "USD", "year": 2025}]},
+    {"id": "COLUMN condenser", "block": null, "kind": "condenser", "size": {"area_m2": 2360}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel", "number": 2, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "COLUMN reboiler", "block": null, "kind": "kettle reboiler", "size": {"area_m2": 2580}, "pressure_bar": 1.43, "vacuum": false, "material": "carbon steel", "number": 2, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "COLUMN reflux drum", "block": null, "kind": "drum", "size": {"volume_m3": 95.7545}, "pressure_bar": 0.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "COLUMN reflux pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 574.527, "shaft_kW": 85.1151}, "pressure_bar": 4.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "FIRED-HT, HE9-FH, HE10-FH", "block": null, "kind": "fired heater", "size": {"duty_kW": 51004.8, "tubes": "plain"}, "pressure_bar": 37.07, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "other_figures": [{"from": "the paper's textbook cost", "price": 6174330.0, "currency": "USD", "year": 2025}]},
+    {"id": "air blower", "block": null, "kind": "blower", "size": {"flow_m3_h": 54605.9, "gas": "air"}, "pressure_bar": 0.1, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "other_figures": [{"from": "the paper's textbook cost", "price": 976730.0, "currency": "USD", "year": 2025}]},
+    {"id": "PUMP", "block": null, "kind": "pump", "size": {"flow_m3_h": 152.666, "shaft_kW": 206.947}, "pressure_bar": 38.07, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "TURBINE", "block": null, "kind": "turbine", "size": {"shaft_kW": 30300.0, "gas": "steam"}, "pressure_bar": 37.07, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []}
+   ],
+   "expected": {
+    "CP1-CO2": {
+     "label": "provisional",
+     "price": 15013400.0,
+     "range": [6005370.0, 24021500.0]
+    },
+    "CP1-CO2 motor": {"inside": true},
+    "CP2-CO2": {
+     "label": "provisional",
+     "price": 14578900.0,
+     "range": [5831560.0, 23326200.0]
+    },
+    "CP2-CO2 motor": {"inside": true},
+    "CP3-CO2": {
+     "label": "provisional",
+     "price": 14844900.0,
+     "range": [5937940.0, 23751800.0]
+    },
+    "CP3-CO2 motor": {"inside": true},
+    "CP-H2": {
+     "label": "provisional",
+     "price": 22339600.0,
+     "range": [8935840.0, 35743300.0]
+    },
+    "CP-H2 motor": {"inside": true},
+    "CP-REC": {
+     "label": "rough",
+     "price": 1540060.0,
+     "range": [616025.0, 3850150.0]
+    },
+    "CP-REC motor": {
+     "label": "provisional",
+     "price": 66559.9,
+     "range": [26624.0, 106496.0]
+    },
+    "HE1": {
+     "label": "tested",
+     "price": 2589640.0,
+     "range": [1035850.0, 4143420.0]
+    },
+    "HE2": {
+     "label": "provisional",
+     "price": 1960300.0,
+     "range": [784120.0, 3136480.0]
+    },
+    "HE3": {
+     "label": "provisional",
+     "price": 633646.0,
+     "range": [253458.0, 1013830.0]
+    },
+    "HE4": {
+     "label": "provisional",
+     "price": 14840100.0,
+     "range": [5936040.0, 23744200.0]
+    },
+    "HE5": {
+     "label": "provisional",
+     "price": 4622180.0,
+     "range": [1848870.0, 7395490.0]
+    },
+    "HE6": {
+     "label": "provisional",
+     "price": 140630.0,
+     "range": [56252.0, 225008.0]
+    },
+    "HE7": {
+     "label": "provisional",
+     "price": 2316330.0,
+     "range": [926532.0, 3706130.0]
+    },
+    "HE8": {
+     "label": "tested",
+     "price": 154485.0,
+     "range": [61794.2, 247177.0]
+    },
+    "FLASH1": {
+     "label": "rough",
+     "price": 268972.0,
+     "range": [107589.0, 672431.0]
+    },
+    "FLASH2": {
+     "label": "rough",
+     "price": 318672.0,
+     "range": [127469.0, 796680.0]
+    },
+    "FLASH3": {
+     "label": "rough",
+     "price": 3635410.0,
+     "range": [1402720.0, 9421850.0]
+    },
+    "FLASH4": {
+     "label": "rough",
+     "price": 162074.0,
+     "range": [64829.7, 259319.0]
+    },
+    "REACTOR1, REACTOR2": {
+     "label": "provisional",
+     "price": 312970000.0,
+     "range": [125188000.0, 500752000.0]
+    },
+    "COLUMN": {
+     "label": "rough",
+     "price": 3641270.0,
+     "range": [1456510.0, 5826030.0]
+    },
+    "COLUMN condenser": {
+     "label": "tested",
+     "price": 2104190.0,
+     "range": [841678.0, 3366710.0]
+    },
+    "COLUMN reboiler": {
+     "label": "provisional",
+     "price": 2165600.0,
+     "range": [866240.0, 3464960.0]
+    },
+    "COLUMN reflux drum": {
+     "label": "rough",
+     "price": 141952.0,
+     "range": [56781.0, 227124.0]
+    },
+    "COLUMN reflux pump": {
+     "label": "tested",
+     "price": 64935.8,
+     "range": [25974.3, 103897.0]
+    },
+    "FIRED-HT, HE9-FH, HE10-FH": {
+     "label": "provisional",
+     "price": 4988330.0,
+     "range": [1995330.0, 7981330.0]
+    },
+    "air blower": {
+     "label": "rough",
+     "price": 601536.0,
+     "range": [240615.0, 1503840.0]
+    },
+    "PUMP": {
+     "label": "rough",
+     "price": 258212.0,
+     "range": [103285.0, 645530.0]
+    },
+    "TURBINE": {
+     "label": "provisional",
+     "price": 13821600.0,
+     "range": [5528630.0, 22114500.0]
+    }
+   },
+   "as_drawn": {
+    "tested": 4913250.0,
+    "provisional": 425302000.0,
+    "rough": 10568200.0,
+    "total": 440784000.0,
+    "range": [247861000.0, 633822000.0]
+   },
+   "usual_reactors": {
+    "tested": 4913250.0,
+    "provisional": 139747000.0,
+    "rough": 10568200.0,
+    "total": 155229000.0,
+    "range": [108031000.0, 202896000.0],
+    "reactors": 27415200.0
+   }
+  },
+  "ethyl acetate": {
+   "machines": [
+    {"id": "2", "block": null, "kind": "heat exchanger", "size": {"area_m2": 9.45118}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "4", "block": null, "kind": "stirred tank", "size": {"volume_m3": 300, "mixer_kW": 66.0}, "pressure_bar": 0.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "4 heating surface", "block": null, "kind": "heat exchanger", "size": {"area_m2": 525.412}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "5", "block": null, "kind": "tray column", "size": {"diameter_m": 3.28422, "height_m": 11.8, "trays": 13.0}, "pressure_bar": 0.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "6", "block": null, "kind": "condenser", "size": {"area_m2": 476.406}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "8", "block": null, "kind": "other", "size": {"value": 42.1245, "unit": "m3 per stage"}, "pressure_bar": 0.0, "vacuum": false, "material": "stainless", "number": 2, "spare": 0, "simulated": true, "assumptions": [], "name": "extractor", "other_figures": [{"from": "published vessel formula", "price": 301424.0, "currency": "USD", "year": 2025}]},
+    {"id": "8 cooler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 113.974}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "10", "block": null, "kind": "heat exchanger", "size": {"area_m2": 54.6829}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "11", "block": null, "kind": "tray column", "size": {"diameter_m": 2.73237, "height_m": 34.6, "trays": 51.0}, "pressure_bar": 0.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "11 condenser", "block": null, "kind": "condenser", "size": {"area_m2": 316.012}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "11 reflux drum", "block": null, "kind": "drum", "size": {"volume_m3": 13.1804}, "pressure_bar": 0.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "11 reflux pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 79.0823, "shaft_kW": 11.7159}, "pressure_bar": 4.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "11 reboiler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 200.165}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "14", "block": null, "kind": "pump", "size": {"flow_m3_h": 113.486, "shaft_kW": 8.40637}, "pressure_bar": 2.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "15", "block": null, "kind": "tray column", "size": {"diameter_m": 2.98244, "height_m": 19.0, "trays": 25.0}, "pressure_bar": 0.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "15 condenser", "block": null, "kind": "condenser", "size": {"area_m2": 420.079}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "15 reflux drum", "block": null, "kind": "drum", "size": {"volume_m3": 15.441}, "pressure_bar": 0.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "15 reflux pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 92.6463, "shaft_kW": 13.7254}, "pressure_bar": 4.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "15 reboiler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 454.107}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "17", "block": null, "kind": "heat exchanger", "size": {"area_m2": 257.056}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "18", "block": null, "kind": "heat exchanger", "size": {"area_m2": 26.7299}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "19", "block": null, "kind": "heat exchanger", "size": {"area_m2": 75.747}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "pump after 10", "block": null, "kind": "pump", "size": {"flow_m3_h": 139.261, "shaft_kW": 15.4734}, "pressure_bar": 3.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "pump after 11", "block": null, "kind": "pump", "size": {"flow_m3_h": 99.8743, "shaft_kW": 11.0971}, "pressure_bar": 3.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "pump after 20", "block": null, "kind": "pump", "size": {"flow_m3_h": 145.405, "shaft_kW": 16.1561}, "pressure_bar": 3.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "finishing column", "block": null, "kind": "tray column", "size": {"diameter_m": 1.32, "height_m": 12.4, "trays": 14.0}, "pressure_bar": 0.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "finishing column reboiler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 42.9069}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "finishing condenser", "block": null, "kind": "condenser", "size": {"area_m2": 76.5868}, "pressure_bar": 1.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "finishing decanter", "block": null, "kind": "drum", "size": {"volume_m3": 0.486}, "pressure_bar": 0.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []}
+   ],
+   "expected": {
+    "2": {
+     "label": "tested",
+     "price": 18145.3,
+     "range": [7258.11, 29032.5]
+    },
+    "4": {
+     "label": "provisional",
+     "price": 678829.0,
+     "range": [271531.0, 1086130.0]
+    },
+    "4 heating surface": {
+     "label": "tested",
+     "price": 281519.0,
+     "range": [112607.0, 450430.0]
+    },
+    "5": {
+     "label": "provisional",
+     "price": 1204000.0,
+     "range": [481599.0, 1926400.0]
+    },
+    "6": {
+     "label": "tested",
+     "price": 259234.0,
+     "range": [103694.0, 414775.0]
+    },
+    "8": {
+     "label": "rough",
+     "price": 602848.0,
+     "range": [241139.0, 1507120.0]
+    },
+    "8 cooler": {
+     "label": "tested",
+     "price": 72625.0,
+     "range": [29050.0, 116200.0]
+    },
+    "10": {
+     "label": "tested",
+     "price": 44274.6,
+     "range": [17709.8, 70839.3]
+    },
+    "11": {
+     "label": "provisional",
+     "price": 2498920.0,
+     "range": [999569.0, 3998280.0]
+    },
+    "11 condenser": {
+     "label": "tested",
+     "price": 165525.0,
+     "range": [66210.1, 264840.0]
+    },
+    "11 reflux drum": {
+     "label": "rough",
+     "price": 114901.0,
+     "range": [45960.3, 183841.0]
+    },
+    "11 reflux pump": {
+     "label": "provisional",
+     "price": 45216.8,
+     "range": [18086.7, 72346.9]
+    },
+    "11 reboiler": {
+     "label": "tested",
+     "price": 111834.0,
+     "range": [44733.8, 178935.0]
+    },
+    "14": {
+     "label": "tested",
+     "price": 30892.9,
+     "range": [12357.1, 49428.6]
+    },
+    "15": {
+     "label": "provisional",
+     "price": 1643190.0,
+     "range": [657274.0, 2629100.0]
+    },
+    "15 condenser": {
+     "label": "tested",
+     "price": 233205.0,
+     "range": [93281.9, 373128.0]
+    },
+    "15 reflux drum": {
+     "label": "rough",
+     "price": 124889.0,
+     "range": [49955.6, 199822.0]
+    },
+    "15 reflux pump": {
+     "label": "provisional",
+     "price": 48118.7,
+     "range": [19247.5, 76989.9]
+    },
+    "15 reboiler": {
+     "label": "tested",
+     "price": 248524.0,
+     "range": [99409.4, 397638.0]
+    },
+    "17": {
+     "label": "tested",
+     "price": 121890.0,
+     "range": [48756.0, 195024.0]
+    },
+    "18": {
+     "label": "tested",
+     "price": 29353.0,
+     "range": [11741.2, 46964.8]
+    },
+    "19": {
+     "label": "tested",
+     "price": 54632.8,
+     "range": [21853.1, 87412.5]
+    },
+    "pump after 10": {
+     "label": "provisional",
+     "price": 50551.9,
+     "range": [20220.8, 80883.1]
+    },
+    "pump after 11": {
+     "label": "provisional",
+     "price": 44297.1,
+     "range": [17718.9, 70875.4]
+    },
+    "pump after 20": {
+     "label": "provisional",
+     "price": 51482.3,
+     "range": [20592.9, 82371.7]
+    },
+    "finishing column": {
+     "label": "provisional",
+     "price": 453936.0,
+     "range": [181574.0, 726298.0]
+    },
+    "finishing column reboiler": {
+     "label": "tested",
+     "price": 38187.9,
+     "range": [15275.2, 61100.7]
+    },
+    "finishing condenser": {
+     "label": "tested",
+     "price": 55070.0,
+     "range": [22028.0, 88112.0]
+    },
+    "finishing decanter": {
+     "label": "rough",
+     "price": 26403.6,
+     "range": [10561.4, 42245.7]
+    }
+   },
+   "as_drawn": {
+    "tested": 1764910.0,
+    "provisional": 6718540.0,
+    "rough": 869041.0,
+    "total": 9352500.0,
+    "range": [5767730.0, 13031800.0]
+   }
+  },
+  "butyl acetate": {
+   "machines": [
+    {"id": "V-101", "block": null, "kind": "drum", "size": {"volume_m3": 3.52765}, "pressure_bar": 0.1, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "P-101", "block": null, "kind": "pump", "size": {"flow_m3_h": 21.1659, "shaft_kW": 1.56784}, "pressure_bar": 1.84, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "P-102", "block": null, "kind": "pump", "size": {"flow_m3_h": 22.9015, "shaft_kW": 1.69641}, "pressure_bar": 2.04, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "P-102 (recycle)", "block": null, "kind": "pump", "size": {"flow_m3_h": 6.9093, "shaft_kW": 0.5118}, "pressure_bar": 1.42, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "solvent pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 39.2077, "shaft_kW": 2.90427}, "pressure_bar": 1.42, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "R-101", "block": null, "kind": "reactor vessel", "size": {"volume_m3": 41}, "pressure_bar": 1.84, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "R-101 preheater", "block": null, "kind": "heat exchanger", "size": {"area_m2": 14.9645}, "pressure_bar": 2.84, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-101", "block": null, "kind": "tray column", "size": {"diameter_m": 4.94192, "height_m": 40.0, "trays": 60.0}, "pressure_bar": 2.24, "vacuum": false, "material": "stainless", "number": 2, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-101 condenser", "block": null, "kind": "condenser", "size": {"area_m2": 293.018}, "pressure_bar": 3.24, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-101 reflux drum", "block": null, "kind": "drum", "size": {"volume_m3": 28.1513}, "pressure_bar": 2.24, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-101 reflux pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 168.908, "shaft_kW": 25.0234}, "pressure_bar": 6.24, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "T-101 reboiler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 1379.21}, "pressure_bar": 3.24, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "T-102", "block": null, "kind": "tray column", "size": {"diameter_m": 1.57724, "height_m": 39.4, "trays": 59.0}, "pressure_bar": 0.42, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-102 condenser", "block": null, "kind": "condenser", "size": {"area_m2": 13.4615}, "pressure_bar": 1.42, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-102 reflux drum", "block": null, "kind": "drum", "size": {"volume_m3": 0.45822}, "pressure_bar": 0.42, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-102 reflux pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 2.74932, "shaft_kW": 0.407307}, "pressure_bar": 4.42, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "T-102 reboiler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 227.927}, "pressure_bar": 1.42, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "T-103", "block": null, "kind": "tray column", "size": {"diameter_m": 1.47331, "height_m": 20.8, "trays": 28.0}, "pressure_bar": 0.42, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-103 condenser", "block": null, "kind": "condenser", "size": {"area_m2": 30.5668}, "pressure_bar": 1.42, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-103 reflux drum", "block": null, "kind": "drum", "size": {"volume_m3": 3.45465}, "pressure_bar": 0.42, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "T-103 reflux pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 20.7279, "shaft_kW": 3.0708}, "pressure_bar": 4.42, "vacuum": false, "material": "stainless", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "T-103 reboiler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 160.448}, "pressure_bar": 1.42, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "E-101", "block": null, "kind": "heat exchanger", "size": {"area_m2": 35.349}, "pressure_bar": 1.32, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "E-102", "block": null, "kind": "heat exchanger", "size": {"area_m2": 154.269}, "pressure_bar": 1.42, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []}
+   ],
+   "expected": {
+    "V-101": {
+     "label": "rough",
+     "price": 60071.3,
+     "range": [24028.5, 96114.1]
+    },
+    "P-101": {
+     "label": "provisional",
+     "price": 27457.8,
+     "range": [10983.1, 43932.5]
+    },
+    "P-102": {
+     "label": "provisional",
+     "price": 27716.4,
+     "range": [11086.6, 44346.2]
+    },
+    "P-102 (recycle)": {
+     "label": "provisional",
+     "price": 26444.2,
+     "range": [10577.7, 42310.8]
+    },
+    "solvent pump": {
+     "label": "provisional",
+     "price": 30208.2,
+     "range": [12083.3, 48333.1]
+    },
+    "R-101": {
+     "label": "rough",
+     "price": 231320.0,
+     "range": [92528.0, 370112.0]
+    },
+    "R-101 preheater": {
+     "label": "tested",
+     "price": 22092.1,
+     "range": [8836.85, 35347.4]
+    },
+    "T-101": {
+     "label": "provisional",
+     "price": 11315800.0,
+     "range": [4526310.0, 18105200.0]
+    },
+    "T-101 condenser": {
+     "label": "tested",
+     "price": 154569.0,
+     "range": [61827.5, 247310.0]
+    },
+    "T-101 reflux drum": {
+     "label": "rough",
+     "price": 187260.0,
+     "range": [74903.9, 299616.0]
+    },
+    "T-101 reflux pump": {
+     "label": "provisional",
+     "price": 62808.5,
+     "range": [25123.4, 100494.0]
+    },
+    "T-101 reboiler": {
+     "label": "tested",
+     "price": 713849.0,
+     "range": [285540.0, 1142160.0]
+    },
+    "T-102": {
+     "label": "provisional",
+     "price": 1487610.0,
+     "range": [595042.0, 2380170.0]
+    },
+    "T-102 condenser": {
+     "label": "tested",
+     "price": 21059.8,
+     "range": [8423.94, 33695.7]
+    },
+    "T-102 reflux drum": {
+     "label": "rough",
+     "price": 25839.7,
+     "range": [10335.9, 41343.5]
+    },
+    "T-102 reflux pump": {
+     "label": "provisional",
+     "price": 26444.2,
+     "range": [10577.7, 42310.8]
+    },
+    "T-102 reboiler": {
+     "label": "tested",
+     "price": 124681.0,
+     "range": [49872.6, 199490.0]
+    },
+    "T-103": {
+     "label": "provisional",
+     "price": 799666.0,
+     "range": [319867.0, 1279470.0]
+    },
+    "T-103 condenser": {
+     "label": "tested",
+     "price": 31534.7,
+     "range": [12613.9, 50455.5]
+    },
+    "T-103 reflux drum": {
+     "label": "rough",
+     "price": 59495.4,
+     "range": [23798.2, 95192.6]
+    },
+    "T-103 reflux pump": {
+     "label": "provisional",
+     "price": 30546.5,
+     "range": [12218.6, 48874.5]
+    },
+    "T-103 reboiler": {
+     "label": "tested",
+     "price": 93857.3,
+     "range": [37542.9, 150172.0]
+    },
+    "E-101": {
+     "label": "tested",
+     "price": 34180.8,
+     "range": [13672.3, 54689.3]
+    },
+    "E-102": {
+     "label": "tested",
+     "price": 90944.4,
+     "range": [36377.8, 145511.0]
+    }
+   },
+   "as_drawn": {
+    "tested": 1286770.0,
+    "provisional": 13834700.0,
+    "rough": 563986.0,
+    "total": 15685500.0,
+    "range": [7498240.0, 23872600.0]
+   }
+  },
+  "ethylene glycol": {
+   "machines": [
+    {"id": "Hydration Reactor", "block": null, "kind": "reactor vessel", "size": {"volume_m3": 18.484, "diameter_m": 0.55, "length_m": 77.8}, "pressure_bar": 33.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "E-105", "block": null, "kind": "heat exchanger", "size": {"area_m2": 193.856}, "pressure_bar": 35.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "E-100", "block": null, "kind": "heat exchanger", "size": {"area_m2": 523.262}, "pressure_bar": 34.5, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "EVA_1", "block": null, "kind": "other", "size": {"area_m2": 182.397}, "pressure_bar": 15.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "name": "evaporator", "other_figures": [{"from": "built-up exchanger plus vessel", "price": 211854.0, "currency": "USD", "year": 2025}]},
+    {"id": "EVA_2", "block": null, "kind": "other", "size": {"area_m2": 132.382}, "pressure_bar": 7.045, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "name": "evaporator", "other_figures": [{"from": "built-up exchanger plus vessel", "price": 140944.0, "currency": "USD", "year": 2025}]},
+    {"id": "EVA_3", "block": null, "kind": "other", "size": {"area_m2": 126.772}, "pressure_bar": 3.0, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "name": "evaporator", "other_figures": [{"from": "built-up exchanger plus vessel", "price": 114865.0, "currency": "USD", "year": 2025}]},
+    {"id": "E-102", "block": null, "kind": "condenser", "size": {"area_m2": 32.7032}, "pressure_bar": 14.95, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "E-104", "block": null, "kind": "condenser", "size": {"area_m2": 64.2553}, "pressure_bar": 8.045, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "E-103", "block": null, "kind": "condenser", "size": {"area_m2": 70.4381}, "pressure_bar": 3.95, "vacuum": false, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "E-101", "block": null, "kind": "condenser", "size": {"area_m2": 559.071}, "pressure_bar": 0.1, "vacuum": true, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "Dehydration Tower", "block": null, "kind": "tray column", "size": {"diameter_m": 7.98508, "height_m": 13.0, "trays": 15.0}, "pressure_bar": 0, "vacuum": true, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "Dehydration Tower condenser", "block": null, "kind": "condenser", "size": {"area_m2": 2093.98}, "pressure_bar": 0.2, "vacuum": true, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "Dehydration Tower reflux drum", "block": null, "kind": "drum", "size": {"volume_m3": 27.6337}, "pressure_bar": 0, "vacuum": true, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "Dehydration Tower reflux pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 165.802, "shaft_kW": 24.5633}, "pressure_bar": 3.2, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "Dehydration Tower reboiler", "block": null, "kind": "kettle reboiler", "size": {"area_m2": 4708.38}, "pressure_bar": 0.2, "vacuum": true, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "Purification Tower", "block": null, "kind": "tray column", "size": {"diameter_m": 4.81067, "height_m": 19.6, "trays": 26.0}, "pressure_bar": 0, "vacuum": true, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "Purification Tower condenser", "block": null, "kind": "condenser", "size": {"area_m2": 651.662}, "pressure_bar": 0.13, "vacuum": true, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "Purification Tower reflux drum", "block": null, "kind": "drum", "size": {"volume_m3": 9.03479}, "pressure_bar": 0, "vacuum": true, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "Purification Tower reflux pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 54.2087, "shaft_kW": 8.03092}, "pressure_bar": 3.13, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "Purification Tower reboiler", "block": null, "kind": "kettle reboiler", "size": {"area_m2": 1045.54}, "pressure_bar": 0.13, "vacuum": true, "material": "carbon steel, stainless tubes", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "ejectors", "block": null, "kind": "other", "size": {}, "pressure_bar": 0, "vacuum": true, "material": null, "number": 2, "spare": 0, "simulated": true, "assumptions": [], "name": "steam ejectors", "serves": ["Dehydration Tower condenser", "Purification Tower condenser"]},
+    {"id": "P-100", "block": null, "kind": "pump", "size": {"flow_m3_h": 184.056, "shaft_kW": 237.909}, "pressure_bar": 34.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "P-101", "block": null, "kind": "pump", "size": {"flow_m3_h": 67.455, "shaft_kW": 47.1436}, "pressure_bar": 18.0, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 1, "simulated": true, "assumptions": []}
+   ],
+   "expected": {
+    "Hydration Reactor": {
+     "label": "rough",
+     "price": 130294.0,
+     "range": [52117.6, 208470.0]
+    },
+    "E-105": {
+     "label": "provisional",
+     "price": 120219.0,
+     "range": [48087.6, 192350.0]
+    },
+    "E-100": {
+     "label": "provisional",
+     "price": 296584.0,
+     "range": [118634.0, 474534.0]
+    },
+    "EVA_1": {
+     "label": "rough",
+     "price": 211854.0,
+     "range": [84741.6, 529635.0]
+    },
+    "EVA_2": {
+     "label": "rough",
+     "price": 140944.0,
+     "range": [56377.6, 352360.0]
+    },
+    "EVA_3": {
+     "label": "rough",
+     "price": 114865.0,
+     "range": [45946.0, 287163.0]
+    },
+    "E-102": {
+     "label": "tested",
+     "price": 32666.5,
+     "range": [13066.6, 52266.4]
+    },
+    "E-104": {
+     "label": "tested",
+     "price": 49147.1,
+     "range": [19658.8, 78635.4]
+    },
+    "E-103": {
+     "label": "tested",
+     "price": 52056.0,
+     "range": [20822.4, 83289.6]
+    },
+    "E-101": {
+     "label": "rough",
+     "price": 483852.0,
+     "range": [193541.0, 774163.0]
+    },
+    "Dehydration Tower": {
+     "label": "provisional",
+     "price": 1610470.0,
+     "range": [644188.0, 2576750.0]
+    },
+    "Dehydration Tower condenser": {
+     "label": "provisional",
+     "price": 2547180.0,
+     "range": [1018870.0, 4075480.0]
+    },
+    "Dehydration Tower reflux drum": {
+     "label": "rough",
+     "price": 68484.8,
+     "range": [27393.9, 109576.0]
+    },
+    "Dehydration Tower reflux pump": {
+     "label": "tested",
+     "price": 33820.4,
+     "range": [13528.1, 54112.6]
+    },
+    "Dehydration Tower reboiler": {
+     "label": "provisional",
+     "price": 2295360.0,
+     "range": [918144.0, 3672580.0]
+    },
+    "Purification Tower": {
+     "label": "provisional",
+     "price": 1486410.0,
+     "range": [594565.0, 2378260.0]
+    },
+    "Purification Tower condenser": {
+     "label": "rough",
+     "price": 565873.0,
+     "range": [226349.0, 905397.0]
+    },
+    "Purification Tower reflux drum": {
+     "label": "rough",
+     "price": 37811.0,
+     "range": [15124.4, 60497.6]
+    },
+    "Purification Tower reflux pump": {
+     "label": "tested",
+     "price": 25579.6,
+     "range": [10231.8, 40927.4]
+    },
+    "Purification Tower reboiler": {
+     "label": "provisional",
+     "price": 522226.0,
+     "range": [208890.0, 835562.0]
+    },
+    "ejectors": {"inside": true},
+    "P-100": {
+     "label": "provisional",
+     "price": 198588.0,
+     "range": [79435.4, 317741.0]
+    },
+    "P-101": {
+     "label": "provisional",
+     "price": 77220.4,
+     "range": [30888.2, 123553.0]
+    }
+   },
+   "as_drawn": {
+    "tested": 193270.0,
+    "provisional": 9154260.0,
+    "rough": 1753980.0,
+    "total": 11101500.0,
+    "range": [7638480.0, 14623700.0]
+   }
+  },
+  "benzene (HDA)": {
+   "machines": [
+    {"id": "feed pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 16.1214, "shaft_kW": 14.2704}, "pressure_bar": 24.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "heater", "block": null, "kind": "heat exchanger", "size": {"area_m2": 369.119}, "pressure_bar": 25.5, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "furnace", "block": null, "kind": "fired heater", "size": {"duty_kW": 5806.69, "tubes": "stainless"}, "pressure_bar": 24.2, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "reactor", "block": null, "kind": "reactor vessel", "size": {"volume_m3": 26.7324, "diameter_m": 1.89522}, "pressure_bar": 23.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "effluent cooler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 202.53}, "pressure_bar": 24.0, "vacuum": false, "material": "stainless", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "high-pressure flash", "block": null, "kind": "drum", "size": {"volume_m3": 0.755267, "diameter_m": 0.503111, "length_m": 3.79912}, "pressure_bar": 22.9, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "low-pressure flash", "block": null, "kind": "drum", "size": {"volume_m3": 0.496041, "diameter_m": 0.217727, "length_m": 13.323}, "pressure_bar": 1.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "heater after the flash", "block": null, "kind": "heat exchanger", "size": {"area_m2": 2.52546}, "pressure_bar": 2.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "stabiliser", "block": null, "kind": "tray column", "size": {"diameter_m": 0.590873, "height_m": 11.8, "trays": 13.0}, "pressure_bar": 1.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "stabiliser condenser", "block": null, "kind": "condenser", "size": {"area_m2": 0.299661}, "pressure_bar": 2.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "stabiliser reboiler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 6.46088}, "pressure_bar": 2.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "benzene column", "block": null, "kind": "tray column", "size": {"diameter_m": 1.39005, "height_m": 27.4, "trays": 39.0}, "pressure_bar": 1.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "benzene column condenser", "block": null, "kind": "condenser", "size": {"area_m2": 34.3637}, "pressure_bar": 2.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "benzene column reflux drum", "block": null, "kind": "drum", "size": {"volume_m3": 4.54801}, "pressure_bar": 1.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "benzene column reflux pump", "block": null, "kind": "pump", "size": {"flow_m3_h": 27.2881, "shaft_kW": 4.04268}, "pressure_bar": 5.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 1, "simulated": true, "assumptions": []},
+    {"id": "benzene column reboiler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 107.709}, "pressure_bar": 2.8, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": [], "part": "reboiler"},
+    {"id": "product cooler", "block": null, "kind": "heat exchanger", "size": {"area_m2": 12.7727}, "pressure_bar": 2.3, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "recycle compressor", "block": null, "kind": "compressor", "size": {"shaft_kW": 59.6545, "gas": "hydrogen and methane", "p_in_bar_abs": 24.0, "p_out_bar_abs": 25.5}, "pressure_bar": 24.5, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "recycle compressor motor", "block": null, "kind": "motor", "size": {"shaft_kW": 62.7942}, "pressure_bar": null, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": [], "serves": "recycle compressor"},
+    {"id": "added compressor", "block": null, "kind": "compressor", "size": {"shaft_kW": 1127.49, "gas": "hydrogen", "p_in_bar_abs": 5.0, "p_out_bar_abs": 23.9}, "pressure_bar": 22.9, "vacuum": false, "material": "carbon steel", "number": 1, "spare": 0, "simulated": true, "assumptions": []},
+    {"id": "added compressor motor", "block": null, "kind": "motor", "size": {"shaft_kW": 1186.83}, "pressure_bar": null, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": [], "serves": "added compressor"},
+    {"id": "membrane", "block": null, "kind": "membrane", "size": {"area_m2": 4000}, "pressure_bar": 22.9, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": [], "name": "membrane", "other_figures": [{"from": "the paper's assumption", "price": 400000, "currency": "USD", "year": 2025}]},
+    {"id": "pretreatment", "block": null, "kind": "other", "size": {}, "pressure_bar": 22.9, "vacuum": false, "material": null, "number": 1, "spare": 0, "simulated": true, "assumptions": [], "name": "package", "other_figures": [{"from": "the paper's assumption, installed", "price": 150000, "currency": "USD", "year": 2025}]}
+   ],
+   "expected": {
+    "feed pump": {
+     "label": "provisional",
+     "price": 46304.8,
+     "range": [18521.9, 74087.7]
+    },
+    "heater": {
+     "label": "provisional",
+     "price": 180700.0,
+     "range": [72280.0, 289120.0]
+    },
+    "furnace": {
+     "label": "provisional",
+     "price": 1776600.0,
+     "range": [710641.0, 2842560.0]
+    },
+    "reactor": {
+     "label": "rough",
+     "price": 521267.0,
+     "range": [208507.0, 1303170.0]
+    },
+    "effluent cooler": {
+     "label": "rough",
+     "price": 190802.0,
+     "range": [76320.8, 477005.0]
+    },
+    "high-pressure flash": {
+     "label": "rough",
+     "price": 17547.3,
+     "range": [7018.91, 28075.7]
+    },
+    "low-pressure flash": {
+     "label": "rough",
+     "price": 13511.1,
+     "range": [5404.45, 33777.8]
+    },
+    "heater after the flash": {
+     "label": "rough",
+     "price": 11416.1,
+     "range": [4566.44, 28540.3]
+    },
+    "stabiliser": {
+     "label": "provisional",
+     "price": 49966.7,
+     "range": [19986.7, 79946.7]
+    },
+    "stabiliser condenser": {
+     "label": "rough",
+     "price": 6883.83,
+     "range": [2753.53, 17209.6]
+    },
+    "stabiliser reboiler": {
+     "label": "tested",
+     "price": 15299.8,
+     "range": [6119.92, 24479.7]
+    },
+    "benzene column": {
+     "label": "provisional",
+     "price": 269955.0,
+     "range": [107982.0, 431927.0]
+    },
+    "benzene column condenser": {
+     "label": "tested",
+     "price": 31449.1,
+     "range": [12579.7, 50318.6]
+    },
+    "benzene column reflux drum": {
+     "label": "rough",
+     "price": 27027.6,
+     "range": [10811.1, 43244.2]
+    },
+    "benzene column reflux pump": {
+     "label": "tested",
+     "price": 19402.6,
+     "range": [7761.05, 31044.2]
+    },
+    "benzene column reboiler": {
+     "label": "tested",
+     "price": 63163.0,
+     "range": [25265.2, 101061.0]
+    },
+    "product cooler": {
+     "label": "tested",
+     "price": 19803.6,
+     "range": [7921.44, 31685.8]
+    },
+    "recycle compressor": {
+     "label": "rough",
+     "price": 164903.0,
+     "range": [65961.2, 412258.0]
+    },
+    "recycle compressor motor": {
+     "label": "provisional",
+     "price": 6524.47,
+     "range": [2609.79, 10439.2]
+    },
+    "added compressor": {
+     "label": "provisional",
+     "price": 3615930.0,
+     "range": [1446370.0, 5785490.0]
+    },
+    "added compressor motor": {
+     "label": "provisional",
+     "price": 142920.0,
+     "range": [57167.8, 228671.0]
+    },
+    "membrane": {
+     "label": "rough",
+     "price": 400000.0,
+     "range": [160000.0, 1000000.0]
+    },
+    "pretreatment": {
+     "label": "rough",
+     "price": 150000.0,
+     "range": [60000.0, 375000.0]
+    }
+   },
+   "as_drawn": {
+    "tested": 149118.0,
+    "provisional": 6088900.0,
+    "rough": 1503360.0,
+    "total": 7741380.0,
+    "range": [5258470.0, 10466400.0]
+   }
+  }
+ },
+ "grid": {
+  "exchanger": [[6.0, 0.0, "carbon steel", 14930.1], [30.0, 12.0, "stainless", 63826.1], [399.0, 16.0, "carbon steel, stainless tubes", 210635.0], [401.0, 3.0, "carbon steel, stainless tubes", 223993.0], [25.0, 40.0, "carbon steel", 26749.1], [950.0, 207.0, "carbon steel", 715746.0], [1500.0, 90.0, "carbon steel, stainless tubes", 992449.0], [3.0, 5.0, "stainless", 28875.4]],
+  "kettle and vacuum": [[500.0, 9892.71, 309555.0], [1200.0, 25934.6, 764279.0], [2000.0, 46985.1, 1334350.0]],
+  "vessel_kg": [[0.3, 0.0, false, 150.317], [10.0, 10.0, false, 2131.95], [10.0, 40.0, false, 7507.33], [60.0, 55.0, true, 50954.1], [520.0, 3.0, false, 32351.7]],
+  "tank_kg": [[45.0, false, 3762.62], [300.0, true, 19711.9], [3785.0, false, 96635.0]],
+  "motor": [[3, 932.24], [7.5, 1790.88], [20, 4440.86], [37.1, 4287.64], [186, 12637.6], [750, 75189.0], [1187, 142958.0], [1700, 189827.0]],
+  "large compressor": [[3001, 8615310.0], [11939, 22339100.0], [59000, 67273700.0]],
+  "heater": [[1.7, false, 523628.0], [140, false, 7386360.0], [5.81, true, 1777210.0]],
+  "tray column": [[0.6, 10.0, 10, "carbon steel", 44068.3], [5.0, 40.0, 60, "stainless", 5736460.0]],
+  "vacuum column": [[4.8, 20.0, 26, 1503740.0], [8.0, 13.0, 15, 1613100.0]],
+  "reactor": [[9600, 11655400.0], [24000, 29138500.0]]
+ }
+}
