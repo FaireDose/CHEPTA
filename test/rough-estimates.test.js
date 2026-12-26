@@ -1,4 +1,4 @@
-// Estimates for the items of the five plants without a price, validation/data/cost/rough-estimates.json (docs/decisions/2026-12-25-16-rough-estimates.md).
+// Estimates for the items of the five plants without a price, validation/data/cost/rough-estimates.json (docs/decisions/2026-12-25-16-rough-estimates.md and 2026-12-26-01-rough-items.md).
 // The engine does not use them. Everything is recomputed by validation/python/rough_estimates_check.py; here the rules and some values by hand.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -21,11 +21,11 @@ test("only items without a price get an estimate; a range of 40 to 160 % needs a
 });
 
 test("a rule counts as supported only with five figures and eight of ten inside", () => {
-  for (const g of ["compressors, process gas", "exchangers, high pressure", "exchangers, large, low pressure"]) {
+  for (const g of ["compressors, process gas", "exchangers, high pressure", "exchangers, large, low pressure", "tubular reactors", "fired heaters, plain tubes", "fired heaters, alloy tubes", "wide columns"]) {
     assert.ok(out.test[g].figures >= 5 && out.test[g].inside >= 0.8 * out.test[g].figures, g);
   }
-  assert.ok(out.test["tubular reactors"].figures < 5);
-  assert.ok(out.items.filter(i => i.group === "tubular reactors").every(i => !i.supported));
+  for (const i of out.items) assert.ok(!i.accepted || i.supported, i.item);
+  assert.ok(out.items.some(i => i.accepted));
 });
 
 test("the four parts add up to the total of each plant", () => {
@@ -40,4 +40,16 @@ test("the hydrogen compressor by hand: four machines moved to 11,939 kW", () => 
   const bids = Math.cbrt(10.673e6 * 12.1e6 * 15.575e6) * 358.37 / 251.033;
   const middle = (at(bids, 13300) * at(38716300 * 358.37 / 200.6, 58824) * at(32478000 * 358.37 / 239.192, 31930) * at(6991000 * 358.37 / 239.192, 3160)) ** 0.25;
   near(out.items.find(i => i.item === "CP-H2").rough_USD_2025, middle, 1e-3, "CP-H2");
+});
+
+test("the furnace of the benzene plant by hand: middle of two heaters with stainless tubes", () => {
+  const level = (usd, MW) => usd * 358.37 / 218.342 / MW ** 0.6;      // both of 2013
+  const stainless = Math.sqrt(level(263800, 0.6477) * level(3500000, 35));
+  near(out.items.find(i => i.item === "furnace").rough_USD_2025, stainless * 5.80669 ** 0.6, 1e-3, "furnace");
+});
+
+test("methanol with reactors of the usual size is far cheaper", () => {
+  const m = out.plants.methanol, u = m.usual_reactors;
+  assert.ok(u.total_USD_2025 < 0.45 * m.total_USD_2025);
+  assert.ok(u.range_USD_2025[0] < u.total_USD_2025 && u.total_USD_2025 < u.range_USD_2025[1]);
 });

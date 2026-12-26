@@ -732,9 +732,10 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - A price older than its index names the stand-in index and shows the result with another one.
 - After a change: `python validation/python/condensers_kettles.py --write`, then `condensers_kettles_check.py`.
 
-**Rough estimates** (`rough-estimates.json`; decision [2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md)):
+**Rough estimates** (`rough-estimates.json`; decisions [2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md) and [2026-12-26-01](decisions/2026-12-26-01-rough-items.md)):
 
-- They fill the items of the five plants without a price. They never go into a price record, a test or a share of priced cost.
+- They fill the items of the five plants without a price. They never go into a price record or a test. Only a rule that passed its test and that the maintainer accepted (`accepted`) counts in a share of priced cost.
+- A figure is judged with its whole source left out. Two reports that share a design are named as such.
 - `engineering-figures.json` holds quotes and figures of engineering companies for large items. They test a rule; they are not price records.
 - Text hidden under a black-out box of a report is never used.
 - After a change of `five-plants-equipment.json` or an index: `python validation/python/rough_estimates.py --write`, then `rough_estimates_check.py`.

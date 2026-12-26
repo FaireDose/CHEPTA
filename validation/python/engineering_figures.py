@@ -1,18 +1,22 @@
-"""Three price rules for the large items of the five plants, and their test against quotes and engineering figures
-(decision docs/decisions/2026-12-25-16-rough-estimates.md). Reads validation/data/cost/engineering-figures.json.
+"""Price rules for the large items of the five plants, and their test against quotes and engineering figures
+(decisions docs/decisions/2026-12-25-16-rough-estimates.md and 2026-12-26-01-rough-items.md). Reads validation/data/cost/engineering-figures.json.
 "Shown 100, real 40 to 160" is the aim: calculated / real between 0.625 and 2.5.
     python3 validation/python/engineering_figures.py
 """
 import math
 
+import column_prices as cp
+import condensers_kettles as ck
 import exchanger_built_up as hx
 import price_test as pt
+import published_formulas as pf
 
 DATA = pt.load("engineering-figures.json")
 EXPONENT = 0.69            # compressor line of Processes 10 (2022) 1535, Table S17
 SHELL = 1000.0             # largest exchanger shell, m2 (section 21 of COST_METHOD.md)
 REACTOR_D, REACTOR_OD = 4.8, 0.0381      # the priced methanol reactor: 9,600 tubes of 38.1 mm in 4.8 m
 LOW, HIGH = 1 / 1.6, 1 / 0.4
+HEATER_EXPONENT = 0.6      # the six-tenths rule, not fitted
 
 
 def geo(v):
@@ -59,6 +63,59 @@ def reactors(tubes, od, wall, length, tube_bar, shell_bar):
     return bundle(each, od, wall, length, tube_bar, shell_bar, "730431") / level * tubes / each, tubes / each
 
 
+def usual_reactors(t_day):
+    """Methanol reactors as large as the priced Lurgi design, as many (also in part) as the production needs: USD of 2025."""
+    f = next(f for f in DATA["tubular_reactors"]["figures"] if f["id"] == "doe91-methanol-cs")
+    one = bundle(f["tubes"], f["tube_od_m"], f["tube_wall_m"], f["tube_length_m"], f["tube_bar"], f["shell_bar"], f["tube"])
+    return one / geo([geo(v) for v in reactor_ratios().values()]) * t_day / DATA["tubular_reactors"]["industrial_load"]["methanol_t_day"]
+
+
+def heaters(tubes):
+    return [(f["source"], f["id"], f["MW"], now(f["price_USD"], f["year"], "WPU114")) for f in DATA["fired_heaters"]["figures"] if f["tubes"] == tubes]
+
+
+def by_source(rows, without=None):
+    """Middle of the sources, each source first by its own middle. rows: (source, value)."""
+    groups = {}
+    for s, v in rows:
+        groups.setdefault(s, []).append(v)
+    return geo([geo(v) for s, v in groups.items() if s != without])
+
+
+def stainless_factor(without=None):
+    return by_source([(s, p / heater(mw)) for s, _, mw, p in heaters("stainless")], without)
+
+
+def heater(mw, stainless=False, without=None):
+    """Fired heater, USD of 2025: middle of five sources, exponent 0.6; tubes of 316 or 347 stainless by the factor of two sources."""
+    return by_source([(s, p / m ** HEATER_EXPONENT) for s, _, m, p in heaters("plain")], without) * mw ** HEATER_EXPONENT * (stainless_factor() if stainless else 1)
+
+
+def wide_figures():
+    """(source, id, diameter, figure / published formula) of the columns of 3.5 m and wider."""
+    w = DATA["wide_columns"]["sources"]
+    x = cp.results()["initial_price"]
+    size = {r["id"]: r["diameter_m"] for f in ("prices",) for r in pt.load("column-prices.json")[f] if r.get("diameter_m")}
+    return [(w[r["id"]], r["id"], size[r["id"]], r["figure"] / r["formula"]) for r in x["engineering_companies"] + x["makers"] if r["id"] in w]
+
+
+def wide_factor(without=None):
+    return by_source([(s, v) for s, _, _, v in wide_figures()], without)
+
+
+def vacuum_factor(d):
+    """Wall that holds a full vacuum with a ring every 3 m, over the wall for 50 psi; both with 1/16 in for corrosion."""
+    v = DATA["wide_columns"]["vacuum"]
+    p, c = v["formula_wall_bar"] / 10, 0.0015875
+    return (ck.vacuum_wall(d, v["ring_distance_m"]) + c) / (p * d / 2 / (137.9 * 0.85 - 0.6 * p) + c)
+
+
+def vacuum_column(d, h, trays_and_shell):
+    """Wide tray column of carbon steel under vacuum, USD of 2025, from the published formula's price of shell and trays."""
+    shell = pf.tray_column([(d, h, 0, 0.0)], "carbon steel", "carbon steel")[0]
+    return (trays_and_shell + shell * (vacuum_factor(d) - 1)) * wide_factor()
+
+
 def test():
     rows = []
     for i, kw, prices, counted in machines():
@@ -68,6 +125,9 @@ def test():
     for s, v in r.items():
         other = geo([geo(x) for t, x in r.items() if t != s])
         rows += [("tubular reactors", s, None, x / other) for x in v]
+    rows += [("fired heaters, plain tubes", i, mw, heater(mw, without=s) / p) for s, i, mw, p in heaters("plain")]
+    rows += [("fired heaters, alloy tubes", i, mw, heater(mw) * stainless_factor(without=s) / p) for s, i, mw, p in heaters("stainless") + heaters("higher")]
+    rows += [("wide columns", i, d, wide_factor(without=s) / v) for s, i, d, v in wide_figures()]
     for f in DATA["exchangers"]["figures"]:
         a = f.get("area_m2") or f["area_ft2"] * 0.09290304
         rows.append(("exchangers, " + f["group"], f["id"], a, exchanger(a, f["tube_bar"], f["shell_bar"], f["tube"]) / now(f["price_USD"], f["year"], "WPU1075")))

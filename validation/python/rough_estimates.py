@@ -1,7 +1,8 @@
 """Rough estimates for the items of the five plants without a tested or provisional price, and a full total for each plant
-(decision docs/decisions/2026-12-25-16-rough-estimates.md, which holds the rule).
+(decisions docs/decisions/2026-12-25-16-rough-estimates.md, which holds the rule, and 2026-12-26-01-rough-items.md).
 
-A rough estimate is not a price. It never changes the state of an item, never counts for the aim of 80 %, and stands apart in every total.
+Rules that passed their test and that the maintainer accepted (2026-12-26) count as provisional prices. Rules that passed and wait for the maintainer are
+"supported". A rough estimate is not a price: it never counts for the aim of 80 %, and stands apart in every total.
 Reads validation/data/cost/ (five-plants-equipment.json and the records named below), writes rough-estimates.json with --write.
 Deterministic, standard library, about a second:
     python3 validation/python/rough_estimates.py [--write] [--tables]
@@ -23,6 +24,8 @@ STEEL_LINES = ((36000.0, 1821.0, 0.5361), (math.inf, 1033.0, 0.6478))      # USD
 ITEMS = pt.load("five-plants-equipment.json")["items"]
 PLANTS = ["methanol", "ethyl acetate", "butyl acetate", "ethylene glycol", "benzene (HDA)"]
 PRICED = ("tested", "provisional")
+WAITING = ("tubular reactors", "fired heaters", "wide vacuum columns")      # passed the test, not yet accepted
+METHANOL_T_DAY = 3500                                                       # 1.17 million t a year
 CO2_TRAIN = sum(i["size"] for i in ITEMS if i["kind"] == "compressor" and i["item"].endswith("-CO2"))
 
 
@@ -63,9 +66,7 @@ def estimates(i):
         return "large compressors with motor", None, "in the price of the compressor", True
     if kind == "tubular reactor" and i["plant"] == "methanol":
         total, shells = ef.reactors(198000, 0.0415, 0.002, 12.5, 70, 38.07)
-        r = {k: geo(v) for k, v in ef.reactor_ratios().items()}
-        return "tubular reactors", [(f"built-up price at the level of {n}", total / i["number"] * geo(list(r.values())) / r[k]) for n, k in (("a methanol reactor of 1991", "doe-reactors-1991"), ("a maker's reactor of 2010", "nrel-51400"))], \
-            f"as {shells:.0f} shells 4.8 m wide; the paper's 6 would be 10 m wide", False
+        return "tubular reactors", [("built-up price at the level of three reports", total / i["number"])], f"as {shells:.0f} shells 4.8 m wide; the paper's 6 would be 10 m wide", True
     if kind == "condenser" and i["state"] == "failed":
         return "vacuum condensers", [("six real quotes of vacuum condensers per m2, one report", vacuum_per_m2() * size)], "ejectors included; the real ones are all stainless" + ("" if size > 2000 else ", and three times larger"), size > 2000
     if kind == "reboiler" and i["state"] == "failed":
@@ -74,15 +75,16 @@ def estimates(i):
         good = "carbon steel" in i["material"] and i["size"] >= 20
         return "exchangers", [("built-up price, tested at 207 bar" if good else "built-up price outside its limits", ours)], "", good
     if kind == "tray column":
-        ss = "stainless" in i["material"]
         x = i["dimensions"]
-        return "vacuum and packed columns", [("published formula, shell and trays", ours), ("published formulas, vessel and sieve trays", cp.module(x["diameter_m"], x["height_m"], x["trays"], ss))], "vacuum", False
+        return "wide vacuum columns", [("published formula at the level of six wide columns, wall for vacuum", ef.vacuum_column(x["diameter_m"], x["height_m"], ours))], "no large column under vacuum was found to test the wall", True
     if kind == "packed column":
-        return "vacuum and packed columns", [("published formulas, shell and packing", ours), ("the paper's textbook cost", each)], "", False
+        return "packed columns", [("published formulas, shell and packing", ours), ("the paper's textbook cost", each)], "", False
     if kind == "fired heater":
-        return "fired heaters", [("quote formula" if size > 10 else "textbook formula", ours)] + ([("the paper's textbook cost", each)] if each else []), "", False
+        alloy = "alloy" in i["material"]
+        return "fired heaters", [("five sources, exponent 0.6" + (", stainless tubes" if alloy else ""), ef.heater(size, alloy))] + ([("the paper's textbook cost", each)] if each else []), \
+            "" if alloy else "plain tubes; steam of 529 °C needs some alloy tubes", True
     if kind == "blower":
-        return "fired heaters", [("two largest real blowers, exponent 0.6", blower(size)), ("the paper's textbook cost", each)], "", False
+        return "blower", [("two largest real blowers, exponent 0.6", blower(size)), ("the paper's textbook cost", each)], "", False
     if kind == "drum" or tag in ("R-101", "Hydration Reactor", "reactor"):
         name = "drums" if kind == "drum" else "other reactors"
         return name, [("published vessel formula", ours), ("weight, US price of steel vessels", by_weight(i))], "" if kind == "drum" else "empty vessel, without filling, lining or cooling: probably too low", False
@@ -98,7 +100,7 @@ def estimates(i):
 
 def rough(i):
     group, list_, remark, supported = estimates(i)
-    row = {"plant": i["plant"], "item": i["item"], "kind": i["kind"], "group": group, "size": i["size"], "unit": i["unit"], "state": i["state"], "number": i["number"] + i["spare"], "remark": remark, "supported": supported}
+    row = {"plant": i["plant"], "item": i["item"], "kind": i["kind"], "group": group, "size": i["size"], "unit": i["unit"], "state": i["state"], "number": i["number"] + i["spare"], "remark": remark, "supported": supported, "accepted": supported and group not in WAITING}
     if list_ is None:
         return {**row, "estimates": [], "rough_USD_2025": 0.0, "range_USD_2025": None, "range": None}
     middle = geo([v for _, v in list_])
@@ -129,10 +131,18 @@ def result():
         groups = {}
         for r in mine:
             groups[r["group"]] = groups.get(r["group"], 0) + r["rough_USD_2025"]
-        plants[p] = {**{f"{k}_USD_2025": v for k, v in part.items()}, "supported_USD_2025": sum(r["rough_USD_2025"] for r in mine if r["supported"]), "rough_USD_2025": sum(r["rough_USD_2025"] for r in mine if not r["supported"]), "total_USD_2025": total, "range_USD_2025": span,
+        part["provisional"] += sum(r["rough_USD_2025"] for r in mine if r["accepted"])
+        waiting = sum(r["rough_USD_2025"] for r in mine if r["supported"] and not r["accepted"])
+        plants[p] = {**{f"{k}_USD_2025": v for k, v in part.items()}, "supported_USD_2025": waiting, "rough_USD_2025": sum(r["rough_USD_2025"] for r in mine if not r["supported"]), "total_USD_2025": total, "range_USD_2025": span,
+                     "share_priced": sum(part.values()) / total, "share_priced_if_accepted": (sum(part.values()) + waiting) / total,
                      "share_rough": sum(r["rough_USD_2025"] for r in mine if not r["supported"]) / total, "inside_60": span[0] >= 0.4 * total and span[1] <= 1.6 * total,
                      "rough_groups": dict(sorted(groups.items(), key=lambda x: -x[1]))}
-    return {"_about": "Written by validation/python/rough_estimates.py --write (decision 2026-12-25-16). Rough estimates are not prices: they never count as tested or provisional. USD of 2025, purchased equipment.",
+        if p == "methanol":
+            one = ef.usual_reactors(METHANOL_T_DAY)
+            total, span = spread(parts + [(r["group"], r["rough_USD_2025"], *r["range_USD_2025"]) for r in mine if r["group"] != "tubular reactors"] + [("tubular reactors", one, AIM[0] * one, AIM[1] * one)])
+            plants[p]["usual_reactors"] = {"reactors_USD_2025": one, "supported_USD_2025": waiting - groups["tubular reactors"] + one, "total_USD_2025": total, "range_USD_2025": span,
+                                           "share_priced": sum(part.values()) / total, "share_priced_if_accepted": (sum(part.values()) + waiting - groups["tubular reactors"] + one) / total}
+    return {"_about": "Written by validation/python/rough_estimates.py --write (decisions 2026-12-25-16 and 2026-12-26-01). accepted: counts as a provisional price. supported and not accepted: passed its test, waits for the maintainer. The rest is rough and never counts as a price. USD of 2025, purchased equipment.",
             "test": ef.summary(), "plants": plants, "items": rows}
 
 
@@ -141,18 +151,21 @@ def money(x):
 
 
 def tables(o):
-    print("| Plant | Tested | Provisional | Supported | Rough | **Total** | Range | Rough part |\n|---|---|---|---|---|---|---|---|")
-    for p, v in o["plants"].items():
-        print(f"| {p} | " + " | ".join(money(v[k + '_USD_2025']) for k in ("tested", "provisional", "supported", "rough")) + f" | **{money(v['total_USD_2025'])}** | {money(v['range_USD_2025'][0])} to {money(v['range_USD_2025'][1])} | {100 * v['share_rough']:.0f} % |")
+    print("| Plant | Tested | Provisional | Supported | Rough | **Total** | Range | Range, % | Priced | Priced if accepted |\n|---|---|---|---|---|---|---|---|---|---|")
+    lines = [(p, v) for p, v in o["plants"].items()]
+    lines.insert(1, ("methanol, usual reactors", {**o["plants"]["methanol"], **o["plants"]["methanol"]["usual_reactors"]}))
+    for p, v in lines:
+        t, (lo, hi) = v["total_USD_2025"], v["range_USD_2025"]
+        print(f"| {p} | " + " | ".join(money(v[k + '_USD_2025']) for k in ("tested", "provisional", "supported", "rough")) + f" | **{money(t)}** | {money(lo)} to {money(hi)} | {100 * lo / t:.0f} to {100 * hi / t:.0f} | {100 * v['share_priced']:.0f} % | {100 * v['share_priced_if_accepted']:.0f} % |")
     for p in PLANTS:
-        print(f"\n**{p}**\n\n| Item | Size | Rests on | Supported | M$ | Range, M$ | Remark |\n|---|---|---|---|---|---|---|")
+        print(f"\n**{p}**\n\n| Item | Size | Rests on | State | M$ | Range, M$ | Remark |\n|---|---|---|---|---|---|---|")
         for r in o["items"]:
             if r["plant"] == p:
                 size = f"{r['size']:,.4g} {r['unit']}" if r["size"] else "not sized"
                 size = f"{r['size']:,.0f} {r['unit']}" if r["size"] and r["size"] >= 1000 else size
                 n = f"{r['number']} × " if r["number"] > 1 else ""
                 span = f"{money(r['range_USD_2025'][0])} to {money(r['range_USD_2025'][1])}" if r["range_USD_2025"] else "–"
-                print(f"| {r['item']} | {n}{size} | {'; '.join(e['from'] for e in r['estimates']) or '–'} | {'yes' if r['supported'] else 'no'} | {money(r['rough_USD_2025']) if r['range_USD_2025'] else '–'} | {span} | {r['remark'] or '–'} |")
+                print(f"| {r['item']} | {n}{size} | {'; '.join(e['from'] for e in r['estimates']) or '–'} | {'provisional' if r['accepted'] else 'supported' if r['supported'] else 'rough'} | {money(r['rough_USD_2025']) if r['range_USD_2025'] else '–'} | {span} | {r['remark'] or '–'} |")
 
 
 def main():

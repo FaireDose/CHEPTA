@@ -1,4 +1,4 @@
-"""Recomputes validation/data/cost/rough-estimates.json with the formulas written again (decision 2026-12-25-16). Imports nothing of the calculation.
+"""Recomputes validation/data/cost/rough-estimates.json with the formulas written again (decisions 2026-12-25-16 and 2026-12-26-01). Imports nothing of the calculation.
     python3 validation/python/rough_estimates_check.py
 """
 import json
@@ -48,6 +48,30 @@ machine = lambda kw: product_root([p * (kw / k) ** 0.69 for k, p in train.values
 CO2 = sum(i["size"] for i in LIST.values() if i["kind"] == "compressor" and "-CO2" in i["item"])
 VACUUM = product_root([r["real_USD_m2"] for r in read("condenser-test.json")["rows"] if r["group"] == "vacuum condensers"])
 
+# fired heaters: five sources, exponent 0.6, tubes of 316 or 347 stainless by the middle of two sources
+HEAT = [(f["source"], f["tubes"], to2025(f["price_USD"], f["year"], "WPU114") / f["MW"] ** 0.6) for f in FIG["fired_heaters"]["figures"]]
+by = lambda rows: product_root([product_root([v for s, v in rows if s == t]) for t in sorted({s for s, _ in rows})])
+PLAIN, STAINLESS = (by([(s, v) for s, t, v in HEAT if t == k]) for k in ("plain", "stainless"))
+
+
+def held_wall(D, ring):
+    """Thinnest wall that holds three times the air pressure: 2.60 E (t/D)^2.5 / (L/D - 0.45 (t/D)^0.5), by small steps."""
+    t = 1e-4
+    while True:
+        room = ring / D - 0.45 * (t / D) ** 0.5
+        if room > 0 and 2.6 * 2e5 * (t / D) ** 2.5 / room >= 3 * 0.101325:
+            return t
+        t += 1e-6
+
+
+def wide_column(D, H, trays):
+    """Shell 101.9 D^1.066 H^0.802 and trays 4.7 D^1.55 H_t in feet; shell by the wall for vacuum; level of six wide columns, given here as figure / formula of the decision."""
+    d, m = D / 0.3048, 1638.2 / 280 * to2025(1, 2018, "WPU1072")
+    wall = (held_wall(D, 3) + 0.0015875) / (0.345 * D / 2 / (137.9 * 0.85 - 0.6 * 0.345) + 0.0015875)
+    level = product_root([0.91, 1.38, 1.43, 0.85, math.sqrt(2.16 * 1.02)])
+    return m * (101.9 * d ** 1.066 * (H / 0.3048) ** 0.802 * wall + 4.7 * d ** 1.55 * trays * 0.6 / 0.3048) * level
+
+
 for r in OUT["items"]:
     i, name = LIST[r["plant"], r["item"]], f"{r['plant']}, {r['item']}"
     each = [e["each_USD_2025"] for e in r["estimates"]]
@@ -67,12 +91,17 @@ for r in OUT["items"]:
         same(each[0], machine(CO2) * i["size"] / CO2 if "-CO2" in i["item"] else machine(i["size"]), name + ", machines")
     if i["kind"] == "condenser" and i["state"] == "failed":
         same(each[0], i["size"] * VACUUM, name + ", per m2")
-    if i["kind"] == "tubular reactor" and i["plant"] == "methanol":        # against the plain price per m2 of the priced reactors: longer tubes make it cheaper, by less than a half
+    if i["kind"] == "tubular reactor" and i["plant"] == "methanol":        # against the plain price per m2 of the priced reactors
         m2 = lambda g: to2025(g["price_USD"], g["year"], "WPU1075") / (g["tubes"] * math.pi * g["tube_od_m"] * g["tube_length_m"])
-        plain = product_root([m2(g) for g in FIG["tubular_reactors"]["figures"] if "-ss" not in g["id"]]) * 198000 * math.pi * 0.0415 * 12.5
+        plain = by([(g["source"], m2(g)) for g in FIG["tubular_reactors"]["figures"] if "-ss" not in g["id"]]) * 198000 * math.pi * 0.0415 * 12.5
         checks += 1
-        if not 0.6 < r["rough_USD_2025"] / plain < 1:
+        if not 0.7 < r["rough_USD_2025"] / plain < 1.2:
             wrong.append(f"{name}: {r['rough_USD_2025']} against {plain} by the price per m2")
+    if i["kind"] == "fired heater":
+        same(each[0], (PLAIN if i["plant"] == "methanol" else STAINLESS) * i["size"] ** 0.6, name + ", five sources")
+    if r["group"] == "wide vacuum columns":
+        x = i["dimensions"]
+        same(each[0], wide_column(x["diameter_m"], x["height_m"], x["trays"]), name + ", wide column", 5e-3)
     if i["kind"] == "drum" or i["item"] in ("R-101", "Hydration Reactor", "reactor"):
         d = i.get("dimensions") or {}
         D = d.get("diameter_m") or (i["size"] / (math.pi * (3 / 4 + 1 / 12))) ** (1 / 3)
@@ -90,6 +119,16 @@ for p, v in OUT["plants"].items():
         down[key], up[key] = down.get(key, 0) + x - lo, up.get(key, 0) + hi - x
     same(v["range_USD_2025"][0], total - math.hypot(*down.values()), p + ", low", 5e-4)
     same(v["range_USD_2025"][1], total + math.hypot(*up.values()), p + ", high", 5e-4)
+    counted = sum(i["price_USD_2025"] for i in priced) + sum(r["rough_USD_2025"] for r in mine if r["accepted"])
+    same(v["share_priced"], counted / total, p + ", priced share")
+    same(v["share_priced_if_accepted"], (counted + sum(r["rough_USD_2025"] for r in mine if r["supported"] and not r["accepted"])) / total, p + ", priced share if accepted")
+    if "usual_reactors" in v:
+        u, drawn = v["usual_reactors"], sum(r["rough_USD_2025"] for r in mine if r["group"] == "tubular reactors")
+        same(u["total_USD_2025"], total - drawn + u["reactors_USD_2025"], p + ", usual reactors")
+        checks += 1
+        lurgi = [to2025(g["price_USD"], g["year"], "WPU1075") * 3500 / 1488 for g in FIG["tubular_reactors"]["figures"] if g["id"] in ("doe91-methanol-cs", "bechtel90-methanol")]
+        if not min(lurgi) < u["reactors_USD_2025"] < max(lurgi):
+            wrong.append(f"{p}: usual reactors {u['reactors_USD_2025']} outside the two printed prices of that reactor {lurgi}")
 
 if wrong:
     sys.exit("\n".join(wrong))
