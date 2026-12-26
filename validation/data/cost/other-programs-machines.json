@@ -1,0 +1,23 @@
+{
+ "_about": "Seventeen machines of the five plants on which other open programs are compared with our prices (decision 2026-12-26-03, part B). Chosen and committed before anything was calculated with another program. Sizes: five-plants-equipment.json, looked up by plant and item. 'extra' holds what another program needs on top, with its origin. A comparison only: it sets, tests and changes no price.",
+ "chosen_because": "at least one of each kind the maintainer named (ordinary and 70 bar exchangers, pumps, tray columns, a vacuum column, drums with FLASH3, a fired heater, a large and a small compressor, a motor, a stirred tank), both materials, small and large, all five plants but butyl acetate, which adds no other kind",
+ "machines": [
+  {"id": "pump-575", "plant": "methanol", "item": "COLUMN reflux pump", "extra": {"dp_bar": 4.0}},
+  {"id": "pump-35bar", "plant": "ethylene glycol", "item": "P-100", "extra": {"dp_bar": 34.9}},
+  {"id": "exchanger-108", "plant": "benzene (HDA)", "item": "benzene column reboiler", "extra": {}},
+  {"id": "exchanger-476", "plant": "ethyl acetate", "item": "6", "extra": {}},
+  {"id": "exchanger-1160-70bar", "plant": "methanol", "item": "HE3", "extra": {}},
+  {"id": "column-ss-3.3m", "plant": "ethyl acetate", "item": "5", "extra": {}},
+  {"id": "column-cs-1.4m", "plant": "benzene (HDA)", "item": "benzene column", "extra": {}},
+  {"id": "column-vacuum-8m", "plant": "ethylene glycol", "item": "Dehydration Tower", "extra": {}},
+  {"id": "drum-FLASH3", "plant": "methanol", "item": "FLASH3", "extra": {}},
+  {"id": "drum-ss-13", "plant": "ethyl acetate", "item": "11 reflux drum", "extra": {}},
+  {"id": "drum-cs-4.5", "plant": "benzene (HDA)", "item": "benzene column reflux drum", "extra": {}},
+  {"id": "heater-51MW", "plant": "methanol", "item": "FIRED-HT, HE9-FH, HE10-FH", "extra": {}},
+  {"id": "heater-5.8MW", "plant": "benzene (HDA)", "item": "furnace", "extra": {}},
+  {"id": "compressor-12MW", "plant": "methanol", "item": "CP-H2", "extra": {}},
+  {"id": "compressor-1.1MW", "plant": "benzene (HDA)", "item": "added compressor", "extra": {}},
+  {"id": "motor-1.2MW", "plant": "benzene (HDA)", "item": "added compressor motor", "extra": {}},
+  {"id": "stirred-tank-300", "plant": "ethyl acetate", "item": "4", "extra": {}}
+ ]
+}
