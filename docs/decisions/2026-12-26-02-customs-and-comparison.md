@@ -94,6 +94,8 @@ A check, no rule: 501 lines of heat exchangers shipped to the US, from 2 t up, a
 
 ## For the maintainer to decide
 
+**Accepted by the maintainer on 2026-12-26: points 1 and 3.** The rule for motors is a provisional price; web shops may be used as a comparison. Point 2 was not answered: no plan is written until it is.
+
 1. **Accept the rule for motors, 3 to 1,700 kW, as a provisional price?** Recommended: yes.
 2. **Now the short plan for the cost method in CHEPTA?** Recommended: yes. All five plants are above 80 % then. The search for paid prices of large exchangers, columns and compressors can go on beside it.
 3. **May prices of US web shops be used, only as a comparison?** Our data rules refuse them today, and nothing from a shop is recorded or used here. Some shops print price, power and weight of large motors openly. Recommended: yes for motors, pumps and similar catalogue goods, a few single prices, never to set a level.

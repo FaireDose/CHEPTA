@@ -16,7 +16,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   heaters everywhere; no price for Polish stirred tanks; quote formula for CO₂ refused below 245 bar. By hand: five rows to check.
 - **All five plants above 80 %, customs records, what the prices are compared with** (docs/decisions/2026-12-26-02-customs-and-comparison.md): motors by catalogue weight and customs price per kg, 24 of 24 real US orders inside ± 60 %. Priced share: methanol 93,
   ethyl acetate 91, butyl acetate 96, ethylene glycol 84, benzene 81 % (79 without the motors). About half of the money rests on paid or offered prices, 44 % on estimates of engineering companies. Weak spot: exchangers at 70 bar may be too cheap.
-  **To decide:** three points there.
+  **Accepted by the maintainer, 2026-12-26**: the rule for motors as a provisional price, and web shops as a comparison only. Open: when to write the plan for CHEPTA.
 - **Fired heaters, vacuum columns, tubular reactors** (docs/decisions/2026-12-26-01-rough-items.md): a rule for each passed the ± 60 % test (6 of 6, 4 of 5, 5 of 6, 5 of 6). **Accepted by the maintainer, 2026-12-26**, points 1 and 2: the rules are provisional prices within
   their limits; methanol with reactors of the usual size, 155 million $, is the main number, 441 as drawn beside it. Point 3, the plan for CHEPTA, waits until all plants are above 80 %.
 - **Estimates and full totals of the five plants** (docs/decisions/2026-12-25-16-rough-estimates.md): methanol 391 (151 with reactors of the usual size), ethyl acetate 9.4, butyl acetate 15.7, ethylene glycol 12.1, benzene 7.9 million $ of 2025, purchased

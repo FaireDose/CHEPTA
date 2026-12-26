@@ -67,7 +67,7 @@ by flow. (Reading.)
 | E | the output of a cost program or a textbook table: **shown for comparison only, never used** |
 | F | a price the user types in: it wins when there is one |
 
-**Refused** (accepted): web shops, cost guides, confidential files, paywalled books, and any price without its size and year.
+**Refused** (accepted): web shops (allowed since 2026-12-26 as a comparison only), cost guides, confidential files, paywalled books, and any price without its size and year.
 
 **One family** (reading) is one kind of equipment, one class of material, and ordinary or high-pressure service.
 
@@ -523,7 +523,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 28, prices searched by buyer | accepted 2026-12-25: nothing in the method changes; the compressor line for orientation only. **Not built** |
 | Section 29, four rules for large items, full totals of the five plants | accepted 2026-12-26 as provisional. **Not built** |
 | Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Not built** |
-| Section 30, motors by weight and customs price | proposed. **Not built** |
+| Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Not built** |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -802,7 +802,7 @@ The 11.5 MW, the exponent and 9.15 million EUR stand in Table S17 of the paper's
 
 ## 29. Items without a price: supported and rough estimates, and a full total for each plant
 
-**All rules here are accepted as provisional prices** (maintainer, 2026-12-26; decisions [2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md) and [2026-12-26-01](decisions/2026-12-26-01-rough-items.md)), except motors ([2026-12-26-02](decisions/2026-12-26-02-customs-and-comparison.md)). All tests are there. Every total shows its parts apart.
+**All rules here are accepted as provisional prices** (maintainer, 2026-12-26; decisions [2026-12-25-16](decisions/2026-12-25-16-rough-estimates.md) and [2026-12-26-01](decisions/2026-12-26-01-rough-items.md)), the one for motors in [2026-12-26-02](decisions/2026-12-26-02-customs-and-comparison.md). All tests are there. Every total shows its parts apart.
 
 | Kind | Price, dollars of 2025 | Test | State |
 |---|---|---|---|
@@ -814,7 +814,7 @@ The 11.5 MW, the exponent and 9.15 million EUR stand in Table S17 of the paper's
 | Fired heaters, 316 or 347 stainless tubes, 0.6 to 35 MW | the same × 1.62 | 4 of 5 | provisional |
 | Tray columns of carbon steel under vacuum, 4.8 to 8 m wide | formula of section 25, its shell × w, all × 1.18; w = wall for vacuum with a ring every 3 m / wall for 3.45 bar | 5 of 6, none under vacuum | provisional |
 | Tubular reactors with boiling water, shells 4.8 m wide | built-up price × 2.07 | 5 of 6 | provisional |
-| Motors, 3 to 1,700 kW | section 30 | 24 of 24 | proposed |
+| Motors, 3 to 1,700 kW | section 30 | 24 of 24 | provisional |
 | The rest | geometric mean of the figures we have | – | rough, never a price |
 
 > range = 40 to 160 % where the rule passed or two figures agree; else ÷ 2.5 to × 2.5 or wider
@@ -823,14 +823,14 @@ The 11.5 MW, the exponent and 9.15 million EUR stand in Table S17 of the paper's
 
 Range of the total: errors of one kind of equipment add up, errors of different kinds are combined as the root of the sum of squares.
 
-| Plant | Tested | Provisional | New rule, to decide | Rough | **Total, M$** | Range, M$ | Range, % of the total |
-|---|---|---|---|---|---|---|---|
-| **Methanol, reactors of the usual size (main number)** | 4.9 | 139.7 | 0.1 | 10.6 | **155** | 108 to 203 | 70 to 131 |
-| Methanol, reactors as drawn in the paper | 4.9 | 425.2 | 0.1 | 10.6 | **441** | 248 to 634 | 56 to 144 |
-| Ethyl acetate | 1.8 | 6.7 | 0 | 0.9 | **9.4** | 5.8 to 13.0 | 62 to 139 |
-| Butyl acetate | 1.3 | 13.8 | 0 | 0.6 | **15.7** | 7.5 to 23.9 | 48 to 152 |
-| Ethylene glycol | 0.2 | 9.2 | 0 | 1.8 | **11.1** | 7.6 to 14.6 | 69 to 132 |
-| Benzene (HDA) | 0.2 | 5.9 | 0.2 | 1.5 | **7.7** | 5.3 to 10.5 | 68 to 135 |
+| Plant | Tested | Provisional | Rough | **Total, M$** | Range, M$ | Range, % of the total |
+|---|---|---|---|---|---|---|
+| **Methanol, reactors of the usual size (main number)** | 4.9 | 139.8 | 10.6 | **155** | 108 to 203 | 70 to 131 |
+| Methanol, reactors as drawn in the paper | 4.9 | 425.3 | 10.6 | **441** | 248 to 634 | 56 to 144 |
+| Ethyl acetate | 1.8 | 6.7 | 0.9 | **9.4** | 5.8 to 13.0 | 62 to 139 |
+| Butyl acetate | 1.3 | 13.8 | 0.6 | **15.7** | 7.5 to 23.9 | 48 to 152 |
+| Ethylene glycol | 0.2 | 9.2 | 1.8 | **11.1** | 7.6 to 14.6 | 69 to 132 |
+| Benzene (HDA) | 0.2 | 6.1 | 1.5 | **7.7** | 5.3 to 10.5 | 68 to 135 |
 
 **Methanol is shown twice** because the reactors drawn in the paper are about 15 times larger than usual for the same gas. CHEPTA should warn when a reactor is far from the usual size.
 
@@ -840,7 +840,7 @@ Range of the total: errors of one kind of equipment add up, errors of different 
 
 ## 30. What our prices are compared with, and motors by weight
 
-**Proposed** ([decision 2026-12-26-02](decisions/2026-12-26-02-customs-and-comparison.md), which also holds the full table by kind of equipment).
+**The rule for motors is accepted as a provisional price** (maintainer, 2026-12-26; [decision 2026-12-26-02](decisions/2026-12-26-02-customs-and-comparison.md), which also holds the full table by kind of equipment).
 
 Every rule is tested the same way: calculate the price of a machine whose price somebody else printed, and see how far apart the two are. Behind the 199 million $ of the five plants stand:
 

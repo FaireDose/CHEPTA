@@ -27,7 +27,7 @@ STEEL_LINES = ((36000.0, 1821.0, 0.5361), (math.inf, 1033.0, 0.6478))      # USD
 ITEMS = pt.load("five-plants-equipment.json")["items"]
 PLANTS = ["methanol", "ethyl acetate", "butyl acetate", "ethylene glycol", "benzene (HDA)"]
 PRICED = ("tested", "provisional")
-WAITING = ("motors",)      # passed the test, not yet accepted
+WAITING = ()      # groups that passed the test and are not yet accepted
 RECYCLE_DP = pt.load("five-plants-lab.json")["plants"]["ethylene glycol"]["pumps"]["P100"]["dP_kPa"] / 100      # the one pump to 35 bar
 METHANOL_T_DAY = 3500                                                       # 1.17 million t a year
 CO2_TRAIN = sum(i["size"] for i in ITEMS if i["kind"] == "compressor" and i["item"].endswith("-CO2"))

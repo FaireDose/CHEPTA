@@ -755,7 +755,9 @@ decision [2026-12-25-07](decisions/2026-12-25-07-textbook-formulas.md)).
 - Bids for one machine are one source. They are kept in a file of their own and never set a level.
 - After a change of a price, index or shop rate: `python validation/python/follow_up_tests.py --compare --write`, then `follow_up_tests_check.py`.
 
-**Refused:** web shops and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
+**Web shops, only beside a price** (maintainer, 2026-12-26): single prices of catalogue goods such as motors and pumps, with link, date and size, marked as a shop's asking price. They never set a price or a level and never count in a test. Marketplaces stay refused.
+
+**Refused:** web shops for anything else, and marketplaces; "cost guide" pages; files marked confidential or proprietary; values under
 "all rights reserved" copied as a table (they may be compared by hand and named); paywalled sources and commercial cost
 books, also when a free page repeats them; a price with no traceable origin.
 
