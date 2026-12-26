@@ -178,5 +178,134 @@ def show_rule():
     print(f"  apparent resistance of the reference bipolar stack {stack_resistance():.1f} ohm cm2")
 
 
-if __name__ == "__main__":
+def curve(pairs):
+    """pairs of (calculated, measured) voltage: mean and largest deviation in %, and the verdict."""
+    dev = [100 * (c / m - 1) for c, m in pairs]
+    worst = max(dev, key=abs)
+    verdict = "design" if abs(worst) <= 5 else "first estimate" if abs(worst) <= 15 else "not good enough"
+    return {"points": len(dev), "mean_percent": round(sum(dev) / len(dev), 1), "worst_percent": round(worst, 1), "verdict": verdict}
+
+
+def compare():
+    M = json.loads((DIR / "measured.json").read_text())
+    out = {"_about": "Written by validation/python/electrochemical_cell.py --write (proposal 0036). Do not edit.", "minimum": minimum_table()}
+
+    # water, PEM: each temperature, the rule and its upper line (an ordinary anode)
+    out["pem"] = {}
+    for T, rows in M["pem_curve"]["T_K"].items():
+        T = float(T)
+        b = S["pem"]["ordinary_anode"]["b_V_per_decade_80C"]
+        out["pem"][f"{T - 273.15:.0f} C"] = {"rule": curve([(pem(i, T), v) for i, v in rows]), "upper line": curve([(pem(i, T, b), v) for i, v in rows])}
+    # water, alkaline: each temperature and pressure
+    out["alkaline"], groups = {}, {}
+    for _, amp, P, t, v in M["alkaline_curve"]["rows"]:
+        groups.setdefault((t, P), []).append((alkaline(amp * 3000 / 7600, t + 273.15, P), v))
+    for (t, P), pairs in groups.items():
+        out["alkaline"][f"{t} C, {P} bar"] = curve(pairs)
+    out["alkaline"]["all"] = curve([x for g in groups.values() for x in g])
+    # AFTER the first comparison, to answer "what repairs it?": one measured point fixes one extra resistance, and the
+    # same extra resistance is used for every other point (temperature, pressure and current).
+    rows = M["alkaline_curve"]["rows"]
+    amp, P, t, v = next(r[1:] for r in rows if r[1] == 7600 and r[2] == 7 and r[3] == 75)
+    extra = (v - alkaline(3000, t + 273.15, P)) / 3000
+    out["one_point_repair"] = {"note": "tried after the first comparison; not part of the frozen rule",
+        "alkaline": {"point": "75 C, 7 bar, 3000 A/m2", "extra_ohm_cm2": round(extra * 1e4, 2),
+                     "other_34_points": curve([(alkaline(a * 3000 / 7600, tt + 273.15, p) + extra * a * 3000 / 7600, vv) for _, a, p, tt, vv in rows if (a, p, tt) != (7600, 7, 75)])}}
+    i, v = M["pem_curve"]["T_K"]["353.15"][-1]
+    extra = (v - pem(i, 353.15)) / i
+    out["one_point_repair"]["pem"] = {"point": f"80 C, {i} A/cm2", "extra_ohm_cm2": round(extra, 3)}
+    for T, rows in M["pem_curve"]["T_K"].items():
+        out["one_point_repair"]["pem"][f"{float(T) - 273.15:.0f} C"] = curve([(pem(a, float(T)) + extra * a, vv) for a, vv in rows if (a, vv) != (i, v)])
+    st = M["water_status"]
+    out["water_status"] = {
+        "PEM": {"rule_V": round(pem(2.0, 353.15), 3), "status_V": 1.9, "rule_kWh_kg": round(kwh_per_kg(pem(2.0, 353.15), 2, MW["H2"], 0.975), 1), "status_kWh_kg": 51},
+        "alkaline": {"rule_V": round(alkaline(5000, 353.15, 1.0), 3), "status_V": 1.9, "rule_kWh_kg": round(kwh_per_kg(alkaline(5000, 353.15, 1.0), 2, MW["H2"], 0.975), 1), "status_kWh_kg": 51},
+        "solid oxide": {"status_V": 1.28, "from_voltage_kWh_kg": round(kwh_per_kg(1.28, 2, MW["H2"]), 1), "status_kWh_kg": 34},
+        "minimum_kWh_kg": {"25 C": round(kwh_per_kg(water_voltage(298.15, "standard"), 2, MW["H2"]), 1), "80 C": round(kwh_per_kg(water_voltage(353.15, "standard"), 2, MW["H2"]), 1)}}
+
+    # sodium sulfate, bipolar membranes
+    Eb = reaction(*REACTIONS["salt to acid + base, water split in a bipolar membrane"])[0]
+    ce_rule = S["salt_splitting_bipolar"]["stack"]["current_efficiency_NaOH"]
+    out["sulfate_minimum"] = {
+        "bipolar_V": round(Eb, 3), "bipolar_kWh_kg_NaOH": round(kwh_per_kg(Eb, 1, MW["NaOH"]), 3),
+        "bipolar at 0.5 mol/kg H2SO4, 1 mol/kg NaOH, salt 1 mol/kg": round(Eb + sulfate_shift(1.0, 0.5, 1.0), 3),
+        "electrodes_V": round(reaction(*REACTIONS["Na2SO4 to NaOH + H2SO4 with H2 + O2"])[0], 3)}
+    out["sulfate_bipolar"] = []
+    for r in M["sulfate_bipolar"]:
+        measured = r.get("kWh_kg_NaOH")
+        V = r["V"] or measured * r["CE"] / kwh_per_kg(1, 1, MW["NaOH"])
+        if measured is None and r["CE"]:
+            measured = kwh_per_kg(V, 1, MW["NaOH"], r["CE"])
+        vm, vs = bipolar(r["i_A_cm2"], Eb, r["three"])
+        e = {"name": r["name"], "source": r["source"], "i_A_cm2": r["i_A_cm2"], "measured_V": round(V, 2), "V_is": "printed" if r["V"] else "calculated back from kWh/kg and efficiency",
+             "rule_M_V": round(vm, 2), "rule_S_V": round(vs, 2), "rule_S_kWh_kg": round(kwh_per_kg(vs, 1, MW["NaOH"], ce_rule), 2), "measured_kWh_kg": measured and round(measured, 2),
+             "apparent_ohm_cm2": round((V - Eb) / r["i_A_cm2"], 1)}
+        e["rule_S_V_percent"] = round(100 * (vs / V - 1))
+        if measured:
+            e["rule_S_kWh_percent"] = round(100 * (e["rule_S_kWh_kg"] / measured - 1))
+        out["sulfate_bipolar"].append(e)
+    # sodium sulfate, electrodes
+    r = M["sulfate_electrolysis"]
+    parts = sulfate_electrolysis(r["i_A_cm2"], r["T_C"] + 273.15)
+    V, vm = sum(parts), sum(r["V"]) / 2
+    b, a = molality(sum(r["NaOH_wt"]) / 2, MW["NaOH"]), molality(sum(r["H2SO4_wt"]) / 2, MW["H2SO4"])
+    shift = sulfate_shift(b, a, 1.957)
+    out["sulfate_electrolysis"] = {"parts_V": [round(x, 3) for x in parts], "rule_V": round(V, 2), "measured_V": vm, "V_percent": round(100 * (V / vm - 1)),
+        "rule_kWh_kg_NaOH": round(kwh_per_kg(V, 1, MW["NaOH"], r["CE"]), 2), "measured_kWh_kg_NaOH": round(kwh_per_kg(vm, 1, MW["NaOH"], r["CE"]), 2),
+        "minimum_kWh_kg_NaOH": round(kwh_per_kg(parts[0], 1, MW["NaOH"]), 2), "minimum_shift_at_real_concentration_V": round(shift, 3),
+        "real_concentration": f"{b:.1f} mol/kg NaOH, {a:.1f} mol/kg H2SO4, saturated Na2SO4, activities at 25 C"}
+
+    # chlor-alkali
+    c, m = S["chlor_alkali"], M["chlor_alkali"]
+    k = sum(c["K_V_m2_kA"]) / 2
+    E = reaction(*REACTIONS["NaCl to NaOH + Cl2 + H2"])[0]
+    act = S["activity_298K"]
+    dE = R * T0 / F * (ln_salt(12.0, interpolate(act["NaOH"]["m_gamma_phi"], 12.0, 1), 1, 1) - ln_salt(4.0, interpolate(act["NaCl"]["m_gamma_phi"], 4.0, 1), 1, 1)
+                       + interpolate(act["NaOH"]["m_gamma_phi"], 12.0, 2) * 2 * 12.0 * 18.015 / 1000)
+    out["chlor_alkali"] = {"minimum_V": round(E, 3), "minimum_at_12_mol_kg_NaOH_4_mol_kg_NaCl_V": round(E + dE, 3), "minimum_kWh_t_Cl2": round(1000 * kwh_per_kg(E, 2, MW["Cl2"])),
+        "rule_V": [[j, round(c["U0_V"] + k * j, 2), v] for j, v in m["points_kA_m2_V"]],
+        "rule_DC_kWh_t_Cl2_at_5.9_kA_m2": round(1000 * kwh_per_kg(c["U0_V"] + k * 5.9, 2, MW["Cl2"], c["current_efficiency"]["value"])),
+        "measured_AC_kWh_t_Cl2": m["AC_kWh_t_Cl2"]}
+
+    # succinate
+    E, _ = succinate_minimum()
+    q, out["succinate"] = M["succinate"], {"minimum_V": round(E, 3), "minimum_kWh_kg_acid": round(kwh_per_kg(E, 2, MW["succinic acid"]), 3), "rows": []}
+    for r in q["rows"]:
+        s, ac = 2 * r["final_g_L"]["succinate"] / 118.09, r["final_g_L"]["acetate"] / 60.05
+        share = s / (s + ac)
+        got = r["kWh_lb_succinic"] / 0.45359237
+        V = got * r["CE"] * share / kwh_per_kg(1, 2, MW["succinic acid"])
+        vm, vs = bipolar(q["i_A_cm2_initial"], E, False)
+        calc = kwh_per_kg(vs, 2, MW["succinic acid"], ce_rule)
+        out["succinate"]["rows"].append({"example": r["example"], "measured_kWh_kg": round(got, 2), "charge_share_of_succinate": round(share, 2), "cell_pair_V_calculated_back": round(V, 2),
+            "rule_M_V": round(vm, 2), "rule_S_V": round(vs, 2), "rule_S_kWh_kg": round(calc, 2), "rule_S_kWh_percent": round(100 * (calc / got - 1))})
+
+    # one worked block: 1000 kg/h Na2SO4 split completely at the design voltage and efficiency published for one stack
+    r = M["sulfate_bipolar"][0]
+    _, tn = reaction(*REACTIONS["salt to acid + base, water split in a bipolar membrane"])
+    eq = 2 * 1000 / MW["Na2SO4"]                                  # kmol/h of charge that does the work
+    amp = eq * 1000 * F / 3600 / r["CE"]
+    out["worked_block"] = {"feed": "1000 kg/h Na2SO4, complete conversion", "V": r["V"], "CE": r["CE"], "i_A_m2": r["i_A_cm2"] * 1e4,
+        "NaOH_kg_h": round(eq * MW["NaOH"]), "H2SO4_kg_h": round(eq / 2 * MW["H2SO4"]), "water_split_kg_h": round(eq * 18.015),
+        "minimum_kW": round(eq * F * Eb / 3600), "electricity_kW": round(amp * r["V"] / 1000), "taken_up_by_the_reaction_kW": round(eq * F * tn / 3600),
+        "heat_to_remove_kW": round(amp * r["V"] / 1000 - eq * F * tn / 3600), "area_of_cell_pairs_m2": round(amp / (r["i_A_cm2"] * 1e4))}
+
+    # carbon dioxide to carbon monoxide: minimum only
+    r = M["co2_to_co"]
+    out["co2_to_co"] = {"published_assumption_kWh_kg": round(kwh_per_kg(r["V"], 2, MW["CO"], r["CE"]), 2)}
+    return out
+
+
+def main(argv):
     show_rule()
+    if "--rule" in argv:
+        return
+    out = compare()
+    text = json.dumps(out, indent=1, ensure_ascii=False) + "\n"
+    print(text)
+    if "--write" in argv:
+        (DIR / "results.json").write_text(text)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
