@@ -1,5 +1,5 @@
 {
- "_about": "Quotes and engineering figures for the large items of the five plants (decision docs/decisions/2026-12-25-16-rough-estimates.md, section 'What supports them'). Read from open reports by hand, single facts only. Not price records: many are figures of engineering companies or of the program ICARUS, like the ones the maintainer accepted for columns. Used by validation/python/engineering_figures.py.",
+ "_about": "Quotes and engineering figures for the large items of the five plants (decision docs/decisions/2026-12-25-16-rough-estimates.md, section 'What supports them', and 2026-12-26-01-rough-items.md). Read from open reports by hand, single facts only. Not price records: many are figures of engineering companies or of the program ICARUS, like the ones the maintainer accepted for columns. Used by validation/python/engineering_figures.py.",
  "sources": {
   "bechtel-feed-2022": {
    "citation": "see co2-compressor-bids.json",
@@ -28,13 +28,46 @@
   "wooley-1999": {
    "citation": "see sources.json",
    "link": "see sources.json"
+  },
+  "bechtel-reactors-1990": {
+   "citation": "Bechtel Group, Slurry Reactor Design Studies: Slurry vs. Fixed-Bed Reactors for Fischer-Tropsch and Methanol, Final Report, DOE/PC/89867-T2, June 1990",
+   "link": "https://www.osti.gov/servlets/purl/6094135"
+  },
+  "pnnl-23053": {
+   "citation": "S. Jones et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels: Fast Pyrolysis and Hydrotreating Bio-oil Pathway, PNNL and NREL, November 2013",
+   "link": "https://www.osti.gov/servlets/purl/1126275"
+  },
+  "nrel-biochemical-2018": {
+   "citation": "Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels and Coproducts: 2018 Biochemical Design Case Update, NREL, 2018",
+   "link": "https://www.osti.gov/servlets/purl/1483234"
+  },
+  "netl-hydrogen-2022": {
+   "citation": "Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies, US National Energy Technology Laboratory, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1862910"
+  },
+  "erda-oil-1977": {
+   "citation": "Predesign cost estimate for re-refined lube oil plant, US Energy Research and Development Administration, June 1977",
+   "link": "https://www.osti.gov/servlets/purl/7305531"
+  },
+  "soleras-exxon-1985": {
+   "citation": "see condenser-prices.json, heaters",
+   "link": "https://www.osti.gov/servlets/purl/5098961"
+  },
+  "nrel-sunshot-2014": {
+   "citation": "see condenser-prices.json, heaters",
+   "link": "see condenser-prices.json"
   }
  },
  "index_before_1996": {
-  "_about": "Annual means of the twelve monthly values, read from the public interface of the US Bureau of Labor Statistics on 2026-12-25",
+  "_about": "Annual means of the twelve monthly values, read from the public interface of the US Bureau of Labor Statistics on 2026-12-25. 1976, 1981 and 1990 read on 2026-12-26 from the same series at the Federal Reserve Bank of St. Louis (FRED)",
   "source": "bls-ppi",
   "WPU1075": {
+   "1990": 139.9,
    "1991": 144.242
+  },
+  "WPU114": {
+   "1976": 62.425,
+   "1981": 94.967
   }
  },
  "compressors": {
@@ -187,6 +220,57 @@
     "kind": "figure of a maker",
     "source": "nrel-51400",
     "where": "PDF pages 45, 81 and 90, R-410. Shell pressure: steam of 305 degC",
+    "counted": true
+   },
+   {
+    "id": "doe91-ft",
+    "what": "Fischer-Tropsch, one of eight, carbon steel",
+    "tubes": 9602,
+    "tube_od_m": 0.0381,
+    "tube_wall_m": 0.00203,
+    "tube_length_m": 13.56,
+    "tube_bar": 40,
+    "shell_bar": 41.4,
+    "tube": "730431",
+    "price_USD": 3650000,
+    "year": 1991,
+    "kind": "estimate by charts, 20 to 30 % uncertain by its own words",
+    "source": "doe-reactors-1991",
+    "where": "PDF page 14 (Table 5). The design is Bechtel's of 1990, the price is its own",
+    "counted": true
+   },
+   {
+    "id": "bechtel90-ft",
+    "tubes": 9602,
+    "tube_od_m": 0.0381,
+    "what": "Fischer-Tropsch, one of eight, carbon steel, 436 t",
+    "tube_wall_m": 0.00203,
+    "tube_length_m": 13.56,
+    "tube_bar": 40,
+    "shell_bar": 41.4,
+    "tube": "730431",
+    "price_USD": 3819500,
+    "year": 1990,
+    "kind": "estimate of an engineering contractor from quotes for related jobs, compared with quotes of a German reactor maker",
+    "source": "bechtel-reactors-1990",
+    "where": "PDF pages 53, 71, 72 and 76. Printed: 4.3 M$ delivered; 1,000 $ a ton of freight for 961,000 lb taken off",
+    "counted": true
+   },
+   {
+    "id": "bechtel90-methanol",
+    "tubes": 9602,
+    "tube_od_m": 0.0381,
+    "what": "methanol, 1,488 t a day, Lurgi design, 4.8 m wide",
+    "tube_wall_m": 0.00203,
+    "tube_length_m": 7.0,
+    "tube_bar": 56,
+    "shell_bar": 46.5,
+    "tube": "730431",
+    "price_USD": 4600000,
+    "year": 1990,
+    "kind": "estimate of an engineering contractor from quotes for related jobs, compared with quotes of a German reactor maker",
+    "source": "bechtel-reactors-1990",
+    "where": "PDF pages 38 and 80. Freight inside, its weight is not printed. Tube length from doe91-methanol-cs, the same reactor",
     "counted": true
    }
   ],
@@ -409,5 +493,147 @@
     "where": "record in prices.json"
    }
   ]
+ },
+ "fired_heaters": {
+  "_about": "MW is the heat given to the fluid, except where 'duty' says otherwise. tubes: plain = carbon steel or low alloy; stainless; higher = a dearer alloy or not printed at 600 to 700 degC.",
+  "figures": [
+   {
+    "id": "soleras81",
+    "source": "soleras-exxon-1985",
+    "MW": 1.7115,
+    "price_USD": 175000,
+    "year": 1981,
+    "tubes": "plain",
+    "kind": "a maker's letter",
+    "where": "see condenser-prices.json, heaters"
+   },
+   {
+    "id": "erda76-hot-oil",
+    "source": "erda-oil-1977",
+    "MW": 5.861,
+    "price_USD": 213077,
+    "year": 1976,
+    "tubes": "plain",
+    "kind": "curve of a handbook, checked with makers; erected, so rather high",
+    "where": "PDF pages 8 to 13. Printed 277,000 $ with a factor 1.3 for another fluid, taken off; 20 million Btu/h, 700 degF"
+   },
+   {
+    "id": "netl18-offgas",
+    "source": "netl-hydrogen-2022",
+    "MW": 141.8,
+    "duty": "fuel burnt; the heat given to the fluid is not printed",
+    "price_USD": 6675000,
+    "year": 2018,
+    "tubes": "plain",
+    "kind": "engineering company, equipment only",
+    "where": "PDF pages 135 and 137, account 8.1. Burns purge gas, raises steam and heats feed water and gas: the service of the methanol heater"
+   },
+   {
+    "id": "pnnl11-startup",
+    "source": "pnnl-23053",
+    "MW": 2.526,
+    "price_USD": 391700,
+    "year": 2011,
+    "tubes": "plain",
+    "kind": "program (ICARUS)",
+    "where": "PDF pages 71 and 74, H222; 152 bar"
+   },
+   {
+    "id": "pnnl11-reboiler",
+    "source": "pnnl-23053",
+    "MW": 4.279,
+    "price_USD": 425300,
+    "year": 2011,
+    "tubes": "plain",
+    "kind": "program (ICARUS)",
+    "where": "PDF pages 72 and 75, E3200"
+   },
+   {
+    "id": "nrel11-hot-oil",
+    "source": "nrel-biochemical-2018",
+    "MW": 2.813,
+    "price_USD": 241400,
+    "year": 2011,
+    "tubes": "plain",
+    "kind": "engineering study, origin not printed",
+    "where": "PDF page 126, Furnace, 2.4187 million kcal/h"
+   },
+   {
+    "id": "nrel13-h411",
+    "source": "dutta-2015",
+    "MW": 0.6477,
+    "price_USD": 263800,
+    "year": 2013,
+    "tubes": "stainless",
+    "kind": "program (ICARUS)",
+    "where": "PDF pages 87 and 92, H-411; 316 stainless, 1,930 degF and 650 psig printed"
+   },
+   {
+    "id": "sunshot-347",
+    "source": "nrel-sunshot-2014",
+    "MW": 35,
+    "price_USD": 3500000,
+    "year": 2013,
+    "tubes": "stainless",
+    "kind": "quote",
+    "where": "see condenser-prices.json, heaters; 347 stainless, 600 degC, 233 bar"
+   },
+   {
+    "id": "sunshot-2",
+    "source": "nrel-sunshot-2014",
+    "MW": 35,
+    "price_USD": 3900000,
+    "year": 2013,
+    "tubes": "higher",
+    "kind": "quote",
+    "where": "as before; alloy not printed"
+   },
+   {
+    "id": "sunshot-3",
+    "source": "nrel-sunshot-2014",
+    "MW": 35,
+    "price_USD": 4400000,
+    "year": 2013,
+    "tubes": "higher",
+    "kind": "quote",
+    "where": "as before; Inconel 625, 700 degC"
+   },
+   {
+    "id": "sunshot-4",
+    "source": "nrel-sunshot-2014",
+    "MW": 35,
+    "price_USD": 6400000,
+    "year": 2013,
+    "tubes": "higher",
+    "kind": "quote",
+    "where": "as before; alloy not printed"
+   }
+  ]
+ },
+ "wide_columns": {
+  "_about": "Columns of 3.5 m and wider in column-prices.json and column-estimates.json that the published formula was compared with. 304 stainless and carbon steel, none under vacuum, 1 to 10 bar.",
+  "least_diameter_m": 3.5,
+  "sources": {
+   "katzen-t-523": "katzen",
+   "ucg-t-105": "ucg",
+   "ut-stripper": "texas",
+   "eerc-absorber": "eerc",
+   "bechtel-stripper-1": "bechtel",
+   "bechtel-absorber-1": "bechtel"
+  },
+  "vacuum": {
+   "ring_distance_m": 3.0,
+   "formula_wall_bar": 3.45,
+   "from": "our own choices: stiffening rings every 3 m; the published formula holds for ordinary pressure, taken as 50 psi"
+  },
+  "not_counted": {
+   "id": "erda76-vacuum-still",
+   "diameter_m": 1.219,
+   "height_m": 12.19,
+   "trays": 24,
+   "price_USD": 82000,
+   "year": 1976,
+   "where": "erda-oil-1977, PDF page 12; erected, 5 mmHg"
+  }
  }
 }

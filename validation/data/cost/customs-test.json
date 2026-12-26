@@ -1,0 +1,162 @@
+{
+ "_about": "Written by validation/python/customs_prices.py --write (decision 2026-12-26-02). ratio: calculated / real; inside: 0.625 to 2.5.",
+ "motors": {
+  "public purchase orders": {
+   "figures": 24,
+   "inside": 24,
+   "middle_ratio": 1.20695,
+   "least": 0.737012,
+   "most": 2.47265,
+   "rows": [
+    {"id": "de-mo-36vf37", "kW": 3.7285, "real_USD_2025": 633.268, "calculated": 1041.46, "ratio": 1.64457},
+    {"id": "de-mo-6ajc2", "kW": 3.7285, "real_USD_2025": 832.13, "calculated": 1041.46, "ratio": 1.25155},
+    {"id": "de-mo-44z061", "kW": 3.7285, "real_USD_2025": 856.079, "calculated": 1041.46, "ratio": 1.21654},
+    {"id": "de-mo-39e467", "kW": 3.7285, "real_USD_2025": 911.101, "calculated": 1041.46, "ratio": 1.14307},
+    {"id": "de-mo-39e435", "kW": 3.7285, "real_USD_2025": 965.434, "calculated": 1041.46, "ratio": 1.07874},
+    {"id": "de-mo-36vf38", "kW": 3.7285, "real_USD_2025": 843.666, "calculated": 1041.46, "ratio": 1.23444},
+    {"id": "de-mo-36vf05", "kW": 3.7285, "real_USD_2025": 608.146, "calculated": 1041.46, "ratio": 1.71251},
+    {"id": "de-mo-2mxu7", "kW": 3.7285, "real_USD_2025": 869.835, "calculated": 1041.46, "ratio": 1.1973},
+    {"id": "de-mo-44n958", "kW": 3.7285, "real_USD_2025": 708.77, "calculated": 1041.46, "ratio": 1.46939},
+    {"id": "de-mo-36vf41", "kW": 5.5927, "real_USD_2025": 782.334, "calculated": 1721.17, "ratio": 2.20005},
+    {"id": "de-mo-36vf32", "kW": 5.5927, "real_USD_2025": 696.084, "calculated": 1721.17, "ratio": 2.47265},
+    {"id": "de-mo-39e477", "kW": 5.5927, "real_USD_2025": 1437.47, "calculated": 1721.17, "ratio": 1.19736},
+    {"id": "de-mo-33hp14", "kW": 5.5927, "real_USD_2025": 809.63, "calculated": 1721.17, "ratio": 2.12588},
+    {"id": "de-mo-44z330", "kW": 7.457, "real_USD_2025": 886.85, "calculated": 1789.49, "ratio": 2.0178},
+    {"id": "de-mo-482r08", "kW": 7.457, "real_USD_2025": 1097.79, "calculated": 1789.49, "ratio": 1.63009},
+    {"id": "de-mo-39e442", "kW": 7.457, "real_USD_2025": 1625.77, "calculated": 1789.49, "ratio": 1.1007},
+    {"id": "de-mo-2mxw1", "kW": 14.914, "real_USD_2025": 2255.0, "calculated": 3435.69, "ratio": 1.52359},
+    {"id": "de-mo-44z388", "kW": 74.57, "real_USD_2025": 8088.04, "calculated": 8197.35, "ratio": 1.01352},
+    {"id": "tx-mo-250", "kW": 186.425, "real_USD_2025": 11754.0, "calculated": 12656.8, "ratio": 1.0768},
+    {"id": "tx-mo-50", "kW": 37.285, "real_USD_2025": 4456.72, "calculated": 4297.92, "ratio": 0.964368},
+    {"id": "tx-mo-30", "kW": 22.371, "real_USD_2025": 6387.96, "calculated": 4708.0, "ratio": 0.737012},
+    {"id": "tx-mo-125", "kW": 93.2125, "real_USD_2025": 8699.02, "calculated": 8016.02, "ratio": 0.921486},
+    {"id": "tx-mo-15", "kW": 11.1855, "real_USD_2025": 3487.77, "calculated": 2852.19, "ratio": 0.817771},
+    {"id": "tx-mo-25", "kW": 18.6425, "real_USD_2025": 3997.62, "calculated": 4299.64, "ratio": 1.07555}
+   ]
+  },
+  "85015220": {
+   "label": "three-phase motors, 0.75 to 7.5 kW",
+   "USD_per_kg": 24.5326,
+   "countries": 20,
+   "shipments, own country left out": {"figures": 438, "inside": 254, "middle_ratio": 0.985194, "least": 0.0403079, "most": 4.9123}
+  },
+  "85015230": {
+   "label": "three-phase motors, 7.5 to 37 kW",
+   "USD_per_kg": 20.9,
+   "countries": 19,
+   "shipments, own country left out": {"figures": 515, "inside": 314, "middle_ratio": 0.998391, "least": 0.065161, "most": 4.26383}
+  },
+  "85015290": {
+   "label": "three-phase motors, 37 to 75 kW",
+   "USD_per_kg": 13.2163,
+   "countries": 19,
+   "shipments, own country left out": {"figures": 212, "inside": 164, "middle_ratio": 1.00346, "least": 0.0647865, "most": 24.3997}
+  },
+  "85015381": {
+   "label": "three-phase motors, 75 to 375 kW",
+   "USD_per_kg": 11.4332,
+   "countries": 17,
+   "shipments, own country left out": {"figures": 94, "inside": 65, "middle_ratio": 1.00666, "least": 0.199539, "most": 5.86055}
+  },
+  "85015394": {
+   "label": "three-phase motors, 375 to 750 kW",
+   "USD_per_kg": 20.4072,
+   "countries": 12,
+   "shipments, own country left out": {"figures": 96, "inside": 84, "middle_ratio": 1.01618, "least": 0.37057, "most": 2.87178}
+  },
+  "85015399": {
+   "label": "three-phase motors, above 750 kW",
+   "USD_per_kg": 24.8465,
+   "countries": 12,
+   "shipments, own country left out": {"figures": 78, "inside": 72, "middle_ratio": 0.99772, "least": 0.201584, "most": 30.5996}
+  }
+ },
+ "heat exchangers": {
+  "USD_per_kg_at_10_t": 31.2702,
+  "exponent": -0.0622367,
+  "lines": 501,
+  "rows": [
+   {"id": "harris13-b-e-306", "group": "ordinary", "kg": 6008.3, "real_USD_2025": 119418.0, "calculated": 193933.0, "ratio": 1.62399},
+   {"id": "harris13-a-e-303", "group": "ordinary", "kg": 1841.61, "real_USD_2025": 190620.0, "calculated": 63982.4, "ratio": 0.335654},
+   {"id": "harris13-b-e-303a", "group": "near 3,000 psig", "kg": 9282.76, "real_USD_2025": 1836430.0, "calculated": 291622.0, "ratio": 0.158798},
+   {"id": "harris13-dl-e-304", "group": "near 3,000 psig", "kg": 9282.76, "real_USD_2025": 1955180.0, "calculated": 291622.0, "ratio": 0.149153},
+   {"id": "harris13-dl-e-306", "group": "near 3,000 psig", "kg": 17283.1, "real_USD_2025": 2550130.0, "calculated": 522353.0, "ratio": 0.204833},
+   {"id": "harris13-a-e-302a", "group": "near 3,000 psig", "kg": 27247.9, "real_USD_2025": 1840170.0, "calculated": 800515.0, "ratio": 0.435022},
+   {"id": "wooley99-e-502", "group": "ordinary", "kg": 48358.7, "real_USD_2025": 1339630.0, "calculated": 1370900.0, "ratio": 1.02334},
+   {"id": "wooley99-h-501", "group": "ordinary", "kg": 9651.16, "real_USD_2025": 487002.0, "calculated": 302462.0, "ratio": 0.621069},
+   {"id": "wooley99-h-504", "group": "ordinary", "kg": 2278.97, "real_USD_2025": 90848.1, "calculated": 78134.5, "ratio": 0.860056},
+   {"id": "wooley99-h-505", "group": "ordinary", "kg": 8658.07, "real_USD_2025": 264986.0, "calculated": 273179.0, "ratio": 1.03092},
+   {"id": "wooley99-h-517", "group": "ordinary", "kg": 8619.37, "real_USD_2025": 373848.0, "calculated": 272033.0, "ratio": 0.727659},
+   {"id": "hypowers-h-100", "group": "near 3,000 psig", "kg": 8885.81, "real_USD_2025": 754317.0, "calculated": 279912.0, "ratio": 0.37108},
+   {"id": "hypowers-h-101", "group": "near 3,000 psig", "kg": 21570.1, "real_USD_2025": 1042140.0, "calculated": 642991.0, "ratio": 0.616989},
+   {"id": "gey79-graham-1", "group": "vacuum condensers", "kg": 46367.8, "real_USD_2025": 2581890.0, "calculated": 1317910.0, "ratio": 0.510442},
+   {"id": "gey79-delaval-1", "group": "vacuum condensers", "kg": 36186.2, "real_USD_2025": 2853670.0, "calculated": 1044510.0, "ratio": 0.366023},
+   {"id": "gey79-ecolaire-1", "group": "vacuum condensers", "kg": 42131.0, "real_USD_2025": 3768880.0, "calculated": 1204650.0, "ratio": 0.31963},
+   {"id": "gey79-graham-3", "group": "vacuum condensers", "kg": 120441.0, "real_USD_2025": 5095830.0, "calculated": 3225830.0, "ratio": 0.633033},
+   {"id": "gey79-delaval-3", "group": "vacuum condensers", "kg": 85898.9, "real_USD_2025": 4552280.0, "calculated": 2349580.0, "ratio": 0.516133},
+   {"id": "gey79-ecolaire-3", "group": "vacuum condensers", "kg": 108927.0, "real_USD_2025": 7602980.0, "calculated": 2935750.0, "ratio": 0.386131},
+   {"id": "raft78-condenser", "group": "ordinary", "kg": 151438.0, "real_USD_2025": 2974290.0, "calculated": 3998640.0, "ratio": 1.3444},
+   {"id": "raft78-kettles", "group": "kettles", "kg": 16351.4, "real_USD_2025": 1189720.0, "calculated": 495901.0, "ratio": 0.416822},
+   {"id": "mti78-kettle-steam", "group": "kettles", "kg": 14053.7, "real_USD_2025": 410615.0, "calculated": 430253.0, "ratio": 1.04783},
+   {"id": "mti78-kettle-freon", "group": "kettles", "kg": 7339.06, "real_USD_2025": 380574.0, "calculated": 233956.0, "ratio": 0.614744},
+   {"id": "mti78-condenser", "group": "ordinary", "kg": 18382.8, "real_USD_2025": 297897.0, "calculated": 553460.0, "ratio": 1.85789},
+   {"id": "mti78-preheater", "group": "ordinary", "kg": 1990.9, "real_USD_2025": 124008.0, "calculated": 68834.4, "ratio": 0.55508}
+  ],
+  "tests": {
+   "ordinary": {"figures": 10, "inside": 7, "middle_ratio": 0.9417, "least": 0.335654, "most": 1.85789},
+   "near 3,000 psig": {"figures": 6, "inside": 0, "middle_ratio": 0.287957, "least": 0.149153, "most": 0.616989},
+   "vacuum condensers": {"figures": 6, "inside": 1, "middle_ratio": 0.448287, "least": 0.31963, "most": 0.633033},
+   "kettles": {"figures": 3, "inside": 1, "middle_ratio": 0.614744, "least": 0.416822, "most": 1.04783}
+  }
+ },
+ "motors of the five plants": {
+  "62.7942": 6524.47,
+  "602.386": 66559.9,
+  "1186.83": 142920.0
+ },
+ "five plants beside the customs": [
+  {"plant": "methanol", "item": "HE1", "kind": "heat exchanger", "material": "carbon steel", "bar": 4.12, "pieces": 6, "kg_each": 20068.0, "ours_USD_per_kg": 21.5073, "customs_USD_per_kg": 29.9436, "ratio": 0.718258},
+  {"plant": "methanol", "item": "HE2", "kind": "heat exchanger", "material": "carbon steel", "bar": 70, "pieces": 4, "kg_each": 36264.7, "ours_USD_per_kg": 13.5138, "customs_USD_per_kg": 28.8609, "ratio": 0.468239},
+  {"plant": "methanol", "item": "HE3", "kind": "heat exchanger", "material": "carbon steel", "bar": 70, "pieces": 2, "kg_each": 21373.2, "ours_USD_per_kg": 14.8234, "customs_USD_per_kg": 29.8264, "ratio": 0.496988},
+  {"plant": "methanol", "item": "HE4", "kind": "heat exchanger", "material": "carbon steel", "bar": 70, "pieces": 28, "kg_each": 39810.5, "ours_USD_per_kg": 13.3132, "customs_USD_per_kg": 28.6939, "ratio": 0.463972},
+  {"plant": "methanol", "item": "HE5", "kind": "heat exchanger", "material": "carbon steel", "bar": 69.25, "pieces": 9, "kg_each": 38236.4, "ours_USD_per_kg": 13.4316, "customs_USD_per_kg": 28.766, "ratio": 0.466926},
+  {"plant": "methanol", "item": "HE6", "kind": "heat exchanger", "material": "carbon steel", "bar": 69.25, "pieces": 1, "kg_each": 7756.25, "ours_USD_per_kg": 18.1312, "customs_USD_per_kg": 31.7687, "ratio": 0.570726},
+  {"plant": "methanol", "item": "HE7", "kind": "heat exchanger", "material": "carbon steel", "bar": 69.25, "pieces": 5, "kg_each": 33811.2, "ours_USD_per_kg": 13.7016, "customs_USD_per_kg": 28.9871, "ratio": 0.472679},
+  {"plant": "methanol", "item": "HE8", "kind": "heat exchanger", "material": "carbon steel", "bar": 1.43, "pieces": 1, "kg_each": 6610.56, "ours_USD_per_kg": 23.3694, "customs_USD_per_kg": 32.0862, "ratio": 0.728332},
+  {"plant": "methanol", "item": "COLUMN condenser", "kind": "heat exchanger", "material": "carbon steel", "bar": 1.0, "pieces": 3, "kg_each": 15953.6, "ours_USD_per_kg": 21.9824, "customs_USD_per_kg": 30.3743, "ratio": 0.723717},
+  {"plant": "methanol", "item": "COLUMN reboiler", "kind": "heat exchanger", "material": "carbon steel", "bar": 1.43, "pieces": 3, "kg_each": 17566.3, "ours_USD_per_kg": 20.547, "customs_USD_per_kg": 30.1928, "ratio": 0.680526},
+  {"plant": "ethyl acetate", "item": "4 heating surface", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.0, "pieces": 1, "kg_each": 10423.2, "ours_USD_per_kg": 27.0088, "customs_USD_per_kg": 31.1897, "ratio": 0.865954},
+  {"plant": "ethyl acetate", "item": "5", "kind": "tray column", "material": "stainless steel", "bar": 1.0, "pieces": 1, "kg_each": 14636.0, "ours_USD_per_kg": 82.2629, "customs_USD_per_kg": 50.3, "ratio": 1.63545},
+  {"plant": "ethyl acetate", "item": "6", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.0, "pieces": 1, "kg_each": 9403.13, "ours_USD_per_kg": 27.5689, "customs_USD_per_kg": 31.3902, "ratio": 0.878264},
+  {"plant": "ethyl acetate", "item": "8 cooler", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.0, "pieces": 1, "kg_each": 2444.84, "ours_USD_per_kg": 29.7054, "customs_USD_per_kg": 34.1354, "ratio": 0.870225},
+  {"plant": "ethyl acetate", "item": "11", "kind": "tray column", "material": "stainless steel", "bar": 1.0, "pieces": 1, "kg_each": 35270.9, "ours_USD_per_kg": 70.8493, "customs_USD_per_kg": 43.1, "ratio": 1.64383},
+  {"plant": "ethyl acetate", "item": "11 condenser", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.0, "pieces": 1, "kg_each": 6243.27, "ours_USD_per_kg": 26.5126, "customs_USD_per_kg": 32.2006, "ratio": 0.823356},
+  {"plant": "ethyl acetate", "item": "11 reboiler", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.0, "pieces": 1, "kg_each": 4010.92, "ours_USD_per_kg": 27.8824, "customs_USD_per_kg": 33.0997, "ratio": 0.842376},
+  {"plant": "ethyl acetate", "item": "15", "kind": "tray column", "material": "stainless steel", "bar": 1.0, "pieces": 1, "kg_each": 21394.5, "ours_USD_per_kg": 76.8043, "customs_USD_per_kg": 43.1, "ratio": 1.782},
+  {"plant": "ethyl acetate", "item": "15 condenser", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.0, "pieces": 1, "kg_each": 8285.68, "ours_USD_per_kg": 28.1455, "customs_USD_per_kg": 31.6384, "ratio": 0.889602},
+  {"plant": "ethyl acetate", "item": "15 reboiler", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.0, "pieces": 1, "kg_each": 8943.08, "ours_USD_per_kg": 27.7895, "customs_USD_per_kg": 31.4884, "ratio": 0.882532},
+  {"plant": "ethyl acetate", "item": "17", "kind": "heat exchanger", "material": "carbon steel", "bar": 1.0, "pieces": 1, "kg_each": 5029.84, "ours_USD_per_kg": 24.2334, "customs_USD_per_kg": 32.6366, "ratio": 0.742521},
+  {"plant": "ethyl acetate", "item": "finishing column", "kind": "tray column", "material": "stainless steel", "bar": 1.0, "pieces": 1, "kg_each": 4211.31, "ours_USD_per_kg": 107.79, "customs_USD_per_kg": 23.0, "ratio": 4.68651},
+  {"plant": "butyl acetate", "item": "T-101", "kind": "tray column", "material": "stainless steel", "bar": 3.24, "pieces": 2, "kg_each": 106305.0, "ours_USD_per_kg": 53.2233, "customs_USD_per_kg": 23.0, "ratio": 2.31406},
+  {"plant": "butyl acetate", "item": "T-101 condenser", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 3.24, "pieces": 1, "kg_each": 5782.76, "ours_USD_per_kg": 26.7293, "customs_USD_per_kg": 32.3545, "ratio": 0.826137},
+  {"plant": "butyl acetate", "item": "T-101 reboiler", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 3.24, "pieces": 2, "kg_each": 13933.4, "ours_USD_per_kg": 25.6164, "customs_USD_per_kg": 30.6313, "ratio": 0.836283},
+  {"plant": "butyl acetate", "item": "T-102", "kind": "tray column", "material": "stainless steel", "bar": 1.42, "pieces": 1, "kg_each": 18034.1, "ours_USD_per_kg": 82.4886, "customs_USD_per_kg": 50.3, "ratio": 1.63993},
+  {"plant": "butyl acetate", "item": "T-102 reboiler", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.42, "pieces": 1, "kg_each": 4538.71, "ours_USD_per_kg": 27.4706, "customs_USD_per_kg": 32.846, "ratio": 0.836345},
+  {"plant": "butyl acetate", "item": "T-103", "kind": "tray column", "material": "stainless steel", "bar": 1.42, "pieces": 1, "kg_each": 8461.93, "ours_USD_per_kg": 94.5016, "customs_USD_per_kg": 55.0, "ratio": 1.71821},
+  {"plant": "butyl acetate", "item": "T-103 reboiler", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.42, "pieces": 1, "kg_each": 3286.87, "ours_USD_per_kg": 28.5552, "customs_USD_per_kg": 33.5124, "ratio": 0.85208},
+  {"plant": "butyl acetate", "item": "E-102", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 1.42, "pieces": 1, "kg_each": 3171.47, "ours_USD_per_kg": 28.6758, "customs_USD_per_kg": 33.587, "ratio": 0.853776},
+  {"plant": "ethylene glycol", "item": "E-105", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 35.0, "pieces": 1, "kg_each": 4939.66, "ours_USD_per_kg": 24.3375, "customs_USD_per_kg": 32.6734, "ratio": 0.744872},
+  {"plant": "ethylene glycol", "item": "E-100", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 34.5, "pieces": 1, "kg_each": 14721.0, "ours_USD_per_kg": 20.1469, "customs_USD_per_kg": 30.5266, "ratio": 0.659979},
+  {"plant": "ethylene glycol", "item": "E-101", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 0.1, "pieces": 1, "kg_each": 11079.3, "ours_USD_per_kg": 43.6718, "customs_USD_per_kg": 31.0714, "ratio": 1.40553},
+  {"plant": "ethylene glycol", "item": "Dehydration Tower", "kind": "tray column", "material": "carbon steel", "bar": 0.2, "pieces": 1, "kg_each": 70246.4, "ours_USD_per_kg": 22.926, "customs_USD_per_kg": 29.3, "ratio": 0.782458},
+  {"plant": "ethylene glycol", "item": "Dehydration Tower condenser", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 0.2, "pieces": 3, "kg_each": 14123.6, "ours_USD_per_kg": 60.1164, "customs_USD_per_kg": 30.6055, "ratio": 1.96424},
+  {"plant": "ethylene glycol", "item": "Dehydration Tower reboiler", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 0.2, "pieces": 5, "kg_each": 19724.2, "ours_USD_per_kg": 23.2745, "customs_USD_per_kg": 29.9758, "ratio": 0.776443},
+  {"plant": "ethylene glycol", "item": "Purification Tower", "kind": "tray column", "material": "carbon steel", "bar": 0.13, "pieces": 1, "kg_each": 47143.8, "ours_USD_per_kg": 31.5293, "customs_USD_per_kg": 43.1, "ratio": 0.731538},
+  {"plant": "ethylene glycol", "item": "Purification Tower condenser", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 0.13, "pieces": 1, "kg_each": 13139.5, "ours_USD_per_kg": 43.0666, "customs_USD_per_kg": 30.7433, "ratio": 1.40084},
+  {"plant": "ethylene glycol", "item": "Purification Tower reboiler", "kind": "heat exchanger", "material": "carbon steel shell, stainless tubes", "bar": 0.13, "pieces": 2, "kg_each": 10367.9, "ours_USD_per_kg": 25.1847, "customs_USD_per_kg": 31.2, "ratio": 0.807203},
+  {"plant": "benzene (HDA)", "item": "heater", "kind": "heat exchanger", "material": "carbon steel", "bar": 25.5, "pieces": 1, "kg_each": 8869.12, "ours_USD_per_kg": 20.3741, "customs_USD_per_kg": 31.5047, "ratio": 0.6467},
+  {"plant": "benzene (HDA)", "item": "effluent cooler", "kind": "heat exchanger", "material": "stainless steel", "bar": 24.0, "pieces": 1, "kg_each": 4436.13, "ours_USD_per_kg": 43.0109, "customs_USD_per_kg": 32.8928, "ratio": 1.30761},
+  {"plant": "benzene (HDA)", "item": "benzene column", "kind": "tray column", "material": "carbon steel", "bar": 2.8, "pieces": 1, "kg_each": 10289.1, "ours_USD_per_kg": 26.237, "customs_USD_per_kg": 50.3, "ratio": 0.521611},
+  {"plant": "benzene (HDA)", "item": "benzene column reboiler", "kind": "heat exchanger", "material": "carbon steel", "bar": 2.8, "pieces": 1, "kg_each": 2307.95, "ours_USD_per_kg": 27.3675, "customs_USD_per_kg": 34.258, "ratio": 0.798866}
+ ]
+}

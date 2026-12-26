@@ -2,6 +2,8 @@
 
 Branch `claude/cost-rough-estimates`. Records, scripts, a test and documents; nothing in the engine or the interface.
 
+**Accepted by the maintainer, 2026-12-26,** all three points. The numbers of the methanol reactors, the fired heaters and the vacuum columns are replaced by [2026-12-26-01](2026-12-26-01-rough-items.md).
+
 ## In short
 
 - **Every plant has a full total,** in dollars of 2025, purchased equipment at the US price level, and **every total now stays inside ± 60 %** (40 to 160 % of the number shown).
@@ -70,7 +72,7 @@ Earlier versions had 261 and 201 M$. The first used one shell 10 m wide, the sec
 - **One factor for all is too simple for very large machines:** their installation probably costs less than 3.9 says. No tested factor yet.
 - **Not used:** a report on hydrogen compressors (OSTI 1874341) covers its cost table with a black-out box, but the numbers are still in the hidden text of the file. They were withheld on purpose, so none is recorded or used here.
 
-## For the maintainer to decide
+## Decided by the maintainer, 2026-12-26: yes to all three
 
 1. **Accept the four supported rules as provisional prices, within their limits?** Recommended: yes. Priced cost then rises from 5 to 29 % (methanol), 2 to 50 % (ethylene glycol) and 52 to 55 % (benzene).
 2. **Show the methanol plant twice, with the reactors as drawn and with the usual size?** Recommended: yes, and CHEPTA should warn when a reactor is far from the usual size.
