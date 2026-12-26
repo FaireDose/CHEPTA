@@ -282,6 +282,57 @@ gave a CO2 pressure that *falls* as the loading rises, which is impossible. Whet
 was misread is open. The older set in the same paper works and is the one shown. **Published electrolyte parameters
 cannot be taken without recalculating a measured curve.** This is why every parameter set gets that test.
 
+## What an electrochemical cell needs from this model
+
+A general cell block for 0.8 is a separate proposal by another worker; the example is splitting Na2SO4 into NaOH and
+H2SO4 with membranes. The cell is not designed here. This is what the electrolyte model offers it:
+
+| The cell asks for | The model gives | Step |
+|---|---|---|
+| Activities of the ions on each side of a membrane | each side is its own aqueous liquid: activity of every ion and of water. Only electrically neutral combinations (Na+ with OH-) are free of a convention | E2, E3 |
+| Gibbs energy of the reaction at the real concentrations | ΔrG = ΔrG°(T) + RT Σ ν ln a, each species taken from its own side | E3, E7 |
+| Heat of the reaction | from the enthalpies of the real solutions | E5 |
+| pH of each side | as in section 4 | E3 |
+| Conductivity | an open method exists: PHREEQC calculates it from the ions' diffusion coefficients in `pitzer.dat`; a small addition to E10 or to the cell's own work | – |
+
+**The first systems therefore include Na2SO4, NaOH, KOH, H2SO4 (with HSO4-) and water's own dissociation.** All their
+Pitzer pairs are in `pitzer.dat`. Formation data at 25 °C, read from the NBS tables 1982 (scanned; **to be checked by a
+person**):
+
+| Species | ΔfH°, kJ/mol | ΔfG°, kJ/mol | Page |
+|---|---|---|---|
+| H+ (aq) | 0 | 0 | 2-38 |
+| OH- (aq) | -229.994 | -157.244 | 2-38 |
+| H2O (liquid) | -285.830 | -237.129 | 2-38 |
+| Na+ (aq) | -240.12 | -261.905 | 2-299 |
+| K+ (aq) | -252.38 | -283.27 | 2-328 |
+| SO4 2- (aq) | -909.27 | -744.53 | 2-57 |
+| HSO4- (aq) | -887.34 | -755.91 | 2-57 |
+
+Two checks: they give pK = 13.995 for water, and 1.994 for HSO4- (Goldberg et al. 2002: 1.987).
+
+**Example** (these data, activities from PHREEQC): Na2SO4 + 2 H2O → 2 NaOH + H2SO4, the two products kept apart, 25 °C,
+feed of 1 mol/kg Na2SO4. The standard values are ΔrG° = 159.8 and ΔrH° = 111.7 kJ per mol Na2SO4. At real strength:
+
+| NaOH and H2SO4 made, each at | 0.1 mol/kg | 1 mol/kg | 2 mol/kg |
+|---|---|---|---|
+| ΔrG, kJ per mol Na2SO4 | 118.9 | 152.2 | 164.4 |
+
+This is the least work in theory; a real cell needs more. Product strength changes it by more than a third, so the cell
+cannot use standard values.
+
+**Conductivity check** (PHREEQC 3.8.6 against McCleskey 2011, ThermoML record je101012n, 5 to 90 °C):
+
+| Solution | Up to, mol/kg | Average difference | Largest |
+|---|---|---|---|
+| NaCl | 1.0 | 2.4 % | 8.3 % |
+| Na2SO4 | 0.5 | 3.4 % | 6.8 % |
+| NaOH | 1.0 | 2.6 % | 8.3 % |
+| H2SO4 | 0.47 | 1.9 % | 11.8 % |
+
+A cell works at higher strengths than these: that range is not checked. Membranes, voltages and current efficiency are
+not part of this model.
+
 ## Engineering basis
 
 Equations and sources: sections 2 and 3. Tests: each step below compares with measured values **and** with an independent
@@ -293,7 +344,7 @@ Each is one pull request. "Files" shows who may work at the same time.
 
 | Step | What | Test against open numbers | Files |
 |---|---|---|---|
-| **E1** | Ions and salts as data; charges in formulas; charge balance of reactions; dissociation constants with temperature | Goldberg et al. 2002, section 8; NBS tables (K from formation data against measured K) | `src/data/ions.json`, `thermo/formula.js`, `reactions/reaction.js` |
+| **E1** | Ions and salts as data; charges in formulas; charge balance of reactions; dissociation constants with temperature | K from the NBS formation data against Goldberg et al. 2002, section 8 | `src/data/ions.json`, `thermo/formula.js`, `reactions/reaction.js` |
 | **E2** | Pitzer: activity and osmotic coefficients, with fitted NH4 and NO3 pairs | Hamer and Wu, Staples, Goldberg (γ, φ); NaCl 0 to 100 °C. Goal 1 % to 4 mol/kg | new `src/thermo/electrolyte/pitzer.js`, `src/data/pitzer.json` |
 | **E3** | The ion equilibrium solver; pH | PHREEQC: water, acetic acid, carbonate; 1 mol/kg NaOH taking up CO2 (PHREEQC gives pH 11.6 at 0.5 and 7.7 at 1.0 mol CO2) | new `src/equilibrium/speciation.js` |
 | **E4** | The model in the property system and the flash; ranges and refusals; speed measured | boiling points and vapour pressures of brines (ThermoML; φ at 100 °C); CO2 in brine; HCl vapour pressure (INEEL, Tables 1, 2) | `thermo/system.js`, `flash.js` |

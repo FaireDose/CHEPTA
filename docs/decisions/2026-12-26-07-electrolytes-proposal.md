@@ -16,6 +16,10 @@ should correct this if it was meant otherwise.
 - `validation/python/reference_electrolytes.py`: the feasibility calculation, kept as an independent reference. It is not
   used by the engine and writes no file.
 
+**Added on the coordinator's message of the same day** (the maintainer also wants a general electrochemical cell block in
+0.8; another worker writes it): Na2SO4, NaOH, KOH, H2SO4 and water's dissociation among the first systems, with formation
+data, and a short section on what the model must offer such a cell. The cell itself is not designed.
+
 ## What was searched
 
 | Where | Result |
@@ -50,6 +54,9 @@ constants gives the CO2 pressure over 30 wt% MEA within 13 % on average; a publi
 - NaCl at 100 °C and 6 mol/kg: γ 0.868 (Pitzer, Peiper and Busey 1984, Table A-8; PDF page 54 of
   https://srd.nist.gov/jpcrdreprint/1.555709.pdf).
 - CO2 over MEA: 0.465 kPa at 40 °C, 7 mol/kg MEA, 3.024 mol/kg CO2 (Dugas and Rochelle 2011, ThermoML record je101234t).
+- Formation data of Na+, K+, OH-, SO4 2-, HSO4- and water (proposal, section "What an electrochemical cell needs")
+  against the NBS tables, pages 2-38, 2-57, 2-299 and 2-328 (PDF pages 46, 65, 307 and 336 of
+  https://srd.nist.gov/JPCRD/jpcrdS2Vol11.pdf).
 
 ## Lines proposed for other files (not edited here)
 
