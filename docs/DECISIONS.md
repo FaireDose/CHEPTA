@@ -10,6 +10,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **How other simulators get their prices** (docs/decisions/2026-12-26-03-how-other-simulators-price.md): most open programs use the same three textbooks; no published test of a program's prices, machine by machine, on real purchase prices was
+  found; many go on outside their limits without a word. Beside our 17 machines: BioSTEAM inside our range for 13 of 17, IDAES 13 of 16, Turton's book 11 of 15 (by their index); the textbooks are far below our compressor prices. NeqSim and OpenPyTEA
+  were read, not run. **Decided by the maintainer, 2026-12-26:** estimates only, calculated from the size; no further search for prices; Chile's import records not used (weight and value, mostly no dimensions); #344 merged. **To decide**, five
+  points: the eight lessons as the frame for step 1; Turton's value as a second opinion in the details; our indexes stay; compressor prices stay; no later run of NeqSim and OpenPyTEA.
 - **Three follow-up tests on recorded prices** (docs/decisions/2026-12-25-14-follow-up-tests.md): Czech and Polish screw compressors together pass (37 of 44), but do not share one level; the built-up exchanger price with the Polish
   shop rate has too few prices for a verdict (process units −19 and −29 %, helical heaters 17 to 31 times too high); stirred tanks in Poland fail (4 of 15). Three bids for one CO₂ compressor shown beside the formulas. Nothing in the
   engine. **Accepted by the maintainer, 2026-12-25**, all six points: Polish compressors 5 to 75 kW tested, narrow; no common level with Czechia; exchangers in Poland provisional; built-up method refused for helical and catalogue

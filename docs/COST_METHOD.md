@@ -524,6 +524,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 29, four rules for large items, full totals of the five plants | accepted 2026-12-26 as provisional. **Not built** |
 | Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Not built** |
 | Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Not built** |
+| Section 31, other simulators beside our prices | a comparison, nothing to build; eight lessons proposed |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
@@ -864,3 +865,11 @@ Every rule is tested the same way: calculate the price of a machine whose price 
 Test: 24 of 24 purchase orders of two US public buyers, 4 to 186 kW. Above that only the shipments themselves, 156 of 174 inside.
 
 **Worked example: 1,187 kW.** The catalogue has 1,170 kW with 5,600 kg and 1,250 kW with 6,340 kg. ln(1,187 / 1,170) / ln(1,250 / 1,170) = 0.216; 5,600 × (6,340 / 5,600)^0.216 = 5,752 kg. × 24.8 = **143,000 $,** range 57,000 to 229,000.
+
+## 31. How other simulators do it
+
+A comparison, no rule: [decision 2026-12-26-03](decisions/2026-12-26-03-how-other-simulators-price.md). The maintainer decided on 2026-12-26 that CHEPTA gives estimates only, calculated from the size of each machine, and that the search for more prices stops.
+
+- Most open programs take their prices from the same textbooks (Turton, Seider, Towler and Sinnott). No published test on real prices, machine by machine, was found.
+- For 17 machines of the five plants BioSTEAM is inside our range 13 times, IDAES 13 of 16, Turton's book 11 of 15, each with the plant index CEPCI. Far apart are the compressors (theirs lower) and the 35 bar pump (Seider's higher).
+- From 2013 to 2025 the indexes of section 6 rose 15 to 42 % more than the plant index. A price must therefore always show its index.
