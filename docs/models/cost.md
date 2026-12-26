@@ -44,6 +44,7 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 
 ## When there is no price
 
+- `status: "inside"`: a motor or ejector whose price stands in another machine's. Price 0, with the remark "in the price of K1".
 - `status: "refused"`: the machine is outside a limit; `reason` and `limit` say which. Example: "size.volume_m3 = 1,000 m³ is above 520".
 - `status: "missing"`: a size is not given; `missing_field` names it.
 - In a plant such a machine is listed under `missing`, never counted as zero. The total then reads "at least ..." and must not be used to compare routes.
@@ -81,6 +82,18 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 | storage tank | volume_m3 | stainless, 48 to 4,540 m³ |
 | membrane, other | – | only with your own price or a given figure |
 
+**Equipment that is not simulated** is kind "other" with `item_kind`; its material is the one behind the prices:
+
+| item_kind | Size | Priced |
+|---|---|---|
+| belt-conveyor | width_in, length_m | 18, 24, 30 or 36 inches; 3 to 30 m |
+| belt-filter-press; plate-filter-press | width_m; cake_m3 | 1 to 3 m; 0.35 to 15 m³ |
+| chiller; solid-fuel-boiler | cooling_kW; steam_t_h | 175 to 493 kW; 196 to 342 t/h |
+| dryer; centrifuge; thickener | solids_t_d; solids_t_d; area_m2 | 4 to 400 t/d; from 5 t/d; from 3.9 m² |
+| air-compressor | shaft_kW | as the compressor for plant air |
+| impact-crusher, cone-crusher-plant, jaw-crusher-plant; screening-plant | solids_t_h; area_m2 of one deck | half to twice the sizes with a list price; no test |
+| hammer-mill, grinder, pellet-mill; crystallizer; vacuum-filter, pressure-filter; scrubber | solids_t_d; feed_m3_h; area_m2; gas_m3_h | half to twice the one real price, rough |
+
 **Further optional fields:**
 
 | Field | For | Meaning |
@@ -95,6 +108,7 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 | `built_on_site` | tanks | true: the installation factor of a tank built on site |
 | `phase` | any | "solids", "mixed" or "fluids", when a section differs from the rest of the plant |
 | `other_figures` | any | `[{ from, price, currency, year }]`: other people's estimates; the middle with ours is taken |
+| `installs_like` | other | "solids" (factor 1.7) or "package" (1.8) |
 | `name`, `size.value`, `size.unit` | other | what it is and how large |
 | `own_includes` | any | which "includes" of your price file is meant |
 

@@ -7,7 +7,7 @@ Branch `claude/cost-prices-c4a`. New: `src/cost/`, `src/data/cost.json`, tests, 
 - CHEPTA can now price a list of machines: price, label, range, what the range rests on, what is included. Outside its limits a rule gives no price and names the limit.
 - **It gives the same as the accepted Python tables** for the 131 machines of the five plants: same labels, prices, ranges and totals. Three machines differ, by 0.9 % at most; the reasons are below.
 - Your own price wins. Your own price file works as you described it. Turton's textbook stands beside, never in a total.
-- Building it showed **six places where the accepted rules disagree or stay silent.** They are listed for you below, with what was built.
+- Building it showed **seven places where the accepted rules disagree or stay silent.** They are listed for you below, with what was built.
 
 | Plant | Tested | Provisional | Rough | **Total, M$** | Range, M$ | Python total |
 |---|---|---|---|---|---|---|
@@ -31,6 +31,20 @@ M$ of 2025, equipment only, not installed.
 | Benzene (HDA) | 26 | 33 | 26 % |
 
 The first route needs factors that section 11 does not have (point 3 below).
+
+## Equipment that is not simulated
+
+Added after the coordinator's message of 2026-12-26: conveyors, presses and the like arrive as kind "other" with `item_kind` and are priced by the accepted rules of sections 18 and 19.
+
+| Label | Kinds |
+|---|---|
+| tested | belt conveyor, belt filter press, plate filter press (list prices), chiller, plant air compressor to 60 kW |
+| provisional | solid-fuel boiler, dryer, centrifuge, thickener; crushers and screening plants (list prices, no test) |
+| rough, one real price each | hammer mill, grinder, pellet mill, crystallizer, vacuum and pressure filter, scrubber |
+
+- One price without a test gets ÷ 2.5 to × 2.5, also the crushers that are "provisional". Section 18 says −40/+60 % for them, which would be narrower than for tested machines.
+- Their size exponents are those of Harris (0.8 for solids equipment, 0.6 for packages), because one price gives none.
+- A price of yours marked "installed" takes no installation factor.
 
 ## The differences from Python
 
@@ -63,7 +77,7 @@ the methanol plant (packed column, heater, blower, recycle compressor) are the m
 ## Not built
 
 - Proposed, not accepted parts of section 11: full factor only on the ordinary wall, 17.5 % only on process areas, no 10 % for delivery.
-- Boilers, chillers, conveyors, presses, crushers, filters (sections 18 and 19): the common format has no kind for them.
+- Screw conveyors: one price in decision 2026-12-25-03, no rule in COST_METHOD.md. They come out as missing.
 - The CO₂ compressor formula for 245 to 345 bar (section 8): it has no label under the present rules. Such machines are refused.
 - The US Department of Energy's compressor formula (section 20): real prices cover the same sizes.
 - Price levels of Ukraine, Poland, Czechia and Western Europe, another shop rate, results in euros or in another year.
@@ -79,6 +93,7 @@ the methanol plant (packed column, heater, blower, recycle compressor) are the m
 | Narrowest tray column | 0.6 m (section 25) | 0.57 m (Python) | 0.57 m; one column of the benzene plant is 0.59 m wide |
 | Feed pumps start at 7 bar | above atmosphere (the prices) | absolute (Python) | above atmosphere |
 | Least range of an installed plant | −22/+28 % (section 11) | −25/+35 % (proposal, section 4) | −22/+28 %, only reached with exact prices |
+| Range of a kind with one real price | −40/+60 % (section 18) | ÷ 2.5 to × 2.5 (section 29) | ÷ 2.5 to × 2.5 |
 | How far beyond the real sizes | twice the largest (section 5) | blower of the methanol plant: 4.3 times | blowers to 60,000 m³/h, rough |
 
 2. **Limits that stand nowhere, chosen by us. Accept?** Recommended: yes.
@@ -117,12 +132,12 @@ All optional: `serves` (the other worker's `drives` is read too), `size.train_kW
 
 Our reading of the format: `pressure_bar`, `p_shell_bar` and `p_tube_bar` are above atmosphere; the area of a reactor with tubes is the inside of the tubes.
 
-**Beside the other half** (branch `claude/cost-machines-c4b`, read on 2026-12-26, not run together): kinds, units, pressures and the inside area agree. For the pull request that joins them: its turbine is an expander without generator, our
-price is for a steam turbine with generator; its list refuses size fields it does not know, among them the optional ones above; its cost items (conveyors and others) have no price rule yet.
+**Beside the other half** (pull request 346): one test list of its cost items was priced with a copy of both branches; its flowsheet lists were not. Kinds, units, pressures and the inside area agree. For the pull request that joins them: its turbine is an expander without generator, our
+price is for a steam turbine with generator; its list refuses size fields it does not know, among them the optional ones above. One of them matters: without `size.methanol_t_day` the methanol plant shows the drawn reactors, not the usual ones.
 
 ## Checks
 
-- `node --test test/cost-price.test.js test/cost-plant.test.js test/cost-own-prices.test.js`: 44 tests, under a second. The 131 machines, 39 other sizes against Python, the worked examples of COST_METHOD.md by hand, 44 limits from both sides, the price file with more than 20 kinds of error.
+- `node --test test/cost-price.test.js test/cost-plant.test.js test/cost-own-prices.test.js`: 47 tests, under a second. The 131 machines, 47 other sizes against Python, the worked examples of COST_METHOD.md by hand, 44 limits from both sides, the price file with more than 20 kinds of error.
 - `python validation/python/cost_data.py` and `cost_fixtures.py` fail when the shipped numbers differ from the records.
 - `python validation/python/make_sources.py --check` fails, also on `main` without this change: it cannot read the citation of the Bechtel study. Not touched here.
 - All prices in the examples and tests of the price file are invented.
@@ -142,8 +157,8 @@ Both workers would change the same lines, so they are only written here.
 | Section 10, built-up exchanger | built, US shop rate only |
 | Section 11, from the item to the plant | both accepted routes built; the proposed changes not |
 | Section 17, published formulas | built: stainless pumps, stainless tanks; the others as second opinion |
-| Section 18 | built: steam turbines only |
-| Section 19 | built: plant air and piston compressors only |
+| Section 18 | built |
+| Section 19 | built, without the US Department of Energy's formula |
 | Section 22, tanks with mixers | built from 45 m³ |
 | Section 25, tray columns | built |
 | Section 29, large items and plant totals | built |

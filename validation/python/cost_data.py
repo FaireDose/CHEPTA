@@ -155,6 +155,52 @@ def rules():
     }
 
 
+def items():
+    """Equipment that is not simulated (sections 18 and 19), by the item_kind of the machine list. size: its field; unit: the unit of a price file."""
+    missing, crushers = pt.load("missing-equipment-test.json"), pt.load("compressor-crusher-test.json")
+    seen = lambda book, route, key, what: tested(book[route]["groups"][key]["inside_60"], book[route]["groups"][key]["prices"], what)
+    solids, package = pt.HARRIS["solids"], pt.HARRIS["package"]
+
+    def direct(label, field, unit, pts, exponent, limits, test, includes, factor=1.0, **more):
+        return {"label": label, "size": field, "unit": unit, "points": [[i, z * factor, p] for i, z, p in points(pts)], "exponent": exponent, "limits": limits, **({"tested": test} if test else {}), "includes": includes, "source_ids": family_sources(pts), **more}
+
+    def one(field, unit, name, exponent, includes):
+        r = me.NEW[name]
+        z = r["size_SI"]["value"]
+        return {"label": "rough", "size": field, "unit": unit, "points": [[name, z, me.money(r)]], "exponent": exponent, "limits": [z / 2, z * 2], "includes": includes, "remark": "one real price, no test", "source_ids": [r["source"]]}
+
+    def army(field, unit, rows, exponent, includes):
+        sizes = [z for _, z in rows]
+        return {"label": "provisional", "size": field, "unit": unit, "points": [[n, z, cc.list_price(cc.ROWS[n])] for n, z in rows], "exponent": exponent, "limits": [min(sizes) / 2, max(sizes) * 2], "includes": includes,
+                "remark": "list prices of the US Army book, probably high; no test", "source_ids": ["usace-ep-1110-1-8-2016"]}
+
+    def formula(label, field, unit, name, test, includes, per_unit=1.0):
+        f = me.F[name]
+        return {"label": label, "size": field, "unit": unit, "a": f["a"] * me.W114 / f["index_value"], "b": f["b"], "per_unit": per_unit, "limits": [x / per_unit for x in f["range"]], "tested": test, "includes": includes, "source_ids": [f["source"]]}
+    belt, short_ton, deck = me.F["conveyor-usbm"], 0.90718474, 6 * 0.3048 ** 2
+    presses = cc.presses()
+    return {
+        "belt-conveyor": {"label": "tested", "width_in": {f"{12 * float(w):g}": v for w, v in belt["flow_by_width_ft"].items()}, "a": belt["purchased_share"] * belt["a"] * me.W114 / belt["index_value"] * belt["length_factor"][0], "b": belt["b"], "c": belt["length_factor"][1],
+                          "limits": [x * 0.3048 for x in belt["length_range_ft"]], "ft_m": 0.3048, "unit": "m2", "tested": seen(crushers, "formula", "belt conveyors", "real prices, 17 of them list prices"), "includes": "short belt conveyor with motor", "source_ids": [belt["source"]]},
+        "belt-filter-press": direct("tested", "width_m", "m", me.points("belt filter press"), solids, [1, 3], seen(missing, "real_prices", "belt filter press", "real prices, the other sources"), "belt filter press"),
+        "chiller": direct("tested", "cooling_kW", "kw", me.points("refrigeration unit"), package, [175, 493], seen(missing, "real_prices", "refrigeration unit", "public contracts, the other buyers"), "air-cooled water chiller"),
+        "solid-fuel-boiler": direct("provisional", "steam_t_h", "t/h", me.points("solid-fuel boiler"), package, [196, 342], seen(missing, "real_prices", "solid-fuel boiler", "makers' quotes, the other sources"), "steam boiler for biomass, 63 to 104 bar", factor=1e-3),
+        "plate-filter-press": {"label": "tested", "size": "cake_m3", "unit": "m3", "points": [[p["id"], p["size"] * 0.3048 ** 3, p["price"]] for p in presses], "exponent": solids, "limits": [0.35, 15], "tested": seen(crushers, "real_prices", "filter presses, plate type, stationary", "list prices"),
+                               "includes": "stationary plate filter press, list price without tax and freight", "remark": "list price: the Army's list prices are about 1.5 times real orders", "source_ids": ["usace-ep-1110-1-8-2016"]},
+        "dryer": formula("provisional", "solids_t_d", "t/d", "dryer-usbm", seen(missing, "formula", "dryers", "quotes"), "rotary dryer with cyclone, wet scrubber, fan and conveyor"),
+        "centrifuge": formula("provisional", "solids_t_d", "t/d", "centrifuge-usbm", seen(missing, "formula", "centrifuges", "quote"), "screen bowl centrifuge, stainless steel"),
+        "thickener": formula("provisional", "area_m2", "m2", "thickener-usbm", seen(missing, "formula", "thickeners", "price"), "thickener with tank, rake and pumps", 1 / 0.77),
+        "hammer-mill": one("solids_t_d", "t/d", "mbi15-hammer", solids, "hammer mill for straw"), "grinder": one("solids_t_d", "t/d", "mbi15-grinder", solids, "bale grinder"),
+        "pellet-mill": one("solids_t_d", "t/d", next(i for i, r in me.NEW.items() if r["family"] == "pelletizer"), solids, "pellet mill"),
+        "crystallizer": one("feed_m3_h", "m3/h", "davis18-crystallizer", package, "two crystallizers of the Oslo type in series, 316 stainless"), "vacuum-filter": one("area_m2", "m2", "davis15-s-205", solids, "vacuum belt filter, 304 stainless"),
+        "pressure-filter": one("area_m2", "m2", "aden02-s-205", solids, "automatic pressure filter, 316 stainless"), "scrubber": one("gas_m3_h", "m3/h", "dutta11-m-703", package, "flue gas scrubber, 304 stainless"),
+        "impact-crusher": army("solids_t_h", "t/h", [(n, t * short_ton) for n, t in (("S30TS009", 600), ("S30TS010", 1100), ("S30TS011", 2100))], solids, "impact crusher, electric"),
+        "cone-crusher-plant": army("solids_t_h", "t/h", [("S30KJ068", 385 * short_ton), ("S30KJ069", 460 * short_ton)], solids, "cone crusher plant with hopper and conveyor, on a trailer"),
+        "jaw-crusher-plant": army("solids_t_h", "t/h", [("S30KJ056", 165 * short_ton)], solids, "jaw crusher plant with feeder and chassis"),
+        "screening-plant": army("area_m2", "m2", [("S30KJ048", 16 * deck), ("S30KJ049", 20 * deck)], solids, "screening plant, three decks, with hopper and conveyors"),
+    }
+
+
 def fig_condensers():
     real = [r["real_USD_m2"] for r in pt.load("condenser-test.json")["rows"] if r["group"] == "vacuum condensers"]
     ratios = [rough.vacuum_per_m2() / x for x in real]
@@ -178,7 +224,8 @@ def textbook():
 TYPE = {  # kind of machine: (row of factors.json for carbon steel, for stainless, stands in the table of section 11)
     "pump": ("pump", "pump", True), "pressure vessel": ("pressure vessel", "pressure vessel", True), "storage tank": ("storage tank", "storage tank", True), "tank built on site": ("tank, field erected", "tank, field erected", True),
     "exchanger": (None, "shell-and-tube exchanger", True), "column": (None, "distillation column", True), "compressor": ("compressor, motor driven", "compressor, motor driven", True), "agitator": ("agitator", "agitator", True),
-    "turbine": ("turbogenerator", "turbogenerator", False), "boiler": ("boiler", "boiler", False), "package": ("skidded equipment", "skidded equipment", False)}
+    "turbine": ("turbogenerator", "turbogenerator", False), "boiler": ("boiler", "boiler", False), "package": ("skidded equipment", "skidded equipment", False),
+    "solids": ("solids handling, filters included", "solids handling, filters included", True)}
 OLD = {"exchanger": ("shell-and-tube exchanger", "carbon steel and stainless steel (one value for both)"), "column": ("distillation column", "carbon steel")}      # printed in 1999 only
 
 
@@ -196,7 +243,7 @@ def factors():
             "delivery": 1 + phase["fractions_of_delivered_equipment"]["delivery, share of purchased equipment"][2],
             "by_phase": {k: {"solids": v["solid"], "mixed": v["solid-fluid"], "fluids": v["fluid"]} for k, v in phase["plant_factor"].items()},
             "scatter": 0.19, "z": 1.2816,  # printed in section 11: scatter of the factor in 92 plants, 8 of 10
-             "warn_apart": 0.30, "warn_one_item": 0.5, "source_ids": ["humbird-2011", "wooley-1999", "harris-2013", "eia-2015", "wijoseno-2023"]}
+             "installed_over_purchased": pt.EPA["average"], "warn_apart": 0.30, "warn_one_item": 0.5, "source_ids": ["humbird-2011", "wooley-1999", "harris-2013", "eia-2015", "wijoseno-2023"]}
 
 
 def sources(ids):
@@ -228,7 +275,7 @@ def build():
            "steel": {"stress_MPa": pt.STRESS, "density": pt.STEEL, "density_stainless": pt.STAINLESS, "corrosion_m": pt.CORROSION, "nozzles": pt.NOZZLES, "least_wall_m": pt.MIN_WALL},
            "index": {k: {"title": s[k]["title"], "place": s[k]["place"], "source": s[k]["source"], "annual_mean": s[k]["annual_mean"]} for k in ("WPU1072", "WPU1075", "WPU114", "C2529", "C2813", "C28")},
            "usd_per_eur": {"source": pt.INDEX["usd_per_eur"]["source"], "annual_mean": pt.INDEX["usd_per_eur"]["annual_mean"]},
-           "rules": rules(), "textbook": textbook(), "plant": factors()}
+           "rules": rules(), "items": items(), "textbook": textbook(), "plant": factors()}
     out["sources"] = sources(all_ids(out))
     return digits(out)
 

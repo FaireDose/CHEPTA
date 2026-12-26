@@ -47,7 +47,7 @@ const key = h => {
 };
 const plain = s => String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 const unitName = u => plain(u).replace(/²|\^2/g, "2").replace(/³|\^3/g, "3").replace(/\s/g, "").replace(/\/hr$/, "/h");
-const steelName = s => ({ "stainless steel": "stainless", "carbon steel shell, stainless tubes": "carbon steel, stainless tubes" })[plain(s)] ?? plain(s);
+const steelName = s => plain(s) === "not given" ? "" : ({ "stainless steel": "stainless", "carbon steel shell, stainless tubes": "carbon steel, stainless tubes" })[plain(s)] ?? plain(s);
 
 /** CSV text into [{ line, cells }]; quotes as in RFC 4180, the delimiter (comma, semicolon or tab) read from the first line. */
 function parseCsv(text) {
@@ -128,8 +128,8 @@ export function readOwnPrices(input) {
     if (errors.length === before) { const m = checkMoney({ price, currency: v.currency, year }); if (m) bad(n, m.column, m.message); }
     if (errors.length > before) continue;
     const row = { row: n, equipment: plain(v.equipment), size, unit: unitName(v.unit), material: steelName(v.material), max_pressure_bar: pressure, price, currency: String(v.currency).trim().toUpperCase(), year, includes: String(v.includes ?? "").trim() };
-    if (!UNITS[row.equipment]) remarks.push(`row ${n}: "${row.equipment}" is none of CHEPTA's kinds (${Object.keys(UNITS).join(", ")}); it serves only a machine of kind "other" with this name`);
-    else if (!UNITS[row.equipment][row.unit]) remarks.push(`row ${n}: for "${row.equipment}" the unit is ${Object.keys(UNITS[row.equipment]).join(" or ")}; "${row.unit}" fits no machine`);
+    if (!UNITS[row.equipment] && !DATA.items[row.equipment.replace(/ /g, "-")]) remarks.push(`row ${n}: "${row.equipment}" is none of CHEPTA's kinds (${Object.keys(UNITS).join(", ")}); it serves only a machine of kind "other" with this name`);
+    else if (UNITS[row.equipment] && !UNITS[row.equipment][row.unit]) remarks.push(`row ${n}: for "${row.equipment}" the unit is ${Object.keys(UNITS[row.equipment]).join(" or ")}; "${row.unit}" fits no machine`);
     rows.push(row);
   }
   return done();
@@ -145,6 +145,7 @@ const UNITS = {
   "fired heater": { kw: field("duty_kW"), mw: s => s.duty_kW / 1000 }, "tray column": { m3: shellVolume, m: field("diameter_m") }, "packed column": { m3: shellVolume, m: field("diameter_m") },
   drum: { m3: field("volume_m3") }, "reactor vessel": { m3: field("volume_m3") }, "tubular reactor": { m2: field("area_m2"), m3: field("volume_m3") }, "stirred tank": { m3: field("volume_m3") }, "storage tank": { m3: field("volume_m3") }, membrane: { m2: field("area_m2") },
 };
+const itemUnits = k => k === "air-compressor" ? UNITS.compressor : k === "belt-conveyor" ? { m2: s => s.width_in * 0.0254 * s.length_m } : DATA.items[k] ? { [DATA.items[k].unit]: field(DATA.items[k].size) } : {};
 const NO_STEEL = ["motor", "turbine", "compressor", "blower", "fired heater", "membrane", "other"];   // an empty material in the file is enough
 
 export function ownPriceFor(m, own, series) {
@@ -152,7 +153,8 @@ export function ownPriceFor(m, own, series) {
   if (read !== own && read.errors.length) throw fail("BAD_INPUT", `own_prices: ${read.errors.map(e => e.message).join(" | ")}`);
   const rows = read.rows, no = why => ({ price_each: null, reason: `no price in your file: ${why}` });
   if (!rows) throw fail("BAD_INPUT", "own_prices: give what readOwnPrices returned.");
-  const s = m.size ?? {}, name = m.kind === "other" ? plain(m.name) : m.kind, mine = rows.filter(r => r.equipment === name);
+  const s = m.size ?? {}, name = m.kind === "other" ? plain(m.name ?? m.item_kind) : m.kind, kindName = plain(m.item_kind).replace(/-/g, " ");
+  const mine = rows.filter(r => r.equipment === name || (kindName && r.equipment.replace(/-/g, " ") === kindName));
   if (!mine.length) return no(`no row for "${name}"`);
   if (m.vacuum) return no("the file does not say whether a machine holds a vacuum");
   const steel = steelName(m.material), sameSteel = mine.filter(r => r.material === steel || (!r.material && NO_STEEL.includes(m.kind)));
@@ -162,7 +164,7 @@ export function ownPriceFor(m, own, series) {
   if (!strong.length) return no(`no row is good for ${n0(bar)} bar`);
   const wanted = m.own_includes == null ? strong : strong.filter(r => plain(r.includes) === plain(m.own_includes));
   if (!wanted.length) return no(`no row includes "${m.own_includes}"`);
-  const sizes = m.kind === "other" ? (s.unit ? { [unitName(s.unit)]: field("value") } : {}) : UNITS[m.kind], groups = new Map(), found = [], why = [];
+  const sizes = m.kind === "other" ? (s.unit ? { [unitName(s.unit)]: field("value") } : itemUnits(m.item_kind)) : UNITS[m.kind], groups = new Map(), found = [], why = [];
   for (const r of wanted) { const k = `${r.unit}|${plain(r.includes)}`; groups.set(k, [...(groups.get(k) ?? []), r]); }
   for (const g of groups.values()) {
     const { unit, includes } = g[0], size = sizes[unit]?.(s);

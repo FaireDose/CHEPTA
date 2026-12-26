@@ -37,6 +37,7 @@ export const MACHINE_KINDS = Object.freeze(Object.keys(KINDS));
 
 class Stop { constructor(status, reason, more) { Object.assign(this, { status, reason, ...more }); } }
 const refuse = (reason, limit) => { throw new Stop("refused", reason, limit ? { limit } : {}); };
+const NOT_GIVEN = "not given";
 const missing = field => { throw new Stop("missing", `${field} is needed for this rule and is not given`, { missing_field: field }); };
 function need(m, name) {
   const v = m.size?.[name];
@@ -50,7 +51,7 @@ function pressure(m) {
   return Math.max(m.pressure_bar, 0);
 }
 function material(m, allowed, who) {
-  if (m.material == null) missing("material");
+  if (m.material == null || m.material === NOT_GIVEN) missing("material");
   if (!allowed.includes(m.material)) refuse(`${who} are priced only in ${allowed.join(" or ")}; this one is ${JSON.stringify(m.material)}`, { field: "material", value: m.material, allowed });
   return m.material;
 }
@@ -104,6 +105,7 @@ function pump(m) {
 }
 
 function compressor(m) {
+  if (m.item_kind === "air-compressor" && m.kind === "compressor" && m.size?.gas == null) return noRule(m);
   const kW = need(m, "shaft_kW"), gas = m.size.gas, pOut = need(m, "p_out_bar_abs"), A = R["air compressor"], L = R["large compressor"], P = R["reciprocating compressor"], S = R["small compressor"];
   if (gas == null || gas === "") missing("size.gas");
   if (m.material === "alloy") refuse("no compressor of a special alloy stands behind the rules", { field: "material", value: "alloy" });
@@ -164,13 +166,13 @@ function motor(m) {
 
 function exchanger(m) {
   const area = need(m, "area_m2"), mat = material(m, [CS, MIX, SS], "exchangers"), s = m.size, kettle = m.kind === "kettle reboiler";
-  const one = name => { const v = s[name] ?? pressure(m); if (!Number.isFinite(v)) missing(`size.${name}`); return Math.max(v, 0); };
-  const pt = one("p_tube_bar"), ps = one("p_shell_bar"), bar = Math.max(pt, ps), X = R.exchanger, O = X.ordinary, H = X["high pressure"], K = X["large kettle"], V = X["vacuum condenser"];
+  const one = v => { if (!Number.isFinite(v)) missing("pressure_bar"); return Math.max(v, 0); };
+  const pt = one(s.p_tube_bar ?? pressure(m)), ps = one(s.p_shell_bar ?? s.p_tube_bar ?? pressure(m)), sameSide = s.p_shell_bar == null && s.p_tube_bar != null ? ["the pressure of the shell is not known: that of the tubes is taken"] : [], bar = Math.max(pt, ps), X = R.exchanger, O = X.ordinary, H = X["high pressure"], K = X["large kettle"], V = X["vacuum condenser"];
   const build = shells => buildExchanger({ area_m2: area, tube_bar: Math.max(pt, X.least_design_bar), shell_bar: Math.max(ps, X.least_design_bar), body: mat === SS ? "stainless" : "carbon", tube: mat === CS ? "730431" : "730640", shells }).price;
   const built = (label, perShell, tested, group, what, remarks = []) => {
     const shells = Math.ceil(area / perShell);
     if (shells > 1) remarks = [`${shells} shells of ${n0(area / shells)} m², because the rule goes to ${n0(perShell)} m² in one shell`, ...remarks];
-    return from({ label, tested, section: X.section, source_ids: X.source_ids }, build(shells), what, { group, shells, remarks, index: "none: material prices and shop rate of 2025", includes: `shell-and-tube exchanger, ${mat === MIX ? "carbon steel body with stainless tubes" : mat === SS ? "all stainless" : "all carbon steel"}; without valves, supports on site and insulation` });
+    return from({ label, tested, section: X.section, source_ids: X.source_ids }, build(shells), what, { group, shells, remarks: [...remarks, ...sameSide], index: "none: material prices and shop rate of 2025", includes: `shell-and-tube exchanger, ${mat === MIX ? "carbon steel body with stainless tubes" : mat === SS ? "all stainless" : "all carbon steel"}; without valves, supports on site and insulation` });
   };
   const other = "exchangers, large, high pressure or outside the test";
   if (kettle) {
@@ -253,11 +255,15 @@ function vessel(m) {
 function tubularReactor(m) {
   const T = R["tubular reactor"], U = T.usual, s = m.size ?? {}, mat = material(m, [CS, MIX], "reactors with tubes"), remarks = [], given = name => s[name] == null ? null : need(m, name);
   const tw = given("tube_wall_m") ?? U.tube_wall_m, bySize = s.tube_od_m == null && s.area_m2 > 0 && s.volume_m3 > 0;      // both of the inside: bore = 4 V / A
-  const od = given("tube_od_m") ?? (bySize ? 4 * s.volume_m3 / s.area_m2 + 2 * tw : U.tube_od_m), length = given("tube_length_m") ?? U.tube_length_m, bore = od - 2 * tw;
+  const od = given("tube_od_m") ?? (bySize ? 4 * s.volume_m3 / s.area_m2 + 2 * tw : U.tube_od_m), bore = od - 2 * tw;
+  let length = given("tube_length_m") ?? U.tube_length_m;
   if (!(bore > 0)) refuse("size.tube_wall_m is too thick for the tube", { field: "size.tube_wall_m", value: tw });
-  const own = ["tube_od_m", "tube_wall_m", "tube_length_m"].filter(k => s[k] == null && !(k === "tube_od_m" && bySize));
+  // the tubes of a given shell, as close as in the reactors behind the rule
+  const inShell = s.tubes == null && s.tube_length_m == null && s.shell_diameter_m > 0 && s.area_m2 > 0 ? T.tubes_per_shell * (s.shell_diameter_m / T.shell_m) ** 2 * (T.tube_od_m / od) ** 2 : null;
+  if (inShell) length = s.area_m2 / (Math.PI * bore * inShell);
+  const own = ["tube_od_m", "tube_wall_m", "tube_length_m"].filter(k => s[k] == null && !(k === "tube_od_m" && bySize) && !(k === "tube_length_m" && inShell));
   if (own.length) remarks.push(`${own.join(", ")} not given: taken from the usual methanol reactor (${1000 * U.tube_od_m} mm × ${1000 * U.tube_wall_m} mm, ${U.tube_length_m} m)`);
-  const tubes = given("tubes") ?? need(m, "area_m2") / (Math.PI * bore * length);
+  const tubes = given("tubes") ?? inShell ?? need(m, "area_m2") / (Math.PI * bore * length);
   const pt = Math.max(s.p_tube_bar ?? pressure(m), 0), ps = Math.max(s.p_shell_bar ?? pressure(m), 0);
   within(pt, 0, T.tube_bar_to, "size.p_tube_bar", "bar", "reactors with tubes");
   within(ps, 0, T.shell_bar_to, "size.p_shell_bar", "bar", "reactors with tubes");
@@ -301,8 +307,25 @@ function storageTank(m) {
   return from(T, tankFormula(v, SS), "published tank formula × 3.1 for stainless steel", { group: "storage tanks", includes: "tank with a fixed roof, no pressure", textbook: true });
 }
 
+/** Equipment that is not simulated (sections 18 and 19): m.item_kind names the rule. The material of the evidence is part of the price. */
+function costItem(m) {
+  const I = DATA.items[m.item_kind], who = m.item_kind.replace(/-/g, " ") + "s", base = { ...I, section: "18, 19" }, more = { group: m.item_kind, includes: I.includes, remarks: [...(I.remark ? [I.remark] : []), "the material is the one behind the prices"] };
+  if (m.item_kind === "belt-conveyor") {
+    const w = need(m, "width_in"), flow = I.width_in[w], L = within(need(m, "length_m"), ...I.limits, "size.length_m", "m", who);
+    if (!flow) refuse(`belt conveyors are priced only ${Object.keys(I.width_in).join(", ")} inches wide (this one: ${n0(w)})`, { field: "size.width_in", value: w });
+    return from(base, I.a * flow ** I.b * (L / I.ft_m) ** I.c, "formula of the US Bureau of Mines", more);
+  }
+  const size = within(need(m, I.size), ...I.limits, `size.${I.size}`, UNIT[I.unit] ?? I.unit, who);
+  if (!I.points) return from(base, I.a * (size * I.per_unit) ** I.b, "formula of the US Bureau of Mines", more);
+  const q = nearest(I, size, `size.${I.size}`, UNIT[I.unit] ?? I.unit, who);
+  return from(base, q.price, I.points.length === 1 ? "one price moved in size" : "real prices nearest in size", { ...more, evidence: q.evidence });
+}
+const UNIT = { m2: "m²", m3: "m³", "m3/h": "m³/h", kw: "kW" };
+
 /** Membranes and other things: only a figure or a price from the user. */
 function noRule(m) {
+  if (m.item_kind === "air-compressor") return compressor({ ...m, size: { ...m.size, gas: "air", p_out_bar_abs: m.size?.p_out_bar_abs ?? R["air compressor"].p_out_barg[0] + 1.01325 } });
+  if (Object.hasOwn(DATA.items, m.item_kind ?? "")) return costItem(m);
   if (!m.other_figures?.length) throw new Stop("missing", `there is no rule for ${m.kind === "membrane" ? "membranes" : m.name ? `"${m.name}"` : "this kind of machine"}: give your own price`, {});
   return { label: "rough", section: "29, the rest", tested: null, source_ids: [], figures: [], remarks: [], group: "other", includes: "as the figure given says" };
 }
@@ -321,11 +344,11 @@ function estimate(m) {
   const kind = KINDS[m.kind];
   if (!kind) return new Stop("missing", `kind ${JSON.stringify(m.kind)} is not known; known: ${MACHINE_KINDS.join(", ")}`, { missing_field: "kind" });
   if (m.missing) return new Stop("missing", String(m.missing), {});
-  if (m.material != null && !MATERIALS.includes(m.material) && !["motor", "membrane", "other"].includes(m.kind)) return new Stop("missing", `material ${JSON.stringify(m.material)} is not known; known: ${MATERIALS.join("; ")}`, { missing_field: "material" });
+  if (m.material != null && m.material !== NOT_GIVEN && !MATERIALS.includes(m.material) && !["motor", "membrane", "other"].includes(m.kind)) return new Stop("missing", `material ${JSON.stringify(m.material)} is not known; known: ${MATERIALS.join("; ")}`, { missing_field: "material" });
   let e;
   try { e = kind[0](m); } catch (x) { if (x instanceof Stop) return x; throw x; }
   for (const f of m.other_figures ?? []) e.figures.push({ from: f.from ?? "a figure given with the machine", price_each: toBaseYear(f, kind[1], `Machine ${m.id ?? "?"}: other_figures`).price });
-  const v = e.figures.map(f => f.price_each), price = geo(v), rule = e.label !== "rough", apart = Math.max(...v.map(x => Math.max(x / price, price / x)));
+  const v = e.figures.map(f => f.price_each), price = geo(v), rule = e.label !== "rough" && e.tested != null, apart = Math.max(...v.map(x => Math.max(x / price, price / x)));
   const agree = v.length > 1 && v.every(x => x >= LOW * price && x <= HIGH * price), factor = Math.max(ROUGH, apart);
   const share = rule || agree ? [LOW, HIGH] : [1 / factor, factor], t = e.tested;
   const rests = rule ? `${t.inside} of ${t.of} inside 40 to 160 % (${t.what})` : agree ? `${v.length} figures agree within 40 to 160 % of their middle; no test` : v.length > 1 ? `no test; the figures lie up to ${n0(apart)} times from their middle` : "no test: divided and multiplied by 2.5";

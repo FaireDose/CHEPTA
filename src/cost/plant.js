@@ -43,11 +43,19 @@ function factorOf(m) {
     case "blower": case "motor": return near("compressor");
     case "turbine": return near("turbine");
     case "fired heater": return near("boiler");
-    default: return near("package");
+    default: {
+      if (m.item_kind === "air-compressor") return row("compressor");
+      if (m.item_kind === "solid-fuel-boiler") return near("boiler");
+      const like = m.installs_like ?? (m.item_kind && m.phase !== "fluids" && !["chiller", "scrubber"].includes(m.item_kind) ? "solids" : null);
+      return like === "solids" ? row("solids") : m.installs_like === "package" ? row("package", "the factor for packages, as chosen") : near("package");
+    }
   }
 }
+/** The user's price says "installed" and nothing else: it takes no installation factor, and counts as price / 1.36 where one factor holds for all (section 4). */
+const isInstalled = (m, r) => r.label === "user" && /^\s*installed\s*$/i.test(r.includes ?? "");
 /** A stirred tank: the tank with the factor of a tank, the mixer with the one of an agitator. */
 function installedItem(m, r, price) {
+  if (isInstalled(m, r)) return { factor: { value: 1, type: "your price is an installed one: no factor" }, installed: price };
   if (m.kind !== "stirred tank") { const f = factorOf(m); return { factor: f, installed: f.value * price }; }
   const steel = m.material === "carbon steel" ? "carbon steel" : "stainless", tank = F.by_type[m.built_on_site ? "tank built on site" : "storage tank"][steel], mixer = F.by_type.agitator[steel], p = r.parts;
   const value = p ? (tank * p.tank + mixer * p.mixer) / (p.tank + p.mixer) : tank;
@@ -58,7 +66,7 @@ function installedItem(m, r, price) {
 function insideOf(m, r, results, machines) {
   const what = m.kind === "motor" ? "motor" : m.kind === "other" && /ejector/i.test(m.name ?? "") ? "ejectors" : null;
   if (!what || r.label === "user") return null;
-  const named = [m.serves ?? m.drives ?? []].flat();
+  const byId = what === "motor" && /-motor$/.test(m.id) && results.has(m.id.slice(0, -6)) ? m.id.slice(0, -6) : [], named = [m.serves ?? m.drives ?? byId].flat();
   const hosts = named.length ? named : m.block == null ? [] : machines.filter(h => h !== m && h.block === m.block && (what === "motor" ? ["compressor", "blower", "pump", "stirred tank"] : ["condenser"]).includes(h.kind)).map(h => h.id);
   if (!hosts.length) return null;
   return hosts.every(id => { const h = results.get(id); return h.status === "priced" && h.covers.includes(what); }) ? hosts : null;
@@ -81,7 +89,7 @@ export function pricePlant(machines, options = {}) {
   const results = new Map(machines.map(m => [m.id, priceMachine(m, pass)])), warnings = [];
   for (const m of machines) {
     const r = results.get(m.id), hosts = insideOf(m, r, results, machines);
-    if (hosts) results.set(m.id, { ...r, status: "inside", label: null, price_each: null, price: null, range: null, inside: hosts, reason: `in the price of ${hosts.join(" and ")}` });
+    if (hosts) results.set(m.id, { ...r, status: "inside", label: null, price_each: 0, price: 0, range: null, inside: hosts, reason: undefined, remarks: [`in the price of ${hosts.join(" and ")}`] });
   }
   const list = machines.map(m => results.get(m.id)), priced = list.filter(r => r.status === "priced"), missing = list.filter(r => r.status === "missing" || r.status === "refused").map(r => ({ id: r.id, kind: r.kind, status: r.status, reason: r.reason }));
   const atLeast = missing.length > 0;
@@ -100,8 +108,8 @@ export function pricePlant(machines, options = {}) {
     const items = machines.flatMap(m => {
       const r = results.get(m.id);
       if (r.status !== "priced") return [];
-      const it = installedItem(m, r.label === "user" ? {} : r, value(r));
-      byType += it.installed; byPhase += value(r) * gOf(m.phase ?? phase);
+      const it = installedItem(m, r.label === "user" ? { label: r.label, includes: r.includes } : r, value(r));
+      byType += it.installed; byPhase += value(r) / (isInstalled(m, r) ? F.installed_over_purchased : 1) * gOf(m.phase ?? phase);
       return [{ id: m.id, purchased: value(r), ...it }];
     });
     const a = byType * F.additional_direct * F.indirect, b = byPhase * F.delivery, apart = Math.max(a, b) / Math.min(a, b) - 1;

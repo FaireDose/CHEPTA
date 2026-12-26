@@ -212,6 +212,30 @@ test("reactors far from the usual methanol reactor are named", () => {
   near(price(M("tubular reactor", { area_m2: A, volume_m3: A * 0.0458 / 4 })).price, price(M("tubular reactor", wide)).price, 1e-9, "from area and volume");
 });
 
+const item = (item_kind, size, more = {}) => ({ id: "I", kind: "other", name: item_kind, item_kind, size, pressure_bar: null, vacuum: false, material: "not given", number: 1, spare: 0, assumptions: [], ...more });
+test("equipment that is not simulated: the rules of sections 18 and 19", () => {
+  for (const [kind, size, p] of grid.items) near(price(item(kind, size)).price, p, 4e-6, kind);
+  near(price(item("solid-fuel-boiler", { steam_t_h: 250 })).price, Math.cbrt(52.51 * 53.03 * 66.23) * 1e6, 1e-3, "boiler, worked example");
+  near(price(item("hammer-mill", { solids_t_d: 50 })).price, 91000 * 0.5 ** 0.8 * 358.37 / 218.342, 0.01, "one price, moved in size");
+  near(price(item("air-compressor", { shaft_kW: 100 })).price, 71700, 1e-3, "air compressor"); near(price(item("air-compressor", { shaft_kW: 100 }, { kind: "compressor" })).price, 71700, 1e-3, "the same as a compressor");
+  const labels = { "belt-conveyor": "tested", "belt-filter-press": "tested", chiller: "tested", "plate-filter-press": "tested", "solid-fuel-boiler": "provisional", dryer: "provisional", centrifuge: "provisional", thickener: "provisional", "impact-crusher": "provisional", "hammer-mill": "rough" };
+  const good = { "belt-conveyor": { width_in: 18, length_m: 10 }, "belt-filter-press": { width_m: 1 }, chiller: { cooling_kW: 200 }, "plate-filter-press": { cake_m3: 1 }, "solid-fuel-boiler": { steam_t_h: 200 }, dryer: { solids_t_d: 4 }, centrifuge: { solids_t_d: 5 }, thickener: { area_m2: 4 }, "impact-crusher": { solids_t_h: 600 }, "hammer-mill": { solids_t_d: 200 } };
+  for (const [k, l] of Object.entries(labels)) { const r = price(item(k, good[k])); assert.equal(r.label, l, k); for (const s of r.source_ids) assert.ok(DATA.sources[s], s); }
+  assert.deepEqual(price(item("impact-crusher", { solids_t_h: 600 })).range_share, [1 / 2.5, 2.5]);         // provisional by decision, but no test: the wide range
+  for (const [k, r] of Object.entries(DATA.items)) if (r.size) for (const f of [0.99 * r.limits[0], 1.01 * r.limits[1]]) { const x = priceMachine(item(k, { [r.size]: f })); assert.equal(x.status, "refused", k); assert.equal(x.limit.field, `size.${r.size}`); assert.ok(price(item(k, { [r.size]: r.limits[1] })).price > 0, k); }
+  assert.equal(priceMachine(item("belt-conveyor", { width_in: 20, length_m: 9 })).limit.field, "size.width_in"); assert.equal(priceMachine(item("belt-conveyor", { width_in: 24, length_m: 31 })).limit.field, "size.length_m");
+  assert.equal(priceMachine(item("dryer", {})).missing_field, "size.solids_t_d"); assert.equal(priceMachine(item("screw-conveyor", { length_m: 4 })).status, "missing");
+  const file = [{ equipment: "belt conveyor", size: 10, unit: "m2", price: 7, currency: "USD", year: 2025 }]; assert.equal(priceMachine(item("belt-conveyor", { width_in: 10 / 0.0254 / 10, length_m: 10 }), { own_prices: file }).own_file.price_each, 7);
+});
+
+test("fields that may be empty in the list of machines", () => {
+  const r = price(hx(200, 9, CS, { size: { area_m2: 200, p_shell_bar: null, p_tube_bar: 9 } })); near(r.price, price(hx(200, 9)).price, 1e-12, "tubes"); assert.match(r.remarks.join(), /pressure of the shell is not known/);
+  assert.equal(price(hx(200, null, CS, { size: { area_m2: 200, p_tube_bar: 9 } })).label, "tested");
+  assert.equal(priceMachine(hx(200, 5, "not given")).missing_field, "material"); assert.equal(price(M("motor", { shaft_kW: 50 }, { material: null, pressure_bar: null })).label, "provisional"); assert.equal(price(M("turbine", { shaft_kW: 20000 }, { material: "not given", pressure_bar: null })).label, "provisional");
+  // a reactor by area, volume and shell only, as the list gives it: one full shell of the usual design
+  const A = 9600 * Math.PI * 0.0339 * 7; near(price(M("tubular reactor", { area_m2: A, volume_m3: A * 0.0339 / 4, shell_diameter_m: 4.8 })).price, price(M("tubular reactor", { tubes: 9600 })).price, 1e-9, "reactor");
+});
+
 test("unknown options are refused", () => { assert.throws(() => priceMachine(hx(10), { year: 2030 }), e => e.code === "BAD_INPUT"); assert.throws(() => priceMachine(null), e => e.code === "BAD_INPUT"); });
 
 // python3 validation/python/cost_data.py compares the whole file; here the raw numbers again without Python

@@ -19,7 +19,7 @@ for (const [name, p] of Object.entries(plants)) test(`${name}: the same price, l
   const r = pricePlant(p.machines);
   for (const m of r.machines) {
     const e = p.expected[m.id], tol = EXPLAINED[name === "benzene (HDA)" && m.id === "reactor" ? "benzene reactor" : m.id] ?? TOL;
-    if (e.inside) { assert.equal(m.status, "inside", m.id); assert.equal(m.price, null); continue; }
+    if (e.inside) { assert.equal(m.status, "inside", m.id); assert.equal(m.price, 0); assert.match(m.remarks[0], /^in the price of/); continue; }
     assert.equal(m.status, "priced", `${m.id}: ${m.reason}`); assert.equal(m.label, e.label, m.id);
     near(m.price, e.price, tol, m.id); near(m.range[0], e.range[0], tol, `${m.id}, low`); near(m.range[1], e.range[1], tol, `${m.id}, high`);
   }
@@ -95,6 +95,14 @@ test("motors and ejectors inside another price are not counted twice, others are
   const cond = { id: "C", block: "T", kind: "condenser", size: { area_m2: 2500 }, vacuum: true, pressure_bar: 0, material: CS };
   assert.equal(pricePlant([cond, { id: "J", block: "T", kind: "other", name: "steam ejectors" }]).machines[1].status, "inside");
   assert.equal(pricePlant([{ ...cond, vacuum: false }, { id: "J", block: "T", kind: "other", name: "steam ejectors" }]).machines[1].status, "missing");
+});
+
+test("cost items: solids take the factor 1.7; an installed price takes none", () => {
+  const item = { id: "B", block: null, kind: "other", name: "belt conveyor", item_kind: "belt-conveyor", size: { width_in: 24, length_m: 20 }, pressure_bar: null, vacuum: false, material: "not given", number: 2, spare: 0, phase: "solids", assumptions: [] };
+  const r = pricePlant([item]), p = r.total.price; assert.equal(r.machines[0].label, "tested"); near(r.installed.by_type.price, p * 1.7 * 1.175 * 1.6, 1e-12, "by type"); near(r.installed.by_phase.price, p * 1.1 * 3.05, 1e-12, "by phase");
+  const x = { id: "X", kind: "other", name: "bagging line", own_price: own(1000, "installed") }, i = pricePlant([x]).installed; near(i.by_type.price, 1000 * 1.175 * 1.6, 1e-12, "installed"); near(i.by_phase.price, 1000 / 1.36 * 1.1 * 3.9, 1e-12, "one factor");
+  near(pricePlant([{ ...x, own_price: own(1000, "purchased"), installs_like: "solids" }]).installed.by_type.price, 1700 * 1.175 * 1.6, 1e-12, "chosen");
+  const K = { id: "K1", kind: "compressor", size: { shaft_kW: 9000, gas: "H2", p_in_bar_abs: 5, p_out_bar_abs: 30 } }; assert.equal(pricePlant([K, { id: "K1-motor", kind: "motor", size: { shaft_kW: 9000 }, material: null, pressure_bar: null }]).machines[1].status, "inside");      // found by its id
 });
 
 test("own prices of a file: beside the estimate, in the total only when asked, for one machine or for all", () => {

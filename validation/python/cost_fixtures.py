@@ -6,12 +6,12 @@ import json
 import math
 import sys
 
-import column_prices as cp
-import condensers_kettles as ck
+import compressors_crushers as cc
 import customs_prices as cu
 import engineering_figures as ef
 import exchanger_built_up as hx
 import five_plants as fp
+import missing_equipment as me
 import price_test as pt
 import rough_estimates as rough
 import tanks_with_mixers as tm
@@ -139,6 +139,11 @@ def grid():
         out["vacuum column"].append([d, h, n, ef.vacuum_column(d, h, fp.tray_column(d, h, n, fp.CS, 1, 0.2)[0])])
     for n in (9600, 24000):
         out["reactor"].append([n, ef.reactors(n, 0.0381, 0.0021, 7.0, 60, 45)[0]])
+    fam = cc.families()["filter presses, plate type, stationary"]
+    direct = lambda name, z: pt.predict(me.points(name), z, me.DIRECT[name][1])["price"]
+    out["items"] = [["belt-conveyor", {"width_in": 24, "length_m": 20}, me.conveyor(2, 20 / 0.3048)], ["belt-filter-press", {"width_m": 2.2}, direct("belt filter press", 2.2)], ["chiller", {"cooling_kW": 300}, direct("refrigeration unit", 300)],
+                    ["solid-fuel-boiler", {"steam_t_h": 250}, direct("solid-fuel boiler", 250000)], ["dryer", {"solids_t_d": 100}, me.power("dryer-usbm", 100)], ["centrifuge", {"solids_t_d": 100}, me.power("centrifuge-usbm", 100)],
+                    ["thickener", {"area_m2": 200}, me.power("thickener-usbm", 200 / 0.77)], ["plate-filter-press", {"cake_m3": 4}, pt.predict([dict(p, epa=False) for p in fam[0]], 4 / 0.3048 ** 3, fam[1])["price"]]]
     return out
 
 
