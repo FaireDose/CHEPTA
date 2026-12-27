@@ -530,7 +530,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Built** |
 | Section 31, other simulators beside our prices | a comparison; eight lessons accepted 2026-12-26 as the frame of the program |
 | Operating cost and profitability | accepted. **Not built** |
-| A cost view on the screen | accepted. **Not built** |
+| A cost view on the screen | accepted. **Built** 2026-12-27 ([how to use it](COST_USE.md#on-the-screen)) |
 
 ## 17. Published formulas
 

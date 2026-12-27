@@ -3,7 +3,7 @@
 The first half of the cost estimate ([proposal 0032](../../proposals/0032-cost-estimation.md)): which machines a plant needs, and how big they are. **No price is calculated here.** The second half is [cost.md](cost.md);
 `costFlowsheet` runs both. How to ask for a cost: [COST_USE.md](../COST_USE.md).
 
-Code: `src/cost/machines.js` (reads the solved blocks), `sizes.js` (the sizing rules), `machine.js` (what a machine is), `items.js` (equipment that is not simulated), `section.js` (what the project file keeps). Not yet on the screen.
+Code: `src/cost/machines.js` (reads the solved blocks), `sizes.js` (the sizing rules), `machine.js` (what a machine is), `items.js` (equipment that is not simulated), `section.js` (what the project file keeps). On the screen: the Cost tab ([COST_USE.md](../COST_USE.md#on-the-screen)).
 
 ```js
 listMachines(project, result, options)   // → { machines, missing, no_machine, warnings }

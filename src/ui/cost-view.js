@@ -112,6 +112,8 @@ export function costPage(box, env) {
       ? h("select", { id, "data-fk": fk, "aria-describedby": note, on: { change: ev => on(ev.target.value) } }, ...options.map(([v, t]) => h("option", { value: v, selected: v === String(shown) }, t)))
       : h("input", { type: "text", id, "data-fk": fk, inputmode: mode === "text" ? undefined : "decimal", value: shown, placeholder, "aria-invalid": wrong ? "true" : undefined, "aria-describedby": note, maxlength: 200, autocomplete: "off",
         on: { change: ev => on(ev.target.value.trim()) } });
+    // the message goes when the person starts to correct it
+    if (wrong) input.addEventListener(options ? "change" : "input", () => { input.removeAttribute("aria-invalid"); doc.getElementById(note)?.remove(); if (C.error?.at === fk) C.error = null; });
     return h("div", { class: `fa-cost-field${mine ? " is-mine" : ""}` },
       h("label", { for: id }, label, unit ? h("small", {}, `, ${unit}`) : null, mine ? h("span", { class: "fa-cost-mine" }, "yours") : null),
       h("div", { class: "fa-cost-in" }, input, mine && onBack ? h("button", { type: "button", class: "fa-x", "data-fk": `${fk}-back`, title: "Back to CHEPTA's value", "aria-label": `${label}: back to CHEPTA's value`, on: { click: () => { delete C.drafts[fk]; onBack(); } } }, icon("undo", 14)) : null),
@@ -183,11 +185,11 @@ export function costPage(box, env) {
   const largest = new Set(c.machines.length > 3 ? c.largest.slice(0, 3) : []);
   const rows = sorted(c.machines, C.order).flatMap(m => {
     const on = C.row === m.id, b = blocks.get(m.block), name = b?.label && b.label !== m.id ? b.label : null, detailId = `fa-cost-d-${uid}-${m.id}`;
-    const what = [machineWords(m), m.simulated ? m.service && m.service !== m.kind && m.service !== m.name ? m.service : null : "added by you"].filter(Boolean).join(", ");
+    const what = !m.simulated ? `${machineWords(m)}, added by you` : !m.service || m.service.includes(machineWords(m)) ? m.service || machineWords(m) : `${machineWords(m)}, ${m.service}`;
     const tr = h("tr", { role: "row", class: `fa-cost-row${on ? " is-open" : ""}${m.reason ? " is-missing" : ""}`, "data-machine": m.id, on: { click: ev => { if (!ev.target.closest("button, a, input, select")) { C.row = on ? null : m.id; C.error = null; again(`cost-row-${m.id}`); } } } },
       h("th", { scope: "row", role: "rowheader" }, h("button", { type: "button", class: "fa-cost-open", "aria-expanded": String(on), "aria-controls": on ? detailId : undefined, "data-fk": `cost-row-${m.id}`, on: { click: () => { C.row = on ? null : m.id; C.error = null; again(`cost-row-${m.id}`); } } },
         icon(on ? "chevronDown" : "chevronRight", 13), h("span", {}, m.id)), h("span", { class: "fa-cost-what" }, name ? h("b", {}, `${name}: `) : null, what)),
-      cell("c-size", "Size", m.size_text || "not known"),
+      cell("c-size", "Size", ...(m.size_text ? m.size_text.split(", ").flatMap((t, i, a) => [h("span", {}, t + (i < a.length - 1 ? "," : "")), " "]) : ["not known"])),
       cell("c-mat", "Material", m.material ? `${m.material}${m.material_assumed ? " *" : ""}` : "–", m.material_assumed ? h("button", { type: "button", class: "fa-link", "data-fk": `cost-confirm-${m.id}`, "aria-label": `Confirm ${m.material} for ${m.id}`, on: { click: () => change(x => confirmMaterials(x, [m])) } }, "Confirm") : null),
       cell("c-bar fug-num", "Design pressure, bar", m.pressure_bar == null ? "–" : `${shownNumber(+m.pressure_bar.toPrecision(3))}`, m.vacuum ? h("small", {}, "vacuum") : null),
       cell("c-units fug-num", "Number", unitsWords(m)),
@@ -204,9 +206,10 @@ export function costPage(box, env) {
     c.machines.length > 1 ? h("div", { class: "fa-cost-order" }, h("span", {}, "Order"), seg("Order of the machines", [["size", "Largest first"], ["flowsheet", "As drawn"]], C.order, v => { C.order = v; again(`cost-order-${v}`); }, "cost-order")) : null);
   const legend = c.machines.length ? h("p", { class: "fa-in-hint" }, "The price is for all units, the spare ones included. ", ...["tested", "provisional", "rough"].flatMap((k, i) => [i ? "; " : "", h("b", {}, LABEL_WORDS[k][0]), `: ${LABEL_WORDS[k][1].replace(/^[A-Z]/, x => x.toLowerCase()).replace(/\.$/, "")}`]), ".") : null;
 
+  const says = remarksOf(c);
   done(header, top, ...notes, missing, materials, bar, C.adding ? addForm() : null, table, legend,
     // the operating cost and the cost per kg of product get their section here, once the engine calculates them (proposal 0032)
-    problemsWarning(remarksOf(c), { what: "remarks on this estimate", attrs: { role: "note", "data-fk": "cost-remarks" } }),
+    says.length ? warning("", { title: says.length === 1 ? "Please note" : `Please note, ${says.length} remarks`, open: true, attrs: { role: "note", "data-fk": "cost-remarks" }, details: [h("ul", {}, ...says.map(t => h("li", {}, t)))] }) : null,
     settings(), priceFile(), notMachines(), downloads());
 
   // ---------------------------------------------------------------- 3. one machine
@@ -231,12 +234,12 @@ export function costPage(box, env) {
       kinds.length > 1 ? field({ label: "What it is", value: m.kind, fk: key("kind"), mine: over.kind != null, onBack: () => put({ kind: null, size: null }, key("kind")), options: kinds.map(k => [k, k]), on: v => put({ kind: v }, key("kind")) }) : null,
       ...sizes, ...(assumed.length ? [h("h4", {}, "Behind the size"), ...assumed, h("h4", {}, "How it is made")] : []),
       mats.length && m.kind !== "other" ? field({ label: "Material", value: m.material ?? "", fk: key("material"), mine: givenMat != null && !item, onBack: () => put({ material: null }, key("material")),
-        options: [...(m.material_assumed ? [[m.material, `${m.material} (proposed)`]] : MATERIALS.includes(m.material) ? [] : [[m.material ?? "", "Choose…"]]), ...mats.filter(x => !(m.material_assumed && x === m.material)).map(x => [x, x])], on: v => put({ material: v }, key("material")) }) : null,
-      m.material_assumed ? h("div", { class: "fa-cost-field" }, h("span", {}), btn(`Confirm ${m.material}`, key("confirm"), () => change(x => confirmMaterials(x, [m])), { ico: "check" })) : null,
+        options: [...(m.material_assumed ? [[m.material, `${m.material} *`]] : MATERIALS.includes(m.material) ? [] : [[m.material ?? "", "Choose…"]]), ...mats.filter(x => !(m.material_assumed && x === m.material)).map(x => [x, x])], on: v => put({ material: v }, key("material")) }) : null,
+      m.material_assumed ? h("div", { class: "fa-cost-field" }, h("span", {}), btn("Confirm the proposal", key("confirm"), () => change(x => confirmMaterials(x, [m])), { ico: "check" })) : null,
       m.pressure_bar != null || (m.simulated ? m.kind !== "motor" : m.kind !== "other" && m.kind !== "motor") ? numberInput({ label: "Design pressure", unit: "bar above atmosphere", value: m.pressure_bar == null ? "" : shownNumber(+m.pressure_bar.toPrecision(3)), fk: key("pressure_bar"), mine: over.pressure_bar != null, onBack: () => put({ pressure_bar: null }, key("pressure_bar")) }, v => put({ pressure_bar: v }, key("pressure_bar"))) : null,
       numberInput({ label: "Working", unit: "units", value: String(m.number), fk: key("number"), mine: over.number != null, onBack: () => put({ number: null }, key("number")) }, v => put({ number: v }, key("number"))),
       m.simulated ? numberInput({ label: "Standing by", unit: "units", value: String(m.spare), fk: key("spare"), mine: over.spare != null, onBack: () => put({ spare: null }, key("spare")) }, v => put({ spare: v }, key("spare"))) : null,
-      h("h4", {}, "Your own price"), ...ownPrice(m, item, over, put, key));
+);
     const inFile = m.own_file, used = (cost?.own_price_file?.machines ?? []).includes(m.id);
     const actions = h("div", { class: "fa-in-actions" },
       inFile?.price_each != null && !(item ? item.price : over.own_price) ? btn(used ? "Use CHEPTA's estimate" : `Use your file's price, ${moneyText(inFile.price_each)}`, key("file"), () => change(x => useFile(x, [m.id], !used))) : null,
@@ -245,7 +248,8 @@ export function costPage(box, env) {
       !item && isChanged(cost, m.id) ? btn("Reset this machine", key("reset"), () => { for (const k of Object.keys(C.drafts)) if (k.startsWith(`cost-f-${m.id}-`)) delete C.drafts[k]; change(x => resetMachine(x, m.id), `cost-row-${m.id}`); }, { ico: "undo", title: "Take back every change of this machine" }) : null);
     return h("div", { class: "fa-cost-two" },
       m.reason ? h("div", { class: "fa-cost-why" }, h("p", {}, h("strong", {}, "No price. "), plainText(m.reason).replace(/^Not sized: /, "").replace(/^[a-z]/, x => x.toUpperCase()).replace(/\.?$/, ".")), h("p", {}, giveWords(m.give))) : null,
-      h("section", { "aria-label": `Change ${m.id}` }, h("h3", {}, "Change it"), fields, C.error?.at == null && C.error ? h("p", { class: "fa-cost-wrong", role: "alert" }, C.error.text) : null, actions),
+      h("section", { "aria-label": `Change ${m.id}` }, h("h3", {}, "Change it"), fields, C.error?.at == null && C.error ? h("p", { class: "fa-cost-wrong", role: "alert" }, C.error.text) : null,
+        (item ? item.price : over.own_price) ? h("div", { class: "fa-cost-fields" }, h("h4", {}, "Your own price"), ...ownPrice(m, item, over, put, key)) : fold("price", "Your own price", h("div", { class: "fa-cost-fields" }, ...ownPrice(m, item, over, put, key))), actions),
       h("section", { "aria-label": `Where the price of ${m.id} comes from` }, h("h3", {}, m.reason ? "What is known" : "Where the price comes from"), ...origin(m)));
   }
   /** The two temperatures of a coolant: taken when both are there. */
@@ -299,7 +303,7 @@ export function costPage(box, env) {
       if (m.figures?.length) row("Rule", m.figures.length > 1 ? `The middle of ${m.figures.length} figures: ${m.figures.map(f => `${f.from}, ${moneyText(f.price_each)}`).join("; ")}.` : first(m.figures[0].from));
       row(m.label === "user" ? "From" : "Range", first(m.range_rests_on));
       if (m.includes) row("Includes", first(m.includes));
-      if (m.index?.title && m.label !== "user") row(`Moved to ${c.year}`, first(m.index.title));
+      if (m.index?.title && m.label !== "user") row(`In ${c.year} dollars`, m.index.id ? `with the price index "${m.index.title}".` : first(m.index.title.replace(/^none: /, "")));
       if (m.shells > 1) row("Shells", `${m.shells} shells for the area of one unit.`);
       if (m.weight_kg) row("Weight", `about ${shownNumber(+m.weight_kg.toPrecision(2))} kg`);
       if (est?.price_each != null) row("CHEPTA's own", `${moneyText(est.price_each)} for one unit, range ${rangeText(est.range_share.map(x => x * est.price_each))}, ${LABEL_WORDS[est.label][0]}.`);

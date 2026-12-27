@@ -59,6 +59,7 @@ export function plainText(text) {
     .replace(/ \(own_price: price, currency, year\)/g, "")
     .replace(/^machines, ([^:,]+)(?:, assume)?: /, "$1: ").replace(/^cost\.items, ([^:]+): /, "$1: ").replace(/^Machine ([^:]+): /, "$1: ")
     .replace(/[Aa]dd them as cost items/g, m => `${m[0]}dd them with Add equipment`).replace(/[Aa]dd it as a cost item/g, m => `${m[0]}dd it with Add equipment`)
+    .replace(/: kind "([^"]+)"/g, ': choose "$1"').replace(/\bkind "([^"]+)"/g, '"$1"')
     .replace(/\b(size|assume)\.(?=tubes|trays|gas|driver)/g, "")
     // a given or calculated value beside the name: the unit after the value, "volume = 3: given by you" → "Volume 3 m³: given by you"
     .replace(/^(?:size\.)?([a-z0-9_]+(?:_[a-zA-Z0-9]+)+) = ([^:]+): given by you/, (all, k, v) => (SIZE_WORDS[k] ? `${SIZE_WORDS[k][0]} ${v}${SIZE_WORDS[k][1] ? ` ${SIZE_WORDS[k][1]}` : ""}: given by you` : all));
@@ -224,7 +225,8 @@ const MAIN = {
 export const sizeFields = m => {
   if (m.kind === "other") return Object.keys(ITEM_KINDS[m.item_kind]?.size ?? {});
   const main = MAIN[m.kind] ?? Object.entries(MACHINE_KINDS[m.kind]).filter(([, d]) => !d.optional).map(([k]) => k);
-  return [...new Set([...main, ...lackingSizes(m.kind, m.size)])];
+  // only a steam turbine has a price: what an added one runs on is asked
+  return [...new Set([...main, ...lackingSizes(m.kind, m.size), ...(m.kind === "turbine" && !m.simulated ? ["gas"] : [])])];
 };
 /** The assumptions behind the size of a simulated machine that a person can change. */
 export function assumeFields(m, blockType) {
@@ -268,7 +270,7 @@ export function freeId(kind, taken) {
 /** The fields of a new item: its sizes, and whether it has a material, a pressure, and a price of CHEPTA. */
 export function itemForm(kind) {
   const special = ITEM_KINDS[kind], none = kind === "other" || kind === VACUUM_PUMP;
-  return { sizes: none ? [] : special ? Object.keys(special.size) : lackingSizes(kind, {}), material: !none && !special ? materialChoices(kind) : [], pressure: !none && !special && kind !== "motor", price: none ? "needed" : "instead" };
+  return { sizes: none ? [] : special ? Object.keys(special.size) : [...lackingSizes(kind, {}), ...(kind === "turbine" ? ["gas"] : [])], material: !none && !special ? materialChoices(kind) : [], pressure: !none && !special && kind !== "motor", price: none ? "needed" : "instead" };
 }
 /** The item of a filled form: { id, kind, size, material, pressure_bar, vacuum, number, note, price: { value, currency, year, basis } }. */
 export function itemOf({ id, kind, size = {}, material, pressure_bar, vacuum, number, note, price }) {

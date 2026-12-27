@@ -1,9 +1,25 @@
 # What does my plant cost? How to ask
 
 For users. CHEPTA takes a solved flowsheet, lists its machines with their sizes, and estimates what they cost. How the prices are found: [COST_METHOD.md](COST_METHOD.md).
-All fields and limits: [models/cost.md](models/cost.md) and [models/machines.md](models/machines.md). On `main` since 2026-12-26, not in a release yet. There is no table on the screen yet.
+All fields and limits: [models/cost.md](models/cost.md) and [models/machines.md](models/machines.md). On `main` since 2026-12-26, not in a release yet.
 
 **What you get:** an estimate from the size of each machine, in US dollars of 2025, at the US price level. Not an offer from a maker. Always read the range with the price.
+
+## On the screen
+
+Open the flowsheet and press the tab **Cost**. It needs a solved flowsheet: after a change it shows no price until the flowsheet is solved again.
+
+![The Cost tab: the total with its range, the installed plant, and one line for each machine](ui-review/2026-12-27-cost-screen/1-cost-tab.png)
+
+1. **Read the total with its range.** "at least" means that machines without a price are missing. The amber box names them and what to give; a press on a name opens the right field.
+2. **Confirm the materials.** A star marks a proposal of CHEPTA. Confirm one, or all together.
+3. **Press a line** to see where its price comes from, and to change the machine: size or what is behind it, material, design pressure, units, your own price, leave out. Changed fields say "yours"; the arrow beside them, or "Reset this machine", brings CHEPTA's value back. "Undo" takes back one step.
+4. **Add equipment** that is not drawn: tanks, conveyors, crushers, vacuum pumps. It never touches the balance. For a vacuum pump you must give your own price.
+5. **Settings:** existing or new site, solids, mixed or fluids, methanol reactors, pressure margin, materials.
+6. **Your own price file:** choose it, see which machines find a price, and choose for each whether yours counts. The file stays in this window: it is forgotten when you close or reload the page, or open another project.
+7. **Download** the table for Excel or as CSV. If your file's price counts for a machine, that one price is in the download, not the rows.
+
+Your changes are saved with the project (File > Save). Prices that you type for a machine are saved too; the price file is not.
 
 ## With an assistant
 
