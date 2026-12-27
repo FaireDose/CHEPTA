@@ -51,7 +51,11 @@ Node.js 22 or newer. From a clone of the repository (`npm install` once):
 node bin/chepta.mjs run examples/heater-flash.chepta.json      # solve a project's flowsheet
 node bin/chepta.mjs capabilities                               # what can be calculated
 node bin/chepta.mjs request request.json                       # any request; "-" reads standard input
+node bin/chepta.mjs cost examples/heater-flash.chepta.json     # what its machines cost: docs/COST_USE.md
 ```
+
+`chepta cost` prints a table, or with `--format json` the result of the capability `cost_flowsheet`, or with `--format csv` one line for each machine. Assistants use `cost_flowsheet` with `form: "summary"` first: total, range, labels, what is
+missing, the five largest machines. A price list of the user (`own_prices`) is used for that request only; no row of it is in the result.
 
 From the npm package, once a release carries it: `npx -p chepta chepta run project.chepta.json` (the package's
 command is `chepta`).

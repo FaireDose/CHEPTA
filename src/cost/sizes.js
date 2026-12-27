@@ -14,6 +14,7 @@ import { filmH, foulingRf, serviceU } from "../units/heat-exchange.js";
 import { steamSat } from "../thermo/iapws/steam.js";
 
 const FIVE = "five plants, decision 2026-12-25-11, section 5";
+const MARGIN = "a common rule of thumb, no code rule; accepted by the maintainer, 2026-12-26";
 const a = (value, unit, text, source) => Object.freeze({ value, unit, text, source });
 /** The plant-wide assumptions: every one can be changed for the plant (options.assumptions) or for one machine (assume). */
 export const ASSUMPTIONS = Object.freeze({
@@ -40,17 +41,23 @@ export const ASSUMPTIONS = Object.freeze({
   mixer_kW_m3: a(null, "kW/m³", "power into the liquid of a stirred tank", "validation/data/cost/mixing-tank-prices.json: 0.1 for blending, 0.2 for solids in suspension"),
   reactor_shell_m: a(4.8, "m", "largest shell of a reactor with many tubes: 9,600 tubes of 38.1 mm", "decision 2026-12-26-01"),
   tube_wall_m: a(0.002, "m", "wall of a reactor tube", "validation/python/five_plants.py"),
-  pressure_margin_bar: a(0, "bar", "added to the operating pressure for the design pressure", "no accepted value: none is added"),
+  pressure_margin_share: a(0.1, "", "share of the operating pressure (above atmosphere) added for the design pressure", MARGIN),
+  pressure_margin_bar: a(1.7, "bar", "least pressure added to the operating pressure for the design pressure (25 psi)", MARGIN),
 });
 /** What can be given for one machine only: there is no default, so without it the machine may be missing. */
 export const MACHINE_ONLY = Object.freeze(["U_W_m2K", "coolant_K", "steam_K", "residence_s", "packed_height_m", "driver", "usual_space_velocity_1_h"]);
+
+/** Design pressure from the highest operating pressure, both bar above atmosphere. Not for a vacuum and not for a tank that is open to the air. */
+export const designPressure = (operating_bar, get) => operating_bar + Math.max(get("pressure_margin_share") * operating_bar, get("pressure_margin_bar"));
+/** A tank up to this pressure (about 1 psi above atmosphere) breathes through a vent and gets no margin: the limit of the price rules for tanks. */
+export const OPEN_TANK_BAR = 0.07;
 
 export const VOLUME_FLOW_NORMAL = 8.314462618 * 273.15 / 101.325;   // m³ (0 °C, 1 atm) per kmol
 /** Methanol synthesis: gas (0 °C, 1 atm) per hour and volume of tubes, the Lurgi design (decision 2026-12-25-16). */
 export const USUAL_METHANOL_1_H = 8771;
 /** "Far from the usual size": more than this factor (own choice of this list; the paper's methanol reactors: 15). */
 export const FAR = 3;
-const TC_WATER = 647.096;   // K, IAPWS: above it no steam condenses
+export const TC_WATER = 647.096;   // K, IAPWS: above it no steam condenses
 
 // ---------------------------------------------------------------- exchangers
 

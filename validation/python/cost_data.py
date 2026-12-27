@@ -7,6 +7,7 @@ Deterministic, standard library, about two seconds:
 """
 import json
 import math
+import statistics as st
 import sys
 
 import column_prices as cp
@@ -125,6 +126,7 @@ def rules():
             "high pressure": {"to_bar": 207, "from_m2": 20, "shell_m2": 1000, "tested": fig("exchangers, high pressure", "figures of a cost program at 207 bar")},
             "large kettle": {"from_m2": 700, "to_bar": 16, "own_choice": ["to_bar"], "tested": fig("exchangers, large, low pressure", "figures of two contractors, large exchangers and kettles")},
             "rough": {"from_m2": 0.25, "own_choice": ["from_m2"]},
+            "small kettle": rough_kettle(), "under vacuum": rough_vacuum(), "kettle_shell_over_bundle": ck.SHELL_OVER_BUNDLE,
             "vacuum condenser": {"USD_per_m2": rough.vacuum_per_m2(), "from_m2": 2000, "to_m2": 2 * max(r["m2"] for r in condensers), "rough_from_m2": 500, "customs_USD_per_kg_at_10_t": cu.exchanger_line()[0], "customs_exponent": cu.exchanger_line()[1],
                                  "customs_from_kg": cu.HEAVY, "modulus_MPa": ck.MODULUS, "safety": ck.SAFETY, "tested": fig_condensers(), "source_ids": sorted({r["source"] for r in condensers}) + ["eurostat-comext"]},
             "least_design_bar": 10, "tube": {"od": pt.TUBE_OD, "wall": pt.TUBE_WALL, "length": pt.TUBE_LENGTH, "pitch": pt.PITCH, "density": {"730431": pt.STEEL, "730640": pt.STAINLESS}},
@@ -146,13 +148,50 @@ def rules():
                         "vacuum": {"D_m": [4.8, 8], "level": ef.wide_factor(), "ring_m": ef.DATA["wide_columns"]["vacuum"]["ring_distance_m"], "wall_bar": ef.DATA["wide_columns"]["vacuum"]["formula_wall_bar"],
                                    "tested": fig("wide columns", "figures of five reports, none of them under vacuum")}, "source_ids": ["molecules-2022", "dipretoro-2022"]},
         "packed column": {"section": "29, the rest", "label": "rough", "D_m": list(cp.INITIAL_D), "bar_abs": list(cp.INITIAL_BAR), "packing_K": tb.F["packing-loose"]["K"], "own_choice": ["D_m", "bar_abs"], "source_ids": ["molecules-2022", "dipretoro-2022", tb.F["packing-loose"]["source"]]},
-        "vessel": {"section": "9, 22, 29", "label": "rough", "m3": pf.F["vessel"]["range"], "to_bar": 70, "own_choice": ["to_bar"], "stainless_lines": [[None if math.isinf(k) else k, a, n] for k, a, n in rough.STEEL_LINES],
+        "vessel": {"section": "9, 22, 29", "label": "rough", "m3": pf.F["vessel"]["range"], "least_m3": 0.1, "to_bar": 77, "own_choice": ["least_m3", "to_bar"], "stainless_lines": [[None if math.isinf(k) else k, a, n] for k, a, n in rough.STEEL_LINES],
                    "stainless_over_carbon": cp.CARBON, "kg": [min(p["size"] for p in small) / 2, max(p["size"] for p in large) * 2], "source_ids": [pf.F["vessel"]["source"], *sorted({s for s in record_sources([*tm.LARGE, *tm.EPA_VESSELS])})]},
         "stirred tank": {"section": "22", "label": "provisional", "m3": [45, 3785], "to_bar": 0.07, "vessel": line_of(large, tm.VESSEL_EXPONENT), "mixer": line_of(mixers, tm.MIXER_EXPONENT), "coil": tm.coil_factor(large),
-                         "floor_m": tm.FLOOR, "roof_m": tm.ROOF, "jacket_m": tm.JACKET_WALL, "tested": tested(mixing["US: tank with its mixer, two real prices"]["inside"], mixing["US: tank with its mixer, two real prices"]["tested"], "real prices of tank and mixer, ten from one report"),
+                         "floor_m": tm.FLOOR, "roof_m": tm.ROOF, "jacket_m": tm.JACKET_WALL,
+                         "small": {"m3": [0.7, 45], "wall_bar": 10, "seen": small_tanks(mixing)}, "tested": tested(mixing["US: tank with its mixer, two real prices"]["inside"], mixing["US: tank with its mixer, two real prices"]["tested"], "real prices of tank and mixer, ten from one report"),
                          "source_ids": sorted(record_sources([*tm.LARGE, *tm.COILED, *[p["id"] for p in mixers]]))},
-        "storage tank": {"section": "17", "label": "provisional", "m3": [48, 4540], "to_bar": 0.07, "own_choice": ["to_bar"], "tested": tested(tanks["inside_60"], tanks["prices"], "contractors' prices"), "source_ids": [pf.F["tank"]["source"], pf.F["vessel"]["source"]]},
+        "storage tank": {"section": "17", "label": "provisional", "m3": [48, 4540], "to_bar": 0.07, "own_choice": ["to_bar"], "tested": tested(tanks["inside_60"], tanks["prices"], "contractors' prices"), "source_ids": [pf.F["tank"]["source"], pf.F["vessel"]["source"]], "carbon steel": carbon_tanks(formula_test)},
     }
+
+
+def half_up(x):
+    """The next half: 3.47 gives 3.5."""
+    return math.ceil(2 * x) / 2
+
+
+def seen_range(real_over_calculated, what):
+    """Range of a rough estimate, as shares of the price: divided and multiplied by 2.5, or as wide as our own tests need (maintainer, 2026-12-26)."""
+    r = sorted(real_over_calculated)
+    return {"share": [1 / max(rough.LEAST, half_up(1 / r[0])), max(rough.LEAST, half_up(r[-1]))], "real_over_calculated": [r[0], r[-1]], "of": len(r), "what": what}
+
+
+def kettle_and_condenser_rows():
+    return pt.load("condenser-test.json")["rows"]
+
+
+def rough_kettle():
+    return seen_range([r["real"] / r["calculated"] for r in kettle_and_condenser_rows() if r["group"] == "kettles"], "real kettles of 1978, 294 to 552 m²")
+
+
+def rough_vacuum():
+    rows = [r for r in kettle_and_condenser_rows() if r["group"] == "vacuum condensers" or r["id"] == "mti78-kettle-steam"]
+    return seen_range([r["real"] / r["calculated"] for r in rows], "real prices of 1978 and 1979: six condensers with their ejectors, one kettle")
+
+
+def carbon_tanks(formula_test):
+    """The published tank formula on carbon steel tanks with a fixed roof, inside its limits (section 17): 5 of 10 inside 60 %, so rough."""
+    rows = [r for r in formula_test["us"]["rows"] if r["group"] == "tanks, carbon steel, fixed roof" and not r["outside_limits"]]
+    ratios = sorted(r["formula"] / r["real"] for r in rows)
+    return {"m3": [pf.F["tank"]["range"][0], 4540], "own_choice": ["m3, upper"], "middle_formula_over_real": st.median(ratios), **seen_range([1 / x for x in ratios], "US prices of tanks with a fixed roof"), "source_ids": [pf.F["tank"]["source"]]}
+
+
+def small_tanks(mixing):
+    rows = [r for r in mixing["US: complete skids with jacket"]["rows"] if r["calculated"]]
+    return seen_range([r["real"] / r["calculated"] for r in rows], "complete stainless units with jacket and mixer, one report")
 
 
 def items():

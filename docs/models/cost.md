@@ -11,7 +11,46 @@ import { pricePlant } from "./src/cost/plant.js";            // a list of machin
 import { readOwnPrices } from "./src/cost/own-prices.js";    // the user's own price file
 ```
 
-The functions are not yet in the command line, the assistant interface or the screen; that comes with the next pull request.
+For a whole flowsheet use `costFlowsheet`, the command `chepta cost` or the request `cost_flowsheet` ([COST_USE.md](../COST_USE.md)). There is no table on the screen yet.
+
+## The answer of costFlowsheet
+
+```js
+const cost = CHEPTA.costFlowsheet(project, result, { site: "existing", own_prices, use_own_prices: ["E-101"] });
+CHEPTA.costText(cost); CHEPTA.costCsv(cost); CHEPTA.costSummary(cost);      // a table, a CSV file, the short form
+const kept = CHEPTA.saveCost(project, cost.cost_section);                   // the project with these settings, format 15
+```
+
+`result` is the answer of `solveFlowsheet`. Everything a table needs is in the answer:
+
+| Field | Holds |
+|---|---|
+| `currency`, `year`, `price_level`, `basis`, `site`, `phase` | what every price means |
+| `machines` | one entry for each machine, in the order of the flowsheet; see below |
+| `missing` | `{ id, block, part, kind, name, status, reason, give: { fields, text } }` for each machine without a price |
+| `no_machine` | `{ block, type, reason }`: mixers, valves, machines left out |
+| `total` | `{ price, range, range_share, at_least, text, range_text }` |
+| `labels` | for tested, provisional, rough and user: `{ machines, price, share }`; the same as `parts` and `share` |
+| `installed` | `{ by_type, by_phase, apart, range_share, estimate, remarks }`; the two routes look like `total`. null without a price |
+| `largest` | ids of the five most expensive machines |
+| `reactors`, `as_drawn` | "usual" or "as drawn" when methanol reactors are far from the usual size; the other total with its parts |
+| `warnings` | `{ code, id, message }` |
+| `cost_section` | what to save in the project; null when nothing was set |
+| `sources` | citation and link of every source id |
+
+**A machine:** `id`, `block`, `part`, `kind`, `name`, `service`, `simulated`, `size`, `size_text`, `pressure_bar`, `vacuum`, `material`, `material_assumed`, `number`, `spare`, `units`, `assumptions`, then
+
+| Field | Holds |
+|---|---|
+| `status` | "priced", "inside", "missing" or "refused" |
+| `price_each`, `price`, `range`, `range_share`, `label`, `range_rests_on`, `includes`, `index` | as in the table below; `price` is for all units |
+| `in_total` | `{ price, range, share }`: what is counted. For methanol reactors of the usual size it differs from `price` |
+| `installed` | `{ factor, type, note, price }` |
+| `second_opinion` | the textbook beside it, for one unit |
+| `own_file` | the price in your file: `{ price_each, includes, rows, remarks }`, `rows` only as numbers; or `{ price_each: null, reason }` |
+| `estimate` | CHEPTA's own figure, when your price is used |
+| `reason`, `limit`, `give` | without a price: why, and what to do |
+| `remarks`, `warnings`, `figures`, `shells`, `weight_kg`, `source_ids` | the details |
 
 ## From a machine to its price
 
@@ -39,7 +78,7 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 |---|---|---|
 | tested | the rule passed on real prices of more than one source | 40 to 160 % |
 | provisional | it passed on few prices, one source, or figures of engineering companies | 40 to 160 % |
-| rough | no test. The number says only how large the item is | ÷ 2.5 to × 2.5; 40 to 160 % where two figures agree |
+| rough | no test passed. The number says only how large the item is | ÷ 2.5 to × 2.5, wider where our own tests were further off; 40 to 160 % where two figures agree |
 | user | your own price | taken as it is |
 
 ## When there is no price
@@ -68,18 +107,19 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 | pump | flow_m3_h; shaft_kW for stainless and from 7 bar | to 34 bar; to 100 bar rough |
 | compressor | shaft_kW, gas, p_in_bar_abs, p_out_bar_abs | process gas 0.5 to 59 MW, from 50 kW rough; plant air 4 to 520 kW, 7 to 9 bar |
 | blower | flow_m3_h | 34 to 60,000 m³/h, rough |
-| turbine | shaft_kW | steam, 15 to 60 MW, with generator |
+| turbine | shaft_kW, gas ("steam") | steam, 15 to 60 MW, with generator; rough when it drives a compressor; no price for an expander |
 | motor | shaft_kW | 3 to 1,700 kW |
 | heat exchanger, condenser | area_m2 | to 207 bar; larger ones are split into shells, and the answer says how many |
-| condenser under vacuum | area_m2 | 500 to 10,776 m²; to 2,000 m² rough |
-| kettle reboiler | area_m2 | from 700 m², to 16 bar |
+| condenser under vacuum | area_m2 | to 10,776 m²; to 2,000 m² rough |
+| other exchangers under vacuum | area_m2 | rough, ÷ 2.5 to × 4.5; also condensers below 500 m² |
+| kettle reboiler | area_m2 | to 16 bar; below 700 m² rough, ÷ 2.5 to × 3.5 |
 | fired heater | duty_kW, tubes | plain 1.7 to 140 MW, stainless 0.6 to 35 MW |
 | tray column | diameter_m, height_m, trays | 0.6 to 5 m, 1 to 6.5 bar absolute; under vacuum 4.8 to 8 m, carbon steel |
 | packed column | diameter_m, height_m, packing_m3 | 0.6 to 5 m, carbon steel, rough |
-| drum, reactor vessel | volume_m3 (diameter_m, length_m) | 0.3 to 520 m³, to 70 bar, rough |
+| drum, reactor vessel | volume_m3 (diameter_m, length_m) | 0.3 to 520 m³, to 77 bar, rough; from 0.1 m³ at the price of 0.3 m³ |
 | tubular reactor | area_m2 (inside the tubes) or tubes | with boiling water outside, in shells 4.8 m wide |
-| stirred tank | volume_m3, mixer_kW | stainless, 45 to 3,785 m³, no pressure |
-| storage tank | volume_m3 | stainless, 48 to 4,540 m³ |
+| stirred tank | volume_m3, mixer_kW | stainless, no pressure, 0.7 to 3,785 m³; below 45 m³ rough |
+| storage tank | volume_m3 | stainless, 48 to 4,540 m³; carbon steel, 23.7 to 4,540 m³, rough, ÷ 4 to × 2.5: probably about twice too high |
 | membrane, other | – | only with your own price or a given figure |
 
 **Equipment that is not simulated** is kind "other" with `item_kind`; its material is the one behind the prices:

@@ -64,14 +64,14 @@ test("the solver never sees the items: the solved result is the same, byte for b
 
 test("project files: the cost section is read, kept and saved; a file without it is as before", () => {
   const p = example("heater-flash"), now = new Date("2026-12-26T00:00:00Z"), save = q => projectOf(stateFromProject(q), { version: "1", now });
-  const plain = save(p), withCost = save({ ...p, cost: COST });
+  const plain = save(p), withCost = save({ ...p, fugacity_project: 15, cost: COST });
   assert.ok(!("cost" in plain));
   assert.deepEqual(withCost.cost, COST);
-  assert.equal(withCost.fugacity_project, plain.fugacity_project);
+  assert.equal(withCost.fugacity_project, 15);   // decision 2026-12-26-06
   const { cost, ...rest } = withCost;
-  assert.deepEqual(rest, plain);
+  assert.deepEqual({ ...rest, fugacity_project: plain.fugacity_project }, plain);
   assert.deepEqual(save(projectText(withCost)), withCost);
-  assert.throws(() => readProject({ ...p, cost: { items: [{ id: "K-1", kind: "other", price: { value: 1, currency: "EUR", basis: "purchased" } }] } }), /K-1.*year is needed/);
-  assert.match(checkProject({ ...p, cost: { items: 3 } }).problems[0], /cost\.items must be a list/);
+  assert.throws(() => readProject({ ...p, fugacity_project: 15, cost: { items: [{ id: "K-1", kind: "other", price: { value: 1, currency: "EUR", basis: "purchased" } }] } }), /K-1.*year is needed/);
+  assert.match(checkProject({ ...p, fugacity_project: 15, cost: { items: 3 } }).problems[0], /cost\.items must be a list/);
   for (const f of ["crystallizer-succinic-acid", "design-spec-ethyl-acetate", "evaporator-citric-acid", "extraction-acetic-acid", "flowsheet-recycle", "membrane-co2", "tpa-recrystallization"]) assert.ok(readProject(example(f)), f);
 });

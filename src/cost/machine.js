@@ -16,25 +16,28 @@
 import { fail } from "../util/errors.js";
 
 const f = (unit, text, optional = false) => Object.freeze({ unit, text, optional });
-const EXCHANGER = Object.freeze({ area_m2: f("m²", "heat transfer area"), duty_kW: f("kW", "heat duty"),
-  p_shell_bar: f("bar above atmosphere", "design pressure of the shell", true), p_tube_bar: f("bar above atmosphere", "design pressure of the tubes", true) });
+const SIDES = Object.freeze({ p_shell_bar: f("bar above atmosphere", "design pressure of the shell", true), p_tube_bar: f("bar above atmosphere", "design pressure of the tubes", true) });
+const EXCHANGER = Object.freeze({ area_m2: f("m²", "heat transfer area"), duty_kW: f("kW", "heat duty"), ...SIDES });
 const GAS_MACHINE = Object.freeze({ shaft_kW: f("kW", "shaft power"), flow_m3_h: f("m³/h", "volume flow at the suction"),
   p_in_bar_abs: f("bar absolute", "suction pressure"), p_out_bar_abs: f("bar absolute", "discharge pressure"), gas: f("text", "the gas") });
 const VESSEL = Object.freeze({ volume_m3: f("m³", "volume"), diameter_m: f("m", "inside diameter"), length_m: f("m", "length or height") });
 
 /** The kinds and their size fields: { unit, text, optional }. An optional size may be null (not known). */
 export const MACHINE_KINDS = Object.freeze({
-  "pump": Object.freeze({ flow_m3_h: f("m³/h", "volume flow"), head_m: f("m", "head"), shaft_kW: f("kW", "shaft power") }),
-  "compressor": GAS_MACHINE, "blower": GAS_MACHINE,
-  "turbine": Object.freeze({ shaft_kW: f("kW", "shaft power") }),
+  "pump": Object.freeze({ flow_m3_h: f("m³/h", "volume flow"), head_m: f("m", "head"), shaft_kW: f("kW", "shaft power"), density_kg_m3: f("kg/m³", "density of the liquid", true) }),
+  "compressor": Object.freeze({ ...GAS_MACHINE, train_kW: f("kW", "shaft power of the whole train, when this is one casing of it", true) }), "blower": GAS_MACHINE,
+  "turbine": Object.freeze({ shaft_kW: f("kW", "shaft power"), gas: f("text", "what it runs on: \"steam\", or the gas of an expander", true) }),
   "motor": Object.freeze({ shaft_kW: f("kW", "power given to the shaft") }),
   "heat exchanger": EXCHANGER, "condenser": EXCHANGER, "kettle reboiler": EXCHANGER,
   "fired heater": Object.freeze({ duty_kW: f("kW", "heat duty"), tubes: f("text", "\"plain\" or \"stainless\"") }),
   "tray column": Object.freeze({ diameter_m: f("m", "inside diameter"), height_m: f("m", "height of one shell"), trays: f("trays", "trays in one shell") }),
   "packed column": Object.freeze({ diameter_m: f("m", "inside diameter"), height_m: f("m", "height of one shell"), packing_m3: f("m³", "packing in one shell") }),
   "drum": VESSEL, "reactor vessel": VESSEL,
-  "tubular reactor": Object.freeze({ area_m2: f("m²", "inside area of the tubes"), shell_diameter_m: f("m", "shell diameter"), volume_m3: f("m³", "volume inside the tubes") }),
-  "stirred tank": Object.freeze({ volume_m3: f("m³", "volume of the tank"), mixer_kW: f("kW", "motor power of the mixer") }),
+  "tubular reactor": Object.freeze({ area_m2: f("m²", "inside area of the tubes"), shell_diameter_m: f("m", "shell diameter"), volume_m3: f("m³", "volume inside the tubes"),
+    ...SIDES, tubes: f("tubes", "tubes in one shell", true), tube_od_m: f("m", "outside diameter of a tube", true), tube_wall_m: f("m", "wall of a tube", true), tube_length_m: f("m", "length of a tube", true),
+    methanol_t_day: f("t/day", "methanol made by all units together: compares them with the usual size", true) }),
+  "stirred tank": Object.freeze({ volume_m3: f("m³", "volume of the tank"), mixer_kW: f("kW", "motor power of the mixer"), diameter_m: f("m", "inside diameter", true), length_m: f("m", "height", true),
+    coil: f("true or false", "a coil inside", true), jacket: f("true or false", "a jacket", true) }),
   "storage tank": Object.freeze({ volume_m3: f("m³", "volume") }),
   "membrane": Object.freeze({ area_m2: f("m²", "membrane area") }),
   "other": Object.freeze({}),
@@ -44,6 +47,8 @@ export const MIXED = "carbon steel, stainless tubes";
 export const MATERIALS = Object.freeze(["carbon steel", "stainless", MIXED, "alloy"]);
 /** A cost item's material when the user gives none (proposal 0032: else "not given", priced as the evidence prints it). */
 export const NOT_GIVEN = "not given";
+/** What a plant or a part of it handles, for the one factor of the whole plant. */
+export const PHASES = Object.freeze(["solids", "mixed", "fluids"]);
 /** Kinds without a material of their own in this list: material null. */
 export const NO_MATERIAL = Object.freeze(["motor", "membrane", "other"]);
 
@@ -56,10 +61,13 @@ export const OPTIONAL_FIELDS = Object.freeze({
   service: "what the machine does, one line",
   driver: "a compressor's or blower's driver: \"motor\", \"turbine\" or \"none\"",
   drives: "a driver's machine: the id of the compressor",
+  serves: "a motor or ejector: id of the machine (or a list) whose price may already hold it",
   electric_kW: "a motor's electricity",
   power_kW: "the electric power of one unit of a cost item, as the user gave it",
   section: "a cost item's plant section, or the block it stands beside",
-  phase: "a cost item's phase for the plant factor: \"solids\" or \"fluids\"",
+  phase: "the phase for the plant factor, when it differs from the plant's: \"solids\", \"mixed\" or \"fluids\"",
+  built_on_site: "a tank built on site: true gives it the installation factor of one",
+  own_includes: "which \"includes\" of your price file is meant",
   installs_like: "a cost item of kind \"other\": which installation factor, \"solids\" or \"package\"",
   note: "the user's note",
 });
@@ -90,7 +98,8 @@ export function checkSize(kind, size, id, { free = false } = {}) {
   for (const [k, v] of Object.entries(size)) {
     if (!free && !known[k]) throw bad(id, `a ${kind} has no size field "${k}". Known: ${Object.entries(known).map(([n, d]) => `${n} (${d.unit})`).join(", ")}.`);
     if (v == null) continue;
-    if (k === "tubes" && !["plain", "stainless"].includes(v)) throw bad(id, `tubes must be "plain" or "stainless" (got ${JSON.stringify(v)}).`);
+    if (known[k]?.unit === "true or false") { if (typeof v !== "boolean") throw bad(id, `${k} must be true or false (got ${JSON.stringify(v)}).`); continue; }
+    if (kind === "fired heater" && k === "tubes" && !["plain", "stainless"].includes(v)) throw bad(id, `tubes must be "plain" or "stainless" (got ${JSON.stringify(v)}).`);
     if (known[k]?.unit === "text" || (free && typeof v === "string")) { if (typeof v !== "string") throw bad(id, `${k} must be text.`); continue; }
     if (!(typeof v === "number" && Number.isFinite(v))) throw bad(id, `${k} must be a number (got ${JSON.stringify(v)}).`);
     // a design pressure above atmosphere may be 0; every other size of 0 would be a missing size in disguise
@@ -119,6 +128,9 @@ export function checkMachine(m) {
   const none = m.material === null && NO_MATERIAL.includes(m.kind), open = m.material === NOT_GIVEN && !m.simulated;
   if (!none && !open && !MATERIALS.includes(m.material) && !(m.kind === "other" && typeof m.material === "string")) throw bad(id, `material must be one of ${list(MATERIALS)} (got ${JSON.stringify(m.material)}).`);
   if (m.material === MIXED && !EXCHANGER_KINDS.includes(m.kind) && m.kind !== "other") throw bad(id, `"${MIXED}" is for exchangers, not for a ${m.kind}.`);
+  if (m.phase != null && !PHASES.includes(m.phase)) throw bad(id, `phase must be one of ${list(PHASES)} (got ${JSON.stringify(m.phase)}).`);
+  if (m.built_on_site != null && typeof m.built_on_site !== "boolean") throw bad(id, "built_on_site must be true or false.");
+  if (m.own_includes != null && typeof m.own_includes !== "string") throw bad(id, "own_includes must be text.");
   if (!Array.isArray(m.assumptions) || m.assumptions.some(a => typeof a !== "string")) throw bad(id, "assumptions must be a list of texts.");
   if (m.own_price !== undefined) checkOwnPrice(m.own_price, id);
   if (m.missing !== undefined && !(typeof m.missing === "string" && m.missing)) throw bad(id, "missing must be a text: why no size is known.");

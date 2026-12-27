@@ -38,7 +38,8 @@ test("a project keeps the settings of every workspace and opens to the same work
   // format 12 (proposal 0029, 2026-11-26) adds the full set of column specifications, written only with one of its keys (test/columns-spec-package.test.js)
   // format 13 (release 0.6.4, decision 2026-12-02-01) adds the feed given by pressure and enthalpy or entropy, written only with one (test/feed-ph-ps.test.js)
   // format 14 (finding T3-3, decision 2026-12-09-11) adds the shortcut column's pressure drop, written only with one (test/columns-shortcut-pressure.test.js)
-  assert.equal(PROJECT_FORMAT, 14);
+  // format 15 (decision 2026-12-26-06) adds the cost section, written only when it holds something (test/cost-flowsheet.test.js)
+  assert.equal(PROJECT_FORMAT, 15);
   assert.equal(doc.fugacity_project, 2);
   assert.equal(doc.saved_with, "chepta 9.9.9");
   assert.equal(doc.saved_at, "2026-10-06T12:00:00.000Z");
@@ -84,7 +85,7 @@ test("a wrong file is refused with the reason", () => {
     ["[]", /expected a JSON object/],
     [JSON.stringify({ workbench: {} }), /"fugacity_project" key is missing/],
     [JSON.stringify({ fugacity_package: 1, type: "pair-data" }), /contribution package/],
-    [JSON.stringify({ ...ok, fugacity_project: 15 }), /format 15.*reads formats 1 to 14/],   // the newest format is 14 since the shortcut column's pressure drop (decision 2026-12-09-11)
+    [JSON.stringify({ ...ok, fugacity_project: 16 }), /format 16.*reads formats 1 to 15/],   // the newest format is 15 since the cost section (decision 2026-12-26-06)
     [JSON.stringify({ ...ok, fugacity_project: "1" }), /format number/],
     [JSON.stringify({ fugacity_project: 1 }), /no "workbench"/],
     [JSON.stringify({ ...ok, workbench: { ...ok.workbench, modle: "NRTL" } }), /unknown key "modle"/],

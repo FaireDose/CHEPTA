@@ -74,18 +74,18 @@ const LIMITS = [
   ["gas compressor, pressure", gas(9000, 5, 207), "provisional", gas(9000, 5, 208), "size.p_out_bar_abs"],
   ["blower", M("blower", { flow_m3_h: 60000 }), "rough", M("blower", { flow_m3_h: 60001 }), "size.flow_m3_h"],
   ["blower, pressure", M("blower", { flow_m3_h: 900, p_in_bar_abs: 1, p_out_bar_abs: 1.7 }), "rough", M("blower", { flow_m3_h: 900, p_in_bar_abs: 1, p_out_bar_abs: 1.9 }), "size.p_out_bar_abs"],
-  ["turbine, lower", M("turbine", { shaft_kW: 15000 }), "provisional", M("turbine", { shaft_kW: 14999 }), "size.shaft_kW"],
-  ["turbine, upper", M("turbine", { shaft_kW: 60000 }), "provisional", M("turbine", { shaft_kW: 60001 }), "size.shaft_kW"],
-  ["turbine, gas", M("turbine", { shaft_kW: 20000, gas: "steam" }), "provisional", M("turbine", { shaft_kW: 20000, gas: "hydrogen" }), "size.gas"],
+  ["turbine, lower", M("turbine", { shaft_kW: 15000, gas: "steam" }), "provisional", M("turbine", { shaft_kW: 14999, gas: "steam" }), "size.shaft_kW"],
+  ["turbine, upper", M("turbine", { shaft_kW: 60000, gas: "steam" }), "provisional", M("turbine", { shaft_kW: 60001, gas: "steam" }), "size.shaft_kW"],
+  ["turbine, gas", M("turbine", { shaft_kW: 20000, gas: "steam" }), "provisional", M("turbine", { shaft_kW: 20000, gas: "hydrogen 55 %, water 45 %" }), "size.gas"],
   ["motor, lower", M("motor", { shaft_kW: 3 }), "provisional", M("motor", { shaft_kW: 2.9 }), "size.shaft_kW"],
   ["motor, upper", M("motor", { shaft_kW: 1700 }), "provisional", M("motor", { shaft_kW: 1701 }), "size.shaft_kW"],
   ["exchanger, area", hx(0.25), "rough", hx(0.24), "size.area_m2"],
   ["exchanger, pressure", hx(500, 207), "provisional", hx(500, 208), "pressure_bar"],
-  ["exchanger, vacuum", hx(500), "tested", hx(500, 0, CS, { vacuum: true }), "vacuum"],
+  ["exchanger, vacuum", hx(0.25, 0, CS, { vacuum: true }), "rough", hx(0.24, 0, CS, { vacuum: true }), "size.area_m2"],
   ["exchanger, material", hx(50, 5, SS), "provisional", hx(50, 5, "alloy"), "material"],
-  ["kettle", M("kettle reboiler", { area_m2: 700 }, { vacuum: true }), "provisional", M("kettle reboiler", { area_m2: 699 }), "size.area_m2"],
+  ["kettle", M("kettle reboiler", { area_m2: 0.25 }), "rough", M("kettle reboiler", { area_m2: 0.24 }), "size.area_m2"],
   ["kettle, pressure", M("kettle reboiler", { area_m2: 900 }, { pressure_bar: 16 }), "provisional", M("kettle reboiler", { area_m2: 900 }, { pressure_bar: 17 }), "pressure_bar"],
-  ["vacuum condenser, small", M("condenser", { area_m2: 500 }, { vacuum: true }), "rough", M("condenser", { area_m2: 499 }, { vacuum: true }), "size.area_m2"],
+  ["vacuum condenser, small", M("condenser", { area_m2: 0.25 }, { vacuum: true }), "rough", M("condenser", { area_m2: 0.24 }, { vacuum: true }), "size.area_m2"],
   ["vacuum condenser, large", M("condenser", { area_m2: 10700 }, { vacuum: true }), "provisional", M("condenser", { area_m2: 10800 }, { vacuum: true }), "size.area_m2"],
   ["heater, plain", M("fired heater", { duty_kW: 1700, tubes: "plain" }), "provisional", M("fired heater", { duty_kW: 1690, tubes: "plain" }), "size.duty_kW / 1000"],
   ["heater, stainless", M("fired heater", { duty_kW: 35000, tubes: "stainless" }), "provisional", M("fired heater", { duty_kW: 35100, tubes: "stainless" }), "size.duty_kW / 1000"],
@@ -94,17 +94,17 @@ const LIMITS = [
   ["vacuum column", M("tray column", { diameter_m: 4.8, height_m: 20, trays: 20 }, { vacuum: true }), "provisional", M("tray column", { diameter_m: 4.7, height_m: 20, trays: 20 }, { vacuum: true }), "size.diameter_m"],
   ["vacuum column, steel", M("tray column", { diameter_m: 8, height_m: 20, trays: 20 }, { vacuum: true }), "provisional", M("tray column", { diameter_m: 8, height_m: 20, trays: 20 }, { vacuum: true, material: SS }), "material"],
   ["packed column", M("packed column", { diameter_m: 5, height_m: 34, packing_m3: 589 }), "rough", M("packed column", { diameter_m: 5.1, height_m: 34, packing_m3: 589 }), "size.diameter_m"],
-  ["drum, small", M("drum", { volume_m3: 0.3 }), "rough", M("drum", { volume_m3: 0.29 }), "size.volume_m3"],
+  ["drum, small", M("drum", { volume_m3: 0.1 }), "rough", M("drum", { volume_m3: 0.099 }), "size.volume_m3"],
   ["drum, large", M("drum", { volume_m3: 520 }), "rough", M("drum", { volume_m3: 521 }), "size.volume_m3"],
-  ["drum, pressure", M("drum", { volume_m3: 20 }, { pressure_bar: 70 }), "rough", M("drum", { volume_m3: 20 }, { pressure_bar: 71 }), "pressure_bar"],
+  ["drum, pressure", M("drum", { volume_m3: 20 }, { pressure_bar: 77 }), "rough", M("drum", { volume_m3: 20 }, { pressure_bar: 78 }), "pressure_bar"],
   ["drum, weight", M("drum", { volume_m3: 230 }, { pressure_bar: 65 }), "rough", M("drum", { volume_m3: 400 }, { pressure_bar: 65 }), "calculated weight"],
   ["reactor vessel", M("reactor vessel", { volume_m3: 41 }, { material: SS }), "rough", M("reactor vessel", { volume_m3: 41 }, { material: "alloy" }), "material"],
   ["tubular reactor, size", M("tubular reactor", { tubes: 4500 }, { pressure_bar: 60 }), "provisional", M("tubular reactor", { tubes: 4499 }, { pressure_bar: 60 }), "size.tubes"],
   ["tubular reactor, pressure", M("tubular reactor", { tubes: 9600, p_tube_bar: 228, p_shell_bar: 93 }), "provisional", M("tubular reactor", { tubes: 9600, p_tube_bar: 228, p_shell_bar: 94 }), "size.p_shell_bar"],
-  ["stirred tank", M("stirred tank", { volume_m3: 45, mixer_kW: 5 }, { material: SS }), "provisional", M("stirred tank", { volume_m3: 44, mixer_kW: 5 }, { material: SS }), "size.volume_m3"],
+  ["stirred tank", M("stirred tank", { volume_m3: 0.7, mixer_kW: 1 }, { material: SS }), "rough", M("stirred tank", { volume_m3: 0.69, mixer_kW: 1 }, { material: SS }), "size.volume_m3"],
   ["stirred tank, pressure", M("stirred tank", { volume_m3: 60, mixer_kW: 5 }, { material: SS, pressure_bar: 0.07 }), "provisional", M("stirred tank", { volume_m3: 60, mixer_kW: 5 }, { material: SS, pressure_bar: 0.5 }), "pressure_bar"],
   ["storage tank", M("storage tank", { volume_m3: 4540 }, { material: SS }), "provisional", M("storage tank", { volume_m3: 4541 }, { material: SS }), "size.volume_m3"],
-  ["storage tank, steel", M("storage tank", { volume_m3: 48 }, { material: SS }), "provisional", M("storage tank", { volume_m3: 48 }), "material"],
+  ["storage tank, steel", M("storage tank", { volume_m3: 23.7 }), "rough", M("storage tank", { volume_m3: 23.6 }), "size.volume_m3"],
 ];
 test("every limit: just inside a price, just outside none, with the reason", () => {
   for (const [what, inside, label, outside, field] of LIMITS) {
@@ -113,6 +113,36 @@ test("every limit: just inside a price, just outside none, with the reason", () 
     assert.equal(r.status, "refused", `${what}: ${JSON.stringify(r.price)}`);
     assert.equal(r.price, null, what); assert.equal(r.limit.field, field, what); assert.ok(r.reason.length > 20, what);
   }
+});
+
+// The four rough estimates of decision 2026-12-26-06, each with the range that our own tests need
+test("rough estimates instead of no price: exchangers under vacuum, small kettles, carbon steel tanks, small stirred tanks", () => {
+  const tol = 4e-6, six = { "small kettle": [1 / 2.5, 3.5], vacuum: [1 / 2.5, 4.5] };
+  for (const [area_m2, kind, vacuum, material, p] of grid["rough exchangers"]) {
+    const r = price(M(kind, { area_m2 }, { vacuum, material })); near(r.price, p, tol, `${kind} ${area_m2} m², Python`); assert.equal(r.label, "rough");
+    assert.deepEqual(r.range_share, six[vacuum ? "vacuum" : "small kettle"]); assert.match(r.range_rests_on, vacuum ? /× 4.5, because 7 real prices/ : /× 3.5, because 3 real kettles/);
+  }
+  assert.equal(price(M("kettle reboiler", { area_m2: 700 })).label, "provisional"); assert.equal(price(M("kettle reboiler", { area_m2: 699 })).label, "rough");
+  assert.equal(price(M("condenser", { area_m2: 500 }, { vacuum: true })).figures.length, 2); assert.equal(price(M("condenser", { area_m2: 499 }, { vacuum: true })).figures.length, 1);
+  // carbon steel tank of 100 m³: log10 C = 4.8509 - 0.3973 x 2 + 0.1445 x 4, dollars of 2001, tanks x 388.817 / 191.45...
+  const t = price(M("storage tank", { volume_m3: 100 }));
+  near(t.price, 10 ** (4.8509 - 0.3973 * 2 + 0.1445 * 4) * DATA.index.WPU1072.annual_mean[2025] / DATA.index.WPU1072.annual_mean[2001], 1e-9, "tank"); assert.deepEqual(t.range_share, [0.25, 2.5]); assert.match(t.remarks[0], /probably too high.*1.99 times/);
+  // the range holds all ten US prices of tanks with a fixed roof
+  const rows = read("validation/data/cost/published-formula-test.json").us.rows.filter(r => r.group === "tanks, carbon steel, fixed roof" && !r.outside_limits.length);
+  assert.equal(rows.length, 10); for (const r of rows) assert.ok(r.real >= t.range_share[0] * r.formula && r.real <= t.range_share[1] * r.formula, r.id);
+  // section 22 below 45 m³: 1,821 W^0.5361 + 7,336 P^0.7815, W by section 9 for 10 bar
+  const s = price(M("stirred tank", { volume_m3: 10, mixer_kW: 5, jacket: true }, { material: SS })), w = vesselWeight({ m3: 10, bar: 10, stainless: true });
+  assert.equal(s.label, "rough"); near(s.weight_kg, w.kg + 0.004 * (Math.PI * w.d * 0.8 * w.length + Math.PI / 4 * w.d ** 2) * 8000 * 1.15, 1e-3, "weight with jacket"); near(s.price, 1821 * s.weight_kg ** 0.5361 + 7336 * 5 ** 0.7815, 1e-3, "sum of the parts");
+  for (const r of read("validation/data/cost/mixing-tank-test.json").judged["US: complete skids with jacket"].rows.filter(r => r.calculated)) assert.ok(r.real >= s.range_share[0] * r.calculated && r.real <= s.range_share[1] * r.calculated, r.id);
+  // still without a price: a special alloy, pressure or vacuum in a tank, a mixer in carbon steel
+  for (const m of [M("heat exchanger", { area_m2: 20 }, { vacuum: true, material: "alloy" }), M("stirred tank", { volume_m3: 10, mixer_kW: 5 }), M("stirred tank", { volume_m3: 10, mixer_kW: 5 }, { material: SS, vacuum: true }), M("storage tank", { volume_m3: 100 }, { pressure_bar: 1 })]) assert.equal(priceMachine(m).status, "refused", m.kind);
+});
+
+test("small gaps between the two halves: turbines and expanders, very small drums", () => {
+  assert.equal(priceMachine(M("turbine", { shaft_kW: 20000 })).missing_field, "size.gas");
+  const alone = price(M("turbine", { shaft_kW: 20000, gas: "steam" })), drive = price(M("turbine", { shaft_kW: 20000, gas: "steam" }, { drives: "K1" }));
+  assert.equal(drive.label, "rough"); assert.equal(drive.price, alone.price); assert.match(drive.remarks[0], /generator/);
+  const least = price(M("drum", { volume_m3: 0.3 })), tiny = price(M("drum", { volume_m3: 0.12, diameter_m: 0.3, length_m: 1.6 })); assert.equal(tiny.price, least.price); assert.match(tiny.remarks[0], /priced as a vessel of 0.3 m³/);
 });
 
 test("labels change where the rule changes", () => {
@@ -162,7 +192,7 @@ test("every price says its year, index, what it includes, its range and what the
     const r = price(m);
     assert.equal(r.year, 2025); assert.equal(r.currency, "USD"); assert.equal(r.price_level, "US"); assert.ok(r.index.title); assert.ok(r.includes, m.kind); assert.ok(r.group); assert.ok(r.section);
     assert.ok(r.range[0] < r.price && r.price < r.range[1]);
-    if (r.label === "rough") assert.match(r.range_rests_on, /no test/); else assert.match(r.range_rests_on, /^\d+ of \d+ inside/);
+    if (r.label === "rough") assert.match(r.range_rests_on, /no test|no rule passed/); else assert.match(r.range_rests_on, /^\d+ of \d+ inside/);
     for (const s of r.source_ids) assert.ok(DATA.sources[s], `${m.kind}: ${s}`);
   }
   assert.match(price(M("motor", { shaft_kW: 100 })).range_rests_on, /^24 of 24/); assert.match(price(gas(9000)).includes, /with its electric motor/);
@@ -197,8 +227,7 @@ test("the textbook stands beside the price, inside its own limits only, and neve
   near(price(hx(200, 3, MIX)).second_opinion.price_each, 1.81 * log([4.3247, -0.303, 0.1634], 200) * 494.102 / 171.808, 1e-9, "stainless tubes");
   assert.match(price(gas(1000)).second_opinion.remark, /far off/); assert.equal(price(hx(200)).second_opinion.remark, undefined);
   for (const m of [M("drum", { volume_m3: 5 }), M("pump", { shaft_kW: 9 }, { material: SS }), M("storage tank", { volume_m3: 100 }, { material: SS })]) { const s = price(m).second_opinion; assert.equal(s.price_each, null); assert.match(s.reason, /rests on the textbook/); }
-  for (const m of [hx(9), hx(200, 150), gas(9000), M("kettle reboiler", { area_m2: 900 })]) { const s = price(m).second_opinion; assert.equal(s.price_each, null, JSON.stringify(m)); assert.match(s.reason, /textbook/); }
-  assert.ok(priceMachine(M("storage tank", { volume_m3: 100 })).second_opinion.price_each > 0);        // no price of ours, the textbook still shown
+  for (const m of [hx(9), hx(200, 150), gas(9000), M("kettle reboiler", { area_m2: 900 }), M("storage tank", { volume_m3: 100 })]) { const s = price(m).second_opinion; assert.equal(s.price_each, null, JSON.stringify(m)); assert.match(s.reason, /textbook/); }
 });
 
 test("reactors far from the usual methanol reactor are named", () => {
@@ -231,7 +260,7 @@ test("equipment that is not simulated: the rules of sections 18 and 19", () => {
 test("fields that may be empty in the list of machines", () => {
   const r = price(hx(200, 9, CS, { size: { area_m2: 200, p_shell_bar: null, p_tube_bar: 9 } })); near(r.price, price(hx(200, 9)).price, 1e-12, "tubes"); assert.match(r.remarks.join(), /pressure of the shell is not known/);
   assert.equal(price(hx(200, null, CS, { size: { area_m2: 200, p_tube_bar: 9 } })).label, "tested");
-  assert.equal(priceMachine(hx(200, 5, "not given")).missing_field, "material"); assert.equal(price(M("motor", { shaft_kW: 50 }, { material: null, pressure_bar: null })).label, "provisional"); assert.equal(price(M("turbine", { shaft_kW: 20000 }, { material: "not given", pressure_bar: null })).label, "provisional");
+  assert.equal(priceMachine(hx(200, 5, "not given")).missing_field, "material"); assert.equal(price(M("motor", { shaft_kW: 50 }, { material: null, pressure_bar: null })).label, "provisional"); assert.equal(price(M("turbine", { shaft_kW: 20000, gas: "steam" }, { material: "not given", pressure_bar: null })).label, "provisional");
   // a reactor by area, volume and shell only, as the list gives it: one full shell of the usual design
   const A = 9600 * Math.PI * 0.0339 * 7; near(price(M("tubular reactor", { area_m2: A, volume_m3: A * 0.0339 / 4, shell_diameter_m: 4.8 })).price, price(M("tubular reactor", { tubes: 9600 })).price, 1e-9, "reactor");
 });

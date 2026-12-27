@@ -77,8 +77,8 @@ test("errors of one kind add up, of different kinds they do not", () => {
 });
 
 test("a machine without a price makes the total a least value", () => {
-  const r = pricePlant([...EXAMPLE, { id: "D", kind: "drum", size: {}, pressure_bar: 1, material: CS }, { id: "K", kind: "kettle reboiler", size: { area_m2: 20 }, pressure_bar: 1, material: CS }]);
-  assert.deepEqual(r.missing.map(m => [m.id, m.status]), [["D", "missing"], ["K", "refused"]]); assert.match(r.missing[0].reason, /size.volume_m3/); assert.match(r.missing[1].reason, /from 700/);
+  const r = pricePlant([...EXAMPLE, { id: "D", kind: "drum", size: {}, pressure_bar: 1, material: CS }, { id: "K", kind: "kettle reboiler", size: { area_m2: 20 }, pressure_bar: 1, material: "alloy" }]);
+  assert.deepEqual(r.missing.map(m => [m.id, m.status]), [["D", "missing"], ["K", "refused"]]); assert.match(r.missing[0].reason, /size.volume_m3/); assert.match(r.missing[1].reason, /"alloy"/);
   assert.equal(r.total.at_least, true); assert.match(r.total.text, /^at least /); assert.match(r.installed.by_type.text, /^at least /); assert.match(r.warnings.join(), /must not be used to compare routes/);
   near(r.total.price, 463776, 1e-5, "sum of the others");
   const none = pricePlant([{ id: "D", kind: "drum", size: {} }]); assert.equal(none.total.price, null); assert.equal(none.installed, null); assert.equal(none.total.at_least, true); assert.equal(none.total.text, "no price");

@@ -42,6 +42,14 @@ export function vesselWeight({ m3, d, length, bar = 10, stainless = false }) {
   return { kg, d, length, wall_mm: 1000 * t };
 }
 
+/** The plate of a jacket on 80 % of the cylinder and on the bottom, kg (section 22). */
+const jacketWeight = (d, h) => { const T = DATA.rules["stirred tank"]; return T.jacket_m * (Math.PI * d * 0.8 * h + Math.PI / 4 * d * d) * S.density_stainless * S.nozzles; };
+/** A stainless tank below 45 m³ (section 22): a vessel with rounded ends and the wall for 10 bar, three diameters long when no shape is given. */
+export function smallTankWeight({ m3, d, h, jacket = false }) {
+  const w = vesselWeight({ m3, d, length: h, bar: DATA.rules["stirred tank"].small.wall_bar, stainless: true });
+  return { ...w, kg: w.kg + (jacket ? jacketWeight(w.d, w.length) : 0) };
+}
+
 /** A large upright stainless tank full of water, flat bottom, cone roof, no pressure (section 22). As high as wide when no shape is given. */
 export function tankWeight({ m3, d, h, jacket = false }) {
   const T = DATA.rules["stirred tank"], steps = 200;
@@ -51,8 +59,7 @@ export function tankWeight({ m3, d, h, jacket = false }) {
   let steel = 0;
   for (let i = 0; i < steps; i++) { const t = at((i + 0.5) * h / steps); steel += Math.PI * (d + t) * t * h / steps; }
   steel += Math.PI / 4 * d * d * (at(h) + T.roof_m);
-  if (jacket) steel += T.jacket_m * (Math.PI * d * 0.8 * h + Math.PI / 4 * d * d);
-  return { kg: steel * S.density_stainless * S.nozzles, d, h };
+  return { kg: steel * S.density_stainless * S.nozzles + (jacket ? jacketWeight(d, h) : 0), d, h };
 }
 
 /** Least wall of a cylinder under full vacuum, m, with stiffening every `length` m (by bisection). */
@@ -75,19 +82,23 @@ export function vacuumColumnFactor(d) {
 /**
  * The built-up price of `shells` equal exchangers: { price, kg (all shells), tubes, shell_d, hours }.
  * body: "carbon" or "stainless"; tube: customs code of the tubes, 730431 carbon steel, 730640 stainless.
+ * vacuum: the shell also holds a full vacuum, stiffened by the baffles. kettle: a shell twice as wide as the bundle with one rounded end (section 26;
+ * validation/python/condensers_kettles.py). Both change only the wall and the weight of the shell.
  */
-export function buildExchanger({ area_m2, tube_bar, shell_bar = tube_bar, body = "carbon", tube = "730640", od = X.tube.od, tw = X.tube.wall, tubes, length = X.tube.length, shells = 1 }) {
+export function buildExchanger({ area_m2, tube_bar, shell_bar = tube_bar, body = "carbon", tube = "730640", od = X.tube.od, tw = X.tube.wall, tubes, length = X.tube.length, shells = 1, vacuum = false, kettle = false }) {
   const area = area_m2 / shells, p = tube_bar / 10, ps = shell_bar / 10, top = Math.max(p, ps), usd = X.USD_per_kg, h = X.hours;
   tw = Math.max(tw, p * od / 2 / (S.stress_MPa + 0.4 * p));
   const n = tubes ?? area / (Math.PI * od * length);
   length = area / (Math.PI * od * n);
   const d = Math.sqrt(n * Math.sqrt(3) / 2 * (X.tube.pitch * od) ** 2 * 4 / Math.PI) / 0.95;
   const carbon = body === "carbon", rho = carbon ? S.density : S.density_stainless, c = carbon ? S.corrosion_m : 0, e = top <= 5 ? 0.85 : 1;
-  const thick = q => Math.max(wall(q, d, e) + c, S.least_wall_m), ts = thick(ps), tc = thick(p);
+  const thick = q => Math.max(wall(q, d, e) + c, S.least_wall_m), tc = thick(p), ds = kettle ? d * X.kettle_shell_over_bundle : d;
+  let ts = Math.max(wall(ps, ds, e) + c, S.least_wall_m);
+  if (vacuum) ts = Math.max(ts, vacuumWall(ds, kettle ? length : 0.6 * d) + c);
   const sheet = Math.max(0.5 * d * Math.sqrt(top / S.stress_MPa), 0.025), dia = 1.2 * d, disc = Math.PI / 4 * dia ** 2, bore = Math.PI / 4 * d * d;
   const k = Math.acos(0.5), cut = d * d * (Math.PI / 4 * (1 - k / Math.PI) + 0.125 * Math.sin(k)), share = cut / bore, baffles = Math.floor(length / (0.6 * d));
   const rhoT = X.tube.density[tube];
-  const kg = { tubes: n * Math.PI * (od - tw) * tw * length * rhoT, shell: Math.PI * (d + ts) * ts * length * rho * S.nozzles, channels: 2 * Math.PI * (d + tc) * tc * d * rho * S.nozzles,
+  const kg = { tubes: n * Math.PI * (od - tw) * tw * length * rhoT, shell: (Math.PI * (ds + ts) * ts * length + (kettle ? headArea(ds) * ts : 0)) * rho * S.nozzles, channels: 2 * Math.PI * (d + tc) * tc * d * rho * S.nozzles,
     covers: 2 * disc * sheet * rho, flanges: 6 * (disc - bore) * sheet * rho, sheets: 2 * disc * sheet * rhoT, baffles: baffles * cut * 0.01 * rho };
   const [thin, heavy, ring] = carbon ? ["720852", "720851", "730791"] : ["721922", "721921", "730721"], clad = tube === "730431" || !carbon ? heavy : "721921";
   const plate = t => usd[t <= 0.01 ? thin : heavy], square = 4 / Math.PI;
@@ -95,7 +106,7 @@ export function buildExchanger({ area_m2, tube_bar, shell_bar = tube_bar, body =
   const bodyKg = Object.entries(kg).reduce((s, [name, w]) => name === "tubes" ? s : s + w, 0), [a, b] = h.body[body];
   const seam = (t, run) => t > 0.025 ? run * h.seam_per_m_m2 * t * t : 0;
   const hours = n * (2 * sheet + baffles * share * 0.01) * h.drill_per_m + 2 * n * h.roll + n * h.handle + a * bodyKg ** b
-    + seam(ts, length + Math.PI * d * (Math.ceil(length / 3) + 1)) + seam(tc, 2 * (d + 2 * Math.PI * d));
+    + seam(ts, length + Math.PI * ds * (Math.ceil(length / 3) + 1)) + seam(tc, 2 * (d + 2 * Math.PI * d));
   const price = shells * (material / (1 - X.bolts_share) + hours * X.shop_rate_USD_h);
   return { price, tubes: n, shell_d: d, length, hours: shells * hours, tube_kg: kg.tubes, body_kg: bodyKg, shell_kg: kg.shell };
 }

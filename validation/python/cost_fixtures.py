@@ -7,6 +7,7 @@ import math
 import sys
 
 import compressors_crushers as cc
+import condensers_kettles as ck
 import customs_prices as cu
 import engineering_figures as ef
 import exchanger_built_up as hx
@@ -123,6 +124,8 @@ def grid():
         out["exchanger"].append([a, bar, MATERIAL[mat], fp.exchanger(a, bar, mat)[0]])
     for a in (500.0, 1200.0, 2000.0):
         out["kettle and vacuum"].append([a, cu.vacuum_condenser(a)[0], cu.vacuum_condenser(a)[1]])
+    out["rough exchangers"] = [[a, "heat exchanger" if kind == "condenser" else "kettle reboiler", vac, MATERIAL[mat], ck.build(a, kind, shell="stainless" if mat == fp.SS else "carbon", tube="730431" if mat == fp.CS else "730640", vacuum=vac)["price"]]
+                               for a, kind, vac, mat in ((80.0, "condenser", True, fp.MIX), (900.0, "condenser", True, fp.CS), (210.0, "condenser", True, fp.SS), (300.0, "kettle", False, fp.CS), (690.0, "kettle", False, fp.MIX), (532.892, "kettle", True, fp.MIX))]
     for v, bar, ss in ((0.3, 0.0, False), (10.0, 10.0, False), (10.0, 40.0, False), (60.0, 55.0, True), (520.0, 3.0, False)):
         out["vessel_kg"].append([v, bar, ss, vw.weight(volume=v, bar=bar, stainless=ss)["kg"]])
     for v, jacket in ((45.0, False), (300.0, True), (3785.0, False)):

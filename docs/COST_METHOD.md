@@ -3,14 +3,13 @@
 For a chemical engineer. Every step can be repeated with a calculator. Money is US dollars of 2025, for one unit, unless it
 says otherwise.
 
-**Read this first.** Nothing on this page is built into CHEPTA yet. The method was tested on published prices on 2026-12-24, and
+**Read this first.** The accepted rules are built into CHEPTA (`src/cost/`); [section 16](#16-what-is-accepted-proposed-and-built) says which, and [COST_USE.md](COST_USE.md) how to ask for a cost. The method was tested on published prices on 2026-12-24, and
 no kind of equipment came out "good". The built-up exchanger price was redone the same day and meets the ±60 % target for ordinary exchangers,
 narrowly ([decision](decisions/2026-12-24-04-exchanger-built-up.md)); the maintainer accepted it on 2026-12-25. The measured errors are in [section 13](#13-how-far-off-it-is), the full result in
 [the price test](decisions/2026-12-24-02-price-test.md).
 
 **The target is ±60 %** for each kind of equipment and for the whole plant (the maintainer, 2026-12-24): a shown price of 100 means a
-real price from 40 to 160, for at least 8 of 10 prices. The ranges on this page are older and will be brought in line when the
-method is built.
+real price from 40 to 160, for at least 8 of 10 prices. Some ranges in the worked examples are older; the program uses this one.
 
 Each step carries one of three marks:
 
@@ -25,6 +24,8 @@ This page was written after the test, from that fixed text. The method did not c
 CHEPTA knows the size of each item from the simulation. Published prices of similar items are moved to that size and to
 today's money, which gives a purchase price with a range. A factor adds the installation. More factors add the rest of the plant.
 A second route goes straight from all the equipment to the plant, as a check.
+
+The step from the flowsheet to sizes is built: [models/machines.md](models/machines.md). So is the way from there to the plant total: [models/cost.md](models/cost.md).
 
 ```mermaid
 flowchart TD
@@ -494,7 +495,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | More than a factor of 2 outside the sizes with prices | accepted |
 | No published price, formula, similar part or weight route | accepted |
 | Vessels, column shells and exchangers above 21 bar, pumps above 34 bar | proposed |
-| Shell-and-tube exchangers outside the limits of section 10 | accepted 2026-12-25 |
+| Shell-and-tube exchangers outside the limits of section 10 | accepted 2026-12-25; since 2026-12-26 a rough estimate under vacuum (section 26) |
 | Tray columns outside section 25, compressors other than for carbon dioxide to 245-345 bar | proposed, until comparable prices are found |
 | Vacuum, high or low temperature, materials other than carbon steel, 304 and 316 stainless | proposed: no prices were found |
 | Plastic items in today's money | proposed: no index |
@@ -506,31 +507,34 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 |---|---|
 | Records of prices, indexes and factors | built and checked, in `validation/data/cost/` |
 | The price test | built, `validation/python/price_test.py`; it is not part of CHEPTA itself |
-| Steps 2 to 8 and 11 | accepted, with the readings and proposals marked above. **Not built** |
+| The machines of a flowsheet with their sizes; the general cost block | **built** (decisions 2026-12-26-05 and -06) |
+| Design pressure = operating pressure + 10 %, at least + 1.7 bar | accepted 2026-12-26, a rule of thumb the user can change. **Built** |
+| Steps 2 to 8 | accepted. **Built** for pumps, blowers, plant air and piston compressors, steam turbines, with the ±60 % range; the formula of step 8 is not |
+| Step 11, from the item to the plant | both accepted routes **built;** the proposed changes not |
 | Step 9, higher pressure | tested and failed. **Not built** |
-| Step 10, built-up exchanger | accepted 2026-12-25 for ordinary exchangers; high pressure is refused. **Not built** |
-| Section 17, published formulas (kind G) | accepted 2026-12-25 for the uses listed there. **Not built** |
-| Section 18, boilers, turbines, solids equipment; the general cost block | accepted 2026-12-25. **Not built** |
-| Section 19, compressors, crushers, conveyors, filter presses | accepted 2026-12-25. **Not built** |
+| Step 10, built-up exchanger | accepted 2026-12-25 for ordinary exchangers, higher pressure by section 29. **Built,** US shop rate only |
+| Section 17, published formulas (kind G) | accepted 2026-12-25. **Built:** stainless pumps, stainless tanks; carbon steel tanks as a rough estimate (2026-12-26-06); the others as second opinion |
+| Section 18, boilers, turbines, solids equipment | accepted 2026-12-25. **Built** |
+| Section 19, compressors, crushers, conveyors, filter presses | accepted 2026-12-25. **Built,** without the US Department of Energy's formula |
 | Section 20, the compressor formula up to the customer; more textbook formulas | the first accepted 2026-12-25, the second proposed. **Not built** |
-| Section 21, vessels by weight | accepted 2026-12-25: provisional, Ukrainian level only. **Not built** |
-| Section 22, tanks with mixers | accepted 2026-12-25: provisional from 45 m³, US level only. **Not built** |
-| Section 23, sizes for five published plants | a list for the search, accepted 2026-12-25. **Not built** |
+| Section 21, vessels by weight | accepted 2026-12-25: provisional, Ukrainian level only. Not built: the program knows only the US level |
+| Section 22, tanks with mixers | accepted 2026-12-25. **Built:** provisional from 45 m³; from 0.7 to 45 m³ rough, counted in the total (2026-12-26-06) |
+| Section 23, sizes for five published plants | the test of the machine list and of the prices |
 | Section 24, Western Europe | accepted 2026-12-25: no level for process equipment. **Not built** |
-| Section 25, tray columns | accepted 2026-12-25: provisional, on figures of engineering companies. **Not built** |
-| Section 26, vacuum condensers, kettles, fired heaters | accepted 2026-12-25: failed or no verdict, no price. **Not built** |
+| Section 25, tray columns | accepted 2026-12-25: provisional, on figures of engineering companies. **Built** |
+| Section 26, vacuum condensers, kettles, fired heaters | accepted 2026-12-25: no price. Since 2026-12-26 a rough estimate for exchangers under vacuum and small kettles, with the wall of this section. **Built** |
 | Section 27, follow-up tests: Czech and Polish compressors, exchangers and stirred tanks in Poland | accepted 2026-12-25. **Not built** |
 | Section 28, prices searched by buyer | accepted 2026-12-25: nothing in the method changes; the compressor line for orientation only. **Not built** |
-| Section 29, four rules for large items, full totals of the five plants | accepted 2026-12-26 as provisional. **Not built** |
-| Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Not built** |
-| Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Not built** |
-| Section 31, other simulators beside our prices | a comparison, nothing to build; eight lessons proposed |
+| Section 29, four rules for large items, full totals of the five plants | accepted 2026-12-26 as provisional. **Built** |
+| Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Built** |
+| Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Built** |
+| Section 31, other simulators beside our prices | a comparison; eight lessons accepted 2026-12-26 as the frame of the program |
 | Operating cost and profitability | accepted. **Not built** |
 | A cost view on the screen | accepted. **Not built** |
 
 ## 17. Published formulas
 
-**Accepted** by the maintainer on 2026-12-25 as kind G, after A and B and before C and D; not built. A price formula printed in a free paper may give a price where the real prices of that kind fail, if it
+**Accepted** by the maintainer on 2026-12-25 as kind G, after A and B and before C and D. A price formula printed in a free paper may give a price where the real prices of that kind fail, if it
 passes the same test. The rule, the test and the rights: [decision 2026-12-25-01](decisions/2026-12-25-01-published-formulas.md).
 
 | Equipment | Tested on US prices, inside ±60 % | Median error | Accepted use |
@@ -539,7 +543,8 @@ passes the same test. The rule, the test and the rights: [decision 2026-12-25-01
 | Storage tanks, stainless, 48 to 4,540 m³ | 16 of 17 contractors' prices | 27 % | provisional |
 | Exchangers, ordinary | 7 of 7 | 24 % | beside the built-up price |
 | Tray columns, stainless | 2 of 2, both too high | 51 % | first guess only; since 2026-12-25 provisional for tray columns to 5 m, section 25 |
-| Vessels, column shells, carbon steel tanks, compressors, high pressure | fail, or too few prices | 50 to 390 % | no |
+| Storage tanks, carbon steel, 23.7 to 4,540 m³ | 5 of 10; twice too high in the middle | 99 % | rough since 2026-12-26: ÷ 4 to × 2.5, which holds all ten |
+| Vessels, column shells, compressors, high pressure | fail, or too few prices | 50 to 390 % | no |
 
 ### Worked example: a stainless tray column
 
@@ -681,7 +686,7 @@ The Ukrainian prices never set the level of another country.
 
 ## 22. Tanks with mixers
 
-**Accepted** by the maintainer on 2026-12-25, not built ([decision 2026-12-25-09](decisions/2026-12-25-09-tanks-with-mixers.md), with two worked examples, the table of power by duty and the limits). US level, stainless steel, dollars of 2025:
+**Accepted** by the maintainer on 2026-12-25 ([decision 2026-12-25-09](decisions/2026-12-25-09-tanks-with-mixers.md), with two worked examples, the table of power by duty and the limits). US level, stainless steel, dollars of 2025:
 
 > price = vessel + mixer with motor and gear
 >
@@ -694,7 +699,7 @@ W is the weight in kg: section 9 below 45 m³; above it a cylinder full of water
 | Case | Inside ±60 % | Middle error | Use |
 |---|---|---|---|
 | Large stainless tank with mixer, 48 to 3,785 m³, ordinary pressure | 11 of 11, ten from one report; the mixers alone 15 of 20, the tanks alone 15 of 19 | 10 % | provisional |
-| Stainless with jacket, 0.7 to 45 m³ | 3 of 4, one source | 32 % | first guess, never in a total |
+| Stainless with jacket, 0.7 to 45 m³ | 3 of 4, one source | 32 % | rough, ÷ 2.5 to × 2.5, counted in the total (maintainer, 2026-12-26) |
 | Pressure above about 1 psig, vacuum; carbon steel (US); glass-lined; high-pressure reactors | – | – | no price |
 
 ## 23. Five published plants: what has a price today
@@ -753,6 +758,9 @@ This shows that the formula agrees with engineering studies. It is no proof on r
 **Section 29 has newer rules for the large ones (accepted) and for fired heaters (accepted). Outside their limits this section holds.**
 
 **No price.** The built-up price of section 10 was tested on ten real US prices of 1978 and 1979, 290 to 5,400 m²: 3 inside ±60 %, the middle one 61 % too low ([decision 2026-12-25-13](decisions/2026-12-25-13-condensers-kettles-heaters.md)). It may rank such items, never price them.
+
+**Since 2026-12-26 a rough estimate** (maintainer; [decision 2026-12-26-06](decisions/2026-12-26-06-cost-of-a-flowsheet.md)) for exchangers under vacuum, condensers there below 500 m², and kettles below 700 m²: this built-up price with the two walls below. The real prices were 1.5 to 4.4 times
+the calculated ones under vacuum and 1.5 to 3.5 times for kettles, so the ranges are ÷ 2.5 to × 4.5 and ÷ 2.5 to × 3.5.
 
 Two rules were added for the test. Wall of a shell that holds a vacuum, thickest of this and section 9:
 
