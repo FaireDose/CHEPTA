@@ -158,6 +158,8 @@ No official statistic was looked for on steam, cooling water or chemicals. Wages
 
 ## For the maintainer to decide
 
+> **All six accepted by the maintainer on 2026-12-27, as recommended.** Points 1, 3, 4 and 6 are as built. Points 2 (income tax and building time) and 5 (a steam price from the fuel price) are later options, not built.
+
 1. **Interest 10 % and 30 years as the visible defaults?** Recommended: yes. Both come from one source, the NREL report. They leave tax out, so the result is on the low side; the answer says so.
 2. **Income tax and building time as a later option?** Recommended: yes, small, after C6. Until then a user who wants them can type 13 % interest: its yearly charge, 13.3 % of the plant, is close to the 13.5 % of the report.
 3. **90 % overhead, 3 % maintenance, 0.7 % insurance, 7,884 hours as visible defaults?** Recommended: yes, same source.

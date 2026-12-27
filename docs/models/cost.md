@@ -34,12 +34,12 @@ const kept = CHEPTA.saveCost(project, cost.cost_section);                   // t
 | `installed` | `{ by_type, by_phase, apart, range_share, estimate, remarks }`; the two routes look like `total`. null without a price |
 | `largest` | ids of the five most expensive machines |
 | `reactors`, `as_drawn` | "usual" or "as drawn" when methanol reactors are far from the usual size; the other total with its parts |
-| `warnings` | `{ code, id, message }` |
+| `warnings` | `{ code, id, message }`, with `references` where a record stands behind it |
 | `operating` | only when asked for: the cost of running the plant, below |
 | `cost_section` | what to save in the project; null when nothing was set |
 | `sources` | citation and link of every source id |
 
-**A machine:** `id`, `block`, `part`, `kind`, `name`, `service`, `simulated`, `size`, `size_text`, `pressure_bar`, `vacuum`, `material`, `material_assumed`, `number`, `spare`, `units`, `assumptions`, then
+**A machine:** `id`, `block`, `part`, `kind`, `name`, `service`, `simulated`, `size`, `size_text`, `pressure_text`, `pressure_bar`, `vacuum`, `material`, `material_assumed`, `number`, `spare`, `units`, `assumptions`, then
 
 | Field | Holds |
 |---|---|
@@ -51,7 +51,37 @@ const kept = CHEPTA.saveCost(project, cost.cost_section);                   // t
 | `own_file` | the price in your file: `{ price_each, includes, rows, remarks }`, `rows` only as numbers; or `{ price_each: null, reason }` |
 | `estimate` | CHEPTA's own figure, when your price is used |
 | `reason`, `limit`, `give` | without a price: why, and what to do |
+| `pressure_text` | the design pressure in words, ready to show; see below |
+| `size_label`, `size_factor` | "rough" and [0.5, 2] where the rule behind the size did not pass its test (hydrogen-rich gas); `range` already holds it |
+| `references` | the project's records behind the assumptions: decisions, sections of COST_METHOD.md, files |
 | `remarks`, `warnings`, `figures`, `shells`, `weight_kg`, `source_ids` | the details |
+
+### What a person reads
+
+Reasons, warnings, remarks and assumptions are plain sentences: no decision numbers, section numbers, index codes or names of fields. What they rest on stands beside them, for a program or a "more" link:
+
+| Text | The reference beside it |
+|---|---|
+| `assumptions`, `reason` when a size is missing | `references` of the machine |
+| `warnings[].message` | `warnings[].references` |
+| `reason`, `give.text` | `limit.field`, `missing_field`, `give.fields`: the names to use in a request or a project file |
+| `index.title` | `index.id`, the code of the price index |
+| the price as a whole | `section`, in COST_METHOD.md; `source_ids` |
+
+An error about wrong input (`BAD_INPUT`) still names the field, because it answers the one who typed it.
+
+**`pressure_text`**, always above atmosphere:
+
+| Machine | Text |
+|---|---|
+| Pressure only | "11.7 bar" |
+| Vacuum only | "vacuum" |
+| Exchanger with pressure on one side and a vacuum on the other | "2.69 bar in the shell, vacuum in the tubes" |
+| One wall that sees both, or your own pressure for a machine under vacuum | "1.7 bar, also a vacuum" |
+| Tank open to the air | "atmospheric" |
+| No pressure known, or none (a motor) | "" |
+
+`vacuum_side` ("shell", "tubes" or "both") says the same for a program. An exchanger with two pressures shows the higher one; both are in `size.p_shell_bar` and `size.p_tube_bar`.
 
 ## The answer of the operating cost
 
@@ -124,8 +154,8 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 ## When there is no price
 
 - `status: "inside"`: a motor or ejector whose price stands in another machine's. Price 0, with the remark "in the price of K1".
-- `status: "refused"`: the machine is outside a limit; `reason` and `limit` say which. Example: "size.volume_m3 = 1,000 m³ is above 520".
-- `status: "missing"`: a size is not given; `missing_field` names it.
+- `status: "refused"`: the machine is outside a limit; `reason` and `limit` say which. Example: "the volume, 1,000 m³, is above 520: drums are priced from 0.1 to 520 m³", with `limit.field` "size.volume_m3".
+- `status: "missing"`: a size is not given; the reason says it in words, `missing_field` names the field.
 - In a plant such a machine is listed under `missing`, never counted as zero. The total then reads "at least ..." and must not be used to compare routes.
 
 ## A machine
@@ -141,6 +171,7 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 | `number`, `spare` | units working and standing by; all are priced |
 | `own_price` | `{ price, currency, year, includes }` for one unit: it wins |
 | `missing` | the reason why no size is known |
+| `size_factor` | [low, high]: how far the real size may lie from the given one; the range of an exchanger, drum or any machine is widened by it |
 | `block`, `part`, `simulated`, `assumptions` | passed on; `block` also tells which motor belongs to which compressor |
 
 | Kind | Sizes needed | Priced |
@@ -157,7 +188,7 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 | fired heater | duty_kW, tubes | plain 1.7 to 140 MW, stainless 0.6 to 35 MW |
 | tray column | diameter_m, height_m, trays | 0.6 to 5 m, 1 to 6.5 bar absolute; under vacuum 4.8 to 8 m, carbon steel |
 | packed column | diameter_m, height_m, packing_m3 | 0.6 to 5 m, carbon steel, rough |
-| drum, reactor vessel | volume_m3 (diameter_m, length_m) | 0.3 to 520 m³, to 77 bar, rough; from 0.1 m³ at the price of 0.3 m³ |
+| drum, reactor vessel | volume_m3; diameter_m and length_m if you know them, else three times as long as wide | 0.3 to 520 m³, to 77 bar, rough; from 0.1 m³ at the price of 0.3 m³ |
 | tubular reactor | area_m2 (inside the tubes) or tubes | with boiling water outside, in shells 4.8 m wide |
 | stirred tank | volume_m3, mixer_kW | stainless, no pressure, 0.7 to 3,785 m³; below 45 m³ rough |
 | storage tank | volume_m3 | stainless, 48 to 4,540 m³; carbon steel, 23.7 to 4,540 m³, rough, ÷ 4 to × 2.5: probably about twice too high |

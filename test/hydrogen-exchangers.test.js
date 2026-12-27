@@ -85,7 +85,7 @@ test("listMachines gives the coefficients of the Python script, for gas against 
     }
     assert.deepEqual([m.size_label, m.size_factor], ["rough", [0.5, 2]], r.id);
     // HP-203: its flue gas is ordinary gas, whose density the list takes at the hotter end and the script at the mean temperature
-    near(U, r.A.U, r.id === "HP-203" ? 0.15 : 1e-3, r.id); seen.push(r.id);
+    near(U, r.A.U, r.id === "HP-203" ? 0.1 : 1e-3, r.id); seen.push(r.id);
   }
   assert.equal(seen.length, 12);
 });

@@ -1,6 +1,6 @@
 # 2026-12-26-09: the size of exchangers with hydrogen-rich gas
 
-Branch `claude/cost-hydrogen-u`. Research, data, a script and tests. **Nothing in the engine changes,** for two reasons: the rule missed its goal by one exchanger, and pull request 348, which changes the same files, was not in `main`.
+Branch `claude/cost-hydrogen-u`. Research, data, a script and tests. **Nothing in the engine changes here** for two reasons (the rule was built later, on 2026-12-27): the rule missed its goal by one exchanger, and pull request 348, which changes the same files, was not in `main`.
 
 ## In short
 
@@ -134,6 +134,8 @@ The list made from the paper gives 156. That the two now agree is partly luck: t
 **Range:** at this size the price follows the area. An area wrong by 2 times makes the price 0.5 to 2 times. This comes on top of the price rule's own range.
 
 ## 6. For the maintainer to decide
+
+> **All three accepted by the maintainer on 2026-12-27, as recommended.** Built the same day as section 7 says: [2026-12-27-02](2026-12-27-02-cost-last-changes.md), with the plants before and after.
 
 1. **Use rule A with the label "rough", and keep the warning?** Recommended: yes. It did not pass, so it must not be called tested. But today's coefficient is the same formula with the properties of air, and it does far worse: 2 of 12. A warning beside a number that is 3 times too large helps less than a warning beside a better one.
 2. **Say in the warning that a small temperature difference is the second reason?** Recommended: yes. The user can then change the process, which no coefficient does.

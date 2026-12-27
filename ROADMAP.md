@@ -63,7 +63,7 @@ an implementation, and tests. A step can start when the steps it depends on are 
 | **A10** AI authoring contract | How an assistant writes configurations and flowsheet files: the skill, a schema it can check against, and error messages that tell it what to fix. | A7, A9 | **On-going**: assistants write, check and edit flowsheet files (proposal 0006, steps 4 and 7); the schema follows A7; planned in [proposal 0015](proposals/0015-separation-units.md), Part II |
 | **A11** Views | Flowsheet drawing, stream tables, column profiles, results export; views only call the layers below. | A7, A9 | **On-going**: flowsheet drawing, stream tables, reactor profiles, Excel export; column profiles, the Column workspace with McCabe-Thiele (2026-10-30); planned in [proposal 0015](proposals/0015-separation-units.md), Part II, with an interface guide and a visual check of every new view (W10) |
 | **A12** Stability policy (for an official release) | Which interfaces are frozen, deprecation rules, long-term support of old versions. | A1–A11 | **Open** |
-| **A13** Reactions | How reactions are described: stoichiometry, heats of reaction from the property package, equilibrium constants from Gibbs energies, rate laws and their parameters with sources, so that reactor models (conversion, equilibrium, CSTR, plug flow, batch) share one description. | A1, A6 | **Closed**: [proposal 0010](proposals/0010-reactions-and-reactors.md), steps 1-9: the description, formation data, conversion, yield, equilibrium, Gibbs, CSTR and plug-flow reactors, your own kinetics, worked examples ([docs/models/reactions.md](docs/models/reactions.md)). Three examples wait for open data; two liquids in reactors wait for the liquid-liquid work of proposal 0015 |
+| **A13** Reactions | How reactions are described: stoichiometry, heats of reaction from the property package, equilibrium constants from Gibbs energies, rate laws and their parameters with sources, so that reactor models (conversion, equilibrium, CSTR, plug flow, batch) share one description. | A1, A6 | **Closed**: [proposal 0010](proposals/0010-reactions-and-reactors.md), steps 1-9: the description, formation data, conversion, yield, equilibrium, Gibbs, CSTR and plug-flow reactors, your own kinetics, worked examples ([docs/models/reactions.md](docs/models/reactions.md)). Three examples wait for open data; two liquids in reactors wait for the liquid-liquid work of proposal 0015. Ions and pH: proposal 0035 |
 
 ## Bridges track
 
@@ -138,7 +138,7 @@ have and we implement the add data yourself method"):
 | **M2** | **PR/SRK + gE (MHV1)** (an activity model inside a cubic equation of state; PSRK and MHV2 themselves are not open, so not available) | polar mixtures above 10 bar, gases dissolved in polar solvents | PSRK's and MHV2's group tables are **not open** (checked 2026-11-04); the MHV1 rule (PSRK form) with NRTL pairs fitted to ThermoML high-pressure data | **Built** (proposal 0018 reopened, the maintainer, 2026-11-06): CO + methanol and H2 + water within the gate; H2, CO2 and CH4 + methanol (5.6-6.3 % in P), CO + water (7 % in H) and, with PR, CO2 + water (11.4 % in P) written with fit-quality warnings; CHEPTA-Lab's separator runs under PR + gE (MHV1); CH4 + water held (its articles disagree) ([decision](docs/decisions/2026-11-06-02-mhv1.md)) |
 | **M3** | **CPA** (cubic plus association) | water + hydrocarbons with two liquids, glycols and methanol in gas processing; the real fix of the P-H flash with two liquids (DECISIONS.md, Engineering, item 7) | open articles with CPA parameters for water, alcohols, glycols (to be searched) | **Open** |
 | **M4** | **PC-SAFT** (and Flory–Huggins for polymer solutions) | polymers, associating and high-pressure systems, ionic liquids with association | open articles and open libraries' parameter tables, where those tables are themselves open (DATA_RULES.md, source 4) | **Open** |
-| **M5** | **Electrolytes**: electrolyte NRTL, Pitzer (Debye–Hückel long-range term) | salts and ionized acids and bases in water (amine gas treating, brines, crystallization of salts) | open articles for the ion pairs; species and reactions of dissociation from the reactions layer (A13) | **Open** |
+| **M5** | **Electrolytes**: electrolyte NRTL, Pitzer (Debye–Hückel long-range term) | salts and ionized acids and bases in water (amine gas treating, brines, crystallization of salts) | open articles for the ion pairs; species and reactions of dissociation from the reactions layer (A13); Pitzer parameters of the U.S. Geological Survey, free to use | **Accepted for 0.8** (the maintainer, 2026-12-27; [proposal 0035](proposals/0035-electrolytes-and-ionic-reactions.md)): Pitzer and electrolyte NRTL on one shared ion solver; salts, acids and caustic first, amines last |
 | **M6** | **Ionic liquids** | ionic liquids as solvents (extraction, absorption of CO2) | NRTL or UNIQUAC pairs fitted to ThermoML data (the archive holds many ionic-liquid sets); PC-SAFT (M4) where open parameters exist | **Open** |
 
 ## Cost engineering track
@@ -152,11 +152,11 @@ never quotes.
 | Item | What | Depends on | Status |
 |---|---|---|---|
 | **E1** | Equipment sizing from unit results: vessels and flash drums, column diameter and height, heat-exchanger area, pump and compressor power | A6, A8 | **On-going**: flash drums and decanters built (2026-10-29, [docs/models/sizing.md](docs/models/sizing.md)); the heater's area exists (proposal 0013); the tray column's diameter, flooding and weeping by Fair's method built (2026-10-30, [proposal 0015](proposals/0015-separation-units.md), M2b); the sizes of all blocks as a list of machines built (2026-12-26, [docs/models/machines.md](docs/models/machines.md)) |
-| **E2** | Purchased and installed equipment cost from open correlations, with material and pressure factors, and a cost index to move costs between years | E1 | **On-going**: price, range and label for each machine, the plant total and the installed plant built (`src/cost/`, 2026-12-26, [docs/COST_USE.md](docs/COST_USE.md)); the table on the screen (E6) next |
-| **E3** | Utilities and operating cost: steam (from the IAPWS steam tables), cooling water, electricity, fuel, raw materials, labour; prices as user inputs with sourced defaults | A8 | **Open**; planned in [proposal 0015](proposals/0015-separation-units.md), Part II |
-| **E4** | Economics of a flowsheet: capital cost, operating cost, cost of production per kg of product, net present value, payback, with a sensitivity chart for the main assumptions | E2, E3 | **Open** |
+| **E2** | Purchased and installed equipment cost from open correlations, with material and pressure factors, and a cost index to move costs between years | E1 | **On-going**: price, range and label for each machine, the plant total and the installed plant built (`src/cost/`, 2026-12-26, [docs/COST_USE.md](docs/COST_USE.md)); hydrogen-rich gas in exchangers from the gas's own properties, size "rough" (2026-12-27); on the screen since 2026-12-27 (E6) |
+| **E3** | Utilities and operating cost: steam (from the IAPWS steam tables), cooling water, electricity, fuel, raw materials, labour; prices as user inputs with sourced defaults | A8 | **Built** 2026-12-27 ([decision](docs/decisions/2026-12-26-10-operating-cost.md)): in the library, on the command line and for assistants. No default price: the user's own, or a named official statistic |
+| **E4** | Economics of a flowsheet: capital cost, operating cost, cost of production per kg of product, net present value, payback, with a sensitivity chart for the main assumptions | E2, E3 | **Built** 2026-12-27: cost per kg with its range, present value, payback, and what a change of 10 % does. Later options: income tax and building time, a steam price from the fuel price. No chart yet |
 | **E5** | Environmental indicators: CO₂ emissions from energy use and feedstocks, water use, simple safety flags (flammable or toxic inventories, high pressure) | E3 | **Open** |
-| **E6** | Cost view: a capital and operating cost breakdown next to the flowsheet, with every number traced to its correlation and source | E4, A11 | **Open** |
+| **E6** | Cost view: a capital and operating cost breakdown next to the flowsheet, with every number traced to its correlation and source | E4, A11 | **On-going**: the Cost tab with the equipment built (2026-12-27, [decision](docs/decisions/2026-12-27-01-cost-screen.md)); the operating cost is being added to it |
 
 ## Agentic design track
 
@@ -221,7 +221,9 @@ history; where they differ, this section holds. The working rules for agent sess
    - Lab's side (its skills, knowledge rules, reading queue): Lab's phase;
    - a faster solve target: set only when a plant or a user names a time that matters.
 8. **0.7 → 0.8:** new heat-exchanger development, heat integration (proposal 0031), equipment sizing and cost, and
-   process costing (proposal 0032, PR 291). Their accepted decisions stand; only the release moves.
+   process costing (proposal 0032, PR 291). Their accepted decisions stand; only the release moves. **The order for 0.8**
+   (the maintainer, 2026-12-27): cost; then the electrolyte model (proposal 0035) and heat integration at the same time;
+   then the electrochemical cell (proposal 0036); then the P&ID trial (proposal 0034). The maintainer decides the release.
 
 ## The program after M4 (v0.7 onward)
 
@@ -237,7 +239,8 @@ agent sessions" of 2026-11-04), so no single track holds the others back.
 | **P4b Plants verified, skills** | v0.7 | Lab's four plant dispositions and one comparable fifth case; the three skills; the engine requests those cases need (the maintainer, 2026-12-08) | the maintainer's 0.7 decision on Lab's results (ROADMAP "The next gate") |
 | **P5 Cost, bounded** | v0.8 | E2 purchased and installed cost of every sized unit, E3 utilities, E4 capital, operating cost and cost of production, E6 the cost view | every unit sized in E1 has a cost or a stated "no open data"; a flowsheet shows its cost of production with the accuracy range |
 | **P6 Agentic design with CHEPTA-Lab** | v0.8 | G1 frozen as a versioned tool contract; G6 the design-study view; E5 CO2 and safety indicators; Lab's capability requests (below) | one reviewed reaction-separation case of CHEPTA-Lab runs through the supported interface in a released CHEPTA, meets the product and operating constraints declared before the run (purity, impurities, recovery, limits), closes its material and energy balances, keeps its warnings and sources, and can be reproduced from its saved inputs; any substituted unit, opened recycle or relaxed target is recorded. Costs are shown with their coverage and missing items; a missing cost does not hold back the engineering demonstration |
-| **P7 Advanced thermodynamics** | v0.9 | the methods track M2 to M6 (M2 PR/SRK + gE (MHV1), built, PSRK and MHV2 parameters not available; CPA, PC-SAFT, electrolytes, ionic liquids) | each method has its proposal, open parameters, My data for the rest, and tests against an independent implementation |
+| **P5b Electrolytes and the electrochemical cell** | v0.8 | M5: salts, acids, caustic, then amines, in the flash, the reactors and the columns (proposal 0035); after it the cell for water, salts and CO2, CO2 with the theoretical minimum only (proposal 0036) | the steps above the cut line of each proposal pass the goals written there |
+| **P7 Advanced thermodynamics** | v0.9 | the methods track M2 to M6 (M2 PR/SRK + gE (MHV1), built, PSRK and MHV2 parameters not available; CPA, PC-SAFT, ionic liquids; electrolytes moved to v0.8) | each method has its proposal, open parameters, My data for the rest, and tests against an independent implementation |
 | **P8 Stability and bridges** | v0.10 and later | A12 frozen interfaces and deprecation rules; A2 data packs; A3 the tier on every result; A9 speed and size budgets; B3 ThermoML import; B5 notebooks and spreadsheets; B6 other simulators; C2 to C6 | the public interface is frozen and documented; old project files open; then the maintainer decides on an official release |
 | **Later** | – | reactive distillation; sensitivity and optimization; batch and dynamic simulation; solids beyond crystallization; life-cycle assessment | – |
 
@@ -421,13 +424,18 @@ gate"; the maintainer, 2026-12-08). Cost engineering moved to v0.8.
 
 ### v0.8 – Cost engineering, heat integration and agentic process design
 
-Needs E1–E4, E6, G1–G4, E5.
+Needs E1–E4, E6, G1–G4, E5, M5. Order (the maintainer, 2026-12-27): cost; electrolytes and heat integration together; the electrochemical cell; the P&ID trial.
 
 - [ ] Heat integration: plant utility targets and tube-side rating ([proposal 0031](proposals/0031-heat-integration.md),
       accepted 2026-12-03; the proposal merged in PR 290), and new heat-exchanger development
-- [ ] Equipment sizing and cost for the units of v0.4 to v0.6
-- [ ] Operating cost and cost of production of a flowsheet; cost view ([proposal 0032](proposals/0032-cost-estimation.md),
-      accepted 2026-12-23)
+- [x] Equipment sizing and cost for the units of v0.4 to v0.6
+- [ ] Operating cost and cost of production of a flowsheet (built); cost view (the equipment built, the operating cost to be added)
+      ([proposal 0032](proposals/0032-cost-estimation.md), accepted 2026-12-23)
+- [ ] Electrolytes and the reactions of ions (M5, [proposal 0035](proposals/0035-electrolytes-and-ionic-reactions.md), accepted
+      2026-12-27): Pitzer and electrolyte NRTL; amines last, dropped first if time runs short
+- [ ] Electrochemical cell (proposal 0036, accepted 2026-12-26), after the electrolytes: electricity, heat and area for water and
+      salts; for CO2 the theoretical minimum only
+- [ ] P&ID trial ([proposal 0034](proposals/0034-pid-draft.md), step P1)
 
 - [ ] An assistant turns a short literature list into two or three flowsheets and compares them
 - [ ] First benchmark case studies (G5)
@@ -438,7 +446,6 @@ Needs a proposal for each method (track M). Each method ships with the open para
 
 - [ ] CPA for water + hydrocarbons and glycols, with two liquids (M3)
 - [ ] PC-SAFT, and Flory–Huggins for polymer solutions (M4)
-- [ ] Electrolytes: electrolyte NRTL and Pitzer (M5)
 - [ ] Ionic liquids as solvents (M6)
 
 ### Later

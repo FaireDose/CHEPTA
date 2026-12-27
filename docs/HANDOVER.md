@@ -58,8 +58,10 @@ coordinator's session id with the PR link, what to check and what to decide.
   2026-11-13), one comparable fifth case, and the three skills (the maintainer, 2026-12-08). The maintainer decides a
   release. A plant left partial counts as complete only by a clear release decision; a correctly parked investigation
   does not count on its own ([decision 2026-12-09-01](decisions/2026-12-09-01-scope-0.7-and-lab-requests.md)).
-- **0.7 → 0.8:** new heat-exchanger development, heat integration (proposal 0031), equipment sizing and cost, process
-  costing (proposal 0032). None of it enters the 0.7 phase.
+- **0.7 → 0.8,** in this order (the maintainer, 2026-12-27, [decision 2026-12-27-02](decisions/2026-12-27-02-cost-last-changes.md)):
+  (1) equipment sizing and cost, process costing (proposal 0032); (2) the electrolyte model and the reactions of ions
+  (proposal 0035) and heat integration with new heat-exchanger development (proposal 0031), at the same time; (3) the
+  electrochemical cell (proposal 0036); (4) the P&ID trial (proposal 0034). The maintainer decides the release.
 - What each step holds: [ROADMAP.md](../ROADMAP.md), section "The next gate".
 - Version numbers are not copied here: the version on `main` is in [package.json](../package.json), the published
   ones are the [GitHub releases](https://github.com/FaireDose/CHEPTA/releases) and npm.
