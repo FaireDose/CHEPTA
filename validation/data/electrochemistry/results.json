@@ -1,0 +1,422 @@
+{
+ "_about": "Written by validation/python/electrochemical_cell.py --write (proposal 0036). Do not edit.",
+ "minimum": {
+  "water to H2 + O2 (liquid, 25 C)": {
+   "E_rev_V": 1.229,
+   "thermoneutral_V": 1.481
+  },
+  "steam to H2 + O2 (25 C)": {
+   "E_rev_V": 1.185,
+   "thermoneutral_V": 1.253
+  },
+  "salt to acid + base, water split in a bipolar membrane": {
+   "E_rev_V": 0.827,
+   "thermoneutral_V": 0.578
+  },
+  "Na2SO4 to NaOH + H2SO4 with H2 + O2": {
+   "E_rev_V": 2.056,
+   "thermoneutral_V": 2.059
+  },
+  "NaCl to NaOH + Cl2 + H2": {
+   "E_rev_V": 2.187,
+   "thermoneutral_V": 2.31
+  },
+  "sodium succinate to succinic acid + NaOH, bipolar membrane": {
+   "E_rev_V": 0.536,
+   "thermoneutral_V": 0.565
+  },
+  "water, 25 C, LeRoy equation": {
+   "E_rev_V": 1.2291,
+   "thermoneutral_V": 1.4813
+  },
+  "water, 80 C, LeRoy equation": {
+   "E_rev_V": 1.1834,
+   "thermoneutral_V": 1.4725
+  }
+ },
+ "pem": {
+  "30 C": {
+   "rule": {
+    "points": 19,
+    "mean_percent": -9.4,
+    "worst_percent": -15.5,
+    "verdict": "not good enough"
+   },
+   "upper line": {
+    "points": 19,
+    "mean_percent": -7.3,
+    "worst_percent": -13.4,
+    "verdict": "first estimate"
+   }
+  },
+  "40 C": {
+   "rule": {
+    "points": 21,
+    "mean_percent": -7.4,
+    "worst_percent": -12.6,
+    "verdict": "first estimate"
+   },
+   "upper line": {
+    "points": 21,
+    "mean_percent": -5.3,
+    "worst_percent": -10.2,
+    "verdict": "first estimate"
+   }
+  },
+  "50 C": {
+   "rule": {
+    "points": 19,
+    "mean_percent": -8.4,
+    "worst_percent": -13.5,
+    "verdict": "first estimate"
+   },
+   "upper line": {
+    "points": 19,
+    "mean_percent": -6.2,
+    "worst_percent": -11.0,
+    "verdict": "first estimate"
+   }
+  },
+  "60 C": {
+   "rule": {
+    "points": 23,
+    "mean_percent": -4.2,
+    "worst_percent": -6.5,
+    "verdict": "first estimate"
+   },
+   "upper line": {
+    "points": 23,
+    "mean_percent": -1.9,
+    "worst_percent": -3.7,
+    "verdict": "design"
+   }
+  },
+  "70 C": {
+   "rule": {
+    "points": 23,
+    "mean_percent": -4.3,
+    "worst_percent": -7.2,
+    "verdict": "first estimate"
+   },
+   "upper line": {
+    "points": 23,
+    "mean_percent": -1.9,
+    "worst_percent": -4.3,
+    "verdict": "design"
+   }
+  },
+  "80 C": {
+   "rule": {
+    "points": 23,
+    "mean_percent": -4.2,
+    "worst_percent": -6.7,
+    "verdict": "first estimate"
+   },
+   "upper line": {
+    "points": 23,
+    "mean_percent": -1.7,
+    "worst_percent": -3.6,
+    "verdict": "design"
+   }
+  }
+ },
+ "alkaline": {
+  "45 C, 7 bar": {
+   "points": 5,
+   "mean_percent": -10.0,
+   "worst_percent": -12.4,
+   "verdict": "first estimate"
+  },
+  "55 C, 7 bar": {
+   "points": 5,
+   "mean_percent": -11.3,
+   "worst_percent": -13.9,
+   "verdict": "first estimate"
+  },
+  "65 C, 7 bar": {
+   "points": 5,
+   "mean_percent": -10.4,
+   "worst_percent": -13.1,
+   "verdict": "first estimate"
+  },
+  "75 C, 7 bar": {
+   "points": 5,
+   "mean_percent": -10.1,
+   "worst_percent": -13.2,
+   "verdict": "first estimate"
+  },
+  "85 C, 7 bar": {
+   "points": 5,
+   "mean_percent": -9.8,
+   "worst_percent": -12.3,
+   "verdict": "first estimate"
+  },
+  "75 C, 10 bar": {
+   "points": 5,
+   "mean_percent": -9.1,
+   "worst_percent": -11.8,
+   "verdict": "first estimate"
+  },
+  "75 C, 12 bar": {
+   "points": 5,
+   "mean_percent": -8.8,
+   "worst_percent": -10.7,
+   "verdict": "first estimate"
+  },
+  "all": {
+   "points": 35,
+   "mean_percent": -9.9,
+   "worst_percent": -13.9,
+   "verdict": "first estimate"
+  }
+ },
+ "one_point_repair": {
+  "note": "tried after the first comparison; not part of the frozen rule",
+  "alkaline": {
+   "point": "75 C, 7 bar, 3000 A/m2",
+   "extra_ohm_cm2": 0.85,
+   "other_34_points": {
+    "points": 34,
+    "mean_percent": -0.8,
+    "worst_percent": -4.1,
+    "verdict": "design"
+   }
+  },
+  "pem": {
+   "point": "80 C, 1.5001 A/cm2",
+   "extra_ohm_cm2": 0.081,
+   "30 C": {
+    "points": 19,
+    "mean_percent": -6.7,
+    "worst_percent": -10.1,
+    "verdict": "first estimate"
+   },
+   "40 C": {
+    "points": 21,
+    "mean_percent": -4.8,
+    "worst_percent": -6.9,
+    "verdict": "first estimate"
+   },
+   "50 C": {
+    "points": 19,
+    "mean_percent": -5.7,
+    "worst_percent": -7.7,
+    "verdict": "first estimate"
+   },
+   "60 C": {
+    "points": 23,
+    "mean_percent": -1.6,
+    "worst_percent": -2.6,
+    "verdict": "design"
+   },
+   "70 C": {
+    "points": 23,
+    "mean_percent": -1.7,
+    "worst_percent": -2.4,
+    "verdict": "design"
+   },
+   "80 C": {
+    "points": 22,
+    "mean_percent": -1.7,
+    "worst_percent": -2.7,
+    "verdict": "design"
+   }
+  }
+ },
+ "water_status": {
+  "PEM": {
+   "rule_V": 1.774,
+   "status_V": 1.9,
+   "rule_kWh_kg": 48.4,
+   "status_kWh_kg": 51
+  },
+  "alkaline": {
+   "rule_V": 1.671,
+   "status_V": 1.9,
+   "rule_kWh_kg": 45.6,
+   "status_kWh_kg": 51
+  },
+  "solid oxide": {
+   "status_V": 1.28,
+   "from_voltage_kWh_kg": 34.0,
+   "status_kWh_kg": 34
+  },
+  "minimum_kWh_kg": {
+   "25 C": 32.7,
+   "80 C": 31.5
+  }
+ },
+ "sulfate_minimum": {
+  "bipolar_V": 0.827,
+  "bipolar_kWh_kg_NaOH": 0.554,
+  "bipolar at 0.5 mol/kg H2SO4, 1 mol/kg NaOH, salt 1 mol/kg": 0.768,
+  "electrodes_V": 2.056
+ },
+ "sulfate_bipolar": [
+  {
+   "name": "BPM + CEM + AEM, bench stack, 0.5 mol/L (1.0 N) products",
+   "source": "suez-bpmed-2021",
+   "i_A_cm2": 0.04,
+   "measured_V": 2.5,
+   "V_is": "printed",
+   "rule_M_V": 1.39,
+   "rule_S_V": 1.37,
+   "rule_S_kWh_kg": 1.03,
+   "measured_kWh_kg": 2.09,
+   "apparent_ohm_cm2": 41.8,
+   "rule_S_V_percent": -45,
+   "rule_S_kWh_percent": -51
+  },
+  {
+   "name": "the same stack at its highest current",
+   "source": "suez-bpmed-2021",
+   "i_A_cm2": 0.05,
+   "measured_V": 2.6,
+   "V_is": "printed",
+   "rule_M_V": 1.44,
+   "rule_S_V": 1.5,
+   "rule_S_kWh_kg": 1.13,
+   "measured_kWh_kg": null,
+   "apparent_ohm_cm2": 35.5,
+   "rule_S_V_percent": -42
+  },
+  {
+   "name": "BPM + CEM + ASE, 0.2 mol/L products",
+   "source": "kikuchi-2024",
+   "i_A_cm2": 0.08,
+   "measured_V": 2.23,
+   "V_is": "printed",
+   "rule_M_V": 1.58,
+   "rule_S_V": 1.91,
+   "rule_S_kWh_kg": 1.44,
+   "measured_kWh_kg": 1.67,
+   "apparent_ohm_cm2": 17.5,
+   "rule_S_V_percent": -14,
+   "rule_S_kWh_percent": -14
+  },
+  {
+   "name": "BPM + CEM + ACM, 0.5 mol/L products",
+   "source": "kikuchi-2024",
+   "i_A_cm2": 0.08,
+   "measured_V": 2.2,
+   "V_is": "printed",
+   "rule_M_V": 1.58,
+   "rule_S_V": 1.91,
+   "rule_S_kWh_kg": 1.44,
+   "measured_kWh_kg": 1.66,
+   "apparent_ohm_cm2": 17.2,
+   "rule_S_V_percent": -13,
+   "rule_S_kWh_percent": -13
+  },
+  {
+   "name": "BPM + CEM, two compartments, 250 A/m2, 1.35 mol/L NaOH",
+   "source": "membranes-2025-312",
+   "i_A_cm2": 0.025,
+   "measured_V": 3.23,
+   "V_is": "calculated back from kWh/kg and efficiency",
+   "rule_M_V": 1.25,
+   "rule_S_V": 1.17,
+   "rule_S_kWh_kg": 0.88,
+   "measured_kWh_kg": 4.39,
+   "apparent_ohm_cm2": 96.0,
+   "rule_S_V_percent": -64,
+   "rule_S_kWh_percent": -80
+  },
+  {
+   "name": "the same, 450 A/m2, 1.67 mol/L NaOH",
+   "source": "membranes-2025-312",
+   "i_A_cm2": 0.045,
+   "measured_V": 2.59,
+   "V_is": "calculated back from kWh/kg and efficiency",
+   "rule_M_V": 1.29,
+   "rule_S_V": 1.44,
+   "rule_S_kWh_kg": 1.08,
+   "measured_kWh_kg": 4.72,
+   "apparent_ohm_cm2": 39.1,
+   "rule_S_V_percent": -44,
+   "rule_S_kWh_percent": -77
+  }
+ ],
+ "sulfate_electrolysis": {
+  "parts_V": [
+   2.056,
+   0.306,
+   0.121,
+   1.9
+  ],
+  "rule_V": 4.38,
+  "measured_V": 4.4,
+  "V_percent": 0,
+  "rule_kWh_kg_NaOH": 3.67,
+  "measured_kWh_kg_NaOH": 3.69,
+  "minimum_kWh_kg_NaOH": 1.38,
+  "minimum_shift_at_real_concentration_V": 0.244,
+  "real_concentration": "9.0 mol/kg NaOH, 6.5 mol/kg H2SO4, saturated Na2SO4, activities at 25 C"
+ },
+ "chlor_alkali": {
+  "minimum_V": 2.187,
+  "minimum_at_12_mol_kg_NaOH_4_mol_kg_NaCl_V": 2.366,
+  "minimum_kWh_t_Cl2": 1653,
+  "rule_V": [
+   [
+    2.8,
+    2.91,
+    2.85
+   ],
+   [
+    5.9,
+    3.53,
+    3.38
+   ]
+  ],
+  "rule_DC_kWh_t_Cl2_at_5.9_kA_m2": 2809,
+  "measured_AC_kWh_t_Cl2": {
+   "min": 2279,
+   "median": 2573,
+   "max": 2865
+  }
+ },
+ "succinate": {
+  "minimum_V": 0.536,
+  "minimum_kWh_kg_acid": 0.243,
+  "rows": [
+   {
+    "example": 15,
+    "measured_kWh_kg": 1.26,
+    "charge_share_of_succinate": 0.86,
+    "cell_pair_V_calculated_back": 1.88,
+    "rule_M_V": 1.46,
+    "rule_S_V": 2.26,
+    "rule_S_kWh_kg": 1.15,
+    "rule_S_kWh_percent": -8
+   },
+   {
+    "example": 16,
+    "measured_kWh_kg": 1.12,
+    "charge_share_of_succinate": 0.81,
+    "cell_pair_V_calculated_back": 1.53,
+    "rule_M_V": 1.46,
+    "rule_S_V": 2.26,
+    "rule_S_kWh_kg": 1.15,
+    "rule_S_kWh_percent": 2
+   }
+  ]
+ },
+ "worked_block": {
+  "feed": "1000 kg/h Na2SO4, complete conversion",
+  "V": 2.5,
+  "CE": 0.8,
+  "i_A_m2": 400.0,
+  "NaOH_kg_h": 563,
+  "H2SO4_kg_h": 691,
+  "water_split_kg_h": 254,
+  "minimum_kW": 312,
+  "electricity_kW": 1179,
+  "taken_up_by_the_reaction_kW": 218,
+  "heat_to_remove_kW": 961,
+  "area_of_cell_pairs_m2": 1179
+ },
+ "co2_to_co": {
+  "published_assumption_kWh_kg": 4.89
+ }
+}

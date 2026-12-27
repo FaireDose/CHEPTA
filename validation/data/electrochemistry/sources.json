@@ -1,0 +1,145 @@
+{
+ "_about": "Sources of validation/data/electrochemistry/ (proposal 0036), all opened on 2026-12-26. Not in src/data/sources.json because no data shipped with CHEPTA comes from them yet.",
+ "sources": {
+  "robie-hemingway-1995": {
+   "citation": "R. A. Robie, B. S. Hemingway, Thermodynamic Properties of Minerals and Related Substances at 298.15 K and 1 Bar and at Higher Temperatures, U.S. Geological Survey Bulletin 2131 (1995)",
+   "url": "https://pubs.usgs.gov/bul/2131/report.pdf",
+   "access": "work of the U.S. government, public domain",
+   "used_for": "formation data of water, OH-, Cl-, SO4--, CO2"
+  },
+  "goldberg-2002-buffers": {
+   "citation": "R. N. Goldberg, N. Kishore, R. M. Lennen, Thermodynamic Quantities for the Ionization Reactions of Buffers, J. Phys. Chem. Ref. Data 31 (2002) 231",
+   "url": "https://srd.nist.gov/JPCRD/jpcrd615.pdf",
+   "access": "free NIST reprint",
+   "used_for": "ionisation of succinic acid, Table 7.57"
+  },
+  "hamer-wu-1972": {
+   "citation": "W. J. Hamer, Y.-C. Wu, Osmotic Coefficients and Mean Activity Coefficients of Uni-univalent Electrolytes in Water at 25 C, J. Phys. Chem. Ref. Data 1 (1972) 1047",
+   "doi": "10.1063/1.3253108",
+   "url": "https://srd.nist.gov/jpcrdreprint/1.3253108.pdf",
+   "access": "free NIST reprint",
+   "used_for": "activity of NaOH and NaCl, Tables 16, 19"
+  },
+  "staples-1981": {
+   "citation": "B. R. Staples, Activity and Osmotic Coefficients of Aqueous Sulfuric Acid at 298.15 K, J. Phys. Chem. Ref. Data 10 (1981) 779",
+   "doi": "10.1063/1.555648",
+   "url": "https://srd.nist.gov/jpcrdreprint/1.555648.pdf",
+   "access": "free NIST reprint",
+   "used_for": "activity of H2SO4, Table 42"
+  },
+  "goldberg-1981": {
+   "citation": "R. N. Goldberg, Evaluated Activity and Osmotic Coefficients for Aqueous Solutions: Thirty-Six Uni-Bivalent Electrolytes, J. Phys. Chem. Ref. Data 10 (1981) 671",
+   "doi": "10.1063/1.555646",
+   "url": "https://srd.nist.gov/jpcrdreprint/1.555646.pdf",
+   "access": "free NIST reprint",
+   "used_for": "activity of Na2SO4, p. 695"
+  },
+  "iapws-r7-97": {
+   "citation": "IAPWS R7-97(2012), Industrial Formulation 1997",
+   "url": "https://iapws.org",
+   "access": "see src/data/sources.json",
+   "used_for": "vapour pressure of water, calculated with CHEPTA"
+  },
+  "rodriguez-amores-2020": {
+   "citation": "J. Rodriguez, E. Amores, CFD Modeling and Experimental Validation of an Alkaline Water Electrolysis Cell for Hydrogen Production, Processes 8 (2020) 1634",
+   "doi": "10.3390/pr8121634",
+   "url": "https://www.mdpi.com/2227-9717/8/12/1634",
+   "access": "CC BY 4.0",
+   "used_for": "alkaline rule: kinetics of nickel, KOH conductivity, diaphragm, reversible voltage"
+  },
+  "taie-2020": {
+   "citation": "Z. Taie, X. Peng and others, Pathway to Complete Energy Sector Decarbonization with Available Iridium Resources using Ultralow Loaded Water Electrolyzers, ACS Appl. Mater. Interfaces 12 (2020), accepted manuscript",
+   "doi": "10.1021/acsami.0c15687",
+   "url": "https://www.osti.gov/servlets/purl/1827322",
+   "access": "free accepted manuscript (OSTI, eScholarship); no open licence stated: single facts",
+   "used_for": "PEM rule: overpotential, Tafel slope, resistance"
+  },
+  "weiss-2019": {
+   "citation": "A. Weiss, A. Siebel, M. Bernt, T.-H. Shen, V. Tileli, H. A. Gasteiger, Impact of Intermittent Operation on Lifetime and Performance of a PEM Water Electrolyzer, J. Electrochem. Soc. 166 (2019) F487",
+   "doi": "10.1149/2.0421908jes",
+   "url": "https://iopscience.iop.org/article/10.1149/2.0421908jes/pdf",
+   "access": "CC BY 4.0",
+   "used_for": "Tafel slope of an ordinary anode"
+  },
+  "escholarship-pem-control-review-2023": {
+   "citation": "A. Majumdar, M. Haas, I. Elliot and others, Control and control-oriented modeling of PEM water electrolyzers: A review, Int. J. Hydrogen Energy 48 (2023)",
+   "doi": "10.1016/j.ijhydene.2023.04.204",
+   "url": "https://escholarship.org/uc/item/0bq730xs",
+   "access": "CC BY 4.0",
+   "used_for": "temperature factor of the membrane, eq. (7)"
+  },
+  "alanazi-2026-zenodo": {
+   "citation": "M. Alanazi, K. J. Hughes, M. Pourkashanian, Verification, validation, and uncertainty-quantification dataset for a one-dimensional PEM electrolysis model (2026)",
+   "doi": "10.5281/zenodo.22112171",
+   "url": "https://zenodo.org/records/22112171",
+   "access": "CC BY 4.0",
+   "used_for": "measured PEM curve at six temperatures, read off a paywalled figure by the dataset's authors"
+  },
+  "processes-2024-50kw-awe": {
+   "citation": "M. Liu, X. Zheng, Y. Jia and others, Mathematical Modeling and Experimental Validation for a 50 kW Alkaline Water Electrolyzer, Processes 12 (2024) 2616",
+   "doi": "10.3390/pr12122616",
+   "url": "https://www.mdpi.com/2227-9717/12/12/2616",
+   "access": "CC BY 4.0",
+   "used_for": "measured alkaline curve, Table 2; hydrogen in oxygen at low load"
+  },
+  "doe-electrolysis-targets-2026": {
+   "citation": "U.S. Department of Energy, Technical Targets for Proton Exchange Membrane / Liquid Alkaline / High Temperature Electrolysis (last updated 29 May 2026)",
+   "url": "https://www.energy.gov/cmei/fuels/technical-targets-proton-exchange-membrane-electrolysis",
+   "access": "work of the U.S. government, public domain",
+   "used_for": "status 2022 of three technologies"
+  },
+  "kikuchi-2024": {
+   "citation": "S. Kikuchi, S. Hirao, S. Kayakiri, Y. Kakihana, M. Higa, Study on Efficient Operating Conditions for Bipolar Membrane Electrodialysis Using Different Ion Species and Anion-Exchange Membranes, Membranes 14 (2024) 262",
+   "doi": "10.3390/membranes14120262",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11677961/",
+   "access": "CC BY 4.0",
+   "used_for": "membrane resistances, stack voltage and efficiency, Tables 3-5"
+  },
+  "suez-bpmed-2021": {
+   "citation": "Kuldeep, W. D. Badenhorst, P. Kauranen, H. Pajari and others, Bipolar Membrane Electrodialysis for Sulfate Recycling in the Metallurgical Industries, Membranes 11 (2021) 718",
+   "doi": "10.3390/membranes11090718",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8468557/",
+   "access": "CC BY 4.0",
+   "used_for": "stack voltage, efficiency, energy; Table 3"
+  },
+  "membranes-2025-312": {
+   "citation": "Y.-J. Lee, M.-H. Seo, J.-H. Chang and others, Application of Two-Compartment Bipolar Membrane Electrodialysis for Treatment of Waste Na2SO4 Solution, Membranes 15 (2025) 312",
+   "doi": "10.3390/membranes15100312",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12565748/",
+   "access": "CC BY 4.0",
+   "used_for": "efficiency and energy, Tables 3-6"
+  },
+  "malic-2023": {
+   "citation": "J. He, R. Zhou, Z. Dong, J. Yan and others, Bipolar Membrane Electrodialysis for Cleaner Production of Diprotic Malic Acid: Separation Mechanism and Performance Evaluation, Membranes 13 (2023) 197",
+   "doi": "10.3390/membranes13020197",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9961052/",
+   "access": "CC BY 4.0",
+   "used_for": "maker's water-splitting voltage of a bipolar membrane, Table 1"
+  },
+  "us-5258106": {
+   "citation": "US patent 5,258,106, Electrolysis of alkali metal sulfates (priority 1990)",
+   "url": "https://patents.google.com/patent/US5258106A/en",
+   "access": "patent, public document; expired",
+   "used_for": "sulfate electrolysis, Example 1"
+  },
+  "us-5143834": {
+   "citation": "US patent 5,143,834, Process for the production and purification of succinic acid",
+   "url": "https://patents.google.com/patent/US5143834A/en",
+   "access": "patent, public document",
+   "used_for": "succinate with bipolar membranes, Table 9"
+  },
+  "cak-bref-2014": {
+   "citation": "T. Brinkmann, G. Giner Santonja, F. Schorcht, S. Roudier, L. Delgado Sancho, Best Available Techniques Reference Document for the Production of Chlor-alkali, EUR 26844 (European Commission, 2014)",
+   "url": "https://en.prtr-es.miteco.gob.es/Data/images/BREF_Chlor_alkali_2014.pdf",
+   "access": "reproduction authorised with acknowledgement (European Union)",
+   "used_for": "chlor-alkali membrane cells, section 3.3.4.3 and Table 3.10"
+  },
+  "jouny-2018": {
+   "citation": "M. Jouny, W. Luc, F. Jiao, General Techno-Economic Analysis of CO2 Electrolysis Systems, Ind. Eng. Chem. Res. 57 (2018), accepted manuscript",
+   "doi": "10.1021/acs.iecr.7b03514",
+   "url": "https://www.osti.gov/servlets/purl/1712664",
+   "access": "free accepted manuscript (OSTI): single facts",
+   "used_for": "assumed voltage and efficiency for CO2 to CO, Table 3"
+  }
+ }
+}

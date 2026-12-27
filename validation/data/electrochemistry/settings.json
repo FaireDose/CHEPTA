@@ -1,0 +1,73 @@
+{
+  "_about": "Proposal 0036: the rule and its settings, written and committed before the first comparison with a measured curve. The author had already SEEN the measured tables while searching for them, so this is not a blind test; what is guaranteed is that no parameter comes from, or was adjusted to, the curve it is compared with. Made for validation/python/electrochemical_cell.py. Not used by the engine.",
+  "frozen": "2026-12-26",
+  "verdict_limits": {
+    "design": "every point of the curve within 5 % of the measured cell voltage",
+    "first estimate": "every point within 15 %",
+    "not good enough": "otherwise: the user's own voltage or a stack record is needed"
+  },
+  "formation_298K_kJ_mol": {
+    "source": "robie-hemingway-1995", "where": "table 'Thermodynamic properties of minerals ... at 298.15 K', printed pages with Cl-, OH-, H2O, SO4-- (pdf pages 12, 22, 24); 1 bar, ions at unit molality",
+    "species": {
+      "H2O(l)": { "Hf": -285.8, "Gf": -237.1 }, "H2O(g)": { "Hf": -241.8, "Gf": -228.6 },
+      "H2(g)": { "Hf": 0, "Gf": 0 }, "O2(g)": { "Hf": 0, "Gf": 0 }, "Cl2(g)": { "Hf": 0, "Gf": 0 },
+      "H+(aq)": { "Hf": 0, "Gf": 0 }, "OH-(aq)": { "Hf": -230.0, "Gf": -157.3 }, "Cl-(aq)": { "Hf": -167.1, "Gf": -131.2 },
+      "SO4--(aq)": { "Hf": -909.3, "Gf": -744.0 }, "CO2(g)": { "Hf": -393.5, "Gf": -394.4 }
+    }
+  },
+  "succinic_acid_ionisation_298K": {
+    "source": "goldberg-2002-buffers", "where": "Table 7.57, p. 340",
+    "pK1": 4.207, "pK2": 5.636, "dH1_kJ_mol": 3.0, "dH2_kJ_mol": -0.5
+  },
+  "activity_298K": {
+    "NaOH": { "source": "hamer-wu-1972", "where": "Table 19", "nu": 2, "m_gamma_phi": [[0.5, 0.685, 0.928], [1.0, 0.674, 0.954], [2.0, 0.714, 1.023], [8.0, 2.018, 1.710], [9.0, 2.559, 1.855], [10.0, 3.258, 1.999], [11.0, 4.145, 2.138], [12.0, 5.241, 2.268]],
+      "note": "read on the page image (p. 1069); the text layer of the scan misprints phi at 8.0 and gamma at 11.0 mol/kg" },
+    "NaCl": { "source": "hamer-wu-1972", "where": "Table 16", "nu": 2, "m_gamma_phi": [[3.0, 0.714, 1.045], [3.5, 0.746, 1.080], [4.0, 0.783, 1.116]] },
+    "H2SO4": { "source": "staples-1981", "where": "Table 42, p. 797", "nu": 3, "m_gamma_aw": [[0.5, 0.1463, 0.98190], [1.0, 0.1247, 0.96155], [6.0, 0.2441, 0.62436], [6.5, 0.2711, 0.58659], [7.0, 0.3004, 0.54994]] },
+    "Na2SO4": { "source": "goldberg-1981", "where": "p. 695", "nu": 3, "m_gamma_aw": [[0.5, 0.2684, 0.981407], [1.0, 0.2040, 0.965579], [1.25, 0.1859, 0.958004], [1.5, 0.1725, 0.950415], [1.957, 0.1558, 0.936013]] }
+  },
+  "reversible_water_voltage": {
+    "source": "rodriguez-amores-2020", "where": "eq. (9), after LeRoy et al.",
+    "form": "E0(T) = a + b T + c T ln T + d T^2, V, T in K; 1 bar, pure liquid water", "a": 1.5184, "b": -1.5421e-3, "c": 9.523e-5, "d": 9.84e-8,
+    "pressure": "+ RT/2F ln(p_H2 p_O2^0.5), p = P - p_w in bar, the same pressure on both sides, water activity 1, p_w of pure water also over KOH (a simplification)"
+  },
+  "water_vapour_pressure_kPa": {
+    "source": "iapws-r7-97", "where": "calculated with src/thermo/iapws/if97.js",
+    "T_C": { "25": 3.169747, "30": 4.246688, "40": 7.384427, "45": 9.594388, "50": 12.35127, "55": 15.761414, "60": 19.945802, "65": 25.041098, "70": 31.200636, "75": 38.595363, "80": 47.41472, "85": 57.867455 }
+  },
+  "pem": {
+    "form": "V = E_rev + eta_ref + b log10(i / i_ref) + i R; hydrogen electrode loss neglected",
+    "source": "taie-2020", "where": "accepted manuscript, 'Ohmic losses' and 'Kinetic losses at low Ir loading' (pp. 11-12): Nafion 117, 80 degC, anode with 0.17 mg Ir/cm2",
+    "eta_ref_V": 0.235, "i_ref_A_cm2": 0.004, "b_V_per_decade_80C": 0.038, "R_ohm_cm2_80C": 0.134, "R_printed_range": [0.125, 0.143],
+    "ordinary_anode": { "source": "weiss-2019", "where": "text beside Figure 6: 59 to 60 mV per decade at 80 degC for a fresh IrO2/TiO2 anode", "b_V_per_decade_80C": 0.060, "use": "upper line of the band" },
+    "temperature": { "source": "escholarship-pem-control-review-2023", "where": "eq. (7)", "membrane_factor_K": 1268, "rule": "R(T) = R(80 C) exp(1268 (1/T - 1/353.15)); b proportional to T; eta_ref held constant because no open activation energy was found" }
+  },
+  "alkaline": {
+    "form": "V = E_rev(T, P) + RT/(alpha_a F) ln(i/i0_a) + RT/(alpha_c F) ln(i/i0_c) + i d / (sigma eps / tau)",
+    "source": "rodriguez-amores-2020", "where": "Table 1, eqs. (6), (7), (10)",
+    "alpha_a": 0.60, "alpha_c": 0.77, "i0_a_A_m2": { "303.15": 1.1, "343.15": 9.3 }, "i0_c_A_m2": { "303.15": 21.1, "343.15": 93.5 },
+    "i0_note": "the source prints the range over 303-343 K; the ends are given to the end temperatures and ln i0 taken linear in 1/T (this proposal's reading)",
+    "diaphragm": { "name": "Zirfon Perl UTP 500", "thickness_m": 5e-4, "porosity": 0.55, "tortuosity": 1.89 },
+    "KOH_mass_fraction": 0.30, "KOH_molarity": 6.9, "KOH_molarity_note": "the source gives 5 to 10 mol/L for 22 to 42 wt%; 30 wt% is taken by linear interpolation: 5 + 5 x 8/20 = 7.0, rounded down for the curvature",
+    "gap": "zero gap; no bubbles, no electrode or contact resistance: the rule must therefore come out low"
+  },
+  "salt_splitting_bipolar": {
+    "rule_M": "membranes only: V per cell pair = U_BPM + i (sum of membrane area resistances)",
+    "U_BPM_V": { "value": 1.2, "name": "Neosepta BP-1E", "source": "malic-2023", "where": "Table 1 (maker's figure)" },
+    "R_CEM_ohm_cm2": { "value": 2.03, "name": "Neosepta CSE", "source": "kikuchi-2024", "where": "Table 3 (0.5 mol/L NaCl, 25 degC)" },
+    "R_AEM_ohm_cm2": { "value": 2.77, "name": "Neosepta ASE", "source": "kikuchi-2024", "where": "Table 3" },
+    "rule_S": "another laboratory's stack: V = E_min + i R_stack, R_stack from one published stack, used for every other stack",
+    "stack": { "source": "kikuchi-2024", "where": "Table 5, ASE, 0.5 mol/L; 4.4 A on 55 cm2 (section 2.8), 25 degC", "V": 1.91, "i_A_cm2": 0.08, "current_efficiency_NaOH": 0.889 },
+    "current_efficiency": "not predicted: 0.889 of the same stack is used for all others"
+  },
+  "sulfate_electrolysis": {
+    "form": "V = E_min + anode loss of the PEM rule (80 degC) + cathode loss of the alkaline rule (T) + i (R_AEM + R_CEM); centre compartment, bubbles and contacts not counted",
+    "R_AEM_ohm_cm2": { "value": 6.2, "source": "us-5258106", "where": "description: 'electrical resistance of 6.2 ohm/cm2', read as ohm cm2; it is the membrane of the compared example itself" },
+    "R_CEM": "the PEM resistance above (Nafion 117)"
+  },
+  "chlor_alkali": {
+    "form": "V = U0 + K i", "source": "cak-bref-2014", "where": "sections 3.3.4.3.1 and 3.3.4.3.4, pp. 65-68", "U0_V": 2.35, "K_V_m2_kA": [0.1, 0.3],
+    "current_efficiency": { "value": 0.95, "where": "the 6 kA/m2 example cell in chapter 4" },
+    "note": "rule and plant data stand in the same document (Euro Chlor): a consistency check, not an independent test. Rectifier losses are not in it."
+  }
+}
