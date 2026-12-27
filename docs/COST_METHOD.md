@@ -529,7 +529,8 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Built** |
 | Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Built** |
 | Section 31, other simulators beside our prices | a comparison; eight lessons accepted 2026-12-26 as the frame of the program |
-| Operating cost and profitability | accepted. **Not built** |
+| Operating cost, cost per kg, net present value (section 32) | accepted. **Built** 2026-12-27; four defaults wait for the maintainer |
+| Pumps: the pressure at the outlet, not the design pressure, against 7, 34 and 100 bar | accepted 2026-12-26. **Built** |
 | A cost view on the screen | accepted. **Not built** |
 
 ## 17. Published formulas
@@ -881,3 +882,55 @@ A comparison, no rule: [decision 2026-12-26-03](decisions/2026-12-26-03-how-othe
 - Most open programs take their prices from the same textbooks (Turton, Seider, Towler and Sinnott). No published test on real prices, machine by machine, was found.
 - For 17 machines of the five plants BioSTEAM is inside our range 13 times, IDAES 13 of 16, Turton's book 11 of 15, each with the plant index CEPCI. Far apart are the compressors (theirs lower) and the 35 bar pump (Seider's higher).
 - From 2013 to 2025 the indexes of section 6 rose 15 to 42 % more than the plant index. A price must therefore always show its index.
+
+## 32. The cost of running the plant, and of a kilogram of product
+
+Built 2026-12-27 ([decision 2026-12-26-10](decisions/2026-12-26-10-operating-cost.md)). Code: `src/cost/operating.js`.
+
+> cost per kg = (raw materials + waste − by-products + utilities + labour + upkeep + yearly charge of the plant) / kg of main product in a year
+
+**Two rules.** There is no default price: a price is yours, or an official statistic that you choose by name. What has no price is named, and the result then says "at least".
+
+| Part | How | From |
+|---|---|---|
+| Raw materials, by-products, waste | streams that cross the plant's border × your price. A recycle costs nothing; a purge counts once, where it leaves | the simulation |
+| Steam | duty / heat of condensation (IAPWS). The level is the one of the machine list: your lowest level that is 10 K hotter, else 25 K above the process | section 23; [machines.md](models/machines.md) |
+| Cooling water, chilled water | duty / warming of the water (IAPWS): 20 to 30 °C, 5 to 15 °C | the same |
+| Brine, your own fluid | duty, priced per GJ | the same |
+| Fuel | duty / efficiency of the fired heater, which you give | – |
+| Electricity | shaft power / 0.95 for pumps and compressors; motor power of mixers; the power you typed for other equipment | the simulation, the machine list |
+| Salaries | people × cost of one | you |
+| Social cost, laboratory, services | 90 % of the salaries | Davis 2013, Table 30 |
+| Maintenance materials | 3 % of the installed machines (plant / 1.175 / 1.60) | the same |
+| Insurance, local tax | 0.7 % of the installed plant | the same |
+| The plant, paid back | installed plant × recovery factor, 30 years, 10 % | EPA, equation 2.8a; Davis 2013, Table 32 |
+| Interest on stocks and open bills | 5 % of the installed plant × 10 % | Davis 2013, Table 32 |
+| Hours in a year | 7,884, which is 90 % | Davis 2013, Table 33 |
+
+Every share can be changed. EPA's manual takes other ones: supervision 15 % of operators' pay, overhead 60 % of labour and maintenance, and 4 % of the plant for tax, insurance and administration.
+
+**Recovery factor** (EPA cost manual, equation 2.8a), i the interest and n the years:
+
+> F = i (1 + i)ⁿ / ((1 + i)ⁿ − 1)
+
+**Net present value** = (income − cost of a year) / F. **Payback** = installed plant / (income − running cost). Both need a selling price.
+
+**Range.** The plant cost (from the lower end of both routes to the upper end) and every price with a low and a high are taken as independent: root of the sum of squares.
+
+**Worked example, for a calculator.** 2,000 kg/h of feed at 0.30 $/kg give 1,500 kg/h of product and 500 kg/h of waste at 40 $/t; 8,000 h; plant 4 million $ (2 to 8), 20 years, 10 %.
+
+| Line | Calculation | $ a year |
+|---|---|---|
+| Feed | 2,000 × 0.30 × 8,000 | 4,800,000 |
+| Waste | 0.5 × 40 × 8,000 | 160,000 |
+| Steam | 1,000 kW = 3.6 GJ/h; × 10 $/GJ × 8,000 | 288,000 |
+| Cooling water | 900 kW = 3.24 GJ/h; × 0.50 × 8,000 | 12,960 |
+| Electricity | 9.5 kW / 0.95 × 0.10 × 8,000 | 8,000 |
+| Labour | 5 × 50,000 × 1.9 | 475,000 |
+| Maintenance | 0.03 × 4,000,000 / 1.88 | 63,830 |
+| Insurance | 0.007 × 4,000,000 | 28,000 |
+| Plant | F = 0.11746; × 4,000,000 | 469,838 |
+| Stocks | 0.05 × 0.10 × 4,000,000 | 20,000 |
+| **Total** | / 12,000,000 kg = **0.527 $/kg**, range 0.503 to 0.576 | **6,325,628** |
+
+**What it leaves out:** income tax, land, construction time, losses at start-up, head office and sales. On a published plant these leave the result 10 % too low (4.80 against 5.35 $ per gallon): [the comparison](decisions/2026-12-26-10-operating-cost.md#a-published-plant-recalculated).

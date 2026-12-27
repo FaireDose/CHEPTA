@@ -26,6 +26,8 @@ import { parseArgs } from "node:util";
 import { summarizeResult } from "../src/api/summary.js";
 import { buildSection, compareSection } from "../src/api/section.js";
 import { costText, costCsv } from "../src/cost/report.js";
+import { operatingCsv } from "../src/cost/operating-report.js";
+import { suggestedPrices } from "../src/cost/prices.js";
 import { readOwnPrices } from "../src/cost/own-prices.js";
 import { saveCost } from "../src/cost/cost.js";
 import { startNodeRun, closeNodeWorkers } from "../src/runtime/node-worker.js";
@@ -49,13 +51,18 @@ Usage:
                                      --verify replays it and compares every stream
   chepta cost <project.chepta.json> [--site existing|new] [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
+                 [--operating [--operating-settings FILE] [--operating-prices FILE]]
                  [--format text|json|csv] [--out FILE] [--save FILE]
                                      what the machines of the project cost: sizes,
                                      prices with range and label, total, installed
                                      plant, and what is missing; --prices: your own
                                      price file (CSV or JSON), which is only read;
+                                     --operating: also the cost of running the plant and
+                                     of a kg of product; its settings (JSON) are saved
+                                     with --save, your private prices (JSON) never;
                                      --save: a copy of the project with these settings
                                      (never with the prices of your file)
+  chepta cost --suggested-prices     prices of official statistics to choose by name
   ("-" as the file reads standard input)
 
 Options:
@@ -188,9 +195,14 @@ async function cost(argv) {
   try {
     ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: {
       site: { type: "string" }, phase: { type: "string" }, reactors: { type: "string" }, prices: { type: "string" }, "use-prices": { type: "string" },
+      operating: { type: "boolean", default: false }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" }, "suggested-prices": { type: "boolean", default: false },
       format: { type: "string", default: "text" }, out: { type: "string" }, save: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`cost: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
+  if (a["suggested-prices"]) {
+    process.stdout.write(`Prices of official statistics. CHEPTA uses one only where you name it: { "suggested": "electricity-us-2025" }.\n\n${suggestedPrices().map(s => `${s.id.padEnd(22)} ${s.price} ${s.currency} per ${s.per}  ${s.what}; ${s.place}, ${s.year}; ${s.includes}`).join("\n")}\n`);
+    process.exit(0);
+  }
   if (files.length !== 1) usage("cost needs one project file: chepta cost project.chepta.json");
   const oneOf = (k, list) => { if (a[k] != null && !list.includes(a[k])) usage(`--${k} is ${list.join(" or ")} (got ${a[k]}).`); };
   oneOf("site", ["existing", "new"]); oneOf("phase", ["solids", "mixed", "fluids"]); oneOf("reactors", ["usual", "as-drawn"]); oneOf("format", ["text", "json", "csv"]);
@@ -198,7 +210,7 @@ async function cost(argv) {
   if (a.prices === "-" && files[0] === "-") usage("only one file can come from standard input.");
   const time = a["time-ms"] == null ? null : Number(a["time-ms"]);
   if (time != null && !(Number.isFinite(time) && time > 0)) usage(`--time-ms needs a positive number of milliseconds (got ${JSON.stringify(a["time-ms"])}).`);
-  for (const k of ["out", "save"]) if (a[k] && [files[0], a.prices].includes(a[k])) usage(`--${k} ${a[k]} is an input file; give another file.`);
+  for (const k of ["out", "save"]) if (a[k] && [files[0], a.prices, a["operating-settings"], a["operating-prices"]].includes(a[k])) usage(`--${k} ${a[k]} is an input file; give another file.`);
   if (a.out && a.out === a.save) usage("--out and --save need two files.");
   const project = readJson(files[0]), input = { project };
   for (const k of ["site", "phase"]) if (a[k]) input[k] = a[k];
@@ -209,6 +221,9 @@ async function cost(argv) {
     for (const e of readOwnPrices(input.own_prices).errors) process.stderr.write(`chepta cost: ${a.prices}: ${e.message}\n`);
     if (a["use-prices"]) input.use_own_prices = a["use-prices"] === "all" ? true : a["use-prices"].split(",").map(s => s.trim()).filter(Boolean);
   }
+  if (a.operating) input.operating = true;
+  if (a["operating-settings"]) input.operating = readJson(a["operating-settings"]);
+  if (a["operating-prices"]) input.operating_prices = readJson(a["operating-prices"]);
   const h = startNodeRun({ capability: "cost_flowsheet", input, ...(time ? { limits: { time_ms: time } } : {}) });
   process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));
   const r = await h.result, engine = engineCommit();
@@ -216,7 +231,7 @@ async function cost(argv) {
   const write = (file, text) => { try { writeFileSync(file, text); } catch (e) { usage(`cannot write ${file}: ${e.message}`); } };
   const print = text => { if (a.out) write(a.out, text); else process.stdout.write(text); };
   if (a.format === "json") print(`${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n`);
-  else if (r.outcome === "ok") print(a.format === "csv" ? costCsv(r.value) : costText(r.value));
+  else if (r.outcome === "ok") print(a.format === "csv" ? `${costCsv(r.value)}${r.value.operating ? `\r\n${operatingCsv(r.value.operating)}` : ""}` : costText(r.value));
   if (r.outcome !== "ok") { process.stderr.write(`chepta cost: ${r.outcome}: ${r.error?.message ?? ""}\n`); process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error; }
   else if (a.save) write(a.save, `${JSON.stringify(saveCost(project, r.value.cost_section), null, 2)}\n`);
   process.exit();

@@ -2,6 +2,7 @@
  * A cost estimate (cost.js) as text: a table for the terminal or a chat, a CSV file for a spreadsheet, and a short summary. Only words and rounding here.
  */
 import { n0 } from "./textbook.js";
+import { operatingSummary, operatingText } from "./operating-report.js";
 
 /** 1,234,567 → "1.2 million $", 63,289 → "63,000 $": two figures, three from 100 million on. More would promise too much. */
 export function moneyText(x) {
@@ -42,7 +43,7 @@ export function costSummary(c) {
     ...(c.as_drawn ? { reactors_as_drawn: { price: c.as_drawn.total.price, range: c.as_drawn.total.range, text: c.as_drawn.total.text } } : {}),
     labels: c.labels, machines: c.machines.length, missing: c.missing.map(m => ({ id: m.id, kind: m.name ?? m.kind, reason: m.reason, give: m.give.text })),
     largest: c.largest.map(id => { const m = byId.get(id); return { id, kind: what(m), size: m.size_text, price: m.in_total.price, range: m.in_total.range, share: m.in_total.share, label: m.label, text: moneyText(m.in_total.price) }; }),
-    warnings: c.warnings,
+    warnings: c.warnings, ...(c.operating ? { operating: operatingSummary(c.operating) } : {}),
   };
   const used = Object.entries(c.labels).filter(([, l]) => l.machines);
   s.text = [
@@ -52,6 +53,7 @@ export function costSummary(c) {
     ...(used.length ? [`What it rests on: ${used.map(([k, l]) => `${k === "user" ? "your own prices" : k} ${percent(l.share)} of the money (${l.machines})`).join(", ")}.`] : []),
     ...(s.largest.length ? [`Largest: ${s.largest.map(m => `${m.id} ${m.text} (${m.kind}, ${m.size}, ${m.label})`).join("; ")}.`] : []),
     s.missing.length ? `Without a price, not counted: ${s.missing.map(m => `${m.id} (${m.kind})`).join(", ")}. The total is a least value; do not compare routes with it.` : c.machines.length ? "Every machine has a price." : "The flowsheet has no machine.",
+    ...(s.operating ? [s.operating.text] : []),
   ].join("\n");
   return s;
 }
@@ -64,7 +66,7 @@ function table(head, rows, right = []) {
 
 /** The estimate as a text table with everything a reader must know beside the numbers. */
 export function costText(c) {
-  const s = costSummary(c), out = [];
+  const { operating, ...only } = c, s = costSummary(only), out = operating ? [`RUNNING THE PLANT\n\n${operatingText(operating).trimEnd()}`, "THE MACHINES"] : [];
   if (c.machines.length) out.push(table(["Machine", "What", "Size", "Material", "Units", "Price", "Range", "Label"], c.machines.map(m => [m.id, what(m), m.size_text || "–", m.material ? m.material + (m.material_assumed ? " *" : "") : "–", units(m), priceOf(m), m.in_total ? rangeText(m.in_total.range) : "–", m.status === "priced" ? m.label : m.status === "inside" ? "inside" : m.status]), [5]));
   if (c.machines.some(m => m.material_assumed)) out.push("* a proposal, not your choice: please confirm it. Units: working + standing by; the price is for all of them.");
   out.push(s.text);

@@ -186,6 +186,8 @@ CHEPTA.costSummary(cost).text;   // total with range, labels, the largest machin
 - Materials marked `material_assumed` are proposals: ask the user to confirm them.
 - Changes to machines go into the project's `cost` section (format 15); equipment that is not in the flowsheet into `cost.items`.
 - The user's own price list is for that one request (`own_prices`). Never copy its rows into a project, a page or a file.
+- The cost of a kg of product: the same call with `operating` (settings: docs/models/cost.md). Ask the user for the main product and for every price,
+  give what is missing first, and use an official statistic (`suggested`) only when the user agrees to it.
 - More: https://github.com/FaireDose/CHEPTA/blob/main/docs/COST_USE.md
 
 **Let the workbench do the work.** Whatever the workbench shows, it can also export, and

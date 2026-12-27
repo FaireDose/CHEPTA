@@ -7,15 +7,18 @@
  *     "material": "stainless", "exchanger_material": "...",   // the plant's materials
  *     "assumptions": { "pressure_margin_bar": 1.7 },          // plant-wide, the keys of ASSUMPTIONS (sizes.js)
  *     "machines": { "T1-reboiler": { "kind", "size", "pressure_bar", "vacuum", "material", "number", "spare", "own_price", "assume", "leave_out", ... } },
- *     "own_price_file": { "used": true, "machines": ["E1"] }  // only THAT a price file was used, and for which machines
+ *     "own_price_file": { "used": true, "machines": ["E1"] }, // only THAT a price file was used, and for which machines
+ *     "operating": { "hours_per_year": 8000, "product": ... } // what the user set for the operating cost (operating-settings.js)
+ *     "operating_price_file": { "used": true }                // only THAT a file with private prices was used for it
  *   }
  *
- * The content of the user's price file is never part of it: own_price_file takes these two fields and refuses every other one.
+ * The content of the user's price files is never part of it: own_price_file and operating_price_file take these fields and refuse every other one.
  */
 import { fail } from "../util/errors.js";
 import { MACHINE_KINDS, MATERIALS, MIXED, PHASES, checkOwnPrice } from "./machine.js";
 import { ASSUMPTIONS, MACHINE_ONLY } from "./sizes.js";
 import { SECTION_KEYS, itemMachines } from "./items.js";
+import { checkOperating, mergeOperating } from "./operating-settings.js";
 
 /** What can be changed on one machine. */
 export const OVERRIDES = Object.freeze(["kind", "size", "pressure_bar", "vacuum", "material", "number", "spare", "own_price", "assume", "leave_out", "phase", "built_on_site", "own_includes"]);
@@ -84,6 +87,9 @@ export function checkCostSection(cost) {
     if (!isObj(f) || more.length) throw bad(`cost.own_price_file says only that a price file was used and for which machines, { "used": true, "machines": ["E-101"] }${more.length ? `; "${more[0]}" must not stand in a project: prices of your file stay with you` : ""}.`);
     if (typeof f.used !== "boolean" || !(Array.isArray(f.machines) && f.machines.every(x => typeof x === "string"))) throw bad("cost.own_price_file: \"used\" is true or false and \"machines\" a list of machine ids.");
   }
+  checkOperating(cost.operating, "cost.operating");
+  const g = cost.operating_price_file;
+  if (g != null && !(isObj(g) && typeof g.used === "boolean" && Object.keys(g).length === 1)) throw bad("cost.operating_price_file says only that a file with your prices was used, { \"used\": true }: the prices stay with you.");
   return copy(cost);
 }
 
@@ -103,8 +109,8 @@ export function mergeSettings(saved, options = {}) {
 }
 
 /** The section to save: the items, the settings that hold something, and the note on the price file. null when nothing is left. */
-export function costSection(saved, settings = {}, own_price_file = undefined) {
-  const out = {}, all = { items: saved?.items, ...mergeSettings(saved, settings), own_price_file: own_price_file ?? saved?.own_price_file };
+export function costSection(saved, settings = {}, own_price_file = undefined, operating = undefined, operating_price_file = undefined) {
+  const out = {}, all = { items: saved?.items, ...mergeSettings(saved, settings), own_price_file: own_price_file ?? saved?.own_price_file, operating: mergeOperating(saved?.operating, operating), operating_price_file: operating_price_file ?? saved?.operating_price_file };
   for (const k of SECTION_KEYS) if (hasCost({ [k]: all[k] })) out[k] = copy(all[k]);
   return hasCost(out) ? checkCostSection(out) : null;
 }

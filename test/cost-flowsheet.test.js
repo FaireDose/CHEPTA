@@ -96,7 +96,9 @@ export const withMargin = m => {
   if (m.pressure_bar == null || m.vacuum || m.kind === "stirred tank") return m;
   const absolute = ["heat exchanger", "condenser", "kettle reboiler"].includes(m.kind) || m.id === "PUMP", d = bar => designPressure(bar, usual), size = { ...m.size };
   for (const k of ["p_tube_bar", "p_shell_bar"]) if (size[k] != null) size[k] = d(size[k]);
-  return { ...m, pressure_bar: d(Math.max(m.pressure_bar - (absolute ? 1 : 0), 0)), size };
+  const gauge = Math.max(m.pressure_bar - (absolute ? 1 : 0), 0);
+  // a pump keeps the pressure at its outlet beside the design pressure, as the machine list gives it (decision 2026-12-26-06, point 1)
+  return { ...m, pressure_bar: d(gauge), ...(m.kind === "pump" ? { outlet_bar: gauge } : {}), size };
 };
 test("five plants: what the design pressure does to each total, and which machines pass a limit", () => {
   const plants = read("validation/fixtures/cost-plants.json").plants, seen = {}, crossed = [];
@@ -107,8 +109,8 @@ test("five plants: what the design pressure does to each total, and which machin
     if (reactors === "usual") a.machines.forEach((m, i) => { if (m.label !== b.machines[i].label) crossed.push(`${m.id}: ${m.label} to ${b.machines[i].label}`); });
   }
   assert.deepEqual(seen, { "methanol, usual": ["155 million $", "156 million $", 0.6], "methanol, as drawn": ["441 million $", "455 million $", 3.2], "ethyl acetate, usual": ["9.4 million $", "9.4 million $", 0], "butyl acetate, usual": ["15.7 million $", "15.7 million $", 0.4],
-    "ethylene glycol, usual": ["11.1 million $", "11.2 million $", 0.9], "benzene (HDA), usual": ["7.7 million $", "7.8 million $", 0.5] });
-  assert.deepEqual(crossed, ["P-100: provisional to rough", "benzene column reflux pump: tested to provisional"]);
+    "ethylene glycol, usual": ["11.1 million $", "11.1 million $", 0.1], "benzene (HDA), usual": ["7.7 million $", "7.8 million $", 0.5] });
+  assert.deepEqual(crossed, []);        // no pump passes a limit since its outlet pressure counts (accepted 2026-12-26)
 });
 
 // ---------------------------------------------------------------- 3. what one half hands to the other

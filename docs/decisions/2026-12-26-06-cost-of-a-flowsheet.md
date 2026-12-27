@@ -159,6 +159,9 @@ Still without a price: special alloys, membranes, stirred tanks in carbon steel 
 
 ## For the maintainer to decide
 
+> **All seven accepted by the maintainer on 2026-12-26, as recommended.** Points 2 to 7 were built so. Point 1 was built on 2026-12-27: a pump's price goes by the pressure at its outlet. No pump of the five plants passes a limit any more:
+> the benzene reflux pump is back at 19,400 $ (tested), glycol pump P-100 at 199,000 $ (provisional). The design pressure now moves the glycol plant by 0.1 % (before: 0.9 %) and its total is 11.1 million $; the other totals in the table above stay. Of the eight examples only terephthalic acid moves, from at least 87,000 to at least 85,000 $.
+
 1. **Pumps: compare the pressure at the outlet, not the design pressure, with 7 and 34 bar?** Recommended: yes. The pump prices are printed with that pressure. With the margin a pump of 5.8 bar becomes 30 % cheaper, which is wrong. Built now: the design pressure, as decided.
 2. **Drums to 77 bar design pressure instead of 70?** Recommended: yes. 70 was the operating pressure of the drum behind the limit; 77 is the same drum with the margin. Built so.
 3. **An open tank (up to 0.07 bar) gets no margin?** Recommended: yes, else no tank has a price. Built so.

@@ -1,0 +1,248 @@
+{
+ "_about": "Written by validation/python/operating_cost.py --write from validation/data/cost/operating-cost.json: do not edit. Defaults of the operating cost, and prices of official statistics that a user can choose by name; none is used unless it is chosen.",
+ "defaults": {
+  "hours_per_year": {
+   "value": 7884,
+   "unit": "h/year",
+   "text": "operating hours in a year, 90 % of all hours",
+   "source": "davis-2013"
+  },
+  "interest": {
+   "value": 0.1,
+   "unit": "per year",
+   "text": "interest (discount rate)",
+   "source": "davis-2013"
+  },
+  "years": {
+   "value": 30,
+   "unit": "years",
+   "text": "years over which the plant is paid back",
+   "source": "davis-2013"
+  },
+  "working_capital": {
+   "value": 0.05,
+   "unit": "share of the installed plant",
+   "text": "money tied up in stocks and open bills; it comes back at the end",
+   "source": "davis-2013"
+  },
+  "overhead": {
+   "value": 0.9,
+   "unit": "share of the salaries",
+   "text": "social cost, safety, general engineering, laboratory, services",
+   "source": "davis-2013"
+  },
+  "maintenance": {
+   "value": 0.03,
+   "unit": "share of the installed machines",
+   "text": "maintenance materials in a year",
+   "source": "davis-2013"
+  },
+  "insurance": {
+   "value": 0.007,
+   "unit": "share of the installed plant",
+   "text": "insurance and local property tax in a year",
+   "source": "davis-2013"
+  }
+ },
+ "suggested": [
+  {
+   "id": "electricity-us-2025",
+   "what": "electricity",
+   "place": "United States, industry",
+   "year": 2025,
+   "currency": "USD",
+   "per": "kWh",
+   "includes": "average of all industrial customers, delivered",
+   "source": "eia-epa-2-4",
+   "price": 0.0851
+  },
+  {
+   "id": "gas-us-2025",
+   "what": "fuel",
+   "place": "United States, industry",
+   "year": 2025,
+   "currency": "USD",
+   "per": "GJ",
+   "includes": "natural gas, average of industrial customers; turned into energy with 1,037 Btu per cubic foot (gross heat content)",
+   "source": "eia-ng-industrial",
+   "price": 4.57
+  },
+  {
+   "id": "electricity-eu-2025",
+   "what": "electricity",
+   "place": "European Union, 27 countries, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "price": 0.1618
+  },
+  {
+   "id": "electricity-de-2025",
+   "what": "electricity",
+   "place": "Germany, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "price": 0.1927
+  },
+  {
+   "id": "electricity-fr-2025",
+   "what": "electricity",
+   "place": "France, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "price": 0.1254
+  },
+  {
+   "id": "electricity-nl-2025",
+   "what": "electricity",
+   "place": "Netherlands, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "price": 0.18565
+  },
+  {
+   "id": "electricity-ro-2025",
+   "what": "electricity",
+   "place": "Romania, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "price": 0.1674
+  },
+  {
+   "id": "gas-eu-2025",
+   "what": "fuel",
+   "place": "European Union, 27 countries, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "price": 0.0514
+  },
+  {
+   "id": "gas-de-2025",
+   "what": "fuel",
+   "place": "Germany, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "price": 0.0566
+  },
+  {
+   "id": "gas-fr-2025",
+   "what": "fuel",
+   "place": "France, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "price": 0.04765
+  },
+  {
+   "id": "gas-nl-2025",
+   "what": "fuel",
+   "place": "Netherlands, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "price": 0.06245
+  },
+  {
+   "id": "gas-ro-2025",
+   "what": "fuel",
+   "place": "Romania, business customers",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "price": 0.0448
+  },
+  {
+   "id": "wage-eu-2025",
+   "what": "labour",
+   "place": "European Union, 27 countries, manufacturing",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "hour",
+   "includes": "wages and salaries of all employees, without the employer's other labour costs (the overhead share holds those)",
+   "source": "eurostat-lc-lci-lev",
+   "price": 26.4
+  },
+  {
+   "id": "wage-de-2025",
+   "what": "labour",
+   "place": "Germany, manufacturing",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "hour",
+   "includes": "wages and salaries of all employees, without the employer's other labour costs (the overhead share holds those)",
+   "source": "eurostat-lc-lci-lev",
+   "price": 37.7
+  },
+  {
+   "id": "wage-ro-2025",
+   "what": "labour",
+   "place": "Romania, manufacturing",
+   "year": 2025,
+   "currency": "EUR",
+   "per": "hour",
+   "includes": "wages and salaries of all employees, without the employer's other labour costs (the overhead share holds those)",
+   "source": "eurostat-lc-lci-lev",
+   "price": 11.4
+  }
+ ],
+ "sources": {
+  "davis-2013": {
+   "citation": "R. Davis et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbons: Dilute-Acid and Enzymatic Deconstruction of Biomass to Sugars and Biological Conversion of Sugars to Hydrocarbons, NREL/TP-5100-60223, 2013",
+   "link": "https://www.osti.gov/servlets/purl/1107470"
+  },
+  "eia-epa-2-4": {
+   "citation": "US Energy Information Administration, Electric Power Annual, Table 2.4, Average Price of Electricity to Ultimate Customers by End-Use Sectors, 2015 through 2025",
+   "link": "https://www.eia.gov/electricity/annual/html/epa_02_04.html"
+  },
+  "eia-ng-heat": {
+   "citation": "US Energy Information Administration, Heat Content of Natural Gas Consumed, delivered to consumers, annual",
+   "link": "https://www.eia.gov/dnav/ng/ng_cons_heat_a_EPG0_VGTH_btucf_a.htm"
+  },
+  "eia-ng-industrial": {
+   "citation": "US Energy Information Administration, United States Natural Gas Industrial Price, annual, release of 30 November 2026",
+   "link": "https://www.eia.gov/dnav/ng/hist/n3035us3a.htm"
+  },
+  "epa-ccm-2017": {
+   "citation": "J. L. Sorrels, T. G. Walton, EPA Air Pollution Control Cost Manual, 7th edition, Section 1, Chapter 2: Cost Estimation: Concepts and Methodology, US Environmental Protection Agency, November 2017",
+   "link": "https://www.epa.gov/sites/default/files/2017-12/documents/epaccmcostestimationmethodchapter_7thedition_2017.pdf"
+  },
+  "eurostat-lc-lci-lev": {
+   "citation": "Eurostat, Labour cost levels by NACE Rev. 2 activity, data set lc_lci_lev, updated 23 April 2026",
+   "link": "https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev/default/table"
+  },
+  "eurostat-nrg-pc-203": {
+   "citation": "Eurostat, Gas prices for non-household consumers, half-yearly data, data set nrg_pc_203, updated 19 October 2026",
+   "link": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_203/default/table"
+  },
+  "eurostat-nrg-pc-205": {
+   "citation": "Eurostat, Electricity prices for non-household consumers, half-yearly data, data set nrg_pc_205, updated 19 October 2026",
+   "link": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table"
+  }
+ }
+}

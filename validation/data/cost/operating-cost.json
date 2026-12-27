@@ -1,0 +1,845 @@
+{
+ "_about": "Operating cost and cost of the product (proposal 0032, step C5; decision docs/decisions/2026-12-26-10-operating-cost.md): the defaults, the prices of official statistics that a user can choose by name, and the two published examples the calculation is tested on. Values as printed. validation/python/operating_cost.py recalculates everything and writes src/data/operating-cost.json.",
+ "read_on": "2026-12-26",
+ "defaults": {
+  "hours_per_year": {
+   "value": 7884,
+   "unit": "h/year",
+   "text": "operating hours in a year, 90 % of all hours",
+   "source": "davis-2013",
+   "where": "Table 33, PDF page 82"
+  },
+  "interest": {
+   "value": 0.1,
+   "unit": "per year",
+   "text": "interest (discount rate)",
+   "source": "davis-2013",
+   "where": "Table 32, PDF page 81; reason in section 4.5.1, PDF page 78"
+  },
+  "years": {
+   "value": 30,
+   "unit": "years",
+   "text": "years over which the plant is paid back",
+   "source": "davis-2013",
+   "where": "Table 32, PDF page 81"
+  },
+  "working_capital": {
+   "value": 0.05,
+   "unit": "share of the installed plant",
+   "text": "money tied up in stocks and open bills; it comes back at the end",
+   "source": "davis-2013",
+   "where": "Table 32, PDF page 81"
+  },
+  "overhead": {
+   "value": 0.9,
+   "unit": "share of the salaries",
+   "text": "social cost, safety, general engineering, laboratory, services",
+   "source": "davis-2013",
+   "where": "Table 30 and the text below it, PDF page 78"
+  },
+  "maintenance": {
+   "value": 0.03,
+   "unit": "share of the installed machines",
+   "text": "maintenance materials in a year",
+   "source": "davis-2013",
+   "where": "Table 30, PDF page 78: 3 % of the installed equipment inside the battery limits"
+  },
+  "insurance": {
+   "value": 0.007,
+   "unit": "share of the installed plant",
+   "text": "insurance and local property tax in a year",
+   "source": "davis-2013",
+   "where": "Table 30, PDF page 78"
+  }
+ },
+ "epa_shares": {
+  "_about": "What EPA's manual takes for the same costs: shown for comparison, not used",
+  "supervision": 0.15,
+  "maintenance_materials_of_maintenance_labour": 1.0,
+  "overhead_of_labour_and_maintenance": 0.6,
+  "property_tax": 0.01,
+  "insurance": 0.01,
+  "administration": 0.02,
+  "source": "epa-ccm-2017",
+  "where": "sections 2.6.5.2, 2.6.5.3, 2.6.5.7 and 2.6.5.8, PDF pages 32 and 35"
+ },
+ "heat_content_btu_cf": {
+  "value": 1037,
+  "year": 2025,
+  "source": "eia-ng-heat",
+  "where": "row U.S., delivered to consumers"
+ },
+ "suggested": [
+  {
+   "id": "electricity-us-2025",
+   "what": "electricity",
+   "place": "United States, industry",
+   "year": 2025,
+   "printed": {
+    "values": [
+     8.51
+    ],
+    "unit": "US cents per kWh"
+   },
+   "currency": "USD",
+   "per": "kWh",
+   "includes": "average of all industrial customers, delivered",
+   "source": "eia-epa-2-4",
+   "where": "Table 2.4, Total Electric Industry, 2025, column Industrial"
+  },
+  {
+   "id": "gas-us-2025",
+   "what": "fuel",
+   "place": "United States, industry",
+   "year": 2025,
+   "printed": {
+    "values": [
+     5.0
+    ],
+    "unit": "USD per thousand cubic feet"
+   },
+   "currency": "USD",
+   "per": "GJ",
+   "includes": "natural gas, average of industrial customers; turned into energy with 1,037 Btu per cubic foot (gross heat content)",
+   "source": "eia-ng-industrial",
+   "where": "year 2025"
+  },
+  {
+   "id": "electricity-eu-2025",
+   "what": "electricity",
+   "place": "European Union, 27 countries, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.164,
+     0.1596
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "where": "band MWH2000-19999, tax X_VAT, geo EU27_2020, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "electricity-de-2025",
+   "what": "electricity",
+   "place": "Germany, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.1932,
+     0.1922
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "where": "band MWH2000-19999, tax X_VAT, geo DE, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "electricity-fr-2025",
+   "what": "electricity",
+   "place": "France, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.1296,
+     0.1212
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "where": "band MWH2000-19999, tax X_VAT, geo FR, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "electricity-nl-2025",
+   "what": "electricity",
+   "place": "Netherlands, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.1889,
+     0.1824
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "where": "band MWH2000-19999, tax X_VAT, geo NL, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "electricity-ro-2025",
+   "what": "electricity",
+   "place": "Romania, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.1633,
+     0.1715
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "use of 2,000 to 19,999 MWh a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-205",
+   "where": "band MWH2000-19999, tax X_VAT, geo RO, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "gas-eu-2025",
+   "what": "fuel",
+   "place": "European Union, 27 countries, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.0545,
+     0.0483
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "where": "band GJ100000-999999, tax X_VAT, geo EU27_2020, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "gas-de-2025",
+   "what": "fuel",
+   "place": "Germany, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.0586,
+     0.0546
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "where": "band GJ100000-999999, tax X_VAT, geo DE, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "gas-fr-2025",
+   "what": "fuel",
+   "place": "France, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.0505,
+     0.0448
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "where": "band GJ100000-999999, tax X_VAT, geo FR, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "gas-nl-2025",
+   "what": "fuel",
+   "place": "Netherlands, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.068,
+     0.0569
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "where": "band GJ100000-999999, tax X_VAT, geo NL, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "gas-ro-2025",
+   "what": "fuel",
+   "place": "Romania, business customers",
+   "year": 2025,
+   "printed": {
+    "values": [
+     0.0477,
+     0.0419
+    ],
+    "unit": "EUR per kWh, first and second half of the year"
+   },
+   "currency": "EUR",
+   "per": "kWh",
+   "includes": "natural gas, use of 100,000 to 999,999 GJ a year, with network and taxes, without VAT and other taxes that are paid back",
+   "source": "eurostat-nrg-pc-203",
+   "where": "band GJ100000-999999, tax X_VAT, geo RO, 2025-S1 and 2025-S2"
+  },
+  {
+   "id": "wage-eu-2025",
+   "what": "labour",
+   "place": "European Union, 27 countries, manufacturing",
+   "year": 2025,
+   "printed": {
+    "values": [
+     26.4
+    ],
+    "unit": "EUR per hour worked"
+   },
+   "currency": "EUR",
+   "per": "hour",
+   "includes": "wages and salaries of all employees, without the employer's other labour costs (the overhead share holds those)",
+   "source": "eurostat-lc-lci-lev",
+   "where": "nace_r2 C, lcstruct D11, geo EU27_2020, 2025"
+  },
+  {
+   "id": "wage-de-2025",
+   "what": "labour",
+   "place": "Germany, manufacturing",
+   "year": 2025,
+   "printed": {
+    "values": [
+     37.7
+    ],
+    "unit": "EUR per hour worked"
+   },
+   "currency": "EUR",
+   "per": "hour",
+   "includes": "wages and salaries of all employees, without the employer's other labour costs (the overhead share holds those)",
+   "source": "eurostat-lc-lci-lev",
+   "where": "nace_r2 C, lcstruct D11, geo DE, 2025"
+  },
+  {
+   "id": "wage-ro-2025",
+   "what": "labour",
+   "place": "Romania, manufacturing",
+   "year": 2025,
+   "printed": {
+    "values": [
+     11.4
+    ],
+    "unit": "EUR per hour worked"
+   },
+   "currency": "EUR",
+   "per": "hour",
+   "includes": "wages and salaries of all employees, without the employer's other labour costs (the overhead share holds those)",
+   "source": "eurostat-lc-lci-lev",
+   "where": "nace_r2 C, lcstruct D11, geo RO, 2025"
+  }
+ ],
+ "davis": {
+  "source": "davis-2013",
+  "money": "USD of 2011",
+  "raw_materials": [
+   {
+    "name": "Feedstock (wet)",
+    "area": "",
+    "kg_h": 104167,
+    "lb_h": 229688,
+    "USD_per_short_ton": 64.0,
+    "USD_h": 7350.0,
+    "MMUSD_year": 57.95,
+    "cent_gal": 184.9
+   },
+   {
+    "name": "Sulfuric acid, 93%",
+    "area": "A200",
+    "kg_h": 2240,
+    "lb_h": 4940,
+    "USD_per_short_ton": 99.85,
+    "USD_h": 246.62,
+    "MMUSD_year": 1.94,
+    "cent_gal": 6.2
+   },
+   {
+    "name": "Caustic (as pure)",
+    "area": "A200",
+    "kg_h": 1406,
+    "lb_h": 3101,
+    "USD_per_short_ton": 166.42,
+    "USD_h": 258.02,
+    "MMUSD_year": 2.03,
+    "cent_gal": 6.49
+   },
+   {
+    "name": "Ammonia",
+    "area": "A200",
+    "kg_h": 260,
+    "lb_h": 574,
+    "USD_per_short_ton": 499.27,
+    "USD_h": 143.38,
+    "MMUSD_year": 1.13,
+    "cent_gal": 3.61
+   },
+   {
+    "name": "Corn steep liquor",
+    "area": "A300",
+    "kg_h": 1404,
+    "lb_h": 3095,
+    "USD_per_short_ton": 63.24,
+    "USD_h": 97.86,
+    "MMUSD_year": 0.77,
+    "cent_gal": 2.46
+   },
+   {
+    "name": "Diammonium phosphate",
+    "area": "A300",
+    "kg_h": 127,
+    "lb_h": 279,
+    "USD_per_short_ton": 1098.38,
+    "USD_h": 153.4,
+    "MMUSD_year": 1.21,
+    "cent_gal": 3.86
+   },
+   {
+    "name": "Corn oil antifoam",
+    "area": "A300",
+    "kg_h": 122,
+    "lb_h": 269,
+    "USD_per_short_ton": 1215.42,
+    "USD_h": 163.77,
+    "MMUSD_year": 1.29,
+    "cent_gal": 4.12
+   },
+   {
+    "name": "Sorbitol",
+    "area": "A300",
+    "kg_h": 18,
+    "lb_h": 40,
+    "USD_per_short_ton": 1253.71,
+    "USD_h": 25.04,
+    "MMUSD_year": 0.2,
+    "cent_gal": 0.63
+   },
+   {
+    "name": "Glucose",
+    "area": "A400",
+    "kg_h": 1213,
+    "lb_h": 2675,
+    "USD_per_short_ton": 645.94,
+    "USD_h": 863.86,
+    "MMUSD_year": 6.81,
+    "cent_gal": 21.73
+   },
+   {
+    "name": "Corn steep liquor",
+    "area": "A400",
+    "kg_h": 83,
+    "lb_h": 182,
+    "USD_per_short_ton": 63.24,
+    "USD_h": 5.75,
+    "MMUSD_year": 0.05,
+    "cent_gal": 0.14
+   },
+   {
+    "name": "Corn oil antifoam",
+    "area": "A400",
+    "kg_h": 7,
+    "lb_h": 15,
+    "USD_per_short_ton": 1215.42,
+    "USD_h": 8.98,
+    "MMUSD_year": 0.07,
+    "cent_gal": 0.23
+   },
+   {
+    "name": "Ammonia",
+    "area": "A400",
+    "kg_h": 58,
+    "lb_h": 127,
+    "USD_per_short_ton": 499.27,
+    "USD_h": 31.75,
+    "MMUSD_year": 0.25,
+    "cent_gal": 0.8
+   },
+   {
+    "name": "Host nutrients",
+    "area": "A400",
+    "kg_h": 34,
+    "lb_h": 75,
+    "USD_per_short_ton": 913.94,
+    "USD_h": 34.05,
+    "MMUSD_year": 0.27,
+    "cent_gal": 0.86
+   },
+   {
+    "name": "Sulfur dioxide",
+    "area": "A400",
+    "kg_h": 8,
+    "lb_h": 18,
+    "USD_per_short_ton": 338.08,
+    "USD_h": 3.07,
+    "MMUSD_year": 0.02,
+    "cent_gal": 0.08
+   },
+   {
+    "name": "Hydrogen",
+    "area": "A500",
+    "kg_h": 221,
+    "lb_h": 488,
+    "USD_per_short_ton": 1367.51,
+    "USD_h": 333.84,
+    "MMUSD_year": 2.63,
+    "cent_gal": 8.4
+   },
+   {
+    "name": "Ammonia",
+    "area": "A600",
+    "kg_h": 173,
+    "lb_h": 381,
+    "USD_per_short_ton": 499.27,
+    "USD_h": 95.08,
+    "MMUSD_year": 0.75,
+    "cent_gal": 2.39
+   },
+   {
+    "name": "Polymer",
+    "area": "A600",
+    "kg_h": 3,
+    "lb_h": 6,
+    "USD_per_short_ton": 4961.25,
+    "USD_h": 14.97,
+    "MMUSD_year": 0.12,
+    "cent_gal": 0.38
+   },
+   {
+    "name": "Boiler chems",
+    "area": "A800",
+    "kg_h": null,
+    "lb_h": 1,
+    "USD_per_short_ton": 5557.64,
+    "USD_h": 1.4,
+    "MMUSD_year": 0.01,
+    "cent_gal": 0.04
+   },
+   {
+    "name": "FGD lime",
+    "area": "A800",
+    "kg_h": 191,
+    "lb_h": 420,
+    "USD_per_short_ton": 221.9,
+    "USD_h": 46.64,
+    "MMUSD_year": 0.37,
+    "cent_gal": 1.17
+   },
+   {
+    "name": "Cooling tower chems",
+    "area": "A900",
+    "kg_h": 3,
+    "lb_h": 7,
+    "USD_per_short_ton": 3330.66,
+    "USD_h": 11.51,
+    "MMUSD_year": 0.09,
+    "cent_gal": 0.29
+   },
+   {
+    "name": "Makeup water",
+    "area": "A900",
+    "kg_h": 217059,
+    "lb_h": 478615,
+    "USD_per_short_ton": 0.29,
+    "USD_h": 68.95,
+    "MMUSD_year": 0.54,
+    "cent_gal": 1.73
+   }
+  ],
+  "raw_subtotal": {
+   "USD_h": 9889.19,
+   "MMUSD_year": 78.51,
+   "cent_gal": 250.51
+  },
+  "waste": [
+   {
+    "name": "Disposal of ash",
+    "area": "A800",
+    "kg_h": 4542,
+    "lb_h": 10015,
+    "USD_per_short_ton": 35.39,
+    "USD_h": 177.22,
+    "MMUSD_year": 1.4,
+    "cent_gal": 4.46
+   }
+  ],
+  "electricity_sold": [
+   {
+    "name": "Grid electricity",
+    "kW": 10490,
+    "USD_kWh": 0.0572,
+    "USD_h": 599.71,
+    "MMUSD_year": 4.73,
+    "cent_gal": 15.09
+   },
+   {
+    "name": "Area 100 electricity",
+    "kW": 859,
+    "USD_kWh": 0.0572,
+    "USD_h": 49.13,
+    "MMUSD_year": 0.39,
+    "cent_gal": 1.24
+   }
+  ],
+  "variable_total": {
+   "USD_h": 9417.57,
+   "MMUSD_year": 74.79,
+   "cent_gal": 238.64
+  },
+  "variable_where": "Table 29, PDF page 77",
+  "salaries": 2718971,
+  "labour_burden": 2447074,
+  "maintenance": 5039796,
+  "insurance": 3872126,
+  "fixed_total_MMUSD": 14.08,
+  "fixed_cent_gal": 44.92,
+  "fixed_where": "Table 30, PDF page 78",
+  "capital": {
+   "isbl_installed": {
+    "Area 200 pretreatment": 51400000,
+    "Area 200 conditioning": 2200000,
+    "Area 300": 75400000,
+    "Area 400": 12400000,
+    "Area 500": 26600000
+   },
+   "installed_equipment": 316300000,
+   "fixed_capital": 553200000,
+   "land": 1800000,
+   "working_capital": 27700000,
+   "total": 582700000,
+   "where": "Table 27, PDF page 75"
+  },
+  "product": {
+   "name": "renewable diesel blendstock",
+   "kg_h": 11638,
+   "kg_h_pure": 11576,
+   "where": "stream 710, PDF page 140",
+   "MMgal_year": 31.3,
+   "MMgal_where": "Table 33, PDF page 82"
+  },
+  "price": {
+   "USD_gal": 5.35,
+   "contributions_cent_gal": {
+    "Feedstock + Handling": 184.9,
+    "Sulfuric Acid": 6.2,
+    "Ammonia": 3.6,
+    "Caustic": 6.5,
+    "Glucose": 21.7,
+    "Hydrogen": 8.4,
+    "Other Raw Materials": 19.2,
+    "Waste Disposal": 4.5,
+    "Net Electricity": -16.3,
+    "Fixed Costs": 44.9,
+    "Capital Depreciation": 58.7,
+    "Average Income Tax": 34.1,
+    "Average Return on Investment": 158.5
+   },
+   "capital_charge_factor": 0.135,
+   "where": "Figure ES-1, PDF page 5"
+  },
+  "worksheet": {
+   "_about": "Appendix B, printed as pictures. Year 0 is the last year of construction.",
+   "where": "PDF pages 128 and 129",
+   "fuel_sales": 167641133,
+   "by_product": 5115482,
+   "feedstock": 57947400,
+   "other_variable": 21959741,
+   "fixed": 14077967,
+   "baghouse_bags": 519687,
+   "baghouse_years": [
+    1,
+    6,
+    11,
+    16,
+    21,
+    26
+   ],
+   "first_year": {
+    "fuel_sales": 125730850,
+    "by_product": 3836611,
+    "feedstock": 43460550,
+    "other_variable": 19214773
+   },
+   "land": 1848000,
+   "working_capital": 27658041,
+   "equity_fixed_capital": [
+    17701146,
+    132758598,
+    70804586
+   ],
+   "loan_interest_construction": [
+    2124138,
+    18055169,
+    26551720
+   ],
+   "loan": 331896496,
+   "loan_payment": 49462365,
+   "general_plant": 477133549,
+   "steam_plant": 76027276,
+   "present_value_construction": [
+    26224674,
+    165895144,
+    125014347
+   ],
+   "present_value_income": 315443216,
+   "land_and_stock_back": -1690949,
+   "income_tax": {
+    "9": 3055522,
+    "10": 25100618,
+    "20": 26382975,
+    "30": 27570027
+   },
+   "annual_present_value": {
+    "1": 2574653,
+    "2": 24222431,
+    "9": 11134098,
+    "10": 1622568,
+    "11": 18243558,
+    "30": 2934283
+   }
+  },
+  "terms": {
+   "interest": 0.1,
+   "years": 30,
+   "tax": 0.35,
+   "equity": 0.4,
+   "loan_interest": 0.08,
+   "loan_years": 10,
+   "construction": [
+    0.08,
+    0.6,
+    0.32
+   ],
+   "startup_months": 6,
+   "startup_revenue": 0.5,
+   "startup_variable": 0.75,
+   "startup_fixed": 1.0,
+   "depreciation": "200 % declining balance over 7 years; steam plant 150 % over 20 years",
+   "where": "Table 32, PDF page 81"
+  }
+ },
+ "epa": {
+  "source": "epa-ccm-2017",
+  "money": "thousand USD",
+  "where": "Tables 2.5 and 2.6, PDF pages 36 and 39",
+  "years": 10,
+  "printed_interest_in_text": [
+   0.07,
+   0.1
+  ],
+  "interest_that_gives_the_table": 0.05,
+  "limestone": {
+   "capital": 200000,
+   "om": 4500,
+   "parasitic": 950,
+   "gypsum": 1200,
+   "salvage": 500,
+   "npv": -232510,
+   "net_years_1_and_10": [
+    -4250,
+    -3750
+   ],
+   "present_value_years_1_to_10": [
+    -4048,
+    -3855,
+    -3671,
+    -3496,
+    -3330,
+    -3171,
+    -3020,
+    -2877,
+    -2740,
+    -2302
+   ]
+  },
+  "buffered lime": {
+   "capital": 180000,
+   "om": 7000,
+   "parasitic": 375,
+   "gypsum": 600,
+   "salvage": 500,
+   "npv": -232008,
+   "net_years_1_and_10": [
+    -6775,
+    -6275
+   ],
+   "present_value_years_1_to_10": [
+    -6452,
+    -6145,
+    -5852,
+    -5574,
+    -5308,
+    -5056,
+    -4815,
+    -4586,
+    -4367,
+    -3852
+   ]
+  },
+  "payback_text_years": [
+   167,
+   300
+  ],
+  "capital_recovery": {
+   "where": "Table A.2, PDF pages 44 and 45",
+   "rows": [
+    [
+     0.055,
+     1,
+     1.055
+    ],
+    [
+     0.07,
+     10,
+     0.14238
+    ],
+    [
+     0.07,
+     20,
+     0.09439
+    ],
+    [
+     0.095,
+     12,
+     0.14319
+    ],
+    [
+     0.1,
+     10,
+     0.16275
+    ],
+    [
+     0.1,
+     20,
+     0.11746
+    ],
+    [
+     0.1,
+     25,
+     0.11017
+    ],
+    [
+     0.15,
+     25,
+     0.1547
+    ]
+   ]
+  },
+  "discount": {
+   "where": "section 2.5.4.1, PDF page 20",
+   "interest": 0.07,
+   "factors": [
+    0.9346,
+    0.8734,
+    0.8163,
+    0.7629,
+    0.713
+   ]
+  }
+ }
+}

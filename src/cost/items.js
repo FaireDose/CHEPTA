@@ -41,7 +41,7 @@ export const ITEM_KINDS = Object.freeze({
   "air-compressor": k("screw air compressor", "fluids", { shaft_kW: "power, kW" }),
 });
 /** What a project's cost section may hold: the items, and the settings of src/cost/section.js. */
-export const SECTION_KEYS = Object.freeze(["items", "site", "phase", "reactors", "material", "exchanger_material", "assumptions", "machines", "own_price_file"]);
+export const SECTION_KEYS = Object.freeze(["items", "site", "phase", "reactors", "material", "exchanger_material", "assumptions", "machines", "own_price_file", "operating", "operating_price_file"]);
 const KEYS = ["id", "kind", "size", "material", "number", "price", "power_kW", "section", "note", "phase", "installs_like", "pressure_bar", "vacuum"];
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v);
 /** "belt conveyor" and "belt-conveyor", "heat-exchanger" and "heat exchanger" are the same kind. */

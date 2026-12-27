@@ -1,0 +1,407 @@
+{
+ "epa": {
+  "limestone": {
+   "flows": [
+    -200000,
+    -4250,
+    -4250,
+    -4250,
+    -4250,
+    -4250,
+    -4250,
+    -4250,
+    -4250,
+    -4250,
+    -3750
+   ],
+   "npv": -232510.416822,
+   "printed": -232510,
+   "npv_at_7_percent": -229596.046903
+  },
+  "buffered lime": {
+   "flows": [
+    -180000,
+    -6775,
+    -6775,
+    -6775,
+    -6775,
+    -6775,
+    -6775,
+    -6775,
+    -6775,
+    -6775,
+    -6275
+   ],
+   "npv": -232007.797518,
+   "printed": -232008,
+   "npv_at_7_percent": -227330.590294
+  }
+ },
+ "davis": {
+  "lines": [
+   {
+    "name": "Feedstock (wet)",
+    "group": "raw materials",
+    "USD_h": 7350.016,
+    "printed_USD_h": 7350.0,
+    "MMUSD_year": 57.947526144,
+    "printed_MMUSD_year": 57.95,
+    "cent_gal": 185.135866275,
+    "printed_cent_gal": 184.9,
+    "rounding": 0.60022
+   },
+   {
+    "name": "Sulfuric acid, 93% A200",
+    "group": "raw materials",
+    "USD_h": 246.6295,
+    "printed_USD_h": 246.62,
+    "MMUSD_year": 1.944426978,
+    "printed_MMUSD_year": 1.94,
+    "cent_gal": 6.21222676677,
+    "printed_cent_gal": 6.2,
+    "rounding": 0.0473125
+   },
+   {
+    "name": "Caustic (as pure) A200",
+    "group": "raw materials",
+    "USD_h": 258.03421,
+    "printed_USD_h": 258.02,
+    "MMUSD_year": 2.03434171164,
+    "printed_MMUSD_year": 2.03,
+    "cent_gal": 6.49949428639,
+    "printed_cent_gal": 6.49,
+    "rounding": 0.0593575
+   },
+   {
+    "name": "Ammonia A200",
+    "group": "raw materials",
+    "USD_h": 143.29049,
+    "printed_USD_h": 143.38,
+    "MMUSD_year": 1.12970222316,
+    "printed_MMUSD_year": 1.13,
+    "cent_gal": 3.60927227847,
+    "printed_cent_gal": 3.61,
+    "rounding": 0.1362525
+   },
+   {
+    "name": "Corn steep liquor A300",
+    "group": "raw materials",
+    "USD_h": 97.8639,
+    "printed_USD_h": 97.86,
+    "MMUSD_year": 0.7715589876,
+    "printed_MMUSD_year": 0.77,
+    "cent_gal": 2.46504468882,
+    "printed_cent_gal": 2.46,
+    "rounding": 0.0335475
+   },
+   {
+    "name": "Diammonium phosphate A300",
+    "group": "raw materials",
+    "USD_h": 153.22401,
+    "printed_USD_h": 153.4,
+    "MMUSD_year": 1.20801809484,
+    "printed_MMUSD_year": 1.21,
+    "cent_gal": 3.85948273112,
+    "printed_cent_gal": 3.86,
+    "rounding": 0.2852925
+   },
+   {
+    "name": "Corn oil antifoam A300",
+    "group": "raw materials",
+    "USD_h": 163.47399,
+    "printed_USD_h": 163.77,
+    "MMUSD_year": 1.28882893716,
+    "printed_MMUSD_year": 1.29,
+    "cent_gal": 4.11766433597,
+    "printed_cent_gal": 4.12,
+    "rounding": 0.3145275
+   },
+   {
+    "name": "Sorbitol A300",
+    "group": "raw materials",
+    "USD_h": 25.0742,
+    "printed_USD_h": 25.04,
+    "MMUSD_year": 0.1976849928,
+    "printed_MMUSD_year": 0.2,
+    "cent_gal": 0.631581446645,
+    "printed_cent_gal": 0.63,
+    "rounding": 0.3235275
+   },
+   {
+    "name": "Glucose A400",
+    "group": "raw materials",
+    "USD_h": 863.94475,
+    "printed_USD_h": 863.86,
+    "MMUSD_year": 6.811340409,
+    "printed_MMUSD_year": 6.81,
+    "cent_gal": 21.7614709553,
+    "printed_cent_gal": 21.73,
+    "rounding": 0.1781725
+   },
+   {
+    "name": "Corn steep liquor A400",
+    "group": "raw materials",
+    "USD_h": 5.75484,
+    "printed_USD_h": 5.75,
+    "MMUSD_year": 0.04537115856,
+    "printed_MMUSD_year": 0.05,
+    "cent_gal": 0.144955778147,
+    "printed_cent_gal": 0.14,
+    "rounding": 0.026265
+   },
+   {
+    "name": "Corn oil antifoam A400",
+    "group": "raw materials",
+    "USD_h": 9.11565,
+    "printed_USD_h": 8.98,
+    "MMUSD_year": 0.0718677846,
+    "printed_MMUSD_year": 0.07,
+    "cent_gal": 0.229609535463,
+    "printed_cent_gal": 0.23,
+    "rounding": 0.3138925
+   },
+   {
+    "name": "Ammonia A400",
+    "group": "raw materials",
+    "USD_h": 31.703645,
+    "printed_USD_h": 31.75,
+    "MMUSD_year": 0.24995153718,
+    "printed_MMUSD_year": 0.25,
+    "cent_gal": 0.798567211438,
+    "printed_cent_gal": 0.8,
+    "rounding": 0.135135
+   },
+   {
+    "name": "Host nutrients A400",
+    "group": "raw materials",
+    "USD_h": 34.27275,
+    "printed_USD_h": 34.05,
+    "MMUSD_year": 0.270206361,
+    "printed_MMUSD_year": 0.27,
+    "cent_gal": 0.863279108626,
+    "printed_cent_gal": 0.86,
+    "rounding": 0.2386725
+   },
+   {
+    "name": "Sulfur dioxide A400",
+    "group": "raw materials",
+    "USD_h": 3.04272,
+    "printed_USD_h": 3.07,
+    "MMUSD_year": 0.02398880448,
+    "printed_MMUSD_year": 0.02,
+    "cent_gal": 0.0766415478594,
+    "printed_cent_gal": 0.08,
+    "rounding": 0.094565
+   },
+   {
+    "name": "Hydrogen A500",
+    "group": "raw materials",
+    "USD_h": 333.67244,
+    "printed_USD_h": 333.84,
+    "MMUSD_year": 2.63067351696,
+    "printed_MMUSD_year": 2.63,
+    "cent_gal": 8.40470772192,
+    "printed_cent_gal": 8.4,
+    "rounding": 0.3530975
+   },
+   {
+    "name": "Ammonia A600",
+    "group": "raw materials",
+    "USD_h": 95.110935,
+    "printed_USD_h": 95.08,
+    "MMUSD_year": 0.74985461154,
+    "printed_MMUSD_year": 0.75,
+    "cent_gal": 2.39570163431,
+    "printed_cent_gal": 2.39,
+    "rounding": 0.13577
+   },
+   {
+    "name": "Polymer A600",
+    "group": "raw materials",
+    "USD_h": 14.88375,
+    "printed_USD_h": 14.97,
+    "MMUSD_year": 0.117343485,
+    "printed_MMUSD_year": 0.12,
+    "cent_gal": 0.374899313099,
+    "printed_cent_gal": 0.38,
+    "rounding": 1.2503275
+   },
+   {
+    "name": "Boiler chems A800",
+    "group": "raw materials",
+    "USD_h": 2.77882,
+    "printed_USD_h": 1.4,
+    "MMUSD_year": 0.02190821688,
+    "printed_MMUSD_year": 0.01,
+    "cent_gal": 0.069994303131,
+    "printed_cent_gal": 0.04,
+    "rounding": 1.3994125
+   },
+   {
+    "name": "FGD lime A800",
+    "group": "raw materials",
+    "USD_h": 46.599,
+    "printed_USD_h": 46.64,
+    "MMUSD_year": 0.367386516,
+    "printed_MMUSD_year": 0.37,
+    "cent_gal": 1.17375883706,
+    "printed_cent_gal": 1.17,
+    "rounding": 0.066525
+   },
+   {
+    "name": "Cooling tower chems A900",
+    "group": "raw materials",
+    "USD_h": 11.65731,
+    "printed_USD_h": 11.51,
+    "MMUSD_year": 0.09190623204,
+    "printed_MMUSD_year": 0.09,
+    "cent_gal": 0.293630134313,
+    "printed_cent_gal": 0.29,
+    "rounding": 0.8426825
+   },
+   {
+    "name": "Makeup water A900",
+    "group": "raw materials",
+    "USD_h": 69.399175,
+    "printed_USD_h": 68.95,
+    "MMUSD_year": 0.5471430957,
+    "printed_MMUSD_year": 0.54,
+    "cent_gal": 1.74806100863,
+    "printed_cent_gal": 1.73,
+    "rounding": 1.20661
+   },
+   {
+    "name": "Disposal of ash",
+    "group": "waste",
+    "USD_h": 177.215425,
+    "printed_USD_h": 177.22,
+    "MMUSD_year": 1.3971664107,
+    "printed_MMUSD_year": 1.4,
+    "cent_gal": 4.46379044952,
+    "printed_cent_gal": 4.46,
+    "rounding": 0.043885
+   },
+   {
+    "name": "Grid electricity",
+    "group": "credit",
+    "USD_h": -600.028,
+    "printed_USD_h": -599.71,
+    "MMUSD_year": -4.730620752,
+    "printed_MMUSD_year": -4.73,
+    "cent_gal": -15.1138043195,
+    "printed_cent_gal": -15.09,
+    "rounding": 0.5631
+   },
+   {
+    "name": "Area 100 electricity",
+    "group": "credit",
+    "USD_h": -49.1348,
+    "printed_USD_h": -49.13,
+    "MMUSD_year": -0.3873787632,
+    "printed_MMUSD_year": -0.39,
+    "cent_gal": -1.23763183131,
+    "printed_cent_gal": -1.24,
+    "rounding": 0.08155
+   }
+  ],
+  "simple": {
+   "variable": 74.8001966936,
+   "fixed": {
+    "salaries": 2.718971,
+    "overhead": 2.4470739,
+    "maintenance": 5.04,
+    "insurance": 3.8724
+   },
+   "fixed_total": 14.0784449,
+   "isbl": 168000000,
+   "capital_charge": 61.4490401334,
+   "total": 150.327681727,
+   "USD_gal": 4.80280133313,
+   "USD_kg": 1.63837756211,
+   "million_kg_year": 91.753992,
+   "printed_USD_gal": 5.35,
+   "printed_USD_kg": 1.82504320902,
+   "printed_capital_MMUSD": 78.6569
+  },
+  "worksheet": {
+   "spent_at_start": 317154506.28,
+   "printed_spent": 317134165,
+   "sales": 167647203.202,
+   "printed_sales": 167641133,
+   "tax": {
+    "9": 3070298.68638,
+    "10": 25102513.3226,
+    "20": 26384961.7493,
+    "30": 27572152.0206
+   },
+   "printed_tax": {
+    "9": 3055522,
+    "10": 25100618,
+    "20": 26382975,
+    "30": 27570027
+   },
+   "steps_USD_gal": {
+    "as printed": 5.35614067737,
+    "without income tax": 5.01425435007,
+    "also without start-up losses": 4.94251731668,
+    "also built in one year": 4.80889547184,
+    "also without the loan": 4.8137082003
+   }
+  }
+ },
+ "by_hand": {
+  "case": {
+   "hours": 8000,
+   "feed_kg_h": 2000,
+   "feed_price": 0.3,
+   "product_kg_h": 1500,
+   "waste_kg_h": 500,
+   "waste_price_t": 40,
+   "steam_kW": 1000,
+   "steam_price_GJ": 10,
+   "cooling_kW": 900,
+   "cooling_price_GJ": 0.5,
+   "shaft_kW": 9.5,
+   "motor": 0.95,
+   "electricity_kWh": 0.1,
+   "people": 5,
+   "salary": 50000,
+   "overhead": 0.9,
+   "plant": 4000000.0,
+   "low": 2000000.0,
+   "high": 8000000.0,
+   "maintenance": 0.03,
+   "insurance": 0.007,
+   "interest": 0.1,
+   "years": 20,
+   "stock": 0.05,
+   "product_price": 0.9
+  },
+  "lines": {
+   "feed": 4800000.0,
+   "waste": 160000.0,
+   "steam": 288000.0,
+   "cooling": 12960.0,
+   "electricity": 8000.0,
+   "salaries": 250000,
+   "overhead": 225000.0
+  },
+  "per_plant": {
+   "maintenance": 0.0159574468085,
+   "insurance": 0.007,
+   "recovery": 0.117459624773,
+   "stocks": 0.005
+  },
+  "running": 5835789.78723,
+  "total": 6325628.28632,
+  "kg": 12000000,
+  "per_kg": 0.527135690527,
+  "range": [
+   0.50289951193,
+   0.575608047721
+  ],
+  "npv": 38092848.6903,
+  "payback": 0.805767650555
+ },
+ "EUR": 1.129983
+}

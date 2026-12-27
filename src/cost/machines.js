@@ -218,6 +218,8 @@ export function listMachines(project, result, options = {}) {
       if (o.pressure_bar == null) said.push(open ? "A tank without pressure, open to the air through a vent: nothing is added to its operating pressure."
         : bar === 0 && vacuum ? "Designed for vacuum." : `Design pressure ${sig(bar)} bar above atmosphere = highest operating pressure, ${sig(gauge(P_kPa))} bar${bar > gauge(P_kPa) ? `, + ${sig(share)} %, at least ${sig(least)} bar (${ASSUMPTIONS.pressure_margin_bar.source.split(";")[0]})` : ", nothing added"}${vacuum ? "; also designed for vacuum" : ""}.`);
     }
+    const outlet = kind === "pump" && P_kPa != null ? { outlet_bar: gauge(P_kPa) } : {};
+    if (outlet.outlet_bar != null) said.push(`The price goes by the pressure at the outlet, ${sig(outlet.outlet_bar)} bar above atmosphere, as the prices of pumps are printed.`);
     // the two sides of an exchanger: each its own design pressure, null where it is not known
     if (sides && "p_shell_bar" in MACHINE_KINDS[kind]) for (const [k, kPa] of [["p_shell_bar", sides.shell], ["p_tube_bar", sides.tube]]) if (o.size?.[k] === undefined) size[k] = o.pressure_bar ?? (kPa == null ? null : design(kPa));
     if (o.pressure_bar != null) said.push(`Design pressure: given by you${P_kPa != null ? ` (operating: ${sig(gauge(P_kPa))} bar)` : ""}${sides && "p_shell_bar" in MACHINE_KINDS[kind] ? ", for both sides" : ""}.`);
@@ -233,7 +235,7 @@ export function listMachines(project, result, options = {}) {
     if (kind === "fired heater" && size.tubes === "stainless" && material_assumed) material = "stainless";
     const m = checkMachine({ ...head, kind, size, pressure_bar: o.pressure_bar ?? bar, vacuum: o.vacuum ?? vacuum, material, ...(material_assumed ? { material_assumed } : {}),
       number: o.number ?? rest.number ?? 1, spare: o.spare ?? rest.spare ?? 0, simulated: true, assumptions: said,
-      ...Object.fromEntries(["name", "driver", "drives", "electric_kW"].filter(k => rest[k] != null).map(k => [k, rest[k]])),
+      ...outlet, ...Object.fromEntries(["name", "driver", "drives", "electric_kW"].filter(k => rest[k] != null).map(k => [k, rest[k]])),
       ...Object.fromEntries(["phase", "built_on_site", "own_includes"].filter(k => o[k] != null).map(k => [k, o[k]])),
       ...(kind === "other" && rest.name == null ? { name: head.service ?? head.part ?? head.id } : {}),
       ...(o.own_price ? { own_price: o.own_price } : {}), ...(missing ? { missing } : {}) });

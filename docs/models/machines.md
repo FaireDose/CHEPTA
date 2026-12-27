@@ -65,6 +65,7 @@ The rules are those of the five published plants, accepted on 2026-12-25 ([decis
 | Design | 1.7 | 11.7 | 18.7 | 33 | 77 |
 
 - Each side of an exchanger has its own. The pressure of cooling water is not known, so `p_shell_bar` is empty there.
+- **Pumps** also carry `outlet_bar`, the pressure at their outlet without the margin: their price goes by it (accepted 2026-12-26).
 - **A vacuum stays a vacuum:** below 95 kPa nothing is added and the machine is marked.
 - **A tank up to 0.07 bar** breathes through a vent and gets nothing.
 
