@@ -537,6 +537,51 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-cost-filetable th,.fug-app .fa-cost-filetable td{padding:4px 12px 4px 0}
 .fug-app .fa-cost-filetable .fug-num{text-align:right; font-family:inherit; font-variant-numeric:tabular-nums}
 .fa-cost-out{display:grid; gap:8px}
+/* the two parts of the Cost tab, and running the plant */
+.fa-cost-parts{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+.fug-app .fa-cost-parts button{display:grid; gap:2px; justify-items:start; text-align:left; padding:8px 14px; border:1px solid var(--fug-rule); border-radius:8px; background:var(--fa-panel); color:var(--fug-fg2); font:inherit; font-size:12.5px; cursor:pointer; min-width:0}
+.fug-app .fa-cost-parts button b{font-weight:600; font-size:14px}
+.fug-app .fa-cost-parts button[aria-pressed="true"]{border-color:var(--fug-accent); background:var(--fa-canvas); color:var(--fug-fg); box-shadow:inset 0 -2px 0 var(--fug-accent)}
+.fug-app .fa-cost-parts button[aria-pressed="true"] b{color:var(--fug-accent)}
+.fa-cost-top.is-three{grid-template-columns:repeat(3, minmax(0,1fr))}
+.fa-cost-big small{font-size:14px; font-weight:500; color:var(--fug-fg2)}
+.fa-run-note{font-size:12px; color:var(--fug-fg2)}
+.fa-run-make{display:grid; gap:8px}
+.fa-run-makefields{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px 16px; align-items:start}
+.fa-run-f{display:grid; gap:4px; min-width:0}
+.fug-app .fa-run-f label,.fa-run-lab{font-size:12px; font-weight:400; color:var(--fug-fg2); margin:0}
+.fug-app .fa-run-f select{width:100%; min-width:0}
+.fa-run-price{display:grid; gap:4px; min-width:0}
+.fa-run-in{display:flex; gap:4px; min-width:0}
+.fug-app .fa-run-in input{flex:1 1 5em; width:0; min-width:4.5em; text-align:right; font-variant-numeric:tabular-nums}
+.fug-app .fa-run-in input[readonly]{background:var(--fa-panel)}
+.fug-app .fa-run-in select{flex:0 1 auto; width:auto; min-width:0}
+.fug-app .fa-run-official{width:100%; min-width:0; font-size:11.5px}
+.fug-app .fa-run-role{width:auto; max-width:100%; margin:4px 0 0 17px; font-size:12px}
+.fa-run-lacks{color:var(--fug-warn-fg); background:var(--fug-warn-bg); border-radius:4px; padding:2px 6px}
+.fug-app .fa-run-table .c-pay{width:15em; min-width:13em}
+.fug-app .fa-run-table td>small,.fug-app .fa-run-table thead small{display:block; font-size:11px; color:var(--fug-fg2)}
+.fa-run-name{display:block; font-weight:600; padding-left:17px; color:var(--fug-fg)}
+.fug-app .fa-run-table .fa-run-sum>th{color:var(--fug-fg); font-size:12.5px}
+.fug-app .fa-run-table .fa-run-group>*{padding-top:14px; font-size:12px; font-weight:600; color:var(--fug-fg2); border-bottom-color:var(--fug-fg2)}
+.fug-app .fa-run-table .fa-run-row.is-open>*{border-bottom-color:transparent}
+.fa-run-row.is-open{background:var(--fa-panel)}
+.fug-app .fa-run-table .fa-run-row>th{font-weight:400; min-width:11em}
+.fug-app .fa-run-table .fa-run-sum>*{border-top:2px solid var(--fug-fg2); border-bottom:0; font-weight:600}
+.fa-run-people{display:grid; gap:4px; padding:4px 0 0 17px}
+.fug-app .fa-run-small{display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11.5px; font-weight:400; color:var(--fug-fg2); margin:0}
+.fug-app .fa-run-small input{width:5em; flex:none; text-align:right}
+.fa-run-small span{flex:1 1 8em; min-width:0}
+.fa-run-matters ol{list-style:none; margin:6px 0 0; padding:0; display:grid; gap:6px}
+.fa-run-matters li{display:grid; grid-template-columns:minmax(0,1fr) 60px 4.5em; gap:8px; align-items:center; font-size:12px}
+.fa-run-matters i{height:6px; border-radius:2px; background:color-mix(in srgb, var(--fug-muted) 22%, transparent); overflow:hidden}
+.fa-run-matters i b{display:block; height:100%; border-radius:2px; background:var(--fug-accent)}
+.fa-run-matters em{white-space:nowrap; font-style:normal; text-align:right; font-variant-numeric:tabular-nums}
+.fa-cost-top>section{display:flex; flex-direction:column; gap:4px; min-width:0}
+.fa-run-values{display:grid; gap:8px}
+.fa-run-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 24px; align-items:start}
+.fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em; align-items:start}
+.fa-cost-mine.is-theirs{background:var(--fa-panel); color:var(--fug-fg2)}
 /* a narrow page: each machine is a small card, nothing scrolls sideways */
 @container (max-width: 620px){
   .fa-cost-top,.fa-cost-two{grid-template-columns:minmax(0,1fr)}
@@ -555,6 +600,17 @@ a.fa-mini{text-decoration:none}
   .fug-app .fa-cost-table .fa-cost-detail,.fug-app .fa-cost-table .fa-cost-detail>td{display:block}
   .fug-app .fa-cost-table .fa-cost-detail>td{padding:4px 10px 12px}
   .fa-cost-scroll{background:none !important; overflow:visible !important}
+  .fa-cost-top.is-three,.fa-run-makefields,.fa-run-grid{grid-template-columns:minmax(0,1fr)}
+  .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em}
+  .fug-app .fa-run-table tr{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:8px 4px; border-bottom:1px solid var(--fug-rule)}
+  .fug-app .fa-run-table tr>*{border:0 !important; padding:0 !important}
+  .fug-app .fa-run-table tr>td:empty,.fa-run-group>td[colspan]{display:none}
+  .fa-run-row>th{grid-area:1 / 1 / 4 / 2} .fa-run-row>.c-year{grid-area:1 / 2} .fa-run-row>.c-kg{grid-area:2 / 2} .fa-run-row>.c-share{grid-area:3 / 2}
+  .fa-run-row>.c-kg:not(:empty)::after{content:" per kg"; color:var(--fug-fg2); font-size:11px}
+  .fug-app .fa-run-table .fa-run-row>.c-amount{grid-column:1 / -1; text-align:left; margin-left:17px} .fa-run-row>.c-amount small{display:inline !important; margin-left:8px}
+  .fug-app .fa-run-table .fa-run-row>.c-pay{grid-column:1 / -1; width:auto; margin-left:17px}
+  .fug-app .fa-run-table tr.fa-run-group{border-bottom:1px solid var(--fug-fg2); margin-top:10px}
+  .fug-app .fa-run-table tr.fa-run-sum{border-top:2px solid var(--fug-fg2); border-bottom:0} .fa-run-sum>.c-kg{grid-column:2}
 }
 @container (max-width: 420px){ .fa-cost-field{grid-template-columns:minmax(0,1fr)} .fa-cost-field>span:empty{display:none} .fa-cost-origin{grid-template-columns:minmax(0,1fr); gap:0} .fa-cost-origin dd{margin-bottom:6px} }
 

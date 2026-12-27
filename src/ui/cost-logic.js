@@ -11,7 +11,7 @@ import { costCsv, moneyText, rangeText } from "../cost/report.js";
 import { hasCost, checkCostSection } from "../cost/section.js";
 import { ASSUMPTIONS } from "../cost/sizes.js";
 import { MACHINE_KINDS, MATERIALS, MIXED, EXCHANGER_KINDS, NO_MATERIAL, lackingSizes } from "../cost/machine.js";
-import { ITEM_KINDS } from "../cost/items.js";
+import { ITEM_KINDS, itemMachines } from "../cost/items.js";
 
 const copy = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v);
@@ -43,7 +43,8 @@ export const LABEL_WORDS = {
 };
 export const PHASE_WORDS = [["solids", "Solids"], ["mixed", "Mixed"], ["fluids", "Fluids"]];
 
-const OTHER_WORDS = { own_price: "your own price", pressure_bar: "design pressure", includes: "what it includes", number: "number", spare: "standing by", own_includes: "what the price includes", installs_like: "installs like" };
+const OTHER_WORDS = { own_price: "your own price", pressure_bar: "design pressure", includes: "what it includes", number: "number", spare: "standing by", own_includes: "what the price includes", installs_like: "installs like",
+  steam_levels_K: "steam levels of the plant", raise_steam: "\"Steam from hot units\"", sell_power: "\"Sell the electricity made\"", fired_heater_efficiency: "efficiency of fired heaters", power_kW: "electric power (kW)", plant_cost: "your own installed plant cost" };
 /** One engine field ("size.volume_m3", "assume.residence_s") in words, with its unit. */
 export function fieldWords(key) {
   const k = String(key).replace(/^(size|assume)\./, ""), w = SIZE_WORDS[k] ?? ASSUME_WORDS[k];
@@ -57,6 +58,8 @@ const NAMED = new RegExp(`(?:\\b(?:size|assume)\\.)?\\b(${NAMES.join("|")})\\b(?
 export function plainText(text) {
   const t = String(text ?? "")
     .replace(/ \(own_price: price, currency, year\)/g, "")
+    .replace(/ \((?:steam_levels_K|fired_heater_efficiency)\)/g, "").replace(/^(?:cost\.)?operating, /, "").replace(/^(?:streams|utilities), /, "")
+    .replace(/^product\.price: /, "The selling price: ").replace(/belongs in product\.price; the one under streams is not used/, "is the selling price; the one given for the stream is not used")
     .replace(/^machines, ([^:,]+)(?:, assume)?: /, "$1: ").replace(/^cost\.items, ([^:]+): /, "$1: ").replace(/^Machine ([^:]+): /, "$1: ")
     .replace(/[Aa]dd them as cost items/g, m => `${m[0]}dd them with Add equipment`).replace(/[Aa]dd it as a cost item/g, m => `${m[0]}dd it with Add equipment`)
     .replace(/: kind "([^"]+)"/g, ': choose "$1"').replace(/\bkind "([^"]+)"/g, '"$1"')
@@ -81,6 +84,13 @@ export function giveWords(give) {
 export const machineWords = m => (m.kind === "other" ? m.name ?? "other equipment" : m.kind);
 /** "2 + 1": working + standing by. */
 export const unitsWords = m => `${m.number}${m.spare ? ` + ${m.spare}` : ""}`;
+/** The design pressure of a machine for the table, bar above atmosphere: [number, "vacuum"]; under vacuum a pressure of 0 says nothing and is left out. */
+export function pressureWords(m) {
+  if (m.pressure_text) return [m.pressure_text, null];
+  if (m.pressure_bar == null) return [m.vacuum ? "vacuum" : "–", null];
+  const v = shownNumber(+m.pressure_bar.toPrecision(3));
+  return m.vacuum ? (Number(v) === 0 ? ["vacuum", null] : [v, "vacuum"]) : [v, null];
+}
 export const percent = x => (x > 0 && x < 0.005 ? "< 1 %" : `${Math.round(100 * x)} %`);
 
 // ---------------------------------------------------------------- the numbers the person types
@@ -108,6 +118,10 @@ export function tidy(cost) {
   for (const k of ["machines", "assumptions"]) if (c[k] && !Object.keys(c[k]).length) delete c[k];
   if (c.items && !c.items.length) delete c.items;
   if (c.own_price_file && !c.own_price_file.machines?.length) delete c.own_price_file;
+  if (c.operating) {
+    for (const k of ["product", "streams", "utilities", "shares"]) if (c.operating[k] && !Object.keys(c.operating[k]).length) delete c.operating[k];
+    if (!Object.keys(c.operating).length) delete c.operating;
+  }
   return hasCost(c) ? checkCostSection(c) : null;
 }
 const put = (o, k, v) => { if (v == null || v === "") delete o[k]; else o[k] = v; };
@@ -190,13 +204,17 @@ export function stepCost(state, set, ui, dir) {
 
 // ---------------------------------------------------------------- the estimate
 
-/** costFlowsheet's answer for a solved flowsheet; `file`: what readOwnPrices returned, or null. Throws the engine's BAD_INPUT. */
-export function estimate({ flowsheet, userData = null, result, cost = null, file = null }) {
+/**
+ * costFlowsheet's answer for a solved flowsheet; `file`: what readOwnPrices returned, or null; `operating`: true with the cost of running the plant, false
+ * without it, else as the project says; `prices`: the person's private prices for it. Throws the engine's BAD_INPUT.
+ */
+export function estimate({ flowsheet, userData = null, result, cost = null, file = null, operating = null, prices = null }) {
+  const run = { ...(operating != null ? { operating } : {}), ...(prices ? { operating_prices: prices } : {}) };
   const project = { flowsheet, ...(userData ? { user_data: userData } : {}), ...(cost ? { cost } : {}) };
-  if (!file) return costFlowsheet(project, result);
+  if (!file) return costFlowsheet(project, result, run);
   // only the machines that are there now: a saved id of a block that is gone is not an error
-  const first = costFlowsheet(project, result, { own_prices: file, use_own_prices: false }), ids = (cost?.own_price_file?.machines ?? []).filter(id => first.machines.some(m => m.id === id));
-  return ids.length ? costFlowsheet(project, result, { own_prices: file, use_own_prices: ids }) : first;
+  const first = costFlowsheet(project, result, { ...run, own_prices: file, use_own_prices: false }), ids = (cost?.own_price_file?.machines ?? []).filter(id => first.machines.some(m => m.id === id));
+  return ids.length ? costFlowsheet(project, result, { ...run, own_prices: file, use_own_prices: ids }) : first;
 }
 /** The remarks of the estimate that the view does not already show in a place of their own (materials, missing prices, the price file). */
 export const remarksOf = c => c.warnings.filter(w => w.code !== "MATERIAL" && w.code !== "OWN_FILE" && !/no price: the total is a least value/.test(w.message)).map(w => plainText(w.message));
@@ -267,10 +285,20 @@ const PREFIX = { "storage tank": "TK", "stirred tank": "TK", drum: "V", "reactor
 export function freeId(kind, taken) {
   for (let n = 1; ; n++) { const id = `${PREFIX[kind] ?? "X"}-${n}`; if (!taken.includes(id)) return id; }
 }
+const NEEDS = new Map(), SAMPLE = { gas: "steam", tubes: "plain" };
+/** The sizes an added machine cannot do without, asked from the engine itself: what it still takes without a word is not asked. */
+function neededSizes(kind) {
+  if (NEEDS.has(kind)) return NEEDS.get(kind);
+  const taken = list => { try { return !itemMachines({ items: [{ id: "x", kind, size: Object.fromEntries(list.map(k => [k, SAMPLE[k] ?? 1])) }] })[0].missing; } catch { return false; } };
+  let need = lackingSizes(kind, {});
+  for (const k of [...need].reverse()) { const rest = need.filter(x => x !== k); if (taken(rest)) need = rest; }
+  NEEDS.set(kind, need);
+  return need;
+}
 /** The fields of a new item: its sizes, and whether it has a material, a pressure, and a price of CHEPTA. */
 export function itemForm(kind) {
   const special = ITEM_KINDS[kind], none = kind === "other" || kind === VACUUM_PUMP;
-  return { sizes: none ? [] : special ? Object.keys(special.size) : [...lackingSizes(kind, {}), ...(kind === "turbine" ? ["gas"] : [])], material: !none && !special ? materialChoices(kind) : [], pressure: !none && !special && kind !== "motor", price: none ? "needed" : "instead" };
+  return { sizes: none ? [] : special ? Object.keys(special.size) : [...neededSizes(kind), ...(kind === "turbine" ? ["gas"] : [])], material: !none && !special ? materialChoices(kind) : [], pressure: !none && !special && kind !== "motor", price: none ? "needed" : "instead" };
 }
 /** The item of a filled form: { id, kind, size, material, pressure_bar, vacuum, number, note, price: { value, currency, year, basis } }. */
 export function itemOf({ id, kind, size = {}, material, pressure_bar, vacuum, number, note, price }) {

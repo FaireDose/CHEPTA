@@ -111,6 +111,13 @@ test("numbers as typed: a comma is a decimal mark, a thousands mark is refused",
   assert.equal(L.typedNumber("1.500"), 1.5); assert.match(L.typedNumber("ten").error, /not a number/);
 });
 
+test("the design pressure: under vacuum a pressure of 0 is not written", () => {
+  assert.deepEqual(L.pressureWords({ pressure_bar: 0, vacuum: true }), ["vacuum", null]);
+  assert.deepEqual(L.pressureWords({ pressure_bar: 1.7, vacuum: true }), ["1.7", "vacuum"]);
+  assert.deepEqual(L.pressureWords({ pressure_bar: 0, vacuum: false }), ["0", null]);
+  assert.deepEqual(L.pressureWords({ pressure_bar: 0, vacuum: true, pressure_text: "vacuum" }), ["vacuum", null], "the engine's own words go first");
+});
+
 test("the page shows no field names of the engine, in the eight examples and in its refusals", () => {
   const seen = [], add = (t, where) => seen.push([L.plainText(t), where]);
   const look = (c, f) => {
