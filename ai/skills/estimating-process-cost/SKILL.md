@@ -96,7 +96,8 @@ item is). The maintainer decides about a new rule; the worker recommends.
   cost 1.5 to 4.4 times the estimate, so their range goes up to 4.5 times (2026-12-26-06).
 - A range so wide that it says nothing is a finding: improve the rule or the size, or say so. Do not narrow it by hand.
 - **The price range does not hold the error of the size.** Say both. In the simulated methanol plant the range was 140
-  to 301 million $ while two areas were 5 times too large.
+  to 301 million $ while two areas were 5 times too large. Only exchangers with hydrogen-rich gas carry the error of their
+  area in the price range (decision 2026-12-27-02).
 - Errors of one kind of machine add up; errors of different kinds partly cancel. One machine above half of the money
   gets a warning.
 
@@ -176,6 +177,16 @@ Never change a rule to repair kind 1, 2 or 5.
 | Price records and their sources | `validation/data/cost/` |
 | Independent calculation | `validation/python/`: `cost_data.py`, `price_test.py`, `cost_examples.py`, `operating_cost.py`, `hydrogen_exchangers.py` |
 | The five published plants, the check for every change | `validation/fixtures/cost-plants.json`; `node --test test/cost-*.test.js` |
+
+## When you change the cost program
+
+- **A raised constant** (the project format, a limit): search the whole `test/` folder for the old number. A test about
+  columns stated the newest format too, and the related cost tests alone did not show it.
+- **A changed sentence can remove a button.** The Cost tab chose some of its fields by the words of an assumption. Search
+  `src/ui/` for the old words first, and do not build new choices on a sentence.
+- **Decision numbers, index codes and field names do not belong in a sentence for a person.** Keep them in fields of
+  their own (decision 2026-12-27-02).
+- **Two places can hold the same rule,** the engine and `validation/python/`. Change both and compare them.
 
 ## Before you report
 
