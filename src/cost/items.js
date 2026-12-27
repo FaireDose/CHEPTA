@@ -87,15 +87,17 @@ function itemMachine(item, i) {
   const lacking = special ? Object.keys(special.size).filter(x => size[x] == null) : lackingSizes(kind, size);
   const assumptions = [];
   let missing;
-  if (!own && kind === "other") missing = "\"Other\" equipment has only your own price: give price { value, currency, year, basis }.";
-  else if (!own && lacking.length) missing = `The size is not given: ${lacking.map(x => `${x} (${special ? special.size[x] : `${MACHINE_KINDS[kind][x].text}, ${MACHINE_KINDS[kind][x].unit}`})`).join(", ")}. Give it, or your own price.`;
+  if (!own && kind === "other") missing = "\"Other\" equipment has only your own price: give it with its currency, its year and whether it is purchased or installed.";
+  else if (!own && lacking.length) missing = `The size is not given: ${lacking.map(x => (special ? special.size[x] : `${MACHINE_KINDS[kind][x].text}, ${MACHINE_KINDS[kind][x].unit}`)).join(", ")}. Give it, or your own price.`;
   const material = item.material ?? (NO_MATERIAL.includes(kind) && kind !== "other" ? null : NOT_GIVEN);
   if (material === NOT_GIVEN) assumptions.push("Material: not given; the price is then for the material that the evidence prints.");
   if (item.power_kW == null) assumptions.push("Electric power: not given. It is not estimated and not counted as zero.");
   const phase = item.phase ?? special?.phase;
-  if (special && item.phase == null) assumptions.push(`Counted as ${phase} for the plant factor (the usual phase of a ${special.name}; proposal 0032); you can change it with "phase".`);
-  if (kind === "other" && own?.includes === "purchased" && !item.installs_like) assumptions.push("Installation factor: not chosen. Give \"installs_like\": \"solids\" (1.7) or \"package\" (1.8) (proposal 0032).");
+  if (special && item.phase == null) assumptions.push(`Counted as ${phase} for the plant factor (the usual phase of a ${special.name}); you can change it.`);
+  if (kind === "other" && own?.includes === "purchased" && !item.installs_like) assumptions.push("Installation factor: not chosen. It can be the one for solids equipment (1.7) or for a package (1.8).");
   if (item.pressure_bar == null) assumptions.push("Design pressure: not given.");
+  // the volume of a vessel and the area of an exchanger are enough for the price (accepted 2026-12-27)
+  if (["drum", "reactor vessel"].includes(kind) && size.volume_m3 != null && size.diameter_m == null) assumptions.push("Shape: not given; a vessel three times as long as wide is taken.");
   return checkMachine({
     id: item.id, block: null, kind: machineKind, size, pressure_bar: item.pressure_bar ?? null, vacuum: item.vacuum ?? false, material,
     number: item.number ?? 1, spare: 0, simulated: false, assumptions,

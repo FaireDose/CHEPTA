@@ -90,7 +90,7 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
   }
   const border = new Set(streams.map(s => s.id));
   for (const id of Object.keys(set.streams ?? {})) if (!border.has(id)) warnings.push({ code: "STREAM_INSIDE", id, message: `The price of ${id} is not used: ${plain.inside?.includes(id) ? "this stream stays inside the plant, and what goes round is not bought" : "the flowsheet has no such stream at its border"}.` });
-  if (main && set.streams?.[main.id]) warnings.push({ code: "PRODUCT_PRICE", id: main.id, message: `${main.id} is the main product: its own price belongs in product.price; the one under streams is not used.` });
+  if (main && set.streams?.[main.id]) warnings.push({ code: "PRODUCT_PRICE", id: main.id, message: `${main.id} is the main product: give its price as the selling price of the product; the one given for the stream is not used.` });
 
   // ---------------------------------------------- utilities
   const bySort = new Map();
@@ -101,7 +101,7 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
   }
   const steamPrice = T => { const p = set.utilities?.steam; return Array.isArray(p) ? [...p].sort((a, b) => a.T_K - b.T_K).find(x => x.T_K >= T - 0.05) : p; };
   const thin = uses.filter(u => u.utility === "steam" && u.T_K < 373.15 - 0.05 && u.how !== "your steam");
-  if (thin.length) notes.push(`${thin.map(u => u.id).join(", ")}: the machine list takes steam of ${thin.map(u => degC(u.T_K)).join(", ")}, 25 K above the process. That is steam under vacuum; most plants would use their lowest steam level or hot water. Give steam_levels_K.`);
+  if (thin.length) notes.push(`${thin.map(u => u.id).join(", ")}: the machine list takes steam of ${thin.map(u => degC(u.T_K)).join(", ")}, 25 K above the process. That is steam under vacuum; most plants would use their lowest steam level or hot water. Give the steam levels of the plant.`);
   const SHOW = { steam: ["kg", "t", 1e-3], "cooling water": ["m3", "m³", 1], "chilled water": ["m3", "m³", 1], "hot water": ["m3", "m³", 1] };
   for (const u of [...bySort.values()].filter(u => u.utility !== "electricity")) {
     const [k, unit, f] = SHOW[u.utility] ?? ["GJ", "GJ", 1], credit = u.sign < 0, name = `${credit ? "steam raised, income" : u.utility}${u.utility === "steam" ? `, ${degC(u.T_K)}` : ""}`, given = u.utility === "steam" ? steamPrice(u.T_K) : set.utilities?.[u.utility];
@@ -114,7 +114,7 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
   if (makes > 0 && set.sell_power) {
     const own = set.utilities?.["electricity sold"];
     line("utilities", "electricity sold", "electricity made, income", { GJ: makes * 0.0036 }, [makes, "kWh"], own ?? set.utilities?.electricity, { sign: -1, what: "electricity", how: `from ${made.map(m => m.id).join(", ")}${own ? "" : "; at the price you pay for electricity"}`, lack: () => miss("price", "electricity sold", `Electricity made by ${made.map(m => m.id).join(", ")}, ${sig(makes)} kW: no price.`, "utilities[\"electricity sold\"]", "lowers") });
-  } else if (makes > 0) notes.push(`${made.map(m => m.id).join(", ")} could make ${sig(makes)} kW of electricity. It is not counted as an income; sell_power does that.`);
+  } else if (makes > 0) notes.push(`${made.map(m => m.id).join(", ")} could make ${sig(makes)} kW of electricity. It is not counted as an income unless you say that it is sold.`);
 
   // ---------------------------------------------- people
   const plainLine = (group, id, name, cost, range, how) => lines.push({ group, id, name, amount: null, status: "priced", price: null, cost_year: cost, range, how });
@@ -189,7 +189,7 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
     const mine = SHARES.includes(key) ? set.shares?.[key] : set[key];
     return { key, value: mine ?? d.value, unit: d.unit, text: d.text, yours: mine != null, source: mine != null ? null : FROM_DAVIS };
   });
-  if (makes === 0 && set.sell_power) warnings.push({ code: "NOTHING_SOLD", id: null, message: "sell_power has no effect: no block of the flowsheet makes power." });
+  if (makes === 0 && set.sell_power) warnings.push({ code: "NOTHING_SOLD", id: null, message: "Selling electricity has no effect: no block of the flowsheet makes power." });
   return {
     chepta_operating: 1, currency: COST.currency, year: COST.year, hours_per_year: hours, complete: !missing.length, missing, product,
     cost_per_kg, other_route: other && { ...other, text: `${perKgText(other.price)} per kg with one factor for the whole plant` },

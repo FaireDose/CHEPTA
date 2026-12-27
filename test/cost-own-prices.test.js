@@ -33,7 +33,7 @@ test("rows with another content are never mixed", () => {
   const f = file([row(50, 10, 20000, "USD,2025,bare"), row(200, 10, 50000, "USD,2025,with insulation")]);
   assert.equal(ownPriceFor(hx(100), f, HEX).price_each, null);
   const g = file([row(50, 10, 20000, "USD,2025,bare"), row(200, 10, 50000, "USD,2025,Bare"), row(50, 10, 30000, "USD,2025,insulated"), row(200, 10, 70000, "USD,2025,insulated")]);
-  const p = ownPriceFor(hx(100), g, HEX); assert.equal(p.price_each, null); assert.match(p.reason, /say which with own_includes/); assert.equal(p.candidates.length, 2);
+  const p = ownPriceFor(hx(100), g, HEX); assert.equal(p.price_each, null); assert.match(p.reason, /say which text of the column "includes" is meant/); assert.equal(p.candidates.length, 2);
   near(ownPriceFor(hx(100, 5, { own_includes: "bare" }), g, HEX).price_each, 31622.8, 1e-5, "chosen");
 });
 

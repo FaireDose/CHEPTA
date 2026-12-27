@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { flowsheetRun } from "../src/flowsheet/document.js";
 import "../src/index.js";
 import { itemMachines, ITEM_KINDS } from "../src/cost/items.js";
+import { priceMachine } from "../src/cost/price.js";
 import { listMachines } from "../src/cost/machines.js";
 import { projectOf, projectText, readProject, stateFromProject, checkProject } from "../src/ui/project.js";
 
@@ -22,7 +23,7 @@ test("the proposal's two items become machines with simulated: false", () => {
     ["K-101", null, "other", "belt-conveyor", "belt conveyor", { width_in: 24, length_m: 20 }, 2, 0, 7.5, "solids", "solids", false, undefined]);
   assert.deepEqual(x.own_price, { price: 180000, currency: "EUR", year: 2024, includes: "purchased" });
   assert.deepEqual([x.name, x.material, x.power_kW, x.missing], ["bagging line", "not given", undefined, undefined]);
-  assert.ok(x.assumptions.some(t => /Electric power: not given/.test(t)) && x.assumptions.some(t => /installs_like/.test(t)));
+  assert.ok(x.assumptions.some(t => /Electric power: not given/.test(t)) && x.assumptions.some(t => /Installation factor: not chosen/.test(t)));
   assert.deepEqual(itemMachines(null), []); assert.deepEqual(itemMachines({ items: [] }), []);
 });
 
@@ -34,6 +35,19 @@ test("every kind takes its own size; without size and price the item stays, as m
   }
   assert.equal(itemMachines({ items: [{ id: "P", kind: "Heat-Exchanger", size: { area_m2: 5, duty_kW: 10 }, pressure_bar: 6 }] })[0].kind, "heat exchanger");
   assert.match(itemMachines({ items: [{ id: "X", kind: "other", size: { length_m: 3 } }] })[0].missing, /only your own price/);
+});
+
+test("the volume of a vessel and the area of an exchanger are enough; more is taken as before (accepted 2026-12-27)", () => {
+  const price = (kind, size) => { const [m] = itemMachines({ items: [{ id: "A", kind, size, material: "carbon steel", pressure_bar: 5 }] }); assert.equal(m.missing, undefined, kind); return priceMachine(m); };
+  for (const kind of ["drum", "reactor vessel"]) {
+    const alone = price(kind, { volume_m3: 20 }), D = Math.cbrt(20 / (3 * Math.PI / 4 + Math.PI / 12));
+    assert.equal(alone.status, "priced", kind); assert.ok(alone.assumptions.some(t => /three times as long as wide/.test(t)));
+    // the same vessel with its shape written out, and a wider one, which costs something else
+    const full = price(kind, { volume_m3: 20, diameter_m: D, length_m: 3 * D }); assert.ok(Math.abs(full.price / alone.price - 1) < 1e-9); assert.ok(!full.assumptions.some(t => /three times/.test(t)));
+    assert.notEqual(price(kind, { volume_m3: 20, diameter_m: 2.4, length_m: 3.6 }).price, alone.price);
+  }
+  for (const kind of ["heat exchanger", "condenser", "kettle reboiler"]) assert.equal(price(kind, { area_m2: 800 }).price, price(kind, { area_m2: 800, duty_kW: 4000 }).price, kind);
+  for (const [kind, asks] of [["drum", "volume, m³"], ["condenser", "heat transfer area, m²"]]) assert.equal(itemMachines({ items: [{ id: "A", kind }] })[0].missing, `The size is not given: ${asks}. Give it, or your own price.`);
 });
 
 test("a wrong item is refused, and the message names it", () => {

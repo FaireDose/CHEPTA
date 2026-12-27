@@ -41,7 +41,7 @@ export function chooseUtility({ duty_kW, T_in_K, T_out_K, fired = false }, get) 
   }
   const own = get("coolant_K"), all = own ? [["own fluid", own]] : [["cooling water", get("cooling_water_K")], ["chilled water", get("chilled_water_K")], ["brine", get("brine_K")]];
   const found = all.find(([, [i, o]]) => (own || T_out_K - i >= near) && lmtd(T_in_K, T_out_K, i, o) != null);
-  if (!found) return { undecided: own ? `your coolant (${degC(own[0])} to ${degC(own[1])}) is not colder than the process` : `no coolant of the list is cold enough for ${degC(T_out_K)}: give the refrigerant's temperatures (coolant_K)` };
+  if (!found) return { undecided: own ? `your coolant (${degC(own[0])} to ${degC(own[1])}) is not colder than the process` : `no coolant of the list is cold enough for ${degC(T_out_K)}: give the refrigerant's temperatures` };
   return { utility: found[0], T_in_K: found[1][0], T_out_K: found[1][1], why: own ? "your coolant" : `for a process outlet of ${degC(T_out_K)}` };
 }
 
@@ -76,7 +76,7 @@ export function flowsheetUtilities(project, result, { assumptions: plant = {}, m
 
   const add = (head, Q, u) => {
     if (u.undecided) { undecided.push({ ...head, duty_kW: Q, reason: u.undecided }); return; }
-    if (u.utility === "fuel" && !efficiency) undecided.push({ ...head, duty_kW: Q, utility: "fuel", field: "fired_heater_efficiency", reason: "the share of the fuel's heat that reaches the process is not given (fired_heater_efficiency)" });
+    if (u.utility === "fuel" && !efficiency) undecided.push({ ...head, duty_kW: Q, utility: "fuel", field: "fired_heater_efficiency", reason: "the share of the fuel's heat that reaches the process is not given" });
     const { why, ...rest } = u;
     uses.push({ ...head, ...rest, duty_kW: Math.abs(Q), amounts: utilityAmounts(Math.abs(Q), u, efficiency), how: why });
   };
@@ -90,7 +90,7 @@ export function flowsheetUtilities(project, result, { assumptions: plant = {}, m
         if (level != null) { raised.push({ ...head, utility: "steam", T_K: level, duty_kW: -Q, amounts: utilityAmounts(-Q, { utility: "steam", T_K: level }), how: `steam raised by the hot unit, counted as income because you say so; the process stays above ${degC(coldest)}` }); return; }
         if (raise_steam !== true) undecided.push({ ...head, duty_kW: Q, credit: true, reason: `it cannot raise steam: its coldest point, ${degC(coldest)}, is too cold${get("steam_levels_K").length ? " for the plant's steam levels" : ""}` });
       }
-      if (boils) { notes.push(`${id}: ${sig(-Q)} kW leave through the tubes to boiling water. Neither a cost nor an income is counted; with raise_steam the steam becomes an income.`); return; }
+      if (boils) { notes.push(`${id}: ${sig(-Q)} kW leave through the tubes to boiling water. Neither a cost nor an income is counted; if you say that the steam is used, it becomes an income.`); return; }
       if (level != null && !Array.isArray(raise_steam)) hotUnits.push(id);
     }
     add(head, Q, chooseUtility({ duty_kW: Q, T_in_K: T.in, T_out_K: T.out, fired: over[id]?.kind === "fired heater" }, get));
@@ -135,6 +135,6 @@ export function flowsheetUtilities(project, result, { assumptions: plant = {}, m
     const main = b.type === "heater", tubes = b.type === "pfr" && r.reaction?.kinetic?.tubes > 1;
     duty(main || tubes ? b.id : `${b.id}-${side}`, b.id, main ? side : `${Q > 0 ? "heats" : "cools"} the ${b.type.replace(/-/g, " ")}`, Q, T, { boils: tubes });
   }
-  if (hotUnits.length) notes.push(`${hotUnits.join(", ")} ${hotUnits.length > 1 ? "are" : "is"} hot enough to raise steam. That is not counted; with raise_steam it becomes an income in place of the cooling.`);
+  if (hotUnits.length) notes.push(`${hotUnits.join(", ")} ${hotUnits.length > 1 ? "are" : "is"} hot enough to raise steam. That is not counted; if you say that it does, the steam becomes an income in place of the cooling.`);
   return { uses, raised, undecided, notes };
 }

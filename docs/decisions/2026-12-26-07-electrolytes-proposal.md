@@ -36,6 +36,17 @@ constants gives the CO2 pressure over 30 wt% MEA within 13 % on average; a publi
 
 ## Questions for the maintainer
 
+> **Accepted by the maintainer on 2026-12-26 and 2026-12-27, with changes:**
+>
+> | Question | Answer |
+> |---|---|
+> | 1, 5, 6, 7 | as recommended |
+> | 2, which model first | **both in 0.8:** Pitzer and electrolyte NRTL (step E11, now above the cut line), on one shared ion solver |
+> | 3 and 4, what comes first | **salts, acids and caustic first; amines last,** and dropped first if time runs short |
+> | 8, papers | no downloads now |
+>
+> The work starts after the cost work, at the same time as heat integration (proposal 0031). Order for 0.8: [2026-12-27-02](2026-12-27-02-cost-last-changes.md).
+
 | # | Question | Recommendation |
 |---|---|---|
 | 1 | Is the reading of "and for reactions" right? | yes, as above |

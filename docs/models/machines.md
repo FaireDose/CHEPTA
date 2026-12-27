@@ -11,7 +11,7 @@ listMachines(project, result, options)   // → { machines, missing, no_machine,
 
 ## The four rules
 
-1. **Every assumption stands beside the size,** in words, with its source.
+1. **Every assumption stands beside the size,** in words, with its source. The project's own record of it (a decision, a file) stands apart, in `references`.
 2. **The material is asked.** Without an answer the list carries a proposal, marked `material_assumed`, and one warning names all of them.
 3. **Missing is never zero.** A machine that cannot be sized stays in the list with the reason and what to give.
 4. **No block is forgotten.** A block that is not a machine (a mixer, a valve) is listed under `no_machine` with the reason.
@@ -51,12 +51,19 @@ The rules are those of the five published plants, accepted on 2026-12-25 ([decis
 | Steam condenser with cooling water; steam that boils water | 1,500 | Lienhard and Lienhard, Table 2.2, low end |
 | Steam to a boiling organic liquid | 803 | Lewin, lecture 7: middle of 100 to 200 Btu/(h ft² °F) |
 | Hydrogen-rich gas (half or more) that partly condenses with cooling water | 300 | methanol paper, Table S14 |
+| Other hydrogen-rich gas (half or more) from 10 bar, heated or cooled | film from the gas's own properties, then as below; **size rough** | Lienhard and Lienhard, eqs. (7.41), (7.42), (11.119) |
 | Everything else | films and fouling of both sides | Lienhard and Lienhard, Tables 1.1 and 2.3 |
 
 - A liquid counts as water when at least half of its mass is water.
 - **Coolant:** cooling water if it stays 10 K below the outlet, else chilled water (5 to 15 °C), else brine (−10 to 0 °C), else missing.
 - **Steam:** the lowest of your steam levels that is 10 K hotter, else 25 K above the process.
-- **An area can be wrong by a factor of 2.** With hydrogen-rich gas it came out 2 to 5 times too large; the list says so there.
+- **An area can be wrong by a factor of 2.**
+- **Hydrogen-rich gas** (accepted 2026-12-27): hydrogen conducts heat much better than air, on which the usual gas film rests. So the film is calculated from the gas's own conductivity, viscosity and heat capacity, at the same flow.
+  - The size is marked `size_label: "rough"`: 9 of 12 published exchangers came out inside a factor of 2, one fewer than the goal. The price range is widened by 0.5 to 2 times.
+  - Your own area goes first, then your own U, then the block's own area, then this rule.
+  - Below 10 bar, or when a component has no gas viscosity, conductivity or heat capacity, the usual film stays and the list warns that the area is probably far too large.
+  - Condensation in the gas is not counted. **A small temperature difference inside the exchanger is the second reason for a large area;** a better U does not change it, only the process does.
+  - The comparison: [decision 2026-12-26-09](../decisions/2026-12-26-09-hydrogen-exchangers.md).
 
 **Design pressure:** the highest operating pressure above atmosphere, + 10 %, at least + 1.7 bar (25 psi). A common rule of thumb, no code rule (the maintainer, 2026-12-26); you can change both numbers.
 
@@ -66,7 +73,7 @@ The rules are those of the five published plants, accepted on 2026-12-25 ([decis
 
 - Each side of an exchanger has its own. The pressure of cooling water is not known, so `p_shell_bar` is empty there.
 - **Pumps** also carry `outlet_bar`, the pressure at their outlet without the margin: their price goes by it (accepted 2026-12-26).
-- **A vacuum stays a vacuum:** below 95 kPa nothing is added and the machine is marked.
+- **A vacuum stays a vacuum:** below 95 kPa nothing is added and the machine is marked; an exchanger also says which side holds it (`vacuum_side`).
 - **A tank up to 0.07 bar** breathes through a vent and gets nothing.
 
 **Proposed material:** stainless where a component is an acid (exchangers: carbon steel with stainless tubes); above 500 °C stainless exchangers and alloy vessels; else carbon steel. Corrosion is not checked.
@@ -104,6 +111,7 @@ A conveyor, a crusher or a storage tank goes into `cost.items` of the project fi
 
 - **Kinds:** those of `ITEM_KINDS` in `src/cost/items.js` (conveyors, crushers, mills, dryers, filters, chillers, boilers and others), every kind of the table above, and `other`, which has only your own price.
 - Your own price needs its currency, its year and whether it is `purchased` or `installed`.
+- **Give no more than the price needs:** the volume is enough for a drum or a vessel, the area for an exchanger. Diameter, length and heat duty are taken when you give them.
 - Power, size or material that you do not give is written as "not given", never as zero.
 
 ## Limits
