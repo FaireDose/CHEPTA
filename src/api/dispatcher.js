@@ -287,7 +287,7 @@ registerCapability({
 // The cost estimate (proposal 0032; docs/models/cost.md): the flowsheet solved, its machines sized and priced (src/cost/cost.js). The user's own
 // price file is read, used and dropped: the answer names no row of it, and nothing is stored.
 registerCapability({
-  name: "cost_flowsheet", summary: "Estimate what the machines of a flowsheet cost: every machine with its size, price, range and label, the total, the installed plant, and what is missing", status: "available",
+  name: "cost_flowsheet", summary: "Estimate what the machines of a flowsheet cost: every machine with its size, price, range and label, the total, the installed plant, and what is missing; with \"operating\" also the cost of running it and the cost per kg of product", status: "available",
   input: { ...FLOWSHEET_INPUT, properties: { ...FLOWSHEET_INPUT.properties,
     form: { type: "string", enum: ["full", "summary"], description: "\"summary\": total, range, labels, what is missing and the five largest machines, also as text; \"full\" (default): every machine with its assumptions" },
     site: { type: "string", enum: ["existing", "new"], description: "for the installed plant: an existing site (default) or a new one" },
@@ -298,10 +298,12 @@ registerCapability({
     assumptions: { type: "object", description: "plant-wide assumptions by name, e.g. { \"steam_levels_K\": [398, 448], \"pressure_margin_bar\": 1.7 }; docs/models/machines.md" },
     machines: { type: "object", description: "changes to single machines by id, e.g. { \"T1-reboiler\": { \"material\": \"stainless\" }, \"R1\": { \"assume\": { \"residence_s\": 600 } }, \"MB1\": { \"own_price\": { \"price\": 90000, \"currency\": \"EUR\", \"year\": 2024 } } }; fields: kind, size, pressure_bar (above atmosphere), vacuum, material, number, spare, own_price, assume, leave_out, phase, built_on_site, own_includes" },
     own_prices: { type: ["string", "array", "object"], description: "the user's own price list, as CSV text or rows with equipment, size, unit, material, max. pressure in bar, price, currency, year, includes. It stays in this request: do not copy it into a project, a page or a message" },
-    use_own_prices: { type: ["boolean", "array"], items: { type: "string" }, description: "ids of the machines for which the user's list replaces CHEPTA's estimate; true: wherever it has a price. Without it the user's price only stands beside" } } },
+    use_own_prices: { type: ["boolean", "array"], items: { type: "string" }, description: "ids of the machines for which the user's list replaces CHEPTA's estimate; true: wherever it has a price. Without it the user's price only stands beside" },
+    operating: { type: ["boolean", "object"], description: "true or settings: also the cost of running the plant and the cost per kg of product (value.operating). Settings: hours_per_year, product { stream, component, price }, streams { \"S1\": { price, per, currency, role, of } }, utilities { electricity, steam, \"cooling water\", ... }, labour { people, price, per, currency }, shares, interest, years, working_capital, plant_cost, fired_heater_efficiency, raise_steam, sell_power. Ask the user for every price: there is no default. An official statistic can be chosen by name, { \"suggested\": \"electricity-us-2025\" }, only when the user agrees; docs/models/cost.md" },
+    operating_prices: { type: "object", description: "private prices of the user for the operating cost, the fields product, streams, utilities and labour of operating. They stay in this request: do not copy them into a project, a page or a message" } } },
   run: input => {
     const { flowsheet, userData } = flowsheetOf(input), cost = input.project != null ? readProject(input.project).cost : undefined;
-    const options = Object.fromEntries([...COST_SETTINGS, "own_prices", "use_own_prices"].filter(k => input[k] !== undefined).map(k => [k, input[k]]));
+    const options = Object.fromEntries([...COST_SETTINGS, "own_prices", "use_own_prices", "operating", "operating_prices"].filter(k => input[k] !== undefined).map(k => [k, input[k]]));
     const { value, checks, qualifications, reproduction } = solvedFlowsheet(flowsheet, userData);
     const c = costFlowsheet({ flowsheet, ...(userData ? { user_data: userData } : {}), ...(cost ? { cost } : {}) }, value, options);
     return { value: input.form === "summary" ? costSummary(c) : c, checks, qualifications, reproduction };

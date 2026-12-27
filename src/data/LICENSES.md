@@ -895,3 +895,17 @@ Prices of decision 2026-12-25-12. Single facts with their citation, no table cop
 | Evaluation of nondistillation ethanol-separation processes, SERI/TR-1887, 1983 ([link](https://www.osti.gov/servlets/purl/5848880)) | estimates of columns, comparison only | Free at OSTI; prepared for the US Department of Energy |
 | The ultimate ethanol: technoeconomic evaluation of ethanol manufacture, 1991 ([link](https://www.osti.gov/servlets/purl/5138781)) | estimates of columns, comparison only | Free at OSTI; prepared for the US Department of Energy |
 | US EPA, Alternative Control Techniques: Industrial Wastewater, 1994 ([link](https://19january2021snapshot.epa.gov/sites/static/files/2020-09/documents/199404_voc_nrid_industrial_wastewateract.pdf)) | estimates of columns, comparison only | Work of the US Government |
+
+### Operating cost (`src/data/operating-cost.json`, `validation/data/cost/operating-cost.json`)
+
+Formulas, default shares and the prices of official statistics that a user can choose by name (decision 2026-12-26-10). The defaults and the published plant are from `davis-2013`, listed above.
+
+| Source | Kind | Why it is open |
+|---|---|---|
+| J. L. Sorrels, T. G. Walton, EPA Air Pollution Control Cost Manual, 7th edition, Section 1, Chapter 2: Cost Estimation: Concepts and Methodology, US Environmental Protection Agency, November 2017 ([link](https://www.epa.gov/sites/default/files/2017-12/documents/epaccmcostestimationmethodchapter_7thedition_2017.pdf))<br>`epa-ccm-2017` | US government manual | Free to download; work of the US Government |
+| US Energy Information Administration, Electric Power Annual, Table 2.4, Average Price of Electricity to Ultimate Customers by End-Use Sectors, 2015 through 2025 ([link](https://www.eia.gov/electricity/annual/html/epa_02_04.html))<br>`eia-epa-2-4` | US government statistics | Public domain (EIA, Copyrights and Reuse) |
+| US Energy Information Administration, United States Natural Gas Industrial Price, annual, release of 30 November 2026 ([link](https://www.eia.gov/dnav/ng/hist/n3035us3a.htm))<br>`eia-ng-industrial` | US government statistics | Public domain (EIA, Copyrights and Reuse) |
+| US Energy Information Administration, Heat Content of Natural Gas Consumed, delivered to consumers, annual ([link](https://www.eia.gov/dnav/ng/ng_cons_heat_a_EPG0_VGTH_btucf_a.htm))<br>`eia-ng-heat` | US government statistics | Public domain (EIA, Copyrights and Reuse) |
+| Eurostat, Electricity prices for non-household consumers, half-yearly data, data set nrg_pc_205, updated 19 October 2026 ([link](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table))<br>`eurostat-nrg-pc-205` | official statistics of the European Union | Reuse authorised when the source is acknowledged (Eurostat copyright notice) |
+| Eurostat, Gas prices for non-household consumers, half-yearly data, data set nrg_pc_203, updated 19 October 2026 ([link](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_203/default/table))<br>`eurostat-nrg-pc-203` | official statistics of the European Union | Reuse authorised when the source is acknowledged (Eurostat copyright notice) |
+| Eurostat, Labour cost levels by NACE Rev. 2 activity, data set lc_lci_lev, updated 23 April 2026 ([link](https://ec.europa.eu/eurostat/databrowser/view/lc_lci_lev/default/table))<br>`eurostat-lc-lci-lev` | official statistics of the European Union | Reuse authorised when the source is acknowledged (Eurostat copyright notice) |

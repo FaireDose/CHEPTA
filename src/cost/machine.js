@@ -60,6 +60,7 @@ export const OPTIONAL_FIELDS = Object.freeze({
   material_assumed: "true when the material is CHEPTA's proposal and not the user's",
   service: "what the machine does, one line",
   driver: "a compressor's or blower's driver: \"motor\", \"turbine\" or \"none\"",
+  outlet_bar: "a pump: the highest pressure at its outlet, bar above atmosphere; its price goes by it, not by the design pressure",
   drives: "a driver's machine: the id of the compressor",
   serves: "a motor or ejector: id of the machine (or a list) whose price may already hold it",
   electric_kW: "a motor's electricity",
@@ -129,6 +130,7 @@ export function checkMachine(m) {
   if (!none && !open && !MATERIALS.includes(m.material) && !(m.kind === "other" && typeof m.material === "string")) throw bad(id, `material must be one of ${list(MATERIALS)} (got ${JSON.stringify(m.material)}).`);
   if (m.material === MIXED && !EXCHANGER_KINDS.includes(m.kind) && m.kind !== "other") throw bad(id, `"${MIXED}" is for exchangers, not for a ${m.kind}.`);
   if (m.phase != null && !PHASES.includes(m.phase)) throw bad(id, `phase must be one of ${list(PHASES)} (got ${JSON.stringify(m.phase)}).`);
+  if (m.outlet_bar != null && !(typeof m.outlet_bar === "number" && Number.isFinite(m.outlet_bar) && m.outlet_bar >= 0)) throw bad(id, `outlet_bar must be a number of 0 or more (got ${JSON.stringify(m.outlet_bar)}).`);
   if (m.built_on_site != null && typeof m.built_on_site !== "boolean") throw bad(id, "built_on_site must be true or false.");
   if (m.own_includes != null && typeof m.own_includes !== "string") throw bad(id, "own_includes must be text.");
   if (!Array.isArray(m.assumptions) || m.assumptions.some(a => typeof a !== "string")) throw bad(id, "assumptions must be a list of texts.");

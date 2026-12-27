@@ -11,6 +11,7 @@
  *    disagree; ÷ 2.5 to × 2.5, wider where our own tests were further off (rough_share), or 40 to 160 % where two figures agree. "user": a price typed in or taken from the user's file.
  *  - Only exchangers (and reactors with tubes, by their rule) are split into several shells; never a compressor or a drum.
  *
+ * A pump's outlet_bar, the pressure at its outlet above atmosphere, goes before its pressure_bar.
  * Pressures: machine.pressure_bar, size.p_shell_bar and size.p_tube_bar are design pressures above atmosphere; names ending in _abs are absolute.
  */
 import DATA from "../data/cost.json" with { type: "json" };
@@ -390,7 +391,9 @@ export function priceMachine(machine, options = {}) {
   const bad = Object.keys(options).filter(k => !["own_prices", "use_own_prices"].includes(k));
   if (bad.length) throw fail("BAD_INPUT", `priceMachine: unknown option ${bad.join(", ")}. Known: own_prices, use_own_prices.`);
   if (machine == null || typeof machine !== "object" || Array.isArray(machine)) throw fail("BAD_INPUT", "priceMachine: the machine must be an object.");
-  const m = machine.pressure_bar < -0.05 && machine.vacuum == null ? { ...machine, vacuum: true } : machine, [number, spare, units] = count(m), e = estimate(m), ok = !(e instanceof Stop), series = KINDS[m.kind]?.[1] ?? GENERAL;
+  const m = machine.pressure_bar < -0.05 && machine.vacuum == null ? { ...machine, vacuum: true } : machine, [number, spare, units] = count(m);
+  // the prices of pumps are printed with the pressure at the outlet: that one is compared with their limits, not the design pressure (decision 2026-12-26-06, point 1)
+  const rated = m.kind === "pump" && m.outlet_bar != null ? { ...m, pressure_bar: m.outlet_bar } : m, e = estimate(rated), ok = !(e instanceof Stop), series = KINDS[m.kind]?.[1] ?? GENERAL;
   const head = { id: m.id ?? null, block: m.block ?? null, ...(m.part ? { part: m.part } : {}), kind: m.kind, ...(m.name ? { name: m.name } : {}), number, spare, units, currency: DATA.currency, year: DATA.year, price_level: DATA.price_level, basis: "purchased, not installed" };
   const tail = { simulated: m.simulated ?? null, assumptions: [...(m.assumptions ?? [])] };
   const own = ok && {
@@ -401,7 +404,7 @@ export function priceMachine(machine, options = {}) {
   const chepta = ok ? { status: "priced", ...own } : { status: e.status, label: null, price_each: null, price: null, range: null, reason: e.reason, ...(e.limit ? { limit: e.limit } : {}), ...(e.missing_field ? { missing_field: e.missing_field } : {}), remarks: [], warnings: [] };
 
   // the second opinion: never a price
-  let second = textbookPrice(m, e.shells && m.kind !== "tubular reactor" ? e.shells : 1);
+  let second = textbookPrice(rated, e.shells && m.kind !== "tubular reactor" ? e.shells : 1);
   if (second.price_each != null && e.textbook) second = { price_each: null, reason: "this price rests on the textbook formula itself" };
   if (second.price_each != null) {
     second = { ...second, label: "textbook, not a price", year: DATA.year, currency: DATA.currency };

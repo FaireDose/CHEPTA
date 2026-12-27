@@ -56,6 +56,10 @@ import { readOwnPrices } from "./cost/own-prices.js";
 import { ASSUMPTIONS as COST_ASSUMPTIONS } from "./cost/sizes.js";
 import { MACHINE_KINDS } from "./cost/machine.js";
 import { ITEM_KINDS } from "./cost/items.js";
+import { operatingCost, operatingCostOf } from "./cost/operating.js";   // running the plant, and a kg of its product
+import { operatingSummary, operatingText, operatingCsv } from "./cost/operating-report.js";
+import { suggestedPrices } from "./cost/prices.js";
+import { capitalRecoveryFactor, netPresentValue } from "./cost/economics.js";
 import { sizeDrum, sizeDecanter, flashBlockResult, columnDiameter, membraneArea } from "./sizing/sizing.js";   // the drum, decanter, column and membrane sizes (proposal 0015, M1, M2b, M3)
 import { startRun, runAsync, workerStatus } from "./runtime/browser-worker.js";   // the Web Worker (contract 7, M1)
 import { userDataDoc, readUserDataFile, mergeUserData, userDataPackage, userDataKeys, USER_DATA_FORMAT } from "./ui/user-data-file.js";
@@ -92,6 +96,7 @@ export {
   run, capabilities, OUTCOMES, RESULT_FORMAT, startRun, runAsync, workerStatus,
   sizeDrum, sizeDecanter, flashBlockResult, columnDiameter, membraneArea,
   costFlowsheet, saveCost, costSummary, costText, costCsv, listMachines, priceMachine, pricePlant, readOwnPrices, COST_ASSUMPTIONS, MACHINE_KINDS, ITEM_KINDS,
+  operatingCost, operatingCostOf, operatingSummary, operatingText, operatingCsv, suggestedPrices, capitalRecoveryFactor, netPresentValue,
   userDataDoc, readUserDataFile, mergeUserData, userDataPackage, userDataKeys, USER_DATA_FORMAT,
   checkReaction, checkReactions, reactionBalance, reactionProperties, speciesProperties, formationReference, reactionHeat, reactionRate, rateSpecies, RATE_FORMS, RATE_BASES,
   CheptaError, ERROR_CODES, isCheptaError,

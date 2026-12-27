@@ -456,7 +456,7 @@ project files. Vessel weight is added to `src/sizing/`. Nothing existing changes
 | C2 (done 2026-12-24, [result](../docs/decisions/2026-12-24-02-price-test.md); stopped for the maintainer) | **Price test before any interface:** the method of section 2 on every family, with the hold-out result, and both factor routes on Davis 2013, brought to the maintainer | the hold-out test |
 | C3 (done 2026-12-26) | Shell thickness and weight in sizing, and the weight route | hand calculation; a published vessel weight |
 | C4 (done 2026-12-26, [result](../docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md)) | `costUnit` and `costFlowsheet` with both plant routes | Davis 2013; the HDA plant as the worked example |
-| C5 | Operating cost and economics | EPA's worked example |
+| C5 (done 2026-12-27, [result](../docs/decisions/2026-12-26-10-operating-cost.md)) | Operating cost and economics | EPA's worked example |
 | C6 | Cost tab and manual | interface checks |
 
 C1 also takes the vendor-quote formulas, the support plates and the trade prices of tube and plate. C2 adds the drilling and

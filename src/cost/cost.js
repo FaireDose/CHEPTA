@@ -8,6 +8,9 @@
  *    what is given here goes before what the file holds; and { own_prices, use_own_prices }, the user's own price file (own-prices.js): its text, its rows,
  *    or what readOwnPrices returned, and for which machines it replaces CHEPTA's estimate (true: wherever it has a price).
  *
+ *    { operating, operating_prices }: the cost of running the plant and of a kg of its product (operating.js). operating: true, or the settings (they go before the
+ *    saved ones, field by field); operating_prices: the user's private prices for it. The answer then has "operating"; also when the project keeps such settings.
+ *
  * Everything a table of the estimate shows is in the answer: docs/models/cost.md, "The answer of costFlowsheet". Nothing is calculated here that the two
  * halves do not give. The rows of a price file are not in the answer, only the price found for a machine; cost_section, the part to save, has neither.
  */
@@ -17,6 +20,8 @@ import { listMachines, LIST_OPTIONS } from "./machines.js";
 import { lackingSizes } from "./machine.js";
 import { pricePlant } from "./plant.js";
 import { checkMoney, readOwnPrices } from "./own-prices.js";
+import { operatingCost } from "./operating.js";
+import { checkOperating, checkOperatingPrices, mergeOperating } from "./operating-settings.js";
 import { SETTINGS, checkCostSection, checkSettings, costSection, mergeSettings } from "./section.js";
 import { moneyText, rangeText, sizeText } from "./report.js";
 
@@ -59,13 +64,15 @@ const PRICE = ["status", "label", "price_each", "price", "range", "range_share",
 
 export function costFlowsheet(project, result, options = {}) {
   if (!isObj(options)) throw fail("BAD_INPUT", "costFlowsheet: the options must be an object.");
-  const known = [...SETTINGS, "own_prices", "use_own_prices"], strange = Object.keys(options).filter(k => !known.includes(k));
+  const known = [...SETTINGS, "own_prices", "use_own_prices", "operating", "operating_prices"], strange = Object.keys(options).filter(k => !known.includes(k));
   if (strange.length) throw fail("BAD_INPUT", `costFlowsheet: unknown option "${strange[0]}". Known: ${known.join(", ")}.`);
   checkSettings(options, "costFlowsheet");
-  const { own_prices, use_own_prices, ...now } = options, isProject = isObj(project) && ("flowsheet" in project || "fugacity_project" in project);
+  const { own_prices, use_own_prices, operating: run_now, operating_prices, ...now } = options, isProject = isObj(project) && ("flowsheet" in project || "fugacity_project" in project);
   const saved = isProject ? checkCostSection(project.cost) : null, list = listMachines(project, result, Object.fromEntries(Object.entries(now).filter(([k]) => LIST_OPTIONS.includes(k)))), set = mergeSettings(saved, now);
   const warnings = [...list.warnings], warn = (code, id, message) => warnings.push({ code, id, message });
 
+  if (run_now != null && typeof run_now !== "boolean") checkOperating(run_now, "operating");
+  checkOperatingPrices(operating_prices);
   // ------------------------------------------------------------ the user's price file
   if (use_own_prices != null && typeof use_own_prices !== "boolean" && !(Array.isArray(use_own_prices) && use_own_prices.every(x => typeof x === "string"))) throw fail("BAD_INPUT", "costFlowsheet: use_own_prices is true, false or a list of machine ids.");
   const before = saved?.own_price_file;
@@ -103,13 +110,18 @@ export function costFlowsheet(project, result, options = {}) {
   const labels = Object.fromEntries(["tested", "provisional", "rough", "user"].map(l => [l, { machines: rows.filter(m => m.label === l).length, price: plant?.parts[l] ?? 0, share: plant?.share[l] ?? 0 }]));
   const byFile = rows.filter(m => m.label === "user" && !m.own_price).map(m => m.id);
   const note = file ? { used: true, machines: byFile } : undefined, ids = [...new Set([...rows.flatMap(m => [...(m.source_ids ?? []), ...(m.second_opinion?.source_ids ?? [])]), ...(plant?.source_ids ?? [])])];
+  // ------------------------------------------------------------ the cost of running it
+  const typed = isObj(run_now) ? run_now : undefined, running = run_now !== false && (run_now != null || operating_prices != null || saved?.operating != null);
+  const missing = rows.filter(m => m.status === "missing" || m.status === "refused").map(m => ({ id: m.id, block: m.block, ...(m.part ? { part: m.part } : {}), kind: m.kind, ...(m.name ? { name: m.name } : {}), status: m.status, reason: m.reason, give: m.give }));
+  const operating = running ? operatingCost(project, result, { settings: mergeOperating(saved?.operating, typed), prices: operating_prices, assumptions: set.assumptions, machines: set.machines, list, plant: { installed: plant?.installed, missing } }) : null;
+  if (running && operating_prices == null && saved?.operating_price_file?.used) operating.warnings.unshift({ code: "OWN_FILE", id: null, message: "This project was last used with a file of your own prices for the operating cost. The file is not kept in the project: give it again." });
   return {
     ...head, machines: rows,
-    missing: rows.filter(m => m.status === "missing" || m.status === "refused").map(m => ({ id: m.id, block: m.block, ...(m.part ? { part: m.part } : {}), kind: m.kind, ...(m.name ? { name: m.name } : {}), status: m.status, reason: m.reason, give: m.give })),
+    missing,
     no_machine: list.no_machine, largest: rows.filter(m => m.in_total).sort((a, b) => b.in_total.price - a.in_total.price).slice(0, 5).map(m => m.id),
     ...(plant ? totals(plant) : { total: noNumber, parts: null, share: null, installed: null }), labels,
     reactors: plant?.reactors ?? null, ...(plant?.as_drawn ? { as_drawn: totals(plant.as_drawn) } : {}),
-    warnings, cost_section: costSection(saved, now, note), sources: Object.fromEntries(ids.filter(i => DATA.sources[i]).map(i => [i, DATA.sources[i]])),
+    ...(operating ? { operating } : {}), warnings, cost_section: costSection(saved, now, note, typed, operating_prices != null ? { used: true } : undefined), sources: Object.fromEntries(ids.filter(i => DATA.sources[i]).map(i => [i, DATA.sources[i]])),
   };
 }
 

@@ -35,6 +35,7 @@ const kept = CHEPTA.saveCost(project, cost.cost_section);                   // t
 | `largest` | ids of the five most expensive machines |
 | `reactors`, `as_drawn` | "usual" or "as drawn" when methanol reactors are far from the usual size; the other total with its parts |
 | `warnings` | `{ code, id, message }` |
+| `operating` | only when asked for: the cost of running the plant, below |
 | `cost_section` | what to save in the project; null when nothing was set |
 | `sources` | citation and link of every source id |
 
@@ -51,6 +52,45 @@ const kept = CHEPTA.saveCost(project, cost.cost_section);                   // t
 | `estimate` | CHEPTA's own figure, when your price is used |
 | `reason`, `limit`, `give` | without a price: why, and what to do |
 | `remarks`, `warnings`, `figures`, `shells`, `weight_kg`, `source_ids` | the details |
+
+## The answer of the operating cost
+
+`costFlowsheet(project, result, { operating, operating_prices })` adds `operating` to its answer. `operating` is `true` or the settings below; `operating_prices` holds private prices. Without them, and without saved settings, the answer is as before.
+`CHEPTA.operatingText`, `operatingCsv` and `operatingSummary` print it. `operatingCostOf(numbers, settings)` does the same without a flowsheet.
+
+| Field | Holds |
+|---|---|
+| `complete`, `missing` | `{ what, id, text, give, effect }`; `effect` says what the missing thing does to the cost: "raises", "lowers" or "unknown" |
+| `product` | `{ stream, component, kg_h, t_year, name, chosen }`, null when it is not known |
+| `cost_per_kg`, `year_total` | `{ price, range, at_least, text, range_text }`; `cost_per_kg` is null without a product |
+| `other_route` | the cost per kg with the other route to the installed plant |
+| `lines` | `{ group, id, name, amount: { value, unit, per_year }, price: { text, how, suggested }, cost_year, range, per_kg, share, status, how }`; an income is negative; status "priced", "no price" or "no amount" |
+| `groups` | the sum of each group, $ a year |
+| `running_year` | the total without the plant itself |
+| `capital` | `{ price, range, from, interest, years, recovery_factor, stock_share }` |
+| `profit` | with a selling price: `{ income_year, left_year, npv: { price, range, at_most }, payback_years, text }`, else null |
+| `matters` | the five changes of 10 % that move the result most: `{ what, change_year, change_per_kg, percent }` |
+| `utilities` | `uses`, `raised`, `power`, `made`: each machine with its utility, temperature, duty and amount |
+| `assumptions` | the defaults: `{ key, value, unit, text, yours, source }` |
+| `notes`, `warnings`, `sources` | what a reader must know |
+
+## The settings of the operating cost
+
+They stand in the project under `cost.operating` (format 15).
+
+| Field | Meaning | Without it |
+|---|---|---|
+| `product` | `stream`, `component` (else the whole stream counts), `price` for which you sell a kg | asked; the only stream that leaves is taken |
+| `streams` | a price for each stream id, with `role` ("by-product", "waste") where it leaves and `of` for one component | asked |
+| `utilities` | prices of `electricity`, `steam`, `cooling water`, `chilled water`, `hot water`, `brine`, `own fluid`, `fuel`, `electricity sold` | asked |
+| `labour` | `people` and what one costs: `price`, `per` "year", or "hour" with `hours_per_person`. 0 people is an answer | asked |
+| `hours_per_year`, `interest`, `years`, `working_capital` | see [COST_METHOD.md, section 32](../COST_METHOD.md#32-the-cost-of-running-the-plant-and-of-a-kilogram-of-product) | 7,884; 0.10; 30; 0.05 |
+| `shares` | `overhead`, `maintenance`, `insurance`, `supervision`, `administration` | 0.90; 0.03; 0.007; 0; 0 |
+| `plant_cost` | your own installed plant: `price`, `currency`, `low`, `high` | from the machine list |
+| `fired_heater_efficiency` | share of the fuel's heat that reaches the process | asked, if there is a fired heater |
+| `raise_steam`, `sell_power` | count steam from hot units, power from expanders, as income | not counted |
+
+**A price** is `{ "price": 25, "per": "t", "currency": "EUR", "year": 2025, "low": 18, "high": 35 }`, or `{ "suggested": "electricity-de-2025" }`. Units: kg, t, lb, short ton, kmol; m3; GJ, MWh, kWh, MMBtu. Euros change at the mean rate of 2025. A price of another year is not moved; the answer says so.
 
 ## From a machine to its price
 
@@ -95,6 +135,7 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 | `id` | its name, once in the list |
 | `kind`, `size` | see the next table |
 | `pressure_bar` | design pressure in bar **above atmosphere** |
+| `outlet_bar` | pumps: pressure at the outlet, bar above atmosphere. Their price goes by it, not by the design pressure; without it by `pressure_bar` |
 | `vacuum` | true when the shell holds a vacuum |
 | `material` | "carbon steel", "stainless", "carbon steel, stainless tubes" or "alloy" (alloy has no price) |
 | `number`, `spare` | units working and standing by; all are priced |

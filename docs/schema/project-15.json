@@ -133,6 +133,33 @@
             "type": "object"
           }
         },
+        "operating": {
+          "type": "object",
+          "description": "what the user set for the operating cost and the cost per kg of product (src/cost/operating-settings.js; docs/models/cost.md): the prices here were typed for this project; those of a private file are never here",
+          "additionalProperties": false,
+          "properties": {
+            "hours_per_year": { "type": "number", "exclusiveMinimum": 0, "maximum": 8760 },
+            "product": { "type": "object", "description": "the main product: stream, component, price" },
+            "streams": { "type": "object", "description": "prices by stream id: price, per, currency, year, low, high, note, role (raw material, by-product, waste), of (a component)", "additionalProperties": { "type": "object" } },
+            "utilities": { "type": "object", "description": "prices by utility; steam also as a list with T_K; { \"suggested\": id } chooses an official statistic", "additionalProperties": { "type": ["object", "array"] } },
+            "labour": { "type": "object", "description": "people, price, per (year or hour), currency, hours_per_person" },
+            "shares": { "type": "object", "description": "overhead, maintenance, insurance, supervision, administration", "additionalProperties": { "type": "number" } },
+            "interest": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+            "years": { "type": "integer", "minimum": 1, "maximum": 100 },
+            "working_capital": { "type": "number", "minimum": 0, "maximum": 1 },
+            "plant_cost": { "type": "object", "description": "your own installed plant cost: price, currency, year, low, high, note" },
+            "fired_heater_efficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "raise_steam": { "type": ["boolean", "array"], "items": { "type": "string" } },
+            "sell_power": { "type": "boolean" }
+          }
+        },
+        "operating_price_file": {
+          "type": "object",
+          "description": "only that a file with private prices was used for the operating cost",
+          "additionalProperties": false,
+          "required": ["used"],
+          "properties": { "used": { "type": "boolean" } }
+        },
         "own_price_file": {
           "type": "object",
           "description": "only that a price file was used, and for which machines",

@@ -32,6 +32,7 @@ chepta cost project.chepta.json --prices my-prices.csv --use-prices E-101,P-3
 | `--reactors usual` or `as-drawn` | methanol reactors far from the usual size: which ones are counted | usual |
 | `--prices FILE` | your own price file | none |
 | `--use-prices ID,ID` or `all` | where your price replaces CHEPTA's | it only stands beside (`--format json`) |
+| `--operating` and two more | the cost of running the plant: [below](#what-does-a-kilogram-of-product-cost) | not shown |
 | `--format text`, `json` or `csv` | the form of the answer | text |
 | `--out FILE` | write it to a file | on the screen |
 | `--save FILE` | a copy of the project that keeps the settings of this run | nothing is saved |
@@ -89,6 +90,94 @@ Changes stand in the project file under `cost`, and the file then has format 15 
 - `items` holds equipment that is not in the flowsheet: tanks, conveyors, crushers. It never touches the balance.
 - **Reactors without a volume always ask you:** give `volume_m3` or `residence_s`.
 - The design pressure is the operating pressure + 10 %, at least + 1.7 bar. Another margin: `pressure_margin_share` and `pressure_margin_bar`; for one machine `pressure_bar`.
+
+## What does a kilogram of product cost?
+
+The same request also gives the cost of running the plant. **CHEPTA has no price of its own for materials, steam or labour: you give them.**
+
+With an assistant: "What does a kilogram of ethanol from this plant cost? Ask me for the prices you need." It answers with the missing things first.
+
+With the command line:
+
+```
+chepta cost project.chepta.json --operating                              what is missing
+chepta cost project.chepta.json --operating-settings my-settings.json    with your settings
+chepta cost --suggested-prices                                           official statistics to choose from
+```
+
+| Option | Means |
+|---|---|
+| `--operating` | also the running cost, with the settings that the project keeps |
+| `--operating-settings FILE` | your settings; `--save` keeps them in the project |
+| `--operating-prices FILE` | private prices, only `product`, `streams`, `utilities`, `labour`. Used once, never saved; the answer shows them |
+
+**Example:** `examples/flowsheet-recycle.chepta.json` with these settings. The prices are invented.
+
+```json
+{ "hours_per_year": 8000,
+  "product": { "stream": "S3", "component": "ethanol", "price": { "price": 1.10, "per": "kg", "currency": "USD" } },
+  "streams": { "S1": { "price": 0.70, "per": "kg", "currency": "USD", "of": "ethanol", "low": 0.60, "high": 0.85 },
+               "S6": { "price": 5, "per": "t", "currency": "USD", "role": "waste" } },
+  "utilities": { "steam": { "price": 25, "per": "t", "currency": "USD", "low": 18, "high": 35 } },
+  "labour": { "people": 5, "price": 50000, "per": "year", "currency": "USD" } }
+```
+
+```text
+RUNNING THE PLANT
+
+Cost of ethanol in S3: 0.86 $ per kg (range 0.75 $ to 1.03 $).
+Every stream, utility and machine of the drawing has a price. What is not drawn (storage, buildings, more pumps) is not in it.
+In a year of 8,000 hours: 8.54 million $ a year for 9,891 t: raw materials 7.74 million $, waste 30,000 $, utilities 275,000 $, labour 475,000 $, plant upkeep 3,200 $, the plant 15,000 $.
+Sold at 1.1 $/kg: net present value 22.1 million $ (range 6.41 million $ to 32.5 million $); the plant pays itself back in 0.058 years.
+Matters most: price of S1, its ethanol, +10 %: +9.1 %; hours in a year, -10 %: +0.6 %; cost of labour, +10 %: +0.6 %.
+
+                     What                                   Amount          Price          A year    Per kg  Share
+-------------------  ---------------------------------  ----------  -------------  --------------  --------  -----
+Raw materials        S1, its ethanol                    1,382 kg/h       0.7 $/kg  7.74 million $    0.78 $   91 %
+Waste                S6                                   758 kg/h          5 $/t        30,000 $  0.0031 $    0 %
+Utilities            steam, 111.9 °C                      1.38 t/h         25 $/t       275,000 $  0.0278 $    3 %
+Labour               salaries of 5 people                           50,000 $/year       250,000 $  0.0253 $    3 %
+                     social cost and overhead                                           225,000 $  0.0227 $    3 %
+Upkeep of the plant  maintenance materials                                                2,200 $  0.0002 $    0 %
+                     insurance and local tax                                                960 $  0.0001 $    0 %
+The plant itself     the plant, paid back                                                15,000 $  0.0015 $    0 %
+                     interest on stocks and open bills                                      690 $  0.0001 $    0 %
+
+The plant: 137,000 $ installed (range 68,000 $ to 263,000 $), from the machine list, by a factor for each type of machine; the range covers both routes. The other route gives 0.86 $ per kg with one factor for the whole plant.
+
+What a change of 10 % does to the cost per kg:
+- price of S1, its ethanol, +10 %: +9.1 %
+- hours in a year, -10 %: +0.6 %
+- cost of labour, +10 %: +0.6 %
+- price of steam, 111.9 °C, +10 %: +0.3 %
+
+Taken by CHEPTA, not by you (R. Davis et al. 2013, NREL; change any of them):
+- interest (discount rate): 10 %
+- years over which the plant is paid back: 30
+- money tied up in stocks and open bills; it comes back at the end: 5 % of the installed plant
+- social cost, safety, general engineering, laboratory, services: 90 % of the salaries
+- maintenance materials in a year: 3 % of the installed machines
+- insurance and local property tax in a year: 0.7 % of the installed plant
+
+Please note:
+- Of S3 only the ethanol counts as product, 65.6 % of its mass; the rest has no value.
+
+US dollars of 2025. Without income tax, land, start-up losses and the head office. An estimate for comparing ideas, not a budget.
+```
+
+This drawing is one heated drum, so the plant is tiny and pays back at once. A real plant has far more machines.
+
+**Reading it**
+
+- **"at least":** something has no price. The list says what to give. Never compare two routes with such a number.
+- **"before any income from S4":** a stream leaves and you did not say whether it is sold (`"role": "by-product"`) or waste (`"role": "waste"`).
+- **`"of": "ethanol"`:** the price counts only for that part of the stream.
+- **Low and high** beside a price widen the range. Without them only the plant cost has a range.
+- **Hot units:** steam from a hot reactor is an income only with `"raise_steam": true` or a list of units. Power from an expander: `"sell_power": true`.
+- **Steam levels:** give `steam_levels_K` under `assumptions`. The machines and the steam bill use the same ones. A price for each level: a list with `T_K`.
+- **An official price:** `"electricity": { "suggested": "electricity-us-2025" }`. There are prices for electricity, natural gas and wages. None for steam, cooling water or chemicals.
+
+All settings: [models/cost.md](models/cost.md#the-settings-of-the-operating-cost).
 
 ## Your own price file
 
