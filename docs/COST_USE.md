@@ -9,7 +9,7 @@ All fields and limits: [models/cost.md](models/cost.md) and [models/machines.md]
 
 Open the flowsheet and press the tab **Cost**. It needs a solved flowsheet: after a change it shows no price until the flowsheet is solved again.
 
-![The Cost tab: the total with its range, the installed plant, and one line for each machine](ui-review/2026-12-27-cost-screen/1-cost-tab.png)
+The tab has two parts, with the answer of both in the switch at the top: **The machines** (this section) and **Running the plant** ([the cost per kilogram](#the-cost-per-kilogram-on-the-screen)). [A picture of the machines](ui-review/2026-12-27-operating-cost-screen/3-machines-with-switch.png).
 
 1. **Read the total with its range.** "at least" means that machines without a price are missing. The amber box names them and what to give; a press on a name opens the right field.
 2. **Confirm the materials.** A star marks a proposal of CHEPTA. Confirm one, or all together.
@@ -20,6 +20,37 @@ Open the flowsheet and press the tab **Cost**. It needs a solved flowsheet: afte
 7. **Download** the table for Excel or as CSV. If your file's price counts for a machine, that one price is in the download, not the rows.
 
 Your changes are saved with the project (File > Save). Prices that you type for a machine are saved too; the price file is not.
+
+## The cost per kilogram on the screen
+
+![Running the plant: the cost per kg with its range, the product, and each cost with its amount and price](ui-review/2026-12-27-operating-cost-screen/1-running-complete.png)
+
+*The example `examples/evaporator-citric-acid.chepta.json`. All prices are invented, except the wage: an official statistic, chosen by its name.*
+
+1. **Press "Running the plant".** The amber box lists what is missing. A press on a name takes you to its field.
+2. **Choose the main product.** If only one part of the stream is sold, choose it under "Counts as product".
+3. **Type the prices** beside the amounts, with their unit. For a stream that leaves, say first whether it is a by-product (you get money) or waste (you pay). 0 is an answer; an empty field is not.
+4. **Electricity, fuel and wages:** you can choose an official statistic by its name instead. Place, year and source then stand under the field. There is none for steam, water or chemicals.
+5. **People:** how many are on the payroll in all shifts, and what one costs.
+6. **Hours, interest and shares** start with CHEPTA's values, marked "CHEPTA's". Change any of them; the arrow brings the value back.
+7. **Read the cost per kg with its range.** Below the table stands what matters most. With a selling price you also get the net present value and the payback.
+
+- **A lowest and a highest price** widen the range: press the name of the line. There you also say that a price is only for one part of the stream.
+- **More settings:** your steam levels, your own installed plant cost, income from steam and electricity.
+- **Several steam temperatures:** one price counts for all, until you press "A price for each steam" in an open steam line.
+- **Another main product:** the selling price of the first one stays with it, as the price of a by-product.
+- **Download Excel** holds the cost per kg, every line and the machines; **Download CSV** the lines.
+
+### Private prices for running the plant
+
+Prices that you type are saved with the project. If yours must stay with you, put them in a file and choose it under "Private prices from a file". It is read in this window only and forgotten when you close it. What you download shows the prices that were used.
+
+The file is JSON text, the same as for `--operating-prices`. An assistant can write it for you. It holds only `product`, `streams`, `utilities` and `labour`:
+
+```json
+{ "streams": { "S1": { "price": 0.70, "per": "kg", "currency": "USD" } },
+  "utilities": { "steam": { "price": 25, "per": "t", "currency": "USD" } } }
+```
 
 ## With an assistant
 
@@ -70,7 +101,7 @@ Largest: E1 23,000 $ (heat exchanger, 17.9 m², tested); V1 8,900 $ (drum, 0.256
 Every machine has a price.
 
 Please note:
-- An exchanger's area from a typical U can be wrong by a factor of 2, which changes its price by 0.57 to 2 times (decision 2026-12-25-11). Give your own U or area where you have one.
+- An exchanger's area from a typical U can be wrong by a factor of 2, which changes its price by 0.57 to 2 times. Give your own U or area where you have one.
 - The material of 2 machines is a proposal, not your choice: E1, V1. Please confirm or change it.
 - E1 is 72 % of the equipment cost: errors no longer cancel.
 
@@ -82,7 +113,7 @@ tested: the rule passed on real prices. provisional: it passed on few. rough: no
 - **Label.** Tested: the rule passed on real prices. Provisional: it passed on few. Rough: no test passed, only how large the item is. User: your own price.
 - **"at least".** One or more machines have no price. The list says what to give. Never compare two routes with such a total.
 - **Two installed plants.** One by a factor for each type of machine, one by a single factor. They should lie near each other.
-- **Exchangers with hydrogen-rich gas** come out 2 to 5 times too large. CHEPTA names them: give your own U or area.
+- **Exchangers with hydrogen-rich gas** have a rough area: with the rule used, 9 of 12 published exchangers came out inside a factor of 2. Their price range is therefore wider, 20 to 320 % of the price. A small temperature difference inside the exchanger also makes the area grow. CHEPTA names them: give your own U or area where you have one.
 - **A star at the material** marks a proposal of CHEPTA. It matters: a stainless storage tank of 100 m³ costs about three times one of carbon steel. Confirm it.
 
 ## Changing a machine
@@ -109,7 +140,7 @@ Changes stand in the project file under `cost`, and the file then has format 15 
 
 ## What does a kilogram of product cost?
 
-The same request also gives the cost of running the plant. **CHEPTA has no price of its own for materials, steam or labour: you give them.**
+On the screen: [step by step](#the-cost-per-kilogram-on-the-screen). With an assistant or the command line, the same request also gives the cost of running the plant. **CHEPTA has no price of its own for materials, steam or labour: you give them.**
 
 With an assistant: "What does a kilogram of ethanol from this plant cost? Ask me for the prices you need." It answers with the missing things first.
 
