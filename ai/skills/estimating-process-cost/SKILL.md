@@ -1,0 +1,196 @@
+---
+name: estimating-process-cost
+description: Estimate, check or explain what a process costs with CHEPTA (the price of a machine, the installed plant, the cost of running it, the cost per kg of product), and add or change a price rule. For CHEPTA cost workers, CHEPTA-Lab workers who compare routes, and assistants who answer a cost question. Use when a price or a total looks wrong, when a machine has no price, when somebody brings a new price or formula, or when two routes are compared. It starts with the size, asks what a price is compared with, tests a rule only after it is written down, and says how far the answer can be off. A wrong stream, duty or flow behind the size goes to ai/skills/building-a-process-simulator/SKILL.md; several explanations that all fit go to ai/skills/developing-process-options/SKILL.md.
+---
+
+# Estimating the cost of a process
+
+This skill is the **method** for a cost question. The **rules** stay where they are, and they win where this page
+differs: [docs/COST_METHOD.md](../../../docs/COST_METHOD.md) (every rule with its formula and limits),
+[docs/DATA_RULES.md](../../../docs/DATA_RULES.md) section 14 (which prices may be used),
+[AGENTS.md](../../../AGENTS.md), and the dated files in [docs/decisions/](../../../docs/decisions/). Numbers below are
+quoted from those records; never use a price from memory (AGENTS.md rule 2).
+
+## When to use it
+
+- "What does this machine, this plant, this kilogram cost?"
+- A price or a total looks too high or too low, or two answers disagree.
+- A machine has no price.
+- Somebody brings a price, a formula, a price book or a paper, and it could become a rule.
+- Two routes or designs are compared by cost.
+
+Not for: a duty, flow or temperature that is wrong before any price is involved
+([building-a-process-simulator](../building-a-process-simulator/SKILL.md)).
+
+## What CHEPTA promises
+
+An **estimate calculated from the size of the machine**, in US dollars of 2025 at the US price level, with a range and a
+label. Not an offer. The target is ±60 % for at least 8 of 10 prices (the maintainer, 2026-12-24). The search for more
+prices stopped on 2026-12-26 ([decision](../../../docs/decisions/2026-12-26-03-how-other-simulators-price.md)): do not
+start a new one without the maintainer.
+
+## Step 1: the size before the price
+
+Most large errors sit in the size, not in the price rule. Before you look at any price:
+
+| Check | Why |
+|---|---|
+| Which size drives the price (volume, area, kW, m³/h) and where it comes from: simulated, printed, or an assumption | an assumed residence time or heat transfer coefficient is the user's to confirm |
+| For an exchanger: coefficient **and** temperature difference **and** duty, one after the other | each can be wrong by 2 times (HE4 below) |
+| Is the size usual for this service? | a paper's machine can be far from practice (methanol reactors below) |
+| Pressure, vacuum and material: from the process, or a proposal | they change the wall, the weight and sometimes the kind of machine |
+| How many units: working, standing by, in parallel | the same money for one or for three |
+
+`chepta cost project.chepta.json --format json` prints for every machine the size, the assumptions behind it and the
+reason if there is no price ([docs/COST_USE.md](../../../docs/COST_USE.md)).
+
+## Step 2: compare like with like
+
+Two prices can only be compared when all of these agree. Go through the list each time; the first "no" is usually the
+explanation.
+
+| Question | A case where it went wrong |
+|---|---|
+| **What is in it?** The machine alone, with motor, with ejectors, installed | EPA's prices hold installation, 1.03 to 1.73 times the machine ([2026-12-24-01](../../../docs/decisions/2026-12-24-01-cost-records.md)) |
+| **The same kind of machine?** | air receivers among process vessels, small propellers among tank mixers: part of the first test's error was sorting (COST_METHOD section 13) |
+| **The same service?** | at 1 MW a compressor for process gas costs about 9 times one for air (COST_METHOD section 19) |
+| **Which pressure was printed with the price?** Outlet or design | with the design pressure a pump became 30 % cheaper as its pressure rose ([2026-12-26-06](../../../docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md)) |
+| **Which year, moved with which index?** | the choice of index alone moves a price by 15 to 42 % ([2026-12-26-03](../../../docs/decisions/2026-12-26-03-how-other-simulators-price.md)) |
+| **Which country?** | compressors in Czechia and Poland do not share one level ([2026-12-25-14](../../../docs/decisions/2026-12-25-14-follow-up-tests.md)); prices of one country never set the level of another |
+| **One unit or several?** | the same price at twice the size is often two units (DATA_RULES section 14) |
+
+## Step 3: say what the other price is
+
+"Compared with a real price" is not enough. Name the class, always
+([2026-12-26-02](../../../docs/decisions/2026-12-26-02-customs-and-comparison.md)):
+
+1. **Paid or offered:** an order, a public contract, a customs record, a maker's quote.
+2. **Estimated by an engineering company:** they know real orders, but nobody paid this sum.
+3. **A textbook or a cost program:** a second opinion, never a price. Most open programs use the same few books, so
+   three programs that agree are not three witnesses.
+
+Never used: paywalled books, confidential price lists, marketplaces, cost guides, text under a black-out box. Web shops
+only as a comparison beside a price. A person's own licensed price book stays with that person: CHEPTA reads their price
+file for one estimate and keeps nothing of it; do not copy from it into the repository, a decision or a chat summary.
+
+## Step 4: a new rule is tested, not argued
+
+1. **Write it down first.** Rule, limits, what counts as a pass; commit; only then calculate the first comparison. A rule
+   changed after seeing the result gets a new test on prices it has not seen, or stays unproven.
+2. **Leave out a whole source or buyer,** not single prices. Prices of one buyer resemble each other, and leaving out
+   one at a time flatters the rule.
+3. **Pass:** at least 8 of 10 inside ±60 %, at least five prices, at least two sources.
+4. **Report every case,** the failures by name with a reason. One short of the goal is "not passed"
+   ([hydrogen exchangers](../../../docs/decisions/2026-12-26-09-hydrogen-exchangers.md): 9 of 12, goal 10).
+5. **Do not leave the tested range.** The formula for CO₂ compressors came from 245 to 345 bar; on ordinary
+   compressors 0 of 6 were inside (COST_METHOD sections 8 and 13).
+6. A rule needs **dimensions**, not only a weight and a sum. A price per kg tells nothing about a machine whose size is
+   unknown: Chile's import records were dropped for that (2026-12-26-03).
+
+Labels: **tested** (passed), **provisional** (passed on few or on estimates), **rough** (not passed, only how large the
+item is). The maintainer decides about a new rule; the worker recommends.
+
+## Step 5: a range as wide as the errors really are
+
+- Take it from the test, also when it looks bad: seven small exchangers under vacuum
+  cost 1.5 to 4.4 times the estimate, so their range goes up to 4.5 times (2026-12-26-06).
+- A range so wide that it says nothing is a finding: improve the rule or the size, or say so. Do not narrow it by hand.
+- **The price range does not hold the error of the size.** Say both. In the simulated methanol plant the range was 140
+  to 301 million $ while two areas were 5 times too large.
+- Errors of one kind of machine add up; errors of different kinds partly cancel. One machine above half of the money
+  gets a warning.
+
+## Step 6: the total
+
+- A missing price is **named**, never zero, and the total reads "at least". Do not rank routes with such a total.
+- Show the parts by label, the largest machines, and what the drawing does not hold (storage, spare pumps, vacuum, waste).
+- Purchased, installed and the whole plant are three numbers. State which one you quote; a question like "is it not too
+  high?" is often a mix of two.
+- Two ways to the installed plant should lie near each other. If they do not, look at the largest machine first.
+- Compare with a published plant of the same product **after** moving capacity, year and scope.
+
+## Step 7: running cost and cost per kg
+
+- Count only what crosses the border of the plant: a recycle costs nothing, a purge counts once.
+- Prices of energy and raw materials are the user's, or an official statistic chosen by name with place and year. No
+  silent default.
+- Say what is left out. With income tax, building time and start-up missing, a published plant came out at 4.80 instead
+  of 5.35 $ per gallon, although its running costs agreed within 0.1 %
+  ([2026-12-26-10](../../../docs/decisions/2026-12-26-10-operating-cost.md)).
+- End with what matters most: the 10 % change that moves the result most tells the user where better data pay off.
+
+## When a price looks wrong: five kinds of cause
+
+Ask in this order.
+
+| Kind | The question | What to do |
+|---|---|---|
+| **1. The size** | Does the machine have a sensible size? | step 1; a wrong stream goes to the simulator skill |
+| **2. Not alike** | Same content, service, pressure, year, country, number? | step 2 |
+| **3. Outside the rule** | Is size, pressure or material outside the tested limits? | label "rough" or no price; do not stretch the rule |
+| **4. The rule** | Does it fail for like machines inside its limits? | step 4: a new rule with a new test |
+| **5. The other price** | Is it a textbook, an estimate, a special order? | step 3; it may be the one that is wrong |
+
+Never change a rule to repair kind 1, 2 or 5.
+
+## Worked cases
+
+### HE4: five times too large, and the coefficient was only half of it (kind 1)
+
+- **Lesson:** take the error apart before you repair the part you suspect. The largest exchanger of the simulated
+  methanol plant came out 5.4 times the printed area: 2.1 from the coefficient (that of air, for a gas rich in hydrogen),
+  2.35 from the temperature difference, 1.08 from the duty. The paper uses the end temperatures; CHEPTA sees the
+  condensation inside, where the two sides come within 6 K. That part may be the paper's error, not ours.
+- **Record:** [2026-12-26-09](../../../docs/decisions/2026-12-26-09-hydrogen-exchangers.md). **Test:**
+  [test/hydrogen-exchangers.test.js](../../../test/hydrogen-exchangers.test.js).
+- **Range:** gas with half hydrogen or more, from 10 bar; one real exchanger among the twelve tested.
+
+### The methanol plant at 441 or 155 million $ (kind 1)
+
+- **Lesson:** a printed size can be unusual. The reactors drawn in the paper are about 15 times larger than usual for the
+  same gas and held most of the money. Show the usual size as the main number and the drawn one beside it.
+- **Record:** [2026-12-26-01](../../../docs/decisions/2026-12-26-01-rough-items.md); COST_METHOD section 29.
+
+### Air priced as process gas (kind 2)
+
+- **Lesson:** when two halves of a program are joined, check that they use the same words. The machine list said
+  "nitrogen, oxygen", the prices knew "air", and the machine got the price for process gas, about four times as much.
+- **Record:** [2026-12-26-06](../../../docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md), "Small gaps". **Test:**
+  [test/cost-flowsheet.test.js](../../../test/cost-flowsheet.test.js).
+
+### Exchangers built up from material and work (kind 4)
+
+- **Lesson:** where few prices exist, a price made of weight, metal price and shop hours can pass where a line through
+  prices fails: 14 of 17 prices kept aside were inside ±60 %, a narrow pass; on five US prices known before it gets 4, the old
+  way 0. Its limits come with it: helical tubes came out 17 to 31 times too high.
+- **Records:** [2026-12-24-04](../../../docs/decisions/2026-12-24-04-exchanger-built-up.md),
+  [2026-12-25-14](../../../docs/decisions/2026-12-25-14-follow-up-tests.md).
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Sizes from the flowsheet | `src/cost/machines.js`, `sizes.js`; [docs/models/machines.md](../../../docs/models/machines.md) |
+| Prices, plant, running cost | `src/cost/price.js`, `plant.js`, `operating.js`; [docs/models/cost.md](../../../docs/models/cost.md) |
+| Rules and indexes the engine uses | `src/data/cost.json`, `src/data/operating-cost.json` |
+| Price records and their sources | `validation/data/cost/` |
+| Independent calculation | `validation/python/`: `cost_data.py`, `price_test.py`, `cost_examples.py`, `operating_cost.py`, `hydrogen_exchangers.py` |
+| The five published plants, the check for every change | `validation/fixtures/cost-plants.json`; `node --test test/cost-*.test.js` |
+
+## Before you report
+
+- [ ] Size, pressure, material and number checked before the price.
+- [ ] Every comparison names what the other price is and what it contains.
+- [ ] A new rule was committed before its first comparison; failures are listed.
+- [ ] The five plants before and after, with every changed number.
+- [ ] Range from the test; the error of the size said separately; missing items named.
+- [ ] Purchased, installed or whole plant stated; currency, year and country stated.
+- [ ] Nothing from a private or paywalled price list in files, commits or messages.
+- [ ] The answer starts with the number and its range, in words an engineer reads at once.
+
+## Keeping this page alive
+
+After each piece of cost work, add what was learned here: one lesson, its record, its test, the range it holds for.
+Change a line that turned out wrong; do not add a second one beside it. A rule or a number belongs in COST_METHOD.md, a
+decision in its dated file; this page only says how to work. Expected next: utility prices and heat integration
+(proposal 0031), income tax and building time, electrochemical cells.

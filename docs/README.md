@@ -19,9 +19,11 @@ flowchart TD
     H --> Q{"What is the task?"}
     Q -->|"Properties or data"| F["Fitting skill and data rules"]
     Q -->|"Solver, model or interface"| S["Simulator skill and technical guides"]
+    Q -->|"Cost"| K["Cost skill, cost method and price rules"]
     Q -->|"Unclear target or competing explanations"| O["Shared process-options skill"]
     F --> E["Validation evidence, tests and decision record"]
     S --> E
+    K --> E
     O --> E
 ```
 
@@ -32,6 +34,7 @@ flowchart TD
 | Is the work approved, deferred or only proposed? | [ROADMAP.md](../ROADMAP.md) for the order, [proposals/](../proposals/README.md) for proposals, [docs/DECISIONS.md](DECISIONS.md) and [docs/decisions/](decisions/) for the dated decisions and open items |
 | Properties or data: fit, refit, reject, or name the missing measurement | [fitting-model-parameters skill](../ai/skills/fitting-model-parameters/SKILL.md) → [DATA_RULES.md](DATA_RULES.md), [METHOD_SELECTION.md](METHOD_SELECTION.md) |
 | Solver, model or interface: a failing or suspect result | [building-a-process-simulator skill](../ai/skills/building-a-process-simulator/SKILL.md) → [METHOD_SELECTION.md](METHOD_SELECTION.md), or [UI_GUIDE.md](UI_GUIDE.md) for browser behaviour |
+| Cost: a price, a plant total, a cost per kg, or a new price rule | [estimating-process-cost skill](../ai/skills/estimating-process-cost/SKILL.md) → [COST_METHOD.md](COST_METHOD.md), [DATA_RULES.md](DATA_RULES.md) section 14 |
 | An unclear target, or competing explanations | [developing-process-options skill](../ai/skills/developing-process-options/SKILL.md) (shared with CHEPTA-Lab) |
 | How do I verify a lesson and its limits? | the worked examples in each skill link their `validation/data/` fixture, `test/` file and dated decision; for plant-side application, CHEPTA-Lab's [lessons by topic](https://github.com/FaireDose/CHEPTA-Lab/blob/main/dataset/index/lessons-by-topic.md) |
 | I contribute from a chat, or with a plugin | [ai/README.md](../ai/README.md): the skills as downloads and as a Claude Code plugin |
@@ -63,6 +66,7 @@ Each skill points to the passage of the guide its task needs; the guide and the 
 |---|---|---|
 | Properties or data: a fit, a refit, a rejection, or the exact missing measurement | [fitting-model-parameters](../ai/skills/fitting-model-parameters/SKILL.md) | [DATA_RULES.md](DATA_RULES.md), [METHOD_SELECTION.md](METHOD_SELECTION.md); `validation/data/`, `validation/python/` |
 | Solver, model or interface: a failing or suspect result, reduced to its smallest failing operation | [building-a-process-simulator](../ai/skills/building-a-process-simulator/SKILL.md) | [METHOD_SELECTION.md](METHOD_SELECTION.md), [UI_GUIDE.md](UI_GUIDE.md) for browser behaviour; `test/`, the release replay in [HANDOVER.md](HANDOVER.md) |
+| Cost: estimate, check or explain a price, a plant or a cost per kg; test a new price rule | [estimating-process-cost](../ai/skills/estimating-process-cost/SKILL.md) | [COST_METHOD.md](COST_METHOD.md), [COST_USE.md](COST_USE.md), [DATA_RULES.md](DATA_RULES.md) section 14; `validation/data/cost/` |
 | An unclear target, or several mechanisms that could explain a result (shared with CHEPTA-Lab) | [developing-process-options](../ai/skills/developing-process-options/SKILL.md) | [decisions/](decisions/), [proposals/](../proposals/README.md) |
 | Contributing from a chat (data packages, proposals) | [chepta-contributor](../ai/skills/chepta-contributor/SKILL.md) | [../AGENTS.md](../AGENTS.md), [../ai/README.md](../ai/README.md) |
 
