@@ -512,7 +512,7 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-cost-field.is-mine label{color:var(--fug-fg); font-weight:500}
 .fa-cost-mine{display:inline-block; margin-left:6px; font-size:11px; font-weight:500; padding:0 6px; border-radius:8px; background:var(--fa-t-user-bg); color:var(--fa-t-user)}
 .fa-cost-in .fa-seg{flex:none}
-.fa-cost-field>.fa-mini{justify-self:start}
+.fa-cost-field>.fa-mini,.fa-cost-fields>.fa-mini{justify-self:start}
 .fug-app .fa-cost-table .c-size span{white-space:nowrap}
 .fa-cost-in{display:flex; align-items:center; gap:4px; min-width:0}
 .fa-cost-in>input,.fa-cost-in>select{flex:1; width:0; min-width:0 !important}

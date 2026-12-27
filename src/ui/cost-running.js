@@ -43,9 +43,9 @@ export function runningPart(t) {
   // ---------------------------------------------------------------- a price: number, unit with currency, official statistics
   /**
    * The fields of one price. key: names it; kind: for units and statistics; saved: the entry in the project; put(cost, entry | null) → the new section;
-   * first: the unit of its amount; extra: what the draft holds beside the price (role); priv: it stands in the private file.
+   * first: the unit of its amount; extra: what the draft holds beside the price (role); priv: the price in the private file as the answer prints it, null without one.
    */
-  function price({ key, kind, saved, put, first = null, label, extra = {}, priv = false }) {
+  function price({ key, kind, saved, put, first = null, label, extra = {}, priv = null }) {
     const units = unitsFor(kind === "out" ? "stream" : kind, first), d = R.drafts[key] ?? { ...draftOf(saved, `${R.currency ?? "USD"}|${units[0]}`), ...extra }, fk = k => `cost-p-${key}${k === "price" ? "" : `-${k}`}`, lists = officialFor(kind);
     const built = priceEntry(d, kind);
     /** Take over what was typed: saved when it is complete, kept in the window while it is not. */
@@ -61,27 +61,29 @@ export function runningPart(t) {
       if (saved && run(x => put(x, null), fk(k))) R.drafts[key] = next; else C.error = null;
       again();
     };
-    const wrong = k => (C.error?.at === fk(k) ? C.error.text : null), wrongs = ["price", "unit", "suggested"].map(wrong).find(Boolean), chosen = d.suggested ? official(d.suggested) : null, given = priv ? "in your file" : "";
-    const input = h("input", { type: "text", inputmode: "decimal", "data-fk": fk("price"), "aria-label": label, value: chosen ? String(chosen.price) : d.price, placeholder: given || "price", readonly: chosen ? true : undefined, "aria-invalid": wrongs ? "true" : undefined, autocomplete: "off", maxlength: 40, on: { change: ev => take("price", ev.target.value.trim()) } });
+    const wrong = k => (C.error?.at === fk(k) ? C.error.text : null), wrongs = ["price", "unit", "suggested"].map(wrong).find(Boolean), chosen = d.suggested ? official(d.suggested) : null;
+    const input = h("input", { type: "text", inputmode: "decimal", "data-fk": fk("price"), "aria-label": label, value: chosen ? String(chosen.price) : d.price, placeholder: "price", readonly: chosen ? true : undefined, "aria-invalid": wrongs ? "true" : undefined, autocomplete: "off", maxlength: 40, on: { change: ev => take("price", ev.target.value.trim()) } });
     const unitNow = chosen ? `${chosen.currency}|${chosen.per}` : d.unit, unit = h("select", { "data-fk": fk("unit"), "aria-label": `${label}: currency and unit`, disabled: !!chosen, on: { change: ev => take("unit", ev.target.value) } },
       ...["USD", "EUR"].map(cur => h("optgroup", { label: cur === "USD" ? "US dollars" : "Euros" }, ...units.map(per => h("option", { value: `${cur}|${per}`, selected: `${cur}|${per}` === unitNow }, unitText(cur, per))))));
     const pick = lists.length ? h("select", { class: "fa-run-official", "data-fk": fk("suggested"), "aria-label": `${label}: official statistics`, on: { change: ev => take("suggested", ev.target.value) } }, h("option", { value: "" }, chosen ? "None: type my own price" : "Official statistics…"),
       ...lists.map(([who, list]) => h("optgroup", { label: who }, ...list.map(s => h("option", { value: s.id, selected: s.id === d.suggested }, s.text))))) : null;
-    return { d, take, fk, wrong, lacks: built.lacks ?? null, chosen, input, unit, node: h("div", { class: "fa-run-price" }, h("div", { class: "fa-run-in" }, input, unit), pick,
+    return { d, take, fk, wrong, lacks: built.lacks ?? null, chosen, priv, unit, node: priv ? h("p", { class: "fa-in-hint", "data-fk": fk("private") }, h("b", {}, priv), " from your price file") : h("div", { class: "fa-run-price" }, h("div", { class: "fa-run-in" }, input, unit), pick,
       chosen ? h("p", { class: "fa-in-hint", "data-fk": fk("source") }, `${chosen.place}, ${chosen.year}: ${chosen.includes}. `, h("a", { href: chosen.link, target: "_blank", rel: "noopener", title: chosen.citation }, "Source")) : null,
       wrongs ? h("p", { class: "fa-cost-wrong", role: "alert" }, wrongs) : null,
       !wrongs && built.lacks && (R.drafts[key] || saved) ? h("p", { class: "fa-in-hint fa-run-lacks" }, built.lacks) : null) };
   }
   /** Fields of a price beside its number, for the open row. */
   const beside = (p, k, label, unit = null) => field({ label, unit, value: p.d[k] ?? "", fk: p.fk(k), on: v => p.take(k, v) });
-  const range = p => (p.chosen ? [] : [beside(p, "low", "Lowest price you expect", p.unit.selectedOptions?.[0]?.textContent), beside(p, "high", "Highest price you expect", p.unit.selectedOptions?.[0]?.textContent), beside(p, "year", "Year of the price"), h("p", { class: "fa-in-hint" }, "Low and high widen the range of the result. The year is said beside the price; the price is not moved to another year.")]);
+  const range = p => (p.chosen || p.priv ? [] : [beside(p, "low", "Lowest price you expect", p.unit.selectedOptions?.[0]?.textContent), beside(p, "high", "Highest price you expect", p.unit.selectedOptions?.[0]?.textContent), beside(p, "year", "Year of the price"), h("p", { class: "fa-in-hint" }, "Low and high widen the range of the result. The year is said beside the price; the price is not moved to another year.")]);
 
-  const streamPrice = s => price({ key: `s-${s.id}`, kind: s.direction === "in" ? "stream" : "out", saved: op.streams?.[s.id], put: (x, e) => setRun(x, ["streams", s.id], e), first: "kg", label: `Price of ${named(s)}`, extra: R.roles[s.id] ? { role: R.roles[s.id] } : {}, priv: inFile.streams?.[s.id] != null });
-  const productPrice = (key = "product") => price({ key, kind: "product", saved: op.product?.price, put: (x, e) => setRun(x, ["product", "price"], e), first: "kg", label: "Selling price of the main product", priv: inFile.product?.price != null });
-  const utilityPrice = (name, first) => price({ key: `u-${name}`, kind: name, saved: op.utilities?.[name], put: (x, e) => setRun(x, ["utilities", name], e), first, label: `Price of ${name}`, priv: inFile.utilities?.[name] != null });
+  /** The price in the private file, as the line of the answer prints it. */
+  const secret = (has, l) => (has ? l?.price?.text ?? "a price" : null), streamLine = id => o.lines.find(x => x.id === id && ["raw materials", "waste", "by-products", "leaves without a price"].includes(x.group));
+  const streamPrice = s => price({ key: `s-${s.id}`, kind: s.direction === "in" ? "stream" : "out", saved: op.streams?.[s.id], put: (x, e) => setRun(x, ["streams", s.id], e), first: "kg", label: `Price of ${named(s)}`, extra: R.roles[s.id] ? { role: R.roles[s.id] } : {}, priv: secret(inFile.streams?.[s.id] != null, streamLine(s.id)) });
+  const productPrice = (key = "product") => price({ key, kind: "product", saved: op.product?.price, put: (x, e) => setRun(x, ["product", "price"], e), first: "kg", label: "Selling price of the main product", priv: inFile.product?.price != null ? o.profit?.product_price.text ?? "a price" : null });
+  const utilityPrice = (name, first) => price({ key: `u-${name}`, kind: name, saved: op.utilities?.[name], put: (x, e) => setRun(x, ["utilities", name], e), first, label: `Price of ${name}`, priv: secret(inFile.utilities?.[name] != null, o.lines.find(x => x.group === "utilities" && x.id === name)) });
   const each = Array.isArray(op.utilities?.steam), steamKey = l => (each ? `u-steam-${levels.indexOf(l)}` : "u-steam-0");
-  const steamPrice = l => price({ key: steamKey(l), kind: "steam", saved: steamEntry(op.utilities?.steam, l.T_K).entry, put: (x, e) => setSteam(x, l.T_K, e, each), first: "t", label: `Price of ${l.id}`, priv: inFile.utilities?.steam != null });
-  const peoplePrice = () => price({ key: "labour", kind: "labour", saved: op.labour, put: (x, e) => setRun(x, ["labour"], e), first: "year", label: "What one person costs", priv: inFile.labour != null });
+  const steamPrice = l => price({ key: steamKey(l), kind: "steam", saved: steamEntry(op.utilities?.steam, l.T_K).entry, put: (x, e) => setSteam(x, l.T_K, e, each), first: "t", label: `Price of ${l.id}`, priv: secret(inFile.utilities?.steam != null, o.lines.find(x => x.group === "utilities" && x.id === l.id)) });
+  const peoplePrice = () => price({ key: "labour", kind: "labour", saved: op.labour, put: (x, e) => setRun(x, ["labour"], e), first: "year", label: "What one person costs", priv: secret(inFile.labour?.price != null || inFile.labour?.suggested != null, o.lines.find(x => x.id === "salaries")) });
 
   // ---------------------------------------------------------------- 1. the answer
   const card = (label, x, hint, cls = "") => h("div", { class: `fa-cost-total ${cls}` }, h("h3", {}, label), x ? h("p", { class: "fa-cost-big" }, x.at_least ? h("small", {}, "at least ") : null, x.at_most ? h("small", {}, "at most ") : null, x.value) : null, x?.range ? h("p", { class: "fa-cost-range" }, `range ${x.range}`) : null, x?.note ? h("p", { class: "fa-run-note" }, x.note) : null, ...[hint].flat().filter(Boolean).map(s => h("p", { class: "fa-in-hint" }, s)));
@@ -109,7 +111,7 @@ export function runningPart(t) {
     : h("p", { class: "fa-cost-rests", "data-fk": "cost-run-complete" }, "Every stream, utility and machine of the drawing has a price. What is not drawn, such as storage and buildings, is not in it.");
 
   // ---------------------------------------------------------------- 2. the product
-  function roleOf(s) { return s.direction === "in" ? "raw material" : s.id === main ? "product" : R.roles[s.id] ?? op.streams?.[s.id]?.role ?? ""; }
+  function roleOf(s) { return s.direction === "in" ? "raw material" : s.id === main ? "product" : inFile.streams?.[s.id]?.role ?? R.roles[s.id] ?? op.streams?.[s.id]?.role ?? ""; }
   const take = (id, fk) => { delete R.drafts.product; if (id) { delete R.roles[id]; delete R.drafts[`s-${id}`]; } run(x => setProduct(x, id || null, main), fk); };
   const made = outs.find(s => s.id === main), sell = made ? productPrice() : null;
   const make = h("section", { class: "fa-run-make", "aria-label": "The main product" }, h("h3", {}, "What the plant makes"), h("div", { class: "fa-run-makefields" },
@@ -138,7 +140,7 @@ export function runningPart(t) {
   const said = l => (l?.range && l.cost_year != null && l.range[0] !== l.range[1] ? h("p", { class: "fa-in-hint" }, `A year: ${yearText(l.cost_year)}, range ${l.range.map(yearText).join(" to ")}.`) : null);
   const money = l => { const how = /; (1 euro = .*)$/.exec(l?.price?.how ?? "")?.[1]; return how ? h("p", { class: "fa-in-hint" }, `${how[0].toUpperCase()}${how.slice(1)}.`) : null; };
   const lineOf = (group, id) => o.lines.find(l => l.group === group && l.id === id);
-  const roleSelect = s => h("select", { class: "fa-run-role", "data-fk": `cost-role-${s.id}`, "aria-label": `What ${named(s)} is`, on: { change: ev => {
+  const roleSelect = s => h("select", { class: "fa-run-role", "data-fk": `cost-role-${s.id}`, disabled: inFile.streams?.[s.id]?.role != null, "aria-label": `What ${named(s)} is`, on: { change: ev => {
     const role = ev.target.value, fk = `cost-role-${s.id}`;
     if (role === "product") { take(s.id, fk); return; }
     // a role without a price cannot be saved: it stays in the window until the price is typed
@@ -147,10 +149,10 @@ export function runningPart(t) {
     if (run(x => (role ? setRole(x, s.id, role, main) : setRun(x, ["streams", s.id], null)), fk)) { if (s.id === main) delete R.drafts.product; again(fk); }
   } } }, h("option", { value: "" }, "Sold or waste?"), ...ROLE_WORDS.map(([v, w]) => h("option", { value: v, selected: v === roleOf(s) }, w)));
   function streamRow(s) {
-    const l = o.lines.find(x => x.id === s.id && ["raw materials", "waste", "by-products", "leaves without a price"].includes(x.group)), p = streamPrice(s), out = s.direction === "out", role = roleOf(s), of = p.d.of ?? "";
+    const l = streamLine(s.id), p = streamPrice(s), out = s.direction === "out", role = roleOf(s), of = p.d.of ?? "";
     return row({ key: `s-${s.id}`, id: named(s), sub: [s.mostly ? `mostly ${s.mostly}` : null, of ? `priced by its ${words(of)}` : null, out ? roleSelect(s) : null], l,
-      cell: h("div", {}, p.node, out && role && !p.lacks ? h("p", { class: "fa-in-hint" }, role === "waste" ? "you pay it" : "you are paid it") : null),
-      more: () => [field({ label: "The price is for", value: of, fk: p.fk("of"), options: [["", "the whole stream"], ...Object.entries(s.components).map(([id, a]) => [id, `only its ${words(id)}, ${sig(a.kg)} kg/h`])], on: v => p.take("of", v) }), ...range(p), money(l), said(l)] });
+      cell: h("div", {}, p.node, out && role && (p.priv || !p.lacks) ? h("p", { class: "fa-in-hint" }, role === "waste" ? "what you pay" : "what you get") : null),
+      more: () => [p.priv ? null : field({ label: "The price is for", value: of, fk: p.fk("of"), options: [["", "the whole stream"], ...Object.entries(s.components).map(([id, a]) => [id, `only its ${words(id)}, ${sig(a.kg)} kg/h`])], on: v => p.take("of", v) }), ...range(p), money(l), said(l)] });
   }
   const isUtility = l => l.group === "utilities";
   function utilityRow(l) {

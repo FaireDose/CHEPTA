@@ -22,10 +22,10 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), bun
 const browser = await chromium.launch();
 
 /** The workbench with an example, its Cost tab open. */
-async function open(example, { width = 1280, height = 900, scheme = "light" } = {}) {
+async function open(example, { project = null, width = 1280, height = 900, scheme = "light" } = {}) {
   const file = join(dir, `${example}-${width}-${scheme}.html`);
   writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0"><div id="app"></div><script>${bundle}</script>
-<script>window.w = CHEPTA.app("#app", { project: ${read(`examples/${example}.chepta.json`).replace(/</g, "\\u003c")} }); w.update({ view: "flowsheet" });</script></body></html>`);
+<script>window.w = CHEPTA.app("#app", { project: ${(project ? JSON.stringify(project) : read(`examples/${example}.chepta.json`)).replace(/</g, "\\u003c")} }); w.update({ view: "flowsheet" });</script></body></html>`);
   const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme, acceptDownloads: true }), said = [], sent = [], errors = [];
   page.on("console", m => said.push(m.text())); page.on("pageerror", e => errors.push(e.message)); page.on("request", r => sent.push(r.url() + (r.postData() ?? "")));
   await page.goto(pathToFileURL(file).href);
@@ -37,8 +37,9 @@ async function open(example, { width = 1280, height = 900, scheme = "light" } = 
 }
 const shot = (page, name) => (shots ? page.screenshot({ path: join(shots, `${name}.png`), fullPage: true }) : null);
 
+const parts = [];   // each has a browser window of its own: they run at the same time
 // ---- 1 and 2: states and changes
-{
+parts.push((async () => {
   const { page, at, press, type, cost, focus, wrong, calm, errors } = await open("tpa-recrystallization");
   assert.match(await at("cost-total").innerText(), /at least/);
   await press("cost-give-CR1");
@@ -76,10 +77,10 @@ const shot = (page, name) => (shots ? page.screenshot({ path: join(shots, `${nam
   await shot(page, "changed");
   await press("cost-solve"); await at("cost-total").waitFor({ timeout: 30000 });
   assert.deepEqual(errors, []); await page.close();
-}
+})());
 
 // ---- 3: the price file
-{
+parts.push((async () => {
   const { page, at, press, cost, calm, said, sent, errors } = await open("heater-flash");
   const secrets = ["31847", "78123", "ZORBLAX", "4711"], csv = ["equipment,size,unit,material,max. pressure in bar,price,currency,year,includes",
     "heat exchanger,10,m2,carbon steel,10,31847,USD,2025,ZORBLAX quote", "heat exchanger,50,m2,carbon steel,10,78123,USD,2025,ZORBLAX quote", "pump,4711,m3/h,carbon steel,10,cheap,USD,2025,ZORBLAX"].join("\n");
@@ -100,10 +101,10 @@ const shot = (page, name) => (shots ? page.screenshot({ path: join(shots, `${nam
   await page.evaluate(() => w.load(JSON.parse(JSON.stringify(w.save())))); await calm(); await press("cost-fold-file");
   assert.match(await page.locator(".fa-cost").innerText(), /Choose the file again/);
   assert.deepEqual(errors, []); await page.close();
-}
+})());
 
 // ---- 4: running the plant
-{
+parts.push((async () => {
   const { page, at, press, type, cost, focus, wrong, calm, errors } = await open("evaporator-citric-acid"), pick = async (k, v) => { await at(k).selectOption(v); await calm(); }, op = async () => (await cost())?.operating;
   await press("cost-part-running"); assert.equal(await cost(), null, "to look at it changes nothing");
   assert.match(await at("cost-run-missing").innerText(), /things are missing/); assert.match(await at("cost-run-total").innerText(), /Choose the main product/);
@@ -148,15 +149,15 @@ const shot = (page, name) => (shots ? page.screenshot({ path: join(shots, `${nam
   assert.match(await at("cost-run-trouble").innerText(), /FEED: it holds no/); await press("cost-part-machines"); await at("cost-total").waitFor(); await press("cost-part-running"); await press("cost-run-help"); await at("cost-run-total").waitFor();
   assert.equal((await op()).streams.FEED, undefined); assert.ok((await op()).streams.VAPOUR);
   assert.deepEqual(errors, []); await page.close();
-}
+})());
 // the private prices: in this window only
-{
+parts.push((async () => {
   const { page, at, press, cost, calm, said, sent, errors } = await open("heater-flash"), secrets = ["0.7331", "27.913", "ZORBLAX"];
   await press("cost-part-running"); await press("cost-fold-run-file");
   const give = async text => { await at("cost-prices-input").setInputFiles({ name: "ZORBLAX.json", mimeType: "application/json", buffer: Buffer.from(text) }); await calm(); };
   await give("price;1"); assert.match((await page.locator(".fa-cost-wrong").allInnerTexts())[0], /not JSON/); assert.equal(await cost(), null);
   await give(JSON.stringify({ streams: { S1: { price: 0.7331, per: "kg", currency: "USD", note: "ZORBLAX" } }, utilities: { steam: { price: 27.913, per: "t", currency: "USD" } } }));
-  assert.deepEqual(await cost(), { operating_price_file: { used: true } }); assert.equal(await at("cost-need-S1").count(), 0, "the price of the file counts");
+  assert.deepEqual(await cost(), { operating_price_file: { used: true } }); assert.equal(await at("cost-need-S1").count(), 0, "the price of the file counts"); assert.match(await at("cost-p-s-S1-private").innerText(), /0\.7331 \$\/kg from your price file/);
   await shot(page, "running-private"); await page.waitForTimeout(1200);
   const places = await page.evaluate(() => ({ project: JSON.stringify(w.save()), state: JSON.stringify(w.state), local: JSON.stringify({ ...localStorage }), session: JSON.stringify({ ...sessionStorage }), address: location.href }));
   assert.match(places.local, /operating_price_file/);
@@ -164,7 +165,27 @@ const shot = (page, name) => (shots ? page.screenshot({ path: join(shots, `${nam
   await page.evaluate(() => w.load(JSON.parse(JSON.stringify(w.save())))); await calm(); await press("cost-part-running"); await press("cost-fold-run-file");
   assert.equal(await at("cost-prices-again").count(), 1); assert.equal(await at("cost-need-S1").count(), 1);
   assert.deepEqual(errors, []); await page.close();
-}
+})());
+
+// two steam temperatures, a hot unit that could raise steam, and an expander: one price for all steam or one for each, and the two incomes
+parts.push((async () => {
+  const blocks = [["F", "feed", { flow_kmol_h: { methanol: 50, water: 50 }, T_K: 300, P_kPa: 1000 }], ["H1", "heater", { T_K: 350, P_kPa: 1000 }], ["H2", "heater", { T_K: 520, P_kPa: 1000 }], ["X1", "expander", { P_kPa: 300, efficiency: 0.75 }], ["C1", "heater", { T_K: 420, P_kPa: 300 }], ["D", "product"]].map(([id, type, spec]) => ({ id, type, ...(spec ? { spec } : {}) }));
+  const project = { fugacity_project: 2, workbench: {}, flowsheet: { components: ["methanol", "water"], thermo: { model: "PR" }, blocks, streams: blocks.slice(1).map((b, i) => ({ id: `S${i + 1}`, from: `${blocks[i].id}.out`, to: `${b.id}.in` })) } };
+  const { page, at, press, type, cost, calm, errors } = await open("steam-levels", { project }), op = async () => (await cost())?.operating;
+  await press("cost-part-running"); assert.match(await page.locator(".fa-run-make").innerText(), /only stream that leaves/);
+  const rows = await page.locator('[data-line^="u-steam"]').count(); assert.equal(rows, 2);
+  await type("cost-p-u-steam-0", "25"); assert.equal((await op()).utilities.steam.price, 25); assert.equal(await at("cost-need-steam").count(), 0);
+  await page.locator('[data-line^="u-steam"] .fa-cost-open').first().click(); await press("cost-steam-each"); assert.equal((await op()).utilities.steam.length, 2);
+  await type("cost-p-u-steam-1", "32"); assert.deepEqual((await op()).utilities.steam.map(x => x.price), [25, 32]);
+  await type("cost-p-u-steam-0", ""); assert.match(await page.locator('[data-line^="u-steam"]').first().innerText(), /hotter steam/);
+  await press("cost-undo"); await press("cost-steam-one"); assert.equal((await op()).utilities.steam.price, 25);
+  await press("cost-fold-run-more"); await press("cost-set-raise"); await press("cost-set-sell"); assert.deepEqual([(await op()).raise_steam, (await op()).sell_power], [true, true]);
+  await at("cost-p-u-electricity sold").fill("0.06"); await page.keyboard.press("Tab"); await calm();
+  assert.equal(await page.locator('[data-line^="u-raised"]').count(), 1); assert.match(await page.locator('[data-line="u-electricity sold"]').innerText(), /income/);
+  await shot(page, "running-steam-power"); assert.deepEqual(errors, []); await page.close();
+})());
+
+await Promise.all(parts);
 
 // ---- 5: the widths, both themes
 await Promise.all([["heater-flash", 375, "light"], ["evaporator-citric-acid", 375, "dark"], ["tpa-recrystallization", 768, "light"], ["evaporator-citric-acid", 1280, "light"], ["tpa-recrystallization", 1280, "dark"], ["heater-flash", 1680, "light"]].map(async ([ex, width, scheme]) => {
