@@ -73,16 +73,12 @@ If the benzene plant's feed heater took its area from the new rule (122 instead 
 |---|---|
 | [2026-12-26-06](2026-12-26-06-cost-of-a-flowsheet.md), cost of a flowsheet | all seven accepted, 2026-12-26 |
 | [2026-12-26-07](2026-12-26-07-electrolytes-proposal.md), electrolytes (0035) | accepted with changes: Pitzer and electrolyte NRTL both in 0.8, on one shared ion solver; salts, acids and caustic first, amines last; no downloads now |
-| 2026-12-26-08, electrochemical cell (0036) | accepted, 2026-12-26: after the electrolyte model, so without the simplified salts; CO2 cells only the theoretical minimum in 0.8. The file is on pull request 350 |
+| 2026-12-26-08, electrochemical cell (0036) | **not accepted:** it waits for the maintainer, after the electrolyte model. Pull request 350 stays open on purpose |
 | [2026-12-26-09](2026-12-26-09-hydrogen-exchangers.md), hydrogen-rich gas | all three accepted, 2026-12-27 |
 | [2026-12-26-10](2026-12-26-10-operating-cost.md), operating cost | all six accepted, 2026-12-27 |
 | [2026-12-27-01](2026-12-27-01-cost-screen.md), the screen | all three accepted, 2026-12-27 |
 
 **Order for 0.8** (the maintainer, 2026-12-27): cost; then the electrolyte model and heat integration (0031) at the same time; then the electrochemical cell; then the P&ID trial (0034). The maintainer decides the release.
-
-## 5. Lessons for the skills
-
-Four lines in [building-a-process-simulator](../../ai/skills/building-a-process-simulator/SKILL.md). The other lessons of the cost work already stand in the cost skill of pull request 354, so they are not repeated here.
 
 ## For the maintainer to decide
 

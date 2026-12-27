@@ -272,20 +272,6 @@ records.
 - **Test:** [test/columns-more-gas.test.js](../../../test/columns-more-gas.test.js).
 - **Range:** 6 to 15 stages at 280 kPa.
 
-### From the cost work: changes that reach further than the file (2026-12)
-
-- **A raised constant:** when a format number or a limit goes up, search the whole `test/` folder for the old number and run
-  every file that names it. Reason: tests far from the change state the newest project format too, for example
-  `columns-spec-package.test.js`, so the related tests alone miss them.
-- **An area can be wrong through the temperature difference,** not only through the coefficient. Reason: in the methanol
-  plant's HE4 the coefficient gave 2.1 times, the temperature difference inside the exchanger 2.35 times. Print both.
-- **Changing a sentence can remove a button.** Reason: the Cost tab reads some assumptions by their words to choose which
-  fields it offers. Search `src/ui/` for the old words first.
-- **Keep references out of sentences for people.** Reason: decision numbers and field names had spread over every module;
-  they now stand in fields of their own, and [a test](../../../test/cost-words.test.js) looks for them.
-- **Records:** decisions [2026-12-26-09](../../../docs/decisions/2026-12-26-09-hydrogen-exchangers.md) and
-  [2026-12-27-02](../../../docs/decisions/2026-12-27-02-cost-last-changes.md).
-
 ## What the engine already does (0.6.3-0.6.4)
 
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,

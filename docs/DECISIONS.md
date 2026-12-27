@@ -23,8 +23,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   another project is opened.
 - **Electrolytes and the reactions of ions** (roadmap M5, proposal 0035; docs/decisions/2026-12-26-07-electrolytes-proposal.md): **accepted by the maintainer, 2026-12-26 and 2026-12-27, with changes:** Pitzer and electrolyte NRTL (step E11) both in 0.8, on one shared ion
   solver; salts, acids and caustic first, amines last and dropped first if time runs short; no paper downloads now; the rest as recommended. Sour water and amines stay refused until their steps are built.
-- **Electrochemical cell** (proposal 0036, decision 2026-12-26-08; pull request 350, not merged when this was written): **accepted by the maintainer, 2026-12-26.** Built after the electrolyte model, so without the simplified salts of its question 3, and not now
-  (question 6); one block for all cells, only the minimum electricity when nothing is known. CO2 cells: only the theoretical minimum in 0.8.
+- **Electrochemical cell** (proposal 0036, decision 2026-12-26-08; both on pull request 350, kept open on purpose): **not accepted; waits for the maintainer,** who looks at it more closely after the electrolyte model is there.
 - **Machine list** (docs/decisions/2026-12-26-05-machine-list.md): **decided by the maintainer, 2026-12-26:** design pressure = operating pressure + 10 %, at least + 1.7 bar; the ten small sizing choices; reactors without a volume always ask; project format 15.
 - **Price functions** (docs/decisions/2026-12-26-04-price-functions.md): **decided by the maintainer, 2026-12-26:** points 1, 2, 3 and 5 as recommended; point 4 differently: a rough estimate with a wide range, counted in the total, for exchangers under vacuum, small kettles,
   carbon steel tanks and stainless stirred tanks of 0.7 to 45 m³ (replaces "never in a total" of 2026-12-25-09 for these). Special alloys and membranes need the user's own price.

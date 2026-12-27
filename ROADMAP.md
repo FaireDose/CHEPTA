@@ -239,7 +239,7 @@ agent sessions" of 2026-11-04), so no single track holds the others back.
 | **P4b Plants verified, skills** | v0.7 | Lab's four plant dispositions and one comparable fifth case; the three skills; the engine requests those cases need (the maintainer, 2026-12-08) | the maintainer's 0.7 decision on Lab's results (ROADMAP "The next gate") |
 | **P5 Cost, bounded** | v0.8 | E2 purchased and installed cost of every sized unit, E3 utilities, E4 capital, operating cost and cost of production, E6 the cost view | every unit sized in E1 has a cost or a stated "no open data"; a flowsheet shows its cost of production with the accuracy range |
 | **P6 Agentic design with CHEPTA-Lab** | v0.8 | G1 frozen as a versioned tool contract; G6 the design-study view; E5 CO2 and safety indicators; Lab's capability requests (below) | one reviewed reaction-separation case of CHEPTA-Lab runs through the supported interface in a released CHEPTA, meets the product and operating constraints declared before the run (purity, impurities, recovery, limits), closes its material and energy balances, keeps its warnings and sources, and can be reproduced from its saved inputs; any substituted unit, opened recycle or relaxed target is recorded. Costs are shown with their coverage and missing items; a missing cost does not hold back the engineering demonstration |
-| **P5b Electrolytes and the electrochemical cell** | v0.8 | M5: salts, acids, caustic, then amines, in the flash, the reactors and the columns (proposal 0035); after it the cell for water, salts and CO2, CO2 with the theoretical minimum only (proposal 0036) | the steps above the cut line of each proposal pass the goals written there |
+| **P5b Electrolytes and the electrochemical cell** | v0.8 | M5: salts, acids, caustic, then amines, in the flash, the reactors and the columns (proposal 0035); after it the electrochemical cell, whose proposal 0036 waits for the maintainer (pull request 350) | the steps above the cut line of proposal 0035 pass the goals written there |
 | **P7 Advanced thermodynamics** | v0.9 | the methods track M2 to M6 (M2 PR/SRK + gE (MHV1), built, PSRK and MHV2 parameters not available; CPA, PC-SAFT, ionic liquids; electrolytes moved to v0.8) | each method has its proposal, open parameters, My data for the rest, and tests against an independent implementation |
 | **P8 Stability and bridges** | v0.10 and later | A12 frozen interfaces and deprecation rules; A2 data packs; A3 the tier on every result; A9 speed and size budgets; B3 ThermoML import; B5 notebooks and spreadsheets; B6 other simulators; C2 to C6 | the public interface is frozen and documented; old project files open; then the maintainer decides on an official release |
 | **Later** | – | reactive distillation; sensitivity and optimization; batch and dynamic simulation; solids beyond crystallization; life-cycle assessment | – |
@@ -433,8 +433,7 @@ Needs E1–E4, E6, G1–G4, E5, M5. Order (the maintainer, 2026-12-27): cost; el
       ([proposal 0032](proposals/0032-cost-estimation.md), accepted 2026-12-23)
 - [ ] Electrolytes and the reactions of ions (M5, [proposal 0035](proposals/0035-electrolytes-and-ionic-reactions.md), accepted
       2026-12-27): Pitzer and electrolyte NRTL; amines last, dropped first if time runs short
-- [ ] Electrochemical cell (proposal 0036, accepted 2026-12-26), after the electrolytes: electricity, heat and area for water and
-      salts; for CO2 the theoretical minimum only
+- [ ] Electrochemical cell, after the electrolytes: proposal 0036 is not accepted yet, it waits for the maintainer (pull request 350)
 - [ ] P&ID trial ([proposal 0034](proposals/0034-pid-draft.md), step P1)
 
 - [ ] An assistant turns a short literature list into two or three flowsheets and compares them
