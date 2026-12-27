@@ -116,6 +116,8 @@ test("the design pressure: under vacuum a pressure of 0 is not written", () => {
   assert.deepEqual(L.pressureWords({ pressure_bar: 1.7, vacuum: true }), ["1.7", "vacuum"]);
   assert.deepEqual(L.pressureWords({ pressure_bar: 0, vacuum: false }), ["0", null]);
   assert.deepEqual(L.pressureWords({ pressure_bar: 0, vacuum: true, pressure_text: "vacuum" }), ["vacuum", null], "the engine's own words go first");
+  assert.deepEqual(L.pressureWords({ pressure_bar: 2.69, vacuum: false, pressure_text: "2.69 bar" }), ["2.69", null]);
+  assert.deepEqual(L.pressureWords({ pressure_bar: 3, vacuum: true, pressure_text: "3 bar in the shell, vacuum in the tubes" }), ["3 bar in the shell, vacuum in the tubes", null]);
 });
 
 test("the page shows no field names of the engine, in the eight examples and in its refusals", () => {

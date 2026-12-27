@@ -86,7 +86,7 @@ export const machineWords = m => (m.kind === "other" ? m.name ?? "other equipmen
 export const unitsWords = m => `${m.number}${m.spare ? ` + ${m.spare}` : ""}`;
 /** The design pressure of a machine for the table, bar above atmosphere: [number, "vacuum"]; under vacuum a pressure of 0 says nothing and is left out. */
 export function pressureWords(m) {
-  if (m.pressure_text) return [m.pressure_text, null];
+  if (m.pressure_text) return [m.pressure_text.replace(/^([\d.,]+) bar$/, "$1"), null];   // the unit stands in the heading
   if (m.pressure_bar == null) return [m.vacuum ? "vacuum" : "–", null];
   const v = shownNumber(+m.pressure_bar.toPrecision(3));
   return m.vacuum ? (Number(v) === 0 ? ["vacuum", null] : [v, "vacuum"]) : [v, null];

@@ -489,6 +489,7 @@ a.fa-mini{text-decoration:none}
 .fa-cost-what{display:block; padding-left:17px; font-size:11.5px; color:var(--fug-fg2)}
 .fa-cost-what b{font-weight:500; color:var(--fug-fg)}
 .fa-cost-table .c-mat .fa-link{display:block; font-size:11.5px; margin-top:1px}
+.fug-app .fa-cost-table .c-bar{white-space:normal; max-width:9em}
 .fa-cost-table .c-bar small{display:block; font-size:11px; color:var(--fug-fg2)}
 .fa-cost-share{display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:3px}
 .fa-cost-share i{display:block; width:40px; height:5px; border-radius:2px; background:color-mix(in srgb, var(--fug-muted) 22%, transparent); overflow:hidden}
