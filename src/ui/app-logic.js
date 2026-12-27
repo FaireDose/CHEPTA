@@ -10,6 +10,7 @@
  * converts units with the exact definitions in properties-logic.js (0 °C = 273.15 K,
  * 1 bar = 100 kPa).
  */
+import { checkCostSection } from "../cost/section.js";
 import { normalizeFlowsheet } from "../flowsheet/document.js";
 import { usedReactions } from "./flowsheet-logic.js";
 import { checkUserData } from "../thermo/user-data.js";
@@ -622,6 +623,8 @@ export function applyPatch(state, patch = {}) {
   if ("sharedReactions" in patch) next.sharedReactions = sharedList(patch.sharedReactions);
   if (patch.flash != null) next.flash = normalizeFlash(patch.flash, next.flash);
   if ("hx" in patch) next.hx = patch.hx == null ? null : normalizeHx(patch.hx, next.hx ?? undefined);
+  // the cost section of the project (src/cost/section.js), checked as a file's; null: none
+  if ("cost" in patch) next.cost = checkCostSection(patch.cost);
   if ("pipe" in patch) next.pipe = patch.pipe == null ? null : normalizePipe(patch.pipe, next.pipe ?? undefined);
 
   // navigation

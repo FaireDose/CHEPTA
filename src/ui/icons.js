@@ -69,6 +69,7 @@ const P = {
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5" class="a"/>',
   chevronUp: '<path d="m6 14.5 6-6 6 6"/>',
   chevronDown: '<path d="m6 9.5 6 6 6-6"/>',
+  chevronRight: '<path d="m9.5 6 6 6-6 6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   close: '<path d="m6.5 6.5 11 11m0-11-11 11"/>',
   // a warning sign: a triangle with an exclamation mark (warning.js)

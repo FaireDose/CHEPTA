@@ -49,6 +49,8 @@ import { flowsheetRibbon, flowsheetInputs, ensureUi, flowsheetKey, recordFlowshe
 import { RANGE_MODE_QUESTION, RANGE_MODES, rangeModeOf, rangeModePatch } from "./flowsheet-logic.js";
 import { reactorRibbon, reactorInputs, reactorKey } from "./reactor-workspace.js";
 import { columnRibbon, columnInputs, columnKey } from "./column-workspace.js";
+import { costPage } from "./cost-view.js";
+import { recordCost, stepCost } from "./cost-logic.js";
 import { projectOf, projectText, projectFileName, stateFromProject } from "./project.js";
 import { browserStore, hostStore, autosave, lastAutosave, clearAutosave } from "./project-store.js";
 import { FLASH_SPECS, FLOW_UNITS, feedComposition, convertBasis, flowIn } from "./flash-logic.js";
@@ -220,8 +222,9 @@ export function app(target, cfg = {}) {
   const dataBox = h("div");
   const warnBox = h("div", { class: "fa-tab-warn" });
   const designBox = h("div", { class: "fa-tab-own" });  // the flowsheet's Design specs page (tabsOf), filled by its view
+  const costBox = h("div", { class: "fa-tab-own" });    // the flowsheet's Cost page (cost-view.js), drawn when the tab opens
   const tabPanel = (id, ...kids) => h("div", { class: "fa-tabpanel", role: "tabpanel", id: `fa-tp-${id}-${uid}`, "aria-labelledby": `fa-tab-${id}-${uid}`, "data-tab": id }, ...kids);
-  const panels = tabbed ? { plot: tabPanel("plot", plot), table: tabPanel("table", below, canvasFoot, tableOwn, tableGen), design: tabPanel("design", designBox), data: tabPanel("data", dataBox), warnings: tabPanel("warnings", warnBox) } : null;
+  const panels = tabbed ? { plot: tabPanel("plot", plot), table: tabPanel("table", below, canvasFoot, tableOwn, tableGen), design: tabPanel("design", designBox), cost: tabPanel("cost", costBox), data: tabPanel("data", dataBox), warnings: tabPanel("warnings", warnBox) } : null;
   const canvas = h("main", { class: "fa-canvas" }, canvasBar, notes, ...(tabbed ? [tabBar, ...Object.values(panels)] : [plot, below, canvasFoot]));
   const side = h("div", { class: "fug-side fa-readout", "aria-live": "polite" });
   const inspectorExtra = h("div", { class: "fa-inspector-extra" });
@@ -247,7 +250,7 @@ export function app(target, cfg = {}) {
     if (state.workspace === "flowsheet" && (ev.ctrlKey || ev.metaKey) && !ev.altKey && /^[zy]$/i.test(ev.key)
       && !ev.target.closest?.("input, textarea, select, [contenteditable]")) {
       ev.preventDefault();
-      stepFlowsheet(state, set, ui, ev.key.toLowerCase() === "y" || ev.shiftKey ? "redo" : "undo");
+      (atCost() ? stepCost : stepFlowsheet)(state, set, ui, ev.key.toLowerCase() === "y" || ev.shiftKey ? "redo" : "undo");
     }
   });
 
@@ -300,12 +303,15 @@ export function app(target, cfg = {}) {
   function set(patch, { canvas: redraw = true, history = null } = {}) {
     if (useAutosave && Object.keys(patch).some(k => k !== "utility" && k !== "panels" && k !== "ribbon")) scheduleAutosave();
     const fk = focusKey();
-    const util0 = state.utility, fs0 = state.flowsheet, ws0 = state.workspace;
+    const util0 = state.utility, fs0 = state.flowsheet, ws0 = state.workspace, cost0 = state.cost;
     state = applyPatch(state, patch);
     // every change of the flowsheet made in its workspace can be undone (history: "undo" or "redo" when it is one)
     if ("flowsheet" in patch && ws0 === "flowsheet" && state.workspace === "flowsheet") recordFlowsheet(ui, fs0, state.flowsheet, history);
+    if ("cost" in patch) recordCost(ui, cost0, state.cost, history);
     api.state = state;
     renderChrome();
+    // the cost settings change no result: only the Cost tab is drawn again
+    if ("cost" in patch && tabbed) { ui.tabsFilled.cost = false; if (atCost()) fillTab("cost"); }
     // redraw when what the canvas shows differs from what it last drew (also for changes made
     // to `ui` just before this call, such as the flowsheet's selection or zoom)
     if (redraw && canvasKey() !== ui.drawnKey) renderCanvas();
@@ -950,6 +956,7 @@ export function app(target, cfg = {}) {
   function loadProject(input) {
     const next = stateFromProject(input);
     state = next; api.state = state; ui.records = {};
+    ui.cost = {};   // the price file and the steps back belong to the project that was open: forgotten with it
     renderChrome(true);
     renderCanvas(true);
   }
@@ -1442,11 +1449,19 @@ export function app(target, cfg = {}) {
     fillTab(at);
   }
   /** Show a canvas tab; the Table and the Data are built when first opened after a calculation. */
-  function showTab(id) { ui.canvasTab = tabOf(id, state.view); renderTabs(); }
+  function showTab(id) {
+    const was = atCost();
+    ui.canvasTab = tabOf(id, state.view); renderTabs();
+    if (was !== atCost()) ribbon.replaceChildren(...ribbonGroups());   // its Undo acts on what is shown
+  }
+  /** Is the flowsheet's Cost tab open? */
+  function atCost() { return tabbed && state.view === "flowsheet" && tabOf(ui.canvasTab, state.view) === "cost"; }
   function fillTab(id) {
     if (ui.tabsFilled[id] || ui.status.busy) return;
     ui.tabsFilled[id] = true;
-    if (id === "table") {
+    if (id === "cost") {
+      costPage(costBox, { get: () => state, set, ui, uid, solve: () => { ensureUi(ui).solveKey = flowsheetKey(state); set({}); } });
+    } else if (id === "table") {
       const exp = ui.status.info?.export;
       let made = null;
       if (!tableOwn.childNodes.length && typeof exp === "function" && !ui.status.error) {
