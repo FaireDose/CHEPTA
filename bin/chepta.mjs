@@ -58,7 +58,9 @@ Usage:
                                      plant, and what is missing; --prices: your own
                                      price file (CSV or JSON), which is only read;
                                      --operating: also the cost of running the plant and
-                                     of a kg of product; its settings (JSON) are saved
+                                     of a kg of product, with income tax and building
+                                     time if the settings say "method": "after tax";
+                                     its settings (JSON) are saved
                                      with --save, your private prices (JSON) never;
                                      --save: a copy of the project with these settings
                                      (never with the prices of your file)

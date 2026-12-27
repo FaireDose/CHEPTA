@@ -542,6 +542,27 @@
    "kind": "official statistics of the European Union",
    "access": "Reuse authorised when the source is acknowledged (Eurostat copyright notice)",
    "basis": "Euro per hour worked, manufacturing (C), wages and salaries (D11)."
+  },
+  "irs-p946-2025": {
+   "citation": "US Internal Revenue Service, Publication 946, How To Depreciate Property, for use in preparing 2025 returns",
+   "link": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+   "kind": "US government publication",
+   "access": "Free to download; work of the US Government",
+   "basis": "Table A-1, the yearly shares of the general depreciation system; Table B-2, the classes of property."
+  },
+  "usc-26-11": {
+   "citation": "United States Code, Title 26, section 11, Tax imposed (on corporations), edition of 2023",
+   "link": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partII-sec11.htm",
+   "kind": "US law",
+   "access": "Free at the US Government Publishing Office; work of the US Government",
+   "basis": "Subsection (b), the federal rate of 21 percent. State taxes are not in it."
+  },
+  "usc-26-172": {
+   "citation": "United States Code, Title 26, section 172, Net operating loss deduction, edition of 2023",
+   "link": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec172.htm",
+   "kind": "US law",
+   "access": "Free at the US Government Publishing Office; work of the US Government",
+   "basis": "Subsection (a)(2): losses of years after 2017 lower at most 80 percent of a later year's taxable income."
   }
  }
 }

@@ -1,0 +1,172 @@
+{
+ "_about": "Written by validation/python/after_tax_cost.py --write from validation/data/cost/after-tax-cost.json: do not edit. Starting values for income tax, building time and start-up, and the US tax schedule.",
+ "defaults": {
+  "tax": {
+   "value": 0.21,
+   "unit": "share of the profit",
+   "text": "income tax: today's rate of the United States, without state taxes",
+   "source": "usc-26-11"
+  },
+  "losses": {
+   "value": 1,
+   "unit": "share of a year's profit",
+   "text": "how much of a year's profit the losses of earlier years may lower",
+   "source": "davis-2013"
+  },
+  "depreciation_years": {
+   "value": 7,
+   "unit": "years",
+   "text": "years over which the plant is written off for the tax",
+   "source": "davis-2013"
+  },
+  "building": {
+   "value": [
+    0.08,
+    0.6,
+    0.32
+   ],
+   "unit": "share of the installed plant in each year",
+   "text": "the plant is paid while it is built",
+   "source": "davis-2013"
+  },
+  "startup_months": {
+   "value": 6,
+   "unit": "months",
+   "text": "length of the start-up",
+   "source": "davis-2013"
+  },
+  "startup_product": {
+   "value": 0.5,
+   "unit": "share of the full amount",
+   "text": "product and by-products during the start-up",
+   "source": "davis-2013"
+  },
+  "startup_raw_materials": {
+   "value": 0.5,
+   "unit": "share of the full amount",
+   "text": "raw materials during the start-up",
+   "source": "davis-2013"
+  },
+  "startup_variable": {
+   "value": 0.75,
+   "unit": "share of the full amount",
+   "text": "utilities and waste during the start-up",
+   "source": "davis-2013"
+  },
+  "startup_fixed": {
+   "value": 1,
+   "unit": "share of the full amount",
+   "text": "people and upkeep during the start-up",
+   "source": "davis-2013"
+  },
+  "loan_interest": {
+   "value": 0.08,
+   "unit": "per year",
+   "text": "interest of the loan",
+   "source": "davis-2013"
+  },
+  "loan_years": {
+   "value": 10,
+   "unit": "years",
+   "text": "years over which the loan is paid back, in equal payments",
+   "source": "davis-2013"
+  }
+ },
+ "us_schedule": {
+  "source": "irs-p946-2025",
+  "percent": {
+   "3": [
+    33.33,
+    44.45,
+    14.81,
+    7.41
+   ],
+   "5": [
+    20.0,
+    32.0,
+    19.2,
+    11.52,
+    11.52,
+    5.76
+   ],
+   "7": [
+    14.29,
+    24.49,
+    17.49,
+    12.49,
+    8.93,
+    8.92,
+    8.93,
+    4.46
+   ],
+   "10": [
+    10.0,
+    18.0,
+    14.4,
+    11.52,
+    9.22,
+    7.37,
+    6.55,
+    6.55,
+    6.56,
+    6.55,
+    3.28
+   ],
+   "15": [
+    5.0,
+    9.5,
+    8.55,
+    7.7,
+    6.93,
+    6.23,
+    5.9,
+    5.9,
+    5.91,
+    5.9,
+    5.91,
+    5.9,
+    5.91,
+    5.9,
+    5.91,
+    2.95
+   ],
+   "20": [
+    3.75,
+    7.219,
+    6.677,
+    6.177,
+    5.713,
+    5.285,
+    4.888,
+    4.522,
+    4.462,
+    4.461,
+    4.462,
+    4.461,
+    4.462,
+    4.461,
+    4.462,
+    4.461,
+    4.462,
+    4.461,
+    4.462,
+    4.461,
+    2.231
+   ]
+  }
+ },
+ "sources": {
+  "davis-2013": {
+   "citation": "R. Davis et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbons: Dilute-Acid and Enzymatic Deconstruction of Biomass to Sugars and Biological Conversion of Sugars to Hydrocarbons, NREL/TP-5100-60223, 2013",
+   "link": "https://www.osti.gov/servlets/purl/1107470"
+  },
+  "irs-p946-2025": {
+   "citation": "US Internal Revenue Service, Publication 946, How To Depreciate Property, for use in preparing 2025 returns",
+   "link": "https://www.irs.gov/pub/irs-pdf/p946.pdf"
+  },
+  "usc-26-11": {
+   "citation": "United States Code, Title 26, section 11, Tax imposed (on corporations), edition of 2023",
+   "link": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partII-sec11.htm"
+  }
+ }
+}
