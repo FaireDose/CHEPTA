@@ -442,6 +442,122 @@ a.fa-mini{text-decoration:none}
 .fa-dof{font-size:12px; border-radius:6px; padding:6px 8px; margin:6px 0; display:flex; gap:6px; align-items:flex-start}
 .fa-dof.is-ok{background:color-mix(in srgb, var(--fa-ok) 14%, transparent); color:inherit}
 .fa-dof.is-bad{background:color-mix(in srgb, var(--fa-mark) 16%, transparent); color:inherit}
+/* the flowsheet's Cost page, a main view (cost-view.js; decision 2026-12-27-01) */
+.fa-cost{padding:4px 2px 12px; max-width:1180px; min-width:0; display:flex; flex-direction:column; gap:12px; container-type:inline-size; font-size:12.5px}
+.fa-cost:focus{outline:none}
+.fa-cost>*{min-width:0; margin:0}
+.fa-cost h3{font-size:12.5px; font-weight:600; margin:0; display:flex; align-items:center; gap:6px}
+.fa-cost h4{font-size:11.5px; font-weight:600; color:var(--fug-fg2); margin:8px 0 2px}
+.fa-cost p{margin:0}
+.fa-cost a{color:var(--fug-accent)}
+.fa-cost-none{border:1px dashed var(--fug-rule); border-radius:8px; padding:14px 16px; display:grid; gap:6px; justify-items:start}
+.fa-cost-top{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px}
+.fa-cost-total{border:1px solid var(--fug-rule); border-radius:8px; padding:10px 14px; min-width:0}
+.fa-cost-total h3{color:var(--fug-fg2)}
+.fa-cost-big{font-size:1.7rem; font-weight:600; line-height:1.25; font-variant-numeric:tabular-nums}
+.fa-cost-range{font-size:14px; margin-bottom:6px !important}
+.fa-cost-total .fa-in-hint{margin-top:6px}
+.fa-cost-ways{margin:4px 0 0; display:grid; gap:0 10px; font-variant-numeric:tabular-nums}
+.fa-cost-ways dt{color:var(--fug-fg2); font-size:12px}
+.fa-cost-ways dd{margin:0 0 4px; display:flex; flex-wrap:wrap; gap:0 10px; align-items:baseline}
+.fa-cost-ways dd b{font-size:14px}
+.fa-cost-missing{background:var(--fug-warn-bg); color:var(--fug-warn-fg); border-radius:8px; padding:10px 14px; display:grid; gap:4px}
+.fa-cost-missing ul{margin:0; padding-left:20px; display:grid; gap:3px}
+.fa-cost-missing .fa-link{color:inherit; font-weight:600}
+.fa-cost .fa-link{border:0; background:none; padding:0; font:inherit; font-weight:500; cursor:pointer; text-decoration:underline; text-underline-offset:2px}
+.fa-cost-table .fa-link{color:var(--fug-accent)}
+.fug-app .fa-cost-missing .fa-link{color:inherit; font-weight:600}
+.fa-cost-propose{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px}
+.fa-cost-bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.fa-cost-order{margin-left:auto; display:flex; align-items:center; gap:6px; color:var(--fug-fg2); font-size:12px}
+.fa-cost .fa-mini[aria-pressed="true"]{border-color:var(--fug-accent); color:var(--fug-accent)}
+.fug-app .fa-cost-table{width:100%; border-collapse:collapse}
+.fug-app .fa-cost-table th,.fug-app .fa-cost-table td{padding:6px; font-size:12.5px; vertical-align:top; border-bottom:1px solid var(--fug-rule); text-align:left}
+.fug-app .fa-cost-table .fug-num{text-align:right; font-family:inherit; font-variant-numeric:tabular-nums; white-space:nowrap}
+.fug-app .fa-cost-table .c-range{white-space:normal; min-width:6.5em}
+.fug-app .fa-cost-table .c-size{min-width:5.5em}
+.fug-app .fa-cost-table thead th{color:var(--fug-fg2); font-weight:500; font-size:11.5px; vertical-align:bottom}
+.fa-cost-table thead small{display:block; font-weight:400; font-size:11px}
+.fug-app .fa-cost-table th:first-child,.fug-app .fa-cost-table td:first-child{padding-left:4px}
+.fa-cost-row{cursor:pointer}
+.fa-cost-row:hover{background:color-mix(in srgb, var(--fug-accent) 6%, transparent)}
+.fa-cost-row.is-open{background:var(--fa-panel)}
+.fug-app .fa-cost-table .fa-cost-row.is-open>*{border-bottom-color:transparent}
+.fa-cost-row th{font-weight:400}
+.fa-cost-open{display:inline-flex; align-items:center; gap:4px; border:0; background:none; color:var(--fug-fg); font-size:12.5px; font-weight:600; padding:0; cursor:pointer; text-align:left; overflow-wrap:anywhere}
+.fa-cost-open .fug-ico{flex:none; color:var(--fug-fg2)}
+.fa-cost-what{display:block; padding-left:17px; font-size:11.5px; color:var(--fug-fg2)}
+.fa-cost-what b{font-weight:500; color:var(--fug-fg)}
+.fa-cost-table .c-mat .fa-link{display:block; font-size:11.5px; margin-top:1px}
+.fa-cost-table .c-bar small{display:block; font-size:11px; color:var(--fug-fg2)}
+.fa-cost-share{display:flex; align-items:center; justify-content:flex-end; gap:5px; margin-top:3px}
+.fa-cost-share i{display:block; width:40px; height:5px; border-radius:2px; background:color-mix(in srgb, var(--fug-muted) 22%, transparent); overflow:hidden}
+.fa-cost-share b{display:block; height:100%; border-radius:2px; background:var(--fug-muted); opacity:.55}
+.fa-cost-share.is-large b{background:var(--fug-accent); opacity:1}
+.fa-cost-share em{font-style:normal; font-size:11px; color:var(--fug-fg2); min-width:2.6em}
+.fa-cost .fa-tier{font-size:11px}
+.fa-cost-l-tested{background:var(--fa-t-fitted-bg); color:var(--fa-t-fitted)}
+.fa-cost-l-provisional{background:var(--fa-t-standard-bg); color:var(--fa-t-standard)}
+.fa-cost-l-rough{background:var(--fa-t-predicted-bg); color:var(--fa-t-predicted)}
+.fa-cost-l-user{background:var(--fa-t-user-bg); color:var(--fa-t-user)}
+.fug-app .fa-cost-table .fa-cost-detail>td{background:var(--fa-panel); padding:4px 14px 14px; white-space:normal}
+.fa-cost-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 24px}
+.fa-cost-two>section{min-width:0; display:flex; flex-direction:column; gap:6px}
+.fa-cost-why{grid-column:1 / -1; background:var(--fug-warn-bg); color:var(--fug-warn-fg); border-radius:6px; padding:8px 10px}
+.fa-cost-fields{display:grid; gap:6px; max-width:560px}
+.fa-cost-field{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,13em); align-items:center; gap:2px 10px; font-size:12px}
+.fa-cost-fold>.fa-cost-foldbody>.fa-cost-fields,.fa-cost-add>.fa-cost-fields{max-width:440px}
+.fug-app .fa-cost-field label,.fa-cost-lab{display:block; font-size:12px; font-weight:400; color:var(--fug-fg2)}
+.fa-cost-field small{color:var(--fug-fg2); font-size:11px}
+.fug-app .fa-cost-field.is-mine label{color:var(--fug-fg); font-weight:500}
+.fa-cost-mine{display:inline-block; margin-left:6px; font-size:11px; font-weight:500; padding:0 6px; border-radius:8px; background:var(--fa-t-user-bg); color:var(--fa-t-user)}
+.fa-cost-in .fa-seg{flex:none}
+.fa-cost-field>.fa-mini{justify-self:start}
+.fug-app .fa-cost-table .c-size span{white-space:nowrap}
+.fa-cost-in{display:flex; align-items:center; gap:4px; min-width:0}
+.fa-cost-in>input,.fa-cost-in>select{flex:1; width:0; min-width:0 !important}
+.fa-cost-in .fa-x{border:0; background:none; color:var(--fug-fg2); cursor:pointer; padding:2px; display:inline-flex}
+.fug-app .fa-cost input[aria-invalid="true"]{border-color:var(--fa-bad)}
+.fa-cost-wrong{color:var(--fa-bad); font-size:12px}
+.fa-cost-field>.fa-cost-wrong,.fa-cost-field>.fa-in-hint{grid-column:1 / -1}
+.fa-cost .fa-in-hint{margin:0}
+.fug-app .fa-cost-field .fa-cost-check{display:flex; align-items:center; gap:6px; color:var(--fug-fg) !important; cursor:pointer}
+.fa-cost-origin{margin:0; display:grid; grid-template-columns:7.5em minmax(0,1fr); gap:4px 10px; font-size:12px}
+.fa-cost-origin dt{color:var(--fug-fg2)}
+.fa-cost-origin dd{margin:0; overflow-wrap:anywhere}
+.fa-cost-says{margin:0; padding-left:16px; display:grid; gap:3px; font-size:12px; overflow-wrap:anywhere}
+.fa-cost-fold{border-top:1px solid var(--fug-rule); padding-top:8px}
+.fa-cost-detail .fa-cost-fold{border-top:0; padding-top:4px}
+.fa-cost-fold>summary{cursor:pointer; font-weight:600; font-size:12.5px}
+.fa-cost-fold>summary:focus-visible{outline:2px solid var(--fug-accent); outline-offset:2px; border-radius:4px}
+.fa-cost-foldbody{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:10px 0 4px}
+.fa-cost-add{border:1px solid var(--fug-accent); border-radius:8px; padding:12px 14px; display:grid; grid-template-columns:minmax(0,1fr); gap:8px}
+.fa-cost-go{border-color:var(--fug-accent); color:var(--fug-accent)}
+.fa-cost-note{background:var(--fa-panel); border-radius:6px; padding:6px 10px; font-size:12px}
+.fug-app .fa-cost-filetable th,.fug-app .fa-cost-filetable td{padding:4px 12px 4px 0}
+.fug-app .fa-cost-filetable .fug-num{text-align:right; font-family:inherit; font-variant-numeric:tabular-nums}
+.fa-cost-out{display:grid; gap:8px}
+/* a narrow page: each machine is a small card, nothing scrolls sideways */
+@container (max-width: 620px){
+  .fa-cost-top,.fa-cost-two{grid-template-columns:minmax(0,1fr)}
+  .fa-cost-table thead{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  .fug-app .fa-cost-table,.fa-cost-table tbody{display:block}
+  .fug-app .fa-cost-table tr.fa-cost-row{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; padding:8px 4px; border-bottom:1px solid var(--fug-rule)}
+  .fug-app .fa-cost-table .fa-cost-row>*{border:0; padding:0 !important}
+  .fa-cost-row>th{grid-area:1 / 1 / 3 / 2} .fa-cost-row>.c-price{grid-area:1 / 2} .fa-cost-row>.c-range{grid-area:2 / 2}
+  .fa-cost-row>.c-size,.fa-cost-row>.c-mat,.fa-cost-row>.c-bar,.fa-cost-row>.c-units{grid-column:1; margin-left:17px}
+  .fug-app .fa-cost-table .fa-cost-row>.c-bar,.fug-app .fa-cost-table .fa-cost-row>.c-units{text-align:left}
+  .fa-cost-row>.c-label{grid-area:3 / 2; text-align:right !important}
+  .fa-cost-row>.c-mat .fa-link{display:inline; margin-left:6px}
+  .fa-cost-row.is-missing>.c-range,.fa-cost-row.is-missing>.c-price{display:none !important} .fa-cost-row.is-missing>.c-label{grid-area:1 / 2}
+  .fug-app .fa-cost-table .c-range{white-space:nowrap}
+  .fa-cost-row>.c-bar::before,.fa-cost-row>.c-units::before{content:attr(data-name) " "; color:var(--fug-fg2)}
+  .fug-app .fa-cost-table .fa-cost-detail,.fug-app .fa-cost-table .fa-cost-detail>td{display:block}
+  .fug-app .fa-cost-table .fa-cost-detail>td{padding:4px 10px 12px}
+  .fa-cost-scroll{background:none !important; overflow:visible !important}
+}
+@container (max-width: 420px){ .fa-cost-field{grid-template-columns:minmax(0,1fr)} .fa-cost-field>span:empty{display:none} .fa-cost-origin{grid-template-columns:minmax(0,1fr); gap:0} .fa-cost-origin dd{margin-bottom:6px} }
+
 /* the flowsheet's Design specs page, a main view (design-specs-view.js; decision 2026-12-02-02) */
 .fa-ds{padding:4px 2px 12px; max-width:1040px; min-width:0}
 .fa-ds-head{display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:0 0 12px}

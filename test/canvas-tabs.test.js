@@ -86,7 +86,7 @@ test("an opened warning reads its first sentence once (openHead)", async () => {
 });
 
 test("the flowsheet's own tab: Design specs after the Table, a main view of its own (decision 2026-12-02-02)", () => {
-  assert.deepEqual(tabsOf("flowsheet").map(t => t.id), ["plot", "table", "design", "data", "warnings"]);
+  assert.deepEqual(tabsOf("flowsheet").map(t => t.id), ["plot", "table", "design", "cost", "data", "warnings"]);
   assert.deepEqual(tabsOf("txy").map(t => t.id), CANVAS_TABS.map(t => t.id));
   assert.equal(tabLabel("design", "flowsheet"), "Design specs");
   assert.equal(tabOf("design", "flowsheet"), "design");

@@ -306,7 +306,7 @@ export function stateFromProject(input) {
   if (doc.shared_reactions != null) cfg.sharedReactions = doc.shared_reactions;
   if (doc.user_data != null) cfg.userData = doc.user_data;
   let s = initialState(cfg);
-  if (doc.cost != null) s.cost = copy(doc.cost);   // only carried along: read, kept and saved again
+  if (doc.cost != null) s.cost = copy(doc.cost);   // the Cost view changes it (cost-view.js); readProject has checked it
   if (w.inputs != null) {
     if (typeof w.inputs !== "object" || Array.isArray(w.inputs)) throw new Error("workbench.inputs must be an object such as { txy: [\"ethanol\", \"water\"] }.");
     const { steam, ...inputs } = w.inputs;

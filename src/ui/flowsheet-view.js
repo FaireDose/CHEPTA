@@ -43,6 +43,7 @@ import { extractionTernary, extractionTable } from "./extraction-view.js";
 import pkg from "../../package.json" with { type: "json" };
 import { parseP, parseT, fmtTemp, fmtP, userOverlay, calculatedFlowsheet, setsLabel } from "./app-logic.js";
 import { explainFailure, coldRun, columnStartsFor, keepColumnStarts, setSolver, phasesPatch, feedSecondLiquidPatch, FEED_SECOND_LIQUID_LIMIT } from "./design-specs-logic.js";
+import { costHistory, stepCost } from "./cost-logic.js";
 import { designSpecPage, failureBox, answerLine, targetText } from "./design-specs-view.js";
 
 // the user's own data of the workbench being drawn (proposal 0012), set by each entry point below from its state;
@@ -261,6 +262,8 @@ export function restartColumn(state, ui, set, column) {
 
 /** The toolbar groups of the Flowsheet workspace (helpers from app.js: group, bigButton, smallButton). */
 export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabel = "Blocks", openTab = null }) {
+  // on the Cost tab, Undo and Redo act on the cost settings: on what the person sees
+  const onCost = !!openTab && ui.canvasTab === "cost", history = onCost ? costHistory(ui) : ui.fsHistory, step = dir => (onCost ? stepCost : stepFlowsheet)(state, set, ui, dir);
   enter(state);
   const f = ensureUi(ui), fs = state.flowsheet;
   const ready = fs.components.length > 0;
@@ -306,10 +309,10 @@ export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabe
   feedSel(f, fs);
   const selName = !f.sel ? "" : f.sel.kind === "block" ? blockName(fs.blocks.find(x => x.id === f.sel.id)) ?? f.sel.id
     : f.sel.kind === "energy" ? f.sel.id : streamName(fs.streams.find(x => x.id === f.sel.id)) ?? f.sel.id;
-  const nUndo = ui.fsHistory?.undo.length ?? 0, nRedo = ui.fsHistory?.redo.length ?? 0;
+  const nUndo = history?.undo.length ?? 0, nRedo = history?.redo.length ?? 0;
   const tools = group("Edit, view and solve", h("div", { class: "fa-rows2 fa-tools" },
-    iconBtn({ ico: "undo", label: nUndo ? `Undo (Ctrl + Z); ${nUndo} can be undone` : "Undo: nothing yet", fk: "fs-undo", disabled: !nUndo, onClick: () => stepFlowsheet(state, set, ui, "undo") }),
-    iconBtn({ ico: "redo", label: nRedo ? "Redo (Ctrl + Y)" : "Redo: nothing to redo", fk: "fs-redo", disabled: !nRedo, onClick: () => stepFlowsheet(state, set, ui, "redo") }),
+    iconBtn({ ico: "undo", label: nUndo ? `Undo (Ctrl + Z); ${nUndo} can be undone` : "Undo: nothing yet", fk: "fs-undo", disabled: !nUndo, onClick: () => step("undo") }),
+    iconBtn({ ico: "redo", label: nRedo ? "Redo (Ctrl + Y)" : "Redo: nothing to redo", fk: "fs-redo", disabled: !nRedo, onClick: () => step("redo") }),
     iconBtn({ ico: "plus", label: "Zoom in (Ctrl + mouse wheel)", fk: "fs-zoom-in", onClick: () => { f.zoom = Math.min(3, (f.zoom ?? 1) * 1.25); set({}); } }),
     iconBtn({ ico: "minus", label: "Zoom out (Ctrl + mouse wheel)", fk: "fs-zoom-out", onClick: () => { f.zoom = Math.max(0.4, (f.zoom ?? 1) / 1.25); set({}); } }),
     iconBtn({ ico: "search", label: `Fit the whole drawing (now ${Math.round((f.zoom ?? 1) * 100)} %)`, fk: "fs-zoom-fit", onClick: () => {
@@ -1820,6 +1823,8 @@ export function flowsheetView(ctx) {
   const f = ensureUi(ui), fs = state.flowsheet, u = state.units;
   feedSel(f, fs);
   const tabs = ctx.tabs ?? null;
+  // what the Cost tab estimates from (cost-view.js): nothing yet, or the solution below
+  if (tabs) (ui.cost ??= {}).sol = null;
   // nothing written before the components are chosen: the Components page is open in the Inputs panel
   if (!fs.components.length) {
     plot.replaceChildren();
@@ -1830,6 +1835,7 @@ export function flowsheetView(ctx) {
   // solved in a Web Worker where the page allows one; when its result comes, the canvas is drawn again
   const sol = solution(state, ui, () => { ui.drawnKey = null; set({}); });
   const res = sol.result;
+  if (tabs) ui.cost.sol = sol;
   if (sol.pending) notes.append(h("div", { class: "fa-in-hint", role: "status", "data-fk": "fs-solving" }, "Solving in the background… ",
     h("button", { type: "button", class: "fa-mini", "data-fk": "fs-stop", on: { click: () => f.pending?.cancel("Stopped from the workbench.") } }, "Stop")));
   if (sol.method) notes.append(warning(sol.error, { title: summaryOf(sol.error), attrs: { role: "alert", "data-fk": "fs-canvas-method" }, open: true,
