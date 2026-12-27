@@ -71,7 +71,10 @@ export function gasViscosity(sys, y, T, who = "Ergun") {
 }
 
 /** Wilke's rule: the viscosity of a gas mixture from its components' (y mole fractions, mu Pa s, M g/mol). */
-export const wilke = (y, mu, M) => y.reduce((s, yi, i) => (yi > 0 ? s + yi * mu[i] / y.reduce((d, yj, j) =>
+export const wilke = (y, mu, M) => wilkeMean(y, mu, mu, M);
+/** Conductivity of a gas mixture: Wilke's weights on the pure gases' conductivities k (Mason and Saxena; Lienhard and Lienhard, 6th ed., eq. (11.119c)). */
+export const mixtureConductivity = (y, k, mu, M) => wilkeMean(y, k, mu, M);
+const wilkeMean = (y, q, mu, M) => y.reduce((s, yi, i) => (yi > 0 ? s + yi * q[i] / y.reduce((d, yj, j) =>
   (yj > 0 ? d + yj * (1 + Math.sqrt(mu[i] / mu[j]) * (M[j] / M[i]) ** 0.25) ** 2 / Math.sqrt(8 * (1 + M[i] / M[j])) : d), 0) : s), 0);
 
 /** Molar volume (m3/mol) of a liquid of composition x: the pure liquids' volumes added. */

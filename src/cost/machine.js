@@ -58,6 +58,8 @@ export const OPTIONAL_FIELDS = Object.freeze({
   name: "what the machine is, in words (kind \"other\")",
   item_kind: "the kind of a cost item that is not one of MACHINE_KINDS (src/cost/items.js), e.g. \"belt-conveyor\"",
   material_assumed: "true when the material is CHEPTA's proposal and not the user's",
+  size_label: "\"rough\" where the rule behind the size did not pass its test",
+  size_factor: "[low, high]: how far the real size may lie from the one given, where that widens the range of the price",
   service: "what the machine does, one line",
   driver: "a compressor's or blower's driver: \"motor\", \"turbine\" or \"none\"",
   outlet_bar: "a pump: the highest pressure at its outlet, bar above atmosphere; its price goes by it, not by the design pressure",
@@ -131,6 +133,7 @@ export function checkMachine(m) {
   if (m.material === MIXED && !EXCHANGER_KINDS.includes(m.kind) && m.kind !== "other") throw bad(id, `"${MIXED}" is for exchangers, not for a ${m.kind}.`);
   if (m.phase != null && !PHASES.includes(m.phase)) throw bad(id, `phase must be one of ${list(PHASES)} (got ${JSON.stringify(m.phase)}).`);
   if (m.outlet_bar != null && !(typeof m.outlet_bar === "number" && Number.isFinite(m.outlet_bar) && m.outlet_bar >= 0)) throw bad(id, `outlet_bar must be a number of 0 or more (got ${JSON.stringify(m.outlet_bar)}).`);
+  if (m.size_factor != null && !(Array.isArray(m.size_factor) && m.size_factor.length === 2 && m.size_factor[0] > 0 && m.size_factor[0] <= 1 && m.size_factor[1] >= 1 && Number.isFinite(m.size_factor[1]))) throw bad(id, `size_factor must be [low, high], such as [0.5, 2] (got ${JSON.stringify(m.size_factor)}).`);
   if (m.built_on_site != null && typeof m.built_on_site !== "boolean") throw bad(id, "built_on_site must be true or false.");
   if (m.own_includes != null && typeof m.own_includes !== "string") throw bad(id, "own_includes must be text.");
   if (!Array.isArray(m.assumptions) || m.assumptions.some(a => typeof a !== "string")) throw bad(id, "assumptions must be a list of texts.");

@@ -75,14 +75,27 @@ export const U_STEAM_WATER = serviceU("steam-condensers").U_W_m2K;
 /** Hydrogen-rich gas that partly condenses against cooling water: printed in the methanol paper, Table S14, HE7. */
 export const U_HYDROGEN = 300;
 
-/** A side: a name of SIDES, or { gas: density in kg/m³ }. */
+/**
+ * Gas film from the gas's own properties, W/(m² K) (decision 2026-12-26-09, rule A): Gnielinski's equation with the smooth-tube friction factor, Lienhard and
+ * Lienhard, eqs. (7.41) and (7.42), in a 20 mm tube at ρu² = 120 Pa, the flow the table's gas film has (air at 10 m/s). For hydrogen-rich gas under pressure only:
+ * 9 of 12 exchangers came out inside a factor of 2, one fewer than the goal, so a size made with it is "rough". rho kg/m³, mu Pa s, k W/(m K), cp J/(kg K).
+ */
+export function hydrogenFilm({ rho, mu, k, cp }) {
+  const D = 0.020, Re = Math.sqrt(1.2 * 10 ** 2 * rho) * D / mu, Pr = mu * cp / k, f = (1.82 * Math.log10(Re) - 1.64) ** -2;
+  return f / 8 * (Re - 1000) * Pr / (1 + 12.7 * Math.sqrt(f / 8) * (Pr ** (2 / 3) - 1)) * k / D;
+}
+/** Where hydrogenFilm is used: mole share of hydrogen and pressure (absolute) from which on. */
+export const HYDROGEN_RICH = Object.freeze({ share: 0.5, P_kPa: 1000 });
+
+/** A side: a name of SIDES, or { gas: density in kg/m³ }, with `film` (W/(m² K)) where the gas has a film of its own. */
 const resistance = side => {
+  if (typeof side === "object" && side.film > 0) return 1 / side.film + rf("stable-gases");
   if (typeof side === "object") return 1 / (filmH("forced-gas-tube").h_W_m2K * Math.sqrt(side.gas / 1.2) ** 0.8) + rf("stable-gases");
   if (!SIDES[side]) throw fail("BAD_INPUT", `Unknown side of an exchanger "${side}". Known: ${Object.keys(SIDES).join(", ")}, or { gas: density }.`);
   return 1 / SIDES[side][0] + SIDES[side][1];
 };
 export const overall = (one, two) => 1 / (resistance(one) + resistance(two));
-const sideText = s => (typeof s === "object" ? `gas of ${sig(s.gas)} kg/m³` : s);
+const sideText = s => (typeof s === "object" ? (s.film > 0 ? `hydrogen-rich gas (${sig(s.film)} W/(m² K), from its own properties)` : `gas of ${sig(s.gas)} kg/m³`) : s);
 
 /** Counter-current logarithmic mean temperature difference; null where the temperatures cross. */
 export function lmtd(hotIn, hotOut, coldIn, coldOut) {
@@ -100,7 +113,7 @@ export function pairU(hot, cold, { coolingWater = false, hydrogen = false } = {}
   if (hot === "condensing steam" && cold === "boiling organic") return { U: U_BOIL_ORGANIC, how: "middle of 100 to 200 Btu/(h ft² °F) for steam to light organics, Lewin, lecture 7" };
   if (hot === "condensing steam" && cold === "boiling water") return { U: U_STEAM_WATER, how: "steam that boils water, as the waste water column of the five plants" };
   const c = String(cold).startsWith("boiling") ? "boiling" : cold;
-  return { U: overall(hot, c), how: `films and fouling of ${sideText(hot)} and ${sideText(c)}, Lienhard and Lienhard, Tables 1.1 and 2.3` };
+  return { U: overall(hot, c), ownFilm: [hot, c].some(s => s.film > 0), how: `films and fouling of ${sideText(hot)} and ${sideText(c)}, Lienhard and Lienhard, Tables 1.1 and 2.3` };
 }
 
 /**
@@ -138,7 +151,7 @@ export function utilityExchanger({ duty_kW, T_in_K, T_out_K, side, hydrogen = fa
   }
   const mine = get("U_W_m2K");
   if (mine != null) u = { U: mine, how: "given by you" };
-  return { area_m2: 1000 * Q / u.U / dT, U: u.U, dT_K: dT, P_utility_kPa: P, assumptions: [
+  return { area_m2: 1000 * Q / u.U / dT, U: u.U, dT_K: dT, P_utility_kPa: P, ownFilm: u.ownFilm === true, assumptions: [
     `Area = ${sig(Q)} kW / (U × ΔT), U = ${sig(u.U)} W/(m² K) (${u.how}), ΔT = ${sig(dT)} K between the end temperatures.`,
     `The process, ${degC(T_in_K)} to ${degC(T_out_K)}, is ${what}.`] };
 }
@@ -148,7 +161,7 @@ export function processExchanger({ duty_kW, hot, cold, dT_K = null }, get) {
   const dT = dT_K ?? lmtd(hot.T_in_K, hot.T_out_K, cold.T_in_K, cold.T_out_K);
   if (dT == null) throw fail("BAD_INPUT", `the temperatures cross: hot ${degC(hot.T_in_K)} to ${degC(hot.T_out_K)}, cold ${degC(cold.T_in_K)} to ${degC(cold.T_out_K)}; give the area.`);
   const mine = get("U_W_m2K"), u = mine != null ? { U: mine, how: "given by you" } : pairU(hot.side, cold.side);
-  return { area_m2: 1000 * duty_kW / u.U / dT, U: u.U, dT_K: dT, assumptions: [
+  return { area_m2: 1000 * duty_kW / u.U / dT, U: u.U, dT_K: dT, ownFilm: u.ownFilm === true, assumptions: [
     `Area = ${sig(duty_kW)} kW / (U × ΔT), U = ${sig(u.U)} W/(m² K) (${u.how}), ΔT = ${sig(dT)} K (${dT_K != null ? "the block's own mean difference, by zones" : "between the end temperatures"}).`] };
 }
 

@@ -21,6 +21,7 @@
  * The rules and their sources are in src/cost/sizes.js; drums, decanters and column diameters come from src/sizing/.
  */
 import { fail, CheptaError } from "../util/errors.js";
+import { mixtureConductivity, wilke } from "../units/kinetic-reactors.js";
 import { pure, R } from "../thermo/pure.js";
 import { checkUserData } from "../thermo/user-data.js";
 import { normalizeFlowsheet, flowsheetSystem } from "../flowsheet/document.js";
@@ -30,7 +31,7 @@ import { steamSat } from "../thermo/iapws/steam.js";
 import { MACHINE_KINDS, EXCHANGER_KINDS, MIXED, NO_MATERIAL, checkMachine, checkSize, lackingSizes } from "./machine.js";
 import { itemMachines } from "./items.js";
 import { checkCostSection, checkSettings, mergeSettings } from "./section.js";
-import { ASSUMPTIONS, FAR, OPEN_TANK_BAR, TC_WATER, designPressure, USUAL_METHANOL_1_H, VOLUME_FLOW_NORMAL, degC, halfFull, processExchanger, sig, stirredTank, trayStack, tubeReactor, utilityExchanger, vesselShape } from "./sizes.js";
+import { ASSUMPTIONS, FAR, HYDROGEN_RICH, OPEN_TANK_BAR, TC_WATER, designPressure, hydrogenFilm, USUAL_METHANOL_1_H, VOLUME_FLOW_NORMAL, degC, halfFull, processExchanger, sig, stirredTank, trayStack, tubeReactor, utilityExchanger, vesselShape } from "./sizes.js";
 
 const ATM = 1.01325, G = 9.80665;
 /** A duty below this is the rest of an isothermal balance, not an exchanger (own choice of this list). */
@@ -73,7 +74,7 @@ export function listMachines(project, result, options = {}) {
   const doc = normalizeFlowsheet(isProject ? project.flowsheet : project, userData);
   if (doc.blocks.length && !(isObj(result) && isObj(result.blocks) && isObj(result.streams))) throw bad("listMachines: give the solved flowsheet's result, with its blocks and streams.");
 
-  const machines = [], no_machine = [], warnings = [];
+  const machines = [], no_machine = [], warnings = [], heavier = [];      // heavier: exchangers with hydrogen-rich gas whose U is made for heavier gas
   const warn = (code, id, message) => warnings.push({ code, id, message });
   let system;
   const sys = () => (system ??= flowsheetSystem(doc, userData));
@@ -127,6 +128,20 @@ export function listMachines(project, result, options = {}) {
     }
     return r;
   }
+  /**
+   * The film of a gas from its own properties at T (K) and P (kPa), as an ideal gas mixture: { film }, or { lacks } naming the components without a record.
+   * Only for hydrogen-rich gas under pressure (HYDROGEN_RICH); {} for every other gas.
+   */
+  function ownFilm(z, T, P) {
+    if (!(share(z, "hydrogen") >= HYDROGEN_RICH.share && P >= HYDROGEN_RICH.P_kPa)) return {};
+    const at = z.map((v, i) => i).filter(i => z[i] > 1e-9), y = at.map(i => z[i]), M = at.map(i => sys().MW[i]), lacks = new Set(), rows = {};
+    for (const name of ["vapourViscosity", "vapourThermalConductivity", "idealGasHeatCapacity"]) rows[name] = at.map(i => {
+      try { return pure(sys().ids[i], { userData }).property(name, T); } catch (e) { if (!(e instanceof CheptaError)) throw e; lacks.add(nameOf(sys().ids[i])); return null; }
+    });
+    if (lacks.size) return { lacks: [...lacks] };
+    const Mm = sum(y.map((v, i) => v * M[i])), mu = rows.vapourViscosity;
+    return { film: hydrogenFilm({ rho: Mm * P / (R * T), mu: wilke(y, mu, M), k: mixtureConductivity(y, rows.vapourThermalConductivity, mu, M), cp: 1000 * sum(y.map((v, i) => v * rows.idealGasHeatCapacity[i])) / Mm }) };
+  }
   const mostly = z => (massShare(z, "water") >= 0.5 ? "water" : "organic");
   const vf = streams => { const v = sum(streams.map(s => s.F_kmol_h * (s.VF ?? 0))), F = sum(streams.map(s => s.F_kmol_h)); return F > 0 ? v / F : 0; };
   /** What a block's fluid is for the exchanger that heats (duty > 0) or cools it: temperatures, side, pressure. */
@@ -137,13 +152,13 @@ export function listMachines(project, result, options = {}) {
     const To = T_out ?? outs[0].T_K, Ti = hold ? To : T_in ?? sum(ins.map(s => s.F_kmol_h * s.T_K)) / F;
     const P = Math.max(...ins.map(s => s.P_kPa), ...outs.map(s => s.P_kPa)), a = vf(ins), b = vf(outs), w = mostly(z);
     const gasAt = Math.max(Ti, To), h2 = share(z, "hydrogen");
-    let side;
+    let side, own = {};
     if (duty > 0 && a < 0.5 && b > a + 0.02) side = `boiling ${w}`;
     else if (duty < 0 && b < 0.5 && a > b + 0.02) side = w === "water" ? "condensing steam" : "condensing organic";
-    else if ((a + b) / 2 >= 0.5) side = { gas: vapourRho(gasAt, P, z) };
+    else if ((a + b) / 2 >= 0.5) { own = ownFilm(z, (Ti + To) / 2, P); side = { gas: vapourRho(gasAt, P, z), ...(own.film > 0 ? { film: own.film } : {}) }; }
     else side = w === "water" ? "water" : "organic liquid";
     const gas = typeof side === "object";
-    return { T_in_K: Ti, T_out_K: To, side, P_kPa: P, hydrogen: gas && duty < 0 && h2 >= 0.5 && b < a - 1e-3, h2: gas ? h2 : 0 };
+    return { T_in_K: Ti, T_out_K: To, side, P_kPa: P, hydrogen: gas && duty < 0 && h2 >= 0.5 && b < a - 1e-3, h2: gas ? h2 : 0, lacks: own.lacks };
   }
 
   // ------------------------------------------------------------ one machine
@@ -233,9 +248,12 @@ export function listMachines(project, result, options = {}) {
       said.push(`Material: ${m} is a proposal, not your choice (${why}). Please confirm it.`);
     }
     if (kind === "fired heater" && size.tubes === "stainless" && material_assumed) material = "stainless";
+    // how sure the area is: only for the calculated one
+    const area = o.size?.area_m2 == null && hx ? rest : {};
+    if (area.hydrogen) heavier.push(head.id);
     const m = checkMachine({ ...head, kind, size, pressure_bar: o.pressure_bar ?? bar, vacuum: o.vacuum ?? vacuum, material, ...(material_assumed ? { material_assumed } : {}),
       number: o.number ?? rest.number ?? 1, spare: o.spare ?? rest.spare ?? 0, simulated: true, assumptions: said,
-      ...outlet, ...Object.fromEntries(["name", "driver", "drives", "electric_kW"].filter(k => rest[k] != null).map(k => [k, rest[k]])),
+      ...outlet, ...(area.size_factor ? { size_label: area.size_label, size_factor: area.size_factor } : {}), ...Object.fromEntries(["name", "driver", "drives", "electric_kW"].filter(k => rest[k] != null).map(k => [k, rest[k]])),
       ...Object.fromEntries(["phase", "built_on_site", "own_includes"].filter(k => o[k] != null).map(k => [k, o[k]])),
       ...(kind === "other" && rest.name == null ? { name: head.service ?? head.part ?? head.id } : {}),
       ...(o.own_price ? { own_price: o.own_price } : {}), ...(missing ? { missing } : {}) });
@@ -255,11 +273,22 @@ export function listMachines(project, result, options = {}) {
     const t = blockOf.get(id).type;
     return fluid(id, duty, { hold: HOLD.includes(t), ...(t === "flash" ? { T_out: result.blocks[id].state?.T_K } : {}), ...(t === "extraction" ? { T_out: result.blocks[id].state?.T_K, T_in: inlets(id, "feed")[0]?.T_K } : {}) });
   };
+  /**
+   * What is said of an area with hydrogen-rich gas, and how sure it is. x: the exchanger as sized; sides: its process sides. A user's U or area, or the
+   * block's own area, never come here with ownFilm or h2.
+   */
+  function hydrogenWords(x, sides, get) {
+    if (get("U_W_m2K") != null) return {};
+    const old = sides.filter(f => f.h2 >= HYDROGEN_RICH.share && !f.hydrogen && !(f.side.film > 0));
+    for (const f of old) x.assumptions.push(`The gas is rich in hydrogen, and U is made for heavier gas: such areas mostly come out far too large. ${f.lacks ? `Its own film cannot be calculated: ${f.lacks.join(", ")} has no viscosity, conductivity or heat capacity as a gas at that temperature.` : `Its own film is used only from ${HYDROGEN_RICH.P_kPa / 100} bar.`} Give your own U if you have one.`);
+    if (x.ownFilm) x.assumptions.push("The gas film is calculated from the gas's own properties, because the gas is rich in hydrogen. This size is rough: with the rule 9 of 12 published exchangers came out inside a factor of 2, one fewer than the goal. Condensation in the gas is not counted.");
+    return x.ownFilm ? { size_label: "rough", size_factor: [0.5, 2] } : old.length ? { hydrogen: true } : {};
+  }
   function utilitySizes(u, q, f, get) {
-    if (f.h2 >= 0.5 && !f.hydrogen && get("U_W_m2K") == null) u.assumptions.push("The gas is rich in hydrogen, and U is made for heavier gas: such areas came out 2 to 5 times too large on the methanol paper. Give your own U if you have one.");
+    const how = hydrogenWords(u, [f], get);
     if (u.P_utility_kPa == null) u.assumptions.push("The coolant's (or your steam's) pressure is not known: p_shell_bar is empty.");
     u.assumptions.push("The process is taken in the tubes, the utility in the shell.");
-    return { size: { area_m2: u.area_m2, duty_kW: Math.abs(q) }, sides: { shell: u.P_utility_kPa ?? null, tube: f.P_kPa },
+    return { size: { area_m2: u.area_m2, duty_kW: Math.abs(q) }, sides: { shell: u.P_utility_kPa ?? null, tube: f.P_kPa }, ...how,
       P_kPa: Math.max(f.P_kPa, u.P_utility_kPa ?? 0), P_low_kPa: f.P_kPa, T_K: Math.max(f.T_in_K, f.T_out_K), assumptions: u.assumptions };
   }
   const fired = (q, T, P, get, why) => {
@@ -287,7 +316,7 @@ export function listMachines(project, result, options = {}) {
     if (pair) {
       add({ ...head, service: `${service}, with the heat of ${pair.other}` }, get => {
         const hot = fluidOf(pair.other, -1), cold = fluidOf(id, 1), x = processExchanger({ duty_kW: q, hot, cold }, get);
-        return between(x, q, hot, cold);
+        return between(x, q, hot, cold, get);
       });
       return;
     }
@@ -305,11 +334,11 @@ export function listMachines(project, result, options = {}) {
     });
   }
   /** An exchanger between two process streams: the higher pressure in the tubes. */
-  function between(x, q, hot, cold) {
+  function between(x, q, hot, cold, get) {
     const tube = hot.P_kPa >= cold.P_kPa ? hot : cold, shell = tube === hot ? cold : hot;
-    if (Math.max(hot.h2, cold.h2) >= 0.5) x.assumptions.push("A gas is rich in hydrogen, and U is made for heavier gas: such areas came out 2 to 5 times too large on the methanol paper. Give your own U if you have one.");
+    const how = hydrogenWords(x, [hot, cold], get);
     x.assumptions.push(`The ${tube === hot ? "hot" : "cold"} side is taken in the tubes, because its pressure is higher (own choice of this list).`);
-    return { size: { area_m2: x.area_m2, duty_kW: q }, sides: { shell: shell.P_kPa, tube: tube.P_kPa }, P_kPa: tube.P_kPa, P_low_kPa: shell.P_kPa, T_K: hot.T_in_K, assumptions: x.assumptions };
+    return { size: { area_m2: x.area_m2, duty_kW: q }, sides: { shell: shell.P_kPa, tube: tube.P_kPa }, ...how, P_kPa: tube.P_kPa, P_low_kPa: shell.P_kPa, T_K: hot.T_in_K, assumptions: x.assumptions };
   }
   const pressures = id => { const p = [...inlets(id), ...outlets(id)].map(s => s.P_kPa); return p.length ? { P_kPa: Math.max(...p) } : {}; };
   const pumpSize = (m3_h, dP_kPa, rho, eta) => ({ flow_m3_h: m3_h, head_m: dP_kPa * 1000 / (rho * G), shaft_kW: m3_h / 3600 * dP_kPa / eta, density_kg_m3: rho });
@@ -351,8 +380,8 @@ export function listMachines(project, result, options = {}) {
     if (!(q >= NO_DUTY_kW)) { no_machine.push({ block: b.id, type: b.type, reason: `Its duty is ${sig(q)} kW: nothing is exchanged.` }); return; }
     add({ id: b.id, block: b.id, kind: "heat exchanger", service: "exchanger between two process streams" }, get => {
       const hot = fluid(b.id, -1, { port: "hot" }), cold = fluid(b.id, 1, { port: "cold" }), z = r.sizing ?? {};
-      if (z.area_m2 > 0 && get("U_W_m2K") == null) return between({ area_m2: z.area_m2, assumptions: [`Area from the block's own sizing: U = ${sig(z.U_W_m2K)} W/(m² K) (${z.U_how}), ${z.arrangement}.`] }, q, { ...hot, h2: 0 }, { ...cold, h2: 0 });
-      return between(processExchanger({ duty_kW: q, hot, cold, dT_K: z.dT_mean_K ?? null }, get), q, hot, cold);
+      if (z.area_m2 > 0 && get("U_W_m2K") == null) return between({ area_m2: z.area_m2, assumptions: [`Area from the block's own sizing: U = ${sig(z.U_W_m2K)} W/(m² K) (${z.U_how}), ${z.arrangement}.`] }, q, { ...hot, h2: 0 }, { ...cold, h2: 0 }, get);
+      return between(processExchanger({ duty_kW: q, hot, cold, dT_K: z.dT_mean_K ?? null }, get), q, hot, cold, get);
     });
   }
 
@@ -641,8 +670,9 @@ export function listMachines(project, result, options = {}) {
   const low = machines.filter(m => m.simulated && m.vacuum);
   if (low.length) warn("VACUUM", null, `${low.map(m => m.id).join(", ")} run${low.length > 1 ? "" : "s"} under vacuum. The ejectors or vacuum pumps are not in the simulation: add them as cost items.`);
   if (machines.some(m => m.simulated && !m.missing && EXCHANGER_KINDS.includes(m.kind))) warn("EXCHANGER_AREA", null, "An exchanger's area from a typical U can be wrong by a factor of 2, which changes its price by 0.57 to 2 times (decision 2026-12-25-11). Give your own U or area where you have one.");
-  const rich = machines.filter(m => over[m.id]?.size?.area_m2 == null && m.assumptions.some(t => /rich in hydrogen, and U is made for heavier gas/.test(t)));
-  if (rich.length) warn("HYDROGEN_AREA", null, `The area of ${rich.map(m => m.id).join(", ")} is probably far too large, and so ${rich.length > 1 ? "are their prices" : "is its price"}: the gas is rich in hydrogen, and on the methanol paper such areas came out 2 to 5 times too large. Give your own U or area.`);
+  const rich = machines.filter(m => m.size_label === "rough" && EXCHANGER_KINDS.includes(m.kind)).map(m => m.id), one = ids => ids.length === 1;
+  if (rich.length) warn("HYDROGEN_AREA", null, `The area of ${rich.join(", ")} is rough, because the gas is rich in hydrogen: with the rule used, 9 of 12 published exchangers came out inside a factor of 2. The range of ${one(rich) ? "its price is" : "their prices is"} wider for it. If ${one(rich) ? "the area looks" : "an area looks"} too large, look at the temperature difference inside the exchanger too: where it is small the area grows, and no better U changes that, only the process. Give your own U or area where you have one.`);
+  if (heavier.length) warn("HYDROGEN_AREA", null, `The area of ${heavier.join(", ")} is probably far too large, and so ${one(heavier) ? "is its price" : "are their prices"}: the gas is rich in hydrogen, and the U used is made for heavier gas. A small temperature difference inside the exchanger can be a second reason. Give your own U or area.`);
   const asked = machines.filter(m => m.material_assumed);
   if (asked.length) warn("MATERIAL", null, `The material of ${asked.length} machine${asked.length > 1 ? "s" : ""} is a proposal, not your choice: ${asked.map(m => m.id).join(", ")}. Please confirm or change it.`);
   const missing = machines.filter(m => m.missing).map(m => ({ id: m.id, block: m.block, ...(m.part ? { part: m.part } : {}), kind: m.kind, reason: m.missing }));

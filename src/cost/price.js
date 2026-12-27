@@ -378,6 +378,9 @@ function estimate(m) {
   const agree = v.length > 1 && v.every(x => x >= LOW * price && x <= HIGH * price), factor = Math.max(ROUGH, apart);
   const wide = e.rough_share, share = rule || agree ? [LOW, HIGH] : [Math.min(1 / factor, wide?.[0] ?? 1), Math.max(factor, wide?.[1] ?? 1)], t = e.tested;
   const rests = rule ? `${t.inside} of ${t.of} inside 40 to 160 % (${t.what})` : agree ? `${v.length} figures agree within 40 to 160 % of their middle; no test` : wide && v.length === 1 ? e.rough_rests : v.length > 1 ? `no test; the figures lie up to ${n0(apart)} times from their middle` : "no test: divided and multiplied by 2.5";
+  // an area that is itself only good to a factor (machine.size_factor) comes on top of the range of the price rule
+  const k = m.size_factor;
+  if (k) return { ...e, price, share: [share[0] * k[0], share[1] * k[1]], rests: `${rests}; and the size itself may be ${n0(k[0])} to ${n0(k[1])} times the one given, which widens the range`, index: e.index ?? kind[1][0] };
   return { ...e, price, share, rests, index: e.index ?? kind[1][0] };
 }
 
