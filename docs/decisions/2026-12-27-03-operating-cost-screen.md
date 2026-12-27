@@ -35,6 +35,12 @@ How to use it: [COST_USE.md, step by step](../COST_USE.md#the-cost-per-kilogram-
 | The fields of an added machine are asked from the calculation | when it needs less, the form asks less, without a change here |
 | An added machine has a field for its electric power | the running cost asks for it, and there was no place to give it |
 
+**With pull request 355** (the other half of the work) the page also shows its new fields, and works without them:
+
+- the design pressure in words, "size rough" beside an area that rests on a rule which missed its test, and the project's records in a fold of their own;
+- which fields a machine offers follows from its kind and its utility, no longer from words in a sentence;
+- COST_USE.md already describes exchangers with hydrogen-rich gas as they are after 355: merge 355 first, or both together.
+
 ## Found while building
 
 1. **Small costs per kg print wrong** (`perKgText` in `src/cost/operating.js`): 0.013 $ is printed as "0.01 $", 0.099 $ as "0.09 $", 0.001 $ as "0.00 $". A digit goes when the third figure is a zero. The calculated number is right. The screen writes its own digits; the command line and the assistant still print it wrong. Recommended: correct it before the release.
@@ -48,7 +54,7 @@ How to use it: [COST_USE.md, step by step](../COST_USE.md#the-cost-per-kilogram-
 
 ## Checks
 
-- `test/cost-running.test.js`, 11 tests: every number equals `costFlowsheet`; no example has a price that nobody gave; prices as typed; roles; steam levels; the project saved and opened; the files; private prices in no project.
+- `test/cost-running.test.js`, 13 tests: every number equals `costFlowsheet`; no example has a price that nobody gave; prices as typed; roles; steam levels; the project saved and opened; the files; private prices in no project.
 - `scripts/check-cost-screen.mjs`, by hand in Chromium: every state above, with mouse and keyboard, 375 to 1680 px, light and dark. It passes. CI does not run it. The private prices were looked for in the project, the browser's storage, the console and all requests: not found.
 - The full test run is done by CI.
 - A made-up flowsheet with two steam temperatures, a hot unit and an expander is part of the browser check.

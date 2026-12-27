@@ -152,3 +152,24 @@ test("private prices: used, in no project; without the file only a note that the
   const o = run("heater-flash", L.useFile(null, ["E1"], true), { file });
   assert.doesNotMatch(R.runCsvFile(o) + JSON.stringify(R.runSheets(o)), /31,?847|78,?123|ZORBLAX/);
 });
+
+test("fields are chosen by what a machine is and does, never by the words of a sentence", () => {
+  for (const f of ["heater-flash", "tpa-recrystallization", "evaporator-citric-acid", "crystallizer-succinic-acid"]) {
+    const c = whole(f), { result } = at(f), types = new Map(at(f).flowsheet.blocks.map(b => [b.id, b.type]));
+    for (const m of c.machines.filter(x => ["heat exchanger", "condenser", "kettle reboiler"].includes(x.kind))) {
+      const silent = { ...m, assumptions: [], reason: null }, use = c.operating.utilities.uses.find(u => u.id === m.id), fields = L.assumeFields(silent, types.get(m.block), L.utilitySide(silent, c.operating, result));
+      assert.deepEqual([fields.includes("steam_K"), fields.includes("coolant_K")], [use?.utility === "steam", ["cooling water", "chilled water", "brine"].includes(use?.utility)], `${f}, ${m.id}`);
+    }
+  }
+  // a cooler that no coolant of the list can serve, and a compressor on something that was not named: each leads to its field
+  const o = missing => ({ missing, utilities: { uses: [], raised: [] } }), go = (m, machine, result) => R.missingGroups(o([m]), [machine], result)[0].items[0].go;
+  assert.deepEqual(go({ what: "utility", id: "E1", text: "x", give: "y", effect: "raises" }, { id: "E1", block: "E1", kind: "heat exchanger", simulated: true }, { blocks: { E1: { duty_kW: -500 } } }), ["machine", "E1", "coolant_K"]);
+  assert.deepEqual(go({ what: "utility", id: "T1-reboiler", text: "x", give: "y", effect: "raises" }, { id: "T1-reboiler", part: "reboiler", block: "T1", kind: "heat exchanger", simulated: true }, { blocks: { T1: { duty_kW: 0 } } }), ["machine", "T1-reboiler", "steam_K"]);
+  assert.deepEqual(go({ what: "power", id: "K1", text: "x", give: "y", effect: "raises" }, { id: "K1", block: "K1", kind: "compressor", simulated: true }), ["machine", "K1", "driver"]);
+  assert.deepEqual(go({ what: "power", id: "CV-1", text: "x", give: "y", effect: "raises" }, { id: "CV-1", kind: "other", simulated: false }), ["machine", "CV-1", "power_kW"]);
+});
+test("the headline's words follow the fields of the answer", () => {
+  const o = run("tpa-recrystallization"); assert.equal(R.openIncome(o), "before any income from V1, V2, V3, CRYSTALS, LIQUOR");
+  const f = run("flowsheet-recycle", full()); assert.equal(R.openIncome(f), null);
+  assert.ok(f.profit.text.endsWith(R.paybackText(f.profit).replace(/^The/, "the")));
+});

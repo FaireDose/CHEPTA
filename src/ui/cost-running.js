@@ -15,7 +15,7 @@ import { tLabel, tToDisplay } from "./properties-logic.js";
 import { sig } from "../cost/sizes.js";
 import { NOT_AN_OFFER, costFileName, costSheets, percent, plainText, setSetting, shownNumber, typedNumber } from "./cost-logic.js";
 import {
-  ASSUMED_WORDS, amountText, GROUPS, GROUP_WORDS, ROLE_WORDS, assumedUnit, crossing, draftOf, felt, headline, missingGroups, official, officialFor, perKgText, perKgWords, priceEntry, readRunFile, runCsvFile, runRemarks, runSheets,
+  ASSUMED_WORDS, amountText, GROUPS, GROUP_WORDS, ROLE_WORDS, assumedUnit, crossing, draftOf, felt, missingGroups, openIncome, paybackText, official, officialFor, perKgText, perKgWords, priceEntry, readRunFile, runCsvFile, runRemarks, runSheets,
   setAssumed, setProduct, setRole, setRun, setSteam, signed, splitSteam, steamEntry, steamLevels, unitText, unitsFor, useRunFile, words, yearText,
 } from "./cost-running-logic.js";
 
@@ -89,10 +89,10 @@ export function runningPart(t) {
   const card = (label, x, hint, cls = "") => h("div", { class: `fa-cost-total ${cls}` }, h("h3", {}, label), x ? h("p", { class: "fa-cost-big" }, x.at_least ? h("small", {}, "at least ") : null, x.at_most ? h("small", {}, "at most ") : null, x.value) : null, x?.range ? h("p", { class: "fa-cost-range" }, `range ${x.range}`) : null, x?.note ? h("p", { class: "fa-run-note" }, x.note) : null, ...[hint].flat().filter(Boolean).map(s => h("p", { class: "fa-in-hint" }, s)));
   const k = o.cost_per_kg, y = o.year_total, profit = o.profit, some = o.lines.some(l => l.cost_year != null), what = product && (product.component ? `${words(product.component)} in ${product.stream}` : product.stream);
   const top = h("div", { class: `fa-cost-top${profit ? " is-three" : ""}`, "data-fk": "cost-run-total" },
-    k ? card(`Cost per kg of ${what}`, { ...headline(k, perKgText), range: perKgWords(k).range }, `US dollars of ${o.year}. ${sig(product.kg_h)} kg/h of product.`)
+    k ? card(`Cost per kg of ${what}`, { at_least: k.at_least, value: perKgText(k.price), note: openIncome(o), range: perKgWords(k).range }, `US dollars of ${o.year}. ${sig(product.kg_h)} kg/h of product.`)
       : card("Cost per kg", null, product ? "Nothing has a price yet." : "Choose the main product below: the cost of a year is shared out over its kilograms."),
-    some ? card(`Cost of a year of ${sig(o.hours_per_year)} hours`, { ...headline(y, yearText), note: null, range: y.range_text }, [product ? `For ${sig(product.t_year)} t of product.` : null, `Running it: ${yearText(o.running_year)}. Paying back the plant: ${yearText(o.groups.capital)}.`]) : card("Cost of a year", null, "Nothing has a price yet."),
-    profit ? card(`Net present value, sold at ${profit.product_price.text}`, { value: yearText(profit.npv.price), at_most: profit.npv.at_most, range: profit.npv.range.map(yearText).join(" to ") }, `${profit.text.split("; ").pop().replace(/^the/, "The")}`) : null);
+    some ? card(`Cost of a year of ${sig(o.hours_per_year)} hours`, { at_least: y.at_least, value: yearText(y.price), range: y.range_text }, [product ? `For ${sig(product.t_year)} t of product.` : null, `Running it: ${yearText(o.running_year)}. Paying back the plant: ${yearText(o.groups.capital)}.`]) : card("Cost of a year", null, "Nothing has a price yet."),
+    profit ? card(`Net present value, sold at ${profit.product_price.text}`, { value: yearText(profit.npv.price), at_most: profit.npv.at_most, range: profit.npv.range.map(yearText).join(" to ") }, paybackText(profit)) : null);
   const go = where => {
     const [kind, id, f] = where, to = fk => { C.show = true; C.error = null; again(fk); };
     if (kind === "machine") return openMachine(id, f);
@@ -104,7 +104,7 @@ export function runningPart(t) {
     C.open.add("run-more");
     return to(kind === "plant" ? "cost-p-plant" : "cost-set-raise");
   };
-  const groups = missingGroups(o, c.machines), n = o.missing.length;
+  const groups = missingGroups(o, c.machines, t.base().result), n = o.missing.length;
   const missing = n ? h("section", { class: "fa-cost-missing", "aria-label": "What is missing for the cost per kg", "data-fk": "cost-run-missing" }, h("h3", {}, t.warn(), `${n} ${n > 1 ? "things are" : "thing is"} missing for the full cost`),
     some ? h("p", {}, "Until then the cost is a least value. Do not compare plants with it.") : null,
     h("ul", {}, ...groups.map(g => h("li", {}, g.text, g.items.length ? " " : null, ...g.items.flatMap((it, i) => [i ? ", " : null, it.go ? h("button", { type: "button", class: "fa-link", "data-fk": `cost-need-${it.id}`, on: { click: () => go(it.go) } }, it.text) : it.text]), g.items.length ? "." : null))))

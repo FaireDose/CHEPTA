@@ -24,7 +24,7 @@ import { ASSUMPTIONS } from "../cost/sizes.js";
 import { MATERIALS, MIXED } from "../cost/machine.js";
 import {
   SIZE_WORDS, ASSUME_WORDS, LABEL_WORDS, PHASE_WORDS, NOT_AN_OFFER, ITEM_GROUPS, VACUUM_PUMP, DEFAULTS, plainText, giveWords, machineWords, unitsWords, percent, fieldWords, typedNumber, shownNumber, moneyText, rangeText,
-  setMachine, resetMachine, isChanged, confirmMaterials, addItem, setItem, removeItem, setSetting, hiddenAssumptions, useFile, costHistory, stepCost, estimate, remarksOf, sorted, kindChoices, sizeFields, assumeFields, materialChoices,
+  setMachine, resetMachine, isChanged, confirmMaterials, addItem, setItem, removeItem, setSetting, hiddenAssumptions, useFile, costHistory, stepCost, estimate, remarksOf, sorted, kindChoices, sizeFields, assumeFields, utilitySide, materialChoices,
   tidy, freeId, itemForm, itemOf, costCsvFile, costSheets, costFileName, pressureWords,
 } from "./cost-logic.js";
 import { runSheets, useRunFile } from "./cost-running-logic.js";
@@ -209,7 +209,7 @@ export function costPage(box, env) {
     const tr = h("tr", { role: "row", class: `fa-cost-row${on ? " is-open" : ""}${m.reason ? " is-missing" : ""}`, "data-machine": m.id, on: { click: ev => { if (!ev.target.closest("button, a, input, select")) { C.row = on ? null : m.id; C.error = null; again(`cost-row-${m.id}`); } } } },
       h("th", { scope: "row", role: "rowheader" }, h("button", { type: "button", class: "fa-cost-open", "aria-expanded": String(on), "aria-controls": on ? detailId : undefined, "data-fk": `cost-row-${m.id}`, on: { click: () => { C.row = on ? null : m.id; C.error = null; again(`cost-row-${m.id}`); } } },
         icon(on ? "chevronDown" : "chevronRight", 13), h("span", {}, m.id)), h("span", { class: "fa-cost-what" }, name ? h("b", {}, `${name}: `) : null, what)),
-      cell("c-size", "Size", ...(m.size_text ? m.size_text.split(", ").flatMap((t, i, a) => [h("span", {}, t + (i < a.length - 1 ? "," : "")), " "]) : ["not known"])),
+      cell("c-size", "Size", ...(m.size_text ? m.size_text.split(", ").flatMap((t, i, a) => [h("span", {}, t + (i < a.length - 1 ? "," : "")), " "]) : ["not known"]), m.size_label ? h("span", { class: "fa-tier fa-cost-l-rough", title: "The rule behind the size did not pass its test. The range of the price holds that." }, `size ${m.size_label}`) : null),
       cell("c-mat", "Material", m.material ? `${m.material}${m.material_assumed ? " *" : ""}` : "–", m.material_assumed ? h("button", { type: "button", class: "fa-link", "data-fk": `cost-confirm-${m.id}`, "aria-label": `Confirm ${m.material} for ${m.id}`, on: { click: () => change(x => confirmMaterials(x, [m])) } }, "Confirm") : null),
       cell("c-bar fug-num", "Design pressure, bar", pressureWords(m)[0], pressureWords(m)[1] ? h("small", {}, pressureWords(m)[1]) : null),
       cell("c-units fug-num", "Number", unitsWords(m)),
@@ -241,7 +241,7 @@ export function costPage(box, env) {
       if (k === "gas") return field({ ...o, value: m.size[k] ?? "", mode: "text", on: t => put({ size: { [k]: t || null } }, key(k)) });
       return numberInput({ ...o, value: shownNumber(m.size[k]) }, v => put({ size: { [k]: v } }, key(k)));
     });
-    const assumed = item ? [] : assumeFields(m, type).map(k => {
+    const assumed = item ? [] : assumeFields(m, type, utilitySide(m, c.operating, sol.result)).map(k => {
       const [l, unit] = ASSUME_WORDS[k], mine = over.assume?.[k] != null, usual = cost?.assumptions?.[k] ?? ASSUMPTIONS[k]?.value, o = { label: l, unit, fk: key(k), mine, onBack: () => { delete C.drafts[key(k)]; put({ assume: { [k]: null } }, key(k)); } };
       if (k === "driver") return field({ ...o, value: over.assume?.driver ?? "motor", options: [["motor", "electric motor"], ["turbine", "steam turbine"], ["none", "none"]], on: v => put({ assume: { driver: v === "motor" ? null : v } }, key(k)) });
       if (k === "coolant_K") return coolant(m, over, put, key(k), o);
@@ -335,6 +335,7 @@ export function costPage(box, env) {
     const says = [...(m.remarks ?? []), ...(m.warnings ?? [])].map(first), ids = [...new Set([...(m.source_ids ?? []), ...(s?.source_ids ?? [])])].filter(i => c.sources[i]);
     return [out.length ? h("dl", { class: "fa-cost-origin" }, ...out) : null, says.length ? h("ul", { class: "fa-cost-says" }, ...says.map(t => h("li", {}, t))) : null,
       m.assumptions.length ? h("div", {}, h("h4", {}, m.simulated ? "How the size was found" : "What is assumed"), h("ul", { class: "fa-cost-says" }, ...m.assumptions.map(t => h("li", {}, first(t))))) : null,
+      m.references?.length ? fold(`ref-${m.id}`, "The project's records behind it", h("ul", { class: "fa-cost-says" }, ...m.references.map(t => h("li", {}, t)))) : null,
       ids.length ? fold(`src-${m.id}`, `Sources (${ids.length})`, h("ul", { class: "fa-cost-says" }, ...ids.map(i => h("li", {}, h("a", { href: c.sources[i].link, target: "_blank", rel: "noopener" }, c.sources[i].citation)))),
         m.section ? h("p", { class: "fa-in-hint" }, h("a", { href: `${DOCS}COST_METHOD.md`, target: "_blank", rel: "noopener" }, "How the prices are found"), `: section${/[,;]/.test(m.section) ? "s" : ""} ${m.section}.`) : null) : null].filter(Boolean);
   }

@@ -12,9 +12,10 @@ import { borderStreams, GROUPS, yearText } from "../cost/operating.js";
 import { operatingCsv } from "../cost/operating-report.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices } from "../cost/operating-settings.js";
 import { UNITS, suggestedPrices } from "../cost/prices.js";
-import { degC } from "../cost/sizes.js";
+import { degC, sig } from "../cost/sizes.js";
 import { flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
-import { NOT_AN_OFFER, plainText, tidy, typedNumber } from "./cost-logic.js";
+import { EXCHANGER_KINDS } from "../cost/machine.js";
+import { NOT_AN_OFFER, plainText, tidy, typedNumber, utilitySide } from "./cost-logic.js";
 
 const copy = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
 export { GROUPS, yearText };
@@ -187,8 +188,11 @@ export function readRunFile(text) {
  * The missing things of the answer in groups a person can work through: { key, text, items: [{ id, text, go }] }. `go` says where it is given:
  * ["product"], ["stream", id], ["utility", name], ["people"], ["machine", id, field?], ["efficiency"], ["steam-from"], ["plant"], or null.
  */
-export function missingGroups(o, machines = []) {
+export function missingGroups(o, machines = [], result = null) {
   const groups = [], put = (key, text, item) => { let g = groups.find(x => x.key === key); if (!g) groups.push(g = { key, text, items: [] }); if (item && !g.items.some(x => x.id === item.id)) g.items.push(item); };
+  /** The field of a machine that a missing power or utility is given in, by what the machine is. */
+  const fieldOf = (what, m) => (!m ? null : what.what === "power" ? (!m.simulated ? "power_kW" : ["compressor", "blower"].includes(m.kind) ? "driver" : null)
+    : what.what === "utility" && EXCHANGER_KINDS.includes(m.kind) ? { 1: "steam_K", "-1": "coolant_K" }[utilitySide(m, o, result)] ?? null : null);
   const known = id => machines.some(m => m.id === id);
   for (const m of o.missing) {
     if (m.what === "product") put("product", m.id == null ? "The main product:" : plainText(m.text), { id: "product", text: "choose it", go: ["product"] });
@@ -200,7 +204,7 @@ export function missingGroups(o, machines = []) {
     else if (m.what === "machine") put("machine", "The price of the machines", { id: m.id, text: m.id, go: known(m.id) ? ["machine", m.id] : null });
     else if (m.what === "plant") put("plant", "What the plant costs:", { id: "plant", text: "give your own installed plant cost, or the prices of its machines", go: ["plant"] });
     else {
-      const f = /\.(?:size|assume)\.([A-Za-z_0-9]+)/.exec(m.give)?.[1] ?? (/^power_kW/.test(m.give) ? "power_kW" : /driver/.test(m.give) ? "driver" : /coolant_K/.test(m.text) ? "coolant_K" : null);
+      const f = /\.(?:size|assume)\.([A-Za-z_0-9]+)/.exec(m.give)?.[1] ?? fieldOf(m, machines.find(x => x.id === m.id));
       const go = m.give === "fired_heater_efficiency" ? ["efficiency"] : /^raise_steam/.test(m.give) ? ["steam-from"] : known(m.id) ? ["machine", m.id, ...(f ? [f] : [])] : null;
       put(`${m.what}-${m.id}`, plainText(m.text), go && { id: m.id, text: m.give === "fired_heater_efficiency" ? "Give it" : `Give it at ${m.id}`, go });
     }
@@ -208,8 +212,10 @@ export function missingGroups(o, machines = []) {
   const order = ["product", "price", "leaves", "labour"], at = g => { const i = order.indexOf(g.key); return i < 0 ? order.length : i; };
   return groups.map((g, i) => [g, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(([g]) => g);
 }
-/** A cost with its words apart, for a headline: { at_least, value, note } ("before any income from S4"). */
-export const headline = (x, say) => ({ at_least: x.at_least, value: say(x.price), note: /, (before any income from .*)$/.exec(x.text)?.[1] ?? null });
+/** What may still be sold, in words: "before any income from S4"; null where nothing is open. */
+export function openIncome(o) { const ids = o.missing.filter(m => m.effect !== "raises").map(m => m.id); return ids.length ? `before any income from ${ids.join(", ")}` : null; }
+/** The payback in a sentence. */
+export const paybackText = p => (p.payback_years == null ? "The income does not cover the running cost, so the plant never pays itself back." : `The plant pays itself back in ${p.npv.at_most ? "at least " : ""}${sig(p.payback_years, 2)} years.`);
 /** What moves the result, without what nobody would notice. */
 export const felt = o => o.matters.filter(m => Math.abs(m.percent) >= 0.05);
 export const signed = (x, digits = 1) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(digits)} %`;
@@ -223,7 +229,7 @@ const LIMITS = o => `US dollars of ${o.year}. Without income tax, land, start-up
 export function runCsvFile(o) {
   const q = v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v), line = (...v) => v.map(x => q(String(x ?? ""))).join(",");
   return `${operatingCsv(o)}\r\n${[line("What", "Result", "Range"),
-    ...(o.cost_per_kg ? [line(`Cost per kg of ${o.product.name}`, `${perKgWords(o.cost_per_kg).text} per kg${headline(o.cost_per_kg, perKgText).note ? `, ${headline(o.cost_per_kg, perKgText).note}` : ""}`, perKgWords(o.cost_per_kg).range)] : []),
+    ...(o.cost_per_kg ? [line(`Cost per kg of ${o.product.name}`, `${perKgWords(o.cost_per_kg).text} per kg${openIncome(o) ? `, ${openIncome(o)}` : ""}`, perKgWords(o.cost_per_kg).range)] : []),
     line("Cost of a year", o.year_total.text, o.year_total.range_text), ...(o.profit ? [line(o.profit.text)] : []),
     ...(o.missing.length ? [line(`Not complete, missing: ${o.missing.map(m => m.id ?? m.what).join(" / ")}`)] : []), line(NOT_AN_OFFER, LIMITS(o))].join("\r\n")}\r\n`;
 }

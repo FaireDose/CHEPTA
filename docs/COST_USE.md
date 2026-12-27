@@ -101,7 +101,7 @@ Largest: E1 23,000 $ (heat exchanger, 17.9 m², tested); V1 8,900 $ (drum, 0.256
 Every machine has a price.
 
 Please note:
-- An exchanger's area from a typical U can be wrong by a factor of 2, which changes its price by 0.57 to 2 times (decision 2026-12-25-11). Give your own U or area where you have one.
+- An exchanger's area from a typical U can be wrong by a factor of 2, which changes its price by 0.57 to 2 times. Give your own U or area where you have one.
 - The material of 2 machines is a proposal, not your choice: E1, V1. Please confirm or change it.
 - E1 is 72 % of the equipment cost: errors no longer cancel.
 
@@ -113,7 +113,7 @@ tested: the rule passed on real prices. provisional: it passed on few. rough: no
 - **Label.** Tested: the rule passed on real prices. Provisional: it passed on few. Rough: no test passed, only how large the item is. User: your own price.
 - **"at least".** One or more machines have no price. The list says what to give. Never compare two routes with such a total.
 - **Two installed plants.** One by a factor for each type of machine, one by a single factor. They should lie near each other.
-- **Exchangers with hydrogen-rich gas** come out 2 to 5 times too large. CHEPTA names them: give your own U or area.
+- **Exchangers with hydrogen-rich gas** have a rough area: with the rule used, 9 of 12 published exchangers came out inside a factor of 2. Their price range is therefore wider, 20 to 320 % of the price. A small temperature difference inside the exchanger also makes the area grow. CHEPTA names them: give your own U or area where you have one.
 - **A star at the material** marks a proposal of CHEPTA. It matters: a stainless storage tank of 100 m³ costs about three times one of carbon steel. Confirm it.
 
 ## Changing a machine

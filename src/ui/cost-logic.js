@@ -246,13 +246,25 @@ export const sizeFields = m => {
   // only a steam turbine has a price: what an added one runs on is asked
   return [...new Set([...main, ...lackingSizes(m.kind, m.size), ...(m.kind === "turbine" && !m.simulated ? ["gas"] : [])])];
 };
-/** The assumptions behind the size of a simulated machine that a person can change. */
-export function assumeFields(m, blockType) {
-  const said = `${m.assumptions.join(" ")} ${m.reason ?? ""}`, out = [];
+/**
+ * What an exchanger with a utility does to the process: 1 it heats, -1 it cools, 0 no utility or not known. From the utilities of the operating cost `o` and,
+ * where no utility was found, the duty of the solution; never from the words of a sentence.
+ */
+export function utilitySide(m, o, result) {
+  const use = o?.utilities.uses.find(u => u.id === m.id);
+  if (use) return ["steam", "fuel", "hot water"].includes(use.utility) ? 1 : use.utility === "electricity" ? 0 : Math.sign(dutyOf(m, result)) || -1;
+  if (o?.utilities.raised.some(u => u.id === m.id)) return -1;
+  return !o || o.missing.some(x => x.what === "utility" && x.id === m.id) ? Math.sign(dutyOf(m, result)) : 0;
+}
+/** The heat a machine of a block brings in; a column's condenser and reboiler are named by their part. */
+const dutyOf = (m, result) => (/reboiler/.test(m.part ?? "") ? 1 : /condenser|pumparound/.test(m.part ?? "") ? -1 : result?.blocks[m.block]?.duty_kW ?? 0);
+/** The assumptions behind the size of a simulated machine that a person can change. side: utilitySide. */
+export function assumeFields(m, blockType, side = 0) {
+  const out = [];
   if (EXCHANGER_KINDS.includes(m.kind) && blockType !== undefined) {
     out.push("U_W_m2K");
-    if (/heated by condensing steam|steam_K/.test(said)) out.push("steam_K");
-    if (/is cooled by|coolant_K/.test(said)) out.push("coolant_K");
+    if (side > 0) out.push("steam_K");
+    if (side < 0) out.push("coolant_K");
   }
   if (m.kind === "drum") out.push(m.part === "reflux drum" ? "reflux_min" : ["decanter", "settlers"].includes(m.part) ? "settler_min" : "drum_min");
   if (["reactor vessel", "stirred tank"].includes(m.kind) && ["conversion-reactor", "yield-reactor", "equilibrium-reactor", "gibbs-reactor", "crystallizer"].includes(blockType)) out.push("residence_s");
@@ -335,8 +347,8 @@ const round = v => (typeof v === "number" ? Math.round(v) : null);
 /** The sheets of the Excel file (xlsx.js): Total, Machines, Without a price. Values only. */
 export function costSheets(cost, { title = null, version = "" } = {}) {
   const c = noFileText(cost), b = v => ({ v, s: "bold" }), t = c.total, i = c.installed, money = (name, x) => [name, round(x.price), round(x.range?.[0]), round(x.range?.[1])];
-  const head = ["Machine", "What", "Size", "Material", "Material is a proposal", "Design pressure, bar above atmosphere", "Vacuum", "Working", "Standing by", `Price, $ of ${c.year}`, "Low, $", "High, $", "Share of the total", "Label", "The range rests on", "The price includes", "Installation factor", "Installed, $", "How the size was found"];
-  const rows = c.machines.map(m => [m.id, machineWords(m), m.size_text, m.material ?? "", m.material_assumed ? "yes" : "no", m.pressure_bar == null ? null : +m.pressure_bar.toPrecision(3), m.vacuum ? "yes" : "no", m.number, m.spare,
+  const head = ["Machine", "What", "Size", "The size is", "Material", "Material is a proposal", "Design pressure, bar above atmosphere", "Vacuum", "Working", "Standing by", `Price, $ of ${c.year}`, "Low, $", "High, $", "Share of the total", "Label", "The range rests on", "The price includes", "Installation factor", "Installed, $", "How the size was found"];
+  const rows = c.machines.map(m => [m.id, machineWords(m), m.size_text, m.size_label ?? "", m.material ?? "", m.material_assumed ? "yes" : "no", m.pressure_bar == null ? null : +m.pressure_bar.toPrecision(3), m.vacuum ? "yes" : "no", m.number, m.spare,
     round(m.in_total?.price), round(m.in_total?.range?.[0]), round(m.in_total?.range?.[1]), m.in_total ? +m.in_total.share.toFixed(3) : null,
     m.status === "priced" ? LABEL_WORDS[m.label][0] : m.status === "inside" ? `in the price of ${m.inside.join(", ")}` : "no price", m.range_rests_on ?? "", m.includes ?? "",
     m.installed?.factor != null ? +m.installed.factor.toPrecision(3) : null, round(m.installed?.price), m.assumptions.map(plainText).join(" ")]);
@@ -351,7 +363,7 @@ export function costSheets(cost, { title = null, version = "" } = {}) {
       [b("Label"), b("Machines"), b("Share of the money"), b("Means")],
       ...Object.entries(c.labels).filter(([, l]) => l.machines).map(([k, l]) => [LABEL_WORDS[k][0], l.machines, +l.share.toFixed(3), LABEL_WORDS[k][1]]), [],
       ...(remarksOf(c).length ? [[b("Please note")], ...remarksOf(c).map(x => [x])] : [])] },
-    { name: "Machines", cols: [18, 18, 20, 20, 12, 14, 9, 9, 9, 14, 12, 12, 10, 12, 40, 40, 12, 14, 80], freeze: [2, 1], rows: [[NOT_AN_OFFER], head.map(b), ...rows] },
+    { name: "Machines", cols: [18, 18, 20, 11, 20, 12, 14, 9, 9, 9, 14, 12, 12, 10, 12, 40, 40, 12, 14, 80], freeze: [2, 1], rows: [[NOT_AN_OFFER], head.map(b), ...rows] },
   ];
   if (c.missing.length) sheets.push({ name: "Without a price", cols: [18, 20, 70, 60], rows: [["Machine", "What", "Why", "What to give"].map(b), ...c.missing.map(m => [m.id, m.name ?? m.kind, plainText(m.reason), giveWords(m.give)])] });
   return sheets;
