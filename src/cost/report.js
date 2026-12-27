@@ -41,7 +41,7 @@ export function costSummary(c) {
     total: { price: c.total.price, range: c.total.range, at_least: c.total.at_least, text: c.total.text, range_text: c.total.range_text },
     installed: c.installed && { by_type: { price: c.installed.by_type.price, range: c.installed.by_type.range, text: c.installed.by_type.text, range_text: c.installed.by_type.range_text }, by_phase: { price: c.installed.by_phase.price, range: c.installed.by_phase.range, text: c.installed.by_phase.text, range_text: c.installed.by_phase.range_text } },
     ...(c.as_drawn ? { reactors_as_drawn: { price: c.as_drawn.total.price, range: c.as_drawn.total.range, text: c.as_drawn.total.text } } : {}),
-    labels: c.labels, machines: c.machines.length, missing: c.missing.map(m => ({ id: m.id, kind: m.name ?? m.kind, reason: m.reason, give: m.give.text })),
+    labels: c.labels, machines: c.machines.length, missing: c.missing.map(m => ({ id: m.id, kind: m.name ?? m.kind, reason: m.reason, give: m.give.text, fields: m.give.fields })),
     largest: c.largest.map(id => { const m = byId.get(id); return { id, kind: what(m), size: m.size_text, price: m.in_total.price, range: m.in_total.range, share: m.in_total.share, label: m.label, text: moneyText(m.in_total.price) }; }),
     warnings: c.warnings, ...(c.operating ? { operating: operatingSummary(c.operating) } : {}),
   };
@@ -67,7 +67,7 @@ function table(head, rows, right = []) {
 /** The estimate as a text table with everything a reader must know beside the numbers. */
 export function costText(c) {
   const { operating, ...only } = c, s = costSummary(only), out = operating ? [`RUNNING THE PLANT\n\n${operatingText(operating).trimEnd()}`, "THE MACHINES"] : [];
-  if (c.machines.length) out.push(table(["Machine", "What", "Size", "Material", "Units", "Price", "Range", "Label"], c.machines.map(m => [m.id, what(m), m.size_text || "–", m.material ? m.material + (m.material_assumed ? " *" : "") : "–", units(m), priceOf(m), m.in_total ? rangeText(m.in_total.range) : "–", m.status === "priced" ? m.label : m.status === "inside" ? "inside" : m.status]), [5]));
+  if (c.machines.length) out.push(table(["Machine", "What", "Size", "Material", "Units", "Price", "Range", "Label"], c.machines.map(m => [m.id, what(m), m.size_text || "–", m.material ? m.material + (m.material_assumed ? " *" : "") : "–", units(m), priceOf(m), m.in_total ? rangeText(m.in_total.range) : "–", m.status === "priced" ? `${m.label}${m.size_label && m.size_label !== m.label ? `, size ${m.size_label}` : ""}` : m.status === "inside" ? "inside" : m.status]), [5]));
   if (c.machines.some(m => m.material_assumed)) out.push("* a proposal, not your choice: please confirm it. Units: working + standing by; the price is for all of them.");
   out.push(s.text);
   if (c.missing.length) out.push(`To complete it:\n${c.missing.map(m => `- ${m.id}: ${m.reason.replace(/\.?$/, ".")}${/\bgive\b/i.test(m.reason) ? "" : ` ${m.give.text}`}`).join("\n")}`);
@@ -76,8 +76,8 @@ export function costText(c) {
   return `${out.join("\n\n")}\n`;
 }
 
-const CSV = [["id", m => m.id], ["block", m => m.block ?? ""], ["part", m => m.part ?? ""], ["kind", what], ["size", m => m.size_text], ["design_pressure_bar", m => m.pressure_bar], ["vacuum", m => (m.vacuum ? "yes" : "no")], ["material", m => m.material ?? ""], ["material_is_a_proposal", m => (m.material_assumed ? "yes" : "no")],
-  ["working", m => m.number], ["spare", m => m.spare], ["status", m => m.status], ["label", m => m.label ?? ""], ["price_USD_2025", m => m.in_total && Math.round(m.in_total.price)], ["low_USD_2025", m => m.in_total && Math.round(m.in_total.range[0])], ["high_USD_2025", m => m.in_total && Math.round(m.in_total.range[1])],
+const CSV = [["id", m => m.id], ["block", m => m.block ?? ""], ["part", m => m.part ?? ""], ["kind", what], ["size", m => m.size_text], ["design_pressure", m => m.pressure_text], ["design_pressure_bar", m => (m.vacuum && !(m.pressure_bar > 0) ? null : m.pressure_bar)], ["vacuum", m => (m.vacuum ? "yes" : "no")], ["material", m => m.material ?? ""], ["material_is_a_proposal", m => (m.material_assumed ? "yes" : "no")],
+  ["working", m => m.number], ["spare", m => m.spare], ["status", m => m.status], ["label", m => m.label ?? ""], ["size_label", m => m.size_label ?? ""], ["price_USD_2025", m => m.in_total && Math.round(m.in_total.price)], ["low_USD_2025", m => m.in_total && Math.round(m.in_total.range[0])], ["high_USD_2025", m => m.in_total && Math.round(m.in_total.range[1])],
   ["range_rests_on", m => m.range_rests_on ?? ""], ["includes", m => m.includes ?? ""], ["installation_factor", m => m.installed?.factor], ["installed_USD_2025", m => m.installed && Math.round(m.installed.price)], ["textbook_USD_2025", m => m.second_opinion?.price_each && Math.round(m.second_opinion.price_each * m.units)],
   ["reason", m => m.reason ?? (m.inside ? `in the price of ${m.inside.join(", ")}` : "")], ["to_give", m => m.give?.text ?? ""], ["assumptions", m => m.assumptions.join(" ")]];
 /** One line for each machine, comma separated (RFC 4180). A text that a spreadsheet would read as a formula gets an apostrophe before it. */

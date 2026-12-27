@@ -154,7 +154,7 @@ test("an expander gets no steam turbine's price; air is air", () => {
 
 test("exchangers with hydrogen-rich gas are named among the plant's warnings: their price can carry the whole total", () => {
   const h2 = { hydrogen: 900, "carbon-dioxide": 100 }, [p, r] = made({ E1: { type: "heater", duty_kW: 2000, in: gas(h2, 350, 7000), out: gas(h2, 420, 6900) } }), code = o => costFlowsheet(p, r, o).warnings.filter(w => w.code === "HYDROGEN_AREA");
-  assert.match(code()[0].message, /area of E1 is probably far too large.*2 to 5 times/); assert.deepEqual(code({ machines: { E1: { assume: { U_W_m2K: 500 } } } }), []); assert.deepEqual(code({ machines: { E1: { size: { area_m2: 50 } } } }), []);
+  assert.match(code()[0].message, /area of E1 is rough, because the gas is rich in hydrogen.*9 of 12.*temperature difference inside the exchanger/); assert.deepEqual(code()[0].references, ["decision 2026-12-26-09"]); assert.deepEqual(code({ machines: { E1: { assume: { U_W_m2K: 500 } } } }), []); assert.deepEqual(code({ machines: { E1: { size: { area_m2: 50 } } } }), []);
 });
 
 test("fields that only the price half used can be given for a machine of the list", () => {

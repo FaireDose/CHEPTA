@@ -30,8 +30,8 @@ export const plantFactor = k => Math.exp(Math.hypot(F.z * F.scatter, Math.log(k)
 /** The factor from the purchased to the installed machine: { value, type, note }. The types without a row in section 11 say so. */
 function factorOf(m) {
   const steel = m.material === "carbon steel" || (m.material == null && m.kind !== "storage tank") ? "carbon steel" : "stainless";
-  const row = (type, note) => ({ value: F.by_type[type][steel], type, ...(note || !F.by_type[type].in_section_11 ? { note: note ?? "this type is not in the table of section 11" } : {}) });
-  const near = type => row(type, `section 11 has no row for this kind; the one for "${type}" is taken`);
+  const row = (type, note) => ({ value: F.by_type[type][steel], type, ...(note || !F.by_type[type].in_section_11 ? { note: note ?? "few figures stand behind the factor of this type" } : {}) });
+  const near = type => row(type, `no installation factor was found for this kind; the one for "${type}" is taken`);
   switch (m.kind) {
     case "pump": return row("pump");
     case "drum": case "reactor vessel": return row("pressure vessel");
@@ -116,7 +116,7 @@ export function pricePlant(machines, options = {}) {
     const k = Math.max(total / span[0], span[1] / total), e = plantFactor(k), route = x => ({ price: x, range: [x / e, x * e], at_least: atLeast, text: `${atLeast ? "at least " : ""}${million(x)}` });
     const own = items.filter(i => i.factor.note), remarks = [`${phase}, ${site} site; without working capital`];
     if (apart > F.warn_apart) remarks.push(`the two routes differ by ${Math.round(100 * apart)} %, more than ${100 * F.warn_apart} %`);
-    if (own.length) remarks.push(`section 11 has no factor for ${own.map(i => i.id).join(", ")}: the nearest type is taken`);
+    if (own.length) remarks.push(`no installation factor of its own was found for ${own.map(i => i.id).join(", ")}: the nearest type is taken`);
     return { by_type: route(a), by_phase: route(b), apart, equipment_good_to: k, range_share: [1 / e, e], estimate: "class 4 estimate", items, remarks };
   };
   const drawn = sum(false), far = priced.some(r => r.usual_size?.far), main = reactors === "usual" && far ? sum(true) : drawn;

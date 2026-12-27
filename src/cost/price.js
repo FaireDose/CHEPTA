@@ -19,6 +19,7 @@ import { fail } from "../util/errors.js";
 import { buildExchanger, smallTankWeight, tankWeight, vacuumColumnFactor, vacuumCondenserWeight, vesselWeight } from "./steel.js";
 import { indexRatio, logForm, n0, pumpFormula, tankFormula, textbookPrice, vesselFormula } from "./textbook.js";
 import { ownPriceFor, toBaseYear } from "./own-prices.js";
+import { sizeName, sizeWords } from "./words.js";
 
 const R = DATA.rules, [LOW, HIGH] = DATA.range, ROUGH = DATA.rough_factor;
 const CS = "carbon steel", SS = "stainless", MIX = "carbon steel, stainless tubes";
@@ -39,28 +40,34 @@ export const MACHINE_KINDS = Object.freeze(Object.keys(KINDS));
 class Stop { constructor(status, reason, more) { Object.assign(this, { status, reason, ...more }); } }
 const refuse = (reason, limit) => { throw new Stop("refused", reason, limit ? { limit } : {}); };
 const NOT_GIVEN = "not given";
-const missing = field => { throw new Stop("missing", `${field} is needed for this rule and is not given`, { missing_field: field }); };
+/** field: the program's name, for missing_field and limit; the reason says it in words. */
+const missing = (field, m) => { throw new Stop("missing", `the ${m ? sizeName(m, field) : field} is needed for the price and is not given`, { missing_field: field }); };
 function need(m, name) {
   const v = m.size?.[name];
-  if (v == null) missing(`size.${name}`);
-  if (!(Number.isFinite(v) && v > 0)) throw new Stop("missing", `size.${name} must be a number above zero (got ${JSON.stringify(v)})`, { missing_field: `size.${name}` });
+  if (v == null) missing(`size.${name}`, m);
+  if (!(Number.isFinite(v) && v > 0)) throw new Stop("missing", `the ${sizeName(m, name)} must be a number above zero (got ${JSON.stringify(v)})`, { missing_field: `size.${name}` });
   return v;
 }
 function pressure(m) {
-  if (m.pressure_bar == null) missing("pressure_bar");
-  if (!Number.isFinite(m.pressure_bar)) throw new Stop("missing", `pressure_bar must be a number (got ${JSON.stringify(m.pressure_bar)})`, { missing_field: "pressure_bar" });
+  if (m.pressure_bar == null) missing("pressure_bar", m);
+  if (!Number.isFinite(m.pressure_bar)) throw new Stop("missing", `the design pressure must be a number (got ${JSON.stringify(m.pressure_bar)})`, { missing_field: "pressure_bar" });
   return Math.max(m.pressure_bar, 0);
 }
 function material(m, allowed, who) {
-  if (m.material == null || m.material === NOT_GIVEN) missing("material");
+  if (m.material == null || m.material === NOT_GIVEN) missing("material", m);
   if (!allowed.includes(m.material)) refuse(`${who} are priced only in ${allowed.join(" or ")}; this one is ${JSON.stringify(m.material)}`, { field: "material", value: m.material, allowed });
   return m.material;
 }
-function within(value, lo, hi, field, unit, who, why = "") {
+/** `words`: the field in words where it is not a plain size of the machine kind. */
+function within(value, lo, hi, field, unit, who, why = "", words = GENERIC[field] ?? field) {
   if (value >= lo && value <= hi) return value;
   const side = value < lo ? `below ${n0(lo)}` : `above ${n0(hi)}`;
-  return refuse(`${field} = ${n0(value)}${unit && " " + unit} is ${side}: ${who} are priced from ${n0(lo)} to ${n0(hi)}${unit && " " + unit}${why && ` (${why})`}`, { field, value, low: lo, high: hi });
+  return refuse(`${words}, ${n0(value)}${unit && " " + unit}, is ${side}: ${who} are priced from ${n0(lo)} to ${n0(hi)}${unit && " " + unit}${why && ` (${why})`}`, { field, value, low: lo, high: hi });
 }
+
+/** The limits of the rules by the program's names, in words. */
+const GENERIC = { pressure_bar: "the design pressure", "pressure_bar + 1 (absolute)": "the design pressure as an absolute one", weight: "the weight", "calculated weight": "the calculated weight", "hydraulic power": "the hydraulic power", "size.duty_kW / 1000": "the heat duty",
+  ...Object.fromEntries([["pump", "flow_m3_h"], ["compressor", "shaft_kW"], ["compressor", "p_out_bar_abs"], ["compressor", "train_kW"], ["heat exchanger", "area_m2"], ["tray column", "diameter_m"], ["drum", "volume_m3"], ["stirred tank", "mixer_kW"], ["tubular reactor", "p_tube_bar"], ["tubular reactor", "p_shell_bar"]].map(([kind, k]) => [`size.${k}`, `the ${sizeWords({ kind }, k).name}`])) };
 
 /* ------------------------------------------------------------------ real prices nearest in size (sections 5 and 7) */
 
@@ -112,7 +119,7 @@ function pump(m) {
 function compressor(m) {
   if (m.item_kind === "air-compressor" && m.kind === "compressor" && m.size?.gas == null) return noRule(m);
   const kW = need(m, "shaft_kW"), gas = m.size.gas, pOut = need(m, "p_out_bar_abs"), A = R["air compressor"], L = R["large compressor"], P = R["reciprocating compressor"], S = R["small compressor"];
-  if (gas == null || gas === "") missing("size.gas");
+  if (gas == null || gas === "") missing("size.gas", m);
   if (m.material === "alloy") refuse("no compressor of a special alloy stands behind the rules", { field: "material", value: "alloy" });
   if (/^(plant )?air$/i.test(String(gas).trim())) {
     const barg = pOut - 1.01325, provisional = kW > A.tested_kW[1];
@@ -124,7 +131,7 @@ function compressor(m) {
   }
   const pIn = need(m, "p_in_bar_abs"), train = m.size.train_kW == null ? kW : need(m, "train_kW");
   if (!(pOut > pIn)) refuse(`the pressure must rise (from ${n0(pIn)} to ${n0(pOut)} bar)`, { field: "size.p_out_bar_abs", value: pOut });
-  if (train < kW * 0.999) refuse(`size.train_kW = ${n0(train)} kW is the whole train and cannot be smaller than this machine (${n0(kW)} kW)`, { field: "size.train_kW", value: train });
+  if (train < kW * 0.999) refuse(`the shaft power of the whole train, ${n0(train)} kW, cannot be smaller than this machine (${n0(kW)} kW)`, { field: "size.train_kW", value: train });
   within(pOut, 0, L.to_bar_abs, "size.p_out_bar_abs", "bar", "compressors", "the highest pressure among the machines behind the rules");
   const circulator = pOut / pIn < R.circulator.below_pressure_ratio, rough = circulator ? { label: "rough", tested: null, group: "small compressors" } : {};
   const remarks = circulator ? [`the pressure rises only from ${n0(pIn)} to ${n0(pOut)} bar: a circulator is another machine than the compressors behind the rule`] : [];
@@ -153,7 +160,7 @@ function blower(m) {
 
 function turbine(m) {
   const T = R["steam turbine"], gas = m.size?.gas;
-  if (gas == null || gas === "") throw new Stop("missing", "the prices are for steam turbines with generator: say what it runs on, size.gas (\"steam\", or the gas of an expander, which has no price)", { missing_field: "size.gas" });
+  if (gas == null || gas === "") throw new Stop("missing", "the prices are for steam turbines with generator: say what it runs on (\"steam\", or the gas of an expander, which has no price)", { missing_field: "size.gas" });
   if (!/^\s*(steam|water|water vapou?r)\s*$/i.test(gas)) refuse(`only steam turbines have prices, no expander for a process gas; this one runs on ${gas}`, { field: "size.gas", value: gas });
   const kW = within(need(m, "shaft_kW"), ...T.kW, "size.shaft_kW", "kW", "steam turbines");
   const q = nearest(T, kW, "size.shaft_kW", "kW", "steam turbines");
@@ -174,7 +181,7 @@ function motor(m) {
 
 function exchanger(m) {
   const area = need(m, "area_m2"), mat = material(m, [CS, MIX, SS], "exchangers"), s = m.size, kettle = m.kind === "kettle reboiler";
-  const one = v => { if (!Number.isFinite(v)) missing("pressure_bar"); return Math.max(v, 0); };
+  const one = v => { if (!Number.isFinite(v)) missing("pressure_bar", m); return Math.max(v, 0); };
   const pt = one(s.p_tube_bar ?? pressure(m)), ps = one(s.p_shell_bar ?? s.p_tube_bar ?? pressure(m)), sameSide = s.p_shell_bar == null && s.p_tube_bar != null ? ["the pressure of the shell is not known: that of the tubes is taken"] : [], bar = Math.max(pt, ps), X = R.exchanger, O = X.ordinary, H = X["high pressure"], K = X["large kettle"], V = X["vacuum condenser"];
   const build = (shells, shape) => buildExchanger({ ...shape, area_m2: area, tube_bar: Math.max(pt, X.least_design_bar), shell_bar: Math.max(ps, X.least_design_bar), body: mat === SS ? "stainless" : "carbon", tube: mat === CS ? "730431" : "730640", shells }).price;
   const built = (label, perShell, tested, group, what, remarks = [], shape = {}, more = {}) => {
@@ -218,7 +225,7 @@ function exchanger(m) {
 
 function firedHeater(m) {
   const H = R["fired heater"], tubes = m.size?.tubes;
-  if (tubes == null) missing("size.tubes");
+  if (tubes == null) missing("size.tubes", m);
   if (!H.MW[tubes]) refuse(`fired heaters are priced with "plain" or "stainless" tubes (got ${JSON.stringify(tubes)})`, { field: "size.tubes", value: tubes });
   const MW = need(m, "duty_kW") / 1000;
   within(MW, ...H.MW[tubes], "size.duty_kW / 1000", "MW", `fired heaters with ${tubes} tubes`);
@@ -239,7 +246,7 @@ function trayColumn(m) {
   }
   within(d, ...T.D_m, "size.diameter_m", "m", "tray columns");
   within(pressure(m) + 1, ...T.bar_abs, "pressure_bar + 1 (absolute)", "bar", "tray columns");
-  return from(T, shell + trays, "published formula for shell and trays", { group: "tray column", includes, remarks: ["the formula agrees with figures of engineering companies, not proven on real prices; the trays are probably too low (section 28)"] });
+  return from(T, shell + trays, "published formula for shell and trays", { group: "tray column", includes, remarks: ["the formula agrees with figures of engineering companies, not proven on real prices; the trays are probably too low"] });
 }
 
 function packedColumn(m) {
@@ -248,7 +255,7 @@ function packedColumn(m) {
   if (m.vacuum) refuse("no rule for a packed column under vacuum", { field: "vacuum", value: true });
   within(d, ...P.D_m, "size.diameter_m", "m", "packed columns");
   within(pressure(m) + 1, ...P.bar_abs, "pressure_bar + 1 (absolute)", "bar", "packed columns");
-  if (v > Math.PI / 4 * d * d * h * 1.001) refuse(`size.packing_m3 = ${n0(v)} is more than the column holds (${n0(Math.PI / 4 * d * d * h)} m³)`, { field: "size.packing_m3", value: v });
+  if (v > Math.PI / 4 * d * d * h * 1.001) refuse(`the packing, ${n0(v)} m³, is more than the column holds (${n0(Math.PI / 4 * d * d * h)} m³)`, { field: "size.packing_m3", value: v });
   return from(P, guthrie(R["tray column"].shell, d, h) + logForm(P.packing_K, v, "WPU1072"), "published formulas for shell and loose packing, not tested", { group: "packed columns", includes: "column shell with loose packing", textbook: true });
 }
 
@@ -275,12 +282,12 @@ function tubularReactor(m) {
   const tw = given("tube_wall_m") ?? U.tube_wall_m, bySize = s.tube_od_m == null && s.area_m2 > 0 && s.volume_m3 > 0;      // both of the inside: bore = 4 V / A
   const od = given("tube_od_m") ?? (bySize ? 4 * s.volume_m3 / s.area_m2 + 2 * tw : U.tube_od_m), bore = od - 2 * tw;
   let length = given("tube_length_m") ?? U.tube_length_m;
-  if (!(bore > 0)) refuse("size.tube_wall_m is too thick for the tube", { field: "size.tube_wall_m", value: tw });
+  if (!(bore > 0)) refuse("the wall of the tubes is too thick for their diameter", { field: "size.tube_wall_m", value: tw });
   // the tubes of a given shell, as close as in the reactors behind the rule
   const inShell = s.tubes == null && s.tube_length_m == null && s.shell_diameter_m > 0 && s.area_m2 > 0 ? T.tubes_per_shell * (s.shell_diameter_m / T.shell_m) ** 2 * (T.tube_od_m / od) ** 2 : null;
   if (inShell) length = s.area_m2 / (Math.PI * bore * inShell);
   const own = ["tube_od_m", "tube_wall_m", "tube_length_m"].filter(k => s[k] == null && !(k === "tube_od_m" && bySize) && !(k === "tube_length_m" && inShell));
-  if (own.length) remarks.push(`${own.join(", ")} not given: taken from the usual methanol reactor (${1000 * U.tube_od_m} mm × ${1000 * U.tube_wall_m} mm, ${U.tube_length_m} m)`);
+  if (own.length) remarks.push(`${own.map(k => sizeWords(m, k).name).join(", ")} not given: taken from the usual methanol reactor (${1000 * U.tube_od_m} mm × ${1000 * U.tube_wall_m} mm, ${U.tube_length_m} m)`);
   const tubes = given("tubes") ?? inShell ?? need(m, "area_m2") / (Math.PI * bore * length);
   const pt = Math.max(s.p_tube_bar ?? pressure(m), 0), ps = Math.max(s.p_shell_bar ?? pressure(m), 0);
   within(pt, 0, T.tube_bar_to, "size.p_tube_bar", "bar", "reactors with tubes");
@@ -298,7 +305,7 @@ function tubularReactor(m) {
     usual.range = [LOW * usual.price, HIGH * usual.price];
     e.usual_size = usual;
     if (usual.far) e.warnings = [`the reactors hold ${n0(times)} times the catalyst of usual methanol reactors for ${n0(s.methanol_t_day)} t a day; ${n0(number)} reactors of the usual size would cost ${n0(usual.price / 1e6)} million $`];
-  } else e.remarks.push("whether this reactor is far from the usual size is known only for methanol: give size.methanol_t_day");
+  } else e.remarks.push("whether this reactor is far from the usual size is known only for methanol: give the methanol made in a day");
   return e;
 }
 
@@ -315,7 +322,7 @@ function stirredTank(m) {
   const [, a, n] = R.vessel.stainless_lines[0], coil = m.size.coil === true && !small;      // the line of the small stainless vessels
   const tank = (small ? a * w.kg ** n : T.vessel.a * w.kg ** T.vessel.n) * (coil ? T.coil : 1), mixer = T.mixer.a * kW ** T.mixer.n;
   const rough = small ? { label: "rough", tested: null, ...seen(T.small.seen), remarks: m.size.coil === true ? ["the coil is not in this price: its factor holds only from 45 m³"] : [] } : {};
-  return from(T, tank + mixer, "tank by weight and mixer by motor power", { ...rough, group: "stirred tanks", weight_kg: w.kg, parts: { tank, mixer }, index: "WPU1072, metal tanks, for the tank; WPU114, general purpose machinery, for the mixer", covers: ["motor"], includes: `stainless tank${coil ? " with a coil" : ""}${m.size.jacket ? " with a jacket" : ""} and mixer with motor and gear` });
+  return from(T, tank + mixer, "tank by weight and mixer by motor power", { ...rough, group: "stirred tanks", weight_kg: w.kg, parts: { tank, mixer }, index: "metal tanks, for the tank; general purpose machinery, for the mixer", index_ids: ["WPU1072", "WPU114"], covers: ["motor"], includes: `stainless tank${coil ? " with a coil" : ""}${m.size.jacket ? " with a jacket" : ""} and mixer with motor and gear` });
 }
 
 function storageTank(m) {
@@ -337,11 +344,11 @@ function storageTank(m) {
 function costItem(m) {
   const I = DATA.items[m.item_kind], who = m.item_kind.replace(/-/g, " ") + "s", base = { ...I, section: "18, 19" }, more = { group: m.item_kind, includes: I.includes, remarks: [...(I.remark ? [I.remark] : []), "the material is the one behind the prices"] };
   if (m.item_kind === "belt-conveyor") {
-    const w = need(m, "width_in"), flow = I.width_in[w], L = within(need(m, "length_m"), ...I.limits, "size.length_m", "m", who);
+    const w = need(m, "width_in"), flow = I.width_in[w], L = within(need(m, "length_m"), ...I.limits, "size.length_m", "m", who, "", "the length");
     if (!flow) refuse(`belt conveyors are priced only ${Object.keys(I.width_in).join(", ")} inches wide (this one: ${n0(w)})`, { field: "size.width_in", value: w });
     return from(base, I.a * flow ** I.b * (L / I.ft_m) ** I.c, "formula of the US Bureau of Mines", more);
   }
-  const size = within(need(m, I.size), ...I.limits, `size.${I.size}`, UNIT[I.unit] ?? I.unit, who);
+  const size = within(need(m, I.size), ...I.limits, `size.${I.size}`, UNIT[I.unit] ?? I.unit, who, "", `the ${sizeWords(m, I.size).name}`);
   if (!I.points) return from(base, I.a * (size * I.per_unit) ** I.b, "formula of the US Bureau of Mines", more);
   const q = nearest(I, size, `size.${I.size}`, UNIT[I.unit] ?? I.unit, who);
   return from(base, q.price, I.points.length === 1 ? "one price moved in size" : "real prices nearest in size", { ...more, evidence: q.evidence });
@@ -384,7 +391,7 @@ function estimate(m) {
   return { ...e, price, share, rests, index: e.index ?? kind[1][0] };
 }
 
-const indexOf = id => DATA.index[id] ? { id, title: DATA.index[id].title } : { id: null, title: id };
+const indexOf = (id, ids) => DATA.index[id] ? { id, title: DATA.index[id].title } : { id: null, title: id, ...(ids ? { ids } : {}) };
 
 /**
  * The price of one machine (the format: docs/models/cost.md). options.own_prices: what readOwnPrices returned; options.use_own_prices: true, or the
@@ -400,9 +407,9 @@ export function priceMachine(machine, options = {}) {
   const head = { id: m.id ?? null, block: m.block ?? null, ...(m.part ? { part: m.part } : {}), kind: m.kind, ...(m.name ? { name: m.name } : {}), number, spare, units, currency: DATA.currency, year: DATA.year, price_level: DATA.price_level, basis: "purchased, not installed" };
   const tail = { simulated: m.simulated ?? null, assumptions: [...(m.assumptions ?? [])] };
   const own = ok && {
-    label: e.label, price_each: e.price, price: units * e.price, range: e.share.map(x => x * units * e.price), range_share: e.share, range_rests_on: e.rests, group: e.group, section: e.section, index: indexOf(e.index), includes: e.includes, covers: e.covers ?? [],
+    label: e.label, price_each: e.price, price: units * e.price, range: e.share.map(x => x * units * e.price), range_share: e.share, range_rests_on: e.rests, group: e.group, section: e.section, index: indexOf(e.index, e.index_ids), includes: e.includes, covers: e.covers ?? [],
     figures: e.figures, ...(e.evidence ? { evidence: e.evidence } : {}), ...(e.shells ? { shells: e.shells } : {}), ...(e.weight_kg ? { weight_kg: e.weight_kg } : {}), ...(e.parts ? { parts: e.parts } : {}), ...(e.usual_size ? { usual_size: e.usual_size } : {}),
-    remarks: e.remarks, warnings: e.warnings ?? [], source_ids: [...new Set([...e.source_ids, ...(/^WPU/.test(e.index) ? ["bls-ppi"] : [])])],
+    remarks: e.remarks, warnings: e.warnings ?? [], source_ids: [...new Set([...e.source_ids, ...(/^WPU/.test(e.index) || e.index_ids ? ["bls-ppi"] : [])])],
   };
   const chepta = ok ? { status: "priced", ...own } : { status: e.status, label: null, price_each: null, price: null, range: null, reason: e.reason, ...(e.limit ? { limit: e.limit } : {}), ...(e.missing_field ? { missing_field: e.missing_field } : {}), remarks: [], warnings: [] };
 

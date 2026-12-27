@@ -23,7 +23,7 @@ export function toBaseYear({ price, currency, year }, series, who) {
   const cur = String(currency).trim().toUpperCase(), y = Math.min(year, DATA.year), means = DATA.index[series[cur === "EUR" ? 1 : 0]].annual_mean;
   const usd = price * means[DATA.year] / means[y] * (cur === "EUR" ? RATE[DATA.year] : 1), remarks = [];
   if (year > DATA.year) remarks.push(`a price of ${year} is not moved: the index ends in ${DATA.year}`);
-  else if (year < DATA.year) remarks.push(`moved from ${year} to ${DATA.year} with ${series[cur === "EUR" ? 1 : 0]}, × ${n0(means[DATA.year] / means[y])}`);
+  else if (year < DATA.year) remarks.push(`moved from ${year} to ${DATA.year} with the price index "${DATA.index[series[cur === "EUR" ? 1 : 0]].title}", × ${n0(means[DATA.year] / means[y])}`);
   if (cur === "EUR") remarks.push(`1 euro = ${RATE[DATA.year]} $, the mean of ${DATA.year}`);
   return { price: usd, remarks, index: series[cur === "EUR" ? 1 : 0] };
 }
@@ -182,6 +182,6 @@ export function ownPriceFor(m, own, series) {
     found.push({ price_each: price, year: DATA.year, currency: DATA.currency, size, unit, includes, rows: used, remarks, index: now[0].index });
   }
   if (!found.length) return no(why.join("; "));
-  if (found.length > 1) return { ...no(`several rows fit that do not mean the same (${found.map(f => `${f.unit}, includes "${f.includes}"`).join("; ")}): say which with own_includes`), candidates: found };
+  if (found.length > 1) return { ...no(`several rows fit that do not mean the same (${found.map(f => `${f.unit}, includes "${f.includes}"`).join("; ")}): say which text of the column "includes" is meant`), candidates: found };
   return found[0];
 }

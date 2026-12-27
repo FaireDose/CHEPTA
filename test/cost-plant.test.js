@@ -67,7 +67,7 @@ test("the two routes: phases, site, sections of their own, and a remark above 30
   near(pricePlant(EXAMPLE.map(m => m.id === "T" ? { ...m, built_on_site: true } : m)).installed.by_type.price, 1834546 - 260683 * 0.3 * 1.175 * 1.6, 1e-5, "tank built on site");
   const s = pricePlant([{ id: "S", kind: "stirred tank", size: { volume_m3: 300, mixer_kW: 66 }, pressure_bar: 0, material: "stainless" }]), p = s.machines[0].parts;
   near(s.installed.by_type.price, (1.8 * p.tank + 1.5 * p.mixer) * 1.175 * 1.6, 1e-12, "tank and mixer have factors of their own");
-  assert.match(pricePlant([{ id: "M", kind: "motor", size: { shaft_kW: 50 } }]).installed.remarks.join(), /section 11 has no factor for M/);
+  assert.match(pricePlant([{ id: "M", kind: "motor", size: { shaft_kW: 50 } }]).installed.remarks.join(), /no installation factor of its own was found for M/);
   assert.throws(() => by({ phase: "gas" }), e => e.code === "BAD_INPUT"); assert.throws(() => by({ site: "moon" }), e => e.code === "BAD_INPUT");
 });
 
@@ -78,7 +78,7 @@ test("errors of one kind add up, of different kinds they do not", () => {
 
 test("a machine without a price makes the total a least value", () => {
   const r = pricePlant([...EXAMPLE, { id: "D", kind: "drum", size: {}, pressure_bar: 1, material: CS }, { id: "K", kind: "kettle reboiler", size: { area_m2: 20 }, pressure_bar: 1, material: "alloy" }]);
-  assert.deepEqual(r.missing.map(m => [m.id, m.status]), [["D", "missing"], ["K", "refused"]]); assert.match(r.missing[0].reason, /size.volume_m3/); assert.match(r.missing[1].reason, /"alloy"/);
+  assert.deepEqual(r.missing.map(m => [m.id, m.status]), [["D", "missing"], ["K", "refused"]]); assert.match(r.missing[0].reason, /the volume \(m³\) is needed/); assert.match(r.missing[1].reason, /"alloy"/);
   assert.equal(r.total.at_least, true); assert.match(r.total.text, /^at least /); assert.match(r.installed.by_type.text, /^at least /); assert.match(r.warnings.join(), /must not be used to compare routes/);
   near(r.total.price, 463776, 1e-5, "sum of the others");
   const none = pricePlant([{ id: "D", kind: "drum", size: {} }]); assert.equal(none.total.price, null); assert.equal(none.installed, null); assert.equal(none.total.at_least, true); assert.equal(none.total.text, "no price");

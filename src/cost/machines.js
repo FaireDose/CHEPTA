@@ -30,8 +30,9 @@ import { trayHydraulics } from "../units/columns/hydraulics.js";
 import { steamSat } from "../thermo/iapws/steam.js";
 import { MACHINE_KINDS, EXCHANGER_KINDS, MIXED, NO_MATERIAL, checkMachine, checkSize, lackingSizes } from "./machine.js";
 import { itemMachines } from "./items.js";
+import { reference, sizeName, sizeWords, splitReferences } from "./words.js";
 import { checkCostSection, checkSettings, mergeSettings } from "./section.js";
-import { ASSUMPTIONS, FAR, HYDROGEN_RICH, OPEN_TANK_BAR, TC_WATER, designPressure, hydrogenFilm, USUAL_METHANOL_1_H, VOLUME_FLOW_NORMAL, degC, halfFull, processExchanger, sig, stirredTank, trayStack, tubeReactor, utilityExchanger, vesselShape } from "./sizes.js";
+import { ASSUMPTIONS, FAR, cite, HYDROGEN_RICH, OPEN_TANK_BAR, TC_WATER, designPressure, hydrogenFilm, USUAL_METHANOL_1_H, VOLUME_FLOW_NORMAL, degC, halfFull, processExchanger, sig, stirredTank, trayStack, tubeReactor, utilityExchanger, vesselShape } from "./sizes.js";
 
 const ATM = 1.01325, G = 9.80665;
 /** A duty below this is the rest of an isothermal balance, not an exchanger (own choice of this list). */
@@ -75,7 +76,7 @@ export function listMachines(project, result, options = {}) {
   if (doc.blocks.length && !(isObj(result) && isObj(result.blocks) && isObj(result.streams))) throw bad("listMachines: give the solved flowsheet's result, with its blocks and streams.");
 
   const machines = [], no_machine = [], warnings = [], heavier = [];      // heavier: exchangers with hydrogen-rich gas whose U is made for heavier gas
-  const warn = (code, id, message) => warnings.push({ code, id, message });
+  const warn = (code, id, message) => { const { text, references } = splitReferences(message); warnings.push({ code, id, message: text, ...(references.length ? { references } : {}) }); };
   let system;
   const sys = () => (system ??= flowsheetSystem(doc, userData));
 
@@ -168,7 +169,7 @@ export function listMachines(project, result, options = {}) {
 
   function propose(kind, id, T_K) {
     const hx = EXCHANGER_KINDS.includes(kind), hot = T_K != null && T_K > ASSUMPTIONS.stainless_tubes_above_K.value;
-    if (hot) return [hx ? "stainless" : "alloy", `${degC(T_K)}; the five plants need a heat-resistant material above 500 °C`];
+    if (hot) return [hx ? "stainless" : "alloy", `${degC(T_K)}; the five published plants need a heat-resistant material above 500 °C`];
     const acid = acids(id);
     if (acid.length) return [hx ? MIXED : "stainless", `${acid.map(nameOf).join(", ")} is in it, as in the ethyl and butyl acetate plants${hx ? "; the process runs in the tubes" : ""}`];
     return ["carbon steel", "no acid and no temperature above 500 °C; corrosion was not checked"];
@@ -196,7 +197,7 @@ export function listMachines(project, result, options = {}) {
     const { size: sized = {}, sides, P_kPa, P_low_kPa, T_K, assumptions = [], pressure_bar, ...rest } = got;
     kind = o.kind ?? got.kind ?? head.kind;
     const said = [...assumptions];
-    for (const k of changed) said.push(`Changed by you: ${ASSUMPTIONS[k].text} = ${JSON.stringify(own[k] ?? plant[k])}${ASSUMPTIONS[k].unit ? ` ${ASSUMPTIONS[k].unit}` : ""}.`);
+    for (const k of changed) said.push(`Changed by you: ${ASSUMPTIONS[k].text} = ${[own[k] ?? plant[k]].flat().join(" to ")}${ASSUMPTIONS[k].unit ? ` ${ASSUMPTIONS[k].unit}` : ""}.`);
     // the size: the fields of the kind (a changed kind keeps the ones it shares), then the user's
     const size = Object.fromEntries(Object.entries(sized).filter(([k]) => kind === "other" || k in MACHINE_KINDS[kind]));
     if (o.size) {
@@ -206,7 +207,7 @@ export function listMachines(project, result, options = {}) {
         const f = size.volume_m3 > 0 ? Math.cbrt(o.size.volume_m3 / size.volume_m3) : null;
         const shape = f ? { diameter_m: size.diameter_m * f, length_m: size.length_m * f } : vesselShape(o.size.volume_m3, get("vessel_LD"));
         Object.assign(size, { diameter_m: shape.diameter_m, length_m: shape.length_m });
-        said.push(f ? "Diameter and length follow your volume in the same proportion." : `Length ${get("vessel_LD")} times the diameter (${ASSUMPTIONS.vessel_LD.source}).`);
+        said.push(f ? "Diameter and length follow your volume in the same proportion." : `Length ${get("vessel_LD")} times the diameter (${cite("vessel_LD")}).`);
       }
       // a reactor with tubes: more tubes, area or volume means more of the same tubes in a wider shell
       const more = kind === "tubular reactor" ? ["tubes", "area_m2", "volume_m3"].find(k => o.size[k] != null && size[k] > 0) : null;
@@ -215,23 +216,24 @@ export function listMachines(project, result, options = {}) {
         for (const [k, n] of [["tubes", 1], ["area_m2", 1], ["volume_m3", 1], ["shell_diameter_m", 0.5]]) if (size[k] > 0) size[k] *= f ** n;
         said.push("Tubes, area, volume and shell follow your number in proportion.");
       }
-      for (const [k, v] of Object.entries(o.size)) said.push(`${k} = ${v}: given by you${sized[k] != null ? ` (calculated: ${typeof sized[k] === "number" ? sig(sized[k]) : sized[k]})` : ""}.`);
+      for (const [k, v] of Object.entries(o.size)) { const w = sizeWords({ kind }, k), first = w.name.charAt(0).toUpperCase() + w.name.slice(1); said.push(`${first} ${v === true ? "yes" : v === false ? "no" : v}${w.unit ? ` ${w.unit}` : ""}: given by you${sized[k] != null ? ` (calculated: ${typeof sized[k] === "number" ? sig(sized[k]) : sized[k]})` : ""}.`); };
       Object.assign(size, o.size);
     }
     const lacking = lackingSizes(kind, size);
     if (!lacking.length && (kind !== "other" || o.size)) missing = undefined;
-    else if (missing === undefined && lacking.length) missing = `Not sized: a ${kind} needs ${lacking.map(k => `${k} (${MACHINE_KINDS[kind][k].text})`).join(", ")}. Give it, or your own price.`;
+    else if (missing === undefined && lacking.length) missing = `Not sized: a ${kind} needs its ${lacking.map(k => sizeName({ kind }, k)).join(", ")}. Give it, or your own price.`;
     if (o.own_price) missing = undefined;
     // design pressure and vacuum
-    let bar = pressure_bar ?? null, vacuum = false;
+    let bar = pressure_bar ?? null, vacuum = false, lowSide = null;
     const design = kPa => (kPa >= VACUUM_kPa ? designPressure(gauge(kPa), get) : 0);      // a vacuum stays a vacuum
     if (P_kPa != null) {
       vacuum = (P_low_kPa ?? P_kPa) < VACUUM_kPa;
+      if (vacuum && sides && "p_shell_bar" in MACHINE_KINDS[kind]) { const low = ["shell", "tube"].filter(k => sides[k] != null && sides[k] < VACUUM_kPa); lowSide = low.length === 2 ? "both" : low[0] === "tube" ? "tubes" : low[0] ?? null; }
       const open = ["stirred tank", "storage tank"].includes(kind) && !vacuum && gauge(P_kPa) <= OPEN_TANK_BAR;
       bar = open ? gauge(P_kPa) : design(P_kPa);
       const share = 100 * get("pressure_margin_share"), least = get("pressure_margin_bar");
       if (o.pressure_bar == null) said.push(open ? "A tank without pressure, open to the air through a vent: nothing is added to its operating pressure."
-        : bar === 0 && vacuum ? "Designed for vacuum." : `Design pressure ${sig(bar)} bar above atmosphere = highest operating pressure, ${sig(gauge(P_kPa))} bar${bar > gauge(P_kPa) ? `, + ${sig(share)} %, at least ${sig(least)} bar (${ASSUMPTIONS.pressure_margin_bar.source.split(";")[0]})` : ", nothing added"}${vacuum ? "; also designed for vacuum" : ""}.`);
+        : bar === 0 && vacuum ? "Designed for vacuum." : `Design pressure ${sig(bar)} bar above atmosphere = highest operating pressure, ${sig(gauge(P_kPa))} bar${bar > gauge(P_kPa) ? `, + ${sig(share)} %, at least ${sig(least)} bar (${cite("pressure_margin_bar")})` : ", nothing added"}${!vacuum ? "" : lowSide === "tubes" ? "; the tubes are under vacuum" : lowSide === "shell" ? "; the shell is under vacuum" : "; also designed for vacuum"}.`);
     }
     const outlet = kind === "pump" && P_kPa != null ? { outlet_bar: gauge(P_kPa) } : {};
     if (outlet.outlet_bar != null) said.push(`The price goes by the pressure at the outlet, ${sig(outlet.outlet_bar)} bar above atmosphere, as the prices of pumps are printed.`);
@@ -253,7 +255,7 @@ export function listMachines(project, result, options = {}) {
     if (area.hydrogen) heavier.push(head.id);
     const m = checkMachine({ ...head, kind, size, pressure_bar: o.pressure_bar ?? bar, vacuum: o.vacuum ?? vacuum, material, ...(material_assumed ? { material_assumed } : {}),
       number: o.number ?? rest.number ?? 1, spare: o.spare ?? rest.spare ?? 0, simulated: true, assumptions: said,
-      ...outlet, ...(area.size_factor ? { size_label: area.size_label, size_factor: area.size_factor } : {}), ...Object.fromEntries(["name", "driver", "drives", "electric_kW"].filter(k => rest[k] != null).map(k => [k, rest[k]])),
+      ...outlet, ...(lowSide && (o.vacuum ?? vacuum) ? { vacuum_side: lowSide } : {}), ...(area.size_factor ? { size_label: area.size_label, size_factor: area.size_factor } : {}), ...Object.fromEntries(["name", "driver", "drives", "electric_kW"].filter(k => rest[k] != null).map(k => [k, rest[k]])),
       ...Object.fromEntries(["phase", "built_on_site", "own_includes"].filter(k => o[k] != null).map(k => [k, o[k]])),
       ...(kind === "other" && rest.name == null ? { name: head.service ?? head.part ?? head.id } : {}),
       ...(o.own_price ? { own_price: o.own_price } : {}), ...(missing ? { missing } : {}) });
@@ -281,12 +283,12 @@ export function listMachines(project, result, options = {}) {
     if (get("U_W_m2K") != null) return {};
     const old = sides.filter(f => f.h2 >= HYDROGEN_RICH.share && !f.hydrogen && !(f.side.film > 0));
     for (const f of old) x.assumptions.push(`The gas is rich in hydrogen, and U is made for heavier gas: such areas mostly come out far too large. ${f.lacks ? `Its own film cannot be calculated: ${f.lacks.join(", ")} has no viscosity, conductivity or heat capacity as a gas at that temperature.` : `Its own film is used only from ${HYDROGEN_RICH.P_kPa / 100} bar.`} Give your own U if you have one.`);
-    if (x.ownFilm) x.assumptions.push("The gas film is calculated from the gas's own properties, because the gas is rich in hydrogen. This size is rough: with the rule 9 of 12 published exchangers came out inside a factor of 2, one fewer than the goal. Condensation in the gas is not counted.");
+    if (x.ownFilm) x.assumptions.push(`The gas film is calculated from the gas's own properties, because the gas is rich in hydrogen. This size is rough: with the rule 9 of 12 published exchangers came out inside a factor of 2, one fewer than the goal.${reference("decision 2026-12-26-09")} Condensation in the gas is not counted.`);
     return x.ownFilm ? { size_label: "rough", size_factor: [0.5, 2] } : old.length ? { hydrogen: true } : {};
   }
   function utilitySizes(u, q, f, get) {
     const how = hydrogenWords(u, [f], get);
-    if (u.P_utility_kPa == null) u.assumptions.push("The coolant's (or your steam's) pressure is not known: p_shell_bar is empty.");
+    if (u.P_utility_kPa == null) u.assumptions.push("The pressure of the coolant (or of your steam) is not known, so the shell has no design pressure of its own.");
     u.assumptions.push("The process is taken in the tubes, the utility in the shell.");
     return { size: { area_m2: u.area_m2, duty_kW: Math.abs(q) }, sides: { shell: u.P_utility_kPa ?? null, tube: f.P_kPa }, ...how,
       P_kPa: Math.max(f.P_kPa, u.P_utility_kPa ?? 0), P_low_kPa: f.P_kPa, T_K: Math.max(f.T_in_K, f.T_out_K), assumptions: u.assumptions };
@@ -294,7 +296,7 @@ export function listMachines(project, result, options = {}) {
   const fired = (q, T, P, get, why) => {
     const hot = T > get("stainless_tubes_above_K");
     return { kind: "fired heater", size: { duty_kW: q, tubes: hot ? "stainless" : "plain" }, P_kPa: P, T_K: T, assumptions: [why,
-      `Tubes: ${hot ? "stainless" : "plain"}, a proposal: the process reaches ${degC(T)} (${ASSUMPTIONS.stainless_tubes_above_K.source}).`] };
+      `Tubes: ${hot ? "stainless" : "plain"}, a proposal: the process reaches ${degC(T)} (${cite("stainless_tubes_above_K")}).`] };
   };
   /** The size of an exchanger with a utility; f: the process side. A user's "fired heater" gives a fired heater. */
   function withUtility(q, f, get, kind) {
@@ -329,7 +331,7 @@ export function listMachines(project, result, options = {}) {
         return utilitySizes({ area_m2: z.area_m2, P_utility_kPa: u.P_kPa ?? null, assumptions: [`Area from the block's own sizing${spec.A_m2 != null ? " (your area)" : ""}: U = ${sig(z.U_W_m2K)} W/(m² K) (${z.U_how}), ${z.arrangement}.`] }, q, { ...f, h2: 0 }, get);
       }
       const got = withUtility(q, f, get, kind);
-      if (q < 0 && REACTORS.includes(blockOf.get(id).type)) got.assumptions.push("A hot reactor often raises steam instead of heating cooling water: the temperature difference is then smaller and the area larger. Give coolant_K and U if so.");
+      if (q < 0 && REACTORS.includes(blockOf.get(id).type)) got.assumptions.push("A hot reactor often raises steam instead of heating cooling water: the temperature difference is then smaller and the area larger. Give the temperatures of the coolant and U if so.");
       return got;
     });
   }
@@ -337,12 +339,12 @@ export function listMachines(project, result, options = {}) {
   function between(x, q, hot, cold, get) {
     const tube = hot.P_kPa >= cold.P_kPa ? hot : cold, shell = tube === hot ? cold : hot;
     const how = hydrogenWords(x, [hot, cold], get);
-    x.assumptions.push(`The ${tube === hot ? "hot" : "cold"} side is taken in the tubes, because its pressure is higher (own choice of this list).`);
+    x.assumptions.push(`The ${tube === hot ? "hot" : "cold"} side is taken in the tubes, because its pressure is higher (CHEPTA's own choice).`);
     return { size: { area_m2: x.area_m2, duty_kW: q }, sides: { shell: shell.P_kPa, tube: tube.P_kPa }, ...how, P_kPa: tube.P_kPa, P_low_kPa: shell.P_kPa, T_K: hot.T_in_K, assumptions: x.assumptions };
   }
   const pressures = id => { const p = [...inlets(id), ...outlets(id)].map(s => s.P_kPa); return p.length ? { P_kPa: Math.max(...p) } : {}; };
   const pumpSize = (m3_h, dP_kPa, rho, eta) => ({ flow_m3_h: m3_h, head_m: dP_kPa * 1000 / (rho * G), shaft_kW: m3_h / 3600 * dP_kPa / eta, density_kg_m3: rho });
-  const spares = get => ({ spare: get("pump_spares"), said: `Spare units standing by: ${get("pump_spares")} (${ASSUMPTIONS.pump_spares.source}). The pump's motor is not a machine of its own here.` });
+  const spares = get => ({ spare: get("pump_spares"), said: `Spare units standing by: ${get("pump_spares")} (${cite("pump_spares")}). The pump's motor is not a machine of its own here.` });
 
   // ------------------------------------------------------------ the blocks
   function flash(b, r) {
@@ -357,18 +359,18 @@ export function listMachines(project, result, options = {}) {
       if (v.kg_h > 0) {
         const { dimensions: d, notes } = drumGeometry({ WL_kg_s: l.kg_h / 3600, WV_kg_s: v.kg_h / 3600, rhoL: l.kg_h / l.m3_h, rhoV: v.kg_h / v.m3_h }, { fraction: get("drum_fraction"), residence_min: get("drum_min") });
         size = { volume_m3: d.volume_m3, diameter_m: d.D_m, length_m: d.H_m };
-        said.unshift(`Upright drum: ${100 * get("drum_fraction")} % of the permitted vapour velocity, ${get("drum_min")} min of liquid (${ASSUMPTIONS.drum_min.source}).`);
+        said.unshift(`Upright drum: ${100 * get("drum_fraction")} % of the permitted vapour velocity, ${get("drum_min")} min of liquid (${cite("drum_min")}).`);
         said.push(...notes);
         if (d.HD > 5) warn("DRUM_SHAPE", b.id, `${b.id} comes out ${sig(d.HD, 2)} times as tall as it is wide: with so little vapour a lying drum is usual. Its volume, ${sig(d.volume_m3)} m³, is only a first guess.`);
       } else if (!two) {
         size = vesselShape(halfFull(l.m3_h, get("reflux_min")), get("vessel_LD"));
-        said.unshift(`No vapour: a feed drum with ${get("reflux_min")} min of ${sig(l.m3_h)} m³/h, half full (${ASSUMPTIONS.reflux_min.source}).`);
+        said.unshift(`No vapour: a feed drum with ${get("reflux_min")} min of ${sig(l.m3_h)} m³/h, half full (${cite("reflux_min")}).`);
       }
       if (two) {
         const byPort = { vapour: outlets(b.id, "vapour")[0], liquid: outlets(b.id, "liquid")[0], liquid2: outlets(b.id, "liquid2")[0] };
         const { dimensions: d } = sizeDecanter({ type: "flash", state: r.state, outlets: byPort }, { sys: sys() });
         if (!size || d.volume_m3 > size.volume_m3) size = { volume_m3: d.volume_m3, diameter_m: d.D_m, length_m: d.H_m };
-        said.push(`Two liquids: the settling of drops of 150 µm needs ${sig(d.volume_m3)} m³ (src/sizing/sizing.js); the larger of the two volumes is taken.`);
+        said.push(`Two liquids: the settling of drops of 150 µm needs ${sig(d.volume_m3)} m³${reference("src/sizing/sizing.js")}; the larger of the two volumes is taken.`);
       }
       return { ...base, size, assumptions: said };
     });
@@ -390,7 +392,7 @@ export function listMachines(project, result, options = {}) {
       const s = r.state ?? {}, out = pressures(b.id), sp = spares(get);
       if (!(s.volume_m3_h > 0)) throw miss("the pump has no flow.");
       const flow = { flow_m3_h: s.volume_m3_h };
-      if (!(s.dP_kPa > 0)) throw Object.assign(miss("the simulation gives the pump no pressure rise. Give its head_m and shaft_kW."), { known: { size: flow, ...out, spare: sp.spare, assumptions: [sp.said] } });
+      if (!(s.dP_kPa > 0)) throw Object.assign(miss("the simulation gives the pump no pressure rise. Give its head and its shaft power."), { known: { size: flow, ...out, spare: sp.spare, assumptions: [sp.said] } });
       const l = liquids(inlets(b.id));
       return { size: { ...flow, head_m: s.dP_kPa * 1000 / (l.kg_h / l.m3_h * G), shaft_kW: s.power_kW, density_kg_m3: l.kg_h / l.m3_h }, ...out, T_K: inlets(b.id)[0]?.T_K, spare: sp.spare,
         assumptions: [`Flow, pressure rise and power from the simulation (efficiency ${sig(100 * s.efficiency)} %).`, sp.said, ...leftOut(l)] };
@@ -422,7 +424,7 @@ export function listMachines(project, result, options = {}) {
     add({ id: `${b.id}-${driver}`, block: b.id, part: driver, kind: driver, service: `drives ${b.id}` }, get => {
       if (driver === "turbine") return { size: { shaft_kW, gas: "steam" }, drives: b.id, assumptions: ["The compressor's shaft power. A steam turbine is taken; its steam pressure is not known."] };
       return { size: { shaft_kW }, drives: b.id, number: main.number, spare: main.spare, electric_kW: shaft_kW / get("motor_efficiency"),
-        assumptions: [`Power at the shaft; the electricity is this / ${get("motor_efficiency")} (${ASSUMPTIONS.motor_efficiency.source}).`, "Check the price of the compressor: if it holds the motor already, do not count this line twice."] };
+        assumptions: [`Power at the shaft; the electricity is this / ${get("motor_efficiency")} (${cite("motor_efficiency")}).`, "Check the price of the compressor: if it holds the motor already, do not count this line twice."] };
     });
   }
 
@@ -439,7 +441,7 @@ export function listMachines(project, result, options = {}) {
         const steam = kin.tubes > 1 && r.duty_kW < 0 && T < TC_WATER ? steamSat({ T_K: T }).P_kPa : null;
         return { size: { ...t.size, ...bundle }, sides: { shell: steam, tube: P.P_kPa }, number: t.shells, ...P, T_K: T, assumptions: [
           ...(steam != null ? [`Cooled by water that boils in the shell, assumed, at ${degC(T)} at most: ${sig(steam / 100)} bar absolute.`] : kin.tubes > 1 ? ["What flows in the shell is not known: its pressure is empty."] : []), `${sig(kin.tubes)} tube${kin.tubes > 1 ? "s" : ""} of ${sig(1000 * kin.D_m)} mm inside and ${sig(kin.L_m)} m, as simulated.`,
-          kin.tubes > 1 ? `Shells of at most ${get("reactor_shell_m")} m, ${sig(t.each)} tubes in each, tube wall ${1000 * get("tube_wall_m")} mm (${ASSUMPTIONS.reactor_shell_m.source}).` : "One pipe, without a shell.", "Catalyst is not in the list."] };
+          kin.tubes > 1 ? `Shells of at most ${get("reactor_shell_m")} m, ${sig(t.each)} tubes in each, tube wall ${1000 * get("tube_wall_m")} mm (${cite("reactor_shell_m")}).` : "One pipe, without a shell.", "Catalyst is not in the list."] };
       });
     } else {
       add({ id: b.id, block: b.id, kind: b.type === "cstr" && wet ? "stirred tank" : "reactor vessel", service: `${nameOf(b.type)}` }, (get, kind) => {
@@ -450,14 +452,14 @@ export function listMachines(project, result, options = {}) {
           V = (liquids(outs).m3_h + vapours(outs).m3_h) / 3600 * time;
           said.splice(0, 1, `Volume ${sig(V)} m³ = ${sig(time)} s (given by you) of the volume flow at the outlet.`);
         }
-        if (!(V > 0)) throw Object.assign(miss(b.type === "cstr" ? "the reactor is given by its catalyst, not by its volume. Give the volume_m3, or a residence_s." : `a ${nameOf(b.type)} calculates the balance and no volume. Give the volume_m3, or a residence time (residence_s).`), { known: base });
+        if (!(V > 0)) throw Object.assign(miss(b.type === "cstr" ? "the reactor is given by its catalyst, not by its volume. Give the volume, or a residence time." : `a ${nameOf(b.type)} calculates the balance and no volume. Give the volume, or a residence time.`), { known: base });
         volume = V;
         if (kind === "stirred tank") {
           const solid = kin.W_kg != null || outs.some(s => (s.phases ?? []).some(p => p.type === "solid" && p.fraction > 1e-9)), k = get("mixer_kW_m3") ?? (solid ? 0.2 : 0.1);
-          return { ...base, size: stirredTank(V, k, get), assumptions: [...said, `Tank ${100 * get("tank_fill")} % full (${ASSUMPTIONS.tank_fill.source}).`,
-            `Mixer: ${k} kW per m³ of liquid${get("mixer_kW_m3") != null ? "" : `, ${solid ? "solids in suspension" : "blending"} (${ASSUMPTIONS.mixer_kW_m3.source.split(":")[0]})`}, 10 % for the gland, 20 % drive loss.`] };
+          return { ...base, size: stirredTank(V, k, get), assumptions: [...said, `Tank ${100 * get("tank_fill")} % full (${cite("tank_fill")}).`,
+            `Mixer: ${k} kW per m³ of liquid${get("mixer_kW_m3") != null ? "" : `, ${solid ? "solids in suspension" : "blending"} (${cite("mixer_kW_m3")})`}, 10 % for the gland, 20 % drive loss.`] };
         }
-        return { ...base, size: vesselShape(V, get("vessel_LD")), assumptions: [...said, `Length ${get("vessel_LD")} times the diameter (${ASSUMPTIONS.vessel_LD.source}).`, "Catalyst, lining and internals are not in the list."] };
+        return { ...base, size: vesselShape(V, get("vessel_LD")), assumptions: [...said, `Length ${get("vessel_LD")} times the diameter (${cite("vessel_LD")}).`, "Catalyst, lining and internals are not in the list."] };
       });
     }
     const listed = machines.find(m => m.id === b.id), mine = listed?.size.volume_m3;
@@ -483,9 +485,9 @@ export function listMachines(project, result, options = {}) {
     const F = vapours(inlets(b.id)).kmol_h, methanol = makesMethanol(r), given = over[b.id]?.assume?.usual_space_velocity_1_h;
     const usual = given ?? (methanol ? USUAL_METHANOL_1_H : null), m = machines.find(x => x.id === b.id);
     if (!m || !(volume > 0)) return;
-    if (usual == null || !(F > 0)) { m.assumptions.push("The size is not compared with a usual one: none is recorded for this reaction (usual_space_velocity_1_h)."); return; }
+    if (usual == null || !(F > 0)) { m.assumptions.push("The size is not compared with a usual one: none is recorded for this reaction."); return; }
     const sv = F * VOLUME_FLOW_NORMAL / volume, ratio = usual / sv;
-    m.assumptions.push(`Gas load ${sig(sv)} m³ (0 °C, 1 atm) per hour and m³; usual: ${sig(usual)} (${given ? "given by you" : "Lurgi design, decision 2026-12-25-16"}).`);
+    m.assumptions.push(`Gas load ${sig(sv)} m³ (0 °C, 1 atm) per hour and m³; usual: ${sig(usual)} (${given ? "given by you" : `Lurgi design${reference("decision 2026-12-25-16")}`}).`);
     if (ratio > FAR || ratio < 1 / FAR) {
       warn("REACTOR_SIZE", b.id, `${b.id} is about ${sig(ratio > 1 ? ratio : 1 / ratio, 2)} times ${ratio > 1 ? "larger" : "smaller"} than usual for its gas (${sig(sv)} instead of ${sig(usual)} m³ of gas per hour and m³). Check the reactor before you use its price${methanol ? "; gas of carbon dioxide and hydrogen needs somewhat more than the usual gas" : ""}.`);
     }
@@ -503,19 +505,19 @@ export function listMachines(project, result, options = {}) {
       if (D > 0) said.push("Diameter from the block's own sizing.");
       else {
         D = diameter(b, r, spec, short, said);
-        said.push(`Diameter: ${100 * spec.design_fraction} % of flooding on the tray that needs the largest area (Fair's chart, src/sizing/sizing.js; ${ASSUMPTIONS.design_fraction.source}).`);
+        said.push(`Diameter: ${100 * spec.design_fraction} % of flooding on the tray that needs the largest area (Fair's chart; ${cite("design_fraction")}${reference("src/sizing/sizing.js")}).`);
       }
       if (kind === "packed column") {
         const h = get("packed_height_m");
-        if (!(h > 0)) throw Object.assign(miss("a packed column needs the height of its packing. Give packed_height_m."), { known: { ...base, size: { diameter_m: D }, assumptions: said } });
-        said.push(`${sig(h)} m of packing, given by you, + ${get("column_ends_m")} m (${ASSUMPTIONS.column_ends_m.source}). The diameter is that of a tray column.`);
+        if (!(h > 0)) throw Object.assign(miss("a packed column needs the height of its packing. Give that height."), { known: { ...base, size: { diameter_m: D }, assumptions: said } });
+        said.push(`${sig(h)} m of packing, given by you, + ${get("column_ends_m")} m (${cite("column_ends_m")}). The diameter is that of a tray column.`);
         return { ...base, size: { diameter_m: D, height_m: h + get("column_ends_m"), packing_m3: Math.PI / 4 * D * D * h }, assumptions: said };
       }
       const ends = (st.condenser === "none" ? 0 : 1) + (st.reboiler_kW != null ? 1 : 0), shells = over[id]?.number ?? 1, t = trayStack({ stages: st.stages, ends, shells }, get);
-      said.push(`${t.all} trays = (${st.stages} stages − ${ends} for the condenser and the reboiler) / ${get("tray_efficiency")} (${ASSUMPTIONS.tray_efficiency.source}).`,
+      said.push(`${t.all} trays = (${st.stages} stages − ${ends} for the condenser and the reboiler) / ${get("tray_efficiency")} (${cite("tray_efficiency")}).`,
         `Height = ${t.trays} × ${get("tray_spacing_m")} m + ${get("column_ends_m")} m${shells > 1 ? `, in each of ${shells} shells one after the other (your choice)` : ""}.`);
       if (short) said.push("From a shortcut column: its two ends only, not every tray.");
-      if (t.height_m > TALL_m) warn("TALL_COLUMN", id, `${id} would be ${sig(t.height_m)} m tall. In the five plants the tallest single shell is 39 m and a column of 76 m was taken as two shells: give number 2 if you want that.`);
+      if (t.height_m > TALL_m) warn("TALL_COLUMN", id, `${id} would be ${sig(t.height_m)} m tall. In the five published plants the tallest single shell is 39 m and a column of 76 m was taken as two shells: set the number to 2 if you want that.`);
       return { ...base, size: { diameter_m: D, height_m: t.height_m, trays: t.trays }, assumptions: said };
     });
     const dist = outlets(id, "distillate");
@@ -537,18 +539,18 @@ export function listMachines(project, result, options = {}) {
         const o = overhead(), min = get(decanter ? "settler_min" : "reflux_min");
         return { size: vesselShape(decanter ? o.m3_h / 60 * min : halfFull(o.m3_h, min), get("vessel_LD")), P_kPa: Pt, T_K: Tt, assumptions: [
           `${min} min of ${sig(o.m3_h)} m³/h (reflux${o.liquid ? " and liquid distillate" : ""})${decanter ? ", full" : ", half full"} (${ASSUMPTIONS[decanter ? "settler_min" : "reflux_min"].source}).`,
-          `Length ${get("vessel_LD")} times the diameter (${ASSUMPTIONS.vessel_LD.source}).`, ...leftOut(o)] };
+          `Length ${get("vessel_LD")} times the diameter (${cite("vessel_LD")}).`, ...leftOut(o)] };
       });
       add({ id: `${id}-reflux-pump`, block: id, part: "reflux pump", kind: "pump", service: "returns the reflux" }, get => {
         const o = overhead(), bar = get("reflux_pump_bar"), sp = spares(get);
         return { size: pumpSize(o.m3_h, 100 * bar, o.rho, 0.75), P_kPa: Pt + 100 * bar, T_K: Tt, spare: sp.spare, assumptions: [
-          `${sig(o.m3_h)} m³/h (reflux${o.liquid ? " and liquid distillate" : ""}), pressure rise ${bar} bar (${ASSUMPTIONS.reflux_pump_bar.source}), efficiency 75 % (the pump block's typical value).`, sp.said, ...leftOut(o)] };
+          `${sig(o.m3_h)} m³/h (reflux${o.liquid ? " and liquid distillate" : ""}), pressure rise ${bar} bar (${cite("reflux_pump_bar")}), efficiency 75 % (the pump block's typical value).`, sp.said, ...leftOut(o)] };
       });
     }
     if (reboiler) {
       add({ id: `${id}-reboiler`, block: id, part: "reboiler", kind: "heat exchanger", service: "reboiler" }, (get, kind) => {
         const zb = total(outlets(id, "bottoms")).z, f = { T_in_K: Tb, T_out_K: Tb, side: `boiling ${mostly(zb)}`, P_kPa: Pb, h2: 0 }, got = withUtility(st.reboiler_kW, f, get, kind);
-        if (kind === "heat exchanger" && got.kind == null) got.assumptions.push("A thermosiphon is assumed, not a kettle (five plants, register); change the kind to \"kettle reboiler\" if it is one.");
+        if (kind === "heat exchanger" && got.kind == null) got.assumptions.push("A thermosiphon is assumed, not a kettle, as in the five published plants; choose \"kettle reboiler\" if it is one.");
         return got;
       });
     }
@@ -584,7 +586,7 @@ export function listMachines(project, result, options = {}) {
         const c = pure(sys().ids[i], { userData });
         try { const vi = xi * sys().MW[i] / c.property("liquidDensity", T); root += vi * Math.sqrt(c.property("surfaceTension", T)); v += vi; } catch (e) { if (!(e instanceof CheptaError)) throw e; }
       });
-      if (!(root > 0)) throw miss("the liquid's surface tension is not known. Give the diameter_m.");
+      if (!(root > 0)) throw miss("the liquid's surface tension is not known. Give the diameter.");
       return { stage, WL_kg_s: L * d.M / 3600, WV_kg_s: V * M(y) / 3600, rhoL: d.rho, rhoV: vapourRho(T, P, y), sigma_N_m: (root / v) ** 2 };
     };
     if (!short) return trayHydraulics(r.profile.filter(s => s.name !== "condenser" && s.name !== "reboiler").map(s => tray(s.stage, s.T_K, s.P_kPa, s.L_kmol_h, s.V_kmol_h, vec(s.x), vec(s.y))), spec).dimensions.D_m;
@@ -615,7 +617,7 @@ export function listMachines(project, result, options = {}) {
         const w = sys().ids.map(c => e.liquid_mass_fractions?.[c] ?? 0), mol = w.map((v, i) => v / sys().MW[i]), l = liquid(mol.map(v => v / sum(mol)), e.T_K), water = sys().ids.map(c => (c === "water" ? 1 : 0));
         if (!(e.vapour_kg_h > 0)) throw miss("the effect makes no vapour.");
         const { dimensions: d } = drumGeometry({ WL_kg_s: e.liquid_kg_h / 3600, WV_kg_s: e.vapour_kg_h / 3600, rhoL: l.rho, rhoV: vapourRho(e.T_K, e.P_kPa, water) }, { fraction: get("drum_fraction"), residence_min: get("drum_min") });
-        return { size: { volume_m3: d.volume_m3, diameter_m: d.D_m, length_m: d.H_m }, P_kPa: e.P_kPa, T_K: e.T_K, assumptions: [`Upright drum: ${100 * get("drum_fraction")} % of the permitted vapour velocity, ${get("drum_min")} min of liquid (${ASSUMPTIONS.drum_min.source}).`,
+        return { size: { volume_m3: d.volume_m3, diameter_m: d.D_m, length_m: d.H_m }, P_kPa: e.P_kPa, T_K: e.T_K, assumptions: [`Upright drum: ${100 * get("drum_fraction")} % of the permitted vapour velocity, ${get("drum_min")} min of liquid (${cite("drum_min")}).`,
           ...(l.left.length ? [`${l.left.join(", ")} has no liquid density: the solution is taken with the density of the rest.`] : [])] };
       });
     });
@@ -628,7 +630,7 @@ export function listMachines(project, result, options = {}) {
       const l = liquids(inlets(b.id)), min = get("settler_min"), v = l.m3_h / 60 * min;
       if (!(v > 0 && r.state?.stages > 0)) throw miss("the extraction has no flow or no stages.");
       return { size: vesselShape(v, get("vessel_LD")), number: r.state.stages, P_kPa: r.state.P_kPa, T_K: r.state.T_K, assumptions: [
-        `One settler for each of the ${r.state.stages} equilibrium stages, ${min} min of ${sig(l.m3_h)} m³/h (${ASSUMPTIONS.settler_min.source}).`, "The mixers of the stages are not in the list; an extraction column would be another machine.", ...leftOut(l)] };
+        `One settler for each of the ${r.state.stages} equilibrium stages, ${min} min of ${sig(l.m3_h)} m³/h (${cite("settler_min")}).`, "The mixers of the stages are not in the list; an extraction column would be another machine.", ...leftOut(l)] };
     });
     duty(b.id, r.duty_kW ?? 0, { service: "heats or cools the extraction" });
   }
@@ -636,10 +638,10 @@ export function listMachines(project, result, options = {}) {
   function crystallizer(b, r) {
     add({ id: b.id, block: b.id, kind: "stirred tank", service: "crystallizer" }, get => {
       const base = { P_kPa: r.state?.P_kPa, T_K: r.state?.T_K }, t = get("residence_s");
-      if (!(t > 0)) throw Object.assign(miss("no accepted residence time of a crystallizer is recorded. Give residence_s, or volume_m3 and mixer_kW."), { known: base });
+      if (!(t > 0)) throw Object.assign(miss("no accepted residence time of a crystallizer is recorded. Give a residence time, or the volume and the power of the mixer."), { known: base });
       const l = liquids(inlets(b.id)), V = l.m3_h / 3600 * t, k = get("mixer_kW_m3") ?? 0.2;
-      return { ...base, size: stirredTank(V, k, get), assumptions: [`${sig(t)} s (given by you) of ${sig(l.m3_h)} m³/h of feed; tank ${100 * get("tank_fill")} % full (${ASSUMPTIONS.tank_fill.source}).`,
-        `Mixer: ${k} kW per m³${get("mixer_kW_m3") != null ? "" : `, solids in suspension (${ASSUMPTIONS.mixer_kW_m3.source.split(":")[0]})`}, 10 % for the gland, 20 % drive loss.`, "The filter or centrifuge for the crystals is not in the list: add it as a cost item.", ...leftOut(l)] };
+      return { ...base, size: stirredTank(V, k, get), assumptions: [`${sig(t)} s (given by you) of ${sig(l.m3_h)} m³/h of feed; tank ${100 * get("tank_fill")} % full (${cite("tank_fill")}).`,
+        `Mixer: ${k} kW per m³${get("mixer_kW_m3") != null ? "" : `, solids in suspension (${cite("mixer_kW_m3")})`}, 10 % for the gland, 20 % drive loss.`, "The filter or centrifuge for the crystals is not in the list: add it as a cost item.", ...leftOut(l)] };
     });
     duty(b.id, r.duty_kW ?? 0, { service: "heats or cools the crystallizer" });
   }
@@ -651,8 +653,8 @@ export function listMachines(project, result, options = {}) {
     const r = result.blocks[b.id];
     if (r && BUILD[b.type]) { BUILD[b.type](b, r); continue; }
     const why = !r ? "the block is not calculated: solve the flowsheet first, or give the machine and its size."
-      : b.type === "separator" ? "a component separator is a balance, not a machine. Say what does it: give kind and size, or your own price."
-        : `CHEPTA does not know which machine a "${b.type}" is. Give kind and size, or your own price.`;
+      : b.type === "separator" ? "a component separator is a balance, not a machine. Say which machine does it and give its size, or your own price."
+        : `CHEPTA does not know which machine a "${b.type}" is. Say which one and give its size, or your own price.`;
     add({ id: b.id, block: b.id, kind: "other", service: b.type }, () => { throw miss(why); });
   }
 
@@ -669,12 +671,19 @@ export function listMachines(project, result, options = {}) {
   if (old.length) warn("OLD_CHANGE", null, `The project keeps changes for ${old.join(", ")}, but the flowsheet has no such machine now: they are not used.`);
   const low = machines.filter(m => m.simulated && m.vacuum);
   if (low.length) warn("VACUUM", null, `${low.map(m => m.id).join(", ")} run${low.length > 1 ? "" : "s"} under vacuum. The ejectors or vacuum pumps are not in the simulation: add them as cost items.`);
-  if (machines.some(m => m.simulated && !m.missing && EXCHANGER_KINDS.includes(m.kind))) warn("EXCHANGER_AREA", null, "An exchanger's area from a typical U can be wrong by a factor of 2, which changes its price by 0.57 to 2 times (decision 2026-12-25-11). Give your own U or area where you have one.");
+  if (machines.some(m => m.simulated && !m.missing && EXCHANGER_KINDS.includes(m.kind))) warn("EXCHANGER_AREA", null, `An exchanger's area from a typical U can be wrong by a factor of 2, which changes its price by 0.57 to 2 times.${reference("decision 2026-12-25-11")} Give your own U or area where you have one.`);
   const rich = machines.filter(m => m.size_label === "rough" && EXCHANGER_KINDS.includes(m.kind)).map(m => m.id), one = ids => ids.length === 1;
-  if (rich.length) warn("HYDROGEN_AREA", null, `The area of ${rich.join(", ")} is rough, because the gas is rich in hydrogen: with the rule used, 9 of 12 published exchangers came out inside a factor of 2. The range of ${one(rich) ? "its price is" : "their prices is"} wider for it. If ${one(rich) ? "the area looks" : "an area looks"} too large, look at the temperature difference inside the exchanger too: where it is small the area grows, and no better U changes that, only the process. Give your own U or area where you have one.`);
+  if (rich.length) warn("HYDROGEN_AREA", null, `The area of ${rich.join(", ")} is rough, because the gas is rich in hydrogen: with the rule used, 9 of 12 published exchangers came out inside a factor of 2.${reference("decision 2026-12-26-09")} The range of ${one(rich) ? "its price is" : "their prices is"} wider for it. If ${one(rich) ? "the area looks" : "an area looks"} too large, look at the temperature difference inside the exchanger too: where it is small the area grows, and no better U changes that, only the process. Give your own U or area where you have one.`);
   if (heavier.length) warn("HYDROGEN_AREA", null, `The area of ${heavier.join(", ")} is probably far too large, and so ${one(heavier) ? "is its price" : "are their prices"}: the gas is rich in hydrogen, and the U used is made for heavier gas. A small temperature difference inside the exchanger can be a second reason. Give your own U or area.`);
   const asked = machines.filter(m => m.material_assumed);
   if (asked.length) warn("MATERIAL", null, `The material of ${asked.length} machine${asked.length > 1 ? "s" : ""} is a proposal, not your choice: ${asked.map(m => m.id).join(", ")}. Please confirm or change it.`);
+  // the references of all these texts stand in a field of their own
+  for (const m of machines) {
+    const said = m.assumptions.map(splitReferences), why = m.missing ? splitReferences(m.missing) : null, all = [...new Set([...said, ...(why ? [why] : [])].flatMap(t => t.references))];
+    m.assumptions = said.map(t => t.text);
+    if (why) m.missing = why.text;
+    if (all.length) m.references = all;
+  }
   const missing = machines.filter(m => m.missing).map(m => ({ id: m.id, block: m.block, ...(m.part ? { part: m.part } : {}), kind: m.kind, reason: m.missing }));
   return { machines, missing, no_machine, warnings };
 }

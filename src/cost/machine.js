@@ -16,13 +16,15 @@
 import { fail } from "../util/errors.js";
 
 const f = (unit, text, optional = false) => Object.freeze({ unit, text, optional });
+/** A size that the price does without: it follows from another one, or only informs. It is shown, never asked. */
+const follows = (unit, text) => Object.freeze({ unit, text, optional: false, follows: true });
 const SIDES = Object.freeze({ p_shell_bar: f("bar above atmosphere", "design pressure of the shell", true), p_tube_bar: f("bar above atmosphere", "design pressure of the tubes", true) });
-const EXCHANGER = Object.freeze({ area_m2: f("m²", "heat transfer area"), duty_kW: f("kW", "heat duty"), ...SIDES });
+const EXCHANGER = Object.freeze({ area_m2: f("m²", "heat transfer area"), duty_kW: follows("kW", "heat duty"), ...SIDES });
 const GAS_MACHINE = Object.freeze({ shaft_kW: f("kW", "shaft power"), flow_m3_h: f("m³/h", "volume flow at the suction"),
   p_in_bar_abs: f("bar absolute", "suction pressure"), p_out_bar_abs: f("bar absolute", "discharge pressure"), gas: f("text", "the gas") });
-const VESSEL = Object.freeze({ volume_m3: f("m³", "volume"), diameter_m: f("m", "inside diameter"), length_m: f("m", "length or height") });
+const VESSEL = Object.freeze({ volume_m3: f("m³", "volume"), diameter_m: follows("m", "inside diameter"), length_m: follows("m", "length or height") });
 
-/** The kinds and their size fields: { unit, text, optional }. An optional size may be null (not known). */
+/** The kinds and their size fields: { unit, text, optional, follows }. An optional size, or one that follows from another, may be null (not known). */
 export const MACHINE_KINDS = Object.freeze({
   "pump": Object.freeze({ flow_m3_h: f("m³/h", "volume flow"), head_m: f("m", "head"), shaft_kW: f("kW", "shaft power"), density_kg_m3: f("kg/m³", "density of the liquid", true) }),
   "compressor": Object.freeze({ ...GAS_MACHINE, train_kW: f("kW", "shaft power of the whole train, when this is one casing of it", true) }), "blower": GAS_MACHINE,
@@ -61,6 +63,8 @@ export const OPTIONAL_FIELDS = Object.freeze({
   size_label: "\"rough\" where the rule behind the size did not pass its test",
   size_factor: "[low, high]: how far the real size may lie from the one given, where that widens the range of the price",
   service: "what the machine does, one line",
+  references: "the project's records behind the assumptions: decisions, sections of COST_METHOD.md, files",
+  vacuum_side: "an exchanger under vacuum: the side that holds it, \"shell\", \"tubes\" or \"both\"",
   driver: "a compressor's or blower's driver: \"motor\", \"turbine\" or \"none\"",
   outlet_bar: "a pump: the highest pressure at its outlet, bar above atmosphere; its price goes by it, not by the design pressure",
   drives: "a driver's machine: the id of the compressor",
@@ -80,7 +84,7 @@ const list = keys => keys.map(k => `"${k}"`).join(", ");
 const bad = (id, text, details) => fail("BAD_INPUT", `Machine ${id}: ${text}`, details);
 
 /** The fields a kind needs that `size` does not have. */
-export const lackingSizes = (kind, size) => Object.entries(MACHINE_KINDS[kind] ?? {}).filter(([k, d]) => !d.optional && size?.[k] == null).map(([k]) => k);
+export const lackingSizes = (kind, size) => Object.entries(MACHINE_KINDS[kind] ?? {}).filter(([k, d]) => !d.optional && !d.follows && size?.[k] == null).map(([k]) => k);
 
 /** Check a price typed by the user, for ONE unit; the year is needed to move it to today (proposal 0032, answer 5). */
 export function checkOwnPrice(p, id) {
@@ -134,6 +138,7 @@ export function checkMachine(m) {
   if (m.phase != null && !PHASES.includes(m.phase)) throw bad(id, `phase must be one of ${list(PHASES)} (got ${JSON.stringify(m.phase)}).`);
   if (m.outlet_bar != null && !(typeof m.outlet_bar === "number" && Number.isFinite(m.outlet_bar) && m.outlet_bar >= 0)) throw bad(id, `outlet_bar must be a number of 0 or more (got ${JSON.stringify(m.outlet_bar)}).`);
   if (m.size_factor != null && !(Array.isArray(m.size_factor) && m.size_factor.length === 2 && m.size_factor[0] > 0 && m.size_factor[0] <= 1 && m.size_factor[1] >= 1 && Number.isFinite(m.size_factor[1]))) throw bad(id, `size_factor must be [low, high], such as [0.5, 2] (got ${JSON.stringify(m.size_factor)}).`);
+  if (m.vacuum_side != null && !["shell", "tubes", "both"].includes(m.vacuum_side)) throw bad(id, `vacuum_side must be "shell", "tubes" or "both" (got ${JSON.stringify(m.vacuum_side)}).`);
   if (m.built_on_site != null && typeof m.built_on_site !== "boolean") throw bad(id, "built_on_site must be true or false.");
   if (m.own_includes != null && typeof m.own_includes !== "string") throw bad(id, "own_includes must be text.");
   if (!Array.isArray(m.assumptions) || m.assumptions.some(a => typeof a !== "string")) throw bad(id, "assumptions must be a list of texts.");

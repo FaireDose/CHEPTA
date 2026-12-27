@@ -12,38 +12,42 @@
 import { fail } from "../util/errors.js";
 import { filmH, foulingRf, serviceU } from "../units/heat-exchange.js";
 import { steamSat } from "../thermo/iapws/steam.js";
+import { reference } from "./words.js";
 
-const FIVE = "five plants, decision 2026-12-25-11, section 5";
-const MARGIN = "a common rule of thumb, no code rule; accepted by the maintainer, 2026-12-26";
-const a = (value, unit, text, source) => Object.freeze({ value, unit, text, source });
+const FIVE = ["as in the five published plants", "decision 2026-12-25-11, section 5"], RULES = "validation/python/five_plants.py";
+const MARGIN = ["a common rule of thumb, no code rule", "decision 2026-12-26-06"];
+/** source: where the value comes from, in words a person reads; reference: the project's record of it. */
+const a = (value, unit, text, [source, ref]) => Object.freeze({ value, unit, text, source, reference: ref });
 /** The plant-wide assumptions: every one can be changed for the plant (options.assumptions) or for one machine (assume). */
 export const ASSUMPTIONS = Object.freeze({
   cooling_water_K: a([293.15, 303.15], "K", "cooling water in and out", FIVE),
-  chilled_water_K: a([278.15, 288.15], "K", "chilled water in and out, where cooling water is not cold enough", `${FIVE}; validation/python/five_plants.py`),
-  brine_K: a([263.15, 273.15], "K", "brine in and out, where chilled water is not cold enough", "five plants, exchanger E-101 of the ethylene glycol plant"),
-  min_approach_K: a(10, "K", "least difference between the cooled stream's outlet and the coolant's inlet, and between a steam level and the process", "own choice of this list: the smallest one used with cooling water in the five plants"),
-  steam_levels_K: a([], "K", "condensing temperatures of the steam the plant has; none given: steam_approach_K above the process", FIVE),
+  chilled_water_K: a([278.15, 288.15], "K", "chilled water in and out, where cooling water is not cold enough", [FIVE[0], `${FIVE[1]}; ${RULES}`]),
+  brine_K: a([263.15, 273.15], "K", "brine in and out, where chilled water is not cold enough", ["as in the ethylene glycol plant, one of the five published plants", "decision 2026-12-25-11, exchanger E-101"]),
+  min_approach_K: a(10, "K", "least difference between the cooled stream's outlet and the coolant's inlet, and between a steam level and the process", ["CHEPTA's own choice: the smallest one used with cooling water in the five published plants", "decision 2026-12-25-11"]),
+  steam_levels_K: a([], "K", "condensing temperatures of the steam the plant has", FIVE),
   steam_approach_K: a(25, "K", "heating steam above the hottest process temperature", FIVE),
-  stainless_tubes_above_K: a(773.15, "K", "above it a fired heater gets stainless tubes, and a heat-resistant material is proposed", "decision 2026-12-25-11, section 2, row 5: alloy tubes above 500 °C"),
+  stainless_tubes_above_K: a(773.15, "K", "above it a fired heater gets stainless tubes, and a heat-resistant material is proposed", ["the five published plants take alloy tubes above 500 °C", "decision 2026-12-25-11, section 2, row 5"]),
   design_fraction: a(0.8, "", "share of the flooding velocity on the tray that needs the largest area", FIVE),
   tray_spacing_m: a(0.6, "m", "tray spacing", FIVE),
   tray_efficiency: a(0.65, "", "real trays = equilibrium stages / this", FIVE),
   column_ends_m: a(4, "m", "empty height at the two ends of a column", FIVE),
   reflux_min: a(5, "min", "liquid in a reflux or feed drum, which is half full", FIVE),
-  drum_min: a(2, "min", "liquid in a vapour-liquid drum", "src/sizing/sizing.js"),
-  drum_fraction: a(0.85, "", "share of the permitted vapour velocity in a drum", "src/sizing/sizing.js"),
+  drum_min: a(2, "min", "liquid in a vapour-liquid drum", ["the usual time where the volume of the liquid pool is not known", "src/sizing/sizing.js"]),
+  drum_fraction: a(0.85, "", "share of the permitted vapour velocity in a drum", ["a usual safety factor", "src/sizing/sizing.js"]),
   settler_min: a(10, "min", "hold-up of an extraction settler or of a column's decanter", FIVE),
-  vessel_LD: a(3, "", "length of a vessel's cylinder over its diameter, with rounded ends", "COST_METHOD.md, section 9"),
+  vessel_LD: a(3, "", "length of a vessel's cylinder over its diameter, with rounded ends", ["the shape the prices of vessels take", "COST_METHOD.md, section 9"]),
   reflux_pump_bar: a(4, "bar", "pressure rise of a reflux pump", FIVE),
   pump_spares: a(1, "", "spare units for each pump", FIVE),
-  motor_efficiency: a(0.95, "", "efficiency of a motor", "validation/python/five_plants.py"),
-  tank_fill: a(0.8, "", "share of a stirred tank that is filled", "COST_METHOD.md, section 22; decision 2026-12-25-11, register"),
-  mixer_kW_m3: a(null, "kW/m³", "power into the liquid of a stirred tank", "validation/data/cost/mixing-tank-prices.json: 0.1 for blending, 0.2 for solids in suspension"),
-  reactor_shell_m: a(4.8, "m", "largest shell of a reactor with many tubes: 9,600 tubes of 38.1 mm", "decision 2026-12-26-01"),
-  tube_wall_m: a(0.002, "m", "wall of a reactor tube", "validation/python/five_plants.py"),
+  motor_efficiency: a(0.95, "", "efficiency of a motor", [FIVE[0], RULES]),
+  tank_fill: a(0.8, "", "share of a stirred tank that is filled", [FIVE[0], "COST_METHOD.md, section 22; decision 2026-12-25-11"]),
+  mixer_kW_m3: a(null, "kW/m³", "power into the liquid of a stirred tank", ["the values behind the prices of tanks with mixers", "validation/data/cost/mixing-tank-prices.json: 0.1 for blending, 0.2 for solids in suspension"]),
+  reactor_shell_m: a(4.8, "m", "largest shell of a reactor with many tubes: 9,600 tubes of 38.1 mm", ["the width of the reactors behind the prices", "decision 2026-12-26-01"]),
+  tube_wall_m: a(0.002, "m", "wall of a reactor tube", [FIVE[0], RULES]),
   pressure_margin_share: a(0.1, "", "share of the operating pressure (above atmosphere) added for the design pressure", MARGIN),
   pressure_margin_bar: a(1.7, "bar", "least pressure added to the operating pressure for the design pressure (25 psi)", MARGIN),
 });
+/** The source of an assumption for a sentence, with its reference marked for splitReferences. */
+export const cite = key => `${ASSUMPTIONS[key].source}${reference(ASSUMPTIONS[key].reference)}`;
 /** What can be given for one machine only: there is no default, so without it the machine may be missing. */
 export const MACHINE_ONLY = Object.freeze(["U_W_m2K", "coolant_K", "steam_K", "residence_s", "packed_height_m", "driver", "usual_space_velocity_1_h"]);
 
@@ -111,7 +115,7 @@ export function pairU(hot, cold, { coolingWater = false, hydrogen = false } = {}
   if (coolingWater && hydrogen) return { U: U_HYDROGEN, how: "hydrogen-rich gas that partly condenses, as printed for this service in the methanol paper (Table S14)" };
   if (coolingWater && hot === "condensing steam") return { U: U_STEAM_WATER, how: "low end for steam condensers, Lienhard and Lienhard, Table 2.2" };
   if (hot === "condensing steam" && cold === "boiling organic") return { U: U_BOIL_ORGANIC, how: "middle of 100 to 200 Btu/(h ft² °F) for steam to light organics, Lewin, lecture 7" };
-  if (hot === "condensing steam" && cold === "boiling water") return { U: U_STEAM_WATER, how: "steam that boils water, as the waste water column of the five plants" };
+  if (hot === "condensing steam" && cold === "boiling water") return { U: U_STEAM_WATER, how: "steam that boils water, as in the waste water column of the five published plants" };
   const c = String(cold).startsWith("boiling") ? "boiling" : cold;
   return { U: overall(hot, c), ownFilm: [hot, c].some(s => s.film > 0), how: `films and fouling of ${sideText(hot)} and ${sideText(c)}, Lienhard and Lienhard, Tables 1.1 and 2.3` };
 }
@@ -130,11 +134,11 @@ export function utilityExchanger({ duty_kW, T_in_K, T_out_K, side, hydrogen = fa
     if (steam == null) {
       const level = [...get("steam_levels_K")].sort((x, y) => x - y).find(T => T - hottest >= near);
       steam = level ?? hottest + get("steam_approach_K");
-      why = level != null ? "the lowest steam level of the plant that is hot enough" : `${sig(get("steam_approach_K"))} K above the process: ${ASSUMPTIONS.steam_approach_K.source}`;
+      why = level != null ? "the lowest steam level of the plant that is hot enough" : `${sig(get("steam_approach_K"))} K above the process, ${cite("steam_approach_K")}`;
       if (steam >= TC_WATER) return { fired: true, hottest };
     }
     dT = lmtd(steam, steam, T_in_K, T_out_K);
-    if (dT == null) throw fail("BAD_INPUT", `the steam of ${degC(steam)} is not hotter than the process (${degC(hottest)}): give hotter steam (steam_K).`);
+    if (dT == null) throw fail("BAD_INPUT", `the process would be heated by condensing steam at ${degC(steam)}, which is not hotter than the process (${degC(hottest)}): give hotter steam.`);
     u = pairU("condensing steam", side);
     if (steam < TC_WATER) P = steamSat({ T_K: steam }).P_kPa;
     what = `heated by condensing steam at ${degC(steam)} (${why})`;
@@ -142,12 +146,12 @@ export function utilityExchanger({ duty_kW, T_in_K, T_out_K, side, hydrogen = fa
     const own = get("coolant_K");
     const choice = own ? [["your coolant", own]] : [["cooling water", get("cooling_water_K")], ["chilled water", get("chilled_water_K")], ["brine", get("brine_K")]];
     const found = choice.find(([, [i, o]]) => (own || T_out_K - i >= near) && lmtd(T_in_K, T_out_K, i, o) != null);
-    if (!found) throw fail("BAD_INPUT", own ? `your coolant (${degC(own[0])} to ${degC(own[1])}) is not colder than the process (${degC(T_in_K)} to ${degC(T_out_K)}).`
-      : `no coolant of the list is cold enough for ${degC(T_out_K)}: give the refrigerant's temperatures in and out (coolant_K).`);
+    if (!found) throw fail("BAD_INPUT", own ? `the process is cooled by your coolant, ${degC(own[0])} to ${degC(own[1])}, which is not colder than the process (${degC(T_in_K)} to ${degC(T_out_K)}).`
+      : `the process is cooled by water or brine where that is possible, but no coolant of the list is cold enough for ${degC(T_out_K)}: give the refrigerant's temperatures in and out.`);
     const [name, [i, o]] = found;
     dT = lmtd(T_in_K, T_out_K, i, o);
     u = pairU(side, "water", { coolingWater: name === "cooling water", hydrogen });
-    what = `cooled by ${name}, ${degC(i)} to ${degC(o)} (${own ? "given by you" : ASSUMPTIONS[{ "cooling water": "cooling_water_K", "chilled water": "chilled_water_K", "brine": "brine_K" }[name]].source})`;
+    what = `cooled by ${name}, ${degC(i)} to ${degC(o)} (${own ? "given by you" : cite({ "cooling water": "cooling_water_K", "chilled water": "chilled_water_K", "brine": "brine_K" }[name])})`;
   }
   const mine = get("U_W_m2K");
   if (mine != null) u = { U: mine, how: "given by you" };
