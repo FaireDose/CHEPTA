@@ -11,7 +11,7 @@ import { pricePlant } from "./src/cost/plant.js";            // a list of machin
 import { readOwnPrices } from "./src/cost/own-prices.js";    // the user's own price file
 ```
 
-For a whole flowsheet use `costFlowsheet`, the command `chepta cost` or the request `cost_flowsheet` ([COST_USE.md](../COST_USE.md)). On the screen: the Cost tab of the flowsheet (`src/ui/cost-view.js`).
+For a whole flowsheet use `costFlowsheet`, the command `chepta cost` or the request `cost_flowsheet` ([COST_USE.md](../COST_USE.md)). On the screen: the Cost tab of the flowsheet, with the parts The machines (`src/ui/cost-view.js`) and Running the plant (`src/ui/cost-running.js`).
 
 ## The answer of costFlowsheet
 

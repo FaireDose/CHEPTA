@@ -21,6 +21,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   defaults; no default utility price; the efficiency of a fired heater is asked. Later options: income tax and building time; a steam price from the fuel price.
 - **The cost on the screen** (docs/decisions/2026-12-27-01-cost-screen.md): **accepted by the maintainer, 2026-12-27,** all three points: largest machine first; the volume or the area alone is enough for added drums and exchangers; the price file is forgotten when
   another project is opened.
+- **The running cost on the screen** (docs/decisions/2026-12-27-03-operating-cost-screen.md; merged 2026-12-27): the cost per kg of product in the Cost tab. **To decide,** three points: two parts with a switch; private running prices as a JSON file for now;
+  a stream's role (sold or waste) saved without a price, later.
 - **Electrolytes and the reactions of ions** (roadmap M5, proposal 0035; docs/decisions/2026-12-26-07-electrolytes-proposal.md): **accepted by the maintainer, 2026-12-26 and 2026-12-27, with changes:** Pitzer and electrolyte NRTL (step E11) both in 0.8, on one shared ion
   solver; salts, acids and caustic first, amines last and dropped first if time runs short; no paper downloads now; the rest as recommended. Sour water and amines stay refused until their steps are built.
 - **Electrochemical cell** (proposal 0036, decision 2026-12-26-08; both on pull request 350, kept open on purpose): **not accepted; waits for the maintainer,** who looks at it more closely after the electrolyte model is there.
