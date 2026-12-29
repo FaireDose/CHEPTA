@@ -548,11 +548,9 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-cost-parts button b{font-weight:600; font-size:14px}
 .fug-app .fa-cost-parts button[aria-pressed="true"]{border-color:var(--fug-accent); background:var(--fa-canvas); color:var(--fug-fg); box-shadow:inset 0 -2px 0 var(--fug-accent)}
 .fug-app .fa-cost-parts button[aria-pressed="true"] b{color:var(--fug-accent)}
-.fa-cost-top.is-three{grid-template-columns:repeat(3, minmax(0,1fr))}
 .fa-cost-big small{font-size:14px; font-weight:500; color:var(--fug-fg2)}
 .fa-run-note{font-size:12px; color:var(--fug-fg2)}
 .fa-run-make{display:grid; gap:8px}
-.fa-run-makefields{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px 16px; align-items:start}
 .fa-run-f{display:grid; gap:4px; min-width:0}
 .fug-app .fa-run-f label,.fa-run-lab{font-size:12px; font-weight:400; color:var(--fug-fg2); margin:0}
 .fug-app .fa-run-f select{width:100%; min-width:0}
@@ -562,7 +560,6 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-run-in input[readonly]{background:var(--fa-panel)}
 .fug-app .fa-run-in select{flex:0 1 auto; width:auto; min-width:0}
 .fug-app .fa-run-official{width:100%; min-width:0; font-size:11.5px}
-.fa-run-country{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center} .fa-run-countrynotes{margin:0; padding-left:18px}
 .fa-energy{display:grid; gap:8px} .fa-energy ul{margin:0; padding-left:18px; display:grid; gap:2px}
 .fug-app .fa-energy-link{justify-self:start; font-size:11.5px; margin-top:4px}
 .fa-energy-choice{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center}
@@ -589,24 +586,24 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-run-small{display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11.5px; font-weight:400; color:var(--fug-fg2); margin:0}
 .fug-app .fa-run-small input{width:5em; flex:none; text-align:right}
 .fa-run-small span{flex:1 1 8em; min-width:0}
-.fa-run-matters ol{list-style:none; margin:6px 0 0; padding:0; display:grid; gap:6px}
-.fa-run-matters li{display:grid; grid-template-columns:minmax(0,1fr) 60px 9.5em; gap:8px; align-items:center; font-size:12px}
-.fa-run-matters i{height:6px; border-radius:2px; background:color-mix(in srgb, var(--fug-muted) 22%, transparent); overflow:hidden}
-.fa-run-matters i b{display:block; height:100%; border-radius:2px; background:var(--fug-accent)}
-.fa-run-matters li small{display:block; color:var(--fug-fg2); font-size:11px}
 .fa-run-replaced{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px 24px}
 .fa-run-replaced li{border:1px solid var(--fug-rule); border-radius:8px; padding:10px 12px; display:grid; gap:8px; justify-items:start}
 .fa-run-replaced .fa-cost-fields{width:100%}
-.fa-run-matters em{white-space:nowrap; font-style:normal; text-align:right; font-variant-numeric:tabular-nums}
 .fa-cost-top>section{display:flex; flex-direction:column; gap:4px; min-width:0}
 .fa-run-values{display:grid; gap:8px}
 .fa-run-way{display:grid; gap:8px; justify-items:start}
 .fug-app .fa-run-steps{width:auto; min-width:min(100%, 26em); justify-self:start}
 .fug-app .fa-run-steps th{font-weight:400; text-align:left} .fug-app .fa-run-steps .fug-num{font-family:inherit; font-variant-numeric:tabular-nums; text-align:right}
+.fa-run-top{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:16px 32px; align-items:start}
+.fa-run-left,.fa-run-right,.fa-run-result{display:grid; gap:12px; min-width:0} .fa-run-result{gap:2px} .fa-run-result .fa-cost-big{font-size:2.2rem}
+.fa-run-make .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em} .fa-run-left .fa-run-way{display:flex; flex-wrap:wrap}
+.fug-app .fa-run-answer{width:100%} .fug-app .fa-run-answer .fug-num{white-space:nowrap} .fug-app .fa-run-answer td,.fug-app .fa-run-answer th{font-size:13px; padding:6px 0 6px 10px} .fug-app .fa-run-answer tr>:first-child{padding-left:0}
+.fug-app .fa-run-answer .is-sum>*{border-top:2px solid var(--fug-fg2); font-weight:600; color:var(--fug-fg)} .fug-app .fa-run-answer .is-range>*{color:var(--fug-fg2); font-size:12px}
+.fug-app .fa-run-most{width:100%; max-width:640px} .fa-run-most td{white-space:nowrap} .fa-run-folds{display:grid; gap:10px}
+.fa-run-notes{margin:0; padding-left:18px; display:grid; gap:4px; font-size:12px; color:var(--fug-fg2); line-height:1.45; max-width:80ch}
 .fa-run-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 24px; align-items:start}
 .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em; align-items:start}
 .fa-run-grid .fa-cost-field:has(select){grid-template-columns:minmax(0,1fr) 13em}
-.fa-cost-mine.is-theirs{background:var(--fa-panel); color:var(--fug-fg2)}
 /* a narrow page: each machine is a small card, nothing scrolls sideways */
 @container (max-width: 620px){
   .fa-cost-top,.fa-cost-two{grid-template-columns:minmax(0,1fr)}
@@ -626,7 +623,7 @@ a.fa-mini{text-decoration:none}
   .fug-app .fa-cost-table .fa-cost-detail>td{padding:4px 10px 12px}
   .fug-app .fa-energy-table .c-old{display:none}
   .fa-cost-scroll{background:none !important; overflow:visible !important}
-  .fa-cost-top.is-three,.fa-run-makefields,.fa-run-grid{grid-template-columns:minmax(0,1fr)}
+  .fa-run-top,.fa-run-grid{grid-template-columns:minmax(0,1fr)}
   .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em} .fa-run-grid .fa-cost-field:has(select){grid-template-columns:minmax(0,1fr) 11em}
   .fug-app .fa-run-table tr{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:8px 4px; border-bottom:1px solid var(--fug-rule)}
   .fug-app .fa-run-table tr>*{border:0 !important; padding:0 !important}

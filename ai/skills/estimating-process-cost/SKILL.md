@@ -262,6 +262,8 @@ Never change a rule to repair kind 1, 2 or 5.
   another. Name later changes that are already law, and say which year the starting value belongs to.
 - **Write the rule for choosing a column of a statistic before you read its numbers** (size, taxes, year, missing halves).
   A 0 in Eurostat's price tables means no customer of this size, not a price of 0.
+- **The answer is a table, not text.** The parts of the cost, the total, its lowest and highest value; numbers of one column with the same decimals. Explanations are folded. Only what is missing stays open
+  (the maintainer, 2026-12-29, when the page had grown to five screens). Operating time: show percent and hours, keep the hours.
 - **A code before a name:** "DE" also began "Denmark"; a test with a hand-read number found it.
 - **Two places can hold the same rule,** the engine and `validation/python/`. Change both and compare them.
 

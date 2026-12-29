@@ -132,34 +132,42 @@ parts.push((async () => {
   await type("cost-p-labour-people", "8"); await pick("cost-p-labour-suggested", "wage-de-2025"); assert.equal((await op()).labour, undefined);
   assert.match(await at("cost-p-labour-source").innerText(), /Germany.*2025/); assert.match(await page.locator('[data-fk="cost-p-labour-source"] a').getAttribute("href"), /eurostat/);
   await type("cost-p-labour-hours_per_person", "1700"); assert.deepEqual((await op()).labour, { suggested: "wage-de-2025", people: 8, hours_per_person: 1700 });
-  assert.equal(await at("cost-run-missing").count(), 0); assert.equal(await at("cost-run-complete").count(), 1); assert.doesNotMatch(await at("cost-run-total").innerText(), /at least/); assert.match(await at("cost-run-total").innerText(), /Net present value/);
+  assert.equal(await at("cost-run-missing").count(), 0); assert.doesNotMatch(await at("cost-run-total").innerText(), /at least/); assert.match(await at("cost-run-total").innerText(), /Net present value/);
+  // the answer is one table; the operating time in percent and in hours are the same number
+  assert.match(await at("cost-run-parts").innerText(), /Raw materials[\s\S]*The plant itself[\s\S]*Total[\s\S]*Lowest[\s\S]*Highest/);
+  assert.equal(await at("cost-a-hours_percent").inputValue(), "90"); await type("cost-a-hours_percent", "85"); assert.equal((await op()).hours_per_year, 7446); assert.equal(await at("cost-a-hours_per_year").inputValue(), "7446");
+  await type("cost-a-hours_percent", "120"); assert.match((await wrong())[0], /up to 100/); assert.equal((await op()).hours_per_year, 7446); await type("cost-a-hours_per_year", "8000"); assert.equal(await at("cost-a-hours_percent").inputValue(), "91.32"); assert.deepEqual(await wrong(), []);
+  await press("cost-a-hours_percent-back"); assert.equal((await op()).hours_per_year, undefined); assert.equal(await at("cost-a-hours_per_year").inputValue(), "7884");
+  await press("cost-fold-run-about"); assert.match(await at("cost-run-about").innerText(), /Usually still missing[\s\S]*Without income tax/); await press("cost-fold-run-about");
   // the starting values: mine, and back with one press
+  await press("cost-fold-run-values");
   await type("cost-a-interest", "13"); assert.equal((await op()).interest, 0.13); await press("cost-a-interest-back"); assert.equal((await op()).interest, undefined); assert.equal(await at("cost-a-interest").inputValue(), "10");
   await press("cost-fold-run-more"); await type("cost-set-levels", "125; 150"); assert.equal((await cost()).assumptions.steam_levels_K.length, 2); await type("cost-set-levels", ""); assert.equal((await cost()).assumptions, undefined);
   await type("cost-p-plant", "3000000"); assert.equal((await op()).plant_cost.price, 3e6); await press("cost-undo"); assert.equal((await op()).plant_cost, undefined);
   // the owner's costs, a part that is replaced, the low and high values, and what stands beside the process
-  await type("cost-a-owner", "25"); assert.equal((await op()).shares.owner, 0.25); await press("cost-a-owner-back"); assert.equal((await op()).shares, undefined); await type("cost-a-owner", "25");
+  await press("cost-fold-run-owner"); await type("cost-a-owner", "25"); assert.equal((await op()).shares.owner, 0.25); await press("cost-a-owner-back"); assert.equal((await op()).shares, undefined); await type("cost-a-owner", "25");
   await press("cost-repl-add"); assert.equal(await at("cost-need-replaced-catalyst").count(), 1, "without a price it is missing, not zero"); await press("cost-need-replaced-catalyst");
   await type("cost-repl-0-price", "4000000"); await type("cost-repl-0-life_years", "3"); assert.deepEqual((await op()).replaced, [{ name: "catalyst", currency: "USD", price: 4000000, life_years: 3 }]);
-  assert.match(await at("cost-run-table").innerText(), /catalyst, replaced/); assert.match(await at("cost-run-matters").innerText(), /life of catalyst/);
-  await press("cost-fold-run-ranges"); await type("cost-range-interest-high", "20"); assert.deepEqual((await op()).ranges, { interest: [0.05, 0.2] }); assert.match(await at("cost-run-matters").innerText(), /interest, 5 to 20 %/);
+  assert.match(await at("cost-run-table").innerText(), /catalyst, replaced/); assert.equal(await at("cost-run-matters").locator("tbody tr").count(), 5);
+  await press("cost-fold-run-ranges"); assert.match(await page.locator(".fa-run-folds").innerText(), /life of catalyst/); await type("cost-range-interest-high", "20"); assert.deepEqual((await op()).ranges, { interest: [0.05, 0.2] }); assert.match(await page.locator(".fa-run-folds").innerText(), /interest, 5 to 20 %/);
   await type("cost-range-size-low", "5"); assert.ok((await page.locator(".fa-cost-wrong").allInnerTexts()).length, "a low value above zero is refused"); await press("cost-range-all"); assert.equal((await op()).ranges, undefined); assert.equal(await at("cost-range-size-low").inputValue(), "−50");
-  await press("cost-part-machines"); await press("cost-fold-beside"); await pick("cost-beside-storage", "left out"); assert.deepEqual((await cost()).beside, { storage: "left out" }); assert.match(await at("cost-beside-says").innerText(), /storage \(left out by you\).*9 to 54 %/);
+  await press("cost-part-machines"); await press("cost-fold-about"); await press("cost-fold-beside"); await pick("cost-beside-storage", "left out"); assert.deepEqual((await cost()).beside, { storage: "left out" }); assert.match(await at("cost-beside-says").innerText(), /storage \(left out by you\).*9 to 54 %/);
   await press("cost-beside-storage-back"); assert.equal((await cost()).beside, undefined); await pick("cost-beside-storage", "left out"); await press("cost-part-running");
   const kept = JSON.stringify(await cost());
   assert.equal(await page.evaluate(() => { w.load(JSON.parse(JSON.stringify(w.save()))); return JSON.stringify(w.state.cost); }), kept); await calm();
   await press("cost-part-running"); await shot(page, "running-complete");
   // with tax and building time: the choice, every kind of setting, a wrong one, and back; the simple answer stays as it was
-  const simple = /([\d.]+) \$/.exec(await at("cost-run-total").innerText())[1], plain = JSON.stringify(await cost()); assert.equal(await at("cost-run-tax").count(), 0, "no settings while the simple method is chosen");
+  const simple = /([\d.]+) \$/.exec(await at("cost-run-total").innerText())[1], plain = JSON.stringify(await cost()); assert.equal(await at("cost-fold-run-tax").count(), 0, "no settings while the simple method is chosen");
   await press("cost-way-after tax"); assert.equal((await op()).method, "after tax"); assert.equal(await focus(), "cost-way-after tax"); assert.match(await at("cost-part-running").innerText(), /per kg after tax/);
-  assert.match(await at("cost-run-total").innerText(), new RegExp(`The same by the simple method\\s+${simple.replace(".", "\\.")} \\$`, "i")); assert.match(await at("cost-run-way").innerText(), /21 % income tax, 3 years of building.*Still left out: land, a loan/); assert.match(await at("cost-run-steps").innerText(), /The income tax/);
+  assert.match(await at("cost-run-parts").innerText(), /Tax and building time/); await press("cost-fold-run-about"); assert.match(await at("cost-run-about").innerText(), /21 % income tax, 3 years of building.*Still left out: land, a loan/); await press("cost-fold-run-about");
+  await press("cost-fold-run-tax"); assert.match(await at("cost-run-steps").innerText(), new RegExp(`The simple method\\s+${simple.replace(".", "\\.")} \\$[\\s\\S]*The income tax`));
   await shot(page, "running-after-tax");
   await type("cost-t-tax", "30"); assert.equal((await op()).after_tax.tax, 0.3); await press("cost-t-tax-back"); assert.equal((await op()).after_tax, undefined);
   await type("cost-t-building", "50; 40"); assert.match((await wrong())[0], /add up to 1/); assert.equal(await at("cost-t-building").inputValue(), "50; 40"); await type("cost-t-building", "50; 50"); assert.deepEqual((await op()).after_tax.building, [0.5, 0.5]);
   await pick("cost-t-depreciation", "straight"); assert.equal((await op()).after_tax.depreciation, "straight line"); await type("cost-t-depreciation_years", "12"); await pick("cost-t-depreciation", "7"); assert.deepEqual((await op()).after_tax, { building: [0.5, 0.5], depreciation_years: 7 });
   await type("cost-t-loan", "60"); await type("cost-t-loan_years", "40"); assert.match((await wrong())[0], /longer than the plant/); await type("cost-t-loan_years", "8"); assert.equal((await op()).after_tax.loan_years, 8); await type("cost-p-land", "200000"); assert.equal((await op()).after_tax.land.price, 200000);
   assert.match(await at("cost-run-steps").innerText(), /The land[\s\S]*The loan/); await shot(page, "running-after-tax-all");
-  await press("cost-way-simple"); assert.equal(await at("cost-run-tax").count(), 0); assert.equal((await op()).after_tax.loan, 0.6, "kept for later"); await press("cost-way-after tax"); await press("cost-t-all"); assert.equal((await op()).after_tax, undefined); await press("cost-way-simple"); assert.equal(JSON.stringify(await cost()), plain);
+  await press("cost-way-simple"); assert.equal(await at("cost-fold-run-tax").count(), 0); assert.equal((await op()).after_tax.loan, 0.6, "kept for later"); await press("cost-way-after tax"); await press("cost-t-all"); assert.equal((await op()).after_tax, undefined); await press("cost-way-simple"); assert.equal(JSON.stringify(await cost()), plain);
   const files = []; for (const k of ["cost-run-xlsx", "cost-run-csv"]) { const [d] = await Promise.all([page.waitForEvent("download"), at(k).click()]); files.push(d.suggestedFilename(), readFileSync(await d.path(), "utf8")); }
   assert.match(files[1], /Cost lines/); assert.match(files[2], /running cost\.csv/); assert.match(files[3], /An estimate, not an offer/);
   // changed since it was solved: no number of either part
@@ -194,7 +202,7 @@ parts.push((async () => {
   const blocks = [["F", "feed", { flow_kmol_h: { methanol: 50, water: 50 }, T_K: 300, P_kPa: 1000 }], ["H1", "heater", { T_K: 350, P_kPa: 1000 }], ["H2", "heater", { T_K: 520, P_kPa: 1000 }], ["X1", "expander", { P_kPa: 300, efficiency: 0.75 }], ["C1", "heater", { T_K: 420, P_kPa: 300 }], ["D", "product"]].map(([id, type, spec]) => ({ id, type, ...(spec ? { spec } : {}) }));
   const project = { fugacity_project: 2, workbench: {}, flowsheet: { components: ["methanol", "water"], thermo: { model: "PR" }, blocks, streams: blocks.slice(1).map((b, i) => ({ id: `S${i + 1}`, from: `${blocks[i].id}.out`, to: `${b.id}.in` })) } };
   const { page, at, press, type, cost, calm, errors } = await open("steam-levels", { project }), op = async () => (await cost())?.operating;
-  await press("cost-part-running"); assert.match(await page.locator(".fa-run-make").innerText(), /only stream that leaves/);
+  await press("cost-part-running"); assert.notEqual(await at("cost-run-product").inputValue(), "", "the only stream that leaves is the product");
   const rows = await page.locator('[data-line^="u-steam"]').count(); assert.equal(rows, 2);
   await type("cost-p-u-steam-0", "25"); assert.equal((await op()).utilities.steam.price, 25); assert.equal(await at("cost-need-steam").count(), 0);
   await page.locator('[data-line^="u-steam"] .fa-cost-open').first().click(); await press("cost-steam-each"); assert.equal((await op()).utilities.steam.length, 2);
@@ -212,7 +220,7 @@ parts.push((async () => {
   const { page, at, press, cost, focus, errors } = await open("tpa-recrystallization"), op = async () => (await cost())?.operating;
   await press("cost-part-running"); await press("cost-energy-electricity"); assert.equal(await focus(), "cost-fold-run-energy"); assert.equal(await cost(), null, "to look at prices changes nothing");
   await press("cost-energy-size-large"); await press("cost-take-electricity-de-2025-large"); assert.deepEqual((await op()).utilities.electricity, { suggested: "electricity-de-2025-large" });
-  assert.match(await at("cost-p-u-electricity-source").innerText(), /Germany, 2025: use of 70,000/); assert.equal(await at("cost-p-u-electricity").inputValue(), "144.35"); assert.equal(await at("cost-take-electricity-de-2025-large").getAttribute("aria-pressed"), "true");
+  assert.match(await at("cost-p-u-electricity-source").innerText(), /Germany, 2025\. Source/); await press("cost-line-u-electricity"); assert.match(await at("cost-run-table").innerText(), /use of 70,000/); assert.equal(await at("cost-p-u-electricity").inputValue(), "144.35"); assert.equal(await at("cost-take-electricity-de-2025-large").getAttribute("aria-pressed"), "true");
   await shot(page, "energy-prices"); await press("cost-undo"); assert.equal((await op())?.utilities, undefined); assert.deepEqual(errors, []); await page.close();
 })());
 
@@ -220,8 +228,8 @@ parts.push((async () => {
 parts.push((async () => {
   const { page, at, press, type, cost, errors } = await open("heater-flash"), op = async () => (await cost())?.operating;
   await press("cost-part-running"); await press("cost-country-DE"); assert.deepEqual(await op(), { country: "DE" }); await press("cost-way-after tax");
-  assert.match(await at("cost-t-tax").inputValue(), /^30\.18/); assert.equal(await at("cost-t-losses").inputValue(), "60"); assert.equal(await at("cost-t-depreciation").inputValue(), "straight"); assert.equal(await at("cost-t-depreciation_years").inputValue(), "10");
-  assert.match(await at("cost-country-notes").innerText(), /price level of the United States[\s\S]*not tax advice/);
+  await press("cost-fold-run-tax"); assert.match(await at("cost-t-tax").inputValue(), /^30\.18/); assert.equal(await at("cost-t-losses").inputValue(), "60"); assert.equal(await at("cost-t-depreciation").inputValue(), "straight"); assert.equal(await at("cost-t-depreciation_years").inputValue(), "10");
+  await press("cost-fold-run-about"); assert.match(await at("cost-run-about").innerText(), /price level of the United States[\s\S]*not tax advice/);
   await type("cost-t-tax", "28"); await press("cost-country-US"); assert.equal(await at("cost-t-tax").inputValue(), "28", "a typed value stays"); assert.equal(await at("cost-t-losses").inputValue(), "100"); assert.equal(await at("cost-t-depreciation").inputValue(), "5");
   await press("cost-country-DE"); await press("cost-t-tax-back"); await at("cost-t-depreciation").selectOption("falling"); assert.deepEqual((await op()).after_tax, { depreciation: "falling" }); await press("cost-t-depreciation-back"); assert.equal((await op()).after_tax, undefined);
   for (const s of await page.locator('[data-fk^="cost-p-s-"]:is(input)').all()) { await s.fill("0.4"); await page.keyboard.press("Tab"); }
@@ -241,7 +249,7 @@ await Promise.all([["heater-flash", 375, "light"], ["evaporator-citric-acid", 37
     assert.deepEqual(cut, [], `${ex}, ${part}, at ${width} px: cut off`);
   };
   await fits("machines"); await shot(page, `${ex}-${width}-${scheme}`);
-  await press("cost-part-running"); await press("cost-fold-run-more"); await press("cost-fold-run-energy"); await press("cost-fold-run-file"); await page.locator('.fa-run-row .fa-cost-open').first().click(); await fits("running"); await press("cost-way-after tax"); await press("cost-country-DE"); await fits("running after tax, Germany");
+  await press("cost-part-running"); for (const f of ["more", "energy", "file", "values", "owner", "about"]) await press(`cost-fold-run-${f}`); await page.locator('.fa-run-row .fa-cost-open').first().click(); await fits("running"); await press("cost-way-after tax"); await press("cost-country-DE"); await press("cost-fold-run-tax"); await fits("running after tax, Germany");
   await shot(page, `${ex}-${width}-${scheme}-running`); assert.deepEqual(errors, []); await page.close();
 }));
 await browser.close();

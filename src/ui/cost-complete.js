@@ -4,20 +4,20 @@
  */
 import { h } from "./dom.js";
 import { EXPONENTS, RANGES } from "../cost/matters.js";
-import { effectText, reasonText, sizeRule } from "../cost/operating-report.js";
+import { effectText, sizeRule } from "../cost/operating-report.js";
 import { shownNumber } from "./cost-logic.js";
-import { felt, setAssumed, setRun } from "./cost-running-logic.js";
+import { felt, matterRows, setAssumed, setRun } from "./cost-running-logic.js";
 
 const share = v => (v == null ? null : +(v / 100).toPrecision(12)), shown = v => shownNumber(+(100 * v).toPrecision(3));
-const RANGE_WORDS = [["plant", "Cost of the plant"], ["interest", "Interest"], ["raw_materials", "Raw materials, products and waste: price"], ["size", "Size of the plant"], ["energy", "Utilities: price"], ["labour", "Cost of labour"], ["hours", "Hours in a year"], ["life", "Life of replaced parts"]];
+const RANGE_WORDS = [["plant", "Cost of the plant"], ["interest", "Interest"], ["raw_materials", "Raw materials, products and waste: price"], ["size", "Size of the plant"], ["energy", "Utilities: price"], ["labour", "Cost of labour"], ["hours", "Operating time"], ["life", "Life of replaced parts"]];
 
+const SHOWN = 5;
 export function mattersSection(o) {
-  const list = felt(o), most = Math.max(...list.map(m => Math.abs(m.percent)));
-  if (!list.length) return null;
-  return h("section", { class: "fa-run-matters", "data-fk": "cost-run-matters" }, h("h3", {}, "What matters most"),
-    h("p", { class: "fa-in-hint" }, `What the ${o.after_tax ? "simple " : ""}cost${o.product ? " per kg" : " of a year"} does when one thing goes from a realistic low to a realistic high value.`),
-    h("ol", {}, ...list.map(m => h("li", {}, h("span", {}, m.what, h("small", {}, reasonText(m))), h("i", { "aria-hidden": "true" }, h("b", { style: `width:${Math.max(2, 100 * Math.abs(m.percent) / most).toFixed(0)}%` })), h("em", {}, effectText(m))))),
-    list.some(m => m.key === "size") ? h("p", { class: "fa-in-hint" }, sizeRule(o)) : null);
+  const rows = matterRows(o);
+  if (!rows.length) return null;
+  return h("section", { class: "fa-run-values", "data-fk": "cost-run-matters" }, h("h3", {}, "What matters most"),
+    h("table", { class: "fa-table fa-run-steps fa-run-most", "aria-label": "What changes the cost most" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "If this changes"), h("th", { scope: "col" }, "from … to"), h("th", { scope: "col", colspan: 2, class: "fug-num" }, `the cost${o.product ? " per kg" : ""} changes by`))),
+      h("tbody", {}, ...rows.slice(0, SHOWN).map(m => h("tr", { title: m.why }, h("th", { scope: "row" }, m.what), h("td", {}, m.from), h("td", { class: "fug-num" }, m.low), h("td", { class: "fug-num" }, m.high))))));
 }
 
 export function rangesFold({ o, op, C, run, btn, fold, numberInput }) {
@@ -30,11 +30,12 @@ export function rangesFold({ o, op, C, run, btn, fold, numberInput }) {
     return ["low", "high"].map((end, i) => { const fk = `cost-range-${k}-${end}`; return numberInput({ label: `${label}, ${end}`, unit: k === "interest" ? "% a year" : "% change", value: both[i] == null ? "" : shown(both[i]).replace("-", "−"), fk, mode: "text", mine: !!own[k], onBack: () => run(x => setRun(x, ["ranges", k], null), fk) }, v => run(x => setRun(x, ["ranges", k], v == null ? null : both.map((z, j) => (j === i ? share(v) : z ?? 0))), fk)); });
   };
   const exponent = (k, label) => { const fk = `cost-range-${k}_exponent`; return numberInput({ label, unit: "exponent of size", value: shownNumber(o.size_exponents[k]), fk, mine: own[`${k}_exponent`] != null, hint: `CHEPTA takes ${EXPONENTS[k].value}. 1 means: twice the size costs twice as much.`, onBack: () => run(x => setRun(x, ["ranges", `${k}_exponent`], null), fk) }, v => run(x => setRun(x, ["ranges", `${k}_exponent`], v), fk)); };
-  return fold("run-ranges", "Change the low and high values", h("p", { class: "fa-in-hint" }, "A price that has its own low and high keeps them."), h("div", { class: "fa-run-grid" }, ...RANGE_WORDS.flatMap(ends), exponent("plant", "Plant cost grows with"), exponent("labour", "People grow with")),
+  return fold("run-ranges", "All low and high values",
+      h("ul", { class: "fa-run-notes" }, ...felt(o).map((m, i) => h("li", {}, `${m.what}: ${effectText(m)}. ${matterRows(o)[i].why}`)), ...(felt(o).some(m => m.key === "size") ? [h("li", {}, sizeRule(o))] : [])), h("div", { class: "fa-run-grid" }, ...RANGE_WORDS.flatMap(ends), exponent("plant", "Plant cost grows with"), exponent("labour", "People grow with")),
       op.ranges ? h("div", { class: "fa-in-actions" }, btn("All back to CHEPTA's", "cost-range-all", () => { for (const x of Object.keys(C.drafts)) if (x.startsWith("cost-range-")) delete C.drafts[x]; run(x => setRun(x, ["ranges"], null), "cost-range-all"); }, { ico: "undo" })) : null);
 }
 
-export function ownerSection({ o, op, C, run, btn, field, numberInput }) {
+export function ownerFold({ o, op, C, run, btn, fold, field, numberInput }) {
   const list = op.replaced ?? [], put = next => x => setRun(x, ["replaced"], next.length ? next : null), at = (k, patch) => list.map((r, j) => (j === k ? Object.fromEntries(Object.entries({ ...r, ...patch }).filter(([, v]) => v != null && v !== "")) : r));
   const name = () => { for (let n = 1; ; n++) { const t = n === 1 ? "catalyst" : `part ${n}`; if (!list.some(r => r.name === t)) return t; } };
   const card = (r, k) => {
@@ -49,10 +50,8 @@ export function ownerSection({ o, op, C, run, btn, field, numberInput }) {
         h("div", { class: "fa-cost-field" }, h("label", { class: "fa-cost-check" }, h("input", { type: "checkbox", "data-fk": fk("first"), checked: r.first_fill ?? true, on: { change: ev => set("first", { first_fill: ev.target.checked ? null : false }) } }), "Count the first fill"), h("p", { class: "fa-in-hint" }, "Leave it out when the price of a machine holds it already."))),
       btn(`Remove ${r.name}`, fk("remove"), () => { for (const x of Object.keys(C.drafts)) if (x.startsWith("cost-repl-")) delete C.drafts[x]; run(put(list.filter((_, j) => j !== k)), "cost-repl-add"); }, { ico: "close" }));
   };
-  return h("section", { class: "fa-run-values", "data-fk": "cost-run-owner" }, h("h3", {}, "Owner's costs, and parts that are replaced"),
-    h("p", { class: "fa-in-hint" }, o.owner.text),
-    h("div", { class: "fa-run-grid" }, numberInput({ label: "Owner's costs", unit: "% of the installed plant", value: op.shares?.owner == null ? "0" : shown(op.shares.owner), fk: "cost-a-owner", mine: op.shares?.owner != null, onBack: () => run(x => setAssumed(x, "owner", null), "cost-a-owner") }, v => run(x => setAssumed(x, "owner", v == null ? null : share(v)), "cost-a-owner"))),
-    h("p", { class: "fa-in-hint" }, "Catalyst, adsorbent, membranes, cells: what is bought again after some years. The first fill is paid with the plant."),
+  return fold("run-owner", `Owner's costs and catalyst${op.shares?.owner != null || list.length ? " (yours)" : ""}`,
+    h("div", { class: "fa-run-grid" }, numberInput({ label: "Owner's costs", unit: "% of the installed plant", value: op.shares?.owner == null ? "0" : shown(op.shares.owner), fk: "cost-a-owner", tip: o.owner.text, mine: op.shares?.owner != null, onBack: () => run(x => setAssumed(x, "owner", null), "cost-a-owner") }, v => run(x => setAssumed(x, "owner", v == null ? null : share(v)), "cost-a-owner"))),
     list.length ? h("ul", { class: "fa-run-replaced" }, ...list.map(card)) : null,
-    h("div", { class: "fa-in-actions" }, btn("Add a part that is replaced", "cost-repl-add", () => run(put([...list, { name: name(), currency: "USD" }]), `cost-repl-${list.length}-name`), { ico: "plus" })));
+    h("div", { class: "fa-in-actions" }, btn("Add catalyst or another part that is replaced", "cost-repl-add", () => run(put([...list, { name: name(), currency: "USD" }]), `cost-repl-${list.length}-name`), { ico: "plus" })));
 }

@@ -117,6 +117,15 @@ Some of the table, $ per MWh in 2025. All: `chepta cost --energy-prices`.
 5. **The two sizes of customer?** Recommended: as built.
 6. **Euros only beside the cost per kg?** Recommended: yes.
 
+## The screen made simpler
+
+The maintainer, 2026-12-29, after seeing the first version: too much explanation about tax, a table in place of text, and the operating time as a percentage. Done in the same pull request:
+
+- **One table is the answer:** each part of the cost by year, by kilogram and as a share, then the total with its lowest and highest value. Tax, building time and start-up are one row of it. A second small table when a selling price is given. The cards with sentences are gone.
+- **Operating time in percent of the year,** with the hours beside it. The project keeps the hours, so nothing changes in the calculation or the files. A year has 8,760 hours.
+- **Explanations are folded:** in "About this estimate", in an open line, or in a field's tooltip. The five things that matter most are a table; the reasons are in a fold.
+- What is missing for the full cost stays visible: a price that is not complete must not look complete.
+
 ## Checks
 
 - `test/cost-countries.test.js` (7 tests) and `test/cost-energy-prices.test.js` (4 tests): the pencil case, the published plant, the falling write-off, every European price against its two half-years, names, screen logic, command line and assistant. The answer for the United States is unchanged.
