@@ -37,6 +37,7 @@ CHEPTA.titrationCurve({ solution: { "acetic acid": 0.1 }, add: "NaOH", to: 0.2, 
 | pH | -log10 of the activity of H+ on the molality scale. In strong solutions a pH meter can differ by some tenths |
 | Steepest places | the equivalence points that show on the curve |
 | Curve too strong for the model | it stops there and says why |
+| Solids | not looked for yet (step E7): everything is taken as dissolved, also where calcium carbonate or a salt above its solubility would fall out. Every answer says so (`solids`) |
 
 ### How good the pH is
 

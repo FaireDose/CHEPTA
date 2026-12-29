@@ -65,6 +65,7 @@ Branch `claude/electrolytes-ph`. It follows [2026-12-29-03](2026-12-29-03-ions-a
 - **Weak acids above 0.1 mol/kg with sodium or potassium are refused**, except carbonate and sulfate: no ion pairs. Point 2 above opens this.
 - The constants of the weak acids are known from 0 to 60 °C; above that there is a warning.
 - Beyond about 5 mol/kg the ion model has a second, false solution. The program's own start did not end there; a restart from a far state can.
+- **Solids are not looked for yet** (step E7): with calcium and carbonate, or above the solubility of a salt, the pH is that of a solution in which nothing falls out. Every answer says so.
 
 ## To check against the source
 

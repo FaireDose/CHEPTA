@@ -223,3 +223,8 @@ test("the same through a request, the assistant's text and the command line", ()
   assert.match(bad.stderr, /Ca\+2 with NO3-/);
   assert.match(cli("NaOH").stderr, /NAME=MOLALITY/);
 });
+
+test("the answers say that solids are not looked for", () => {
+  const r = solutionPH({ T_K: 298.15, molality: { NaOH: 0.1, CO2: 0.1, CaCl2: 0.5 } });
+  assert.match(r.solids, /not looked for/);
+});
