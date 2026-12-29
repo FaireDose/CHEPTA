@@ -35,8 +35,11 @@ const FULL = COST.plant.additional_direct * COST.plant.indirect;
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v), sum = v => v.reduce((a, b) => a + b, 0);
 
 // ------------------------------------------------------------ rounding for people
-/** Three figures: "0.527 $", "1.23 $", "15.4 $"; more would promise too much. */
-export const perKgText = x => `${x < 0 ? "-" : ""}${Math.abs(x) >= 100 ? Math.round(Math.abs(x)).toLocaleString("en-US") : Number(Math.abs(x).toPrecision(3)).toFixed(Math.abs(x) >= 10 ? 1 : Math.abs(x) >= 0.1 ? 2 : 4).replace(/(\.\d\d)\d*0+$/, "$1")} $`;
+/** Dollars per kg: two decimals from 0.1 $, three figures below, and never a figure lost: 0.0120 is "0.012 $". */
+export function perKgText(x) {
+  const a = Math.abs(x), t = a >= 100 ? Math.round(a).toLocaleString("en-US") : a >= 10 ? a.toFixed(1) : a >= 0.1 || a === 0 ? a.toFixed(2) : a.toLocaleString("en-US", { maximumSignificantDigits: 3 });
+  return `${x < 0 ? "-" : ""}${t} $`;
+}
 /** Dollars a year with two or three figures. */
 export function yearText(x) {
   const a = Math.abs(x), s = x < 0 ? "-" : "";

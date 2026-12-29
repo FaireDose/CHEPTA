@@ -11,7 +11,7 @@ import { pricePlant } from "./src/cost/plant.js";            // a list of machin
 import { readOwnPrices } from "./src/cost/own-prices.js";    // the user's own price file
 ```
 
-For a whole flowsheet use `costFlowsheet`, the command `chepta cost` or the request `cost_flowsheet` ([COST_USE.md](../COST_USE.md)). On the screen: the Cost tab of the flowsheet (`src/ui/cost-view.js`).
+For a whole flowsheet use `costFlowsheet`, the command `chepta cost` or the request `cost_flowsheet` ([COST_USE.md](../COST_USE.md)). On the screen: the Cost tab of the flowsheet, with the parts The machines (`src/ui/cost-view.js`) and Running the plant (`src/ui/cost-running.js`).
 
 ## The answer of costFlowsheet
 
@@ -168,7 +168,7 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 |---|---|---|
 | tested | the rule passed on real prices of more than one source | 40 to 160 % |
 | provisional | it passed on few prices, one source, or figures of engineering companies | 40 to 160 % |
-| rough | no test passed. The number says only how large the item is | ÷ 2.5 to × 2.5, wider where our own tests were further off; 40 to 160 % where two figures agree |
+| rough | no test passed, for the price or for the size behind it (`size_factor`). The number says only how large the item is | ÷ 2.5 to × 2.5, wider where our own tests were further off; 40 to 160 % where two figures agree |
 | user | your own price | taken as it is |
 
 ## When there is no price

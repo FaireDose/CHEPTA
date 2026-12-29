@@ -532,7 +532,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Operating cost, cost per kg, net present value (section 32) | accepted, with its defaults (2026-12-27). **Built.** Income tax and building time: built as an option, 2026-12-27-06. A steam price from the fuel price: later |
 | Exchangers with hydrogen-rich gas: film from the gas's own properties | accepted 2026-12-27 with the size "rough" (9 of 12, goal 10). **Built,** with the price range widened by 0.5 to 2 times |
 | Pumps: the pressure at the outlet, not the design pressure, against 7, 34 and 100 bar | accepted 2026-12-26. **Built** |
-| A cost view on the screen | accepted 2026-12-27. **Built** for the equipment; the operating cost is being added |
+| A cost view on the screen | accepted 2026-12-27. **Built,** with the running cost and the cost per kg |
 
 ## 17. Published formulas
 

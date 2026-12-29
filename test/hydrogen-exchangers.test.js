@@ -104,7 +104,12 @@ test("the simulated methanol plant and the benzene plant: areas of the Python sc
 
 test("where the rule is used: from half hydrogen and 10 bar; the user's area and U and the block's own area go first; the printed value for condensing gas stays", () => {
   const gas = (h2, P_kPa, more = {}) => ({ z: { hydrogen: h2, nitrogen: 1 - h2 }, T_in_K: 400, T_out_K: 320, P_kPa, ...more }), codes = c => { const [doc, r, o] = c; return listMachines(doc, r, o).warnings.filter(w => w.code === "HYDROGEN_AREA").map(w => w.message); };
-  assert.equal(E(cooler(gas(0.5, 1000))).size_label, "rough"); assert.match(codes(cooler(gas(0.5, 1000)))[0], /is rough.*9 of 12/);
+  assert.equal(E(cooler(gas(0.5, 1000))).size_label, "rough");
+  // a price is never surer than its size (accepted 2026-12-29); with your own area the label of the price rule comes back
+  const labelOf = c => { const p = costFlowsheet(...c).machines[0]; return [p.label, p.size_label ?? null]; };
+  assert.deepEqual(labelOf(cooler(gas(0.8, 5000))), ["rough", "rough"]);
+  { const own = labelOf(cooler(gas(0.8, 5000), -1000, { machines: { E: { size: { area_m2: 50 } } } })); assert.ok(own[1] === null && own[0] !== "rough", String(own)); }
+  assert.match(codes(cooler(gas(0.5, 1000)))[0], /is rough.*9 of 12/);
   assert.equal(E(cooler(gas(0.49, 1000))).size_label, undefined); assert.deepEqual(codes(cooler(gas(0.49, 1000))), []);
   const low = cooler(gas(0.8, 990)); assert.equal(E(low).size_label, undefined); assert.match(codes(low)[0], /far too large.*made for heavier gas/); assert.ok(E(low).assumptions.some(t => /used only from 10 bar/.test(t)));
   for (const o of [{ assume: { U_W_m2K: 500 } }, { size: { area_m2: 50 } }]) { const c = cooler(gas(0.8, 5000), -1000, { machines: { E: o } }), m = E(c); assert.equal(m.size_label, undefined); assert.equal(m.size_factor, undefined); assert.deepEqual(codes(c), []); }

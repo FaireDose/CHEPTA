@@ -1,6 +1,6 @@
 {
   "name": "chepta",
-  "description": "CHEPTA skills: build live phase-equilibrium diagrams, contribute to the open process simulator by its rules, and fit parameters, diagnose simulator results and decide between process options.",
+  "description": "CHEPTA skills: build live phase-equilibrium diagrams, contribute to the open process simulator by its rules, and fit parameters, diagnose simulator results, estimate what a process costs and decide between process options.",
   "owner": {
     "name": "FaireDose",
     "url": "https://github.com/FaireDose/CHEPTA"
@@ -9,7 +9,7 @@
     {
       "name": "chepta",
       "source": "./",
-      "description": "Five skills: chepta (T-x-y diagrams, ternary maps, residue curves and bubble points with the CHEPTA library), chepta-contributor (develop models or add open data following AGENTS.md), and fitting-model-parameters, building-a-process-simulator and developing-process-options for development work.",
+      "description": "Six skills: chepta (T-x-y diagrams, ternary maps, residue curves and bubble points with the CHEPTA library), chepta-contributor (develop models or add open data following AGENTS.md), and fitting-model-parameters, building-a-process-simulator, estimating-process-cost and developing-process-options for development work.",
       "author": { "name": "FaireDose" },
       "homepage": "https://github.com/FaireDose/CHEPTA",
       "repository": "https://github.com/FaireDose/CHEPTA",
@@ -21,6 +21,7 @@
         "./ai/skills/chepta-contributor",
         "./ai/skills/fitting-model-parameters",
         "./ai/skills/building-a-process-simulator",
+        "./ai/skills/estimating-process-cost",
         "./ai/skills/developing-process-options"
       ]
     }
