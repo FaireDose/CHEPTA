@@ -13,6 +13,7 @@ import { XLSX_TYPE } from "./save-file.js";
 import { parseT } from "./app-logic.js";
 import { tLabel, tToDisplay } from "./properties-logic.js";
 import { sig } from "../cost/sizes.js";
+import { usuallyMissing } from "../cost/operating-report.js";
 import { NOT_AN_OFFER, costFileName, costSheets, percent, plainText, setSetting, shownNumber, typedNumber } from "./cost-logic.js";
 import {
   ASSUMED_WORDS, amountText, GROUPS, GROUP_WORDS, ROLE_WORDS, assumedUnit, crossing, draftOf, felt, missingGroups, openIncome, paybackText, official, officialFor, perKgText, perKgWords, priceEntry, readRunFile, runCsvFile, runRemarks, runSheets,
@@ -110,7 +111,7 @@ export function runningPart(t) {
   const missing = n ? h("section", { class: "fa-cost-missing", "aria-label": "What is missing for the cost per kg", "data-fk": "cost-run-missing" }, h("h3", {}, t.warn(), `${n} ${n > 1 ? "things are" : "thing is"} missing for the full cost`),
     some ? h("p", {}, "Until then the cost is a least value. Do not compare plants with it.") : null,
     h("ul", {}, ...groups.map(g => h("li", {}, g.text, g.items.length ? " " : null, ...g.items.flatMap((it, i) => [i ? ", " : null, it.go ? h("button", { type: "button", class: "fa-link", "data-fk": `cost-need-${it.id}`, on: { click: () => go(it.go) } }, it.text) : it.text]), g.items.length ? "." : null))))
-    : h("p", { class: "fa-cost-rests", "data-fk": "cost-run-complete" }, "Every stream, utility and machine of the drawing has a price. What is not drawn, such as storage and buildings, is not in it.");
+    : h("p", { class: "fa-cost-rests", "data-fk": "cost-run-complete" }, usuallyMissing(o));
 
   // ---------------------------------------------------------------- 2. the product
   function roleOf(s) { return s.direction === "in" ? "raw material" : s.id === main ? "product" : inFile.streams?.[s.id]?.role ?? R.roles[s.id] ?? op.streams?.[s.id]?.role ?? ""; }

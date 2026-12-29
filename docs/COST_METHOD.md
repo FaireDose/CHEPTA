@@ -329,6 +329,10 @@ it was wrong in all eleven studies. What the range rests on:
 - the step to the plant: 0.19, the scatter of real plants around **one** factor. Factors by type use more knowledge, so 0.19 should not be too small for them. No
   open list of real plants with their machines is known that could prove it. The three studies lie inside: 0.07 to 0.20 in ln, the range at exact equipment is ± 0.24.
 
+**What stands beside the process.** Boiler, cooling tower, waste water, electrical supply, control, storage and buildings stand in a checklist with each estimate: drawn, bought, not needed,
+left out by the user, or not answered. CHEPTA makes up no size and no price for them. In seven published studies they held 9 to 54 % of the capital. The factors by type hold the wiring and
+the instruments **at each machine** (Humbird 2011, PDF page 68) and 1.175 holds a warehouse and the site; a price of steam holds the boiler; a price of electricity does **not** hold the plant's transformers.
+
 **First plant of its kind.** All this is for a proven kind of plant. In one study the first plant needs 2.2 to 2.3 times the investment and its product costs 57 to
 90 % more (Swanson 2010, Table 20, PDF page 57). CHEPTA says so with every estimate and applies no factor.
 
@@ -549,6 +553,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Built** |
 | Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Built** |
 | Section 31, other simulators beside our prices | a comparison; eight lessons accepted 2026-12-26 as the frame of the program |
+| Checklist beside the process, owner's costs, replaced parts, realistic low and high values | accepted 2026-12-29. **Built** |
 | Operating cost, cost per kg, net present value (section 32) | accepted, with its defaults (2026-12-27). **Built.** Income tax, building time and a steam price from the fuel price: later options |
 | Exchangers with hydrogen-rich gas: film from the gas's own properties | accepted 2026-12-27 with the size "rough" (9 of 12, goal 10). **Built,** with the price range widened by 0.5 to 2 times |
 | Pumps: the pressure at the outlet, not the design pressure, against 7, 34 and 100 bar | accepted 2026-12-26. **Built** |
@@ -953,5 +958,40 @@ Every share can be changed. EPA's manual takes other ones: supervision 15 % of o
 | Plant | F = 0.11746; × 4,000,000 | 469,838 |
 | Stocks | 0.05 × 0.10 × 4,000,000 | 20,000 |
 | **Total** | / 12,000,000 kg = **0.527 $/kg**, range 0.503 to 0.576 | **6,325,628** |
+
+### Owner's costs and replaced parts
+
+Built 2026-12-29 ([decision](decisions/2026-12-29-01-complete-process.md)). Nothing is counted until the user gives it.
+
+> owner's costs in a year = share × installed plant × F
+>
+> replaced part in a year = (first fill + Σ fill × (1 + i)^−t) × F, for t = L, 2L, 3L … before the last year; F as above, L the life in years
+
+A purchase within a year is paid at its end. The one that would fall on the last day of the plant is not bought. The first fill is paid with the plant, or left out if a machine's price holds it.
+Maintenance and insurance do not rise with the owner's costs. **Printed owner's costs:** 22 to 29 % of the plant in five NETL plants. One of them lists 2 % and six months of operators for
+start-up, 0.5 % spare parts, 2.7 % fees, 15 % other (NETL 2022, CO₂ from industry, Exhibit 3-2, PDF pages 39 and 40). With the method for tax and building time, do not count start-up twice.
+
+### What matters most
+
+Each thing goes from a low to a high value, alone, and the cost per kg is calculated again.
+
+| Thing | Low and high | From |
+|---|---|---|
+| Cost of the plant | its own range, section 11. Your own plant cost without a range: −10 / +30 % | Dutta 2011, section 5.1, PDF page 69 |
+| Interest | × 0.5 and × 1.5: 5 to 15 % | Wendt 2022 (INL), Figure 14, PDF page 56 |
+| Price of raw materials | ± 33 %, or your own low and high | Swanson 2010, Figure 12, PDF page 55 |
+| Price of by-products and waste | ± 33 %, or your own: no range of their own was found | the same |
+| Size of the plant | × 0.5 and × 1.5 | Wendt 2022, Figure 14 |
+| Price of utilities | ± 33 %, or your own | Wendt 2022, Figure 14, energy |
+| Labour | ± 50 % | Wendt 2022, Figure 14, all fixed running costs |
+| Hours in a year | ± 10 %, never above 8,760 | Wendt 2022, Figure 14 |
+| Life of a replaced part | −25 / +75 % | Wendt 2022, Figure 14, cells |
+
+**Size of the plant.** Streams and utilities grow with the size s. The plant cost grows with s^0.65, the middle of the 0.6 to 0.7 that Dutta 2011 prints for machines (PDF page 17; Humbird 2011, page 69, says
+the same). People grow with s^0.25 (Wendt 2022, Table 9, PDF page 51). Both can be changed.
+
+- **Checked against our own price rules:** the five published plants at half and one and a half times the size. 9 of 10 within ±15 % (goal 8). The miss: ethylene glycol at half size, 34 % too high.
+  Our rules give exponents from 0.46 to 1.07 (`validation/plant_size_exponent.mjs`).
+- **What it does not see:** a machine that is no longer built that large, a second one beside it, dearer feed from farther away. To know, draw the other size.
 
 **What it leaves out:** income tax, land, construction time, losses at start-up, head office and sales. On a published plant these leave the result 10 % too low (4.80 against 5.35 $ per gallon): [the comparison](decisions/2026-12-26-10-operating-cost.md#a-published-plant-recalculated).

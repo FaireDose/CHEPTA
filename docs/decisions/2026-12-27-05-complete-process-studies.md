@@ -4,6 +4,8 @@ Branch `claude/skill-cost-estimation`. Eleven open studies were read. No price a
 and table: `validation/data/cost/process-studies.json`. The method went into the [cost skill](../../ai/skills/estimating-process-cost/SKILL.md),
 the figures by topic into its [card](../../ai/skills/estimating-process-cost/cards/complete-process.md).
 
+**Accepted by the maintainer, 2026-12-29:** all three points at the end. Built in [2026-12-29-01](2026-12-29-01-complete-process.md); the factors in the tables below are those before that change.
+
 ## Findings
 
 1. **CHEPTA's way by type of machine agrees with other estimators:** +7, +11 and +22 % on the three plants with a machine list.

@@ -107,7 +107,8 @@ item is). The maintainer decides about a new rule; the worker recommends.
 - Show the parts by label, the largest machines, and what the drawing does not hold (storage, spare pumps, vacuum, waste).
 - Purchased, installed and the whole plant are three numbers. State which one you quote; a question like "is it not too
   high?" is often a mix of two.
-- Two ways to the installed plant should lie near each other. If they do not, look at the largest machine first.
+- The plant by type of machine is **the** plant cost; the one factor is only a check. Far apart: look at the largest machine first. Never take a mean, and never
+  let the check widen the range: a range says how far the main number can be off, not what a coarser formula gives.
 - Compare with a published plant of the same product **after** moving capacity, year and scope.
 
 ## Step 7: running cost and cost per kg
@@ -118,7 +119,8 @@ item is). The maintainer decides about a new rule; the worker recommends.
 - Say what is left out. With income tax, building time and start-up missing, a published plant came out at 4.80 instead
   of 5.35 $ per gallon, although its running costs agreed within 0.1 %
   ([2026-12-26-10](../../../docs/decisions/2026-12-26-10-operating-cost.md)).
-- End with what matters most: the 10 % change that moves the result most tells the user where better data pay off.
+- End with what matters most, each thing at a **realistic** low and high with its source. 10 % for everything hides the plant (easily half to double) and the
+  interest (5 to 15 %).
 
 ## Costing a complete process
 
@@ -145,10 +147,10 @@ Their figures by topic are in the card [complete-process](cards/complete-process
 
 | Forgotten | How large it was | CHEPTA today |
 |---|---|---|
-| Boiler, cooling tower, waste water, power supply, control, buildings | 9 to 54 % of the capital | only what is drawn or added; a bought utility holds its own boiler in its price |
+| Boiler, cooling tower, waste water, power supply, control, buildings | 9 to 54 % of the capital | a checklist: drawn, bought, not needed, left out, not answered. A price of steam holds the boiler; a price of electricity does **not** hold the plant's transformers |
 | Storage, spare pumps, loading | storage 2 to 5 % (McAloon) | only what is drawn or added |
-| Owner's costs: start-up, spare parts, first fill, fees | 22 to 29 % on top of the plant, 3 to 7 % of the price | no |
-| Catalyst, adsorbent, membranes, cell stacks replaced | about 5 % of the price | no field for it: add it by hand and say so |
+| Owner's costs: start-up, spare parts, first fill, fees | 22 to 29 % on top of the plant, 3 to 7 % of the price | `shares.owner`, 0 until given |
+| Catalyst, adsorbent, membranes, cell stacks replaced | about 5 % of the price | `replaced`: name, amount, price or sum, life, first fill |
 | Income tax | 6 to 12 % of the price | not in the simple yearly charge |
 | Extra contingency for a new kind of unit | 17 to 18 % of that unit | no: say so |
 | People: a place in a shift is 8,760 paid hours a year | 5 to 16 places | asked from you |
@@ -159,8 +161,8 @@ Never count a utility twice: either buy steam at a price, or price the boiler an
 
 - **Plant over purchased machines: 2.6 to 3.6** (nine of the eleven cases). Below 2: complete packages, or prices that
   already hold the erection. Above 4: look at what was added.
-- **CHEPTA's way by type of machine came within +7 to +22 %** of three studies with machine lists. **The one factor for a new site was
-  too high in all eleven,** by 31 to 227 %. Quote the way by type; use the one factor as a warning, not as a mean.
+- **CHEPTA's way by type of machine came within +7 to +22 %** of three studies with machine lists. **The one factor for a new site is
+  too high in all eleven,** by 19 to 197 %: CHEPTA marks it "not supported".
 - **Capital in the price:** 13 % for hydrogen from natural gas, 31 % for power with capture, about half, tax included, for ethanol from wood. Where it
   is small, better feed prices help more than better machine prices.
 
@@ -249,6 +251,9 @@ Never change a rule to repair kind 1, 2 or 5.
   their own (decision 2026-12-27-02).
 - **Two places can hold the same rule,** the engine and `validation/python/`. Change both and compare them.
 
+- **An exponent for the size** is a shortcut: check it against the price rules before you trust it. 0.65 came within ±15 % in 9 of 10 cases; one plant alone needs 1.07
+  ([decision 2026-12-29-01](../../../docs/decisions/2026-12-29-01-complete-process.md), `validation/plant_size_exponent.mjs`).
+
 ## Before you report
 
 - [ ] Size, pressure, material and number checked before the price.
@@ -266,4 +271,4 @@ Never change a rule to repair kind 1, 2 or 5.
 After each piece of cost work, add what was learned here: one lesson, its record, its test, the range it holds for.
 Change a line that turned out wrong; do not add a second one beside it. A rule or a number belongs in COST_METHOD.md, a
 decision in its dated file; this page only says how to work. Expected next: utility prices and heat integration
-(proposal 0031), owner's costs, replaced catalyst and a checklist of what stands beside the process, electrochemical cells.
+(proposal 0031), owner's costs and replaced parts with income tax, electrochemical cells.

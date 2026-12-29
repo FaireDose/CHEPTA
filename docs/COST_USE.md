@@ -15,9 +15,10 @@ The tab has two parts, with the answer of both in the switch at the top: **The m
 2. **Confirm the materials.** A star marks a proposal of CHEPTA. Confirm one, or all together.
 3. **Press a line** to see where its price comes from, and to change the machine: size or what is behind it, material, design pressure, units, your own price, leave out. Changed fields say "yours"; the arrow beside them, or "Reset this machine", brings CHEPTA's value back. "Undo" takes back one step.
 4. **Add equipment** that is not drawn: tanks, conveyors, crushers, vacuum pumps. It never touches the balance. For a vacuum pump you must give your own price.
-5. **Settings:** existing or new site, solids, mixed or fluids, methanol reactors, pressure margin, materials.
-6. **Your own price file:** choose it, see which machines find a price, and choose for each whether yours counts. The file stays in this window: it is forgotten when you close or reload the page, or open another project.
-7. **Download** the table for Excel or as CSV. If your file's price counts for a machine, that one price is in the download, not the rows.
+5. **What stands beside the process:** boiler, cooling tower, waste water, electrical supply, control, storage, buildings. CHEPTA says what it finds: drawn, bought, not needed. Answer the open ones, or say "left out". Nothing is priced here: to count a part, add it as equipment.
+6. **Settings:** site and kind of plant (only for the check), methanol reactors, pressure margin, materials.
+7. **Your own price file:** choose it, see which machines find a price, and choose for each whether yours counts. The file stays in this window: it is forgotten when you close or reload the page, or open another project.
+8. **Download** the table for Excel or as CSV. If your file's price counts for a machine, that one price is in the download, not the rows.
 
 Your changes are saved with the project (File > Save). Prices that you type for a machine are saved too; the price file is not.
 
@@ -33,7 +34,8 @@ Your changes are saved with the project (File > Save). Prices that you type for 
 4. **Electricity, fuel and wages:** you can choose an official statistic by its name instead. Place, year and source then stand under the field. There is none for steam, water or chemicals.
 5. **People:** how many are on the payroll in all shifts, and what one costs.
 6. **Hours, interest and shares** start with CHEPTA's values, marked "CHEPTA's". Change any of them; the arrow brings the value back.
-7. **Read the cost per kg with its range.** Below the table stands what matters most. With a selling price you also get the net present value and the payback.
+7. **Owner's costs and replaced parts.** Start-up, spare parts, first fill and fees: one share of the plant, 0 until you give it. Catalyst, membranes or cells: name, amount and price (or a sum), how many years they last, and whether the first fill counts.
+8. **Read the cost per kg with its range.** Below the table stands what matters most: what the cost does between a realistic low and high value of each thing, and why these values. Change them under "Change the low and high values". With a selling price you also get the net present value and the payback.
 
 - **A lowest and a highest price** widen the range: press the name of the line. There you also say that a price is only for one part of the stream.
 - **More settings:** your steam levels, your own installed plant cost, income from steam and electricity.
@@ -68,15 +70,16 @@ A good answer names the range, the machines without a price, and the materials t
 ```
 chepta cost project.chepta.json                              a table
 chepta cost project.chepta.json --format csv --out cost.csv  for a spreadsheet
-chepta cost project.chepta.json --site new --phase mixed     a new site, solids and fluids
+chepta cost project.chepta.json --left-out storage,buildings say what is not counted
 chepta cost project.chepta.json --prices my-prices.csv --use-prices E-101,P-3
 ```
 
 | Option | Means | Without it |
 |---|---|---|
-| `--site existing` or `new` | for the installed plant | existing |
-| `--phase solids`, `mixed` or `fluids` | what the plant handles, for the installed plant | fluids |
+| `--site existing` or `new` | only for the check with one factor; the factor for a new site is not supported | existing |
+| `--phase solids`, `mixed` or `fluids` | what the plant handles, only for the check | fluids |
 | `--reactors usual` or `as-drawn` | methanol reactors far from the usual size: which ones are counted | usual |
+| `--left-out storage,control` | what stands beside the process and is not counted | asked |
 | `--prices FILE` | your own price file | none |
 | `--use-prices ID,ID` or `all` | where your price replaces CHEPTA's | it only stands beside (`--format json`) |
 | `--operating` and two more | the cost of running the plant: [below](#what-does-a-kilogram-of-product-cost) | not shown |
@@ -95,7 +98,10 @@ V1       drum            0.256 m³  carbon steel *  1       8,900 $  3,600 to 14
 * a proposal, not your choice: please confirm it. Units: working + standing by; the price is for all of them.
 
 Equipment: 32,000 $, range 17,000 to 46,000 $ (US dollars of 2025, US price level, machines at the factory gate, not installed).
-Installed plant: 140,000 $ by a factor for each type of machine (range 73,000 to 280,000 $); 140,000 $ by one factor for the plant. fluids, existing site, without working capital.
+Installed plant: 140,000 $, range 73,000 to 280,000 $, by a factor for each type of machine, without working capital.
+Check: 120,000 $ with one factor for the whole plant (fluids, existing site), 13 % lower.
+Not in the plant cost: boiler, cooling tower, waste water treatment, electrical supply, control, storage and buildings (not answered yet). In published studies what stands beside the process held 9 to 54 % of the capital.
+This is for a plant of a proven kind. The first plant of its kind costs more: in one study the investment was 2.2 to 2.3 times as high and the price of the product 57 to 90 % higher (Swanson 2010). CHEPTA adds nothing for that.
 What it rests on: tested 72 % of the money (1), rough 28 % of the money (1).
 Largest: E1 23,000 $ (heat exchanger, 17.9 m², tested); V1 8,900 $ (drum, 0.256 m³, rough).
 Every machine has a price.
@@ -105,6 +111,15 @@ Please note:
 - The material of 2 machines is a proposal, not your choice: E1, V1. Please confirm or change it.
 - E1 is 72 % of the equipment cost: errors no longer cancel.
 
+What stands beside the process:
+- boiler: open. Not in the machine list.
+- cooling tower: open. Not in the machine list.
+- waste water treatment: open. Not in the machine list.
+- electrical supply: open. The wiring at each machine is in its installation factor. Transformers and switchgear of the plant are not, and the price of electricity does not hold them.
+- control: open. The instruments at each machine are in its installation factor. The control system and its room are not.
+- storage: open. Not in the machine list.
+- buildings: open. The plant cost holds a share for a warehouse and the site. A hall, offices and a laboratory are not in it.
+
 tested: the rule passed on real prices. provisional: it passed on few. rough: no test passed, for the price or for the size, only how large the item is. An estimate, not an offer.
 ```
 
@@ -112,7 +127,9 @@ tested: the rule passed on real prices. provisional: it passed on few. rough: no
 
 - **Label.** Tested: the rule passed on real prices. Provisional: it passed on few. Rough: no test passed, for the price or for the size behind it, only how large the item is. User: your own price.
 - **"at least".** One or more machines have no price. The list says what to give. Never compare two routes with such a total.
-- **Two installed plants.** One by a factor for each type of machine, one by a single factor. They should lie near each other.
+- **Installed plant and check.** The plant cost takes a factor for each type of machine. The check takes one factor for all. More than 30 % apart: look at the largest machines first. Never take a mean of the two.
+- **A proven kind of plant.** The first plant of its kind costs more. CHEPTA says it and adds nothing.
+- **Beside the process.** What is left out or not answered stands under the plant cost. In published studies these parts held 9 to 54 % of the capital.
 - **Exchangers with hydrogen-rich gas** have a rough area: with the rule used, 9 of 12 published exchangers came out inside a factor of 2. Their price range is therefore wider, 20 to 320 % of the price. A small temperature difference inside the exchanger also makes the area grow. CHEPTA names them: give your own U or area where you have one.
 - **A star at the material** marks a proposal of CHEPTA. It matters: a stainless storage tank of 100 m³ costs about three times one of carbon steel. Confirm it.
 
@@ -173,30 +190,39 @@ chepta cost --suggested-prices                                           officia
 RUNNING THE PLANT
 
 Cost of ethanol in S3: 0.86 $ per kg (range 0.75 $ to 1.03 $).
-Every stream, utility and machine of the drawing has a price. What is not drawn (storage, buildings, more pumps) is not in it.
+Every stream, utility and machine of the drawing has a price. Usually still missing: storage, spare pumps, control, electrical supply and buildings; the owner's costs; catalyst and other parts that are replaced.
 In a year of 8,000 hours: 8.54 million $ a year for 9,891 t: raw materials 7.74 million $, waste 30,000 $, utilities 275,000 $, labour 475,000 $, plant upkeep 3,200 $, the plant 15,000 $.
 Sold at 1.1 $/kg: net present value 22.1 million $ (range 6.41 million $ to 32.5 million $); the plant pays itself back in 0.058 years.
-Matters most: price of S1, its ethanol, +10 %: +9.1 %; hours in a year, -10 %: +0.6 %; cost of labour, +10 %: +0.6 %.
+Matters most: price of S1, its ethanol, −14 % to +21 %: cost −13 % to +19 %; size of the plant, −50 % to +50 %: cost +3.9 % to −1.5 %; cost of labour, −50 % to +50 %: cost −2.8 % to +2.8 %.
 
-                     What                                   Amount          Price          A year    Per kg  Share
--------------------  ---------------------------------  ----------  -------------  --------------  --------  -----
-Raw materials        S1, its ethanol                    1,382 kg/h       0.7 $/kg  7.74 million $    0.78 $   91 %
-Waste                S6                                   758 kg/h          5 $/t        30,000 $  0.0031 $    0 %
-Utilities            steam, 111.9 °C                      1.38 t/h         25 $/t       275,000 $  0.0278 $    3 %
-Labour               salaries of 5 people                           50,000 $/year       250,000 $  0.0253 $    3 %
-                     social cost and overhead                                           225,000 $  0.0227 $    3 %
-Upkeep of the plant  maintenance materials                                                2,200 $  0.0002 $    0 %
-                     insurance and local tax                                                960 $  0.0001 $    0 %
-The plant itself     the plant, paid back                                                15,000 $  0.0015 $    0 %
-                     interest on stocks and open bills                                      690 $  0.0001 $    0 %
+                     What                                                       Amount          Price          A year       Per kg  Share
+-------------------  -----------------------------------------------------  ----------  -------------  --------------  -----------  -----
+Raw materials        S1, its ethanol                                        1,382 kg/h       0.7 $/kg  7.74 million $       0.78 $   91 %
+Waste                S6                                                       758 kg/h          5 $/t        30,000 $    0.00306 $    0 %
+Utilities            steam, 111.9 °C                                          1.38 t/h         25 $/t       275,000 $     0.0278 $    3 %
+Labour               salaries of 5 people                                               50,000 $/year       250,000 $     0.0253 $    3 %
+                     social cost and overhead                                                               225,000 $     0.0227 $    3 %
+Upkeep of the plant  maintenance, 3 % of the installed machines (73,000 $)                                    2,200 $   0.000222 $    0 %
+                     insurance and local tax                                                                    960 $  0.0000972 $    0 %
+The plant itself     the plant, paid back                                                                    15,000 $    0.00147 $    0 %
+                     interest on stocks and open bills                                                          690 $  0.0000694 $    0 %
 
-The plant: 137,000 $ installed (range 68,000 $ to 263,000 $), from the machine list, by a factor for each type of machine; the range covers both routes. The other route gives 0.86 $ per kg with one factor for the whole plant.
+The plant: 137,000 $ installed (range 72,000 $ to 263,000 $), from the machine list, by a factor for each type of machine. Check: 0.86 $ per kg with one factor for the whole plant.
 
-What a change of 10 % does to the cost per kg:
-- price of S1, its ethanol, +10 %: +9.1 %
-- hours in a year, -10 %: +0.6 %
-- cost of labour, +10 %: +0.6 %
-- price of steam, 111.9 °C, +10 %: +0.3 %
+Owner's costs (start-up, spare parts, first fill, fees) are not counted. In five published plants they were 22 to 29 % on top of the plant.
+
+What the cost per kg does when one thing goes from its low to its high value:
+What changes                              The cost          Why these values
+----------------------------------------  ----------------  ----------------------------------------------------------------------------------------------
+price of S1, its ethanol, −14 % to +21 %  −13 % to +19 %    your own low and high price
+size of the plant, −50 % to +50 %         +3.9 % to −1.5 %  half the size to one and a half times the size (Wendt 2022, INL)
+cost of labour, −50 % to +50 %            −2.8 % to +2.8 %  all fixed running costs of a hydrogen plant (Wendt 2022, INL)
+price of steam, 111.9 °C, −28 % to +40 %  −0.9 % to +1.3 %  your own low and high price
+hours in a year, 7,200 to 8,760           +0.6 % to −0.5 %  the hours in a year of a hydrogen plant (Wendt 2022, INL)
+cost of the plant, −48 % to +91 %         −0.1 % to +0.2 %  the range of this estimate: how well its machines are priced, and how much real plants scatter
+price of S6, −33 % to +33 %               −0.1 % to +0.1 %  the price of the raw material in a study of fuels from plants (Swanson 2010)
+interest, 5 to 15 %                       −0.1 % to +0.1 %  5 to 15 % where 10 % is usual (Wendt 2022, INL)
+Size of the plant: the plant cost grows with the size to the power 0.65, the people to the power 0.25. This holds near the drawn size. It does not see a machine that is no longer built that large, or a second one beside it. To know, draw the other size.
 
 Taken by CHEPTA, not by you (R. Davis et al. 2013, NREL; change any of them):
 - interest (discount rate): 10 %
@@ -220,6 +246,10 @@ This drawing is one heated drum, so the plant is tiny and pays back at once. A r
 - **"before any income from S4":** a stream leaves and you did not say whether it is sold (`"role": "by-product"`) or waste (`"role": "waste"`).
 - **`"of": "ethanol"`:** the price counts only for that part of the stream.
 - **Low and high** beside a price widen the range. Without them only the plant cost has a range.
+- **What changes the cost:** each thing goes from a low to a high value. The plant takes its own range; the others the ranges of published studies. Your own: `"ranges": { "interest": [0.06, 0.12], "raw_materials": [-0.2, 0.5], "size": [-0.5, 1] }`.
+- **Size of the plant** is a quick estimate: the plant cost grows with the size to the power 0.65. To know, draw the other size.
+- **Owner's costs:** `"shares": { "owner": 0.25 }`. Nothing is counted until you give it. Five published plants had 22 to 29 %.
+- **Replaced parts:** `"replaced": [{ "name": "catalyst", "amount": 1200, "unit": "kg", "price": 30, "currency": "USD", "life_years": 3, "first_fill": true }]`. Without an amount the price is the sum for one fill.
 - **Hot units:** steam from a hot reactor is an income only with `"raise_steam": true` or a list of units. Power from an expander: `"sell_power": true`.
 - **Steam levels:** give `steam_levels_K` under `assumptions`. The machines and the steam bill use the same ones. A price for each level: a list with `T_K`.
 - **An official price:** `"electricity": { "suggested": "electricity-us-2025" }`. There are prices for electricity, natural gas and wages. None for steam, cooling water or chemicals.

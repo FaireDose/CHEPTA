@@ -12,8 +12,9 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 - **The order of the work for 0.8** (the maintainer, 2026-12-27; docs/decisions/2026-12-27-02-cost-last-changes.md): (1) cost; (2) the electrolyte model and heat integration (proposal 0031), at the same time; (3) the electrochemical cell;
   (4) the P&ID trial (proposal 0034). Release decisions are the maintainer's.
-- **What complete process studies teach** (docs/decisions/2026-12-27-05-complete-process-studies.md): eleven studies compared; a ranked list of what CHEPTA misses. **To decide,** three points: the plant by type of machine as the main number; the 1.10 and the
-  new-site factor; which gaps are built next.
+- **What complete process studies teach** (docs/decisions/2026-12-27-05-complete-process-studies.md): **accepted by the maintainer, 2026-12-29,** all three points.
+- **The plant cost and what a complete process needs** (docs/decisions/2026-12-29-01-complete-process.md): built. The plant by type of machine is the plant cost, one factor is the check; realistic low and high values; the checklist beside the process;
+  owner's costs and replaced parts. **To decide,** two points: 0.19 as the scatter for factors by type; the choice "new site" taken out.
 - **The last changes of the cost work** (docs/decisions/2026-12-27-02-cost-last-changes.md): exchangers with hydrogen-rich gas get a film from the gas's own properties, size "rough", wider price range: the simulated methanol plant falls from 220 to 152 million $.
   Added drums and exchangers need only the volume or the area. The estimate speaks in plain words. **Accepted by the maintainer, 2026-12-29:** the price of a machine whose size is rough is called rough too.
 - **The cost of a flowsheet** (docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md): machine list and prices joined in `costFlowsheet`, `chepta cost` and the request `cost_flowsheet`; project format 15. **Accepted by the maintainer, 2026-12-26,** all seven points.
