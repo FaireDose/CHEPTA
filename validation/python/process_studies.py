@@ -1,4 +1,4 @@
-"""CHEPTA's two ways from purchased equipment to the plant (docs/COST_METHOD.md, section 11) against complete published studies.
+"""CHEPTA's way from purchased equipment to the plant, and its check with one factor (docs/COST_METHOD.md, section 11), against complete published studies.
 
 The rule was written down and committed before the first run: docs/decisions/2026-12-27-05-complete-process-studies.md.
 Reads validation/data/cost/process-studies.json and the factors that the program uses (src/data/cost.json).
@@ -6,6 +6,7 @@ Reads validation/data/cost/process-studies.json and the factors that the program
     python validation/python/process_studies.py --write    also saves validation/data/cost/process-studies-test.json
 """
 import json
+import math
 import pathlib
 import sys
 
@@ -13,6 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 COST = ROOT / "validation/data/cost"
 F = json.loads((ROOT / "src/data/cost.json").read_text())["plant"]
 GOOD = 0.30
+SCATTER = math.exp(F["z"] * F["scatter"])  # the range of the plant when the equipment total is exact
+OLD_DELIVERY = 1.10  # stood in the one factor until 2026-12-29 (decision 2026-12-29-01)
 
 
 def compare(p):
@@ -24,11 +27,12 @@ def compare(p):
         rows = p["purchased_by_type"]
         factor = lambda r: F["by_type"][r["type"]]["stainless" if r["material"] == "stainless" else "carbon steel"]
         installed = sum(r["purchased"] * factor(r) for r in rows)
-        out["way_1"] = {"installed": round(installed), "installed_error": round(installed / p["printed_installed"] - 1, 3),
+        way_1 = installed * F["additional_direct"] * F["indirect"]
+        out["way_1"] = {"printed_inside_scatter_range": bool(way_1 / SCATTER <= printed <= way_1 * SCATTER), "installed": round(installed), "installed_error": round(installed / p["printed_installed"] - 1, 3),
                         "error": err(installed * F["additional_direct"] * F["indirect"])}
     g = {s: F["by_phase"][s][p["phase"]] for s in ("new site", "existing site")}
-    out["way_2"] = {s: err(bought * F["delivery"] * x) for s, x in g.items()}
-    out["way_2_without_delivery"] = {s: err(bought * x) for s, x in g.items()}
+    out["way_2"] = {s: err(bought * x) for s, x in g.items()}
+    out["way_2_until_2026_12_29"] = {s: err(bought * OLD_DELIVERY * x) for s, x in g.items()}
     if "overnight" in p:
         out["owner_costs_over_plant"] = round(p["overnight"] / printed - 1, 3)
         out["as_spent_over_overnight"] = round(p["as_spent"] / p["overnight"] - 1, 3)
@@ -68,14 +72,15 @@ def main():
     data = json.loads((COST / "process-studies.json").read_text())
     plants = [compare(p) for p in data["comparison"]]
     good = lambda errors: f"{sum(abs(e) <= GOOD for e in errors)} of {len(errors)}"
-    summary = {"way_1": good([p["way_1"]["error"] for p in plants if "way_1" in p])}
-    for way in ("way_2", "way_2_without_delivery"):
+    summary = {"way_1": good([p["way_1"]["error"] for p in plants if "way_1" in p]),
+               "way_1_printed_inside_scatter_range": f'{sum(p["way_1"]["printed_inside_scatter_range"] for p in plants if "way_1" in p)} of {sum("way_1" in p for p in plants)}'}
+    for way in ("way_2", "way_2_until_2026_12_29"):
         summary[way] = {s: good([p[way][s] for p in plants]) for s in ("new site", "existing site")}
     pc = lambda x: f"{100 * x:+.0f} %"
     for p in plants:
-        a, b, c = p.get("way_1"), p["way_2"], p["way_2_without_delivery"]
+        a, b, c = p.get("way_1"), p["way_2"], p["way_2_until_2026_12_29"]
         print(f"{p['id']:20} plant/purchased {p['printed_plant_over_purchased']:5} | way 1 {pc(a['error']) if a else '-':>7} (installed {pc(a['installed_error']) if a else '-':>6}) | way 2 new "
-              f"{pc(b['new site']):>7} existing {pc(b['existing site']):>6} | without 1.10: {pc(c['new site']):>7} {pc(c['existing site']):>6} | owner {p.get('owner_costs_over_plant', '-')} building {p.get('as_spent_over_overnight', '-')}")
+              f"{pc(b['new site']):>7} existing {pc(b['existing site']):>6} | with the old 1.10: {pc(c['new site']):>7} {pc(c['existing site']):>6} | owner {p.get('owner_costs_over_plant', '-')} building {p.get('as_spent_over_overnight', '-')}")
     print("within 30 %:", summary)
     effect = effects(data)
     for k, v in effect.items():

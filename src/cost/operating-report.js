@@ -33,7 +33,7 @@ export function operatingText(o) {
     own.forEach((l, k) => rows.push([k ? "" : TITLE[g], l.name, amount(l), l.price?.text ?? (l.status === "no price" ? "no price" : ""), l.cost_year == null ? "–" : yearText(l.cost_year), l.per_kg == null ? "–" : perKgText(l.per_kg), l.share == null ? "–" : percent(l.share)]));
   }
   if (rows.length) out.push(table(["", "What", "Amount", "Price", "A year", "Per kg", "Share"], rows, [2, 3, 4, 5, 6]));
-  if (o.capital) out.push(`The plant: ${yearText(o.capital.price)} installed (range ${yearText(o.capital.range[0])} to ${yearText(o.capital.range[1])}), from ${o.capital.from}.${o.other_route ? ` The other route gives ${o.other_route.text}.` : ""}`);
+  if (o.capital) out.push(`The plant: ${yearText(o.capital.price)} installed (range ${yearText(o.capital.range[0])} to ${yearText(o.capital.range[1])}), from ${o.capital.from}.${o.check ? ` Check: ${o.check.text}.${o.check.note ? ` ${o.check.note}` : ""}` : ""}`);
   const felt = o.matters.filter(m => Math.abs(m.percent) >= 0.05);
   if (felt.length) out.push(`What a change of 10 % does${o.product ? " to the cost per kg" : " to the cost of a year"}:\n${felt.map(m => `- ${m.what}: ${m.percent > 0 ? "+" : ""}${m.percent.toFixed(1)} %`).join("\n")}`);
   const theirs = o.assumptions.filter(a => !a.yours);

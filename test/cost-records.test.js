@@ -96,7 +96,7 @@ test("complete process studies: known sources, sums, and the saved comparison fo
     const result = saved.plants[i], bought = p.purchased ?? p.printed_plant / p.printed_factor;
     assert.ok(sources[p.study] && p.where, p.id);
     for (const site of ["new site", "existing site"]) {
-      const error = bought * plant.delivery * plant.by_phase[site][p.phase] / p.printed_plant - 1;
+      const error = bought * plant.by_phase[site][p.phase] / p.printed_plant - 1;
       assert.ok(Math.abs(error - result.way_2[site]) < 0.001, `${p.id}, ${site}`);
     }
     if (!p.purchased_by_type) return;

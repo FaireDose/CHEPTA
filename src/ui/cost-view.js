@@ -23,7 +23,7 @@ import { readOwnPrices } from "../cost/own-prices.js";
 import { ASSUMPTIONS } from "../cost/sizes.js";
 import { MATERIALS, MIXED } from "../cost/machine.js";
 import {
-  SIZE_WORDS, ASSUME_WORDS, LABEL_WORDS, PHASE_WORDS, NOT_AN_OFFER, ITEM_GROUPS, VACUUM_PUMP, DEFAULTS, plainText, giveWords, machineWords, unitsWords, percent, fieldWords, typedNumber, shownNumber, moneyText, rangeText,
+  SIZE_WORDS, ASSUME_WORDS, LABEL_WORDS, checkText, PHASE_WORDS, NOT_AN_OFFER, ITEM_GROUPS, VACUUM_PUMP, DEFAULTS, plainText, giveWords, machineWords, unitsWords, percent, fieldWords, typedNumber, shownNumber, moneyText, rangeText,
   setMachine, resetMachine, isChanged, confirmMaterials, addItem, setItem, removeItem, setSetting, hiddenAssumptions, useFile, costHistory, stepCost, estimate, remarksOf, sorted, kindChoices, sizeFields, assumeFields, utilitySide, materialChoices,
   tidy, freeId, itemForm, itemOf, costCsvFile, costSheets, costFileName, pressureWords,
 } from "./cost-logic.js";
@@ -183,10 +183,11 @@ export function costPage(box, env) {
   const rests = Object.entries(c.labels).filter(([, l]) => l.machines && l.price > 0);
   const top = h("div", { class: "fa-cost-top", "data-fk": "cost-total" },
     total("Equipment", c.total, `US dollars of ${c.year}, at the factory gate, not installed`),
-    c.installed ? h("div", { class: "fa-cost-total" }, h("h3", {}, "Installed plant, two ways"),
-      h("dl", { class: "fa-cost-ways" }, ...[["A factor for each type of machine", c.installed.by_type], ["One factor for the plant", c.installed.by_phase]].flatMap(([t, x]) => [h("dt", {}, t), h("dd", {}, h("b", {}, x.text), h("span", {}, `range ${x.range_text}`))])),
-      h("p", { class: "fa-in-hint" }, `${c.site === "new" ? "New" : "Existing"} site, ${c.phase}, without working capital.${c.installed.apart > 0.3 ? ` The two ways differ by ${percent(c.installed.apart)}.` : ""}`)) : null);
+    c.installed ? h("div", { class: "fa-cost-total" }, h("h3", {}, "Installed plant"), h("p", { class: "fa-cost-big" }, c.installed.by_type.text), h("p", { class: "fa-cost-range" }, `range ${c.installed.by_type.range_text}`),
+      h("p", { class: "fa-in-hint" }, "By a factor for each type of machine, without working capital."),
+      h("p", { class: "fa-in-hint", "data-fk": "cost-check" }, `Check: ${checkText(c)}`)) : null);
   const notes = [
+    c.installed ? h("p", { class: "fa-cost-rests", "data-fk": "cost-first-plant" }, c.first_plant.text) : null,
     h("p", { class: "fa-cost-rests" }, h("strong", {}, NOT_AN_OFFER), rests.length ? ` It rests on: ${rests.map(([k, l]) => `${LABEL_WORDS[k][0]} ${percent(l.share)} of the money`).join(", ")}.` : ""),
     c.as_drawn ? h("p", { class: "fa-cost-rests" }, `The total counts methanol reactors of the usual size. With the reactors as drawn: ${c.as_drawn.total.text}, range ${c.as_drawn.total.range_text}.`) : null];
   function first(m) { const f = (m.give?.fields ?? []).find(k => /^(size|assume)\./.test(k)); return f ? `cost-f-${m.id}-${f.split(".")[1]}` : `cost-row-${m.id}`; }
@@ -396,8 +397,8 @@ export function costPage(box, env) {
     const mat = (k, t, list) => field({ label: t, value: cost?.[k] ?? "", fk: `cost-set-${k}`, options: [["", "CHEPTA proposes"], ...list.map(x => [x, x])], on: v => change(x => setSetting(x, k, v || null), `cost-set-${k}`) });
     const margin = (k, t, unit, f) => numberInput({ label: t, unit, value: shownNumber(a(k) * f), fk: `cost-set-${k}`, mine: cost?.assumptions?.[k] != null, onBack: () => change(x => setSetting(x, k, null, { assumption: true })) }, v => change(x => setSetting(x, k, v == null ? null : v / f, { assumption: true }), `cost-set-${k}`));
     return fold("settings", "Settings", h("div", { class: "fa-cost-fields" },
-      line("Site", seg("Site", [["existing", "Existing"], ["new", "New"]], now("site"), pick("site"), "cost-set-site"), "Of the installed plant. A new site also needs roads, buildings and supplies."),
-      line("The plant handles", seg("The plant handles", PHASE_WORDS, now("phase"), pick("phase"), "cost-set-phase"), "For the way with one factor."),
+      line("Site", seg("Site", [["existing", "Existing"], ["new", "New"]], now("site"), pick("site"), "cost-set-site"), "Only for the check with one factor. The factor for a new site is not supported by published studies or real plants."),
+      line("The plant handles", seg("The plant handles", PHASE_WORDS, now("phase"), pick("phase"), "cost-set-phase"), "Only for the check with one factor."),
       line("Methanol reactors", seg("Methanol reactors", [["usual", "Usual size"], ["as drawn", "As drawn"]], now("reactors"), pick("reactors"), "cost-set-reactors"), c.reactors ? "These reactors are far from the usual size." : "Matters only for methanol reactors far from the usual size; there is none here."),
       margin("pressure_margin_share", "Pressure margin", "%", 100), margin("pressure_margin_bar", "At least", "bar", 1),
       mat("material", "Material of the plant", MATERIALS.filter(x => x !== MIXED)), mat("exchanger_material", "Material of exchangers", MATERIALS)),

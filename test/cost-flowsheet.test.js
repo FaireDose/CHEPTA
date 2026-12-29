@@ -55,7 +55,7 @@ test("the eight examples: every machine has a price or a clear reason with what 
 
 test("costFlowsheet adds nothing of its own: it is listMachines, then pricePlant", () => {
   const { project, result } = solve("evaporator-citric-acid"), c = cost("evaporator-citric-acid", { site: "new", phase: "mixed" }), p = pricePlant(listMachines(project, result).machines, { site: "new", phase: "mixed" });
-  assert.equal(c.total.price, p.total.price); assert.deepEqual(c.total.range, p.total.range); assert.equal(c.installed.by_type.price, p.installed.by_type.price); assert.equal(c.installed.by_phase.price, p.installed.by_phase.price);
+  assert.equal(c.total.price, p.total.price); assert.deepEqual(c.total.range, p.total.range); assert.equal(c.installed.by_type.price, p.installed.by_type.price); assert.equal(c.installed.check.price, p.installed.check.price);
   assert.deepEqual([c.site, c.phase, c.year, c.currency], ["new", "mixed", 2025, "USD"]);
   assert.deepEqual(c.largest[0], "EV1-effect3-drum"); assert.equal(c.largest.length, 5);
   // a flowsheet without a machine, and wrong options

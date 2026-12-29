@@ -35,8 +35,8 @@ flowchart TD
     C --> E["Purchase price with a range"]
     D --> E
     E --> F["Route 1: factor of each type of equipment"]
-    E --> G["Route 2: one factor for solids, mixed or fluids"]
-    F --> H["Plant cost, both routes shown, with a range"]
+    E --> G["Check: one factor for solids, mixed or fluids"]
+    F --> H["Plant cost by type with its range, the check beside it"]
     G --> H
 ```
 
@@ -246,7 +246,10 @@ choose another country or type a rate.
 
 ## 11. From the item to the plant
 
-### Route 1: a factor for each type of equipment (accepted)
+### The plant cost: a factor for each type of equipment (accepted)
+
+**This is the plant cost of CHEPTA** (the maintainer, 2026-12-29). Cost per kg, maintenance and ranges rest on it alone. It came within +7, +11 and
++22 % of the three published studies that print a machine list ([decision 2026-12-27-05](decisions/2026-12-27-05-complete-process-studies.md)).
 
 > installed item = purchased price × F
 >
@@ -280,26 +283,32 @@ at ordinary pressure (**proposed**; the sources themselves use the full factor):
 
 **Proposed:** apply the 17.5 % only to the process areas, as the sources do.
 
-### Route 2: one factor for the whole plant (accepted)
+### The check: one factor for the whole plant (accepted)
 
-> plant = purchased equipment × 1.10 × G
+Shown smaller, beside the plant cost, and named "check". It has no range and never enters another number.
 
-| Plant | G, existing site | G, new site |
+> check = purchased equipment × G
+
+| Plant | G, existing site | G, new site: **not supported** |
 |---|---|---|
 | Solids | 3.05 | 4.0 |
 | Solids and fluids | 3.2 | 4.3 |
 | Fluids | 3.9 | 5.0 |
 
 G is the sum of the cost shares in Table 3 of the US Energy Information Administration's guide of 2015 (PDF page 11). "Existing site" leaves out
-buildings, yard and service facilities; that cut is our own choice. 1.10 is delivery, from the same table.
+buildings, yard and service facilities; that cut is our own choice.
 
 A plant with solids in some sections is split. Each section takes its own factor, and the plant is the sum.
 
-**Proposed:** leave out the 1.10. On 92 real fluid plants 3.9 fits 60 within ±30 %, 3.9 × 1.10 only 46.
+**No 1.10 for delivery** (out since 2026-12-29). The table of the source has it, but on 92 real fluid plants 3.9 fits 60 within ±30 % and 3.9 × 1.10 only 46.
+In the eleven published studies 3.9 without it fits 6, with it 5.
+
+**New site: not supported.** The factor is too high in all eleven studies, by 19 to 197 %, and the 92 real plants fit 3.9 better than 5.0. The value stays
+visible, always with this remark.
 
 ### The total and its range
 
-Both routes are shown. If they differ by more than 30 %, CHEPTA says so (accepted).
+If the check differs by more than 30 %, CHEPTA says so (accepted). Look at the largest machines first.
 
 > range = e^(± √((1.2816 × 0.19)² + (ln k)²))
 
@@ -311,6 +320,17 @@ Both routes are shown. If they differ by more than 30 %, CHEPTA says so (accepte
 | 1.3 | −30 % / +43 % |
 | 1.6 | −41 % / +70 % |
 | 2 | −52 % / +108 % |
+
+**The range belongs to the main way alone** (2026-12-29). Until then the operating cost took the lowest and the highest end of both ways. That mixed two questions: how
+well the plant cost is known, and whether a second, coarser formula gives another number. A check that is wrong would have made the range wider, and for a new site
+it was wrong in all eleven studies. What the range rests on:
+
+- the equipment total: from the price tests of the machines;
+- the step to the plant: 0.19, the scatter of real plants around **one** factor. Factors by type use more knowledge, so 0.19 should not be too small for them. No
+  open list of real plants with their machines is known that could prove it. The three studies lie inside: 0.07 to 0.20 in ln, the range at exact equipment is ± 0.24.
+
+**First plant of its kind.** All this is for a proven kind of plant. In one study the first plant needs 2.2 to 2.3 times the investment and its product costs 57 to
+90 % more (Swanson 2010, Table 20, PDF page 57). CHEPTA says so with every estimate and applies no factor.
 
 ## 12. Worked examples
 
@@ -394,7 +414,7 @@ The nine ordinary carbon steel vessels. "Installed" prices are divided by 1.36. 
 Price **136,660 $**, range −68 % / +215 %: 1.2 times the built-up price. The three are not alike (one is all stainless, one has a floating head), and the range is too wide to be of use.
 <!-- end: exchanger -->
 
-### Example 4: a small plant by both routes
+### Example 4: a small plant, and the check beside it
 
 <!-- example: plant -->
 Four kinds of equipment, only liquids and vapours, on an existing site. The exchanger and the tank have prices the test calls "not good enough": the example shows the arithmetic, not a cost.
@@ -407,10 +427,10 @@ Four kinds of equipment, only liquids and vapours, on an existing site. The exch
 | Storage tank, 100 m³, stainless | 1 | 260,683 | 260,683 | 1.8 | 469,230 |
 | **Total** | | | **463,776** | | **975,822** |
 
-- **By type:** 975,822 × 1.175 × 1.60 = **1,834,546 $**.
-- **By phase** (fluids, existing site): 463,776 × 1.10 × 3.9 = **1,989,598 $**.
-- The routes differ by 8 %, less than 30 %, so no warning.
-- **Range,** with an equipment total good to a factor of 2: −52 % / +108 %, from 880,071 to 3,824,188 $ by the first route.
+- **The plant, by type:** 975,822 × 1.175 × 1.60 = **1,834,546 $**.
+- **Check** (fluids, existing site): 463,776 × 3.9 = 1,808,726 $.
+- The check is 1 % lower, less than 30 %, so no warning.
+- **Range,** with an equipment total good to a factor of 2: −52 % / +108 %, from 880,071 to 3,824,188 $.
 - The tank alone is 56 % of the equipment cost. Above 50 % one item deserves a warning, because errors no longer cancel.
 <!-- end: plant -->
 
@@ -510,7 +530,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | The machines of a flowsheet with their sizes; the general cost block | **built** (decisions 2026-12-26-05 and -06) |
 | Design pressure = operating pressure + 10 %, at least + 1.7 bar | accepted 2026-12-26, a rule of thumb the user can change. **Built** |
 | Steps 2 to 8 | accepted. **Built** for pumps, blowers, plant air and piston compressors, steam turbines, with the ±60 % range; the formula of step 8 is not |
-| Step 11, from the item to the plant | both accepted routes **built;** the proposed changes not |
+| Step 11, from the item to the plant | by type of machine: the plant cost; one factor: the check, without the 1.10 (accepted 2026-12-29). **Built.** The 17.5 % only for process areas: proposed, not built |
 | Step 9, higher pressure | tested and failed. **Not built** |
 | Step 10, built-up exchanger | accepted 2026-12-25 for ordinary exchangers, higher pressure by section 29. **Built,** US shop rate only |
 | Section 17, published formulas (kind G) | accepted 2026-12-25. **Built:** stainless pumps, stainless tanks; carbon steel tanks as a rough estimate (2026-12-26-06); the others as second opinion |
@@ -916,7 +936,7 @@ Every share can be changed. EPA's manual takes other ones: supervision 15 % of o
 
 **Net present value** = (income − cost of a year) / F. **Payback** = installed plant / (income − running cost). Both need a selling price.
 
-**Range.** The plant cost (from the lower end of both routes to the upper end) and every price with a low and a high are taken as independent: root of the sum of squares.
+**Range.** The plant cost (its own range, section 11) and every price with a low and a high are taken as independent: root of the sum of squares.
 
 **Worked example, for a calculator.** 2,000 kg/h of feed at 0.30 $/kg give 1,500 kg/h of product and 500 kg/h of waste at 40 $/t; 8,000 h; plant 4 million $ (2 to 8), 20 years, 10 %.
 

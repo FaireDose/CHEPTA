@@ -7,7 +7,7 @@
  * A view (layer 6): it calls the layers below. Tested in test/cost-view.test.js.
  */
 import { costFlowsheet } from "../cost/cost.js";
-import { costCsv, moneyText, rangeText } from "../cost/report.js";
+import { checkText, costCsv, moneyText, rangeText } from "../cost/report.js";
 import { hasCost, checkCostSection } from "../cost/section.js";
 import { ASSUMPTIONS } from "../cost/sizes.js";
 import { MACHINE_KINDS, MATERIALS, MIXED, EXCHANGER_KINDS, NO_MATERIAL, lackingSizes } from "../cost/machine.js";
@@ -338,7 +338,7 @@ export function costCsvFile(c) {
   const t = c.total, i = c.installed;
   return `${costCsv(noFileText(c))}\r\n${[
     line("What", "Price", "Range"), line(`Equipment${t.at_least && t.price != null ? " (at least: machines without a price are not counted)" : ""}`, t.text, t.range_text),
-    ...(i ? [line("Installed plant, a factor for each type of machine", i.by_type.text, i.by_type.range_text), line("Installed plant, one factor", i.by_phase.text, i.by_phase.range_text)] : []),
+    ...(i ? [line("Installed plant, a factor for each type of machine", i.by_type.text, i.by_type.range_text), line("Check: one factor for the whole plant", i.check.text, i.check.note ?? ""), line(c.first_plant.text)] : []),
     line(NOT_AN_OFFER, basisLine(c)),
   ].join("\r\n")}\r\n`;
 }
@@ -357,7 +357,7 @@ export function costSheets(cost, { title = null, version = "" } = {}) {
       [{ v: title ? `Cost of the equipment: ${title}` : "Cost of the equipment", s: "head" }], [b(NOT_AN_OFFER)], [basisLine(c)], [`Exported from CHEPTA ${version}`.trim()], [],
       [b(""), b("Price, $"), b("Low, $"), b("High, $")],
       money(`Equipment${t.at_least && t.price != null ? ", at least (machines without a price are not counted)" : ""}`, t),
-      ...(i ? [money("Installed plant, a factor for each type of machine", i.by_type), money("Installed plant, one factor for the plant", i.by_phase)] : []),
+      ...(i ? [money("Installed plant, a factor for each type of machine", i.by_type), ["Check: one factor for the whole plant", round(i.check.price), i.check.note ?? null], [c.first_plant.text]] : []),
       ...(c.as_drawn ? [money("Equipment with the reactors as drawn", c.as_drawn.total)] : []), [],
       ["Site", c.site], ["The plant handles", c.phase], ["Working capital", "not in it"], [],
       [b("Label"), b("Machines"), b("Share of the money"), b("Means")],
@@ -370,4 +370,4 @@ export function costSheets(cost, { title = null, version = "" } = {}) {
 }
 /** "plant - cost.xlsx" */
 export const costFileName = (title, ext) => `${(title || "flowsheet").replace(/[\\/:*?"<>|]+/g, "-")} - cost.${ext}`;
-export { moneyText, rangeText };
+export { checkText, moneyText, rangeText };

@@ -684,7 +684,6 @@
   },
   "additional_direct": 1.175,
   "indirect": 1.6,
-  "delivery": 1.1,
   "by_phase": {
    "new site": {"solids": 4.0, "mixed": 4.3, "fluids": 5.0},
    "existing site": {"solids": 3.05, "mixed": 3.2, "fluids": 3.9}
@@ -694,7 +693,7 @@
   "installed_over_purchased": 1.36,
   "warn_apart": 0.3,
   "warn_one_item": 0.5,
-  "source_ids": ["humbird-2011", "wooley-1999", "harris-2013", "eia-2015", "wijoseno-2023"]
+  "source_ids": ["humbird-2011", "wooley-1999", "harris-2013", "eia-2015", "wijoseno-2023", "swanson-2010"]
  },
  "sources": {
   "abb-hv-motors": {"citation": "ABB, High voltage general purpose motors, technical catalogue", "link": "https://elexim.net/elektrotechnika/wp-content/uploads/sites/5/2019/05/ABB_General_purpose_motors_catalog_LR.pdf"},
@@ -719,7 +718,7 @@
   "delaware-spend": {"citation": "State of Delaware, Government Support Services: Central Contract Line Item Spend, dataset 75y3-eci7", "link": "https://data.delaware.gov/d/75y3-eci7"},
   "dipretoro-2022": {"citation": "A. Di Pretoro and others, Uncertain Operating Conditions Implications on Multistage Operations Optimal Design and Environmental Impact, Processes 10 (2022) 344", "link": "https://hal.science/hal-03997256v1/file/DiPretoro2022.pdf"},
   "doe-reactors-1991": {"citation": "A. Prakash, P. G. Bendale, Comparison of Slurry versus Fixed-Bed Reactor Costs for Indirect Liquefaction Applications, DOE/PC/89870-T1 (Suppl.), December 1991", "link": "https://www.osti.gov/servlets/purl/10135224"},
-  "dutta-2011": {"citation": "A. Dutta and others, Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol, NREL/TP-5100-51400 (2011)", "link": "https://www.osti.gov/servlets/purl/1015885"},
+  "dutta-2011": {"citation": "A. Dutta et al., Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol: Thermochemical Pathway by Indirect Gasification and Mixed Alcohol Synthesis, NREL/TP-5100-51400, 2011", "link": "https://www.osti.gov/servlets/purl/1015885"},
   "dutta-2015": {"citation": "A. Dutta and others, Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels, NREL/TP-5100-62455 (2015)", "link": "https://www.osti.gov/servlets/purl/1215007"},
   "ecb-exr": {"citation": "European Central Bank, euro foreign exchange reference rates, EXR.A.USD.EUR.SP00.A", "link": "https://data-api.ecb.europa.eu/service/data/EXR/A.USD.EUR.SP00.A"},
   "eia-2015": {"citation": "US Energy Information Administration, Engineering Economic Analysis Guide: Liquid Fuels Technologies, December 2015", "link": "https://www.eia.gov/outlooks/documentation/workshops/pdf/eeaguide_1132016.pdf"},
@@ -740,7 +739,7 @@
   "molecules-2022": {"citation": "Enhancing the Performance of Evolutionary Algorithm by Differential Evolution for Optimizing Distillation Sequence, Molecules 27 (2022) 3802", "link": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9227188/fullTextXML"},
   "netl-2023": {"citation": "National Energy Technology Laboratory, Cost of Capturing CO2 from Industrial Sources, OSTI 2007619", "link": "https://www.osti.gov/servlets/purl/2007619"},
   "netl-bbr4a-2022": {"citation": "Cost and Performance Baseline for Fossil Energy Plants, Volume 1, Revision 4a, US National Energy Technology Laboratory, 2022", "link": "https://www.osti.gov/servlets/purl/1893822"},
-  "netl-hydrogen-2022": {"citation": "Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies, US National Energy Technology Laboratory, 2022", "link": "https://www.osti.gov/servlets/purl/1862910"},
+  "netl-hydrogen-2022": {"citation": "NETL, Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies, DOE/NETL-2022/3241, 2022", "link": "https://www.osti.gov/servlets/purl/1862910"},
   "nrc-ml040150682": {"citation": "ASME, course text 'ASME B&PV Code: Sec VIII, Div. 1 + Alteration & Repair', October 2001, as filed with the US Nuclear Regulatory Commission, ML040150682", "link": "https://www.nrc.gov/docs/ML0401/ML040150682.pdf"},
   "nrel-51400": {"citation": "A. Dutta et al., Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol: Thermochemical Pathway by Indirect Gasification and Mixed Alcohol Synthesis, NREL/TP-5100-51400, 2011", "link": "https://www.osti.gov/servlets/purl/1015885"},
   "nrel-biochemical-2018": {"citation": "Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels and Coproducts: 2018 Biochemical Design Case Update, NREL, 2018", "link": "https://www.osti.gov/servlets/purl/1483234"},
@@ -749,6 +748,7 @@
   "red-trail-2017": {"citation": "Trimeric Corporation, Red Trail Energy Facility, Richardton, ND: CO2 Surface Facility Design Report, Rev 0, 8 May 2017, in: Initial Engineering and Design for CO2 Capture from Ethanol Facilities, 2022-EERC-11-04, University of North Dakota EERC, 2022", "link": "https://www.osti.gov/servlets/purl/1899941"},
   "roma-tre-2016": {"citation": "A. C. Caputo, P. M. Pelagagge, P. Salini, Manufacturing cost model for heat exchangers optimization, Applied Thermal Engineering 94 (2016) 513-533, author copy", "link": "https://core.ac.uk/download/53953115.pdf"},
   "soleras-exxon-1985": {"citation": "Exxon Research and Engineering, SOLERAS Solar Energy Water Desalination Project: System design final report, Volume 3, Appendices, 1985", "link": "https://www.osti.gov/servlets/purl/5098961"},
+  "swanson-2010": {"citation": "R. M. Swanson, J. A. Satrio, R. C. Brown (Iowa State University) et al., Techno-Economic Analysis of Biofuels Production Based on Gasification, NREL/TP-6A20-46587, 2010", "link": "https://www.osti.gov/servlets/purl/994017"},
   "usace-ep-1110-1-8-2016": {"citation": "US Army Corps of Engineers, EP 1110-1-8, Volume 1, Construction Equipment Ownership and Operating Expense Schedule, Region I, 30 November 2016", "link": "https://www.nww.usace.army.mil/Portals/28/EP_1110-1-8_Vol_01.pdf"},
   "usaspending": {"citation": "USAspending.gov, US Department of the Treasury: federal contract awards", "link": "https://www.usaspending.gov/about?section=licensing"},
   "usbm-ic9143": {"citation": "Bureau of Mines Cost Estimating System Handbook, part 2, Mineral Processing, Information Circular 9143 (1987), compiled by the staff of the Bureau of Mines", "link": "https://archive.org/download/bureauofminescos01unse/bureauofminescos01unse.pdf"},

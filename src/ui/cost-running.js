@@ -192,7 +192,7 @@ export function runningPart(t) {
   const matters = h("div", { class: "fa-cost-top" },
     list.length ? h("section", { class: "fa-run-matters", "data-fk": "cost-run-matters" }, h("h3", {}, "What matters most"), h("p", { class: "fa-in-hint" }, `What each change does to the cost${product ? " per kg" : " of a year"}.`),
       h("ol", {}, ...list.map(m => h("li", {}, h("span", {}, m.what), h("i", { "aria-hidden": "true" }, h("b", { style: `width:${Math.max(2, 100 * Math.abs(m.percent) / most).toFixed(0)}%` })), h("em", {}, signed(m.percent)))))) : null,
-    o.capital ? h("section", {}, h("h3", {}, "The plant in it"), h("p", {}, `${yearText(o.capital.price)} installed, range ${o.capital.range.map(yearText).join(" to ")}, from ${o.capital.from}.`), o.other_route ? h("p", { class: "fa-in-hint" }, `The other way, one factor for the whole plant, gives ${perKgText(o.other_route.price)} per kg.`) : null) : null);
+    o.capital ? h("section", {}, h("h3", {}, "The plant in it"), h("p", {}, `${yearText(o.capital.price)} installed, range ${o.capital.range.map(yearText).join(" to ")}, from ${o.capital.from}.`), o.check ? h("p", { class: "fa-in-hint" }, `Check: ${o.check.text}.${o.check.note ? ` ${o.check.note}` : ""}`) : null) : null);
 
   // ---------------------------------------------------------------- 5. the starting values
   const shown = (a, v) => shownNumber(assumedUnit(a).percent ? 100 * v : v), put = (key, pct) => v => run(x => setAssumed(x, key, v == null ? null : pct ? +(v / 100).toPrecision(12) : v), `cost-a-${key}`);

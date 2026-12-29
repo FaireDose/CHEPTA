@@ -5,7 +5,7 @@
  *   operatingCostOf({ streams, uses, raised, power, made, missing, notes, capital }, settings, prices) → the same from plain numbers
  *
  *  - settings: what the user sets (OPERATING_SETTINGS; checkOperating checks it); prices: the same price fields from the user's private file: used, never returned as settings;
- *  - plant: the answer of costFlowsheet or pricePlant, whose installed plant (both routes with their range) is paid back over the years.
+ *  - plant: the answer of costFlowsheet or pricePlant, whose installed plant by type of machine, with its own range, is paid back over the years.
  *
  * Rules: no default price; a thing without a price is named in `missing` and never counted as zero; only streams that cross the plant's border count, so a recycle
  * costs nothing and a purge counts once, where it leaves; steam and power made in the plant are an income only when the user says so.
@@ -135,10 +135,10 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
   let capital = null;
   if (set.plant_cost) {
     const p = readPrice({ per: "year", ...set.plant_cost }, "plant_cost", { takes: ["year"] });
-    capital = { price: p.value, range: [p.low, p.high], from: "your installed plant cost", other: null, installed_equipment: p.value / FULL };
+    capital = { price: p.value, range: [p.low, p.high], from: "your installed plant cost", check: null, installed_equipment: p.value / FULL };
   } else if (found?.by_type?.price > 0) {
-    const a = found.by_type, b = found.by_phase;
-    capital = { price: a.price, range: b ? [Math.min(a.range[0], b.range[0]), Math.max(a.range[1], b.range[1])] : a.range, from: "the machine list, by a factor for each type of machine; the range covers both routes", other: b ? b.price : null, installed_equipment: found.installed_equipment ?? a.price / FULL };
+    const a = found.by_type, b = found.check;
+    capital = { price: a.price, range: a.range, from: "the machine list, by a factor for each type of machine", check: b ? { price: b.price, supported: b.supported, ...(b.note ? { note: b.note } : {}) } : null, installed_equipment: found.installed_equipment ?? a.price / FULL };
     for (const m of found.missing ?? []) miss("machine", m.id, `${m.id}${m.kind ? ` (${m.kind})` : ""} has no price, so it is not in the plant cost.`, "its size or your price under machines, or plant_cost");
   } else miss("plant", null, `The installed plant has no cost${found?.missing?.length ? `: no price for ${found.missing.map(m => m.id).join(", ")}` : ""}. Its yearly charge, maintenance and insurance are not counted.`, "the missing sizes, or plant_cost");
   const stock = get("working_capital"), factor = capitalRecoveryFactor(i, n), upkeep = capital ? [["maintenance", "maintenance materials", share("maintenance") * capital.installed_equipment / capital.price, `${sig(100 * share("maintenance"))} % of the installed machines`], ["insurance", "insurance and local tax", share("insurance"), `${sig(100 * share("insurance"))} % of the installed plant`],
@@ -161,7 +161,7 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
   const say = (x, range, text, unit) => ({ price: x, range, at_least: atLeast, text: `${atLeast ? "at least " : ""}${text(x)}${unit}${before}`, range_text: `${text(range[0])} to ${text(range[1])}` });
   const groups = Object.fromEntries(GROUPS.map(g => [g, sum(priced.filter(l => l.group === g).map(l => l.cost_year))])), money = groups.capital, running = yearly - money;
   const cost_per_kg = kg && priced.length ? say(yearly / kg, all.range.map(x => x / kg), perKgText, " per kg") : null;
-  const other = capital?.other != null && kg ? { price: (yearly + perPlant * (capital.other - capital.price)) / kg } : null;
+  const other = capital?.check && kg ? { ...capital.check, price: (yearly + perPlant * (capital.check.price - capital.price)) / kg } : null;
 
   // ---------------------------------------------- with a selling price: is it worth it?
   let profit = null;
@@ -195,7 +195,7 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
   if (makes === 0 && set.sell_power) warnings.push({ code: "NOTHING_SOLD", id: null, message: "Selling electricity has no effect: no block of the flowsheet makes power." });
   return {
     chepta_operating: 1, currency: COST.currency, year: COST.year, hours_per_year: hours, complete: !missing.length, missing, product,
-    cost_per_kg, other_route: other && { ...other, text: `${perKgText(other.price)} per kg with one factor for the whole plant` },
+    cost_per_kg, check: other && { ...other, text: `${perKgText(other.price)} per kg with one factor for the whole plant` },
     year_total: say(all.price, all.range, yearText, " a year"), running_year: running, groups, lines, capital: capital && { ...capital, interest: i, years: n, recovery_factor: factor, stock_share: stock },
     profit, matters: change.slice(0, 5), utilities: { uses, raised, power, made }, assumptions, notes, warnings,
     sources: Object.fromEntries([...sources].map(s => [s, DATA.sources[s]])),
@@ -249,6 +249,6 @@ export function operatingCost(project, result, { settings = {}, prices = null, a
     }
   }
   const streams = borderStreams(doc, result, doc.components.length ? flowsheetSystem(doc, userData).MW : []), border = new Set(streams.map(s => s.id));
-  const installed = plant?.installed, capital = plant && { by_type: installed?.by_type ?? null, by_phase: installed?.by_phase ?? null, missing: (plant.missing ?? []).map(m => ({ id: m.id, kind: m.kind })) };
+  const installed = plant?.installed, capital = plant && { by_type: installed?.by_type ?? null, check: installed?.check ?? null, missing: (plant.missing ?? []).map(m => ({ id: m.id, kind: m.kind })) };
   return operatingCostOf({ streams, inside: doc.streams.map(s => s.id).filter(id => !border.has(id)), uses, raised, power, made, missing, notes, capital }, set, prices);
 }
