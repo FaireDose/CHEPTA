@@ -1,0 +1,27 @@
+{
+  "fugacity_project": 6,
+  "workbench": {
+    "view": "flowsheet"
+  },
+  "flowsheet": {
+    "components": ["benzene", "toluene"],
+    "thermo": { "model": "PR" },
+    "blocks": [
+      { "id": "F1", "type": "feed", "x": 40, "y": 200, "spec": { "flow_kmol_h": { "benzene": 100, "toluene": 100 }, "T_K": 298.15, "P_kPa": 120 } },
+      { "id": "E1", "type": "heater", "x": 180, "y": 200, "spec": { "VF": 0, "P_kPa": 120 } },
+      { "id": "T1", "type": "column", "x": 340, "y": 200, "spec": { "mode": "rigorous", "stages": 20, "feed_stage": 10, "condenser": "total", "P_kPa": 120, "reflux_ratio": 2, "distillate_kmol_h": 100 } },
+      { "id": "E2", "type": "heater", "x": 500, "y": 100, "spec": { "T_K": 308.15, "P_kPa": 120 } },
+      { "id": "E3", "type": "heater", "x": 500, "y": 300, "spec": { "T_K": 308.15, "P_kPa": 120 } },
+      { "id": "P1", "type": "product", "x": 660, "y": 100 },
+      { "id": "P2", "type": "product", "x": 660, "y": 300 }
+    ],
+    "streams": [
+      { "id": "S1", "from": "F1.out", "to": "E1.in" },
+      { "id": "S2", "from": "E1.out", "to": "T1.in" },
+      { "id": "S3", "from": "T1.distillate", "to": "E2.in" },
+      { "id": "S4", "from": "T1.bottoms", "to": "E3.in" },
+      { "id": "S5", "from": "E2.out", "to": "P1.in" },
+      { "id": "S6", "from": "E3.out", "to": "P2.in" }
+    ]
+  }
+}

@@ -11,6 +11,7 @@
  *   npx chepta summary result.json          a short summary of a saved result (src/api/summary.js)
  *   npx chepta section --request R --result F --block ID ...   a section of a plant as a request (src/api/section.js)
  *   npx chepta cost project.chepta.json [options]   what the machines of a project cost, as a table (docs/COST_USE.md)
+ *   npx chepta heat project.chepta.json [options]   the least heating and cooling a project needs, beside what it uses (docs/models/heat-exchangers.md)
  *   (a file name "-" reads standard input)
  *
  * Options: --time-ms N (limits.time_ms; default 60000), --compact (one line of JSON), --summary (run or request: write
@@ -26,6 +27,7 @@ import { parseArgs } from "node:util";
 import { summarizeResult } from "../src/api/summary.js";
 import { buildSection, compareSection } from "../src/api/section.js";
 import { costText, costCsv } from "../src/cost/report.js";
+import { heatTargetsText } from "../src/flowsheet/heat-report.js";
 import { operatingCsv } from "../src/cost/operating-report.js";
 import { suggestedPrices } from "../src/cost/prices.js";
 import { ENERGIES, energyPricesText } from "../src/cost/energy-prices.js";
@@ -51,6 +53,13 @@ Usage:
                                      request of its own; cut inlets become feeds at
                                      the saved (or cited) state, cut outlets products;
                                      --verify replays it and compares every stream
+  chepta heat <project.chepta.json> [--dt-min K] [--leave-out ID,ID] [--take-in ID,ID]
+                 [--format text|json] [--out FILE]
+                                     how much heating and cooling the project needs at
+                                     least (pinch analysis), beside what it uses now;
+                                     --dt-min: the smallest temperature difference
+                                     (default 10 K); --take-in: a reactor at one
+                                     temperature, which is left out otherwise
   chepta cost <project.chepta.json> [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
                  [--left-out PART,PART] [--operating [--operating-settings FILE] [--operating-prices FILE]]
@@ -105,6 +114,7 @@ function readJson(file) {
 const args = process.argv.slice(2);
 if (args[0] === "section") await section(args.slice(1));
 if (args[0] === "cost") await cost(args.slice(1));
+if (args[0] === "heat") await heat(args.slice(1));
 
 const opts = { compact: false, timeMs: null, summary: false, out: null, input: null };
 const valueOf = (a, i) => (a.includes("=") ? a.slice(a.indexOf("=") + 1) : args[i]);
@@ -256,6 +266,32 @@ async function cost(argv) {
   else if (r.outcome === "ok") print(a.format === "csv" ? `${costCsv(r.value)}${r.value.operating ? `\r\n${operatingCsv(r.value.operating)}` : ""}` : costText(r.value));
   if (r.outcome !== "ok") { process.stderr.write(`chepta cost: ${r.outcome}: ${r.error?.message ?? ""}\n`); process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error; }
   else if (a.save) write(a.save, `${JSON.stringify(saveCost(project, r.value.cost_section), null, 2)}\n`);
+  process.exit();
+}
+
+/** chepta heat (src/flowsheet/heat-targets.js): the capability heat_targets, printed in words and tables or as the whole result (JSON). Exit code: the outcome's. */
+async function heat(argv) {
+  let a, files;
+  try {
+    ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { "dt-min": { type: "string" }, "leave-out": { type: "string" }, "take-in": { type: "string" },
+      format: { type: "string", default: "text" }, out: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
+  } catch (e) { usage(`heat: ${e.message}`); }
+  if (a.help) { process.stdout.write(HELP); process.exit(0); }
+  if (files.length !== 1) usage("heat needs one project file: chepta heat project.chepta.json");
+  if (!["text", "json"].includes(a.format)) usage(`--format is text or json (got ${a.format}).`);
+  if (a.out && a.out === files[0]) usage(`--out ${a.out} is the input file; give another file.`);
+  const number = k => { const v = a[k] == null ? null : Number(a[k]); if (v != null && (a[k].trim() === "" || !Number.isFinite(v))) usage(`--${k} needs a number (got ${JSON.stringify(a[k])}).`); return v; };
+  const list = k => a[k].split(",").map(s => s.trim()).filter(Boolean), dT = number("dt-min"), time = number("time-ms");
+  if (time != null && !(time > 0)) usage(`--time-ms needs a positive number of milliseconds (got ${JSON.stringify(a["time-ms"])}).`);
+  const input = { project: readJson(files[0]), ...(dT != null ? { dTmin_K: dT } : {}), ...(a["leave-out"] ? { exclude: list("leave-out") } : {}), ...(a["take-in"] ? { include: list("take-in") } : {}) };
+  const h = startNodeRun({ capability: "heat_targets", input, ...(time ? { limits: { time_ms: time } } : {}) });
+  process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));
+  const r = await h.result, engine = engineCommit();
+  closeNodeWorkers();
+  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? heatTargetsText(r.value) : "";
+  if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
+  if (r.outcome !== "ok") process.stderr.write(`chepta heat: ${r.outcome}: ${r.error?.message ?? ""}\n`);
+  process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
   process.exit();
 }
 

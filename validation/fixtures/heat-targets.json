@@ -1,0 +1,2203 @@
+{
+ "northwestern": {
+  "dTmin_K": 20,
+  "hot": 2900.0,
+  "cold": 600.0,
+  "pinch_shifted": 363.15
+ },
+ "linnhoff": {
+  "dTmin_K": 10,
+  "hot": 20000.0,
+  "cold": 60000.0,
+  "pinch_shifted": 358.15
+ },
+ "table2": {
+  "streams": [
+   {
+    "kind": "cold",
+    "Ts_C": 20,
+    "Tt_C": 135,
+    "P_kPa": 1200,
+    "F_kmol_h": 12.8067,
+    "z": [
+     0.1,
+     0.1,
+     0.2,
+     0.2,
+     0.2,
+     0.2
+    ],
+    "printed_kJ_h": 230000,
+    "duty_kJ_h": 230425.06621180347,
+    "VF_in": 0.5025037557395168,
+    "VF_out": 1.0
+   },
+   {
+    "kind": "hot",
+    "Ts_C": 170,
+    "Tt_C": 60,
+    "P_kPa": 800,
+    "F_kmol_h": 33.8155,
+    "z": [
+     0.1,
+     0.1,
+     0.2,
+     0.2,
+     0.2,
+     0.2
+    ],
+    "printed_kJ_h": 330000,
+    "duty_kJ_h": 330168.8017298247,
+    "VF_in": 1.0,
+    "VF_out": 1.0
+   },
+   {
+    "kind": "cold",
+    "Ts_C": 80,
+    "Tt_C": 140,
+    "P_kPa": 800,
+    "F_kmol_h": 38.4856,
+    "z": [
+     0.0,
+     0.1,
+     0.1,
+     0.2,
+     0.3,
+     0.3
+    ],
+    "printed_kJ_h": 240000,
+    "duty_kJ_h": 239857.52133003896,
+    "VF_in": 1.0,
+    "VF_out": 1.0
+   },
+   {
+    "kind": "hot",
+    "Ts_C": 150,
+    "Tt_C": 30,
+    "P_kPa": 1200,
+    "F_kmol_h": 8.3246,
+    "z": [
+     0.0,
+     0.1,
+     0.2,
+     0.2,
+     0.3,
+     0.2
+    ],
+    "printed_kJ_h": 180000,
+    "duty_kJ_h": 180666.63338702684,
+    "VF_in": 1.0,
+    "VF_out": 0.3699618813910715
+   }
+  ],
+  "dTmin_K": 10,
+  "reference_kJ_h": {
+   "hot": 5323.0264430393,
+   "cold": 45875.8740180484,
+   "pinch_shifted": 358.15
+  },
+  "printed_kJ_h": {
+   "hot": 5883,
+   "cold": 45882
+  },
+  "k_ij": "thermo, ChemSep PR",
+  "thermo": "0.6.1"
+ },
+ "random": [
+  {
+   "dTmin_K": 0,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 302.47977221604714,
+     "T_target_K": 302.47977221604714,
+     "duty_kW": 687.026
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 350.0,
+     "T_target_K": 350.0,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 350.0,
+     "T_target_K": 350.0,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 737.026,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 422.3020672166235,
+     "T_target_K": 422.3020672166235,
+     "duty_kW": 981.897
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 307.315704868986,
+     "T_target_K": 242.57195691079914,
+     "duty_kW": 453.273
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 303.62963858301407,
+     "T_target_K": 210.97013776925849,
+     "duty_kW": 888.792
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 346.06188176861355,
+     "T_target_K": 346.06188176861355,
+     "duty_kW": 955.562
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 363.26755402222415,
+     "T_target_K": 363.26755402222415,
+     "duty_kW": 69.452
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 3348.976,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 320.77156208101667,
+     "T_target_K": 320.77156208101667,
+     "duty_kW": 989.088
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 410.23013742100295,
+     "T_target_K": 437.2148640416259,
+     "duty_kW": 798.628
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 346.1288449777445,
+     "T_target_K": 346.1288449777445,
+     "duty_kW": 487.273
+    }
+   ],
+   "targets": {
+    "hot": 798.628,
+    "cold": 1476.3609999999999,
+    "pinch_shifted": 415.23013742100295
+   }
+  },
+  {
+   "dTmin_K": 0,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 376.3647971254045,
+     "T_target_K": 376.3647971254045,
+     "duty_kW": 323.213
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 437.9695161767024,
+     "T_target_K": 400.518253235676,
+     "duty_kW": 184.535
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 298.7047603332683,
+     "T_target_K": 322.6468946795014,
+     "duty_kW": 921.807
+    }
+   ],
+   "targets": {
+    "hot": 1060.485,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 336.96305768205707,
+     "T_target_K": 374.3268013469049,
+     "duty_kW": 840.838
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 370.96000820785906,
+     "T_target_K": 274.6951591728801,
+     "duty_kW": 450.23
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 333.53845223615457,
+     "T_target_K": 228.63844869134343,
+     "duty_kW": 640.755
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 347.04264605395406,
+     "T_target_K": 261.14093551518596,
+     "duty_kW": 855.548
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 402.3263037032444,
+     "T_target_K": 464.2583205682757,
+     "duty_kW": 861.772
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 407.2449517111257,
+     "T_target_K": 407.2449517111257,
+     "duty_kW": 120.9
+    }
+   ],
+   "targets": {
+    "hot": 1758.0463640165067,
+    "cold": 1881.0693640165066,
+    "pinch_shifted": 346.96305768205707
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 330.95080955289956,
+     "T_target_K": 238.8563902373301,
+     "duty_kW": 985.182
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 299.35517396806216,
+     "T_target_K": 229.01534737213086,
+     "duty_kW": 451.384
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 304.97055019016057,
+     "T_target_K": 201.012893620027,
+     "duty_kW": 59.488
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 437.7844265003731,
+     "T_target_K": 324.1313754245385,
+     "duty_kW": 867.84
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 391.7048408015587,
+     "T_target_K": 453.799492198143,
+     "duty_kW": 712.526
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 384.8079925695532,
+     "T_target_K": 298.4733808398,
+     "duty_kW": 466.926
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 345.19120802527107,
+     "T_target_K": 390.4085380168354,
+     "duty_kW": 527.406
+    }
+   ],
+   "targets": {
+    "hot": 431.64746854666356,
+    "cold": 2022.535468546664,
+    "pinch_shifted": 382.3079925695532
+   }
+  },
+  {
+   "dTmin_K": 0,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 395.9487884828551,
+     "T_target_K": 395.9487884828551,
+     "duty_kW": 854.6
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 321.53253457044104,
+     "T_target_K": 321.53253457044104,
+     "duty_kW": 883.65
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 388.31085680022045,
+     "T_target_K": 418.19786071671695,
+     "duty_kW": 781.04
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 350.0,
+     "T_target_K": 350.0,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 350.0,
+     "T_target_K": 350.0,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 2569.29,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 402.942398232028,
+     "T_target_K": 402.942398232028,
+     "duty_kW": 266.246
+    }
+   ],
+   "targets": {
+    "hot": 266.246,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 0,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 286.67618783956345,
+     "T_target_K": 286.67618783956345,
+     "duty_kW": 710.188
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 349.1223283067763,
+     "T_target_K": 433.16871655414224,
+     "duty_kW": 374.573
+    }
+   ],
+   "targets": {
+    "hot": 1084.761,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 0,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 457.64949277020895,
+     "T_target_K": 512.4291265255608,
+     "duty_kW": 655.59
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 286.7490861833512,
+     "T_target_K": 345.1636553699724,
+     "duty_kW": 304.174
+    }
+   ],
+   "targets": {
+    "hot": 959.7640000000001,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 355.93584697318363,
+     "T_target_K": 447.09184780956934,
+     "duty_kW": 307.45
+    }
+   ],
+   "targets": {
+    "hot": 307.45,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 327.80788213788736,
+     "T_target_K": 309.85621732699883,
+     "duty_kW": 636.348
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 414.0695777149773,
+     "T_target_K": 328.8378424905321,
+     "duty_kW": 30.409
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 468.22053865501067,
+     "T_target_K": 549.3519028799213,
+     "duty_kW": 524.131
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 438.28971175498214,
+     "T_target_K": 486.65185621467106,
+     "duty_kW": 221.347
+    }
+   ],
+   "targets": {
+    "hot": 745.478,
+    "cold": 666.757,
+    "pinch_shifted": 448.28971175498214
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 471.8165604857051,
+     "T_target_K": 442.329643319831,
+     "duty_kW": 849.596
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 355.0,
+     "T_target_K": 355.0,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 345.0,
+     "T_target_K": 345.0,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 799.596,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 439.3030520518962,
+     "T_target_K": 430.96299208600556,
+     "duty_kW": 255.803
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 308.1385775893539,
+     "T_target_K": 308.1385775893539,
+     "duty_kW": 319.5
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 325.07572731151805,
+     "T_target_K": 325.07572731151805,
+     "duty_kW": 550.574
+    }
+   ],
+   "targets": {
+    "hot": 614.271,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 368.0053345438158,
+     "T_target_K": 426.1311129229352,
+     "duty_kW": 483.271
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 327.02969367617015,
+     "T_target_K": 446.20650782758804,
+     "duty_kW": 470.562
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 461.949017747692,
+     "T_target_K": 501.2969493015903,
+     "duty_kW": 395.253
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 416.83309088582024,
+     "T_target_K": 316.0100549818335,
+     "duty_kW": 48.452
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 430.35795182209665,
+     "T_target_K": 447.53464147798934,
+     "duty_kW": 965.313
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 365.6253627529826,
+     "T_target_K": 432.8016375417454,
+     "duty_kW": 786.913
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 454.2163860581128,
+     "T_target_K": 454.2163860581128,
+     "duty_kW": 712.081
+    }
+   ],
+   "targets": {
+    "hot": 2355.6859458238623,
+    "cold": 14.906945823862316,
+    "pinch_shifted": 337.02969367617015
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 334.98113534004403,
+     "T_target_K": 293.43704001621484,
+     "duty_kW": 919.895
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 399.5637754207365,
+     "T_target_K": 399.5637754207365,
+     "duty_kW": 426.008
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 459.3891135751214,
+     "T_target_K": 459.3891135751214,
+     "duty_kW": 965.595
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 421.66467604922434,
+     "T_target_K": 383.74660073616246,
+     "duty_kW": 667.96
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 2127.442,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 346.73947542888374,
+     "T_target_K": 238.60515144081955,
+     "duty_kW": 871.585
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 871.585,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 376.467951172236,
+     "T_target_K": 384.84772185661024,
+     "duty_kW": 604.958
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 389.80242052540297,
+     "T_target_K": 482.8847840164771,
+     "duty_kW": 128.979
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 390.2895833699396,
+     "T_target_K": 390.2895833699396,
+     "duty_kW": 769.384
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 437.369120998678,
+     "T_target_K": 509.1097012782616,
+     "duty_kW": 547.062
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 429.67701893273045,
+     "T_target_K": 507.5737689805171,
+     "duty_kW": 176.525
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 374.9183731679618,
+     "T_target_K": 310.35807468932376,
+     "duty_kW": 819.19
+    }
+   ],
+   "targets": {
+    "hot": 852.566,
+    "cold": 983.6160000000004,
+    "pinch_shifted": 392.30242052540297
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 473.3213013118878,
+     "T_target_K": 494.82681704222847,
+     "duty_kW": 517.154
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 440.2433523375422,
+     "T_target_K": 499.3083734337365,
+     "duty_kW": 207.611
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 379.9970933375515,
+     "T_target_K": 379.9970933375515,
+     "duty_kW": 195.958
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 312.4185195670012,
+     "T_target_K": 397.64743260128995,
+     "duty_kW": 740.608
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 355.0,
+     "T_target_K": 355.0,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 345.0,
+     "T_target_K": 345.0,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 1319.415,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 437.30498271552165,
+     "T_target_K": 427.8460330178464,
+     "duty_kW": 898.31
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 442.7220543750934,
+     "T_target_K": 442.7220543750934,
+     "duty_kW": 28.614
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 393.3460077345078,
+     "T_target_K": 422.6586980649482,
+     "duty_kW": 376.788
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 472.6062290336192,
+     "T_target_K": 472.6062290336192,
+     "duty_kW": 107.316
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 382.8492246482575,
+     "T_target_K": 382.8492246482575,
+     "duty_kW": 46.082
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 359.087604544221,
+     "T_target_K": 323.86538005121974,
+     "duty_kW": 769.744
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 345.08573479220047,
+     "T_target_K": 314.4046908350528,
+     "duty_kW": 871.18
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 2287.23,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 365.47990429081267,
+     "T_target_K": 484.6147634430059,
+     "duty_kW": 651.495
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 406.3511204117646,
+     "T_target_K": 406.3511204117646,
+     "duty_kW": 222.238
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 459.5231743369064,
+     "T_target_K": 459.5231743369064,
+     "duty_kW": 196.143
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 312.09809852879147,
+     "T_target_K": 312.09809852879147,
+     "duty_kW": 372.055
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 412.36042701756423,
+     "T_target_K": 526.9290731780095,
+     "duty_kW": 968.795
+    }
+   ],
+   "targets": {
+    "hot": 1573.964,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 363.00000811665836,
+     "T_target_K": 363.00000811665836,
+     "duty_kW": 729.414
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 385.98628044850796,
+     "T_target_K": 457.6009337833699,
+     "duty_kW": 830.399
+    }
+   ],
+   "targets": {
+    "hot": 1559.813,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 280.1776728630721,
+     "T_target_K": 219.24867185339141,
+     "duty_kW": 60.209
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 430.6522640171377,
+     "T_target_K": 430.6522640171377,
+     "duty_kW": 96.534
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 400.5328185025866,
+     "T_target_K": 448.1483707357851,
+     "duty_kW": 688.231
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 399.5399174949415,
+     "T_target_K": 310.4280885076953,
+     "duty_kW": 540.497
+    }
+   ],
+   "targets": {
+    "hot": 784.765,
+    "cold": 600.706,
+    "pinch_shifted": 405.5328185025866
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 285.113312452897,
+     "T_target_K": 236.96507928145462,
+     "duty_kW": 52.31
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 369.20366185327447,
+     "T_target_K": 254.73001316852486,
+     "duty_kW": 472.718
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 466.5763899683996,
+     "T_target_K": 487.84937531173404,
+     "duty_kW": 346.254
+    }
+   ],
+   "targets": {
+    "hot": 346.254,
+    "cold": 525.028,
+    "pinch_shifted": 471.5763899683996
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 456.2776019070665,
+     "T_target_K": 456.2776019070665,
+     "duty_kW": 260.744
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 377.34796739492253,
+     "T_target_K": 377.34796739492253,
+     "duty_kW": 445.117
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 431.93737681071127,
+     "T_target_K": 431.93737681071127,
+     "duty_kW": 870.004
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 352.5,
+     "T_target_K": 352.5,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 347.5,
+     "T_target_K": 347.5,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 260.744,
+    "cold": 1265.121,
+    "pinch_shifted": 458.7776019070665
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 303.48044879281963,
+     "T_target_K": 303.48044879281963,
+     "duty_kW": 96.115
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 344.4828578479556,
+     "T_target_K": 250.55466816197082,
+     "duty_kW": 987.081
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 890.966,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 0,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 453.76747602975865,
+     "T_target_K": 348.3587132052664,
+     "duty_kW": 845.302
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 324.84405316811467,
+     "T_target_K": 324.84405316811467,
+     "duty_kW": 689.968
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 443.1286875252678,
+     "T_target_K": 359.2270969378075,
+     "duty_kW": 830.563
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 404.763264092785,
+     "T_target_K": 404.763264092785,
+     "duty_kW": 460.019
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 418.1627910418993,
+     "T_target_K": 418.1627910418993,
+     "duty_kW": 589.809
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 376.3781481139495,
+     "T_target_K": 440.2888580878416,
+     "duty_kW": 298.967
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 381.1549284335065,
+     "T_target_K": 381.1549284335065,
+     "duty_kW": 564.939
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 1171.8190000000004,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 303.05409237548736,
+     "T_target_K": 286.131635488038,
+     "duty_kW": 779.409
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 420.80524282079534,
+     "T_target_K": 420.80524282079534,
+     "duty_kW": 822.888
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 1602.297,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 337.67188639939366,
+     "T_target_K": 337.67188639939366,
+     "duty_kW": 714.442
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 319.37766863870706,
+     "T_target_K": 403.23098730622115,
+     "duty_kW": 686.268
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 388.7418543425411,
+     "T_target_K": 501.52360531006286,
+     "duty_kW": 660.067
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 391.72805944625065,
+     "T_target_K": 391.72805944625065,
+     "duty_kW": 864.486
+    }
+   ],
+   "targets": {
+    "hot": 1196.2910000000002,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 0,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 419.9226318796159,
+     "T_target_K": 419.9226318796159,
+     "duty_kW": 600.248
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 469.27597925779617,
+     "T_target_K": 522.0748639786432,
+     "duty_kW": 594.587
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 479.2182350764904,
+     "T_target_K": 368.1204896060955,
+     "duty_kW": 323.898
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 456.57751578173577,
+     "T_target_K": 456.57751578173577,
+     "duty_kW": 409.719
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 286.3923741897052,
+     "T_target_K": 362.19965330734595,
+     "duty_kW": 985.349
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 323.69145394392547,
+     "T_target_K": 375.302413711572,
+     "duty_kW": 911.387
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 428.38713815350627,
+     "T_target_K": 528.8127858231819,
+     "duty_kW": 114.71
+    }
+   ],
+   "targets": {
+    "hot": 3292.1020000000003,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 459.405015994844,
+     "T_target_K": 412.66384404891295,
+     "duty_kW": 439.355
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 415.5507467329896,
+     "T_target_K": 415.5507467329896,
+     "duty_kW": 686.095
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 352.5,
+     "T_target_K": 352.5,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 347.5,
+     "T_target_K": 347.5,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 320.8748576533528,
+    "cold": 24.13485765335281,
+    "pinch_shifted": 418.0507467329896
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 363.6475546386051,
+     "T_target_K": 363.6475546386051,
+     "duty_kW": 515.889
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 455.6546333678377,
+     "T_target_K": 367.5177172452974,
+     "duty_kW": 868.565
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 448.3102836304449,
+     "T_target_K": 399.43788467160806,
+     "duty_kW": 515.455
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 404.8810636971922,
+     "T_target_K": 495.1300372450923,
+     "duty_kW": 645.364
+    }
+   ],
+   "targets": {
+    "hot": 425.30438894652275,
+    "cold": 648.0713889465226,
+    "pinch_shifted": 445.6546333678377
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 367.91601149925145,
+     "T_target_K": 279.8566494095575,
+     "duty_kW": 563.55
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 320.6033746359993,
+     "T_target_K": 330.7800404564529,
+     "duty_kW": 821.651
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 462.744056444978,
+     "T_target_K": 485.4153702192034,
+     "duty_kW": 735.355
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 466.8225188984384,
+     "T_target_K": 427.2612309657978,
+     "duty_kW": 818.969
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 280.84460086722385,
+     "T_target_K": 326.2984377162891,
+     "duty_kW": 40.844
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 337.0904455836918,
+     "T_target_K": 354.71382772493683,
+     "duty_kW": 109.855
+    }
+   ],
+   "targets": {
+    "hot": 735.3549999999999,
+    "cold": 410.16899999999987,
+    "pinch_shifted": 465.244056444978
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 374.6423662278901,
+     "T_target_K": 486.0336155990823,
+     "duty_kW": 758.924
+    }
+   ],
+   "targets": {
+    "hot": 758.924,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 469.1860770324188,
+     "T_target_K": 469.1860770324188,
+     "duty_kW": 499.219
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 451.2430342975693,
+     "T_target_K": 451.2430342975693,
+     "duty_kW": 352.059
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 438.92985598201113,
+     "T_target_K": 524.623238754554,
+     "duty_kW": 509.023
+    }
+   ],
+   "targets": {
+    "hot": 1360.301,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 335.01054416956606,
+     "T_target_K": 335.01054416956606,
+     "duty_kW": 604.668
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 440.93210124826874,
+     "T_target_K": 440.93210124826874,
+     "duty_kW": 746.965
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 282.13055608898384,
+     "T_target_K": 238.71027101492396,
+     "duty_kW": 928.084
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 414.20620469471896,
+     "T_target_K": 307.44613908113797,
+     "duty_kW": 383.152
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 434.0687982679532,
+     "T_target_K": 505.57692391044714,
+     "duty_kW": 364.364
+    }
+   ],
+   "targets": {
+    "hot": 1111.329,
+    "cold": 1915.9040000000002,
+    "pinch_shifted": 439.0687982679532
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 478.1871308873907,
+     "T_target_K": 396.26286839389195,
+     "duty_kW": 247.542
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 472.77272753938485,
+     "T_target_K": 518.4758536424138,
+     "duty_kW": 276.284
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 349.9369277139256,
+     "T_target_K": 288.1967241283872,
+     "duty_kW": 58.419
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 468.11644909140557,
+     "T_target_K": 425.4733160063667,
+     "duty_kW": 862.155
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 427.82740154180095,
+     "T_target_K": 427.82740154180095,
+     "duty_kW": 137.966
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 355.0,
+     "T_target_K": 355.0,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 345.0,
+     "T_target_K": 345.0,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 276.284,
+    "cold": 980.1500000000001,
+    "pinch_shifted": 477.77272753938485
+   }
+  },
+  {
+   "dTmin_K": 0,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 417.2147617370546,
+     "T_target_K": 417.2147617370546,
+     "duty_kW": 586.613
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 408.4885690342214,
+     "T_target_K": 516.9324791295678,
+     "duty_kW": 963.848
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 466.8100263287043,
+     "T_target_K": 491.6095099456852,
+     "duty_kW": 983.163
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 368.3350599467906,
+     "T_target_K": 311.71635806041985,
+     "duty_kW": 888.533
+    }
+   ],
+   "targets": {
+    "hot": 1869.4527177797681,
+    "cold": 1397.5877177797684,
+    "pinch_shifted": 417.2147617370546
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 446.47608806493804,
+     "T_target_K": 446.47608806493804,
+     "duty_kW": 190.097
+    }
+   ],
+   "targets": {
+    "hot": 190.097,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 306.94840949968705,
+     "T_target_K": 330.25089220695094,
+     "duty_kW": 312.296
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 284.04346810874944,
+     "T_target_K": 317.5228880494406,
+     "duty_kW": 212.595
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 383.9783722893531,
+     "T_target_K": 280.65390175146547,
+     "duty_kW": 613.319
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 352.2126193182319,
+     "T_target_K": 469.5079839025278,
+     "duty_kW": 592.469
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 475.3653686337053,
+     "T_target_K": 458.85023823654376,
+     "duty_kW": 536.884
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 451.95385552488165,
+     "T_target_K": 404.7854374862668,
+     "duty_kW": 82.44
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 441.62740115232674,
+     "T_target_K": 395.0128432865048,
+     "duty_kW": 89.368
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 204.65099999999984,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 300.23407427131866,
+     "T_target_K": 302.2941149068247,
+     "duty_kW": 361.127
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 387.5224430758632,
+     "T_target_K": 344.87413499303324,
+     "duty_kW": 128.771
+    }
+   ],
+   "targets": {
+    "hot": 232.35600000000002,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 382.9475021320221,
+     "T_target_K": 291.561501351826,
+     "duty_kW": 389.83
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 473.54269464032666,
+     "T_target_K": 413.00440027744617,
+     "duty_kW": 762.281
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 361.3486139744094,
+     "T_target_K": 361.3486139744094,
+     "duty_kW": 966.319
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 479.95420478385773,
+     "T_target_K": 585.1612657384236,
+     "duty_kW": 258.083
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 295.94794772540627,
+     "T_target_K": 295.94794772540627,
+     "duty_kW": 992.047
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 450.3125991653094,
+     "T_target_K": 502.96025632087765,
+     "duty_kW": 938.922
+    }
+   ],
+   "targets": {
+    "hot": 2107.2865282280845,
+    "cold": 104.02652822808432,
+    "pinch_shifted": 305.94794772540627
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 307.0371725091362,
+     "T_target_K": 307.0371725091362,
+     "duty_kW": 279.843
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 445.0949725574246,
+     "T_target_K": 408.7454716759942,
+     "duty_kW": 829.354
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 422.7663534199549,
+     "T_target_K": 510.5504898718598,
+     "duty_kW": 385.883
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 352.5,
+     "T_target_K": 352.5,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 347.5,
+     "T_target_K": 347.5,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 309.709561279807,
+    "cold": 423.3375612798071,
+    "pinch_shifted": 442.5949725574246
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 326.24208741234554,
+     "T_target_K": 300.1736342402819,
+     "duty_kW": 394.945
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 371.66059499075385,
+     "T_target_K": 390.0327703620675,
+     "duty_kW": 799.445
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 472.8891828163278,
+     "T_target_K": 472.8891828163278,
+     "duty_kW": 214.026
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 409.2700980312337,
+     "T_target_K": 462.60998083914416,
+     "duty_kW": 27.145
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 344.62611868782267,
+     "T_target_K": 287.4787201687994,
+     "duty_kW": 949.185
+    }
+   ],
+   "targets": {
+    "hot": 1040.616,
+    "cold": 1344.13,
+    "pinch_shifted": 376.66059499075385
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 405.9091599990526,
+     "T_target_K": 405.9091599990526,
+     "duty_kW": 838.723
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 386.3240872408228,
+     "T_target_K": 382.154153771557,
+     "duty_kW": 356.673
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 319.3754643209723,
+     "T_target_K": 290.2516026689499,
+     "duty_kW": 457.886
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 416.45981716772206,
+     "T_target_K": 493.2526895778753,
+     "duty_kW": 190.524
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 362.02490084578267,
+     "T_target_K": 257.6115351443794,
+     "duty_kW": 12.985
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 353.76979617230126,
+     "T_target_K": 327.3947832013336,
+     "duty_kW": 460.159
+    }
+   ],
+   "targets": {
+    "hot": 190.524,
+    "cold": 2126.426,
+    "pinch_shifted": 426.45981716772206
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 316.56605007006146,
+     "T_target_K": 420.38518288524756,
+     "duty_kW": 756.145
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 396.4780310711033,
+     "T_target_K": 396.4780310711033,
+     "duty_kW": 926.073
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 399.72470387455945,
+     "T_target_K": 399.72470387455945,
+     "duty_kW": 486.627
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 289.1499795812956,
+     "T_target_K": 205.27260127100965,
+     "duty_kW": 248.109
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 461.22725060650544,
+     "T_target_K": 461.22725060650544,
+     "duty_kW": 24.696
+    }
+   ],
+   "targets": {
+    "hot": 781.7195823955732,
+    "cold": 737.8255823955733,
+    "pinch_shifted": 386.4780310711033
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 330.95070351768163,
+     "T_target_K": 339.46317515009423,
+     "duty_kW": 949.444
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 307.23918558963277,
+     "T_target_K": 307.23918558963277,
+     "duty_kW": 242.638
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 341.5225570297389,
+     "T_target_K": 435.0974604028909,
+     "duty_kW": 172.964
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 392.9684138787897,
+     "T_target_K": 392.9684138787897,
+     "duty_kW": 333.186
+    }
+   ],
+   "targets": {
+    "hot": 1455.5939999999998,
+    "cold": 242.6379999999997,
+    "pinch_shifted": 340.95070351768163
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 285.57761141617107,
+     "T_target_K": 285.57761141617107,
+     "duty_kW": 305.863
+    }
+   ],
+   "targets": {
+    "hot": 305.863,
+    "cold": 0.0,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 283.7128884827514,
+     "T_target_K": 283.7128884827514,
+     "duty_kW": 826.81
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 286.98872196516766,
+     "T_target_K": 286.98872196516766,
+     "duty_kW": 838.77
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 352.5,
+     "T_target_K": 352.5,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 347.5,
+     "T_target_K": 347.5,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 50.0,
+    "cold": 1665.58,
+    "pinch_shifted": 350.0
+   }
+  },
+  {
+   "dTmin_K": 0,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 302.699138186624,
+     "T_target_K": 319.16200013628645,
+     "duty_kW": 203.999
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 284.25849628042886,
+     "T_target_K": 203.88161436739847,
+     "duty_kW": 376.23
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 394.4695881328554,
+     "T_target_K": 471.7128001842019,
+     "duty_kW": 81.062
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 431.14323165123255,
+     "T_target_K": 323.09317928935957,
+     "duty_kW": 641.515
+    }
+   ],
+   "targets": {
+    "hot": 42.57526683682535,
+    "cold": 775.2592668368254,
+    "pinch_shifted": 431.14323165123255
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 429.0310436862909,
+     "T_target_K": 354.54971522388985,
+     "duty_kW": 700.881
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 420.99397091355115,
+     "T_target_K": 472.62845146972813,
+     "duty_kW": 323.086
+    }
+   ],
+   "targets": {
+    "hot": 323.086,
+    "cold": 700.881,
+    "pinch_shifted": 430.99397091355115
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 418.42355082179586,
+     "T_target_K": 475.60814045953464,
+     "duty_kW": 923.451
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 412.2770731793646,
+     "T_target_K": 362.55256651528464,
+     "duty_kW": 368.969
+    }
+   ],
+   "targets": {
+    "hot": 923.451,
+    "cold": 368.96900000000005,
+    "pinch_shifted": 428.42355082179586
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 455.90405148692935,
+     "T_target_K": 384.71969944854936,
+     "duty_kW": 55.103
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 429.53552755345174,
+     "T_target_K": 429.53552755345174,
+     "duty_kW": 480.52
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 378.8654655413314,
+     "T_target_K": 430.2898141303617,
+     "duty_kW": 886.775
+    }
+   ],
+   "targets": {
+    "hot": 354.36119053793436,
+    "cold": 3.209190537934319,
+    "pinch_shifted": 383.8654655413314
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 324.14649516391967,
+     "T_target_K": 324.14649516391967,
+     "duty_kW": 564.712
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 379.1265046148593,
+     "T_target_K": 339.410710959934,
+     "duty_kW": 183.104
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 436.4009285377693,
+     "T_target_K": 340.03041421059856,
+     "duty_kW": 446.355
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 404.8455241546549,
+     "T_target_K": 301.3650031649672,
+     "duty_kW": 61.715
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 417.4845365748282,
+     "T_target_K": 466.5786259624913,
+     "duty_kW": 310.303
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 400.71205096931686,
+     "T_target_K": 325.0889270088378,
+     "duty_kW": 626.325
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 295.09204683991516,
+     "T_target_K": 234.35861880796716,
+     "duty_kW": 937.88
+    }
+   ],
+   "targets": {
+    "hot": 245.8470699057549,
+    "cold": 2755.635069905755,
+    "pinch_shifted": 419.9845365748282
+   }
+  },
+  {
+   "dTmin_K": 5,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 369.0906713585398,
+     "T_target_K": 369.0906713585398,
+     "duty_kW": 34.584
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 452.6177812721534,
+     "T_target_K": 368.3887296701065,
+     "duty_kW": 168.286
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 374.1622114411487,
+     "T_target_K": 374.1622114411487,
+     "duty_kW": 40.566
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 346.41147933284657,
+     "T_target_K": 292.96211275833735,
+     "duty_kW": 208.827
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 292.21576758867184,
+     "T_target_K": 277.74717996342594,
+     "duty_kW": 656.57
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 339.3660552997115,
+     "T_target_K": 368.5647524143875,
+     "duty_kW": 219.743
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 352.5,
+     "T_target_K": 352.5,
+     "duty_kW": 100.0
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 347.5,
+     "T_target_K": 347.5,
+     "duty_kW": 150.0
+    }
+   ],
+   "targets": {
+    "hot": 18.31551587320388,
+    "cold": 857.405515873204,
+    "pinch_shifted": 341.8660552997115
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 415.1314529377988,
+     "T_target_K": 415.1314529377988,
+     "duty_kW": 437.496
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 386.88251110113254,
+     "T_target_K": 342.3166554009384,
+     "duty_kW": 469.542
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 310.9795161076788,
+     "T_target_K": 343.52024854979544,
+     "duty_kW": 657.443
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 333.56445355192875,
+     "T_target_K": 245.6418353686587,
+     "duty_kW": 192.934
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 326.0433474582474,
+     "T_target_K": 326.0433474582474,
+     "duty_kW": 675.875
+    }
+   ],
+   "targets": {
+    "hot": 0.0,
+    "cold": 1118.404,
+    "pinch_shifted": null
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 404.3511389376796,
+     "T_target_K": 404.3511389376796,
+     "duty_kW": 190.834
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 461.5305159576789,
+     "T_target_K": 503.58090573294885,
+     "duty_kW": 698.364
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 395.21230656208513,
+     "T_target_K": 377.27937190824144,
+     "duty_kW": 575.339
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 410.33248309624514,
+     "T_target_K": 343.008145637148,
+     "duty_kW": 297.208
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 343.13816370888253,
+     "T_target_K": 343.13816370888253,
+     "duty_kW": 811.322
+    }
+   ],
+   "targets": {
+    "hot": 698.364,
+    "cold": 252.05899999999997,
+    "pinch_shifted": 466.5305159576789
+   }
+  },
+  {
+   "dTmin_K": 20,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 334.15224128548675,
+     "T_target_K": 334.15224128548675,
+     "duty_kW": 753.965
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 311.1981659113751,
+     "T_target_K": 336.30513400923655,
+     "duty_kW": 774.379
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 334.21530807310165,
+     "T_target_K": 324.3284125073194,
+     "duty_kW": 339.706
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 423.25922432983873,
+     "T_target_K": 478.8678917906233,
+     "duty_kW": 555.543
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 431.67544595972356,
+     "T_target_K": 431.67544595972356,
+     "duty_kW": 400.298
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 289.34928480527014,
+     "T_target_K": 289.34928480527014,
+     "duty_kW": 825.563
+    }
+   ],
+   "targets": {
+    "hot": 836.565709530644,
+    "cold": 175.04970953064412,
+    "pinch_shifted": 324.21530807310165
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "cold",
+     "T_supply_K": 462.9501907940697,
+     "T_target_K": 462.9501907940697,
+     "duty_kW": 566.814
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 289.80902128160807,
+     "T_target_K": 289.80902128160807,
+     "duty_kW": 45.352
+    },
+    {
+     "kind": "hot",
+     "T_supply_K": 416.0956197730143,
+     "T_target_K": 416.0956197730143,
+     "duty_kW": 192.271
+    }
+   ],
+   "targets": {
+    "hot": 566.814,
+    "cold": 237.62299999999993,
+    "pinch_shifted": 467.9501907940697
+   }
+  },
+  {
+   "dTmin_K": 10,
+   "streams": [
+    {
+     "kind": "hot",
+     "T_supply_K": 326.5983042723224,
+     "T_target_K": 326.5983042723224,
+     "duty_kW": 854.2
+    },
+    {
+     "kind": "cold",
+     "T_supply_K": 324.9862796793187,
+     "T_target_K": 416.693326960725,
+     "duty_kW": 875.47
+    }
+   ],
+   "targets": {
+    "hot": 875.47,
+    "cold": 854.2,
+    "pinch_shifted": 329.9862796793187
+   }
+  }
+ ],
+ "butane": {
+  "dTmin_K": 10,
+  "targets": {
+   "hot": 280.5415328923357,
+   "cold": 0.0,
+   "pinch_shifted": null
+  },
+  "duties_kW": [
+   730.0634933165887,
+   449.521960424253
+  ],
+  "CoolProp": "8.2.0"
+ }
+}

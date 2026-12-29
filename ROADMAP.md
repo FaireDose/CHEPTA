@@ -427,7 +427,8 @@ gate"; the maintainer, 2026-12-08). Cost engineering moved to v0.8.
 Needs E1–E4, E6, G1–G4, E5, M5. Order (the maintainer, 2026-12-27): cost; electrolytes and heat integration together; the electrochemical cell; the P&ID trial.
 
 - [ ] Heat integration: plant utility targets and tube-side rating ([proposal 0031](proposals/0031-heat-integration.md),
-      accepted 2026-12-03; the proposal merged in PR 290), and new heat-exchanger development
+      accepted 2026-12-03; the proposal merged in PR 290), and new heat-exchanger development.
+      Built: the least heating and cooling of a flowsheet beside what it uses (steps A1 and A2, 2026-12-29); next: the Energy page (A3), the tube side (B1, B2)
 - [x] Equipment sizing and cost for the units of v0.4 to v0.6
 - [x] Operating cost and cost of production of a flowsheet; cost view with both (2026-12-27)
       ([proposal 0032](proposals/0032-cost-estimation.md), accepted 2026-12-23)

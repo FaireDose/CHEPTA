@@ -272,6 +272,15 @@ records.
 - **Test:** [test/columns-more-gas.test.js](../../../test/columns-more-gas.test.js).
 - **Range:** 6 to 15 stages at 280 kPa.
 
+### A total that is a small difference of large ones (heat targets)
+
+- **Lesson 1, find an identity that must hold for every case.** Heat above the target = heaters below the pinch + coolers above it + heat carried across it. It is calculated on another road than the target, so it checks a whole
+  plant for which no published answer exists.
+- **Lesson 2, set a tolerance on the scale of the parts.** 5 056 against 5 323 kJ/h looks like an error of 5 %; it is 0.03 % of the 980 000 kJ/h exchanged. Say which scale you use.
+- **Lesson 3, one list for one quantity.** Two parts of the program that each find the plant's duties will differ one day. Move the list to the lower layer and let both read it; keep the old tests of the first as the proof.
+- **Lesson 4, prefer a flash at given T.** With a solid, a pressure-enthalpy flash took 0.5 s and one at given temperature 0.002 s. A curve at one pressure needs only the second.
+- **Record:** [decision 2026-12-29-04](../../../docs/decisions/2026-12-29-04-heat-targets.md). **Test:** [test/heat-targets.test.js](../../../test/heat-targets.test.js).
+
 ## What the engine already does (0.6.3-0.6.4)
 
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,

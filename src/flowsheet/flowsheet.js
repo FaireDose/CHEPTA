@@ -384,6 +384,11 @@ function chooseTears(nodes, edges) {
   throw fail("BAD_INPUT", `The loop ${nodes.join(", ")} needs more than four tear streams; mark the tear streams yourself.`);
 }
 
+const solvedFrom = new WeakMap();
+/** The property package and the flowsheet an answer of solveFlowsheet was calculated from ({ sys, fs }), for what is calculated from the answer
+ *  afterwards (src/flowsheet/heat-targets.js); null for an answer that was saved, copied or came from a worker. */
+export const flowsheetOfResult = result => solvedFrom.get(result) ?? null;
+
 /**
  * Solve a flowsheet with a property package.
  * @param {object} sys  the system (components and method) every stream uses
@@ -431,6 +436,7 @@ export function solveFlowsheet(sys, fs, { columnStarts = null } = {}) {
     : solveCore(sys, fs, ctx))));
   // the timing is not part of the answer (it differs from run to run): not enumerable, so that an answer compared or
   // saved is the same; a request's result carries it in run.timing (src/api/dispatcher.js)
+  solvedFrom.set(result, { sys, fs });
   Object.defineProperty(result, "timing", { value: timingOf(ctx), enumerable: false, configurable: true });
   // each column's last profile in this run, to start the next run from (columnStarts); not part of the answer
   if (ctx.answers.size) Object.defineProperty(result, "columnStarts", { value: Object.fromEntries(ctx.answers), enumerable: false, configurable: true });
