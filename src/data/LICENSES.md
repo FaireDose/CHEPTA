@@ -634,6 +634,24 @@ their citation; no source's table is copied under "all rights reserved". This li
 | NPTEL, Process Design of Heat Exchanger, module 1 of course 103103027 ([link](https://archive.nptel.ac.in/content/storage2/courses/103103027/pdf/mod1.pdf))<br>`nptel-exchangers` | open lecture | Free to read; one fact with a citation |
 | Rogers Engineering Company, Report on Geothermal Power Plant Cost and Comparative Cost of Geothermal and Coal Fired Steam Power Plants, for Utah Power and Light Company, 1977 ([link](https://www.osti.gov/servlets/purl/883361))<br>`utah-geothermal-1977` | US government-funded report (DOE) | Free at OSTI, work sponsored by the US Government |
 
+### Complete process studies (`validation/data/cost/process-studies.json`)
+
+Ratios, assumptions and totals for comparison; never price records.
+
+| Source | What it is | Licence |
+|---|---|---|
+| A. Dutta et al., Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol: Thermochemical Pathway by Indirect Gasification and Mixed Alcohol Synthesis, NREL/TP-5100-51400, 2011 ([link](https://www.osti.gov/servlets/purl/1015885))<br>`dutta-2011` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| R. M. Swanson, J. A. Satrio, R. C. Brown (Iowa State University) et al., Techno-Economic Analysis of Biofuels Production Based on Gasification, NREL/TP-6A20-46587, 2010 ([link](https://www.osti.gov/servlets/purl/994017))<br>`swanson-2010` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| S. Jones et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels: Fast Pyrolysis and Hydrotreating Bio-oil Pathway, PNNL-23053, 2013 ([link](https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-23053.pdf))<br>`jones-2013` | US national laboratory report | Free on the laboratory's site; prepared for the US Department of Energy; only single numbers are used |
+| A. McAloon et al., Determining the Cost of Producing Ethanol from Corn Starch and Lignocellulosic Feedstocks, NREL/TP-580-28893, 2000 ([link](https://www.osti.gov/servlets/purl/766198))<br>`mcaloon-2000` | US national laboratory report with the US Department of Agriculture | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| R. Davis et al., Process Design and Economics for the Production of Algal Biomass, NREL/TP-5100-64772, 2016 ([link](https://www.osti.gov/servlets/purl/1239893))<br>`davis-2016` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| NETL, Baseline Analysis of Crude Methanol Production from Coal and Natural Gas, DOE/NETL-341/101514, revised 2014 ([link](https://www.osti.gov/servlets/purl/1601964))<br>`netl-methanol-2014` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| NETL, Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies, DOE/NETL-2022/3241, 2022 ([link](https://www.osti.gov/servlets/purl/1862910))<br>`netl-hydrogen-2022` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| NETL, Cost and Performance Baseline for Fossil Energy Plants, Volume 1: Bituminous Coal and Natural Gas to Electricity, DOE/NETL-2023/4320, 2022 ([link](https://www.osti.gov/servlets/purl/1893822))<br>`netl-baseline-2022` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| S. Hughes, A. Zoelle, Cost of Capturing CO2 from Industrial Sources, NETL, 2022 ([link](https://www.osti.gov/servlets/purl/1887586))<br>`netl-industrial-2022` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| D. S. Wendt, L. T. Knighton, R. D. Boardman, High-Temperature Steam Electrolysis Process Performance and Cost Estimates, INL/RPT-22-66117, 2022 ([link](https://www.osti.gov/servlets/purl/1867883))<br>`inl-2022` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| D. Humbird, Scale-up economics for cultured meat, Biotechnology and Bioengineering 118 (2021), doi:10.1002/bit.27848 ([link](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8362201/fullTextXML))<br>`humbird-2021` | open-access article | CC BY 4.0 |
+
 ### Published formulas (`validation/data/cost/published-formulas.json`)
 
 Single price formulas printed in open papers, each cited here (decision 2026-12-25-01). Values come only from papers under CC BY; a document
