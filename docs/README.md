@@ -77,7 +77,7 @@ Each skill points to the passage of the guide its task needs; the guide and the 
 | [models/thermodynamics.md](models/thermodynamics.md) | Activity models (NRTL, UNIQUAC), Peng–Robinson and SRK, the gamma-phi vapour, pure-component correlations, mixture enthalpy, IAPWS steam, Henry's law, the Library of parameter sets |
 | [models/equilibrium.md](models/equilibrium.md) | Bubble and dew points, flash (vapour-liquid, two liquids, three phases), stability tests, diagrams, azeotropes, residue curves, solid-liquid equilibrium |
 | [models/flowsheet.md](models/flowsheet.md) | Streams, blocks, the flowsheet document and the recycle solver |
-| [models/heat-exchangers.md](models/heat-exchangers.md) | Heat-exchanger pre-sizing (zones, arrangements, U, utilities, wall thickness), valves and pumps |
+| [models/heat-exchangers.md](models/heat-exchangers.md) | Heat-exchanger pre-sizing (zones, arrangements, U, utilities, wall thickness), valves and pumps; the least heating and cooling a flowsheet needs (pinch analysis) |
 | [models/machines.md](models/machines.md) | From a solved flowsheet to a list of machines with sizes, for the cost estimate |
 | [models/cost.md](models/cost.md) | The price of a machine and of a plant, the labels and limits, the answer of `costFlowsheet` with its texts and references, the running cost, the user's own price file |
 | [models/tools.md](models/tools.md) | The tool interface: the command line `chepta`, the local MCP server `chepta-mcp` (how to add it to Claude Code and Claude Desktop), the worker that stops a calculation, and the first assistant test |

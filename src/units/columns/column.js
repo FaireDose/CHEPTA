@@ -894,7 +894,7 @@ function solveShortcut(sys, feed, s) {
  * A column's own property method (milestone M2b): a system of the flowsheet's components with the method's model,
  * vapour, parameter sets and preferences, and the flowsheet's user data.
  */
-function methodSystem(sys, m) {
+export function methodSystem(sys, m) {
   const eos = ["PR", "SRK"].includes(String(m.model).toUpperCase());
   try {
     return system({ components: sys.ids, model: m.model, ...(eos || m.vapour == null ? {} : { vapour: m.vapour }), ...(m.mixing ? { mixing: m.mixing } : {}), ...(m.sets ? { sets: m.sets } : {}),

@@ -45,6 +45,8 @@ import "./units/crystallizer.js";   // the Crystallizer block (proposal 0015, mi
 import { exchangerArea, exchangerApproach, exchangerRating, overallU, serviceU, foulingRf, filmH, metalConductivity, wallThickness, HEAT_TRANSFER } from "./units/heat-exchange.js";
 import { solveFlowsheet, checkFlowsheet, inspectFlowsheet, flowsheetStatus } from "./flowsheet/flowsheet.js";
 import { runFlowsheet, normalizeFlowsheet, flowsheetSystem, flowsheetDocStatus } from "./flowsheet/document.js";
+import { utilityTargets, problemTable } from "./flowsheet/heat-targets.js";   // the least heating and cooling (proposal 0031)
+import { heatTargetsText } from "./flowsheet/heat-report.js";
 import { checkProject, readProject, PROJECT_FORMAT } from "./ui/project.js";
 import { run, capabilities, OUTCOMES, RESULT_FORMAT } from "./api/dispatcher.js";
 import { costFlowsheet, saveCost } from "./cost/cost.js";   // the cost estimate of a solved flowsheet (proposal 0032)
@@ -93,6 +95,7 @@ export {
   exchangerArea, exchangerApproach, exchangerRating, overallU, serviceU, foulingRf, filmH, metalConductivity, wallThickness, HEAT_TRANSFER,
   solveFlowsheet, checkFlowsheet, inspectFlowsheet, flowsheetStatus,
   runFlowsheet, normalizeFlowsheet, flowsheetSystem, flowsheetDocStatus,
+  utilityTargets, problemTable, heatTargetsText,
   checkProject, readProject, PROJECT_FORMAT,
   run, capabilities, OUTCOMES, RESULT_FORMAT, startRun, runAsync, workerStatus,
   sizeDrum, sizeDecanter, flashBlockResult, columnDiameter, membraneArea,

@@ -110,6 +110,50 @@ flow (`flow_kg_h`) instead of the outlet temperature; steam and a fluid at one t
   record is 0.6 % below CoolProp's cp0), work within 0.1 %.
 - Energy streams: [flowsheet.md](flowsheet.md#blocks-layer-4).
 
+## The least heating and cooling a flowsheet needs
+
+Pinch analysis (proposal 0031, steps A1 and A2; `src/flowsheet/heat-targets.js`). Hot streams could heat cold ones. How much steam and cooling water is then still needed?
+
+```
+node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json --dt-min 10
+This plant uses 3144 kW of heating; 2599 kW would be enough. This plant uses 3071 kW of cooling; 2526 kW would be enough. Pinch: 86.2 °C on the hot side, 76.2 °C on the cold side ...
+```
+
+The same from a program, `CHEPTA.utilityTargets(result, { dTmin_K: 10, exclude: ["E2"], include: ["R1"] })` with a solved flowsheet, and as the request or assistant's tool `heat_targets`.
+A result that was saved needs its project as well: `{ project }`. `CHEPTA.problemTable(streams, { dTmin_K })` takes streams typed by hand.
+
+| Word | Meaning |
+|---|---|
+| Smallest temperature difference (`dTmin_K`) | how much hotter the giving stream must be; 10 K unless you say otherwise. Smaller: less steam, larger exchangers |
+| Pinch | the temperature where the heat is scarcest. Above it the plant only lacks heat, below it the plant only has too much |
+| Wrong side | a heater below the pinch, a cooler above it, or an exchanger that carries heat across it. Together they are exactly what the plant uses too much |
+
+**What is counted**
+
+| Block | Its heat is needed or given |
+|---|---|
+| Heater, cooler, flash drum, first effect of an evaporator | along the real curve from the mixed inlet to the outlet |
+| Exchanger between streams | both sides: the target belongs to the process, not to the exchangers it has |
+| Condenser | along the curve of the vapour that leaves the stage below it |
+| Reboiler | along the curve of the liquid that leaves the stage above it; in the shortcut column all at the temperature of the bottoms |
+| Pumparound | along the curve of the liquid drawn |
+| Crystallizer, extraction, heated stage | at its own temperature |
+| Two blocks joined by an energy stream | both sides, or neither when one is left out |
+| **Left out:** reactors | their duty holds the heat of reaction. `include` takes in one that is at one temperature |
+| **Left out:** component separator, membrane, heat through a pipe's wall | no path of temperatures |
+| **Left out:** a duty below 0.1 % of all duties | shown, not counted |
+
+What is left out stands in the answer with its reason, and counts neither in the target nor in what the plant uses.
+
+**What to draw from the answer** (kW and K): `composite.hot` and `composite.cold` are the two curves as `[heat, temperature]`, already placed so that they come closest at the pinch;
+`grand` is the heat flow against the shifted temperature (hot streams `dTmin/2` colder, cold streams `dTmin/2` hotter); `streams` holds every stream with its pieces; `blocks` and `matches` say what lies above and below the pinch.
+
+**Limits.** It is a limit from temperatures, not a design: it says nothing about cost, distance, safety or start-up. One hot and one cold utility: steam levels come with step A4.
+A plant whose exchangers work closer than `dTmin_K` can use less than its target; the answer says so. A negative `cross_pinch_kW` means the same for one exchanger.
+
+**Checked** in [`test/heat-targets.test.js`](../../test/heat-targets.test.js): two open worked examples exactly; 60 random sets of streams, hydrocarbon mixtures and boiling butane against an independent calculation
+([`validation/python/reference_heat_targets.py`](../../validation/python/reference_heat_targets.py)); the energy balance on every flowsheet; the duties against the cost engine's. Numbers and sources: [the decision](../decisions/2026-12-29-04-heat-targets.md).
+
 ## How it is checked
 
 [`test/heat-exchange.test.js`](../../test/heat-exchange.test.js),
