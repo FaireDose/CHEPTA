@@ -1,0 +1,95 @@
+{
+ "_about": "Written by validation/python/country_costs.py --write from validation/data/cost/countries.json: do not edit. Starting values by country, only where they differ from the United States.",
+ "DE": {
+  "name": "Germany",
+  "after_tax": {
+   "tax": {
+    "value": 0.30175,
+    "text": "taxes on the profit of a company: corporation tax (Körperschaftsteuer) 15 %, solidarity surcharge (Solidaritätszuschlag) 5.5 % of it, and trade tax (Gewerbesteuer) 3.5 % x 410 %, the mean municipal rate (Hebesatz) of 2025",
+    "source": "de-bgbl-2025-161",
+    "more_sources": [
+     "de-solzg-4",
+     "de-gewstg-11",
+     "destatis-realsteuer-2025",
+     "bfh-iv-r-16-23"
+    ]
+   },
+   "losses": {
+    "value": 0.6,
+    "text": "how much of a year's profit the losses of earlier years may lower; German law (Mindestbesteuerung), above 1 million € a year",
+    "source": "de-gewstg-10a",
+    "more_sources": [
+     "de-estg-10d",
+     "de-btd-20-9341"
+    ]
+   },
+   "depreciation": {
+    "value": "straight line",
+    "text": "equal amounts, the general rule of German law (lineare AfA)",
+    "source": "de-estg-7"
+   },
+   "depreciation_years": {
+    "value": 10,
+    "text": "years over which the plant is written off for the tax; machines and apparatus in the ministry's table for the chemical industry (AfA-Tabelle)",
+    "source": "de-afa-chemie"
+   }
+  },
+  "tax_from_2032": 0.249,
+  "social_cost_share": 0.31,
+  "full_time_hours": {
+   "value": 1575,
+   "year": 2024,
+   "source": "eurostat-lc-nnum2-r2"
+  }
+ },
+ "falling": {
+  "rate_at_most": 0.3,
+  "times_straight": 3
+ },
+ "sources": {
+  "bfh-iv-r-16-23": {
+   "citation": "Germany, Federal Fiscal Court (Bundesfinanzhof), judgment of 26 September 2025, IV R 16/23",
+   "link": "https://www.iww.de/quellenmaterial/id/252377"
+  },
+  "de-afa-chemie": {
+   "citation": "German Ministry of Finance (Bundesministerium der Finanzen), table of useful lives for the chemical industry (AfA-Tabelle \"Chemische Industrie\"), No. 14, version of 1 July 1995, in the collection of all tables published by a chamber of industry and commerce (IHK)",
+   "link": "https://www.ihk.de/blueprint/servlet/resource/blob/2297166/167bb9260ecf7885d99c84d64bf53d8b/bmf-afa-tabelle-data.pdf"
+  },
+  "de-bgbl-2025-161": {
+   "citation": "Germany, Law for an immediate tax programme for investment (Gesetz für ein steuerliches Investitionssofortprogramm), 14 July 2025, Federal Law Gazette (Bundesgesetzblatt) 2025 I No. 161",
+   "link": "https://www.recht.bund.de/bgbl/1/2025/161/VO.html"
+  },
+  "de-btd-20-9341": {
+   "citation": "German Parliament (Bundestag), printed paper 20/9341, resolution on the Growth Opportunities Act (Wachstumschancengesetz)",
+   "link": "https://dserver.bundestag.de/btd/20/093/2009341.pdf"
+  },
+  "de-estg-10d": {
+   "citation": "Germany, Income Tax Act (Einkommensteuergesetz), § 10d",
+   "link": "https://dejure.org/gesetze/EStG/10d.html"
+  },
+  "de-estg-7": {
+   "citation": "Germany, Income Tax Act (Einkommensteuergesetz), § 7",
+   "link": "https://dejure.org/gesetze/EStG/7.html"
+  },
+  "de-gewstg-10a": {
+   "citation": "Germany, Trade Tax Act (Gewerbesteuergesetz), § 10a",
+   "link": "https://dejure.org/gesetze/GewStG/10a.html"
+  },
+  "de-gewstg-11": {
+   "citation": "Germany, Trade Tax Act (Gewerbesteuergesetz), § 11",
+   "link": "https://dejure.org/gesetze/GewStG/11.html"
+  },
+  "de-solzg-4": {
+   "citation": "Germany, Solidarity Surcharge Act (Solidaritätszuschlaggesetz 1995), § 4",
+   "link": "https://dejure.org/gesetze/SolZG/4.html"
+  },
+  "destatis-realsteuer-2025": {
+   "citation": "German Federal Statistical Office (Destatis), Statistical Report, Comparison of local taxes (Realsteuervergleich) 2025, 15 October 2026",
+   "link": "https://www.destatis.de/DE/Themen/Staat/Steuern/Steuereinnahmen/Publikationen/Downloads-Realsteuern/statistischer-bericht-realsteuervergleich-2141010257005.html"
+  },
+  "eurostat-lc-nnum2-r2": {
+   "citation": "Eurostat, Average hours worked and paid per employee, by working time and NACE Rev. 2 activity, data set lc_nnum2_r2, updated 16 November 2026",
+   "link": "https://ec.europa.eu/eurostat/databrowser/view/lc_nnum2_r2/default/table"
+  }
+ }
+}

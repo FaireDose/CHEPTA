@@ -51,7 +51,7 @@ test("energy prices: library, assistant and command line; nothing is put into a 
   assert.equal(run({ capability: "energy_prices", input: { country: "Atlantis" } }).outcome, "invalid_input");
   assert.equal(CHEPTA.energyPrices({ country: "FR" }).rows.length, 4);
   const cli = (...a) => spawnSync(process.execPath, ["bin/chepta.mjs", "cost", ...a], { encoding: "utf8", cwd: new URL("..", import.meta.url) }), all = cli("--energy-prices"), one = cli("--energy-prices", "electricity", "--country", "Germany");
-  assert.equal(all.status, 0); assert.match(all.stdout, /Kosovo +–/); assert.match(one.stdout, /Germany +193 € +218/); assert.doesNotMatch(one.stdout, /Natural gas/);
+  assert.equal(all.status, 0); assert.match(all.stdout, /Kosovo +68\.\d +69\.4 +– +– +–/); assert.match(one.stdout, /Country +2023 +2024 +2025 +\$ in 2025 +1st half 2026[\s\S]*Germany +204 +205 +193 € +218 +174 p/); assert.doesNotMatch(one.stdout, /Natural gas/);
   assert.equal(cli("--energy-prices", "oil").status, 1); assert.equal(cli("--country", "Germany", "examples/flowsheet-recycle.chepta.json").status, 1);
   const c = run({ capability: "cost_flowsheet", input: { project: read("examples/flowsheet-recycle.chepta.json"), operating: true } });
   assert.equal(c.outcome, "ok"); assert.ok(c.value.operating.missing.length, "prices are still asked");

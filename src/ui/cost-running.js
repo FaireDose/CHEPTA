@@ -13,13 +13,14 @@ import { xlsx } from "./xlsx.js";
 import { XLSX_TYPE } from "./save-file.js";
 import { parseT } from "./app-logic.js";
 import { tLabel, tToDisplay } from "./properties-logic.js";
-import { AFTER_TAX_DEFAULTS, US_PERIODS } from "../cost/after-tax.js";
+import { US_PERIODS } from "../cost/after-tax.js";
+import { COUNTRIES, GERMANY, startingTax } from "../cost/countries.js";
 import { sig } from "../cost/sizes.js";
 import { usuallyMissing } from "../cost/operating-report.js";
 import { AFTER_TAX_WORDS, NOT_AN_OFFER, costFileName, costSheets, percent, plainText, setSetting, shownNumber, typedNumber } from "./cost-logic.js";
 import {
   ASSUMED_WORDS, amountText, GROUPS, GROUP_WORDS, ROLE_WORDS, assumedUnit, crossing, draftOf, felt, missingGroups, openIncome, paybackText, official, officialFor, perKgText, perKgWords, priceEntry, readRunFile, runCsvFile, runRemarks, runSheets,
-  buildingShares, setAfterTax, setAssumed, setDepreciation, setMethod, setProduct, setRole, setRun, setSteam, signed, splitSteam, steamEntry, steamLevels, unitText, unitsFor, useRunFile, words, yearText,
+  buildingShares, setAfterTax, setAssumed, setCountry, setDepreciation, setMethod, setProduct, setRole, setRun, setSteam, signed, splitSteam, steamEntry, steamLevels, unitText, unitsFor, useRunFile, words, yearText,
 } from "./cost-running-logic.js";
 import { mattersSection, ownerSection, rangesFold } from "./cost-complete.js";
 
@@ -40,7 +41,7 @@ export function runningTrouble({ error, C, state, works, setCost, btn, forget })
 
 /** The nodes of the part. t: the tools and the answer of cost-view.js. */
 export function runningPart(t) {
-  const { c, o, state, C, R, box, doc, uid, change, again, say, btn, fold, field, numberInput, openMachine, save, title, version } = t, op = state.cost?.operating ?? {}, u = state.units;
+  const { c, o, state, C, R, box, doc, uid, change, again, say, btn, fold, field, numberInput, openMachine, save, title, version } = t, op = state.cost?.operating ?? {}, u = state.units, country = op.country ?? "US";
   const streams = crossing(t.base()), outs = streams.filter(s => s.direction === "out"), product = o.product, main = product?.stream ?? null, only = outs.length === 1, levels = steamLevels(o), inFile = C.prices ?? {};
   const run = (make, at) => change(make, at, true), named = s => (s.name && s.name !== s.id ? `${s.id}, ${s.name}` : s.id);
 
@@ -180,7 +181,7 @@ export function runningPart(t) {
   }
   function peopleRow() {
     const p = peoplePrice(), l = lineOf("labour", "salaries"), hourly = (p.chosen?.per ?? p.d.unit.split("|")[1]) === "hour", small = (k, label, unit) => h("label", { class: "fa-run-small" }, h("input", { type: "text", inputmode: "decimal", "data-fk": p.fk(k), value: p.d[k] ?? "", "aria-invalid": p.wrong(k) ? "true" : undefined, "aria-label": label, on: { change: ev => p.take(k, ev.target.value.trim()) } }), h("span", {}, unit), p.wrong(k) ? h("span", { class: "fa-cost-wrong", role: "alert" }, p.wrong(k)) : null);
-    return row({ key: "labour", id: "Salaries", sub: h("div", { class: "fa-run-people" }, small("people", "People on the payroll, all shifts", "people on the payroll, all shifts"), hourly ? small("hours_per_person", "Hours one person works in a year", "hours one person works in a year") : null), l, cell: p.node, more: () => [...range(p), money(l), said(l)] });
+    return row({ key: "labour", id: "Salaries", sub: h("div", { class: "fa-run-people" }, small("people", "People on the payroll, all shifts", "people on the payroll, all shifts"), hourly ? small("hours_per_person", "Hours one person works in a year", "hours one person works in a year") : null, hourly && country === "DE" ? h("span", { class: "fa-in-hint" }, `Germany, full-time jobs in manufacturing: ${GERMANY.full_time_hours.value.toLocaleString("en-US")} hours worked in ${GERMANY.full_time_hours.year} (Eurostat)`) : null), l, cell: p.node, more: () => [...range(p), money(l), said(l)] });
   }
   const plainRow = l => row({ key: l.id, id: l.name, sub: l.how, l });
   const body = [];
@@ -202,19 +203,26 @@ export function runningPart(t) {
 
   // ---------------------------------------------------------------- the way the plant's money is counted
   const way = h("section", { class: "fa-run-way", "aria-label": "How the cost is counted" }, t.seg("How the cost is counted", [["simple", "Simple", "The plant is paid back in equal yearly amounts, with interest"], ["after tax", "With tax and building time", "Year by year, with income tax, building time and start-up"]], op.method ?? "simple", v => run(x => setMethod(x, v), `cost-way-${v}`), "cost-way"),
-    h("p", { class: "fa-cost-rests", "data-fk": "cost-run-way" }, h("strong", {}, NOT_AN_OFFER), ` ${tax ? tax.note : "Without income tax, building time, land, start-up losses and the head office."}`));
+    h("div", { class: "fa-run-country" }, h("span", { class: "fa-run-lab" }, "Starting values for"), t.seg("Country of the starting values", Object.entries(COUNTRIES), country, v => run(x => setCountry(x, v), `cost-country-${v}`), "cost-country"),
+      h("p", { class: "fa-in-hint" }, country === "US" ? "What you typed stays when you change the country." : tax ? null : "The simple way is the same for both countries. Tax and write-off differ: choose \"With tax and building time\".")),
+    h("p", { class: "fa-cost-rests", "data-fk": "cost-run-way" }, h("strong", {}, NOT_AN_OFFER), ` ${tax ? tax.note : "Without income tax, building time, land, start-up losses and the head office."}`),
+    tax?.notes.length ? h("ul", { class: "fa-in-hint fa-run-countrynotes", "data-fk": "cost-country-notes" }, ...tax.notes.map(x => h("li", {}, x))) : null,
+    o.euro ? h("p", { class: "fa-in-hint", "data-fk": "cost-euro" }, o.euro.text) : null);
   function taxPart() {
-    const a = op.after_tax ?? {}, us = a.depreciation !== "straight line", known = Object.fromEntries(tax.assumptions.map(x => [x.key, x])), fkOf = key => `cost-t-${key}`;
-    const one = key => { const [label, unit, f, hint] = AFTER_TAX_WORDS[key], own = a[key] != null, has = key in AFTER_TAX_DEFAULTS; return numberInput({ label, unit, value: own || has ? shownNumber(f * (a[key] ?? AFTER_TAX_DEFAULTS[key])) : "", placeholder: "none", fk: fkOf(key), mine: own, theirs: !own && has, hint, onBack: () => run(x => setAfterTax(x, key, null), fkOf(key)) }, v => run(x => setAfterTax(x, key, v == null ? null : f === 1 ? v : +(v / f).toPrecision(12)), fkOf(key))); };
-    const [bl, bu, , bh] = AFTER_TAX_WORDS.building, building = field({ label: bl, unit: bu, value: (a.building ?? AFTER_TAX_DEFAULTS.building).map(x => shownNumber(100 * x)).join("; "), fk: fkOf("building"), mode: "text", mine: a.building != null, theirs: a.building == null, hint: bh, onBack: () => run(x => setAfterTax(x, "building", null), fkOf("building")),
+    const a = op.after_tax ?? {}, start = startingTax(country), way = a.depreciation ?? start.depreciation, us = way === "US", ownWay = a.depreciation != null || a.depreciation_years != null, known = Object.fromEntries(tax.assumptions.map(x => [x.key, x])), fkOf = key => `cost-t-${key}`;
+    const one = key => { const [label, unit, f, hint] = AFTER_TAX_WORDS[key], own = a[key] != null, has = key in start, said = country === "US" || own ? null : known[key]?.source === COUNTRIES[country] ? `${known[key].text[0].toUpperCase()}${known[key].text.slice(1)}.` : null; return numberInput({ label, unit, value: own || has ? shownNumber(f * (a[key] ?? start[key])) : "", placeholder: "none", fk: fkOf(key), mine: own, theirs: !own && has, hint: said ?? hint, onBack: () => run(x => setAfterTax(x, key, null), fkOf(key)) }, v => run(x => setAfterTax(x, key, v == null ? null : f === 1 ? v : +(v / f).toPrecision(12)), fkOf(key))); };
+    const [bl, bu, , bh] = AFTER_TAX_WORDS.building, building = field({ label: bl, unit: bu, value: (a.building ?? start.building).map(x => shownNumber(100 * x)).join("; "), fk: fkOf("building"), mode: "text", mine: a.building != null, theirs: a.building == null, hint: bh, onBack: () => run(x => setAfterTax(x, "building", null), fkOf("building")),
       on: text => { const v = buildingShares(text); if (v?.error) { C.drafts[fkOf("building")] = text; say(fkOf("building"), v.error); return; } delete C.drafts[fkOf("building")]; run(x => setAfterTax(x, "building", v), fkOf("building")); } });
-    const off = field({ label: AFTER_TAX_WORDS.depreciation[0], value: us ? String(known.depreciation_years.value) : "straight", options: [...US_PERIODS.map(n => [String(n), `US, ${n} years`]), ["straight", "equal amounts"]], fk: fkOf("depreciation"), theirs: us && a.depreciation_years == null, mine: !us || a.depreciation_years != null, hint: us ? "The US tax authority's own table. It puts chemical plants at 5 years; NREL's reports took 7." : null, onBack: () => run(x => setDepreciation(x, AFTER_TAX_DEFAULTS.depreciation_years), fkOf("depreciation")), on: v => run(x => setDepreciation(x, v), fkOf("depreciation")) });
+    const off = field({ label: AFTER_TAX_WORDS.depreciation[0], value: us ? String(known.depreciation_years.value) : way === "falling" ? "falling" : "straight", options: [...US_PERIODS.map(n => [String(n), `US, ${n} years`]), ["straight", "equal amounts"], ...(country === "DE" || way === "falling" ? [["falling", "falling (Germany)"]] : [])], fk: fkOf("depreciation"), theirs: !ownWay, mine: ownWay,
+      hint: us ? "The US tax authority's own table. It puts chemical plants at 5 years; NREL's reports took 7." : way === "falling" ? "German law allows it for machines bought or made from July 2025 to the end of 2027: up to 30 % of what is left each year." : country === "DE" ? "The general rule in Germany (lineare AfA)." : null,
+      onBack: () => run(x => setRun(setRun(x, ["after_tax", "depreciation"], null), ["after_tax", "depreciation_years"], null), fkOf("depreciation")), on: v => run(x => setDepreciation(x, v), fkOf("depreciation")) });
     const land = price({ key: "land", kind: "plant", saved: a.land, put: (x, e) => setRun(x, ["after_tax", "land"], e), label: "What the land costs" });
     const src = o.sources[SOURCE_OF_DEFAULTS], yours = Object.keys(a).length;
     const steps = tax.steps.length ? h("table", { class: "fa-table fa-run-steps", "data-fk": "cost-run-steps", "aria-label": "What each part adds to the cost per kg" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "What each part adds"), h("th", { scope: "col", class: "fug-num" }, "Adds"), h("th", { scope: "col", class: "fug-num" }, "Per kg"))),
       h("tbody", {}, ...tax.steps.map((s, i) => h("tr", {}, h("th", { scope: "row" }, `${s.text[0].toUpperCase()}${s.text.slice(1)}`), h("td", { class: "fug-num" }, s.adds == null ? "" : perKgText(+s.adds.toPrecision(2))), h("td", { class: "fug-num" }, i === tax.steps.length - 1 ? h("b", {}, perKgText(s.per_kg)) : perKgText(s.per_kg)))))) : null;
     return h("section", { class: "fa-run-values", "data-fk": "cost-run-tax" }, h("h3", {}, "Tax, building time and start-up"), steps, steps ? h("p", { class: "fa-in-hint" }, "One after the other, in this order. In another order the single numbers change a little, their sum does not.") : null,
-      h("p", { class: "fa-in-hint" }, "CHEPTA's starting values, from ", src ? h("a", { href: src.link, target: "_blank", rel: "noopener", title: src.citation }, "R. Davis et al. 2013, NREL") : "R. Davis et al. 2013, NREL", "; the tax rate from US law."),
+      h("p", { class: "fa-in-hint" }, "CHEPTA's starting values, from ", src ? h("a", { href: src.link, target: "_blank", rel: "noopener", title: src.citation }, "R. Davis et al. 2013, NREL") : "R. Davis et al. 2013, NREL", country === "US" ? "; the tax rate from US law." : "; for Germany the tax rate, the old losses and the write-off."),
+      tax.country_sources.length ? fold("run-country-sources", "Laws and statistics behind the German values", h("ul", { class: "fa-in-hint fa-run-countrynotes" }, ...tax.country_sources.map(s => h("li", {}, h("a", { href: o.sources[s].link, target: "_blank", rel: "noopener" }, o.sources[s].citation))))) : null,
       h("div", { class: "fa-run-grid" }, ...["tax", "losses"].map(one), off, us ? one("steam_plant") : one("depreciation_years"), building, ...["startup_months", "startup_product", "startup_raw_materials", "startup_variable", "startup_fixed", "loan"].map(one), ...(a.loan > 0 ? ["loan_interest", "loan_years"].map(one) : []),
         h("div", { class: "fa-cost-field fa-run-land" }, h("span", { class: "fa-cost-lab" }, "Land"), land.node, h("p", { class: "fa-in-hint" }, "Paid in the first year of building; its money comes back at the end."))),
       yours > 1 ? h("div", { class: "fa-in-actions" }, btn(`All ${yours} back to CHEPTA's`, "cost-t-all", () => { delete R.drafts.land; run(x => setRun(x, ["after_tax"], null), "cost-t-all"); }, { ico: "undo" })) : null);
@@ -222,7 +230,7 @@ export function runningPart(t) {
 
   // ---------------------------------------------------------------- 5. the starting values
   const shown = (a, v) => shownNumber(assumedUnit(a).percent ? 100 * v : v), put = (key, pct) => v => run(x => setAssumed(x, key, v == null ? null : pct ? +(v / 100).toPrecision(12) : v), `cost-a-${key}`);
-  const start = o.assumptions.map(a => { const w = assumedUnit(a), fk = `cost-a-${a.key}`; return numberInput({ label: ASSUMED_WORDS[a.key] ?? a.text, unit: w.unit, value: shown(a, a.value), fk, mine: a.yours, theirs: !a.yours, hint: a.text, onBack: () => run(x => setAssumed(x, a.key, null), fk) }, put(a.key, w.percent)); });
+  const start = o.assumptions.map(a => { const w = assumedUnit(a), fk = `cost-a-${a.key}`; return numberInput({ label: ASSUMED_WORDS[a.key] ?? a.text, unit: w.unit, value: shown(a, a.value), fk, mine: a.yours, theirs: !a.yours, hint: a.key === "overhead" && country === "DE" ? `${a.text}; in Germany the employer's social cost alone is ${percent(GERMANY.social_cost_share)} of the wages (Eurostat, 2025)` : a.text, onBack: () => run(x => setAssumed(x, a.key, null), fk) }, put(a.key, w.percent)); });
   const src = o.sources[SOURCE_OF_DEFAULTS], fired = o.utilities.uses.some(x => x.utility === "fuel") || op.fired_heater_efficiency != null, yours = o.assumptions.filter(a => a.yours);
   const values = h("section", { class: "fa-run-values", "data-fk": "cost-run-values" }, h("h3", {}, "Hours, interest and shares"), h("p", { class: "fa-in-hint" }, "CHEPTA's starting values, from ", src ? h("a", { href: src.link, target: "_blank", rel: "noopener", title: src.citation }, "R. Davis et al. 2013, NREL") : "R. Davis et al. 2013, NREL", ". Change any of them; the arrow brings the starting value back."),
     fired ? h("div", { class: "fa-run-grid" }, numberInput({ label: "Efficiency of fired heaters", unit: "%", value: op.fired_heater_efficiency == null ? "" : shownNumber(100 * op.fired_heater_efficiency), fk: "cost-a-fired_heater_efficiency", hint: "the share of the fuel's heat that reaches the process; CHEPTA has no starting value for it" }, v => run(x => setRun(x, ["fired_heater_efficiency"], v == null ? null : +(v / 100).toPrecision(12)), "cost-a-fired_heater_efficiency"))) : null,

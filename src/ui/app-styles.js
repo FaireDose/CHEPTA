@@ -562,6 +562,7 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-run-in input[readonly]{background:var(--fa-panel)}
 .fug-app .fa-run-in select{flex:0 1 auto; width:auto; min-width:0}
 .fug-app .fa-run-official{width:100%; min-width:0; font-size:11.5px}
+.fa-run-country{display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center} .fa-run-countrynotes{margin:0; padding-left:18px}
 .fa-energy{display:grid; gap:8px} .fa-energy ul{margin:0; padding-left:18px; display:grid; gap:2px}
 .fug-app .fa-energy-link{justify-self:start; font-size:11.5px; margin-top:4px}
 .fa-energy-choice{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center}

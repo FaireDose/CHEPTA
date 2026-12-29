@@ -61,7 +61,32 @@ Your changes are saved with the project (File > Save). Prices that you type for 
 - The Excel file gets a third sheet with the money of every year.
 - "Simple" brings the simple answer back. Your settings are kept.
 
-In a settings file or for an assistant: `"method": "after tax"`, and under `"after_tax"` what differs from CHEPTA's values, for example `{ "tax": 0.25, "loan": 0.6 }`. All fields: [models/cost.md](models/cost.md#the-settings-of-the-method-after-tax).
+In a settings file or for an assistant: `"method": "after tax"`, and under `"after_tax"` what differs from CHEPTA's values, for example `{ "tax": 0.25, "loan": 0.6 }`. For Germany add `"country": "DE"`. All fields: [models/cost.md](models/cost.md#the-settings-of-the-method-after-tax).
+
+### United States or Germany
+
+Under "How the cost is counted" choose whose starting values you want: **United States** (the default) or **Germany**.
+
+- For Germany the tax rate is 30.2 % in place of 21 %, old losses may lower only 60 % of a year's profit, and the plant is written off in equal amounts over 10 years. All other starting values stay.
+- It matters only with "With tax and building time". The simple cost is the same for both.
+- What you typed stays when you change the country.
+- The plant cost stays at the price level of the United States. The cost per kg is also shown in euros.
+- Your town's trade tax may differ from the average: type your own rate. With a municipal rate of 280 % the whole tax is 25.6 %, with 490 % it is 33.0 %.
+
+This is an estimate, not tax advice.
+
+### Prices of electricity and gas by country
+
+You type the prices of electricity and gas. If you have none yet, press **"Prices by country"** beside the field. A table opens with official prices for industry in 41 countries and regions.
+
+![Prices of electricity by country; one is taken over with a click](ui-review/2026-12-29-germany-and-energy-prices/2-energy-prices.png)
+
+1. Choose electricity or natural gas, and a medium or a large plant.
+2. Click a price of 2025. It goes into the field, with its country and year beside it.
+
+The years stand in order: 2023, 2024, 2025 with its dollars, and the first half of 2026. So you see how much a price moves. A dash means: not published, secret, or no such customer. Large plants usually pay less than medium ones, and often have contracts of their own.
+
+On the command line: `chepta cost --energy-prices`, or for example `chepta cost --energy-prices gas --country Germany`. The last column is the name to use in a settings file: `{ "suggested": "gas-de-2025-large" }`.
 
 ### Private prices for running the plant
 

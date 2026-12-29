@@ -19,6 +19,7 @@
  * (Newton's method, whose slope is known), so the price is found in a few steps and not by trial; without a loss year the first step is the answer.
  */
 import DATA from "../data/after-tax-cost.json" with { type: "json" };
+import COUNTRIES from "../data/countries.json" with { type: "json" };
 import { fail } from "../util/errors.js";
 
 export const AFTER_TAX_DEFAULTS = Object.freeze(Object.fromEntries(Object.entries(DATA.defaults).map(([k, d]) => [k, d.value])));
@@ -26,9 +27,17 @@ export const AFTER_TAX_DEFAULTS = Object.freeze(Object.fromEntries(Object.entrie
 export const US_PERIODS = Object.freeze(Object.keys(DATA.us_schedule.percent).map(Number));
 const sum = v => v.reduce((a, b) => a + b, 0);
 
-/** The share of the plant that is written off in each year of its life. us: by the US schedule; steam: the share of the plant with the 20 years of a power plant. */
-export function writeOff({ us = true, years, steam = 0 }, life) {
-  const plan = n => (us ? DATA.us_schedule.percent[n].map(p => p / 100) : Array(n).fill(1 / n)), a = plan(years), b = steam > 0 ? DATA.us_schedule.percent[20].map(p => p / 100) : [];
+/** Falling amounts as German law has them until 2027 (§ 7(2) and (3) EStG): a fixed share of what is left, at most 3 times the equal amount and at most 30 %; equal amounts of the rest as soon as that is more. */
+export function falling(years) {
+  const rate = Math.min(COUNTRIES.falling.rate_at_most, COUNTRIES.falling.times_straight / years), out = [];
+  let left = 1;
+  for (let y = 0; y < years; y++) { const d = Math.max(rate * left, left / (years - y)); out.push(d); left -= d; }
+  return out;
+}
+
+/** The share of the plant that is written off in each year of its life. us: by the US schedule; fall: by falling amounts; else in equal amounts; steam: the share of the plant with the 20 years of a power plant. */
+export function writeOff({ us = true, fall = false, years, steam = 0 }, life) {
+  const plan = n => (us ? DATA.us_schedule.percent[n].map(p => p / 100) : fall ? falling(n) : Array(n).fill(1 / n)), a = plan(years), b = steam > 0 ? DATA.us_schedule.percent[20].map(p => p / 100) : [];
   const all = Array.from({ length: Math.max(a.length, b.length) }, (_, k) => (1 - steam) * (a[k] ?? 0) + steam * (b[k] ?? 0));
   return Array.from({ length: life }, (_, k) => (k === life - 1 ? sum(all.slice(k)) : all[k] ?? 0));
 }
@@ -93,7 +102,7 @@ export function returnOf(flows) {
 export function termsOf(set, { interest, years }, on = { loan: true, building: true, startup: true, tax: true }) {
   const get = k => set[k] ?? AFTER_TAX_DEFAULTS[k] ?? 0;
   return {
-    interest, years, tax: on.tax ? get("tax") : 0, losses: get("losses"), off: writeOff({ us: set.depreciation !== "straight line", years: get("depreciation_years"), steam: get("steam_plant") }, years),
+    interest, years, tax: on.tax ? get("tax") : 0, losses: get("losses"), off: writeOff({ us: (set.depreciation ?? "US") === "US", fall: set.depreciation === "falling", years: get("depreciation_years"), steam: get("steam_plant") }, years),
     building: on.building ? get("building") : [1], startup: { months: on.startup ? get("startup_months") : 0, product: get("startup_product"), raw: get("startup_raw_materials"), variable: get("startup_variable"), fixed: get("startup_fixed") },
     loan: on.loan ? get("loan") : 0, loan_interest: get("loan_interest"), loan_years: get("loan_years"),
   };

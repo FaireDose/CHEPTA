@@ -216,6 +216,18 @@ parts.push((async () => {
   await shot(page, "energy-prices"); await press("cost-undo"); assert.equal((await op())?.utilities, undefined); assert.deepEqual(errors, []); await page.close();
 })());
 
+// ---- 4c: the country of the starting values; what was typed stays. All prices and the plant cost are invented
+parts.push((async () => {
+  const { page, at, press, type, cost, errors } = await open("heater-flash"), op = async () => (await cost())?.operating;
+  await press("cost-part-running"); await press("cost-country-DE"); assert.deepEqual(await op(), { country: "DE" }); await press("cost-way-after tax");
+  assert.match(await at("cost-t-tax").inputValue(), /^30\.18/); assert.equal(await at("cost-t-losses").inputValue(), "60"); assert.equal(await at("cost-t-depreciation").inputValue(), "straight"); assert.equal(await at("cost-t-depreciation_years").inputValue(), "10");
+  assert.match(await at("cost-country-notes").innerText(), /price level of the United States[\s\S]*not tax advice/);
+  await type("cost-t-tax", "28"); await press("cost-country-US"); assert.equal(await at("cost-t-tax").inputValue(), "28", "a typed value stays"); assert.equal(await at("cost-t-losses").inputValue(), "100"); assert.equal(await at("cost-t-depreciation").inputValue(), "5");
+  await press("cost-country-DE"); await press("cost-t-tax-back"); await at("cost-t-depreciation").selectOption("falling"); assert.deepEqual((await op()).after_tax, { depreciation: "falling" }); await press("cost-t-depreciation-back"); assert.equal((await op()).after_tax, undefined);
+  for (const s of await page.locator('[data-fk^="cost-p-s-"]:is(input)').all()) { await s.fill("0.4"); await page.keyboard.press("Tab"); }
+  await shot(page, "germany"); assert.deepEqual(errors, []); await page.close();
+})());
+
 await Promise.all(parts);
 
 // ---- 5: the widths, both themes
@@ -229,7 +241,7 @@ await Promise.all([["heater-flash", 375, "light"], ["evaporator-citric-acid", 37
     assert.deepEqual(cut, [], `${ex}, ${part}, at ${width} px: cut off`);
   };
   await fits("machines"); await shot(page, `${ex}-${width}-${scheme}`);
-  await press("cost-part-running"); await press("cost-fold-run-more"); await press("cost-fold-run-energy"); await press("cost-fold-run-file"); await page.locator('.fa-run-row .fa-cost-open').first().click(); await fits("running"); await press("cost-way-after tax"); await fits("running after tax");
+  await press("cost-part-running"); await press("cost-fold-run-more"); await press("cost-fold-run-energy"); await press("cost-fold-run-file"); await page.locator('.fa-run-row .fa-cost-open').first().click(); await fits("running"); await press("cost-way-after tax"); await press("cost-country-DE"); await fits("running after tax, Germany");
   await shot(page, `${ex}-${width}-${scheme}-running`); assert.deepEqual(errors, []); await page.close();
 }));
 await browser.close();

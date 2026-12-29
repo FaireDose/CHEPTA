@@ -10,7 +10,7 @@
 import DATA from "../data/operating-cost.json" with { type: "json" };
 import { borderStreams, GROUPS, perKgText, yearText } from "../cost/operating.js";
 import { limitsText, operatingCsv, reasonText, sizeRule, YEARS } from "../cost/operating-report.js";
-import { AFTER_TAX_DEFAULTS } from "../cost/after-tax.js";
+import { startingTax } from "../cost/countries.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices } from "../cost/operating-settings.js";
 import { UNITS, namedPrice, sourceOf, suggestedPrices } from "../cost/prices.js";
 import { degC, sig } from "../cost/sizes.js";
@@ -127,13 +127,22 @@ export const setAssumed = (cost, key, value) => setRun(cost, SHARES.includes(key
 
 /** Simple or with tax and building time. The simple method is not written: it is what the calculation takes. What was set for the tax stays for later. */
 export const setMethod = (cost, method) => setRun(cost, ["method"], method === "simple" ? null : method);
+/** The starting values of the country that is chosen. */
+export const taxStart = cost => startingTax(cost?.operating?.country ?? "US");
+/** The country of the starting values. The United States are not written; nothing that was typed changes. */
+export function setCountry(cost, country) {
+  const a = cost?.operating?.after_tax, start = taxStart(cost), change = x => setRun(x, ["country"], country === "US" ? null : country);
+  // years and way of the write-off belong together: when one was chosen, both stay as they were seen
+  return a?.depreciation == null && a?.depreciation_years == null ? change(cost) : change(setRun(cost, ["after_tax"], { ...a, depreciation: a.depreciation ?? start.depreciation, depreciation_years: a.depreciation_years ?? start.depreciation_years }));
+}
 /** A setting for income tax and building time; CHEPTA's own value is not written. */
-export const setAfterTax = (cost, key, value) => setRun(cost, ["after_tax", key], JSON.stringify(value) === JSON.stringify(AFTER_TAX_DEFAULTS[key]) || (["loan", "steam_plant"].includes(key) && value === 0) ? null : value);
-/** How the plant is written off: a period of the US schedule, or "straight" for equal amounts. */
+export const setAfterTax = (cost, key, value) => setRun(cost, ["after_tax", key], JSON.stringify(value) === JSON.stringify(taxStart(cost)[key]) || (["loan", "steam_plant"].includes(key) && value === 0) ? null : value);
+/** How the plant is written off: a period of the US schedule, "straight" for equal amounts or "falling". The way is written with its years, unless both are the country's own. */
 export function setDepreciation(cost, choice) {
-  const { depreciation, depreciation_years, steam_plant, ...rest } = cost?.operating?.after_tax ?? {}, years = Number(choice);
-  return setRun(cost, ["after_tax"], choice === "straight" ? { ...rest, depreciation: "straight line", ...(depreciation_years != null ? { depreciation_years } : {}) }
-    : { ...rest, ...(steam_plant != null ? { steam_plant } : {}), ...(years === AFTER_TAX_DEFAULTS.depreciation_years ? {} : { depreciation_years: years }) });
+  const { depreciation, depreciation_years, steam_plant, ...rest } = cost?.operating?.after_tax ?? {}, start = taxStart(cost), way = { straight: "straight line", falling: "falling" }[choice] ?? "US";
+  // from one way in equal or falling amounts to the other the years stay; the US schedule brings its own
+  const years = way === "US" ? Number(choice) : depreciation_years ?? (start.depreciation === "US" ? null : start.depreciation_years), own = way === start.depreciation && (years == null || years === start.depreciation_years);
+  return setRun(cost, ["after_tax"], { ...rest, ...(way === "US" && steam_plant != null ? { steam_plant } : {}), ...(own ? {} : { ...(way === start.depreciation ? {} : { depreciation: way }), ...(years == null || years === start.depreciation_years ? {} : { depreciation_years: years }) }) });
 }
 /** "8; 60; 32" → [0.08, 0.6, 0.32]; null when empty; { error } when it is no list of numbers. */
 export function buildingShares(text) {
@@ -234,7 +243,7 @@ export const paybackText = p => (p.payback_years == null ? "The income does not 
 export const felt = o => o.matters.filter(m => Math.abs(m.percent) >= 0.05);
 export const signed = (x, digits = 1) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(digits)} %`;
 /** What the answer says beside its numbers, without what the view shows elsewhere. */
-export const runRemarks = o => [...o.notes, ...o.warnings.filter(w => !["STREAM_INSIDE", "PRODUCT_PRICE", "OWN_FILE", "AFTER_TAX_NOT_USED"].includes(w.code)).map(w => w.message)].map(plainText);
+export const runRemarks = o => [...o.notes, ...o.warnings.filter(w => !["STREAM_INSIDE", "PRODUCT_PRICE", "OWN_FILE", "AFTER_TAX_NOT_USED", "COUNTRY_NOT_USED"].includes(w.code)).map(w => w.message)].map(plainText);
 
 // ---------------------------------------------------------------- files
 

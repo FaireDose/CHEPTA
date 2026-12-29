@@ -91,6 +91,8 @@ Some of the table, $ per MWh in 2025. All: `chepta cost --energy-prices`.
 |---|---|
 | The country changes starting values only | what you typed always counts, in both directions |
 | A write-off you chose stays as you saw it, years and way together | 7 years of the US schedule would mean something else in equal amounts |
+| Owner's costs and first fills are written off by the German rules too | the program treats them like the plant |
+| The table's years in order, 2025 with its dollars to click | asked by the maintainer |
 | Euros beside the cost per kg for Germany, nothing more | a German reader thinks in euros; a second currency through the whole program would double every table |
 | One rate for all years | the program has one rate; the coming steps are named beside it |
 | The first million € of old losses a year, free of the limit, is not counted | small for a plant of this size; the result is a little on the safe side |
@@ -106,6 +108,8 @@ Some of the table, $ per MWh in 2025. All: `chepta cost --energy-prices`.
 
 ## For the maintainer to decide
 
+> **All six accepted by the maintainer on 2026-12-29, as recommended.** All are as built.
+
 1. **Tax rate: today's 30.2 %, or 24.9 % of 2032?** Recommended: today's, with the later one named beside it, as built. The other lowers the price of the plant above by 0.10 $ per gallon.
 2. **Plant cost for Germany: keep the US level?** Recommended: yes, for now. The World Bank's comparison of 2021 is the one official source found: machinery in Germany 7 % dearer than in the USA, construction 31 % cheaper, all investment together 13 % cheaper. With −13 % the plant above gives 5.13 $, with +7 % 5.62 $. It compares whole countries, not chemical plants, and moves with the exchange rate.
 3. **Insurance and local tax: keep 0.7 %?** Recommended: yes. Horst et al. 2020 take 3 % for Germany (1 % insurance, 2 % property tax and local charges), but after British and German textbooks, not from data. It would matter more than the tax: 5.86 $ in place of 5.44.
@@ -115,7 +119,7 @@ Some of the table, $ per MWh in 2025. All: `chepta cost --energy-prices`.
 
 ## Checks
 
-- `test/cost-countries.test.js` (6 tests) and `test/cost-energy-prices.test.js` (4 tests): the pencil case, the published plant, the falling write-off, every European price against its two half-years, names, screen logic, command line and assistant. The answer for the United States is unchanged.
+- `test/cost-countries.test.js` (7 tests) and `test/cost-energy-prices.test.js` (4 tests): the pencil case, the published plant, the falling write-off, every European price against its two half-years, names, screen logic, command line and assistant. The answer for the United States is unchanged.
 - `python validation/python/country_costs.py` calculates both countries without the JavaScript; `python validation/python/energy_prices.py` compares the table with the printed values and with the named prices.
 - `scripts/check-cost-screen.mjs`: the choice of the country, typed values that stay, a price taken by a click, 375 to 1680 px, light and dark.
 - A test with a number read by hand found a mistake: "DE" also gave Denmark. Corrected.

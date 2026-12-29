@@ -19,13 +19,14 @@ export function energyTable({ R, seg, again, fold, has, chosen, take }) {
   const none = [...new Set(t.rows.map(r => r.country))].filter(c => !rows.some(r => r.country === c));
   const cell = (r, c, name) => h("td", { class: "fug-num c-old", role: "cell", "data-name": name }, energyNumber(r.values[c]), mark(r.flags?.[c]));
   const table = h("div", { class: "fug-scroll fa-energy-scroll", tabindex: "0", role: "region", "aria-label": `${NAME[what]} by country` }, h("table", { class: "fa-table fa-energy-table", role: "table", "data-fk": "cost-energy-table", "aria-label": `Price of ${NAME[what].toLowerCase()} for industry by country, per MWh` },
-    h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, h("th", { scope: "col", role: "columnheader" }, "Country"), h("th", { scope: "col", role: "columnheader", class: "fug-num" }, last, h("small", {}, "per MWh")), h("th", { scope: "col", role: "columnheader", class: "fug-num" }, "In dollars", h("small", {}, "per MWh")),
-      ...before.map(c => h("th", { scope: "col", role: "columnheader", class: "fug-num c-old" }, c)), h("th", { scope: "col", role: "columnheader", class: "fug-num c-old" }, String(t.year + 1), h("small", {}, "first half")))),
+    h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, h("th", { scope: "col", role: "columnheader" }, "Country"), ...before.map(c => h("th", { scope: "col", role: "columnheader", class: "fug-num c-old" }, c)), h("th", { scope: "col", role: "columnheader", class: "fug-num" }, last, h("small", {}, "per MWh")), h("th", { scope: "col", role: "columnheader", class: "fug-num" }, "In dollars", h("small", {}, "per MWh")),
+      h("th", { scope: "col", role: "columnheader", class: "fug-num c-old" }, String(t.year + 1), h("small", {}, "first half")))),
     h("tbody", { role: "rowgroup" }, ...rows.map(r => {
       const text = `${energyNumber(r.values[last])} ${SIGN[r.currency]}`, on = r.take != null && chosen(field) === r.take;
       return h("tr", { role: "row", class: on ? "is-chosen" : "" }, h("th", { scope: "row", role: "rowheader" }, r.country, r.size === "all" ? h("small", {}, "all industrial customers") : null, on ? h("small", {}, "in use") : null),
+        ...before.map(c => cell(r, c, c)),
         h("td", { class: "fug-num c-take", role: "cell", "data-name": last }, r.take && can ? h("button", { type: "button", class: "fa-link", "data-fk": `cost-take-${r.take}`, "aria-pressed": String(on), title: `Use this price of ${r.country}, ${last}`, "aria-label": `Use ${text} per MWh, ${r.country}, ${last}`, on: { click: () => take(field, r.take) } }, text) : r.values[last] == null ? "–" : text, mark(r.flags?.[last])),
-        h("td", { class: "fug-num", role: "cell", "data-name": "In dollars" }, energyNumber(r.usd)), ...before.map(c => cell(r, c, c)), cell(r, next, "first half"));
+        h("td", { class: "fug-num", role: "cell", "data-name": "In dollars" }, energyNumber(r.usd)), cell(r, next, "first half"));
     }))));
   return fold("run-energy", "Prices of electricity and gas by country", h("div", { class: "fa-energy" },
     h("p", {}, can ? `Official statistics, as an indication. Click a price of ${last} to put it in the field for ${field}. CHEPTA fills in none by itself.` : `Official statistics, as an indication. This plant buys no ${field === "fuel" ? "fuel" : "electricity"}, so there is no field to fill.`),

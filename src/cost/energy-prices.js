@@ -66,12 +66,12 @@ export const energyNumber = v => (v == null ? "–" : v >= 100 ? v.toFixed(0) : 
 /** The table as text. */
 export function energyPricesText(options = {}) {
   const t = energyPrices(options), out = [`PRICES OF ELECTRICITY AND GAS FOR INDUSTRY, per MWh`, "Official statistics, as an indication. CHEPTA uses one only where you name it: { \"suggested\": \"electricity-de-2025\" }."];
-  const last = String(t.year), old = t.columns.filter(c => c !== last);
+  const last = String(t.year), before = t.columns.filter(c => c < last), next = t.columns.at(-1), old = r => c => `${energyNumber(r.values[c])}${r.flags?.[c] ? ` ${r.flags[c]}` : ""}`;
   for (const energy of ENERGIES) for (const size of ["medium", "large"]) {
     const rows = t.rows.filter(r => r.energy === energy && (r.size === size || r.size === "all"));
     if (!rows.some(r => r.size === size) && !(size === "medium" && rows.length)) continue;
-    const head = ["Country", last, `$ in ${last}`, ...old.map(c => c.replace("first half of", "1st half")), "Name"];
-    const lines = [head, ...rows.map(r => [r.country, `${energyNumber(r.values[last])} ${SIGN[r.currency]}${r.flags?.[last] ? ` ${r.flags[last]}` : ""}`, energyNumber(r.usd), ...old.map(c => `${energyNumber(r.values[c])}${r.flags?.[c] ? ` ${r.flags[c]}` : ""}`), r.take ?? "–"])];
+    const head = ["Country", ...before, last, `$ in ${last}`, next.replace("first half of", "1st half"), "Name"];
+    const lines = [head, ...rows.map(r => [r.country, ...before.map(old(r)), r.values[last] == null ? "–" : `${energyNumber(r.values[last])} ${SIGN[r.currency]}${r.flags?.[last] ? ` ${r.flags[last]}` : ""}`, energyNumber(r.usd), old(r)(next), r.take ?? "–"])];
     const wide = head.map((_, k) => Math.max(...lines.map(l => l[k].length)));
     out.push("", `${energy === "gas" ? "Natural gas" : "Electricity"}, ${size} plant: ${t.sizes[size][energy]}${rows.some(r => r.size === "all") ? " (United States: all industrial customers)" : ""}`, "",
       ...lines.map(l => l.map((c, k) => (k === 0 || k === l.length - 1 ? c.padEnd(wide[k]) : c.padStart(wide[k]))).join("  ").trimEnd()));
