@@ -306,9 +306,14 @@ def ions_json():
              "C6H6O7-2": "hydrogen citrate ion", "C6H5O7-3": "citrate ion", "C4H4O4": "maleic acid", "C4H3O4-": "hydrogen maleate ion", "C4H2O4-2": "maleate ion",
              "C2H7NOH+": "monoethanolammonium ion", "C2H7NO": "monoethanolamine", "C4H11NO2H+": "diethanolammonium ion", "C4H11NO2": "diethanolamine",
              "CH5NH+": "methylammonium ion", "CH5N": "methylamine"}
+    # the component of src/data/components.json that dissolves as this species: its names and CAS number then work for the pH too
+    component = {"CO2": "carbon-dioxide", "NH3": "ammonia", "SO2": "sulfur-dioxide", "CH3COOH": "acetic-acid", "C4H6O4": "succinic-acid", "C6H8O7": "citric-acid",
+                 "C2H7NO": "mea", "C4H11NO2": "dea", "CH5N": "methylamine"}
     for s in extra:
         z = charge(s)
         species[s] = {"name": names[s], "formula": s, "charge": z, "MW": round(molecular_weight(atoms(s)), 4), "formation": None}
+    for s, c in component.items():
+        species[s]["component"] = c
     salts = {}
     for i, (name, formula, cas, ions, st) in SALTS.items():
         salts[i] = {"name": name, "formula": formula, "cas": cas, "aliases": ALIASES.get(i, []), "MW": round(molecular_weight(atoms(formula)), 4), "ions": ions,
@@ -316,7 +321,7 @@ def ions_json():
     return {
         "_about": "Ions and other species dissolved in water, their dissociation, and the salts, acids and bases that give them (proposal 0035, step E1). Made by validation/python/electrolyte_data.py; do not edit by hand. "
                   "Standard state of a dissolved species: 1 mol/kg water, ideal (infinite dilution); of water: the pure liquid; H+ is zero by convention. Formation data at 298.15 K and 0.1 MPa. A species id is its formula with the charge last (SO4-2). "
-                  "reactions: K(T) from pK, dH and a constant dCp, or log10K = A + B T + C/T + D log10 T + E/T^2 + F T^2 (T in K). with_pitzer: the equation to use together with src/data/pitzer.json. "
+                  "reactions: K(T) from pK, dH and a constant dCp, or log10K = A + B T + C/T + D log10 T + E/T^2 + F T^2 (T in K). component: the component of components.json that dissolves as this species. with_pitzer: the equation to use together with src/data/pitzer.json. "
                   "salts: the 12 apparent components accepted on 2026-12-26; they are not in components.json until a flash can use them (step E4).",
         "water": {"formula": "H2O", "charge": 0, "MW": 18.015268, "formation": formation(w, "liquid")},
         "species": species, "reactions": reactions, "salts": salts,

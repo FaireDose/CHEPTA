@@ -37,6 +37,9 @@ import { newRun, endRun, checkLimits } from "../runtime/envelope.js";
 import { findComponent, componentRecord } from "../thermo/components.js";
 import { componentSources } from "../thermo/library.js";
 import { checkUserData } from "../thermo/user-data.js";
+import { solutionPH, titrationCurve } from "../equilibrium/ph.js";
+import ionData from "../data/ions.json" with { type: "json" };
+import pitzerData from "../data/pitzer.json" with { type: "json" };
 import { flowsheetRun, flowsheetDocStatus, normalizeFlowsheet } from "../flowsheet/document.js";
 import { utilityTargets } from "../flowsheet/heat-targets.js";
 import { checkProject, readProject } from "../ui/project.js";
@@ -202,6 +205,32 @@ registerCapability({
       ...(r.critical ? { critical: r.critical } : {}), ...(r.vapourPressure_missing ? { vapourPressure_missing: r.vapourPressure_missing } : {}),
       properties, sources }, reproduction: { databank_hash: hash64(r), user_data_hash: ud ? hash64(ud) : null } };
   },
+});
+
+// Ions at equilibrium (proposal 0035, step E3): the pH of a solution and a titration curve
+const AQUEOUS = {
+  T_K: { type: "number", description: "temperature in K; 298.15 unless given" },
+  without: { type: "array", items: { type: "string" }, description: "dissociations to switch off, by id (\"sulfate-2\", \"carbonate-1\" ...); the answer says so" },
+};
+const AMOUNTS = "mol per kg of the water put in, by name: salts, acids and bases (NaOH, KH2PO4, \"acetic acid\"), dissolved gases (CO2, NH3, SO2) or ions with the charge last (HCO3-, SO4-2)";
+let ionHash = null;
+const aqueous = r => ({ value: r, qualifications: { tiers: r.tiers, estimated_pairs: r.estimated_pairs, pairs_without_numbers: r.pairs_without_numbers, warnings: r.warnings },
+  reproduction: { method: { model: r.model }, databank_hash: (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData })) } });
+
+registerCapability({
+  name: "solution_ph", summary: "The pH of a solution of salts, acids, bases and dissolved gases in water, and the ions that are really there", status: "available",
+  input: { type: "object", additionalProperties: false, required: ["molality"],
+    properties: { molality: { type: "object", description: AMOUNTS }, ...AQUEOUS } },
+  run: input => aqueous(solutionPH(input)),
+});
+
+registerCapability({
+  name: "titration_curve", summary: "The pH of a solution while an acid or a base is added in steps, with the equivalence points that show", status: "available",
+  input: { type: "object", additionalProperties: false, required: ["solution", "add", "to"],
+    properties: { solution: { type: "object", description: `the solution at the start, ${AMOUNTS}` }, add: { type: "string", minLength: 1, description: "what is added, for example NaOH or HCl" },
+      to: { type: "number", description: "the largest amount added, mol per kg of the water at the start" }, steps: { type: "integer", description: "number of steps, 1 to 1000; 20 unless given" },
+      strength_mol_kg: { type: ["number", "null"], description: "strength of the added solution, mol per kg of its water; without it the pure substance is added" }, ...AQUEOUS } },
+  run: input => aqueous(titrationCurve(input)),
 });
 
 registerCapability({

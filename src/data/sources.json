@@ -418,6 +418,32 @@
         "validation/data/pure/measured/article_levoglucosenone_ijt2019.json"
       ]
     },
+    "bates-1942-ph": {
+      "title": "Provisional pH values for certain standard buffer solutions",
+      "authors": "R. G. Bates, W. J. Hamer, G. G. Manov, S. F. Acree",
+      "published": "J. Res. Natl. Bur. Stand. 29 (1942) 183-190",
+      "year": 1942,
+      "kind": "standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/jres/29/jresv29n3p183_A1b.pdf",
+      "access": "Free to read: NIST's own copy; a work of the U.S. government",
+      "note": "Table 1, seven phosphate mixtures at 20 to 30 degC, stated accuracy 0.02; a test, never fitted.",
+      "files": [
+        "validation/data/electrolytes/buffers_ph.json"
+      ]
+    },
+    "bates-1962-ph": {
+      "title": "Revised standard values for pH measurements from 0 to 95 degC",
+      "authors": "R. G. Bates",
+      "published": "J. Res. Natl. Bur. Stand. 66A (1962) 179-184",
+      "year": 1962,
+      "kind": "standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/jres/66A/jresv66An2p179_A1b.pdf",
+      "access": "Free to read: NIST's own copy; a work of the U.S. government",
+      "note": "Table 2, the acidity function of the two phosphate buffers; a test, never fitted.",
+      "files": [
+        "validation/data/electrolytes/buffers_ph.json"
+      ]
+    },
     "belabbaci2009-mea-water": {
       "title": "Isothermal Vapor-Liquid Equilibria of (Monoethanolamine + Water) and (4-Methylmorpholine + Water) Binary Systems at Several Temperatures",
       "authors": "A. Belabbaci, A. Razzouk, I. Mokbel, J. Jose, L. Negadi",
@@ -4516,6 +4542,29 @@
       "files": [
         "validation/data/pure/measured/article_furfuryl-alcohol_nikitin2023.json",
         "validation/data/pure/measured/article_thfa_nikitin2023.json"
+      ]
+    },
+    "nist-srm-186g": {
+      "title": "Certificate of Analysis, Standard Reference Material 186g, pH Standards (potassium dihydrogen phosphate, disodium hydrogen phosphate)",
+      "authors": "National Institute of Standards and Technology",
+      "kind": "standard",
+      "url": "https://tsapps.nist.gov/srmext/certificates/186g.pdf",
+      "access": "A work of the U.S. government, free to read",
+      "note": "Measured pH of two phosphate buffers, 5 to 50 degC; a test, never fitted.",
+      "files": [
+        "validation/data/electrolytes/buffers_ph.json"
+      ]
+    },
+    "nist-srm-191d": {
+      "title": "Certificate of Analysis, Standard Reference Material 191d, pH Standards (sodium bicarbonate, sodium carbonate)",
+      "authors": "National Institute of Standards and Technology",
+      "year": 2025,
+      "kind": "standard",
+      "url": "https://tsapps.nist.gov/srmext/certificates/191D.pdf",
+      "access": "A work of the U.S. government, free to read",
+      "note": "Measured pH of the carbonate buffer, 10 to 35 degC; a test, never fitted.",
+      "files": [
+        "validation/data/electrolytes/buffers_ph.json"
       ]
     },
     "nist-thermoml-archive": {

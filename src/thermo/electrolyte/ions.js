@@ -11,6 +11,7 @@
 import ionData from "../../data/ions.json" with { type: "json" };
 import { fail } from "../../util/errors.js";
 import { noteExtrapolation } from "../../util/ranges.js";
+import { parseFormula, parseSpecies } from "../formula.js";
 
 const R = 8.314462618, T0 = 298.15, LN10 = Math.LN10;
 const norm = s => String(s).trim().toLowerCase().replace(/[\s_-]+/g, " ");
@@ -57,7 +58,37 @@ export function ionsOf(salts) {
   return out;
 }
 
+const sameAtoms = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([el, k]) => b[el] === k);
+let ATOMS = null;
+/**
+ * A salt written as a formula ("KH2PO4", "NH4Cl"), read as one positive and one negative ion of ions.json: { ion: number }, or
+ * null when it is none. Refused when two ions of the list have the same atoms and charge, or it can be read in two ways.
+ */
+export function saltFromFormula(formula) {
+  let atoms;
+  try { atoms = parseFormula(formula); } catch { return null; }
+  if (!atoms) return null;
+  ATOMS ??= Object.fromEntries(Object.keys(ionData.species).map(id => [id, parseSpecies(id).atoms]));
+  const found = [], ids = Object.keys(ionData.species), z = id => ionData.species[id].charge;
+  for (const c of ids.filter(id => z(id) > 0)) for (const a of ids.filter(id => z(id) < 0)) {
+    const lcm = [1, 2, 3, 4, 6].find(k => k % z(c) === 0 && k % z(a) === 0), nc = lcm / z(c), na = -lcm / z(a), sum = {};
+    for (const [id, k] of [[c, nc], [a, na]]) for (const [el, n] of Object.entries(ATOMS[id])) sum[el] = (sum[el] ?? 0) + n * k;
+    if (sameAtoms(sum, atoms)) found.push({ [c]: nc, [a]: na });
+  }
+  if (found.length > 1) {
+    throw fail("BAD_INPUT", `"${formula}" can be read as ${found.map(f => Object.entries(f).map(([i, k]) => `${k > 1 ? `${k} ` : ""}${i}`).join(" + ")).join(", or as ")}. Give the ions themselves.`);
+  }
+  return found[0] ?? null;
+}
+
+/** The dissolved species of a component of components.json (the "component" of ions.json), or null. */
+export const speciesOfComponent = id => Object.keys(ionData.species).find(s => ionData.species[s].component === id) ?? null;
+/** The dissolved species with this name ("phosphoric acid", "acetate ion"), or null. */
+export const speciesByName = name => Object.keys(ionData.species).find(s => norm(ionData.species[s].name) === norm(name)) ?? null;
+
 export const listDissociations = () => ionData.reactions.map(r => r.id);
+/** The dissociation reactions as data: { id, stoichiometry, tier, source }. */
+export const dissociationReactions = () => ionData.reactions;
 
 /**
  * The equilibrium constant of a dissociation reaction and its heat.

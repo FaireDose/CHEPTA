@@ -12,6 +12,7 @@
  *   npx chepta section --request R --result F --block ID ...   a section of a plant as a request (src/api/section.js)
  *   npx chepta cost project.chepta.json [options]   what the machines of a project cost, as a table (docs/COST_USE.md)
  *   npx chepta heat project.chepta.json [options]   the least heating and cooling a project needs, beside what it uses (docs/models/heat-exchangers.md)
+ *   npx chepta ph NaOH=1 CO2=0.5 [options]   the pH of a solution, or a titration curve (docs/models/electrolytes.md)
  *   (a file name "-" reads standard input)
  *
  * Options: --time-ms N (limits.time_ms; default 60000), --compact (one line of JSON), --summary (run or request: write
@@ -26,6 +27,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { summarizeResult } from "../src/api/summary.js";
 import { buildSection, compareSection } from "../src/api/section.js";
+import { phText, titrationText, titrationCsv } from "../src/equilibrium/ph.js";
 import { costText, costCsv } from "../src/cost/report.js";
 import { heatTargetsText } from "../src/flowsheet/heat-report.js";
 import { operatingCsv } from "../src/cost/operating-report.js";
@@ -82,6 +84,14 @@ Usage:
   chepta cost --energy-prices [electricity|gas] [--country NAME]
                                      electricity and gas for industry in 41 countries
                                      and regions, last year and before, as an indication
+  chepta ph NAME=MOLALITY [NAME=MOLALITY ...] [--t-c 25] [--without ID,ID]
+                 [--add NAME --to MOL [--steps 20] [--strength MOLALITY]]
+                 [--format text|json|csv] [--out FILE]
+                                     the pH and the ions of a solution, amounts in mol
+                                     per kg of water: chepta ph NaOH=1 CO2=0.5
+                                     --add: a titration curve, the pH while NAME is
+                                     added up to MOL per kg of water, pure or as a
+                                     solution of the given strength
   ("-" as the file reads standard input)
 
 Options:
@@ -113,6 +123,7 @@ function readJson(file) {
 
 const args = process.argv.slice(2);
 if (args[0] === "section") await section(args.slice(1));
+if (args[0] === "ph") await ph(args.slice(1));
 if (args[0] === "cost") await cost(args.slice(1));
 if (args[0] === "heat") await heat(args.slice(1));
 
@@ -291,6 +302,45 @@ async function heat(argv) {
   const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? heatTargetsText(r.value) : "";
   if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
   if (r.outcome !== "ok") process.stderr.write(`chepta heat: ${r.outcome}: ${r.error?.message ?? ""}\n`);
+  process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
+  process.exit();
+}
+
+/** chepta ph (src/equilibrium/ph.js): the capability solution_ph, or titration_curve with --add. Exit code: the outcome's. */
+async function ph(argv) {
+  let a, given;
+  try {
+    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { "t-c": { type: "string" }, without: { type: "string" }, add: { type: "string" }, to: { type: "string" }, steps: { type: "string" }, strength: { type: "string" },
+      format: { type: "string", default: "text" }, out: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
+  } catch (e) { usage(`ph: ${e.message}`); }
+  if (a.help) { process.stdout.write(HELP); process.exit(0); }
+  const number = (text, what) => { const v = Number(text); if (String(text).trim() === "" || !Number.isFinite(v)) usage(`ph: ${what} needs a number (got ${JSON.stringify(text)}).`); return v; };
+  const solution = {};
+  for (const g of given) {
+    const k = g.lastIndexOf("=");
+    if (k < 1) usage(`ph: write each substance as NAME=MOLALITY, for example NaOH=1 (got ${g}).`);
+    const name = g.slice(0, k).trim();
+    if (Object.hasOwn(solution, name)) usage(`ph: ${name} is given twice.`);
+    solution[name] = number(g.slice(k + 1), name);
+  }
+  if (!given.length) usage("ph needs a solution: chepta ph NaOH=1 CO2=0.5");
+  if (!["text", "json", "csv"].includes(a.format)) usage(`--format is text, json or csv (got ${a.format}).`);
+  if (a.format === "csv" && a.add == null) usage("--format csv goes with --add (a titration curve).");
+  if (a.add == null) for (const k of ["to", "steps", "strength"]) if (a[k] != null) usage(`--${k} goes with --add.`);
+  if (a.add != null && a.to == null) usage("--add needs --to: the largest amount added, mol per kg of water at the start.");
+  const time = a["time-ms"] == null ? null : number(a["time-ms"], "--time-ms");
+  if (time != null && !(time > 0)) usage("--time-ms needs a positive number of milliseconds.");
+  const common = { ...(a["t-c"] != null ? { T_K: number(a["t-c"], "--t-c") + 273.15 } : {}), ...(a.without ? { without: a.without.split(",").map(s => s.trim()).filter(Boolean) } : {}) };
+  const request = a.add == null ? { capability: "solution_ph", input: { molality: solution, ...common } }
+    : { capability: "titration_curve", input: { solution, add: a.add, to: number(a.to, "--to"), ...(a.steps != null ? { steps: number(a.steps, "--steps") } : {}), ...(a.strength != null ? { strength_mol_kg: number(a.strength, "--strength") } : {}), ...common } };
+  const h = startNodeRun({ ...request, ...(time ? { limits: { time_ms: time } } : {}) });
+  process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));
+  const r = await h.result, engine = engineCommit();
+  closeNodeWorkers();
+  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n`
+    : r.outcome !== "ok" ? "" : a.format === "csv" ? titrationCsv(r.value) : a.add != null ? titrationText(r.value) : phText(r.value);
+  if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
+  if (r.outcome !== "ok") process.stderr.write(`chepta ph: ${r.outcome}: ${r.error?.message ?? ""}\n`);
   process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
   process.exit();
 }
