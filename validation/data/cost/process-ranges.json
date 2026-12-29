@@ -1,0 +1,19 @@
+{
+ "_about": "Low and high values for \"What matters most\" (src/cost/matters.js), the exponents for the size of a plant, and the printed shares for owner's costs and for what stands beside the process. Each read in the source on 2026-12-29. validation/python/process_ranges.py checks them and writes src/data/process-ranges.json. Decision 2026-12-29-01.",
+ "ranges": {
+  "plant": { "low": -0.10, "high": 0.30, "source": "dutta-2011", "pdf_page": 69, "where": "section 5.1, text", "printed": "-10% to +30%", "text": "the accuracy that a published study gives for such an estimate; used only for a plant cost of your own without a low and a high" },
+  "interest": { "low": -0.5, "high": 0.5, "source": "inl-2022", "pdf_page": 56, "where": "Figure 14, after-tax real IRR", "printed": [5, 10, 15], "text": "5 to 15 % where 10 % is usual" },
+  "raw_materials": { "low": -0.3333333333, "high": 0.3333333333, "source": "swanson-2010", "pdf_page": 55, "where": "Figure 12, feedstock cost", "printed": [50, 75, 100], "text": "the price of the raw material in a study of fuels from plants" },
+  "energy": { "low": -0.3333333333, "high": 0.3333333333, "source": "inl-2022", "pdf_page": 56, "where": "Figure 14, energy price", "printed": [20, 30, 40], "text": "expected prices of electricity in a study of hydrogen" },
+  "labour": { "low": -0.5, "high": 0.5, "source": "inl-2022", "pdf_page": 56, "where": "Figure 14, total fixed operating costs", "printed": [16, 33, 49], "text": "all fixed running costs of a hydrogen plant" },
+  "hours": { "low": -0.1, "high": 0.1, "source": "inl-2022", "pdf_page": 56, "where": "Figure 14, capacity factor", "printed": [78, 87, 96], "text": "the hours in a year of a hydrogen plant" },
+  "size": { "low": -0.5, "high": 0.5, "source": "inl-2022", "pdf_page": 56, "where": "Figure 14, plant design capacity", "printed": [351, 702, 1053], "text": "half the size to one and a half times the size" },
+  "life": { "low": -0.25, "high": 0.75, "source": "inl-2022", "pdf_page": 56, "where": "Figure 14, service lifetime of the stacks", "printed": [3, 4, 7], "text": "the life of the cells of a hydrogen plant" }
+ },
+ "exponents": {
+  "plant": { "value": 0.65, "source": "dutta-2011", "pdf_page": 17, "where": "Equation 1 and the text below it", "printed": [0.6, 0.7], "text": "the cost of machines grows with size to the power 0.6 to 0.7; the middle is taken for the whole plant" },
+  "labour": { "value": 0.25, "source": "inl-2022", "pdf_page": 51, "where": "Table 9, total plant staff", "printed": 0.25, "text": "people grow slowly with the size of a plant" }
+ },
+ "owner": { "low": 0.22, "high": 0.29, "sources": ["netl-methanol-2014", "netl-hydrogen-2022", "netl-baseline-2022", "netl-industrial-2022"], "where": "plant with owner's costs over plant, five plants: process-studies-test.json, owner_costs_over_plant" },
+ "beside": { "low": 0.09, "high": 0.54, "sources": ["mcaloon-2000", "dutta-2011", "swanson-2010", "jones-2013", "netl-methanol-2014", "netl-hydrogen-2022", "netl-industrial-2022"], "where": "share of the capital: process-studies.json, topic \"beside the process\"" }
+}

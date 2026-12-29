@@ -1,0 +1,103 @@
+{
+ "_about": "Written by validation/python/process_ranges.py --write, for test/cost-complete.test.js.",
+ "plant": {
+  "kg": 10000000.0,
+  "raw": 4000000.0,
+  "energy": 900000.0,
+  "labour": 800000.0,
+  "plant": 5000000.0,
+  "upkeep": 0.023,
+  "owner": 0.25,
+  "stock": 0.05,
+  "interest": 0.08,
+  "years": 12,
+  "hours": 8000,
+  "replaced": [
+   {
+    "name": "catalyst",
+    "amount": 2000,
+    "price": 60.0,
+    "life_years": 2.5,
+    "first_fill": true
+   },
+   {
+    "name": "membranes",
+    "price": 90000.0,
+    "life_years": 4,
+    "first_fill": false
+   },
+   {
+    "name": "carbon",
+    "amount": 10,
+    "price": 700.0,
+    "life_years": 0.4,
+    "first_fill": true
+   }
+  ],
+  "low": 3000000.0,
+  "high": 9000000.0
+ },
+ "tax": {
+  "tax": 0.25,
+  "building": [
+   0.4,
+   0.6
+  ],
+  "write_off_years": 5
+ },
+ "per_kg": 0.675287920786,
+ "per_kg_without": 0.649847508462,
+ "per_kg_only_owner": 0.666434385578,
+ "payments": [
+  0.0,
+  14000.0,
+  21000.0,
+  134000.0,
+  111000.0,
+  134000.0,
+  21000.0,
+  14000.0,
+  231000.0,
+  14000.0,
+  141000.0,
+  14000.0,
+  14000.0
+ ],
+ "first_fills": 127000.0,
+ "after_tax": 0.686454980206,
+ "after_tax_without": 0.658754590242,
+ "changed": {
+  "price S1": [
+   0.541954587453,
+   0.80862125412
+  ],
+  "price electricity": [
+   0.645287920786,
+   0.705287920786
+  ],
+  "labour": [
+   0.635287920786,
+   0.715287920786
+  ],
+  "plant": [
+   0.636714166555,
+   0.752435429249
+  ],
+  "interest": [
+   0.657651016967,
+   0.694543906513
+  ],
+  "size": [
+   0.756308432626,
+   0.64155239094
+  ],
+  "hours": [
+   0.69587546754,
+   0.659212713047
+  ],
+  "life catalyst": [
+   0.677111527099,
+   0.673222582858
+  ]
+ }
+}

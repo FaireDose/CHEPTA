@@ -7,7 +7,7 @@
  * A view (layer 6): it calls the layers below. Tested in test/cost-view.test.js.
  */
 import { costFlowsheet } from "../cost/cost.js";
-import { costCsv, moneyText, rangeText } from "../cost/report.js";
+import { checkText, costCsv, moneyText, rangeText } from "../cost/report.js";
 import { hasCost, checkCostSection } from "../cost/section.js";
 import { ASSUMPTIONS } from "../cost/sizes.js";
 import { MACHINE_KINDS, MATERIALS, MIXED, EXCHANGER_KINDS, NO_MATERIAL, lackingSizes } from "../cost/machine.js";
@@ -54,9 +54,18 @@ export function fieldWords(key) {
 }
 const NAMES = [...new Set([...Object.keys(SIZE_WORDS), ...Object.keys(ASSUME_WORDS), ...Object.keys(OTHER_WORDS), ...Object.keys(ASSUMPTIONS)])].filter(k => k.includes("_")).sort((a, b) => b.length - a.length);
 const NAMED = new RegExp(`(?:\\b(?:size|assume)\\.)?\\b(${NAMES.join("|")})\\b(?: \\(([^()]*(?:\\([^()]*\\)[^()]*)*)\\))?`, "g");
+/** The settings for income tax and building time: name, unit, factor of the shown number, and what it is in a sentence. */
+export const AFTER_TAX_WORDS = {
+  tax: ["Income tax", "% of the profit", 100, "Today's federal rate in the United States. State taxes are not in it."], losses: ["Old losses that may be used", "% of a year's profit", 100, "How much of a year's profit the losses of earlier years may lower. United States law today: 80 %."],
+  depreciation: ["Written off for the tax", ""], depreciation_years: ["Years", "years", 1, "The plant lowers the profit by the same amount in each of these years."], steam_plant: ["Power plant in it", "% of the plant", 100, "The part that the US schedule writes off over 20 years: boiler and turbine."],
+  building: ["Money spent in each year of building", "%", 100, "One number for each year, with ; between them, together 100."], startup_months: ["Length of the start-up", "months", 1, "0: full product from the first day."],
+  startup_product: ["Product in the start-up", "% of full", 100, "By-products too."], startup_raw_materials: ["Raw materials in the start-up", "% of full", 100, "The cash-flow table of the report takes 50 %, its text 75 %."], startup_variable: ["Utilities and waste in the start-up", "% of full", 100, null], startup_fixed: ["People and upkeep in the start-up", "% of full", 100, null],
+  land: ["Land", ""], loan: ["Loan", "% of the plant", 100, "Empty: the plant is paid with your own money."], loan_interest: ["Interest of the loan", "% a year", 100, null], loan_years: ["Loan paid back over", "years", 1, "In equal payments, from the first year of production."],
+};
 /** A sentence of the engine without its field names: "Give residence_s." → "Give residence time (s).". */
 export function plainText(text) {
   const t = String(text ?? "")
+    .replace(/^(?:cost\.)?operating: after_tax\.([a-z_]+)(:? )/, (all, k, end) => `${AFTER_TAX_WORDS[k]?.[0] ?? k.replace(/_/g, " ")}${end}`).replace(/^(?:cost\.)?operating: after_tax: /, "")
     .replace(/ \(own_price: price, currency, year\)/g, "")
     .replace(/ \((?:steam_levels_K|fired_heater_efficiency)\)/g, "").replace(/^(?:cost\.)?operating, /, "").replace(/^(?:streams|utilities), /, "")
     .replace(/^product\.price: /, "The selling price: ").replace(/belongs in product\.price; the one under streams is not used/, "is the selling price; the one given for the stream is not used")
@@ -119,7 +128,7 @@ export function tidy(cost) {
   if (c.items && !c.items.length) delete c.items;
   if (c.own_price_file && !c.own_price_file.machines?.length) delete c.own_price_file;
   if (c.operating) {
-    for (const k of ["product", "streams", "utilities", "shares"]) if (c.operating[k] && !Object.keys(c.operating[k]).length) delete c.operating[k];
+    for (const k of ["product", "streams", "utilities", "shares", "ranges", "after_tax"]) if (c.operating[k] && !Object.keys(c.operating[k]).length) delete c.operating[k];
     if (!Object.keys(c.operating).length) delete c.operating;
   }
   return hasCost(c) ? checkCostSection(c) : null;
@@ -164,13 +173,19 @@ export function setItem(cost, id, patch) {
 }
 export const removeItem = (cost, id) => { const c = copy(cost); c.items = c.items.filter(x => x.id !== id); return tidy(useFile(c, [id], false)); };
 
-/** A setting of the plant: site, phase, reactors, material, exchanger_material; or (assumption: true) one of the assumptions. A default is not written. */
-export const DEFAULTS = { site: "existing", phase: "fluids", reactors: "usual" };
+/** A setting of the plant: phase, reactors, material, exchanger_material; or (assumption: true) one of the assumptions. A default is not written. */
+export const DEFAULTS = { phase: "fluids", reactors: "usual" };
 export function setSetting(cost, key, value, { assumption = false } = {}) {
   const c = copy(cost) ?? {};
   if (assumption) { c.assumptions ??= {}; put(c.assumptions, key, value === ASSUMPTIONS[key].value ? null : value); } else put(c, key, value === DEFAULTS[key] ? null : value);
   return tidy(c);
 }
+/** The person's answer on one part that stands beside the process (beside.js); null: CHEPTA's own finding again. */
+export function setBeside(cost, id, answer) {
+  const c = copy(cost) ?? {}; c.beside ??= {}; put(c.beside, id, answer); if (!Object.keys(c.beside).length) delete c.beside;
+  return tidy(c);
+}
+export const BESIDE_WORDS = { drawn: "drawn or added", bought: "bought", "not needed": "not needed", "left out": "left out", open: "not answered yet" };
 /** Plant-wide assumptions that the settings of the view do not show: a project written by hand may hold them. */
 export const hiddenAssumptions = cost => Object.keys(cost?.assumptions ?? {}).filter(k => !["pressure_margin_share", "pressure_margin_bar"].includes(k));
 
@@ -338,7 +353,7 @@ export function costCsvFile(c) {
   const t = c.total, i = c.installed;
   return `${costCsv(noFileText(c))}\r\n${[
     line("What", "Price", "Range"), line(`Equipment${t.at_least && t.price != null ? " (at least: machines without a price are not counted)" : ""}`, t.text, t.range_text),
-    ...(i ? [line("Installed plant, a factor for each type of machine", i.by_type.text, i.by_type.range_text), line("Installed plant, one factor", i.by_phase.text, i.by_phase.range_text)] : []),
+    ...(i ? [line("Installed plant, a factor for each type of machine", i.by_type.text, i.by_type.range_text), line("Check: one factor for the whole plant", i.check.text), line(c.beside.text), line(c.first_plant.text)] : []),
     line(NOT_AN_OFFER, basisLine(c)),
   ].join("\r\n")}\r\n`;
 }
@@ -357,17 +372,18 @@ export function costSheets(cost, { title = null, version = "" } = {}) {
       [{ v: title ? `Cost of the equipment: ${title}` : "Cost of the equipment", s: "head" }], [b(NOT_AN_OFFER)], [basisLine(c)], [`Exported from CHEPTA ${version}`.trim()], [],
       [b(""), b("Price, $"), b("Low, $"), b("High, $")],
       money(`Equipment${t.at_least && t.price != null ? ", at least (machines without a price are not counted)" : ""}`, t),
-      ...(i ? [money("Installed plant, a factor for each type of machine", i.by_type), money("Installed plant, one factor for the plant", i.by_phase)] : []),
+      ...(i ? [money("Installed plant, a factor for each type of machine", i.by_type), ["Check: one factor for the whole plant", round(i.check.price)], [c.beside.text], [c.first_plant.text]] : []),
       ...(c.as_drawn ? [money("Equipment with the reactors as drawn", c.as_drawn.total)] : []), [],
-      ["Site", c.site], ["The plant handles", c.phase], ["Working capital", "not in it"], [],
+      ["The plant handles", c.phase], ["Working capital", "not in it"], [],
       [b("Label"), b("Machines"), b("Share of the money"), b("Means")],
       ...Object.entries(c.labels).filter(([, l]) => l.machines).map(([k, l]) => [LABEL_WORDS[k][0], l.machines, +l.share.toFixed(3), LABEL_WORDS[k][1]]), [],
       ...(remarksOf(c).length ? [[b("Please note")], ...remarksOf(c).map(x => [x])] : [])] },
     { name: "Machines", cols: [18, 18, 20, 11, 20, 12, 14, 9, 9, 9, 14, 12, 12, 10, 12, 40, 40, 12, 14, 80], freeze: [2, 1], rows: [[NOT_AN_OFFER], head.map(b), ...rows] },
   ];
+  sheets.push({ name: "Beside the process", cols: [26, 20, 90], rows: [["Part", "State", "Why"].map(b), ...c.beside.items.map(x => [x.name, BESIDE_WORDS[x.state], x.how])] });
   if (c.missing.length) sheets.push({ name: "Without a price", cols: [18, 20, 70, 60], rows: [["Machine", "What", "Why", "What to give"].map(b), ...c.missing.map(m => [m.id, m.name ?? m.kind, plainText(m.reason), giveWords(m.give)])] });
   return sheets;
 }
 /** "plant - cost.xlsx" */
 export const costFileName = (title, ext) => `${(title || "flowsheet").replace(/[\\/:*?"<>|]+/g, "-")} - cost.${ext}`;
-export { moneyText, rangeText };
+export { checkText, moneyText, rangeText };

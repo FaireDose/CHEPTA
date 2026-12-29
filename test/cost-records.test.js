@@ -81,3 +81,30 @@ test("trade prices per kg are value over weight; indexes run without gaps to 202
     assert.equal(Math.max(...years), 2025, id);
   }
 });
+
+test("complete process studies: known sources, sums, and the saved comparison follows from the program's own factors", () => {
+  const studies = load("process-studies.json"), saved = load("process-studies-test.json");
+  const plant = JSON.parse(readFileSync(new URL("../src/data/cost.json", import.meta.url))).plant, bySite = load("factors.json").by_phase.plant_factor;
+  assert.deepEqual(Object.values(plant.by_phase), Object.values(bySite["existing site"]), "the check takes the factors for an existing site");
+  assert.equal(new Set([...studies.comparison, ...studies.figures].map(x => x.study)).size, 11);
+  for (const f of studies.figures) {
+    assert.ok(sources[f.study] && f.topic && f.what && f.where && f.value != null, `${f.study}: ${f.what}`);
+    assert.ok(Number.isInteger(f.pdf_page) || (f.pdf_page === null && f.study === "humbird-2021"), `${f.study}: ${f.what}: page`);
+    if (f.parts) near(f.value, 100 * Object.values(f.parts).reduce((a, b) => a + b) / f.of, 0.01, `${f.study}: share`);
+  }
+  assert.deepEqual(saved.plants.map(p => p.id), studies.comparison.map(p => p.id));
+  studies.comparison.forEach((p, i) => {
+    const result = saved.plants[i], bought = p.purchased ?? p.printed_plant / p.printed_factor;
+    assert.ok(sources[p.study] && p.where, p.id);
+    for (const site of ["new site", "existing site"]) {
+      const error = bought * bySite[site][{ solids: "solid", mixed: "solid-fluid", fluids: "fluid" }[p.phase]] / p.printed_plant - 1;
+      assert.ok(Math.abs(error - result.way_2[site]) < 0.001, `${p.id}, ${site}`);
+    }
+    if (!p.purchased_by_type) return;
+    const sum = key => p.purchased_by_type.reduce((a, r) => a + r[key], 0);
+    near(sum("purchased"), bought, 5e-4, `${p.id}: machines`);
+    near(sum("printed_installed"), p.printed_installed, 6e-4, `${p.id}: installed machines`);
+    const installed = p.purchased_by_type.reduce((a, r) => a + r.purchased * plant.by_type[r.type][r.material === "stainless" ? "stainless" : "carbon steel"], 0);
+    assert.ok(Math.abs(installed * plant.additional_direct * plant.indirect / p.printed_plant - 1 - result.way_1.error) < 0.001, `${p.id}: by type`);
+  });
+});

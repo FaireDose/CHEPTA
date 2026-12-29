@@ -16,7 +16,7 @@ For a whole flowsheet use `costFlowsheet`, the command `chepta cost` or the requ
 ## The answer of costFlowsheet
 
 ```js
-const cost = CHEPTA.costFlowsheet(project, result, { site: "existing", own_prices, use_own_prices: ["E-101"] });
+const cost = CHEPTA.costFlowsheet(project, result, { own_prices, use_own_prices: ["E-101"] });
 CHEPTA.costText(cost); CHEPTA.costCsv(cost); CHEPTA.costSummary(cost);      // a table, a CSV file, the short form
 const kept = CHEPTA.saveCost(project, cost.cost_section);                   // the project with these settings, format 15
 ```
@@ -25,13 +25,15 @@ const kept = CHEPTA.saveCost(project, cost.cost_section);                   // t
 
 | Field | Holds |
 |---|---|
-| `currency`, `year`, `price_level`, `basis`, `site`, `phase` | what every price means |
+| `currency`, `year`, `price_level`, `basis`, `phase` | what every price means |
 | `machines` | one entry for each machine, in the order of the flowsheet; see below |
 | `missing` | `{ id, block, part, kind, name, status, reason, give: { fields, text } }` for each machine without a price |
 | `no_machine` | `{ block, type, reason }`: mixers, valves, machines left out |
 | `total` | `{ price, range, range_share, at_least, text, range_text }` |
 | `labels` | for tested, provisional, rough and user: `{ machines, price, share }`; the same as `parts` and `share` |
-| `installed` | `{ by_type, by_phase, apart, range_share, estimate, remarks }`; the two routes look like `total`. null without a price |
+| `installed` | `{ by_type, check, apart, range_share, estimate, remarks }`; `by_type` is the plant cost and looks like `total`; `check` is `{ price, text, against_main }`, one factor for the whole plant, without a range. null without a price |
+| `first_plant` | `{ text, source }`: the estimate is for a proven kind of plant |
+| `beside` | `{ items: [{ id, name, state, how, yours, found }], left_out, open, text, share }`: what stands beside the process |
 | `largest` | ids of the five most expensive machines |
 | `reactors`, `as_drawn` | "usual" or "as drawn" when methanol reactors are far from the usual size; the other total with its parts |
 | `warnings` | `{ code, id, message }`, with `references` where a record stands behind it |
@@ -93,13 +95,15 @@ An error about wrong input (`BAD_INPUT`) still names the field, because it answe
 | `complete`, `missing` | `{ what, id, text, give, effect }`; `effect` says what the missing thing does to the cost: "raises", "lowers" or "unknown" |
 | `product` | `{ stream, component, kg_h, t_year, name, chosen }`, null when it is not known |
 | `cost_per_kg`, `year_total` | `{ price, range, at_least, text, range_text }`; `cost_per_kg` is null without a product |
-| `other_route` | the cost per kg with the other route to the installed plant |
+| `check` | `{ price, text }`: the cost per kg with one factor for the whole plant |
 | `lines` | `{ group, id, name, amount: { value, unit, per_year }, price: { text, how, suggested }, cost_year, range, per_kg, share, status, how }`; an income is negative; status "priced", "no price" or "no amount" |
 | `groups` | the sum of each group, $ a year |
 | `running_year` | the total without the plant itself |
-| `capital` | `{ price, range, from, interest, years, recovery_factor, stock_share }` |
+| `capital` | `{ price, range, from, check, interest, years, recovery_factor, stock_share, owner_share }` |
 | `profit` | with a selling price: `{ income_year, left_year, npv: { price, range, at_most }, payback_years, text }`, else null |
-| `matters` | the five changes of 10 % that move the result most: `{ what, change_year, change_per_kg, percent }` |
+| `matters` | what moves the result, the largest first: `{ key, what, low, high, percent, change_per_kg, change_year, reason, source, yours }`; `low` and `high` are `{ text, change_per_kg, change_year, percent }`, the other fields the larger of the two |
+| `size_exponents` | `{ plant, labour }`: how the plant cost and the people grow with the size |
+| `owner` | `{ share, low, high, text }`: the owner's costs, and the printed 22 to 29 % |
 | `utilities` | `uses`, `raised`, `power`, `made`: each machine with its utility, temperature, duty and amount |
 | `assumptions` | the defaults: `{ key, value, unit, text, yours, source }` |
 | `notes`, `warnings`, `sources` | what a reader must know |
@@ -115,10 +119,32 @@ They stand in the project under `cost.operating` (format 15).
 | `utilities` | prices of `electricity`, `steam`, `cooling water`, `chilled water`, `hot water`, `brine`, `own fluid`, `fuel`, `electricity sold` | asked |
 | `labour` | `people` and what one costs: `price`, `per` "year", or "hour" with `hours_per_person`. 0 people is an answer | asked |
 | `hours_per_year`, `interest`, `years`, `working_capital` | see [COST_METHOD.md, section 32](../COST_METHOD.md#32-the-cost-of-running-the-plant-and-of-a-kilogram-of-product) | 7,884; 0.10; 30; 0.05 |
-| `shares` | `overhead`, `maintenance`, `insurance`, `supervision`, `administration` | 0.90; 0.03; 0.007; 0; 0 |
+| `shares` | `overhead`, `maintenance` (of the installed machines), `insurance`, `supervision`, `administration`, `owner` (start-up, spare parts, first fill, fees: once, of the installed plant) | 0.90; 0.03; 0.007; 0; 0; 0 |
+| `replaced` | a list of `{ name, amount, unit, price, currency, year, low, high, life_years, first_fill }`; without `amount` the price is one fill | nothing is replaced |
+| `ranges` | `plant`, `raw_materials`, `energy`, `labour`, `hours`, `size`, `life` as `[-0.3, 0.5]`; `interest` as `[0.05, 0.15]`; `plant_exponent`, `labour_exponent` | published ranges, [COST_METHOD.md, section 32](../COST_METHOD.md#what-matters-most) |
 | `plant_cost` | your own installed plant: `price`, `currency`, `low`, `high` | from the machine list |
 | `fired_heater_efficiency` | share of the fuel's heat that reaches the process | asked, if there is a fired heater |
 | `raise_steam`, `sell_power` | count steam from hot units, power from expanders, as income | not counted |
+| `method` | "simple", or "after tax": also the cost per kg with income tax, building time and start-up | "simple" |
+| `after_tax` | the settings of the method "after tax", below. Used only with it | CHEPTA's values |
+
+### The settings of the method "after tax"
+
+The simple answer stays as it is. The new one stands beside it, under `after_tax`: `cost_per_kg`, `steps` (what each part adds), `years` (the money of every year), `profit` (net present value and return, with a selling price), `assumptions`, `note` and `left_out`.
+
+| Field | Meaning | Without it |
+|---|---|---|
+| `tax` | income tax, a share of the profit | 0.21 |
+| `losses` | how much of a year's profit the losses of earlier years may lower; 0: not at all | 1 |
+| `depreciation`, `depreciation_years` | "US" with 3, 5, 7, 10, 15 or 20 years, or "straight line" with any number | "US", 5 |
+| `steam_plant` | the share of the plant that the US schedule writes off over 20 years | 0 |
+| `building` | the share of the plant paid in each year of building; together 1 | [0.08, 0.6, 0.32] |
+| `startup_months` | length of the start-up, 0 to 36 | 6 |
+| `startup_product`, `startup_raw_materials`, `startup_variable`, `startup_fixed` | shares during the start-up: product and by-products; raw materials; utilities and waste; people and upkeep | 0.5; 0.5; 0.75; 1 |
+| `land` | `price`, `currency`, `low`, `high` | not counted |
+| `loan`, `loan_interest`, `loan_years` | the share of the plant paid with a loan; its interest; its years | 0; 0.08; 10 |
+
+`interest` is then the return that the plant must earn after tax, and `years` the years of production. Method and sources: [COST_METHOD.md, section 32](../COST_METHOD.md#with-income-tax-building-time-and-start-up).
 
 **A price** is `{ "price": 25, "per": "t", "currency": "EUR", "year": 2025, "low": 18, "high": 35 }`, or `{ "suggested": "electricity-de-2025" }`. Units: kg, t, lb, short ton, kmol; m3; GJ, MWh, kWh, MMBtu. Euros change at the mean rate of 2025. A price of another year is not moved; the answer says so.
 
@@ -227,16 +253,16 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 ## A plant
 
 ```js
-const plant = pricePlant(machines, { phase: "fluids", site: "existing" });
+const plant = pricePlant(machines, { phase: "fluids" });
 plant.total        // { price, range, at_least, text: "7.7 million $" }
 plant.share        // tested, provisional, rough, user: parts of the money
 plant.missing      // [{ id, status, reason }]
-plant.installed    // { by_type, by_phase, apart, remarks }: two ways to the installed plant
+plant.installed    // { by_type, check, apart, remarks }: the installed plant, and the check with one factor
 plant.warnings
 ```
 
 - **Range of the total:** errors of one kind of equipment add up; errors of different kinds are combined as the root of the sum of squares.
-- **Installed plant:** by a factor for each type of equipment, and by one factor for the whole plant. Both are always shown; more than 30 % apart gives a remark. Without working capital.
+- **Installed plant:** by a factor for each type of equipment, with its own range. One factor for the whole plant is only a check beside it; more than 30 % apart gives a remark. It is the factor for an existing site. Without working capital.
 - **Reactors:** when methanol reactors hold more than three times or less than a third of the usual volume, the total takes reactors of the usual size and `as_drawn` shows the other one. `reactors: "as drawn"` turns this off.
 
 ## Your own price file

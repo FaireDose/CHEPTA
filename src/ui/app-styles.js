@@ -526,6 +526,10 @@ a.fa-mini{text-decoration:none}
 .fa-cost-origin{margin:0; display:grid; grid-template-columns:7.5em minmax(0,1fr); gap:4px 10px; font-size:12px}
 .fa-cost-origin dt{color:var(--fug-fg2)}
 .fa-cost-origin dd{margin:0; overflow-wrap:anywhere}
+.fa-cost-beside{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:10px 24px}
+.fa-cost-beside li{display:grid; align-content:start; gap:2px; min-width:0; padding-left:8px; border-left:3px solid var(--fug-rule)}
+.fug-app .fa-cost-beside .fa-cost-field{grid-template-columns:minmax(0,1fr) 15em}
+.fa-cost-beside li.is-out{border-left-color:var(--fug-warn-fg)}
 .fa-cost-says{margin:0; padding-left:16px; display:grid; gap:3px; font-size:12px; overflow-wrap:anywhere}
 .fa-cost-fold{border-top:1px solid var(--fug-rule); padding-top:8px}
 .fa-cost-detail .fa-cost-fold{border-top:0; padding-top:4px}
@@ -585,14 +589,22 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-run-small input{width:5em; flex:none; text-align:right}
 .fa-run-small span{flex:1 1 8em; min-width:0}
 .fa-run-matters ol{list-style:none; margin:6px 0 0; padding:0; display:grid; gap:6px}
-.fa-run-matters li{display:grid; grid-template-columns:minmax(0,1fr) 60px 4.5em; gap:8px; align-items:center; font-size:12px}
+.fa-run-matters li{display:grid; grid-template-columns:minmax(0,1fr) 60px 9.5em; gap:8px; align-items:center; font-size:12px}
 .fa-run-matters i{height:6px; border-radius:2px; background:color-mix(in srgb, var(--fug-muted) 22%, transparent); overflow:hidden}
 .fa-run-matters i b{display:block; height:100%; border-radius:2px; background:var(--fug-accent)}
+.fa-run-matters li small{display:block; color:var(--fug-fg2); font-size:11px}
+.fa-run-replaced{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px 24px}
+.fa-run-replaced li{border:1px solid var(--fug-rule); border-radius:8px; padding:10px 12px; display:grid; gap:8px; justify-items:start}
+.fa-run-replaced .fa-cost-fields{width:100%}
 .fa-run-matters em{white-space:nowrap; font-style:normal; text-align:right; font-variant-numeric:tabular-nums}
 .fa-cost-top>section{display:flex; flex-direction:column; gap:4px; min-width:0}
 .fa-run-values{display:grid; gap:8px}
+.fa-run-way{display:grid; gap:8px; justify-items:start}
+.fug-app .fa-run-steps{width:auto; min-width:min(100%, 26em); justify-self:start}
+.fug-app .fa-run-steps th{font-weight:400; text-align:left} .fug-app .fa-run-steps .fug-num{font-family:inherit; font-variant-numeric:tabular-nums; text-align:right}
 .fa-run-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 24px; align-items:start}
 .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em; align-items:start}
+.fa-run-grid .fa-cost-field:has(select){grid-template-columns:minmax(0,1fr) 13em}
 .fa-cost-mine.is-theirs{background:var(--fa-panel); color:var(--fug-fg2)}
 /* a narrow page: each machine is a small card, nothing scrolls sideways */
 @container (max-width: 620px){
@@ -614,7 +626,7 @@ a.fa-mini{text-decoration:none}
   .fug-app .fa-energy-table .c-old{display:none}
   .fa-cost-scroll{background:none !important; overflow:visible !important}
   .fa-cost-top.is-three,.fa-run-makefields,.fa-run-grid{grid-template-columns:minmax(0,1fr)}
-  .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em}
+  .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em} .fa-run-grid .fa-cost-field:has(select){grid-template-columns:minmax(0,1fr) 11em}
   .fug-app .fa-run-table tr{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:8px 4px; border-bottom:1px solid var(--fug-rule)}
   .fug-app .fa-run-table tr>*{border:0 !important; padding:0 !important}
   .fug-app .fa-run-table tr>td:empty,.fa-run-group>td[colspan]{display:none}

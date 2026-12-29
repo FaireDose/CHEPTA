@@ -88,12 +88,6 @@
             ]
           }
         },
-        "site": {
-          "enum": [
-            "existing",
-            "new"
-          ]
-        },
         "phase": {
           "enum": [
             "solids",
@@ -126,6 +120,11 @@
           "type": "object",
           "description": "plant-wide assumptions by name (ASSUMPTIONS of src/cost/sizes.js)"
         },
+        "beside": {
+          "type": "object",
+          "description": "what stands beside the process, as you answered: boiler, cooling_tower, waste_water, electrical, control, storage, buildings (src/cost/beside.js)",
+          "additionalProperties": { "enum": ["drawn", "bought", "not needed", "left out"] }
+        },
         "machines": {
           "type": "object",
           "description": "changes to machines by id: kind, size, pressure_bar (design pressure, bar above atmosphere), vacuum, material, number, spare, own_price { price, currency, year, includes }, assume, leave_out, phase, built_on_site, own_includes",
@@ -143,10 +142,14 @@
             "streams": { "type": "object", "description": "prices by stream id: price, per, currency, year, low, high, note, role (raw material, by-product, waste), of (a component)", "additionalProperties": { "type": "object" } },
             "utilities": { "type": "object", "description": "prices by utility; steam also as a list with T_K; { \"suggested\": id } chooses an official statistic", "additionalProperties": { "type": ["object", "array"] } },
             "labour": { "type": "object", "description": "people, price, per (year or hour), currency, hours_per_person" },
-            "shares": { "type": "object", "description": "overhead, maintenance, insurance, supervision, administration", "additionalProperties": { "type": "number" } },
+            "shares": { "type": "object", "description": "overhead, maintenance, insurance, supervision, administration, owner (the owner's costs, a share of the plant)", "additionalProperties": { "type": "number" } },
             "interest": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
             "years": { "type": "integer", "minimum": 1, "maximum": 100 },
             "working_capital": { "type": "number", "minimum": 0, "maximum": 1 },
+            "method": { "enum": ["simple", "after tax"], "description": "how the plant's money is counted" },
+            "after_tax": { "type": "object", "description": "income tax, building time, start-up, land and loan (src/cost/operating-settings.js, AFTER_TAX_SETTINGS)" },
+            "replaced": { "type": "array", "items": { "type": "object" }, "description": "what wears out and is bought again: name, amount, unit, price, currency, year, low, high, life_years, first_fill (src/cost/replaced.js)" },
+            "ranges": { "type": "object", "description": "your own low and high for What matters most: plant, raw_materials, energy, labour, hours, size, life as shares such as [-0.3, 0.5]; interest as two rates; plant_exponent, labour_exponent (src/cost/matters.js)" },
             "plant_cost": { "type": "object", "description": "your own installed plant cost: price, currency, year, low, high, note" },
             "fired_heater_efficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
             "raise_steam": { "type": ["boolean", "array"], "items": { "type": "string" } },

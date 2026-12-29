@@ -35,8 +35,8 @@ flowchart TD
     C --> E["Purchase price with a range"]
     D --> E
     E --> F["Route 1: factor of each type of equipment"]
-    E --> G["Route 2: one factor for solids, mixed or fluids"]
-    F --> H["Plant cost, both routes shown, with a range"]
+    E --> G["Check: one factor for solids, mixed or fluids"]
+    F --> H["Plant cost by type with its range, the check beside it"]
     G --> H
 ```
 
@@ -246,7 +246,10 @@ choose another country or type a rate.
 
 ## 11. From the item to the plant
 
-### Route 1: a factor for each type of equipment (accepted)
+### The plant cost: a factor for each type of equipment (accepted)
+
+**This is the plant cost of CHEPTA** (the maintainer, 2026-12-29). Cost per kg, maintenance and ranges rest on it alone. It came within +7, +11 and
++22 % of the three published studies that print a machine list ([decision 2026-12-27-05](decisions/2026-12-27-05-complete-process-studies.md)).
 
 > installed item = purchased price × F
 >
@@ -280,26 +283,32 @@ at ordinary pressure (**proposed**; the sources themselves use the full factor):
 
 **Proposed:** apply the 17.5 % only to the process areas, as the sources do.
 
-### Route 2: one factor for the whole plant (accepted)
+### The check: one factor for the whole plant (accepted)
 
-> plant = purchased equipment × 1.10 × G
+Shown smaller, beside the plant cost, and named "check". It has no range and never enters another number.
 
-| Plant | G, existing site | G, new site |
-|---|---|---|
-| Solids | 3.05 | 4.0 |
-| Solids and fluids | 3.2 | 4.3 |
-| Fluids | 3.9 | 5.0 |
+> check = purchased equipment × G
+
+| Plant | G, existing site |
+|---|---|
+| Solids | 3.05 |
+| Solids and fluids | 3.2 |
+| Fluids | 3.9 |
 
 G is the sum of the cost shares in Table 3 of the US Energy Information Administration's guide of 2015 (PDF page 11). "Existing site" leaves out
-buildings, yard and service facilities; that cut is our own choice. 1.10 is delivery, from the same table.
+buildings, yard and service facilities; that cut is our own choice.
 
 A plant with solids in some sections is split. Each section takes its own factor, and the plant is the sum.
 
-**Proposed:** leave out the 1.10. On 92 real fluid plants 3.9 fits 60 within ±30 %, 3.9 × 1.10 only 46.
+**No 1.10 for delivery** (out since 2026-12-29). The table of the source has it, but on 92 real fluid plants 3.9 fits 60 within ±30 % and 3.9 × 1.10 only 46.
+In the eleven published studies 3.9 without it fits 6, with it 5.
+
+**No factor for a new site** (the choice is out since 2026-12-29). The same table gives 4.0, 4.3 and 5.0. They are too high in all eleven studies, by 19 to 197 %, and
+the 92 real plants fit 3.9 better than 5.0.
 
 ### The total and its range
 
-Both routes are shown. If they differ by more than 30 %, CHEPTA says so (accepted).
+If the check differs by more than 30 %, CHEPTA says so (accepted). Look at the largest machines first.
 
 > range = e^(± √((1.2816 × 0.19)² + (ln k)²))
 
@@ -311,6 +320,21 @@ Both routes are shown. If they differ by more than 30 %, CHEPTA says so (accepte
 | 1.3 | −30 % / +43 % |
 | 1.6 | −41 % / +70 % |
 | 2 | −52 % / +108 % |
+
+**The range belongs to the main way alone** (2026-12-29). Until then the operating cost took the lowest and the highest end of both ways. That mixed two questions: how
+well the plant cost is known, and whether a second, coarser formula gives another number. A check that is wrong would have made the range wider, and for a new site
+it was wrong in all eleven studies. What the range rests on:
+
+- the equipment total: from the price tests of the machines;
+- the step to the plant: 0.19, the scatter of real plants around **one** factor. Factors by type use more knowledge, so 0.19 should not be too small for them. No
+  open list of real plants with their machines is known that could prove it. The three studies lie inside: 0.07 to 0.20 in ln, the range at exact equipment is ± 0.24. **0.19 stays** (the maintainer, 2026-12-29).
+
+**What stands beside the process.** Boiler, cooling tower, waste water, electrical supply, control, storage and buildings stand in a checklist with each estimate: drawn, bought, not needed,
+left out by the user, or not answered. CHEPTA makes up no size and no price for them. In seven published studies they held 9 to 54 % of the capital. The factors by type hold the wiring and
+the instruments **at each machine** (Humbird 2011, PDF page 68) and 1.175 holds a warehouse and the site; a price of steam holds the boiler; a price of electricity does **not** hold the plant's transformers.
+
+**First plant of its kind.** All this is for a proven kind of plant. In one study the first plant needs 2.2 to 2.3 times the investment and its product costs 57 to
+90 % more (Swanson 2010, Table 20, PDF page 57). CHEPTA says so with every estimate and applies no factor.
 
 ## 12. Worked examples
 
@@ -394,7 +418,7 @@ The nine ordinary carbon steel vessels. "Installed" prices are divided by 1.36. 
 Price **136,660 $**, range −68 % / +215 %: 1.2 times the built-up price. The three are not alike (one is all stainless, one has a floating head), and the range is too wide to be of use.
 <!-- end: exchanger -->
 
-### Example 4: a small plant by both routes
+### Example 4: a small plant, and the check beside it
 
 <!-- example: plant -->
 Four kinds of equipment, only liquids and vapours, on an existing site. The exchanger and the tank have prices the test calls "not good enough": the example shows the arithmetic, not a cost.
@@ -407,10 +431,10 @@ Four kinds of equipment, only liquids and vapours, on an existing site. The exch
 | Storage tank, 100 m³, stainless | 1 | 260,683 | 260,683 | 1.8 | 469,230 |
 | **Total** | | | **463,776** | | **975,822** |
 
-- **By type:** 975,822 × 1.175 × 1.60 = **1,834,546 $**.
-- **By phase** (fluids, existing site): 463,776 × 1.10 × 3.9 = **1,989,598 $**.
-- The routes differ by 8 %, less than 30 %, so no warning.
-- **Range,** with an equipment total good to a factor of 2: −52 % / +108 %, from 880,071 to 3,824,188 $ by the first route.
+- **The plant, by type:** 975,822 × 1.175 × 1.60 = **1,834,546 $**.
+- **Check** (fluids, existing site): 463,776 × 3.9 = 1,808,726 $.
+- The check is 1 % lower, less than 30 %, so no warning.
+- **Range,** with an equipment total good to a factor of 2: −52 % / +108 %, from 880,071 to 3,824,188 $.
 - The tank alone is 56 % of the equipment cost. Above 50 % one item deserves a warning, because errors no longer cancel.
 <!-- end: plant -->
 
@@ -510,7 +534,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | The machines of a flowsheet with their sizes; the general cost block | **built** (decisions 2026-12-26-05 and -06) |
 | Design pressure = operating pressure + 10 %, at least + 1.7 bar | accepted 2026-12-26, a rule of thumb the user can change. **Built** |
 | Steps 2 to 8 | accepted. **Built** for pumps, blowers, plant air and piston compressors, steam turbines, with the ±60 % range; the formula of step 8 is not |
-| Step 11, from the item to the plant | both accepted routes **built;** the proposed changes not |
+| Step 11, from the item to the plant | by type of machine: the plant cost; one factor: the check, without the 1.10 (accepted 2026-12-29). **Built.** The 17.5 % only for process areas: proposed, not built |
 | Step 9, higher pressure | tested and failed. **Not built** |
 | Step 10, built-up exchanger | accepted 2026-12-25 for ordinary exchangers, higher pressure by section 29. **Built,** US shop rate only |
 | Section 17, published formulas (kind G) | accepted 2026-12-25. **Built:** stainless pumps, stainless tanks; carbon steel tanks as a rough estimate (2026-12-26-06); the others as second opinion |
@@ -529,7 +553,8 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Built** |
 | Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Built** |
 | Section 31, other simulators beside our prices | a comparison; eight lessons accepted 2026-12-26 as the frame of the program |
-| Operating cost, cost per kg, net present value (section 32) | accepted, with its defaults (2026-12-27). **Built.** Income tax, building time and a steam price from the fuel price: later options |
+| Checklist beside the process, owner's costs, replaced parts, realistic low and high values | accepted 2026-12-29. **Built** |
+| Operating cost, cost per kg, net present value (section 32) | accepted, with its defaults (2026-12-27). **Built.** Income tax and building time: built as an option, 2026-12-27-06. A steam price from the fuel price: later |
 | Exchangers with hydrogen-rich gas: film from the gas's own properties | accepted 2026-12-27 with the size "rough" (9 of 12, goal 10). **Built,** with the price range widened by 0.5 to 2 times |
 | Pumps: the pressure at the outlet, not the design pressure, against 7, 34 and 100 bar | accepted 2026-12-26. **Built** |
 | A cost view on the screen | accepted 2026-12-27. **Built,** with the running cost and the cost per kg |
@@ -916,7 +941,7 @@ Every share can be changed. EPA's manual takes other ones: supervision 15 % of o
 
 **Net present value** = (income − cost of a year) / F. **Payback** = installed plant / (income − running cost). Both need a selling price.
 
-**Range.** The plant cost (from the lower end of both routes to the upper end) and every price with a low and a high are taken as independent: root of the sum of squares.
+**Range.** The plant cost (its own range, section 11) and every price with a low and a high are taken as independent: root of the sum of squares.
 
 **Worked example, for a calculator.** 2,000 kg/h of feed at 0.30 $/kg give 1,500 kg/h of product and 500 kg/h of waste at 40 $/t; 8,000 h; plant 4 million $ (2 to 8), 20 years, 10 %.
 
@@ -934,4 +959,94 @@ Every share can be changed. EPA's manual takes other ones: supervision 15 % of o
 | Stocks | 0.05 × 0.10 × 4,000,000 | 20,000 |
 | **Total** | / 12,000,000 kg = **0.527 $/kg**, range 0.503 to 0.576 | **6,325,628** |
 
-**What it leaves out:** income tax, land, construction time, losses at start-up, head office and sales. On a published plant these leave the result 10 % too low (4.80 against 5.35 $ per gallon): [the comparison](decisions/2026-12-26-10-operating-cost.md#a-published-plant-recalculated).
+### Owner's costs and replaced parts
+
+Built 2026-12-29 ([decision](decisions/2026-12-29-01-complete-process.md)). Nothing is counted until the user gives it.
+
+> owner's costs in a year = share × installed plant × F
+>
+> replaced part in a year = (first fill + Σ fill × (1 + i)^−t) × F, for t = L, 2L, 3L … before the last year; F as above, L the life in years
+
+A purchase within a year is paid at its end. The one that would fall on the last day of the plant is not bought. The first fill is paid with the plant, or left out if a machine's price holds it.
+Maintenance and insurance do not rise with the owner's costs. **Printed owner's costs:** 22 to 29 % of the plant in five NETL plants. One of them lists 2 % and six months of operators for
+start-up, 0.5 % spare parts, 2.7 % fees, 15 % other (NETL 2022, CO₂ from industry, Exhibit 3-2, PDF pages 39 and 40). With the method for tax and building time, do not count start-up twice.
+
+**With tax and building time** (the option below) they are treated like this:
+
+| | Owner's costs and first fills | Later fills |
+|---|---|---|
+| Paid | with the plant, in the shares of the building years | in the year in which they are bought, in full, also during the start-up |
+| Loan | the loan's share is borrowed for them too | own money |
+| Tax | written off with the plant, on the same schedule | a cost of that year |
+| "What each part adds" | in the first line, the simple cost. The lines for loan, building time and tax then hold their share too | the same |
+
+Stocks stay a share of the plant alone. **Our simplification:** tax law may treat fees, start-up and a catalyst's first fill differently. Checked by `validation/python/process_ranges.py`: 0.6865 $ per kg with them, 0.6588 without.
+
+### What matters most
+
+Each thing goes from a low to a high value, alone, and the cost per kg is calculated again. **It is always the simple cost,** also when the other method is chosen; the answer says so.
+
+| Thing | Low and high | From |
+|---|---|---|
+| Cost of the plant | its own range, section 11. Your own plant cost without a range: −10 / +30 % | Dutta 2011, section 5.1, PDF page 69 |
+| Interest | × 0.5 and × 1.5: 5 to 15 % | Wendt 2022 (INL), Figure 14, PDF page 56 |
+| Price of raw materials | ± 33 %, or your own low and high | Swanson 2010, Figure 12, PDF page 55 |
+| Price of by-products and waste | ± 33 %, or your own: no range of their own was found | the same |
+| Size of the plant | × 0.5 and × 1.5 | Wendt 2022, Figure 14 |
+| Price of utilities | ± 33 %, or your own | Wendt 2022, Figure 14, energy |
+| Labour | ± 50 % | Wendt 2022, Figure 14, all fixed running costs |
+| Hours in a year | ± 10 %, never above 8,760 | Wendt 2022, Figure 14 |
+| Life of a replaced part | −25 / +75 % | Wendt 2022, Figure 14, cells |
+
+**Size of the plant.** Streams and utilities grow with the size s. The plant cost grows with s^0.65, the middle of the 0.6 to 0.7 that Dutta 2011 prints for machines (PDF page 17; Humbird 2011, page 69, says
+the same). People grow with s^0.25 (Wendt 2022, Table 9, PDF page 51). Both can be changed.
+
+- **Checked against our own price rules:** the five published plants at half and one and a half times the size. 9 of 10 within ±15 % (goal 8). The miss: ethylene glycol at half size, 34 % too high.
+  Our rules give exponents from 0.46 to 1.07 (`validation/plant_size_exponent.mjs`).
+- **What it does not see:** a machine that is no longer built that large, a second one beside it, dearer feed from farther away. To know, draw the other size.
+
+**What it leaves out:** income tax, land, construction time, losses at start-up, head office and sales. On a published plant these leave the result 10 % too low (4.80 against 5.35 $ per gallon): [the comparison](decisions/2026-12-26-10-operating-cost.md#a-published-plant-recalculated). The option below counts them, except the head office.
+
+### With income tax, building time and start-up
+
+An option beside the simple method ([decision 2026-12-27-06](decisions/2026-12-27-06-tax-and-building-time.md)). Code: `src/cost/after-tax.js`. It follows the cash-flow table of Davis et al. 2013 (section 4.5; Appendix B, PDF pages 128 and 129).
+
+> The cost per kg is the price at which the money of all years, each brought to today with the wanted return, adds up to zero.
+
+| Part | How | Starting value, and from |
+|---|---|---|
+| Building | the plant is paid in shares, year by year. Year 0 is the last year of building | 8, 60, 32 %; Table 32, PDF page 81 |
+| Stocks | paid in year 0, back in the last year | 5 % of the plant, as above |
+| Land | paid in the first year of building, back in the last | none; you give it |
+| Start-up | part of the product, of the raw materials, of utilities and waste, of people and upkeep | 6 months; 50, 50, 75, 100 %; Table 32 and Appendix B |
+| Income tax | rate × taxable profit. Profit = income − running cost − loan interest − write-off | 21 %, today's US federal rate: US Code, Title 26, § 11(b) |
+| Write-off | the US schedule, or equal amounts. What is left when the plant stops is written off in the last year (our rule) | US, 5 years, the class of chemical plants; IRS Publication 946 (2025), Table A-1, PDF page 71, and class 28.0, PDF page 102. The report took 7 |
+| Power plant | the part that the US schedule writes off over 20 years | none; you give it |
+| Losses | lower the profit of later years. No tax is paid back | in full, as in the report. US law today: up to 80 % of a year's profit (§ 172) |
+| Loan | drawn while building; its interest in those years is paid at once. Then equal yearly payments | none; you give its share. Then 8 %, 10 years; Table 32 |
+
+**Raw materials at start-up.** Table 32 says 75 % of all variable cost. The report's own cash-flow table takes 50 % for the feedstock and 75 % for the rest. CHEPTA does what the cash-flow table does, for all raw materials.
+
+**How the price is found.** Without a year of loss, the money of every year follows the price in a straight line, and one division gives it. A year of loss pays no tax, so the line bends there. The calculation then goes from one straight piece to the next; each step is exact.
+
+**What each part adds** is found by adding land, loan, building time, start-up and tax one after the other. Without any of them, the result is that of the simple method.
+
+**The return** (with a selling price) is the yearly interest at which the money of all years adds up to zero. With a loan it is the return on your own money.
+
+**Worked example, for a calculator.** Plant 900,000 $, half paid in each of two years; stocks 45,000 $. Three years of production, 100,000 kg a year; raw materials 200,000 $ and people 100,000 $ a year. In the first year six months of start-up with half the product and half the raw materials, so 75 % of both. Tax 25 %, written off in three equal parts, return 10 %.
+
+| Year | −1 | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|
+| To today | × 1.1 | × 1 | / 1.1 | / 1.21 | / 1.331 |
+| Paid for plant and stocks, $ | 450,000 | 495,000 | | | −45,000 |
+| Product, kg | | | 75,000 | 100,000 | 100,000 |
+| Running cost, $ | | | 250,000 | 300,000 | 300,000 |
+| Written off, $ | | | 300,000 | 300,000 | 300,000 |
+| Cost after tax: 0.75 × running cost − 0.25 × written off, $ | | | 112,500 | 150,000 | 150,000 |
+
+- Everything paid, brought to today: 495,000 + 495,000 − 33,809 + 102,273 + 123,967 + 112,697 = 1,295,128 $.
+- The product, brought to today, after tax: 0.75 × (68,182 + 82,645 + 75,131) = 169,468 kg.
+- **Cost: 1,295,128 / 169,468 = 7.64 $ per kg.** The simple method gives 6.66 $.
+- Check that no year has a loss: year 1 sells for 573,172 $, which is more than 250,000 + 300,000. So the one division is enough.
+
+**What it still leaves out:** state taxes, subsidies, price changes over the years, and the head office unless you give a share for it.

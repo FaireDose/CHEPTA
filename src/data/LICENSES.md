@@ -634,6 +634,24 @@ their citation; no source's table is copied under "all rights reserved". This li
 | NPTEL, Process Design of Heat Exchanger, module 1 of course 103103027 ([link](https://archive.nptel.ac.in/content/storage2/courses/103103027/pdf/mod1.pdf))<br>`nptel-exchangers` | open lecture | Free to read; one fact with a citation |
 | Rogers Engineering Company, Report on Geothermal Power Plant Cost and Comparative Cost of Geothermal and Coal Fired Steam Power Plants, for Utah Power and Light Company, 1977 ([link](https://www.osti.gov/servlets/purl/883361))<br>`utah-geothermal-1977` | US government-funded report (DOE) | Free at OSTI, work sponsored by the US Government |
 
+### Complete process studies (`validation/data/cost/process-studies.json`)
+
+Ratios, assumptions and totals for comparison; never price records.
+
+| Source | What it is | Licence |
+|---|---|---|
+| A. Dutta et al., Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol: Thermochemical Pathway by Indirect Gasification and Mixed Alcohol Synthesis, NREL/TP-5100-51400, 2011 ([link](https://www.osti.gov/servlets/purl/1015885))<br>`dutta-2011` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| R. M. Swanson, J. A. Satrio, R. C. Brown (Iowa State University) et al., Techno-Economic Analysis of Biofuels Production Based on Gasification, NREL/TP-6A20-46587, 2010 ([link](https://www.osti.gov/servlets/purl/994017))<br>`swanson-2010` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| S. Jones et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels: Fast Pyrolysis and Hydrotreating Bio-oil Pathway, PNNL-23053, 2013 ([link](https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-23053.pdf))<br>`jones-2013` | US national laboratory report | Free on the laboratory's site; prepared for the US Department of Energy; only single numbers are used |
+| A. McAloon et al., Determining the Cost of Producing Ethanol from Corn Starch and Lignocellulosic Feedstocks, NREL/TP-580-28893, 2000 ([link](https://www.osti.gov/servlets/purl/766198))<br>`mcaloon-2000` | US national laboratory report with the US Department of Agriculture | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| R. Davis et al., Process Design and Economics for the Production of Algal Biomass, NREL/TP-5100-64772, 2016 ([link](https://www.osti.gov/servlets/purl/1239893))<br>`davis-2016` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| NETL, Baseline Analysis of Crude Methanol Production from Coal and Natural Gas, DOE/NETL-341/101514, revised 2014 ([link](https://www.osti.gov/servlets/purl/1601964))<br>`netl-methanol-2014` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| NETL, Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies, DOE/NETL-2022/3241, 2022 ([link](https://www.osti.gov/servlets/purl/1862910))<br>`netl-hydrogen-2022` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| NETL, Cost and Performance Baseline for Fossil Energy Plants, Volume 1: Bituminous Coal and Natural Gas to Electricity, DOE/NETL-2023/4320, 2022 ([link](https://www.osti.gov/servlets/purl/1893822))<br>`netl-baseline-2022` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| S. Hughes, A. Zoelle, Cost of Capturing CO2 from Industrial Sources, NETL, 2022 ([link](https://www.osti.gov/servlets/purl/1887586))<br>`netl-industrial-2022` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| D. S. Wendt, L. T. Knighton, R. D. Boardman, High-Temperature Steam Electrolysis Process Performance and Cost Estimates, INL/RPT-22-66117, 2022 ([link](https://www.osti.gov/servlets/purl/1867883))<br>`inl-2022` | US national laboratory report | Free at OSTI; prepared for the US Department of Energy; only single numbers are used |
+| D. Humbird, Scale-up economics for cultured meat, Biotechnology and Bioengineering 118 (2021), doi:10.1002/bit.27848 ([link](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8362201/fullTextXML))<br>`humbird-2021` | open-access article | CC BY 4.0 |
+
 ### Published formulas (`validation/data/cost/published-formulas.json`)
 
 Single price formulas printed in open papers, each cited here (decision 2026-12-25-01). Values come only from papers under CC BY; a document
@@ -898,10 +916,13 @@ Prices of decision 2026-12-25-12. Single facts with their citation, no table cop
 
 ### Operating cost (`src/data/operating-cost.json`, `validation/data/cost/operating-cost.json`)
 
-Formulas, default shares and the prices of official statistics that a user can choose by name (decision 2026-12-26-10). The defaults and the published plant are from `davis-2013`, listed above.
+Formulas, default shares and the prices of official statistics that a user can choose by name (decision 2026-12-26-10). The defaults and the published plants are from `davis-2013` and `humbird-2011`, listed above. Income tax and building time: `src/data/after-tax-cost.json`, `validation/data/cost/after-tax-cost.json` (decision 2026-12-27-06).
 
 | Source | Kind | Why it is open |
 |---|---|---|
+| US Internal Revenue Service, Publication 946, How To Depreciate Property, for use in preparing 2025 returns ([link](https://www.irs.gov/pub/irs-pdf/p946.pdf))<br>`irs-p946-2025` | US government publication | Free to download; work of the US Government |
+| United States Code, Title 26, section 11, Tax imposed (on corporations), edition of 2023 ([link](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partII-sec11.htm))<br>`usc-26-11` | US law | Work of the US Government |
+| United States Code, Title 26, section 172, Net operating loss deduction, edition of 2023 ([link](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec172.htm))<br>`usc-26-172` | US law | Work of the US Government |
 | J. L. Sorrels, T. G. Walton, EPA Air Pollution Control Cost Manual, 7th edition, Section 1, Chapter 2: Cost Estimation: Concepts and Methodology, US Environmental Protection Agency, November 2017 ([link](https://www.epa.gov/sites/default/files/2017-12/documents/epaccmcostestimationmethodchapter_7thedition_2017.pdf))<br>`epa-ccm-2017` | US government manual | Free to download; work of the US Government |
 | US Energy Information Administration, Electric Power Annual, Table 2.4, Average Price of Electricity to Ultimate Customers by End-Use Sectors, 2015 through 2025 ([link](https://www.eia.gov/electricity/annual/html/epa_02_04.html))<br>`eia-epa-2-4` | US government statistics | Public domain (EIA, Copyrights and Reuse) |
 | US Energy Information Administration, United States Natural Gas Industrial Price, annual, release of 30 November 2026 ([link](https://www.eia.gov/dnav/ng/hist/n3035us3a.htm))<br>`eia-ng-industrial` | US government statistics | Public domain (EIA, Copyrights and Reuse) |

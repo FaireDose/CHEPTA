@@ -30,6 +30,7 @@ import { operatingCsv } from "../src/cost/operating-report.js";
 import { suggestedPrices } from "../src/cost/prices.js";
 import { ENERGIES, energyPricesText } from "../src/cost/energy-prices.js";
 import { readOwnPrices } from "../src/cost/own-prices.js";
+import { BESIDE_IDS } from "../src/cost/beside.js";
 import { saveCost } from "../src/cost/cost.js";
 import { startNodeRun, closeNodeWorkers } from "../src/runtime/node-worker.js";
 import pkg from "../package.json" with { type: "json" };
@@ -50,16 +51,21 @@ Usage:
                                      request of its own; cut inlets become feeds at
                                      the saved (or cited) state, cut outlets products;
                                      --verify replays it and compares every stream
-  chepta cost <project.chepta.json> [--site existing|new] [--phase solids|mixed|fluids]
+  chepta cost <project.chepta.json> [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
-                 [--operating [--operating-settings FILE] [--operating-prices FILE]]
+                 [--left-out PART,PART] [--operating [--operating-settings FILE] [--operating-prices FILE]]
                  [--format text|json|csv] [--out FILE] [--save FILE]
                                      what the machines of the project cost: sizes,
                                      prices with range and label, total, installed
                                      plant, and what is missing; --prices: your own
                                      price file (CSV or JSON), which is only read;
+                                     --left-out: what stands beside the process and is
+                                     not counted: boiler, cooling_tower, waste_water,
+                                     electrical, control, storage, buildings;
                                      --operating: also the cost of running the plant and
-                                     of a kg of product; its settings (JSON) are saved
+                                     of a kg of product, with income tax and building
+                                     time if the settings say "method": "after tax";
+                                     its settings (JSON) are saved
                                      with --save, your private prices (JSON) never;
                                      --save: a copy of the project with these settings
                                      (never with the prices of your file)
@@ -198,8 +204,8 @@ async function cost(argv) {
   let a, files;
   try {
     ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: {
-      site: { type: "string" }, phase: { type: "string" }, reactors: { type: "string" }, prices: { type: "string" }, "use-prices": { type: "string" },
-      operating: { type: "boolean", default: false }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" }, "suggested-prices": { type: "boolean", default: false }, "energy-prices": { type: "boolean", default: false }, country: { type: "string" },
+      phase: { type: "string" }, reactors: { type: "string" }, prices: { type: "string" }, "use-prices": { type: "string" },
+      "left-out": { type: "string" }, operating: { type: "boolean", default: false }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" }, "suggested-prices": { type: "boolean", default: false }, "energy-prices": { type: "boolean", default: false }, country: { type: "string" },
       format: { type: "string", default: "text" }, out: { type: "string" }, save: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`cost: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
@@ -216,7 +222,7 @@ async function cost(argv) {
   if (a.country != null) usage("--country goes with --energy-prices.");
   if (files.length !== 1) usage("cost needs one project file: chepta cost project.chepta.json");
   const oneOf = (k, list) => { if (a[k] != null && !list.includes(a[k])) usage(`--${k} is ${list.join(" or ")} (got ${a[k]}).`); };
-  oneOf("site", ["existing", "new"]); oneOf("phase", ["solids", "mixed", "fluids"]); oneOf("reactors", ["usual", "as-drawn"]); oneOf("format", ["text", "json", "csv"]);
+  oneOf("phase", ["solids", "mixed", "fluids"]); oneOf("reactors", ["usual", "as-drawn"]); oneOf("format", ["text", "json", "csv"]);
   if (a["use-prices"] != null && !a.prices) usage("--use-prices goes with --prices FILE.");
   if (a.prices === "-" && files[0] === "-") usage("only one file can come from standard input.");
   const time = a["time-ms"] == null ? null : Number(a["time-ms"]);
@@ -224,13 +230,18 @@ async function cost(argv) {
   for (const k of ["out", "save"]) if (a[k] && [files[0], a.prices, a["operating-settings"], a["operating-prices"]].includes(a[k])) usage(`--${k} ${a[k]} is an input file; give another file.`);
   if (a.out && a.out === a.save) usage("--out and --save need two files.");
   const project = readJson(files[0]), input = { project };
-  for (const k of ["site", "phase"]) if (a[k]) input[k] = a[k];
+  if (a.phase) input.phase = a.phase;
   if (a.reactors) input.reactors = a.reactors === "usual" ? "usual" : "as drawn";
   if (a.prices) {
     try { input.own_prices = readFileSync(a.prices === "-" ? 0 : a.prices, "utf8"); } catch (e) { usage(`cannot read ${a.prices}: ${e.message}`); }
     // what is wrong in the file, in full, only on the screen of the person who gave it
     for (const e of readOwnPrices(input.own_prices).errors) process.stderr.write(`chepta cost: ${a.prices}: ${e.message}\n`);
     if (a["use-prices"]) input.use_own_prices = a["use-prices"] === "all" ? true : a["use-prices"].split(",").map(s => s.trim()).filter(Boolean);
+  }
+  if (a["left-out"]) {
+    const parts = a["left-out"].split(",").map(s => s.trim().replace(/[ -]/g, "_")).filter(Boolean), strange = parts.find(p => !BESIDE_IDS.includes(p));
+    if (strange) usage(`--left-out: unknown part "${strange}". Known: ${BESIDE_IDS.join(", ")}.`);
+    input.beside = Object.fromEntries(parts.map(p => [p, "left out"]));
   }
   if (a.operating) input.operating = true;
   if (a["operating-settings"]) input.operating = readJson(a["operating-settings"]);

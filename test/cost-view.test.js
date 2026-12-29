@@ -71,7 +71,7 @@ test("proposed materials are confirmed in one press; the prices stay", () => {
 test("one step back and forward", () => {
   const ui = {}, state = { cost: null };
   const set = (patch, { history = null } = {}) => { const was = state.cost; state.cost = patch.cost; L.recordCost(ui, was, state.cost, history); };
-  const a = L.setMachine(null, "E1", { spare: 1 }), b = L.setSetting(a, "site", "new");
+  const a = L.setMachine(null, "E1", { spare: 1 }), b = L.setSetting(a, "phase", "mixed");
   set({ cost: a }); set({ cost: b });
   L.stepCost(state, set, ui, "undo"); assert.deepEqual(state.cost, a);
   L.stepCost(state, set, ui, "undo"); assert.equal(state.cost, null);
@@ -80,10 +80,10 @@ test("one step back and forward", () => {
 });
 
 test("the settings: a default is not written", () => {
-  let c = L.setSetting(null, "site", "new"); c = L.setSetting(c, "phase", "solids"); c = L.setSetting(c, "pressure_margin_bar", 3, { assumption: true });
-  assert.deepEqual(c, { site: "new", phase: "solids", assumptions: { pressure_margin_bar: 3 } });
-  assert.equal(cost("heater-flash", c).site, "new");
-  c = L.setSetting(c, "site", "existing"); c = L.setSetting(c, "phase", "fluids"); c = L.setSetting(c, "pressure_margin_bar", 1.7, { assumption: true });
+  let c = L.setSetting(null, "phase", "solids"); c = L.setSetting(c, "pressure_margin_bar", 3, { assumption: true });
+  assert.deepEqual(c, { phase: "solids", assumptions: { pressure_margin_bar: 3 } });
+  assert.equal(cost("heater-flash", c).phase, "solids");
+  c = L.setSetting(c, "phase", "fluids"); c = L.setSetting(c, "pressure_margin_bar", 1.7, { assumption: true });
   assert.equal(c, null);
 });
 
@@ -135,7 +135,8 @@ test("the page shows no field names of the engine, in the eight examples and in 
 test("the files: range, label, and what they are not", () => {
   const c = cost("tpa-recrystallization"), csv = L.costCsvFile(c), sheets = L.costSheets(c, { title: "Test plant", version: "0" });
   assert.match(csv, /An estimate, not an offer\./); assert.match(csv, /low_USD_2025/); assert.match(csv, /Equipment \(at least/);
-  assert.deepEqual(sheets.map(s => s.name), ["Total", "Machines", "Without a price"]);
+  assert.deepEqual(sheets.map(s => s.name), ["Total", "Machines", "Beside the process", "Without a price"]);
+  assert.match(csv, /Not in the plant cost: .*storage/); assert.match(csv, /proven kind/);
   const [note, head, ...rows] = sheets[1].rows, col = t => head.findIndex(h => h.v.startsWith(t));
   assert.equal(note[0], L.NOT_AN_OFFER); assert.equal(rows.length, c.machines.length);
   const row = rows.find(r => r[0] === "PU1"), m = machine(c, "PU1");
@@ -147,7 +148,7 @@ test("the files: range, label, and what they are not", () => {
 test("the project keeps the cost settings: saved, opened, the same estimate", () => {
   const { project } = at("heater-flash"), first = stateFromProject(JSON.stringify(project));
   assert.equal(projectOf(first).fugacity_project < 15, true, "no cost settings: the format of before");
-  let c = L.setMachine(null, "E1", { size: { area_m2: 25 }, spare: 1 }); c = L.addItem(c, L.itemOf({ id: "TK-1", kind: "storage tank", size: { volume_m3: 500 }, material: "carbon steel", pressure_bar: 0 })); c = L.setSetting(c, "site", "new");
+  let c = L.setMachine(null, "E1", { size: { area_m2: 25 }, spare: 1 }); c = L.addItem(c, L.itemOf({ id: "TK-1", kind: "storage tank", size: { volume_m3: 500 }, material: "carbon steel", pressure_bar: 0 })); c = L.setSetting(c, "phase", "mixed");
   const state = applyPatch(first, { cost: c }), text = projectText(projectOf(state)), again = stateFromProject(text);
   assert.equal(JSON.parse(text).fugacity_project, 15);
   assert.deepEqual(again.cost, c);

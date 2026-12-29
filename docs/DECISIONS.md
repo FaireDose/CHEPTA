@@ -12,6 +12,9 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 - **The order of the work for 0.8** (the maintainer, 2026-12-27; docs/decisions/2026-12-27-02-cost-last-changes.md): (1) cost; (2) the electrolyte model and heat integration (proposal 0031), at the same time; (3) the electrochemical cell;
   (4) the P&ID trial (proposal 0034). Release decisions are the maintainer's.
+- **What complete process studies teach** (docs/decisions/2026-12-27-05-complete-process-studies.md): **accepted by the maintainer, 2026-12-29,** all three points.
+- **The plant cost and what a complete process needs** (docs/decisions/2026-12-29-01-complete-process.md): built. The plant by type of machine is the plant cost, one factor is the check; realistic low and high values; the checklist beside the process;
+  owner's costs and replaced parts. **Accepted by the maintainer, 2026-12-29,** both points: 0.19 stays as the scatter for factors by type; the choice "new site" is removed.
 - **The last changes of the cost work** (docs/decisions/2026-12-27-02-cost-last-changes.md): exchangers with hydrogen-rich gas get a film from the gas's own properties, size "rough", wider price range: the simulated methanol plant falls from 220 to 152 million $.
   Added drums and exchangers need only the volume or the area. The estimate speaks in plain words. **Accepted by the maintainer, 2026-12-29:** the price of a machine whose size is rough is called rough too.
 - **The cost of a flowsheet** (docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md): machine list and prices joined in `costFlowsheet`, `chepta cost` and the request `cost_flowsheet`; project format 15. **Accepted by the maintainer, 2026-12-26,** all seven points.
@@ -19,6 +22,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   temperature difference too, the limit of 50 % hydrogen. Wanted for "tested": data sheets of five real exchangers from two owners.
 - **Operating cost and the cost of a kg of product** (docs/decisions/2026-12-26-10-operating-cost.md): **accepted by the maintainer, 2026-12-27,** all six points: 10 % interest and 30 years, 90 % overhead, 3 % maintenance, 0.7 % insurance and 7,884 hours as visible
   defaults; no default utility price; the efficiency of a fired heater is asked. Later options: income tax and building time; a steam price from the fuel price.
+- **Income tax and building time in the cost per kg** (docs/decisions/2026-12-27-06-tax-and-building-time.md): built as an option, 2026-12-29. **Accepted by the maintainer, 2026-12-29:** the starting values (US tax 21 %, no loan, raw materials at 50 % during start-up, 5 years of write-off, old losses in full).
 - **The cost on the screen** (docs/decisions/2026-12-27-01-cost-screen.md): **accepted by the maintainer, 2026-12-27,** all three points: largest machine first; the volume or the area alone is enough for added drums and exchangers; the price file is forgotten when
   another project is opened.
 - **The running cost on the screen** (docs/decisions/2026-12-27-03-operating-cost-screen.md; merged 2026-12-27): the cost per kg of product in the Cost tab. **Accepted by the maintainer, 2026-12-29,** all three points: two parts with a switch; private running prices as a JSON file for now;

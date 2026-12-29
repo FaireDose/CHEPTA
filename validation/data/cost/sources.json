@@ -543,6 +543,104 @@
    "access": "Reuse authorised when the source is acknowledged (Eurostat copyright notice)",
    "basis": "Euro per hour worked, manufacturing (C), wages and salaries (D11)."
   },
+  "dutta-2011": {
+   "citation": "A. Dutta et al., Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol: Thermochemical Pathway by Indirect Gasification and Mixed Alcohol Synthesis, NREL/TP-5100-51400, 2011",
+   "link": "https://www.osti.gov/servlets/purl/1015885",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "swanson-2010": {
+   "citation": "R. M. Swanson, J. A. Satrio, R. C. Brown (Iowa State University) et al., Techno-Economic Analysis of Biofuels Production Based on Gasification, NREL/TP-6A20-46587, 2010",
+   "link": "https://www.osti.gov/servlets/purl/994017",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "jones-2013": {
+   "citation": "S. Jones et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels: Fast Pyrolysis and Hydrotreating Bio-oil Pathway, PNNL-23053, 2013",
+   "link": "https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-23053.pdf",
+   "kind": "US national laboratory report",
+   "access": "Free on the laboratory's site; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "mcaloon-2000": {
+   "citation": "A. McAloon et al., Determining the Cost of Producing Ethanol from Corn Starch and Lignocellulosic Feedstocks, NREL/TP-580-28893, 2000",
+   "link": "https://www.osti.gov/servlets/purl/766198",
+   "kind": "US national laboratory report with the US Department of Agriculture",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "davis-2016": {
+   "citation": "R. Davis et al., Process Design and Economics for the Production of Algal Biomass, NREL/TP-5100-64772, 2016",
+   "link": "https://www.osti.gov/servlets/purl/1239893",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "netl-methanol-2014": {
+   "citation": "NETL, Baseline Analysis of Crude Methanol Production from Coal and Natural Gas, DOE/NETL-341/101514, revised 2014",
+   "link": "https://www.osti.gov/servlets/purl/1601964",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "netl-hydrogen-2022": {
+   "citation": "NETL, Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies, DOE/NETL-2022/3241, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1862910",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "netl-baseline-2022": {
+   "citation": "NETL, Cost and Performance Baseline for Fossil Energy Plants, Volume 1: Bituminous Coal and Natural Gas to Electricity, DOE/NETL-2023/4320, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1893822",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "netl-industrial-2022": {
+   "citation": "S. Hughes, A. Zoelle, Cost of Capturing CO2 from Industrial Sources, NETL, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1887586",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "inl-2022": {
+   "citation": "D. S. Wendt, L. T. Knighton, R. D. Boardman, High-Temperature Steam Electrolysis Process Performance and Cost Estimates, INL/RPT-22-66117, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1867883",
+   "kind": "US national laboratory report",
+   "access": "Free at OSTI; prepared for the US Department of Energy",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "humbird-2021": {
+   "citation": "D. Humbird, Scale-up economics for cultured meat, Biotechnology and Bioengineering 118 (2021), doi:10.1002/bit.27848",
+   "link": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8362201/fullTextXML",
+   "kind": "open-access article",
+   "access": "CC BY 4.0",
+   "basis": "A complete study. Its equipment costs are the authors' estimates (cost programs, scaled quotes): for ratios and comparison only, never price records."
+  },
+  "irs-p946-2025": {
+   "citation": "US Internal Revenue Service, Publication 946, How To Depreciate Property, for use in preparing 2025 returns",
+   "link": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+   "kind": "US government publication",
+   "access": "Free to download; work of the US Government",
+   "basis": "Table A-1, the yearly shares of the general depreciation system; Table B-2, the classes of property."
+  },
+  "usc-26-11": {
+   "citation": "United States Code, Title 26, section 11, Tax imposed (on corporations), edition of 2023",
+   "link": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partII-sec11.htm",
+   "kind": "US law",
+   "access": "Free at the US Government Publishing Office; work of the US Government",
+   "basis": "Subsection (b), the federal rate of 21 percent. State taxes are not in it."
+  },
+  "usc-26-172": {
+   "citation": "United States Code, Title 26, section 172, Net operating loss deduction, edition of 2023",
+   "link": "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec172.htm",
+   "kind": "US law",
+   "access": "Free at the US Government Publishing Office; work of the US Government",
+   "basis": "Subsection (a)(2): losses of years after 2017 lower at most 80 percent of a later year's taxable income."
+  },
   "eurostat-ert-bil-eur-a": {
    "citation": "Eurostat, Euro/ECU exchange rates, annual data, data set ert_bil_eur_a",
    "link": "https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table",

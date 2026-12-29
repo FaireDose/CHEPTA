@@ -54,14 +54,14 @@ test("the eight examples: every machine has a price or a clear reason with what 
 });
 
 test("costFlowsheet adds nothing of its own: it is listMachines, then pricePlant", () => {
-  const { project, result } = solve("evaporator-citric-acid"), c = cost("evaporator-citric-acid", { site: "new", phase: "mixed" }), p = pricePlant(listMachines(project, result).machines, { site: "new", phase: "mixed" });
-  assert.equal(c.total.price, p.total.price); assert.deepEqual(c.total.range, p.total.range); assert.equal(c.installed.by_type.price, p.installed.by_type.price); assert.equal(c.installed.by_phase.price, p.installed.by_phase.price);
-  assert.deepEqual([c.site, c.phase, c.year, c.currency], ["new", "mixed", 2025, "USD"]);
+  const { project, result } = solve("evaporator-citric-acid"), c = cost("evaporator-citric-acid", { phase: "mixed" }), p = pricePlant(listMachines(project, result).machines, { phase: "mixed" });
+  assert.equal(c.total.price, p.total.price); assert.deepEqual(c.total.range, p.total.range); assert.equal(c.installed.by_type.price, p.installed.by_type.price); assert.equal(c.installed.check.price, p.installed.check.price);
+  assert.deepEqual([c.phase, c.year, c.currency], ["mixed", 2025, "USD"]);
   assert.deepEqual(c.largest[0], "EV1-effect3-drum"); assert.equal(c.largest.length, 5);
   // a flowsheet without a machine, and wrong options
   const empty = costFlowsheet({ components: ["water"], thermo: { model: "ideal" }, blocks: [], streams: [] }, { blocks: {}, streams: {} });
   assert.deepEqual([empty.machines, empty.total.price, empty.total.at_least, empty.cost_section], [[], null, false, null]); assert.match(costSummary(empty).text, /no machine/);
-  bad(() => cost("heater-flash", { colour: 1 }), /unknown option "colour"/); bad(() => cost("heater-flash", { site: "moon" }), /site must be one of/); bad(() => cost("heater-flash", { use_own_prices: true }), /needs the price file/);
+  bad(() => cost("heater-flash", { colour: 1 }), /unknown option "colour"/); bad(() => cost("heater-flash", { phase: "gas" }), /phase must be one of/); bad(() => cost("heater-flash", { use_own_prices: true }), /needs the price file/);
 });
 
 test("a price of the user that cannot be moved to today makes the machine missing, not the whole estimate", () => {
@@ -166,15 +166,15 @@ test("fields that only the price half used can be given for a machine of the lis
 // ---------------------------------------------------------------- 4. the project file, format 15
 
 const now = new Date("2026-12-26T00:00:00Z"), save = q => projectOf(stateFromProject(q), { version: "1", now });
-const SECTION = { items: [{ id: "K-101", kind: "belt-conveyor", size: { width_in: 24, length_m: 20 } }], site: "new", material: "stainless", exchanger_material: "carbon steel", assumptions: { pressure_margin_bar: 1 }, machines: { E1: { size: { area_m2: 30 }, spare: 1 }, V1: { leave_out: true } }, own_price_file: { used: true, machines: ["E1"] } };
+const SECTION = { items: [{ id: "K-101", kind: "belt-conveyor", size: { width_in: 24, length_m: 20 } }], phase: "solids", material: "stainless", exchanger_material: "carbon steel", assumptions: { pressure_margin_bar: 1 }, machines: { E1: { size: { area_m2: 30 }, spare: 1 }, V1: { leave_out: true } }, own_price_file: { used: true, machines: ["E1"] } };
 
 test("the user's settings are used from the file, an option goes before them, and cost_section saves both", () => {
   const c = cost("heater-flash", {}, SECTION), e = at(c, "E1");
-  assert.deepEqual([c.site, e.size.area_m2, e.spare, e.material, e.material_assumed], ["new", 30, 1, "carbon steel", undefined]);
+  assert.deepEqual([c.phase, e.size.area_m2, e.spare, e.material, e.material_assumed], ["solids", 30, 1, "carbon steel", undefined]);
   assert.ok(!c.machines.some(m => m.id === "V1") && c.no_machine.some(n => n.id === "V1")); assert.equal(at(c, "K-101").simulated, false); near(e.size.p_tube_bar, 1, 1e-9, "margin of 1 bar");
   assert.deepEqual(c.cost_section, SECTION); assert.match(c.warnings.map(w => w.message).join(), /last priced with your own price file for E1.*give it again/);
-  const d = cost("heater-flash", { site: "existing", machines: { E1: { size: { duty_kW: 700 }, number: 2 } } }, SECTION);
-  assert.deepEqual(d.cost_section, { ...SECTION, site: "existing", machines: { ...SECTION.machines, E1: { size: { area_m2: 30, duty_kW: 700 }, spare: 1, number: 2 } } });
+  const d = cost("heater-flash", { phase: "mixed", machines: { E1: { size: { duty_kW: 700 }, number: 2 } } }, SECTION);
+  assert.deepEqual(d.cost_section, { ...SECTION, phase: "mixed", machines: { ...SECTION.machines, E1: { size: { area_m2: 30, duty_kW: 700 }, spare: 1, number: 2 } } });
   assert.deepEqual([at(d, "E1").size.area_m2, at(d, "E1").number], [30, 2]);
   // a change for a block that is gone is said, never a crash; one given now is refused
   assert.match(cost("heater-flash", {}, { machines: { "T9-condenser": { spare: 1 } } }).warnings.map(w => w.code + w.message).join(), /OLD_CHANGE.*T9-condenser/);
@@ -194,7 +194,7 @@ test("format 15: written only with a cost section, read back the same, refused w
   const p = example("heater-flash");
   assert.throws(() => readProject({ ...p, cost: SECTION }), /needs format 15 \(this file says format 2\)/);
   const no = (section, re) => assert.throws(() => readProject({ ...p, fugacity_project: 15, cost: section }), re);
-  no({ colour: 1 }, /unknown field "colour"/); no({ site: "moon" }, /site must be one of/); no({ machines: { E1: { weight: 3 } } }, /E1: unknown field "weight"/); no({ assumptions: { gravity: 1 } }, /unknown assumption "gravity"/);
+  no({ colour: 1 }, /unknown field "colour"/); no({ phase: "gas" }, /phase must be one of/); no({ machines: { E1: { weight: 3 } } }, /E1: unknown field "weight"/); no({ assumptions: { gravity: 1 } }, /unknown assumption "gravity"/);
   no({ machines: { E1: { own_price: { price: 5, currency: "EUR" } } } }, /year is needed/); no({ own_price_file: { used: true, machines: [], rows: [[1, 2]] } }, /"rows" must not stand in a project/);
 });
 
@@ -228,8 +228,8 @@ test("own price file: beside the estimate, in the total when asked, remembered b
 // ---------------------------------------------------------------- 6. assistants and the command line
 
 test("cost_flowsheet: the same numbers as the library, a short form, and the price file stays in the request", () => {
-  const project = example("heater-flash"), full = run({ capability: "cost_flowsheet", input: { project, own_prices: FILE, use_own_prices: true, site: "new" } });
-  assert.equal(full.outcome, "ok", full.error?.message); assert.equal(full.value.total.price, cost("heater-flash", { own_prices: FILE, use_own_prices: true, site: "new" }).total.price);
+  const project = example("heater-flash"), full = run({ capability: "cost_flowsheet", input: { project, own_prices: FILE, use_own_prices: true, phase: "mixed" } });
+  assert.equal(full.outcome, "ok", full.error?.message); assert.equal(full.value.total.price, cost("heater-flash", { own_prices: FILE, use_own_prices: true, phase: "mixed" }).total.price);
   assert.ok(full.checks.material_kmol_h != null && full.reproduction.method); assert.doesNotMatch(JSON.stringify(full), SECRETS); assert.doesNotMatch(resultSummary(full), SECRETS);
   const short = run({ capability: "cost_flowsheet", input: { project: example("tpa-recrystallization"), form: "summary" } }).value;
   assert.deepEqual(short.missing.map(m => m.id), EXAMPLES["tpa-recrystallization"]); assert.deepEqual(short.largest.map(m => m.id), ["PU1", "E1", "CR1-cooler"]); assert.equal(short.total.at_least, true); assert.ok(short.labels.rough.machines === 3 && short.warnings.length);
@@ -238,7 +238,7 @@ test("cost_flowsheet: the same numbers as the library, a short form, and the pri
   assert.equal(run({ capability: "cost_flowsheet", input: { project, form: "short" } }).outcome, "invalid_input"); assert.equal(run({ capability: "cost_flowsheet", input: { project, machines: { Z: { spare: 1 } } } }).outcome, "invalid_input");
   assert.ok(mcpTools().some(t => t.name === "cost_flowsheet"));
   // a saved section goes in with the project
-  assert.equal(run({ capability: "cost_flowsheet", input: { project: saveCost(project, SECTION) } }).value.site, "new");
+  assert.equal(run({ capability: "cost_flowsheet", input: { project: saveCost(project, SECTION) } }).value.phase, "solids");
 });
 
 test("chepta cost: a table, JSON, CSV, a saved project; wrong arguments", () => {
@@ -246,13 +246,13 @@ test("chepta cost: a table, JSON, CSV, a saved project; wrong arguments", () => 
   try {
     const p = fileURLToPath(new URL("examples/heater-flash.chepta.json", root)), prices = join(dir, "prices.csv"), kept = join(dir, "kept.chepta.json"), csv = join(dir, "t.csv");
     writeFileSync(prices, FILE);
-    const text = cli(p, "--prices", prices, "--use-prices", "E1", "--site", "new", "--save", kept);
-    assert.equal(text.status, 0, text.stderr); assert.match(text.stdout, /E1 +heat exchanger +17.9 m²/); assert.match(text.stdout, /fluids, new site/); assert.match(text.stdout, / user\n/); assert.doesNotMatch(text.stdout, SECRETS);
+    const text = cli(p, "--prices", prices, "--use-prices", "E1", "--phase", "mixed", "--save", kept);
+    assert.equal(text.status, 0, text.stderr); assert.match(text.stdout, /E1 +heat exchanger +17.9 m²/); assert.match(text.stdout, /whole plant \(mixed\)/); assert.match(text.stdout, / user\n/); assert.doesNotMatch(text.stdout, SECRETS);
     assert.match(text.stderr, /prices.csv: Row 5, column "size"/);      // the full message only on the screen
-    const doc = readProject(readFileSync(kept, "utf8")); assert.deepEqual([doc.fugacity_project, doc.cost], [15, { site: "new", own_price_file: { used: true, machines: ["E1"] } }]); assert.doesNotMatch(readFileSync(kept, "utf8"), /secret|71113/);
+    const doc = readProject(readFileSync(kept, "utf8")); assert.deepEqual([doc.fugacity_project, doc.cost], [15, { phase: "mixed", own_price_file: { used: true, machines: ["E1"] } }]); assert.doesNotMatch(readFileSync(kept, "utf8"), /secret|71113/);
     const json = JSON.parse(cli(p, "--format", "json", "--compact").stdout); assert.equal(json.capability, "cost_flowsheet"); assert.equal(json.value.total.price, cost("heater-flash").total.price); assert.ok("engine_commit" in json.reproduction);
     assert.equal(cli(p, "--format", "csv", "--out", csv).stdout, ""); assert.equal(readFileSync(csv, "utf8"), costCsv(cost("heater-flash")));
-    for (const wrong of [[], [p, "--site", "moon"], [p, "--use-prices", "E1"], [p, "--colour", "red"], [p, "--save", p]]) assert.equal(cli(...wrong).status, 1, wrong.join(" "));
+    for (const wrong of [[], [p, "--site", "new"], [p, "--use-prices", "E1"], [p, "--colour", "red"], [p, "--save", p]]) assert.equal(cli(...wrong).status, 1, wrong.join(" "));
     assert.equal(cli(p, "--prices", prices, "--use-prices", "Z9").status, 2);
   } finally { rmSync(dir, { recursive: true }); }
 });

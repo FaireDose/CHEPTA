@@ -4,7 +4,7 @@
  *   costFlowsheet(project, result, options) → { machines, missing, no_machine, total, installed, share, largest, warnings, cost_section, ... }
  *
  *  - project: a project file, or a flowsheet document; result: the answer of solveFlowsheet for it;
- *  - options: { site, phase, reactors, material, exchanger_material, assumptions, machines }, the settings of the project's "cost" section (section.js);
+ *  - options: { phase, reactors, material, exchanger_material, assumptions, machines, beside }, the settings of the project's "cost" section (section.js);
  *    what is given here goes before what the file holds; and { own_prices, use_own_prices }, the user's own price file (own-prices.js): its text, its rows,
  *    or what readOwnPrices returned, and for which machines it replaces CHEPTA's estimate (true: wherever it has a price).
  *
@@ -16,9 +16,10 @@
  */
 import DATA from "../data/cost.json" with { type: "json" };
 import { fail } from "../util/errors.js";
+import { besideThePlant } from "./beside.js";
 import { listMachines, LIST_OPTIONS } from "./machines.js";
 import { lackingSizes } from "./machine.js";
-import { pressureText, sizeName } from "./words.js";
+import { FIRST_PLANT, pressureText, sizeName } from "./words.js";
 import { pricePlant } from "./plant.js";
 import { checkMoney, readOwnPrices } from "./own-prices.js";
 import { operatingCost } from "./operating.js";
@@ -90,9 +91,9 @@ export function costFlowsheet(project, result, options = {}) {
   else if (before?.used) warn("OWN_FILE", null, `This project was last priced with your own price file${before.machines.length ? ` for ${before.machines.join(", ")}` : ""}. The file is not kept in the project: give it again. CHEPTA's own estimates are shown.`);
 
   // ------------------------------------------------------------ prices
-  const head = { chepta_cost: 1, currency: DATA.currency, year: DATA.year, price_level: DATA.price_level, basis: "purchased, not installed", site: set.site ?? "existing", phase: set.phase ?? "fluids" };
+  const head = { chepta_cost: 1, currency: DATA.currency, year: DATA.year, price_level: DATA.price_level, basis: "purchased, not installed", phase: set.phase ?? "fluids" };
   const machines = list.machines.map(usable), noNumber = { price: null, range: null, range_share: null, at_least: machines.length > 0, text: "no price", range_text: null };
-  const plant = machines.length ? pricePlant(machines, { ...(file ? { own_prices: { ...file, errors: [] }, use_own_prices: use ?? false } : {}), reactors: set.reactors ?? "usual", phase: head.phase, site: head.site }) : null;
+  const plant = machines.length ? pricePlant(machines, { ...(file ? { own_prices: { ...file, errors: [] }, use_own_prices: use ?? false } : {}), reactors: set.reactors ?? "usual", phase: head.phase }) : null;
   const priced = new Map((plant?.machines ?? []).map(r => [r.id, r])), placed = new Map((plant?.installed?.items ?? []).map(i => [i.id, i]));
   const usual = plant?.reactors === "usual", sum = plant?.total.price ?? 0;
   const rows = machines.map(m => {
@@ -106,7 +107,7 @@ export function costFlowsheet(project, result, options = {}) {
   for (const w of plant?.warnings ?? []) warn("PRICE", rows.find(m => w.startsWith(`${m.id}:`) || w.startsWith(`${m.id} is `))?.id ?? null, w);
 
   const say = t => t && { ...t, text: t.price == null ? t.text : `${t.at_least ? "at least " : ""}${moneyText(t.price)}`, range_text: t.range && rangeText(t.range) };
-  const totals = p => ({ total: say(p.total), parts: p.parts, share: p.share, installed: p.installed && { by_type: say(p.installed.by_type), by_phase: say(p.installed.by_phase), apart: p.installed.apart, range_share: p.installed.range_share, estimate: p.installed.estimate, remarks: p.installed.remarks } });
+  const totals = p => ({ total: say(p.total), parts: p.parts, share: p.share, installed: p.installed && { by_type: say(p.installed.by_type), check: { ...p.installed.check, text: say(p.installed.check).text }, apart: p.installed.apart, range_share: p.installed.range_share, estimate: p.installed.estimate, remarks: p.installed.remarks } });
   const labels = Object.fromEntries(["tested", "provisional", "rough", "user"].map(l => [l, { machines: rows.filter(m => m.label === l).length, price: plant?.parts[l] ?? 0, share: plant?.share[l] ?? 0 }]));
   const byFile = rows.filter(m => m.label === "user" && !m.own_price).map(m => m.id);
   const note = file ? { used: true, machines: byFile } : undefined, ids = [...new Set([...rows.flatMap(m => [...(m.source_ids ?? []), ...(m.second_opinion?.source_ids ?? [])]), ...(plant?.source_ids ?? [])])];
@@ -118,7 +119,7 @@ export function costFlowsheet(project, result, options = {}) {
   return {
     ...head, machines: rows,
     missing,
-    no_machine: list.no_machine, largest: rows.filter(m => m.in_total).sort((a, b) => b.in_total.price - a.in_total.price).slice(0, 5).map(m => m.id),
+    first_plant: FIRST_PLANT, beside: besideThePlant({ machines: rows, operating }, set.beside), no_machine: list.no_machine, largest: rows.filter(m => m.in_total).sort((a, b) => b.in_total.price - a.in_total.price).slice(0, 5).map(m => m.id),
     ...(plant ? totals(plant) : { total: noNumber, parts: null, share: null, installed: null }), labels,
     reactors: plant?.reactors ?? null, ...(plant?.as_drawn ? { as_drawn: totals(plant.as_drawn) } : {}),
     ...(operating ? { operating } : {}), warnings, cost_section: costSection(saved, now, note, typed, operating_prices != null ? { used: true } : undefined), sources: Object.fromEntries(ids.filter(i => DATA.sources[i]).map(i => [i, DATA.sources[i]])),
