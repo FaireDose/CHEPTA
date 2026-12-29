@@ -22,8 +22,8 @@ const throwsCode = (fn, code, re) => assert.throws(fn, e => isCheptaError(e) && 
 // the original numbers of the U.S. Geological Survey, which PHREEQC has
 const NUMBERS = ["beta0", "beta1", "beta2", "Cphi", "psi", "survey"];
 const original = p => (p.survey ? { ...Object.fromEntries(Object.entries(p).filter(([k]) => !NUMBERS.includes(k))), ...p.survey } : p);
-// PHREEQC's file has no pairs of organic ions, which CHEPTA added (validation/python/organic_ions.py)
-const inorganic = p => ![p.cation, p.anion].some(s => /C/.test(s) && !["Cl-", "HCO3-", "CO3-2", "Ca+2"].includes(s));
+// PHREEQC's file has no pairs of organic ions and phosphates, which CHEPTA added (validation/python/organic_ions.py)
+const inorganic = p => ![p.cation, p.anion].some(s => /C|P/.test(s) && !["Cl-", "HCO3-", "CO3-2", "Ca+2"].includes(s));
 const SURVEY = { ...pitzer, pairs: pitzer.pairs.filter(inorganic).map(original), psi: pitzer.psi.map(original) };
 const solve = (o, T = T25, opts = {}, more = {}) => { const s = aqueousSystem(Object.keys(o), opts); return { s, r: s.solve(T, Object.values(o), more) }; };
 
@@ -44,16 +44,16 @@ test("31 solutions: PHREEQC with the Survey's numbers, and the second solution i
   }
 });
 
-test("measured standard buffers, never fitted: carbonate within 0.015, phosphate within 0.085 for want of ion pairs", () => {
+test("measured standard buffers, never fitted: carbonate within 0.015, phosphate within 0.012, with caustic 0.025", () => {
   // largest deviation allowed, and where all are on one side: a change here is a change of what users get
-  const allowed = { "carbonate, equal": 0.015, "phosphate and HCl (1)": 0.005, "phosphate and HCl (2)": 0.005, "phosphate and NaCl, dilute (11)": 0.018, "phosphate and caustic (17)": 0.085, default: 0.064 };
+  const allowed = { "carbonate, equal": 0.015, "phosphate and HCl (1)": 0.005, "phosphate and HCl (2)": 0.005, "phosphate and caustic (16)": 0.025, "phosphate and caustic (17)": 0.025, default: 0.012 };
   let n = 0;
   for (const b of buffers.buffers) {
     const tol = allowed[b.name] ?? allowed.default;
     for (const [t, pH] of b.pH) { near(solutionPH({ T_K: t + 273.15, molality: b.amount }).pH, pH, tol, `${b.name}, ${t} degC`); n++; }
     for (const [t, v] of b.p_aH_gammaCl ?? []) {   // what the cell measures: no convention for a single ion
       const { s, r } = solve({ ...b.amount, NaCl: 1e-9 }, t + 273.15);
-      near(r.pH - r.lnGamma[s.species.indexOf("Cl-")] / Math.LN10, v, 0.045, `${b.name}, p(aH gammaCl), ${t} degC`); n++;
+      near(r.pH - r.lnGamma[s.species.indexOf("Cl-")] / Math.LN10, v, 0.027, `${b.name}, p(aH gammaCl), ${t} degC`); n++;
     }
   }
   assert.equal(n, 41);
@@ -175,8 +175,9 @@ test("names: components, CAS numbers, formulas of salts; what is not known, not 
 test("the origin of the pairs of ions: tiers, estimated pairs with a warning, and pairs without numbers", () => {
   const r = solutionPH({ molality: { NaOH: 1, CO2: 0.5 } });
   assert.deepEqual([r.tiers, r.estimated_pairs, r.pairs_without_numbers, r.warnings], [["databank", "fitted"], [], [], []]);
-  const b = solutionPH({ molality: { KH2PO4: 0.025, Na2HPO4: 0.025 } });
-  assert.deepEqual(b.pairs_without_numbers.sort(), ["K+ with H2PO4-", "K+ with HPO4-2", "Na+ with H2PO4-", "Na+ with HPO4-2"]);
+  assert.deepEqual(solutionPH({ molality: { KH2PO4: 0.025, Na2HPO4: 0.025 } }).pairs_without_numbers, []);
+  const b = solutionPH({ molality: { NaHSO3: 0.025, Na2SO3: 0.025 } });   // sulfite has no numbers
+  assert.deepEqual(b.pairs_without_numbers.sort(), ["Na+ with HSO3-", "Na+ with SO3-2"]);
   assert.match(b.warnings[0].message, /No ion model numbers for .*0\.05 to 0\.08 too low/);
   // a pair taken from a similar salt: one that is shipped, and one made up from sodium nitrate for a pair without numbers
   const a = solutionPH({ molality: { "lactic acid": 1, NaOH: 0.5 } });
@@ -184,11 +185,11 @@ test("the origin of the pairs of ions: tiers, estimated pairs with a warning, an
   assert.match(a.warnings.find(w => w.code === "estimated_pair").message, /Na\+ with CH3CH\(OH\)COO- \(taken from sodium acetate; error up to \d+ %, in activity coefficients \d+ %\) are an estimate from a similar salt, not data/);
   assert.deepEqual(solutionPH({ molality: { "acetic acid": 1, NaOH: 0.5 } }).estimated_pairs, []);
   const like = pitzer.pairs.find(p => p.cation === "Na+" && p.anion === "NO3-");
-  const parameters = { ...pitzer, pairs: [...pitzer.pairs, { ...like, anion: "H2PO4-", tier: "estimate", like: "Na+ with NO3-", checked: undefined }] };
-  throwsCode(() => solutionPH({ molality: { "phosphoric acid": 1, NaOH: 0.5 } }), "MISSING_DATA", /Na\+ with H2PO4-/);
-  const e = solutionPH({ molality: { "phosphoric acid": 1, NaOH: 0.5 }, parameters });
-  assert.deepEqual([e.tiers.includes("estimate"), e.estimated_pairs], [true, ["Na+ with H2PO4-"]]);
-  assert.match(e.warnings.find(w => w.code === "estimated_pair").message, /Na\+ with H2PO4- \(taken from Na\+ with NO3-\) are an estimate from a similar salt, not data/);
+  const parameters = { ...pitzer, pairs: [...pitzer.pairs, { ...like, anion: "HSO3-", tier: "estimate", like: "Na+ with NO3-", checked: undefined }] };
+  throwsCode(() => solutionPH({ molality: { SO2: 1, NaOH: 0.5 } }), "MISSING_DATA", /Na\+ with HSO3-/);
+  const e = solutionPH({ molality: { SO2: 1, NaOH: 0.5 }, parameters });
+  assert.deepEqual([e.tiers.includes("estimate"), e.estimated_pairs], [true, ["Na+ with HSO3-"]]);
+  assert.match(e.warnings.find(w => w.code === "estimated_pair").message, /Na\+ with HSO3- \(taken from Na\+ with NO3-\) are an estimate from a similar salt, not data/);
 });
 
 test("titration: equivalence points, dilution, and a stop where the ion model may not be used", () => {

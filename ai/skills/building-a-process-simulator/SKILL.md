@@ -278,7 +278,7 @@ records.
 - **Lesson 4, an exact ion model has false solutions far outside its range,** for example with most of the water split into ions. Bound the unknowns by what was put in, and
   restart only from near states.
 - **Lesson 5, first the same numbers, then the measurement.** With the same constants PHREEQC and CHEPTA agree within 0.0002 in pH; that proves the solver, not the pH. The
-  certified buffers showed what is missing: phosphate is 0.06 off for want of ion pairs. They also confirmed the choice of NaHCO3 numbers made before.
+  certified buffers showed what is missing: phosphate was 0.06 off for want of ion pairs, and 0.01 once they were added. They also confirmed the choice of NaHCO3 numbers made before.
 - **Lesson 6, two programs can define the pH differently.** PHREEQC scales single ions (`-macinnes`) unless told not to: 11.57 against 11.50 for the same solution.
 - **Record:** [decision 2026-12-29-06](../../../docs/decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md). **Test:** [test/speciation.test.js](../../../test/speciation.test.js).
 

@@ -294,6 +294,8 @@ FORM = {   # measured salt: (cation, anion, charge number of the anion, with Cph
     "K H adipate": ("K+", "C4H8(COOH)COO-", 1, False), "Na2 fumarate": ("Na+", "trans-C2H2(COO)2-2", 2, True), "Na2 maleate": ("Na+", "C4H2O4-2", 2, True),
     "K formate": ("K+", "HCOO-", 1, True), "Na H2 citrate": ("Na+", "C6H7O7-", 1, False), "Na2 H citrate": ("Na+", "C6H6O7-2", 2, True), "Na3 citrate": ("Na+", "C6H5O7-3", 3, True),
     "K3 citrate": ("K+", "C6H5O7-3", 3, True), "(NH4)2 H citrate": ("NH4+", "C6H6O7-2", 2, True),
+    # not organic, but the same tables and the same way: the phosphate buffers need them
+    "Na H2 phosphate": ("Na+", "H2PO4-", 1, True), "K H2 phosphate": ("K+", "H2PO4-", 1, True), "Na2 H phosphate": ("Na+", "HPO4-2", 2, True), "K2 H phosphate": ("K+", "HPO4-2", 2, True),
 }
 RANGE = {"K formate": (0.5, 8), "Na2 H citrate": (0.25, 2.5), "Na H2 citrate": (0.3, 1.2), "Na3 citrate": (0.4, 1.7), "K3 citrate": (0.2, 3.5), "(NH4)2 H citrate": (0.4, 3.3),
          "K2 tartrate": (0.2, 5), "K2 oxalate": (0.2, 2.5), "NaK tartrate": (0.2, 2.5)}
@@ -367,6 +369,7 @@ RULES = {   # name: (what is said, [(measured salt, the numbers that stand for i
     "apart": ("disodium fumarate for salts with two COO- groups far apart; the only measured salt of this kind, so the error is that of taking the other kind", lambda: [("Na2 fumarate", num("Na2 maleate")), ("Na2 maleate", num("Na2 fumarate"))]),
     "untested": ("an untested likeness (phenol): the largest error of sodium propionate for any measured organic salt with one charge", lambda: [(s, num("Na propionate")) for s in ONE]),
     "ortho": ("an untested likeness (salicylate; its choline salt acts far weaker than choline acetate, so an acid salt stands for it): the largest error of sodium hydrogen succinate for any measured organic salt with one charge", lambda: [(s, num("Na H succinate")) for s in ONE]),
+    "three": ("trisodium citrate for the phosphate ion; no other salt with three charges was measured, so the error is that of its sodium salt standing for its potassium salt. Two phosphate solutions with caustic, never fitted, come within 0.024 in pH", lambda: [("K3 citrate", num("Na3 citrate"))]),
     "K step": ("the sodium salt, changed by the measured step from sodium to potassium acetate (tested with acid salts too, there with the step of the succinates)", lambda: [("K formate", num("Na formate") + STEP("Na acetate", "K acetate")),
                ("K H malonate", num("Na H malonate") + STEP("Na H succinate", "K H succinate")), ("K H adipate", num("Na H adipate") + STEP("Na H succinate", "K H succinate"))]),
     "K same": ("the sodium salt as it is", lambda: [("K2 tartrate", num("NaK tartrate")), ("K3 citrate", num("Na3 citrate"))]),
@@ -404,6 +407,7 @@ NA_LIKE = {   # anion: (measured salt whose numbers it takes, rule); the anions 
     **{a: ("Na H succinate", "acid salt") for a in ("trans-C2H2(COOH)COO-", "C4H3O4-", "C3H4(COOH)COO-", "C2H3(OH)(COOH)COO-", "(CHOH)4(COOH)COO-", "o-C6H4(COOH)COO-", "m-C6H4(COOH)COO-", "p-C6H4(COOH)COO-", "C4H2O(COOH)COO-")},
     **{a: ("Na2 maleate", "close") for a in ("C4H4O4-2", "C3H4(COO)2-2", "C2H3(OH)(COO)2-2", "(CHOH)4(COO)2-2", "o-C6H4(COO)2-2", "C6H4(O)COO-2")},
     **{a: ("Na2 fumarate", "apart") for a in ("C4H8(COO)2-2", "m-C6H4(COO)2-2", "p-C6H4(COO)2-2", "C4H2O(COO)2-2")},
+    "PO4-3": ("Na3 citrate", "three"),
 }
 CATIONS = {"C2H7NOH+": "ethanolammonium", "C4H11NO2H+": "diethanolammonium", "C5H13NO2H+": "methyldiethanolammonium", "CH5NH+": "methylammonium", "C5H5NH+": "pyridinium", "C6H5NH3+": "anilinium"}
 
@@ -416,7 +420,7 @@ def both(*rules):
 
 def is_organic(pair):
     """A pair this file adds to pitzer.json"""
-    return any(re.search(r"^C\d?H|COO|CHOH", s) or s in SPECIES for s in (pair["cation"], pair["anion"]))
+    return any(re.search(r"^C\d?H|COO|CHOH|PO4", s) or s in SPECIES for s in (pair["cation"], pair["anion"]))
 
 
 def name_of(ion):
@@ -447,7 +451,7 @@ def pair_records():
                     "uncertainty": {"osmotic_percent": f, "activity_percent": y, "to_mol_kg": REACH[z], "rule": rule}, "source_ids": sorted({i for n in RULE_SOURCES[rule] for i in n}),
                     "source": f"Not measured: {like}. The error is the largest that the same loan makes for salts that were measured (validation/python/organic_ions.py)", "T_K": [T0, T0], "I_max": I(z, REACH[z])})
 
-    label = {"Na propionate": "sodium propionate", "Na benzoate": "sodium benzoate", "Na acetate": "sodium acetate", "Na H succinate": "sodium hydrogen succinate", "Na2 maleate": "disodium maleate", "Na2 fumarate": "disodium fumarate"}
+    label = {"Na propionate": "sodium propionate", "Na benzoate": "sodium benzoate", "Na acetate": "sodium acetate", "Na H succinate": "sodium hydrogen succinate", "Na2 maleate": "disodium maleate", "Na2 fumarate": "disodium fumarate", "Na3 citrate": "trisodium citrate"}
     na = {}
     for a, (s, rule) in NA_LIKE.items():
         z = known()[s][1]
@@ -476,14 +480,14 @@ def pair_records():
 
 
 HW, GB, TM, FB = ["hamer-wu-1972"], ["goldberg-1981-uni-bivalent"], ["nist-thermoml-archive"], ["mendonca-2001-benzoate"]
-RULE_SOURCES = {"carboxylate": [HW, FB], "hydroxy": [HW, TM], "untested": [HW], "ortho": [HW], "acid salt": [HW, TM], "close": [GB, TM], "apart": [GB], "K step": [HW, TM], "K same": [GB, TM], "NH4": [HW, GB, TM], "organic cation": [HW, TM]}
+RULE_SOURCES = {"carboxylate": [HW, FB], "hydroxy": [HW, TM], "untested": [HW], "ortho": [HW], "acid salt": [HW, TM], "close": [GB, TM], "apart": [GB], "three": [TM], "K step": [HW, TM], "K same": [GB, TM], "NH4": [HW, GB, TM], "organic cation": [HW, TM]}
 
 
 def react_records():
     """Ions that bind each other almost completely, so that a missing pair says nothing: H+ with the ion of a weak acid, OH- with an acid that still has a proton"""
-    earlier = ["CH3COO-", "C4H5O4-", "C4H4O4-2", "C6H7O7-", "C6H6O7-2", "C6H5O7-3", "C4H3O4-", "C4H2O4-2"]
+    earlier = ["H2PO4-", "HPO4-2", "PO4-3", "CH3COO-", "C4H5O4-", "C4H4O4-2", "C6H7O7-", "C6H6O7-2", "C6H5O7-3", "C4H3O4-", "C4H2O4-2"]
     anions = [*earlier, *(s for s in SPECIES if s.endswith("-") or s.endswith("-2"))]
-    acids = ["C4H5O4-", "C6H7O7-", "C6H6O7-2", "C4H3O4-", *(s for s in SPECIES if "(COOH)COO-" in s)]
+    acids = ["H2PO4-", "HPO4-2", "C4H5O4-", "C6H7O7-", "C6H6O7-2", "C4H3O4-", *(s for s in SPECIES if "(COOH)COO-" in s)]
     return [["H+", a] for a in anions] + [["OH-", a] for a in acids] + [[c, "OH-"] for c in CATIONS]
 
 

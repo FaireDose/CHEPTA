@@ -8,7 +8,8 @@ phthalate, terephthalate and so on." And: a salt without measured activities may
 - **22 more acids and bases of CHEPTA now have their ions,** and 2-furoic, phthalic and isophthalic acid, which are not components yet. `chepta ph "terephthalic acid=0.2" NaOH=0.4` works.
 - **Five have no open data:** muconic, diphenolic, oleic, palmitic, stearic acid.
 - **Four acids have estimated constants:** FDCA (± 0.3), glucaric, 3-hydroxypropionic and levulinic acid (about ± 0.05).
-- **16 salts are fitted to measured values,** one comes from an article. All others are estimates, with the error written in each warning.
+- **16 salts of organic acids are fitted to measured values,** one comes from an article. All others are estimates, with the error written in each warning.
+- **Phosphate too:** sodium and potassium with H2PO4- and HPO4-2 from the same tables. The certified phosphate buffers are now 0.004 to 0.011 too low in pH, before 0.054 to 0.057.
 - **A typical estimate** is off by at most 6 to 12 % in the osmotic coefficient and 14 to 20 % in the activity coefficient. Salts of terephthalic acid, FDCA and adipic acid: 17 and 39 %. Phenolate: nearly a guess.
 
 The table of all acids, the rule of each estimate and its test: [docs/models/electrolytes.md](../models/electrolytes.md#organic-acids-and-bases).
@@ -30,10 +31,12 @@ The table of all acids, the rule of each estimate and its test: [docs/models/ele
 | Check | Result |
 |---|---|
 | Certified pH of the phthalate buffer (NIST SRM 185i), 5 to 50 °C, nothing fitted to it | 0.016 to 0.020 too low; without the estimated pairs 0.024 to 0.028 |
+| Certified and measured phosphate buffers (NIST), nothing fitted to them | within 0.011 in pH; before 0.062 |
+| Two phosphate solutions with caustic, pH 11.6 to 11.8 | 0.002 to 0.024 too low; before 0.05 to 0.08. Without numbers for PO4-3 they were up to 0.10 too low, so PO4-3 takes those of trisodium citrate, as an estimate |
 | Constants measured at other temperatures and not used (formic, propionic, salicylic, phthalic acid, aniline, MDEA) | within 0.03 in pK |
 | Measured sets not fitted: potassium acetate; trisodium citrate, second laboratory | water activity within 0.01 % and 0.05 % |
 | Sodium formate, vapour pressures of another laboratory | φ 2.7 % on average; water activity 0.11 % |
-| The pH program of step E3 with these data | works; two of its tests assumed that organic ions have no numbers and were adapted: PHREEQC is compared without them, and the label "estimate" is tested on a phosphate |
+| The pH program of step E3 with these data | works; three of its tests assumed that these ions have no numbers and were adapted: PHREEQC is compared without them, "no numbers" is tested on sulfite, and the limits for the phosphate buffers are five times tighter |
 
 ## Measured sets not used
 
@@ -50,8 +53,6 @@ The table of all acids, the rule of each estimate and its test: [docs/models/ele
 - No mixing terms (acetate with chloride, for example): taken as zero, with the usual warning.
 - Pyridine and aniline salts: tested on ions without a ring only. MDEA, MEA and DEA have numbers with chloride only.
 - H2S and hydrogen peroxide have their constant, but no numbers for the salts.
-
-**A lead for phosphate** (0.05 too low in pH since step E3): the U.S. report OSTI 1891050, Table III.1-2, prints numbers for Na+ with the three phosphate ions. Not used here.
 
 ## 2-furoic, phthalic and isophthalic acid as full components: what is missing
 
@@ -70,6 +71,7 @@ The table of all acids, the rule of each estimate and its test: [docs/models/ele
 | Sodium formate | at 1 and 3 mol/kg: φ 0.935, 1.003; γ 0.661, 0.678 | [Hamer and Wu 1972](https://srd.nist.gov/jpcrdreprint/1.3253108.pdf), Table 61, PDF page 43 |
 | Sodium propionate | at 1 and 3 mol/kg: φ 1.034, 1.254; γ 0.808, 1.160 | the same, Table 68, PDF page 46 |
 | Sodium hydrogen succinate | at 1 and 5 mol/kg: φ 0.878, 0.958; γ 0.578, 0.532 | the same, Table 77, PDF page 49 |
+| Phosphates | at 1 mol/kg: NaH2PO4 φ 0.778, γ 0.467; KH2PO4 0.737, 0.422; Na2HPO4 0.5955, 0.1911 | Hamer and Wu, Tables 24 and 35, PDF pages 26 and 31; [Goldberg 1981](https://srd.nist.gov/jpcrdreprint/1.555646.pdf), PDF page 39 |
 | Disodium fumarate (hard to read) | at 0.5, 1 and 2 mol/kg: φ 0.8107, 0.8687, 0.9948; γ 0.3354, 0.3171, 0.3414 | [Goldberg 1981](https://srd.nist.gov/jpcrdreprint/1.555646.pdf), page 711, PDF page 42 |
 | Disodium maleate | at 1 mol/kg: φ 0.7469, γ 0.2293 | the same, page 713, PDF page 44 |
 | Phthalic acid | 2.950 / -2.70 / -91; 5.408 / -2.17 / -295 | [Goldberg et al. 2002](https://srd.nist.gov/jpcrdreprint/1.1416902.pdf), PDF page 131 |

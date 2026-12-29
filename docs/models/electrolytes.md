@@ -47,11 +47,12 @@ CHEPTA.titrationCurve({ solution: { "acetic acid": 0.1 }, add: "NaOH", to: 0.2, 
 | A second program in Python, another method | the same within 0.00003 in pH |
 | Certified carbonate buffer (NIST), 10 to 35 °C | 0.009 to 0.014 too low; its uncertainty is 0.010 |
 | Measured phosphate buffers with HCl, pH 2.3 | within 0.003 |
-| Certified phosphate buffers (NIST), 5 to 50 °C | **0.054 to 0.057 too low** |
-| Phosphate with caustic, pH 11.6 to 11.8 | **0.05 to 0.08 too low** |
+| Certified phosphate buffers (NIST), 5 to 50 °C | 0.004 to 0.011 too low; its uncertainty is about 0.01 |
+| Phosphate with caustic, pH 11.6 to 11.8 | 0.002 to 0.024 too low |
 
-**Why phosphate is off:** there are no Pitzer numbers for sodium or potassium with the phosphate ions. The answer names such pairs in a warning, and above 0.1 mol/kg
-of both ions it is refused. Salts of organic acids have numbers, many of them estimated.
+Before 2026-12-29 the phosphate buffers were 0.06 off: there were no Pitzer numbers for sodium and potassium with the phosphate ions. Now H2PO4- and HPO4-2 have measured ones
+(within 1.2 % of their tables; Na2HPO4 to 2, K2HPO4 to 0.8 mol/kg), and PO4-3 takes those of trisodium citrate, as an estimate. The buffers were not used for it. Salts without numbers,
+sulfite for example, are named in a warning, and above 0.1 mol/kg of both ions the solution is refused.
 
 **CHEPTA and PHREEQC as shipped differ for caustic with CO2,** because CHEPTA uses other numbers for NaHCO3 and NaOH, and PHREEQC another convention for a single ion:
 
