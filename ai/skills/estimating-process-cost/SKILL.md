@@ -1,6 +1,6 @@
 ---
 name: estimating-process-cost
-description: Estimate, check or explain what a process costs with CHEPTA (the price of a machine, the installed plant, the cost of running it, the cost per kg of product), and add or change a price rule. For CHEPTA cost workers, CHEPTA-Lab workers who compare routes, and assistants who answer a cost question. Use when a price or a total looks wrong, when a machine has no price, when somebody brings a new price or formula, or when two routes are compared. It starts with the size, asks what a price is compared with, tests a rule only after it is written down, and says how far the answer can be off. A wrong stream, duty or flow behind the size goes to ai/skills/building-a-process-simulator/SKILL.md; several explanations that all fit go to ai/skills/developing-process-options/SKILL.md.
+description: Estimate, check or explain what a process costs with CHEPTA (the price of a machine, the installed plant, the cost of running it, the cost per kg of product), and add or change a price rule. For CHEPTA cost workers, CHEPTA-Lab workers who compare routes, and assistants who answer a cost question. Use when a price or a total looks wrong, when a machine has no price, when a complete process is costed or compared with a published study, when somebody brings a new price or formula, or when two routes are compared. It starts with the size, asks what a price is compared with, tests a rule only after it is written down, and says how far the answer can be off. A wrong stream, duty or flow behind the size goes to ai/skills/building-a-process-simulator/SKILL.md; several explanations that all fit go to ai/skills/developing-process-options/SKILL.md.
 ---
 
 # Estimating the cost of a process
@@ -120,6 +120,66 @@ item is). The maintainer decides about a new rule; the worker recommends.
   ([2026-12-26-10](../../../docs/decisions/2026-12-26-10-operating-cost.md)).
 - End with what matters most: the 10 % change that moves the result most tells the user where better data pay off.
 
+## Costing a complete process
+
+For a plant from the feed to the price per kg. The steps above hold for each machine; this is the order around them, taken
+from eleven published studies ([decision 2026-12-27-05](../../../docs/decisions/2026-12-27-05-complete-process-studies.md)).
+Their figures by topic are in the card [complete-process](cards/complete-process.md).
+
+### The order
+
+1. **Fix the basis first:** product and purity, t/year, hours in a year, place, year of the money, new or existing site, first
+   plant of its kind or a proven one.
+2. **Close the mass and energy balance,** with recycles, purges and heat recovery. Nothing after this repairs a wrong yield.
+3. **Draw the border** and write down what is outside. Say for each utility: bought, or made in the plant.
+4. **Size and price each machine** (steps 1 to 5 above). Largest machines first.
+5. **Add what stands beside the process** (list below).
+6. **Go from purchased to installed to plant,** one named step after the other. Then the owner's costs, if the question is the money needed.
+7. **Running cost** (step 7 above), with people, catalyst and waste.
+8. **Price per kg,** with interest, years, tax and building time stated beside it.
+9. **Change the main assumptions by realistic amounts,** not all by 10 %: a price of raw material moves by half, a catalyst
+   life by a factor of 2. Always include plant size, yield, hours and return.
+10. **Compare with a published plant or a market price,** after step 2 above.
+
+### What is commonly forgotten
+
+| Forgotten | How large it was | CHEPTA today |
+|---|---|---|
+| Boiler, cooling tower, waste water, power supply, control, buildings | 9 to 54 % of the capital | only what is drawn or added; a bought utility holds its own boiler in its price |
+| Storage, spare pumps, loading | storage 2 to 5 % (McAloon) | only what is drawn or added |
+| Owner's costs: start-up, spare parts, first fill, fees | 22 to 29 % on top of the plant, 3 to 7 % of the price | no |
+| Catalyst, adsorbent, membranes, cell stacks replaced | about 5 % of the price | no field for it: add it by hand and say so |
+| Income tax | 6 to 12 % of the price | not in the simple yearly charge |
+| Extra contingency for a new kind of unit | 17 to 18 % of that unit | no: say so |
+| People: a place in a shift is 8,760 paid hours a year | 5 to 16 places | asked from you |
+
+Never count a utility twice: either buy steam at a price, or price the boiler and its fuel.
+
+### Ranges to check a total
+
+- **Plant over purchased machines: 2.6 to 3.6** (nine of the eleven cases). Below 2: complete packages, or prices that
+  already hold the erection. Above 4: look at what was added.
+- **CHEPTA's way by type of machine came within +7 to +22 %** of three studies with machine lists. **The one factor for a new site was
+  too high in all eleven,** by 31 to 227 %. Quote the way by type; use the one factor as a warning, not as a mean.
+- **Capital in the price:** 13 % for hydrogen from natural gas, 31 % for power with capture, about half, tax included, for ethanol from wood. Where it
+  is small, better feed prices help more than better machine prices.
+
+### Reading a published study before you compare
+
+| Check in its tables | Why |
+|---|---|
+| Which total is it: installed, fixed capital, with working capital, "overnight", "as spent" | the same methanol plant is 2,172, 2,644 or 3,123 million $ |
+| Percent **of what** | "3 % maintenance" is taken of the machines in one study and of the whole plant in another: 4 % of the price |
+| Does "purchased" hold erected units or packages | then a factor counts the erection twice |
+| Year of the money, and the ton (short or metric), dry or wet | |
+| Utilities bought or own | the same author's two ethanol plants: 9 and 40 % of the capital |
+| First plant or "nth" plant | nth means: many are built and run well. The first one: investment 2.2 to 2.3 times, price +57 to +90 % (Swanson) |
+| Is it a target? | some reports calculate with yields hoped for in later years |
+| What the accuracy covers | ±10 to 30 % is for the investment of a mature plant, not for yield, market or a first plant |
+| Do the totals add up, do text and table agree | four of eleven studies had a slip; the decision lists them |
+
+Several studies share authors, factors and one cost program. Agreement among them is not proof.
+
 ## When a price looks wrong: five kinds of cause
 
 Ask in this order.
@@ -175,7 +235,8 @@ Never change a rule to repair kind 1, 2 or 5.
 | Prices, plant, running cost | `src/cost/price.js`, `plant.js`, `operating.js`; [docs/models/cost.md](../../../docs/models/cost.md) |
 | Rules and indexes the engine uses | `src/data/cost.json`, `src/data/operating-cost.json` |
 | Price records and their sources | `validation/data/cost/` |
-| Independent calculation | `validation/python/`: `cost_data.py`, `price_test.py`, `cost_examples.py`, `operating_cost.py`, `hydrogen_exchangers.py` |
+| Figures from complete studies | [cards/complete-process.md](cards/complete-process.md); `validation/data/cost/process-studies.json` |
+| Independent calculation | `validation/python/`: `process_studies.py`, `cost_data.py`, `price_test.py`, `cost_examples.py`, `operating_cost.py`, `hydrogen_exchangers.py` |
 | The five published plants, the check for every change | `validation/fixtures/cost-plants.json`; `node --test test/cost-*.test.js` |
 
 ## When you change the cost program
@@ -194,6 +255,7 @@ Never change a rule to repair kind 1, 2 or 5.
 - [ ] Every comparison names what the other price is and what it contains.
 - [ ] A new rule was committed before its first comparison; failures are listed.
 - [ ] The five plants before and after, with every changed number.
+- [ ] A complete process: what stands beside it, what the owner pays, and first or later plant are said.
 - [ ] Range from the test; the error of the size said separately; missing items named.
 - [ ] Purchased, installed or whole plant stated; currency, year and country stated.
 - [ ] Nothing from a private or paywalled price list in files, commits or messages.

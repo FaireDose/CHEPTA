@@ -173,6 +173,8 @@
   {"topic": "running", "study": "dutta-2011", "what": "waste water", "value": 0.53, "unit": "USD of 2001/t", "pdf_page": 64, "where": "Table 29"},
   {"topic": "running", "study": "inl-2022", "what": "yearly replacement of cell stacks", "value": 21.294, "unit": "million USD/year", "pdf_page": 52, "where": "Table 10"},
   {"topic": "running", "study": "dutta-2011", "what": "catalysts", "value": 6.38, "unit": "million USD/year", "pdf_page": 95, "where": "cost sheet"},
+  {"topic": "running", "study": "dutta-2011", "what": "ethanol made", "value": 64.7, "unit": "million gal/year", "pdf_page": 95, "where": "cost sheet"},
+  {"topic": "running", "study": "inl-2022", "what": "hydrogen made", "value": 611, "unit": "t/day", "pdf_page": 55, "where": "text"},
   {"topic": "beside the process", "study": "dutta-2011", "what": "steam and power, cooling water and other utilities", "value": 18.7, "unit": "% of capital, calculated", "pdf_page": 62, "where": "Table 26, installed", "parts": {"steam and power": 45.8, "cooling water and other utilities": 9.6}, "of": 296.4},
   {"topic": "beside the process", "study": "swanson-2010", "what": "power, air separation, cooling tower, control and the like", "value": 33.3, "unit": "% of capital, calculated", "pdf_page": 53, "where": "Table 17, hot gasifier, installed", "parts": {"power": 46, "air separation": 24, "cooling tower, control and the like": 33}, "of": 309},
   {"topic": "beside the process", "study": "mcaloon-2000", "what": "boiler and turbine, waste water, other utilities, storage", "value": 39.8, "unit": "% of capital, calculated", "pdf_page": 30, "where": "Table 7, stover, whole plant", "parts": {"boiler and turbine": 37.5, "waste water": 9.0, "other utilities": 5.5, "storage": 2.1}, "of": 136.1},
