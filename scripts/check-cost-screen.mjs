@@ -135,6 +135,15 @@ parts.push((async () => {
   await type("cost-a-interest", "13"); assert.equal((await op()).interest, 0.13); await press("cost-a-interest-back"); assert.equal((await op()).interest, undefined); assert.equal(await at("cost-a-interest").inputValue(), "10");
   await press("cost-fold-run-more"); await type("cost-set-levels", "125; 150"); assert.equal((await cost()).assumptions.steam_levels_K.length, 2); await type("cost-set-levels", ""); assert.equal((await cost()).assumptions, undefined);
   await type("cost-p-plant", "3000000"); assert.equal((await op()).plant_cost.price, 3e6); await press("cost-undo"); assert.equal((await op()).plant_cost, undefined);
+  // the owner's costs, a part that is replaced, the low and high values, and what stands beside the process
+  await type("cost-a-owner", "25"); assert.equal((await op()).shares.owner, 0.25); await press("cost-a-owner-back"); assert.equal((await op()).shares, undefined); await type("cost-a-owner", "25");
+  await press("cost-repl-add"); assert.equal(await at("cost-need-replaced-catalyst").count(), 1, "without a price it is missing, not zero"); await press("cost-need-replaced-catalyst");
+  await type("cost-repl-0-price", "4000000"); await type("cost-repl-0-life_years", "3"); assert.deepEqual((await op()).replaced, [{ name: "catalyst", currency: "USD", price: 4000000, life_years: 3 }]);
+  assert.match(await at("cost-run-table").innerText(), /catalyst, replaced/); assert.match(await at("cost-run-matters").innerText(), /life of catalyst/);
+  await press("cost-fold-run-ranges"); await type("cost-range-interest-high", "20"); assert.deepEqual((await op()).ranges, { interest: [0.05, 0.2] }); assert.match(await at("cost-run-matters").innerText(), /interest, 5 to 20 %/);
+  await type("cost-range-size-low", "5"); assert.ok((await page.locator(".fa-cost-wrong").allInnerTexts()).length, "a low value above zero is refused"); await press("cost-range-all"); assert.equal((await op()).ranges, undefined); assert.equal(await at("cost-range-size-low").inputValue(), "−50");
+  await press("cost-part-machines"); await press("cost-fold-beside"); await pick("cost-beside-storage", "left out"); assert.deepEqual((await cost()).beside, { storage: "left out" }); assert.match(await at("cost-beside-says").innerText(), /storage \(left out by you\).*9 to 54 %/);
+  await press("cost-beside-storage-back"); assert.equal((await cost()).beside, undefined); await pick("cost-beside-storage", "left out"); await press("cost-part-running");
   const kept = JSON.stringify(await cost());
   assert.equal(await page.evaluate(() => { w.load(JSON.parse(JSON.stringify(w.save()))); return JSON.stringify(w.state.cost); }), kept); await calm();
   await press("cost-part-running"); await shot(page, "running-complete");

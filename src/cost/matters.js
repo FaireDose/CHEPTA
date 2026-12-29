@@ -18,7 +18,7 @@ import { sig } from "./sizes.js";
 import { boughtAgain, worthOfAll } from "./replaced.js";
 
 export const RANGE_KEYS = Object.freeze(Object.keys(DATA.ranges));
-export const RANGES = DATA.ranges, EXPONENTS = DATA.exponents, RANGE_SOURCES = DATA.sources;
+export const RANGES = DATA.ranges, EXPONENTS = DATA.exponents, RANGE_SOURCES = DATA.sources, OWNER = DATA.owner;
 const HOURS = 8760, sum = v => v.reduce((a, b) => a + b, 0), number = v => typeof v === "number" && Number.isFinite(v);
 /** Which range a line of the running cost takes. */
 const kindOf = l => (l.group === "utilities" ? "energy" : "raw_materials");

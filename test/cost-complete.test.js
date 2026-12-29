@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BESIDE_IDS, besideThePlant, checkBeside } from "../src/cost/beside.js";
 import { RANGES, checkRanges, whatMatters, yearCost } from "../src/cost/matters.js";
+import { operatingCostOf } from "../src/cost/operating.js";
+import { operatingText } from "../src/cost/operating-report.js";
 import { boughtAgain, checkReplaced, readReplaced } from "../src/cost/replaced.js";
 
 const F = JSON.parse(readFileSync(new URL("../validation/fixtures/process-cost.json", import.meta.url), "utf8")), P = F.plant;
@@ -24,6 +26,25 @@ test("what matters most: every low and high end is what the changed plant costs,
   assert.match(by.get("interest").what, /^interest, 4 to 12 %$/); assert.match(by.get("hours").what, /7,200 to 8,760/, "never more hours than a year has");
   assert.equal(by.get("plant").source, null); assert.match(by.get("plant").reason, /range of this estimate/); assert.equal(by.get("size").source, "inl-2022");
   assert.equal(whatMatters({ ...model(), kg: null }).some(x => ["size", "hours"].includes(x.key)), false);
+});
+
+/** The same plant as settings of the operating cost. */
+const usd = (price, per) => ({ price, per, currency: "USD" });
+const plant = () => ({ streams: [{ id: "S1", direction: "in", kg_h: 1000 }, { id: "S2", direction: "out", kg_h: P.kg / P.hours }], power: [{ id: "K", kW: 1000 }], capital: { by_type: { price: P.plant, range: [P.low, P.high] } } });
+const settings = () => ({ hours_per_year: P.hours, interest: P.interest, years: P.years, working_capital: P.stock, streams: { S1: usd(P.raw / P.hours / 1000, "kg") }, utilities: { electricity: usd(P.energy / P.hours / 1000, "kWh") }, labour: { people: 1, ...usd(P.labour, "year") },
+  shares: { overhead: 0, maintenance: 0, insurance: P.upkeep, owner: P.owner }, replaced: P.replaced.map(r => ({ currency: "USD", ...r })) });
+test("in the cost of a kg: owner's costs and replaced parts, shown as lines, 0 until they are given", () => {
+  const o = operatingCostOf(plant(), settings()), s = settings(); near(o.cost_per_kg.price, F.per_kg, 1e-10, "all");
+  delete s.replaced; delete s.shares.owner; const none = operatingCostOf(plant(), s); near(none.cost_per_kg.price, F.per_kg_without, 1e-10, "neither");
+  assert.equal(none.owner.share, 0); assert.match(none.owner.text, /not counted.*22 to 29 % on top/); assert.match(operatingText(none), /Usually still missing: storage.*; the owner's costs; catalyst/); assert.doesNotMatch(operatingText(o), /; the owner's costs/);
+  assert.deepEqual(o.lines.filter(l => l.replaced).map(l => [l.group, l.id]), [["capital", "first fill of catalyst"], ["replaced parts", "catalyst"], ["replaced parts", "membranes"], ["capital", "first fill of carbon"], ["replaced parts", "carbon"]]);
+  near(o.lines.reduce((t, l) => t + l.cost_year, 0), o.year_total.price, 1e-12, "the lines add up"); near(Object.values(o.groups).reduce((a, b) => a + b, 0), o.year_total.price, 1e-12, "the groups add up");
+  // the money for the owner's costs and the first fills is paid back too
+  const sold = { ...settings(), product: { price: usd(2, "kg") } }, q = operatingCostOf(plant(), sold); near(q.profit.payback_years, (P.plant * (1 + P.owner) + F.first_fills) / q.profit.left_year, 1e-12, "payback");
+  const open = operatingCostOf(plant(), { ...settings(), replaced: [{ name: "cells" }] }); assert.equal(open.complete, false); assert.match(open.cost_per_kg.text, /^at least/); assert.match(open.missing[0].text, /cells, replaced from time to time: no price and no life in years/);
+  // a low and a high price of the catalyst widen the range as one thing, first fill and later ones together
+  const w = settings(); Object.assign(w.replaced[0], { low: 30, high: 120 }); const r = operatingCostOf(plant(), w), part = r.lines.filter(l => l.replaced === "catalyst").reduce((t, l) => t + l.cost_year, 0), up = o.year_total.range[1] - o.year_total.price;
+  near(r.year_total.range[1] - r.year_total.price, Math.hypot(up, part), 1e-9, "range");
 });
 
 test("the user's own ranges go before CHEPTA's; a price with its own low and high keeps them", () => {

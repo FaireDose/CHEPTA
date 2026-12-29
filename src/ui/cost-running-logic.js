@@ -9,7 +9,7 @@
  */
 import DATA from "../data/operating-cost.json" with { type: "json" };
 import { borderStreams, GROUPS, perKgText, yearText } from "../cost/operating.js";
-import { operatingCsv } from "../cost/operating-report.js";
+import { operatingCsv, reasonText, sizeRule } from "../cost/operating-report.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices } from "../cost/operating-settings.js";
 import { UNITS, suggestedPrices } from "../cost/prices.js";
 import { degC, sig } from "../cost/sizes.js";
@@ -28,7 +28,7 @@ export function amountText(value, unit) {
   return `${Number(v.toPrecision(3)).toLocaleString("en-US", { maximumFractionDigits: 6 })} ${tonnes ? "t" : unit}`;
 }
 /** The groups of the cost lines as headings. */
-export const GROUP_WORDS = { "raw materials": "Raw materials", waste: "Waste", "by-products": "By-products, an income", "leaves without a price": "Leaves the plant: sold or waste?", utilities: "Utilities", labour: "People", "plant upkeep": "Upkeep of the plant", capital: "The plant itself" };
+export const GROUP_WORDS = { "raw materials": "Raw materials", waste: "Waste", "by-products": "By-products, an income", "leaves without a price": "Leaves the plant: sold or waste?", utilities: "Utilities", labour: "People", "plant upkeep": "Upkeep of the plant", "replaced parts": "Parts that are replaced", capital: "The plant itself" };
 export const ROLE_WORDS = [["product", "Main product"], ["by-product", "By-product, sold"], ["waste", "Waste"]];
 /** The starting values, in short; the engine's own text stands under the field. */
 export const ASSUMED_WORDS = { hours_per_year: "Hours in a year", interest: "Interest", years: "Paid back over", working_capital: "Stocks and open bills", overhead: "Overhead on salaries", maintenance: "Maintenance", insurance: "Insurance and local tax" };
@@ -197,6 +197,7 @@ export function missingGroups(o, machines = [], result = null) {
     } else if (m.what === "price") put("price", "The price of", { id: m.id, text: m.id, go: ["utility", m.id] });
     else if (m.what === "labour") put("labour", "The people:", { id: "labour", text: "how many, and what one costs", go: ["people"] });
     else if (m.what === "machine") put("machine", "The price of the machines", { id: m.id, text: m.id, go: known(m.id) ? ["machine", m.id] : null });
+    else if (m.what === "replaced") put(`replaced-${m.id}`, plainText(m.text), { id: `replaced-${m.id}`, text: "Give it", go: ["replaced", m.id] });
     else if (m.what === "plant") put("plant", "What the plant costs:", { id: "plant", text: "give your own installed plant cost, or the prices of its machines", go: ["plant"] });
     else {
       const f = /\.(?:size|assume)\.([A-Za-z_0-9]+)/.exec(m.give)?.[1] ?? fieldOf(m, machines.find(x => x.id === m.id));
@@ -242,7 +243,7 @@ export function runSheets(o, { title = null } = {}) {
     ...(p ? [["Sold at", p.product_price.text], [`Net present value, $${p.npv.at_most ? ", at most" : ""}`, money(p.npv.price), ...p.npv.range.map(money)], ["Payback, years", p.payback_years == null ? "never: the income does not cover the running cost" : +p.payback_years.toPrecision(2)]] : []), [],
     ...(o.missing.length ? [[b("Missing")], ...o.missing.map(m => [plainText(m.text)]), []] : []),
     [b("Starting values"), b("Value"), b("Unit"), b("Whose")], ...o.assumptions.map(a => { const u = assumedUnit(a); return [ASSUMED_WORDS[a.key] ?? a.text, +(u.percent ? 100 * a.value : a.value).toPrecision(6), u.unit, a.yours ? "yours" : `CHEPTA's, ${a.source}`]; }), [],
-    ...(felt(o).length ? [[b("What matters most"), b("Changes the cost by, %")], ...felt(o).map(m => [m.what, +m.percent.toFixed(1)]), []] : []),
+    ...(felt(o).length ? [[b("What matters most: the cost changes by, %"), b("At the low value"), b("At the high value"), b("Why these values")], ...felt(o).map(m => [m.what, +m.low.percent.toFixed(1), +m.high.percent.toFixed(1), reasonText(m)]), [sizeRule(o)], []] : []), [o.owner.text], [],
     ...(runRemarks(o).length ? [[b("Please note")], ...runRemarks(o).map(t => [t])] : []),
   ];
   const head = ["Group", "What", "Amount per hour", "Unit", "Amount per year", "Unit", "Price", "Where the price is from", "Cost per year, $", "Low, $", "High, $", "Per kg of product, $", "Share", "How"];

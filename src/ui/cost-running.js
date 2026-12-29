@@ -18,6 +18,7 @@ import {
   ASSUMED_WORDS, amountText, GROUPS, GROUP_WORDS, ROLE_WORDS, assumedUnit, crossing, draftOf, felt, missingGroups, openIncome, paybackText, official, officialFor, perKgText, perKgWords, priceEntry, readRunFile, runCsvFile, runRemarks, runSheets,
   setAssumed, setProduct, setRole, setRun, setSteam, signed, splitSteam, steamEntry, steamLevels, unitText, unitsFor, useRunFile, words, yearText,
 } from "./cost-running-logic.js";
+import { mattersSection, ownerSection, rangesFold } from "./cost-complete.js";
 
 const DOCS = "https://github.com/FaireDose/CHEPTA/blob/main/docs/";
 const SOURCE_OF_DEFAULTS = "davis-2013";
@@ -100,6 +101,7 @@ export function runningPart(t) {
     if (kind === "people") return to("cost-p-labour-people");
     if (kind === "stream") { const s = streams.find(x => x.id === id); return to(s?.direction === "out" && !roleOf(s) ? `cost-role-${id}` : `cost-p-s-${id}`); }
     if (kind === "utility") { const l = levels.find(x => !steamEntry(op.utilities?.steam, x.T_K).entry) ?? levels[0]; return to(id === "steam" && l ? `cost-p-${steamKey(l)}` : `cost-p-u-${id}`); }
+    if (kind === "replaced") { const k = (op.replaced ?? []).findIndex(r => r.name === id); return to(`cost-repl-${k}-${op.replaced[k]?.price == null ? "price" : "life_years"}`); }
     if (kind === "efficiency") return to("cost-a-fired_heater_efficiency");
     C.open.add("run-more");
     return to(kind === "plant" ? "cost-p-plant" : "cost-set-raise");
@@ -188,11 +190,7 @@ export function runningPart(t) {
     h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ...[["What"], ["Amount", "per hour, per year", "fug-num"], ["Price", "you give it"], ["Cost a year", "", "fug-num"], ["Per kg", "of product", "fug-num"], ["Share", "", "fug-num"]].map(([a, s, cls]) => h("th", { scope: "col", role: "columnheader", class: cls }, a, s ? h("small", {}, s) : null)))), h("tbody", { role: "rowgroup" }, ...body)));
 
   // ---------------------------------------------------------------- 4. what matters most, and what the plant's cost is
-  const list = felt(o), most = Math.max(...list.map(m => Math.abs(m.percent)));
-  const matters = h("div", { class: "fa-cost-top" },
-    list.length ? h("section", { class: "fa-run-matters", "data-fk": "cost-run-matters" }, h("h3", {}, "What matters most"), h("p", { class: "fa-in-hint" }, `What each change does to the cost${product ? " per kg" : " of a year"}.`),
-      h("ol", {}, ...list.map(m => h("li", {}, h("span", {}, m.what), h("i", { "aria-hidden": "true" }, h("b", { style: `width:${Math.max(2, 100 * Math.abs(m.percent) / most).toFixed(0)}%` })), h("em", {}, signed(m.percent)))))) : null,
-    o.capital ? h("section", {}, h("h3", {}, "The plant in it"), h("p", {}, `${yearText(o.capital.price)} installed, range ${o.capital.range.map(yearText).join(" to ")}, from ${o.capital.from}.`), o.check ? h("p", { class: "fa-in-hint" }, `Check: ${o.check.text}.${o.check.note ? ` ${o.check.note}` : ""}`) : null) : null);
+  const plantSays = o.capital ? h("section", {}, h("h3", {}, "The plant in it"), h("p", {}, `${yearText(o.capital.price)} installed, range ${o.capital.range.map(yearText).join(" to ")}, from ${o.capital.from}.`), o.check ? h("p", { class: "fa-in-hint" }, `Check: ${o.check.text}.${o.check.note ? ` ${o.check.note}` : ""}`) : null) : null;
 
   // ---------------------------------------------------------------- 5. the starting values
   const shown = (a, v) => shownNumber(assumedUnit(a).percent ? 100 * v : v), put = (key, pct) => v => run(x => setAssumed(x, key, v == null ? null : pct ? +(v / 100).toPrecision(12) : v), `cost-a-${key}`);
@@ -241,7 +239,7 @@ export function runningPart(t) {
   // ---------------------------------------------------------------- 8. the remarks and the files
   const unused = o.warnings.filter(w => ["STREAM_INSIDE", "PRODUCT_PRICE"].includes(w.code)), says = runRemarks(o);
   const after = C.prices ? " It holds the prices of your private file that were used." : "", name = ext => costFileName(title, ext).replace(/ - cost\./, ext === "csv" ? " - running cost." : " - cost.");
-  return [top, h("p", { class: "fa-cost-rests" }, h("strong", {}, NOT_AN_OFFER), " Without income tax, land, start-up losses and the head office."), missing, make, table, list.length || o.capital ? matters : null, values, more(), file(),
+  return [top, h("p", { class: "fa-cost-rests" }, h("strong", {}, NOT_AN_OFFER), " Without income tax, land, start-up losses and the head office."), o.capital && c.installed ? h("p", { class: "fa-cost-rests" }, op.plant_cost ? null : c.beside.text, " ", c.first_plant.text) : null, missing, make, table, mattersSection(o), rangesFold({ o, op, C, run, btn, fold, numberInput }), plantSays, ownerSection({ o, op, C, run, btn, field, numberInput }), values, more(), file(),
     ...unused.map(w => h("div", { class: "fa-cost-note", role: "note" }, `${plainText(w.message)} `, op.streams?.[w.id] ? btn(`Forget the price of ${w.id}`, `cost-forget-${w.id}`, () => run(x => setRun(x, ["streams", w.id], null), "cost-run-table"), { ico: "undo" }) : null)),
     says.length ? warning("", { title: says.length === 1 ? "Please note" : `Please note, ${says.length} remarks`, open: true, attrs: { role: "note", "data-fk": "cost-run-remarks" }, details: [h("ul", {}, ...says.map(x => h("li", {}, x)))] }) : null,
     h("div", {}, h("div", { class: "fa-in-actions" }, btn("Download Excel", "cost-run-xlsx", () => save(xlsx([...runSheets(o, { title }), ...costSheets(c, { title, version })]), name("xlsx"), XLSX_TYPE, after), { ico: "table", title: "The cost per kg, every cost line, and the machines" }),

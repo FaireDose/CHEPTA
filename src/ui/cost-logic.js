@@ -119,7 +119,7 @@ export function tidy(cost) {
   if (c.items && !c.items.length) delete c.items;
   if (c.own_price_file && !c.own_price_file.machines?.length) delete c.own_price_file;
   if (c.operating) {
-    for (const k of ["product", "streams", "utilities", "shares"]) if (c.operating[k] && !Object.keys(c.operating[k]).length) delete c.operating[k];
+    for (const k of ["product", "streams", "utilities", "shares", "ranges"]) if (c.operating[k] && !Object.keys(c.operating[k]).length) delete c.operating[k];
     if (!Object.keys(c.operating).length) delete c.operating;
   }
   return hasCost(c) ? checkCostSection(c) : null;

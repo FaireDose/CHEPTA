@@ -94,11 +94,16 @@ test("a small plant by hand: every line, the cost per kg, the range, the present
   const s = settings(); s.product.price.price = o.cost_per_kg.price; assert.ok(Math.abs(operatingCostOf(plain(), s).profit.npv.price) < 1e-3);
 });
 
-test("what matters most is what a second calculation with 10 % more gives", () => {
-  const base = operatingCostOf(plain(), settings()), again = f => { const p = plain(), s = settings(); f(p, s); return operatingCostOf(p, s).year_total.price - base.year_total.price; }, of = re => base.matters.find(m => re.test(m.what)).change_year;
-  near(of(/FEED/), again((p, s) => { s.streams.FEED.price *= 1.1; }), 1e-9, "feed"); near(of(/plant/), again(p => { p.capital.by_type.price *= 1.1; }), 1e-9, "plant"); near(of(/interest/), again((p, s) => { s.interest *= 1.1; }), 1e-9, "interest"); near(of(/labour/), again((p, s) => { s.labour.price *= 1.1; }), 1e-9, "labour");
-  const s = settings(); s.hours_per_year *= 0.9; near(base.matters.find(m => /hours/.test(m.what)).change_per_kg, operatingCostOf(plain(), s).cost_per_kg.price - base.cost_per_kg.price, 1e-9, "hours");
-  assert.match(base.matters[0].what, /FEED/);
+test("what matters most: each end is what a second calculation with that value gives; the reason and the source stand beside it", () => {
+  const base = operatingCostOf(plain(), settings()), again = f => { const p = plain(), s = settings(); f(p, s); return operatingCostOf(p, s).cost_per_kg.price - base.cost_per_kg.price; }, of = re => base.matters.find(m => re.test(m.what));
+  const same = (re, low, high) => { near(of(re).low.change_per_kg, again(low), 1e-9, `${re}, low`); near(of(re).high.change_per_kg, again(high), 1e-9, `${re}, high`); };
+  same(/interest, 5 to 15 %/, (p, s) => { s.interest = 0.05; }, (p, s) => { s.interest = 0.15; }); same(/labour, −50 % to \+50 %/, (p, s) => { s.labour.price *= 0.5; }, (p, s) => { s.labour.price *= 1.5; });
+  // the plant: its own range; the feed: as in a published study
+  same(/cost of the plant/, p => { p.capital.by_type.price = C.low; }, p => { p.capital.by_type.price = C.high; }); assert.match(of(/cost of the plant/).reason, /range of this estimate/);
+  same(/FEED, −33 % to \+33 %/, (p, s) => { s.streams.FEED.price *= 1 - 0.3333333333; }, (p, s) => { s.streams.FEED.price *= 1.3333333333; }); assert.equal(of(/FEED/).source, "swanson-2010"); assert.match(base.matters[0].what, /FEED/);
+  same(/hours/, (p, s) => { s.hours_per_year *= 0.9; }, (p, s) => { s.hours_per_year = Math.min(8760, 1.1 * s.hours_per_year); });
+  assert.equal(of(/size of the plant/).source, "inl-2022"); assert.ok(base.sources["inl-2022"].link); assert.match(operatingText(base), /Size of the plant: the plant cost grows with the size to the power 0\.65/);
+  assert.equal(operatingCostOf(plain(), { ...settings(), ranges: { plant_exponent: 0.8 } }).size_exponents.plant, 0.8); bad(() => operatingCostOf(plain(), { ...settings(), ranges: { size: 2 } }), /ranges: size is \[low, high\]/);
 });
 
 test("the range: prices and plant independent, the root of the sum of squares; income turns its ends round", () => {

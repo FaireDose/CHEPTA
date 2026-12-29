@@ -240,7 +240,7 @@ export function costPage(box, env) {
     const n = c.beside.open.length;
     return fold("beside", `What stands beside the process${n ? ` (${n} not answered)` : ""}`, h("p", { class: "fa-in-hint" }, "CHEPTA says what it finds. Correct it, or say that a part is left out. Nothing is priced here: to count a part, add it as equipment with your own price."),
       h("ul", { class: "fa-cost-beside", "data-fk": "cost-beside" }, ...c.beside.items.map(b => { const fk = `cost-beside-${b.id}`, set = v => change(x => setBeside(x, b.id, v), fk);
-        return h("li", { class: ["open", "left out"].includes(b.state) ? "is-out" : "" }, field({ label: upper(b.name), value: b.yours ? b.state : "", fk, mine: b.yours, onBack: () => set(null), options: [["", `CHEPTA: ${BESIDE_WORDS[b.found]}`], ...BESIDE_ANSWERS.map(a => [a, upper(BESIDE_WORDS[a])])], on: v => set(v || null) }), h("p", { class: "fa-in-hint" }, `${upper(b.how).replace(/\.$/, "")}.`)); })));
+        return h("li", { class: ["open", "left out"].includes(b.state) ? "is-out" : "" }, field({ label: upper(b.name), value: b.yours ? b.state : "", fk, mine: b.yours, onBack: () => set(null), options: [["", b.found === "open" ? "Not answered yet" : `CHEPTA: ${BESIDE_WORDS[b.found]}`], ...BESIDE_ANSWERS.map(a => [a, upper(BESIDE_WORDS[a])])], on: v => set(v || null) }), h("p", { class: "fa-in-hint" }, `${upper(b.how).replace(/\.$/, "")}.`)); })));
   }
 
   // ---------------------------------------------------------------- 3. one machine

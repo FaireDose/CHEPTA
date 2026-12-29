@@ -6,19 +6,23 @@
  *     "streams": { "S1": { "price": 0.5, "per": "kg", "currency": "USD", "of": "ethanol" }, "S5": { "price": 40, "per": "t", "currency": "EUR", "role": "waste" } },
  *     "utilities": { "electricity": { "suggested": "electricity-us-2025" }, "steam": { ... }, "cooling water": { ... } },
  *     "labour": { "people": 10, "price": 50000, "per": "year", "currency": "USD" }, "shares": { "maintenance": 0.03 }, "interest": 0.1, "years": 20, ... }
+ *
+ * shares.owner: the owner's costs (start-up, spare parts, first fill, fees) as a share of the plant, 0 until the user gives it. replaced: replaced.js. ranges: matters.js.
  */
 import DATA from "../data/operating-cost.json" with { type: "json" };
 import { fail } from "../util/errors.js";
 import { capitalRecoveryFactor } from "./economics.js";
+import { checkRanges } from "./matters.js";
 import { readPrice } from "./prices.js";
+import { checkReplaced } from "./replaced.js";
 
 /** The utilities of utilities.js, by name. */
 export const WATERS = Object.freeze(["cooling water", "chilled water", "hot water"]);
 export const UTILITIES = Object.freeze(["electricity", "steam", ...WATERS, "brine", "own fluid", "fuel"]);
 export const DEFAULTS = Object.freeze(Object.fromEntries(Object.entries(DATA.defaults).map(([k, d]) => [k, d.value])));
 export const ROLES = Object.freeze(["raw material", "by-product", "waste"]);
-export const SHARES = Object.freeze(["overhead", "maintenance", "insurance", "supervision", "administration"]);
-export const OPERATING_SETTINGS = Object.freeze(["hours_per_year", "product", "streams", "utilities", "labour", "shares", "interest", "years", "working_capital", "plant_cost", "fired_heater_efficiency", "raise_steam", "sell_power"]);
+export const SHARES = Object.freeze(["overhead", "maintenance", "insurance", "supervision", "administration", "owner"]);
+export const OPERATING_SETTINGS = Object.freeze(["hours_per_year", "product", "streams", "utilities", "labour", "shares", "interest", "years", "working_capital", "plant_cost", "replaced", "ranges", "fired_heater_efficiency", "raise_steam", "sell_power"]);
 const PRICE_KEYS = ["product", "streams", "utilities", "labour"], HOURS = 8760;
 const DIMENSIONS = { electricity: ["GJ"], "electricity sold": ["GJ"], steam: ["kg", "GJ"], "cooling water": ["m3", "kg", "GJ"], "chilled water": ["m3", "kg", "GJ"], "hot water": ["m3", "kg", "GJ"], brine: ["GJ"], "own fluid": ["GJ"], fuel: ["GJ"] };
 
@@ -68,6 +72,7 @@ export function checkOperating(o, who = "operating") {
   if (o.interest != null || o.years != null) capitalRecoveryFactor(o.interest ?? DEFAULTS.interest, o.years ?? DEFAULTS.years);
   share(o.working_capital, "working_capital");
   if (o.plant_cost != null) { readPrice({ per: "year", ...o.plant_cost }, `${who}, plant_cost`, { takes: ["year"] }); if (o.plant_cost.per != null || !(o.plant_cost.price > 0)) throw bad("plant_cost is { price, currency, low, high }: the installed plant, above 0."); }
+  checkReplaced(o.replaced, who); checkRanges(o.ranges, who);
   if (o.fired_heater_efficiency != null && !(number(o.fired_heater_efficiency) && o.fired_heater_efficiency > 0 && o.fired_heater_efficiency <= 1)) throw bad(`fired_heater_efficiency is a share above 0, at most 1 (got ${JSON.stringify(o.fired_heater_efficiency)}).`);
   if (o.raise_steam != null && typeof o.raise_steam !== "boolean" && !(Array.isArray(o.raise_steam) && o.raise_steam.every(x => typeof x === "string"))) throw bad("raise_steam is true, false or a list of ids.");
   if (o.sell_power != null && typeof o.sell_power !== "boolean") throw bad("sell_power is true or false.");

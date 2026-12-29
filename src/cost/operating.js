@@ -21,12 +21,14 @@ import { checkUserData } from "../thermo/user-data.js";
 import { listMachines } from "./machines.js";
 import { spread } from "./plant.js";
 import { ASSUMPTIONS, degC, sig } from "./sizes.js";
-import { capitalCharge, capitalRecoveryFactor, paybackYears } from "./economics.js";
+import { capitalRecoveryFactor, paybackYears } from "./economics.js";
+import { EXPONENTS, OWNER, RANGE_SOURCES, whatMatters } from "./matters.js";
+import { readReplaced, worthOfAll } from "./replaced.js";
 import { readPrice } from "./prices.js";
 import { flowsheetUtilities } from "./utilities.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices, mergeOperating } from "./operating-settings.js";
 
-export const GROUPS = Object.freeze(["raw materials", "waste", "by-products", "leaves without a price", "utilities", "labour", "plant upkeep", "capital"]);
+export const GROUPS = Object.freeze(["raw materials", "waste", "by-products", "leaves without a price", "utilities", "labour", "plant upkeep", "replaced parts", "capital"]);
 const FULL = COST.plant.additional_direct * COST.plant.indirect;
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v), sum = v => v.reduce((a, b) => a + b, 0);
 
@@ -141,20 +143,32 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
     capital = { price: a.price, range: a.range, from: "the machine list, by a factor for each type of machine", check: b ? { price: b.price, supported: b.supported, ...(b.note ? { note: b.note } : {}) } : null, installed_equipment: found.installed_equipment ?? a.price / FULL };
     for (const m of found.missing ?? []) miss("machine", m.id, `${m.id}${m.kind ? ` (${m.kind})` : ""} has no price, so it is not in the plant cost.`, "its size or your price under machines, or plant_cost");
   } else miss("plant", null, `The installed plant has no cost${found?.missing?.length ? `: no price for ${found.missing.map(m => m.id).join(", ")}` : ""}. Its yearly charge, maintenance and insurance are not counted.`, "the missing sizes, or plant_cost");
-  const stock = get("working_capital"), factor = capitalRecoveryFactor(i, n), upkeep = capital ? [["maintenance", "maintenance materials", share("maintenance") * capital.installed_equipment / capital.price, `${sig(100 * share("maintenance"))} % of the installed machines`], ["insurance", "insurance and local tax", share("insurance"), `${sig(100 * share("insurance"))} % of the installed plant`],
+  const stock = get("working_capital"), owner = share("owner"), fills = [], factor = capitalRecoveryFactor(i, n), upkeep = capital ? [["maintenance", `maintenance, ${sig(100 * share("maintenance"))} % of the installed machines (${yearText(capital.installed_equipment)})`, share("maintenance") * capital.installed_equipment / capital.price, "of the machines as installed, not of the whole plant with its engineering"], ["insurance", "insurance and local tax", share("insurance"), `${sig(100 * share("insurance"))} % of the installed plant`],
     ["administration", "head office, sales, research", share("administration"), `${sig(100 * share("administration"))} % of the installed plant`]].filter(u => u[2] > 0) : [];
   if (capital) {
     const at = f => [f * capital.price, capital.range.map(x => f * x)];
     for (const [id, name, f, how] of upkeep) plainLine("plant upkeep", id, name, ...at(f), how);
     plainLine("capital", "plant", "the plant, paid back", ...at(factor), `${sig(100 * factor)} % of the installed plant each year: ${n} years, ${sig(100 * i)} % interest`);
+    if (owner > 0) plainLine("capital", "owner", "owner's costs, paid back", ...at(owner * factor), `${sig(100 * owner)} % of the installed plant, paid back like the plant`);
     if (stock > 0) plainLine("capital", "stocks", "interest on stocks and open bills", ...at(stock * i), `${sig(100 * stock)} % of the installed plant, × ${sig(100 * i)} %`);
+  }
+
+  // what wears out: the first fill is paid with the plant, the later ones are spread over its life at the same interest
+  for (const r of set.replaced ?? []) {
+    const x = readReplaced(r);
+    if (x.lacks) { miss("replaced", x.name, `${x.name}, replaced from time to time: no ${x.lacks.join(" and no ")}.`, "replaced, with price and life_years"); continue; }
+    x.source_ids.forEach(s => sources.add(s)); fills.push(x);
+    const again = factor * worthOfAll(x.life, n, i), put = (group, id, name, f, how) => lines.push({ group, id, name, replaced: x.name, amount: null, status: "priced", price: { text: x.text, how: x.how }, cost_year: f * x.fill, range: [f * x.low, f * x.high], how });
+    if (x.first) put("capital", `first fill of ${x.name}`, `first fill of ${x.name}, paid back`, factor, `${yearText(x.fill)} for one fill, paid with the plant`);
+    if (again > 0) put("replaced parts", x.name, `${x.name}, replaced`, again, `${yearText(x.fill)} for one fill, every ${sig(x.life)} ${x.life === 1 ? "year" : "years"}; spread over the ${n} years with the interest`);
+    else notes.push(`${x.name} lasts as long as the plant: it is never replaced.`);
   }
 
   // ---------------------------------------------- totals
   const priced = lines.filter(l => l.cost_year != null), yearly = sum(priced.map(l => l.cost_year)), kg = product ? product.kg_h * hours : null;
-  const perPlant = capital ? sum(upkeep.map(u => u[2])) + factor + stock * i : 0;
+  const perPlant = capital ? sum(upkeep.map(u => u[2])) + factor * (1 + owner) + stock * i : 0;
   // one group for each independent thing: the plant with all that follows from it, the people, every price
-  const groupOf = l => (["plant upkeep", "capital"].includes(l.group) ? "plant" : l.group === "labour" ? "labour" : l.group === "utilities" ? l.id.replace(/^raised /, "").replace(/ [\d.-]+ °C$/, "").replace(/ sold$/, set.utilities?.["electricity sold"] ? " sold" : "") : `stream ${l.id}`);
+  const groupOf = l => (l.replaced ? `replaced ${l.replaced}` : ["plant upkeep", "capital"].includes(l.group) ? "plant" : l.group === "labour" ? "labour" : l.group === "utilities" ? l.id.replace(/^raised /, "").replace(/ [\d.-]+ °C$/, "").replace(/ sold$/, set.utilities?.["electricity sold"] ? " sold" : "") : `stream ${l.id}`);
   const all = priced.length ? spread(priced.map(l => [groupOf(l), l.cost_year, ...l.range])) : { price: 0, range: [0, 0] };
   for (const l of priced) { l.per_kg = kg ? l.cost_year / kg : null; l.share = yearly > 0 ? l.cost_year / yearly : null; }
   const atLeast = missing.some(m => m.effect !== "lowers"), open = missing.filter(m => m.effect !== "raises").map(m => m.id), before = open.length ? `, before any income from ${open.join(", ")}` : "";
@@ -170,35 +184,29 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
     p.source_ids.forEach(s => sources.add(s));
     const all2 = spread([...priced.map(l => [groupOf(l), l.cost_year, ...l.range]), ["product", -income[0], -income[2], -income[1]]]), left = income[0] - running;
     // the yearly charge is the same money as the plant today (EPA, equation 2.7), so the present value is what is left above it / the recovery factor
-    profit = capital && { product_price: { text: p.text, how: p.how }, income_year: income[0], left_year: left, npv: { price: -all2.price / factor, range: [-all2.range[1] / factor, -all2.range[0] / factor], at_most: atLeast }, payback_years: paybackYears(capital.price, left) };
+    profit = capital && { product_price: { text: p.text, how: p.how }, income_year: income[0], left_year: left, npv: { price: -all2.price / factor, range: [-all2.range[1] / factor, -all2.range[0] / factor], at_most: atLeast }, payback_years: paybackYears(capital.price * (1 + owner) + sum(fills.map(x => (x.first ? x.fill : 0))), left) };
     if (profit) profit.text = `Sold at ${p.text}: net present value ${atLeast ? "at most " : ""}${yearText(profit.npv.price)} (range ${yearText(profit.npv.range[0])} to ${yearText(profit.npv.range[1])}); ${profit.payback_years == null ? "the income does not cover the running cost, so the plant never pays itself back" : `the plant pays itself back in ${atLeast ? "at least " : ""}${sig(profit.payback_years, 2)} years`}.`;
   }
 
-  // ---------------------------------------------- what matters most: 10 % on one thing
-  const change = [], step = (what, year) => { if (Math.abs(year) > 0) change.push({ what, change_year: year, change_per_kg: kg ? year / kg : null, percent: yearly ? 100 * year / Math.abs(yearly) : null }); };
-  for (const l of priced.filter(l => ["raw materials", "waste", "by-products", "utilities"].includes(l.group))) step(`price of ${l.name}, +10 %`, 0.1 * l.cost_year);
-  step("cost of labour, +10 %", 0.1 * groups.labour);
-  if (capital) {
-    step("cost of the plant, +10 %", 0.1 * perPlant * capital.price);
-    step(`interest, ${sig(100 * i)} to ${sig(110 * i)} %`, capitalCharge({ plant: capital.price, stock: stock * capital.price }, 1.1 * i, n) - money);
-  }
-  const still = groups.labour + groups["plant upkeep"] + money;        // costs the same when the plant stands; fewer kg carry it
-  if (kg) step("hours in a year, -10 %", still * (1 / 0.9 - 1));
-  // with nothing but the plant priced, "10 %" would only repeat that
-  if (!priced.some(l => !["plant upkeep", "capital"].includes(l.group))) change.length = 0;
-  change.sort((a, b) => Math.abs(b.change_year) - Math.abs(a.change_year));
+  // ---------------------------------------------- what matters most: each thing at a realistic low and high; with nothing but the plant priced there is nothing to compare
+  const matters = !priced.some(l => !["plant upkeep", "capital"].includes(l.group)) ? [] : whatMatters({
+    variable: priced.filter(l => ["raw materials", "waste", "by-products", "utilities"].includes(l.group)).map(l => ({ id: l.id, name: l.name, group: l.group, cost: l.cost_year, low: l.range[0], high: l.range[1] })),
+    labour: groups.labour, plant: capital && { price: capital.price, low: capital.range[0], high: capital.range[1], own: !!set.plant_cost }, upkeep: sum(upkeep.map(u => u[2])), owner: capital ? owner : 0, stock: capital ? stock : 0, interest: i, years: n, hours, kg, replaced: fills }, set.ranges);
 
   const assumptions = Object.entries(DATA.defaults).map(([key, d]) => {
     const mine = SHARES.includes(key) ? set.shares?.[key] : set[key];
     return { key, value: mine ?? d.value, unit: d.unit, text: d.text, yours: mine != null, source: mine != null ? null : FROM_DAVIS };
   });
   if (makes === 0 && set.sell_power) warnings.push({ code: "NOTHING_SOLD", id: null, message: "Selling electricity has no effect: no block of the flowsheet makes power." });
+  for (const m of matters) if (m.source) sources.add(m.source);
+  if (owner === 0) OWNER.sources.forEach(s => sources.add(s));
   return {
-    chepta_operating: 1, currency: COST.currency, year: COST.year, hours_per_year: hours, complete: !missing.length, missing, product,
+    chepta_operating: 1, currency: COST.currency, year: COST.year, hours_per_year: hours, complete: !missing.length, missing, product, replaced: set.replaced?.length ?? 0,
     cost_per_kg, check: other && { ...other, text: `${perKgText(other.price)} per kg with one factor for the whole plant` },
-    year_total: say(all.price, all.range, yearText, " a year"), running_year: running, groups, lines, capital: capital && { ...capital, interest: i, years: n, recovery_factor: factor, stock_share: stock },
-    profit, matters: change.slice(0, 5), utilities: { uses, raised, power, made }, assumptions, notes, warnings,
-    sources: Object.fromEntries([...sources].map(s => [s, DATA.sources[s]])),
+    year_total: say(all.price, all.range, yearText, " a year"), running_year: running, groups, lines, capital: capital && { ...capital, interest: i, years: n, recovery_factor: factor, stock_share: stock, owner_share: owner },
+    owner: { share: owner, low: OWNER.low, high: OWNER.high, text: owner > 0 ? `Owner's costs: ${sig(100 * owner)} % of the installed plant, as you gave them.` : `Owner's costs (start-up, spare parts, first fill, fees) are not counted. In five published plants they were ${Math.round(100 * OWNER.low)} to ${Math.round(100 * OWNER.high)} % on top of the plant.` },
+    profit, matters, size_exponents: { plant: set.ranges?.plant_exponent ?? EXPONENTS.plant.value, labour: set.ranges?.labour_exponent ?? EXPONENTS.labour.value }, utilities: { uses, raised, power, made }, assumptions, notes, warnings,
+    sources: Object.fromEntries([...sources].map(s => [s, DATA.sources[s] ?? RANGE_SOURCES[s]])),
   };
 }
 
