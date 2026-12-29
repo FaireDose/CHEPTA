@@ -8,7 +8,7 @@
  * A view (layer 6): it calls the layers below. Tested in test/cost-running.test.js.
  */
 import DATA from "../data/operating-cost.json" with { type: "json" };
-import { borderStreams, GROUPS, yearText } from "../cost/operating.js";
+import { borderStreams, GROUPS, perKgText, yearText } from "../cost/operating.js";
 import { operatingCsv } from "../cost/operating-report.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices } from "../cost/operating-settings.js";
 import { UNITS, suggestedPrices } from "../cost/prices.js";
@@ -18,12 +18,7 @@ import { EXCHANGER_KINDS } from "../cost/machine.js";
 import { NOT_AN_OFFER, plainText, tidy, typedNumber, utilitySide } from "./cost-logic.js";
 
 const copy = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
-export { GROUPS, yearText };
-/** Dollars per kg: two decimals from 0.1 $, three figures below, and never a figure lost: 0.0120 is "0.012 $". */
-export function perKgText(x) {
-  const a = Math.abs(x), t = a >= 100 ? Math.round(a).toLocaleString("en-US") : a >= 10 ? a.toFixed(1) : a >= 0.1 || a === 0 ? a.toFixed(2) : a.toLocaleString("en-US", { maximumSignificantDigits: 3 });
-  return `${x < 0 ? "-" : ""}${t} $`;
-}
+export { GROUPS, perKgText, yearText };
 /** The cost per kg and its range in words, with these digits. */
 export const perKgWords = k => ({ text: `${k.at_least ? "at least " : ""}${perKgText(k.price)}`, range: k.range.map(perKgText).join(" to ") });
 

@@ -80,9 +80,9 @@ If the benzene plant's feed heater took its area from the new rule (122 instead 
 
 **Order for 0.8** (the maintainer, 2026-12-27): cost; then the electrolyte model and heat integration (0031) at the same time; then the electrochemical cell; then the P&ID trial (0034). The maintainer decides the release.
 
-## For the maintainer to decide
+## Decided by the maintainer
 
-1. **Should the price of a machine be called "rough" too when its size is rough?** Built now: the size is marked rough, the price keeps the label of its price rule ("provisional, size rough"), as the accepted text says. Recommended: yes, call it rough. A price cannot be surer than its size, and the methanol plant now reads "provisional 93 %" although HE4 and HE5 are a quarter of it.
+1. **Accepted 2026-12-29: yes, and built** in the pull request after this one. **Should the price of a machine be called "rough" too when its size is rough?** Built first: the size is marked rough, the price keeps the label of its price rule ("provisional, size rough"), as the accepted text says. Recommended: yes, call it rough. A price cannot be surer than its size, and the methanol plant now reads "provisional 93 %" although HE4 and HE5 are a quarter of it.
 
 ## Limits
 

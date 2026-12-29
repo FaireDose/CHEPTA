@@ -192,6 +192,8 @@ the directory: [docs/README.md](docs/README.md)):
   [ai/skills/fitting-model-parameters](ai/skills/fitting-model-parameters/SKILL.md);
 - solver, model or interface (a failing or suspect result):
   [ai/skills/building-a-process-simulator](ai/skills/building-a-process-simulator/SKILL.md);
+- cost (the price of a machine, a plant or a kilogram of product, a new price rule):
+  [ai/skills/estimating-process-cost](ai/skills/estimating-process-cost/SKILL.md);
 - an unclear target, tuning that repeats without new information, or competing explanations:
   [ai/skills/developing-process-options](ai/skills/developing-process-options/SKILL.md) (shared with CHEPTA-Lab).
 

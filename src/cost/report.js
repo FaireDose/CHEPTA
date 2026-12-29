@@ -76,7 +76,7 @@ export function costText(c) {
   out.push(s.text);
   if (c.missing.length) out.push(`To complete it:\n${c.missing.map(m => `- ${m.id}: ${m.reason.replace(/\.?$/, ".")}${/\bgive\b/i.test(m.reason) ? "" : ` ${m.give.text}`}`).join("\n")}`);
   if (c.warnings.length) out.push(`Please note:\n${c.warnings.map(w => `- ${w.message.charAt(0).toUpperCase()}${w.message.slice(1).replace(/\.?$/, ".")}`).join("\n")}`);
-  out.push("tested: the rule passed on real prices. provisional: it passed on few. rough: no test, only how large the item is. An estimate, not an offer.");
+  out.push("tested: the rule passed on real prices. provisional: it passed on few. rough: no test passed, for the price or for the size, only how large the item is. An estimate, not an offer.");
   return `${out.join("\n\n")}\n`;
 }
 

@@ -8,6 +8,7 @@ Read the guide that fits the task before you start it (plain paths, not loaded a
 
 Then the skill for the kind of task (plain paths): `ai/skills/fitting-model-parameters/SKILL.md` for properties or
 data; `ai/skills/building-a-process-simulator/SKILL.md` for a solver, model or interface result;
+`ai/skills/estimating-process-cost/SKILL.md` for a cost, a price or a price rule;
 `ai/skills/developing-process-options/SKILL.md` for an unclear target or competing explanations. The map of the
 documents is the "Start here" section of docs/README.md, the documentation directory.
 

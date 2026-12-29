@@ -39,7 +39,7 @@ export const ASSUME_WORDS = {
 /** What the labels of a price mean (docs/models/cost.md, "The labels"). */
 export const LABEL_WORDS = {
   tested: ["tested", "The rule passed a test on real prices."], provisional: ["provisional", "The rule passed on few real prices."],
-  rough: ["rough", "No test passed: only how large the item is."], user: ["your price", "Your own price, taken as it is."],
+  rough: ["rough", "No test passed, for the price or for the size behind it: only how large the item is."], user: ["your price", "Your own price, taken as it is."],
 };
 export const PHASE_WORDS = [["solids", "Solids"], ["mixed", "Mixed"], ["fluids", "Fluids"]];
 
