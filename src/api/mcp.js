@@ -23,6 +23,7 @@
  */
 import pkg from "../../package.json" with { type: "json" };
 import { capabilities } from "./dispatcher.js";
+import { phText, titrationText } from "../equilibrium/ph.js";
 import { heatTargetsText } from "../flowsheet/heat-report.js";
 import { costSummary } from "../cost/report.js";
 import { energyPricesText } from "../cost/energy-prices.js";
@@ -40,6 +41,7 @@ export const MCP_INSTRUCTIONS = [
   "To hold a product's purity, a flow or a temperature, add a design specification to the flowsheet (designSpecs: vary one input within required bounds, target one quantity) instead of trying values by hand; a target out of reach is refused with its value at both bounds.",
   "heat_targets says how much heating and cooling a flowsheet needs at least, beside what it uses now. It is a limit from the temperatures of the streams, not a design: say with which smallest temperature difference it was calculated and what was left out (value.notes), and check a change of the flowsheet by solving it again. Without options it uses the settings that the user saved in the project (heatIntegration); value.notes says so.",
   "cost_flowsheet estimates what the machines of a project cost; ask for form \"summary\" first. Always give the range with the price, say which machines have no price (the total is then a least value) and which materials are proposals the user must confirm, and never fill a gap with a price of your own. A price list of the user stays in the request: do not copy it anywhere. With operating it also gives the cost of running the plant and the cost per kg of product: ask the user for the main product and every price, never fill one in yourself, say first what is missing, and name a suggested price as an official statistic the user agreed to. The simple cost per kg leaves out income tax, building time and start-up; to compare with a published study, which mostly counts them, use the method \"after tax\" and give both numbers.",
+  "solution_ph gives the pH and the ions of a water solution, titration_curve the pH while acid or base is added. Give the warnings with the pH, above all pairs of ions without numbers or with estimated ones, and say that a pH meter can differ in strong solutions.",
   "Every result has an outcome. Only \"ok\" carries numbers. \"missing_data\" means the data are not in CHEPTA: say so and never estimate the value; \"invalid_input\" names the fields or blocks to fix (error.where).",
   "Report the warnings and notes (qualifications) and the method and parameter sets (reproduction) with the numbers. A converged result is not a result validated against data.",
   "When you change a project for the user, show the change as a proposal, kept apart from their file until they apply it.",
@@ -87,6 +89,8 @@ export function resultSummary(r) {
     const rows = r.value.rows, one = k => (new Set(rows.map(x => x[k])).size === 1 ? rows[0][k] : null);
     return `energy_prices: ok. An indication for the user to choose from; never put one in unasked. A price is taken with its name, { "suggested": "<name>" }, in utilities.electricity or utilities.fuel of cost_flowsheet.\n${energyPricesText({ what: one("energy"), country: one("code") })}`;
   }
+  if (r.capability === "solution_ph") return `solution_ph: ok. ${phText(r.value)}`;
+  if (r.capability === "titration_curve") return `titration_curve: ok. ${titrationText(r.value)}`;
   if (r.capability === "check_project") return `check_project: ${r.value?.ok ? "no problems" : `problems: ${(r.value?.problems ?? []).join(" ")}`}`;
   if (r.capability === "flowsheet_status") return `flowsheet_status: ${r.value?.ready ? "ready to solve" : `not ready: ${r.value?.message ?? ""}`}`;
   if (r.capability === "find_component") return `find_component: ${r.value.name} (id ${r.value.id}, CAS ${r.value.cas ?? "?"})`;

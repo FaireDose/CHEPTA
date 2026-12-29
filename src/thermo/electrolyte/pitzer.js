@@ -33,6 +33,7 @@ export const LIMITS = Object.freeze({
   main_mol_kg: 0.1,        // an ion above this is a main ion: a missing pair of two main ions is refused
   refuse_factor: 1.5,      // refused above this many times the largest ionic strength the pairs were compared at
   I_unchecked: 6,          // the ionic strength assumed for a pair that was not compared with an evaluated table
+  trace_mol_kg: 1e-6,      // an ion below this takes no part: its pairs are not named
   T_margin_K: 10,          // a pair known at 25 degC only is used from 15 to 35 degC without a warning
 });
 
@@ -169,6 +170,17 @@ export function pitzerModel(ids, data) {
     });
   };
 
+  /** J(x_ab) - (J(x_aa) + J(x_bb)) / 2 and its derivatives; the same for every pair with these charges, so kept until r changes. */
+  const unequal = (t, r, a, b) => {
+    if (t.r !== r) { t.r = r; t.J = new Map(); }
+    const k = Math.min(a, b) * 100 + Math.max(a, b);
+    if (!t.J.has(k)) {
+      const x = 6 * t.A * r, J = jFunction(a * b * x), Ja = jFunction(a * a * x), Jb = jFunction(b * b * x);
+      t.J.set(k, J.map((v, o) => v - (Ja[o] + Jb[o]) / 2));
+    }
+    return t.J.get(k);
+  };
+
   /**
    * g and its derivatives with the numbers of one kind: k = 0 the values at T, k = 1 their temperature derivatives
    * (g is linear in them, except in A inside Etheta, which is handled there).
@@ -203,9 +215,7 @@ export function pitzerModel(ids, data) {
     mix.forEach((p, q) => {
       let w = t.mix[q][k], w1 = 0, w2 = 0;
       if (p.unequal) {
-        const a = az[p.i], b = az[p.j], x = 6 * t.A * r;
-        const J = jFunction(a * b * x), Ja = jFunction(a * a * x), Jb = jFunction(b * b * x);
-        const [s0, s1, s2] = J.map((v, o) => v - (Ja[o] + Jb[o]) / 2), c = a * b / 4;
+        const a = az[p.i], b = az[p.j], [s0, s1, s2] = unequal(t, r, a, b), c = a * b / 4;
         if (!k) { w += c / I * s0; w1 = c / I ** 2 * (s1 / 2 - s0); w2 = c / I ** 3 * (s2 / 4 - 1.5 * s1 + 2 * s0); }
         else { const f = t.dA / t.A; w += f * c / I * s1; w1 = f * c / I ** 2 * (s2 / 2 - s1); }   // no second derivative by I and T
       }
@@ -273,20 +283,21 @@ export function pitzerModel(ids, data) {
     }
     let I = 0;
     for (let i = 0; i < n; i++) I += m[i] * half[i];
-    const missing = [], small = [], unchecked = [], poor = [], cold = [];
+    const missing = [], small = [], unchecked = [], poor = [], cold = [], estimated = [];
     let share = 0, reach = 0;
     for (const c of cat) for (const a of an) {
       if (!(m[c] > 0 && m[a] > 0) || REACT.has(key(ids[c], ids[a]))) continue;
       const name = `${ids[c]} with ${ids[a]}`, r = PAIRS.get(key(ids[c], ids[a]));
       if (!r) {
         if (main(c) && main(a)) missing.push(name);
-        else if ((main(c) || main(a)) && Math.min(m[c], m[a]) > 1e-6) small.push(name);
+        else if ((main(c) || main(a)) && Math.min(m[c], m[a]) > LIMITS.trace_mol_kg) small.push(name);
         continue;
       }
       const w = m[c] * az[c] * m[a] * az[a];
       share += w; reach += w * (r.I_max ?? LIMITS.I_unchecked);
+      if (r.tier === "estimate" && Math.min(m[c], m[a]) > LIMITS.trace_mol_kg) estimated.push(`${name}${r.like ? ` (taken from ${r.like})` : ""}`);
       if (!(main(c) && main(a))) continue;
-      if (!r.checked) unchecked.push(name);
+      if (r.tier === "estimate") { /* named above */ } else if (!r.checked) unchecked.push(name);
       else if (!r.I_max) poor.push(`${name} (${r.checked.salt} is off by up to ${r.checked.largest_deviation_percent} %)`);
       const single = r.T_K[0] === r.T_K[1], lo = r.T_K[0] - (single ? LIMITS.T_margin_K : 0), hi = r.T_K[1] + (single ? LIMITS.T_margin_K : 0);
       if (T < lo - 1e-9 || T > hi + 1e-9) cold.push(`${name} (${single ? "known at 25 °C only" : `known from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C`})`);
@@ -312,6 +323,7 @@ export function pitzerModel(ids, data) {
     if (small.length) warnings.push({ code: "missing_pair", message: `Pitzer model: no numbers for ${small.join("; ")}; taken as zero, because one of the two ions is below ${LIMITS.main_mol_kg} mol/kg. The activity of that ion is less certain.` });
     if (poor.length) warnings.push({ code: "poor_pair", message: `Pitzer model: the numbers for ${poor.join("; ")} do not follow the measured values well.` });
     if (unchecked.length) warnings.push({ code: "unchecked_pair", message: `Pitzer model: the numbers for ${unchecked.join("; ")} were not compared with measured values in CHEPTA.` });
+    if (estimated.length) warnings.push({ code: "estimated_pair", message: `Pitzer model: the numbers for ${estimated.join("; ")} are an estimate from a similar salt, not data.` });
     const noMix = [];
     for (const g of [cat, an]) for (let p = 0; p < g.length; p++) for (let q = p + 1; q < g.length; q++) {
       if (main(g[p]) && main(g[q]) && !REACT.has(key(ids[g[p]], ids[g[q]])) && !THETA.has(key(ids[g[p]], ids[g[q]]))) noMix.push(`${ids[g[p]]} with ${ids[g[q]]}`);
@@ -320,5 +332,16 @@ export function pitzerModel(ids, data) {
     return warnings;
   }
 
-  return { name: "PITZER", species: ids.slice(), charge: z, evaluate, check };
+  /** The pairs of a cation and an anion that take part, and where their numbers come from; tier null: no numbers, taken as zero. */
+  function pairsUsed(m) {
+    const out = [];
+    for (const c of cat) for (const a of an) {
+      if (!(Math.min(m[c], m[a]) > LIMITS.trace_mol_kg) || REACT.has(key(ids[c], ids[a]))) continue;
+      const r = PAIRS.get(key(ids[c], ids[a]));
+      out.push({ ions: [ids[c], ids[a]], tier: r?.tier ?? null, ...(r?.like ? { like: r.like } : {}) });
+    }
+    return out;
+  }
+
+  return { name: "PITZER", species: ids.slice(), charge: z, evaluate, check, pairs: pairsUsed };
 }

@@ -1,0 +1,21 @@
+{
+  "about": "Measured pH of standard buffer solutions, for test/speciation.test.js; never fitted. amount: mol per kg of water. pH: [degC, pH(S)]; p_aH_gammaCl: [degC, -log10(aH gammaCl) at zero chloride], the quantity the cell measures, without a convention for a single ion.",
+  "sources": {
+    "nist-srm-186g": {"citation": "NIST, Certificate of Analysis, Standard Reference Material 186g, pH Standards (potassium dihydrogen phosphate, disodium hydrogen phosphate)", "open_copy": "https://tsapps.nist.gov/srmext/certificates/186g.pdf", "access": "free NIST certificate, U.S. government", "tables": "Tables 1 and 2; expanded uncertainty 0.010"},
+    "nist-srm-191d": {"citation": "NIST, Certificate of Analysis, Standard Reference Material 191d, pH Standards (sodium bicarbonate, sodium carbonate), 2025", "open_copy": "https://tsapps.nist.gov/srmext/certificates/191D.pdf", "access": "free NIST certificate, U.S. government", "tables": "Table 1; expanded uncertainty 0.010"},
+    "bates-1962-ph": {"citation": "R. G. Bates, Revised Standard Values for pH Measurements from 0 to 95 degC, J. Res. Natl. Bur. Stand. 66A (1962) 179-184", "open_copy": "https://nvlpubs.nist.gov/nistpubs/jres/66A/jresv66An2p179_A1b.pdf", "access": "free NIST copy, U.S. government", "tables": "Table 2, columns D and E (page 181)"},
+    "bates-1942-ph": {"citation": "R. G. Bates, W. J. Hamer, G. G. Manov, S. F. Acree, Provisional pH values for certain standard buffer solutions, J. Res. Natl. Bur. Stand. 29 (1942) 183-190", "open_copy": "https://nvlpubs.nist.gov/nistpubs/jres/29/jresv29n3p183_A1b.pdf", "access": "free NIST copy, U.S. government", "tables": "Table 1, solutions 1, 2, 9, 10, 11, 16, 17 (page 184); stated accuracy 0.02"}
+  },
+  "buffers": [
+    {"name": "phosphate, equal", "source": "nist-srm-186g", "amount": {"KH2PO4": 0.025, "Na2HPO4": 0.025}, "pH": [[5, 6.9515], [15, 6.8989], [25, 6.8640], [35, 6.8435], [50, 6.8331]], "p_aH_gammaCl": [[0, 7.091], [25, 6.974], [50, 6.948]], "p_source": "bates-1962-ph"},
+    {"name": "phosphate, physiological", "source": "nist-srm-186g", "amount": {"KH2PO4": 0.008695, "Na2HPO4": 0.03043}, "pH": [[5, 7.5026], [15, 7.4511], [25, 7.4157], [35, 7.3956], [50, 7.3848]], "p_aH_gammaCl": [[0, 7.640], [25, 7.523], [50, 7.482]], "p_source": "bates-1962-ph"},
+    {"name": "carbonate, equal", "source": "nist-srm-191d", "amount": {"NaHCO3": 0.025, "Na2CO3": 0.025}, "pH": [[10, 10.179], [15, 10.118], [20, 10.063], [25, 10.014], [30, 9.968], [35, 9.926]]},
+    {"name": "phosphate and HCl (1)", "source": "bates-1942-ph", "amount": {"KH2PO4": 0.01549, "HCl": 0.01221}, "pH": [[20, 2.262], [25, 2.270], [30, 2.280]]},
+    {"name": "phosphate and HCl (2)", "source": "bates-1942-ph", "amount": {"KH2PO4": 0.01105, "HCl": 0.00871}, "pH": [[20, 2.358], [25, 2.366], [30, 2.373]]},
+    {"name": "phosphate and NaCl (9)", "source": "bates-1942-ph", "amount": {"KH2PO4": 0.02877, "Na2HPO4": 0.01834, "NaCl": 0.02877}, "pH": [[20, 6.658], [25, 6.640], [30, 6.630]]},
+    {"name": "phosphate and NaCl (10)", "source": "bates-1942-ph", "amount": {"KH2PO4": 0.02, "Na2HPO4": 0.03, "NaCl": 0.02}, "pH": [[20, 7.012], [25, 6.994], [30, 6.983]]},
+    {"name": "phosphate and NaCl, dilute (11)", "source": "bates-1942-ph", "amount": {"NaH2PO4": 0.002943, "Na2HPO4": 0.004501, "NaCl": 0.002943}, "pH": [[20, 7.218], [25, 7.202], [30, 7.195]]},
+    {"name": "phosphate and caustic (16)", "source": "bates-1942-ph", "amount": {"Na2HPO4": 0.01213, "NaOH": 0.009303, "NaCl": 0.003022}, "pH": [[20, 11.76], [25, 11.62]]},
+    {"name": "phosphate and caustic (17)", "source": "bates-1942-ph", "amount": {"Na2HPO4": 0.01796, "NaOH": 0.01377, "NaCl": 0.004474}, "pH": [[20, 11.82], [25, 11.68]]}
+  ]
+}

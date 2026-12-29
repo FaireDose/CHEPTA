@@ -268,6 +268,20 @@ records.
 - **Test:** [test/electrolytes.test.js](../../../test/electrolytes.test.js). **Data:** [validation/data/electrolytes/](../../../validation/data/electrolytes/).
 - **Range:** 15 ions, 25 °C to about 6 mol/kg; NaCl, CaCl2 and Na2SO4 to 100 °C.
 
+### Ions at equilibrium and the pH (kind 2 or 3)
+
+- **Lesson 1, take a start that cannot fail, then the fast method.** With all activity coefficients at 1 the amount of H+ only rises with its activity, so halving
+  an interval always finds it. Newton's method then needs 2 to 3 steps. In 9 000 random mixtures none failed.
+- **Lesson 2, count what is conserved by the reactions, not by element names.** The program finds these amounts from the reactions themselves. Then a new acid is data,
+  and 1 mol of acid with 1.000000001 mol of base still gives the right pH.
+- **Lesson 3, an amount of zero is a trace, not a case.** Carrying 1e-20 mol/kg removed every special branch for absent ions.
+- **Lesson 4, an exact ion model has false solutions far outside its range,** for example with most of the water split into ions. Bound the unknowns by what was put in, and
+  restart only from near states.
+- **Lesson 5, first the same numbers, then the measurement.** With the same constants PHREEQC and CHEPTA agree within 0.0002 in pH; that proves the solver, not the pH. The
+  certified buffers showed what is missing: phosphate is 0.06 off for want of ion pairs. They also confirmed the choice of NaHCO3 numbers made before.
+- **Lesson 6, two programs can define the pH differently.** PHREEQC scales single ions (`-macinnes`) unless told not to: 11.57 against 11.50 for the same solution.
+- **Record:** [decision 2026-12-29-06](../../../docs/decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md). **Test:** [test/speciation.test.js](../../../test/speciation.test.js).
+
 ### "Cannot be met" needs a proof, and an equality is not a limit (kind 1 or 3)
 
 - **Lesson 1, a stalled search does not show that a column is impossible.** A stabiliser asked for 0.01 kmol/h of methane in
