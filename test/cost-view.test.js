@@ -120,7 +120,7 @@ test("the design pressure: under vacuum a pressure of 0 is not written", () => {
   assert.deepEqual(L.pressureWords({ pressure_bar: 3, vacuum: true, pressure_text: "3 bar in the shell, vacuum in the tubes" }), ["3 bar in the shell, vacuum in the tubes", null]);
 });
 
-test("the page shows no field names of the engine, in the eight examples and in its refusals", () => {
+test("the page shows no field names of the engine, in the example projects and in its refusals", () => {
   const seen = [], add = (t, where) => seen.push([L.plainText(t), where]);
   const look = (c, f) => {
     for (const m of c.machines) { for (const t of [...m.assumptions, ...(m.remarks ?? []), ...(m.warnings ?? []), m.range_rests_on, m.includes]) if (t) add(t, `${f}, ${m.id}`); if (m.reason) { add(m.reason, `${f}, ${m.id}`); seen.push([L.giveWords(m.give), `${f}, ${m.id}, give`]); } }
