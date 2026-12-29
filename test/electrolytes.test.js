@@ -333,7 +333,7 @@ test("every record has a source that sources.json lists, and the notice of the U
   };
   walk(ions); walk(pitzer);
   for (const s of cited) assert.ok(sources[s], s);
-  for (const p of [...pitzer.pairs, ...pitzer.theta, ...pitzer.psi, ...pitzer.lambda, ...pitzer.zeta, ...ions.reactions, ...Object.values(ions.species).flatMap(s => s.formation ?? [])]) assert.ok(p.source_ids?.length, JSON.stringify(p));
+  for (const p of [...pitzer.pairs, ...pitzer.theta, ...pitzer.psi, ...pitzer.lambda, ...pitzer.zeta, ...ions.reactions, ...Object.values(ions.species).flatMap(s => s.formation ?? [])]) assert.ok(p.source_ids?.length && ["databank", "fitted"].includes(p.tier), JSON.stringify(p));
   assert.match(pitzer.notice, /CHANGED by CHEPTA/);
   const md = readFileSync(new URL("../src/data/LICENSES.md", import.meta.url), "utf8");
   assert.match(md, /User Rights Notice/);

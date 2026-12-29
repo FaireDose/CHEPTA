@@ -125,7 +125,7 @@ def pitzer_json(raw):
                 rec[name] = p[name]
         rec["tier"], rec["source_ids"] = "databank", ["usgs-phreeqc-pitzer"]
         out.append(rec)
-    group = lambda kind, key, name: [{key: sorted(k, key=order.index), name: v, "source_ids": ["usgs-phreeqc-pitzer"]}
+    group = lambda kind, key, name: [{key: sorted(k, key=order.index), name: v, "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]}
                                      for k, v in sorted(raw[kind].items(), key=lambda kv: [order.index(s) for s in sorted(kv[0], key=order.index)])]
     return {"pairs": out, "theta": group("THETA", "ions", "theta"), "psi": group("PSI", "ions", "psi"),
             "lambda": group("LAMBDA", "species", "lambda"), "zeta": group("ZETA", "species", "zeta")}
@@ -230,7 +230,7 @@ def ions_json():
 
     def formation(r, state):
         return {"state": state, "Hf_J_mol": round(r[2] * 1000, 3), "Gf_J_mol": round(r[3] * 1000, 3), "S_J_molK": r[4], "Cp_J_molK": r[5],
-                "source": page(r), "source_ids": ["nbs-tables-1982"]}
+                "tier": "databank", "source": page(r), "source_ids": ["nbs-tables-1982"]}
 
     species = {}
     for s, (name, z) in IONS.items():
@@ -250,7 +250,7 @@ def ions_json():
     with_water = {"CO2": 1, "SO2": 1}
     for i, acid, base, pk, dh, dcp, approx, pg in diss["rows"]:
         st = {acid: -1, **({"H2O": -1} if acid in with_water else {}), "H+": 1, base: 1}
-        rec = {"id": i, "stoichiometry": st, "pK": pk, "dH_J_mol": round(dh * 1000, 3), "dCp_J_molK": dcp, "T_K": [273.15, 333.15], "tier": "standard",
+        rec = {"id": i, "stoichiometry": st, "pK": pk, "dH_J_mol": round(dh * 1000, 3), "dCp_J_molK": dcp, "T_K": [273.15, 333.15], "tier": "databank",
                "source": f"Goldberg, Kishore and Lennen 2002, section 8, page {pg}", "source_ids": ["goldberg-2002-ionization"]}
         if approx:
             rec["approximate"] = [f"{a}_J_molK" for a in approx]
