@@ -104,21 +104,26 @@ export function jFunction(x) {
 
 const key = (...s) => s.slice().sort().join("|");
 const index = (list, names, value) => new Map(list.map(r => [key(...names(r)), value(r)]));
-const PAIRS = index(pitzerData.pairs, r => [r.cation, r.anion], r => r);
-const THETA = index(pitzerData.theta, r => r.ions, r => r.theta);
-const PSI = index(pitzerData.psi, r => r.ions, r => r.psi);
-const LAMBDA = index(pitzerData.lambda, r => r.species, r => r.lambda);
-const ZETA = index(pitzerData.zeta, r => r.species, r => r.zeta);
+const tables = data => ({
+  PAIRS: index(data.pairs, r => [r.cation, r.anion], r => r),
+  THETA: index(data.theta, r => r.ions, r => r.theta),
+  PSI: index(data.psi, r => r.ions, r => r.psi),
+  LAMBDA: index(data.lambda, r => r.species, r => r.lambda),
+  ZETA: index(data.zeta, r => r.species, r => r.zeta),
+});
+const SHIPPED = tables(pitzerData);
 const REACT = new Set(pitzerData.react.map(r => key(...r)));
 
 /** The record of a pair of ions in src/data/pitzer.json, or null. */
-export const pitzerPair = (a, b) => PAIRS.get(key(a, b)) ?? null;
+export const pitzerPair = (a, b) => SHIPPED.PAIRS.get(key(a, b)) ?? null;
 
 /**
  * Pitzer's model for a list of species. The interface is that of src/thermo/electrolyte/model.js.
  * @param {string[]} ids  species of src/data/ions.json, without water
+ * @param {object} [data]  other numbers in the form of src/data/pitzer.json (a test, or numbers of one's own)
  */
-export function pitzerModel(ids) {
+export function pitzerModel(ids, data) {
+  const { PAIRS, THETA, PSI, LAMBDA, ZETA } = data ? tables(data) : SHIPPED;
   const n = ids.length;
   const z = ids.map(id => speciesRecord(id).charge);
   const az = z.map(Math.abs), half = z.map(v => v * v / 2);

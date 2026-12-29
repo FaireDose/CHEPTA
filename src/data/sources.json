@@ -6194,7 +6194,7 @@
       "url": "https://water.usgs.gov/water-resources/software/PHREEQC/index.html",
       "access": "USGS User Rights Notice: use, copy, modify and distribute without fee, with the notice and a statement of the changes (below)",
       "license": "USGS User Rights Notice",
-      "note": "Changed by CHEPTA: only the terms between CHEPTA's ions, as JSON; two terms replaced by those of WRI 88-4153. The Chebyshev coefficients and the constants of water's permittivity are from the program's source code.",
+      "note": "Changed by CHEPTA: only the terms between CHEPTA's ions, as JSON; two terms replaced by those of WRI 88-4153, five pairs refitted at 25 degC; the original numbers are kept beside them. The Chebyshev coefficients and the constants of water's permittivity are from the program's source code.",
       "files": [
         "src/data/ions.json",
         "src/data/pitzer.json",

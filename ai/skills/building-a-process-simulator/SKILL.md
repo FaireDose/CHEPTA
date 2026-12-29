@@ -258,7 +258,10 @@ records.
   that of water. Compare the dilute end before blaming the model.
 - **Lesson 4, write the model as one function and take its derivatives.** From one excess Gibbs energy, the activities of the ions, that of
   water and all slopes follow, and Gibbs-Duhem holds by itself. The check is a second program that uses the published sums instead.
-- **Lesson 5, a percentage needs its quantity.** 8 % in the osmotic coefficient of a dilute solution was 0.2 % in water activity, half the
+- **Lesson 5, a better fit of the pure salt can worsen its mixtures; judge by unfitted data.** Refitting K2SO4 cut its own error from 3.7 to 0.1 % and
+  raised the largest error of its mixtures with Na2SO4 from 2 to 9 %, because its table ends at saturation. For CaCl2 the "error" was mostly the
+  difference between two evaluated tables. MgCl2 passed: the sets that were not fitted got better too.
+- **Lesson 6, a percentage needs its quantity.** 8 % in the osmotic coefficient of a dilute solution was 0.2 % in water activity, half the
   uncertainty of the measurement.
 - **Record:** [decision 2026-12-29-03](../../../docs/decisions/2026-12-29-03-ions-and-pitzer.md); the model and the interface for the next steps:
   [docs/models/electrolytes.md](../../../docs/models/electrolytes.md).

@@ -3,6 +3,7 @@ the independent reference of proposal 0035, step E2, for solutions of any number
 
     python validation/python/reference_pitzer.py                  # compare with the measured and evaluated values
     python validation/python/reference_pitzer.py --write          # and write validation/fixtures/electrolytes.json
+    python validation/python/reference_pitzer.py --refits         # the pairs of pitzer.dat that were refitted, or tried
     python validation/python/reference_pitzer.py --phreeqc EXE DAT # and compare with PHREEQC (U.S. Geological Survey)
 
 The equations are the sums of USGS WRI 88-4153 (F, B, C, Z, Phi, psi, lambda, zeta), term by term; the JavaScript takes the
@@ -160,6 +161,12 @@ def load():
     return Pitzer(json.loads((ROOT / "src/data/pitzer.json").read_text()), CHARGES)
 
 
+def load_survey():
+    """The same with the original numbers of pitzer.dat everywhere"""
+    from electrolyte_data import CHARGES, with_survey
+    return Pitzer(with_survey(json.loads((ROOT / "src/data/pitzer.json").read_text())), CHARGES)
+
+
 def sulfuric(model, m, T=T0):
     """H2SO4 of molality m: H+, HSO4-, SO4-2 from the dissociation of HSO4-; (molalities, phi, gamma) with phi and gamma for
     full dissociation into three ions, as the tables print them."""
@@ -255,19 +262,19 @@ MIXTURES = [   # name, temperature (degC), totals of a PHREEQC solution (mol/kg)
     ("the same at 50 degC", 50, {"Na": 2, "K": 0.5, "Cl": 0.5, "C(4)": 1.5}, "charge"),
     ("CO2 in brine", 25, {"Na": 3, "Cl": 3, "C(4)": 0.5}, 4),
     ("calcium chloride and NaCl at 100 degC", 100, {"Na": 1, "Ca": 2, "Cl": 5}, 7),
+    ("potassium hydroxide and KCl", 25, {"K": 3, "Cl": 1}, "charge"),
     ("magnesium and lithium salts with bromide", 25, {"Mg": 1, "Li": 1, "Cl": 1.5, "Br": 0.5, "S(6)": 0.5}, 7),
 ]
 
 
 def phreeqc(exe, dat):
     """The mixtures run with PHREEQC and pitzer.dat; molalities of the true species, ln gamma and ln a_w as it prints them.
-    The numbers CHEPTA took from the earlier report (Na+ with HCO3-) are given to PHREEQC in the input."""
+    The file is used as the Survey ships it."""
     from electrolyte_data import CHARGES
     out = []
     for name, t, totals, ph in MIXTURES:
         species = [s for s in CHARGES if s not in ("NH4+", "NO3-", "NH3")]
-        text = ["PITZER", " -macinnes false", " -B0", "  HCO3- Na+ 0.0277 0 0 1e-3", " -B1", "  HCO3- Na+ 0.0411 0 0 1.1e-3", " -B2", "  HCO3- Na+ 0",
-                " -PSI", "  Cl- HCO3- Na+ -0.015", "SOLUTION 1", f" temp {t}", " units mol/kgw", " pH 7 charge" if ph == "charge" else f" pH {ph}",
+        text = ["PITZER", " -macinnes false", "SOLUTION 1", f" temp {t}", " units mol/kgw", " pH 7 charge" if ph == "charge" else f" pH {ph}",
                 *[f" {k} {v}" + (" charge" if ph != "charge" and k == "Cl" else "") for k, v in totals.items()],
                 "SELECTED_OUTPUT", " -file out.sel", " -reset false", " -high_precision true", "USER_PUNCH", " -headings aw " + " ".join(f"m{i} g{i}" for i in range(len(species))),
                 ' 10 PUNCH LA("H2O") * LOG(10)', *[f' {20 + i} PUNCH MOL("{s}"), LG("{s}") * LOG(10)' for i, s in enumerate(species)], "END"]
@@ -284,25 +291,77 @@ def phreeqc(exe, dat):
     return out
 
 
-def compare(model, cases):
+def compare(model, cases, original=None):
     for c in cases:
         lg, phi, law = model.solve(c["molality"], c["T_K"])
         c["reference"] = {"ln_a_w": law, "osmotic": phi, "ln_gamma": lg}
         if "phreeqc" in c:
+            lg, _, law = original.solve(c["molality"], c["T_K"])   # the equations, with the numbers PHREEQC has
             d = {s: lg[s] - v for s, v in c["phreeqc"]["ln_gamma"].items()}
             s = max(d, key=lambda k: abs(d[k]))
             print(f"  {c['name']:42} largest difference of ln gamma from PHREEQC {d[s]:+.5f} ({s}), of ln a_w {law - c['phreeqc']['ln_a_w']:+.6f}")
     return cases
 
 
+LOG_K = {  # pitzer.dat of PHREEQC 3.8.6: A + B T + C/T + D log10 T + E/T^2 + F T^2
+    "halite": ([159.605, 8.4294e-2, -3975.6, -66.857, 0, -4.9364e-5], {"Na+": 1, "Cl-": 1}, 0),
+    "gypsum": ([82.381, 0, -3804.5, -29.9952, 0, 0], {"Ca+2": 1, "SO4-2": 1}, 2)}
+
+
+def solubility(model, crystal, brine, T):
+    """mol/kg of a crystal that dissolve in a brine {ion: mol/kg}"""
+    (a, b, c, d, e, f), ions, water = LOG_K[crystal]
+    lk = (a + b * T + c / T + d * math.log10(T) + e / T**2 + f * T * T) * math.log(10)
+
+    def miss(u):
+        m = {**brine, **{i: brine.get(i, 0) + k * math.exp(u) for i, k in ions.items()}}
+        lg, _, law = model.solve(m, T)
+        return sum(k * (math.log(m[i]) + lg[i]) for i, k in ions.items()) + water * law - lk
+
+    return math.exp(brentq(miss, math.log(1e-5), math.log(9.0)))
+
+
+def refits():
+    """Every pair tried for a refit: the Survey's numbers against the refit, on the table and on what was not fitted (percent,
+    average / bias / largest)."""
+    from electrolyte_data import CHARGES, REFIT, SALT_IONS, model_values, refit, with_survey
+    tables = json.loads((DATA / "activity_25C.json").read_text())["salts"]
+    base = with_survey(json.loads((ROOT / "src/data/pitzer.json").read_text()))
+    crystals = json.loads((DATA / "thermoml_sets.json").read_text())["solubility"]
+    st = lambda v: f"{np.abs(v).mean():6.2f} / {np.mean(v):+6.2f} / {np.abs(v).max():6.2f}"
+    for salt, top in {**REFIT, "CaCl2": 5, "Na2SO4": 4, "K2SO4": 0.692, "Li2SO4": 3}.items():
+        docs = [base, refit(base, salt, tables[salt], top)] if salt != "CaCl2" else [base] + [refit(base, salt, tables[salt], t) for t in (4, 5, 6)]
+        models = [Pitzer(d, CHARGES) for d in docs]
+        print(f"## {salt}: {'refitted' if salt in REFIT else 'the Survey kept'}; columns: Survey, refit to {top if salt != 'CaCl2' else '4, 5, 6'} mol/kg")
+        for name, lo, hi in (("table to 4 mol/kg", 0, 4), ("table above 4", 4.01, 99)):
+            rows = [r for r in tables[salt]["rows"] if lo < r[0] <= hi and r[2]]
+            if rows:
+                print(f"   gamma, {name:42}", "   ".join(st([100 * (model_values(M, salt, m)[1] / g - 1) for m, _, g in rows]) for M in models))
+        cols = [measured(M) for M in models]
+        for k, (s, _) in enumerate(cols[0]):
+            if salt not in s["salts"]:
+                continue
+            top_I = max(p.get("I_max", 0) for p in docs[0]["pairs"] if (p["cation"], p["anion"]) in [SALT_IONS[x] for x in s["salts"]])
+            for lo, hi in ((250, 290), (290, 308.2), (308.2, 335), (335, 375)):
+                sel = [[100 * r[2] for r in c[k][1] if lo <= r[0] < hi and 0.3 < r[1] <= top_I] for c in cols]
+                if sel[0]:
+                    print(f"   {'gamma' if s['property'].startswith('Mean') else 'phi':5} {'+'.join(s['salts']):13} {s['doi'][-20:]:21}{lo - 273:4.0f} to {hi - 273:3.0f} C", "   ".join(st(v) for v in sel))
+        for c in crystals:
+            if c["brine"] == salt:
+                print(f"   {c['crystal']} in {salt}, {c['doi'][-14:]:28}", "   ".join(st([100 * (solubility(M, c["crystal"], molalities({salt: m}), T) / v - 1) for T, m, v in c["rows"]]) for M in models))
+
+
 def main():
+    if "--refits" in sys.argv:
+        refits()
+        return
     model = load()
     old = json.loads(FIXTURE.read_text())["mixtures"] if FIXTURE.exists() else []
     if "--phreeqc" in sys.argv:
         k = sys.argv.index("--phreeqc")
         old = phreeqc(sys.argv[k + 1], sys.argv[k + 2])
     print("Mixtures: this reference against PHREEQC 3.8.6")
-    old = compare(model, old)
+    old = compare(model, old, load_survey())
     # solutions PHREEQC's file has no numbers for: this reference alone
     own = [{"name": n, "T_K": T, "molality": m} for n, T, m in (
         ("ammonium sulfate, nitrate and chloride", 298.15, {"NH4+": 4, "SO4-2": 1, "NO3-": 1, "Cl-": 1}),
@@ -310,7 +369,7 @@ def main():
         ("dissolved CO2, zeta and lambda", 298.15, {"Na+": 2, "SO4-2": 1, "CO2": 0.3}))]
     compare(model, own)
     if "--write" in sys.argv:
-        doc = {"about": "Mixtures of ions in water for test/electrolytes.test.js, made by validation/python/reference_pitzer.py. phreeqc: PHREEQC 3.8.6 with pitzer.dat (U.S. Geological Survey), single-ion coefficients unscaled; reference: the Python reference. Molality in mol/kg.",
+        doc = {"about": "Mixtures of ions in water for test/electrolytes.test.js, made by validation/python/reference_pitzer.py. phreeqc: PHREEQC 3.8.6 with pitzer.dat as the U.S. Geological Survey ships it (compare with the numbers under survey in pitzer.json), single-ion coefficients unscaled; reference: the Python reference with pitzer.json as it is. Molality in mol/kg.",
                "mixtures": old, "own": own,
                "A_phi": {str(t): a_phi(t + 273.15) for t in (0, 25, 60, 100, 150)}}
         FIXTURE.write_text(json.dumps(doc, indent=1) + "\n")

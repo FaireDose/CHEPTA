@@ -61,6 +61,10 @@ SALT_IONS = {"HCl": ("H+", "Cl-"), "HBr": ("H+", "Br-"), "HNO3": ("H+", "NO3-"),
              "MgSO4": ("Mg+2", "SO4-2"), "MgCl2": ("Mg+2", "Cl-"), "MgBr2": ("Mg+2", "Br-"), "CaCl2": ("Ca+2", "Cl-"),
              "Mg(NO3)2": ("Mg+2", "NO3-")}
 FIT = {"NH4Cl": 7.405, "NH4NO3": 8, "(NH4)2SO4": 6, "HNO3": 6, "NaNO3": 6, "KNO3": 3.5, "LiNO3": 6, "Mg(NO3)2": 5}   # salt: largest molality fitted
+# Pairs of pitzer.dat refitted at 25 degC to the evaluated tables, the Survey's temperature terms kept: salt, largest molality fitted.
+# Only where no measured set that was not fitted gets clearly worse (reference_pitzer.py --refits). Tried and not taken: CaCl2,
+# Na2SO4, K2SO4, Li2SO4 (docs/decisions/2026-12-29-03-ions-and-pitzer.md).
+REFIT = {"NaOH": 8, "KOH": 8, "LiOH": 3.5, "MgCl2": 5.925, "HBr": 6}
 # The file of 2024 changed Na+ with HCO3- together with its calcite equation: 5.8 % too low in the osmotic coefficient of
 # NaHCO3 at 1 mol/kg. The numbers of the U.S. Geological Survey's own report of 1988 (Harvie and others 1984) miss by 0.2 %.
 WRI88 = {"pair": {"cation": "Na+", "anion": "HCO3-", "beta0": [0.0277, 0, 0, 1.00e-3], "beta1": [0.0411, 0, 0, 1.10e-3]},
@@ -133,23 +137,52 @@ def pitzer_json(raw):
 
 def earlier_bicarbonate(doc):
     src = {"tier": "databank", "source_ids": ["usgs-wri-88-4153"]}
-    doc["pairs"] = [{**WRI88["pair"], **src} if (p["cation"], p["anion"]) == ("Na+", "HCO3-") else p for p in doc["pairs"]]
+    doc["pairs"] = [{**WRI88["pair"], **src, "survey": survey(p)} if (p["cation"], p["anion"]) == ("Na+", "HCO3-") else p for p in doc["pairs"]]
     for p in doc["psi"]:
         if set(p["ions"]) == set(WRI88["psi"][0]):
+            p["survey"] = {"psi": p["psi"]}
             p["psi"], p["source_ids"] = WRI88["psi"][1], src["source_ids"]
     return doc
+
+
+def survey(p):
+    """The numbers of pitzer.dat that CHEPTA replaced, kept in the record under "survey"."""
+    return {k: p[k] for k in ("beta0", "beta1", "beta2", "Cphi") if k in p}
+
+
+def with_survey(doc):
+    """pitzer.json with the original numbers of pitzer.dat, to compare the equations with PHREEQC"""
+    back = lambda p: p if "survey" not in p else {**{k: v for k, v in p.items() if k not in ("beta0", "beta1", "beta2", "Cphi", "psi", "survey")}, **p["survey"]}
+    return {**doc, "pairs": [back(p) for p in doc["pairs"]], "psi": [back(p) for p in doc["psi"]]}
+
+
+def refit(doc, salt, table, top):
+    """The pair of `salt` with its first coefficients of beta0, beta1 and Cphi fitted to the table up to `top` mol/kg"""
+    c, a, *_ = nu(salt)
+    old = next(p for p in doc["pairs"] if (p["cation"], p["anion"]) == (c, a))
+    new = fit(salt, table, top, old.get("beta2"))   # beta2 stays as it is
+    out = []
+    for p in doc["pairs"]:
+        if (p["cation"], p["anion"]) == (c, a):
+            q = {**{k: v for k, v in p.items() if k in ("cation", "anion", "beta2")}, **{k: new[k] + p.get(k, [0])[1:] for k in ("beta0", "beta1", "Cphi")},
+                 "tier": "fitted", "source_ids": [table["source_id"], "usgs-phreeqc-pitzer"],
+                 "source": new["source"] + ("; temperature terms of pitzer.dat" if any(len(p.get(k, [])) > 1 for k in ("beta0", "beta1", "Cphi")) else ""), "survey": survey(p)}
+            out.append(q)
+        else:
+            out.append(p)
+    return {**doc, "pairs": out}
 
 
 CHARGES = {s: z for s, (_, z) in IONS.items()}
 EMPTY = {"theta": [], "psi": [], "lambda": [], "zeta": []}
 
 
-def fit(salt, table):
+def fit(salt, table, top=None, beta2=None):
     c, a, *_ = nu(salt)
-    rows = [r for r in table["rows"] if r[0] <= FIT[salt] + 1e-9]
+    rows = [r for r in table["rows"] if r[0] <= (top or FIT[salt]) + 1e-9]
 
     def record(p):
-        return {"cation": c, "anion": a, "beta0": [p[0]], "beta1": [p[1]], "Cphi": [p[2]]}
+        return {"cation": c, "anion": a, "beta0": [p[0]], "beta1": [p[1]], "Cphi": [p[2]], **({"beta2": beta2} if beta2 else {})}
 
     def res(p):
         model = Pitzer({**EMPTY, "pairs": [record(p)]}, CHARGES)
@@ -314,8 +347,13 @@ SETS = [   # doi, set number, the salts of its variables in the order of the mol
     ("10.1021/acs.jced.5b00203", 2, ["Na2SO4"]), ("10.1021/je900690d", 2, ["KCl"]),
     ("10.1021/je0200766", 1, ["NaCl", "Na2SO4"]), ("10.1021/acs.jced.6b00046", 1, ["CaCl2"]), ("10.1016/j.fluid.2018.03.002", 14, ["Na2CO3"]),
     ("10.1016/j.jct.2016.12.003", 4, ["KCl"]), ("10.1021/acs.jced.5b00260", 4, ["CaCl2"]),
+    ("10.1021/acs.jced.8b00400", 1, ["NaOH"]), ("10.1016/j.jct.2015.07.049", 2, ["MgCl2"]), ("10.1021/acs.jced.6b00952", 7, ["MgCl2"]), ("10.1021/acs.jced.7b00459", 4, ["MgCl2"]),
+    ("10.1021/je7002176", 1, ["MgCl2", "MgSO4"]), ("10.1021/je300852v", 1, ["CaCl2"]), ("10.1016/j.jct.2015.04.001", 2, ["CaCl2"]), ("10.1016/j.jct.2013.03.021", 2, ["CaCl2"]),
+    ("10.1021/acs.jced.8b00003", 5, ["CaCl2"]), ("10.1021/acs.jced.6b00239", 1, ["Li2SO4", "MgSO4"]), ("10.1021/acs.jced.5b00987", 1, ["LiCl", "MgSO4"]),
     ("10.1021/acs.jced.8b00418", 1, ["Na2SO4", "K2SO4"]), ("10.1021/acs.jced.6b00239", 3, ["Li2SO4"]),
 ]
+# solubility of a crystal in a brine: doi, set, brine salt, crystal
+SOLUBILITY = [("10.1021/acs.jced.5b00005", 3, "MgCl2", "gypsum"), ("10.1021/acs.jced.5b00005", 5, "CaCl2", "gypsum"), ("10.1021/acs.jced.9b00175", 6, "CaCl2", "halite")]
 LEFT_OUT = [   # sets that contradict pure water
     {"doi": "10.1021/je500623w", "sets": [1, 2, 3, 4], "reason": "vapour pressures of CaCl2, MgCl2, K2SO4 and MgSO4 solutions: up to 9 % above that of pure water at the same temperature (K2SO4, 0.2 mol/kg, 309.95 K, 6.8 kPa), which is impossible"},
     {"doi": "10.1016/j.fluid.2008.02.014", "sets": [1, 2, 4, 5], "reason": "boiling points of NaCl, CaCl2, KNO3 and KCl solutions: KCl at 1.49 mol/kg boils 6 K above water at 101.325 kPa, a water activity of 0.81 where every evaluated table gives 0.95"},
@@ -327,7 +365,7 @@ def thermoml(folder):
     import thermoml_read
     names = {"calcium chloride": "CaCl2", "magnesium chloride": "MgCl2", "potassium sulfate": "K2SO4", "magnesium sulfate": "MgSO4", "sodium sulfate": "Na2SO4",
              "potassium chloride": "KCl", "sodium chloride": "NaCl", "sodium carbonate": "Na2CO3", "ammonium chloride (nh4cl)": "NH4Cl", "ammonium nitrate": "NH4NO3",
-             "ammonium sulfate": "(NH4)2SO4", "potassium nitrate": "KNO3", "sodium nitrate": "NaNO3", "magnesium nitrate": "Mg(NO3)2", "nitric acid": "HNO3", "lithium sulfate": "Li2SO4", "water": "water"}
+             "ammonium sulfate": "(NH4)2SO4", "potassium nitrate": "KNO3", "sodium nitrate": "NaNO3", "magnesium nitrate": "Mg(NO3)2", "nitric acid": "HNO3", "lithium sulfate": "Li2SO4", "lithium chloride": "LiCl", "sodium hydroxide": "NaOH", "water": "water"}
     out = []
     for doi, number, salts in SETS:
         rec = thermoml_read.parse((Path(folder) / f"{doi}.xml").read_bytes())
@@ -367,9 +405,17 @@ def thermoml(folder):
                     **({"converted": "molality from the " + "/".join(x.lower() for x in given if "raction" in x) + " of the record"} if any("raction" in x for x in given) else {}),
                     "columns": keys, "rows": [[r[k] for k in keys] for r in rows]})
         print(doi, number, salts, prop["name"], len(rows))
+    crystals = []
+    for doi, number, salt, solid in SOLUBILITY:
+        rec = thermoml_read.parse((Path(folder) / f"{doi}.xml").read_bytes())
+        s = next(x for x in rec["sets"] if x["number"] == number)
+        const = {q["type"]: q["value"] for q in s["constraints"]}
+        var = {v["type"]: "v" + k for k, v in s["variables"].items()}
+        crystals.append({"doi": doi, "set": number, "title": rec["citation"]["title"], "brine": salt, "crystal": solid, "columns": ["T_K", salt, "solubility"],
+                         "rows": [[r[var["Temperature, K"]], r[var["Molality, mol/kg"]] if "Molality, mol/kg" in var else const["Molality, mol/kg"], r["p1"]] for r in s["rows"]]})
     doc = {"about": "Measured sets of the NIST ThermoML Archive for salts in water, as stored in the archive (molality in mol/kg, T in K, pressures in kPa). They test the Pitzer model; none is fitted (proposal 0035, step E2). Made by validation/python/electrolyte_data.py --thermoml.",
            "sources": {"thermoml-archive": {"citation": "ThermoML/Data Archive, National Institute of Standards and Technology", "doi": "10.18434/mds2-2422", "open_copy": "https://data.nist.gov/od/ds/mds2-2422/ThermoML.v2020-09-30.tgz", "access": "NIST open license"}},
-           "left_out": LEFT_OUT, "sets": out}
+           "left_out": LEFT_OUT, "sets": out, "solubility": crystals}
     (DATA / "thermoml_sets.json").write_text(dump(doc))
 
 
@@ -394,6 +440,10 @@ def main():
         (ROOT / "src/data/ions.json").write_text(dump(ions_json()))
     tables = json.loads((DATA / "activity_25C.json").read_text())["salts"]
     doc = earlier_bicarbonate(pitzer_json(read_pitzer(sys.argv[sys.argv.index("--pitzer") + 1])))
+    for salt, top in REFIT.items():
+        doc = refit(doc, salt, tables[salt], top)
+        p = next(x for x in doc["pairs"] if (x["cation"], x["anion"]) == SALT_IONS[salt])
+        print("refit", salt, p["beta0"], p["beta1"], p["Cphi"], p["source"].split(": ")[-1])
     for salt in FIT:
         rec = fit(salt, tables[salt])
         print(salt, rec["beta0"], rec["beta1"], rec["Cphi"], rec["source"].split(": ")[-1])
@@ -406,7 +456,7 @@ def main():
                   "Each term is [a0, a1, ... a5]: P(T) = a0 + a1 (1/T - 1/T0) + a2 ln(T/T0) + a3 (T - T0) + a4 (T^2 - T0^2) + a5 (1/T^2 - 1/T0^2), T0 = 298.15 K. "
                   "beta0, beta1, beta2, Cphi: a cation with an anion (alpha 2, or 1.4 and 12 when both have two charges or more); theta: two cations or two anions; psi: two of one sign and one of the other; lambda: a neutral species with any species; zeta: a neutral species, a cation and an anion. "
                   "I_max: the largest ionic strength (mol/kg) at which the pair was compared with an evaluated table and still followed it (2 % in the osmotic coefficient, 4 % in the mean activity coefficient); checked.m_max 0: it misses the table from the first row; no checked entry: the pair was not compared. T_K: the temperatures a pair is known at.",
-        "notice": "Terms with the source usgs-phreeqc-pitzer are from the file pitzer.dat of PHREEQC 3.8.6 of the U.S. Geological Survey. CHANGED by CHEPTA on 2026-12-29: only the terms between the species of src/data/ions.json are kept (no Ba, Sr, Mn, Fe, B, Si, MgOH+ or H2S), written as JSON; the numbers are not changed, except Na+ with HCO3- and the triple Cl-, HCO3-, Na+, which are those of the Survey's report WRI 88-4153 of 1988 because the newer ones miss measured NaHCO3 by 6 %; the pairs with NH4+ and NO3- were added by CHEPTA. You do not have the original file here: https://water.usgs.gov/water-resources/software/PHREEQC/. The USGS User Rights Notice is in src/data/LICENSES.md.",
+        "notice": "Terms with the source usgs-phreeqc-pitzer are from the file pitzer.dat of PHREEQC 3.8.6 of the U.S. Geological Survey. CHANGED by CHEPTA on 2026-12-29: only the terms between the species of src/data/ions.json are kept (no Ba, Sr, Mn, Fe, B, Si, MgOH+ or H2S), written as JSON; the numbers are not changed, except: (1) Na+ with HCO3- and the triple Cl-, HCO3-, Na+ are those of the Survey's report WRI 88-4153 of 1988, because the newer ones miss measured NaHCO3 by 6 %; (2) the 25 degC values of Na+, K+ and Li+ with OH-, Mg+2 with Cl- and H+ with Br- are fitted by CHEPTA to evaluated tables. Every changed term keeps the original numbers under survey; the pairs with NH4+ and NO3- were added by CHEPTA. You do not have the original file here: https://water.usgs.gov/water-resources/software/PHREEQC/. The USGS User Rights Notice is in src/data/LICENSES.md.",
         "react": REACT, **doc}
     if "--write" in sys.argv:
         (ROOT / "src/data/pitzer.json").write_text(dump(out))

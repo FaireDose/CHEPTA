@@ -13,7 +13,7 @@ import {
 } from "../src/index.js";
 import { parseSpecies, parseFormula } from "../src/thermo/formula.js";
 import { debyeHueckel } from "../src/thermo/electrolyte/water.js";
-import { jFunction, LIMITS } from "../src/thermo/electrolyte/pitzer.js";
+import { jFunction, LIMITS, pitzerModel } from "../src/thermo/electrolyte/pitzer.js";
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
 const D = "validation/data/electrolytes/";
@@ -149,8 +149,7 @@ test("the Debye-Hueckel slope of water and its temperature derivative (Pitzer, P
 
 // The goal of proposal 0035: 1 % in phi and gamma from 0.1 to 4 mol/kg at 25 degC. The salts that miss it, with the largest
 // deviation found (phi, gamma, in %): said plainly in docs/models/electrolytes.md. A change here is a change of what users get.
-const MISSES = { HBr: [0.8, 1.9], LiOH: [6.4, 5.9], Li2SO4: [1.3, 1.8], K2SO4: [1.9, 3.7], NaOH: [0.9, 1.7], KOH: [1.7, 3.0], Na2SO4: [3.3, 3.4],
-  Na2CO3: [1.1, 0], MgCl2: [0.9, 2.1], MgBr2: [0.6, 1.2], CaCl2: [1.1, 2.3], "Mg(NO3)2": [1.6, 2.1], LiCl: [0.5, 1.1] };
+const MISSES = { Li2SO4: [1.3, 1.8], K2SO4: [1.9, 3.7], Na2SO4: [3.3, 3.4], Na2CO3: [1.1, 0], MgBr2: [0.6, 1.2], CaCl2: [1.1, 2.3], "Mg(NO3)2": [1.6, 2.1], LiCl: [0.5, 1.1] };
 
 test("activity and osmotic coefficients of 28 salts at 25 degC: 1 % to 4 mol/kg, or the miss that is written down", () => {
   assert.equal(Object.keys(PAIR).length, 28);
@@ -185,17 +184,24 @@ test("NaCl from 0 to 100 degC and to 6 mol/kg, and the temperature derivatives (
   }
 });
 
-test("mixtures of up to 13 species, 25 to 100 degC: PHREEQC and the Python reference", () => {
-  assert.equal(fixture.mixtures.length, 10);
+// pitzer.json with the original numbers of the U.S. Geological Survey, which the changed terms keep under "survey": PHREEQC has those
+const NUMBERS = ["beta0", "beta1", "beta2", "Cphi", "psi", "survey"];
+const original = p => (p.survey ? { ...Object.fromEntries(Object.entries(p).filter(([k]) => !NUMBERS.includes(k))), ...p.survey } : p);
+const SURVEY = { ...pitzer, pairs: pitzer.pairs.map(original), psi: pitzer.psi.map(original) };
+
+test("mixtures of up to 13 species, 25 to 100 degC: PHREEQC with the Survey's numbers, and the Python reference", () => {
+  assert.equal(fixture.mixtures.length, 11);
+  assert.deepEqual(pitzer.pairs.filter(p => p.survey).map(p => `${p.cation} ${p.anion}`), ["H+ Br-", "Li+ OH-", "Na+ OH-", "Na+ HCO3-", "K+ OH-", "Mg+2 Cl-"]);
   for (const c of [...fixture.mixtures, ...fixture.own]) {
     const ids = Object.keys(c.molality), r = ionModel("PITZER", ids).evaluate(c.T_K, Object.values(c.molality));
+    const o = c.phreeqc && pitzerModel(ids, SURVEY).evaluate(c.T_K, Object.values(c.molality));
     ids.forEach((s, i) => {
       near(r.lnGamma[i], c.reference.ln_gamma[s], 5e-5, `${c.name}: ${s}, Python`);
-      if (c.phreeqc) near(r.lnGamma[i], c.phreeqc.ln_gamma[s], 3e-4, `${c.name}: ${s}, PHREEQC`);
+      if (c.phreeqc) near(o.lnGamma[i], c.phreeqc.ln_gamma[s], 3e-4, `${c.name}: ${s}, PHREEQC`);
     });
     near(r.lnWater, c.reference.ln_a_w, 1e-6, `${c.name}: water, Python`);
     near(r.osmotic, c.reference.osmotic, 1e-5, `${c.name}: osmotic coefficient`);
-    if (c.phreeqc) near(r.lnWater, c.phreeqc.ln_a_w, 5e-6, `${c.name}: water, PHREEQC`);
+    if (c.phreeqc) near(o.lnWater, c.phreeqc.ln_a_w, 5e-6, `${c.name}: water, PHREEQC`);
   }
 });
 
@@ -262,11 +268,12 @@ test("an electrochemical cell: each side is its own liquid; the least work of sp
   }
 });
 
-test("ammonium and nitrate pairs against measured sets that were not fitted (ThermoML Archive)", () => {
+test("fitted pairs against measured sets that were not fitted (ThermoML Archive)", () => {
   // average deviation allowed: percent of the osmotic coefficient, and of the water activity
   const allowed = { "10.1021/acs.jced.8b00400#4": [0.6, 0.06], "10.1016/j.fluid.2005.07.011#1": [1.8, 0.3], "10.1016/j.jct.2013.08.018#70": [1.4, 0.13], "10.1016/j.jct.2013.10.015#5": [8.5, 0.25],
     "10.1016/j.jct.2013.08.018#69": [1.3, 0.07], "10.1016/j.jct.2013.08.018#67": [1.5, 0.05], "10.1016/j.jct.2013.08.018#68": [0.6, 0.04], "10.1016/j.fluid.2018.03.002#15": [1.6, 0.16],
-    "10.1016/j.jct.2017.05.006#3": [1.7, 0.12], "10.1016/j.jct.2017.05.006#2": [3.3, 0.23], "10.1021/acs.jced.6b00046#1": [1, 0.06] };
+    "10.1016/j.jct.2017.05.006#3": [1.7, 0.12], "10.1016/j.jct.2017.05.006#2": [3.3, 0.23], "10.1021/acs.jced.6b00046#1": [1, 0.06],
+    "10.1021/acs.jced.8b00400#1": [1.3, 0.07], "10.1021/acs.jced.6b00952#7": [0.2, 0.05], "10.1021/je7002176#1": [1.9, 0.3] };
   let seen = 0;
   for (const s of thermoml.sets) {
     const tol = allowed[`${s.doi}#${s.set}`];
@@ -306,7 +313,6 @@ test("limits: a missing main pair is refused, a trace one is named; concentratio
   assert.match(hot.warnings[0].message, /80\.0 °C is outside the temperatures of NH4\+ with SO4-2 \(known at 25 °C only\)/);
   withRangePolicy({ strictRanges: true }, () => throwsCode(() => codes(353.15, { "ammonium sulfate": 1 }), "OUT_OF_RANGE", /strict range mode/));
   assert.deepEqual(codes(353.15, { NaCl: 1 }), []);
-  assert.deepEqual(codes(T25, { "Li+": 1, "OH-": 1 }), ["poor_pair"]);
   assert.deepEqual(codes(T25, { "K+": 1, "HCO3-": 1 }), ["unchecked_pair"]);
   assert.deepEqual(codes(T25, { NaCl: 1, HNO3: 0.5 }), ["missing_mixing"]);
   assert.deepEqual(codes(T25, { H2SO4: 1 }), ["not_solved"]);
