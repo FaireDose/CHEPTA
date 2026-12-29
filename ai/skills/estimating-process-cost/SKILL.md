@@ -266,4 +266,4 @@ Never change a rule to repair kind 1, 2 or 5.
 After each piece of cost work, add what was learned here: one lesson, its record, its test, the range it holds for.
 Change a line that turned out wrong; do not add a second one beside it. A rule or a number belongs in COST_METHOD.md, a
 decision in its dated file; this page only says how to work. Expected next: utility prices and heat integration
-(proposal 0031), income tax and building time, electrochemical cells.
+(proposal 0031), owner's costs, replaced catalyst and a checklist of what stands beside the process, electrochemical cells.
