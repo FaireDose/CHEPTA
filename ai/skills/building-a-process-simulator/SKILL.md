@@ -247,6 +247,24 @@ records.
 - **Test:** [test/columns-more-gas.test.js](../../../test/columns-more-gas.test.js).
 - **Range:** partial condenser, to 50 times the request's gas, and methane only to 70 kmol/h.
 
+### Ions in water: a model from published numbers (kind 2)
+
+- **Lesson 1, let a table check itself.** The osmotic and the mean activity coefficient of one salt are tied by Gibbs-Duhem. Integrating one
+  and comparing it with the other finds a misread digit without a second reader. In formation tables, the row of a dissolved salt must be the
+  sum of its ions: this showed that the NBS row of NO3- (-205.0 kJ/mol) disagrees with four others (-207.36).
+- **Lesson 2, recalculate a measured curve for every pair, also from the best source.** The newest file of the U.S. Geological Survey misses
+  NaHCO3 by 6 %, its report of 1988 by 0.2 %. The newer number had been changed together with another constant.
+- **Lesson 3, look at pure water first.** Three published sets of brines were worthless: at low strength their vapour pressure did not go to
+  that of water. Compare the dilute end before blaming the model.
+- **Lesson 4, write the model as one function and take its derivatives.** From one excess Gibbs energy, the activities of the ions, that of
+  water and all slopes follow, and Gibbs-Duhem holds by itself. The check is a second program that uses the published sums instead.
+- **Lesson 5, a percentage needs its quantity.** 8 % in the osmotic coefficient of a dilute solution was 0.2 % in water activity, half the
+  uncertainty of the measurement.
+- **Record:** [decision 2026-12-29-03](../../../docs/decisions/2026-12-29-03-ions-and-pitzer.md); the model and the interface for the next steps:
+  [docs/models/electrolytes.md](../../../docs/models/electrolytes.md).
+- **Test:** [test/electrolytes.test.js](../../../test/electrolytes.test.js). **Data:** [validation/data/electrolytes/](../../../validation/data/electrolytes/).
+- **Range:** 15 ions, 25 °C to about 6 mol/kg; NaCl, CaCl2 and Na2SO4 to 100 °C.
+
 ### "Cannot be met" needs a proof, and an equality is not a limit (kind 1 or 3)
 
 - **Lesson 1, a stalled search does not show that a column is impossible.** A stabiliser asked for 0.01 kmol/h of methane in
@@ -271,24 +289,6 @@ records.
   and [its test](../../../test/columns-condenser-search.test.js); how to write it: [docs/models/columns.md](../../../docs/models/columns.md).
 - **Test:** [test/columns-more-gas.test.js](../../../test/columns-more-gas.test.js).
 - **Range:** 6 to 15 stages at 280 kPa.
-
-### Ions in water: a model from published numbers (kind 2)
-
-- **Lesson 1, let a table check itself.** The osmotic and the mean activity coefficient of one salt are tied by Gibbs-Duhem. Integrating one
-  and comparing it with the other finds a misread digit without a second reader. In formation tables, the row of a dissolved salt must be the
-  sum of its ions: this showed that the NBS row of NO3- (-205.0 kJ/mol) disagrees with four others (-207.36).
-- **Lesson 2, recalculate a measured curve for every pair, also from the best source.** The newest file of the U.S. Geological Survey misses
-  NaHCO3 by 6 %, its report of 1988 by 0.2 %. The newer number had been changed together with another constant.
-- **Lesson 3, look at pure water first.** Three published sets of brines were worthless: at low strength their vapour pressure did not go to
-  that of water. Compare the dilute end before blaming the model.
-- **Lesson 4, write the model as one function and take its derivatives.** From one excess Gibbs energy, the activities of the ions, that of
-  water and all slopes follow, and Gibbs-Duhem holds by itself. The check is a second program that uses the published sums instead.
-- **Lesson 5, a percentage needs its quantity.** 8 % in the osmotic coefficient of a dilute solution was 0.2 % in water activity, half the
-  uncertainty of the measurement.
-- **Record:** [decision 2026-12-29-03](../../../docs/decisions/2026-12-29-03-ions-and-pitzer.md); the model and the interface for the next steps:
-  [docs/models/electrolytes.md](../../../docs/models/electrolytes.md).
-- **Test:** [test/electrolytes.test.js](../../../test/electrolytes.test.js). **Data:** [validation/data/electrolytes/](../../../validation/data/electrolytes/).
-- **Range:** 15 ions, 25 °C to about 6 mol/kg; NaCl, CaCl2 and Na2SO4 to 100 °C.
 
 ## What the engine already does (0.6.3-0.6.4)
 
