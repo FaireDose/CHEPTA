@@ -180,6 +180,9 @@ const cost = CHEPTA.costFlowsheet(project, result);
 CHEPTA.costSummary(cost).text;   // total with range, labels, the largest machines, what is missing
 ```
 
+For electricity and gas the user gives the price. If they have none, show them the official prices of their country with
+the tool `energy_prices` (`chepta cost --energy-prices`, `CHEPTA.energyPrices({ country: "Germany" })`), and let them choose.
+
 - Always give the range with the price, and say which part is tested, provisional or rough.
 - Name the machines without a price and ask the user for what `give` names. The total is then "at least": do not compare
   routes with it.
