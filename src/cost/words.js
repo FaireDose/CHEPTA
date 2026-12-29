@@ -42,3 +42,13 @@ export function pressureText(m) {
   if (m.vacuum) return p > 0 ? `${bar(p)}, also a vacuum` : "vacuum";
   return p > 0 ? bar(p) : "atmospheric";
 }
+
+/** Said wherever the one factor for a new site is shown (decision 2026-12-27-05: 0 of 11 published studies; COST_METHOD.md, section 11: 92 real plants). */
+export const NEW_SITE = "The one factor for a new site is not supported: it was too high for all 11 published studies compared, and 92 real plants fit the lower one better.";
+/** Said with every estimate. R. M. Swanson et al. 2010, NREL/TP-6A20-46587, Table 20 (PDF page 57): 606 to 1,400 and 498 to 1,080 million $; 4.27 to 8.10 and 4.83 to 7.60 $. */
+export const FIRST_PLANT = Object.freeze({
+  text: "This is for a plant of a proven kind. The first plant of its kind costs more: in one study the investment was 2.2 to 2.3 times as high and the price of the product 57 to 90 % higher (Swanson 2010). CHEPTA adds nothing for that.",
+  source: "swanson-2010",
+});
+/** "8 % higher": the check beside the main plant cost. */
+export const againstMain = x => (Math.abs(x) < 0.005 ? "the same" : `${Math.round(100 * Math.abs(x))} % ${x > 0 ? "higher" : "lower"}`);

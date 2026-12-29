@@ -18,7 +18,7 @@ import DATA from "../data/cost.json" with { type: "json" };
 import { fail } from "../util/errors.js";
 import { listMachines, LIST_OPTIONS } from "./machines.js";
 import { lackingSizes } from "./machine.js";
-import { pressureText, sizeName } from "./words.js";
+import { FIRST_PLANT, pressureText, sizeName } from "./words.js";
 import { pricePlant } from "./plant.js";
 import { checkMoney, readOwnPrices } from "./own-prices.js";
 import { operatingCost } from "./operating.js";
@@ -106,7 +106,7 @@ export function costFlowsheet(project, result, options = {}) {
   for (const w of plant?.warnings ?? []) warn("PRICE", rows.find(m => w.startsWith(`${m.id}:`) || w.startsWith(`${m.id} is `))?.id ?? null, w);
 
   const say = t => t && { ...t, text: t.price == null ? t.text : `${t.at_least ? "at least " : ""}${moneyText(t.price)}`, range_text: t.range && rangeText(t.range) };
-  const totals = p => ({ total: say(p.total), parts: p.parts, share: p.share, installed: p.installed && { by_type: say(p.installed.by_type), by_phase: say(p.installed.by_phase), apart: p.installed.apart, range_share: p.installed.range_share, estimate: p.installed.estimate, remarks: p.installed.remarks } });
+  const totals = p => ({ total: say(p.total), parts: p.parts, share: p.share, installed: p.installed && { by_type: say(p.installed.by_type), check: { ...p.installed.check, text: say(p.installed.check).text }, apart: p.installed.apart, range_share: p.installed.range_share, estimate: p.installed.estimate, remarks: p.installed.remarks } });
   const labels = Object.fromEntries(["tested", "provisional", "rough", "user"].map(l => [l, { machines: rows.filter(m => m.label === l).length, price: plant?.parts[l] ?? 0, share: plant?.share[l] ?? 0 }]));
   const byFile = rows.filter(m => m.label === "user" && !m.own_price).map(m => m.id);
   const note = file ? { used: true, machines: byFile } : undefined, ids = [...new Set([...rows.flatMap(m => [...(m.source_ids ?? []), ...(m.second_opinion?.source_ids ?? [])]), ...(plant?.source_ids ?? [])])];
@@ -118,7 +118,7 @@ export function costFlowsheet(project, result, options = {}) {
   return {
     ...head, machines: rows,
     missing,
-    no_machine: list.no_machine, largest: rows.filter(m => m.in_total).sort((a, b) => b.in_total.price - a.in_total.price).slice(0, 5).map(m => m.id),
+    first_plant: FIRST_PLANT, no_machine: list.no_machine, largest: rows.filter(m => m.in_total).sort((a, b) => b.in_total.price - a.in_total.price).slice(0, 5).map(m => m.id),
     ...(plant ? totals(plant) : { total: noNumber, parts: null, share: null, installed: null }), labels,
     reactors: plant?.reactors ?? null, ...(plant?.as_drawn ? { as_drawn: totals(plant.as_drawn) } : {}),
     ...(operating ? { operating } : {}), warnings, cost_section: costSection(saved, now, note, typed, operating_prices != null ? { used: true } : undefined), sources: Object.fromEntries(ids.filter(i => DATA.sources[i]).map(i => [i, DATA.sources[i]])),

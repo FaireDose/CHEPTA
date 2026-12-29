@@ -5,13 +5,16 @@
  *
  *  - Every machine is priced by priceMachine. One without a price is listed with its reason and is never zero: the total then reads "at least".
  *  - Range of the total: errors of one kind of equipment add up, errors of different kinds are combined as the root of the sum of squares.
- *  - Installed plant by two routes, both shown: a factor for each type of equipment, and one factor for the whole plant (Humbird 2011, Wooley 1999, Harris 2013,
- *    US Energy Information Administration 2015; validation/data/cost/factors.json). Its range: the scatter of the factor in 92 real plants (Wijoseno 2023).
+ *  - Installed plant (installed.by_type): a factor for each type of equipment (Humbird 2011, Wooley 1999, Harris 2013; validation/data/cost/factors.json). Its range:
+ *    how good the equipment total is, and the scatter from purchased equipment to plant in 92 real plants (Wijoseno 2023).
+ *  - installed.check: one factor for the whole plant (US Energy Information Administration 2015), only a check beside it: no range of its own, never in the range of
+ *    the main number. For a new site the factor is not supported (decision 2026-12-27-05), and the answer says so.
  */
 import DATA from "../data/cost.json" with { type: "json" };
 import { fail } from "../util/errors.js";
 import { priceMachine } from "./price.js";
 import { n0 } from "./textbook.js";
+import { NEW_SITE } from "./words.js";
 
 const F = DATA.plant, LABELS = ["tested", "provisional", "rough", "user"];
 const million = x => `${x >= 1e8 ? Math.round(x / 1e6) : (x / 1e6).toFixed(x >= 1e5 ? 1 : 3)} million $`;
@@ -112,12 +115,13 @@ export function pricePlant(machines, options = {}) {
       byType += it.installed; byPhase += value(r) / (isInstalled(m, r) ? F.installed_over_purchased : 1) * gOf(m.phase ?? phase);
       return [{ id: m.id, purchased: value(r), ...it }];
     });
-    const a = byType * F.additional_direct * F.indirect, b = byPhase * F.delivery, apart = Math.max(a, b) / Math.min(a, b) - 1;
+    const a = byType * F.additional_direct * F.indirect, b = byPhase, apart = Math.max(a, b) / Math.min(a, b) - 1;
     const k = Math.max(total / span[0], span[1] / total), e = plantFactor(k), route = x => ({ price: x, range: [x / e, x * e], at_least: atLeast, text: `${atLeast ? "at least " : ""}${million(x)}` });
-    const own = items.filter(i => i.factor.note), remarks = [`${phase}, ${site} site; without working capital`];
-    if (apart > F.warn_apart) remarks.push(`the two routes differ by ${Math.round(100 * apart)} %, more than ${100 * F.warn_apart} %`);
+    const own = items.filter(i => i.factor.note), remarks = ["without working capital"];
+    if (apart > F.warn_apart) remarks.push(`the check with one factor for the whole plant (${phase}, ${site} site) is ${Math.round(100 * Math.abs(b / a - 1))} % ${b > a ? "higher" : "lower"}: look at the largest machines first`);
+    if (site === "new") remarks.push(NEW_SITE);
     if (own.length) remarks.push(`no installation factor of its own was found for ${own.map(i => i.id).join(", ")}: the nearest type is taken`);
-    return { by_type: route(a), by_phase: route(b), apart, equipment_good_to: k, range_share: [1 / e, e], estimate: "class 4 estimate", items, remarks };
+    return { by_type: route(a), check: { price: b, at_least: atLeast, text: `${atLeast ? "at least " : ""}${million(b)}`, against_main: b / a - 1, supported: site !== "new", ...(site === "new" ? { note: NEW_SITE } : {}) }, apart, equipment_good_to: k, range_share: [1 / e, e], estimate: "class 4 estimate", items, remarks };
   };
   const drawn = sum(false), far = priced.some(r => r.usual_size?.far), main = reactors === "usual" && far ? sum(true) : drawn;
   for (const r of priced) {

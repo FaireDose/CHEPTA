@@ -3,6 +3,7 @@
  */
 import { n0 } from "./textbook.js";
 import { operatingSummary, operatingText } from "./operating-report.js";
+import { againstMain } from "./words.js";
 
 /** 1,234,567 → "1.2 million $", 63,289 → "63,000 $": two figures, three from 100 million on. More would promise too much. */
 export function moneyText(x) {
@@ -33,23 +34,26 @@ export function sizeText(m) {
 const what = m => (m.kind === "other" ? m.name ?? m.kind : m.kind), units = m => `${m.number}${m.spare ? ` + ${m.spare}` : ""}`;
 const priceOf = m => (m.status === "inside" ? "in " + m.inside.join(", ") : m.in_total ? moneyText(m.in_total.price) : "no price");
 
+/** The one factor for the whole plant, in a line of its own: "140,000 $ with one factor for the whole plant (fluids, existing site), 1 % higher." */
+export const checkText = c => { const k = c.installed.check; return `${k.text} with one factor for the whole plant (${c.phase}, ${c.site} site), ${againstMain(k.against_main)}.${k.note ? ` ${k.note}` : ""}`; };
+
 /** Total, range, labels, what is missing and the five largest machines: an object with the same as lines of text. */
 export function costSummary(c) {
   const byId = new Map(c.machines.map(m => [m.id, m]));
   const s = {
     chepta_cost_summary: 1, basis: `US dollars of ${c.year}, US price level, machines at the factory gate, not installed`,
     total: { price: c.total.price, range: c.total.range, at_least: c.total.at_least, text: c.total.text, range_text: c.total.range_text },
-    installed: c.installed && { by_type: { price: c.installed.by_type.price, range: c.installed.by_type.range, text: c.installed.by_type.text, range_text: c.installed.by_type.range_text }, by_phase: { price: c.installed.by_phase.price, range: c.installed.by_phase.range, text: c.installed.by_phase.text, range_text: c.installed.by_phase.range_text } },
+    installed: c.installed && { by_type: { price: c.installed.by_type.price, range: c.installed.by_type.range, text: c.installed.by_type.text, range_text: c.installed.by_type.range_text }, check: c.installed.check },
     ...(c.as_drawn ? { reactors_as_drawn: { price: c.as_drawn.total.price, range: c.as_drawn.total.range, text: c.as_drawn.total.text } } : {}),
     labels: c.labels, machines: c.machines.length, missing: c.missing.map(m => ({ id: m.id, kind: m.name ?? m.kind, reason: m.reason, give: m.give.text, fields: m.give.fields })),
     largest: c.largest.map(id => { const m = byId.get(id); return { id, kind: what(m), size: m.size_text, price: m.in_total.price, range: m.in_total.range, share: m.in_total.share, label: m.label, text: moneyText(m.in_total.price) }; }),
-    warnings: c.warnings, ...(c.operating ? { operating: operatingSummary(c.operating) } : {}),
+    first_plant: c.first_plant, warnings: c.warnings, ...(c.operating ? { operating: operatingSummary(c.operating) } : {}),
   };
   const used = Object.entries(c.labels).filter(([, l]) => l.machines);
   s.text = [
     `Equipment: ${s.total.text}${s.total.range_text ? `, range ${s.total.range_text}` : ""} (${s.basis}).`,
     ...(c.as_drawn ? [`With the reactors as drawn, not of the usual size: ${c.as_drawn.total.text}, range ${c.as_drawn.total.range_text}.`] : []),
-    ...(c.installed ? [`Installed plant: ${s.installed.by_type.text} by a factor for each type of machine (range ${s.installed.by_type.range_text}); ${s.installed.by_phase.text} by one factor for the plant. ${c.phase}, ${c.site} site, without working capital.`] : []),
+    ...(c.installed ? [`Installed plant: ${s.installed.by_type.text}, range ${s.installed.by_type.range_text}, by a factor for each type of machine, without working capital.`, `Check: ${checkText(c)}`, c.first_plant.text] : []),
     ...(used.length ? [`What it rests on: ${used.map(([k, l]) => `${k === "user" ? "your own prices" : k} ${percent(l.share)} of the money (${l.machines})`).join(", ")}.`] : []),
     ...(s.largest.length ? [`Largest: ${s.largest.map(m => `${m.id} ${m.text} (${m.kind}, ${m.size}, ${m.label})`).join("; ")}.`] : []),
     s.missing.length ? `Without a price, not counted: ${s.missing.map(m => `${m.id} (${m.kind})`).join(", ")}. The total is a least value; do not compare routes with it.` : c.machines.length ? "Every machine has a price." : "The flowsheet has no machine.",
