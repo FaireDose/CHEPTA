@@ -1,0 +1,35 @@
+{
+  "about": "Dissociation in water at 298.15 K, 0.1 MPa, ionic strength 0, standard state 1 mol/kg (proposal 0035, step E1): pK, enthalpy (kJ/mol) and heat capacity (J/(mol K)) of the reaction as written, loss of one H+. Read from the page pictures of section 8. H2CO3 stands for all dissolved CO2, that is CO2 (aq) + H2O; H2SO3 in the same way for SO2 (aq) + H2O.",
+  "sources": {
+    "goldberg-2002-ionization": {
+      "citation": "R. N. Goldberg, N. Kishore, R. M. Lennen, Thermodynamic quantities for the ionization reactions of buffers, J. Phys. Chem. Ref. Data 31 (2002) 231-370",
+      "doi": "10.1063/1.1416902",
+      "open_copy": "https://srd.nist.gov/jpcrdreprint/1.1416902.pdf",
+      "access": "Free to read: NIST reprint",
+      "tables": "Section 8, pages 359 and 360 (PDF pages 130 and 131)"
+    }
+  },
+  "columns": ["id", "acid", "base", "pK", "dH", "dCp", "approximate", "page"],
+  "rows": [
+    ["ammonia", "NH4+", "NH3", 9.245, 51.95, 8, [], 359],
+    ["carbonate-1", "CO2", "HCO3-", 6.351, 9.15, -371, [], 359],
+    ["carbonate-2", "HCO3-", "CO3-2", 10.329, 14.70, -249, [], 359],
+    ["sulfate-2", "HSO4-", "SO4-2", 1.987, -22.4, -258, [], 360],
+    ["sulfite-1", "SO2", "HSO3-", 1.857, -17.80, -272, [], 360],
+    ["sulfite-2", "HSO3-", "SO3-2", 7.172, -3.65, -262, [], 360],
+    ["phosphate-1", "H3PO4", "H2PO4-", 2.148, -8.0, -141, [], 360],
+    ["phosphate-2", "H2PO4-", "HPO4-2", 7.198, 3.6, -230, [], 360],
+    ["phosphate-3", "HPO4-2", "PO4-3", 12.35, 16.0, -242, [], 360],
+    ["acetate", "CH3COOH", "CH3COO-", 4.756, -0.41, -142, [], 359],
+    ["succinate-1", "C4H6O4", "C4H5O4-", 4.207, 3.0, -121, [], 360],
+    ["succinate-2", "C4H5O4-", "C4H4O4-2", 5.636, -0.5, -217, [], 360],
+    ["citrate-1", "C6H8O7", "C6H7O7-", 3.128, 4.07, -131, [], 359],
+    ["citrate-2", "C6H7O7-", "C6H6O7-2", 4.761, 2.23, -178, [], 359],
+    ["citrate-3", "C6H6O7-2", "C6H5O7-3", 6.396, -3.38, -254, [], 359],
+    ["maleate-1", "C4H4O4", "C4H3O4-", 1.92, 1.1, -21, ["dCp"], 360],
+    ["maleate-2", "C4H3O4-", "C4H2O4-2", 6.27, -3.6, -31, ["dCp"], 360],
+    ["ethanolamine", "C2H7NOH+", "C2H7NO", 9.498, 50.52, 26, [], 359],
+    ["diethanolamine", "C4H11NO2H+", "C4H11NO2", 8.883, 42.08, 36, [], 359],
+    ["methylamine", "CH5NH+", "CH5N", 10.645, 55.34, 33, [], 360]
+  ]
+}

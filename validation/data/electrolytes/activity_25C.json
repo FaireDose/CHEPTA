@@ -1,0 +1,64 @@
+{
+  "about": "Evaluated activity data of single salts in water at 25 degC: molality (mol/kg), osmotic coefficient, mean activity coefficient, as printed (proposal 0035, step E2). A selection of the molalities of each table, read from the page pictures. The evaluators fitted an equation to all measurements they accepted; these are values of that equation.",
+  "sources": {
+    "hamer-wu-1972": {
+      "citation": "W. J. Hamer, Y.-C. Wu, Osmotic coefficients and mean activity coefficients of uni-univalent electrolytes in water at 25 degC, J. Phys. Chem. Ref. Data 1 (1972) 1047-1100",
+      "doi": "10.1063/1.3253108", "open_copy": "https://srd.nist.gov/jpcrdreprint/1.3253108.pdf", "access": "Free to read: NIST reprint"
+    },
+    "goldberg-1981-uni-bivalent": {
+      "citation": "R. N. Goldberg, Evaluated activity and osmotic coefficients for aqueous solutions: thirty-six uni-bivalent electrolytes, J. Phys. Chem. Ref. Data 10 (1981) 671-764",
+      "doi": "10.1063/1.555646", "open_copy": "https://srd.nist.gov/jpcrdreprint/1.555646.pdf", "access": "Free to read: NIST reprint"
+    },
+    "goldberg-nuttall-1978": {
+      "citation": "R. N. Goldberg, R. L. Nuttall, Evaluated activity and osmotic coefficients for aqueous solutions: the alkaline earth metal halides, J. Phys. Chem. Ref. Data 7 (1978) 263-310",
+      "doi": "10.1063/1.555569", "open_copy": "https://srd.nist.gov/jpcrdreprint/1.555569.pdf", "access": "Free to read: NIST reprint"
+    },
+    "staples-nuttall-1977": {
+      "citation": "B. R. Staples, R. L. Nuttall, The activity and osmotic coefficients of aqueous calcium chloride at 298.15 K, J. Phys. Chem. Ref. Data 6 (1977) 385-407",
+      "doi": "10.1063/1.555551", "open_copy": "https://srd.nist.gov/jpcrdreprint/1.555551.pdf", "access": "Free to read: NIST reprint"
+    },
+    "staples-1981-sulfuric": {
+      "citation": "B. R. Staples, Activity and osmotic coefficients of aqueous sulfuric acid at 298.15 K, J. Phys. Chem. Ref. Data 10 (1981) 779-798",
+      "doi": "10.1063/1.555648", "open_copy": "https://srd.nist.gov/jpcrdreprint/1.555648.pdf", "access": "Free to read: NIST reprint"
+    },
+    "in-drift-salts-2003": {
+      "citation": "Bechtel SAIC Company, In-Drift Precipitates/Salts Model, ANL-EBS-MD-000045 REV 01, U.S. Department of Energy, October 2003",
+      "doi": "10.2172/828239", "open_copy": "https://www.osti.gov/servlets/purl/828239", "access": "U.S. government report, free to read (OSTI)"
+    },
+    "rard-2004-mg-nitrate": {
+      "citation": "J. A. Rard, A. M. Wijesinghe, T. J. Wolery, Review of the thermodynamic properties of Mg(NO3)2(aq) and their representation with the standard and extended ion-interaction (Pitzer) models at 298.15 K, J. Chem. Eng. Data 49 (2004) 1127-1140",
+      "doi": "10.1021/je049868l", "open_copy": "https://digital.library.unt.edu/ark:/67531/metadc1412956/m2/1/high_res_d/15014071.pdf", "access": "Preprint of a U.S. national laboratory (UCRL-JRNL-203290), free to read (UNT Digital Library)"
+    }
+  },
+  "salts": {
+    "HCl": { "source_id": "hamer-wu-1972", "table": "Table 4, PDF page 15", "m_max": 16, "rows": [[0.1,0.944,0.797],[0.2,0.946,0.768],[0.5,0.974,0.759],[1,1.038,0.811],[2,1.186,1.009],[3,1.346,1.316],[4,1.513,1.757],[5,1.682,2.38],[6,1.849,3.23],[7,2.011,4.38],[8,2.165,5.90]] },
+    "HBr": { "source_id": "hamer-wu-1972", "table": "Table 5, PDF page 16", "m_max": 11, "rows": [[0.1,0.949,0.806],[0.2,0.954,0.783],[1,1.072,0.872],[2,1.258,1.167],[4,1.701,2.48],[5,1.947,3.80],[6,2.200,5.95]] },
+    "HNO3": { "source_id": "hamer-wu-1972", "table": "Table 8, PDF pages 17 and 18", "m_max": 28, "rows": [[0.1,0.941,0.792],[0.2,0.937,0.756],[0.5,0.949,0.725],[1,0.981,0.730],[2,1.050,0.788],[3,1.114,0.868],[4,1.175,0.961],[5,1.230,1.063],[6,1.281,1.171],[7,1.327,1.285],[8,1.368,1.403],[10,1.437,1.644]] },
+    "LiCl": { "source_id": "hamer-wu-1972", "table": "Table 9, PDF page 18", "m_max": 19.219, "rows": [[0.1,0.940,0.789],[0.2,0.940,0.756],[0.5,0.964,0.739],[1,1.020,0.775],[2,1.145,0.924],[3,1.284,1.157],[4,1.441,1.499],[5,1.613,2.00],[6,1.794,2.73],[8,2.159,5.19]] },
+    "LiBr": { "source_id": "hamer-wu-1972", "table": "Table 10, PDF page 19", "m_max": 20, "rows": [[0.1,0.944,0.797],[0.2,0.944,0.767],[0.5,0.970,0.754],[1,1.035,0.803],[2,1.195,1.012],[3,1.377,1.359],[4,1.572,1.891],[5,1.777,2.696]] },
+    "LiOH": { "source_id": "hamer-wu-1972", "table": "Table 12, PDF page 20", "m_max": 3.5, "rows": [[0.5,0.859,0.579],[0.9,0.855,0.530],[2,0.875,0.484],[3,0.891,0.469],[3.5,0.895,0.463]] },
+    "LiNO3": { "source_id": "hamer-wu-1972", "table": "Table 14, PDF page 21", "m_max": 20, "rows": [[0.1,0.939,0.788],[0.2,0.936,0.753],[0.5,0.953,0.726],[1,0.997,0.743],[2,1.089,0.837],[3,1.179,0.966],[4,1.264,1.120],[5,1.344,1.298],[5.5,1.382,1.395],[8,1.55,1.96]] },
+    "NaCl": { "source_id": "hamer-wu-1972", "table": "Table 16, PDF page 22", "m_max": 6.144, "rows": [[0.1,0.933,0.779],[0.2,0.924,0.734],[0.5,0.921,0.681],[1,0.936,0.657],[2,0.984,0.668],[3,1.045,0.714],[4,1.116,0.783],[5,1.191,0.874],[6,1.270,0.986]] },
+    "NaBr": { "source_id": "hamer-wu-1972", "table": "Table 17, PDF pages 22 and 23", "m_max": 9, "rows": [[0.2,0.929,0.742],[0.5,0.932,0.697],[1,0.957,0.687],[2,1.027,0.730],[3,1.112,0.816],[4,1.203,0.934],[5,1.296,1.083],[6,1.386,1.261],[7,1.470,1.465],[8,1.547,1.694]] },
+    "NaOH": { "source_id": "hamer-wu-1972", "table": "Table 19, PDF page 24", "m_max": 29, "rows": [[0.1,0.931,0.775],[0.2,0.924,0.731],[0.5,0.928,0.685],[2,1.023,0.714],[3,1.105,0.794],[4,1.200,0.911],[5,1.310,1.076],[6,1.434,1.302],[7,1.568,1.609],[8,1.710,2.018]] },
+    "NaNO3": { "source_id": "hamer-wu-1972", "table": "Table 23, PDF page 26", "m_max": 10.83, "rows": [[0.1,0.921,0.760],[0.2,0.903,0.702],[0.5,0.876,0.618],[1,0.852,0.549],[1.4,0.839,0.515],[2,0.826,0.478],[2.5,0.817,0.456],[3,0.810,0.437],[4,0.798,0.408],[5,0.789,0.386],[6,0.789,0.372],[8,0.860,0.378]] },
+    "KCl": { "source_id": "hamer-wu-1972", "table": "Table 28, PDF page 28", "m_max": 4.803, "rows": [[0.1,0.927,0.768],[0.2,0.913,0.717],[0.5,0.900,0.649],[1,0.898,0.604],[2,0.912,0.573],[3,0.936,0.568],[4,0.965,0.576],[4.803,0.990,0.589]] },
+    "KBr": { "source_id": "hamer-wu-1972", "table": "Table 29, PDF page 29", "m_max": 5.5, "rows": [[0.5,0.906,0.658],[0.9,0.906,0.622],[2,0.927,0.593],[3,0.954,0.595],[4,0.985,0.608]] },
+    "KOH": { "source_id": "hamer-wu-1972", "table": "Table 31, PDF page 30", "m_max": 20, "rows": [[0.1,0.934,0.779],[0.2,0.930,0.740],[0.5,0.948,0.710],[1,1.000,0.733],[2,1.123,0.860],[3,1.256,1.058],[4,1.393,1.331],[5,1.533,1.697],[6,1.675,2.18],[8,1.957,3.65]] },
+    "KNO3": { "source_id": "hamer-wu-1972", "table": "Table 34, PDF page 31", "m_max": 3.5, "rows": [[0.1,0.906,0.735],[0.2,0.876,0.662],[0.5,0.821,0.546],[1,0.758,0.444],[1.4,0.717,0.390],[2,0.667,0.332],[2.5,0.631,0.297],[3,0.602,0.269],[3.5,0.579,0.246]] },
+    "NH4Cl": { "source_id": "hamer-wu-1972", "table": "Table 55, PDF page 40", "m_max": 7.405, "rows": [[0.1,0.927,0.769],[0.2,0.913,0.718],[0.5,0.900,0.649],[1,0.897,0.603],[2,0.908,0.569],[3,0.926,0.560],[4,0.944,0.560],[5,0.960,0.563],[6,0.970,0.565],[7,0.975,0.566],[7.405,0.976,0.565]] },
+    "NH4NO3": { "source_id": "hamer-wu-1972", "table": "Table 57, PDF page 41", "m_max": 25.954, "rows": [[0.1,0.912,0.744],[0.2,0.889,0.678],[0.5,0.853,0.582],[1,0.820,0.502],[2,0.777,0.419],[3,0.744,0.368],[4,0.717,0.332],[5,0.693,0.303],[6,0.672,0.280],[7,0.654,0.261],[8,0.638,0.245],[10,0.612,0.220],[12,0.592,0.200]] },
+    "Li2SO4": { "source_id": "goldberg-1981-uni-bivalent", "table": "page 685, PDF page 16", "m_max": 3.165, "rows": [[0.1,0.8100,0.4686],[0.5,0.7809,0.3248],[1,0.7964,0.2845],[2,0.8674,0.2703],[3,0.9830,0.2935]] },
+    "Na2SO4": { "source_id": "goldberg-1981-uni-bivalent", "table": "page 695, PDF page 26", "m_max": 4.445, "rows": [[0.1,0.7869,0.4457],[0.2,0.7494,0.3656],[0.5,0.6945,0.2684],[1,0.6481,0.2040],[1.5,0.6273,0.1725],[2,0.6257,0.1546],[3,0.6678,0.1394],[3.5,0.7060,0.1380],[4,0.7522,0.1393]] },
+    "K2SO4": { "source_id": "goldberg-1981-uni-bivalent", "table": "page 735, PDF page 66", "m_max": 0.692, "rows": [[0.1,0.7687,0.4239],[0.2,0.7304,0.3429],[0.5,0.6875,0.2514],[0.692,0.6743,0.2237]] },
+    "(NH4)2SO4": { "source_id": "in-drift-salts-2003", "table": "Table I-22, page I-56 (PDF page 200), column 'Measurements' at 25 degC, which the report takes from Table 7 of S. L. Clegg, S. Milioto, D. A. Palmer, J. Chem. Eng. Data 41 (1996) 455 (not opened: not free)", "m_max": 6, "osmotic_only": true, "rows": [[0.05,0.8127,null],[0.1,0.7723,null],[0.5,0.6774,null],[1,0.6420,null],[3,0.6382,null],[6,0.7138,null]] },
+    "Na2CO3": { "source_id": "in-drift-salts-2003", "table": "Table I-25, page I-58, column 'Measurements' at 25 degC, taken there from Table 6 of Peiper and Pitzer (1982)", "m_max": 3, "osmotic_only": true, "rows": [[0.05,0.847,null],[0.1,0.817,null],[1,0.683,null],[3,0.739,null]] },
+    "NaHCO3": { "source_id": "in-drift-salts-2003", "table": "Table I-24, page I-57, column 'Measurements' at 25 degC, taken there from Table 6 of Peiper and Pitzer (1982)", "m_max": 1, "osmotic_only": true, "rows": [[0.05,0.933,null],[0.1,0.914,null],[1,0.854,null]] },
+    "MgSO4": { "source_id": "in-drift-salts-2003", "table": "Table I-15, page I-50, column 'Measured' at 25 degC, taken there from Table V of Phutela and Pitzer (1986)", "m_max": 3, "osmotic_only": true, "rows": [[0.1,0.596,null],[0.5,0.527,null],[1,0.527,null],[3,0.925,null]] },
+    "MgCl2": { "source_id": "goldberg-nuttall-1978", "table": "Table 17, page 288 (PDF page 27)", "m_max": 5.925, "rows": [[0.1,0.8648,0.5347],[0.2,0.8760,0.4935],[0.5,0.9475,0.4855],[1,1.1092,0.5769],[2,1.5250,1.0655],[3,2.0125,2.3498],[4,2.5313,5.6692],[5,3.0645,14.3960],[5.925,3.5762,35.5476]] },
+    "MgBr2": { "source_id": "goldberg-nuttall-1978", "table": "Table 18, page 289 (PDF page 28)", "m_max": 5.61, "rows": [[0.1,0.8740,0.5426],[0.5,1.0051,0.5405],[1,1.2179,0.7151],[2,1.7177,1.5902],[3,2.2873,4.1804],[4,2.8934,12.054],[5,3.5015,36.074]] },
+    "CaCl2": { "source_id": "staples-nuttall-1977", "table": "Table 26, page 402 (PDF page 19)", "m_max": 10, "rows": [[0.1,0.8516,0.5171],[0.2,0.8568,0.4692],[0.5,0.9134,0.4442],[1,1.0444,0.4956],[1.5,1.2004,0.6070],[2,1.3754,0.7842],[3,1.7685,1.4550],[4,2.1885,2.926],[5,2.5826,5.907],[6,2.8932,11.072]] },
+    "Mg(NO3)2": { "source_id": "rard-2004-mg-nitrate", "table": "Table 3, manuscript page 47", "m_max": 5.123, "rows": [[0.1,0.8538,0.5131],[0.2,0.8682,0.4720],[0.5,0.9402,0.4618],[1,1.0766,0.5291],[2,1.3813,0.8292],[3,1.7079,1.427],[4,2.0407,2.553],[5,2.3717,4.645]] },
+    "H2SO4": { "source_id": "staples-1981-sulfuric", "table": "Table 42, page 797 (PDF page 20); gamma for full dissociation into 2 H+ and SO4-2", "m_max": 27.5, "rows": [[0.1,0.6605,0.2508],[0.5,0.6760,0.1463],[1,0.7255,0.1247],[2,0.8400,0.1195],[3,0.9897,0.1337],[4,1.1520,0.1603],[5,1.3090,0.1973],[6,1.4525,0.2441]] }
+  }
+}

@@ -4,7 +4,9 @@
  *
  * CHEPTA ships no reactions: the user writes them in the project or flowsheet file (proposal 0010, section 1).
  * checkReaction() checks one and returns it with the component ids resolved:
- *   - the element balance against the components' formulas (C, H, O, N, ...), refused with the imbalance named;
+ *   - the element balance against the components' formulas (C, H, O, N, ...) and the balance of charge, refused with the
+ *     imbalance named. Ions (src/data/ions.json) are read here; a reaction with ions is then refused, because no reactor can
+ *     solve it before the aqueous phase exists (proposal 0035, step E7);
  *   - the phase, and with it the standard state of every species: the ideal gas at P° = 100 kPa for a vapour
  *     reaction, the pure liquid at T for a liquid reaction;
  *   - the equilibrium constant: from the formation data (`{ "from": "formation" }`) or a correlation the user cites,
@@ -49,7 +51,8 @@
 import { pure } from "../thermo/pure.js";
 import { componentRecord, findComponent } from "../thermo/components.js";
 import { checkUserData } from "../thermo/user-data.js";
-import { parseFormula } from "../thermo/formula.js";
+import { parseSpecies, chargeText } from "../thermo/formula.js";
+import { isIon, species as ionRecord } from "../thermo/electrolyte/ions.js";
 import { dimerEnthalpy } from "../thermo/vapour.js";
 import { createSystem } from "../thermo/system.js";
 import { fail } from "../util/errors.js";
@@ -71,16 +74,20 @@ const num = (v, what) => {
 };
 
 /**
- * The element balance of a stoichiometry {component id: ν} against the components' formulas.
- * @returns {{ok: boolean, elements: string[], imbalance: Object<string, number>, text: string}}
+ * The balance of elements and of charge of a stoichiometry {component or ion id: ν} against the formulas.
+ * @returns {{ok: boolean, elements: string[], imbalance: Object<string, number>, charge: number, text: string}}  charge: the
+ *          charge made by the reaction, 0 when balanced
  */
 export function reactionBalance(stoichiometry, opts = {}) {
   const ud = checkUserData(opts.userData);
   const sums = {}, scale = {};
+  let charge = 0, charges = 0;
   for (const [id, nu] of Object.entries(stoichiometry)) {
-    const c = componentRecord(id, ud);
-    let atoms;
-    try { atoms = parseFormula(c.formula); } catch (e) { atoms = null; }
+    const c = isIon(id) ? ionRecord(id) : componentRecord(id, ud);
+    let read;
+    try { read = parseSpecies(c.formula); } catch (e) { read = null; }
+    const atoms = read?.atoms;
+    if (atoms) { charge += nu * read.charge; charges += Math.abs(nu * read.charge); }
     if (!atoms) throw fail("MISSING_DATA", `${c.name} has no formula that CHEPTA can read ("${c.formula ?? ""}"), so the element balance of the reaction cannot be checked.`);
     for (const [el, n] of Object.entries(atoms)) {
       sums[el] = (sums[el] ?? 0) + nu * n;
@@ -90,11 +97,12 @@ export function reactionBalance(stoichiometry, opts = {}) {
   const elements = Object.keys(sums).sort((a, b) => (a === "C" ? -1 : b === "C" ? 1 : a === "H" ? -1 : b === "H" ? 1 : a.localeCompare(b)));
   const imbalance = {};
   for (const el of elements) if (Math.abs(sums[el]) > 1e-9 * scale[el]) imbalance[el] = sums[el];
-  const ok = Object.keys(imbalance).length === 0;
-  const text = ok
-    ? `balanced: ${elements.join(" ")}`
-    : `not balanced: ${Object.entries(imbalance).map(([el, d]) => `${el} ${d > 0 ? "+" : ""}${+d.toPrecision(6)} (${d > 0 ? "more in the products" : "more in the reactants"})`).join(", ")}`;
-  return { ok, elements, imbalance, text };
+  if (Math.abs(charge) <= 1e-9 * charges) charge = 0;
+  const wrong = Object.entries(imbalance).map(([el, d]) => `${el} ${d > 0 ? "+" : ""}${+d.toPrecision(6)} (${d > 0 ? "more in the products" : "more in the reactants"})`);
+  if (charge) wrong.push(`charge ${chargeText(charge)} (${charge > 0 ? "the products are more positive" : "the products are more negative"})`);
+  const ok = wrong.length === 0;
+  const text = ok ? `balanced: ${elements.join(" ")}${charges ? " and charge" : ""}` : `not balanced: ${wrong.join(", ")}`;
+  return { ok, elements, imbalance, charge, text };
 }
 
 /**
@@ -114,10 +122,10 @@ export function checkReaction(r, opts = {}) {
   }
   const stoichiometry = {};
   for (const [key, nu] of Object.entries(st)) {
-    const id = findComponent(key, ud);
+    const id = isIon(key) ? key : findComponent(key, ud);
     num(nu, `${label}: the coefficient of ${key}`);
     if (nu === 0) throw fail("BAD_INPUT", `${label}: the coefficient of ${key} is 0; leave the component out instead.`);
-    if (id in stoichiometry) throw fail("BAD_INPUT", `${label}: ${key} is listed twice (both are ${componentRecord(id, ud).name}).`);
+    if (id in stoichiometry) throw fail("BAD_INPUT", `${label}: ${key} is listed twice (both are ${isIon(id) ? id : componentRecord(id, ud).name}).`);
     stoichiometry[id] = nu;
   }
   const nus = Object.values(stoichiometry);
@@ -125,6 +133,10 @@ export function checkReaction(r, opts = {}) {
   const balance = reactionBalance(stoichiometry, { userData: ud });
   if (!balance.ok) {
     throw fail("BAD_INPUT", `${label}: the reaction is ${balance.text}. Check the coefficients and the components' formulas. A schematic reaction that does not balance (cell growth, a lumped product) belongs in a yield reactor.`);
+  }
+  const ions = Object.keys(stoichiometry).filter(isIon);
+  if (ions.length) {
+    throw fail("NOT_AVAILABLE", `${label}: a reaction with ions (${ions.join(", ")}) cannot be used in a reactor yet. Its elements and charge are balanced; what is missing is the liquid with ions (proposal 0035, steps E3 to E7).`);
   }
   const phase = PHASES[String(r.phase ?? "").toLowerCase()];
   if (!phase) throw fail("BAD_INPUT", `${label}: "phase" must be "vapour" or "liquid", found ${JSON.stringify(r.phase)}.`);

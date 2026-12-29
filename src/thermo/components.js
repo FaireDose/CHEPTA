@@ -7,6 +7,7 @@
  * optional argument, already checked by checkUserData(), and never stores it. Without it the databank alone is used.
  */
 import componentData from "../data/components.json" with { type: "json" };
+import { findSalt, isIon } from "./electrolyte/ions.js";
 import { fail } from "../util/errors.js";
 
 /** Ids of the user's own components start with this, so that they never collide with a databank id. */
@@ -111,6 +112,12 @@ export function findComponent(key, userData = null) {
     const names = [id, c.name, c.cas, c.formula, ...(c.aliases || [])].filter(v => v != null).map(norm);
     if (names.includes(k) || names.includes(k.replace(/ /g, "-"))) return id;
   }
+  // salts, acids and bases CHEPTA knows as ions, but that no flash can use yet: say so (proposal 0035, steps E1 and E4)
+  const salt = findSalt(key);
+  if (salt) {
+    throw fail("NOT_AVAILABLE", `${salt.name} (${salt.formula}) splits into ions in water (${Object.keys(salt.ions).join(", ")}). CHEPTA has its ions and their activity, but no flash, unit or column can use it yet, so it cannot be chosen as a component. Do not replace it by another component: the answer would be wrong.`);
+  }
+  if (isIon(key)) throw fail("NOT_AVAILABLE", `${key} is an ion. Ions are not components: they are worked out inside a liquid with salts, acids or bases, which CHEPTA cannot flash yet.`);
   const known = listComponents({ userData: ud }).map(c => c.name).join(", ");
   throw fail("BAD_INPUT", `Unknown component "${key}". Available: ${known}.`);
 }

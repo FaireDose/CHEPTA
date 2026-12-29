@@ -67,7 +67,8 @@ Read on 2026-10-09:
    complex mixtures involving polar and associating compounds" (section 3.4, p. 8; as quoted in docs/decisions/2026-11-06-02-mhv1.md). It is only as good as its pairs' NRTL
    sets (the table below lists them). PSRK itself, Wong–Sandler and MHV2 are not in CHEPTA.
 5. **Electrolytes** (salts, ionized acids and bases): electrolyte NRTL or Pitzer. **Not in
-   CHEPTA yet.**
+   a flash yet.** Pitzer's model gives the activities of ions in water (`ionActivities`, [models/electrolytes.md](models/electrolytes.md));
+   streams, units and columns get it with step E4 of proposal 0035.
 6. **Reduced temperature** by Kay's rule, Tr = T / Σ zᵢ Tc,ᵢ:
    - above about 0.75 (with no second liquid expected): an equation of state;
    - below it, for **polar** mixtures: an activity model for the liquid;

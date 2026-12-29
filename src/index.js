@@ -64,6 +64,8 @@ import { capitalRecoveryFactor, netPresentValue } from "./cost/economics.js";
 import { sizeDrum, sizeDecanter, flashBlockResult, columnDiameter, membraneArea } from "./sizing/sizing.js";   // the drum, decanter, column and membrane sizes (proposal 0015, M1, M2b, M3)
 import { startRun, runAsync, workerStatus } from "./runtime/browser-worker.js";   // the Web Worker (contract 7, M1)
 import { userDataDoc, readUserDataFile, mergeUserData, userDataPackage, userDataKeys, USER_DATA_FORMAT } from "./ui/user-data-file.js";
+import { ionModel, ionActivities } from "./thermo/electrolyte/model.js";   // ions in water (proposal 0035, steps E1 and E2)
+import { listSpecies as listIons, listSalts, ionsOf, dissociation, formationReaction } from "./thermo/electrolyte/ions.js";
 import pkg from "../package.json" with { type: "json" };
 
 export const version = pkg.version;
@@ -100,6 +102,7 @@ export {
   operatingCost, operatingCostOf, operatingSummary, operatingText, operatingCsv, suggestedPrices, energyPrices, energyPricesText, capitalRecoveryFactor, netPresentValue,
   userDataDoc, readUserDataFile, mergeUserData, userDataPackage, userDataKeys, USER_DATA_FORMAT,
   checkReaction, checkReactions, reactionBalance, reactionProperties, speciesProperties, formationReference, reactionHeat, reactionRate, rateSpecies, RATE_FORMS, RATE_BASES,
+  ionModel, ionActivities, listIons, listSalts, ionsOf, dissociation, formationReaction,
   CheptaError, ERROR_CODES, isCheptaError,
   // records outside their range: continued with a warning, or refused in the strict mode (the maintainer, 2026-11-13)
   setStrictRanges, strictRanges, withRangePolicy, collectExtrapolations,
