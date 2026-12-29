@@ -239,7 +239,7 @@ test("every block type of CHEPTA gives a machine, a missing machine or \"no mach
   assert.ok(unitTypes().length >= 21);
   for (const id of Object.keys(blocks)) assert.ok(seen.has(id), `${id} is forgotten`);
   for (const t of ["feed", "product", "mixer", "splitter", "valve", "pipe"]) assert.ok(l.no_machine.some(n => n.block === `B-${t}` && n.reason), t);
-  assert.match(l.missing.find(x => x.id === "B-separator").reason, /balance, not a machine.*Give|give kind/);
+  assert.match(l.missing.find(x => x.id === "B-separator").reason, /balance, not a machine.*give its size, or your own price/);
   assert.match(l.missing.find(x => x.id === "LATE").reason, /not calculated/);
   assert.equal(l.missing.length, l.machines.filter(m => m.missing).length);
   for (const m of l.machines) if (m.missing) for (const v of Object.values(m.size)) assert.notEqual(v, 0, `${m.id}: missing is never zero`);
@@ -308,10 +308,10 @@ test("the user changes anything, and the list says so; a material is a proposal 
   assert.ok(list(m).warnings.some(w => w.code === "MATERIAL" && /E1/.test(w.message)));
   const b = find(list(m, { machines: { E1: { size: { area_m2: 100, p_shell_bar: 6 }, material: "stainless", pressure_bar: 10, number: 2, spare: 1 } } }), "E1");
   assert.deepEqual([b.size.area_m2, b.size.p_shell_bar, b.material, b.material_assumed, b.pressure_bar, b.number, b.spare], [100, 6, "stainless", undefined, 10, 2, 1]);
-  assert.ok(b.assumptions.some(t => /area_m2 = 100: given by you \(calculated: /.test(t)));
+  assert.ok(b.assumptions.some(t => /Heat transfer area 100 m²: given by you \(calculated: /.test(t)));
   near(find(list(m, { machines: { E1: { assume: { U_W_m2K: 1000 } } } }), "E1").size.area_m2, 1000 * 500 / 1000 / lmtd(360, 320, 293.15, 303.15), 1e-9, "own U");
   const c = find(list(m, { assumptions: { cooling_water_K: [298.15, 308.15], pressure_margin_bar: 2 } }), "E1");
-  assert.ok(c.size.area_m2 > a.size.area_m2 && c.assumptions.some(t => /Changed by you: cooling water in and out = \[298.15,308.15\]/.test(t)));
+  assert.ok(c.size.area_m2 > a.size.area_m2 && c.assumptions.some(t => /Changed by you: cooling water in and out = 298.15 to 308.15 K/.test(t)));
   near(c.pressure_bar, a.pressure_bar + 0.3, 1e-9, "margin of 2 instead of 1.7 bar"); near(c.size.p_tube_bar, a.size.p_tube_bar + 0.3, 1e-9, "margin in the tubes");
   assert.deepEqual([find(list(m, { material: "stainless", exchanger_material: "carbon steel, stainless tubes" }), "E1").material, find(list(m, { material: "stainless" }), "P1").material], ["carbon steel, stainless tubes", "stainless"]);
   const gone = list(m, { machines: { E1: { leave_out: true } } });
@@ -320,16 +320,16 @@ test("the user changes anything, and the list says so; a material is a proposal 
 
 test("missing: the machine stays, with the reason and what to give; a size or an own price ends it", () => {
   const m = cooler(), p = find(list(m), "P1");
-  assert.match(p.missing, /no pressure rise.*Give its head_m and shaft_kW/);
+  assert.match(p.missing, /no pressure rise.*Give its head and its shaft power/);
   assert.deepEqual(p.size, { flow_m3_h: 20 });
   assert.equal(p.spare, 1);
   assert.equal(find(list(m, { machines: { P1: { size: { head_m: 20, shaft_kW: 1.5 } } } }), "P1").missing, undefined);
   const priced = find(list(m, { machines: { P1: { own_price: { price: 9000, currency: "EUR", year: 2025, includes: "purchased" } } } }), "P1");
   assert.deepEqual([priced.missing, priced.own_price.price], [undefined, 9000]);
-  assert.match(find(list(m, { machines: { P1: { size: { head_m: 20 } } } }), "P1").missing, /shaft_kW/);
+  assert.match(find(list(m, { machines: { P1: { size: { head_m: 20 } } } }), "P1").missing, /its shaft power/);
   // too cold for brine
   const cold = made(IDS, { E1: { type: "heater", duty_kW: -5, in: { in: pureStream("organic", 260, 300, 1, 1) }, out: { out: pureStream("organic", 250, 290, 1, 0) } } });
-  assert.match(find(list(cold), "E1").missing, /no coolant of the list is cold enough.*coolant_K/);
+  assert.match(find(list(cold), "E1").missing, /no coolant of the list is cold enough.*temperatures in and out/);
   assert.equal(find(list(cold, { machines: { E1: { assume: { coolant_K: [235, 240] } } } }), "E1").missing, undefined);
 });
 
@@ -368,7 +368,8 @@ test("a machine is checked: kinds, units, no zero for a missing size", () => {
   const m = { id: "E-101", block: "HX1", kind: "heat exchanger", size: { area_m2: 50, duty_kW: 900, p_shell_bar: 0, p_tube_bar: 5 }, pressure_bar: 5, vacuum: false, material: "carbon steel", number: 1, spare: 0, simulated: true, assumptions: [] };
   assert.deepEqual(checkMachine(m), m);
   const no = (o, re) => assert.throws(() => checkMachine({ ...m, ...o }), e => e.code === "BAD_INPUT" && re.test(e.message), String(re));
-  no({ size: { area_m2: 50 } }, /needs duty_kW/); no({ size: { area_m2: 0, duty_kW: 1 } }, /never 0/); no({ pressure_bar: -0.5 }, /vacuum true/);
+  assert.deepEqual(checkMachine({ ...m, size: { area_m2: 50 } }).size, { area_m2: 50 });      // the area is enough for the price (2026-12-27)
+  no({ size: { duty_kW: 900 } }, /needs area_m2/); no({ size: { area_m2: 0, duty_kW: 1 } }, /never 0/); no({ pressure_bar: -0.5 }, /vacuum true/);
   no({ number: 0 }, /at least 1/); no({ material: "not given" }, /material must be/); no({ price: 3 }, /unknown field "price"/); no({ kind: "other" }, /needs a name/);
   assert.equal(checkMachine({ ...m, size: {}, missing: "no duty" }).missing, "no duty");
   assert.equal(Object.keys(MACHINE_KINDS).length, 18);

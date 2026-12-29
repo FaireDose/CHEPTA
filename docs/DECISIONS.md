@@ -6,13 +6,24 @@ record in force is each pull request and proposal; this page points to them.
 
 Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old links redirect).
 
-## Open items (state on 2026-12-23)
+## Open items (state on 2026-12-27)
 
 ### Waiting for the maintainer
 
-- **The cost of a flowsheet** (docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md): machine list and prices joined in `costFlowsheet`, `chepta cost` and the request `cost_flowsheet`; project format 15. The design pressure rule moves the five plants by 0 to 0.9 %
-  (methanol as drawn 3.2 %); rough estimates instead of "no price" for four kinds. **To decide,** seven points, first: compare a pump's outlet pressure, not its design pressure, with the limits of 7 and 34 bar; and exchangers with
-  hydrogen-rich gas, whose areas come out about 5 times too large (104 of 220 million $ in the simulated methanol plant). Next: the cost table on the screen.
+- **The order of the work for 0.8** (the maintainer, 2026-12-27; docs/decisions/2026-12-27-02-cost-last-changes.md): (1) cost; (2) the electrolyte model and heat integration (proposal 0031), at the same time; (3) the electrochemical cell;
+  (4) the P&ID trial (proposal 0034). Release decisions are the maintainer's.
+- **The last changes of the cost work** (docs/decisions/2026-12-27-02-cost-last-changes.md): exchangers with hydrogen-rich gas get a film from the gas's own properties, size "rough", wider price range: the simulated methanol plant falls from 220 to 152 million $.
+  Added drums and exchangers need only the volume or the area. The estimate speaks in plain words. **To decide,** one point: whether the price of a machine whose size is rough is called rough too.
+- **The cost of a flowsheet** (docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md): machine list and prices joined in `costFlowsheet`, `chepta cost` and the request `cost_flowsheet`; project format 15. **Accepted by the maintainer, 2026-12-26,** all seven points.
+- **Exchangers with hydrogen-rich gas** (docs/decisions/2026-12-26-09-hydrogen-exchangers.md): **accepted by the maintainer, 2026-12-27,** all three points: the rule from the gas's own properties, labelled rough (9 of 12, goal 10), a warning that names the
+  temperature difference too, the limit of 50 % hydrogen. Wanted for "tested": data sheets of five real exchangers from two owners.
+- **Operating cost and the cost of a kg of product** (docs/decisions/2026-12-26-10-operating-cost.md): **accepted by the maintainer, 2026-12-27,** all six points: 10 % interest and 30 years, 90 % overhead, 3 % maintenance, 0.7 % insurance and 7,884 hours as visible
+  defaults; no default utility price; the efficiency of a fired heater is asked. Later options: income tax and building time; a steam price from the fuel price.
+- **The cost on the screen** (docs/decisions/2026-12-27-01-cost-screen.md): **accepted by the maintainer, 2026-12-27,** all three points: largest machine first; the volume or the area alone is enough for added drums and exchangers; the price file is forgotten when
+  another project is opened.
+- **Electrolytes and the reactions of ions** (roadmap M5, proposal 0035; docs/decisions/2026-12-26-07-electrolytes-proposal.md): **accepted by the maintainer, 2026-12-26 and 2026-12-27, with changes:** Pitzer and electrolyte NRTL (step E11) both in 0.8, on one shared ion
+  solver; salts, acids and caustic first, amines last and dropped first if time runs short; no paper downloads now; the rest as recommended. Sour water and amines stay refused until their steps are built.
+- **Electrochemical cell** (proposal 0036, decision 2026-12-26-08; both on pull request 350, kept open on purpose): **not accepted; waits for the maintainer,** who looks at it more closely after the electrolyte model is there.
 - **Machine list** (docs/decisions/2026-12-26-05-machine-list.md): **decided by the maintainer, 2026-12-26:** design pressure = operating pressure + 10 %, at least + 1.7 bar; the ten small sizing choices; reactors without a volume always ask; project format 15.
 - **Price functions** (docs/decisions/2026-12-26-04-price-functions.md): **decided by the maintainer, 2026-12-26:** points 1, 2, 3 and 5 as recommended; point 4 differently: a rough estimate with a wide range, counted in the total, for exchangers under vacuum, small kettles,
   carbon steel tanks and stainless stirred tanks of 0.7 to 45 m³ (replaces "never in a total" of 2026-12-25-09 for these). Special alloys and membranes need the user's own price.

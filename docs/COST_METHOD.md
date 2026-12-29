@@ -529,9 +529,10 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Built** |
 | Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Built** |
 | Section 31, other simulators beside our prices | a comparison; eight lessons accepted 2026-12-26 as the frame of the program |
-| Operating cost, cost per kg, net present value (section 32) | accepted. **Built** 2026-12-27; four defaults wait for the maintainer |
+| Operating cost, cost per kg, net present value (section 32) | accepted, with its defaults (2026-12-27). **Built.** Income tax, building time and a steam price from the fuel price: later options |
+| Exchangers with hydrogen-rich gas: film from the gas's own properties | accepted 2026-12-27 with the size "rough" (9 of 12, goal 10). **Built,** with the price range widened by 0.5 to 2 times |
 | Pumps: the pressure at the outlet, not the design pressure, against 7, 34 and 100 bar | accepted 2026-12-26. **Built** |
-| A cost view on the screen | accepted. **Not built** |
+| A cost view on the screen | accepted 2026-12-27. **Built** for the equipment; the operating cost is being added |
 
 ## 17. Published formulas
 
@@ -714,7 +715,7 @@ Where a paper prints no size, simple rules give one. Example: condenser E-104 of
 
 12,886 kW from 174.4 to 143.5 °C against water from 20 to 30 °C: ΔT₁ = 144.4 K, ΔT₂ = 123.5 K, ΔT = 133.7 K. With U = 1,500 W/(m² K): A = **64.3 m²**.
 
-On the methanol paper these rules give 0.7 to 1.03 times the printed area for heavy gases and steam, but 2 to 5 times for hydrogen-rich gas, because the film for gas is that of air. Drums come out at 0.5 to 2 times the printed volume.
+On the methanol paper these rules give 0.7 to 1.03 times the printed area for heavy gases and steam, but 2 to 5 times for hydrogen-rich gas, because the film for gas was that of air. **Since 2026-12-27** the film of hydrogen-rich gas (half hydrogen or more, from 10 bar) comes from the gas's own properties. On the paper's streams its exchangers HE4 and HE5 then come out at 0.70 and 0.85 times the printed area. In the simulated plant they stay about twice as large: half of the old error was the temperature difference inside the exchanger, not the coefficient ([decision](decisions/2026-12-26-09-hydrogen-exchangers.md)). Drums come out at 0.5 to 2 times the printed volume.
 
 ## 24. Prices in Western Europe
 

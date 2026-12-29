@@ -1,6 +1,7 @@
 /**
  * The Cost view of the Flowsheet workspace (proposal 0032, step C6; docs/COST_USE.md, "On the screen"): a main view,
- * the canvas's Cost tab. From top to bottom: the total and the installed plant with their ranges, what is missing, the
+ * the canvas's Cost tab. Two parts, with the answer of both in the switch: "The machines" (here) and "Running the plant" (cost-running.js). The machines from
+ * top to bottom: the total and the installed plant with their ranges, what is missing, the
  * table of the machines (a press on a row opens where its price comes from and what the person may change), equipment
  * that is not simulated, the settings, the person's own price file, and the downloads.
  *
@@ -23,9 +24,11 @@ import { ASSUMPTIONS } from "../cost/sizes.js";
 import { MATERIALS, MIXED } from "../cost/machine.js";
 import {
   SIZE_WORDS, ASSUME_WORDS, LABEL_WORDS, PHASE_WORDS, NOT_AN_OFFER, ITEM_GROUPS, VACUUM_PUMP, DEFAULTS, plainText, giveWords, machineWords, unitsWords, percent, fieldWords, typedNumber, shownNumber, moneyText, rangeText,
-  setMachine, resetMachine, isChanged, confirmMaterials, addItem, setItem, removeItem, setSetting, hiddenAssumptions, useFile, costHistory, stepCost, estimate, remarksOf, sorted, kindChoices, sizeFields, assumeFields, materialChoices,
-  freeId, itemForm, itemOf, costCsvFile, costSheets, costFileName,
+  setMachine, resetMachine, isChanged, confirmMaterials, addItem, setItem, removeItem, setSetting, hiddenAssumptions, useFile, costHistory, stepCost, estimate, remarksOf, sorted, kindChoices, sizeFields, assumeFields, utilitySide, materialChoices,
+  tidy, freeId, itemForm, itemOf, costCsvFile, costSheets, costFileName, pressureWords,
 } from "./cost-logic.js";
+import { runSheets, useRunFile } from "./cost-running-logic.js";
+import { runningPart, runningShort, runningTrouble } from "./cost-running.js";
 import pkg from "../../package.json" with { type: "json" };
 
 const DOCS = "https://github.com/FaireDose/CHEPTA/blob/main/docs/";
@@ -38,7 +41,8 @@ const BOUND = new WeakSet();   // the boxes whose presses are followed
 /** What the view keeps while the window is open: never saved. `file` is what readOwnPrices gave for the person's file. */
 export function costUi(ui) {
   const C = (ui.cost ??= {});
-  C.open ??= new Set(); C.order ??= "size"; C.drafts ??= {};
+  C.open ??= new Set(); C.order ??= "size"; C.drafts ??= {}; C.part ??= "machines";
+  C.run ??= { drafts: {}, roles: {}, row: null };   // prices and roles that are not complete yet
   return C;
 }
 
@@ -75,12 +79,14 @@ export function costPage(box, env) {
     costPage(box, env);
   }
   const state = get(), sol = C.sol, cost = state.cost ?? null;
-  const base = () => ({ flowsheet: calculatedFlowsheet(get()), userData: get().userData ?? null, result: C.sol.result, file: C.file ?? null });
+  const base = () => ({ flowsheet: calculatedFlowsheet(get()), userData: get().userData ?? null, result: C.sol.result, file: C.file ?? null, prices: C.prices ?? null });
+  const R = C.run;
   /** Change the cost section: make(cost) → the new one. What the engine refuses is not taken, and is said at the field `at`. */
-  function change(make, at = null) {
+  function change(make, at = null, running = false) {
     try {
       const next = make(get().cost ?? null);
-      estimate({ ...base(), cost: next });
+      estimate({ ...base(), cost: next, operating: running });
+
       C.error = null;
       set({ cost: next }, { canvas: false });
       return true;
@@ -88,7 +94,7 @@ export function costPage(box, env) {
       if (e.code !== "BAD_INPUT") throw e;
       C.error = { at, text: plainText(e.message) };
       // what was typed stays in the field, to be corrected
-      const typedIn = at && box.querySelector(`input[data-fk="${CSS.escape(at)}"]`);
+      const typedIn = at && !at.startsWith("cost-p-") && box.querySelector(`input[data-fk="${CSS.escape(at)}"]`);
       if (typedIn) C.drafts[at] = typedIn.value.trim();
       again(at);
       return false;
@@ -106,7 +112,7 @@ export function costPage(box, env) {
     return d;
   };
   /** An input or a list with its label, its unit, what is wrong with it, and the way back to CHEPTA's own value. */
-  function field({ label, unit, value, options, fk, mine = false, onBack, on, hint, placeholder, mode = "decimal", list }) {
+  function field({ label, unit, value, options, fk, mine = false, theirs = false, onBack, on, hint, placeholder, mode = "decimal", list }) {
     const id = `${fk}-${uid}`, wrong = C.error?.at === fk ? C.error.text : null, note = wrong ? `${id}-e` : undefined, shown = C.drafts[fk] ?? value ?? "";
     const input = options
       ? h("select", { id, "data-fk": fk, "aria-describedby": note, on: { change: ev => on(ev.target.value) } }, ...options.map(([v, t]) => h("option", { value: v, selected: v === String(shown) }, t)))
@@ -115,7 +121,7 @@ export function costPage(box, env) {
     // the message goes when the person starts to correct it
     if (wrong) input.addEventListener(options ? "change" : "input", () => { input.removeAttribute("aria-invalid"); doc.getElementById(note)?.remove(); if (C.error?.at === fk) C.error = null; });
     return h("div", { class: `fa-cost-field${mine ? " is-mine" : ""}` },
-      h("label", { for: id }, label, unit ? h("small", {}, `, ${unit}`) : null, mine ? h("span", { class: "fa-cost-mine" }, "yours") : null),
+      h("label", { for: id }, label, unit ? h("small", {}, `, ${unit}`) : null, mine ? h("span", { class: "fa-cost-mine" }, "yours") : null, theirs ? h("span", { class: "fa-cost-mine is-theirs" }, "CHEPTA's") : null),
       h("div", { class: "fa-cost-in" }, input, mine && onBack ? h("button", { type: "button", class: "fa-x", "data-fk": `${fk}-back`, title: "Back to CHEPTA's value", "aria-label": `${label}: back to CHEPTA's value`, on: { click: () => { delete C.drafts[fk]; onBack(); } } }, icon("undo", 14)) : null),
       wrong ? h("p", { class: "fa-cost-wrong", id: note, role: "alert" }, wrong) : null, hint ? h("p", { class: "fa-in-hint" }, hint) : null, list ?? null);
   }
@@ -131,7 +137,7 @@ export function costPage(box, env) {
     C.show = false;
   };
   const hst = costHistory(ui), step = dir => () => stepCost(get(), set, ui, dir);
-  const header = h("header", { class: "fa-ds-head" }, h("h2", { id: `fa-cost-h-${uid}` }, "Cost of the equipment"),
+  const header = h("header", { class: "fa-ds-head" }, h("h2", { id: `fa-cost-h-${uid}` }, "Cost of the plant"),
     btn("Undo", "cost-undo", step("undo"), { ico: "undo", disabled: !hst.undo.length, title: hst.undo.length ? "Take back the last change on this page (Ctrl + Z)" : "Nothing to undo on this page" }),
     btn("Redo", "cost-redo", step("redo"), { ico: "redo", disabled: !hst.redo.length }),
     h("a", { class: "fa-ds-manual", href: MANUAL_URL, target: "_blank", rel: "noopener", "data-fk": "cost-manual" }, "Manual"));
@@ -145,10 +151,12 @@ export function costPage(box, env) {
   }
 
   // ---- the estimate, calculated once for the same solution, settings and file
-  const same = C.last && C.last.result === sol.result && C.last.cost === JSON.stringify(cost) && C.last.file === (C.file ?? null);
+  const same = C.last && C.last.result === sol.result && C.last.cost === JSON.stringify(cost) && C.last.file === (C.file ?? null) && C.last.prices === (C.prices ?? null);
   if (!same) {
-    C.last = { result: sol.result, cost: JSON.stringify(cost), file: C.file ?? null };
-    try { C.last.answer = estimate({ ...base(), cost }); } catch (e) { C.last.error = e.message; }
+    C.last = { result: sol.result, cost: JSON.stringify(cost), file: C.file ?? null, prices: C.prices ?? null };
+    // what is wrong with the running cost does not take the machines away
+    try { C.last.answer = estimate({ ...base(), cost, operating: true }); } catch (e) { C.last.trouble = e.message; }
+    if (C.last.trouble) try { C.last.answer = estimate({ ...base(), cost, operating: false }); } catch (e) { C.last.error = e.message; }
   }
   if (C.last.error) {
     done(header, warning(plainText(C.last.error), { title: "The cost cannot be calculated with these cost settings", attrs: { role: "alert" }, open: true,
@@ -156,7 +164,19 @@ export function costPage(box, env) {
     return;
   }
   const c = C.last.answer, fs = state.flowsheet, blocks = new Map(fs.blocks.map(b => [b.id, b]));
-  const open = (id, focus) => { C.row = id; C.error = null; C.show = true; again(focus ?? `cost-row-${id}`); };
+  const open = (id, focus) => { C.part = "machines"; C.row = id; C.error = null; C.show = true; again(focus ?? `cost-row-${id}`); };
+
+  // ---- the two parts, each with its answer
+  const o = c.operating ?? null, part = (id, name, says) => h("button", { type: "button", "aria-pressed": String(C.part === id), "data-fk": `cost-part-${id}`, on: { click: () => { C.part = id; C.error = null; C.saved = null; again(`cost-part-${id}`); } } }, h("b", {}, name), h("span", {}, says));
+  const parts = h("div", { class: "fa-cost-parts", role: "group", "aria-label": "Parts of the cost" }, part("machines", "The machines", c.total.text), part("running", "Running the plant", runningShort(o)));
+  if (C.part === "running") {
+    const works = (next, prices = C.prices ?? null) => { try { estimate({ ...base(), cost: next, prices, operating: true }); return true; } catch { return false; } };
+    const inner = o ? runningPart({ c, o, state, C, R, box, doc, uid, base, change, again, say, btn, fold, field, numberInput, save, title: state.title, version: pkg.version, warn: () => icon("warn", 15), chevron: on => icon(on ? "chevronDown" : "chevronRight", 13),
+      check: () => estimate({ ...base(), cost: get().cost ?? null, operating: true }), openMachine: (id, f) => { const m = c.machines.find(x => x.id === id), miss = c.missing.find(x => x.id === id); open(id, f ? `cost-f-${id}-${f}` : miss ? first(miss) : m ? `cost-row-${id}` : null); } })
+      : [runningTrouble({ error: C.last.trouble, C, state, works, btn, setCost: next => set({ cost: tidy(next) }, { canvas: false }), forget: () => { C.prices = null; C.pricesName = null; set({ cost: useRunFile(get().cost, false) }, { canvas: false }); again(); } })];
+    done(header, parts, ...inner);
+    return;
+  }
 
   // ---- 1. the totals and what is missing
   const total = (label, x, hint) => h("div", { class: "fa-cost-total" }, h("h3", {}, label), h("p", { class: "fa-cost-big" }, x.text), h("p", { class: "fa-cost-range" }, x.range_text ? `range ${x.range_text}` : ""), hint ? h("p", { class: "fa-in-hint" }, hint) : null);
@@ -169,7 +189,7 @@ export function costPage(box, env) {
   const notes = [
     h("p", { class: "fa-cost-rests" }, h("strong", {}, NOT_AN_OFFER), rests.length ? ` It rests on: ${rests.map(([k, l]) => `${LABEL_WORDS[k][0]} ${percent(l.share)} of the money`).join(", ")}.` : ""),
     c.as_drawn ? h("p", { class: "fa-cost-rests" }, `The total counts methanol reactors of the usual size. With the reactors as drawn: ${c.as_drawn.total.text}, range ${c.as_drawn.total.range_text}.`) : null];
-  const first = m => { const f = (m.give?.fields ?? []).find(k => /^(size|assume)\./.test(k)); return f ? `cost-f-${m.id}-${f.split(".")[1]}` : `cost-row-${m.id}`; };
+  function first(m) { const f = (m.give?.fields ?? []).find(k => /^(size|assume)\./.test(k)); return f ? `cost-f-${m.id}-${f.split(".")[1]}` : `cost-row-${m.id}`; }
   const missing = c.missing.length ? h("section", { class: "fa-cost-missing", "aria-label": "Machines without a price", "data-fk": "cost-missing" },
     h("h3", {}, icon("warn", 15), c.missing.length === c.machines.length ? "No machine has a price yet" : `${c.missing.length} of ${c.machines.length} machines ${c.missing.length === 1 ? "has" : "have"} no price`),
     c.missing.length < c.machines.length ? h("p", {}, "They are not counted, so the total is a least value. Do not compare plants with it.") : null,
@@ -189,9 +209,9 @@ export function costPage(box, env) {
     const tr = h("tr", { role: "row", class: `fa-cost-row${on ? " is-open" : ""}${m.reason ? " is-missing" : ""}`, "data-machine": m.id, on: { click: ev => { if (!ev.target.closest("button, a, input, select")) { C.row = on ? null : m.id; C.error = null; again(`cost-row-${m.id}`); } } } },
       h("th", { scope: "row", role: "rowheader" }, h("button", { type: "button", class: "fa-cost-open", "aria-expanded": String(on), "aria-controls": on ? detailId : undefined, "data-fk": `cost-row-${m.id}`, on: { click: () => { C.row = on ? null : m.id; C.error = null; again(`cost-row-${m.id}`); } } },
         icon(on ? "chevronDown" : "chevronRight", 13), h("span", {}, m.id)), h("span", { class: "fa-cost-what" }, name ? h("b", {}, `${name}: `) : null, what)),
-      cell("c-size", "Size", ...(m.size_text ? m.size_text.split(", ").flatMap((t, i, a) => [h("span", {}, t + (i < a.length - 1 ? "," : "")), " "]) : ["not known"])),
+      cell("c-size", "Size", ...(m.size_text ? m.size_text.split(", ").flatMap((t, i, a) => [h("span", {}, t + (i < a.length - 1 ? "," : "")), " "]) : ["not known"]), m.size_label ? h("span", { class: "fa-tier fa-cost-l-rough", title: "The rule behind the size did not pass its test. The range of the price holds that." }, `size ${m.size_label}`) : null),
       cell("c-mat", "Material", m.material ? `${m.material}${m.material_assumed ? " *" : ""}` : "–", m.material_assumed ? h("button", { type: "button", class: "fa-link", "data-fk": `cost-confirm-${m.id}`, "aria-label": `Confirm ${m.material} for ${m.id}`, on: { click: () => change(x => confirmMaterials(x, [m])) } }, "Confirm") : null),
-      cell("c-bar fug-num", "Design pressure, bar", m.pressure_bar == null ? "–" : `${shownNumber(+m.pressure_bar.toPrecision(3))}`, m.vacuum ? h("small", {}, "vacuum") : null),
+      cell("c-bar fug-num", "Design pressure, bar", pressureWords(m)[0], pressureWords(m)[1] ? h("small", {}, pressureWords(m)[1]) : null),
       cell("c-units fug-num", "Number", unitsWords(m)),
       cell("c-price fug-num", "Price", m.in_total ? h("b", {}, moneyText(m.in_total.price)) : m.status === "inside" ? `in ${m.inside.join(", ")}` : "–",
         m.in_total ? h("span", { class: `fa-cost-share${largest.has(m.id) ? " is-large" : ""}`, title: `${percent(m.in_total.share)} of the equipment` }, h("i", {}, h("b", { style: `width:${Math.max(3, 100 * m.in_total.share).toFixed(1)}%` })), h("em", {}, percent(m.in_total.share))) : null),
@@ -207,8 +227,7 @@ export function costPage(box, env) {
   const legend = c.machines.length ? h("p", { class: "fa-in-hint" }, "The price is for all units, the spare ones included. ", ...["tested", "provisional", "rough"].flatMap((k, i) => [i ? "; " : "", h("b", {}, LABEL_WORDS[k][0]), `: ${LABEL_WORDS[k][1].replace(/^[A-Z]/, x => x.toLowerCase()).replace(/\.$/, "")}`]), ".") : null;
 
   const says = remarksOf(c);
-  done(header, top, ...notes, missing, materials, bar, C.adding ? addForm() : null, table, legend,
-    // the operating cost and the cost per kg of product get their section here, once the engine calculates them (proposal 0032)
+  done(header, parts, top, ...notes, missing, materials, bar, C.adding ? addForm() : null, table, legend,
     says.length ? warning("", { title: says.length === 1 ? "Please note" : `Please note, ${says.length} remarks`, open: true, attrs: { role: "note", "data-fk": "cost-remarks" }, details: [h("ul", {}, ...says.map(t => h("li", {}, t)))] }) : null,
     settings(), priceFile(), notMachines(), downloads());
 
@@ -222,7 +241,7 @@ export function costPage(box, env) {
       if (k === "gas") return field({ ...o, value: m.size[k] ?? "", mode: "text", on: t => put({ size: { [k]: t || null } }, key(k)) });
       return numberInput({ ...o, value: shownNumber(m.size[k]) }, v => put({ size: { [k]: v } }, key(k)));
     });
-    const assumed = item ? [] : assumeFields(m, type).map(k => {
+    const assumed = item ? [] : assumeFields(m, type, utilitySide(m, c.operating, sol.result)).map(k => {
       const [l, unit] = ASSUME_WORDS[k], mine = over.assume?.[k] != null, usual = cost?.assumptions?.[k] ?? ASSUMPTIONS[k]?.value, o = { label: l, unit, fk: key(k), mine, onBack: () => { delete C.drafts[key(k)]; put({ assume: { [k]: null } }, key(k)); } };
       if (k === "driver") return field({ ...o, value: over.assume?.driver ?? "motor", options: [["motor", "electric motor"], ["turbine", "steam turbine"], ["none", "none"]], on: v => put({ assume: { driver: v === "motor" ? null : v } }, key(k)) });
       if (k === "coolant_K") return coolant(m, over, put, key(k), o);
@@ -238,6 +257,7 @@ export function costPage(box, env) {
       m.material_assumed ? h("div", { class: "fa-cost-field" }, h("span", {}), btn("Confirm the proposal", key("confirm"), () => change(x => confirmMaterials(x, [m])), { ico: "check" })) : null,
       m.pressure_bar != null || (m.simulated ? m.kind !== "motor" : m.kind !== "other" && m.kind !== "motor") ? numberInput({ label: "Design pressure", unit: "bar above atmosphere", value: m.pressure_bar == null ? "" : shownNumber(+m.pressure_bar.toPrecision(3)), fk: key("pressure_bar"), mine: over.pressure_bar != null, onBack: () => put({ pressure_bar: null }, key("pressure_bar")) }, v => put({ pressure_bar: v }, key("pressure_bar"))) : null,
       numberInput({ label: "Working", unit: "units", value: String(m.number), fk: key("number"), mine: over.number != null, onBack: () => put({ number: null }, key("number")) }, v => put({ number: v }, key("number"))),
+      item && (m.power_kW != null || !("shaft_kW" in m.size || "mixer_kW" in m.size)) ? numberInput({ label: "Electric power", unit: "kW, one unit", value: shownNumber(m.power_kW), fk: key("power_kW"), hint: "For the cost of running the plant; 0 if it needs none." }, v => put({ power_kW: v }, key("power_kW"))) : null,
       m.simulated ? numberInput({ label: "Standing by", unit: "units", value: String(m.spare), fk: key("spare"), mine: over.spare != null, onBack: () => put({ spare: null }, key("spare")) }, v => put({ spare: v }, key("spare"))) : null,
 );
     const inFile = m.own_file, used = (cost?.own_price_file?.machines ?? []).includes(m.id);
@@ -315,6 +335,7 @@ export function costPage(box, env) {
     const says = [...(m.remarks ?? []), ...(m.warnings ?? [])].map(first), ids = [...new Set([...(m.source_ids ?? []), ...(s?.source_ids ?? [])])].filter(i => c.sources[i]);
     return [out.length ? h("dl", { class: "fa-cost-origin" }, ...out) : null, says.length ? h("ul", { class: "fa-cost-says" }, ...says.map(t => h("li", {}, t))) : null,
       m.assumptions.length ? h("div", {}, h("h4", {}, m.simulated ? "How the size was found" : "What is assumed"), h("ul", { class: "fa-cost-says" }, ...m.assumptions.map(t => h("li", {}, first(t))))) : null,
+      m.references?.length ? fold(`ref-${m.id}`, "The project's records behind it", h("ul", { class: "fa-cost-says" }, ...m.references.map(t => h("li", {}, t)))) : null,
       ids.length ? fold(`src-${m.id}`, `Sources (${ids.length})`, h("ul", { class: "fa-cost-says" }, ...ids.map(i => h("li", {}, h("a", { href: c.sources[i].link, target: "_blank", rel: "noopener" }, c.sources[i].citation)))),
         m.section ? h("p", { class: "fa-in-hint" }, h("a", { href: `${DOCS}COST_METHOD.md`, target: "_blank", rel: "noopener" }, "How the prices are found"), `: section${/[,;]/.test(m.section) ? "s" : ""} ${m.section}.`) : null) : null].filter(Boolean);
   }
@@ -433,7 +454,7 @@ export function costPage(box, env) {
     if (!c.machines.length) return null;
     const mine = c.machines.filter(m => m.label === "user" && !typed(m)).map(m => m.id), after = mine.length ? ` It holds the price${mine.length > 1 ? "s" : ""} of ${mine.join(", ")} found in your price file, not its rows.` : "";
     return h("div", {}, h("div", { class: "fa-in-actions" },
-      btn("Download Excel", "cost-xlsx", () => save(xlsx(costSheets(c, { title: state.title, version: pkg.version })), costFileName(state.title, "xlsx"), XLSX_TYPE, after), { ico: "table" }),
+      btn("Download Excel", "cost-xlsx", () => save(xlsx([...costSheets(c, { title: state.title, version: pkg.version }), ...(o && cost?.operating ? runSheets(o, { title: state.title }) : [])]), costFileName(state.title, "xlsx"), XLSX_TYPE, after), { ico: "table" }),
       btn("Download CSV", "cost-csv", () => save(`\uFEFF${costCsvFile(c)}`, costFileName(state.title, "csv"), "text/csv;charset=utf-8", after), { ico: "download" })),
     h("p", { class: "fug-foot", "aria-live": "polite", "data-fk": "cost-saved" }, C.saved ?? ""));
   }

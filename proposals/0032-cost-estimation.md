@@ -7,7 +7,7 @@
   **stop**: no kind of equipment is "good", see "What the price test showed". The changes it suggests are open decisions. It replaces the text accepted on 2026-12-04
   (in this file's git history); what stays from it is listed under "What stays".
   **2026-12-26:** steps C3, C4 and C4b (without the drawing) are built: the list of machines, the prices, both ways to the installed plant, the general cost block, the command line and the
-  assistant interface ([decision 2026-12-26-06](../docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md)). Open: C5, operating cost, and C6, the table on the screen.
+  assistant interface ([decision 2026-12-26-06](../docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md)). **2026-12-27:** C5, the operating cost ([decision](../docs/decisions/2026-12-26-10-operating-cost.md)), and C6, the screen, for the equipment ([decision](../docs/decisions/2026-12-27-01-cost-screen.md)), are built and accepted; the operating cost is being added to the screen.
 - **Author(s):** the CHEPTA coordinator (Claude Code); first version by worker Z
 - **Discussion:** pull request #291
 - **Roadmap item:** Cost engineering track E2, E3, E4, E6; release plan **P5** (v0.8)

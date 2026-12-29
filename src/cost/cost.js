@@ -18,6 +18,7 @@ import DATA from "../data/cost.json" with { type: "json" };
 import { fail } from "../util/errors.js";
 import { listMachines, LIST_OPTIONS } from "./machines.js";
 import { lackingSizes } from "./machine.js";
+import { pressureText, sizeName } from "./words.js";
 import { pricePlant } from "./plant.js";
 import { checkMoney, readOwnPrices } from "./own-prices.js";
 import { operatingCost } from "./operating.js";
@@ -40,16 +41,15 @@ function usable(m) {
 
 /** What the user can give so that a machine gets a price. */
 function toGive(m, r) {
-  const own = "your own price (own_price: price, currency, year)", limit = r.limit;
+  const own = "your own price", limit = r.limit;
   if (r.status === "missing") {
-    // a vessel's diameter and length follow from its volume
-    const lacking = lackingSizes(m.kind, m.size ?? {}), sizes = (lacking.includes("volume_m3") ? lacking.filter(k => k !== "diameter_m" && k !== "length_m") : lacking).map(k => `size.${k}`);
-    const fields = [...new Set([...(r.missing_field ? [r.missing_field] : []), ...sizes])], instead = [["residence", "assume.residence_s"], ["packed_height_m", "assume.packed_height_m"]].filter(([word]) => r.reason.includes(word)).map(([, k]) => k);
-    return { fields: [...fields, ...instead], text: `Give ${[...(fields.length ? [fields.join(" and ")] : []), ...instead, own].join(", or ")}.` };
+    const sizes = lackingSizes(m.kind, m.size ?? {}).map(k => `size.${k}`);
+    const fields = [...new Set([...(r.missing_field ? [r.missing_field] : []), ...sizes])], instead = [["residence", "assume.residence_s", "a residence time"], ["height of its packing", "assume.packed_height_m", "the height of the packing"]].filter(([word]) => r.reason.includes(word));
+    return { fields: [...fields, ...instead.map(i => i[1])], text: `Give ${[...(fields.length ? [`the ${fields.map(k => sizeName(m, k)).join(" and the ")}`] : []), ...instead.map(i => i[2]), own].join(", or ")}.` };
   }
   if (limit?.field === "material" && limit.allowed) return { fields: ["material"], text: `Choose ${limit.allowed.join(" or ")} if that is right, or give ${own}.` };
-  if (m.kind === "tubular reactor" && !(m.size?.tubes > 1)) return { fields: ["kind"], text: `One pipe can be priced as a vessel: kind "reactor vessel" with its volume_m3, diameter_m and length_m. Or give ${own}.` };
-  if (m.kind === "stirred tank" && limit?.field === "pressure_bar") return { fields: ["kind"], text: `Tanks with mixers have prices only without pressure. A vessel without the mixer has one: kind "reactor vessel". Or give ${own}.` };
+  if (m.kind === "tubular reactor" && !(m.size?.tubes > 1)) return { fields: ["kind"], text: `One pipe can be priced as a vessel: choose "reactor vessel" and give its volume. Or give ${own}.` };
+  if (m.kind === "stirred tank" && limit?.field === "pressure_bar") return { fields: ["kind"], text: `Tanks with mixers have prices only without pressure. A vessel without the mixer has one: choose "reactor vessel". Or give ${own}.` };
   return { fields: [], text: `Give ${own}, or correct the size or the pressure if it is not right.` };
 }
 
@@ -98,7 +98,7 @@ export function costFlowsheet(project, result, options = {}) {
   const rows = machines.map(m => {
     const r = priced.get(m.id), { missing, ...rest } = m, i = placed.get(m.id), swap = usual && r.usual_size?.far;
     const counted = r.status === "priced" ? (swap ? { price: r.usual_size.price, range: r.usual_size.range, usual_reactors: r.usual_size.number_of_reactors } : { price: r.price, range: r.range }) : null;
-    return { ...rest, size_text: sizeText(m), units: r.units, ...Object.fromEntries(PRICE.filter(k => r[k] !== undefined).map(k => [k, r[k]])),
+    return { ...rest, size_text: sizeText(m), pressure_text: pressureText(m), units: r.units, ...Object.fromEntries(PRICE.filter(k => r[k] !== undefined).map(k => [k, r[k]])),
       ...(r.estimate ? { estimate: r.estimate } : {}), ...(r.own_file ? { own_file: fromFile(r.own_file) } : {}),
       ...(r.reason ? { reason: r.reason, ...(r.limit ? { limit: r.limit } : {}), give: toGive(m, r) } : {}),
       remarks: r.remarks, warnings: r.warnings, in_total: counted && { ...counted, share: sum ? counted.price / sum : 0 }, installed: i ? { factor: i.factor.value, type: i.factor.type, ...(i.factor.note ? { note: i.factor.note } : {}), price: i.installed } : null };

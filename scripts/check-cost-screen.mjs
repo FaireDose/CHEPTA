@@ -3,7 +3,9 @@
 //  2. changes with the mouse and the keyboard: undo, reset, own price, leave out, added equipment, a wrong value;
 //  3. the person's price file: its content is looked for in the project, the browser's storage, the console, every request
 //     and both downloads;
-//  4. no sideways scroll of the page at 375, 768 and 1280 px, light and dark.
+//  4. running the plant: what is missing leads to its field, prices, roles, official statistics, people, starting values, undo, a private price file
+//     that is looked for in the same places, nothing old after a change of the flowsheet, settings that no longer fit;
+//  5. no sideways scroll of the page from 375 to 1680 px, light and dark, in both parts.
 // Needs `npm run build` and the preinstalled Playwright and Chromium. All prices typed in here are invented.
 //   node scripts/check-cost-screen.mjs [folder for screenshots]
 import { createRequire } from "node:module";
@@ -20,10 +22,10 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), bun
 const browser = await chromium.launch();
 
 /** The workbench with an example, its Cost tab open. */
-async function open(example, { width = 1280, height = 900, scheme = "light" } = {}) {
+async function open(example, { project = null, width = 1280, height = 900, scheme = "light" } = {}) {
   const file = join(dir, `${example}-${width}-${scheme}.html`);
   writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0"><div id="app"></div><script>${bundle}</script>
-<script>window.w = CHEPTA.app("#app", { project: ${read(`examples/${example}.chepta.json`).replace(/</g, "\\u003c")} }); w.update({ view: "flowsheet" });</script></body></html>`);
+<script>window.w = CHEPTA.app("#app", { project: ${(project ? JSON.stringify(project) : read(`examples/${example}.chepta.json`)).replace(/</g, "\\u003c")} }); w.update({ view: "flowsheet" });</script></body></html>`);
   const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme, acceptDownloads: true }), said = [], sent = [], errors = [];
   page.on("console", m => said.push(m.text())); page.on("pageerror", e => errors.push(e.message)); page.on("request", r => sent.push(r.url() + (r.postData() ?? "")));
   await page.goto(pathToFileURL(file).href);
@@ -35,8 +37,9 @@ async function open(example, { width = 1280, height = 900, scheme = "light" } = 
 }
 const shot = (page, name) => (shots ? page.screenshot({ path: join(shots, `${name}.png`), fullPage: true }) : null);
 
+const parts = [];   // each has a browser window of its own: they run at the same time
 // ---- 1 and 2: states and changes
-{
+parts.push((async () => {
   const { page, at, press, type, cost, focus, wrong, calm, errors } = await open("tpa-recrystallization");
   assert.match(await at("cost-total").innerText(), /at least/);
   await press("cost-give-CR1");
@@ -74,10 +77,10 @@ const shot = (page, name) => (shots ? page.screenshot({ path: join(shots, `${nam
   await shot(page, "changed");
   await press("cost-solve"); await at("cost-total").waitFor({ timeout: 30000 });
   assert.deepEqual(errors, []); await page.close();
-}
+})());
 
 // ---- 3: the price file
-{
+parts.push((async () => {
   const { page, at, press, cost, calm, said, sent, errors } = await open("heater-flash");
   const secrets = ["31847", "78123", "ZORBLAX", "4711"], csv = ["equipment,size,unit,material,max. pressure in bar,price,currency,year,includes",
     "heat exchanger,10,m2,carbon steel,10,31847,USD,2025,ZORBLAX quote", "heat exchanger,50,m2,carbon steel,10,78123,USD,2025,ZORBLAX quote", "pump,4711,m3/h,carbon steel,10,cheap,USD,2025,ZORBLAX"].join("\n");
@@ -98,17 +101,105 @@ const shot = (page, name) => (shots ? page.screenshot({ path: join(shots, `${nam
   await page.evaluate(() => w.load(JSON.parse(JSON.stringify(w.save())))); await calm(); await press("cost-fold-file");
   assert.match(await page.locator(".fa-cost").innerText(), /Choose the file again/);
   assert.deepEqual(errors, []); await page.close();
-}
+})());
 
-// ---- 4: the widths, both themes
+// ---- 4: running the plant
+parts.push((async () => {
+  const { page, at, press, type, cost, focus, wrong, calm, errors } = await open("evaporator-citric-acid"), pick = async (k, v) => { await at(k).selectOption(v); await calm(); }, op = async () => (await cost())?.operating;
+  await press("cost-part-running"); assert.equal(await cost(), null, "to look at it changes nothing");
+  assert.match(await at("cost-run-missing").innerText(), /things are missing/); assert.match(await at("cost-run-total").innerText(), /Choose the main product/);
+  // each missing thing leads to its field
+  for (const [need, field] of [["product", "cost-run-product"], ["FEED", "cost-p-s-FEED"], ["VAPOUR", "cost-role-VAPOUR"], ["steam", "cost-p-u-steam-0"], ["labour", "cost-p-labour-people"]]) { await press(`cost-need-${need}`); assert.equal(await focus(), field); }
+  await pick("cost-run-product", "PRODUCT"); await pick("cost-run-part", "citric-acid"); await type("cost-p-product", "1.10");
+  assert.deepEqual(await op(), { product: { stream: "PRODUCT", component: "citric-acid", price: { price: 1.1, per: "kg", currency: "USD" } } });
+  assert.match(await at("cost-run-total").innerText(), /at least/); assert.match(await at("cost-part-running").innerText(), /at least .* per kg/);
+  // the keyboard alone: price, Tab to the unit, a wrong value
+  await at("cost-p-s-FEED").focus(); await page.keyboard.type("0,275"); await page.keyboard.press("Tab"); await calm(); assert.equal(await focus(), "cost-p-s-FEED-unit");
+  assert.equal((await op()).streams.FEED.price, 0.275);
+  await type("cost-p-s-FEED", "1.000.000"); assert.match((await wrong())[0], /thousands mark/); assert.equal((await op()).streams.FEED.price, 0.275);
+  await type("cost-p-s-FEED", "-2"); assert.match((await wrong())[0], /0 or more/); assert.equal(await at("cost-p-s-FEED").inputValue(), "-2"); await shot(page, "running-wrong");
+  await type("cost-p-s-FEED", "0.3"); assert.deepEqual(await wrong(), []);
+  await press("cost-line-s-FEED"); await type("cost-p-s-FEED-low", "0.4"); assert.match((await wrong())[0], /low/); await type("cost-p-s-FEED-low", "0.25"); await type("cost-p-s-FEED-high", "0.4");
+  assert.deepEqual((await op()).streams.FEED, { price: 0.3, per: "kg", currency: "USD", low: 0.25, high: 0.4 });
+  // a role waits for its price; 0 is an answer
+  await pick("cost-role-VAPOUR", "waste"); assert.equal((await op()).streams.VAPOUR, undefined); assert.equal(await at("cost-role-VAPOUR").inputValue(), "waste");
+  await type("cost-p-s-VAPOUR", "0"); assert.deepEqual((await op()).streams.VAPOUR, { price: 0, per: "kg", currency: "USD", role: "waste" });
+  await pick("cost-role-CONDENSATE", "by-product"); await pick("cost-p-s-CONDENSATE-unit", "EUR|t"); await type("cost-p-s-CONDENSATE", "0.5"); assert.equal((await op()).streams.CONDENSATE.role, "by-product");
+  await type("cost-p-u-steam-0", "25");
+  // people by an official statistic: named, with its source; hours are asked, never assumed
+  await type("cost-p-labour-people", "8"); await pick("cost-p-labour-suggested", "wage-de-2025"); assert.equal((await op()).labour, undefined);
+  assert.match(await at("cost-p-labour-source").innerText(), /Germany.*2025/); assert.match(await page.locator('[data-fk="cost-p-labour-source"] a').getAttribute("href"), /eurostat/);
+  await type("cost-p-labour-hours_per_person", "1700"); assert.deepEqual((await op()).labour, { suggested: "wage-de-2025", people: 8, hours_per_person: 1700 });
+  assert.equal(await at("cost-run-missing").count(), 0); assert.equal(await at("cost-run-complete").count(), 1); assert.doesNotMatch(await at("cost-run-total").innerText(), /at least/); assert.match(await at("cost-run-total").innerText(), /Net present value/);
+  // the starting values: mine, and back with one press
+  await type("cost-a-interest", "13"); assert.equal((await op()).interest, 0.13); await press("cost-a-interest-back"); assert.equal((await op()).interest, undefined); assert.equal(await at("cost-a-interest").inputValue(), "10");
+  await press("cost-fold-run-more"); await type("cost-set-levels", "125; 150"); assert.equal((await cost()).assumptions.steam_levels_K.length, 2); await type("cost-set-levels", ""); assert.equal((await cost()).assumptions, undefined);
+  await type("cost-p-plant", "3000000"); assert.equal((await op()).plant_cost.price, 3e6); await press("cost-undo"); assert.equal((await op()).plant_cost, undefined);
+  const kept = JSON.stringify(await cost());
+  assert.equal(await page.evaluate(() => { w.load(JSON.parse(JSON.stringify(w.save()))); return JSON.stringify(w.state.cost); }), kept); await calm();
+  await press("cost-part-running"); await shot(page, "running-complete");
+  const files = []; for (const k of ["cost-run-xlsx", "cost-run-csv"]) { const [d] = await Promise.all([page.waitForEvent("download"), at(k).click()]); files.push(d.suggestedFilename(), readFileSync(await d.path(), "utf8")); }
+  assert.match(files[1], /Cost lines/); assert.match(files[2], /running cost\.csv/); assert.match(files[3], /An estimate, not an offer/);
+  // changed since it was solved: no number of either part
+  await press("fs-auto"); await page.evaluate(() => { const f = JSON.parse(JSON.stringify(w.state.flowsheet)); f.blocks.find(b => b.type === "feed").spec.T_K += 1; w.update({ flowsheet: f }); });
+  await at("cost-none").waitFor(); assert.doesNotMatch(await page.locator(".fa-cost").innerText(), /\d \$/);
+  await press("cost-solve"); await at("cost-run-total").waitFor({ timeout: 30000 });
+  // a setting that no longer fits takes only this part away, and one press helps
+  await page.evaluate(() => { const c = JSON.parse(JSON.stringify(w.state.cost)); c.operating.streams.FEED.of = "methane"; w.update({ cost: c }); }); await calm();
+  assert.match(await at("cost-run-trouble").innerText(), /FEED: it holds no/); await press("cost-part-machines"); await at("cost-total").waitFor(); await press("cost-part-running"); await press("cost-run-help"); await at("cost-run-total").waitFor();
+  assert.equal((await op()).streams.FEED, undefined); assert.ok((await op()).streams.VAPOUR);
+  assert.deepEqual(errors, []); await page.close();
+})());
+// the private prices: in this window only
+parts.push((async () => {
+  const { page, at, press, cost, calm, said, sent, errors } = await open("heater-flash"), secrets = ["0.7331", "27.913", "ZORBLAX"];
+  await press("cost-part-running"); await press("cost-fold-run-file");
+  const give = async text => { await at("cost-prices-input").setInputFiles({ name: "ZORBLAX.json", mimeType: "application/json", buffer: Buffer.from(text) }); await calm(); };
+  await give("price;1"); assert.match((await page.locator(".fa-cost-wrong").allInnerTexts())[0], /not JSON/); assert.equal(await cost(), null);
+  await give(JSON.stringify({ streams: { S1: { price: 0.7331, per: "kg", currency: "USD", note: "ZORBLAX" } }, utilities: { steam: { price: 27.913, per: "t", currency: "USD" } } }));
+  assert.deepEqual(await cost(), { operating_price_file: { used: true } }); assert.equal(await at("cost-need-S1").count(), 0, "the price of the file counts"); assert.match(await at("cost-p-s-S1-private").innerText(), /0\.7331 \$\/kg from your price file/);
+  await shot(page, "running-private"); await page.waitForTimeout(1200);
+  const places = await page.evaluate(() => ({ project: JSON.stringify(w.save()), state: JSON.stringify(w.state), local: JSON.stringify({ ...localStorage }), session: JSON.stringify({ ...sessionStorage }), address: location.href }));
+  assert.match(places.local, /operating_price_file/);
+  for (const [where, text] of Object.entries({ ...places, console: said.join("\n"), requests: sent.join("\n") })) for (const s of secrets) assert.ok(!text.includes(s), `${s} of the private prices is in: ${where}`);
+  await page.evaluate(() => w.load(JSON.parse(JSON.stringify(w.save())))); await calm(); await press("cost-part-running"); await press("cost-fold-run-file");
+  assert.equal(await at("cost-prices-again").count(), 1); assert.equal(await at("cost-need-S1").count(), 1);
+  assert.deepEqual(errors, []); await page.close();
+})());
+
+// two steam temperatures, a hot unit that could raise steam, and an expander: one price for all steam or one for each, and the two incomes
+parts.push((async () => {
+  const blocks = [["F", "feed", { flow_kmol_h: { methanol: 50, water: 50 }, T_K: 300, P_kPa: 1000 }], ["H1", "heater", { T_K: 350, P_kPa: 1000 }], ["H2", "heater", { T_K: 520, P_kPa: 1000 }], ["X1", "expander", { P_kPa: 300, efficiency: 0.75 }], ["C1", "heater", { T_K: 420, P_kPa: 300 }], ["D", "product"]].map(([id, type, spec]) => ({ id, type, ...(spec ? { spec } : {}) }));
+  const project = { fugacity_project: 2, workbench: {}, flowsheet: { components: ["methanol", "water"], thermo: { model: "PR" }, blocks, streams: blocks.slice(1).map((b, i) => ({ id: `S${i + 1}`, from: `${blocks[i].id}.out`, to: `${b.id}.in` })) } };
+  const { page, at, press, type, cost, calm, errors } = await open("steam-levels", { project }), op = async () => (await cost())?.operating;
+  await press("cost-part-running"); assert.match(await page.locator(".fa-run-make").innerText(), /only stream that leaves/);
+  const rows = await page.locator('[data-line^="u-steam"]').count(); assert.equal(rows, 2);
+  await type("cost-p-u-steam-0", "25"); assert.equal((await op()).utilities.steam.price, 25); assert.equal(await at("cost-need-steam").count(), 0);
+  await page.locator('[data-line^="u-steam"] .fa-cost-open').first().click(); await press("cost-steam-each"); assert.equal((await op()).utilities.steam.length, 2);
+  await type("cost-p-u-steam-1", "32"); assert.deepEqual((await op()).utilities.steam.map(x => x.price), [25, 32]);
+  await type("cost-p-u-steam-0", ""); assert.match(await page.locator('[data-line^="u-steam"]').first().innerText(), /hotter steam/);
+  await press("cost-undo"); await press("cost-steam-one"); assert.equal((await op()).utilities.steam.price, 25);
+  await press("cost-fold-run-more"); await press("cost-set-raise"); await press("cost-set-sell"); assert.deepEqual([(await op()).raise_steam, (await op()).sell_power], [true, true]);
+  await at("cost-p-u-electricity sold").fill("0.06"); await page.keyboard.press("Tab"); await calm();
+  assert.equal(await page.locator('[data-line^="u-raised"]').count(), 1); assert.match(await page.locator('[data-line="u-electricity sold"]').innerText(), /income/);
+  await shot(page, "running-steam-power"); assert.deepEqual(errors, []); await page.close();
+})());
+
+await Promise.all(parts);
+
+// ---- 5: the widths, both themes
 await Promise.all([["heater-flash", 375, "light"], ["evaporator-citric-acid", 375, "dark"], ["tpa-recrystallization", 768, "light"], ["evaporator-citric-acid", 1280, "light"], ["tpa-recrystallization", 1280, "dark"], ["heater-flash", 1680, "light"]].map(async ([ex, width, scheme]) => {
   const { page, press, errors } = await open(ex, { width, scheme });
   await page.locator(".fa-cost-open").first().click(); await press("cost-fold-settings"); await press("cost-add");
-  const [need, has] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
-  assert.ok(need <= has, `${ex} at ${width} px scrolls sideways (${need} px)`);
-  const cut = await page.evaluate(() => { const b = document.querySelector(".fa-cost").getBoundingClientRect(); return [...document.querySelectorAll(".fa-cost *")].filter(e => e.getClientRects().length && !e.closest(".fa-visually-hidden, thead, .fug-scroll") && e.getBoundingClientRect().right > b.right + 1).map(e => e.outerHTML.slice(0, 90)); });
-  assert.deepEqual(cut, [], `${ex} at ${width} px: cut off`);
-  await shot(page, `${ex}-${width}-${scheme}`); assert.deepEqual(errors, []); await page.close();
+  const fits = async part => {
+    const [need, has] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+    assert.ok(need <= has, `${ex}, ${part}, at ${width} px scrolls sideways (${need} px)`);
+    const cut = await page.evaluate(() => { const b = document.querySelector(".fa-cost").getBoundingClientRect(); return [...document.querySelectorAll(".fa-cost *")].filter(e => e.getClientRects().length && !e.closest(".fa-visually-hidden, thead, .fug-scroll") && e.getBoundingClientRect().right > b.right + 1).map(e => e.outerHTML.slice(0, 90)); });
+    assert.deepEqual(cut, [], `${ex}, ${part}, at ${width} px: cut off`);
+  };
+  await fits("machines"); await shot(page, `${ex}-${width}-${scheme}`);
+  await press("cost-part-running"); await press("cost-fold-run-more"); await press("cost-fold-run-file"); await page.locator('.fa-run-row .fa-cost-open').first().click(); await fits("running");
+  await shot(page, `${ex}-${width}-${scheme}-running`); assert.deepEqual(errors, []); await page.close();
 }));
 await browser.close();
 console.log("The Cost tab: every check passed.");
