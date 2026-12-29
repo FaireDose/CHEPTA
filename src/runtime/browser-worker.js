@@ -2,6 +2,7 @@
  * Requests in a Web Worker (proposal 0015, section 9, contract 7; W9), for the workbench and chat pages:
  *
  *   const { id, result, cancel, worker } = CHEPTA.startRun(request);   // result: a Promise of the result
+ *   CHEPTA.startRun(request, { onProgress: p => ... });                // where it is meanwhile (src/util/progress.js)
  *   const r = await CHEPTA.runAsync(request);
  *
  * The browser bundle is one script that also runs inside chat artifacts, which cannot load a second file. So the worker
@@ -9,13 +10,18 @@
  * again inside the worker, by its address (importScripts) or, for a script written into the page, from its text (a
  * Blob). Where that cannot be done (no Worker, a page whose rules forbid Blob or script workers, the ES module build,
  * Node), the request runs on the page's thread as CHEPTA.run does, and the result says so: run.worker is false and
- * run.note gives the reason; limits.time_ms and cancel() then cannot stop a calculation already running.
+ * run.note gives the reason. There the page stands still while it calculates and cancel() cannot stop it, so it never runs without a limit: the
+ * engine itself stops a flowsheet between two units, or two steps of a column, once limits.time_ms has passed (runOnPage).
+ *
+ * The limit: 60 s for a request that names none; none with limits.time_ms: null, as the workbench asks (decision 2026-12-29-08).
  *
  * A worker is started for each request and ended when the result arrives, so a stopped calculation never leaves one
  * behind (starting it costs the time to read the bundle, a fraction of a second).
  */
 import { run } from "../api/dispatcher.js";
 import { superviseRun } from "./worker.js";
+import { requestLimits, savedLimit_ms, LIMIT_DEFAULTS } from "./envelope.js";
+import { withTimeLimit } from "../util/progress.js";
 
 // the script that is defining CHEPTA, read while it runs (afterwards document.currentScript is another script or null)
 const SELF = (() => {
@@ -29,7 +35,7 @@ const SELF = (() => {
 
 // inside the worker: answer each request with the dispatcher's result
 // (with the engine's progress reports, src/util/progress.js, sent first as { chepta_progress: 1, progress })
-const WORKER_MAIN = "if(CHEPTA.setProgressSink)CHEPTA.setProgressSink(function(p){self.postMessage({chepta_progress:1,progress:p});});self.onmessage=function(e){self.postMessage(CHEPTA.run(e.data));};";
+const WORKER_MAIN = "if(CHEPTA.setProgressSink)CHEPTA.setProgressSink(function(p){self.postMessage({chepta_progress:1,progress:p});},{units:true});self.onmessage=function(e){self.postMessage(CHEPTA.run(e.data));};";
 
 let source = null, unavailable = null;
 
@@ -48,7 +54,7 @@ function workerUrl() {
 /** Whether requests run in a worker on this page, and why not when they do not. */
 export function workerStatus() {
   const url = workerUrl();
-  return url ? { worker: true } : { worker: false, note: `Calculated on the page's thread: ${unavailable}; a time limit or a cancel cannot stop a calculation already running.` };
+  return url ? { worker: true } : { worker: false, note: `Calculated on the page's thread: ${unavailable}; a cancel cannot stop a calculation already running, and a time limit stops it only between two units.` };
 }
 
 function connect(onResult, onFailure, onProgress) {
@@ -62,18 +68,29 @@ function connect(onResult, onFailure, onProgress) {
   return { post: request => w.postMessage(request), terminate: () => w.terminate() };
 }
 
-/** The same thread: the dispatcher, with the reason the worker was not used. */
+/**
+ * Run a request on the page's own thread, never without a limit: the page stands still meanwhile and no button can stop it. The limit is the
+ * request's; where it asks for none, the one saved in the flowsheet, else 60 s. The engine checks it (src/util/progress.js, withTimeLimit).
+ */
+export function runOnPage(request) {
+  let ms;
+  try { ms = requestLimits(request).time_ms ?? savedLimit_ms(request?.input) ?? LIMIT_DEFAULTS.time_ms; } catch { ms = LIMIT_DEFAULTS.time_ms; /* the dispatcher says what is wrong */ }
+  return withTimeLimit(ms / 1000, () => run(request));
+}
+
+/** The same thread, with the reason the worker was not used. */
 function onThisThread(request, note) {
-  const r = run(request);
+  const r = runOnPage(request);
   if (r.run) r.run = { ...r.run, worker: false, note };
   return { id: r.run?.id ?? null, worker: false, result: Promise.resolve(r), cancel() {} };
 }
 
-/** Start a request in a Web Worker, or on the page's thread when there can be none: { id, worker, result, cancel }. */
-export function startRun(request) {
+/** Start a request in a Web Worker, or on the page's thread when there can be none: { id, worker, result, cancel }. onProgress: called with
+ *  each progress report of a worker, among them { kind: "unit", unit } before each unit. */
+export function startRun(request, { onProgress = null } = {}) {
   const st = workerStatus();
   if (!st.worker) return onThisThread(request, st.note);
-  const h = superviseRun(request, connect);
+  const h = superviseRun(request, connect, { onProgress });
   // a worker that failed to start (a Content Security Policy that forbids blob: workers, for example): run here, once
   // for this page, and say so
   const result = h.result.then(r => {

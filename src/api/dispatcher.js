@@ -33,7 +33,7 @@ import { isCheptaError, fail } from "../util/errors.js";
 import { withRangePolicy } from "../util/ranges.js";
 import { hash64 } from "./hash.js";
 import { checkSchema } from "./schema.js";
-import { newRun, endRun, checkLimits } from "../runtime/envelope.js";
+import { newRun, endRun, requestLimits } from "../runtime/envelope.js";
 import { findComponent, componentRecord } from "../thermo/components.js";
 import { componentSources } from "../thermo/library.js";
 import { checkUserData } from "../thermo/user-data.js";
@@ -104,7 +104,7 @@ export function run(request) {
     // (a flowsheet's column_starts change where its columns start, not the answer: not in the hash)
     const { column_starts: _starts, ...hashed } = input && typeof input === "object" ? input : {};
     reproduction.input_hash = hash64({ capability, input: input && typeof input === "object" && !Array.isArray(input) ? hashed : input });
-    theRun = newRun(reproduction.input_hash, checkLimits(request.limits));
+    theRun = newRun(reproduction.input_hash, requestLimits(request));
     if (cap.status === "unsupported") {
       return finish("failed", { outcome: "unsupported", rest: { error: { code: "NOT_AVAILABLE", message: `${cap.summary}: not available yet${cap.planned ? ` (${cap.planned})` : ""}.`, where: [] } } });
     }

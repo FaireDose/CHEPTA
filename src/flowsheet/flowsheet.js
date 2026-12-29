@@ -71,7 +71,7 @@
 import { fail, failRange } from "../util/errors.js";
 import { withRangePolicy, collectExtrapolations, mergeExtrapolations, strictRanges } from "../util/ranges.js";
 import { stream } from "../stream/stream.js";
-import { reportProgress, progressWanted, withTimeLimit, timeUp } from "../util/progress.js";
+import { reportProgress, reportUnit, progressWanted, withTimeLimit, limitInForce, timeUp } from "../util/progress.js";
 import { runUnit, unitType, specStatus } from "../units/units.js";
 import "../units/reactors.js";   // registers the conversion and yield reactors
 import "../units/kinetic-reactors.js";
@@ -483,8 +483,10 @@ export function outOfTime(ctx, extra = "", details = {}) {
   const w = ctx.where;
   const at = w ? ` It was calculating ${w.block}${w.loop ? ` in the loop through ${w.loop.join(", ")}, at iteration ${w.iteration}${w.residual != null ? ` (the tear streams changing by ${Number(w.residual).toExponential(2)} per iteration, tolerance ${w.tolerance})` : ""}` : ""}.` : "";
   const went = slow.length ? ` The time went to ${slow.map(([id, b]) => `${id} ${b.s} s (${b.calls} calculation${b.calls === 1 ? "" : "s"})`).join(", ")}, of ${t.total_s} s in all.` : "";
-  return fail("OUT_OF_TIME", `The time limit of ${ctx.limit_s} s (solver.timeLimit_s) passed.${at}${extra}${went} Raise solver.timeLimit_s, or start from values closer to the answer (the tear streams' guesses${details.best && details.best.kind !== "column_design_specifications" ? ", vary.guess" : ""}).`,
-    { timing: t, ...(w ? { where: { ...w } } : {}), ...details });
+  // the flowsheet's own limit, or a shorter one of the request where it runs on the page's own thread (src/runtime/browser-worker.js)
+  const limit = limitInForce() ?? ctx.limit_s, own = limit === ctx.limit_s, key = own ? "solver.timeLimit_s" : "limits.time_ms";
+  return fail("OUT_OF_TIME", `The time limit of ${limit} s (${key}) passed.${at}${extra}${went} Raise ${key}, or start from values closer to the answer (the tear streams' guesses${details.best && details.best.kind !== "column_design_specifications" ? ", vary.guess" : ""}).`,
+    { timing: t, ...(own ? {} : { limit_s: limit }), ...(w ? { where: { ...w } } : {}), ...details });
 }
 
 /**
@@ -549,6 +551,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
     // for want of time (its own error handling may have caught the check made inside it)
     ctx.where = { ...(iterating && ctx.where?.loop ? ctx.where : {}), block: id };
     if (timeUp()) throw outOfTime(ctx);
+    reportUnit(id);
     const t0 = clockNow();
     const timed = () => {
       const ms = clockNow() - t0, tb = ctx.blocks.get(id) ?? { calls: 0, ms: 0 };

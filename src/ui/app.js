@@ -45,7 +45,7 @@ import { userDataList, setEntryUse } from "./user-data-file.js";
 import { hxInputs } from "./hx-view.js";
 import { pipeInputs } from "./pipe-view.js";
 import { HX_DEFAULTS, HX_MODES, HX_TASKS, HX_STREAM_MAX } from "./hx-logic.js";
-import { flowsheetRibbon, flowsheetInputs, ensureUi, flowsheetKey, recordFlowsheet, stepFlowsheet } from "./flowsheet-view.js";
+import { flowsheetRibbon, flowsheetInputs, ensureUi, flowsheetKey, solveNow, dropPending, recordFlowsheet, stepFlowsheet } from "./flowsheet-view.js";
 import { RANGE_MODE_QUESTION, RANGE_MODES, rangeModeOf, rangeModePatch } from "./flowsheet-logic.js";
 import { reactorRibbon, reactorInputs, reactorKey } from "./reactor-workspace.js";
 import { columnRibbon, columnInputs, columnKey } from "./column-workspace.js";
@@ -959,6 +959,7 @@ export function app(target, cfg = {}) {
   /** Replace the workbench with a project (throws with the reason when it cannot be read). */
   function loadProject(input) {
     const next = stateFromProject(input);
+    for (const f of [ui.fs, ui.col?.fs]) dropPending(f, "Another project was opened.");
     state = next; api.state = state; ui.records = {};
     ui.energy = {};
     ui.cost = {};   // the price file and the steps back belong to the project that was open: forgotten with it
@@ -1465,7 +1466,7 @@ export function app(target, cfg = {}) {
     if (ui.tabsFilled[id] || ui.status.busy) return;
     ui.tabsFilled[id] = true;
     if (id === "cost" || id === "energy") {
-      const env = { get: () => state, set, ui, uid, solve: () => { ensureUi(ui).solveKey = flowsheetKey(state); set({}); } };
+      const env = { get: () => state, set, ui, uid, solve: () => solveNow(state, ui, set) };
       if (id === "cost") costPage(costBox, env); else energyPage(energyBox, env);
     } else if (id === "table") {
       const exp = ui.status.info?.export;

@@ -61,7 +61,7 @@ missing, the five largest machines. With `operating` it also gives the cost of r
 From the npm package, once a release carries it: `npx -p chepta chepta run project.chepta.json` (the package's
 command is `chepta`).
 
-Options: `--time-ms N` (stop after N milliseconds; default 60000), `--compact` (one line), `--help`, `--version`. The
+Options: `--time-ms N` (stop after N milliseconds; default 60000, or longer where the flowsheet has a longer time limit saved, `solver.timeLimit_s`), `--compact` (one line), `--help`, `--version`. The
 result JSON is printed on standard output. Ctrl+C cancels the run (outcome `cancelled`).
 
 | Exit code | Outcome |
@@ -215,7 +215,7 @@ An outcome other than `ok` is a tool execution error (`isError: true`) whose tex
 `where`. An unknown tool is a protocol error (-32602).
 
 **Time and cancellation.** Each call runs in a Node worker thread with a time limit of 60 s (`--time-ms N` to change
-it); a call that the host cancels (`notifications/cancelled`) ends its worker, and nothing more is sent for it.
+it; a longer `solver.timeLimit_s` saved in the flowsheet is not cut by the default); a call that the host cancels (`notifications/cancelled`) ends its worker, and nothing more is sent for it.
 
 ### Adding it to Claude Code
 
@@ -264,13 +264,16 @@ on the same thread, but the thread that waits can end the worker (`src/runtime/w
   library, since a chat artifact cannot load a second file: the script that defined `CHEPTA` is loaded again in the
   worker, by its address or, when it is written into the page, from its text. Where that cannot be done (no workers,
   a page whose security rules forbid them, the ES module build, Node), the request runs on the page's thread as
-  before, and the result says so: `run.worker` is false and `run.note` gives the reason.
-- **The workbench** solves its flowsheet in the worker: "Solving in the background… Stop" is shown meanwhile; a
+  before, and the result says so: `run.worker` is false and `run.note` gives the reason. The page stands still meanwhile, so
+  a limit always holds there: the engine stops between two units once `limits.time_ms` (else the saved limit, else 60 s) has passed.
+- **The workbench** solves its flowsheet in the worker: "Solving in the background… Stop" is shown meanwhile,
+  with the time and the place; no limit holds but the one typed on the Method page (it asks with `limits: { time_ms: null }`); a
   change to the flowsheet stops the older calculation, and its result, if it comes, is discarded (`resultGate`).
 
 ```js
 const r = await CHEPTA.runAsync(request);                // in a worker where the page allows one
 const { result, cancel, worker } = CHEPTA.startRun(request);
+CHEPTA.startRun(request, { onProgress: p => {} });       // the engine's reports, and { kind: "unit", unit } before each unit
 CHEPTA.workerStatus();                                   // { worker: true } or { worker: false, note }
 CHEPTA.run(request);                                     // unchanged: synchronous, on the caller's thread
 ```

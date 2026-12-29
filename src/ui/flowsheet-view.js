@@ -21,9 +21,9 @@ import { componentPicker } from "./component-picker.js";
 import { unitType } from "../units/units.js";
 import { flowsheetDocStatus, flowsheetSystem } from "../flowsheet/document.js";
 import { sizeDrum, sizeDecanter, flashBlockResult } from "../sizing/sizing.js";
-import { run } from "../api/dispatcher.js";
-import { startRun, workerStatus } from "../runtime/browser-worker.js";
-import { resultGate } from "../runtime/envelope.js";
+import { startRun, runOnPage, workerStatus } from "../runtime/browser-worker.js";
+import { resultGate, LIMIT_DEFAULTS, savedLimit_ms, SAVED_LIMIT_MARGIN_MS } from "../runtime/envelope.js";
+import { solveWatch, stoppedFailure } from "./solve-progress.js";
 import {
   PALETTE, addBlock, addFeedTo, connect, removeBlock, addOutlet, removeOutlet, splitKey, addSideDraw, removeSideDraw, setSpec, setCondenser, CONDENSER_SPEC_KEYS, moveBlock, setTear,
   setComponents, streamsOf, endOf, openInlets, deleteStream, setStreamLabel, streamName, setBlockLabel, blockName, feedOf, feedStreamOf,
@@ -44,6 +44,7 @@ import pkg from "../../package.json" with { type: "json" };
 import { parseP, parseT, fmtTemp, fmtP, userOverlay, calculatedFlowsheet, setsLabel } from "./app-logic.js";
 import { explainFailure, coldRun, columnStartsFor, keepColumnStarts, setSolver, phasesPatch, feedSecondLiquidPatch, FEED_SECOND_LIQUID_LIMIT } from "./design-specs-logic.js";
 import { costHistory, stepCost } from "./cost-logic.js";
+import { heatSides, heatFolds, isNet } from "./heat-panel.js";
 import { designSpecPage, failureBox, answerLine, targetText } from "./design-specs-view.js";
 
 // the user's own data of the workbench being drawn (proposal 0012), set by each entry point below from its state;
@@ -174,34 +175,47 @@ export function stepFlowsheet(state, set, ui, dir) {
 // ---------------------------------------------------------------------------------------
 // Solving (cached by the flowsheet's text)
 
+/** The limit of a page that cannot calculate in the background, in seconds, when the person typed none. */
+const PAGE_LIMIT_S = LIMIT_DEFAULTS.time_ms / 1000;
+
 /** What the solution depends on, as text: the flowsheet with the Library's parameter sets, and the user's own data
  *  when the project has some. */
 export const flowsheetKey = state => JSON.stringify(state.userData ? [calculatedFlowsheet(state), state.userData] : calculatedFlowsheet(state));
 
-/** What the cache keeps of a request's result. */
-const cacheOf = (key, r, ms, cold = null) => (r.outcome === "ok"
-  ? { key, result: r.value, error: null, ms, reproduction: r.reproduction, timing: r.run?.timing ?? null, cold }
-  // the error's code and details too: a design specification's refusal and the time limit are put into plain words,
-  // with the best point to start from (design-specs-logic.js, explainFailure)
-  : { key, result: null, error: r.error?.message ?? r.outcome, loop: r.error?.details?.loop ?? null, failure: r.error?.details ? { code: r.error.code, details: r.error.details } : null, cold });
+/** What the cache keeps of a request's result. `watch`: the line of a run in the worker (solve-progress.js), which knows how long it ran and where it was. */
+function cacheOf(key, r, ms, cold = null, watch = null, fs = null) {
+  if (r.outcome === "ok") return { key, result: r.value, error: null, ms, reproduction: r.reproduction, timing: r.run?.timing ?? null, cold };
+  // stopped, by the person or by the time limit: not finished, said in the words of the screen everywhere (the engine's text names the keys of a file)
+  if (r.outcome === "cancelled" || r.outcome === "out_of_time") {
+    const failure = stoppedFailure(r, { ran_s: ms / 1000, at: watch?.at ?? null, fs }), x = explainFailure(failure, fs);
+    return { key, result: null, error: `${x.title}. ${x.lines.join(" ")}`, loop: null, failure, cold, unfinished: true };
+  }
+  // the error's code and details too: a design specification's refusal is put into plain words, with the best point to start from
+  // (design-specs-logic.js, explainFailure)
+  return { key, result: null, error: r.error?.message ?? r.outcome, loop: r.error?.details?.loop ?? null, failure: r.error?.details ? { code: r.error.code, details: r.error.details } : null, cold,
+    diverged: r.outcome === "not_converged" };
+}
 
 /**
  * The status and, when it can be had, the solution of the flowsheet in the state (with the project's own data).
  * With `redraw` (the workspace passes it) and a page that can start a Web Worker, the flowsheet is solved in the worker
  * (contract 7): the answer is { pending: true } until the result comes, then redraw() is called; a newer revision of the
- * flowsheet stops the older run, whose result is discarded. Without them it is solved here, synchronously.
+ * flowsheet stops the older run, whose result is discarded. There no time limit holds but the one the person typed (Method page, "Time limit"): they see
+ * the time and have a Stop button (decision 2026-12-29-08). Without them it is solved here, synchronously: the page stands still meanwhile, so 60 s hold
+ * when no limit was typed (runOnPage).
  */
 export function solution(state, ui, redraw = null) {
   enter(state);
   // the flowsheet with the parameter sets chosen in the Library and the diagrams
-  const f = ensureUi(ui), fs = calculatedFlowsheet(state), ud = userOverlay(state);
+  const f = ensureUi(ui), fs = calculatedFlowsheet(state), ud = userOverlay(state), key = flowsheetKey(state);
+  // the calculation of an older flowsheet ends here, also when the new one is not complete: it has no time limit and would go on unseen
+  if (f.pending && f.pending.key !== key) dropPending(f, "A newer version of the flowsheet replaced this calculation.");
   // a method that cannot describe a component (light gases with an activity model): that is the one thing to say,
   // with its remedy, not the error of the calculation it would start
   const problem = methodProblem(fs.components, fs.thermo);
   if (problem) return { status: { ready: false, message: problem, structure: [], blocks: {} }, result: null, error: problem, method: true };
   let status;
   try { status = flowsheetDocStatus(fs, ud); } catch (e) { return { status: { ready: false, message: e.message, structure: [], blocks: {} }, result: null, error: e.message }; }
-  const key = flowsheetKey(state);
   if (!status.ready) return { status, result: null, error: null, stale: false };
   if (!(f.auto || f.solveKey === key)) return { status, result: null, error: null, stale: true };
   if (f.cache?.key !== key) {
@@ -219,36 +233,53 @@ export function solution(state, ui, redraw = null) {
     const keep = r => { if (r.outcome === "ok" && r.run?.column_starts) f.profiles = keepColumnStarts(fs, f.profiles, r.run.column_starts); };
     if (redraw && workerStatus().worker) {
       if (f.pending?.key !== key) {
-        f.pending?.cancel("A newer version of the flowsheet replaced this calculation.");
         f.gate ??= resultGate();
-        const gateRun = f.gate.begin(key), h = startRun(request);
-        const pending = f.pending = { key, cancel: reason => { gateRun.status = "cancelled"; h.cancel(reason); } };
+        // the engine keeps the typed limit itself; the worker is ended a little later only if a single step hangs
+        const typed = savedLimit_ms(request.input), watch = solveWatch(fs);
+        const gateRun = f.gate.begin(key), h = startRun({ ...request, limits: { time_ms: typed == null ? null : typed + SAVED_LIMIT_MARGIN_MS } }, { onProgress: watch.note });
+        const pending = f.pending = { key, watch, cancel: reason => { gateRun.status = "cancelled"; watch.end(); h.cancel(reason); } };
         h.result.then(r => {
           // a result whose flowsheet was changed or stopped meanwhile is never shown
           if (f.pending !== pending) return;
           f.pending = null;
+          watch.end();
           if (!f.gate.accept(gateRun) && r.outcome !== "cancelled") return;
           keep(r);
-          f.cache = cacheOf(key, r, ms(), cold);
+          f.cache = cacheOf(key, r, ms(), cold, watch, fs);
           redraw();
         });
       }
       return { status, result: null, error: null, pending: true, stale: false };
     }
-    const r = run(request);
+    const r = runOnPage(request);
     keep(r);
-    f.cache = cacheOf(key, r, ms(), cold);
+    f.cache = cacheOf(key, r, ms(), cold, null, fs);
   }
   return { status, result: f.cache.result, error: f.cache.error, loop: f.cache.loop, ms: f.cache.ms, timing: f.cache.timing ?? null, stale: false,
-    failure: f.cache.failure ?? null, cold: f.cache.cold ?? null };
+    failure: f.cache.failure ?? null, cold: f.cache.cold ?? null, unfinished: !!f.cache.unfinished, diverged: !!f.cache.diverged };
+}
+
+/** End the calculation that is running, without an answer (its flowsheet was changed or replaced). */
+export function dropPending(f, reason) {
+  const p = f?.pending;
+  if (!p) return;
+  f.pending = null;
+  p.cancel(reason);
+}
+
+/** Solve now (the Solve buttons). A calculation that was stopped starts again; an answer that is there and current stays. */
+export function solveNow(state, ui, set) {
+  const f = ensureUi(ui);
+  if (f.cache?.unfinished) { f.cache = null; ui.drawnKey = null; }
+  f.solveKey = flowsheetKey(state);
+  set({});
 }
 
 /** A column's "Restart from the beginning": solve the flowsheet again now, once, with that column started from its own
  *  start every time in the run (solver.coldColumns; decision 2026-12-02-02); every other column keeps its last answer. */
 export function restartColumn(state, ui, set, column) {
   const f = ensureUi(ui), key = flowsheetKey(state);
-  f.pending?.cancel(`Restarted with ${column} from the beginning.`);
-  f.pending = null;
+  dropPending(f, `Restarted with ${column} from the beginning.`);
   f.cache = null;
   // its kept profile is dropped: from now on it starts from what this run gives
   if (f.profiles) { const { [column]: _dropped, ...rest } = f.profiles; f.profiles = rest; }
@@ -322,7 +353,7 @@ export function flowsheetRibbon({ state, set, ui, group, smallButton, blocksLabe
       f.scroll = { left: 0, top: 0 }; set({});
     } }),
     iconBtn({ ico: "trash", label: f.sel ? `Delete ${selName} (Delete key)` : "Delete: select a block or a stream first", fk: "fs-delete", disabled: !f.sel, onClick: () => deleteSelected(state, set, ui) }),
-    smallButton({ ico: "solve", label: "Solve", fk: "fs-solve", title: "Calculate the flowsheet now", onClick: () => { f.solveKey = flowsheetKey(state); set({}); } }),
+    smallButton({ ico: "solve", label: "Solve", fk: "fs-solve", title: "Calculate the flowsheet now", onClick: () => solveNow(state, ui, set) }),
     smallButton({ ico: "check", label: "On change", pressed: f.auto, fk: "fs-auto",
       title: "Solve on change: recalculate whenever the flowsheet is complete and changes", onClick: () => { f.auto = !f.auto; set({}); } })));
   tools.classList.add("fa-push");
@@ -1509,6 +1540,7 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
 
 /** The solver settings of the flowsheet: method, tolerance, maximum iterations. */
 function solverSection({ fs, set, uid, inputsSection }) {
+  const background = workerStatus().worker;
   const sv = { method: "broyden", tolerance: 1e-8, maxIterations: 50, ...(fs.solver ?? {}) };
   const put = patch => set({ flowsheet: { ...fs, solver: { ...(fs.solver ?? {}), ...patch } } });
   return [inputsSection("Recycle solver",
@@ -1524,7 +1556,9 @@ function solverSection({ fs, set, uid, inputsSection }) {
     numberField("Time limit", fs.solver?.timeLimit_s == null ? "" : String(fs.solver.timeLimit_s), t => {
       const v = num(t); if (v === undefined || (v != null && !(v > 0))) return false;
       set({ flowsheet: setSolver(fs, { timeLimit_s: v }) });
-    }, { id: "solver-time", uid, unit: "s; empty: none", placeholder: "none", title: "The solve stops once this time has passed, saying where it was and the best point of a design specification so far" }))];
+    }, { id: "solver-time", uid, unit: background ? "s; empty: none" : `s; empty: ${PAGE_LIMIT_S} s on this page`, placeholder: background ? "none" : String(PAGE_LIMIT_S),
+      title: background ? "The calculation stops once this time has passed, and says where it was. Without a limit it runs until it is done or you press Stop"
+        : `This page cannot calculate in the background: it stands still while it solves, and Stop cannot be pressed. So it stops by itself after ${PAGE_LIMIT_S} s, unless you type another time` }))];
 }
 
 /** A Name field for a stream or a block: a label shown instead of its id, which stays. */
@@ -1836,8 +1870,7 @@ export function flowsheetView(ctx) {
   const sol = solution(state, ui, () => { ui.drawnKey = null; set({}); });
   const res = sol.result;
   if (tabs) ui.cost.sol = ui.energy.sol = sol;
-  if (sol.pending) notes.append(h("div", { class: "fa-in-hint", role: "status", "data-fk": "fs-solving" }, "Solving in the background… ",
-    h("button", { type: "button", class: "fa-mini", "data-fk": "fs-stop", on: { click: () => f.pending?.cancel("Stopped from the workbench.") } }, "Stop")));
+  if (sol.pending) notes.append(f.pending.watch.line("fs", () => f.pending?.cancel("Stopped from the workbench.")));
   if (sol.method) notes.append(warning(sol.error, { title: summaryOf(sol.error), attrs: { role: "alert", "data-fk": "fs-canvas-method" }, open: true,
     details: [usePR(state, set)] }));
   else if (sol.error && sol.failure && explainFailure(sol.failure, fs)) {
@@ -1845,9 +1878,10 @@ export function flowsheetView(ctx) {
     // point, and the engine's own message under it
     // (it stays above the tabs, so the Design specs tab shows it too; its button opens that tab from the others)
     const onPage = tabs ? tabs.at() === "design" : f.setup === "design" && !f.sel;
-    notes.append(failureBox(explainFailure(sol.failure, fs), { fs, put: next => set({ flowsheet: next }), f, set, message: sol.error,
-      open: onPage ? null : tabs ? () => { tabs.open("design"); ui.drawnKey = null; set({}); } : () => { f.sel = null; f.setup = "design"; set({}); } }));
-  } else if (sol.error) notes.append(warning(sol.error, { title: `Not solved: ${summaryOf(sol.error)}`, attrs: { role: "alert" },
+    notes.append(failureBox(explainFailure(sol.failure, fs), { fs, put: next => set({ flowsheet: next }), f, set, message: sol.unfinished ? null : sol.error,
+      again: sol.unfinished ? () => solveNow(state, ui, set) : null, limit: sol.unfinished ? () => { f.sel = null; f.setup = "method"; set({}); } : null,
+      open: sol.unfinished && !fs.designSpecs?.length ? null : onPage ? null : tabs ? () => { tabs.open("design"); ui.drawnKey = null; set({}); } : () => { f.sel = null; f.setup = "design"; set({}); } }));
+  } else if (sol.error) notes.append(warning(sol.error, { title: `${sol.diverged ? "Did not converge" : "Not solved"}: ${summaryOf(sol.error)}`, attrs: { role: "alert" },
     details: [sol.loop ? h("p", { class: "fa-in-hint" }, "The blocks of that recycle are outlined in red. The solver settings are on the Method page (Setup, Method): Recycle solver.") : null] }));
   // a column's Restart: said on the canvas, drawn after the solve (the Inputs panel may be drawn before it)
   if (sol.cold && !sol.error) notes.append(h("div", { class: "fa-in-hint", role: "status", "data-fk": `fs-restart-note-${sol.cold}` }, `${sol.cold} restarted from the beginning; the other columns from their last answers.`));
@@ -2005,7 +2039,7 @@ export function flowsheetView(ctx) {
           "aria-label": `Energy stream ${name}${q == null ? "" : `, ${kWText(q, u, 4)}`}` });
         const ln = svgEl("path", { d, class: "fs-q", "marker-end": `url(#${uidM}-q)` });
         const qtip = svgEl("title", {});
-        qtip.textContent = conn ? `${name}: click for its form` : `${name}: the ${unitType(b.type).energy === "work" ? "power" : "duty"} of ${b.id}. Click for its form (it can be taken out of the drawing).`;
+        qtip.textContent = conn ? `${name}: click for its form` : `${name}: the ${unitType(b.type).energy === "work" ? "power" : res?.energy?.[name] && isNet(fs, res, res.energy[name]) ? "net duty (heating less cooling)" : "duty"} of ${b.id}. Click for its form (it can be taken out of the drawing).`;
         qg.append(svgEl("path", { d, class: "fs-hit" }), ln, qtip);
         if (!placed) {
           const qt = svgEl("text", { x: x1 - 4, y: y1 + 4, class: "fs-qlabel", "text-anchor": "end" });
@@ -2231,7 +2265,7 @@ export function flowsheetView(ctx) {
   if (tabs?.design) tabs.design.replaceChildren(page());
   else if (!tabs && f.setup === "design" && !f.sel) { plot.replaceChildren(page()); below.replaceChildren(); }
   const it = res?.loops?.reduce((a, l) => a + l.iterations, 0);
-  if (sol.error) return { data: "Not solved: see the message above the drawing" };
+  if (sol.error) return { data: `${sol.unfinished ? "Not finished" : sol.diverged ? "Did not converge" : "Not solved"}: see the message above the drawing` };
   return { data: res ? `Solved${res.loops.length ? `, ${res.loops.length} recycle${res.loops.length > 1 ? "s" : ""} in ${it} iterations` : ""}` : sol.status.message };
 }
 
@@ -2441,7 +2475,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
     const q = res?.energy?.[f.sel.id];
     out.push(h("div", { class: "fug-eyebrow" }, `Energy stream ${f.sel.id}`));
     out.push(q ? kvList([[q.kind === "work" ? "Power" : "Duty", `${q.duty_kW >= 0 ? "+" : "−"}${kWText(Math.abs(q.duty_kW), u)}`],
-      ["Block", q.from ? `${q.from} → ${q.to}` : q.block ?? q.to], ["Kind", q.kind === "work" ? "work" : q.internal ? "heat between blocks" : q.from === null ? "energy feed" : "heat"]])
+      ["Block", q.from ? `${q.from} → ${q.to}` : q.block ?? q.to], ["Kind", q.kind === "work" ? "work" : q.internal ? "heat between blocks" : q.from === null ? "energy feed" : isNet(fs, res, q) ? "heat, net: heating less cooling" : "heat"]])
       : h("div", { class: "fa-empty" }, "Not calculated yet."));
   } else if (f.sel?.kind === "stream") {
     const s = res?.streams?.[f.sel.id];
@@ -2460,10 +2494,9 @@ export function resultsPanel({ state, f, sol, u, set }) {
     out.push(h("div", { class: "fug-eyebrow" }, "Flowsheet"),
       h("div", { class: `fa-dof ${sol.status.ready ? "is-ok" : "is-bad"}` }, sol.status.message));
     if (res) {
-      // heat that crosses the flowsheet's boundary: the energy streams between two blocks stay inside; a pump's power is work
-      const ext = Object.values(res.energy).filter(q => !q.internal && q.kind !== "work");
-      const qin = ext.filter(q => q.duty_kW > 0).reduce((a, q) => a + q.duty_kW, 0);
-      const qout = ext.filter(q => q.duty_kW < 0).reduce((a, q) => a + q.duty_kW, 0);
+      // heating and cooling as the plant buys them, a column's reboiler and condenser each on its own side (heat-panel.js); the energy streams between
+      // two blocks stay inside; a pump's power is work
+      const heat = heatSides(fs, res);
       const wk = Object.values(res.energy).filter(q => q.kind === "work").reduce((a, q) => a + q.duty_kW, 0);
       const inner = Object.values(res.energy).filter(q => q.internal).reduce((a, q) => a + Math.abs(q.duty_kW), 0);
       out.push(kvList([
@@ -2471,13 +2504,14 @@ export function resultsPanel({ state, f, sol, u, set }) {
         // the time of the solve and where it went (proposal 0027, (b))
         sol.timing ? ["Solve time", timingText(sol.timing)] : null,
         sol.cold ? ["Restarted", `${sol.cold}, from the beginning`] : null,
-        ["Heat in", kWText(qin, u, 5)], ["Heat out", kWText(-qout, u, 5)],
+        ["Heating", kWText(heat.heating_kW, u, 5)], ["Cooling", kWText(heat.cooling_kW, u, 5)],
         wk ? ["Work (pumps and compressors in, expanders out)", `${wk >= 0 ? "+" : "−"}${kWText(Math.abs(wk), u)}`] : null,
         inner ? ["Heat recovered (energy streams)", kWText(inner, u, 5)] : null,
         res.balance.reaction_kW != null ? ["Heat of the reactions", kWText(res.balance.reaction_kW, u, 5)] : null,
         ["Material balance", Object.values(res.balance.material_kmol_h).every(v => Math.abs(v) < 1e-6) ? "closed" : "check"],
         ["Energy balance", kWText(res.balance.energy_kW, u, 3)],
       ]),
+      ...heatFolds({ fs, res, to: v => dutyToDisplay(v, u), unit: u.duty ?? "kW", open: (f.folds ??= new Set()) }),
       // the design specifications: each asked, reached, and its varied value (proposal 0022)
       ...(res.designSpecs?.length ? [h("div", { class: "fug-eyebrow", "data-fk": "fs-ds-results" }, "Design specifications"),
         ...res.designSpecs.map(d => h("p", { class: `fa-dof ${d.met === false ? "is-bad" : "is-ok"}` }, h("span", { style: "min-width:0; overflow-wrap:anywhere" }, h("strong", {}, d.id), ` ${targetText(d.target, nameOf)}: `, answerLine(d, u, nameOf))))] : []),
@@ -2574,7 +2608,7 @@ function streamTable({ fs, res, u, state }) {
     qs.length ? h("h3", {}, "Energy streams") : null,
     qs.length ? h("table", { class: "fa-table" }, h("thead", {}, h("tr", {}, h("th", {}, "Stream"), h("th", {}, "Block"), h("th", {}, "Kind"), h("th", { class: "fug-num" }, u.duty ?? "kW"))),
       h("tbody", {}, ...qs.map(q => h("tr", {}, h("th", { scope: "row" }, q.id), h("td", {}, q.from ? `${q.from} → ${q.to}` : q.block),
-        h("td", {}, q.kind === "work" ? "work" : q.internal ? "heat between blocks" : q.from === null ? "energy feed" : fs.blocks.find(b => b.id === q.block)?.energy === false ? "heat (not drawn)" : "heat"),
+        h("td", {}, q.kind === "work" ? "work" : q.internal ? "heat between blocks" : q.from === null ? "energy feed" : fs.blocks.find(b => b.id === q.block)?.energy === false ? "heat (not drawn)" : isNet(fs, res, q) ? "heat, net: heating less cooling" : "heat"),
         h("td", { class: "fug-num" }, `${sign(q.duty_kW)}${fmtShort(dutyToDisplay(Math.abs(zeroed(q.duty_kW)), u), 5)}`))))) : null,
     h("p", { class: "fug-foot" }, "Duty: + heat into the block, − heat out; between two blocks, the heat the first gives up and the second takes. The power of a pump, compressor or expander is work (an expander's is negative: it gives power). Enthalpy reference: each component as an ideal gas at 298.15 K."));
 }
@@ -2601,10 +2635,11 @@ function reactorRows(fs, res) {
 }
 
 function csvTools(ctx, fs, res, u) {
-  const { ids, rows } = streamRows(fs, res, u, ctx.state);
+  const { ids, rows } = streamRows(fs, res, u, ctx.state), sides = heatSides(fs, res);
   const q = v => (v == null || Number.isNaN(v) ? "" : typeof v === "string" ? (/[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v) : String(Number(v.toPrecision(10))));
   const lines = [["Stream", "Unit", ...ids.map(id => q(streamName(fs.streams.find(s => s.id === id))))].join(","), ...rows.map(([l, unit, vals]) => [q(l), q(unit), ...vals.map(q)].join(",")), "",
-    "Energy stream,Block,From,To,Kind,kW", ...Object.values(res.energy).map(e => [e.id, e.block, e.from ?? "", e.to ?? "", e.kind === "work" ? "work" : e.internal ? "heat between blocks" : "heat", q(e.duty_kW)].join(","))];
+    "Energy stream,Block,From,To,Kind,kW", ...Object.values(res.energy).map(e => [e.id, e.block, e.from ?? "", e.to ?? "", e.kind === "work" ? "work" : e.internal ? "heat between blocks" : "heat", q(e.duty_kW)].join(",")), "",
+    "Heating and cooling,Block,Heating kW,Cooling kW", ...sides.rows.map(r => [q(r.name), r.block, r.duty_kW > 0 ? q(r.duty_kW) : "", r.duty_kW < 0 ? q(-r.duty_kW) : ""].join(",")), ["Together", "", q(sides.heating_kW), q(sides.cooling_kW)].join(",")];
   const csv = lines.join("\r\n") + "\r\n";
   const status = h("div", { class: "fug-foot", "aria-live": "polite" }), box = h("div");
   const excel = concept => () => {

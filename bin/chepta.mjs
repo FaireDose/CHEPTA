@@ -96,7 +96,7 @@ Usage:
   ("-" as the file reads standard input)
 
 Options:
-  --time-ms N   stop the calculation after N milliseconds (default 60000)
+  --time-ms N   stop the calculation after N milliseconds (default 60000, or longer if the flowsheet has a longer time limit saved)
   --compact     print the result on one line
   --summary     (run, request) write the full result, unchanged, to a file and
                 print only a short summary of it; open the full file to accept

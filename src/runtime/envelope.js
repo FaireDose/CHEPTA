@@ -12,21 +12,40 @@
 import { fail } from "../util/errors.js";
 
 export const RUN_STATUSES = Object.freeze(["running", "done", "failed", "cancelled"]);
-/** The default limits: 60 s of calculation. */
+/** The default limits: 60 s of calculation, for a request that names none (command line, assistants, a page's own requests). The workbench asks
+ *  for no limit (time_ms: null): there a person watches the time and has a Stop button (decision 2026-12-29-08). */
 export const LIMIT_DEFAULTS = Object.freeze({ time_ms: 60000 });
+/** What the outer limit leaves on top of a time limit saved in the flowsheet (solver.timeLimit_s), which the engine keeps itself and explains
+ *  better: the outer one then ends only a calculation stuck in one long step. */
+export const SAVED_LIMIT_MARGIN_MS = 10000;
 
 let counter = 0;
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
-/** Check the limits of a request: { time_ms } (a positive number); unknown keys are refused. */
+/** Check the limits of a request: { time_ms } (a positive number, or null for no limit); unknown keys are refused. */
 export function checkLimits(limits) {
   if (limits == null) return { ...LIMIT_DEFAULTS };
   if (typeof limits !== "object" || Array.isArray(limits)) throw fail("BAD_INPUT", "limits must be an object such as { \"time_ms\": 60000 }.");
   const bad = Object.keys(limits).filter(k => !(k in LIMIT_DEFAULTS));
   if (bad.length) throw fail("BAD_INPUT", `limits: unknown key ${bad.map(k => `"${k}"`).join(", ")}. Known: ${Object.keys(LIMIT_DEFAULTS).join(", ")}.`);
   const out = { ...LIMIT_DEFAULTS, ...limits };
-  if (!(Number.isFinite(out.time_ms) && out.time_ms > 0)) throw fail("BAD_INPUT", `limits.time_ms must be a positive number of milliseconds (got ${JSON.stringify(limits.time_ms)}).`);
+  if (out.time_ms !== null && !(Number.isFinite(out.time_ms) && out.time_ms > 0)) throw fail("BAD_INPUT", `limits.time_ms must be a positive number of milliseconds, or null for no limit (got ${JSON.stringify(limits.time_ms)}).`);
   return out;
+}
+
+/** The time limit saved in the flowsheet of a request's input (solver.timeLimit_s), in ms; null when there is none (a wrong one is the engine's to refuse). */
+export function savedLimit_ms(input) {
+  let p = input?.project;
+  if (typeof p === "string") { try { p = JSON.parse(p); } catch { p = null; } }
+  const s = (input?.flowsheet ?? p?.flowsheet)?.solver?.timeLimit_s;
+  return typeof s === "number" && s > 0 && Number.isFinite(s) ? Math.min(1000 * s, Number.MAX_SAFE_INTEGER / 2) : null;
+}
+
+/** The limits a request runs with. A time_ms that is given holds; the default does not cut off a longer limit saved in the project. */
+export function requestLimits(request) {
+  const out = checkLimits(request?.limits), saved = savedLimit_ms(request?.input);
+  if (saved == null || (request?.limits != null && "time_ms" in request.limits)) return out;
+  return { ...out, time_ms: Math.max(out.time_ms, saved + SAVED_LIMIT_MARGIN_MS) };
 }
 
 /** A new run of an input (by its hash), with its limits. */
