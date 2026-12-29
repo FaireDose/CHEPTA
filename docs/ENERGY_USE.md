@@ -37,4 +37,5 @@ In the project file (format 15), only when something differs from the usual valu
 ## What it does not say
 
 - Nothing about cost, distance, safety or start-up. Draw an exchanger, solve again and look at the cost.
-- Steam at several pressures is not distinguished yet (step A4), and it does not draw a network of exchangers (steps A5 and A6).
+- Steam at several pressures is not distinguished yet (step A4).
+- The page does not draw exchangers yet (step A6). With the command line or an assistant you can already try a design: `chepta heat project.chepta.json --network design.json` ([how to write one](models/heat-exchangers.md#trying-a-design-of-exchangers-between-the-streams)).

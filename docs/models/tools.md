@@ -53,6 +53,7 @@ node bin/chepta.mjs capabilities                               # what can be cal
 node bin/chepta.mjs request request.json                       # any request; "-" reads standard input
 node bin/chepta.mjs cost examples/heater-flash.chepta.json     # what its machines cost: docs/COST_USE.md
 node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json   # the least heating and cooling: heat-exchangers.md
+node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json --network examples/heat-network-benzene-toluene.json   # try a design of exchangers
 ```
 
 `chepta cost` prints a table, or with `--format json` the result of the capability `cost_flowsheet`, or with `--format csv` one line for each machine. Assistants use `cost_flowsheet` with `form: "summary"` first: total, range, labels, what is `energy_prices` gives official prices of electricity and gas for industry by country (`chepta cost --energy-prices`): an indication for the user to choose from, never put in unasked.
@@ -204,7 +205,7 @@ error.
 
 **Tools.** One per capability that is available; the ones listed as unsupported (`solve_column` until milestone M1's
 shortcut) are not offered (the `capabilities` tool lists them, with where they are planned). Today:
-`capabilities`, `find_component`, `component_info`, `solution_ph` and `titration_curve` (docs/models/electrolytes.md), `check_project`, `flowsheet_status`, `solve_flowsheet`, `heat_targets` (the least heating and cooling, docs/models/heat-exchangers.md), `size_drum` (a flash drum's size, docs/models/sizing.md), `solve_column`, `solve_membrane` (the Membrane block, docs/models/membrane.md), `solve_extraction` (the Extraction block, docs/models/extraction.md), `solve_evaporator` (the Evaporator block, docs/models/evaporator.md), `solve_crystallizer` (the Crystallizer block, docs/models/crystallizer.md). A tool's
+`capabilities`, `find_component`, `component_info`, `solution_ph` and `titration_curve` (docs/models/electrolytes.md), `check_project`, `flowsheet_status`, `solve_flowsheet`, `heat_targets` (the least heating and cooling, docs/models/heat-exchangers.md), `heat_network` (a design of exchangers between the streams, the same page), `size_drum` (a flash drum's size, docs/models/sizing.md), `solve_column`, `solve_membrane` (the Membrane block, docs/models/membrane.md), `solve_extraction` (the Extraction block, docs/models/extraction.md), `solve_evaporator` (the Evaporator block, docs/models/evaporator.md), `solve_crystallizer` (the Crystallizer block, docs/models/crystallizer.md). A tool's
 input schema is the capability's (a subset of JSON Schema 2020-12); its arguments are the request's `input`. Each
 tool is marked read-only.
 

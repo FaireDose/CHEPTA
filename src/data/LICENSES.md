@@ -806,6 +806,15 @@ Prices and power per volume of decision 2026-12-25-09. Single facts with their c
 | Bureau of Indian Standards, IS 9522:1980, Code of practice for agitator equipment ([link](https://law.resource.org/pub/in/bis/S08/is.9522.1980.pdf))<br>`is-9522-1980` | gland and gear losses | read free at Public Resource; copyright of the bureau: two facts |
 | D. F. Windenburg, C. Trilling, Collapse by Instability of Thin Cylindrical Shells Under External Pressure, US Experimental Model Basin, 1934 ([link](https://dome.mit.edu/handle/1721.3/48059))<br>`windenburg-1934` | the formula for collapse under outside pressure | US Navy work |
 
+### Printed heat-exchanger networks (`test/heat-network.test.js`, `validation/python/reference_heat_network.py`)
+
+Stream tables and duties of decision 2026-12-29-09, for checking only. Not in the built files.
+
+| Source | Taken from it | Rights |
+|---|---|---|
+| NPTEL, IIT Roorkee, Process Integration, module 5, lecture 28 ([link](https://archive.nptel.ac.in/content/storage2/courses/103107094/module5/lecture3/lecture3.pdf)) | the four streams of Table 5.3, the network of Fig. 5.23 | free to read, no licence stated: single facts |
+| J. G. Mann, dissertation, Virginia Tech, 1999, chapter 3 ([link](http://hdl.handle.net/10919/29336)) | the four streams of Table 2.1, the network of Fig. 3.12, the rule for the number of units | open repository, in copyright: single facts |
+
 ### Exchangers with hydrogen-rich gas (`validation/data/cost/hydrogen-exchangers.json`)
 
 Areas, duties, temperatures and gas compositions of decision 2026-12-26-09. In the repository only, not in the built files.

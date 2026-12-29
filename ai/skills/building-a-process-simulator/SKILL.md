@@ -325,6 +325,14 @@ records.
 - **Lesson 5, look at the numbers beside the page.** The Results panel said 627 kW and the new table 3,144 kW, both right. Say why, or make them agree.
 - **Record:** [decision 2026-12-29-05](../../../docs/decisions/2026-12-29-05-energy-page.md). **Test:** [test/energy-view.test.js](../../../test/energy-view.test.js); in a browser: `scripts/check-energy-screen.mjs`.
 
+### A design that a person or an assistant makes (heat exchanger networks)
+
+- **Lesson 1, give the next step with the answer.** Beside each duty stands the largest one that would work there, and a refusal names the exchanger and that number. An assistant then improves a design in a few tries.
+- **Lesson 2, put positions on the heat, not on the temperature.** Two exchangers in a row in counterflow look like a circle when you follow temperatures. Along the heat of each stream both have a fixed place, and nothing has to be solved.
+- **Lesson 3, a load exactly at the pinch has no side by its temperature.** The side is where the heat flow is zero. The reference and the engine first differed there, and the energy identity showed which was right.
+- **Lesson 4, a saved design must not heal itself.** When one exchanger loses its stream, those after it would get other temperatures. Take them out too and say why.
+- **Record:** [decision 2026-12-29-09](../../../docs/decisions/2026-12-29-09-heat-network.md). **Test:** [test/heat-network.test.js](../../../test/heat-network.test.js).
+
 ## What the engine already does (0.6.3-0.6.4)
 
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,

@@ -30,6 +30,7 @@ import { buildSection, compareSection } from "../src/api/section.js";
 import { phText, titrationText, titrationCsv } from "../src/equilibrium/ph.js";
 import { costText, costCsv } from "../src/cost/report.js";
 import { heatTargetsText } from "../src/flowsheet/heat-report.js";
+import { heatNetworkText } from "../src/flowsheet/heat-network-report.js";
 import { operatingCsv } from "../src/cost/operating-report.js";
 import { suggestedPrices } from "../src/cost/prices.js";
 import { ENERGIES, energyPricesText } from "../src/cost/energy-prices.js";
@@ -63,6 +64,11 @@ Usage:
                                      (default 10 K); --take-in: a reactor at one
                                      temperature, which is left out otherwise; what is
                                      not given comes from the project's saved settings
+  chepta heat <project.chepta.json> --network <design.json>|today [the options above]
+                                     try a design of exchangers between the streams:
+                                     what each does, what is still to be heated and
+                                     cooled, and where heat could still be reused;
+                                     today: the exchangers the flowsheet has now
   chepta cost <project.chepta.json> [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
                  [--left-out PART,PART] [--operating [--operating-settings FILE] [--operating-prices FILE]]
@@ -281,11 +287,11 @@ async function cost(argv) {
   process.exit();
 }
 
-/** chepta heat (src/flowsheet/heat-targets.js): the capability heat_targets, printed in words and tables or as the whole result (JSON). Exit code: the outcome's. */
+/** chepta heat (src/flowsheet/heat-targets.js): the capability heat_targets, or heat_network with --network (src/flowsheet/heat-network.js), printed in words and tables or as the whole result (JSON). Exit code: the outcome's. */
 async function heat(argv) {
   let a, files;
   try {
-    ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { "dt-min": { type: "string" }, "leave-out": { type: "string" }, "take-in": { type: "string" },
+    ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { "dt-min": { type: "string" }, "leave-out": { type: "string" }, "take-in": { type: "string" }, network: { type: "string" },
       format: { type: "string", default: "text" }, out: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`heat: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
@@ -296,11 +302,16 @@ async function heat(argv) {
   const list = k => a[k].split(",").map(s => s.trim()).filter(Boolean), dT = number("dt-min"), time = number("time-ms");
   if (time != null && !(time > 0)) usage(`--time-ms needs a positive number of milliseconds (got ${JSON.stringify(a["time-ms"])}).`);
   const input = { project: readJson(files[0]), ...(dT != null ? { dTmin_K: dT } : {}), ...(a["leave-out"] != null ? { exclude: list("leave-out") } : {}), ...(a["take-in"] != null ? { include: list("take-in") } : {}) };
-  const h = startNodeRun({ capability: "heat_targets", input, ...(time ? { limits: { time_ms: time } } : {}) });
+  if (a.network != null) {
+    // a design file: the network itself, or { "network": { ... } }; "today" starts from the exchangers the flowsheet has
+    if (a.out && a.out === a.network) usage(`--out ${a.out} is the design file; give another file.`);
+    if (a.network !== "today") { const d = readJson(a.network); input.network = d?.network ?? d; }
+  }
+  const capability = a.network != null ? "heat_network" : "heat_targets", h = startNodeRun({ capability, input, ...(time ? { limits: { time_ms: time } } : {}) });
   process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));
   const r = await h.result, engine = engineCommit();
   closeNodeWorkers();
-  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? heatTargetsText(r.value) : "";
+  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? (a.network != null ? heatNetworkText : heatTargetsText)(r.value) : "";
   if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
   if (r.outcome !== "ok") process.stderr.write(`chepta heat: ${r.outcome}: ${r.error?.message ?? ""}\n`);
   process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
