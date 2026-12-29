@@ -3,10 +3,11 @@
  *
  *   "cost": {
  *     "items": [ ... ],                                       // equipment that is not simulated (items.js)
- *     "site": "existing", "phase": "fluids", "reactors": "usual",
+ *     "phase": "fluids", "reactors": "usual",
  *     "material": "stainless", "exchanger_material": "...",   // the plant's materials
  *     "assumptions": { "pressure_margin_bar": 1.7 },          // plant-wide, the keys of ASSUMPTIONS (sizes.js)
  *     "machines": { "T1-reboiler": { "kind", "size", "pressure_bar", "vacuum", "material", "number", "spare", "own_price", "assume", "leave_out", ... } },
+ *     "beside": { "storage": "left out", "boiler": "bought" }, // what stands beside the process, as the user answered (beside.js)
  *     "own_price_file": { "used": true, "machines": ["E1"] }, // only THAT a price file was used, and for which machines
  *     "operating": { "hours_per_year": 8000, "product": ... } // what the user set for the operating cost (operating-settings.js)
  *     "operating_price_file": { "used": true }                // only THAT a file with private prices was used for it
@@ -18,13 +19,13 @@ import { fail } from "../util/errors.js";
 import { MACHINE_KINDS, MATERIALS, MIXED, PHASES, checkOwnPrice } from "./machine.js";
 import { ASSUMPTIONS, MACHINE_ONLY } from "./sizes.js";
 import { SECTION_KEYS, itemMachines } from "./items.js";
+import { checkBeside } from "./beside.js";
 import { checkOperating, mergeOperating } from "./operating-settings.js";
 
 /** What can be changed on one machine. */
 export const OVERRIDES = Object.freeze(["kind", "size", "pressure_bar", "vacuum", "material", "number", "spare", "own_price", "assume", "leave_out", "phase", "built_on_site", "own_includes"]);
 /** The settings of the plant that an estimate takes as options too. */
-export const SETTINGS = Object.freeze(["site", "phase", "reactors", "material", "exchanger_material", "assumptions", "machines"]);
-export const SITES = Object.freeze(["existing", "new"]);
+export const SETTINGS = Object.freeze(["phase", "reactors", "material", "exchanger_material", "assumptions", "machines", "beside"]);
 export const REACTORS = Object.freeze(["usual", "as drawn"]);
 
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v);
@@ -67,10 +68,11 @@ export function checkOverrides(machines, who) {
 /** The settings of the plant, from the options of a call or from the file. */
 export function checkSettings(o, who) {
   const oneOf = (k, list) => { if (o[k] != null && !list.includes(o[k])) throw bad(`${who}: ${k} must be one of ${list.map(x => JSON.stringify(x)).join(", ")} (got ${JSON.stringify(o[k])}).`); };
-  oneOf("site", SITES); oneOf("phase", PHASES); oneOf("reactors", REACTORS);
+  oneOf("phase", PHASES); oneOf("reactors", REACTORS);
   oneOf("material", MATERIALS.filter(m => m !== MIXED)); oneOf("exchanger_material", MATERIALS);
   checkAssume(o.assumptions, "assumptions");
   checkOverrides(o.machines, who);
+  checkBeside(o.beside, who);
 }
 
 /** Does a cost section hold anything? An empty one is written and read like none. */
@@ -93,11 +95,12 @@ export function checkCostSection(cost) {
   return copy(cost);
 }
 
-/** The saved settings with those of a call over them, field by field: { site, phase, ..., assumptions, machines }. */
+/** The saved settings with those of a call over them, field by field: { phase, ..., assumptions, machines }. */
 export function mergeSettings(saved, options = {}) {
   const s = saved ?? {}, out = {};
   for (const k of SETTINGS) { const v = options[k] ?? s[k]; if (v != null) out[k] = v; }
   if (s.assumptions || options.assumptions) out.assumptions = { ...s.assumptions, ...options.assumptions };
+  if (s.beside || options.beside) out.beside = { ...s.beside, ...options.beside };
   if (s.machines || options.machines) {
     out.machines = { ...s.machines };
     for (const [id, o] of Object.entries(options.machines ?? {})) {

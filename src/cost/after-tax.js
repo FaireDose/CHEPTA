@@ -102,18 +102,23 @@ export function termsOf(set, { interest, years }, on = { loan: true, building: t
 const STEPS = [["land", "the land"], ["loan", "the loan"], ["building", "the building time"], ["startup", "the start-up"], ["tax", "the income tax"]];
 /**
  * lines: [{ kind: "raw" | "variable" | "fixed" | "income", key, cost, low, high }] in $ a year (key: what varies together; income is negative);
- * capital: { price, range, stock_share } or null; land: { value, low, high } or null; kg a year; product: { value, low, high } per kg or null.
+ * capital: { price, range, stock_share, owner } or null; fills: [{ key, fill, low, high, first, again: { year: times } }], what is replaced (replaced.js);
+ * Owner's costs and first fills are money for the plant: paid in the shares of the building years, borrowed for with the loan's share, written off on the plant's schedule.
+ * Only the stocks are a share of the plant alone. A later fill is a cost of the year in which it is bought, in full, also during the start-up.
+ * land: { value, low, high } or null; kg a year; product: { value, low, high } per kg or null.
  */
-export function afterTaxCost({ lines, capital, land = null, kg, product = null }, set, money) {
+export function afterTaxCost({ lines, capital, fills = [], land = null, kg, product = null }, set, money) {
   const terms = termsOf(set, money), cap = { value: capital?.price ?? 0, low: capital?.range[0] ?? 0, high: capital?.range[1] ?? 0 }, stock = capital?.stock_share ?? 0;
   /** The plant with everything at its value, one key at its low or high end. */
   const build = (key = null, end = null, withLand = true) => {
     const p = { kg, income: 0, raw: 0, variable: 0, fixed: 0, land: withLand && land ? (key === "land" ? land[end] : land.value) : 0 };
     for (const l of lines) { const x = l.key === key ? l[end] : l.cost; if (l.kind === "income") p.income -= x; else p[l.kind] += x; }
-    p.plant = key === "plant" ? cap[end] : cap.value; p.stock = stock * p.plant;
+    const plant = key === "plant" ? cap[end] : cap.value; p.stock = stock * plant; p.plant = plant * (1 + (capital?.owner ?? 0));
+    if (fills.length) p.extra = {};
+    for (const f of fills) { const x = f.key === key ? f[end] : f.fill; if (f.first) p.plant += x; for (const [y, n] of Object.entries(f.again)) p.extra[y] = (p.extra[y] ?? 0) + n * x; }
     return p;
   };
-  const keys = [...new Set([...lines.map(l => l.key), "plant", ...(land ? ["land"] : [])])], price = priceAtReturn(build(), terms);
+  const keys = [...new Set([...lines.map(l => l.key), ...fills.map(f => f.key), "plant", ...(land ? ["land"] : [])])], price = priceAtReturn(build(), terms);
   /** Independent parts: the root of the sum of squares, down and up, of what each one does alone (as plant.js, spread). */
   const around = (at, f, more = []) => { const d = [0, 0]; for (const g of [...keys.flatMap(k => [f(build(k, "low")), f(build(k, "high"))]), ...more]) d[g < at ? 0 : 1] += (g - at) ** 2; return [at - Math.sqrt(d[0]), at + Math.sqrt(d[1])]; };
   const range = around(price, p => priceAtReturn(p, terms));

@@ -121,14 +121,14 @@ def plant():
         bought, installed = bought + n * each, installed + n * each * f
         rows.append(f"| {name} | {n} | {usd(each)} | {usd(n * each)} | {f} | {usd(n * each * f)} |")
     by_type, x = installed * 1.175 * 1.60, t.FACTORS["by_phase"]["plant_factor"]["existing site"]["fluid"]
-    by_phase, wide = bought * 1.10 * x, t.plant_range()["range"][-1]
+    by_phase, wide = bought * x, t.plant_range()["range"][-1]
     return ["Four kinds of equipment, only liquids and vapours, on an existing site. The exchanger and the tank have prices the test calls \"not good enough\": the example shows the arithmetic, not a cost.", "",
             "| Item | Number | Price each, 2025 $ | Purchased | Factor | Installed |", "|---|---|---|---|---|---|"] + rows + \
            [f"| **Total** | | | **{usd(bought)}** | | **{usd(installed)}** |", "",
-            f"- **By type:** {usd(installed)} × 1.175 × 1.60 = **{usd(by_type)} $**.",
-            f"- **By phase** (fluids, existing site): {usd(bought)} × 1.10 × {x} = **{usd(by_phase)} $**.",
-            f"- The routes differ by {100 * (max(by_type, by_phase) / min(by_type, by_phase) - 1):.0f} %, less than 30 %, so no warning.",
-            f"- **Range,** with an equipment total good to a factor of 2: −{-100 * wide['low']:.0f} % / {100 * wide['high']:+.0f} %, from {usd(by_type * (1 + wide['low']))} to {usd(by_type * (1 + wide['high']))} $ by the first route.",
+            f"- **The plant, by type:** {usd(installed)} × 1.175 × 1.60 = **{usd(by_type)} $**.",
+            f"- **Check** (fluids, existing site): {usd(bought)} × {x} = {usd(by_phase)} $.",
+            f"- The check is {100 * abs(by_phase / by_type - 1):.0f} % {'higher' if by_phase > by_type else 'lower'}, less than 30 %, so no warning.",
+            f"- **Range,** with an equipment total good to a factor of 2: −{-100 * wide['low']:.0f} % / {100 * wide['high']:+.0f} %, from {usd(by_type * (1 + wide['low']))} to {usd(by_type * (1 + wide['high']))} $.",
             f"- The tank alone is {100 * plant_items()[3][2] / bought:.0f} % of the equipment cost. Above 50 % one item deserves a warning, because errors no longer cancel."]
 
 

@@ -84,7 +84,8 @@ test("trade prices per kg are value over weight; indexes run without gaps to 202
 
 test("complete process studies: known sources, sums, and the saved comparison follows from the program's own factors", () => {
   const studies = load("process-studies.json"), saved = load("process-studies-test.json");
-  const plant = JSON.parse(readFileSync(new URL("../src/data/cost.json", import.meta.url))).plant;
+  const plant = JSON.parse(readFileSync(new URL("../src/data/cost.json", import.meta.url))).plant, bySite = load("factors.json").by_phase.plant_factor;
+  assert.deepEqual(Object.values(plant.by_phase), Object.values(bySite["existing site"]), "the check takes the factors for an existing site");
   assert.equal(new Set([...studies.comparison, ...studies.figures].map(x => x.study)).size, 11);
   for (const f of studies.figures) {
     assert.ok(sources[f.study] && f.topic && f.what && f.where && f.value != null, `${f.study}: ${f.what}`);
@@ -96,7 +97,7 @@ test("complete process studies: known sources, sums, and the saved comparison fo
     const result = saved.plants[i], bought = p.purchased ?? p.printed_plant / p.printed_factor;
     assert.ok(sources[p.study] && p.where, p.id);
     for (const site of ["new site", "existing site"]) {
-      const error = bought * plant.delivery * plant.by_phase[site][p.phase] / p.printed_plant - 1;
+      const error = bought * bySite[site][{ solids: "solid", mixed: "solid-fluid", fluids: "fluid" }[p.phase]] / p.printed_plant - 1;
       assert.ok(Math.abs(error - result.way_2[site]) < 0.001, `${p.id}, ${site}`);
     }
     if (!p.purchased_by_type) return;
