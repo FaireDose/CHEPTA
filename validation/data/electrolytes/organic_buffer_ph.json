@@ -1,0 +1,5 @@
+{
+  "about": "Certified pH of a buffer made of a salt of an organic acid: a test, never fitted.",
+  "sources": {"nist-srm-185i": {"citation": "Certificate of Analysis, Standard Reference Material 185i, Potassium Hydrogen Phthalate, pH Standard, National Institute of Standards and Technology", "open_copy": "https://tsapps.nist.gov/srmext/certificates/185i.pdf", "access": "A work of the U.S. government, free to read"}},
+  "phthalate": {"source_id": "nist-srm-185i", "table": "Table 1", "solution": "0.05 mol/kg potassium hydrogen phthalate in water", "uncertainty": 0.010, "columns": ["t_C", "pH"], "rows": [[5, 4.003], [10, 3.999], [15, 3.999], [20, 4.001], [25, 4.005], [30, 4.012], [35, 4.021], [37, 4.025], [40, 4.031], [45, 4.044], [50, 4.058]]}
+}

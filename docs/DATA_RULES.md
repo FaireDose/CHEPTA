@@ -273,6 +273,9 @@ new refit of a ChemSep record is made (section 1).
   pair stays in [DATA_WANTED.md](DATA_WANTED.md). Without groups for a component the pair is ideal, with a louder
   warning; a light gas without groups is refused (an equation of state is its method). The strict range mode refuses
   every missing pair, as before.
+- **A pair of ions never measured** (the maintainer, 2026-12-29; decision [2026-12-29-07](decisions/2026-12-29-07-organic-acids-as-ions.md)): it may take
+  the Pitzer numbers of a similar measured salt, tier `estimate`, only with the name of that salt (`like`) and the error (`uncertainty`): the largest one
+  the same loan makes for salts that were measured. It replaces no measured pair, and a measurement replaces it. Not for ions that form micelles.
 - Fits to measured vapour-liquid data from the ThermoML Archive (`vle_batch.py`, then `fit_parameters.py`): isobaric
   T-x-y near 101.3 kPa first, that passes the point test of thermodynamic consistency; then other pressures; then
   isothermal P-x(-y); then bubble temperatures alone. The set's pure-component boiling points must be within 1 K of

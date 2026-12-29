@@ -32,7 +32,7 @@ CHEPTA.titrationCurve({ solution: { "acetic acid": 0.1 }, add: "NaOH", to: 0.2, 
 | Point | Rule |
 |---|---|
 | Amounts | mol per kg of the water you put in. The water made or used by the reactions is counted (`water_left_kg`) |
-| What can be typed | the 12 salts, acids and bases; CO2, NH3, SO2, phosphoric, acetic, succinic, citric and maleic acid, MEA, DEA, methylamine; a salt of two known ions by its formula (`KH2PO4`); single ions (`HCO3-`), if their charges cancel |
+| What can be typed | the 12 salts, acids and bases; CO2, NH3, SO2, phosphoric acid; the organic acids and bases of the table [below](#organic-acids-and-bases); a salt of two known ions by its formula (`KH2PO4`); single ions (`HCO3-`), if their charges cancel |
 | Reactions | found by the program. One can be switched off (`without: ["sulfate-2"]`, `--without`); the answer carries a warning |
 | pH | -log10 of the activity of H+ on the molality scale. In strong solutions a pH meter can differ by some tenths |
 | Steepest places | the equivalence points that show on the curve |
@@ -50,8 +50,8 @@ CHEPTA.titrationCurve({ solution: { "acetic acid": 0.1 }, add: "NaOH", to: 0.2, 
 | Certified phosphate buffers (NIST), 5 to 50 °C | **0.054 to 0.057 too low** |
 | Phosphate with caustic, pH 11.6 to 11.8 | **0.05 to 0.08 too low** |
 
-**Why phosphate is off:** there are no Pitzer numbers for sodium or potassium with the phosphate ions. The same holds for all weak acids except carbonate and
-sulfate. The answer names such pairs in a warning, and above 0.1 mol/kg of both ions it is refused.
+**Why phosphate is off:** there are no Pitzer numbers for sodium or potassium with the phosphate ions. The answer names such pairs in a warning, and above 0.1 mol/kg
+of both ions it is refused. Salts of organic acids have numbers, many of them estimated.
 
 **CHEPTA and PHREEQC as shipped differ for caustic with CO2,** because CHEPTA uses other numbers for NaHCO3 and NaOH, and PHREEQC another convention for a single ion:
 
@@ -148,6 +148,84 @@ The limit in a mixture is the average of the pairs' limits, weighted by the char
 
 Rebuild: `python validation/python/electrolyte_data.py --pitzer pitzer.dat --write`. Independent check: `python validation/python/reference_pitzer.py`; the refits, taken or
 not: the same with `--refits`.
+
+## Organic acids and bases
+
+Every organic acid and base among CHEPTA's components, with its ions; also 2-furoic, phthalic and isophthalic acid, which are not components yet. Decision:
+[2026-12-29-07](../decisions/2026-12-29-07-organic-acids-as-ions.md). Script: `validation/python/organic_ions.py` (run it to see every fit and test); test: `test/organic-ions.test.js`.
+
+**Constants at 25 °C, zero ionic strength** (NIST Standard Reference Database 46; phthalic acid: Goldberg et al. 2002), and the salts with Na+, K+ and NH4+:
+
+| Acid or base | pK | Heat, kJ/mol | Sodium salt |
+|---|---|---|---|
+| formic | 3.744 | -0.2 | measured; K+ too |
+| acetic (constant was there) | 4.756 | -0.4 | measured; K+ too |
+| propionic | 4.874 | -0.8 | measured |
+| acrylic | 4.258 | -1.9 | estimated |
+| benzoic | 4.202 | 0.5 | from an article, to 1 mol/kg |
+| salicylic | 2.972, 13.7 | 3.0, 35.8 | estimated, weak |
+| 2-furoic | 3.162 | -8.4 | estimated |
+| levulinic | 4.64 (18 °C) | about -1 | estimated |
+| lactic, glycolic | 3.860, 3.832 | -0.3, 0.7 | estimated |
+| 3-hydroxypropionic | **4.59 ± 0.05, estimated** | about 1 | estimated |
+| succinic (constants were there) | 4.207, 5.636 | 3.0, -0.5 | first step measured, K+ too; second estimated |
+| adipic | 4.424, 5.420 | -1.3, -2.7 | first step measured, K+ too; second estimated |
+| fumaric | 3.02, 4.48 | 0.5, -2.8 | first step estimated; second measured |
+| maleic (constants were there) | 1.92, 6.27 | 1.1, -3.6 | first step estimated; second measured |
+| itaconic | 3.85, 5.58 | about 4, 3 | estimated |
+| malic | 3.459, 5.097 | 2.8, -1.3 | estimated |
+| citric (constants were there) | 3.128, 4.761, 6.396 | 4.1, 2.2, -3.4 | all three measured; K+ third, NH4+ second |
+| glucaric | **3.36, 4.38 ± 0.05, estimated** | about 3, 1 | estimated |
+| phthalic | 2.950, 5.408 | -2.7, -2.2 | estimated |
+| isophthalic | 3.50, 4.50 | 0, -1.7 | estimated |
+| terephthalic | 3.58, 4.48 | about 0, -2 | estimated |
+| 2,5-furandicarboxylic (FDCA) | **2.54, 3.44 ± 0.3, estimated** | about 0, -2 | estimated |
+| phenol | 9.997 | 23.3 | estimated, very weak |
+| pyridine, aniline (as BH+) | 5.20, 4.601 | 20.5, 30.3 | chloride: estimated |
+| MDEA (as BH+) | 8.54 | 35.1 | chloride: estimated; also MEA, DEA, methylamine |
+| hydrogen sulfide | 7.02 | 22.2 | no numbers |
+| hydrogen peroxide | 11.65 | 31.8 | no numbers |
+| **muconic, diphenolic, oleic, palmitic, stearic** | **no open data** | – | – |
+
+"About": taken from a similar acid; such a constant is used from 15 to 35 °C without a warning, the others from 0 to 60 °C. Sugars and polyols lose a proton only above pH 12 and are left out.
+
+**How an estimate is made, and how wrong it can be.** The pair takes the numbers of a similar measured salt. The error is what the same loan does to salts that *were* measured, from
+0.1 mol/kg to 2 mol/kg (one charge) or 1 mol/kg (two charges). It stands in every warning.
+
+| Salt | Takes the numbers of | Tested on | Largest error: osmotic coefficient φ | activity coefficient γ |
+|---|---|---|---|---|
+| Na+ with a simple acid (acrylic, levulinic, 2-furoic) | sodium propionate; 2-furoic: sodium benzoate | acetate, butyrate, valerate, benzoate | 6 % | 14 % |
+| Na+ with lactic, glycolic, 3-hydroxypropionic acid | sodium acetate | choline lactate and glycolate against choline acetate | 12 % | 14 % |
+| Na+ with an acid that keeps one COOH | sodium hydrogen succinate | hydrogen malonate, adipate, dihydrogen citrate | 12 % | 20 % |
+| Two COO- close together, or with OH groups (phthalic, succinic, itaconic, malic, glucaric) | disodium maleate | hydrogen citrate, tartrates, oxalate | 9 % | 23 % |
+| Two COO- far apart (terephthalic, isophthalic, FDCA, adipic) | disodium fumarate | nothing: the only measured salt of its kind. The error is that of taking the other kind | 17 % | 39 % |
+| Salicylate; phenolate | sodium hydrogen succinate; sodium propionate | nothing similar: the worst case among all measured salts | 27 %; 35 % | 51 %; 91 % |
+| K+ with one charge | the sodium salt plus the measured step from sodium to potassium | formate, hydrogen malonate, hydrogen adipate | 2 % more | 6 % more |
+| K+ with two charges | the sodium salt | tartrate, citrate | 12 % more | 32 % more |
+| NH4+ | the sodium salt | chloride, nitrate, sulfate, hydrogen citrate | 9 % more | 18 % more |
+| Organic BH+ with Cl- | ammonium chloride | choline, guanidinium, tetramethylammonium chloride; none with a ring | 5 % | 9 % |
+
+The mean of a family is no better than one neighbour: its worst miss is 21 % in γ (sodium acetate), against 14 %.
+
+**Independent check:** the certified pH of the phthalate buffer (0.05 mol/kg, NIST SRM 185i) from 5 to 50 °C comes out 0.016 to 0.020 too low; without the estimated pairs 0.024 to 0.028.
+Its uncertainty is 0.010.
+
+**Fatty acids.** The ions of long chains gather in groups (micelles). Hamer and Wu print ordinary values for sodium salts up to 2.0 mol/kg with 5 carbon atoms, 1.2 with 6, 0.5 with 7, and none
+with 8 to 10. With 16 or 18 carbon atoms almost nothing is left of the ordinary range. So no salt stands for a soap here, and soaps need another model.
+
+**Acids that dissolve little.** The solubilities CHEPTA has are totals: molecules and ions together.
+
+| Acid | °C | Measured, mol/kg | Share present as ions | pH |
+|---|---|---|---|---|
+| terephthalic | 76 | 0.0007 | 43 % | 3.5 |
+| FDCA | 25 | 0.0045 | 57 % (constants estimated) | 2.6 |
+| salicylic | 25 | 0.015 | 25 % | 2.5 |
+| benzoic | 25 | 0.027 | 5 % | 2.9 |
+| adipic | 25 | 0.21 | 1.4 % | 2.6 |
+| succinic | 25 | 0.72 | 1.0 % | 2.2 |
+
+The solubility curves stay right for the acid in pure water. In water with acid or caustic only the molecules' part stays the same, so for terephthalic acid, FDCA and salicylic acid the curve must
+not be used there. For fumaric acid CHEPTA has no measured solubility in water.
 
 ## The interface for the next steps
 

@@ -25,7 +25,7 @@ const throwsCode = (fn, code, re) => assert.throws(fn, e => isCheptaError(e) && 
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} against ${b} (allowed ${tol})`);
 
 // the ions of a salt written as a formula of the tables: "(NH4)2SO4" -> { "NH4+": 2, "SO4-2": 1 }
-const PAIR = Object.fromEntries(pitzer.pairs.filter(p => p.checked && p.checked.salt !== "H2SO4").map(p => {
+const PAIR = Object.fromEntries(pitzer.pairs.filter(p => tables[p.checked?.salt] && p.checked.salt !== "H2SO4").map(p => {
   const zc = ions.species[p.cation].charge, za = -ions.species[p.anion].charge, g = zc === za ? zc : 1;
   return [p.checked.salt, { [p.cation]: za / g, [p.anion]: zc / g }];
 }));
@@ -339,7 +339,7 @@ test("every record has a source that sources.json lists, and the notice of the U
   };
   walk(ions); walk(pitzer);
   for (const s of cited) assert.ok(sources[s], s);
-  for (const p of [...pitzer.pairs, ...pitzer.theta, ...pitzer.psi, ...pitzer.lambda, ...pitzer.zeta, ...ions.reactions, ...Object.values(ions.species).flatMap(s => s.formation ?? [])]) assert.ok(p.source_ids?.length && ["databank", "fitted"].includes(p.tier), JSON.stringify(p));
+  for (const p of [...pitzer.pairs, ...pitzer.theta, ...pitzer.psi, ...pitzer.lambda, ...pitzer.zeta, ...ions.reactions, ...Object.values(ions.species).flatMap(s => s.formation ?? [])]) assert.ok(p.source_ids?.length && ["databank", "fitted", "estimate"].includes(p.tier), JSON.stringify(p));
   assert.match(pitzer.notice, /CHANGED by CHEPTA/);
   const md = readFileSync(new URL("../src/data/LICENSES.md", import.meta.url), "utf8");
   assert.match(md, /User Rights Notice/);

@@ -1982,7 +1982,9 @@
       "url": "https://srd.nist.gov/jpcrdreprint/1.555646.pdf",
       "access": "Free to read: the NIST reprint of the journal",
       "files": [
-        "validation/data/electrolytes/activity_25C.json"
+        "src/data/pitzer.json",
+        "validation/data/electrolytes/activity_25C.json",
+        "validation/data/electrolytes/organic_activity_25C.json"
       ]
     },
     "goldberg-2002-ionization": {
@@ -2286,7 +2288,8 @@
       "access": "Free to read: the NIST reprint of the journal",
       "files": [
         "src/data/pitzer.json",
-        "validation/data/electrolytes/activity_25C.json"
+        "validation/data/electrolytes/activity_25C.json",
+        "validation/data/electrolytes/organic_activity_25C.json"
       ]
     },
     "han2011-carbon-dioxide-water": {
@@ -4101,6 +4104,20 @@
         "validation/data/vle/cpme_ethanol_10-1021-acs-jced-8b01000_94.0kPa_tx.json"
       ]
     },
+    "mendonca-2001-benzoate": {
+      "title": "Determination of Pitzer parameters for sodium benzoate at 298.15 K",
+      "authors": "A. Mendonca, M. Vaz, M. I. A. Ferra",
+      "published": "Portugaliae Electrochimica Acta 19 (2001) 73-82",
+      "year": 2001,
+      "kind": "open-access article",
+      "doi": "10.4152/pea.200101073",
+      "url": "https://doi.org/10.4152/pea.200101073",
+      "access": "Open access (the journal is free to read); its site refuses programs, so only the abstract was read, which prints the two numbers used",
+      "files": [
+        "src/data/pitzer.json",
+        "validation/python/organic_ions.py"
+      ]
+    },
     "messabeb2016-carbon-dioxide-water": {
       "title": "Experimental Measurement of CO2 Solubility in Aqueous NaCl Solution at Temperature from 323.15 to 423.15 K and Pressure of up to 20 MPa",
       "authors": "H. Messabeb, F. Contamine, P. Cezac, J. P. Serin, E. C. Gaucher",
@@ -4542,6 +4559,31 @@
       "files": [
         "validation/data/pure/measured/article_furfuryl-alcohol_nikitin2023.json",
         "validation/data/pure/measured/article_thfa_nikitin2023.json"
+      ]
+    },
+    "nist-srd-46": {
+      "title": "NIST Critically Selected Stability Constants of Metal Complexes Database, NIST Standard Reference Database 46, Version 8.0",
+      "authors": "R. M. Smith, A. E. Martell, R. J. Motekaitis",
+      "published": "National Institute of Standards and Technology",
+      "kind": "databank",
+      "doi": "10.18434/M32154",
+      "url": "https://data.nist.gov/od/id/mds2-2154",
+      "access": "Open: NIST open license",
+      "note": "Constants and heats of protonation of organic acids and bases. Its SQL tables were made by a third party and come without warranty: each constant is checked with its own heat and entropy.",
+      "files": [
+        "src/data/ions.json",
+        "validation/data/electrolytes/organic_srd46.json"
+      ]
+    },
+    "nist-srm-185i": {
+      "title": "Certificate of Analysis, Standard Reference Material 185i, Potassium Hydrogen Phthalate, pH Standard",
+      "authors": "National Institute of Standards and Technology",
+      "kind": "standard",
+      "url": "https://tsapps.nist.gov/srmext/certificates/185i.pdf",
+      "access": "A work of the U.S. government, free to read",
+      "note": "Certified pH of 0.05 mol/kg, 5 to 50 degC; a test, never fitted.",
+      "files": [
+        "validation/data/electrolytes/organic_buffer_ph.json"
       ]
     },
     "nist-srm-186g": {
