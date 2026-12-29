@@ -119,6 +119,26 @@ They stand in the project under `cost.operating` (format 15).
 | `plant_cost` | your own installed plant: `price`, `currency`, `low`, `high` | from the machine list |
 | `fired_heater_efficiency` | share of the fuel's heat that reaches the process | asked, if there is a fired heater |
 | `raise_steam`, `sell_power` | count steam from hot units, power from expanders, as income | not counted |
+| `method` | "simple", or "after tax": also the cost per kg with income tax, building time and start-up | "simple" |
+| `after_tax` | the settings of the method "after tax", below. Used only with it | CHEPTA's values |
+
+### The settings of the method "after tax"
+
+The simple answer stays as it is. The new one stands beside it, under `after_tax`: `cost_per_kg`, `steps` (what each part adds), `years` (the money of every year), `profit` (net present value and return, with a selling price), `assumptions`, `note` and `left_out`.
+
+| Field | Meaning | Without it |
+|---|---|---|
+| `tax` | income tax, a share of the profit | 0.21 |
+| `losses` | how much of a year's profit the losses of earlier years may lower; 0: not at all | 1 |
+| `depreciation`, `depreciation_years` | "US" with 3, 5, 7, 10, 15 or 20 years, or "straight line" with any number | "US", 7 |
+| `steam_plant` | the share of the plant that the US schedule writes off over 20 years | 0 |
+| `building` | the share of the plant paid in each year of building; together 1 | [0.08, 0.6, 0.32] |
+| `startup_months` | length of the start-up, 0 to 36 | 6 |
+| `startup_product`, `startup_raw_materials`, `startup_variable`, `startup_fixed` | shares during the start-up: product and by-products; raw materials; utilities and waste; people and upkeep | 0.5; 0.5; 0.75; 1 |
+| `land` | `price`, `currency`, `low`, `high` | not counted |
+| `loan`, `loan_interest`, `loan_years` | the share of the plant paid with a loan; its interest; its years | 0; 0.08; 10 |
+
+`interest` is then the return that the plant must earn after tax, and `years` the years of production. Method and sources: [COST_METHOD.md, section 32](../COST_METHOD.md#with-income-tax-building-time-and-start-up).
 
 **A price** is `{ "price": 25, "per": "t", "currency": "EUR", "year": 2025, "low": 18, "high": 35 }`, or `{ "suggested": "electricity-de-2025" }`. Units: kg, t, lb, short ton, kmol; m3; GJ, MWh, kWh, MMBtu. Euros change at the mean rate of 2025. A price of another year is not moved; the answer says so.
 

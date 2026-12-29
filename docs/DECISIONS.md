@@ -19,6 +19,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   temperature difference too, the limit of 50 % hydrogen. Wanted for "tested": data sheets of five real exchangers from two owners.
 - **Operating cost and the cost of a kg of product** (docs/decisions/2026-12-26-10-operating-cost.md): **accepted by the maintainer, 2026-12-27,** all six points: 10 % interest and 30 years, 90 % overhead, 3 % maintenance, 0.7 % insurance and 7,884 hours as visible
   defaults; no default utility price; the efficiency of a fired heater is asked. Later options: income tax and building time; a steam price from the fuel price.
+- **Income tax and building time in the cost per kg** (docs/decisions/2026-12-27-06-tax-and-building-time.md): built as an option, 2026-12-29. Open, for the maintainer: the starting values (US tax 21 %, no loan, raw materials at start-up, 7 years of write-off).
 - **The cost on the screen** (docs/decisions/2026-12-27-01-cost-screen.md): **accepted by the maintainer, 2026-12-27,** all three points: largest machine first; the volume or the area alone is enough for added drums and exchangers; the price file is forgotten when
   another project is opened.
 - **Electrolytes and the reactions of ions** (roadmap M5, proposal 0035; docs/decisions/2026-12-26-07-electrolytes-proposal.md): **accepted by the maintainer, 2026-12-26 and 2026-12-27, with changes:** Pitzer and electrolyte NRTL (step E11) both in 0.8, on one shared ion
