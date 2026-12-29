@@ -241,8 +241,8 @@ test("equipment that is not simulated: its power counts, a power that is not giv
 // ---------------------------------------------------------------- 6. project, private prices, command line, assistant
 
 test("the settings are kept in the project, private prices never, and the plain cost answer does not change", () => {
-  const { project, result } = solve(RECYCLE), before = costFlowsheet(project, result), c = costFlowsheet(project, result, { operating: FULL }), { operating, cost_section, sources, ...rest } = c, { cost_section: _, sources: __, ...plainRest } = before;
-  assert.deepEqual(rest, plainRest); assert.equal(operating.complete, true);
+  const { project, result } = solve(RECYCLE), before = costFlowsheet(project, result), c = costFlowsheet(project, result, { operating: FULL }), { operating, cost_section, sources, beside, ...rest } = c, { cost_section: _, sources: __, beside: ___, ...plainRest } = before;
+  assert.deepEqual(rest, plainRest); assert.equal(beside.items[0].state, "bought", "a price of steam holds the boiler"); assert.equal(before.beside.items[0].state, "open"); assert.equal(operating.complete, true);
   const saved = readProject(saveCost(project, cost_section)); assert.deepEqual(saved.cost.operating, FULL); near(costFlowsheet(saved, result).operating.cost_per_kg.price, operating.cost_per_kg.price, 1e-12, "from the file");
   assert.equal(costFlowsheet(saved, result, { operating: { hours_per_year: 4000 } }).operating.hours_per_year, 4000); assert.equal(costFlowsheet(saved, result, { operating: false }).operating, undefined);
   // private prices: 71113 and 0.81234 must not be saved

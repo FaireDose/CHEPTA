@@ -47,13 +47,13 @@ export function costSummary(c) {
     ...(c.as_drawn ? { reactors_as_drawn: { price: c.as_drawn.total.price, range: c.as_drawn.total.range, text: c.as_drawn.total.text } } : {}),
     labels: c.labels, machines: c.machines.length, missing: c.missing.map(m => ({ id: m.id, kind: m.name ?? m.kind, reason: m.reason, give: m.give.text, fields: m.give.fields })),
     largest: c.largest.map(id => { const m = byId.get(id); return { id, kind: what(m), size: m.size_text, price: m.in_total.price, range: m.in_total.range, share: m.in_total.share, label: m.label, text: moneyText(m.in_total.price) }; }),
-    first_plant: c.first_plant, warnings: c.warnings, ...(c.operating ? { operating: operatingSummary(c.operating) } : {}),
+    first_plant: c.first_plant, beside: c.beside, warnings: c.warnings, ...(c.operating ? { operating: operatingSummary(c.operating) } : {}),
   };
   const used = Object.entries(c.labels).filter(([, l]) => l.machines);
   s.text = [
     `Equipment: ${s.total.text}${s.total.range_text ? `, range ${s.total.range_text}` : ""} (${s.basis}).`,
     ...(c.as_drawn ? [`With the reactors as drawn, not of the usual size: ${c.as_drawn.total.text}, range ${c.as_drawn.total.range_text}.`] : []),
-    ...(c.installed ? [`Installed plant: ${s.installed.by_type.text}, range ${s.installed.by_type.range_text}, by a factor for each type of machine, without working capital.`, `Check: ${checkText(c)}`, c.first_plant.text] : []),
+    ...(c.installed ? [`Installed plant: ${s.installed.by_type.text}, range ${s.installed.by_type.range_text}, by a factor for each type of machine, without working capital.`, `Check: ${checkText(c)}`, c.beside.text, c.first_plant.text] : []),
     ...(used.length ? [`What it rests on: ${used.map(([k, l]) => `${k === "user" ? "your own prices" : k} ${percent(l.share)} of the money (${l.machines})`).join(", ")}.`] : []),
     ...(s.largest.length ? [`Largest: ${s.largest.map(m => `${m.id} ${m.text} (${m.kind}, ${m.size}, ${m.label})`).join("; ")}.`] : []),
     s.missing.length ? `Without a price, not counted: ${s.missing.map(m => `${m.id} (${m.kind})`).join(", ")}. The total is a least value; do not compare routes with it.` : c.machines.length ? "Every machine has a price." : "The flowsheet has no machine.",
@@ -76,6 +76,7 @@ export function costText(c) {
   out.push(s.text);
   if (c.missing.length) out.push(`To complete it:\n${c.missing.map(m => `- ${m.id}: ${m.reason.replace(/\.?$/, ".")}${/\bgive\b/i.test(m.reason) ? "" : ` ${m.give.text}`}`).join("\n")}`);
   if (c.warnings.length) out.push(`Please note:\n${c.warnings.map(w => `- ${w.message.charAt(0).toUpperCase()}${w.message.slice(1).replace(/\.?$/, ".")}`).join("\n")}`);
+  if (c.machines.length) out.push(`What stands beside the process:\n${c.beside.items.map(i => `- ${i.name}: ${i.state}. ${i.how.charAt(0).toUpperCase()}${i.how.slice(1).replace(/\.?$/, ".")}`).join("\n")}`);
   out.push("tested: the rule passed on real prices. provisional: it passed on few. rough: no test passed, for the price or for the size, only how large the item is. An estimate, not an offer.");
   return `${out.join("\n\n")}\n`;
 }

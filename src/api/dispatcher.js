@@ -42,6 +42,7 @@ import { checkProject, readProject } from "../ui/project.js";
 import { sizeDrum, sizeDecanter, flashBlockResult } from "../sizing/sizing.js";
 import { costFlowsheet } from "../cost/cost.js";
 import { costSummary } from "../cost/report.js";
+import { BESIDE_ANSWERS } from "../cost/beside.js";
 import { SETTINGS as COST_SETTINGS } from "../cost/section.js";
 
 export const RESULT_FORMAT = 1;
@@ -297,6 +298,7 @@ registerCapability({
     exchanger_material: { type: "string", enum: ["carbon steel", "stainless", "carbon steel, stainless tubes", "alloy"], description: "the material of heat exchangers, when it differs" },
     assumptions: { type: "object", description: "plant-wide assumptions by name, e.g. { \"steam_levels_K\": [398, 448], \"pressure_margin_bar\": 1.7 }; docs/models/machines.md" },
     machines: { type: "object", description: "changes to single machines by id, e.g. { \"T1-reboiler\": { \"material\": \"stainless\" }, \"R1\": { \"assume\": { \"residence_s\": 600 } }, \"MB1\": { \"own_price\": { \"price\": 90000, \"currency\": \"EUR\", \"year\": 2024 } } }; fields: kind, size, pressure_bar (above atmosphere), vacuum, material, number, spare, own_price, assume, leave_out, phase, built_on_site, own_includes" },
+    beside: { type: "object", additionalProperties: { type: "string", enum: [...BESIDE_ANSWERS] }, description: "the user's answers on what stands beside the process, e.g. { \"storage\": \"left out\", \"cooling_tower\": \"bought\" }; parts: boiler, cooling_tower, waste_water, electrical, control, storage, buildings. Without an answer CHEPTA says what it finds (value.beside); ask the user about those that are \"open\"" },
     own_prices: { type: ["string", "array", "object"], description: "the user's own price list, as CSV text or rows with equipment, size, unit, material, max. pressure in bar, price, currency, year, includes. It stays in this request: do not copy it into a project, a page or a message" },
     use_own_prices: { type: ["boolean", "array"], items: { type: "string" }, description: "ids of the machines for which the user's list replaces CHEPTA's estimate; true: wherever it has a price. Without it the user's price only stands beside" },
     operating: { type: ["boolean", "object"], description: "true or settings: also the cost of running the plant and the cost per kg of product (value.operating). Settings: hours_per_year, product { stream, component, price }, streams { \"S1\": { price, per, currency, role, of } }, utilities { electricity, steam, \"cooling water\", ... }, labour { people, price, per, currency }, shares, interest, years, working_capital, plant_cost, fired_heater_efficiency, raise_steam, sell_power. Ask the user for every price: there is no default. An official statistic can be chosen by name, { \"suggested\": \"electricity-us-2025\" }, only when the user agrees; docs/models/cost.md" },

@@ -4,7 +4,7 @@
  *   costFlowsheet(project, result, options) → { machines, missing, no_machine, total, installed, share, largest, warnings, cost_section, ... }
  *
  *  - project: a project file, or a flowsheet document; result: the answer of solveFlowsheet for it;
- *  - options: { site, phase, reactors, material, exchanger_material, assumptions, machines }, the settings of the project's "cost" section (section.js);
+ *  - options: { site, phase, reactors, material, exchanger_material, assumptions, machines, beside }, the settings of the project's "cost" section (section.js);
  *    what is given here goes before what the file holds; and { own_prices, use_own_prices }, the user's own price file (own-prices.js): its text, its rows,
  *    or what readOwnPrices returned, and for which machines it replaces CHEPTA's estimate (true: wherever it has a price).
  *
@@ -16,6 +16,7 @@
  */
 import DATA from "../data/cost.json" with { type: "json" };
 import { fail } from "../util/errors.js";
+import { besideThePlant } from "./beside.js";
 import { listMachines, LIST_OPTIONS } from "./machines.js";
 import { lackingSizes } from "./machine.js";
 import { FIRST_PLANT, pressureText, sizeName } from "./words.js";
@@ -118,7 +119,7 @@ export function costFlowsheet(project, result, options = {}) {
   return {
     ...head, machines: rows,
     missing,
-    first_plant: FIRST_PLANT, no_machine: list.no_machine, largest: rows.filter(m => m.in_total).sort((a, b) => b.in_total.price - a.in_total.price).slice(0, 5).map(m => m.id),
+    first_plant: FIRST_PLANT, beside: besideThePlant({ machines: rows, operating }, set.beside), no_machine: list.no_machine, largest: rows.filter(m => m.in_total).sort((a, b) => b.in_total.price - a.in_total.price).slice(0, 5).map(m => m.id),
     ...(plant ? totals(plant) : { total: noNumber, parts: null, share: null, installed: null }), labels,
     reactors: plant?.reactors ?? null, ...(plant?.as_drawn ? { as_drawn: totals(plant.as_drawn) } : {}),
     ...(operating ? { operating } : {}), warnings, cost_section: costSection(saved, now, note, typed, operating_prices != null ? { used: true } : undefined), sources: Object.fromEntries(ids.filter(i => DATA.sources[i]).map(i => [i, DATA.sources[i]])),

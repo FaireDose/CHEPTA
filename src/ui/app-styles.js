@@ -526,6 +526,9 @@ a.fa-mini{text-decoration:none}
 .fa-cost-origin{margin:0; display:grid; grid-template-columns:7.5em minmax(0,1fr); gap:4px 10px; font-size:12px}
 .fa-cost-origin dt{color:var(--fug-fg2)}
 .fa-cost-origin dd{margin:0; overflow-wrap:anywhere}
+.fa-cost-beside{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:10px 24px}
+.fa-cost-beside li{display:grid; align-content:start; gap:2px; min-width:0; padding-left:8px; border-left:3px solid var(--fug-rule)}
+.fa-cost-beside li.is-out{border-left-color:var(--fug-warn-fg)}
 .fa-cost-says{margin:0; padding-left:16px; display:grid; gap:3px; font-size:12px; overflow-wrap:anywhere}
 .fa-cost-fold{border-top:1px solid var(--fug-rule); padding-top:8px}
 .fa-cost-detail .fa-cost-fold{border-top:0; padding-top:4px}

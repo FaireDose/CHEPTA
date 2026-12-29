@@ -135,7 +135,8 @@ test("the page shows no field names of the engine, in the eight examples and in 
 test("the files: range, label, and what they are not", () => {
   const c = cost("tpa-recrystallization"), csv = L.costCsvFile(c), sheets = L.costSheets(c, { title: "Test plant", version: "0" });
   assert.match(csv, /An estimate, not an offer\./); assert.match(csv, /low_USD_2025/); assert.match(csv, /Equipment \(at least/);
-  assert.deepEqual(sheets.map(s => s.name), ["Total", "Machines", "Without a price"]);
+  assert.deepEqual(sheets.map(s => s.name), ["Total", "Machines", "Beside the process", "Without a price"]);
+  assert.match(csv, /Not in the plant cost: .*storage/); assert.match(csv, /proven kind/);
   const [note, head, ...rows] = sheets[1].rows, col = t => head.findIndex(h => h.v.startsWith(t));
   assert.equal(note[0], L.NOT_AN_OFFER); assert.equal(rows.length, c.machines.length);
   const row = rows.find(r => r[0] === "PU1"), m = machine(c, "PU1");

@@ -21,10 +21,11 @@ import { blockName } from "./flowsheet-logic.js";
 import { tLabel, tToDisplay } from "./properties-logic.js";
 import { readOwnPrices } from "../cost/own-prices.js";
 import { ASSUMPTIONS } from "../cost/sizes.js";
+import { BESIDE_ANSWERS } from "../cost/beside.js";
 import { MATERIALS, MIXED } from "../cost/machine.js";
 import {
   SIZE_WORDS, ASSUME_WORDS, LABEL_WORDS, checkText, PHASE_WORDS, NOT_AN_OFFER, ITEM_GROUPS, VACUUM_PUMP, DEFAULTS, plainText, giveWords, machineWords, unitsWords, percent, fieldWords, typedNumber, shownNumber, moneyText, rangeText,
-  setMachine, resetMachine, isChanged, confirmMaterials, addItem, setItem, removeItem, setSetting, hiddenAssumptions, useFile, costHistory, stepCost, estimate, remarksOf, sorted, kindChoices, sizeFields, assumeFields, utilitySide, materialChoices,
+  setMachine, resetMachine, isChanged, confirmMaterials, addItem, setItem, removeItem, setSetting, setBeside, BESIDE_WORDS, hiddenAssumptions, useFile, costHistory, stepCost, estimate, remarksOf, sorted, kindChoices, sizeFields, assumeFields, utilitySide, materialChoices,
   tidy, freeId, itemForm, itemOf, costCsvFile, costSheets, costFileName, pressureWords,
 } from "./cost-logic.js";
 import { runSheets, useRunFile } from "./cost-running-logic.js";
@@ -128,6 +129,7 @@ export function costPage(box, env) {
   /** A field for a number: `take` gets the number, or null when it was emptied. */
   const numberInput = (o, take, money = false) => field({ ...o, on: t => { const v = typedNumber(t, { money }); if (v?.error) { C.drafts[o.fk] = t; say(o.fk, v.error); return; } delete C.drafts[o.fk]; take(v); } });
 
+  const upper = t => t.charAt(0).toUpperCase() + t.slice(1);
   const done = (...nodes) => {
     // the focus stays where it was, or where the caller wants it; a control that is gone gives it to its machine's row
     const had = box.contains(doc.activeElement), keys = [C.focus, had ? doc.activeElement.closest("[data-fk]")?.dataset.fk : null, C.row ? `cost-row-${C.row}` : null, "cost-page"], wants = had || C.focus;
@@ -188,6 +190,7 @@ export function costPage(box, env) {
       h("p", { class: "fa-in-hint", "data-fk": "cost-check" }, `Check: ${checkText(c)}`)) : null);
   const notes = [
     c.installed ? h("p", { class: "fa-cost-rests", "data-fk": "cost-first-plant" }, c.first_plant.text) : null,
+    c.installed ? h("p", { class: "fa-cost-rests", "data-fk": "cost-beside-says" }, c.beside.text) : null,
     h("p", { class: "fa-cost-rests" }, h("strong", {}, NOT_AN_OFFER), rests.length ? ` It rests on: ${rests.map(([k, l]) => `${LABEL_WORDS[k][0]} ${percent(l.share)} of the money`).join(", ")}.` : ""),
     c.as_drawn ? h("p", { class: "fa-cost-rests" }, `The total counts methanol reactors of the usual size. With the reactors as drawn: ${c.as_drawn.total.text}, range ${c.as_drawn.total.range_text}.`) : null];
   function first(m) { const f = (m.give?.fields ?? []).find(k => /^(size|assume)\./.test(k)); return f ? `cost-f-${m.id}-${f.split(".")[1]}` : `cost-row-${m.id}`; }
@@ -230,7 +233,15 @@ export function costPage(box, env) {
   const says = remarksOf(c);
   done(header, parts, top, ...notes, missing, materials, bar, C.adding ? addForm() : null, table, legend,
     says.length ? warning("", { title: says.length === 1 ? "Please note" : `Please note, ${says.length} remarks`, open: true, attrs: { role: "note", "data-fk": "cost-remarks" }, details: [h("ul", {}, ...says.map(t => h("li", {}, t)))] }) : null,
-    settings(), priceFile(), notMachines(), downloads());
+    c.machines.length ? beside() : null, settings(), priceFile(), notMachines(), downloads());
+
+  // ---------------------------------------------------------------- what stands beside the process: a checklist, no size and no price
+  function beside() {
+    const n = c.beside.open.length;
+    return fold("beside", `What stands beside the process${n ? ` (${n} not answered)` : ""}`, h("p", { class: "fa-in-hint" }, "CHEPTA says what it finds. Correct it, or say that a part is left out. Nothing is priced here: to count a part, add it as equipment with your own price."),
+      h("ul", { class: "fa-cost-beside", "data-fk": "cost-beside" }, ...c.beside.items.map(b => { const fk = `cost-beside-${b.id}`, set = v => change(x => setBeside(x, b.id, v), fk);
+        return h("li", { class: ["open", "left out"].includes(b.state) ? "is-out" : "" }, field({ label: upper(b.name), value: b.yours ? b.state : "", fk, mine: b.yours, onBack: () => set(null), options: [["", `CHEPTA: ${BESIDE_WORDS[b.found]}`], ...BESIDE_ANSWERS.map(a => [a, upper(BESIDE_WORDS[a])])], on: v => set(v || null) }), h("p", { class: "fa-in-hint" }, `${upper(b.how).replace(/\.$/, "")}.`)); })));
+  }
 
   // ---------------------------------------------------------------- 3. one machine
   function detail(m) {

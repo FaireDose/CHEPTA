@@ -1,0 +1,129 @@
+{
+ "_about": "Written by validation/python/process_ranges.py --write from validation/data/cost/process-ranges.json: do not edit.",
+ "ranges": {
+  "plant": {
+   "low": -0.1,
+   "high": 0.3,
+   "text": "the accuracy that a published study gives for such an estimate; used only for a plant cost of your own without a low and a high",
+   "source": "dutta-2011"
+  },
+  "interest": {
+   "low": -0.5,
+   "high": 0.5,
+   "text": "5 to 15 % where 10 % is usual",
+   "source": "inl-2022"
+  },
+  "raw_materials": {
+   "low": -0.3333333333,
+   "high": 0.3333333333,
+   "text": "the price of the raw material in a study of fuels from plants",
+   "source": "swanson-2010"
+  },
+  "energy": {
+   "low": -0.3333333333,
+   "high": 0.3333333333,
+   "text": "expected prices of electricity in a study of hydrogen",
+   "source": "inl-2022"
+  },
+  "labour": {
+   "low": -0.5,
+   "high": 0.5,
+   "text": "all fixed running costs of a hydrogen plant",
+   "source": "inl-2022"
+  },
+  "hours": {
+   "low": -0.1,
+   "high": 0.1,
+   "text": "the hours in a year of a hydrogen plant",
+   "source": "inl-2022"
+  },
+  "size": {
+   "low": -0.5,
+   "high": 0.5,
+   "text": "half the size to one and a half times the size",
+   "source": "inl-2022"
+  },
+  "life": {
+   "low": -0.25,
+   "high": 0.75,
+   "text": "the life of the cells of a hydrogen plant",
+   "source": "inl-2022"
+  }
+ },
+ "exponents": {
+  "plant": {
+   "value": 0.65,
+   "text": "the cost of machines grows with size to the power 0.6 to 0.7; the middle is taken for the whole plant",
+   "source": "dutta-2011"
+  },
+  "labour": {
+   "value": 0.25,
+   "text": "people grow slowly with the size of a plant",
+   "source": "inl-2022"
+  }
+ },
+ "owner": {
+  "low": 0.22,
+  "high": 0.29,
+  "sources": [
+   "netl-methanol-2014",
+   "netl-hydrogen-2022",
+   "netl-baseline-2022",
+   "netl-industrial-2022"
+  ]
+ },
+ "beside": {
+  "low": 0.09,
+  "high": 0.54,
+  "sources": [
+   "mcaloon-2000",
+   "dutta-2011",
+   "swanson-2010",
+   "jones-2013",
+   "netl-methanol-2014",
+   "netl-hydrogen-2022",
+   "netl-industrial-2022"
+  ]
+ },
+ "sources": {
+  "dutta-2011": {
+   "short": "Dutta 2011",
+   "citation": "A. Dutta et al., Process Design and Economics for Conversion of Lignocellulosic Biomass to Ethanol: Thermochemical Pathway by Indirect Gasification and Mixed Alcohol Synthesis, NREL/TP-5100-51400, 2011",
+   "link": "https://www.osti.gov/servlets/purl/1015885"
+  },
+  "inl-2022": {
+   "short": "Wendt 2022, INL",
+   "citation": "D. S. Wendt, L. T. Knighton, R. D. Boardman, High-Temperature Steam Electrolysis Process Performance and Cost Estimates, INL/RPT-22-66117, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1867883"
+  },
+  "jones-2013": {
+   "citation": "S. Jones et al., Process Design and Economics for the Conversion of Lignocellulosic Biomass to Hydrocarbon Fuels: Fast Pyrolysis and Hydrotreating Bio-oil Pathway, PNNL-23053, 2013",
+   "link": "https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-23053.pdf"
+  },
+  "mcaloon-2000": {
+   "citation": "A. McAloon et al., Determining the Cost of Producing Ethanol from Corn Starch and Lignocellulosic Feedstocks, NREL/TP-580-28893, 2000",
+   "link": "https://www.osti.gov/servlets/purl/766198"
+  },
+  "netl-baseline-2022": {
+   "citation": "NETL, Cost and Performance Baseline for Fossil Energy Plants, Volume 1: Bituminous Coal and Natural Gas to Electricity, DOE/NETL-2023/4320, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1893822"
+  },
+  "netl-hydrogen-2022": {
+   "citation": "NETL, Comparison of Commercial, State-of-the-Art, Fossil-Based Hydrogen Production Technologies, DOE/NETL-2022/3241, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1862910"
+  },
+  "netl-industrial-2022": {
+   "citation": "S. Hughes, A. Zoelle, Cost of Capturing CO2 from Industrial Sources, NETL, 2022",
+   "link": "https://www.osti.gov/servlets/purl/1887586"
+  },
+  "netl-methanol-2014": {
+   "citation": "NETL, Baseline Analysis of Crude Methanol Production from Coal and Natural Gas, DOE/NETL-341/101514, revised 2014",
+   "link": "https://www.osti.gov/servlets/purl/1601964"
+  },
+  "swanson-2010": {
+   "short": "Swanson 2010",
+   "citation": "R. M. Swanson, J. A. Satrio, R. C. Brown (Iowa State University) et al., Techno-Economic Analysis of Biofuels Production Based on Gasification, NREL/TP-6A20-46587, 2010",
+   "link": "https://www.osti.gov/servlets/purl/994017"
+  }
+ }
+}

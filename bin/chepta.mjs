@@ -29,6 +29,7 @@ import { costText, costCsv } from "../src/cost/report.js";
 import { operatingCsv } from "../src/cost/operating-report.js";
 import { suggestedPrices } from "../src/cost/prices.js";
 import { readOwnPrices } from "../src/cost/own-prices.js";
+import { BESIDE_IDS } from "../src/cost/beside.js";
 import { saveCost } from "../src/cost/cost.js";
 import { startNodeRun, closeNodeWorkers } from "../src/runtime/node-worker.js";
 import pkg from "../package.json" with { type: "json" };
@@ -51,12 +52,15 @@ Usage:
                                      --verify replays it and compares every stream
   chepta cost <project.chepta.json> [--site existing|new] [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
-                 [--operating [--operating-settings FILE] [--operating-prices FILE]]
+                 [--left-out PART,PART] [--operating [--operating-settings FILE] [--operating-prices FILE]]
                  [--format text|json|csv] [--out FILE] [--save FILE]
                                      what the machines of the project cost: sizes,
                                      prices with range and label, total, installed
                                      plant, and what is missing; --prices: your own
                                      price file (CSV or JSON), which is only read;
+                                     --left-out: what stands beside the process and is
+                                     not counted: boiler, cooling_tower, waste_water,
+                                     electrical, control, storage, buildings;
                                      --operating: also the cost of running the plant and
                                      of a kg of product; its settings (JSON) are saved
                                      with --save, your private prices (JSON) never;
@@ -195,7 +199,7 @@ async function cost(argv) {
   try {
     ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: {
       site: { type: "string" }, phase: { type: "string" }, reactors: { type: "string" }, prices: { type: "string" }, "use-prices": { type: "string" },
-      operating: { type: "boolean", default: false }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" }, "suggested-prices": { type: "boolean", default: false },
+      "left-out": { type: "string" }, operating: { type: "boolean", default: false }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" }, "suggested-prices": { type: "boolean", default: false },
       format: { type: "string", default: "text" }, out: { type: "string" }, save: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`cost: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
@@ -220,6 +224,11 @@ async function cost(argv) {
     // what is wrong in the file, in full, only on the screen of the person who gave it
     for (const e of readOwnPrices(input.own_prices).errors) process.stderr.write(`chepta cost: ${a.prices}: ${e.message}\n`);
     if (a["use-prices"]) input.use_own_prices = a["use-prices"] === "all" ? true : a["use-prices"].split(",").map(s => s.trim()).filter(Boolean);
+  }
+  if (a["left-out"]) {
+    const parts = a["left-out"].split(",").map(s => s.trim().replace(/[ -]/g, "_")).filter(Boolean), strange = parts.find(p => !BESIDE_IDS.includes(p));
+    if (strange) usage(`--left-out: unknown part "${strange}". Known: ${BESIDE_IDS.join(", ")}.`);
+    input.beside = Object.fromEntries(parts.map(p => [p, "left out"]));
   }
   if (a.operating) input.operating = true;
   if (a["operating-settings"]) input.operating = readJson(a["operating-settings"]);
