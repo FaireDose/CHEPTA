@@ -529,7 +529,7 @@ The sizes with prices for each kind of equipment are in the two tables at the to
 | Section 29, fired heaters, vacuum columns, tubular reactors; methanol with usual reactors as the main number | accepted 2026-12-26 as provisional. **Built** |
 | Section 30, motors by weight and customs price | accepted 2026-12-26 as provisional. **Built** |
 | Section 31, other simulators beside our prices | a comparison; eight lessons accepted 2026-12-26 as the frame of the program |
-| Operating cost, cost per kg, net present value (section 32) | accepted, with its defaults (2026-12-27). **Built.** Income tax, building time and a steam price from the fuel price: later options |
+| Operating cost, cost per kg, net present value (section 32) | accepted, with its defaults (2026-12-27). **Built.** Income tax and building time: built as an option, 2026-12-27-06. A steam price from the fuel price: later |
 | Exchangers with hydrogen-rich gas: film from the gas's own properties | accepted 2026-12-27 with the size "rough" (9 of 12, goal 10). **Built,** with the price range widened by 0.5 to 2 times |
 | Pumps: the pressure at the outlet, not the design pressure, against 7, 34 and 100 bar | accepted 2026-12-26. **Built** |
 | A cost view on the screen | accepted 2026-12-27. **Built,** with the running cost and the cost per kg |
@@ -934,4 +934,48 @@ Every share can be changed. EPA's manual takes other ones: supervision 15 % of o
 | Stocks | 0.05 × 0.10 × 4,000,000 | 20,000 |
 | **Total** | / 12,000,000 kg = **0.527 $/kg**, range 0.503 to 0.576 | **6,325,628** |
 
-**What it leaves out:** income tax, land, construction time, losses at start-up, head office and sales. On a published plant these leave the result 10 % too low (4.80 against 5.35 $ per gallon): [the comparison](decisions/2026-12-26-10-operating-cost.md#a-published-plant-recalculated).
+**What it leaves out:** income tax, land, construction time, losses at start-up, head office and sales. On a published plant these leave the result 10 % too low (4.80 against 5.35 $ per gallon): [the comparison](decisions/2026-12-26-10-operating-cost.md#a-published-plant-recalculated). The option below counts them, except the head office.
+
+### With income tax, building time and start-up
+
+An option beside the simple method ([decision 2026-12-27-06](decisions/2026-12-27-06-tax-and-building-time.md)). Code: `src/cost/after-tax.js`. It follows the cash-flow table of Davis et al. 2013 (section 4.5; Appendix B, PDF pages 128 and 129).
+
+> The cost per kg is the price at which the money of all years, each brought to today with the wanted return, adds up to zero.
+
+| Part | How | Starting value, and from |
+|---|---|---|
+| Building | the plant is paid in shares, year by year. Year 0 is the last year of building | 8, 60, 32 %; Table 32, PDF page 81 |
+| Stocks | paid in year 0, back in the last year | 5 % of the plant, as above |
+| Land | paid in the first year of building, back in the last | none; you give it |
+| Start-up | part of the product, of the raw materials, of utilities and waste, of people and upkeep | 6 months; 50, 50, 75, 100 %; Table 32 and Appendix B |
+| Income tax | rate × taxable profit. Profit = income − running cost − loan interest − write-off | 21 %, today's US federal rate: US Code, Title 26, § 11(b) |
+| Write-off | the US schedule, or equal amounts. What is left when the plant stops is written off in the last year (our rule) | US, 5 years, the class of chemical plants; IRS Publication 946 (2025), Table A-1, PDF page 71, and class 28.0, PDF page 102. The report took 7 |
+| Power plant | the part that the US schedule writes off over 20 years | none; you give it |
+| Losses | lower the profit of later years. No tax is paid back | in full, as in the report. US law today: up to 80 % of a year's profit (§ 172) |
+| Loan | drawn while building; its interest in those years is paid at once. Then equal yearly payments | none; you give its share. Then 8 %, 10 years; Table 32 |
+
+**Raw materials at start-up.** Table 32 says 75 % of all variable cost. The report's own cash-flow table takes 50 % for the feedstock and 75 % for the rest. CHEPTA does what the cash-flow table does, for all raw materials.
+
+**How the price is found.** Without a year of loss, the money of every year follows the price in a straight line, and one division gives it. A year of loss pays no tax, so the line bends there. The calculation then goes from one straight piece to the next; each step is exact.
+
+**What each part adds** is found by adding land, loan, building time, start-up and tax one after the other. Without any of them, the result is that of the simple method.
+
+**The return** (with a selling price) is the yearly interest at which the money of all years adds up to zero. With a loan it is the return on your own money.
+
+**Worked example, for a calculator.** Plant 900,000 $, half paid in each of two years; stocks 45,000 $. Three years of production, 100,000 kg a year; raw materials 200,000 $ and people 100,000 $ a year. In the first year six months of start-up with half the product and half the raw materials, so 75 % of both. Tax 25 %, written off in three equal parts, return 10 %.
+
+| Year | −1 | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|
+| To today | × 1.1 | × 1 | / 1.1 | / 1.21 | / 1.331 |
+| Paid for plant and stocks, $ | 450,000 | 495,000 | | | −45,000 |
+| Product, kg | | | 75,000 | 100,000 | 100,000 |
+| Running cost, $ | | | 250,000 | 300,000 | 300,000 |
+| Written off, $ | | | 300,000 | 300,000 | 300,000 |
+| Cost after tax: 0.75 × running cost − 0.25 × written off, $ | | | 112,500 | 150,000 | 150,000 |
+
+- Everything paid, brought to today: 495,000 + 495,000 − 33,809 + 102,273 + 123,967 + 112,697 = 1,295,128 $.
+- The product, brought to today, after tax: 0.75 × (68,182 + 82,645 + 75,131) = 169,468 kg.
+- **Cost: 1,295,128 / 169,468 = 7.64 $ per kg.** The simple method gives 6.66 $.
+- Check that no year has a loss: year 1 sells for 573,172 $, which is more than 250,000 + 300,000. So the one division is enough.
+
+**What it still leaves out:** state taxes, subsidies, price changes over the years, and the head office unless you give a share for it.

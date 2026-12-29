@@ -171,7 +171,7 @@ export function costPage(box, env) {
   const parts = h("div", { class: "fa-cost-parts", role: "group", "aria-label": "Parts of the cost" }, part("machines", "The machines", c.total.text), part("running", "Running the plant", runningShort(o)));
   if (C.part === "running") {
     const works = (next, prices = C.prices ?? null) => { try { estimate({ ...base(), cost: next, prices, operating: true }); return true; } catch { return false; } };
-    const inner = o ? runningPart({ c, o, state, C, R, box, doc, uid, base, change, again, say, btn, fold, field, numberInput, save, title: state.title, version: pkg.version, warn: () => icon("warn", 15), chevron: on => icon(on ? "chevronDown" : "chevronRight", 13),
+    const inner = o ? runningPart({ c, o, state, C, R, box, doc, uid, base, change, again, say, btn, seg, fold, field, numberInput, save, title: state.title, version: pkg.version, warn: () => icon("warn", 15), chevron: on => icon(on ? "chevronDown" : "chevronRight", 13),
       check: () => estimate({ ...base(), cost: get().cost ?? null, operating: true }), openMachine: (id, f) => { const m = c.machines.find(x => x.id === id), miss = c.missing.find(x => x.id === id); open(id, f ? `cost-f-${id}-${f}` : miss ? first(miss) : m ? `cost-row-${id}` : null); } })
       : [runningTrouble({ error: C.last.trouble, C, state, works, btn, setCost: next => set({ cost: tidy(next) }, { canvas: false }), forget: () => { C.prices = null; C.pricesName = null; set({ cost: useRunFile(get().cost, false) }, { canvas: false }); again(); } })];
     done(header, parts, ...inner);

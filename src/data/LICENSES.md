@@ -916,10 +916,13 @@ Prices of decision 2026-12-25-12. Single facts with their citation, no table cop
 
 ### Operating cost (`src/data/operating-cost.json`, `validation/data/cost/operating-cost.json`)
 
-Formulas, default shares and the prices of official statistics that a user can choose by name (decision 2026-12-26-10). The defaults and the published plant are from `davis-2013`, listed above.
+Formulas, default shares and the prices of official statistics that a user can choose by name (decision 2026-12-26-10). The defaults and the published plants are from `davis-2013` and `humbird-2011`, listed above. Income tax and building time: `src/data/after-tax-cost.json`, `validation/data/cost/after-tax-cost.json` (decision 2026-12-27-06).
 
 | Source | Kind | Why it is open |
 |---|---|---|
+| US Internal Revenue Service, Publication 946, How To Depreciate Property, for use in preparing 2025 returns ([link](https://www.irs.gov/pub/irs-pdf/p946.pdf))<br>`irs-p946-2025` | US government publication | Free to download; work of the US Government |
+| United States Code, Title 26, section 11, Tax imposed (on corporations), edition of 2023 ([link](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapA-partII-sec11.htm))<br>`usc-26-11` | US law | Work of the US Government |
+| United States Code, Title 26, section 172, Net operating loss deduction, edition of 2023 ([link](https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec172.htm))<br>`usc-26-172` | US law | Work of the US Government |
 | J. L. Sorrels, T. G. Walton, EPA Air Pollution Control Cost Manual, 7th edition, Section 1, Chapter 2: Cost Estimation: Concepts and Methodology, US Environmental Protection Agency, November 2017 ([link](https://www.epa.gov/sites/default/files/2017-12/documents/epaccmcostestimationmethodchapter_7thedition_2017.pdf))<br>`epa-ccm-2017` | US government manual | Free to download; work of the US Government |
 | US Energy Information Administration, Electric Power Annual, Table 2.4, Average Price of Electricity to Ultimate Customers by End-Use Sectors, 2015 through 2025 ([link](https://www.eia.gov/electricity/annual/html/epa_02_04.html))<br>`eia-epa-2-4` | US government statistics | Public domain (EIA, Copyrights and Reuse) |
 | US Energy Information Administration, United States Natural Gas Industrial Price, annual, release of 30 November 2026 ([link](https://www.eia.gov/dnav/ng/hist/n3035us3a.htm))<br>`eia-ng-industrial` | US government statistics | Public domain (EIA, Copyrights and Reuse) |

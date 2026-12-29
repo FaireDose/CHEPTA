@@ -9,13 +9,14 @@
  */
 import DATA from "../data/operating-cost.json" with { type: "json" };
 import { borderStreams, GROUPS, perKgText, yearText } from "../cost/operating.js";
-import { operatingCsv } from "../cost/operating-report.js";
+import { limitsText, operatingCsv, YEARS } from "../cost/operating-report.js";
+import { AFTER_TAX_DEFAULTS } from "../cost/after-tax.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices } from "../cost/operating-settings.js";
 import { UNITS, suggestedPrices } from "../cost/prices.js";
 import { degC, sig } from "../cost/sizes.js";
 import { flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
 import { EXCHANGER_KINDS } from "../cost/machine.js";
-import { NOT_AN_OFFER, plainText, tidy, typedNumber, utilitySide } from "./cost-logic.js";
+import { AFTER_TAX_WORDS, NOT_AN_OFFER, plainText, tidy, typedNumber, utilitySide } from "./cost-logic.js";
 
 const copy = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
 export { GROUPS, perKgText, yearText };
@@ -124,6 +125,23 @@ export function setRun(cost, path, value) {
 /** A starting value of CHEPTA; the starting value itself is not written, so it stays CHEPTA's. */
 export const setAssumed = (cost, key, value) => setRun(cost, SHARES.includes(key) ? ["shares", key] : [key], value === (DEFAULTS[key] ?? 0) ? null : value);
 
+/** Simple or with tax and building time. The simple method is not written: it is what the calculation takes. What was set for the tax stays for later. */
+export const setMethod = (cost, method) => setRun(cost, ["method"], method === "simple" ? null : method);
+/** A setting for income tax and building time; CHEPTA's own value is not written. */
+export const setAfterTax = (cost, key, value) => setRun(cost, ["after_tax", key], JSON.stringify(value) === JSON.stringify(AFTER_TAX_DEFAULTS[key]) || (["loan", "steam_plant"].includes(key) && value === 0) ? null : value);
+/** How the plant is written off: a period of the US schedule, or "straight" for equal amounts. */
+export function setDepreciation(cost, choice) {
+  const { depreciation, depreciation_years, steam_plant, ...rest } = cost?.operating?.after_tax ?? {}, years = Number(choice);
+  return setRun(cost, ["after_tax"], choice === "straight" ? { ...rest, depreciation: "straight line", ...(depreciation_years != null ? { depreciation_years } : {}) }
+    : { ...rest, ...(steam_plant != null ? { steam_plant } : {}), ...(years === AFTER_TAX_DEFAULTS.depreciation_years ? {} : { depreciation_years: years }) });
+}
+/** "8; 60; 32" → [0.08, 0.6, 0.32]; null when empty; { error } when it is no list of numbers. */
+export function buildingShares(text) {
+  const parts = text.split(/\s*;\s*|\s+/).filter(Boolean).map(x => typedNumber(x.replace(/%$/, "")));
+  const wrong = parts.find(x => x?.error);
+  return wrong ? { error: "Give percentages with ; between them, such as 8; 60; 32." } : parts.length ? parts.map(x => +(x / 100).toPrecision(12)) : null;
+}
+
 /**
  * Choose the main product. What was said of a stream stays with it: the selling price of the former product becomes the price of a by-product, and the price of a
  * by-product that is now the product its selling price. The price of a waste is dropped: it says nothing about a product.
@@ -215,37 +233,42 @@ export const paybackText = p => (p.payback_years == null ? "The income does not 
 export const felt = o => o.matters.filter(m => Math.abs(m.percent) >= 0.05);
 export const signed = (x, digits = 1) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(digits)} %`;
 /** What the answer says beside its numbers, without what the view shows elsewhere. */
-export const runRemarks = o => [...o.notes, ...o.warnings.filter(w => !["STREAM_INSIDE", "PRODUCT_PRICE", "OWN_FILE"].includes(w.code)).map(w => w.message)].map(plainText);
+export const runRemarks = o => [...o.notes, ...o.warnings.filter(w => !["STREAM_INSIDE", "PRODUCT_PRICE", "OWN_FILE", "AFTER_TAX_NOT_USED"].includes(w.code)).map(w => w.message)].map(plainText);
 
 // ---------------------------------------------------------------- files
 
-const LIMITS = o => `US dollars of ${o.year}. Without income tax, land, start-up losses and the head office.`;
+const LIMITS = limitsText;
 /** The operating cost as CSV: a line per cost (src/cost/operating-report.js), then the totals and what they are. */
 export function runCsvFile(o) {
   const q = v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v), line = (...v) => v.map(x => q(String(x ?? ""))).join(",");
   return `${operatingCsv(o)}\r\n${[line("What", "Result", "Range"),
     ...(o.cost_per_kg ? [line(`Cost per kg of ${o.product.name}`, `${perKgWords(o.cost_per_kg).text} per kg${openIncome(o) ? `, ${openIncome(o)}` : ""}`, perKgWords(o.cost_per_kg).range)] : []),
-    line("Cost of a year", o.year_total.text, o.year_total.range_text), ...(o.profit ? [line(o.profit.text)] : []),
+    ...(o.after_tax?.cost_per_kg ? [line("The same with tax and building time", `${perKgWords(o.after_tax.cost_per_kg).text} per kg`, perKgWords(o.after_tax.cost_per_kg).range)] : []),
+    line("Cost of a year", o.year_total.text, o.year_total.range_text), ...(o.profit ? [line(o.profit.text)] : []), ...(o.after_tax?.profit ? [line(o.after_tax.profit.text)] : []),
     ...(o.missing.length ? [line(`Not complete, missing: ${o.missing.map(m => m.id ?? m.what).join(" / ")}`)] : []), line(NOT_AN_OFFER, LIMITS(o))].join("\r\n")}\r\n`;
 }
 /** The sheets of the operating cost for the Excel file: "Cost per kg" and "Cost lines". Values only. */
 export function runSheets(o, { title = null } = {}) {
-  const b = v => ({ v, s: "bold" }), money = v => (v == null ? null : Math.abs(v) >= 100 ? Math.round(v) : +v.toPrecision(3)), kg = v => (v == null ? null : +v.toPrecision(4)), k = o.cost_per_kg, y = o.year_total, p = o.profit;
+  const b = v => ({ v, s: "bold" }), money = v => (v == null ? null : Math.abs(v) >= 100 ? Math.round(v) : +v.toPrecision(3)), kg = v => (v == null ? null : +v.toPrecision(4)), k = o.cost_per_kg, y = o.year_total, p = o.profit, a = o.after_tax;
   const least = o.missing.length ? ", not complete (see below)" : "";
   const first = [
     [{ v: title ? `Running the plant: ${title}` : "Running the plant", s: "head" }], [b(NOT_AN_OFFER)], [LIMITS(o)], [],
     [b(""), b("Result"), b("Low"), b("High")],
     k ? [`Cost per kg of ${o.product.name}, $${least}`, kg(k.price), ...k.range.map(kg)] : ["Cost per kg: the main product is not known, or nothing has a price"],
+    ...(a?.cost_per_kg ? [[`The same with tax and building time, $${least}`, kg(a.cost_per_kg.price), ...a.cost_per_kg.range.map(kg)]] : []),
     [`Cost of a year, $${least}`, money(y.price), ...y.range.map(money)],
     ...(o.product ? [["Product, t a year", kg(o.product.t_year)]] : []),
     ...(o.capital ? [["Installed plant, $", money(o.capital.price), ...o.capital.range.map(money)], ["The installed plant is from", o.capital.from]] : []),
     ...(p ? [["Sold at", p.product_price.text], [`Net present value, $${p.npv.at_most ? ", at most" : ""}`, money(p.npv.price), ...p.npv.range.map(money)], ["Payback, years", p.payback_years == null ? "never: the income does not cover the running cost" : +p.payback_years.toPrecision(2)]] : []), [],
+    ...(a?.profit ? [["Net present value after tax, $", money(a.profit.npv.price), ...a.profit.npv.range.map(money)], ["Return after tax, % a year", a.profit.return_per_year == null ? "none: the income never pays the plant back" : +(100 * a.profit.return_per_year).toPrecision(3)], []] : []),
+    ...(a?.steps.length ? [[b("What each part adds, one after the other"), b("Per kg, $"), b("Adds, $")], ...a.steps.map(s => [s.text, kg(s.per_kg), kg(s.adds)]), [`Written off for the tax: ${a.depreciation}`], []] : []),
     ...(o.missing.length ? [[b("Missing")], ...o.missing.map(m => [plainText(m.text)]), []] : []),
-    [b("Starting values"), b("Value"), b("Unit"), b("Whose")], ...o.assumptions.map(a => { const u = assumedUnit(a); return [ASSUMED_WORDS[a.key] ?? a.text, +(u.percent ? 100 * a.value : a.value).toPrecision(6), u.unit, a.yours ? "yours" : `CHEPTA's, ${a.source}`]; }), [],
+    [b("Starting values"), b("Value"), b("Unit"), b("Whose")], ...o.assumptions.map(a => { const u = assumedUnit(a); return [ASSUMED_WORDS[a.key] ?? a.text, +(u.percent ? 100 * a.value : a.value).toPrecision(6), u.unit, a.yours ? "yours" : `CHEPTA's, ${a.source}`]; }), ...(a?.assumptions ?? []).map(x => [AFTER_TAX_WORDS[x.key][0], [x.value].flat().map(v => +(v * AFTER_TAX_WORDS[x.key][2]).toPrecision(6)).join("; "), AFTER_TAX_WORDS[x.key][1], x.yours ? "yours" : `CHEPTA's, ${x.source}`]), [],
     ...(felt(o).length ? [[b("What matters most"), b("Changes the cost by, %")], ...felt(o).map(m => [m.what, +m.percent.toFixed(1)]), []] : []),
     ...(runRemarks(o).length ? [[b("Please note")], ...runRemarks(o).map(t => [t])] : []),
   ];
   const head = ["Group", "What", "Amount per hour", "Unit", "Amount per year", "Unit", "Price", "Where the price is from", "Cost per year, $", "Low, $", "High, $", "Per kg of product, $", "Share", "How"];
   const rows = o.lines.map(l => [GROUP_WORDS[l.group], l.name, kg(l.amount?.value), l.amount?.unit ?? "", kg(l.amount?.per_year), l.amount?.year_unit ?? "", l.price?.text ?? (l.status === "priced" ? "" : l.status), l.price?.how ?? "", money(l.cost_year), money(l.range?.[0]), money(l.range?.[1]), kg(l.per_kg), l.share == null ? null : +l.share.toFixed(3), l.how ?? ""]);
-  return [{ name: "Cost per kg", cols: [62, 18, 24, 34], rows: first }, { name: "Cost lines", cols: [26, 34, 12, 8, 14, 8, 14, 44, 16, 14, 14, 14, 9, 50], freeze: [2, 2], rows: [[NOT_AN_OFFER], head.map(b), ...rows] }];
+  return [{ name: "Cost per kg", cols: [62, 18, 24, 34], rows: first }, { name: "Cost lines", cols: [26, 34, 12, 8, 14, 8, 14, 44, 16, 14, 14, 14, 9, 50], freeze: [2, 2], rows: [[NOT_AN_OFFER], head.map(b), ...rows] },
+    ...(a?.cost_per_kg ? [{ name: "Year by year", cols: YEARS.map(() => 18), freeze: [2, 1], rows: [["The money of every year at the cost per kg after tax. Year 0 is the last year of building."], YEARS.map(([k]) => b(k.replace(/_USD$/, ", $").replace(/_kg$/, ", kg").replace(/_/g, " "))), ...a.years.map(y => YEARS.map(([, f]) => { const v = f(y); return v == null ? null : Math.round(v); }))] }] : [])];
 }
