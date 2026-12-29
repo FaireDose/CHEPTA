@@ -259,7 +259,7 @@ the flowsheet's design specifications (`designSpecs`: vary one input of a block 
 the format is raised and the older version names it; it is written only when a flowsheet has a design specification.
 
 Project format 15 (proposal 0032, 2026-12-26; `docs/schema/project-15.json`) is format 14 with `cost`, what was set for the cost estimate (src/cost/section.js); written only when it holds something, and never with the content of the
-user's price file.
+user's price file. It also holds the flowsheet's `heatIntegration`, the settings of the heat targets (proposal 0031, step A3; `src/flowsheet/heat-settings.js`), written only when they differ from the defaults.
 
 Project format 11 (proposal 0026, step 3, 2026-11-19; `docs/schema/project-11.json`) is format 10 with the column's
 vapour + liquid condenser: a column block with `condenser: "vapour_liquid"`, one of `condenser_T_K`,

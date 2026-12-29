@@ -59,7 +59,8 @@ Usage:
                                      least (pinch analysis), beside what it uses now;
                                      --dt-min: the smallest temperature difference
                                      (default 10 K); --take-in: a reactor at one
-                                     temperature, which is left out otherwise
+                                     temperature, which is left out otherwise; what is
+                                     not given comes from the project's saved settings
   chepta cost <project.chepta.json> [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
                  [--left-out PART,PART] [--operating [--operating-settings FILE] [--operating-prices FILE]]
@@ -283,7 +284,7 @@ async function heat(argv) {
   const number = k => { const v = a[k] == null ? null : Number(a[k]); if (v != null && (a[k].trim() === "" || !Number.isFinite(v))) usage(`--${k} needs a number (got ${JSON.stringify(a[k])}).`); return v; };
   const list = k => a[k].split(",").map(s => s.trim()).filter(Boolean), dT = number("dt-min"), time = number("time-ms");
   if (time != null && !(time > 0)) usage(`--time-ms needs a positive number of milliseconds (got ${JSON.stringify(a["time-ms"])}).`);
-  const input = { project: readJson(files[0]), ...(dT != null ? { dTmin_K: dT } : {}), ...(a["leave-out"] ? { exclude: list("leave-out") } : {}), ...(a["take-in"] ? { include: list("take-in") } : {}) };
+  const input = { project: readJson(files[0]), ...(dT != null ? { dTmin_K: dT } : {}), ...(a["leave-out"] != null ? { exclude: list("leave-out") } : {}), ...(a["take-in"] != null ? { include: list("take-in") } : {}) };
   const h = startNodeRun({ capability: "heat_targets", input, ...(time ? { limits: { time_ms: time } } : {}) });
   process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));
   const r = await h.result, engine = engineCommit();

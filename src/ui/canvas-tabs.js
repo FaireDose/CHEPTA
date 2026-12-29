@@ -25,8 +25,8 @@ export const CANVAS_TABS = [
 /** The workspaces whose Plot is a drawing of blocks and streams. */
 const DRAWINGS = ["flowsheet"];
 /** The tabs a workspace adds after the Table: the flowsheet's Design specs, a main view of its own (decision
- *  2026-12-02-02), and the cost of its equipment (decision 2026-12-27-01). */
-const OWN_TABS = { flowsheet: [{ id: "design", label: "Design specs" }, { id: "cost", label: "Cost" }] };
+ *  2026-12-02-02), the heat it could reuse (decision 2026-12-29-05), and the cost of its equipment (decision 2026-12-27-01). */
+const OWN_TABS = { flowsheet: [{ id: "design", label: "Design specs" }, { id: "energy", label: "Energy" }, { id: "cost", label: "Cost" }] };
 
 /** The tabs of a view, in order: Plot, Table, its own tabs, Data, Warnings. */
 export function tabsOf(view) {

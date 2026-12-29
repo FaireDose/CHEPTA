@@ -291,9 +291,9 @@ registerCapability({
 registerCapability({
   name: "heat_targets", summary: "The least heating and cooling a flowsheet needs (pinch analysis), beside what it uses now: the pinch, the curves, and the heaters, coolers and exchangers that stand on the wrong side of it", status: "available",
   input: { ...FLOWSHEET_INPUT, properties: { ...FLOWSHEET_INPUT.properties,
-    dTmin_K: { type: "number", description: "the smallest temperature difference between a stream that gives heat and one that takes it, K; default 10" },
-    exclude: { type: "array", items: { type: "string", minLength: 1 }, description: "ids of blocks to leave out" },
-    include: { type: "array", items: { type: "string", minLength: 1 }, description: "ids of blocks to take in that are left out by default: a reactor at one temperature (its duty holds the heat of reaction), or a duty below 0.1 % of the total" } } },
+    dTmin_K: { type: "number", description: "the smallest temperature difference between a stream that gives heat and one that takes it, K; without it the setting saved in the flowsheet (heatIntegration), else 10" },
+    exclude: { type: "array", items: { type: "string", minLength: 1 }, description: "ids of blocks to leave out, or one stream of a block such as \"T1:condenser\"; without it the list saved in the flowsheet (heatIntegration)" },
+    include: { type: "array", items: { type: "string", minLength: 1 }, description: "ids of blocks to take in that are left out by default: a reactor at one temperature (its duty holds the heat of reaction), or a duty below 0.1 % of the total; without it the list saved in the flowsheet (heatIntegration)" } } },
   run: input => {
     const { flowsheet, userData } = flowsheetOf(input), { value, checks, qualifications, reproduction, timing, columnStarts } = solvedFlowsheet(flowsheet, userData);
     return { value: utilityTargets(value, Object.fromEntries(["dTmin_K", "exclude", "include"].filter(k => input[k] !== undefined).map(k => [k, input[k]]))),

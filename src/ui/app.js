@@ -50,6 +50,7 @@ import { RANGE_MODE_QUESTION, RANGE_MODES, rangeModeOf, rangeModePatch } from ".
 import { reactorRibbon, reactorInputs, reactorKey } from "./reactor-workspace.js";
 import { columnRibbon, columnInputs, columnKey } from "./column-workspace.js";
 import { costPage } from "./cost-view.js";
+import { energyPage } from "./energy-view.js";
 import { recordCost, stepCost } from "./cost-logic.js";
 import { projectOf, projectText, projectFileName, stateFromProject } from "./project.js";
 import { browserStore, hostStore, autosave, lastAutosave, clearAutosave } from "./project-store.js";
@@ -223,8 +224,9 @@ export function app(target, cfg = {}) {
   const warnBox = h("div", { class: "fa-tab-warn" });
   const designBox = h("div", { class: "fa-tab-own" });  // the flowsheet's Design specs page (tabsOf), filled by its view
   const costBox = h("div", { class: "fa-tab-own" });    // the flowsheet's Cost page (cost-view.js), drawn when the tab opens
+  const energyBox = h("div", { class: "fa-tab-own" });  // the flowsheet's Energy page (energy-view.js), drawn when the tab opens
   const tabPanel = (id, ...kids) => h("div", { class: "fa-tabpanel", role: "tabpanel", id: `fa-tp-${id}-${uid}`, "aria-labelledby": `fa-tab-${id}-${uid}`, "data-tab": id }, ...kids);
-  const panels = tabbed ? { plot: tabPanel("plot", plot), table: tabPanel("table", below, canvasFoot, tableOwn, tableGen), design: tabPanel("design", designBox), cost: tabPanel("cost", costBox), data: tabPanel("data", dataBox), warnings: tabPanel("warnings", warnBox) } : null;
+  const panels = tabbed ? { plot: tabPanel("plot", plot), table: tabPanel("table", below, canvasFoot, tableOwn, tableGen), design: tabPanel("design", designBox), energy: tabPanel("energy", energyBox), cost: tabPanel("cost", costBox), data: tabPanel("data", dataBox), warnings: tabPanel("warnings", warnBox) } : null;
   const canvas = h("main", { class: "fa-canvas" }, canvasBar, notes, ...(tabbed ? [tabBar, ...Object.values(panels)] : [plot, below, canvasFoot]));
   const side = h("div", { class: "fug-side fa-readout", "aria-live": "polite" });
   const inspectorExtra = h("div", { class: "fa-inspector-extra" });
@@ -312,6 +314,8 @@ export function app(target, cfg = {}) {
     renderChrome();
     // the cost settings change no result: only the Cost tab is drawn again
     if ("cost" in patch && tabbed) { ui.tabsFilled.cost = false; if (atCost()) fillTab("cost"); }
+    // nor do the settings of the Energy tab, which the flowsheet holds
+    if (tabbed && JSON.stringify(fs0?.heatIntegration) !== JSON.stringify(state.flowsheet?.heatIntegration)) { ui.tabsFilled.energy = false; if (tabOf(ui.canvasTab, state.view) === "energy") fillTab("energy"); }
     // redraw when what the canvas shows differs from what it last drew (also for changes made
     // to `ui` just before this call, such as the flowsheet's selection or zoom)
     if (redraw && canvasKey() !== ui.drawnKey) renderCanvas();
@@ -956,6 +960,7 @@ export function app(target, cfg = {}) {
   function loadProject(input) {
     const next = stateFromProject(input);
     state = next; api.state = state; ui.records = {};
+    ui.energy = {};
     ui.cost = {};   // the price file and the steps back belong to the project that was open: forgotten with it
     renderChrome(true);
     renderCanvas(true);
@@ -1357,7 +1362,7 @@ export function app(target, cfg = {}) {
       v === "flash" ? state.flash : null,
       v === "hx" ? state.hx : null,
       v === "pipe" ? state.pipe : null,
-      v === "flowsheet" ? [state.flowsheet, state.userData, ensureUi(ui).sel, ui.fs.auto, ui.fs.solveKey, ui.fs.zoom, tabbed ? null : ui.fs.setup === "design"] : null,
+      v === "flowsheet" ? [{ ...state.flowsheet, heatIntegration: undefined }, state.userData, ensureUi(ui).sel, ui.fs.auto, ui.fs.solveKey, ui.fs.zoom, tabbed ? null : ui.fs.setup === "design"] : null,
       v === "reactor" ? reactorKey(state, ui) : null,
       v === "column" ? columnKey(state, ui) : null]);
   };
@@ -1459,8 +1464,9 @@ export function app(target, cfg = {}) {
   function fillTab(id) {
     if (ui.tabsFilled[id] || ui.status.busy) return;
     ui.tabsFilled[id] = true;
-    if (id === "cost") {
-      costPage(costBox, { get: () => state, set, ui, uid, solve: () => { ensureUi(ui).solveKey = flowsheetKey(state); set({}); } });
+    if (id === "cost" || id === "energy") {
+      const env = { get: () => state, set, ui, uid, solve: () => { ensureUi(ui).solveKey = flowsheetKey(state); set({}); } };
+      if (id === "cost") costPage(costBox, env); else energyPage(energyBox, env);
     } else if (id === "table") {
       const exp = ui.status.info?.export;
       let made = null;

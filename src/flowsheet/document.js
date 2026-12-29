@@ -12,7 +12,8 @@
  *     "reactions": [ { "id": "R1", "stoichiometry": { "carbon-dioxide": -1, ... }, "phase": "vapour" } ],   // optional
  *     "designSpecs": [ { "id": "DS1", "vary": { "block": "F2", "key": "flow_kmol_h", "component": "water", "min": 0, "max": 500 },
  *                        "target": { "stream": "S7", "quantity": "flow_kmol_h", "value": 100 } } ],   // optional (proposal 0022)
- *     "solver": { "maxIterations": 50, "tolerance": 1e-8 }
+ *     "solver": { "maxIterations": 50, "tolerance": 1e-8 },
+ *     "heatIntegration": { "dTmin_K": 15, "exclude": ["E2"], "include": ["R1"] }   // optional, for the heat targets only (./heat-settings.js)
  *   }
  *
  * The reactions (proposal 0010) are written once for the flowsheet, as src/reactions/reaction.js describes them, and
@@ -30,6 +31,7 @@ import { checkUserData } from "../thermo/user-data.js";
 import { solveFlowsheet, flowsheetStatus } from "./flowsheet.js";
 import { checkReactions } from "../reactions/reaction.js";
 import { designSpecsShape } from "./design-specs.js";
+import { checkHeatSettings } from "./heat-settings.js";
 
 const MODELS = ["NRTL", "UNIQUAC", "WILSON", "MOD-UNIFAC-2", "ideal", "PR", "SRK"];
 const BLOCK_KEYS = ["id", "type", "x", "y", "spec", "energy", "label"];
@@ -54,7 +56,7 @@ export const emptyFlowsheet = () => ({ components: [], thermo: { model: "NRTL", 
 export function normalizeFlowsheet(doc, userData = null) {
   if (doc == null) return emptyFlowsheet();
   if (typeof doc !== "object" || Array.isArray(doc)) throw fail("BAD_INPUT", "flowsheet must be an object with components, thermo, blocks and streams.");
-  const known = ["components", "thermo", "blocks", "streams", "energyStreams", "reactions", "designSpecs", "solver"];
+  const known = ["components", "thermo", "blocks", "streams", "energyStreams", "reactions", "designSpecs", "solver", "heatIntegration"];
   for (const k of Object.keys(doc)) if (!known.includes(k)) throw fail("BAD_INPUT", `flowsheet: unknown key "${k}". Known: ${known.join(", ")}.`);
   const components = (doc.components ?? []).map(c => {
     try { return findComponent(c, userData); } catch (e) { throw fail("BAD_INPUT", `flowsheet.components: ${e.message}`); }
@@ -112,6 +114,9 @@ export function normalizeFlowsheet(doc, userData = null) {
     if (ds.length) out.designSpecs = ds;
   }
   if (doc.solver != null) out.solver = { ...doc.solver };
+  // the settings of the heat targets (proposal 0031, step A3): kept only when they differ from the defaults
+  const heat = checkHeatSettings(doc.heatIntegration);
+  if (heat) out.heatIntegration = heat;
   return out;
 }
 

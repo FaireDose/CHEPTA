@@ -42,9 +42,13 @@ export function tickLabel(v, step) {
  *   above it (for curves that leave the plot at the top, e.g. isobars on a T-s chart)
  * @param {function} [o.onPick]  called with { x, y } in data units when the plot area is clicked (a state point on a
  *   property chart); the cursor then shows a crosshair
+ * @param {"x"|"y"} [o.by="x"]  "y": the crosshair is horizontal; show(y) and the returned move(y) take a value of y, and show returns x values (a curve
+ *   with one x for each y, such as the heat flow of a grand composite curve)
+ * @param {{W?:number, H?:number, R?:number}} [o.size]  the drawing's width and height and its room right of the axis, in drawing units, where two
+ *   charts stand side by side: a smaller drawing is shrunk less, so its text stays readable
  */
-export function drawPlot(plot, { compact, series, xLabel, yLabel, log, show, x0, x1, aria, y: yRange, labels: labelMode = "end", onPick }) {
-  const W = compact ? 400 : 600, H = compact ? 320 : 360, R = labelMode === "top" ? 24 : 60, T = labelMode === "top" ? 44 : 14, B = 42;
+export function drawPlot(plot, { compact, series, xLabel, yLabel, log, show, x0, x1, aria, y: yRange, labels: labelMode = "end", onPick, by = "x", size = {} }) {
+  const W = size.W ?? (compact ? 400 : 600), H = size.H ?? (compact ? 320 : 360), R = size.R ?? (labelMode === "top" ? 24 : 60), T = labelMode === "top" ? 44 : 14, B = 42;
   let L = 58;
   // text in drawing units: a compact drawing is shown on a phone at about 340 px, so 13 units are 11 px (docs/UI_GUIDE.md)
   const fTick = compact ? 13 : 11, fAxis = compact ? 14 : 12;
@@ -154,7 +158,14 @@ export function drawPlot(plot, { compact, series, xLabel, yLabel, log, show, x0,
   }
 
   const hover = s("g", { "pointer-events": "none" }, svg);
-  const move = x => {
+  const moveY = y => {
+    y = clamp(y, y0, y1);
+    const vals = show(y) || [];
+    hover.replaceChildren();
+    s("line", { x1: L, x2: W - R, y1: sy(y), y2: sy(y), stroke: "var(--fug-muted)", "stroke-dasharray": "3 3" }, hover);
+    vals.forEach((v, i) => { for (const w of Array.isArray(v) ? v : [v]) if (w != null && w >= x0 && w <= x1) s("circle", { cx: sx(w), cy: sy(y), r: 4.5, fill: series[i]?.color ?? "var(--fug-fg)", stroke: "var(--fug-halo)", "stroke-width": 2 }, hover); });
+  };
+  const move = by === "y" ? moveY : x => {
     x = clamp(x, x0, x1);
     const vals = show(x) || [];
     hover.replaceChildren();
@@ -166,7 +177,7 @@ export function drawPlot(plot, { compact, series, xLabel, yLabel, log, show, x0,
       }
     });
   };
-  const onPointer = ev => { const pt = svgPoint(svg, ev); move(x0 + (pt.x - L) / (W - L - R) * (x1 - x0)); };
+  const onPointer = ev => { const pt = svgPoint(svg, ev); move(by === "y" ? y0 + (H - B - pt.y) / (H - T - B) * (y1 - y0) : x0 + (pt.x - L) / (W - L - R) * (x1 - x0)); };
   svg.addEventListener("pointermove", onPointer);
   svg.addEventListener("pointerdown", onPointer);
   if (onPick) {
