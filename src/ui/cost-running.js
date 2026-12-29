@@ -12,12 +12,13 @@ import { xlsx } from "./xlsx.js";
 import { XLSX_TYPE } from "./save-file.js";
 import { parseT } from "./app-logic.js";
 import { tLabel, tToDisplay } from "./properties-logic.js";
+import { AFTER_TAX_DEFAULTS, US_PERIODS } from "../cost/after-tax.js";
 import { sig } from "../cost/sizes.js";
 import { usuallyMissing } from "../cost/operating-report.js";
-import { NOT_AN_OFFER, costFileName, costSheets, percent, plainText, setSetting, shownNumber, typedNumber } from "./cost-logic.js";
+import { AFTER_TAX_WORDS, NOT_AN_OFFER, costFileName, costSheets, percent, plainText, setSetting, shownNumber, typedNumber } from "./cost-logic.js";
 import {
   ASSUMED_WORDS, amountText, GROUPS, GROUP_WORDS, ROLE_WORDS, assumedUnit, crossing, draftOf, felt, missingGroups, openIncome, paybackText, official, officialFor, perKgText, perKgWords, priceEntry, readRunFile, runCsvFile, runRemarks, runSheets,
-  setAssumed, setProduct, setRole, setRun, setSteam, signed, splitSteam, steamEntry, steamLevels, unitText, unitsFor, useRunFile, words, yearText,
+  buildingShares, setAfterTax, setAssumed, setDepreciation, setMethod, setProduct, setRole, setRun, setSteam, signed, splitSteam, steamEntry, steamLevels, unitText, unitsFor, useRunFile, words, yearText,
 } from "./cost-running-logic.js";
 import { mattersSection, ownerSection, rangesFold } from "./cost-complete.js";
 
@@ -25,11 +26,11 @@ const DOCS = "https://github.com/FaireDose/CHEPTA/blob/main/docs/";
 const SOURCE_OF_DEFAULTS = "davis-2013";
 
 /** The words of the switch: the cost per kg in one line. */
-export const runningShort = o => (!o ? "needs a look" : o.cost_per_kg ? `${perKgWords(o.cost_per_kg).text} per kg` : "cost per kg: not known yet");
+export const runningShort = o => (!o ? "needs a look" : o.after_tax?.cost_per_kg ? `${perKgWords(o.after_tax.cost_per_kg).text} per kg after tax` : o.cost_per_kg ? `${perKgWords(o.cost_per_kg).text} per kg` : "cost per kg: not known yet");
 
 /** What the view cannot calculate with: the message, and the one thing to forget that helps. env: { error, C, state, works(cost), change, setCost, btn, reset }. */
 export function runningTrouble({ error, C, state, works, setCost, btn, forget }) {
-  const cost = state.cost, o = cost?.operating ?? {}, tries = [...["streams", "utilities"].flatMap(k => Object.keys(o[k] ?? {}).map(id => [`Forget what is set for ${id}`, () => setRun(cost, [k, id], null)])), ["Forget the main product", () => setRun(cost, ["product"], null)], ["Forget the people", () => setRun(cost, ["labour"], null)]];
+  const cost = state.cost, o = cost?.operating ?? {}, tries = [...["streams", "utilities"].flatMap(k => Object.keys(o[k] ?? {}).map(id => [`Forget what is set for ${id}`, () => setRun(cost, [k, id], null)])), ["Forget the main product", () => setRun(cost, ["product"], null)], ["Forget the people", () => setRun(cost, ["labour"], null)], ["Forget the settings for tax and building time", () => setRun(cost, ["after_tax"], null)]];
   const file = C.prices && works(cost, null), help = file ? null : tries.find(([, make]) => { try { return works(make()); } catch { return false; } });
   return warning(plainText(error), { title: "The running cost cannot be calculated with these settings", open: true, attrs: { role: "alert", "data-fk": "cost-run-trouble" }, details: [h("div", { class: "fa-in-actions" },
     file ? btn("Forget the price file", "cost-run-help", forget, { ico: "close" }) : help ? btn(help[0], "cost-run-help", () => setCost(help[1]()), { ico: "undo" }) : null,
@@ -90,11 +91,13 @@ export function runningPart(t) {
   // ---------------------------------------------------------------- 1. the answer
   const card = (label, x, hint, cls = "") => h("div", { class: `fa-cost-total ${cls}` }, h("h3", {}, label), x ? h("p", { class: "fa-cost-big" }, x.at_least ? h("small", {}, "at least ") : null, x.at_most ? h("small", {}, "at most ") : null, x.value) : null, x?.range ? h("p", { class: "fa-cost-range" }, `range ${x.range}`) : null, x?.note ? h("p", { class: "fa-run-note" }, x.note) : null, ...[hint].flat().filter(Boolean).map(s => h("p", { class: "fa-in-hint" }, s)));
   const k = o.cost_per_kg, y = o.year_total, profit = o.profit, some = o.lines.some(l => l.cost_year != null), what = product && (product.component ? `${words(product.component)} in ${product.stream}` : product.stream);
-  const top = h("div", { class: `fa-cost-top${profit ? " is-three" : ""}`, "data-fk": "cost-run-total" },
-    k ? card(`Cost per kg of ${what}`, { at_least: k.at_least, value: perKgText(k.price), note: openIncome(o), range: perKgWords(k).range }, `US dollars of ${o.year}. ${sig(product.kg_h)} kg/h of product.`)
+  const tax = o.after_tax, taxed = tax?.cost_per_kg, cards = 2 + (taxed ? 1 : 0) + (profit ? 1 : 0), earns = tax?.profit;
+  const top = h("div", { class: `fa-cost-top${cards === 3 ? " is-three" : ""}`, "data-fk": "cost-run-total" },
+    taxed ? card(`Cost per kg of ${what}, with tax and building time`, { at_least: taxed.at_least, value: perKgText(taxed.price), note: openIncome(o), range: perKgWords(taxed).range }, `US dollars of ${o.year}. At this price the plant earns ${sig(100 * (o.assumptions.find(a => a.key === "interest")?.value ?? 0))} % a year after tax.`) : null,
+    k ? card(taxed ? "The same by the simple method" : `Cost per kg of ${what}`, { at_least: k.at_least, value: perKgText(k.price), note: openIncome(o), range: perKgWords(k).range }, `US dollars of ${o.year}. ${sig(product.kg_h)} kg/h of product.`)
       : card("Cost per kg", null, product ? "Nothing has a price yet." : "Choose the main product below: the cost of a year is shared out over its kilograms."),
     some ? card(`Cost of a year of ${sig(o.hours_per_year)} hours`, { at_least: y.at_least, value: yearText(y.price), range: y.range_text }, [product ? `For ${sig(product.t_year)} t of product.` : null, `Running it: ${yearText(o.running_year)}. Paying back the plant: ${yearText(o.groups.capital)}.`]) : card("Cost of a year", null, "Nothing has a price yet."),
-    profit ? card(`Net present value, sold at ${profit.product_price.text}`, { value: yearText(profit.npv.price), at_most: profit.npv.at_most, range: profit.npv.range.map(yearText).join(" to ") }, paybackText(profit)) : null);
+    profit ? card(`Net present value, sold at ${profit.product_price.text}`, { value: yearText(profit.npv.price), at_most: profit.npv.at_most, range: profit.npv.range.map(yearText).join(" to ") }, [paybackText(profit), earns ? `After tax: ${earns.npv.at_most ? "at most " : ""}${yearText(earns.npv.price)}, range ${earns.npv.range.map(yearText).join(" to ")}. ${earns.return_per_year == null ? "The income never pays the plant back." : `Return ${(100 * earns.return_per_year).toFixed(1)} % a year${op.after_tax?.loan > 0 ? " on your own money" : ""}.`}` : null]) : null);
   const go = where => {
     const [kind, id, f] = where, to = fk => { C.show = true; C.error = null; again(fk); };
     if (kind === "machine") return openMachine(id, f);
@@ -193,6 +196,26 @@ export function runningPart(t) {
   // ---------------------------------------------------------------- 4. what matters most, and what the plant's cost is
   const plantSays = o.capital ? h("section", {}, h("h3", {}, "The plant in it"), h("p", {}, `${yearText(o.capital.price)} installed, range ${o.capital.range.map(yearText).join(" to ")}, from ${o.capital.from}.`), o.check ? h("p", { class: "fa-in-hint" }, `Check: ${o.check.text}.${o.check.note ? ` ${o.check.note}` : ""}`) : null) : null;
 
+  // ---------------------------------------------------------------- the way the plant's money is counted
+  const way = h("section", { class: "fa-run-way", "aria-label": "How the cost is counted" }, t.seg("How the cost is counted", [["simple", "Simple", "The plant is paid back in equal yearly amounts, with interest"], ["after tax", "With tax and building time", "Year by year, with income tax, building time and start-up"]], op.method ?? "simple", v => run(x => setMethod(x, v), `cost-way-${v}`), "cost-way"),
+    h("p", { class: "fa-cost-rests", "data-fk": "cost-run-way" }, h("strong", {}, NOT_AN_OFFER), ` ${tax ? tax.note : "Without income tax, building time, land, start-up losses and the head office."}`));
+  function taxPart() {
+    const a = op.after_tax ?? {}, us = a.depreciation !== "straight line", known = Object.fromEntries(tax.assumptions.map(x => [x.key, x])), fkOf = key => `cost-t-${key}`;
+    const one = key => { const [label, unit, f, hint] = AFTER_TAX_WORDS[key], own = a[key] != null, has = key in AFTER_TAX_DEFAULTS; return numberInput({ label, unit, value: own || has ? shownNumber(f * (a[key] ?? AFTER_TAX_DEFAULTS[key])) : "", placeholder: "none", fk: fkOf(key), mine: own, theirs: !own && has, hint, onBack: () => run(x => setAfterTax(x, key, null), fkOf(key)) }, v => run(x => setAfterTax(x, key, v == null ? null : f === 1 ? v : +(v / f).toPrecision(12)), fkOf(key))); };
+    const [bl, bu, , bh] = AFTER_TAX_WORDS.building, building = field({ label: bl, unit: bu, value: (a.building ?? AFTER_TAX_DEFAULTS.building).map(x => shownNumber(100 * x)).join("; "), fk: fkOf("building"), mode: "text", mine: a.building != null, theirs: a.building == null, hint: bh, onBack: () => run(x => setAfterTax(x, "building", null), fkOf("building")),
+      on: text => { const v = buildingShares(text); if (v?.error) { C.drafts[fkOf("building")] = text; say(fkOf("building"), v.error); return; } delete C.drafts[fkOf("building")]; run(x => setAfterTax(x, "building", v), fkOf("building")); } });
+    const off = field({ label: AFTER_TAX_WORDS.depreciation[0], value: us ? String(known.depreciation_years.value) : "straight", options: [...US_PERIODS.map(n => [String(n), `US, ${n} years`]), ["straight", "equal amounts"]], fk: fkOf("depreciation"), theirs: us && a.depreciation_years == null, mine: !us || a.depreciation_years != null, hint: us ? "The US tax authority's own table. It puts chemical plants at 5 years; NREL's reports took 7." : null, onBack: () => run(x => setDepreciation(x, AFTER_TAX_DEFAULTS.depreciation_years), fkOf("depreciation")), on: v => run(x => setDepreciation(x, v), fkOf("depreciation")) });
+    const land = price({ key: "land", kind: "plant", saved: a.land, put: (x, e) => setRun(x, ["after_tax", "land"], e), label: "What the land costs" });
+    const src = o.sources[SOURCE_OF_DEFAULTS], yours = Object.keys(a).length;
+    const steps = tax.steps.length ? h("table", { class: "fa-table fa-run-steps", "data-fk": "cost-run-steps", "aria-label": "What each part adds to the cost per kg" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "What each part adds"), h("th", { scope: "col", class: "fug-num" }, "Adds"), h("th", { scope: "col", class: "fug-num" }, "Per kg"))),
+      h("tbody", {}, ...tax.steps.map((s, i) => h("tr", {}, h("th", { scope: "row" }, `${s.text[0].toUpperCase()}${s.text.slice(1)}`), h("td", { class: "fug-num" }, s.adds == null ? "" : perKgText(+s.adds.toPrecision(2))), h("td", { class: "fug-num" }, i === tax.steps.length - 1 ? h("b", {}, perKgText(s.per_kg)) : perKgText(s.per_kg)))))) : null;
+    return h("section", { class: "fa-run-values", "data-fk": "cost-run-tax" }, h("h3", {}, "Tax, building time and start-up"), steps, steps ? h("p", { class: "fa-in-hint" }, "One after the other, in this order. In another order the single numbers change a little, their sum does not.") : null,
+      h("p", { class: "fa-in-hint" }, "CHEPTA's starting values, from ", src ? h("a", { href: src.link, target: "_blank", rel: "noopener", title: src.citation }, "R. Davis et al. 2013, NREL") : "R. Davis et al. 2013, NREL", "; the tax rate from US law."),
+      h("div", { class: "fa-run-grid" }, ...["tax", "losses"].map(one), off, us ? one("steam_plant") : one("depreciation_years"), building, ...["startup_months", "startup_product", "startup_raw_materials", "startup_variable", "startup_fixed", "loan"].map(one), ...(a.loan > 0 ? ["loan_interest", "loan_years"].map(one) : []),
+        h("div", { class: "fa-cost-field fa-run-land" }, h("span", { class: "fa-cost-lab" }, "Land"), land.node, h("p", { class: "fa-in-hint" }, "Paid in the first year of building; its money comes back at the end."))),
+      yours > 1 ? h("div", { class: "fa-in-actions" }, btn(`All ${yours} back to CHEPTA's`, "cost-t-all", () => { delete R.drafts.land; run(x => setRun(x, ["after_tax"], null), "cost-t-all"); }, { ico: "undo" })) : null);
+  }
+
   // ---------------------------------------------------------------- 5. the starting values
   const shown = (a, v) => shownNumber(assumedUnit(a).percent ? 100 * v : v), put = (key, pct) => v => run(x => setAssumed(x, key, v == null ? null : pct ? +(v / 100).toPrecision(12) : v), `cost-a-${key}`);
   const start = o.assumptions.map(a => { const w = assumedUnit(a), fk = `cost-a-${a.key}`; return numberInput({ label: ASSUMED_WORDS[a.key] ?? a.text, unit: w.unit, value: shown(a, a.value), fk, mine: a.yours, theirs: !a.yours, hint: a.text, onBack: () => run(x => setAssumed(x, a.key, null), fk) }, put(a.key, w.percent)); });
@@ -240,7 +263,7 @@ export function runningPart(t) {
   // ---------------------------------------------------------------- 8. the remarks and the files
   const unused = o.warnings.filter(w => ["STREAM_INSIDE", "PRODUCT_PRICE"].includes(w.code)), says = runRemarks(o);
   const after = C.prices ? " It holds the prices of your private file that were used." : "", name = ext => costFileName(title, ext).replace(/ - cost\./, ext === "csv" ? " - running cost." : " - cost.");
-  return [top, h("p", { class: "fa-cost-rests" }, h("strong", {}, NOT_AN_OFFER), " Without income tax, land, start-up losses and the head office."), o.capital && c.installed ? h("p", { class: "fa-cost-rests" }, op.plant_cost ? null : c.beside.text, " ", c.first_plant.text) : null, missing, make, table, mattersSection(o), rangesFold({ o, op, C, run, btn, fold, numberInput }), plantSays, ownerSection({ o, op, C, run, btn, field, numberInput }), values, more(), file(),
+  return [top, way, o.capital && c.installed ? h("p", { class: "fa-cost-rests" }, op.plant_cost ? null : c.beside.text, " ", c.first_plant.text) : null, missing, make, table, mattersSection(o), rangesFold({ o, op, C, run, btn, fold, numberInput }), plantSays, ownerSection({ o, op, C, run, btn, field, numberInput }), tax ? taxPart() : null, values, more(), file(),
     ...unused.map(w => h("div", { class: "fa-cost-note", role: "note" }, `${plainText(w.message)} `, op.streams?.[w.id] ? btn(`Forget the price of ${w.id}`, `cost-forget-${w.id}`, () => run(x => setRun(x, ["streams", w.id], null), "cost-run-table"), { ico: "undo" }) : null)),
     says.length ? warning("", { title: says.length === 1 ? "Please note" : `Please note, ${says.length} remarks`, open: true, attrs: { role: "note", "data-fk": "cost-run-remarks" }, details: [h("ul", {}, ...says.map(x => h("li", {}, x)))] }) : null,
     h("div", {}, h("div", { class: "fa-in-actions" }, btn("Download Excel", "cost-run-xlsx", () => save(xlsx([...runSheets(o, { title }), ...costSheets(c, { title, version })]), name("xlsx"), XLSX_TYPE, after), { ico: "table", title: "The cost per kg, every cost line, and the machines" }),

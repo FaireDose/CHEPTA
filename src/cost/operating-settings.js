@@ -5,12 +5,14 @@
  *   { "hours_per_year": 8000, "product": { "stream": "S4", "component": "ethanol", "price": { ... } },
  *     "streams": { "S1": { "price": 0.5, "per": "kg", "currency": "USD", "of": "ethanol" }, "S5": { "price": 40, "per": "t", "currency": "EUR", "role": "waste" } },
  *     "utilities": { "electricity": { "suggested": "electricity-us-2025" }, "steam": { ... }, "cooling water": { ... } },
- *     "labour": { "people": 10, "price": 50000, "per": "year", "currency": "USD" }, "shares": { "maintenance": 0.03 }, "interest": 0.1, "years": 20, ... }
+ *     "labour": { "people": 10, "price": 50000, "per": "year", "currency": "USD" }, "shares": { "maintenance": 0.03 }, "interest": 0.1, "years": 20, ...
+ *     "method": "after tax", "after_tax": { "tax": 0.21, "building": [0.08, 0.6, 0.32], "startup_months": 6, "loan": 0.6, "land": { "price": 1000000, "currency": "USD" }, ... } }
  *
  * shares.owner: the owner's costs (start-up, spare parts, first fill, fees) as a share of the plant, 0 until the user gives it. replaced: replaced.js. ranges: matters.js.
  */
 import DATA from "../data/operating-cost.json" with { type: "json" };
 import { fail } from "../util/errors.js";
+import { AFTER_TAX_DEFAULTS, US_PERIODS } from "./after-tax.js";
 import { capitalRecoveryFactor } from "./economics.js";
 import { checkRanges } from "./matters.js";
 import { readPrice } from "./prices.js";
@@ -22,7 +24,11 @@ export const UTILITIES = Object.freeze(["electricity", "steam", ...WATERS, "brin
 export const DEFAULTS = Object.freeze(Object.fromEntries(Object.entries(DATA.defaults).map(([k, d]) => [k, d.value])));
 export const ROLES = Object.freeze(["raw material", "by-product", "waste"]);
 export const SHARES = Object.freeze(["overhead", "maintenance", "insurance", "supervision", "administration", "owner"]);
-export const OPERATING_SETTINGS = Object.freeze(["hours_per_year", "product", "streams", "utilities", "labour", "shares", "interest", "years", "working_capital", "plant_cost", "replaced", "ranges", "fired_heater_efficiency", "raise_steam", "sell_power"]);
+export const OPERATING_SETTINGS = Object.freeze(["hours_per_year", "product", "streams", "utilities", "labour", "shares", "interest", "years", "working_capital", "plant_cost", "replaced", "ranges", "fired_heater_efficiency", "raise_steam", "sell_power", "method", "after_tax"]);
+/** How the plant's money is counted: EPA's simple method, which is taken when nothing is said, or year by year with tax and building time (after-tax.js). */
+export const METHODS = Object.freeze(["simple", "after tax"]);
+export const AFTER_TAX_SETTINGS = Object.freeze(["tax", "losses", "depreciation", "depreciation_years", "steam_plant", "building", "startup_months", "startup_product", "startup_raw_materials", "startup_variable", "startup_fixed", "land", "loan", "loan_interest", "loan_years"]);
+const DEPRECIATION = ["US", "straight line"], MONTHS = 36;
 const PRICE_KEYS = ["product", "streams", "utilities", "labour"], HOURS = 8760;
 const DIMENSIONS = { electricity: ["GJ"], "electricity sold": ["GJ"], steam: ["kg", "GJ"], "cooling water": ["m3", "kg", "GJ"], "chilled water": ["m3", "kg", "GJ"], "hot water": ["m3", "kg", "GJ"], brine: ["GJ"], "own fluid": ["GJ"], fuel: ["GJ"] };
 
@@ -76,13 +82,40 @@ export function checkOperating(o, who = "operating") {
   if (o.fired_heater_efficiency != null && !(number(o.fired_heater_efficiency) && o.fired_heater_efficiency > 0 && o.fired_heater_efficiency <= 1)) throw bad(`fired_heater_efficiency is a share above 0, at most 1 (got ${JSON.stringify(o.fired_heater_efficiency)}).`);
   if (o.raise_steam != null && typeof o.raise_steam !== "boolean" && !(Array.isArray(o.raise_steam) && o.raise_steam.every(x => typeof x === "string"))) throw bad("raise_steam is true, false or a list of ids.");
   if (o.sell_power != null && typeof o.sell_power !== "boolean") throw bad("sell_power is true or false.");
+  if (o.method != null && !METHODS.includes(o.method)) throw bad(`method is ${METHODS.map(m => `"${m}"`).join(" or ")} (got ${JSON.stringify(o.method)}).`);
+  if (o.after_tax != null) checkAfterTax(o.after_tax, { bad, known, share, who, life: o.years ?? DEFAULTS.years });
   return copy(o);
+}
+
+/** The settings of the method "after tax". life: the years that the plant runs. */
+function checkAfterTax(a, { bad, known, share, who, life }) {
+  known(a, AFTER_TAX_SETTINGS, "after_tax");
+  const at = k => a[k] ?? AFTER_TAX_DEFAULTS[k], whole = (k, most) => { if (a[k] != null && !(Number.isInteger(a[k]) && a[k] >= 1 && a[k] <= most)) throw bad(`after_tax.${k} is a whole number of years from 1 to ${most} (got ${JSON.stringify(a[k])}).`); };
+  for (const k of ["losses", "startup_product", "startup_raw_materials", "startup_variable", "steam_plant", "loan"]) share(a[k], `after_tax.${k}`);
+  share(a.startup_fixed, "after_tax.startup_fixed", 5);
+  for (const k of ["tax", "loan_interest"]) if (a[k] != null && !(number(a[k]) && a[k] >= 0 && a[k] < 1)) throw bad(`after_tax.${k} is a share from 0 to below 1, such as 0.21 for 21 % (got ${JSON.stringify(a[k])}).`);
+  if (a.depreciation != null && !DEPRECIATION.includes(a.depreciation)) throw bad(`after_tax.depreciation is ${DEPRECIATION.map(d => `"${d}"`).join(" or ")} (got ${JSON.stringify(a.depreciation)}).`);
+  whole("depreciation_years", 100);
+  if (a.depreciation !== "straight line" && !US_PERIODS.includes(at("depreciation_years"))) throw bad(`after_tax.depreciation_years: the US schedule has ${US_PERIODS.join(", ")} years (got ${at("depreciation_years")}). For other years take "straight line".`);
+  if (a.depreciation === "straight line" && a.steam_plant > 0) throw bad("after_tax.steam_plant belongs to the US schedule, where a power plant is written off over 20 years. With \"straight line\" leave it out.");
+  if (a.building != null) {
+    const b = a.building;
+    if (!(Array.isArray(b) && b.length >= 1 && b.length <= 10 && b.every(x => number(x) && x >= 0 && x <= 1))) throw bad(`after_tax.building is a list of 1 to 10 shares, one for each year of building, such as [0.08, 0.6, 0.32] (got ${JSON.stringify(b)}).`);
+    const all = b.reduce((x, y) => x + y, 0);
+    if (Math.abs(all - 1) > 1e-6) throw bad(`after_tax.building: the shares must add up to 1, that is 100 % (they give ${+all.toPrecision(6)}).`);
+  }
+  if (a.startup_months != null && !(number(a.startup_months) && a.startup_months >= 0 && a.startup_months <= MONTHS)) throw bad(`after_tax.startup_months is a number of months from 0 to ${MONTHS} (got ${JSON.stringify(a.startup_months)}).`);
+  if (at("startup_product") === 0 && at("startup_months") >= 12 * life) throw bad("after_tax: the plant would never make product, because the start-up without product lasts as long as the plant.");
+  whole("loan_years", 100);
+  if (a.loan > 0 && at("loan_years") > life) throw bad(`after_tax.loan_years: the loan runs ${at("loan_years")} years, longer than the plant (${life} years).`);
+  if (a.land?.per != null) throw bad("after_tax.land is { price, currency, low, high }: what the land costs, once.");
+  if (a.land != null) readPrice({ per: "year", ...a.land }, `${who}, after_tax.land`, { takes: ["year"] });
 }
 
 /** Settings with other ones over them: streams, utilities and shares one by one; the other fields as a whole, product and labour field by field. */
 export function mergeOperating(first, second) {
   const a = first ?? {}, b = second ?? {}, out = { ...copy(a), ...copy(b) };
-  for (const k of ["streams", "utilities", "shares", "product"]) if (a[k] && b[k]) out[k] = { ...copy(a[k]), ...copy(b[k]) };
+  for (const k of ["streams", "utilities", "shares", "product", "after_tax"]) if (a[k] && b[k]) out[k] = { ...copy(a[k]), ...copy(b[k]) };
   if (a.labour && b.labour) out.labour = "price" in b.labour || "suggested" in b.labour ? { people: a.labour.people, ...(a.labour.hours_per_person != null ? { hours_per_person: a.labour.hours_per_person } : {}), ...copy(b.labour) } : { ...copy(a.labour), ...copy(b.labour) };
   // a price file may name the price of a stream whose role stands in the project
   for (const id of Object.keys(b.streams ?? {})) if (a.streams?.[id]) out.streams[id] = { ...Object.fromEntries(["role", "of"].filter(k => a.streams[id][k] != null).map(k => [k, a.streams[id][k]])), ...copy(b.streams[id]) };

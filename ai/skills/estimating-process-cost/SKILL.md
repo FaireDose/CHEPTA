@@ -118,7 +118,10 @@ item is). The maintainer decides about a new rule; the worker recommends.
   silent default.
 - Say what is left out. With income tax, building time and start-up missing, a published plant came out at 4.80 instead
   of 5.35 $ per gallon, although its running costs agreed within 0.1 %
-  ([2026-12-26-10](../../../docs/decisions/2026-12-26-10-operating-cost.md)).
+  ([2026-12-26-10](../../../docs/decisions/2026-12-26-10-operating-cost.md)). For a comparison with a study choose the
+  method "after tax" and the study's own settings: the same plant then gives 5.36
+  ([2026-12-27-06](../../../docs/decisions/2026-12-27-06-tax-and-building-time.md)). Check the study's factors too: one report
+  used the factor of year 20 for its year 30.
 - End with what matters most, each thing at a **realistic** low and high with its source. 10 % for everything hides the plant (easily half to double) and the
   interest (5 to 15 %).
 
@@ -151,7 +154,7 @@ Their figures by topic are in the card [complete-process](cards/complete-process
 | Storage, spare pumps, loading | storage 2 to 5 % (McAloon) | only what is drawn or added |
 | Owner's costs: start-up, spare parts, first fill, fees | 22 to 29 % on top of the plant, 3 to 7 % of the price | `shares.owner`, 0 until given |
 | Catalyst, adsorbent, membranes, cell stacks replaced | about 5 % of the price | `replaced`: name, amount, price or sum, life, first fill |
-| Income tax | 6 to 12 % of the price | not in the simple yearly charge |
+| Income tax, building time, start-up | tax alone 6 to 12 % of the price | with the method "after tax"; not in the simple one |
 | Extra contingency for a new kind of unit | 17 to 18 % of that unit | no: say so |
 | People: a place in a shift is 8,760 paid hours a year | 5 to 16 places | asked from you |
 

@@ -37,11 +37,31 @@ Your changes are saved with the project (File > Save). Prices that you type for 
 7. **Owner's costs and replaced parts.** Start-up, spare parts, first fill and fees: one share of the plant, 0 until you give it. Catalyst, membranes or cells: name, amount and price (or a sum), how many years they last, and whether the first fill counts.
 8. **Read the cost per kg with its range.** Below the table stands what matters most: what the cost does between a realistic low and high value of each thing, and why these values. Change them under "Change the low and high values". With a selling price you also get the net present value and the payback.
 
+8. **Choose how the cost is counted:** "Simple" or "With tax and building time" ([below](#with-tax-and-building-time)).
+
 - **A lowest and a highest price** widen the range: press the name of the line. There you also say that a price is only for one part of the stream.
 - **More settings:** your steam levels, your own installed plant cost, income from steam and electricity.
 - **Several steam temperatures:** one price counts for all, until you press "A price for each steam" in an open steam line.
 - **Another main product:** the selling price of the first one stays with it, as the price of a by-product.
 - **Download Excel** holds the cost per kg, every line and the machines; **Download CSV** the lines.
+
+### With tax and building time
+
+![The cost per kg with tax and building time beside the simple one, and what each part adds](ui-review/2026-12-27-tax-and-building-time/1-with-tax-and-building-time.png)
+
+*The same example. All prices and the plant cost are invented.*
+
+"Simple" pays the plant back in equal yearly amounts. It is good for comparing two of your own ideas. Published studies mostly count more: income tax, the years of building, and a slow start. **To compare with such a study, press "With tax and building time".**
+
+- Both numbers then stand side by side, each with its range. A small table shows what each part adds.
+- The settings appear below. Each starts with CHEPTA's value and says where it comes from. Set those of the study you compare with: above all the tax rate, the loan and the interest.
+- **Interest** is then the return that the plant must earn after tax.
+- With a selling price you also get the net present value and the return after tax.
+- Land and a loan count only when you give them.
+- The Excel file gets a third sheet with the money of every year.
+- "Simple" brings the simple answer back. Your settings are kept.
+
+In a settings file or for an assistant: `"method": "after tax"`, and under `"after_tax"` what differs from CHEPTA's values, for example `{ "tax": 0.25, "loan": 0.6 }`. All fields: [models/cost.md](models/cost.md#the-settings-of-the-method-after-tax).
 
 ### Private prices for running the plant
 

@@ -15,7 +15,7 @@ export function mattersSection(o) {
   const list = felt(o), most = Math.max(...list.map(m => Math.abs(m.percent)));
   if (!list.length) return null;
   return h("section", { class: "fa-run-matters", "data-fk": "cost-run-matters" }, h("h3", {}, "What matters most"),
-    h("p", { class: "fa-in-hint" }, `What the cost${o.product ? " per kg" : " of a year"} does when one thing goes from a realistic low to a realistic high value.`),
+    h("p", { class: "fa-in-hint" }, `What the ${o.after_tax ? "simple " : ""}cost${o.product ? " per kg" : " of a year"} does when one thing goes from a realistic low to a realistic high value.`),
     h("ol", {}, ...list.map(m => h("li", {}, h("span", {}, m.what, h("small", {}, reasonText(m))), h("i", { "aria-hidden": "true" }, h("b", { style: `width:${Math.max(2, 100 * Math.abs(m.percent) / most).toFixed(0)}%` })), h("em", {}, effectText(m))))),
     list.some(m => m.key === "size") ? h("p", { class: "fa-in-hint" }, sizeRule(o)) : null);
 }

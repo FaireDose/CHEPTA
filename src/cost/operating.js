@@ -11,6 +11,8 @@
  * costs nothing and a purge counts once, where it leaves; steam and power made in the plant are an income only when the user says so.
  * Total of a year = raw materials + waste - by-products + utilities + labour and its shares + maintenance + insurance + the yearly charge of the plant
  * (economics.js, EPA's formulas). Cost per kg = that total / kg of the main product. USD of 2025.
+ * settings.method "after tax": the same, and under "after_tax" the cost per kg with income tax, building time, start-up and a loan (after-tax.js). The rest of
+ * the answer does not change with it.
  * Range: the plant cost and every price are taken as independent, their parts combined as the root of the sum of squares (plant.js, spread).
  */
 import DATA from "../data/operating-cost.json" with { type: "json" };
@@ -21,9 +23,11 @@ import { checkUserData } from "../thermo/user-data.js";
 import { listMachines } from "./machines.js";
 import { spread } from "./plant.js";
 import { ASSUMPTIONS, degC, sig } from "./sizes.js";
+import { AFTER_TAX_DEFAULTS, afterTaxCost } from "./after-tax.js";
+import AFTER from "../data/after-tax-cost.json" with { type: "json" };
 import { capitalRecoveryFactor, paybackYears } from "./economics.js";
 import { EXPONENTS, OWNER, RANGE_SOURCES, whatMatters } from "./matters.js";
-import { readReplaced, worthOfAll } from "./replaced.js";
+import { boughtAgain, readReplaced, worthOfAll } from "./replaced.js";
 import { readPrice } from "./prices.js";
 import { flowsheetUtilities } from "./utilities.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices, mergeOperating } from "./operating-settings.js";
@@ -197,6 +201,13 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
     const mine = SHARES.includes(key) ? set.shares?.[key] : set[key];
     return { key, value: mine ?? d.value, unit: d.unit, text: d.text, yours: mine != null, source: mine != null ? null : FROM_DAVIS };
   });
+  // ---------------------------------------------- the same year by year, with tax, building time and start-up
+  let after = null;
+  if (set.method === "after tax") {
+    const land = set.after_tax?.land && readPrice({ per: "year", ...set.after_tax.land }, "after_tax.land", { takes: ["year"] }), sold = set.product?.price && readPrice(set.product.price, "product.price", { takes: ["kg"] });
+    after = afterTaxAnswer({ set, lines: priced, groupOf, kg, capital: capital && { ...capital, stock_share: stock, owner }, fills: fills.map(x => ({ key: `replaced ${x.name}`, fill: x.fill, low: x.low, high: x.high, first: x.first, again: boughtAgain(x.life, n) })), land, sold, money: { interest: i, years: n }, simple: cost_per_kg, say, atLeast });
+    after.source_ids.forEach(s => sources.add(s)); delete after.source_ids;
+  } else if (set.after_tax) warnings.push({ code: "AFTER_TAX_NOT_USED", id: null, message: "There are settings for income tax and building time, but the simple method is chosen: they are not used." });
   if (makes === 0 && set.sell_power) warnings.push({ code: "NOTHING_SOLD", id: null, message: "Selling electricity has no effect: no block of the flowsheet makes power." });
   for (const m of matters) if (m.source) sources.add(m.source);
   if (owner === 0) OWNER.sources.forEach(s => sources.add(s));
@@ -205,9 +216,35 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
     cost_per_kg, check: other && { ...other, text: `${perKgText(other.price)} per kg with one factor for the whole plant` },
     year_total: say(all.price, all.range, yearText, " a year"), running_year: running, groups, lines, capital: capital && { ...capital, interest: i, years: n, recovery_factor: factor, stock_share: stock, owner_share: owner },
     owner: { share: owner, low: OWNER.low, high: OWNER.high, text: owner > 0 ? `Owner's costs: ${sig(100 * owner)} % of the installed plant, as you gave them.` : `Owner's costs (start-up, spare parts, first fill, fees) are not counted. In five published plants they were ${Math.round(100 * OWNER.low)} to ${Math.round(100 * OWNER.high)} % on top of the plant.` },
-    profit, matters, size_exponents: { plant: set.ranges?.plant_exponent ?? EXPONENTS.plant.value, labour: set.ranges?.labour_exponent ?? EXPONENTS.labour.value }, utilities: { uses, raised, power, made }, assumptions, notes, warnings,
-    sources: Object.fromEntries([...sources].map(s => [s, DATA.sources[s] ?? RANGE_SOURCES[s]])),
+    profit, ...(after ? { after_tax: after } : {}), matters, size_exponents: { plant: set.ranges?.plant_exponent ?? EXPONENTS.plant.value, labour: set.ranges?.labour_exponent ?? EXPONENTS.labour.value }, utilities: { uses, raised, power, made }, assumptions, notes, warnings,
+    sources: Object.fromEntries([...sources].map(s => [s, DATA.sources[s] ?? RANGE_SOURCES[s] ?? AFTER.sources[s]])),
   };
+}
+
+// ------------------------------------------------------------ with income tax and building time
+const percentText = x => `${sig(100 * x)} %`, LIST = w => (w.length > 1 ? `${w.slice(0, -1).join(", ")} and ${w.at(-1)}` : w[0]);
+/** The answer under "after_tax": the cost per kg, what each part adds, the money of every year, what a selling price would earn, the settings, and what is still left out. */
+function afterTaxAnswer({ set, lines, groupOf, kg, capital, fills, land, sold, money, simple, say, atLeast }) {
+  const own = set.after_tax ?? {}, get = k => own[k] ?? AFTER_TAX_DEFAULTS[k] ?? 0, us = own.depreciation !== "straight line", ids = new Set(["davis-2013"]);
+  const assumptions = Object.entries(AFTER.defaults).filter(([k]) => !(k.startsWith("loan_") && !(get("loan") > 0))).map(([key, d]) => {
+    if (own[key] == null) ids.add(d.source);
+    return { key, value: own[key] ?? d.value, unit: d.unit, text: d.text, yours: own[key] != null, source: own[key] != null ? null : d.source === "davis-2013" ? FROM_DAVIS : AFTER.sources[d.source].short };
+  });
+  if (us) ids.add("irs-p946-2025");
+  const out = [...(land ? [] : ["land"]), ...(get("loan") > 0 ? [] : ["a loan"]), "state taxes on the profit", "subsidies", "price changes over the years", ...(set.shares?.administration > 0 ? [] : ["the head office"])];
+  const written = us ? `the US schedule of ${get("depreciation_years")} years${get("steam_plant") > 0 ? `, and ${percentText(get("steam_plant"))} of the plant, its power plant, over 20 years` : ""}` : `the same amount in each of ${get("depreciation_years")} years`;
+  const words = { method: "after tax", depreciation: written, left_out: out, note: `Counted year by year, so that the plant earns ${percentText(money.interest)} a year after tax: ${sig(100 * get("tax"))} % income tax, ${get("building").length} ${get("building").length > 1 ? "years" : "year"} of building, ${sig(get("startup_months"))} months of start-up${land ? ", the land" : ""}${get("loan") > 0 ? `, a loan for ${percentText(get("loan"))} of the plant` : ""}.${capital?.owner > 0 || fills.some(f => f.first) ? ` ${[capital?.owner > 0 ? "Owner's costs" : null, fills.some(f => f.first) ? "First fills" : null].filter(Boolean).join(" and ").replace("and First", "and first")} are paid, borrowed for and written off like the plant.` : ""}${capital?.owner > 0 && get("startup_months") > 0 ? " Do not count the start-up again in the owner's costs." : ""} Still left out: ${LIST(out)}.` };
+  if (!simple || !lines.length) return { ...words, cost_per_kg: null, steps: [], years: [], profit: null, assumptions, source_ids: ids };
+  const kind = l => (l.group === "raw materials" ? "raw" : l.group === "by-products" || l.cost_year < 0 ? "income" : ["labour", "plant upkeep"].includes(l.group) ? "fixed" : "variable");
+  const r = afterTaxCost({ kg, capital, fills, land: land && { value: land.value, low: land.low, high: land.high }, product: sold && { value: sold.value, low: sold.low, high: sold.high },
+    lines: lines.filter(l => l.group !== "capital" && !l.replaced).map(l => ({ kind: kind(l), key: groupOf(l), cost: l.cost_year, low: l.range[0], high: l.range[1] })) }, own, money);
+  let profit = null;
+  if (r.profit) {
+    const { npv, return_per_year: back } = r.profit, most = atLeast ? "at most " : "";
+    profit = { product_price: { text: sold.text, how: sold.how }, npv: { ...npv, at_most: atLeast }, return_per_year: back,
+      text: `Sold at ${sold.text}, after tax: net present value ${most}${yearText(npv.price)} (range ${yearText(npv.range[0])} to ${yearText(npv.range[1])}); ${back == null ? "the income never pays the plant back" : `return ${most}${(100 * back).toFixed(1)} % a year${get("loan") > 0 ? " on your own money" : ""}`}.` };
+  }
+  return { ...words, cost_per_kg: say(r.price, r.range, perKgText, " per kg"), steps: r.steps.map(s => ({ ...s, text: s.key === "simple" ? "the simple method" : s.text })), years: r.rows, profit, assumptions, source_ids: ids };
 }
 
 // ------------------------------------------------------------ from a solved flowsheet
