@@ -7,7 +7,7 @@ Branch `claude/cost-complete-process`. Builds what the maintainer accepted on 20
 1. **One plant cost.** The factor for each type of machine gives it. The one factor for the whole plant stands beside it as "check".
 2. **No plant cost and no cost per kg moved.** Only ranges and the check did. For the five published plants the upper end falls for methanol (1,031 → 855 million $) and benzene (52 → 41);
    the lower end rises for butyl acetate (30.9 → 32.1) and ethylene glycol (30.5 → 32.8).
-3. **The 1.10 is out of the check.** The factor for a new site says "not supported".
+3. **The 1.10 is out of the check.** The choice "new site" is gone.
 4. **"What matters most" uses realistic low and high values,** with their reason and source, also for the size of the plant. The user can change them.
 5. **A checklist** says what stands beside the process: drawn, bought, not needed, left out or not answered.
 6. **Owner's costs and replaced parts** count in the cost per kg, 0 until the user gives them.
@@ -29,7 +29,7 @@ It should not be too small, because factors by type use more knowledge. No open 
 | Ethylene glycol | 51.2 | 30.5 to 80.0 | 32.8 to 80.0 | 47.6 | 43.3 (−15 %) |
 | Benzene | 26.3 | 16.6 to 52.4 | 16.6 to 41.5 | 33.2 | 30.2 (+15 %) |
 
-With "new site" the old range went higher still: methanol to 1,321, benzene to 67. Now the site does not touch the plant cost.
+With "new site" the old range went higher still: methanol to 1,321, benzene to 67.
 **Example** `flowsheet-recycle` with the invented prices of COST_USE: plant 137,000 $, range 68,000 to 263,000 before, 72,000 to 263,000 now. Cost per kg 0.86 $, 0.75 to 1.03: as before.
 
 ## The eleven studies again
@@ -50,7 +50,7 @@ The rule is the one of 2026-12-27-05, ±30 %, unchanged. Added: does the printed
 | Dewatering of algae | – | +62 % | +117 % |
 | **Within ±30 %** | **3 of 3** | **6 of 11** (5 with the 1.10) | **2 of 11** (0 with the 1.10) |
 
-All three printed plants lie in the range by type. The new-site factor comes within ±30 % twice now, but is still too high in all eleven. It stays "not supported".
+All three printed plants lie in the range by type. The new-site factor comes within ±30 % twice now, but is still too high in all eleven. So it was taken out.
 
 ## The size of the plant
 
@@ -82,13 +82,20 @@ All three printed plants lie in the range by type. The new-site factor comes wit
 **Please check against the source:** Wendt 2022, Figure 14 (PDF page 56) and Table 9 (51); Swanson 2010, Figure 12 (55) and Table 20 (57); Dutta 2011, pages 17 and 69; NETL 2022 on CO₂ from industry, Exhibit 3-2 (39 and 40).
 Jones 2013 was not opened again: its site refused the download. No new number comes from it.
 
-## Not done
+## With tax and building time
 
-**Owner's costs and replaced parts in the method with tax and building time.** That method is on pull request 358, which was not in `main` when this was finished. They count in the simple method. When both are in `main`:
-`after-tax.js` pays the owner's costs and the first fills with the plant, and the later fills in their years (`boughtAgain` in `replaced.js`, `extra` in `cashFlow`). `validation/python/process_ranges.py` already holds the result to reach:
-0.6865 $ per kg against 0.6588 without them (`after_tax` in the fixture).
+The method of [2026-12-27-06](2026-12-27-06-tax-and-building-time.md) counts the new parts too.
 
-## For the maintainer to decide
+- **Owner's costs and first fills** are money for the plant: paid in the shares of the building years, borrowed for with the loan's share, written off on the plant's schedule.
+- **Later fills** are a cost of the year in which they are bought.
+- **"What each part adds"** starts from the simple cost, which holds both. Loan, building time and tax then act on them as on the plant.
+- **Stocks** stay a share of the plant alone.
+- **Simplification:** tax law may treat fees, start-up and first fills differently.
 
-1. **Keep 0.19 as the scatter for factors by type?** Recommended: yes, until real plants with their machines are found.
-2. **Remove the choice "new site" altogether?** It now only changes a check that is not supported. Recommended: yes, in a later change. Not built.
+The target was in the fixture before this was built: 0.6865 $ per kg with the new parts, 0.6588 without. Both are met to 1 in 10⁹. "What matters most" belongs to the simple cost, and says so.
+
+## The maintainer's answers, 2026-12-29
+
+1. **0.19 stays** as the scatter for factors by type.
+2. **The choice "new site" is removed:** from the settings, the assistant's tool, the command line, the screen and the texts. The check takes the factor for an existing site. The table of the eleven studies above keeps its
+   column as a record. A project saved from `main` with `"site"` in its cost section is refused with a message that names the field; format 15 was never released.

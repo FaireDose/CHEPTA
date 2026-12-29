@@ -34,8 +34,8 @@ export function sizeText(m) {
 const what = m => (m.kind === "other" ? m.name ?? m.kind : m.kind), units = m => `${m.number}${m.spare ? ` + ${m.spare}` : ""}`;
 const priceOf = m => (m.status === "inside" ? "in " + m.inside.join(", ") : m.in_total ? moneyText(m.in_total.price) : "no price");
 
-/** The one factor for the whole plant, in a line of its own: "140,000 $ with one factor for the whole plant (fluids, existing site), 1 % higher." */
-export const checkText = c => { const k = c.installed.check; return `${k.text} with one factor for the whole plant (${c.phase}, ${c.site} site), ${againstMain(k.against_main)}.${k.note ? ` ${k.note}` : ""}`; };
+/** The one factor for the whole plant, in a line of its own: "140,000 $ with one factor for the whole plant (fluids), 1 % higher." */
+export const checkText = c => { const k = c.installed.check; return `${k.text} with one factor for the whole plant (${c.phase}), ${againstMain(k.against_main)}.`; };
 
 /** Total, range, labels, what is missing and the five largest machines: an object with the same as lines of text. */
 export function costSummary(c) {

@@ -50,7 +50,7 @@ Usage:
                                      request of its own; cut inlets become feeds at
                                      the saved (or cited) state, cut outlets products;
                                      --verify replays it and compares every stream
-  chepta cost <project.chepta.json> [--site existing|new] [--phase solids|mixed|fluids]
+  chepta cost <project.chepta.json> [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
                  [--left-out PART,PART] [--operating [--operating-settings FILE] [--operating-prices FILE]]
                  [--format text|json|csv] [--out FILE] [--save FILE]
@@ -200,7 +200,7 @@ async function cost(argv) {
   let a, files;
   try {
     ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: {
-      site: { type: "string" }, phase: { type: "string" }, reactors: { type: "string" }, prices: { type: "string" }, "use-prices": { type: "string" },
+      phase: { type: "string" }, reactors: { type: "string" }, prices: { type: "string" }, "use-prices": { type: "string" },
       "left-out": { type: "string" }, operating: { type: "boolean", default: false }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" }, "suggested-prices": { type: "boolean", default: false },
       format: { type: "string", default: "text" }, out: { type: "string" }, save: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`cost: ${e.message}`); }
@@ -211,7 +211,7 @@ async function cost(argv) {
   }
   if (files.length !== 1) usage("cost needs one project file: chepta cost project.chepta.json");
   const oneOf = (k, list) => { if (a[k] != null && !list.includes(a[k])) usage(`--${k} is ${list.join(" or ")} (got ${a[k]}).`); };
-  oneOf("site", ["existing", "new"]); oneOf("phase", ["solids", "mixed", "fluids"]); oneOf("reactors", ["usual", "as-drawn"]); oneOf("format", ["text", "json", "csv"]);
+  oneOf("phase", ["solids", "mixed", "fluids"]); oneOf("reactors", ["usual", "as-drawn"]); oneOf("format", ["text", "json", "csv"]);
   if (a["use-prices"] != null && !a.prices) usage("--use-prices goes with --prices FILE.");
   if (a.prices === "-" && files[0] === "-") usage("only one file can come from standard input.");
   const time = a["time-ms"] == null ? null : Number(a["time-ms"]);
@@ -219,7 +219,7 @@ async function cost(argv) {
   for (const k of ["out", "save"]) if (a[k] && [files[0], a.prices, a["operating-settings"], a["operating-prices"]].includes(a[k])) usage(`--${k} ${a[k]} is an input file; give another file.`);
   if (a.out && a.out === a.save) usage("--out and --save need two files.");
   const project = readJson(files[0]), input = { project };
-  for (const k of ["site", "phase"]) if (a[k]) input[k] = a[k];
+  if (a.phase) input.phase = a.phase;
   if (a.reactors) input.reactors = a.reactors === "usual" ? "usual" : "as drawn";
   if (a.prices) {
     try { input.own_prices = readFileSync(a.prices === "-" ? 0 : a.prices, "utf8"); } catch (e) { usage(`cannot read ${a.prices}: ${e.message}`); }

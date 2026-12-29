@@ -88,12 +88,6 @@
             ]
           }
         },
-        "site": {
-          "enum": [
-            "existing",
-            "new"
-          ]
-        },
         "phase": {
           "enum": [
             "solids",
@@ -152,6 +146,8 @@
             "interest": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
             "years": { "type": "integer", "minimum": 1, "maximum": 100 },
             "working_capital": { "type": "number", "minimum": 0, "maximum": 1 },
+            "method": { "enum": ["simple", "after tax"], "description": "how the plant's money is counted" },
+            "after_tax": { "type": "object", "description": "income tax, building time, start-up, land and loan (src/cost/operating-settings.js, AFTER_TAX_SETTINGS)" },
             "replaced": { "type": "array", "items": { "type": "object" }, "description": "what wears out and is bought again: name, amount, unit, price, currency, year, low, high, life_years, first_fill (src/cost/replaced.js)" },
             "ranges": { "type": "object", "description": "your own low and high for What matters most: plant, raw_materials, energy, labour, hours, size, life as shares such as [-0.3, 0.5]; interest as two rates; plant_exponent, labour_exponent (src/cost/matters.js)" },
             "plant_cost": { "type": "object", "description": "your own installed plant cost: price, currency, year, low, high, note" },

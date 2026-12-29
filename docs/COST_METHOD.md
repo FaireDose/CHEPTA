@@ -289,11 +289,11 @@ Shown smaller, beside the plant cost, and named "check". It has no range and nev
 
 > check = purchased equipment × G
 
-| Plant | G, existing site | G, new site: **not supported** |
-|---|---|---|
-| Solids | 3.05 | 4.0 |
-| Solids and fluids | 3.2 | 4.3 |
-| Fluids | 3.9 | 5.0 |
+| Plant | G, existing site |
+|---|---|
+| Solids | 3.05 |
+| Solids and fluids | 3.2 |
+| Fluids | 3.9 |
 
 G is the sum of the cost shares in Table 3 of the US Energy Information Administration's guide of 2015 (PDF page 11). "Existing site" leaves out
 buildings, yard and service facilities; that cut is our own choice.
@@ -303,8 +303,8 @@ A plant with solids in some sections is split. Each section takes its own factor
 **No 1.10 for delivery** (out since 2026-12-29). The table of the source has it, but on 92 real fluid plants 3.9 fits 60 within ±30 % and 3.9 × 1.10 only 46.
 In the eleven published studies 3.9 without it fits 6, with it 5.
 
-**New site: not supported.** The factor is too high in all eleven studies, by 19 to 197 %, and the 92 real plants fit 3.9 better than 5.0. The value stays
-visible, always with this remark.
+**No factor for a new site** (the choice is out since 2026-12-29). The same table gives 4.0, 4.3 and 5.0. They are too high in all eleven studies, by 19 to 197 %, and
+the 92 real plants fit 3.9 better than 5.0.
 
 ### The total and its range
 
@@ -327,7 +327,7 @@ it was wrong in all eleven studies. What the range rests on:
 
 - the equipment total: from the price tests of the machines;
 - the step to the plant: 0.19, the scatter of real plants around **one** factor. Factors by type use more knowledge, so 0.19 should not be too small for them. No
-  open list of real plants with their machines is known that could prove it. The three studies lie inside: 0.07 to 0.20 in ln, the range at exact equipment is ± 0.24.
+  open list of real plants with their machines is known that could prove it. The three studies lie inside: 0.07 to 0.20 in ln, the range at exact equipment is ± 0.24. **0.19 stays** (the maintainer, 2026-12-29).
 
 **What stands beside the process.** Boiler, cooling tower, waste water, electrical supply, control, storage and buildings stand in a checklist with each estimate: drawn, bought, not needed,
 left out by the user, or not answered. CHEPTA makes up no size and no price for them. In seven published studies they held 9 to 54 % of the capital. The factors by type hold the wiring and
@@ -971,9 +971,20 @@ A purchase within a year is paid at its end. The one that would fall on the last
 Maintenance and insurance do not rise with the owner's costs. **Printed owner's costs:** 22 to 29 % of the plant in five NETL plants. One of them lists 2 % and six months of operators for
 start-up, 0.5 % spare parts, 2.7 % fees, 15 % other (NETL 2022, CO₂ from industry, Exhibit 3-2, PDF pages 39 and 40). With the method for tax and building time, do not count start-up twice.
 
+**With tax and building time** (the option below) they are treated like this:
+
+| | Owner's costs and first fills | Later fills |
+|---|---|---|
+| Paid | with the plant, in the shares of the building years | in the year in which they are bought, in full, also during the start-up |
+| Loan | the loan's share is borrowed for them too | own money |
+| Tax | written off with the plant, on the same schedule | a cost of that year |
+| "What each part adds" | in the first line, the simple cost. The lines for loan, building time and tax then hold their share too | the same |
+
+Stocks stay a share of the plant alone. **Our simplification:** tax law may treat fees, start-up and a catalyst's first fill differently. Checked by `validation/python/process_ranges.py`: 0.6865 $ per kg with them, 0.6588 without.
+
 ### What matters most
 
-Each thing goes from a low to a high value, alone, and the cost per kg is calculated again.
+Each thing goes from a low to a high value, alone, and the cost per kg is calculated again. **It is always the simple cost,** also when the other method is chosen; the answer says so.
 
 | Thing | Low and high | From |
 |---|---|---|

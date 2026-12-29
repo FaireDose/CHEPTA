@@ -408,7 +408,6 @@ export function costPage(box, env) {
     const mat = (k, t, list) => field({ label: t, value: cost?.[k] ?? "", fk: `cost-set-${k}`, options: [["", "CHEPTA proposes"], ...list.map(x => [x, x])], on: v => change(x => setSetting(x, k, v || null), `cost-set-${k}`) });
     const margin = (k, t, unit, f) => numberInput({ label: t, unit, value: shownNumber(a(k) * f), fk: `cost-set-${k}`, mine: cost?.assumptions?.[k] != null, onBack: () => change(x => setSetting(x, k, null, { assumption: true })) }, v => change(x => setSetting(x, k, v == null ? null : v / f, { assumption: true }), `cost-set-${k}`));
     return fold("settings", "Settings", h("div", { class: "fa-cost-fields" },
-      line("Site", seg("Site", [["existing", "Existing"], ["new", "New"]], now("site"), pick("site"), "cost-set-site"), "Only for the check with one factor. The factor for a new site is not supported by published studies or real plants."),
       line("The plant handles", seg("The plant handles", PHASE_WORDS, now("phase"), pick("phase"), "cost-set-phase"), "Only for the check with one factor."),
       line("Methanol reactors", seg("Methanol reactors", [["usual", "Usual size"], ["as drawn", "As drawn"]], now("reactors"), pick("reactors"), "cost-set-reactors"), c.reactors ? "These reactors are far from the usual size." : "Matters only for methanol reactors far from the usual size; there is none here."),
       margin("pressure_margin_share", "Pressure margin", "%", 100), margin("pressure_margin_bar", "At least", "bar", 1),

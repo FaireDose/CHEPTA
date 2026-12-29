@@ -684,10 +684,7 @@
   },
   "additional_direct": 1.175,
   "indirect": 1.6,
-  "by_phase": {
-   "new site": {"solids": 4.0, "mixed": 4.3, "fluids": 5.0},
-   "existing site": {"solids": 3.05, "mixed": 3.2, "fluids": 3.9}
-  },
+  "by_phase": {"solids": 3.05, "mixed": 3.2, "fluids": 3.9},
   "scatter": 0.19,
   "z": 1.2816,
   "installed_over_purchased": 1.36,

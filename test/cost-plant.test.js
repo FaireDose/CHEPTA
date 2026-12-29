@@ -51,7 +51,7 @@ const EXAMPLE = [{ id: "V", kind: "drum", size: { volume_m3: 10 }, material: CS,
 test("worked example 4: a small plant by type of machine, and the check beside it", () => {
   const r = pricePlant(EXAMPLE), i = r.installed;
   near(r.total.price, 463776, 1e-5, "purchased"); assert.equal(r.share.user, 1);
-  near(i.by_type.price, 1834546, 1e-5, "by type"); near(i.check.price, 463776 * 3.9, 1e-5, "check"); near(i.check.against_main, -0.0141, 5e-3, "1 % lower"); assert.equal(i.check.range, undefined); assert.equal(i.check.supported, true);
+  near(i.by_type.price, 1834546, 1e-5, "by type"); near(i.check.price, 463776 * 3.9, 1e-5, "check"); near(i.check.against_main, -0.0141, 5e-3, "1 % lower"); assert.equal(i.check.range, undefined);
   assert.ok(!i.remarks.some(x => /differ/.test(x))); assert.match(r.warnings.join(), /T is 56 % of the equipment cost/);
   assert.equal(i.equipment_good_to, 1); near(i.by_type.range[0], 1834546 * plantFactor(1) ** -1, 1e-5, "range");
   // the table of section 11
@@ -59,19 +59,18 @@ test("worked example 4: a small plant by type of machine, and the check beside i
   near(1834546 / plantFactor(2), 880071, 1e-3, "example, low"); near(1834546 * plantFactor(2), 3824188, 1e-3, "example, high");
 });
 
-test("the check with one factor: phases, site, sections of their own, a remark above 30 %, and \"not supported\" for a new site", () => {
+test("the check with one factor: phases, site, sections of their own, and a remark above 30 %", () => {
   const by = o => pricePlant(EXAMPLE, o).installed;
-  near(by({ phase: "solids" }).check.price, 463775.2 * 3.05, 1e-9, "solids"); near(by({ phase: "mixed", site: "new" }).check.price, 463775.2 * 4.3, 1e-9, "mixed, new"); near(by({ site: "new" }).check.price, 463775.2 * 5, 1e-9, "fluids, new");
-  assert.equal(by({ site: "new" }).check.supported, false); assert.match(by({ site: "new" }).check.note, /new site is not supported/); assert.equal(by({}).check.note, undefined);
-  assert.match(by({ phase: "solids", site: "new" }).remarks.join(), /^without working capital,The one factor for a new site is not supported/); assert.match(pricePlant(EXAMPLE.slice(3), { site: "new" }).installed.remarks.join(), /is 48 % higher.*not supported/);
+  near(by({ phase: "solids" }).check.price, 463775.2 * 3.05, 1e-9, "solids"); near(by({ phase: "mixed" }).check.price, 463775.2 * 3.2, 1e-9, "mixed");
+  assert.deepEqual(by({}).remarks, ["without working capital"]); assert.match(pricePlant([{ ...EXAMPLE[3], built_on_site: true }]).installed.remarks.join(), /\(fluids\) is 38 % higher: look at the largest machines first/);
   // the check never touches the main number or its range
-  assert.deepEqual(by({ site: "new", phase: "solids" }).by_type, by({}).by_type);
+  assert.deepEqual(by({ phase: "solids" }).by_type, by({}).by_type);
   near(pricePlant(EXAMPLE.map(m => m.id === "T" ? { ...m, phase: "solids" } : m)).installed.check.price, (260683 * 3.05 + 203092.2 * 3.9), 1e-9, "one section with solids");
   near(pricePlant(EXAMPLE.map(m => m.id === "T" ? { ...m, built_on_site: true } : m)).installed.by_type.price, 1834546 - 260683 * 0.3 * 1.175 * 1.6, 1e-5, "tank built on site");
   const s = pricePlant([{ id: "S", kind: "stirred tank", size: { volume_m3: 300, mixer_kW: 66 }, pressure_bar: 0, material: "stainless" }]), p = s.machines[0].parts;
   near(s.installed.by_type.price, (1.8 * p.tank + 1.5 * p.mixer) * 1.175 * 1.6, 1e-12, "tank and mixer have factors of their own");
   assert.match(pricePlant([{ id: "M", kind: "motor", size: { shaft_kW: 50 } }]).installed.remarks.join(), /no installation factor of its own was found for M/);
-  assert.throws(() => by({ phase: "gas" }), e => e.code === "BAD_INPUT"); assert.throws(() => by({ site: "moon" }), e => e.code === "BAD_INPUT");
+  assert.throws(() => by({ phase: "gas" }), e => e.code === "BAD_INPUT"); assert.throws(() => by({ site: "new" }), e => e.code === "BAD_INPUT");
 });
 
 test("errors of one kind add up, of different kinds they do not", () => {

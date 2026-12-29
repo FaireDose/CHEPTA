@@ -279,7 +279,7 @@ def factors():
         out[k] = {"carbon steel": a, "stainless": find(ss, "stainless steel", "humbird-2011"), "in_section_11": printed}
     m, phase = pt.FACTORS["plant_multiplier"], pt.FACTORS["by_phase"]
     return {"by_type": out, "additional_direct": 1 + sum(m["additional direct, share of installed equipment"].values()), "indirect": 1 + sum(m["indirect, share of total direct cost"].values()),
-            "by_phase": {k: {"solids": v["solid"], "mixed": v["solid-fluid"], "fluids": v["fluid"]} for k, v in phase["plant_factor"].items()},
+            "by_phase": (lambda v: {"solids": v["solid"], "mixed": v["solid-fluid"], "fluids": v["fluid"]})(phase["plant_factor"]["existing site"]),
             "scatter": 0.19, "z": 1.2816,  # printed in section 11: scatter of the factor in 92 plants, 8 of 10
              "installed_over_purchased": pt.EPA["average"], "warn_apart": 0.30, "warn_one_item": 0.5, "source_ids": ["humbird-2011", "wooley-1999", "harris-2013", "eia-2015", "wijoseno-2023", "swanson-2010"]}
 

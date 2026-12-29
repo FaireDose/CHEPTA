@@ -173,8 +173,8 @@ export function setItem(cost, id, patch) {
 }
 export const removeItem = (cost, id) => { const c = copy(cost); c.items = c.items.filter(x => x.id !== id); return tidy(useFile(c, [id], false)); };
 
-/** A setting of the plant: site, phase, reactors, material, exchanger_material; or (assumption: true) one of the assumptions. A default is not written. */
-export const DEFAULTS = { site: "existing", phase: "fluids", reactors: "usual" };
+/** A setting of the plant: phase, reactors, material, exchanger_material; or (assumption: true) one of the assumptions. A default is not written. */
+export const DEFAULTS = { phase: "fluids", reactors: "usual" };
 export function setSetting(cost, key, value, { assumption = false } = {}) {
   const c = copy(cost) ?? {};
   if (assumption) { c.assumptions ??= {}; put(c.assumptions, key, value === ASSUMPTIONS[key].value ? null : value); } else put(c, key, value === DEFAULTS[key] ? null : value);
@@ -353,7 +353,7 @@ export function costCsvFile(c) {
   const t = c.total, i = c.installed;
   return `${costCsv(noFileText(c))}\r\n${[
     line("What", "Price", "Range"), line(`Equipment${t.at_least && t.price != null ? " (at least: machines without a price are not counted)" : ""}`, t.text, t.range_text),
-    ...(i ? [line("Installed plant, a factor for each type of machine", i.by_type.text, i.by_type.range_text), line("Check: one factor for the whole plant", i.check.text, i.check.note ?? ""), line(c.beside.text), line(c.first_plant.text)] : []),
+    ...(i ? [line("Installed plant, a factor for each type of machine", i.by_type.text, i.by_type.range_text), line("Check: one factor for the whole plant", i.check.text), line(c.beside.text), line(c.first_plant.text)] : []),
     line(NOT_AN_OFFER, basisLine(c)),
   ].join("\r\n")}\r\n`;
 }
@@ -372,9 +372,9 @@ export function costSheets(cost, { title = null, version = "" } = {}) {
       [{ v: title ? `Cost of the equipment: ${title}` : "Cost of the equipment", s: "head" }], [b(NOT_AN_OFFER)], [basisLine(c)], [`Exported from CHEPTA ${version}`.trim()], [],
       [b(""), b("Price, $"), b("Low, $"), b("High, $")],
       money(`Equipment${t.at_least && t.price != null ? ", at least (machines without a price are not counted)" : ""}`, t),
-      ...(i ? [money("Installed plant, a factor for each type of machine", i.by_type), ["Check: one factor for the whole plant", round(i.check.price), i.check.note ?? null], [c.beside.text], [c.first_plant.text]] : []),
+      ...(i ? [money("Installed plant, a factor for each type of machine", i.by_type), ["Check: one factor for the whole plant", round(i.check.price)], [c.beside.text], [c.first_plant.text]] : []),
       ...(c.as_drawn ? [money("Equipment with the reactors as drawn", c.as_drawn.total)] : []), [],
-      ["Site", c.site], ["The plant handles", c.phase], ["Working capital", "not in it"], [],
+      ["The plant handles", c.phase], ["Working capital", "not in it"], [],
       [b("Label"), b("Machines"), b("Share of the money"), b("Means")],
       ...Object.entries(c.labels).filter(([, l]) => l.machines).map(([k, l]) => [LABEL_WORDS[k][0], l.machines, +l.share.toFixed(3), LABEL_WORDS[k][1]]), [],
       ...(remarksOf(c).length ? [[b("Please note")], ...remarksOf(c).map(x => [x])] : [])] },

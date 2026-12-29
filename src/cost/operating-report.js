@@ -51,7 +51,7 @@ export function operatingText(o) {
     own.forEach((l, k) => rows.push([k ? "" : TITLE[g], l.name, amount(l), l.price?.text ?? (l.status === "no price" ? "no price" : ""), l.cost_year == null ? "–" : yearText(l.cost_year), l.per_kg == null ? "–" : perKgText(l.per_kg), l.share == null ? "–" : percent(l.share)]));
   }
   if (rows.length) out.push(table(["", "What", "Amount", "Price", "A year", "Per kg", "Share"], rows, [2, 3, 4, 5, 6]));
-  if (o.capital) out.push(`The plant: ${yearText(o.capital.price)} installed (range ${yearText(o.capital.range[0])} to ${yearText(o.capital.range[1])}), from ${o.capital.from}.${o.check ? ` Check: ${o.check.text}.${o.check.note ? ` ${o.check.note}` : ""}` : ""}`);
+  if (o.capital) out.push(`The plant: ${yearText(o.capital.price)} installed (range ${yearText(o.capital.range[0])} to ${yearText(o.capital.range[1])}), from ${o.capital.from}.${o.check ? ` Check: ${o.check.text}.` : ""}`);
   out.push(o.owner.text);
   const a = o.after_tax;
   if (a?.steps.length) out.push(`What tax and building time add, one after the other:\n${table(["", "Per kg", "Adds"], a.steps.map(x => [x.text, perKgText(x.per_kg), x.adds == null ? "" : perKgText(x.adds)]), [1, 2])}\nWritten off for the tax: ${a.depreciation}.`);

@@ -165,7 +165,7 @@ Never count a utility twice: either buy steam at a price, or price the boiler an
 - **Plant over purchased machines: 2.6 to 3.6** (nine of the eleven cases). Below 2: complete packages, or prices that
   already hold the erection. Above 4: look at what was added.
 - **CHEPTA's way by type of machine came within +7 to +22 %** of three studies with machine lists. **The one factor for a new site is
-  too high in all eleven,** by 19 to 197 %: CHEPTA marks it "not supported".
+  too high in all eleven,** by 19 to 197 %: CHEPTA no longer has it.
 - **Capital in the price:** 13 % for hydrogen from natural gas, 31 % for power with capture, about half, tax included, for ethanol from wood. Where it
   is small, better feed prices help more than better machine prices.
 
@@ -274,4 +274,4 @@ Never change a rule to repair kind 1, 2 or 5.
 After each piece of cost work, add what was learned here: one lesson, its record, its test, the range it holds for.
 Change a line that turned out wrong; do not add a second one beside it. A rule or a number belongs in COST_METHOD.md, a
 decision in its dated file; this page only says how to work. Expected next: utility prices and heat integration
-(proposal 0031), owner's costs and replaced parts with income tax, electrochemical cells.
+(proposal 0031), electrochemical cells.

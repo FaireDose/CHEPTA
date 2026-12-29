@@ -16,7 +16,7 @@ The tab has two parts, with the answer of both in the switch at the top: **The m
 3. **Press a line** to see where its price comes from, and to change the machine: size or what is behind it, material, design pressure, units, your own price, leave out. Changed fields say "yours"; the arrow beside them, or "Reset this machine", brings CHEPTA's value back. "Undo" takes back one step.
 4. **Add equipment** that is not drawn: tanks, conveyors, crushers, vacuum pumps. It never touches the balance. For a vacuum pump you must give your own price.
 5. **What stands beside the process:** boiler, cooling tower, waste water, electrical supply, control, storage, buildings. CHEPTA says what it finds: drawn, bought, not needed. Answer the open ones, or say "left out". Nothing is priced here: to count a part, add it as equipment.
-6. **Settings:** site and kind of plant (only for the check), methanol reactors, pressure margin, materials.
+6. **Settings:** solids, mixed or fluids (only for the check), methanol reactors, pressure margin, materials.
 7. **Your own price file:** choose it, see which machines find a price, and choose for each whether yours counts. The file stays in this window: it is forgotten when you close or reload the page, or open another project.
 8. **Download** the table for Excel or as CSV. If your file's price counts for a machine, that one price is in the download, not the rows.
 
@@ -96,7 +96,6 @@ chepta cost project.chepta.json --prices my-prices.csv --use-prices E-101,P-3
 
 | Option | Means | Without it |
 |---|---|---|
-| `--site existing` or `new` | only for the check with one factor; the factor for a new site is not supported | existing |
 | `--phase solids`, `mixed` or `fluids` | what the plant handles, only for the check | fluids |
 | `--reactors usual` or `as-drawn` | methanol reactors far from the usual size: which ones are counted | usual |
 | `--left-out storage,control` | what stands beside the process and is not counted | asked |
@@ -119,7 +118,7 @@ V1       drum            0.256 m³  carbon steel *  1       8,900 $  3,600 to 14
 
 Equipment: 32,000 $, range 17,000 to 46,000 $ (US dollars of 2025, US price level, machines at the factory gate, not installed).
 Installed plant: 140,000 $, range 73,000 to 280,000 $, by a factor for each type of machine, without working capital.
-Check: 120,000 $ with one factor for the whole plant (fluids, existing site), 13 % lower.
+Check: 120,000 $ with one factor for the whole plant (fluids), 13 % lower.
 Not in the plant cost: boiler, cooling tower, waste water treatment, electrical supply, control, storage and buildings (not answered yet). In published studies what stands beside the process held 9 to 54 % of the capital.
 This is for a plant of a proven kind. The first plant of its kind costs more: in one study the investment was 2.2 to 2.3 times as high and the price of the product 57 to 90 % higher (Swanson 2010). CHEPTA adds nothing for that.
 What it rests on: tested 72 % of the money (1), rough 28 % of the money (1).
@@ -160,7 +159,7 @@ Changes stand in the project file under `cost`, and the file then has format 15 
 ```json
 "fugacity_project": 15,
 "cost": {
-  "site": "existing", "material": "stainless", "exchanger_material": "carbon steel, stainless tubes",
+  "material": "stainless", "exchanger_material": "carbon steel, stainless tubes",
   "assumptions": { "steam_levels_K": [398, 448] },
   "machines": {
     "R1": { "assume": { "residence_s": 600 } },

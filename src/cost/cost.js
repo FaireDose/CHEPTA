@@ -4,7 +4,7 @@
  *   costFlowsheet(project, result, options) → { machines, missing, no_machine, total, installed, share, largest, warnings, cost_section, ... }
  *
  *  - project: a project file, or a flowsheet document; result: the answer of solveFlowsheet for it;
- *  - options: { site, phase, reactors, material, exchanger_material, assumptions, machines, beside }, the settings of the project's "cost" section (section.js);
+ *  - options: { phase, reactors, material, exchanger_material, assumptions, machines, beside }, the settings of the project's "cost" section (section.js);
  *    what is given here goes before what the file holds; and { own_prices, use_own_prices }, the user's own price file (own-prices.js): its text, its rows,
  *    or what readOwnPrices returned, and for which machines it replaces CHEPTA's estimate (true: wherever it has a price).
  *
@@ -91,9 +91,9 @@ export function costFlowsheet(project, result, options = {}) {
   else if (before?.used) warn("OWN_FILE", null, `This project was last priced with your own price file${before.machines.length ? ` for ${before.machines.join(", ")}` : ""}. The file is not kept in the project: give it again. CHEPTA's own estimates are shown.`);
 
   // ------------------------------------------------------------ prices
-  const head = { chepta_cost: 1, currency: DATA.currency, year: DATA.year, price_level: DATA.price_level, basis: "purchased, not installed", site: set.site ?? "existing", phase: set.phase ?? "fluids" };
+  const head = { chepta_cost: 1, currency: DATA.currency, year: DATA.year, price_level: DATA.price_level, basis: "purchased, not installed", phase: set.phase ?? "fluids" };
   const machines = list.machines.map(usable), noNumber = { price: null, range: null, range_share: null, at_least: machines.length > 0, text: "no price", range_text: null };
-  const plant = machines.length ? pricePlant(machines, { ...(file ? { own_prices: { ...file, errors: [] }, use_own_prices: use ?? false } : {}), reactors: set.reactors ?? "usual", phase: head.phase, site: head.site }) : null;
+  const plant = machines.length ? pricePlant(machines, { ...(file ? { own_prices: { ...file, errors: [] }, use_own_prices: use ?? false } : {}), reactors: set.reactors ?? "usual", phase: head.phase }) : null;
   const priced = new Map((plant?.machines ?? []).map(r => [r.id, r])), placed = new Map((plant?.installed?.items ?? []).map(i => [i.id, i]));
   const usual = plant?.reactors === "usual", sum = plant?.total.price ?? 0;
   const rows = machines.map(m => {

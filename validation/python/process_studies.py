@@ -14,6 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 COST = ROOT / "validation/data/cost"
 F = json.loads((ROOT / "src/data/cost.json").read_text())["plant"]
 GOOD = 0.30
+BY_SITE = json.loads((COST / "factors.json").read_text())["by_phase"]["plant_factor"]  # both sites; the program uses the existing one only since 2026-12-29
+PHASE = {"solids": "solid", "mixed": "solid-fluid", "fluids": "fluid"}
 SCATTER = math.exp(F["z"] * F["scatter"])  # the range of the plant when the equipment total is exact
 OLD_DELIVERY = 1.10  # stood in the one factor until 2026-12-29 (decision 2026-12-29-01)
 
@@ -30,7 +32,7 @@ def compare(p):
         way_1 = installed * F["additional_direct"] * F["indirect"]
         out["way_1"] = {"printed_inside_scatter_range": bool(way_1 / SCATTER <= printed <= way_1 * SCATTER), "installed": round(installed), "installed_error": round(installed / p["printed_installed"] - 1, 3),
                         "error": err(installed * F["additional_direct"] * F["indirect"])}
-    g = {s: F["by_phase"][s][p["phase"]] for s in ("new site", "existing site")}
+    g = {s: BY_SITE[s][PHASE[p["phase"]]] for s in ("new site", "existing site")}
     out["way_2"] = {s: err(bought * x) for s, x in g.items()}
     out["way_2_until_2026_12_29"] = {s: err(bought * OLD_DELIVERY * x) for s, x in g.items()}
     if "overnight" in p:

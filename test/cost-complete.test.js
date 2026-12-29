@@ -47,6 +47,24 @@ test("in the cost of a kg: owner's costs and replaced parts, shown as lines, 0 u
   near(r.year_total.range[1] - r.year_total.price, Math.hypot(up, part), 1e-9, "range");
 });
 
+test("with tax and building time: paid while building, borrowed for and written off like the plant; later fills in their years", () => {
+  const tax = { tax: F.tax.tax, building: F.tax.building, depreciation: "straight line", depreciation_years: F.tax.write_off_years, startup_months: 0, losses: 0.8 }, set = { ...settings(), method: "after tax", after_tax: tax };
+  const o = operatingCostOf(plant(), set), bare = settings(); delete bare.replaced; delete bare.shares.owner;
+  near(o.after_tax.cost_per_kg.price, F.after_tax, 1e-9, "all"); near(operatingCostOf(plant(), { ...bare, method: "after tax", after_tax: tax }).after_tax.cost_per_kg.price, F.after_tax_without, 1e-9, "neither");
+  // the table of what each part adds starts from the simple cost, which holds both already
+  assert.equal(o.after_tax.steps[0].key, "simple"); near(o.after_tax.steps[0].per_kg, o.cost_per_kg.price, 1e-9, "first line"); near(o.after_tax.steps.at(-1).per_kg, o.after_tax.cost_per_kg.price, 1e-12, "last line");
+  const years = o.after_tax.years, invest = P.plant * (1 + P.owner) + F.first_fills, written = years.filter(y => y.year > 0).reduce((t, y) => t + y.written, 0);
+  near(years.filter(y => y.year < 1).reduce((t, y) => t + y.plant, 0), invest, 1e-12, "paid while building"); near(written, invest, 1e-12, "written off"); near(years.find(y => y.year === 0).stock, P.stock * P.plant, 1e-12, "stocks: a share of the plant alone");
+  const fixed = P.raw + P.energy + P.labour + P.upkeep * P.plant; for (const y of years.filter(y => y.year > 0)) near(y.cost, fixed + F.payments[y.year], 1e-12, `year ${y.year}`);
+  assert.match(o.after_tax.note, /Owner's costs and first fills are paid, borrowed for and written off like the plant/);
+  const lent = operatingCostOf(plant(), { ...set, after_tax: { ...tax, loan: 0.4 } }).after_tax.years; near(lent.filter(y => y.year < 1).reduce((t, y) => t + y.plant, 0), 0.6 * invest, 1e-12, "the rest is borrowed");
+  // what matters most stays with the simple cost, and says so
+  assert.match(operatingText(o), /What the simple cost per kg does/); assert.match(operatingText(o), /Matters most \(the simple cost\)/); assert.deepEqual(o.matters, operatingCostOf(plant(), settings()).matters);
+  // a range of the catalyst's price moves the first and the later fills together
+  const w = structuredClone(set); w.replaced[0].high = 120; const high = structuredClone(set); high.replaced[0].price = 120; const r = operatingCostOf(plant(), w).after_tax.cost_per_kg, c = o.after_tax.cost_per_kg;
+  near(r.range[1] - r.price, Math.hypot(c.range[1] - c.price, operatingCostOf(plant(), high).after_tax.cost_per_kg.price - c.price), 1e-9, "range");
+});
+
 test("the user's own ranges go before CHEPTA's; a price with its own low and high keeps them", () => {
   const x = whatMatters(model(), { interest: [0.05, 0.2], plant: [-0.1, 0.1], size: [0, 1], plant_exponent: 1, labour_exponent: 1 }), get = k => x.find(y => y.key === k);
   assert.match(get("interest").what, /5 to 20 %/); assert.equal(get("interest").yours, true); near(get("plant").high.change_per_kg, -get("plant").low.change_per_kg, 1e-9, "both ways alike"); assert.equal(get("size"), undefined, "with exponent 1 the size changes nothing per kg");

@@ -60,7 +60,7 @@ const bad = (m, d) => fail("BAD_INPUT", m, d);
 const miss = m => fail("MISSING_DATA", m);
 const nameOf = id => id.replace(/-/g, " ");
 
-/** What listMachines takes; the other settings of a cost section (site, phase, reactors) are for the prices. */
+/** What listMachines takes; the other settings of a cost section (phase, reactors) are for the prices. */
 export const LIST_OPTIONS = Object.freeze(["material", "exchanger_material", "assumptions", "machines"]);
 export function listMachines(project, result, options = {}) {
   const isProject = isObj(project) && ("flowsheet" in project || "fugacity_project" in project);

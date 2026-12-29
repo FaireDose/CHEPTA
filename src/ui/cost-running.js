@@ -194,7 +194,7 @@ export function runningPart(t) {
     h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ...[["What"], ["Amount", "per hour, per year", "fug-num"], ["Price", "you give it"], ["Cost a year", "", "fug-num"], ["Per kg", "of product", "fug-num"], ["Share", "", "fug-num"]].map(([a, s, cls]) => h("th", { scope: "col", role: "columnheader", class: cls }, a, s ? h("small", {}, s) : null)))), h("tbody", { role: "rowgroup" }, ...body)));
 
   // ---------------------------------------------------------------- 4. what matters most, and what the plant's cost is
-  const plantSays = o.capital ? h("section", {}, h("h3", {}, "The plant in it"), h("p", {}, `${yearText(o.capital.price)} installed, range ${o.capital.range.map(yearText).join(" to ")}, from ${o.capital.from}.`), o.check ? h("p", { class: "fa-in-hint" }, `Check: ${o.check.text}.${o.check.note ? ` ${o.check.note}` : ""}`) : null) : null;
+  const plantSays = o.capital ? h("section", {}, h("h3", {}, "The plant in it"), h("p", {}, `${yearText(o.capital.price)} installed, range ${o.capital.range.map(yearText).join(" to ")}, from ${o.capital.from}.`), o.check ? h("p", { class: "fa-in-hint" }, `Check: ${o.check.text}.`) : null) : null;
 
   // ---------------------------------------------------------------- the way the plant's money is counted
   const way = h("section", { class: "fa-run-way", "aria-label": "How the cost is counted" }, t.seg("How the cost is counted", [["simple", "Simple", "The plant is paid back in equal yearly amounts, with interest"], ["after tax", "With tax and building time", "Year by year, with income tax, building time and start-up"]], op.method ?? "simple", v => run(x => setMethod(x, v), `cost-way-${v}`), "cost-way"),

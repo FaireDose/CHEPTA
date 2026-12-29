@@ -16,7 +16,7 @@ For a whole flowsheet use `costFlowsheet`, the command `chepta cost` or the requ
 ## The answer of costFlowsheet
 
 ```js
-const cost = CHEPTA.costFlowsheet(project, result, { site: "existing", own_prices, use_own_prices: ["E-101"] });
+const cost = CHEPTA.costFlowsheet(project, result, { own_prices, use_own_prices: ["E-101"] });
 CHEPTA.costText(cost); CHEPTA.costCsv(cost); CHEPTA.costSummary(cost);      // a table, a CSV file, the short form
 const kept = CHEPTA.saveCost(project, cost.cost_section);                   // the project with these settings, format 15
 ```
@@ -25,13 +25,13 @@ const kept = CHEPTA.saveCost(project, cost.cost_section);                   // t
 
 | Field | Holds |
 |---|---|
-| `currency`, `year`, `price_level`, `basis`, `site`, `phase` | what every price means |
+| `currency`, `year`, `price_level`, `basis`, `phase` | what every price means |
 | `machines` | one entry for each machine, in the order of the flowsheet; see below |
 | `missing` | `{ id, block, part, kind, name, status, reason, give: { fields, text } }` for each machine without a price |
 | `no_machine` | `{ block, type, reason }`: mixers, valves, machines left out |
 | `total` | `{ price, range, range_share, at_least, text, range_text }` |
 | `labels` | for tested, provisional, rough and user: `{ machines, price, share }`; the same as `parts` and `share` |
-| `installed` | `{ by_type, check, apart, range_share, estimate, remarks }`; `by_type` is the plant cost and looks like `total`; `check` is `{ price, text, against_main, supported, note }`, one factor for the whole plant, without a range. null without a price |
+| `installed` | `{ by_type, check, apart, range_share, estimate, remarks }`; `by_type` is the plant cost and looks like `total`; `check` is `{ price, text, against_main }`, one factor for the whole plant, without a range. null without a price |
 | `first_plant` | `{ text, source }`: the estimate is for a proven kind of plant |
 | `beside` | `{ items: [{ id, name, state, how, yours, found }], left_out, open, text, share }`: what stands beside the process |
 | `largest` | ids of the five most expensive machines |
@@ -95,7 +95,7 @@ An error about wrong input (`BAD_INPUT`) still names the field, because it answe
 | `complete`, `missing` | `{ what, id, text, give, effect }`; `effect` says what the missing thing does to the cost: "raises", "lowers" or "unknown" |
 | `product` | `{ stream, component, kg_h, t_year, name, chosen }`, null when it is not known |
 | `cost_per_kg`, `year_total` | `{ price, range, at_least, text, range_text }`; `cost_per_kg` is null without a product |
-| `check` | `{ price, text, supported, note }`: the cost per kg with one factor for the whole plant |
+| `check` | `{ price, text }`: the cost per kg with one factor for the whole plant |
 | `lines` | `{ group, id, name, amount: { value, unit, per_year }, price: { text, how, suggested }, cost_year, range, per_kg, share, status, how }`; an income is negative; status "priced", "no price" or "no amount" |
 | `groups` | the sum of each group, $ a year |
 | `running_year` | the total without the plant itself |
@@ -253,7 +253,7 @@ priceMachine({ id: "E-101", kind: "heat exchanger", size: { area_m2: 108 }, pres
 ## A plant
 
 ```js
-const plant = pricePlant(machines, { phase: "fluids", site: "existing" });
+const plant = pricePlant(machines, { phase: "fluids" });
 plant.total        // { price, range, at_least, text: "7.7 million $" }
 plant.share        // tested, provisional, rough, user: parts of the money
 plant.missing      // [{ id, status, reason }]
@@ -262,7 +262,7 @@ plant.warnings
 ```
 
 - **Range of the total:** errors of one kind of equipment add up; errors of different kinds are combined as the root of the sum of squares.
-- **Installed plant:** by a factor for each type of equipment, with its own range. One factor for the whole plant is only a check beside it; more than 30 % apart gives a remark. For a new site that factor is marked "not supported". Without working capital.
+- **Installed plant:** by a factor for each type of equipment, with its own range. One factor for the whole plant is only a check beside it; more than 30 % apart gives a remark. It is the factor for an existing site. Without working capital.
 - **Reactors:** when methanol reactors hold more than three times or less than a third of the usual volume, the total takes reactors of the usual size and `as_drawn` shows the other one. `reactors: "as drawn"` turns this off.
 
 ## Your own price file
