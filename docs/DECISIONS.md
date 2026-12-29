@@ -14,10 +14,10 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   against the page (the site did not answer on 2026-12-29).
 - **The Energy page** (docs/decisions/2026-12-29-05-energy-page.md; proposal 0031, step A3): built. To check: are the words of its two tables clear? To decide: should the Results panel count a column's reboiler and condenser separately, as the
   Energy page does (recommended: yes)? Next steps of the proposal: the tube side (B1, B2), network design (A5, A6), several utilities (A4).
-- **Trying a design of heat exchangers** (docs/decisions/2026-12-29-09-heat-network.md; proposal 0031, step A5): built, engine only, with a request, a command and an assistant's tool. To check: Fig. 5.23 of the NPTEL lecture against the first test.
-  Next: placing exchangers on the Energy page (A6). The Northwestern page could still not be opened.
 - **The order of the work for 0.8** (the maintainer, 2026-12-27; docs/decisions/2026-12-27-02-cost-last-changes.md): (1) cost; (2) the electrolyte model and heat integration (proposal 0031), at the same time; (3) the electrochemical cell;
   (4) the P&ID trial (proposal 0034). Release decisions are the maintainer's.
+- **Trying a design of heat exchangers** (docs/decisions/2026-12-29-09-heat-network.md; proposal 0031, step A5): built, engine only, with a request, a command and an assistant's tool. To check: Fig. 5.23 of the NPTEL lecture against the first test.
+  Next: placing exchangers on the Energy page (A6). The Northwestern page could still not be opened.
 - **What complete process studies teach** (docs/decisions/2026-12-27-05-complete-process-studies.md): **accepted by the maintainer, 2026-12-29,** all three points.
 - **The plant cost and what a complete process needs** (docs/decisions/2026-12-29-01-complete-process.md): built. The plant by type of machine is the plant cost, one factor is the check; realistic low and high values; the checklist beside the process;
   owner's costs and replaced parts. **Accepted by the maintainer, 2026-12-29,** both points: 0.19 stays as the scatter for factors by type; the choice "new site" is removed.
