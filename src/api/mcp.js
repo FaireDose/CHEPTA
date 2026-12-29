@@ -25,6 +25,7 @@ import pkg from "../../package.json" with { type: "json" };
 import { capabilities } from "./dispatcher.js";
 import { phText, titrationText } from "../equilibrium/ph.js";
 import { heatTargetsText } from "../flowsheet/heat-report.js";
+import { tubeSideText } from "../units/tube-side.js";
 import { costSummary } from "../cost/report.js";
 import { energyPricesText } from "../cost/energy-prices.js";
 
@@ -81,6 +82,7 @@ export function resultSummary(r) {
     return lines.join("\n");
   }
   if (r.capability === "heat_targets") return [`heat_targets: ok. ${heatTargetsText(r.value)}`, ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
+  if (r.capability === "tube_side") return `tube_side: ok. ${tubeSideText(r.value)}`;
   if (r.capability === "cost_flowsheet") {
     const s = r.value.chepta_cost_summary ? r.value : costSummary(r.value);
     return [`cost_flowsheet: ok. ${s.text}`, ...s.missing.map(m => `${m.id}: ${m.reason} ${m.give}`), ...(s.operating ? [...s.operating.missing.map(m => `Running cost, missing: ${m.text} Give: ${m.give}.`), ...s.operating.warnings.map(w => `Warning: ${w.message}`)] : []), ...s.warnings.map(w => `Warning: ${w.message}`), ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");

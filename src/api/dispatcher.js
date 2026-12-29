@@ -40,7 +40,9 @@ import { checkUserData } from "../thermo/user-data.js";
 import { solutionPH, titrationCurve } from "../equilibrium/ph.js";
 import ionData from "../data/ions.json" with { type: "json" };
 import pitzerData from "../data/pitzer.json" with { type: "json" };
-import { flowsheetRun, flowsheetDocStatus, normalizeFlowsheet } from "../flowsheet/document.js";
+import { flowsheetRun, flowsheetDocStatus, flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
+import { stream } from "../stream/stream.js";
+import { tubeSide } from "../units/tube-side.js";
 import { utilityTargets } from "../flowsheet/heat-targets.js";
 import { checkProject, readProject } from "../ui/project.js";
 import { sizeDrum, sizeDecanter, flashBlockResult } from "../sizing/sizing.js";
@@ -353,6 +355,24 @@ registerCapability({
     const { value, checks, qualifications, reproduction } = solvedFlowsheet(flowsheet, userData);
     const c = costFlowsheet({ flowsheet, ...(userData ? { user_data: userData } : {}), ...(cost ? { cost } : {}) }, value, options);
     return { value: input.form === "summary" ? costSummary(c) : c, checks, qualifications, reproduction };
+  },
+});
+
+// The inside of an exchanger's tubes (proposal 0031, step B1; docs/models/heat-exchangers.md).
+registerCapability({
+  name: "tube_side", summary: "The heat transfer coefficient and the pressure drop of one fluid, one phase, inside the tubes of a heat exchanger, with the flow regime and what holds the coefficient down", status: "available",
+  input: { type: "object", additionalProperties: false, required: ["components", "stream", "tubes"], properties: {
+    components: { type: "array", items: { type: "string", minLength: 1 }, description: "component ids or names" },
+    thermo: { type: "object", description: "the property method, as a flowsheet's thermo: { model, vapour, sets, mixing }; default NRTL with an ideal-gas vapour" },
+    stream: { type: "object", description: "the fluid at its mean state in the tubes: flow_kmol_h or flow_kg_h by component, T_K and P_kPa; all liquid or all gas" },
+    tubes: { type: "object", description: "D_i_m (inner diameter), D_o_m (optional), length_m (of one pass), per_pass (tubes side by side in one pass), passes (default 1), roughness_m (default 0, smooth)" },
+    T_wall_K: { type: "number", description: "temperature of the tubes' inner surface; without it the change of the properties towards the wall is not counted" },
+    properties: { type: "object", description: "measured values of the user in place of CHEPTA's: k_W_mK, mu_Pa_s, cp_J_kgK, rho_kg_m3, mu_wall_Pa_s. Ask for the viscosity of a water mixture: the calculated one is often half the true one" },
+    user_data: USER_DATA } },
+  run: input => {
+    const userData = checkUserData(input.user_data ?? null), sys = flowsheetSystem({ components: input.components, thermo: input.thermo ?? { model: "NRTL" } }, userData);
+    const value = tubeSide(sys, { stream: stream(sys, input.stream), tubes: input.tubes, T_wall_K: input.T_wall_K, properties: input.properties });
+    return { value, qualifications: { notes: value.notes, warnings: value.warnings }, reproduction: systemReproduction(sys, userData) };
   },
 });
 

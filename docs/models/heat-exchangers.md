@@ -39,7 +39,8 @@ Code: [`src/units/heat-exchange.js`](../../src/units/heat-exchange.js) (the calc
   Film coefficients are not a more rigorous route: Table 1.1 gives single examples of each order of magnitude (water
   at 10 m/s, an aniline-alcohol mixture at 3 m/s), not values for a given stream, so the U from them can lie far from
   a service range of Table 2.2 (with the defaults 1125 against 60 W/(m² K)). Coefficients calculated from the stream's
-  properties and the geometry (Lienhard and Lienhard, chapters 7-9) are proposed for later.
+  properties and the geometry: for the inside of the tubes, ["Inside the tubes"](#inside-the-tubes) below; the area and the rating do not use them yet
+  (step B2 of proposal 0031).
 - **F = 1 with an isothermal side.** Against condensing steam (or a fluid at one temperature) F is 1 for every
   arrangement ("If one flow remains at constant temperature ... F must go to one", section 3.2, p. 116).
 - **Utilities.** Saturated steam at a pressure (condensing; its flow from the latent heat), water between two
@@ -64,7 +65,7 @@ flow (`flow_kg_h`) instead of the outlet temperature; steam and a fluid at one t
   with the Illinois form of regula falsi, on 10 zones; the result is then calculated with all the zones, and the area
   of that last calculation is said when it differs from the one given by more than 0.2 %.
 - **What it is not.** U is the one of section 2 (a service, the films or the user's): the film coefficients are not
-  calculated from the exchanger's geometry and flows (a later proposal, as for pre-sizing).
+  calculated from the exchanger's geometry and flows here (step B2 of proposal 0031 brings those of ["Inside the tubes"](#inside-the-tubes)).
 - **Design first, then rate** (the maintainer, 2026-10-21: "the area should be calculated at the design phase as a
   pre-sizing and then it is kept that area and U"). In the workspace, Design or Rating in the ribbon: switching to
   Rating starts from the area the design just calculated, and from the utility's flow; U comes from the same settings.
@@ -74,6 +75,59 @@ flow (`flow_kg_h`) instead of the outlet temperature; steam and a fluid at one t
   "Rate this exchanger" then keeps the area and U of that solution as its specification (`A_m2`; U as a value; water
   or a fluid with its flow of the design instead of its outlet), and remembers the design (`spec.design`): "Back to the
   design" restores it.
+
+## Inside the tubes
+
+How well does one fluid take or give heat inside the tubes, and what pressure does it cost? (Proposal 0031, step B1; `src/units/tube-side.js`.)
+
+```
+node bin/chepta.mjs request examples/tube-side-water.json
+CHEPTA.tubeSide(sys, { stream, tubes: { D_i_m: 0.0157, D_o_m: 0.01905, length_m: 4.88, per_pass: 30, passes: 4, roughness_m: 1.5e-6 }, T_wall_K: 318 })
+```
+
+Also as the assistant's tool `tube_side`. The stream stands for the mean state in the tubes. The answer holds the coefficient, the pressure drop, the velocity, and in `explanation` what holds the coefficient down and what twice the flow would do.
+
+| Flow | Reynolds number | Coefficient | Friction |
+|---|---|---|---|
+| Laminar | below 2300 | mean over one pass, wall at one temperature (eqn. 7.29) | 64/Re below 2000 |
+| Between | 2300 to 3500 | Gnielinski, with a warning that gives the laminar value too | Churchill from 2000 to 3500, uncertain |
+| Turbulent | above 3500 | Gnielinski (eqn. 7.41): 9 of 10 measured liquids within 20 % | Colebrook, with the roughness |
+
+**At the borders.** At 2300 the coefficient jumps up, because the flow itself does. The table shows Nu (the coefficient without its units) for tubes 300 diameters long.
+
+| Fluid (Prandtl number) | Just below 2300 | At 2300 | Jump | At 3500 |
+|---|---|---|---|---|
+| Gas (0.71) | 3.9 | 7.2 | 1.9 times | 11.9 |
+| Water at 25 °C (6.1) | 5.8 | 14.8 | 2.6 times | 25.9 |
+| Organic liquid (20) | 8.2 | 21.9 | 2.7 times | 38.9 |
+| Oil (200) | 17.8 | 47.3 | 2.7 times | 84.4 |
+
+Short tubes (50 diameters) jump 1.4 to 1.5 times, long ones (600) up to 3.4 times. At 3500 the coefficient has no jump; the friction factor falls by 2 %, and at 2000 it rises by 0.1 %. Do not design between 2000 and 3500: change the number of tubes or passes.
+
+**Corrections and limits**
+
+| | |
+|---|---|
+| Wall hotter or colder than the fluid | give `T_wall_K`: coefficient and friction are corrected in turbulent flow (eqns. 7.44 to 7.47). The source gives nothing for laminar flow |
+| Turns between passes | one return bend of 50 diameters each. Nozzles and end channels are not counted |
+| Boiling, condensing, two liquids, solids | refused with the reason: give your own coefficient. If only the wall is hot or cold enough, a warning |
+| Gas above 10 bar | warning: the viscosity and conductivity are values for low pressure |
+| Velocity | a liquid below 1 m/s: warning (NPTEL). Water above 2.9 m/s: warning (U.S. Army TM 5-811-6). No open limit was found for other liquids at high velocity or for gases |
+| A gas that loses more than 10 % of its pressure | warning with a better estimate; use the Pipe |
+| Shell side | not calculated: the usual methods rest on charts of paid books |
+
+**Mixtures**
+
+| Property | Rule | How good |
+|---|---|---|
+| Gas, conductivity | Mason and Saxena (eqn. 11.119c) | about 4 % for nonpolar gases, by the book |
+| Liquid, conductivity | Li (1976): volume fractions of the pure liquids | 907 measured values. With water: 3.4 % on average, 95 of 100 within 7.3 %, worst 30 % (much benzoic acid in water above 100 °C; else 10 %). Without water: 1.9 %, 4.3 %, 6 % |
+| Liquid, viscosity | logarithms added by mole fraction, as in the Pipe | **poor with water:** measured mixtures are typically 1.8 times as viscous, one in twenty more than 4 times. The result warns and gives the coefficient for both. Type in the measured value |
+| A dissolved component without records | left out up to 1 % of the mass, and named; above that refused | give your own values in `properties` |
+
+Checked in [`test/tube-side.test.js`](../../test/tube-side.test.js) against Example 7.3 of the book, an independent calculation
+([`reference_tube_side.py`](../../validation/python/reference_tube_side.py)) that is itself compared with the open libraries ht, fluids and chemicals, CoolProp's water from 10 to 120 °C, and the measured mixtures
+([`liquid_transport_check.mjs`](../../validation/liquid_transport_check.mjs)). Numbers: [the decision](../decisions/2026-12-29-10-tube-side.md).
 
 ## In the flowsheet
 
