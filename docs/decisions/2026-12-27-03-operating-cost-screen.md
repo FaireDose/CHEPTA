@@ -46,7 +46,9 @@ How to use it: [COST_USE.md, step by step](../COST_USE.md#the-cost-per-kilogram-
 1. **Small costs per kg print wrong** (`perKgText` in `src/cost/operating.js`): 0.013 $ is printed as "0.01 $", 0.099 $ as "0.09 $", 0.001 $ as "0.00 $". A digit goes when the third figure is a zero. The calculated number is right. **Corrected 2026-12-27:** the command line, the assistant and the screen now use the same text.
 2. **The files say "waste" for a stream with the price 0.** That is right: 0 is the user's answer.
 
-## For the maintainer to decide
+## Decided by the maintainer
+
+**All three accepted as recommended, 2026-12-29.**
 
 1. **Two parts with a switch?** Recommended: yes, as built.
 2. **Private prices as a JSON file?** Recommended: keep it for now. A table for Excel, as for the machines, would be easier, but it is a new file format and needs your yes.

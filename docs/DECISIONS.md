@@ -13,7 +13,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 - **The order of the work for 0.8** (the maintainer, 2026-12-27; docs/decisions/2026-12-27-02-cost-last-changes.md): (1) cost; (2) the electrolyte model and heat integration (proposal 0031), at the same time; (3) the electrochemical cell;
   (4) the P&ID trial (proposal 0034). Release decisions are the maintainer's.
 - **The last changes of the cost work** (docs/decisions/2026-12-27-02-cost-last-changes.md): exchangers with hydrogen-rich gas get a film from the gas's own properties, size "rough", wider price range: the simulated methanol plant falls from 220 to 152 million $.
-  Added drums and exchangers need only the volume or the area. The estimate speaks in plain words. **To decide,** one point: whether the price of a machine whose size is rough is called rough too.
+  Added drums and exchangers need only the volume or the area. The estimate speaks in plain words. **Accepted by the maintainer, 2026-12-29:** the price of a machine whose size is rough is called rough too.
 - **The cost of a flowsheet** (docs/decisions/2026-12-26-06-cost-of-a-flowsheet.md): machine list and prices joined in `costFlowsheet`, `chepta cost` and the request `cost_flowsheet`; project format 15. **Accepted by the maintainer, 2026-12-26,** all seven points.
 - **Exchangers with hydrogen-rich gas** (docs/decisions/2026-12-26-09-hydrogen-exchangers.md): **accepted by the maintainer, 2026-12-27,** all three points: the rule from the gas's own properties, labelled rough (9 of 12, goal 10), a warning that names the
   temperature difference too, the limit of 50 % hydrogen. Wanted for "tested": data sheets of five real exchangers from two owners.
@@ -21,8 +21,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   defaults; no default utility price; the efficiency of a fired heater is asked. Later options: income tax and building time; a steam price from the fuel price.
 - **The cost on the screen** (docs/decisions/2026-12-27-01-cost-screen.md): **accepted by the maintainer, 2026-12-27,** all three points: largest machine first; the volume or the area alone is enough for added drums and exchangers; the price file is forgotten when
   another project is opened.
-- **The running cost on the screen** (docs/decisions/2026-12-27-03-operating-cost-screen.md; merged 2026-12-27): the cost per kg of product in the Cost tab. **To decide,** three points: two parts with a switch; private running prices as a JSON file for now;
-  a stream's role (sold or waste) saved without a price, later.
+- **The running cost on the screen** (docs/decisions/2026-12-27-03-operating-cost-screen.md; merged 2026-12-27): the cost per kg of product in the Cost tab. **Accepted by the maintainer, 2026-12-29,** all three points: two parts with a switch; private running prices as a JSON file for now;
+  a stream's role (sold or waste) saved without a price, later. **Later work:** that role in the project file, and an Excel table for private running prices.
 - **Electrolytes and the reactions of ions** (roadmap M5, proposal 0035; docs/decisions/2026-12-26-07-electrolytes-proposal.md): **accepted by the maintainer, 2026-12-26 and 2026-12-27, with changes:** Pitzer and electrolyte NRTL (step E11) both in 0.8, on one shared ion
   solver; salts, acids and caustic first, amines last and dropped first if time runs short; no paper downloads now; the rest as recommended. Sour water and amines stay refused until their steps are built.
 - **Electrochemical cell** (proposal 0036, decision 2026-12-26-08; both on pull request 350, kept open on purpose): **not accepted; waits for the maintainer,** who looks at it more closely after the electrolyte model is there.
