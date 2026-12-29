@@ -926,7 +926,7 @@ function sharedList(list) {
 export function calculatedFlowsheet(state) {
   // the reactions a reactor uses (flowsheet-logic.js): one still being written on the Reactions page stops nothing;
   // the settings of the Energy page change no result, so they start no new solution
-  const { heatIntegration: _heat, ...doc } = state.flowsheet ?? {}, fs = state.flowsheet && usedReactions(doc), t = fs?.thermo ?? {};
+  const { heatIntegration: heat, ...rest } = state.flowsheet ?? {}, fs = usedReactions(heat ? rest : state.flowsheet), t = fs?.thermo ?? {};
   if (!fs) return fs;
   const { sets, prefer } = setsFor(state, t.model ?? "NRTL");
   const all = { ...sets, ...(t.sets ?? {}) }, rule = t.prefer ?? prefer;
