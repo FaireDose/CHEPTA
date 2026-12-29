@@ -8,7 +8,7 @@ Branch `claude/cost-last-screen`, the second half of step C6 of [proposal 0032](
 - **Two parts, "The machines" and "Running the plant".** The switch shows the answer of both.
 - **No price is filled in.** You type it, or choose an official statistic by its name.
 - **CHEPTA's starting values are marked** and come back with one press.
-- **An error was found in the calculation's text,** not corrected here: small costs per kg lose a digit ([below](#found-while-building)).
+- **An error was found in the calculation's text,** corrected the same day: small costs per kg lost a digit ([below](#found-while-building)).
 
 How to use it: [COST_USE.md, step by step](../COST_USE.md#the-cost-per-kilogram-on-the-screen).
 
@@ -43,10 +43,12 @@ How to use it: [COST_USE.md, step by step](../COST_USE.md#the-cost-per-kilogram-
 
 ## Found while building
 
-1. **Small costs per kg print wrong** (`perKgText` in `src/cost/operating.js`): 0.013 $ is printed as "0.01 $", 0.099 $ as "0.09 $", 0.001 $ as "0.00 $". A digit goes when the third figure is a zero. The calculated number is right. The screen writes its own digits; the command line and the assistant still print it wrong. Recommended: correct it before the release.
+1. **Small costs per kg print wrong** (`perKgText` in `src/cost/operating.js`): 0.013 $ is printed as "0.01 $", 0.099 $ as "0.09 $", 0.001 $ as "0.00 $". A digit goes when the third figure is a zero. The calculated number is right. **Corrected 2026-12-27:** the command line, the assistant and the screen now use the same text.
 2. **The files say "waste" for a stream with the price 0.** That is right: 0 is the user's answer.
 
-## For the maintainer to decide
+## Decided by the maintainer
+
+**All three accepted as recommended, 2026-12-29.**
 
 1. **Two parts with a switch?** Recommended: yes, as built.
 2. **Private prices as a JSON file?** Recommended: keep it for now. A table for Excel, as for the machines, would be easier, but it is a new file format and needs your yes.

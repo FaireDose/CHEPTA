@@ -156,7 +156,7 @@ never quotes.
 | **E3** | Utilities and operating cost: steam (from the IAPWS steam tables), cooling water, electricity, fuel, raw materials, labour; prices as user inputs with sourced defaults | A8 | **Built** 2026-12-27 ([decision](docs/decisions/2026-12-26-10-operating-cost.md)): in the library, on the command line and for assistants. No default price: the user's own, or a named official statistic |
 | **E4** | Economics of a flowsheet: capital cost, operating cost, cost of production per kg of product, net present value, payback, with a sensitivity chart for the main assumptions | E2, E3 | **Built** 2026-12-27: cost per kg with its range, present value, payback, and what a change of 10 % does. Later options: income tax and building time, a steam price from the fuel price. No chart yet |
 | **E5** | Environmental indicators: CO₂ emissions from energy use and feedstocks, water use, simple safety flags (flammable or toxic inventories, high pressure) | E3 | **Open** |
-| **E6** | Cost view: a capital and operating cost breakdown next to the flowsheet, with every number traced to its correlation and source | E4, A11 | **On-going**: the Cost tab with the equipment built (2026-12-27, [decision](docs/decisions/2026-12-27-01-cost-screen.md)); the operating cost is being added to it |
+| **E6** | Cost view: a capital and operating cost breakdown next to the flowsheet, with every number traced to its correlation and source | E4, A11 | **On-going**: the Cost tab is built, with the equipment and with the running cost and the cost per kg (2026-12-27, [decision 1](docs/decisions/2026-12-27-01-cost-screen.md), [decision 3](docs/decisions/2026-12-27-03-operating-cost-screen.md)); on the drawing itself no prices yet |
 
 ## Agentic design track
 
@@ -429,7 +429,7 @@ Needs E1–E4, E6, G1–G4, E5, M5. Order (the maintainer, 2026-12-27): cost; el
 - [ ] Heat integration: plant utility targets and tube-side rating ([proposal 0031](proposals/0031-heat-integration.md),
       accepted 2026-12-03; the proposal merged in PR 290), and new heat-exchanger development
 - [x] Equipment sizing and cost for the units of v0.4 to v0.6
-- [ ] Operating cost and cost of production of a flowsheet (built); cost view (the equipment built, the operating cost to be added)
+- [x] Operating cost and cost of production of a flowsheet; cost view with both (2026-12-27)
       ([proposal 0032](proposals/0032-cost-estimation.md), accepted 2026-12-23)
 - [ ] Electrolytes and the reactions of ions (M5, [proposal 0035](proposals/0035-electrolytes-and-ionic-reactions.md), accepted
       2026-12-27): Pitzer and electrolyte NRTL; amines last, dropped first if time runs short

@@ -16,7 +16,7 @@ import { costCsv, costSummary, costText } from "../src/cost/report.js";
 import { pricePlant } from "../src/cost/plant.js";
 import { listMachines } from "../src/cost/machines.js";
 import { DEFAULTS, checkOperating } from "../src/cost/operating-settings.js";
-import { operatingCostOf } from "../src/cost/operating.js";
+import { operatingCostOf, perKgText } from "../src/cost/operating.js";
 import { operatingText } from "../src/cost/operating-report.js";
 import { capitalRecoveryFactor, netPresentValue, paybackYears } from "../src/cost/economics.js";
 import { readPrice, suggestedPrices } from "../src/cost/prices.js";
@@ -271,4 +271,9 @@ test("the defaults are those of the record, each with its source and place", () 
   for (const [k, d] of Object.entries(REC.defaults)) { assert.equal(DEFAULTS[k], d.value); assert.ok(d.source && d.where, k); }
   const o = operatingCostOf(plain(), settings()); assert.deepEqual(o.assumptions.filter(a => a.yours).map(a => a.key), ["hours_per_year", "interest", "years"]); assert.ok(o.sources["epa-ccm-2017"].link);
   assert.ok(pricePlant([{ id: "V", kind: "drum", size: { volume_m3: 5 }, pressure_bar: 3, material: "carbon steel", number: 1 }]).installed.by_type.price > 0);
+});
+
+test("small costs per kg keep their figures: 0.013 $ is not 0.01 $", () => {
+  assert.deepEqual([0.013, 0.099, 0.001, 0.0567, 0.1, 0.861, 1.2, 15.36, 1234, -0.0042, 0].map(perKgText),
+    ["0.013 $", "0.099 $", "0.001 $", "0.0567 $", "0.10 $", "0.86 $", "1.20 $", "15.4 $", "1,234 $", "-0.0042 $", "0.00 $"]);
 });
