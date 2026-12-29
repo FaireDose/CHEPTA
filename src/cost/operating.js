@@ -217,7 +217,7 @@ function afterTaxAnswer({ set, lines, groupOf, kg, capital, land, sold, money, s
   const own = set.after_tax ?? {}, get = k => own[k] ?? AFTER_TAX_DEFAULTS[k] ?? 0, us = own.depreciation !== "straight line", ids = new Set(["davis-2013"]);
   const assumptions = Object.entries(AFTER.defaults).filter(([k]) => !(k.startsWith("loan_") && !(get("loan") > 0))).map(([key, d]) => {
     if (own[key] == null) ids.add(d.source);
-    return { key, value: own[key] ?? d.value, unit: d.unit, text: d.text, yours: own[key] != null, source: own[key] != null ? null : d.source === "davis-2013" ? FROM_DAVIS : AFTER.sources[d.source].citation };
+    return { key, value: own[key] ?? d.value, unit: d.unit, text: d.text, yours: own[key] != null, source: own[key] != null ? null : d.source === "davis-2013" ? FROM_DAVIS : AFTER.sources[d.source].short };
   });
   if (us) ids.add("irs-p946-2025");
   const out = [...(land ? [] : ["land"]), ...(get("loan") > 0 ? [] : ["a loan"]), "state taxes on the profit", "subsidies", "price changes over the years", ...(set.shares?.administration > 0 ? [] : ["the head office"])];

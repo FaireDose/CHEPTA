@@ -54,9 +54,18 @@ export function fieldWords(key) {
 }
 const NAMES = [...new Set([...Object.keys(SIZE_WORDS), ...Object.keys(ASSUME_WORDS), ...Object.keys(OTHER_WORDS), ...Object.keys(ASSUMPTIONS)])].filter(k => k.includes("_")).sort((a, b) => b.length - a.length);
 const NAMED = new RegExp(`(?:\\b(?:size|assume)\\.)?\\b(${NAMES.join("|")})\\b(?: \\(([^()]*(?:\\([^()]*\\)[^()]*)*)\\))?`, "g");
+/** The settings for income tax and building time: name, unit, factor of the shown number, and what it is in a sentence. */
+export const AFTER_TAX_WORDS = {
+  tax: ["Income tax", "% of the profit", 100, "Today's federal rate in the United States. State taxes are not in it."], losses: ["Old losses that may be used", "% of a year's profit", 100, "How much of a year's profit the losses of earlier years may lower. United States law today: 80 %."],
+  depreciation: ["Written off for the tax", ""], depreciation_years: ["Years", "years", 1, "The plant lowers the profit by the same amount in each of these years."], steam_plant: ["Power plant in it", "% of the plant", 100, "The part that the US schedule writes off over 20 years: boiler and turbine."],
+  building: ["Money spent in each year of building", "%", 100, "One number for each year, with ; between them, together 100."], startup_months: ["Length of the start-up", "months", 1, "0: full product from the first day."],
+  startup_product: ["Product in the start-up", "% of full", 100, "By-products too."], startup_raw_materials: ["Raw materials in the start-up", "% of full", 100, "The cash-flow table of the report takes 50 %, its text 75 %."], startup_variable: ["Utilities and waste in the start-up", "% of full", 100, null], startup_fixed: ["People and upkeep in the start-up", "% of full", 100, null],
+  land: ["Land", ""], loan: ["Loan", "% of the plant", 100, "Empty: the plant is paid with your own money."], loan_interest: ["Interest of the loan", "% a year", 100, null], loan_years: ["Loan paid back over", "years", 1, "In equal payments, from the first year of production."],
+};
 /** A sentence of the engine without its field names: "Give residence_s." → "Give residence time (s).". */
 export function plainText(text) {
   const t = String(text ?? "")
+    .replace(/^(?:cost\.)?operating: after_tax\.([a-z_]+)(:? )/, (all, k, end) => `${AFTER_TAX_WORDS[k]?.[0] ?? k.replace(/_/g, " ")}${end}`).replace(/^(?:cost\.)?operating: after_tax: /, "")
     .replace(/ \(own_price: price, currency, year\)/g, "")
     .replace(/ \((?:steam_levels_K|fired_heater_efficiency)\)/g, "").replace(/^(?:cost\.)?operating, /, "").replace(/^(?:streams|utilities), /, "")
     .replace(/^product\.price: /, "The selling price: ").replace(/belongs in product\.price; the one under streams is not used/, "is the selling price; the one given for the stream is not used")
@@ -119,7 +128,7 @@ export function tidy(cost) {
   if (c.items && !c.items.length) delete c.items;
   if (c.own_price_file && !c.own_price_file.machines?.length) delete c.own_price_file;
   if (c.operating) {
-    for (const k of ["product", "streams", "utilities", "shares"]) if (c.operating[k] && !Object.keys(c.operating[k]).length) delete c.operating[k];
+    for (const k of ["product", "streams", "utilities", "shares", "after_tax"]) if (c.operating[k] && !Object.keys(c.operating[k]).length) delete c.operating[k];
     if (!Object.keys(c.operating).length) delete c.operating;
   }
   return hasCost(c) ? checkCostSection(c) : null;

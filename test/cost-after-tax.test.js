@@ -165,3 +165,17 @@ test("the command line and the assistant give the same number", async () => {
     const reply = await run({ capability: "cost_flowsheet", input: { project, operating: set } }); assert.equal(reply.outcome, "ok", JSON.stringify(reply.error)); near(reply.value.operating.after_tax.cost_per_kg.price, a.cost_per_kg.price, 1e-9, "assistant");
   } finally { rmSync(dir, { recursive: true }); }
 });
+
+test("the screen's part without the page: the choice, the settings and the files", async () => {
+  const L = await import("../src/ui/cost-running-logic.js"), { AFTER_TAX_WORDS, plainText } = await import("../src/ui/cost-logic.js");
+  for (const k of (await import("../src/cost/operating-settings.js")).AFTER_TAX_SETTINGS) assert.ok(AFTER_TAX_WORDS[k], k);
+  let cost = L.setMethod({ operating: structuredClone(FULL) }, "after tax"); cost = L.setAfterTax(cost, "tax", 0.3); cost = L.setAfterTax(cost, "startup_months", 6); assert.deepEqual(cost.operating.after_tax, { tax: 0.3 }, "a starting value is not written");
+  const straight = L.setDepreciation(L.setAfterTax(cost, "steam_plant", 0.1), "straight").operating.after_tax; assert.deepEqual(straight, { tax: 0.3, depreciation: "straight line" });
+  assert.deepEqual(L.setDepreciation({ operating: { method: "after tax", after_tax: { depreciation: "straight line", depreciation_years: 12 } } }, "5").operating.after_tax, { depreciation_years: 5 });
+  assert.deepEqual(L.buildingShares("8; 60; 32"), [0.08, 0.6, 0.32]); assert.deepEqual(L.buildingShares("12,5; 87,5"), [0.125, 0.875]); assert.ok(L.buildingShares("half").error); assert.equal(L.buildingShares(""), null);
+  assert.deepEqual(L.setMethod(cost, "simple").operating.after_tax, { tax: 0.3 }, "kept for later"); assert.ok(!("method" in L.setMethod(cost, "simple").operating));
+  for (const a of [{ building: [0.5] }, { tax: 21 }, { loan: 1, loan_years: 40 }]) { try { checkOperating({ after_tax: a }); assert.fail(); } catch (e) { assert.doesNotMatch(plainText(e.message), /after_tax|operating|_/); } }
+  const o = costFlowsheet(project, result, { operating: { ...cost.operating, product: { ...FULL.product, price: usd(1.1, "kg") } } }).operating, csv = L.runCsvFile(o), sheets = L.runSheets(o);
+  assert.match(csv, /The same with tax and building time/); assert.deepEqual(sheets.map(s => s.name), ["Cost per kg", "Cost lines", "Year by year"]); assert.equal(sheets[2].rows.length, 2 + 33); assert.doesNotMatch(JSON.stringify(sheets), /undefined|NaN/);
+  assert.equal(L.runSheets(costFlowsheet(project, result, { operating: FULL }).operating).length, 2);
+});

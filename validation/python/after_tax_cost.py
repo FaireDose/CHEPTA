@@ -38,7 +38,7 @@ def shipped():
     return {"_about": "Written by validation/python/after_tax_cost.py --write from validation/data/cost/after-tax-cost.json: do not edit. Starting values for income tax, building time and start-up, and the US tax schedule.",
             "defaults": {k: {f: d[f] for f in ("value", "unit", "text", "source")} for k, d in REC["defaults"].items()},
             "us_schedule": {"source": REC["us_schedule"]["source"], "percent": REC["us_schedule"]["percent"]},
-            "sources": {n: {"citation": SRC[n]["citation"], "link": SRC[n]["link"]} for n in sorted(names)}}
+            "sources": {n: {"citation": SRC[n]["citation"], "link": SRC[n]["link"], **({"short": "US Code, Title 26, § 11"} if n == "usc-26-11" else {})} for n in sorted(names)}}
 
 
 # ------------------------------------------------------------------ the tax schedule by its rule (IRS Publication 946, "Figuring Depreciation Without the Tables")

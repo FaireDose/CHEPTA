@@ -138,6 +138,17 @@ parts.push((async () => {
   const kept = JSON.stringify(await cost());
   assert.equal(await page.evaluate(() => { w.load(JSON.parse(JSON.stringify(w.save()))); return JSON.stringify(w.state.cost); }), kept); await calm();
   await press("cost-part-running"); await shot(page, "running-complete");
+  // with tax and building time: the choice, every kind of setting, a wrong one, and back; the simple answer stays as it was
+  const simple = /([\d.]+) \$/.exec(await at("cost-run-total").innerText())[1], plain = JSON.stringify(await cost()); assert.equal(await at("cost-run-tax").count(), 0, "no settings while the simple method is chosen");
+  await press("cost-way-after tax"); assert.equal((await op()).method, "after tax"); assert.equal(await focus(), "cost-way-after tax"); assert.match(await at("cost-part-running").innerText(), /per kg after tax/);
+  assert.match(await at("cost-run-total").innerText(), new RegExp(`The same by the simple method\\s+${simple.replace(".", "\\.")} \\$`, "i")); assert.match(await at("cost-run-way").innerText(), /21 % income tax, 3 years of building.*Still left out: land, a loan/); assert.match(await at("cost-run-steps").innerText(), /The income tax/);
+  await shot(page, "running-after-tax");
+  await type("cost-t-tax", "30"); assert.equal((await op()).after_tax.tax, 0.3); await press("cost-t-tax-back"); assert.equal((await op()).after_tax, undefined);
+  await type("cost-t-building", "50; 40"); assert.match((await wrong())[0], /add up to 1/); assert.equal(await at("cost-t-building").inputValue(), "50; 40"); await type("cost-t-building", "50; 50"); assert.deepEqual((await op()).after_tax.building, [0.5, 0.5]);
+  await pick("cost-t-depreciation", "straight"); assert.equal((await op()).after_tax.depreciation, "straight line"); await type("cost-t-depreciation_years", "12"); await pick("cost-t-depreciation", "5"); assert.deepEqual((await op()).after_tax, { building: [0.5, 0.5], depreciation_years: 5 });
+  await type("cost-t-loan", "60"); await type("cost-t-loan_years", "40"); assert.match((await wrong())[0], /longer than the plant/); await type("cost-t-loan_years", "8"); assert.equal((await op()).after_tax.loan_years, 8); await type("cost-p-land", "200000"); assert.equal((await op()).after_tax.land.price, 200000);
+  assert.match(await at("cost-run-steps").innerText(), /The land[\s\S]*The loan/); await shot(page, "running-after-tax-all");
+  await press("cost-way-simple"); assert.equal(await at("cost-run-tax").count(), 0); assert.equal((await op()).after_tax.loan, 0.6, "kept for later"); await press("cost-way-after tax"); await press("cost-t-all"); assert.equal((await op()).after_tax, undefined); await press("cost-way-simple"); assert.equal(JSON.stringify(await cost()), plain);
   const files = []; for (const k of ["cost-run-xlsx", "cost-run-csv"]) { const [d] = await Promise.all([page.waitForEvent("download"), at(k).click()]); files.push(d.suggestedFilename(), readFileSync(await d.path(), "utf8")); }
   assert.match(files[1], /Cost lines/); assert.match(files[2], /running cost\.csv/); assert.match(files[3], /An estimate, not an offer/);
   // changed since it was solved: no number of either part
@@ -198,7 +209,7 @@ await Promise.all([["heater-flash", 375, "light"], ["evaporator-citric-acid", 37
     assert.deepEqual(cut, [], `${ex}, ${part}, at ${width} px: cut off`);
   };
   await fits("machines"); await shot(page, `${ex}-${width}-${scheme}`);
-  await press("cost-part-running"); await press("cost-fold-run-more"); await press("cost-fold-run-file"); await page.locator('.fa-run-row .fa-cost-open').first().click(); await fits("running");
+  await press("cost-part-running"); await press("cost-fold-run-more"); await press("cost-fold-run-file"); await page.locator('.fa-run-row .fa-cost-open').first().click(); await fits("running"); await press("cost-way-after tax"); await fits("running after tax");
   await shot(page, `${ex}-${width}-${scheme}-running`); assert.deepEqual(errors, []); await page.close();
 }));
 await browser.close();

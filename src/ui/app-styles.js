@@ -580,8 +580,12 @@ a.fa-mini{text-decoration:none}
 .fa-run-matters em{white-space:nowrap; font-style:normal; text-align:right; font-variant-numeric:tabular-nums}
 .fa-cost-top>section{display:flex; flex-direction:column; gap:4px; min-width:0}
 .fa-run-values{display:grid; gap:8px}
+.fa-run-way{display:grid; gap:8px; justify-items:start}
+.fug-app .fa-run-steps{width:auto; min-width:min(100%, 26em); justify-self:start}
+.fug-app .fa-run-steps th{font-weight:400; text-align:left} .fug-app .fa-run-steps .fug-num{font-family:inherit; font-variant-numeric:tabular-nums; text-align:right}
 .fa-run-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 24px; align-items:start}
 .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em; align-items:start}
+.fa-run-grid .fa-cost-field:has(select){grid-template-columns:minmax(0,1fr) 13em}
 .fa-cost-mine.is-theirs{background:var(--fa-panel); color:var(--fug-fg2)}
 /* a narrow page: each machine is a small card, nothing scrolls sideways */
 @container (max-width: 620px){
@@ -602,7 +606,7 @@ a.fa-mini{text-decoration:none}
   .fug-app .fa-cost-table .fa-cost-detail>td{padding:4px 10px 12px}
   .fa-cost-scroll{background:none !important; overflow:visible !important}
   .fa-cost-top.is-three,.fa-run-makefields,.fa-run-grid{grid-template-columns:minmax(0,1fr)}
-  .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em}
+  .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em} .fa-run-grid .fa-cost-field:has(select){grid-template-columns:minmax(0,1fr) 11em}
   .fug-app .fa-run-table tr{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:8px 4px; border-bottom:1px solid var(--fug-rule)}
   .fug-app .fa-run-table tr>*{border:0 !important; padding:0 !important}
   .fug-app .fa-run-table tr>td:empty,.fa-run-group>td[colspan]{display:none}

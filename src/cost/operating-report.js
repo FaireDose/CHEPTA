@@ -45,7 +45,7 @@ export function operatingText(o) {
   const a = o.after_tax;
   if (a?.steps.length) out.push(`What tax and building time add, one after the other:\n${table(["", "Per kg", "Adds"], a.steps.map(x => [x.text, perKgText(x.per_kg), x.adds == null ? "" : perKgText(x.adds)]), [1, 2])}\nWritten off for the tax: ${a.depreciation}.`);
   const felt = o.matters.filter(m => Math.abs(m.percent) >= 0.05);
-  if (felt.length) out.push(`What a change of 10 % does${o.product ? " to the cost per kg" : " to the cost of a year"}:\n${felt.map(m => `- ${m.what}: ${m.percent > 0 ? "+" : ""}${m.percent.toFixed(1)} %`).join("\n")}`);
+  if (felt.length) out.push(`What a change of 10 % does${a ? " to the simple cost" : " to the cost"}${o.product ? " per kg" : " of a year"}:\n${felt.map(m => `- ${m.what}: ${m.percent > 0 ? "+" : ""}${m.percent.toFixed(1)} %`).join("\n")}`);
   const theirs = o.assumptions.filter(a => !a.yours);
   if (theirs.length) out.push(`Taken by CHEPTA, not by you (${theirs[0].source}; change any of them):\n${theirs.map(a => `- ${a.text}: ${a.unit.startsWith("share") || a.unit === "per year" ? `${sig(100 * a.value)} %${a.unit.startsWith("share") ? a.unit.slice(5) : ""}` : sig(a.value)}`).join("\n")}`);
   const more = (a?.assumptions ?? []).filter(x => !x.yours);
