@@ -113,7 +113,7 @@ export function costPage(box, env) {
     return d;
   };
   /** An input or a list with its label, its unit, what is wrong with it, and the way back to CHEPTA's own value. */
-  function field({ label, unit, value, options, fk, mine = false, theirs = false, onBack, on, hint, placeholder, mode = "decimal", list }) {
+  function field({ label, unit, value, options, fk, mine = false, onBack, on, hint, tip, placeholder, mode = "decimal", list }) {
     const id = `${fk}-${uid}`, wrong = C.error?.at === fk ? C.error.text : null, note = wrong ? `${id}-e` : undefined, shown = C.drafts[fk] ?? value ?? "";
     const input = options
       ? h("select", { id, "data-fk": fk, "aria-describedby": note, on: { change: ev => on(ev.target.value) } }, ...options.map(([v, t]) => h("option", { value: v, selected: v === String(shown) }, t)))
@@ -121,8 +121,8 @@ export function costPage(box, env) {
         on: { change: ev => on(ev.target.value.trim()) } });
     // the message goes when the person starts to correct it
     if (wrong) input.addEventListener(options ? "change" : "input", () => { input.removeAttribute("aria-invalid"); doc.getElementById(note)?.remove(); if (C.error?.at === fk) C.error = null; });
-    return h("div", { class: `fa-cost-field${mine ? " is-mine" : ""}` },
-      h("label", { for: id }, label, unit ? h("small", {}, `, ${unit}`) : null, mine ? h("span", { class: "fa-cost-mine" }, "yours") : null, theirs ? h("span", { class: "fa-cost-mine is-theirs" }, "CHEPTA's") : null),
+    return h("div", { class: `fa-cost-field${mine ? " is-mine" : ""}`, title: tip ?? undefined },
+      h("label", { for: id }, label, unit ? h("small", {}, `, ${unit}`) : null, mine ? h("span", { class: "fa-cost-mine" }, "yours") : null),
       h("div", { class: "fa-cost-in" }, input, mine && onBack ? h("button", { type: "button", class: "fa-x", "data-fk": `${fk}-back`, title: "Back to CHEPTA's value", "aria-label": `${label}: back to CHEPTA's value`, on: { click: () => { delete C.drafts[fk]; onBack(); } } }, icon("undo", 14)) : null),
       wrong ? h("p", { class: "fa-cost-wrong", id: note, role: "alert" }, wrong) : null, hint ? h("p", { class: "fa-in-hint" }, hint) : null, list ?? null);
   }
@@ -186,13 +186,12 @@ export function costPage(box, env) {
   const top = h("div", { class: "fa-cost-top", "data-fk": "cost-total" },
     total("Equipment", c.total, `US dollars of ${c.year}, at the factory gate, not installed`),
     c.installed ? h("div", { class: "fa-cost-total" }, h("h3", {}, "Installed plant"), h("p", { class: "fa-cost-big" }, c.installed.by_type.text), h("p", { class: "fa-cost-range" }, `range ${c.installed.by_type.range_text}`),
-      h("p", { class: "fa-in-hint" }, "By a factor for each type of machine, without working capital."),
-      h("p", { class: "fa-in-hint", "data-fk": "cost-check" }, `Check: ${checkText(c)}`)) : null);
+      h("p", { class: "fa-in-hint" }, "without working capital")) : null);
   const notes = [
-    c.installed ? h("p", { class: "fa-cost-rests", "data-fk": "cost-first-plant" }, c.first_plant.text) : null,
-    c.installed ? h("p", { class: "fa-cost-rests", "data-fk": "cost-beside-says" }, c.beside.text) : null,
-    h("p", { class: "fa-cost-rests" }, h("strong", {}, NOT_AN_OFFER), rests.length ? ` It rests on: ${rests.map(([k, l]) => `${LABEL_WORDS[k][0]} ${percent(l.share)} of the money`).join(", ")}.` : ""),
     c.as_drawn ? h("p", { class: "fa-cost-rests" }, `The total counts methanol reactors of the usual size. With the reactors as drawn: ${c.as_drawn.total.text}, range ${c.as_drawn.total.range_text}.`) : null];
+  const about = () => fold("about", "About this estimate", h("ul", { class: "fa-run-notes", "data-fk": "cost-about" }, ...[
+    [h("strong", {}, NOT_AN_OFFER), rests.length ? ` It rests on: ${rests.map(([k, l]) => `${LABEL_WORDS[k][0]} ${percent(l.share)} of the money`).join(", ")}.` : ""],
+    ...(c.installed ? ["The installed plant is calculated by a factor for each type of machine.", h("span", { "data-fk": "cost-check" }, `Check: ${checkText(c)}`), h("span", { "data-fk": "cost-beside-says" }, c.beside.text), h("span", { "data-fk": "cost-first-plant" }, c.first_plant.text)] : [])].map(x => h("li", {}, ...[x].flat()))));
   function first(m) { const f = (m.give?.fields ?? []).find(k => /^(size|assume)\./.test(k)); return f ? `cost-f-${m.id}-${f.split(".")[1]}` : `cost-row-${m.id}`; }
   const missing = c.missing.length ? h("section", { class: "fa-cost-missing", "aria-label": "Machines without a price", "data-fk": "cost-missing" },
     h("h3", {}, icon("warn", 15), c.missing.length === c.machines.length ? "No machine has a price yet" : `${c.missing.length} of ${c.machines.length} machines ${c.missing.length === 1 ? "has" : "have"} no price`),
@@ -233,7 +232,7 @@ export function costPage(box, env) {
   const says = remarksOf(c);
   done(header, parts, top, ...notes, missing, materials, bar, C.adding ? addForm() : null, table, legend,
     says.length ? warning("", { title: says.length === 1 ? "Please note" : `Please note, ${says.length} remarks`, open: true, attrs: { role: "note", "data-fk": "cost-remarks" }, details: [h("ul", {}, ...says.map(t => h("li", {}, t)))] }) : null,
-    c.machines.length ? beside() : null, settings(), priceFile(), notMachines(), downloads());
+    c.machines.length ? beside() : null, settings(), priceFile(), notMachines(), about(), downloads());
 
   // ---------------------------------------------------------------- what stands beside the process: a checklist, no size and no price
   function beside() {

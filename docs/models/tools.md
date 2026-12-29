@@ -54,7 +54,7 @@ node bin/chepta.mjs request request.json                       # any request; "-
 node bin/chepta.mjs cost examples/heater-flash.chepta.json     # what its machines cost: docs/COST_USE.md
 ```
 
-`chepta cost` prints a table, or with `--format json` the result of the capability `cost_flowsheet`, or with `--format csv` one line for each machine. Assistants use `cost_flowsheet` with `form: "summary"` first: total, range, labels, what is
+`chepta cost` prints a table, or with `--format json` the result of the capability `cost_flowsheet`, or with `--format csv` one line for each machine. Assistants use `cost_flowsheet` with `form: "summary"` first: total, range, labels, what is `energy_prices` gives official prices of electricity and gas for industry by country (`chepta cost --energy-prices`): an indication for the user to choose from, never put in unasked.
 missing, the five largest machines. With `operating` it also gives the cost of running the plant and of a kg of product ([cost.md](cost.md#the-answer-of-the-operating-cost)). A price list of the user (`own_prices`, `operating_prices`) is used for that request only; no row of it is in the result.
 
 From the npm package, once a release carries it: `npx -p chepta chepta run project.chepta.json` (the package's

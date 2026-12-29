@@ -1,0 +1,12 @@
+{
+ "_about": "The rule for the table of energy prices by country, written and committed on 2026-12-29 before the prices were read (decision 2026-12-29-02). validation/python/energy_prices.py follows it.",
+ "sizes": {
+  "medium plant": { "electricity": "MWH2000-19999", "gas": "GJ100000-999999", "why": "the size of the named prices that CHEPTA already has" },
+  "large plant": { "electricity": "MWH70000-149999", "gas": "GJ1000000-3999999", "why": "the largest size with an upper limit. The open-ended size above it holds a few very large users and is most often secret" }
+ },
+ "taxes": "with network cost and all taxes and levies a company cannot get back; without VAT and other taxes that are paid back (Eurostat: X_VAT)",
+ "year": "the plain mean of the two half-years as printed. A year with one half missing, secret or 0 is missing; it is never filled from the other half, another size or a neighbour",
+ "years": "2025, with 2024 and 2023 beside it; the first half of 2026 in a column of its own where it is published",
+ "countries": "every country of the data set, and the EU as a whole. The euro area as a second mean is left out",
+ "units": "money per MWh for both energies; gas by its gross heat content"
+}

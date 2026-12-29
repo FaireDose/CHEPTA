@@ -42,6 +42,7 @@ import { checkProject, readProject } from "../ui/project.js";
 import { sizeDrum, sizeDecanter, flashBlockResult } from "../sizing/sizing.js";
 import { costFlowsheet } from "../cost/cost.js";
 import { costSummary } from "../cost/report.js";
+import { energyPrices } from "../cost/energy-prices.js";
 import { BESIDE_ANSWERS } from "../cost/beside.js";
 import { SETTINGS as COST_SETTINGS } from "../cost/section.js";
 
@@ -300,7 +301,7 @@ registerCapability({
     beside: { type: "object", additionalProperties: { type: "string", enum: [...BESIDE_ANSWERS] }, description: "the user's answers on what stands beside the process, e.g. { \"storage\": \"left out\", \"cooling_tower\": \"bought\" }; parts: boiler, cooling_tower, waste_water, electrical, control, storage, buildings. Without an answer CHEPTA says what it finds (value.beside); ask the user about those that are \"open\"" },
     own_prices: { type: ["string", "array", "object"], description: "the user's own price list, as CSV text or rows with equipment, size, unit, material, max. pressure in bar, price, currency, year, includes. It stays in this request: do not copy it into a project, a page or a message" },
     use_own_prices: { type: ["boolean", "array"], items: { type: "string" }, description: "ids of the machines for which the user's list replaces CHEPTA's estimate; true: wherever it has a price. Without it the user's price only stands beside" },
-    operating: { type: ["boolean", "object"], description: "true or settings: also the cost of running the plant and the cost per kg of product (value.operating). Settings: hours_per_year, product { stream, component, price }, streams { \"S1\": { price, per, currency, role, of } }, utilities { electricity, steam, \"cooling water\", ... }, labour { people, price, per, currency }, shares, interest, years, working_capital, plant_cost, fired_heater_efficiency, raise_steam, sell_power, shares.owner (start-up, spare parts, first fill, fees as a share of the plant), replaced [{ name, amount, unit, price, currency, life_years, first_fill }] for catalyst, membranes or cells, ranges { plant, interest, raw_materials, size, ... } as [low, high] for what matters most; method \"after tax\" with after_tax { tax, losses, depreciation, depreciation_years, steam_plant, building, startup_months, startup_product, startup_raw_materials, startup_variable, startup_fixed, land, loan, loan_interest, loan_years } adds value.operating.after_tax: the cost per kg with income tax, building time and start-up, beside the simple one. Ask the user for every price: there is no default. An official statistic can be chosen by name, { \"suggested\": \"electricity-us-2025\" }, only when the user agrees; docs/models/cost.md" },
+    operating: { type: ["boolean", "object"], description: "true or settings: also the cost of running the plant and the cost per kg of product (value.operating). Settings: hours_per_year, product { stream, component, price }, streams { \"S1\": { price, per, currency, role, of } }, utilities { electricity, steam, \"cooling water\", ... }, labour { people, price, per, currency }, shares, interest, years, working_capital, plant_cost, fired_heater_efficiency, raise_steam, sell_power, country (US, the default, or DE for Germany: starting values of the tax, old losses and write-off of the method after tax; the plant cost stays at the price level of the United States), shares.owner (start-up, spare parts, first fill, fees as a share of the plant), replaced [{ name, amount, unit, price, currency, life_years, first_fill }] for catalyst, membranes or cells, ranges { plant, interest, raw_materials, size, ... } as [low, high] for what matters most; method \"after tax\" with after_tax { tax, losses, depreciation, depreciation_years, steam_plant, building, startup_months, startup_product, startup_raw_materials, startup_variable, startup_fixed, land, loan, loan_interest, loan_years } adds value.operating.after_tax: the cost per kg with income tax, building time and start-up, beside the simple one. Ask the user for every price: there is no default. An official statistic can be chosen by name, { \"suggested\": \"electricity-us-2025\" }, only when the user agrees; docs/models/cost.md" },
     operating_prices: { type: "object", description: "private prices of the user for the operating cost, the fields product, streams, utilities and labour of operating. They stay in this request: do not copy them into a project, a page or a message" } } },
   run: input => {
     const { flowsheet, userData } = flowsheetOf(input), cost = input.project != null ? readProject(input.project).cost : undefined;
@@ -309,6 +310,15 @@ registerCapability({
     const c = costFlowsheet({ flowsheet, ...(userData ? { user_data: userData } : {}), ...(cost ? { cost } : {}) }, value, options);
     return { value: input.form === "summary" ? costSummary(c) : c, checks, qualifications, reproduction };
   },
+});
+
+// Official statistics as an indication (decision 2026-12-29-02): nothing of it enters a cost by itself.
+registerCapability({
+  name: "energy_prices", summary: "Prices of electricity and natural gas for industry by country, from official statistics: the last full year, the two years before, and two sizes of customer", status: "available",
+  input: { type: "object", additionalProperties: false, properties: {
+    what: { type: "string", enum: ["electricity", "gas"], description: "one energy; both without it" },
+    country: { type: "string", minLength: 1, description: "a country by its English name or code, e.g. \"Germany\" or \"DE\"; all without it" } } },
+  run: input => ({ value: energyPrices({ what: input.what ?? null, country: input.country ?? null }) }),
 });
 
 // W4 (proposal 0015, milestone M1): the size of a flash drum of a solved flowsheet (src/sizing/sizing.js)

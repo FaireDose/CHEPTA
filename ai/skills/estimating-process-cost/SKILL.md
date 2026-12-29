@@ -122,6 +122,12 @@ item is). The maintainer decides about a new rule; the worker recommends.
   method "after tax" and the study's own settings: the same plant then gives 5.36
   ([2026-12-27-06](../../../docs/decisions/2026-12-27-06-tax-and-building-time.md)). Check the study's factors too: one report
   used the factor of year 20 for its year 30.
+- Ask in which country the plant stands. The tax, the use of old losses and the write-off differ; for Germany set
+  `"country": "DE"`. Say what stays American: the plant cost and most shares
+  ([2026-12-29-02](../../../docs/decisions/2026-12-29-02-germany-and-energy-prices.md)).
+- **Electricity and gas:** show the user the official prices of their country (`energy_prices`, or `chepta cost
+  --energy-prices`) and let them choose. Compare only prices with the same content: network, taxes, size of customer.
+  A large customer in Germany pays 25 % less for electricity than a medium one.
 - End with what matters most, each thing at a **realistic** low and high with its source. 10 % for everything hides the plant (easily half to double) and the
   interest (5 to 15 %).
 
@@ -241,7 +247,7 @@ Never change a rule to repair kind 1, 2 or 5.
 | Rules and indexes the engine uses | `src/data/cost.json`, `src/data/operating-cost.json` |
 | Price records and their sources | `validation/data/cost/` |
 | Figures from complete studies | [cards/complete-process.md](cards/complete-process.md); `validation/data/cost/process-studies.json` |
-| Independent calculation | `validation/python/`: `process_studies.py`, `cost_data.py`, `price_test.py`, `cost_examples.py`, `operating_cost.py`, `hydrogen_exchangers.py` |
+| Independent calculation | `validation/python/`: `process_studies.py`, `cost_data.py`, `price_test.py`, `cost_examples.py`, `operating_cost.py`, `after_tax_cost.py`, `country_costs.py`, `energy_prices.py`, `hydrogen_exchangers.py` |
 | The five published plants, the check for every change | `validation/fixtures/cost-plants.json`; `node --test test/cost-*.test.js` |
 
 ## When you change the cost program
@@ -252,6 +258,13 @@ Never change a rule to repair kind 1, 2 or 5.
   `src/ui/` for the old words first, and do not build new choices on a sentence.
 - **Decision numbers, index codes and field names do not belong in a sentence for a person.** Keep them in fields of
   their own (decision 2026-12-27-02).
+- **A country's tax rate is a sum of parts.** Write each part with its law, and check whether one tax lowers the base of
+  another. Name later changes that are already law, and say which year the starting value belongs to.
+- **Write the rule for choosing a column of a statistic before you read its numbers** (size, taxes, year, missing halves).
+  A 0 in Eurostat's price tables means no customer of this size, not a price of 0.
+- **The answer is a table, not text.** The parts of the cost, the total, its lowest and highest value; numbers of one column with the same decimals. Explanations are folded. Only what is missing stays open
+  (the maintainer, 2026-12-29, when the page had grown to five screens). Operating time: show percent and hours, keep the hours.
+- **A code before a name:** "DE" also began "Denmark"; a test with a hand-read number found it.
 - **Two places can hold the same rule,** the engine and `validation/python/`. Change both and compare them.
 
 - **An exponent for the size** is a shortcut: check it against the price rules before you trust it. 0.65 came within ±15 % in 9 of 10 cases; one plant alone needs 1.07

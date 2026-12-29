@@ -1050,3 +1050,44 @@ An option beside the simple method ([decision 2026-12-27-06](decisions/2026-12-2
 - Check that no year has a loss: year 1 sells for 573,172 $, which is more than 250,000 + 300,000. So the one division is enough.
 
 **What it still leaves out:** state taxes, subsidies, price changes over the years, and the head office unless you give a share for it.
+
+### Germany beside the United States
+
+A choice of the country for the starting values ([decision 2026-12-29-02](decisions/2026-12-29-02-germany-and-energy-prices.md)). Code: `src/cost/countries.js`. The United States are the default. A country changes starting values only; what you typed always counts. This is an estimate, not tax advice.
+
+| Value | United States | Germany | Source for Germany |
+|---|---|---|---|
+| Tax on the profit | 21 % | 30.175 % | law of 14 July 2025; § 4 SolZG; § 11 GewStG; Destatis 2025 |
+| Old losses that may be used | all | 60 % of a year's profit | § 10a GewStG, § 10d EStG |
+| Written off for the tax | US schedule, 5 years | equal amounts, 10 years | § 7 EStG; the ministry's table for chemical plants (AfA-Tabelle) |
+| Everything else | as above | the same | no official German value found |
+
+> German tax rate = 15 % × 1.055 + 3.5 % × 4.10 = 15.825 % + 14.35 % = 30.175 %
+
+The parts: corporation tax (Körperschaftsteuer) 15 %; solidarity surcharge (Solidaritätszuschlag) 5.5 % of it; trade tax (Gewerbesteuer), the basic rate 3.5 % times the municipal rate (Hebesatz), 410 % on average in 2025. Trade tax may not be deducted from the profit, so the two rates add up.
+
+**A case for a pencil.** A plant of 300 $, written off over 3 years. Sales 150, 500, 500; running cost 200 a year.
+
+| Year | Profit after write-off | Old losses used | Taxed | Tax, 30.175 % | Tax in the United States, 21 % |
+|---|---|---|---|---|---|
+| 1 | 150 − 200 − 100 = −150 | – | 0 | 0 | 0 |
+| 2 | 200 | 120, which is 60 % of 200 | 80 | 24.14 | 21 % of 50 = 10.50 |
+| 3 | 200 | the other 30 | 170 | 51.30 | 42.00 |
+
+**Falling amounts** (degressive AfA) are a choice: each year up to 30 % of what is left, equal amounts of the rest as soon as that is more. The law allows it for machines bought or made from 1 July 2025 to 31 December 2027.
+
+**Owner's costs and first fills** are written off like the plant, for Germany too: in equal amounts over 10 years.
+
+**Euros.** For Germany the cost per kg is also said in euros, at the mean rate of 2025. All other results stay in dollars.
+
+### Prices of electricity and gas by country
+
+An indication, never used by itself. `src/data/energy-prices.json`, written by `validation/python/energy_prices.py`.
+
+- **Sources:** Eurostat nrg_pc_205 and nrg_pc_203, the US Energy Information Administration, the UK energy department.
+- **Two sizes of customer,** by a rule written before the prices were read: medium, 2,000 to 19,999 MWh of electricity and 100,000 to 999,999 GJ of gas a year; large, 70,000 to 149,999 MWh and 1 to 4 million GJ. The United States publish one average of all industrial customers.
+- **In it:** network cost and all taxes that a company cannot get back; no VAT. In the United States the price as delivered.
+- **A year** is the mean of its two half-years. If one is missing or secret, the year is missing.
+- **US gas:** price per 1,000 cubic feet / heat content (1,037 Btu per cubic foot) × 3.412 million Btu per MWh. 5.00 $ gives 16.5 $ per MWh.
+
+**Once a year, in November:** set `LAST` in `energy_prices.py` to the new year, run it with `--fetch`, read the changes with `git diff`, correct the dates in `sources.json`, run the tests. The euro rate of that year must stand in `src/data/cost.json` first. Named prices such as `electricity-de-2025` that projects use must stay: keep the old year in `operating-cost.json`.

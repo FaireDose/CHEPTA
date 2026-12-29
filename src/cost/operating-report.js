@@ -33,9 +33,10 @@ export function operatingSummary(o) {
     ...(o.lines.some(l => l.cost_year != null) ? [`In a year of ${sig(o.hours_per_year)} hours: ${o.year_total.text}${o.product ? ` for ${sig(o.product.t_year)} t` : ""}: ${GROUPS.filter(g => o.groups[g]).map(g => `${g === "capital" ? "the plant" : g} ${yearText(o.groups[g])}`).join(", ")}.`] : []),
     ...(o.profit ? [o.profit.text] : []),
     ...(o.after_tax?.profit ? [o.after_tax.profit.text] : []),
+    ...(o.euro ? [o.euro.text] : []),
     ...(o.matters.length ? [`Matters most${o.after_tax ? " (the simple cost)" : ""}: ${o.matters.slice(0, 3).map(m => `${m.what}: cost ${effectText(m)}`).join("; ")}.`] : []),
   ].join("\n");
-  return { chepta_operating_summary: 1, cost_per_kg: o.cost_per_kg, year_total: o.year_total, groups: o.groups, product: o.product, complete: o.complete, missing: o.missing, profit: o.profit, ...(o.after_tax ? { after_tax: Object.fromEntries(["method", "cost_per_kg", "steps", "profit", "note", "left_out"].map(k => [k, o.after_tax[k]])) } : {}), matters: o.matters, warnings: o.warnings, text };
+  return { chepta_operating_summary: 1, cost_per_kg: o.cost_per_kg, year_total: o.year_total, groups: o.groups, product: o.product, complete: o.complete, missing: o.missing, profit: o.profit, ...(o.after_tax ? { after_tax: Object.fromEntries(["method", "country", "cost_per_kg", "steps", "profit", "note", "notes", "left_out"].map(k => [k, o.after_tax[k]])) } : {}), matters: o.matters, warnings: o.warnings, text };
 }
 
 function table(head, rows, right) {
@@ -61,6 +62,7 @@ export function operatingText(o) {
   if (theirs.length) out.push(`Taken by CHEPTA, not by you (${theirs[0].source}; change any of them):\n${theirs.map(a => `- ${a.text}: ${a.unit.startsWith("share") || a.unit === "per year" ? `${sig(100 * a.value)} %${a.unit.startsWith("share") ? a.unit.slice(5) : ""}` : sig(a.value)}`).join("\n")}`);
   const more = (a?.assumptions ?? []).filter(x => !x.yours);
   if (more.length) out.push(`Taken by CHEPTA for tax and building time (${FROM.report}, unless named; change any of them):\n${more.map(x => `- ${x.text}: ${assumedText(x)}${x.source === FROM.report ? "" : ` (${x.source})`}`).join("\n")}`);
+  if (a?.notes.length) out.push(`Germany in place of the United States:\n${a.notes.map(x => `- ${x}`).join("\n")}${a.country_sources.length ? `\nSources for Germany:\n${a.country_sources.map(s => `- ${o.sources[s].citation}. ${o.sources[s].link}`).join("\n")}` : ""}`);
   const said = [...o.warnings.map(w => w.message), ...o.notes, ...o.lines.filter(l => l.price?.suggested).map(l => `${l.name}: ${l.price.text}, ${l.price.how}.`)];
   if (said.length) out.push(`Please note:\n${said.map(t => `- ${upper(t)}`).join("\n")}`);
   out.push(`${limitsText(o)} An estimate for comparing ideas, not a budget.`);

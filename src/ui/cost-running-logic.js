@@ -10,9 +10,9 @@
 import DATA from "../data/operating-cost.json" with { type: "json" };
 import { borderStreams, GROUPS, perKgText, yearText } from "../cost/operating.js";
 import { limitsText, operatingCsv, reasonText, sizeRule, YEARS } from "../cost/operating-report.js";
-import { AFTER_TAX_DEFAULTS } from "../cost/after-tax.js";
+import { startingTax } from "../cost/countries.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices } from "../cost/operating-settings.js";
-import { UNITS, suggestedPrices } from "../cost/prices.js";
+import { UNITS, namedPrice, sourceOf, suggestedPrices } from "../cost/prices.js";
 import { degC, sig } from "../cost/sizes.js";
 import { flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
 import { EXCHANGER_KINDS } from "../cost/machine.js";
@@ -74,7 +74,7 @@ export function officialFor(kind) {
   }
   return [...by];
 }
-export const official = id => { const s = suggestedPrices().find(x => x.id === id); return s ? { ...s, citation: DATA.sources[s.source].citation, link: DATA.sources[s.source].link } : null; };
+export const official = id => { const s = namedPrice(id); return s ? { ...s, citation: sourceOf(s.source).citation, link: sourceOf(s.source).link } : null; };
 
 // ---------------------------------------------------------------- a price as it is typed
 
@@ -127,13 +127,22 @@ export const setAssumed = (cost, key, value) => setRun(cost, SHARES.includes(key
 
 /** Simple or with tax and building time. The simple method is not written: it is what the calculation takes. What was set for the tax stays for later. */
 export const setMethod = (cost, method) => setRun(cost, ["method"], method === "simple" ? null : method);
+/** The starting values of the country that is chosen. */
+export const taxStart = cost => startingTax(cost?.operating?.country ?? "US");
+/** The country of the starting values. The United States are not written; nothing that was typed changes. */
+export function setCountry(cost, country) {
+  const a = cost?.operating?.after_tax, start = taxStart(cost), change = x => setRun(x, ["country"], country === "US" ? null : country);
+  // years and way of the write-off belong together: when one was chosen, both stay as they were seen
+  return a?.depreciation == null && a?.depreciation_years == null ? change(cost) : change(setRun(cost, ["after_tax"], { ...a, depreciation: a.depreciation ?? start.depreciation, depreciation_years: a.depreciation_years ?? start.depreciation_years }));
+}
 /** A setting for income tax and building time; CHEPTA's own value is not written. */
-export const setAfterTax = (cost, key, value) => setRun(cost, ["after_tax", key], JSON.stringify(value) === JSON.stringify(AFTER_TAX_DEFAULTS[key]) || (["loan", "steam_plant"].includes(key) && value === 0) ? null : value);
-/** How the plant is written off: a period of the US schedule, or "straight" for equal amounts. */
+export const setAfterTax = (cost, key, value) => setRun(cost, ["after_tax", key], JSON.stringify(value) === JSON.stringify(taxStart(cost)[key]) || (["loan", "steam_plant"].includes(key) && value === 0) ? null : value);
+/** How the plant is written off: a period of the US schedule, "straight" for equal amounts or "falling". The way is written with its years, unless both are the country's own. */
 export function setDepreciation(cost, choice) {
-  const { depreciation, depreciation_years, steam_plant, ...rest } = cost?.operating?.after_tax ?? {}, years = Number(choice);
-  return setRun(cost, ["after_tax"], choice === "straight" ? { ...rest, depreciation: "straight line", ...(depreciation_years != null ? { depreciation_years } : {}) }
-    : { ...rest, ...(steam_plant != null ? { steam_plant } : {}), ...(years === AFTER_TAX_DEFAULTS.depreciation_years ? {} : { depreciation_years: years }) });
+  const { depreciation, depreciation_years, steam_plant, ...rest } = cost?.operating?.after_tax ?? {}, start = taxStart(cost), way = { straight: "straight line", falling: "falling" }[choice] ?? "US";
+  // from one way in equal or falling amounts to the other the years stay; the US schedule brings its own
+  const years = way === "US" ? Number(choice) : depreciation_years ?? (start.depreciation === "US" ? null : start.depreciation_years), own = way === start.depreciation && (years == null || years === start.depreciation_years);
+  return setRun(cost, ["after_tax"], { ...rest, ...(way === "US" && steam_plant != null ? { steam_plant } : {}), ...(own ? {} : { ...(way === start.depreciation ? {} : { depreciation: way }), ...(years == null || years === start.depreciation_years ? {} : { depreciation_years: years }) }) });
 }
 /** "8; 60; 32" → [0.08, 0.6, 0.32]; null when empty; { error } when it is no list of numbers. */
 export function buildingShares(text) {
@@ -228,13 +237,38 @@ export function missingGroups(o, machines = [], result = null) {
 }
 /** What may still be sold, in words: "before any income from S4"; null where nothing is open. */
 export function openIncome(o) { const ids = o.missing.filter(m => m.effect !== "raises").map(m => m.id); return ids.length ? `before any income from ${ids.join(", ")}` : null; }
+/** The operating time of a year of 365 days, in percent. The project keeps the hours. */
+const YEAR_HOURS = 8760;
+export const timePercent = hours => +(100 * hours / YEAR_HOURS).toFixed(2);
+export const hoursOf = percent => +(percent * YEAR_HOURS / 100).toPrecision(12);
+const upperFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
+/**
+ * The answer as one table: each part of the cost by year and by kilogram, the total, its lowest and highest value. With the method "after tax" one row holds what tax, building time
+ * and start-up add, so that the total is the cost per kg after tax. → { rows: [{ what, year, kg, share, kind }] }; kind: null, "sum" or "range".
+ */
+export function summaryRows(o) {
+  if (!o.lines.some(l => l.cost_year != null)) return [];
+  const k = o.cost_per_kg, taxed = o.after_tax?.cost_per_kg, y = o.year_total, amount = taxed && k ? y.price / k.price : null, total = taxed ? taxed.price * amount : y.price, range = taxed ? taxed.range.map(x => x * amount) : y.range;
+  const row = (what, year, kg, kind = null) => ({ what, year, kg, share: kind || !total ? null : year / total, kind });
+  return [...GROUPS.filter(g => o.lines.some(l => l.group === g && l.cost_year != null)).map(g => row(GROUP_WORDS[g], o.groups[g], k ? o.groups[g] / y.price * k.price : null)),
+    ...(taxed ? [row("Tax and building time", total - y.price, taxed.price - k.price)] : []),
+    row(o.missing.length ? "Total, at least" : "Total", total, (taxed ?? k)?.price ?? null, "sum"), ...["Lowest", "Highest"].map((what, i) => ({ what, year: range[i], kg: (taxed ?? k)?.range[i] ?? null, share: null, kind: "range" }))];
+}
+/** Numbers of one column, whose unit is in its header: dollars a year with three figures, and dollars per kg with the same decimals in every row, enough for three figures of the total. */
+export const yearCell = v => { const x = Number(v.toPrecision(3)); return `${x < 0 ? "−" : ""}${Math.abs(x).toLocaleString("en-US", { maximumFractionDigits: 0 })}`; };
+export function kgCell(v, total) {
+  const places = Math.min(8, Math.max(2, 2 - Math.floor(Math.log10(Math.abs(total) || 1)))), t = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places });
+  return v && !/[1-9]/.test(t) ? `< ${(10 ** -places).toFixed(places)}` : `${v < 0 ? "−" : ""}${t}`;
+}
+/** What matters most as table rows: the thing, its low and high value, and what each does to the cost. */
+export const matterRows = o => felt(o).map(m => { const at = m.what.lastIndexOf(", "), hours = m.key === "hours"; return { what: hours ? "Operating time" : upperFirst(m.what.slice(0, at)), from: hours ? `${m.what.slice(at + 2)} hours` : m.what.slice(at + 2), low: signed(m.low.percent), high: signed(m.high.percent), why: reasonText(m) }; });
 /** The payback in a sentence. */
 export const paybackText = p => (p.payback_years == null ? "The income does not cover the running cost, so the plant never pays itself back." : `The plant pays itself back in ${p.npv.at_most ? "at least " : ""}${sig(p.payback_years, 2)} years.`);
 /** What moves the result, without what nobody would notice. */
 export const felt = o => o.matters.filter(m => Math.abs(m.percent) >= 0.05);
 export const signed = (x, digits = 1) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(digits)} %`;
 /** What the answer says beside its numbers, without what the view shows elsewhere. */
-export const runRemarks = o => [...o.notes, ...o.warnings.filter(w => !["STREAM_INSIDE", "PRODUCT_PRICE", "OWN_FILE", "AFTER_TAX_NOT_USED"].includes(w.code)).map(w => w.message)].map(plainText);
+export const runRemarks = o => [...o.notes, ...o.warnings.filter(w => !["STREAM_INSIDE", "PRODUCT_PRICE", "OWN_FILE", "AFTER_TAX_NOT_USED", "COUNTRY_NOT_USED"].includes(w.code)).map(w => w.message)].map(plainText);
 
 // ---------------------------------------------------------------- files
 
@@ -264,7 +298,7 @@ export function runSheets(o, { title = null } = {}) {
     ...(a?.profit ? [["Net present value after tax, $", money(a.profit.npv.price), ...a.profit.npv.range.map(money)], ["Return after tax, % a year", a.profit.return_per_year == null ? "none: the income never pays the plant back" : +(100 * a.profit.return_per_year).toPrecision(3)], []] : []),
     ...(a?.steps.length ? [[b("What each part adds, one after the other"), b("Per kg, $"), b("Adds, $")], ...a.steps.map(s => [s.text, kg(s.per_kg), kg(s.adds)]), [`Written off for the tax: ${a.depreciation}`], []] : []),
     ...(o.missing.length ? [[b("Missing")], ...o.missing.map(m => [plainText(m.text)]), []] : []),
-    [b("Starting values"), b("Value"), b("Unit"), b("Whose")], ...o.assumptions.map(a => { const u = assumedUnit(a); return [ASSUMED_WORDS[a.key] ?? a.text, +(u.percent ? 100 * a.value : a.value).toPrecision(6), u.unit, a.yours ? "yours" : `CHEPTA's, ${a.source}`]; }), ...(a?.assumptions ?? []).map(x => [AFTER_TAX_WORDS[x.key][0], [x.value].flat().map(v => +(v * AFTER_TAX_WORDS[x.key][2]).toPrecision(6)).join("; "), AFTER_TAX_WORDS[x.key][1], x.yours ? "yours" : `CHEPTA's, ${x.source}`]), [],
+    [b("Starting values"), b("Value"), b("Unit"), b("Whose")], ["Operating time", timePercent(o.hours_per_year), "% of the year", "from the hours in a year"], ...o.assumptions.map(a => { const u = assumedUnit(a); return [ASSUMED_WORDS[a.key] ?? a.text, +(u.percent ? 100 * a.value : a.value).toPrecision(6), u.unit, a.yours ? "yours" : `CHEPTA's, ${a.source}`]; }), ...(a?.assumptions ?? []).map(x => [AFTER_TAX_WORDS[x.key][0], [x.value].flat().map(v => +(v * AFTER_TAX_WORDS[x.key][2]).toPrecision(6)).join("; "), AFTER_TAX_WORDS[x.key][1], x.yours ? "yours" : `CHEPTA's, ${x.source}`]), [],
     ...(felt(o).length ? [[b(`What matters most: the ${o.after_tax ? "simple " : ""}cost changes by, %`), b("At the low value"), b("At the high value"), b("Why these values")], ...felt(o).map(m => [m.what, +m.low.percent.toFixed(1), +m.high.percent.toFixed(1), reasonText(m)]), [sizeRule(o)], []] : []), [o.owner.text], [],
     ...(runRemarks(o).length ? [[b("Please note")], ...runRemarks(o).map(t => [t])] : []),
   ];

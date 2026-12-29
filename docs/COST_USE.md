@@ -24,44 +24,75 @@ Your changes are saved with the project (File > Save). Prices that you type for 
 
 ## The cost per kilogram on the screen
 
-![Running the plant: the cost per kg with its range, the product, and each cost with its amount and price](ui-review/2026-12-27-operating-cost-screen/1-running-complete.png)
+![Running the plant: the cost per kg and the basic choices on the left, one table of its parts on the right](ui-review/2026-12-29-germany-and-energy-prices/1-germany.png)
 
-*The example `examples/evaporator-citric-acid.chepta.json`. All prices are invented, except the wage: an official statistic, chosen by its name.*
+*The example `examples/tpa-recrystallization.chepta.json`, with tax, for Germany. The plant cost and the prices of materials, steam and water are invented; electricity and wages are official statistics, chosen by name.*
+
+At the top stands the answer: the cost per kg, and beside it **one table** with every part of the cost, by year, by kilogram and as a share. The last rows are the total with its lowest and highest value.
 
 1. **Press "Running the plant".** The amber box lists what is missing. A press on a name takes you to its field.
 2. **Choose the main product.** If only one part of the stream is sold, choose it under "Counts as product".
-3. **Type the prices** beside the amounts, with their unit. For a stream that leaves, say first whether it is a by-product (you get money) or waste (you pay). 0 is an answer; an empty field is not.
-4. **Electricity, fuel and wages:** you can choose an official statistic by its name instead. Place, year and source then stand under the field. There is none for steam, water or chemicals.
-5. **People:** how many are on the payroll in all shifts, and what one costs.
-6. **Hours, interest and shares** start with CHEPTA's values, marked "CHEPTA's". Change any of them; the arrow brings the value back.
-7. **Owner's costs and replaced parts.** Start-up, spare parts, first fill and fees: one share of the plant, 0 until you give it. Catalyst, membranes or cells: name, amount and price (or a sum), how many years they last, and whether the first fill counts.
-8. **Read the cost per kg with its range.** Below the table stands what matters most: what the cost does between a realistic low and high value of each thing, and why these values. Change them under "Change the low and high values". With a selling price you also get the net present value and the payback.
+3. **Operating time:** type the percent of the year in which the plant runs, or the hours. The two fields always show the same time: 90 % is 7,884 hours. CHEPTA starts with 90 %.
+4. **Type the prices** beside the amounts, with their unit. For a stream that leaves, say first whether it is a by-product (you get money) or waste (you pay). 0 is an answer; an empty field is not.
+5. **Electricity, fuel and wages:** you can choose an official statistic by its name instead. There is none for steam, water or chemicals.
+6. **People:** how many are on the payroll in all shifts, and what one costs.
+7. **With a selling price** a second table shows the income, the payback and the net present value.
+8. **What matters most** shows the five things that move the cost most.
 
-8. **Choose how the cost is counted:** "Simple" or "With tax and building time" ([below](#with-tax-and-building-time)).
+Everything else is folded, one line each. Open what you need:
 
-- **A lowest and a highest price** widen the range: press the name of the line. There you also say that a price is only for one part of the stream.
+- **Prices of electricity and gas by country** ([below](#prices-of-electricity-and-gas-by-country)).
+- **All low and high values:** what the cost does between a realistic low and high value of each thing, why these values, and fields for your own.
+- **Interest, stocks, overhead and maintenance:** CHEPTA's starting values. Change any of them; the arrow brings the value back.
+- **Owner's costs and catalyst.** Start-up, spare parts, first fill and fees: one share of the plant, 0 until you give it. Catalyst, membranes or cells: name, amount and price (or a sum), how many years they last, and whether the first fill counts.
 - **More settings:** your steam levels, your own installed plant cost, income from steam and electricity.
+- **About this estimate:** what is counted, what is left out, and where the starting values come from.
+
+Good to know:
+
+- **Press the name of a line** for its explanation, a lowest and a highest price, and to say that a price is only for one part of the stream.
 - **Several steam temperatures:** one price counts for all, until you press "A price for each steam" in an open steam line.
 - **Another main product:** the selling price of the first one stays with it, as the price of a by-product.
 - **Download Excel** holds the cost per kg, every line and the machines; **Download CSV** the lines.
 
 ### With tax and building time
 
-![The cost per kg with tax and building time beside the simple one, and what each part adds](ui-review/2026-12-27-tax-and-building-time/1-with-tax-and-building-time.png)
+"Simple" pays the plant back in equal yearly amounts. It is good for comparing two of your own ideas. Published studies mostly count more: income tax, the years of building, and a slow start. **To compare with such a study, press "With tax".**
 
-*The same example. All prices and the plant cost are invented.*
-
-"Simple" pays the plant back in equal yearly amounts. It is good for comparing two of your own ideas. Published studies mostly count more: income tax, the years of building, and a slow start. **To compare with such a study, press "With tax and building time".**
-
-- Both numbers then stand side by side, each with its range. A small table shows what each part adds.
-- The settings appear below. Each starts with CHEPTA's value and says where it comes from. Set those of the study you compare with: above all the tax rate, the loan and the interest.
+- The table gets one more row, "Tax and building time". The total is then the cost per kg after tax.
+- The settings are in the fold "Tax, building time and start-up", with a small table of what each part adds. Set those of the study you compare with: above all the tax rate, the loan and the interest.
 - **Interest** is then the return that the plant must earn after tax.
 - With a selling price you also get the net present value and the return after tax.
 - Land and a loan count only when you give them.
 - The Excel file gets a third sheet with the money of every year.
 - "Simple" brings the simple answer back. Your settings are kept.
 
-In a settings file or for an assistant: `"method": "after tax"`, and under `"after_tax"` what differs from CHEPTA's values, for example `{ "tax": 0.25, "loan": 0.6 }`. All fields: [models/cost.md](models/cost.md#the-settings-of-the-method-after-tax).
+In a settings file or for an assistant: `"method": "after tax"`, and under `"after_tax"` what differs from CHEPTA's values, for example `{ "tax": 0.25, "loan": 0.6 }`. For Germany add `"country": "DE"`. All fields: [models/cost.md](models/cost.md#the-settings-of-the-method-after-tax).
+
+### United States or Germany
+
+Beside "With tax" choose whose starting values you want: **United States** (the default) or **Germany**.
+
+- For Germany the tax rate is 30.2 % in place of 21 %, old losses may lower only 60 % of a year's profit, and the plant is written off in equal amounts over 10 years. All other starting values stay.
+- It matters only with "With tax". The simple cost is the same for both.
+- What you typed stays when you change the country.
+- The plant cost stays at the price level of the United States. The cost per kg is also shown in euros.
+- Your town's trade tax may differ from the average: type your own rate. With a municipal rate of 280 % the whole tax is 25.6 %, with 490 % it is 33.0 %.
+
+This is an estimate, not tax advice.
+
+### Prices of electricity and gas by country
+
+You type the prices of electricity and gas. If you have none yet, press **"Prices by country"** beside the field. A table opens with official prices for industry in 41 countries and regions.
+
+![Prices of electricity by country; one is taken over with a click](ui-review/2026-12-29-germany-and-energy-prices/2-energy-prices.png)
+
+1. Choose electricity or natural gas, and a medium or a large plant.
+2. Click a price of 2025. It goes into the field, with its country and year beside it.
+
+The years stand in order: 2023, 2024, 2025 with its dollars, and the first half of 2026. So you see how much a price moves. A dash means: not published, secret, or no such customer. Large plants usually pay less than medium ones, and often have contracts of their own.
+
+On the command line: `chepta cost --energy-prices`, or for example `chepta cost --energy-prices gas --country Germany`. The last column is the name to use in a settings file: `{ "suggested": "gas-de-2025-large" }`.
 
 ### Private prices for running the plant
 

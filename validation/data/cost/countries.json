@@ -1,0 +1,105 @@
+{
+ "_about": "Starting values of the cost by country (decision docs/decisions/2026-12-29-02-germany-and-energy-prices.md). Only what differs from the United States stands here; the values of the United States are in operating-cost.json and after-tax-cost.json. validation/python/country_costs.py recalculates everything and writes src/data/countries.json.",
+ "read_on": "2026-12-29",
+ "DE": {
+  "name": "Germany",
+  "rates": {
+   "corporation_tax": {
+    "value": 0.15,
+    "text": "corporation tax (Körperschaftsteuer), to 2027",
+    "source": "de-bgbl-2025-161",
+    "where": "Article 2, page 2, § 23(1) KStG"
+   },
+   "corporation_tax_later": {
+    "2028": 0.14,
+    "2029": 0.13,
+    "2030": 0.12,
+    "2031": 0.11,
+    "2032": 0.1,
+    "source": "de-bgbl-2025-161"
+   },
+   "surcharge": {
+    "value": 0.055,
+    "text": "solidarity surcharge (Solidaritätszuschlag) on the corporation tax",
+    "source": "de-solzg-4"
+   },
+   "trade_tax_base": {
+    "value": 0.035,
+    "text": "trade tax (Gewerbesteuer), basic rate",
+    "source": "de-gewstg-11"
+   },
+   "trade_tax_municipal": {
+    "value": 4.1,
+    "printed": "410.3556 %",
+    "text": "municipal rate (Hebesatz), the official weighted mean of 2025",
+    "source": "destatis-realsteuer-2025",
+    "where": "Table 71231-05"
+   }
+  },
+  "after_tax": {
+   "losses": {
+    "value": 0.6,
+    "text": "how much of a year's profit the losses of earlier years may lower; German law (Mindestbesteuerung), above 1 million € a year",
+    "source": "de-gewstg-10a"
+   },
+   "depreciation": {
+    "value": "straight line",
+    "text": "equal amounts, the general rule of German law (lineare AfA)",
+    "source": "de-estg-7"
+   },
+   "depreciation_years": {
+    "value": 10,
+    "text": "years over which the plant is written off for the tax; machines and apparatus in the ministry's table for the chemical industry (AfA-Tabelle)",
+    "source": "de-afa-chemie"
+   }
+  },
+  "falling": {
+   "rate_at_most": 0.3,
+   "times_straight": 3,
+   "from": "2025-07-01",
+   "before": "2028-01-01",
+   "source": "de-bgbl-2025-161"
+  },
+  "labour": {
+   "social_cost": {
+    "wages_EUR_h": 37.7,
+    "other_EUR_h": 11.7,
+    "year": 2025,
+    "source": "eurostat-lc-lci-lev",
+    "where": "NACE C, DE, D11 and D12_D4_MD5"
+   },
+   "full_time_hours": {
+    "value": 1575,
+    "year": 2024,
+    "source": "eurostat-lc-nnum2-r2",
+    "where": "A, GE10, FT, HW_SAL_AVG, C, DE"
+   }
+  },
+  "price_level": {
+   "source": "world-bank-icp-2021",
+   "year": 2021,
+   "world": 100,
+   "machinery": {
+    "DE": 89.372,
+    "US": 83.2709
+   },
+   "construction": {
+    "DE": 211.8012,
+    "US": 307.8393
+   },
+   "all_investment": {
+    "DE": 131.6799,
+    "US": 150.5832
+   }
+  },
+  "other_shares": {
+   "source": "horst-2020",
+   "where": "Table 6, page 1039",
+   "maintenance": 0.03,
+   "insurance": 0.01,
+   "property_tax_and_local_charges": 0.02,
+   "base": "direct investment",
+   "used": false
+  }
+ }
+}

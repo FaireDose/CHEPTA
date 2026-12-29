@@ -1,0 +1,987 @@
+{
+ "_about": "Written by validation/python/energy_prices.py --write from validation/data/cost/energy-prices.json: do not edit. Prices of electricity and natural gas for industry by country, money per MWh; gas by its gross heat content. values: the three years, then the first half of the next year; null: missing, secret, or no customer of this size. flags: e estimated, p provisional, b break in the series.",
+ "year": 2025,
+ "columns": ["2023", "2024", "2025", "first half of 2026"],
+ "usd": {
+  "USD": 1,
+  "EUR": 1.129983,
+  "GBP": 1.31886
+ },
+ "sizes": {
+  "all": {
+   "electricity": "average of all industrial customers",
+   "gas": "average of all industrial customers"
+  },
+  "medium": {
+   "electricity": "2,000 to 19,999 MWh a year",
+   "gas": "28,000 to 278,000 MWh a year (100,000 to 999,999 GJ)"
+  },
+  "large": {
+   "electricity": "70,000 to 149,999 MWh a year",
+   "gas": "278,000 to 1.1 million MWh a year (1 to 4 million GJ)"
+  }
+ },
+ "rows": [
+  {
+   "code": "US",
+   "place": "United States",
+   "currency": "USD",
+   "electricity": {
+    "all": {
+     "values": [80.4, 81.3, 85.1, null],
+     "states": [
+      ["New Mexico", 58.5],
+      ["Hawaii", 314.5]
+     ]
+    }
+   },
+   "gas": {
+    "all": {
+     "values": [14.9199, 13.4577, 16.452, null],
+     "states": [
+      ["Texas", 11.2532],
+      ["Hawaii", 91.6376]
+     ]
+    }
+   },
+   "sources": {
+    "electricity": "eia-epa-2-4",
+    "gas": "eia-ng-industrial"
+   }
+  },
+  {
+   "code": "EU",
+   "place": "European Union, 27 countries",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [194.05, 167.1, 161.8, 155.9]
+    },
+    "large": {
+     "values": [156.7, 122.5, 123.15, 121.2]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [66.75, 51.15, 51.4, 51.6]
+    },
+    "large": {
+     "values": [57.4, 44.2, 45.3, 46.8]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "AL",
+   "place": "Albania",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [117.9, 127.2, 137.05, 133.7],
+     "flags": ["e", "e", "e", "e"]
+    },
+    "large": {
+     "values": [117.9, 127.2, 137.05, 133.7],
+     "flags": ["e", "e", "e", "e"]
+    }
+   },
+   "gas": {},
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "AT",
+   "place": "Austria",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [227.1, 175.6, 180.1, 169.2],
+     "flags": ["e", "e", "e", ""]
+    },
+    "large": {
+     "values": [179.45, 134.35, 140.0, 136.8],
+     "flags": ["e", "e", "e", ""]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [53.95, 49.6, 56.95, 60.8]
+    },
+    "large": {
+     "values": [44.8, 46.8, 51.95, 63.9]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "BE",
+   "place": "Belgium",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [214.05, 161.5, 161.5, 160.0]
+    },
+    "large": {
+     "values": [133.3, 112.2, 114.8, 114.8]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [53.95, 41.3, 41.35, 38.9]
+    },
+    "large": {
+     "values": [47.15, 38.4, 39.55, 38.9]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "BA",
+   "place": "Bosnia and Herzegovina",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [92.8, 97.65, 105.4, 111.6]
+    },
+    "large": {
+     "values": [75.25, 77.45, 85.3, 84.4]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [54.8, 52.75, 53.05, 54.5]
+    },
+    "large": {
+     "values": [54.8, 52.75, 53.05, 54.5]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "BG",
+   "place": "Bulgaria",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [136.6, 118.45, 128.05, 137.0]
+    },
+    "large": {
+     "values": [112.2, 99.05, 109.8, 117.9]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [51.6, 37.7, 40.7, 42.3]
+    },
+    "large": {
+     "values": [51.2, null, null, null]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "HR",
+   "place": "Croatia",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [217.85, 170.55, 146.0, 142.7]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [51.5, 50.25, 47.95, 46.2]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "CY",
+   "place": "Cyprus",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [270.8, 244.95, 231.65, 224.4]
+    },
+    "large": {
+     "values": [null, 227.25, null, null]
+    }
+   },
+   "gas": {},
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "CZ",
+   "place": "Czechia",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [178.0, 174.2, 164.55, 145.8]
+    },
+    "large": {
+     "values": [199.3, 166.95, 180.05, 164.9]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [71.3, 55.35, 50.6, 51.1]
+    },
+    "large": {
+     "values": [58.9, 46.0, 47.65, 49.7]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "DK",
+   "place": "Denmark",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [123.25, 117.5, 124.6, 126.7]
+    },
+    "large": {
+     "values": [123.5, 105.65, 120.55, 126.4]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [53.9, 50.55, 53.6, 57.0]
+    },
+    "large": {
+     "values": [52.9, 47.35, 52.95, 58.5]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "EE",
+   "place": "Estonia",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [149.45, 136.15, 129.8, 131.3]
+    },
+    "large": {
+     "values": [162.4, 129.7, 121.4, 156.5]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [74.55, 53.55, 52.2, 52.2]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "FI",
+   "place": "Finland",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [89.9, 74.55, 68.55, 85.2]
+    },
+    "large": {
+     "values": [74.25, 61.0, 46.75, 79.3]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [98.6, 81.55, 78.4, 80.1]
+    },
+    "large": {
+     "values": [99.65, 74.1, 74.0, 74.5]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "FR",
+   "place": "France",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [213.35, 142.75, 125.4, 123.9]
+    },
+    "large": {
+     "values": [124.2, 77.55, 76.75, 79.4]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [60.6, 46.35, 47.65, 47.0]
+    },
+    "large": {
+     "values": [43.15, 41.25, 43.5, 41.6]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "GE",
+   "place": "Georgia",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [91.8, 78.55, 81.55, 81.4]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [22.5, 22.0, 21.0, 19.5]
+    },
+    "large": {
+     "values": [null, 21.9, 20.8, null]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "DE",
+   "place": "Germany",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [203.6, 204.65, 192.7, 174.2],
+     "flags": ["", "", "", "p"]
+    },
+    "large": {
+     "values": [170.3, 141.2, 144.35, 137.9],
+     "flags": ["", "", "", "p"]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [71.45, 57.0, 56.6, 54.4]
+    },
+    "large": {
+     "values": [58.4, 44.25, 46.5, 45.8]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "EL",
+   "place": "Greece",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [172.45, 163.1, 171.6, 160.4]
+    },
+    "large": {
+     "values": [null, 126.95, 141.3, null]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [54.2, 38.45, 41.3, 42.5]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "HU",
+   "place": "Hungary",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [253.7, 200.5, 187.35, 196.0]
+    },
+    "large": {
+     "values": [235.75, 167.6, 157.95, 166.8]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [81.35, 55.95, 50.7, 53.6]
+    },
+    "large": {
+     "values": [131.75, 67.9, 54.1, 52.8]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "IS",
+   "place": "Iceland",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [62.95, 84.5, 97.0, 96.3],
+     "flags": ["e", "e", "e", ""]
+    }
+   },
+   "gas": {},
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "IE",
+   "place": "Ireland",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [229.4, 220.7, 227.2, 228.4]
+    },
+    "large": {
+     "values": [221.35, 193.45, 184.0, 179.9]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [59.5, 50.1, 49.25, 51.0]
+    },
+    "large": {
+     "values": [47.65, null, null, null]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "IT",
+   "place": "Italy",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [225.4, 192.25, 198.9, 199.1]
+    },
+    "large": {
+     "values": [183.05, 140.4, 143.85, 148.8]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [66.8, 47.9, 49.95, 50.1]
+    },
+    "large": {
+     "values": [59.05, 45.9, 47.8, 48.5]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "XK",
+   "place": "Kosovo",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [68.15, 69.4, null, null]
+    }
+   },
+   "gas": {},
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "LV",
+   "place": "Latvia",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [133.8, 122.1, 114.6, 118.9]
+    },
+    "large": {
+     "values": [166.8, 138.2, 105.45, 106.6]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [76.6, 48.9, 49.15, 50.7]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "LT",
+   "place": "Lithuania",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [148.3, 143.5, 135.4, 145.3]
+    },
+    "large": {
+     "values": [164.2, 133.5, 100.75, 118.8]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [68.2, 31.95, 50.9, 49.4]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "LU",
+   "place": "Luxembourg",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [215.75, 172.6, 146.0, 121.9]
+    }
+   },
+   "gas": {},
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "MT",
+   "place": "Malta",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [122.45, 120.35, 118.7, 118.8],
+     "flags": ["", "", "", "p"]
+    },
+    "large": {
+     "values": [99.35, 98.05, 96.8, 96.9],
+     "flags": ["", "", "", "p"]
+    }
+   },
+   "gas": {},
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "MD",
+   "place": "Moldova",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [123.65, 93.65, 158.7, 145.3]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [108.95, null, null, null]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "ME",
+   "place": "Montenegro",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [69.75, 69.6, 68.5, 69.9],
+     "flags": ["", "", "p", ""]
+    }
+   },
+   "gas": {},
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "NL",
+   "place": "Netherlands",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [239.7, 195.85, 185.65, 182.4]
+    },
+    "large": {
+     "values": [227.3, 164.45, 129.95, 125.2]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [69.9, 57.8, 62.45, 66.5]
+    },
+    "large": {
+     "values": [65.45, 46.95, 47.6, 56.1]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "MK",
+   "place": "North Macedonia",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [142.0, 116.4, 117.95, 114.1]
+    },
+    "large": {
+     "values": [114.8, 90.75, 92.8, 103.4]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [57.75, null, 45.5, 42.9]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "NO",
+   "place": "Norway",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [87.65, 67.15, 71.45, 109.8]
+    },
+    "large": {
+     "values": [61.0, 46.85, 45.6, 71.2]
+    }
+   },
+   "gas": {},
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "PL",
+   "place": "Poland",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [204.2, 184.15, 173.05, 181.2]
+    },
+    "large": {
+     "values": [202.1, 154.8, 144.15, 150.1]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [85.15, 59.25, 53.1, 55.2]
+    },
+    "large": {
+     "values": [72.5, null, 45.0, 48.6]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "PT",
+   "place": "Portugal",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [98.9, 115.15, 122.3, 113.5]
+    },
+    "large": {
+     "values": [70.4, 97.6, 98.05, 78.9]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [56.05, 43.7, 44.8, 44.5]
+    },
+    "large": {
+     "values": [null, 39.95, 40.9, 42.0]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "RO",
+   "place": "Romania",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [170.4, 158.8, 167.4, 172.3]
+    },
+    "large": {
+     "values": [169.05, 155.85, 145.0, 147.9]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [47.7, 40.4, 44.8, 44.0]
+    },
+    "large": {
+     "values": [41.0, 32.45, 32.0, 35.2]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "RS",
+   "place": "Serbia",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [136.6, 129.65, 133.9, 141.7]
+    },
+    "large": {
+     "values": [134.3, 124.5, 118.45, 128.2]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [46.6, 49.15, 48.8, 48.3]
+    },
+    "large": {
+     "values": [42.25, 44.0, 40.35, 40.1]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "SK",
+   "place": "Slovakia",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [231.55, 177.15, 181.05, 177.3]
+    },
+    "large": {
+     "values": [213.3, 153.85, 152.05, 151.5]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [80.8, 60.2, 55.65, 52.8]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "SI",
+   "place": "Slovenia",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [215.6, 161.55, 143.6, 139.7]
+    },
+    "large": {
+     "values": [182.75, 151.95, 125.35, 124.7]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [58.1, 48.15, 50.45, 49.4]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "ES",
+   "place": "Spain",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [139.3, 122.55, 122.05, 117.7]
+    },
+    "large": {
+     "values": [109.4, 84.6, 99.05, 91.7]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [57.75, 42.5, 43.25, 47.2]
+    },
+    "large": {
+     "values": [51.45, 43.5, 43.55, 47.5]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "SE",
+   "place": "Sweden",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [88.0, 78.1, 84.5, 105.6]
+    },
+    "large": {
+     "values": [75.5, 62.45, 70.85, 89.7]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [132.9, 90.95, 92.35, 96.6],
+     "flags": ["", "b", "", ""]
+    },
+    "large": {
+     "values": [null, null, 78.45, null]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "TR",
+   "place": "Turkey",
+   "currency": "EUR",
+   "electricity": {
+    "medium": {
+     "values": [110.0, 86.7, 82.7, 62.3]
+    },
+    "large": {
+     "values": [99.95, 77.35, 71.4, 48.6]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [42.9, 31.4, 29.5, 30.3]
+    },
+    "large": {
+     "values": [40.9, 30.6, 32.05, 32.8]
+    }
+   },
+   "sources": {
+    "electricity": "eurostat-nrg-pc-205",
+    "gas": "eurostat-nrg-pc-203"
+   }
+  },
+  {
+   "code": "UK",
+   "place": "United Kingdom",
+   "currency": "GBP",
+   "sources": {
+    "electricity": "desnz-qep-5-4",
+    "gas": "desnz-qep-5-8"
+   },
+   "electricity": {
+    "medium": {
+     "values": [291.281, 286.694, 258.451, 250.799]
+    },
+    "large": {
+     "values": [230.468, 228.668, 220.798, 222.758]
+    }
+   },
+   "gas": {
+    "medium": {
+     "values": [53.9895, 44.7431, 41.2337, 39.8888]
+    }
+   }
+  }
+ ],
+ "sources": {
+  "desnz-qep-5-4": {
+   "citation": "UK Department for Energy Security and Net Zero, Quarterly Energy Prices, Tables 5.4.1 to 5.4.4, Non-domestic electricity prices in the EU and the UK, 26 November 2026",
+   "link": "https://www.gov.uk/government/statistical-data-sets/international-industrial-energy-prices"
+  },
+  "desnz-qep-5-8": {
+   "citation": "UK Department for Energy Security and Net Zero, Quarterly Energy Prices, Tables 5.8.1 to 5.8.3, Non-domestic gas prices in the EU and the UK, 26 November 2026",
+   "link": "https://www.gov.uk/government/statistical-data-sets/international-industrial-energy-prices"
+  },
+  "eia-epa-2-4": {
+   "citation": "US Energy Information Administration, Electric Power Annual, Table 2.4, Average Price of Electricity to Ultimate Customers by End-Use Sectors, 2015 through 2025",
+   "link": "https://www.eia.gov/electricity/annual/html/epa_02_04.html"
+  },
+  "eia-ng-industrial": {
+   "citation": "US Energy Information Administration, United States Natural Gas Industrial Price, annual, release of 30 November 2026",
+   "link": "https://www.eia.gov/dnav/ng/hist/n3035us3a.htm"
+  },
+  "eurostat-ert-bil-eur-a": {
+   "citation": "Eurostat, Euro/ECU exchange rates, annual data, data set ert_bil_eur_a",
+   "link": "https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table"
+  },
+  "eurostat-nrg-pc-203": {
+   "citation": "Eurostat, Gas prices for non-household consumers, half-yearly data, data set nrg_pc_203, updated 19 October 2026",
+   "link": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_203/default/table"
+  },
+  "eurostat-nrg-pc-205": {
+   "citation": "Eurostat, Electricity prices for non-household consumers, half-yearly data, data set nrg_pc_205, updated 19 October 2026",
+   "link": "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table"
+  }
+ }
+}

@@ -173,3 +173,18 @@ test("the headline's words follow the fields of the answer", () => {
   const f = run("flowsheet-recycle", full()); assert.equal(R.openIncome(f), null);
   assert.ok(f.profit.text.endsWith(R.paybackText(f.profit).replace(/^The/, "the")));
 });
+
+test("the answer as one table: its parts add up to the total, with and without tax; the operating time in percent", () => {
+  assert.equal(R.timePercent(7884), 90); assert.equal(R.hoursOf(90), 7884); assert.equal(R.hoursOf(R.timePercent(8760)), 8760);
+  assert.deepEqual([R.kgCell(0.0012, 2.39), R.kgCell(0.6, 2.39), R.kgCell(-0.31, 0.6865), R.kgCell(0, 2.39), R.kgCell(0.002, 0.0234)], ["< 0.01", "0.60", "−0.310", "0.00", "0.0020"]);
+  assert.deepEqual([R.yearCell(1528412), R.yearCell(-63140)], ["1,530,000", "−63,100"]);
+  const lines = [{ group: "raw materials", cost_year: 60 }, { group: "by-products", cost_year: -10 }, { group: "capital", cost_year: 50 }, { group: "waste", cost_year: null }], groups = { "raw materials": 60, "by-products": -10, capital: 50, waste: 0 };
+  const o = { lines, groups, missing: [], year_total: { price: 100, range: [80, 130] }, cost_per_kg: { price: 2, range: [1.6, 2.6] } };
+  for (const answer of [o, { ...o, after_tax: { cost_per_kg: { price: 2.4, range: [1.9, 3] } } }]) {
+    const rows = R.summaryRows(answer), parts = rows.filter(r => !r.kind), total = rows.find(r => r.kind === "sum"), sum = k => parts.reduce((s, r) => s + r[k], 0);
+    assert.ok(Math.abs(sum("kg") - total.kg) < 1e-12); assert.ok(Math.abs(sum("year") - total.year) < 1e-9); assert.ok(Math.abs(sum("share") - 1) < 1e-12);
+    assert.equal(total.kg, answer.after_tax ? 2.4 : 2); assert.equal(rows.some(r => r.what === "Tax and building time"), !!answer.after_tax); assert.ok(!parts.some(r => r.what === "Waste"), "nothing without a price");
+    assert.deepEqual(rows.slice(-2).map(r => r.kg), answer.after_tax ? [1.9, 3] : [1.6, 2.6]);
+  }
+  assert.equal(R.summaryRows({ ...o, cost_per_kg: null })[0].kg, null, "without a product only the year"); assert.deepEqual(R.summaryRows({ ...o, lines: [] }), []);
+});

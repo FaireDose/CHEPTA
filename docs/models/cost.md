@@ -126,6 +126,7 @@ They stand in the project under `cost.operating` (format 15).
 | `fired_heater_efficiency` | share of the fuel's heat that reaches the process | asked, if there is a fired heater |
 | `raise_steam`, `sell_power` | count steam from hot units, power from expanders, as income | not counted |
 | `method` | "simple", or "after tax": also the cost per kg with income tax, building time and start-up | "simple" |
+| `country` | "US" or "DE" (Germany): whose starting values for `tax`, `losses`, `depreciation` and `depreciation_years` are taken | "US" |
 | `after_tax` | the settings of the method "after tax", below. Used only with it | CHEPTA's values |
 
 ### The settings of the method "after tax"
@@ -144,9 +145,15 @@ The simple answer stays as it is. The new one stands beside it, under `after_tax
 | `land` | `price`, `currency`, `low`, `high` | not counted |
 | `loan`, `loan_interest`, `loan_years` | the share of the plant paid with a loan; its interest; its years | 0; 0.08; 10 |
 
+For `"country": "DE"` the values are: `tax` 0.30175, `losses` 0.6, `depreciation` "straight line", `depreciation_years` 10. `depreciation` can also be "falling": up to 30 % of what is left each year, as German law allows until the end of 2027. The answer then has `country`, `notes` and `country_sources`, and beside `after_tax` a field `euro` with the cost per kg in euros.
+
 `interest` is then the return that the plant must earn after tax, and `years` the years of production. Method and sources: [COST_METHOD.md, section 32](../COST_METHOD.md#with-income-tax-building-time-and-start-up).
 
 **A price** is `{ "price": 25, "per": "t", "currency": "EUR", "year": 2025, "low": 18, "high": 35 }`, or `{ "suggested": "electricity-de-2025" }`. Units: kg, t, lb, short ton, kmol; m3; GJ, MWh, kWh, MMBtu. Euros change at the mean rate of 2025. A price of another year is not moved; the answer says so.
+
+## Energy prices by country
+
+`energyPrices({ what, country })`, the capability `energy_prices` and `chepta cost --energy-prices` give the same table: `rows` with `country`, `energy`, `size`, `customers`, `currency`, `values` by year (per MWh, null where missing), `flags`, `usd`, and `take`, the name to give as `{ "suggested": ... }`. A named price is used only where the user names it.
 
 ## From a machine to its price
 

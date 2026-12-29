@@ -50,7 +50,7 @@ instruction itself.
 | [USE_FROM_CODE.md](USE_FROM_CODE.md) | CHEPTA in a web page or from JavaScript, with examples |
 | [VALIDATION.md](VALIDATION.md) | How the numbers are checked, and the known limits |
 | [COST_METHOD.md](COST_METHOD.md) | How CHEPTA estimates a cost: each step with its formula, sources and reasons, worked examples, limits; which rules are built |
-| [COST_USE.md](COST_USE.md) | What does my plant cost, and a kg of its product? On the screen, with an assistant or the command line, and how to read the answer |
+| [COST_USE.md](COST_USE.md) | What does my plant cost, and a kg of its product, in the United States or Germany? What does industry pay for electricity and gas? On the screen, with an assistant or the command line, and how to read the answer |
 | [HANDOVER.md](HANDOVER.md) | For agent sessions: the working rules now in force (at most two workers, CHEPTA and CHEPTA-Lab in turns, Opus or Sonnet only, one task per worker), the release gate, and where the state of each item is kept; the page up to 2026-11-27 is in [history/](history/HANDOVER-to-2026-11-27.md) |
 | [DECISIONS.md](DECISIONS.md) | What is pending, and the standing rules; the decisions of each pull request are in [decisions/](decisions/), one file each, by date |
 | [../ROADMAP.md](../ROADMAP.md) | Where the project is going: tracks and releases |

@@ -147,13 +147,14 @@
             "years": { "type": "integer", "minimum": 1, "maximum": 100 },
             "working_capital": { "type": "number", "minimum": 0, "maximum": 1 },
             "method": { "enum": ["simple", "after tax"], "description": "how the plant's money is counted" },
-            "after_tax": { "type": "object", "description": "income tax, building time, start-up, land and loan (src/cost/operating-settings.js, AFTER_TAX_SETTINGS)" },
+            "after_tax": { "type": "object", "description": "settings of the method after tax: tax, losses, depreciation (US, straight line, falling), depreciation_years, steam_plant, building, startup_months, startup_product, startup_raw_materials, startup_variable, startup_fixed, land, loan, loan_interest, loan_years; only what was typed" },
             "replaced": { "type": "array", "items": { "type": "object" }, "description": "what wears out and is bought again: name, amount, unit, price, currency, year, low, high, life_years, first_fill (src/cost/replaced.js)" },
             "ranges": { "type": "object", "description": "your own low and high for What matters most: plant, raw_materials, energy, labour, hours, size, life as shares such as [-0.3, 0.5]; interest as two rates; plant_exponent, labour_exponent (src/cost/matters.js)" },
             "plant_cost": { "type": "object", "description": "your own installed plant cost: price, currency, year, low, high, note" },
             "fired_heater_efficiency": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
             "raise_steam": { "type": ["boolean", "array"], "items": { "type": "string" } },
-            "sell_power": { "type": "boolean" }
+            "sell_power": { "type": "boolean" },
+            "country": { "enum": ["US", "DE"], "description": "whose starting values for income tax, old losses and write-off are taken; without it the United States (src/cost/countries.js)" }
           }
         },
         "operating_price_file": {

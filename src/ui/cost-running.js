@@ -1,29 +1,33 @@
 /**
- * "Running the plant" of the Cost view (proposal 0032; docs/COST_USE.md, "The cost per kilogram on the screen"). From top to bottom: the cost per kg and per
- * year, what is missing with a link to each field, the product, the table of the cost lines with a price field beside each amount, what matters most,
- * CHEPTA's starting values, further settings, the person's private price file, the remarks and the downloads.
+ * "Running the plant" of the Cost view (proposal 0032; docs/COST_USE.md, "The cost per kilogram on the screen"). From top to bottom: the cost per
+ * kg with the basic choices beside one table of its parts, what is missing with a link to each field, the table of the cost lines with a price field beside each
+ * amount, what matters most, and folded: the settings, the person's private price file and what stands behind the numbers. Explanations are never beside the
+ * answer: they are in the last fold, in an open line or in a field's tooltip (the maintainer, 2026-12-29).
  *
  * Every number is one of costFlowsheet's answer. What is typed goes into cost.operating of the project; a price that is not complete yet stays in this window
  * (R.drafts), and so does a private price file (C.prices). A view (layer 6).
  */
 import { h } from "./dom.js";
 import { warning } from "./warning.js";
+import { energyLink, energyTable } from "./cost-energy.js";
 import { xlsx } from "./xlsx.js";
 import { XLSX_TYPE } from "./save-file.js";
 import { parseT } from "./app-logic.js";
 import { tLabel, tToDisplay } from "./properties-logic.js";
-import { AFTER_TAX_DEFAULTS, US_PERIODS } from "../cost/after-tax.js";
+import { US_PERIODS } from "../cost/after-tax.js";
+import { COUNTRIES, GERMANY, startingTax } from "../cost/countries.js";
 import { sig } from "../cost/sizes.js";
 import { usuallyMissing } from "../cost/operating-report.js";
 import { AFTER_TAX_WORDS, NOT_AN_OFFER, costFileName, costSheets, percent, plainText, setSetting, shownNumber, typedNumber } from "./cost-logic.js";
 import {
-  ASSUMED_WORDS, amountText, GROUPS, GROUP_WORDS, ROLE_WORDS, assumedUnit, crossing, draftOf, felt, missingGroups, openIncome, paybackText, official, officialFor, perKgText, perKgWords, priceEntry, readRunFile, runCsvFile, runRemarks, runSheets,
-  buildingShares, setAfterTax, setAssumed, setDepreciation, setMethod, setProduct, setRole, setRun, setSteam, signed, splitSteam, steamEntry, steamLevels, unitText, unitsFor, useRunFile, words, yearText,
+  ASSUMED_WORDS, amountText, GROUPS, GROUP_WORDS, ROLE_WORDS, assumedUnit, crossing, draftOf, hoursOf, missingGroups, openIncome, official, officialFor, perKgText, perKgWords, priceEntry, readRunFile, runCsvFile, runRemarks, runSheets,
+  buildingShares, setAfterTax, setAssumed, setCountry, setDepreciation, setMethod, setProduct, setRole, setRun, setSteam, signed, splitSteam, steamEntry, steamLevels, summaryRows, timePercent, kgCell, yearCell, unitText, unitsFor, useRunFile, words, yearText,
 } from "./cost-running-logic.js";
-import { mattersSection, ownerSection, rangesFold } from "./cost-complete.js";
+import { mattersSection, ownerFold, rangesFold } from "./cost-complete.js";
 
 const DOCS = "https://github.com/FaireDose/CHEPTA/blob/main/docs/";
 const SOURCE_OF_DEFAULTS = "davis-2013";
+const shareText = x => (x == null ? null : x < 0 ? `−${percent(-x)}` : percent(x));
 
 /** The words of the switch: the cost per kg in one line. */
 export const runningShort = o => (!o ? "needs a look" : o.after_tax?.cost_per_kg ? `${perKgWords(o.after_tax.cost_per_kg).text} per kg after tax` : o.cost_per_kg ? `${perKgWords(o.cost_per_kg).text} per kg` : "cost per kg: not known yet");
@@ -39,7 +43,7 @@ export function runningTrouble({ error, C, state, works, setCost, btn, forget })
 
 /** The nodes of the part. t: the tools and the answer of cost-view.js. */
 export function runningPart(t) {
-  const { c, o, state, C, R, box, doc, uid, change, again, say, btn, fold, field, numberInput, openMachine, save, title, version } = t, op = state.cost?.operating ?? {}, u = state.units;
+  const { c, o, state, C, R, box, doc, uid, change, again, say, btn, fold, field, numberInput, openMachine, save, title, version } = t, op = state.cost?.operating ?? {}, u = state.units, country = op.country ?? "US";
   const streams = crossing(t.base()), outs = streams.filter(s => s.direction === "out"), product = o.product, main = product?.stream ?? null, only = outs.length === 1, levels = steamLevels(o), inFile = C.prices ?? {};
   const run = (make, at) => change(make, at, true), named = s => (s.name && s.name !== s.id ? `${s.id}, ${s.name}` : s.id);
 
@@ -69,15 +73,16 @@ export function runningPart(t) {
     const unitNow = chosen ? `${chosen.currency}|${chosen.per}` : d.unit, unit = h("select", { "data-fk": fk("unit"), "aria-label": `${label}: currency and unit`, disabled: !!chosen, on: { change: ev => take("unit", ev.target.value) } },
       ...["USD", "EUR"].map(cur => h("optgroup", { label: cur === "USD" ? "US dollars" : "Euros" }, ...units.map(per => h("option", { value: `${cur}|${per}`, selected: `${cur}|${per}` === unitNow }, unitText(cur, per))))));
     const pick = lists.length ? h("select", { class: "fa-run-official", "data-fk": fk("suggested"), "aria-label": `${label}: official statistics`, on: { change: ev => take("suggested", ev.target.value) } }, h("option", { value: "" }, chosen ? "None: type my own price" : "Official statistics…"),
-      ...lists.map(([who, list]) => h("optgroup", { label: who }, ...list.map(s => h("option", { value: s.id, selected: s.id === d.suggested }, s.text))))) : null;
+      ...lists.map(([who, list]) => h("optgroup", { label: who }, ...list.map(s => h("option", { value: s.id, selected: s.id === d.suggested }, s.text)))),
+      chosen && !lists.some(([, list]) => list.some(s => s.id === chosen.id)) ? h("option", { value: chosen.id, selected: true }, `${chosen.place}, ${chosen.year}: ${sig(chosen.price)} ${unitText(chosen.currency, chosen.per)}`) : null) : null;
     return { d, take, fk, wrong, lacks: built.lacks ?? null, chosen, priv, unit, node: priv ? h("p", { class: "fa-in-hint", "data-fk": fk("private") }, h("b", {}, priv), " from your price file") : h("div", { class: "fa-run-price" }, h("div", { class: "fa-run-in" }, input, unit), pick,
-      chosen ? h("p", { class: "fa-in-hint", "data-fk": fk("source") }, `${chosen.place}, ${chosen.year}: ${chosen.includes}. `, h("a", { href: chosen.link, target: "_blank", rel: "noopener", title: chosen.citation }, "Source")) : null,
+      chosen ? h("p", { class: "fa-in-hint", "data-fk": fk("source") }, `${chosen.place}, ${chosen.year}. `, h("a", { href: chosen.link, target: "_blank", rel: "noopener", title: `${chosen.includes}. ${chosen.citation}` }, "Source")) : null,
       wrongs ? h("p", { class: "fa-cost-wrong", role: "alert" }, wrongs) : null,
       !wrongs && built.lacks && (R.drafts[key] || saved) ? h("p", { class: "fa-in-hint fa-run-lacks" }, built.lacks) : null) };
   }
   /** Fields of a price beside its number, for the open row. */
   const beside = (p, k, label, unit = null) => field({ label, unit, value: p.d[k] ?? "", fk: p.fk(k), on: v => p.take(k, v) });
-  const range = p => (p.chosen || p.priv ? [] : [beside(p, "low", "Lowest price you expect", p.unit.selectedOptions?.[0]?.textContent), beside(p, "high", "Highest price you expect", p.unit.selectedOptions?.[0]?.textContent), beside(p, "year", "Year of the price"), h("p", { class: "fa-in-hint" }, "Low and high widen the range of the result. The year is said beside the price; the price is not moved to another year.")]);
+  const range = p => (p.chosen ? [h("p", { class: "fa-in-hint" }, `${p.chosen.place}, ${p.chosen.year}: ${p.chosen.includes}.`)] : p.priv ? [] : [beside(p, "low", "Lowest price you expect", p.unit.selectedOptions?.[0]?.textContent), beside(p, "high", "Highest price you expect", p.unit.selectedOptions?.[0]?.textContent), beside(p, "year", "Year of the price"), h("p", { class: "fa-in-hint" }, "Low and high widen the range of the result. The year is said beside the price; the price is not moved to another year.")]);
 
   /** The price in the private file, as the line of the answer prints it. */
   const secret = (has, l) => (has ? l?.price?.text ?? "a price" : null), streamLine = id => o.lines.find(x => x.id === id && ["raw materials", "waste", "by-products", "leaves without a price"].includes(x.group));
@@ -89,15 +94,19 @@ export function runningPart(t) {
   const peoplePrice = () => price({ key: "labour", kind: "labour", saved: op.labour, put: (x, e) => setRun(x, ["labour"], e), first: "year", label: "What one person costs", priv: secret(inFile.labour?.price != null || inFile.labour?.suggested != null, o.lines.find(x => x.id === "salaries")) });
 
   // ---------------------------------------------------------------- 1. the answer
-  const card = (label, x, hint, cls = "") => h("div", { class: `fa-cost-total ${cls}` }, h("h3", {}, label), x ? h("p", { class: "fa-cost-big" }, x.at_least ? h("small", {}, "at least ") : null, x.at_most ? h("small", {}, "at most ") : null, x.value) : null, x?.range ? h("p", { class: "fa-cost-range" }, `range ${x.range}`) : null, x?.note ? h("p", { class: "fa-run-note" }, x.note) : null, ...[hint].flat().filter(Boolean).map(s => h("p", { class: "fa-in-hint" }, s)));
   const k = o.cost_per_kg, y = o.year_total, profit = o.profit, some = o.lines.some(l => l.cost_year != null), what = product && (product.component ? `${words(product.component)} in ${product.stream}` : product.stream);
-  const tax = o.after_tax, taxed = tax?.cost_per_kg, cards = 2 + (taxed ? 1 : 0) + (profit ? 1 : 0), earns = tax?.profit;
-  const top = h("div", { class: `fa-cost-top${cards === 3 ? " is-three" : ""}`, "data-fk": "cost-run-total" },
-    taxed ? card(`Cost per kg of ${what}, with tax and building time`, { at_least: taxed.at_least, value: perKgText(taxed.price), note: openIncome(o), range: perKgWords(taxed).range }, `US dollars of ${o.year}. At this price the plant earns ${sig(100 * (o.assumptions.find(a => a.key === "interest")?.value ?? 0))} % a year after tax.`) : null,
-    k ? card(taxed ? "The same by the simple method" : `Cost per kg of ${what}`, { at_least: k.at_least, value: perKgText(k.price), note: openIncome(o), range: perKgWords(k).range }, `US dollars of ${o.year}. ${sig(product.kg_h)} kg/h of product.`)
-      : card("Cost per kg", null, product ? "Nothing has a price yet." : "Choose the main product below: the cost of a year is shared out over its kilograms."),
-    some ? card(`Cost of a year of ${sig(o.hours_per_year)} hours`, { at_least: y.at_least, value: yearText(y.price), range: y.range_text }, [product ? `For ${sig(product.t_year)} t of product.` : null, `Running it: ${yearText(o.running_year)}. Paying back the plant: ${yearText(o.groups.capital)}.`]) : card("Cost of a year", null, "Nothing has a price yet."),
-    profit ? card(`Net present value, sold at ${profit.product_price.text}`, { value: yearText(profit.npv.price), at_most: profit.npv.at_most, range: profit.npv.range.map(yearText).join(" to ") }, [paybackText(profit), earns ? `After tax: ${earns.npv.at_most ? "at most " : ""}${yearText(earns.npv.price)}, range ${earns.npv.range.map(yearText).join(" to ")}. ${earns.return_per_year == null ? "The income never pays the plant back." : `Return ${(100 * earns.return_per_year).toFixed(1)} % a year${op.after_tax?.loan > 0 ? " on your own money" : ""}.`}` : null]) : null);
+  const tax = o.after_tax, taxed = tax?.cost_per_kg, best = taxed ?? k, earns = tax?.profit, num = (...x) => h("td", { class: "fug-num" }, ...x), toText = (r, f) => r.map(f).join(" to ");
+  const grid = (label, head, rows, attrs = {}) => h("table", { class: "fa-table fa-run-steps fa-run-answer", "aria-label": label, ...attrs }, h("thead", {}, h("tr", {}, ...head.map((x, i) => h("th", { scope: "col", class: i ? "fug-num" : undefined }, x)))), h("tbody", {}, ...rows));
+  const rows = summaryRows(o), whole = rows.find(r => r.kind === "sum");
+  const parts = some ? grid("The cost and its parts", ["", "$ a year", "$ per kg", "Share"], rows.map(r => h("tr", { class: r.kind ? `is-${r.kind}` : undefined }, h("th", { scope: "row" }, r.what), num(yearCell(r.year)), num(r.kg == null ? "" : kgCell(r.kg, whole.kg)), num(shareText(r.share)))), { "data-fk": "cost-run-parts" }) : null;
+  const both = profit ? [profit, ...(earns ? [earns] : [])] : [], npv = (label, f) => [label, ...both.map(p => yearText(f(p.npv)))];
+  const sold = profit ? grid("What the plant earns", [`Sold at ${profit.product_price.text}`, earns ? "before tax" : "", ...(earns ? ["after tax"] : [])], [
+    ["Income a year", yearText(profit.income_year)], ["Pays itself back in", profit.payback_years == null ? "never" : `${profit.npv.at_most ? "at least " : ""}${sig(profit.payback_years, 2)} years`],
+    npv(`Net present value${profit.npv.at_most ? ", at most" : ""}`, x => x.price), npv("Lowest", x => x.range[0]), npv("Highest", x => x.range[1]),
+    ...(earns ? [["Return a year", "", earns.return_per_year == null ? "none" : `${(100 * earns.return_per_year).toFixed(1)} %`]] : [])].map(([w, ...v]) => h("tr", { class: /est$/.test(w) ? "is-range" : undefined }, h("th", { scope: "row" }, w), ...both.map((_, i) => num(v[i] ?? "")))), { "data-fk": "cost-run-profit" }) : null;
+  const euro = o.euro && best ? `, ${perKgText(best.price / o.euro.usd_per_eur).replace("$", "€")}` : "";
+  const answer = h("div", { class: "fa-run-result" }, h("h3", {}, what ? `Cost per kg of ${what}` : "Cost per kg"), best ? h("p", { class: "fa-cost-big" }, best.at_least ? h("small", {}, "at least ") : null, perKgText(best.price), euro ? h("small", { "data-fk": "cost-euro" }, euro) : null) : null,
+    best && openIncome(o) ? h("p", { class: "fa-run-note" }, openIncome(o)) : null, h("p", { class: "fa-in-hint" }, best ? `${NOT_AN_OFFER} US dollars of ${o.year}.` : product ? "Nothing has a price yet." : "Choose the main product."));
   const go = where => {
     const [kind, id, f] = where, to = fk => { C.show = true; C.error = null; again(fk); };
     if (kind === "machine") return openMachine(id, f);
@@ -105,7 +114,8 @@ export function runningPart(t) {
     if (kind === "people") return to("cost-p-labour-people");
     if (kind === "stream") { const s = streams.find(x => x.id === id); return to(s?.direction === "out" && !roleOf(s) ? `cost-role-${id}` : `cost-p-s-${id}`); }
     if (kind === "utility") { const l = levels.find(x => !steamEntry(op.utilities?.steam, x.T_K).entry) ?? levels[0]; return to(id === "steam" && l ? `cost-p-${steamKey(l)}` : `cost-p-u-${id}`); }
-    if (kind === "replaced") { const k = (op.replaced ?? []).findIndex(r => r.name === id); return to(`cost-repl-${k}-${op.replaced[k]?.price == null ? "price" : "life_years"}`); }
+    if (kind === "replaced") { C.open.add("run-owner"); const k = (op.replaced ?? []).findIndex(r => r.name === id); return to(`cost-repl-${k}-${op.replaced[k]?.price == null ? "price" : "life_years"}`); }
+    if (kind === "efficiency") C.open.add("run-values");
     if (kind === "efficiency") return to("cost-a-fired_heater_efficiency");
     C.open.add("run-more");
     return to(kind === "plant" ? "cost-p-plant" : "cost-set-raise");
@@ -114,33 +124,37 @@ export function runningPart(t) {
   const missing = n ? h("section", { class: "fa-cost-missing", "aria-label": "What is missing for the cost per kg", "data-fk": "cost-run-missing" }, h("h3", {}, t.warn(), `${n} ${n > 1 ? "things are" : "thing is"} missing for the full cost`),
     some ? h("p", {}, "Until then the cost is a least value. Do not compare plants with it.") : null,
     h("ul", {}, ...groups.map(g => h("li", {}, g.text, g.items.length ? " " : null, ...g.items.flatMap((it, i) => [i ? ", " : null, it.go ? h("button", { type: "button", class: "fa-link", "data-fk": `cost-need-${it.id}`, on: { click: () => go(it.go) } }, it.text) : it.text]), g.items.length ? "." : null))))
-    : h("p", { class: "fa-cost-rests", "data-fk": "cost-run-complete" }, usuallyMissing(o));
+    : null;
 
   // ---------------------------------------------------------------- 2. the product
   function roleOf(s) { return s.direction === "in" ? "raw material" : s.id === main ? "product" : inFile.streams?.[s.id]?.role ?? R.roles[s.id] ?? op.streams?.[s.id]?.role ?? ""; }
   const take = (id, fk) => { delete R.drafts.product; if (id) { delete R.roles[id]; delete R.drafts[`s-${id}`]; } run(x => setProduct(x, id || null, main), fk); };
   const made = outs.find(s => s.id === main), sell = made ? productPrice() : null;
-  const make = h("section", { class: "fa-run-make", "aria-label": "The main product" }, h("h3", {}, "What the plant makes"), h("div", { class: "fa-run-makefields" },
+  const hours = o.assumptions.find(x => x.key === "hours_per_year"), setHours = (v, fk) => run(x => setAssumed(x, "hours_per_year", v), fk), back = fk => () => { delete C.drafts["cost-a-hours_percent"]; delete C.drafts["cost-a-hours_per_year"]; setHours(null, fk); };
+  const time = [numberInput({ label: "Operating time", unit: "% of the year", value: shownNumber(timePercent(hours.value)), fk: "cost-a-hours_percent", mine: hours.yours, onBack: back("cost-a-hours_percent") }, v => {
+    if (v != null && !(v > 0 && v <= 100)) { C.drafts["cost-a-hours_percent"] = String(v); say("cost-a-hours_percent", "Give a number above 0 and up to 100."); return; }
+    delete C.drafts["cost-a-hours_per_year"]; setHours(v == null ? null : hoursOf(v), "cost-a-hours_percent"); }),
+  numberInput({ label: "the same", unit: "hours a year", value: shownNumber(hours.value), fk: "cost-a-hours_per_year" }, v => { delete C.drafts["cost-a-hours_percent"]; setHours(v, "cost-a-hours_per_year"); })];
+  const make = h("section", { class: "fa-run-make", "aria-label": "The basics" },
     h("div", { class: "fa-run-f" }, h("label", { for: `cost-run-product-${uid}` }, "Main product"), h("select", { id: `cost-run-product-${uid}`, "data-fk": "cost-run-product", on: { change: ev => take(ev.target.value, "cost-run-product") } },
-      !main ? h("option", { value: "", selected: true }, "Choose…") : null, ...outs.map(s => h("option", { value: s.id, selected: s.id === main }, `${named(s)}: ${sig(s.kg_h)} kg/h${s.mostly ? `, mostly ${s.mostly}` : ""}`))), only && !product?.chosen ? h("p", { class: "fa-in-hint" }, "Taken because it is the only stream that leaves.") : null),
+      !main ? h("option", { value: "", selected: true }, "Choose…") : null, ...outs.map(s => h("option", { value: s.id, selected: s.id === main }, `${named(s)}: ${sig(s.kg_h)} kg/h${s.mostly ? `, mostly ${s.mostly}` : ""}`)))),
     made ? h("div", { class: "fa-run-f" }, h("label", { for: `cost-run-part-${uid}` }, "Counts as product"), h("select", { id: `cost-run-part-${uid}`, "data-fk": "cost-run-part", on: { change: ev => run(x => setRun(x, ["product", "component"], ev.target.value || null), "cost-run-part") } },
       h("option", { value: "" }, "the whole stream"), ...Object.entries(made.components).map(([id, a]) => h("option", { value: id, selected: id === op.product?.component }, `only its ${words(id)}, ${sig(a.kg)} kg/h`)))) : null,
-    sell ? h("div", { class: "fa-run-f" }, h("span", { class: "fa-run-lab" }, "Selling price", h("small", {}, ", if you have one")), sell.node) : null),
-    made && !op.product?.price ? h("p", { class: "fa-in-hint" }, "With a selling price you also get the net present value and the payback.") : null,
+    ...time, sell ? h("div", { class: "fa-run-f", title: "With a selling price you also get the net present value and the payback" }, h("span", { class: "fa-run-lab" }, "Selling price", h("small", {}, ", if you have one")), sell.node) : null,
     op.product?.price && !profit ? h("p", { class: "fa-in-hint" }, "The net present value needs the cost of the plant first.") : null);
 
   // ---------------------------------------------------------------- 3. the cost lines
   const td = (cls, name, ...kids) => h("td", { class: cls, role: "cell", "data-name": name }, ...kids);
   /** One row: { key, id, sub, l: the engine's line, cell: what stands in the price column, more: the fields of the open row }. */
-  function row({ key, id, sub, l, cell, more = null, amount = null }) {
+  function row({ key, id, sub, l, cell, more = null, amount = null, tip = "Range, year and what the price is for" }) {
     const on = R.row === key, detail = `fa-run-d-${uid}-${key}`, flip = () => { R.row = on ? null : key; C.error = null; again(`cost-line-${key}`); }, a = l?.amount ?? amount, income = l?.cost_year < 0;
     const tr = h("tr", { role: "row", class: `fa-run-row${on ? " is-open" : ""}${l && l.status !== "priced" ? " is-missing" : ""}`, "data-line": key },
-      h("th", { scope: "row", role: "rowheader" }, more ? h("button", { type: "button", class: "fa-cost-open", "aria-expanded": String(on), "aria-controls": on ? detail : undefined, "data-fk": `cost-line-${key}`, title: "Range, year and what the price is for", on: { click: flip } }, t.chevron(on), h("span", {}, id)) : h("span", { class: "fa-run-name" }, id), ...[sub].flat().filter(Boolean).map(s => (typeof s === "string" ? h("span", { class: "fa-cost-what" }, s) : s))),
+      h("th", { scope: "row", role: "rowheader" }, more ? h("button", { type: "button", class: "fa-cost-open", "aria-expanded": String(on), "aria-controls": on ? detail : undefined, "data-fk": `cost-line-${key}`, title: tip, on: { click: flip } }, t.chevron(on), h("span", {}, id)) : h("span", { class: "fa-run-name" }, id), ...[sub].flat().filter(Boolean).map(s => (typeof s === "string" ? h("span", { class: "fa-cost-what" }, s) : s))),
       td("c-amount fug-num", "Amount", a ? h("span", {}, `${sig(a.value)} ${a.unit.replace("kWh/h", "kW")}`) : null, a?.per_year != null ? h("small", {}, `${amountText(a.per_year, a.year_unit)} a year`) : null),
       td("c-pay", "Price", cell ?? null),
       td("c-year fug-num", "Cost a year", l?.cost_year != null ? h("b", {}, yearText(l.cost_year)) : l ? h("span", { class: "fa-tier fa-tier-none" }, l.status === "no amount" ? "no amount" : "no price") : null, income ? h("small", {}, "income") : null),
       td("c-kg fug-num", "Per kg", l?.per_kg != null ? perKgText(l.per_kg) : null),
-      td("c-share fug-num", "Share", l?.share == null ? null : l.share < 0 ? `−${percent(-l.share)}` : percent(l.share)));
+      td("c-share fug-num", "Share", l?.cost_year == null || !whole?.year ? null : shareText(l.cost_year / whole.year)));
     return on && more ? [tr, h("tr", { role: "row", class: "fa-cost-detail" }, h("td", { colspan: 6, role: "cell", id: detail }, h("div", { class: "fa-cost-fields" }, ...more())))] : [tr];
   }
   const said = l => (l?.range && l.cost_year != null && l.range[0] !== l.range[1] ? h("p", { class: "fa-in-hint" }, `A year: ${yearText(l.cost_year)}, range ${l.range.map(yearText).join(" to ")}.`) : null);
@@ -155,12 +169,14 @@ export function runningPart(t) {
     if (run(x => (role ? setRole(x, s.id, role, main) : setRun(x, ["streams", s.id], null)), fk)) { if (s.id === main) delete R.drafts.product; again(fk); }
   } } }, h("option", { value: "" }, "Sold or waste?"), ...ROLE_WORDS.map(([v, w]) => h("option", { value: v, selected: v === roleOf(s) }, w)));
   function streamRow(s) {
-    const l = streamLine(s.id), p = streamPrice(s), out = s.direction === "out", role = roleOf(s), of = p.d.of ?? "";
+    const l = streamLine(s.id), p = streamPrice(s), out = s.direction === "out", of = p.d.of ?? "";
     return row({ key: `s-${s.id}`, id: named(s), sub: [s.mostly ? `mostly ${s.mostly}` : null, of ? `priced by its ${words(of)}` : null, out ? roleSelect(s) : null], l,
-      cell: h("div", {}, p.node, out && role && (p.priv || !p.lacks) ? h("p", { class: "fa-in-hint" }, role === "waste" ? "what you pay" : "what you get") : null),
+      cell: p.node,
       more: () => [p.priv ? null : field({ label: "The price is for", value: of, fk: p.fk("of"), options: [["", "the whole stream"], ...Object.entries(s.components).map(([id, a]) => [id, `only its ${words(id)}, ${sig(a.kg)} kg/h`])], on: v => p.take("of", v) }), ...range(p), money(l), said(l)] });
   }
-  const isUtility = l => l.group === "utilities";
+  const isUtility = l => l.group === "utilities", bought = id => o.lines.some(l => isUtility(l) && l.id === id), openEnergy = what => { R.energy = what; C.open.add("run-energy"); again("cost-fold-run-energy"); };
+  const energy = () => energyTable({ R, seg: t.seg, again, fold, has: id => bought(id) && inFile.utilities?.[id] == null, chosen: id => op.utilities?.[id]?.suggested,
+    take: (id, name) => { delete R.drafts[`u-${id}`]; if (run(x => setRun(x, ["utilities", id], { suggested: name }), `cost-take-${name}`)) again(`cost-take-${name}`); } });
   function utilityRow(l) {
     const level = levels.find(x => x.id === l.id), of = l.how ? l.how.split("; ")[0] : null, short = of && of.length > 70 ? `${of.slice(0, 67)}…` : of;
     if (level) {
@@ -172,13 +188,14 @@ export function runningPart(t) {
     }
     if (/^raised /.test(l.id)) return row({ key: `u-${l.id}`, id: l.name, sub: short, l, cell: h("p", { class: "fa-in-hint" }, l.price ? `${l.price.text}, your price of steam` : "the price of steam") });
     const p = utilityPrice(l.id, l.amount?.year_unit === "kWh" ? "kWh" : l.amount?.year_unit ?? "GJ"), selling = l.id === "electricity sold";
-    return row({ key: `u-${l.id}`, id: l.name, sub: short, l, cell: h("div", {}, p.node, selling && !op.utilities?.[l.id] && l.price ? h("p", { class: "fa-in-hint" }, `${l.price.text}: the price you pay for electricity, until you give another`) : null, l.id === "fuel" && l.status === "no amount" ? h("p", { class: "fa-in-hint" }, "The amount needs the efficiency of the fired heater, below.") : null), more: () => [...range(p), of !== short ? h("p", { class: "fa-in-hint" }, l.how) : null, money(l), said(l)] });
+    return row({ key: `u-${l.id}`, id: l.name, sub: short, l, cell: h("div", {}, p.node, selling && !op.utilities?.[l.id] && l.price ? h("p", { class: "fa-in-hint" }, `${l.price.text}: the price you pay for electricity, until you give another`) : null, energyLink(l.id, openEnergy), l.id === "fuel" && l.status === "no amount" ? h("p", { class: "fa-in-hint" }, "The amount needs the efficiency of the fired heater, below.") : null), more: () => [...range(p), of !== short ? h("p", { class: "fa-in-hint" }, l.how) : null, money(l), said(l)] });
   }
   function peopleRow() {
     const p = peoplePrice(), l = lineOf("labour", "salaries"), hourly = (p.chosen?.per ?? p.d.unit.split("|")[1]) === "hour", small = (k, label, unit) => h("label", { class: "fa-run-small" }, h("input", { type: "text", inputmode: "decimal", "data-fk": p.fk(k), value: p.d[k] ?? "", "aria-invalid": p.wrong(k) ? "true" : undefined, "aria-label": label, on: { change: ev => p.take(k, ev.target.value.trim()) } }), h("span", {}, unit), p.wrong(k) ? h("span", { class: "fa-cost-wrong", role: "alert" }, p.wrong(k)) : null);
-    return row({ key: "labour", id: "Salaries", sub: h("div", { class: "fa-run-people" }, small("people", "People on the payroll, all shifts", "people on the payroll, all shifts"), hourly ? small("hours_per_person", "Hours one person works in a year", "hours one person works in a year") : null), l, cell: p.node, more: () => [...range(p), money(l), said(l)] });
+    return row({ key: "labour", id: "Salaries", sub: h("div", { class: "fa-run-people" }, small("people", "People on the payroll, all shifts", "people on the payroll, all shifts"), hourly ? small("hours_per_person", "Hours one person works in a year", "hours one person works in a year") : null), l, cell: p.node, more: () => [...range(p), hourly && country === "DE" ? h("p", { class: "fa-in-hint" }, `Germany, full-time jobs in manufacturing: ${GERMANY.full_time_hours.value.toLocaleString("en-US")} hours worked in ${GERMANY.full_time_hours.year} (Eurostat).`) : null, money(l), said(l)] });
   }
-  const plainRow = l => row({ key: l.id, id: l.name, sub: l.how, l });
+  // the first words of the name; the rest and the rule in the open line
+  const plainRow = l => { const short = l.group === "plant upkeep" ? l.name.split(", ")[0] : l.name; return row({ key: l.id, id: short, l, tip: "How it is calculated", more: () => [h("p", { class: "fa-in-hint" }, [short === l.name ? null : `${l.name}.`, l.how ? `${l.how[0].toUpperCase()}${l.how.slice(1)}.` : null].filter(Boolean).join(" ")), said(l)] }); };
   const body = [];
   for (const g of GROUPS) {
     const lines = o.lines.filter(l => l.group === g), first = streams.filter(s => (g === "raw materials" ? s.direction === "in" : false));
@@ -187,41 +204,45 @@ export function runningPart(t) {
     const sums = lines.filter(l => l.cost_year != null).length > 1;
     body.push(h("tr", { role: "row", class: "fa-run-group" }, h("th", { scope: "colgroup", colspan: 3, role: "columnheader" }, GROUP_WORDS[g]), td("c-year fug-num", "Cost a year", sums ? yearText(o.groups[g]) : null), h("td", { colspan: 2, role: "cell" })), ...list.flat());
   }
-  if (made) body.unshift(h("tr", { role: "row", class: "fa-run-group" }, h("th", { scope: "colgroup", colspan: 6, role: "columnheader" }, "Main product")),
-    ...row({ key: "product", id: named(made), sub: [made.mostly ? `mostly ${made.mostly}` : null, only ? h("span", { class: "fa-cost-what" }, "main product") : roleSelect(made)], amount: { value: product.kg_h, unit: "kg/h", per_year: product.t_year, year_unit: "t" }, cell: h("p", { class: "fa-in-hint" }, profit ? `sold at ${profit.product_price.text}: ${yearText(profit.income_year)} a year` : "the cost below is shared out over it") }));
-  if (some) body.push(h("tr", { role: "row", class: "fa-run-sum" }, h("th", { scope: "row", colspan: 3, role: "rowheader" }, y.at_least ? "Together, at least" : "Together"), td("c-year fug-num", "Cost a year", h("b", {}, yearText(y.price))), td("c-kg fug-num", "Per kg", k ? h("b", {}, perKgText(k.price)) : null), td("c-share", "Share")));
+  if (some) body.push(h("tr", { role: "row", class: "fa-run-sum" }, h("th", { scope: "row", colspan: 3, role: "rowheader" }, `Total${taxed ? ", before tax" : ""}${y.at_least ? ", at least" : ""}`), td("c-year fug-num", "Cost a year", h("b", {}, yearText(y.price))), td("c-kg fug-num", "Per kg", k ? h("b", {}, perKgText(k.price)) : null), td("c-share", "Share")));
   const table = h("div", { class: "fug-scroll fa-cost-scroll" }, h("table", { class: "fa-table fa-cost-table fa-run-table", role: "table", "aria-label": "What running the plant costs", "data-fk": "cost-run-table" },
-    h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ...[["What"], ["Amount", "per hour, per year", "fug-num"], ["Price", "you give it"], ["Cost a year", "", "fug-num"], ["Per kg", "of product", "fug-num"], ["Share", "", "fug-num"]].map(([a, s, cls]) => h("th", { scope: "col", role: "columnheader", class: cls }, a, s ? h("small", {}, s) : null)))), h("tbody", { role: "rowgroup" }, ...body)));
+    h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ...[["What"], ["Amount", "per hour, per year", "fug-num"], ["Price"], ["Cost a year", "", "fug-num"], ["Per kg", "of product", "fug-num"], ["Share", "", "fug-num"]].map(([a, s, cls]) => h("th", { scope: "col", role: "columnheader", class: cls }, a, s ? h("small", {}, s) : null)))), h("tbody", { role: "rowgroup" }, ...body)));
 
-  // ---------------------------------------------------------------- 4. what matters most, and what the plant's cost is
-  const plantSays = o.capital ? h("section", {}, h("h3", {}, "The plant in it"), h("p", {}, `${yearText(o.capital.price)} installed, range ${o.capital.range.map(yearText).join(" to ")}, from ${o.capital.from}.`), o.check ? h("p", { class: "fa-in-hint" }, `Check: ${o.check.text}.`) : null) : null;
-
-  // ---------------------------------------------------------------- the way the plant's money is counted
-  const way = h("section", { class: "fa-run-way", "aria-label": "How the cost is counted" }, t.seg("How the cost is counted", [["simple", "Simple", "The plant is paid back in equal yearly amounts, with interest"], ["after tax", "With tax and building time", "Year by year, with income tax, building time and start-up"]], op.method ?? "simple", v => run(x => setMethod(x, v), `cost-way-${v}`), "cost-way"),
-    h("p", { class: "fa-cost-rests", "data-fk": "cost-run-way" }, h("strong", {}, NOT_AN_OFFER), ` ${tax ? tax.note : "Without income tax, building time, land, start-up losses and the head office."}`));
+  // ---------------------------------------------------------------- 4. the way the plant's money is counted, and what stands behind the numbers
+  const way = h("section", { class: "fa-run-way", "aria-label": "How the cost is counted" }, t.seg("How the cost is counted", [["simple", "Simple", "The plant is paid back in equal yearly amounts, with interest"], ["after tax", "With tax", "Year by year, with income tax, building time and start-up"]], op.method ?? "simple", v => run(x => setMethod(x, v), `cost-way-${v}`), "cost-way"),
+    t.seg("Country of the starting values", Object.entries(COUNTRIES), country, v => run(x => setCountry(x, v), `cost-country-${v}`), "cost-country"));
+  const davis = () => { const src = o.sources[SOURCE_OF_DEFAULTS], text = "R. Davis et al. 2013, NREL"; return src ? h("a", { href: src.link, target: "_blank", rel: "noopener", title: src.citation }, text) : text; };
+  const about = () => fold("run-about", "About this estimate", h("ul", { class: "fa-run-notes", "data-fk": "cost-run-about" }, ...[
+    n ? null : usuallyMissing(o), tax ? tax.note : "Without income tax, building time, land, start-up losses and the head office.", o.owner.text,
+    o.capital ? `The plant in it: ${yearText(o.capital.price)} installed, range ${toText(o.capital.range, yearText)}, from ${o.capital.from}.` : null, o.check ? `Check: ${o.check.text}.` : null, o.capital && c.installed && !op.plant_cost ? c.beside.text : null, o.capital && c.installed ? c.first_plant.text : null,
+    ["CHEPTA's starting values are from ", davis(), country === "US" ? "; the tax rate from US law." : "; for Germany the tax rate, the old losses and the write-off from German law."],
+    tax || country === "US" ? null : "The simple cost is the same for both countries: only tax and write-off differ.", ...(tax?.notes ?? []), o.euro?.text].filter(Boolean).map(x => h("li", {}, ...[x].flat())),
+    ...(tax?.country_sources ?? []).map(s => h("li", {}, h("a", { href: o.sources[s].link, target: "_blank", rel: "noopener" }, o.sources[s].citation)))));
+  const titled = (text, count) => (count ? `${text} (${count} yours)` : text);
   function taxPart() {
-    const a = op.after_tax ?? {}, us = a.depreciation !== "straight line", known = Object.fromEntries(tax.assumptions.map(x => [x.key, x])), fkOf = key => `cost-t-${key}`;
-    const one = key => { const [label, unit, f, hint] = AFTER_TAX_WORDS[key], own = a[key] != null, has = key in AFTER_TAX_DEFAULTS; return numberInput({ label, unit, value: own || has ? shownNumber(f * (a[key] ?? AFTER_TAX_DEFAULTS[key])) : "", placeholder: "none", fk: fkOf(key), mine: own, theirs: !own && has, hint, onBack: () => run(x => setAfterTax(x, key, null), fkOf(key)) }, v => run(x => setAfterTax(x, key, v == null ? null : f === 1 ? v : +(v / f).toPrecision(12)), fkOf(key))); };
-    const [bl, bu, , bh] = AFTER_TAX_WORDS.building, building = field({ label: bl, unit: bu, value: (a.building ?? AFTER_TAX_DEFAULTS.building).map(x => shownNumber(100 * x)).join("; "), fk: fkOf("building"), mode: "text", mine: a.building != null, theirs: a.building == null, hint: bh, onBack: () => run(x => setAfterTax(x, "building", null), fkOf("building")),
+    const a = op.after_tax ?? {}, start = startingTax(country), way = a.depreciation ?? start.depreciation, us = way === "US", ownWay = a.depreciation != null || a.depreciation_years != null, known = Object.fromEntries(tax.assumptions.map(x => [x.key, x])), fkOf = key => `cost-t-${key}`;
+    const one = key => { const [label, unit, f, hint] = AFTER_TAX_WORDS[key], own = a[key] != null, has = key in start, said = country === "US" || own ? null : known[key]?.source === COUNTRIES[country] ? `${known[key].text[0].toUpperCase()}${known[key].text.slice(1)}.` : null; return numberInput({ label, unit, value: own || has ? shownNumber(f * (a[key] ?? start[key])) : "", placeholder: "none", fk: fkOf(key), mine: own, tip: said ?? hint, onBack: () => run(x => setAfterTax(x, key, null), fkOf(key)) }, v => run(x => setAfterTax(x, key, v == null ? null : f === 1 ? v : +(v / f).toPrecision(12)), fkOf(key))); };
+    const [bl, bu, , bh] = AFTER_TAX_WORDS.building, building = field({ label: bl, unit: bu, value: (a.building ?? start.building).map(x => shownNumber(100 * x)).join("; "), fk: fkOf("building"), mode: "text", mine: a.building != null, tip: bh, placeholder: "8; 60; 32", onBack: () => run(x => setAfterTax(x, "building", null), fkOf("building")),
       on: text => { const v = buildingShares(text); if (v?.error) { C.drafts[fkOf("building")] = text; say(fkOf("building"), v.error); return; } delete C.drafts[fkOf("building")]; run(x => setAfterTax(x, "building", v), fkOf("building")); } });
-    const off = field({ label: AFTER_TAX_WORDS.depreciation[0], value: us ? String(known.depreciation_years.value) : "straight", options: [...US_PERIODS.map(n => [String(n), `US, ${n} years`]), ["straight", "equal amounts"]], fk: fkOf("depreciation"), theirs: us && a.depreciation_years == null, mine: !us || a.depreciation_years != null, hint: us ? "The US tax authority's own table. It puts chemical plants at 5 years; NREL's reports took 7." : null, onBack: () => run(x => setDepreciation(x, AFTER_TAX_DEFAULTS.depreciation_years), fkOf("depreciation")), on: v => run(x => setDepreciation(x, v), fkOf("depreciation")) });
+    const off = field({ label: AFTER_TAX_WORDS.depreciation[0], value: us ? String(known.depreciation_years.value) : way === "falling" ? "falling" : "straight", options: [...US_PERIODS.map(n => [String(n), `US, ${n} years`]), ["straight", "equal amounts"], ...(country === "DE" || way === "falling" ? [["falling", "falling (Germany)"]] : [])], fk: fkOf("depreciation"), mine: ownWay,
+      tip: us ? "The US tax authority's own table. It puts chemical plants at 5 years; NREL's reports took 7." : way === "falling" ? "German law allows it for machines bought or made from July 2025 to the end of 2027: up to 30 % of what is left each year." : country === "DE" ? "The general rule in Germany (lineare AfA)." : null,
+      onBack: () => run(x => setRun(setRun(x, ["after_tax", "depreciation"], null), ["after_tax", "depreciation_years"], null), fkOf("depreciation")), on: v => run(x => setDepreciation(x, v), fkOf("depreciation")) });
     const land = price({ key: "land", kind: "plant", saved: a.land, put: (x, e) => setRun(x, ["after_tax", "land"], e), label: "What the land costs" });
-    const src = o.sources[SOURCE_OF_DEFAULTS], yours = Object.keys(a).length;
+    const yours = Object.keys(a).length;
     const steps = tax.steps.length ? h("table", { class: "fa-table fa-run-steps", "data-fk": "cost-run-steps", "aria-label": "What each part adds to the cost per kg" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "What each part adds"), h("th", { scope: "col", class: "fug-num" }, "Adds"), h("th", { scope: "col", class: "fug-num" }, "Per kg"))),
       h("tbody", {}, ...tax.steps.map((s, i) => h("tr", {}, h("th", { scope: "row" }, `${s.text[0].toUpperCase()}${s.text.slice(1)}`), h("td", { class: "fug-num" }, s.adds == null ? "" : perKgText(+s.adds.toPrecision(2))), h("td", { class: "fug-num" }, i === tax.steps.length - 1 ? h("b", {}, perKgText(s.per_kg)) : perKgText(s.per_kg)))))) : null;
-    return h("section", { class: "fa-run-values", "data-fk": "cost-run-tax" }, h("h3", {}, "Tax, building time and start-up"), steps, steps ? h("p", { class: "fa-in-hint" }, "One after the other, in this order. In another order the single numbers change a little, their sum does not.") : null,
-      h("p", { class: "fa-in-hint" }, "CHEPTA's starting values, from ", src ? h("a", { href: src.link, target: "_blank", rel: "noopener", title: src.citation }, "R. Davis et al. 2013, NREL") : "R. Davis et al. 2013, NREL", "; the tax rate from US law."),
+    return fold("run-tax", titled("Tax, building time and start-up", yours), steps,
       h("div", { class: "fa-run-grid" }, ...["tax", "losses"].map(one), off, us ? one("steam_plant") : one("depreciation_years"), building, ...["startup_months", "startup_product", "startup_raw_materials", "startup_variable", "startup_fixed", "loan"].map(one), ...(a.loan > 0 ? ["loan_interest", "loan_years"].map(one) : []),
-        h("div", { class: "fa-cost-field fa-run-land" }, h("span", { class: "fa-cost-lab" }, "Land"), land.node, h("p", { class: "fa-in-hint" }, "Paid in the first year of building; its money comes back at the end."))),
+        h("div", { class: "fa-cost-field fa-run-land", title: "Paid in the first year of building; its money comes back at the end" }, h("span", { class: "fa-cost-lab" }, "Land"), land.node)),
       yours > 1 ? h("div", { class: "fa-in-actions" }, btn(`All ${yours} back to CHEPTA's`, "cost-t-all", () => { delete R.drafts.land; run(x => setRun(x, ["after_tax"], null), "cost-t-all"); }, { ico: "undo" })) : null);
   }
 
   // ---------------------------------------------------------------- 5. the starting values
   const shown = (a, v) => shownNumber(assumedUnit(a).percent ? 100 * v : v), put = (key, pct) => v => run(x => setAssumed(x, key, v == null ? null : pct ? +(v / 100).toPrecision(12) : v), `cost-a-${key}`);
-  const start = o.assumptions.map(a => { const w = assumedUnit(a), fk = `cost-a-${a.key}`; return numberInput({ label: ASSUMED_WORDS[a.key] ?? a.text, unit: w.unit, value: shown(a, a.value), fk, mine: a.yours, theirs: !a.yours, hint: a.text, onBack: () => run(x => setAssumed(x, a.key, null), fk) }, put(a.key, w.percent)); });
-  const src = o.sources[SOURCE_OF_DEFAULTS], fired = o.utilities.uses.some(x => x.utility === "fuel") || op.fired_heater_efficiency != null, yours = o.assumptions.filter(a => a.yours);
-  const values = h("section", { class: "fa-run-values", "data-fk": "cost-run-values" }, h("h3", {}, "Hours, interest and shares"), h("p", { class: "fa-in-hint" }, "CHEPTA's starting values, from ", src ? h("a", { href: src.link, target: "_blank", rel: "noopener", title: src.citation }, "R. Davis et al. 2013, NREL") : "R. Davis et al. 2013, NREL", ". Change any of them; the arrow brings the starting value back."),
-    fired ? h("div", { class: "fa-run-grid" }, numberInput({ label: "Efficiency of fired heaters", unit: "%", value: op.fired_heater_efficiency == null ? "" : shownNumber(100 * op.fired_heater_efficiency), fk: "cost-a-fired_heater_efficiency", hint: "the share of the fuel's heat that reaches the process; CHEPTA has no starting value for it" }, v => run(x => setRun(x, ["fired_heater_efficiency"], v == null ? null : +(v / 100).toPrecision(12)), "cost-a-fired_heater_efficiency"))) : null,
+  const start = o.assumptions.filter(a => a !== hours).map(a => { const w = assumedUnit(a), fk = `cost-a-${a.key}`; return numberInput({ label: ASSUMED_WORDS[a.key] ?? a.text, unit: w.unit, value: shown(a, a.value), fk, mine: a.yours, tip: a.key === "overhead" && country === "DE" ? `${a.text}; in Germany the employer's social cost alone is ${percent(GERMANY.social_cost_share)} of the wages (Eurostat, 2025)` : a.text, onBack: () => run(x => setAssumed(x, a.key, null), fk) }, put(a.key, w.percent)); });
+  const fired = o.utilities.uses.some(x => x.utility === "fuel") || op.fired_heater_efficiency != null, yours = o.assumptions.filter(a => a.yours && a !== hours);
+  const values = fold("run-values", titled("Interest, stocks, overhead and maintenance", yours.length),
+    fired ? h("div", { class: "fa-run-grid" }, numberInput({ label: "Efficiency of fired heaters", unit: "%", value: op.fired_heater_efficiency == null ? "" : shownNumber(100 * op.fired_heater_efficiency), fk: "cost-a-fired_heater_efficiency", tip: "The share of the fuel's heat that reaches the process; CHEPTA has no starting value for it" }, v => run(x => setRun(x, ["fired_heater_efficiency"], v == null ? null : +(v / 100).toPrecision(12)), "cost-a-fired_heater_efficiency"))) : null,
     h("div", { class: "fa-run-grid" }, ...start), yours.length > 1 ? h("div", { class: "fa-in-actions" }, btn(`All ${yours.length} back to CHEPTA's`, "cost-a-all", () => run(x => yours.reduce((z, a) => setAssumed(z, a.key, null), x), "cost-a-all"), { ico: "undo" })) : null);
 
   // ---------------------------------------------------------------- 6. further settings
@@ -263,9 +284,10 @@ export function runningPart(t) {
   // ---------------------------------------------------------------- 8. the remarks and the files
   const unused = o.warnings.filter(w => ["STREAM_INSIDE", "PRODUCT_PRICE"].includes(w.code)), says = runRemarks(o);
   const after = C.prices ? " It holds the prices of your private file that were used." : "", name = ext => costFileName(title, ext).replace(/ - cost\./, ext === "csv" ? " - running cost." : " - cost.");
-  return [top, way, o.capital && c.installed ? h("p", { class: "fa-cost-rests" }, op.plant_cost ? null : c.beside.text, " ", c.first_plant.text) : null, missing, make, table, mattersSection(o), rangesFold({ o, op, C, run, btn, fold, numberInput }), plantSays, ownerSection({ o, op, C, run, btn, field, numberInput }), tax ? taxPart() : null, values, more(), file(),
+  return [h("div", { class: "fa-run-top", "data-fk": "cost-run-total" }, h("div", { class: "fa-run-left" }, answer, make, way), h("div", { class: "fa-run-right" }, parts, sold)), missing, table, mattersSection(o),
+    h("div", { class: "fa-run-folds" }, energy(), rangesFold({ o, op, C, run, btn, fold, numberInput }), values, ownerFold({ o, op, C, run, btn, fold, field, numberInput }), tax ? taxPart() : null, more(), file(), about()),
     ...unused.map(w => h("div", { class: "fa-cost-note", role: "note" }, `${plainText(w.message)} `, op.streams?.[w.id] ? btn(`Forget the price of ${w.id}`, `cost-forget-${w.id}`, () => run(x => setRun(x, ["streams", w.id], null), "cost-run-table"), { ico: "undo" }) : null)),
-    says.length ? warning("", { title: says.length === 1 ? "Please note" : `Please note, ${says.length} remarks`, open: true, attrs: { role: "note", "data-fk": "cost-run-remarks" }, details: [h("ul", {}, ...says.map(x => h("li", {}, x)))] }) : null,
+    says.length ? warning("", { title: says.length === 1 ? "Please note" : `Please note, ${says.length} remarks`, attrs: { role: "note", "data-fk": "cost-run-remarks" }, details: [h("ul", {}, ...says.map(x => h("li", {}, x)))] }) : null,
     h("div", {}, h("div", { class: "fa-in-actions" }, btn("Download Excel", "cost-run-xlsx", () => save(xlsx([...runSheets(o, { title }), ...costSheets(c, { title, version })]), name("xlsx"), XLSX_TYPE, after), { ico: "table", title: "The cost per kg, every cost line, and the machines" }),
       btn("Download CSV", "cost-run-csv", () => save(`\uFEFF${runCsvFile(o)}`, name("csv"), "text/csv;charset=utf-8", after), { ico: "download" })), h("p", { class: "fug-foot", "aria-live": "polite", "data-fk": "cost-saved" }, C.saved ?? ""))].filter(Boolean);
 }
