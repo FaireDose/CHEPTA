@@ -178,6 +178,7 @@ export function buildSection(request, { blocks, result = null, boundaries = null
 
   const section = { ...fs, blocks: outBlocks, streams };
   delete section.designSpecs; delete section.sensitivity;
+  delete section.heatIntegration;   // settings of the whole plant's heat targets: they may name blocks that are not in the section
   if (fs.energyStreams != null || energyStreams.length) section.energyStreams = energyStreams;
   if (!energyStreams.length) delete section.energyStreams;
 

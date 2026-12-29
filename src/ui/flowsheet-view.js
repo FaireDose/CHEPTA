@@ -1823,8 +1823,8 @@ export function flowsheetView(ctx) {
   const f = ensureUi(ui), fs = state.flowsheet, u = state.units;
   feedSel(f, fs);
   const tabs = ctx.tabs ?? null;
-  // what the Cost tab estimates from (cost-view.js): nothing yet, or the solution below
-  if (tabs) (ui.cost ??= {}).sol = null;
+  // what the Cost tab estimates from (cost-view.js), and the Energy tab (energy-view.js): nothing yet, or the solution below
+  if (tabs) (ui.cost ??= {}).sol = (ui.energy ??= {}).sol = null;
   // nothing written before the components are chosen: the Components page is open in the Inputs panel
   if (!fs.components.length) {
     plot.replaceChildren();
@@ -1835,7 +1835,7 @@ export function flowsheetView(ctx) {
   // solved in a Web Worker where the page allows one; when its result comes, the canvas is drawn again
   const sol = solution(state, ui, () => { ui.drawnKey = null; set({}); });
   const res = sol.result;
-  if (tabs) ui.cost.sol = sol;
+  if (tabs) ui.cost.sol = ui.energy.sol = sol;
   if (sol.pending) notes.append(h("div", { class: "fa-in-hint", role: "status", "data-fk": "fs-solving" }, "Solving in the background… ",
     h("button", { type: "button", class: "fa-mini", "data-fk": "fs-stop", on: { click: () => f.pending?.cancel("Stopped from the workbench.") } }, "Stop")));
   if (sol.method) notes.append(warning(sol.error, { title: summaryOf(sol.error), attrs: { role: "alert", "data-fk": "fs-canvas-method" }, open: true,

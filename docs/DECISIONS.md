@@ -11,7 +11,9 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 ### Waiting for the maintainer
 
 - **The least heating and cooling of a plant** (docs/decisions/2026-12-29-04-heat-targets.md; proposal 0031, steps A1 and A2): built, with a request, a command and an assistant's tool. To check: the four streams of the Northwestern example
-  against the page (the site did not answer on 2026-12-29). Next step: the Energy page (A3).
+  against the page (the site did not answer on 2026-12-29).
+- **The Energy page** (docs/decisions/2026-12-29-05-energy-page.md; proposal 0031, step A3): built. To check: are the words of its two tables clear? To decide: should the Results panel count a column's reboiler and condenser separately, as the
+  Energy page does (recommended: yes)? Next steps of the proposal: the tube side (B1, B2), network design (A5, A6), several utilities (A4).
 - **The order of the work for 0.8** (the maintainer, 2026-12-27; docs/decisions/2026-12-27-02-cost-last-changes.md): (1) cost; (2) the electrolyte model and heat integration (proposal 0031), at the same time; (3) the electrochemical cell;
   (4) the P&ID trial (proposal 0034). Release decisions are the maintainer's.
 - **What complete process studies teach** (docs/decisions/2026-12-27-05-complete-process-studies.md): **accepted by the maintainer, 2026-12-29,** all three points.

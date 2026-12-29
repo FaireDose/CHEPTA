@@ -120,6 +120,7 @@ This plant uses 3144 kW of heating; 2599 kW would be enough. This plant uses 307
 ```
 
 The same from a program, `CHEPTA.utilityTargets(result, { dTmin_K: 10, exclude: ["E2"], include: ["R1"] })` with a solved flowsheet, and as the request or assistant's tool `heat_targets`.
+On the screen: the flowsheet's tab Energy ([ENERGY_USE.md](../ENERGY_USE.md)). Without options the settings saved in the flowsheet (`heatIntegration`) are used, else the defaults; `exclude` and `include` also take one stream of a block, `"T1:condenser"`.
 A result that was saved needs its project as well: `{ project }`. `CHEPTA.problemTable(streams, { dTmin_K })` takes streams typed by hand.
 
 | Word | Meaning |

@@ -302,6 +302,15 @@ records.
 - **Lesson 4, prefer a flash at given T.** With a solid, a pressure-enthalpy flash took 0.5 s and one at given temperature 0.002 s. A curve at one pressure needs only the second.
 - **Record:** [decision 2026-12-29-04](../../../docs/decisions/2026-12-29-04-heat-targets.md). **Test:** [test/heat-targets.test.js](../../../test/heat-targets.test.js).
 
+### A page on top of a finished calculation (the Energy page)
+
+- **Lesson 1, let the lines add up to the headline.** Show the identity of the calculation as a table with its sum, also the line with a minus. The reader then checks the page without knowing the method.
+- **Lesson 2, a setting that changes no result must not be part of the solver's key.** Else each press solves the plant again. Take it out in one place, where the calculated flowsheet is made.
+- **Lesson 3, give reasons as codes, not only as sentences.** A page that has to offer "take it in again" must know why something is out; reading that from a sentence breaks when the sentence is improved.
+- **Lesson 4, settings that name blocks die with the block.** Names are given again: a new block would inherit the old one's exclusion without a word.
+- **Lesson 5, look at the numbers beside the page.** The Results panel said 627 kW and the new table 3,144 kW, both right. Say why, or make them agree.
+- **Record:** [decision 2026-12-29-05](../../../docs/decisions/2026-12-29-05-energy-page.md). **Test:** [test/energy-view.test.js](../../../test/energy-view.test.js); in a browser: `scripts/check-energy-screen.mjs`.
+
 ## What the engine already does (0.6.3-0.6.4)
 
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,

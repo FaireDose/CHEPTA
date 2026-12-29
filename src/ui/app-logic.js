@@ -11,6 +11,7 @@
  * 1 bar = 100 kPa).
  */
 import { checkCostSection } from "../cost/section.js";
+import { forgetGoneBlocks } from "../flowsheet/heat-settings.js";
 import { normalizeFlowsheet } from "../flowsheet/document.js";
 import { usedReactions } from "./flowsheet-logic.js";
 import { checkUserData } from "../thermo/user-data.js";
@@ -617,7 +618,7 @@ export function applyPatch(state, patch = {}) {
   if ("title" in patch) next.title = patch.title;
   if ("sets" in patch) next.sets = patch.sets === null ? {} : normalizeSets(patch.sets, next.sets, ud);
   if ("prefer" in patch) next.prefer = normalizePrefer(patch.prefer);
-  if ("flowsheet" in patch) next.flowsheet = normalizeFlowsheet(patch.flowsheet, ud);
+  if ("flowsheet" in patch) next.flowsheet = forgetGoneBlocks(state.flowsheet, normalizeFlowsheet(patch.flowsheet, ud));
   if ("reactor" in patch) next.reactor = normalizeFlowsheet(patch.reactor, ud);
   if ("column" in patch) next.column = normalizeFlowsheet(patch.column, ud);
   if ("sharedReactions" in patch) next.sharedReactions = sharedList(patch.sharedReactions);
@@ -923,8 +924,9 @@ function sharedList(list) {
 }
 
 export function calculatedFlowsheet(state) {
-  // the reactions a reactor uses (flowsheet-logic.js): one still being written on the Reactions page stops nothing
-  const fs = usedReactions(state.flowsheet), t = fs?.thermo ?? {};
+  // the reactions a reactor uses (flowsheet-logic.js): one still being written on the Reactions page stops nothing;
+  // the settings of the Energy page change no result, so they start no new solution
+  const { heatIntegration: heat, ...rest } = state.flowsheet ?? {}, fs = usedReactions(heat ? rest : state.flowsheet), t = fs?.thermo ?? {};
   if (!fs) return fs;
   const { sets, prefer } = setsFor(state, t.model ?? "NRTL");
   const all = { ...sets, ...(t.sets ?? {}) }, rule = t.prefer ?? prefer;

@@ -22,9 +22,9 @@ const at = f => solved.get(f) ?? (solved.set(f, (() => { const p = JSON.parse(re
 const cost = (f, section = null, file = null) => L.estimate({ ...at(f), cost: section, file });
 const machine = (c, id) => c.machines.find(m => m.id === id);
 
-test("the tab: after Design specs, in the flowsheet only", () => {
+test("the tab: after Design specs and Energy, in the flowsheet only", () => {
   assert.equal(tabLabel("cost", "flowsheet"), "Cost");
-  assert.deepEqual(tabsOf("flowsheet").map(t => t.id).slice(2, 4), ["design", "cost"]);
+  assert.deepEqual(tabsOf("flowsheet").map(t => t.id).slice(2, 5), ["design", "energy", "cost"]);
   assert.equal(tabOf("cost", "flash"), "plot");
 });
 

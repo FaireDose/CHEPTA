@@ -6,6 +6,11 @@
  *         current: { hot_kW, cold_kW, excess_hot_kW, excess_cold_kW }, streams, cascade, composite: { hot, cold }, grand, blocks, matches, left_out, notes, warnings }
  *   problemTable(streams, { dTmin_K })      the same targets for streams given by hand
  *
+ * exclude and include name blocks ("T1") or one stream of a block ("T1:condenser"); the name of the stream goes before that of its block. What is not given is
+ * read from the settings saved in the flowsheet (heatIntegration, ./heat-settings.js), else it is the default; a note says when saved settings were used.
+ * Each of `streams` says with `left_out` (null when it counts) and `by_default` why: "user", "reactor", "no path", "negligible" or "partner" (then `partner`
+ * is the stream it exchanges heat with, which is left out).
+ *
  * `result` is what solveFlowsheet or runFlowsheet returned. A result that was saved or came from a worker does not carry its property package: give the
  * project (or the flowsheet document) as `project` too. Numbers and curves only: nothing here changes the flowsheet or designs an exchanger.
  *
@@ -34,9 +39,9 @@ import { methodSystem } from "../units/columns/column.js";
 import { flowsheetOfResult } from "./flowsheet.js";
 import { normalizeFlowsheet, flowsheetSystem } from "./document.js";
 import { heatDuties, flowingStreams } from "./heat-duties.js";
+import { DTMIN_DEFAULT_K, blockOfEntry, checkHeatSettings, covers } from "./heat-settings.js";
 
-/** The example of Linnhoff et al. (1982) as printed by Westphalen and Wolf Maciel; decision 1 of proposal 0031. */
-export const DTMIN_DEFAULT_K = 10;
+export { DTMIN_DEFAULT_K };
 /** A duty below this share of the sum of all duties is shown and not counted (proposal 0031). */
 export const NEGLIGIBLE_SHARE = 1e-3;
 const NOISE = 1e-6;          // below this share a duty is a solver's rounding, not heat
@@ -244,18 +249,27 @@ function origin(result, project) {
 }
 
 /** Why a duty is left out by default; null: it is counted. */
-const leftOut = d => (REACTORS.includes(d.type) ? "a reactor: its duty holds the heat of reaction; take it in with include" : NO_PATH[d.type] ?? null);
+const leftOut = d => (REACTORS.includes(d.type) ? "reactor" : NO_PATH[d.type] ? "no path" : null);
+const reasonOf = (code, d) => ({ user: "left out by you", reactor: "a reactor: its duty holds the heat of reaction; take it in with include", "no path": NO_PATH[d?.type], negligible: "negligible: below 0.1 % of all duties" })[code] ?? null;
 
 function targets(result, o) {
-  const dT = checkDT(o.dTmin_K), tol = o.curve_K ?? CURVE_K, { sys, doc } = origin(result, o.project);
+  checkDT(o.dTmin_K);
+  const tol = o.curve_K ?? CURVE_K, { sys, doc } = origin(result, o.project);
   const known = new Map(doc.blocks.map(b => [b.id, b])), notes = [], warnings = [];
   for (const key of ["exclude", "include"]) {
     const v = o[key] ?? [];
     if (!Array.isArray(v) || !v.every(id => typeof id === "string")) throw fail("BAD_INPUT", `Heat targets: ${key} must be a list of block ids, e.g. ["R1"].`, { where: [{ field: key }] });
-    const strange = v.filter(id => !known.has(id));
-    if (strange.length) throw fail("BAD_INPUT", `Heat targets: ${key}: ${strange.join(", ")} is not a block of the flowsheet.`, { where: [{ field: key }] });
   }
-  const exclude = new Set(o.exclude ?? []), include = new Set(o.include ?? []), both = [...include].find(id => exclude.has(id));
+  // what is not given comes from the project; an id given in one list goes before the other list as saved
+  const saved = checkHeatSettings(doc.heatIntegration) ?? {}, from = (key, other) => o[key] ?? (saved[key] ?? []).filter(id => !(o[other] ?? []).some(g => covers(g, id)));
+  const dT = checkDT(o.dTmin_K ?? saved.dTmin_K), exclude = new Set(from("exclude", "include")), include = new Set(from("include", "exclude"));
+  for (const [key, set] of [["exclude", exclude], ["include", include]]) {
+    const strange = [...set].filter(id => !blockOfEntry(id, known));
+    if (strange.length) throw fail("BAD_INPUT", `Heat targets: ${key}${o[key] == null ? " (saved in the project)" : ""}: ${strange.join(", ")} is not a block of the flowsheet.`, { reason: "UNKNOWN_BLOCK", where: [{ field: key }] });
+  }
+  const used = [o.dTmin_K == null && saved.dTmin_K != null ? `${sig(dT)} K as the smallest temperature difference` : null, o.exclude == null && exclude.size ? `${[...exclude].join(", ")} left out` : null, o.include == null && include.size ? `${[...include].join(", ")} taken in` : null].filter(Boolean);
+  if (used.length) notes.push(`Settings saved in the project were used: ${used.join("; ")}.`);
+  const both = [...include].find(id => exclude.has(id));
   if (both) throw fail("BAD_INPUT", `Heat targets: ${both} is in exclude and in include: choose one.`, { where: [{ field: "include" }] });
 
   // 1. every heat duty: the blocks with a duty, and the two sides of each exchanger
@@ -268,14 +282,17 @@ function targets(result, o) {
   const all = sum(items.map(x => Math.abs(x.Q)));
   const real = items.filter(x => Math.abs(x.Q) > NOISE * all);
   for (const x of real) {
-    const taken = include.has(x.block), why = x.d ? leftOut(x.d) : null;
+    x.id = `${x.block}:${x.hx ?? (x.d.part === "main" ? (x.Q < 0 ? "hot" : "cold") : x.d.id.slice(x.block.length + 1))}`;
+    const byUser = exclude.has(x.id) ? "out" : include.has(x.id) ? "in" : exclude.has(x.block) ? "out" : include.has(x.block) ? "in" : null, taken = byUser === "in";
+    x.by_default = (x.d ? leftOut(x.d) : null) ?? (Math.abs(x.Q) < NEGLIGIBLE_SHARE * all ? "negligible" : null);
     if (taken && x.d && NO_PATH[x.d.type]) throw fail("BAD_INPUT", `Heat targets: ${x.block} cannot be taken in: ${NO_PATH[x.d.type]}.`, { where: [{ field: "include", block: x.block }] });
-    x.reason = exclude.has(x.block) ? "left out by you" : taken ? null : why ?? (Math.abs(x.Q) < NEGLIGIBLE_SHARE * all ? "negligible: below 0.1 % of all duties" : null);
+    x.left_out = byUser === "out" ? "user" : taken ? null : x.by_default;
+    x.reason = reasonOf(x.left_out, x.d);
   }
   // heat that one block gives to another counts on both sides or on neither
   for (const link of new Set(real.map(x => x.link).filter(Boolean))) {
     const pair = items.filter(x => x.link === link), out = pair.find(x => x.reason);
-    if (out) for (const x of pair) if (!x.reason) x.reason = `it exchanges heat with ${out.name}, which is left out`;
+    if (out) for (const x of pair) if (!x.reason) Object.assign(x, { reason: `it exchanges heat with ${out.name}, which is left out`, left_out: "partner", partner: out.id });
   }
 
   // 2. the temperature-heat curve of each
@@ -318,8 +335,8 @@ function targets(result, o) {
   };
 
   const { value: streams, extrapolations } = collectExtrapolations(() => real.map(x => {
-    const kind = x.Q < 0 ? "hot" : "cold", part = x.d?.part ?? "main", duty = Math.abs(x.Q);
-    const id = `${x.block}:${x.hx ?? (part === "main" ? kind : x.d.id.slice(x.block.length + 1))}`, head = { id, block: x.block, ...(x.d ? { duty_id: x.d.id } : {}), kind };
+    const kind = x.Q < 0 ? "hot" : "cold", duty = Math.abs(x.Q), id = x.id;
+    const head = { id, block: x.block, ...(x.d ? { duty_id: x.d.id } : {}), kind, left_out: x.left_out ?? null, by_default: x.by_default, ...(x.partner ? { partner: x.partner } : {}) };
     x.stream = head;
     if (x.reason) return Object.assign(head, { T_supply_K: x.d?.T?.in ?? null, T_target_K: x.d?.T?.out ?? null, duty_kW: duty, segments: [], included: false, reason: x.reason });
     let c;
@@ -334,7 +351,7 @@ function targets(result, o) {
 
   // 3. the targets
   const counted = real.filter(x => !x.reason);
-  if (!counted.length) throw fail("BAD_INPUT", `Heat targets: nothing in this flowsheet is heated or cooled${streams.length ? ` but what is left out (${streams.map(s => `${s.block}: ${s.reason}`).join("; ")})` : ""}, so there is no target.`, { reason: "NO_STREAMS", where: [{ field: "flowsheet" }] });
+  if (!counted.length) throw fail("BAD_INPUT", `Heat targets: nothing in this flowsheet is heated or cooled${streams.length ? ` but what is left out (${streams.map(s => `${s.block}: ${s.reason}`).join("; ")})` : ""}, so there is no target.`, { reason: "NO_STREAMS", streams, where: [{ field: "flowsheet" }] });
   const { side, ...t } = problemTable(counted.map(x => x.stream), { dTmin_K: dT });
 
   // 4. what the plant uses now, and where
@@ -356,10 +373,10 @@ function targets(result, o) {
 
   // 5. in words
   const near = matches.filter(m => m.dT_min_K != null && m.dT_min_K < dT - 1e-6);
-  if (near.length) notes.push(`${near.map(m => `${m.id} works with ${sig(m.dT_min_K)} K`).join(", ")}: closer than the smallest temperature difference of ${sig(dT)} K, so the plant can use less than this target. A smaller dTmin_K compares like with like.`);
+  if (near.length) notes.push(`${near.map(m => `${m.id} works with ${sig(m.dT_min_K)} K`).join(", ")}: closer than the smallest temperature difference of ${sig(dT)} K, so the plant can use less than this target. A smaller difference compares like with like.`);
   if (t.pinch == null) notes.push(t.threshold === "heating only" ? "No pinch: this plant needs only heat, at least with this temperature difference." : t.threshold === "cooling only" ? "No pinch: this plant needs only cooling, at least with this temperature difference." : "No pinch: with this temperature difference the plant's own heat covers everything.");
   if (t.pinch?.more) notes.push(`The heat flow is zero at ${1 + t.pinch.more.length} temperatures; the hottest is given as the pinch.`);
-  for (const id of [...exclude, ...include]) if (!real.some(x => x.block === id)) notes.push(`${id} is neither heated nor cooled: leaving it out or taking it in changes nothing.`);
+  for (const id of [...exclude, ...include]) if (!real.some(x => x.block === id || x.id === id)) notes.push(`${id} is neither heated nor cooled: leaving it out or taking it in changes nothing.`);
   const out = real.filter(x => x.reason), outUtility = out.filter(x => !x.link);
   if (outUtility.length) notes.push(`Not counted, neither in the target nor in what the plant uses: ${outUtility.map(x => `${x.block} (${sig(Math.abs(x.Q))} kW of ${x.Q > 0 ? "heating" : "cooling"}, ${x.reason})`).join("; ")}.`);
   if (counted.some(x => x.d && REACTORS.includes(x.d.type))) notes.push("A reactor's duty is taken at its outlet temperature.");

@@ -637,6 +637,32 @@ a.fa-mini{text-decoration:none}
 }
 @container (max-width: 420px){ .fa-cost-field{grid-template-columns:minmax(0,1fr)} .fa-cost-field>span:empty{display:none} .fa-cost-origin{grid-template-columns:minmax(0,1fr); gap:0} .fa-cost-origin dd{margin-bottom:6px} }
 
+/* the flowsheet's Energy page (energy-view.js; decision 2026-12-29-05), on the styles of the Cost page */
+.fa-heat-top{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px 24px; align-items:start}
+.fa-heat-top .fa-in-hint{font-size:12.5px}
+.fug-app .fa-heat-dt{grid-template-columns:auto 5em; padding-top:8px} .fa-heat-dt input{text-align:right}
+.fa-heat-part{display:grid; grid-template-columns:minmax(0,1fr); gap:6px; justify-items:start} .fa-heat-part>.fug-scroll{width:100%}
+.fug-app .fa-heat-table{width:100%; max-width:760px; border-collapse:collapse}
+.fug-app .fa-heat-table th,.fug-app .fa-heat-table td{font-size:12.5px; padding:6px 0 6px 12px; vertical-align:top; border-bottom:1px solid var(--fug-rule); color:var(--fug-fg); font-family:inherit; font-weight:400; white-space:normal}
+.fug-app .fa-heat-table tr>:first-child{padding-left:0}
+.fug-app .fa-heat-table thead th{color:var(--fug-fg2); font-weight:500; font-size:11.5px; vertical-align:bottom}
+.fug-app .fa-heat-table .fug-num{text-align:right; font-variant-numeric:tabular-nums}
+.fug-app .fa-heat-table td.fug-num{white-space:nowrap}
+.fug-app .fa-heat-table tbody th{font-weight:500} .fug-app .fa-heat-table .is-sum>*{border-top:2px solid var(--fug-fg2); border-bottom:0; font-weight:600}
+.fug-app .fa-heat-table small{display:block; font-size:11px; font-weight:400; color:var(--fug-fg2)}
+.fug-app .fa-heat-box{display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:var(--fug-fg); font-size:12.5px; font-weight:500; margin:0} .fa-heat-box input{margin:2px 0 0; flex:none; accent-color:var(--fug-accent)}
+.fug-app .fa-heat-table .is-out td{color:var(--fug-fg2)}
+.fa-heat-charts{display:grid; grid-template-columns:repeat(2, minmax(0,420px)); gap:16px 24px}
+.fa-heat-chart{margin:0; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:4px; align-content:start}
+.fa-heat-plot{border-radius:4px; touch-action:pan-y} .fa-heat-plot svg{display:block; width:100%; height:auto}
+.fa-heat-plot:focus-visible{outline:2px solid var(--fug-accent); outline-offset:2px}
+.fa-heat-legend{display:flex; flex-wrap:wrap; gap:2px 14px; font-size:12px} .fa-heat-legend span{display:inline-flex; align-items:center; gap:6px} .fa-heat-legend i{width:16px; height:3px; border-radius:2px}
+.fa-heat-read{font-size:12px; color:var(--fug-fg2); min-height:1.5em; font-variant-numeric:tabular-nums}
+.fa-heat-points{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%,220px),1fr)); gap:10px 24px} .fa-heat-points .fa-tab-scroll{max-height:320px}
+.fa-heat-points .fa-tab-scroll:focus-visible{outline:2px solid var(--fug-accent)}
+.fug-app .fa-heat-words{grid-template-columns:12em minmax(0,1fr); max-width:80ch}
+@container (max-width: 620px){ .fa-heat-top,.fa-heat-charts{grid-template-columns:minmax(0,1fr)} .fug-app .fa-heat-dt{justify-content:start; padding-top:0} .fug-app .fa-heat-words{grid-template-columns:minmax(0,1fr); gap:0} .fa-heat-words dd{margin-bottom:6px} }
+
 /* the flowsheet's Design specs page, a main view (design-specs-view.js; decision 2026-12-02-02) */
 .fa-ds{padding:4px 2px 12px; max-width:1040px; min-width:0}
 .fa-ds-head{display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:0 0 12px}
