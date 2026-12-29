@@ -1,0 +1,18 @@
+{
+  "about": "NaCl in water, 0 to 100 degC, 1 bar: evaluated values, read from the page pictures (proposal 0035, step E2). A_phi: Debye-Hueckel slope for the osmotic coefficient, (kg/mol)^0.5. AL_RT = A_L/(R T) = 4 T dA_phi/dT. beta0_L, beta1_L, C_L: temperature derivatives of the Pitzer numbers of NaCl, in 1e-3 per K (C = Cphi/2).",
+  "sources": {
+    "pitzer-1984-nacl": {
+      "citation": "K. S. Pitzer, J. C. Peiper, R. H. Busey, Thermodynamic properties of aqueous sodium chloride solutions, J. Phys. Chem. Ref. Data 13 (1984) 1-102",
+      "doi": "10.1063/1.555709", "open_copy": "https://srd.nist.gov/jpcrdreprint/1.555709.pdf", "access": "Free to read: NIST reprint",
+      "tables": "A-8 (gamma, PDF page 54), A-9 (phi, PDF page 60), A-3 (derivatives, PDF page 27), A-1 (A_phi)"
+    }
+  },
+  "molality": [0.1, 0.5, 1, 2, 3, 4, 5, 6],
+  "rows": [
+    { "t_C": 0, "A_phi": 0.3767, "AL_RT": 0.556, "beta0_L": 1.465, "beta1_L": 1.796, "C_L": -0.104, "gamma": [0.780, 0.672, 0.635, 0.626, 0.655, 0.710, 0.793, 0.908], "phi": [0.932, 0.912, 0.917, 0.951, 1.005, 1.076, 1.160, 1.258] },
+    { "t_C": 25, "A_phi": 0.3915, "AL_RT": 0.801, "beta0_L": 0.738, "beta1_L": 0.901, "C_L": -0.055, "gamma": [0.778, 0.681, 0.657, 0.669, 0.714, 0.782, 0.873, 0.987], "phi": [0.933, 0.922, 0.936, 0.984, 1.045, 1.114, 1.190, 1.272] },
+    { "t_C": 50, "A_phi": 0.4103, "AL_RT": 1.081, "beta0_L": 0.401, "beta1_L": 0.722, "C_L": -0.036, "gamma": [0.770, 0.676, 0.657, 0.676, 0.726, 0.797, 0.884, 0.989], "phi": [0.931, 0.924, 0.942, 0.995, 1.057, 1.124, 1.194, 1.264] },
+    { "t_C": 80, "AL_RT": 1.467, "beta0_L": 0.177, "beta1_L": 0.716, "C_L": -0.023, "gamma": [0.757, 0.660, 0.640, 0.658, 0.705, 0.768, 0.844, 0.930], "phi": [0.926, 0.919, 0.939, 0.993, 1.054, 1.116, 1.177, 1.237] },
+    { "t_C": 100, "A_phi": 0.4606, "AL_RT": 1.764, "beta0_L": 0.080, "beta1_L": 0.748, "C_L": -0.017, "gamma": [0.746, 0.644, 0.622, 0.635, 0.676, 0.731, 0.796, 0.868], "phi": [0.922, 0.914, 0.933, 0.985, 1.043, 1.101, 1.158, 1.211] }
+  ]
+}

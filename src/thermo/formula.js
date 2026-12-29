@@ -1,7 +1,8 @@
 /**
  * Chemical formulas as atom counts, and the atoms of Modified UNIFAC 2.0 subgroups (src/data/mod-unifac-2.json, from
  * the thermo library's DOUFSG with the corrections of validation/python/mod_unifac_2.py): the atom balance that groups
- * must pass against a component's formula (docs/DATA_RULES.md section 7; proposal 0012, step 5).
+ * must pass against a component's formula (docs/DATA_RULES.md section 7; proposal 0012, step 5). parseSpecies() reads a formula
+ * with a charge (ions; proposal 0035, step E1); parseFormula() refuses one, so a component can never be an ion.
  */
 import modUnifac from "../data/mod-unifac-2.json" with { type: "json" };
 
@@ -32,6 +33,31 @@ export function parseFormula(formula) {
   if (i < s.length) throw new Error(`Formula "${formula}": a ) has no (.`);
   return out;
 }
+
+/**
+ * A formula that may carry a charge, written last: "SO4-2", "Na+", "Ca+2" (sign, then number), or "SO4^2-", "Ca^2+" (after ^).
+ * Digits in front of a sign without ^ belong to the atoms ("NH4+", "NO3-"). Where that reading is probably not what was
+ * meant ("Ca2+", "SO42-"), it throws and says how to write it.
+ * @returns {{atoms: Object<string, number>, charge: number}|null}  null for an empty formula
+ */
+export function parseSpecies(formula) {
+  const s = String(formula ?? "").replace(/\s+/g, "").replace(/\u2212/g, "-");
+  if (!s) return null;
+  const caret = /^(.+)\^(?:(\d*)([+-])|([+-])(\d+))$/.exec(s);
+  const plain = caret ? null : /^(.*[^+-])([+-])(\d*)$/.exec(s);
+  if (!caret && !plain) return { atoms: parseFormula(s), charge: 0 };
+  const [body, sign, digits] = caret ? [caret[1], caret[3] ?? caret[4], caret[2] ?? caret[5]] : [plain[1], plain[2], plain[3]];
+  const charge = (sign === "+" ? 1 : -1) * (digits ? Number(digits) : 1);
+  if (charge === 0) throw new Error(`Formula "${formula}": a charge of zero is not written.`);
+  if (plain && !digits && (/^[A-Z][a-z]?\d+$/.test(body) || /\d\d$/.test(body))) {
+    const n = body.slice(-1), rest = body.slice(0, -1);
+    throw new Error(`Formula "${formula}" can be read in two ways. Write the charge last, "${rest}${sign}${n}", or after ^, "${rest}^${n}${sign}"; for one charge on ${body} write "${body}^${sign}".`);
+  }
+  return { atoms: parseFormula(body), charge };
+}
+
+/** A charge as text: "+2", "-1", "0". */
+export const chargeText = q => `${q > 0 ? "+" : ""}${+q.toPrecision(6)}`;
 
 const show = o => Object.entries(o).sort().map(([el, k]) => `${el}${k === 1 ? "" : k}`).join("");
 

@@ -1946,6 +1946,46 @@
         "validation/data/two_liquids/lle/isobutanol_water.json"
       ]
     },
+    "goldberg-1981-uni-bivalent": {
+      "title": "Evaluated activity and osmotic coefficients for aqueous solutions: thirty-six uni-bivalent electrolytes",
+      "authors": "R. N. Goldberg",
+      "published": "J. Phys. Chem. Ref. Data 10 (1981) 671-764",
+      "year": 1981,
+      "kind": "standard",
+      "doi": "10.1063/1.555646",
+      "url": "https://srd.nist.gov/jpcrdreprint/1.555646.pdf",
+      "access": "Free to read: the NIST reprint of the journal",
+      "files": [
+        "validation/data/electrolytes/activity_25C.json"
+      ]
+    },
+    "goldberg-2002-ionization": {
+      "title": "Thermodynamic quantities for the ionization reactions of buffers",
+      "authors": "R. N. Goldberg, N. Kishore, R. M. Lennen",
+      "published": "J. Phys. Chem. Ref. Data 31 (2002) 231-370",
+      "year": 2002,
+      "kind": "standard",
+      "doi": "10.1063/1.1416902",
+      "url": "https://srd.nist.gov/jpcrdreprint/1.1416902.pdf",
+      "access": "Free to read: the NIST reprint of the journal",
+      "files": [
+        "src/data/ions.json",
+        "validation/data/electrolytes/dissociation_goldberg2002.json"
+      ]
+    },
+    "goldberg-nuttall-1978": {
+      "title": "Evaluated activity and osmotic coefficients for aqueous solutions: the alkaline earth metal halides",
+      "authors": "R. N. Goldberg, R. L. Nuttall",
+      "published": "J. Phys. Chem. Ref. Data 7 (1978) 263-310",
+      "year": 1978,
+      "kind": "standard",
+      "doi": "10.1063/1.555569",
+      "url": "https://srd.nist.gov/jpcrdreprint/1.555569.pdf",
+      "access": "Free to read: the NIST reprint of the journal",
+      "files": [
+        "validation/data/electrolytes/activity_25C.json"
+      ]
+    },
     "golikova2023-acetic-acid-1-butanol": {
       "title": "Excess Enthalpies for Binary Mixtures of the Reactive System Acetic Acid + n-Butanol + n-Butyl Acetate + Water: Brief Data Review and Results at 313.15 K and Atmospheric Pressure",
       "authors": "A. Golikova, A. Shasherina, Y. Anufrikov, G. Misikov, M. Toikka, I. Zvereva, A. Toikka",
@@ -2207,6 +2247,20 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/eos/thermoml_carbon-dioxide_methanol_10-1016-j-fluid-2012-02-018.json"
+      ]
+    },
+    "hamer-wu-1972": {
+      "title": "Osmotic coefficients and mean activity coefficients of uni-univalent electrolytes in water at 25 degC",
+      "authors": "W. J. Hamer, Y.-C. Wu",
+      "published": "J. Phys. Chem. Ref. Data 1 (1972) 1047-1100",
+      "year": 1972,
+      "kind": "standard",
+      "doi": "10.1063/1.3253108",
+      "url": "https://srd.nist.gov/jpcrdreprint/1.3253108.pdf",
+      "access": "Free to read: the NIST reprint of the journal",
+      "files": [
+        "src/data/pitzer.json",
+        "validation/data/electrolytes/activity_25C.json"
       ]
     },
     "han2011-carbon-dioxide-water": {
@@ -2542,6 +2596,18 @@
       "license": "GPL-3.0",
       "note": "Implements the IAPWS releases and guidelines; used to transcribe and cross-check coefficients of the standards, which are cited themselves."
     },
+    "iapws-r11-24": {
+      "title": "IAPWS R11-24, Revised Release on the Ionization Constant of H2O",
+      "authors": "International Association for the Properties of Water and Steam",
+      "year": 2024,
+      "kind": "standard",
+      "url": "https://iapws.org/technical-guidance/release/Ionization",
+      "access": "IAPWS: publication in whole or in part allowed with attribution to IAPWS",
+      "note": "Checks the dissociation constant of water.",
+      "files": [
+        "test/electrolytes.test.js"
+      ]
+    },
     "iapws-r12-08": {
       "title": "IAPWS R12-08, Release on the IAPWS Formulation 2008 for the Viscosity of Ordinary Water Substance",
       "authors": "International Association for the Properties of Water and Steam",
@@ -2574,6 +2640,21 @@
       "files": [
         "src/thermo/iapws/if97.js",
         "src/thermo/iapws/steam.js"
+      ]
+    },
+    "in-drift-salts-2003": {
+      "title": "In-Drift Precipitates/Salts Model, ANL-EBS-MD-000045 REV 01",
+      "authors": "Bechtel SAIC Company for the U.S. Department of Energy",
+      "published": "October 2003",
+      "year": 2003,
+      "kind": "free book",
+      "doi": "10.2172/828239",
+      "url": "https://www.osti.gov/servlets/purl/828239",
+      "access": "U.S. government report, free to read (OSTI)",
+      "note": "Osmotic coefficients of (NH4)2SO4, Na2CO3, NaHCO3 and MgSO4 it quotes from named articles (Tables I-15, I-22, I-24, I-25).",
+      "files": [
+        "src/data/pitzer.json",
+        "validation/data/electrolytes/activity_25C.json"
       ]
     },
     "inomata1986-carbon-dioxide-n-decane": {
@@ -4362,6 +4443,20 @@
         "validation/data/vle/ethanol_n-nonane_10-1021-acs-jced-7b00875_333.21K.json"
       ]
     },
+    "nbs-tables-1982": {
+      "title": "The NBS tables of chemical thermodynamic properties",
+      "authors": "D. D. Wagman, W. H. Evans, V. B. Parker, R. H. Schumm, I. Halow, S. M. Bailey, K. L. Churney, R. L. Nuttall",
+      "published": "J. Phys. Chem. Ref. Data 11, Supplement 2 (1982)",
+      "year": 1982,
+      "kind": "standard",
+      "url": "https://srd.nist.gov/JPCRD/jpcrdS2Vol11.pdf",
+      "access": "Free to read: NIST's own copy of the journal supplement",
+      "note": "Formation data of ions and salts, read by eye from the scanned pages.",
+      "files": [
+        "src/data/ions.json",
+        "validation/data/electrolytes/nbs1982.json"
+      ]
+    },
     "ncsu-ag-452-6": {
       "title": "Pumping plant performance, N.C. Cooperative Extension AG-452-6 (1996, revised 2024)",
       "authors": "R. Evans, R. E. Sneed, J. H. Hunt",
@@ -4772,6 +4867,19 @@
         "validation/data/columns/acid/cases.json"
       ]
     },
+    "pitzer-1984-nacl": {
+      "title": "Thermodynamic properties of aqueous sodium chloride solutions",
+      "authors": "K. S. Pitzer, J. C. Peiper, R. H. Busey",
+      "published": "J. Phys. Chem. Ref. Data 13 (1984) 1-102",
+      "year": 1984,
+      "kind": "standard",
+      "doi": "10.1063/1.555709",
+      "url": "https://srd.nist.gov/jpcrdreprint/1.555709.pdf",
+      "access": "Free to read: the NIST reprint of the journal",
+      "files": [
+        "validation/data/electrolytes/nacl_temperature.json"
+      ]
+    },
     "plafranco2013-1-propanol-2-methoxyethanol": {
       "title": "Evaluation of the 2-Methoxyethanol as Entrainer in Ethanol Water and 1-Propanol Water Mixtures",
       "authors": "J. Pla-Franco, E. Lladosa, J. B. Monton, S. Loras",
@@ -4999,6 +5107,20 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/vle/1-3-propanediol_propylene-glycol_10-1016-j-jct-2016-01-019_6.67kPa_tx.json"
+      ]
+    },
+    "rard-2004-mg-nitrate": {
+      "title": "Review of the thermodynamic properties of Mg(NO3)2(aq) and their representation with the standard and extended ion-interaction (Pitzer) models at 298.15 K",
+      "authors": "J. A. Rard, A. M. Wijesinghe, T. J. Wolery",
+      "published": "J. Chem. Eng. Data 49 (2004) 1127-1140",
+      "year": 2004,
+      "kind": "free copy",
+      "doi": "10.1021/je049868l",
+      "url": "https://digital.library.unt.edu/ark:/67531/metadc1412956/m2/1/high_res_d/15014071.pdf",
+      "access": "Preprint of a U.S. national laboratory (UCRL-JRNL-203290), free to read (UNT Digital Library)",
+      "files": [
+        "src/data/pitzer.json",
+        "validation/data/electrolytes/activity_25C.json"
       ]
     },
     "rastegar2011-isooctane-methanol": {
@@ -5716,6 +5838,32 @@
         "validation/data/eos/king1992_carbon-dioxide_water_lle_298K.json"
       ]
     },
+    "staples-1981-sulfuric": {
+      "title": "Activity and osmotic coefficients of aqueous sulfuric acid at 298.15 K",
+      "authors": "B. R. Staples",
+      "published": "J. Phys. Chem. Ref. Data 10 (1981) 779-798",
+      "year": 1981,
+      "kind": "standard",
+      "doi": "10.1063/1.555648",
+      "url": "https://srd.nist.gov/jpcrdreprint/1.555648.pdf",
+      "access": "Free to read: the NIST reprint of the journal",
+      "files": [
+        "validation/data/electrolytes/activity_25C.json"
+      ]
+    },
+    "staples-nuttall-1977": {
+      "title": "The activity and osmotic coefficients of aqueous calcium chloride at 298.15 K",
+      "authors": "B. R. Staples, R. L. Nuttall",
+      "published": "J. Phys. Chem. Ref. Data 6 (1977) 385-408",
+      "year": 1977,
+      "kind": "standard",
+      "doi": "10.1063/1.555551",
+      "url": "https://srd.nist.gov/jpcrdreprint/1.555551.pdf",
+      "access": "Free to read: the NIST reprint of the journal",
+      "files": [
+        "validation/data/electrolytes/activity_25C.json"
+      ]
+    },
     "submuth2010-ethylene-oxide-n-dodecane": {
       "title": "Vapor-Liquid Equilibria of Binary Systems of Ethene Oxide + Dodecane, Ethene Oxide + 1-Decanol, and Ethene Oxide + 1-Dodecanol and Prediction with the Predictive Soave-Redlich-Kwong (PSRK) Equation of State",
       "authors": "M. Submuth, H. Fitzner, S. Degenkolbe, W. Witt",
@@ -5880,6 +6028,18 @@
       "access": "Open source, MIT",
       "license": "MIT"
     },
+    "thermoml-electrolytes": {
+      "title": "ThermoML/Data Archive, bulk file ThermoML.v2020-09-30.tgz: measured sets of salts in water",
+      "authors": "National Institute of Standards and Technology",
+      "kind": "thermoml",
+      "doi": "10.18434/mds2-2422",
+      "url": "https://data.nist.gov/od/ds/mds2-2422/ThermoML.v2020-09-30.tgz",
+      "access": "NIST open license",
+      "note": "Each set names its article; used to test the ion model, never fitted.",
+      "files": [
+        "validation/data/electrolytes/thermoml_sets.json"
+      ]
+    },
     "thermopack": {
       "title": "thermopack: thermodynamic model library, src/saturation.f90 (sat_fun_newton) and src/saturation_curve.f90 (newton_extrapolate)",
       "authors": "SINTEF Energy Research and the thermotools contributors",
@@ -6025,6 +6185,36 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/two_liquids/lle/2-butanol_water.json"
+      ]
+    },
+    "usgs-phreeqc-pitzer": {
+      "title": "pitzer.dat, database file of PHREEQC version 3.8.6-17100",
+      "authors": "U.S. Geological Survey",
+      "kind": "databank",
+      "url": "https://water.usgs.gov/water-resources/software/PHREEQC/index.html",
+      "access": "USGS User Rights Notice: use, copy, modify and distribute without fee, with the notice and a statement of the changes (below)",
+      "license": "USGS User Rights Notice",
+      "note": "Changed by CHEPTA: only the terms between CHEPTA's ions, as JSON; two terms replaced by those of WRI 88-4153, five pairs refitted at 25 degC; the original numbers are kept beside them. The Chebyshev coefficients and the constants of water's permittivity are from the program's source code.",
+      "files": [
+        "src/data/ions.json",
+        "src/data/pitzer.json",
+        "src/thermo/electrolyte/pitzer.js",
+        "src/thermo/electrolyte/water.js"
+      ]
+    },
+    "usgs-wri-88-4153": {
+      "title": "A computer program incorporating Pitzer's equations for calculation of geochemical reactions in brines, Water-Resources Investigations Report 88-4153",
+      "authors": "L. N. Plummer, D. L. Parkhurst, G. W. Fleming, S. A. Dunkle",
+      "published": "U.S. Geological Survey (1988)",
+      "year": 1988,
+      "kind": "free book",
+      "doi": "10.3133/wri884153",
+      "url": "https://pubs.usgs.gov/wri/1988/4153/report.pdf",
+      "access": "A work of the U.S. government, free to read",
+      "note": "The equations; the numbers of Na+ with HCO3- (Attachment B); the range of 0 to 60 degC (page 6).",
+      "files": [
+        "src/data/pitzer.json",
+        "src/thermo/electrolyte/pitzer.js"
       ]
     },
     "villamanan2006-1-butanol-benzene": {

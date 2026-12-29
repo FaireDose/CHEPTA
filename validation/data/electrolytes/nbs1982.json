@@ -1,0 +1,58 @@
+{
+  "about": "Formation data at 298.15 K and 0.1 MPa, read by eye from the scanned pages of the NBS tables of 1982 (proposal 0035, step E1). Each row was read from a picture of 200 dots per inch. States as printed: ao = undissociated or single ion in water at 1 mol/kg, ideal; ai = fully ionised salt in water; l = liquid; g = gas; cr = crystal. Units: Hf and Gf kJ/mol, S and Cp J/(mol K). null: the table prints a dash.",
+  "sources": {
+    "nbs-tables-1982": {
+      "citation": "D. D. Wagman, W. H. Evans, V. B. Parker, R. H. Schumm, I. Halow, S. M. Bailey, K. L. Churney, R. L. Nuttall, The NBS tables of chemical thermodynamic properties, J. Phys. Chem. Ref. Data 11, Supplement 2 (1982)",
+      "open_copy": "https://srd.nist.gov/JPCRD/jpcrdS2Vol11.pdf",
+      "access": "Free to read: NIST's own copy of the journal supplement"
+    }
+  },
+  "columns": ["species", "state", "Hf", "Gf", "S", "Cp", "page", "pdf_page"],
+  "rows": [
+    ["H+", "ao", 0, 0, 0, 0, "2-38", 46],
+    ["OH-", "ao", -229.994, -157.244, -10.75, -148.5, "2-38", 46],
+    ["H2O", "l", -285.830, -237.129, 69.91, 75.291, "2-38", 46],
+    ["Li+", "ao", -278.49, -293.31, 13.4, 68.6, "2-290", 298],
+    ["Na+", "ao", -240.12, -261.905, 59.0, 46.4, "2-299", 307],
+    ["K+", "ao", -252.38, -283.27, 102.5, 21.8, "2-328", 336],
+    ["NH4+", "ao", -132.51, -79.31, 113.4, 79.9, "2-65", 73],
+    ["Mg+2", "ao", -466.85, -454.8, -138.1, null, "2-260", 268],
+    ["Ca+2", "ao", -542.83, -553.58, -53.1, null, "2-267", 275],
+    ["Cl-", "ao", -167.159, -131.228, 56.5, -136.4, "2-47", 55],
+    ["Br-", "ao", -121.55, -103.96, 82.4, -141.8, "2-50", 58],
+    ["NO3-", "ao", -205.0, -108.74, 146.4, -86.6, "2-64", 72],
+    ["SO4-2", "ao", -909.27, -744.53, 20.1, -293, "2-57", 65],
+    ["HSO4-", "ao", -887.34, -755.91, 131.8, -84, "2-57", 65],
+    ["CO3-2", "ao", -677.14, -527.81, -56.9, null, "2-83", 91],
+    ["HCO3-", "ao", -691.99, -586.77, 91.2, null, "2-83", 91],
+    ["CO2", "ao", -413.80, -385.98, 117.6, null, "2-83", 91],
+    ["NH3", "ao", -80.29, -26.50, 111.3, null, "2-64", 72],
+    ["HNO3", "ai", -207.36, -111.25, 146.4, -86.6, "2-65", 73],
+    ["NaNO3", "ai", -447.48, -373.15, 205.4, -40.2, "2-310", 318],
+    ["NH4NO3", "ai", -339.87, -190.56, 259.8, -6.7, "2-66", 74],
+    ["NaCl", "cr", -411.153, -384.138, 72.13, 50.50, "2-301", 309],
+    ["KCl", "cr", -436.747, -409.14, 82.59, 51.30, "2-330", 338],
+    ["KCl", "ai", -419.53, -414.49, 159.0, -114.6, "2-330", 338],
+    ["NaOH", "cr", -425.609, -379.494, 64.455, 59.54, "2-299", 307],
+    ["NaOH", "ai", -470.114, -419.150, 48.1, -102.1, "2-299", 307],
+    ["KOH", "cr", -424.764, -379.08, 78.9, 64.9, "2-328", 336],
+    ["KOH", "ai", -482.37, -440.50, 91.6, -126.8, "2-328", 336],
+    ["HCl", "g", -92.307, -95.299, 186.908, 29.12, "2-47", 55],
+    ["HCl", "ai", -167.159, -131.228, 56.5, -136.4, "2-47", 55],
+    ["H2SO4", "l", -813.989, -690.003, 156.904, 138.91, "2-58", 66],
+    ["H2SO4", "ai", -909.27, -744.53, 20.1, -293, "2-58", 66],
+    ["HNO3", "l", -174.10, -80.71, 155.60, 109.87, "2-65", 73],
+    ["Na2SO4", "cr", -1387.08, -1270.16, 149.58, 128.20, "2-306", 314],
+    ["Na2CO3", "cr", -1130.68, -1044.44, 134.98, 112.30, "2-313", 321],
+    ["Na2CO3", "ai", -1157.38, -1051.64, 61.1, null, "2-313", 321],
+    ["NaHCO3", "cr", -950.81, -851.0, 101.7, 87.61, "2-314", 322],
+    ["NaHCO3", "ai", -932.11, -848.66, 150.2, null, "2-314", 322],
+    ["CaCl2", "cr", -795.8, -748.1, 104.6, 72.59, "2-267", 275],
+    ["CaCl2", "ai", -877.13, -816.01, 59.8, null, "2-267", 275],
+    ["(NH4)2SO4", "cr", -1180.85, -901.67, 220.1, 187.49, "2-71", 79],
+    ["(NH4)2SO4", "ai", -1174.28, -903.14, 246.9, -133.1, "2-71", 79]
+  ],
+  "notes": {
+    "NO3-": "The row of the ion itself (page 2-64) differs from four other rows of the same tables: HNO3 (ai) prints -207.36 and -111.25, and NaNO3 (ai) and NH4NO3 (ai) give the same values once Na+ or NH4+ is taken off. The CODATA key value is -206.85 +- 0.40 kJ/mol. CHEPTA therefore takes -207.36 and -111.25 from the HNO3 (ai) row."
+  }
+}
