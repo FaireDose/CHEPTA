@@ -174,6 +174,7 @@ s.model.pairs(r.molality)                                          // [{ ions, t
 
 - **E4, flash:** water's fugacity follows from `lnWater`, that of CO2, NH3 or acetic acid from its own `lnActivity`, that of HCl or HNO3 from the sum over its
   two ions. The derivative by the moles of water is −Σ n_j ∂/∂n_j / n_water, since only ratios matter. `solve` makes no range notes; `check` gives them all.
+  A flowsheet may mix methods, one per unit (the maintainer, 2026-12-29; built before E4): a method without numbers for a salt must refuse a stream that carries it.
   Time per call with derivatives, one test machine: 0.04 ms with 6 species, 0.1 to 0.2 ms with 13, starting from the last answer; up to twice that from nothing.
   A component with amount 0 stays in the list and is carried as 1e-20 mol/kg; the derivative of its own `lnActivity` is then about 1e20.
   Use `start` only from a nearby state: above about 5 mol/kg a start from far away can end in a second, false solution of the ion model.

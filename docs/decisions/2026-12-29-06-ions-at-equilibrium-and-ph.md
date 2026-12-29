@@ -56,6 +56,9 @@ Branch `claude/electrolytes-ph`. It follows [2026-12-29-03](2026-12-29-03-ions-a
    *Prepared:* a weak acid is one line of data with its dissociation; no code.
 2. **A salt without measured activities may take the Pitzer numbers of a similar measured salt, clearly marked "estimate".**
    *Prepared:* an answer carries the tiers of its pairs and a warning that names the estimated ones. No such pair was added.
+3. **"Every unit should have its own property method",** as the column has today: at its border the flows, the pressure and the enthalpy are kept. Without a choice a unit uses the flowsheet's method.
+   (Received through the coordinator.) It is built as its own pull request, before E4. *For E4:* a salt section with Pitzer may stand beside units with NRTL or PR in one flowsheet; a method
+   that has no numbers for a salt refuses a stream that carries it.
 
 ## What is not good yet
 
