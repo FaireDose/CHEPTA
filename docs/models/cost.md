@@ -130,7 +130,7 @@ The simple answer stays as it is. The new one stands beside it, under `after_tax
 |---|---|---|
 | `tax` | income tax, a share of the profit | 0.21 |
 | `losses` | how much of a year's profit the losses of earlier years may lower; 0: not at all | 1 |
-| `depreciation`, `depreciation_years` | "US" with 3, 5, 7, 10, 15 or 20 years, or "straight line" with any number | "US", 7 |
+| `depreciation`, `depreciation_years` | "US" with 3, 5, 7, 10, 15 or 20 years, or "straight line" with any number | "US", 5 |
 | `steam_plant` | the share of the plant that the US schedule writes off over 20 years | 0 |
 | `building` | the share of the plant paid in each year of building; together 1 | [0.08, 0.6, 0.32] |
 | `startup_months` | length of the start-up, 0 to 36 | 6 |

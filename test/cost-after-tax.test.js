@@ -31,7 +31,7 @@ const usd = (price, per, more = {}) => ({ price, per, currency: "USD", ...more }
 /** A report's plant in the terms of after-tax.js. */
 function report(name) {
   const p = REC[name], q = p.inputs, t = p.terms, plant = q.general_plant + q.steam_plant;
-  const set = { tax: t.tax, steam_plant: q.steam_plant / plant, building: t.building, startup_months: t.startup_months, loan: t.loan, loan_interest: t.loan_interest, loan_years: t.loan_years };
+  const set = { tax: t.tax, depreciation_years: 7, steam_plant: q.steam_plant / plant, building: t.building, startup_months: t.startup_months, loan: t.loan, loan_interest: t.loan_interest, loan_years: t.loan_years };
   return { p, q, set, plant: { kg: p.MMgal_year * 1e6, income: q.by_product, raw: q.feedstock, variable: q.other_variable, fixed: q.fixed, plant, stock: q.working_capital, land: q.land, extra: Object.fromEntries(q.bag_years.map(y => [y, q.bags])) }, terms: termsOf(set, { interest: t.interest, years: t.years }) };
 }
 
@@ -171,7 +171,7 @@ test("the screen's part without the page: the choice, the settings and the files
   for (const k of (await import("../src/cost/operating-settings.js")).AFTER_TAX_SETTINGS) assert.ok(AFTER_TAX_WORDS[k], k);
   let cost = L.setMethod({ operating: structuredClone(FULL) }, "after tax"); cost = L.setAfterTax(cost, "tax", 0.3); cost = L.setAfterTax(cost, "startup_months", 6); assert.deepEqual(cost.operating.after_tax, { tax: 0.3 }, "a starting value is not written");
   const straight = L.setDepreciation(L.setAfterTax(cost, "steam_plant", 0.1), "straight").operating.after_tax; assert.deepEqual(straight, { tax: 0.3, depreciation: "straight line" });
-  assert.deepEqual(L.setDepreciation({ operating: { method: "after tax", after_tax: { depreciation: "straight line", depreciation_years: 12 } } }, "5").operating.after_tax, { depreciation_years: 5 });
+  assert.deepEqual(L.setDepreciation({ operating: { method: "after tax", after_tax: { depreciation: "straight line", depreciation_years: 12 } } }, "7").operating.after_tax, { depreciation_years: 7 });
   assert.deepEqual(L.buildingShares("8; 60; 32"), [0.08, 0.6, 0.32]); assert.deepEqual(L.buildingShares("12,5; 87,5"), [0.125, 0.875]); assert.ok(L.buildingShares("half").error); assert.equal(L.buildingShares(""), null);
   assert.deepEqual(L.setMethod(cost, "simple").operating.after_tax, { tax: 0.3 }, "kept for later"); assert.ok(!("method" in L.setMethod(cost, "simple").operating));
   for (const a of [{ building: [0.5] }, { tax: 21 }, { loan: 1, loan_years: 40 }]) { try { checkOperating({ after_tax: a }); assert.fail(); } catch (e) { assert.doesNotMatch(plainText(e.message), /after_tax|operating|_/); } }

@@ -56,7 +56,7 @@ The Davis plant, one thing changed at a time:
 | old losses may lower only 80 % of a profit (US law today) | 5.36 |
 | 5 years of write-off in place of 7 | 5.36 |
 | no loan | 5.51 |
-| CHEPTA's starting values: 21 %, no loan, no land | 5.25 |
+| CHEPTA's starting values: 21 %, no loan, no land; 5 or 7 years of write-off | 5.25 |
 | the same, raw materials at 75 % during start-up | 5.28 |
 
 The write-off hardly matters here: the plant pays no tax in its first eight years anyway.
@@ -81,12 +81,14 @@ The write-off hardly matters here: the plant pays no tax in its first eight year
 - One tax rate for all years; no tax is paid back in a year of loss.
 - The return is not given when the money changes more than once from paying to earning.
 
-## For the maintainer to decide
+## Decided by the maintainer
+
+**All five accepted as recommended, 2026-12-29.** Point 4 is built: the starting value is now 5 years, the US class of chemical plants. A user of the report's plants sets 7.
 
 1. **Tax: today's US rate, 21 %?** Recommended: yes. It is visible, and a user in another country types their own. No European rate was looked for.
 2. **No loan as the starting value?** Recommended: yes. On the Davis plant the loan lowers the price by 0.16 $, because its interest lowers the tax. Whoever compares with an NREL study sets 60 %.
 3. **Raw materials at 50 % during start-up?** Recommended: yes, as both cash-flow tables. 75 % is more careful and adds 0.5 % here.
-4. **Write-off over 7 years, as the report, or 5, as the US table for chemical plants (class 28.0)?** Recommended: 5 is right for CHEPTA's plants, but it hardly changes the result. Built with 7, so that all values come from one source; say if you want 5.
+4. **Write-off over 7 years, as the report, or 5, as the US table for chemical plants (class 28.0)?** Recommended: 5 is right for CHEPTA's plants, but it hardly changes the result. It was first built with 7, so that all values came from one source.
 5. **Old losses in full, or 80 % as US law today?** Recommended: in full, as the report. The difference here is 0.1 %.
 
 ## Checks

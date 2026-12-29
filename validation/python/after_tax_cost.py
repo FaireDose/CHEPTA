@@ -20,6 +20,8 @@ OUT, FIX = ROOT / "src/data/after-tax-cost.json", ROOT / "validation/fixtures/af
 problems = []
 
 
+SHORT = {"usc-26-11": "US Code, Title 26, § 11", "irs-p946-2025": "IRS Publication 946, chemical plants"}
+
 def need(ok, text):
     if not ok:
         problems.append(text)
@@ -38,7 +40,7 @@ def shipped():
     return {"_about": "Written by validation/python/after_tax_cost.py --write from validation/data/cost/after-tax-cost.json: do not edit. Starting values for income tax, building time and start-up, and the US tax schedule.",
             "defaults": {k: {f: d[f] for f in ("value", "unit", "text", "source")} for k, d in REC["defaults"].items()},
             "us_schedule": {"source": REC["us_schedule"]["source"], "percent": REC["us_schedule"]["percent"]},
-            "sources": {n: {"citation": SRC[n]["citation"], "link": SRC[n]["link"], **({"short": "US Code, Title 26, § 11"} if n == "usc-26-11" else {})} for n in sorted(names)}}
+            "sources": {n: {"citation": SRC[n]["citation"], "link": SRC[n]["link"], **({"short": SHORT[n]} if n in SHORT else {})} for n in sorted(names)}}
 
 
 # ------------------------------------------------------------------ the tax schedule by its rule (IRS Publication 946, "Figuring Depreciation Without the Tables")

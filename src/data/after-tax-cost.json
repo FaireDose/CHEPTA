@@ -14,10 +14,10 @@
    "source": "davis-2013"
   },
   "depreciation_years": {
-   "value": 7,
+   "value": 5,
    "unit": "years",
    "text": "years over which the plant is written off for the tax",
-   "source": "davis-2013"
+   "source": "irs-p946-2025"
   },
   "building": {
    "value": [
@@ -162,7 +162,8 @@
   },
   "irs-p946-2025": {
    "citation": "US Internal Revenue Service, Publication 946, How To Depreciate Property, for use in preparing 2025 returns",
-   "link": "https://www.irs.gov/pub/irs-pdf/p946.pdf"
+   "link": "https://www.irs.gov/pub/irs-pdf/p946.pdf",
+   "short": "IRS Publication 946, chemical plants"
   },
   "usc-26-11": {
    "citation": "United States Code, Title 26, section 11, Tax imposed (on corporations), edition of 2023",

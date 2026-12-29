@@ -949,7 +949,7 @@ An option beside the simple method ([decision 2026-12-27-06](decisions/2026-12-2
 | Land | paid in the first year of building, back in the last | none; you give it |
 | Start-up | part of the product, of the raw materials, of utilities and waste, of people and upkeep | 6 months; 50, 50, 75, 100 %; Table 32 and Appendix B |
 | Income tax | rate × taxable profit. Profit = income − running cost − loan interest − write-off | 21 %, today's US federal rate: US Code, Title 26, § 11(b) |
-| Write-off | the US schedule, or equal amounts. What is left when the plant stops is written off in the last year (our rule) | US, 7 years; IRS Publication 946 (2025), Table A-1, PDF page 71 |
+| Write-off | the US schedule, or equal amounts. What is left when the plant stops is written off in the last year (our rule) | US, 5 years, the class of chemical plants; IRS Publication 946 (2025), Table A-1, PDF page 71, and class 28.0, PDF page 102. The report took 7 |
 | Power plant | the part that the US schedule writes off over 20 years | none; you give it |
 | Losses | lower the profit of later years. No tax is paid back | in full, as in the report. US law today: up to 80 % of a year's profit (§ 172) |
 | Loan | drawn while building; its interest in those years is paid at once. Then equal yearly payments | none; you give its share. Then 8 %, 10 years; Table 32 |

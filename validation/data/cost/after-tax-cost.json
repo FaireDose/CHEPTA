@@ -17,11 +17,11 @@
    "where": "Appendix B, PDF pages 128 and 129, line Losses Forward: in full, without a limit in time"
   },
   "depreciation_years": {
-   "value": 7,
+   "value": 5,
    "unit": "years",
    "text": "years over which the plant is written off for the tax",
-   "source": "davis-2013",
-   "where": "Table 32, PDF page 81; reason in section 4.5.3, PDF page 79"
+   "source": "irs-p946-2025",
+   "where": "Table B-2, class 28.0, Manufacture of Chemicals and Allied Products, PDF page 102. Davis et al. 2013 took 7 years (Table 32, PDF page 81). Chosen by the maintainer, 2026-12-29"
   },
   "building": {
    "value": [
