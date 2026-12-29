@@ -22,7 +22,7 @@ import { listMachines } from "./machines.js";
 import { spread } from "./plant.js";
 import { ASSUMPTIONS, degC, sig } from "./sizes.js";
 import { capitalCharge, capitalRecoveryFactor, paybackYears } from "./economics.js";
-import { readPrice } from "./prices.js";
+import { readPrice, sourceOf } from "./prices.js";
 import { flowsheetUtilities } from "./utilities.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices, mergeOperating } from "./operating-settings.js";
 
@@ -198,7 +198,7 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
     cost_per_kg, other_route: other && { ...other, text: `${perKgText(other.price)} per kg with one factor for the whole plant` },
     year_total: say(all.price, all.range, yearText, " a year"), running_year: running, groups, lines, capital: capital && { ...capital, interest: i, years: n, recovery_factor: factor, stock_share: stock },
     profit, matters: change.slice(0, 5), utilities: { uses, raised, power, made }, assumptions, notes, warnings,
-    sources: Object.fromEntries([...sources].map(s => [s, DATA.sources[s]])),
+    sources: Object.fromEntries([...sources].map(s => [s, sourceOf(s)])),
   };
 }
 

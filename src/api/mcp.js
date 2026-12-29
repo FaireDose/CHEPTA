@@ -24,6 +24,7 @@
 import pkg from "../../package.json" with { type: "json" };
 import { capabilities } from "./dispatcher.js";
 import { costSummary } from "../cost/report.js";
+import { energyPricesText } from "../cost/energy-prices.js";
 
 export const MCP_MODERN = Object.freeze(["2026-07-28"]);
 export const MCP_LEGACY = Object.freeze(["2025-11-25", "2025-06-18"]);
@@ -78,6 +79,10 @@ export function resultSummary(r) {
   if (r.capability === "cost_flowsheet") {
     const s = r.value.chepta_cost_summary ? r.value : costSummary(r.value);
     return [`cost_flowsheet: ok. ${s.text}`, ...s.missing.map(m => `${m.id}: ${m.reason} ${m.give}`), ...(s.operating ? [...s.operating.missing.map(m => `Running cost, missing: ${m.text} Give: ${m.give}.`), ...s.operating.warnings.map(w => `Warning: ${w.message}`)] : []), ...s.warnings.map(w => `Warning: ${w.message}`), ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
+  }
+  if (r.capability === "energy_prices") {
+    const rows = r.value.rows, one = k => (new Set(rows.map(x => x[k])).size === 1 ? rows[0][k] : null);
+    return `energy_prices: ok. An indication for the user to choose from; never put one in unasked. A price is taken with its name, { "suggested": "<name>" }, in utilities.electricity or utilities.fuel of cost_flowsheet.\n${energyPricesText({ what: one("energy"), country: one("code") })}`;
   }
   if (r.capability === "check_project") return `check_project: ${r.value?.ok ? "no problems" : `problems: ${(r.value?.problems ?? []).join(" ")}`}`;
   if (r.capability === "flowsheet_status") return `flowsheet_status: ${r.value?.ready ? "ready to solve" : `not ready: ${r.value?.message ?? ""}`}`;

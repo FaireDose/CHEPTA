@@ -10,6 +10,7 @@
 import DATA from "../data/operating-cost.json" with { type: "json" };
 import COST from "../data/cost.json" with { type: "json" };
 import { fail } from "../util/errors.js";
+import { energySource, namedEnergyPrice } from "./energy-prices.js";
 
 /** What a price can be for: [dimension, amount of the base unit]. Base units: kg, kmol, m³, GJ, hour of work, year of work. */
 export const UNITS = Object.freeze({
@@ -21,7 +22,12 @@ export const EUR = COST.usd_per_eur.annual_mean[COST.year];
 
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v), number = v => typeof v === "number" && Number.isFinite(v);
 
-/** The prices a user can choose by name: { id, what, place, year, price, per, currency, includes, source }. */
+/** A price by its name: of the short list, or of the table by country (energy-prices.js); null when there is none. */
+export const namedPrice = id => DATA.suggested.find(s => s.id === id) ?? namedEnergyPrice(id);
+/** Citation and link of a source of the running cost. */
+export const sourceOf = id => DATA.sources[id] ?? energySource(id);
+
+/** The short list of prices a user can choose by name; the table by country is energyPrices(): { id, what, place, year, price, per, currency, includes, source }. */
 export const suggestedPrices = what => DATA.suggested.filter(s => what == null || s.what === what).map(s => ({ ...s }));
 
 /**
@@ -35,8 +41,8 @@ export function readPrice(p, who, { takes, what = null, extra = [] } = {}) {
   const known = p.suggested != null ? ["suggested", ...extra] : [...FIELDS, ...extra], strange = Object.keys(p).filter(k => !known.includes(k));
   if (strange.length) throw bad(`unknown field "${strange[0]}". Known: ${known.join(", ")}.`);
   if (p.suggested != null) {
-    const s = DATA.suggested.find(x => x.id === p.suggested), fit = DATA.suggested.filter(x => what == null || x.what === what).map(x => x.id);
-    if (!s) throw bad(`there is no suggested price "${p.suggested}". ${fit.length ? `There are: ${fit.join(", ")}.` : "The list has none for this."}`);
+    const s = namedPrice(p.suggested), fit = DATA.suggested.filter(x => what == null || x.what === what).map(x => x.id);
+    if (!s) throw bad(`there is no suggested price "${p.suggested}". ${fit.length ? `There are: ${fit.join(", ")}${what === "electricity" || what === "fuel" ? ", and the prices of the table by country" : ""}.` : "The list has none for this."}`);
     if (what != null && s.what !== what) throw bad(`the suggested price "${s.id}" is for ${s.what}, not for ${what}.${fit.length ? ` There are: ${fit.join(", ")}.` : " The list has none for this."}`);
     q = s; source_ids = [s.source]; how = `official statistics, chosen by you: ${s.place}, ${s.year}; ${s.includes}`;
   }

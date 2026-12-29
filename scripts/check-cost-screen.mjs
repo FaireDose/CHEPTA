@@ -126,6 +126,8 @@ parts.push((async () => {
   await type("cost-p-s-VAPOUR", "0"); assert.deepEqual((await op()).streams.VAPOUR, { price: 0, per: "kg", currency: "USD", role: "waste" });
   await pick("cost-role-CONDENSATE", "by-product"); await pick("cost-p-s-CONDENSATE-unit", "EUR|t"); await type("cost-p-s-CONDENSATE", "0.5"); assert.equal((await op()).streams.CONDENSATE.role, "by-product");
   await type("cost-p-u-steam-0", "25");
+  // the table of energy prices: only looked at, it changes nothing; this plant buys no electricity, so there is nothing to click
+  { const before = JSON.stringify(await cost()); await press("cost-fold-run-energy"); assert.equal(await page.locator('[data-fk^="cost-take-"]').count(), 0); assert.match(await at("cost-energy-table").innerText(), /Germany/); assert.equal(JSON.stringify(await cost()), before); await press("cost-fold-run-energy"); }
   // people by an official statistic: named, with its source; hours are asked, never assumed
   await type("cost-p-labour-people", "8"); await pick("cost-p-labour-suggested", "wage-de-2025"); assert.equal((await op()).labour, undefined);
   assert.match(await at("cost-p-labour-source").innerText(), /Germany.*2025/); assert.match(await page.locator('[data-fk="cost-p-labour-source"] a').getAttribute("href"), /eurostat/);
@@ -185,6 +187,15 @@ parts.push((async () => {
   await shot(page, "running-steam-power"); assert.deepEqual(errors, []); await page.close();
 })());
 
+// ---- 4b: a price of a country by a click
+parts.push((async () => {
+  const { page, at, press, cost, focus, errors } = await open("tpa-recrystallization"), op = async () => (await cost())?.operating;
+  await press("cost-part-running"); await press("cost-energy-electricity"); assert.equal(await focus(), "cost-fold-run-energy"); assert.equal(await cost(), null, "to look at prices changes nothing");
+  await press("cost-energy-size-large"); await press("cost-take-electricity-de-2025-large"); assert.deepEqual((await op()).utilities.electricity, { suggested: "electricity-de-2025-large" });
+  assert.match(await at("cost-p-u-electricity-source").innerText(), /Germany, 2025: use of 70,000/); assert.equal(await at("cost-p-u-electricity").inputValue(), "144.35"); assert.equal(await at("cost-take-electricity-de-2025-large").getAttribute("aria-pressed"), "true");
+  await shot(page, "energy-prices"); await press("cost-undo"); assert.equal((await op())?.utilities, undefined); assert.deepEqual(errors, []); await page.close();
+})());
+
 await Promise.all(parts);
 
 // ---- 5: the widths, both themes
@@ -198,7 +209,7 @@ await Promise.all([["heater-flash", 375, "light"], ["evaporator-citric-acid", 37
     assert.deepEqual(cut, [], `${ex}, ${part}, at ${width} px: cut off`);
   };
   await fits("machines"); await shot(page, `${ex}-${width}-${scheme}`);
-  await press("cost-part-running"); await press("cost-fold-run-more"); await press("cost-fold-run-file"); await page.locator('.fa-run-row .fa-cost-open').first().click(); await fits("running");
+  await press("cost-part-running"); await press("cost-fold-run-more"); await press("cost-fold-run-energy"); await press("cost-fold-run-file"); await page.locator('.fa-run-row .fa-cost-open').first().click(); await fits("running");
   await shot(page, `${ex}-${width}-${scheme}-running`); assert.deepEqual(errors, []); await page.close();
 }));
 await browser.close();

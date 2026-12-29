@@ -11,7 +11,7 @@ import DATA from "../data/operating-cost.json" with { type: "json" };
 import { borderStreams, GROUPS, perKgText, yearText } from "../cost/operating.js";
 import { operatingCsv } from "../cost/operating-report.js";
 import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices } from "../cost/operating-settings.js";
-import { UNITS, suggestedPrices } from "../cost/prices.js";
+import { UNITS, namedPrice, sourceOf, suggestedPrices } from "../cost/prices.js";
 import { degC, sig } from "../cost/sizes.js";
 import { flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
 import { EXCHANGER_KINDS } from "../cost/machine.js";
@@ -73,7 +73,7 @@ export function officialFor(kind) {
   }
   return [...by];
 }
-export const official = id => { const s = suggestedPrices().find(x => x.id === id); return s ? { ...s, citation: DATA.sources[s.source].citation, link: DATA.sources[s.source].link } : null; };
+export const official = id => { const s = namedPrice(id); return s ? { ...s, citation: sourceOf(s.source).citation, link: sourceOf(s.source).link } : null; };
 
 // ---------------------------------------------------------------- a price as it is typed
 

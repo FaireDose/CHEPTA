@@ -558,6 +558,17 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-run-in input[readonly]{background:var(--fa-panel)}
 .fug-app .fa-run-in select{flex:0 1 auto; width:auto; min-width:0}
 .fug-app .fa-run-official{width:100%; min-width:0; font-size:11.5px}
+.fa-energy{display:grid; gap:8px} .fa-energy ul{margin:0; padding-left:18px; display:grid; gap:2px}
+.fug-app .fa-energy-link{justify-self:start; font-size:11.5px; margin-top:4px}
+.fa-energy-choice{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center}
+.fa-energy-scroll{max-height:360px; overflow:auto; border:1px solid var(--fug-rule); border-radius:4px}
+.fug-app .fa-energy-table{width:100%; font-size:12.5px}
+.fug-app .fa-energy-table thead th{position:sticky; top:0; background:var(--fa-panel); z-index:1}
+.fug-app .fa-energy-table small{display:block; font-size:11px; font-weight:400; color:var(--fug-fg2)}
+.fug-app .fa-energy-table th,.fug-app .fa-energy-table td{padding:5px 10px; font-family:inherit; color:var(--fug-fg)}
+.fug-app .fa-energy-table .fug-num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.fug-app .fa-energy-table tbody th{font-weight:400; text-align:left} .fug-app .fa-energy-table sup{font-size:9px; line-height:0; margin-left:1px}
+.fa-energy-table .is-chosen{background:var(--fa-panel)} .fug-app .fa-energy-table .is-chosen th{font-weight:600}
 .fug-app .fa-run-role{width:auto; max-width:100%; margin:4px 0 0 17px; font-size:12px}
 .fa-run-lacks{color:var(--fug-warn-fg); background:var(--fug-warn-bg); border-radius:4px; padding:2px 6px}
 .fug-app .fa-run-table .c-pay{width:15em; min-width:13em}
@@ -600,6 +611,7 @@ a.fa-mini{text-decoration:none}
   .fa-cost-row>.c-bar::before,.fa-cost-row>.c-units::before{content:attr(data-name) " "; color:var(--fug-fg2)}
   .fug-app .fa-cost-table .fa-cost-detail,.fug-app .fa-cost-table .fa-cost-detail>td{display:block}
   .fug-app .fa-cost-table .fa-cost-detail>td{padding:4px 10px 12px}
+  .fug-app .fa-energy-table .c-old{display:none}
   .fa-cost-scroll{background:none !important; overflow:visible !important}
   .fa-cost-top.is-three,.fa-run-makefields,.fa-run-grid{grid-template-columns:minmax(0,1fr)}
   .fa-run-grid .fa-cost-field{grid-template-columns:minmax(0,1fr) 7.5em}

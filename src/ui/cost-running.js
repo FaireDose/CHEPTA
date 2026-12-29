@@ -8,6 +8,7 @@
  */
 import { h } from "./dom.js";
 import { warning } from "./warning.js";
+import { energyLink, energyTable } from "./cost-energy.js";
 import { xlsx } from "./xlsx.js";
 import { XLSX_TYPE } from "./save-file.js";
 import { parseT } from "./app-logic.js";
@@ -66,7 +67,8 @@ export function runningPart(t) {
     const unitNow = chosen ? `${chosen.currency}|${chosen.per}` : d.unit, unit = h("select", { "data-fk": fk("unit"), "aria-label": `${label}: currency and unit`, disabled: !!chosen, on: { change: ev => take("unit", ev.target.value) } },
       ...["USD", "EUR"].map(cur => h("optgroup", { label: cur === "USD" ? "US dollars" : "Euros" }, ...units.map(per => h("option", { value: `${cur}|${per}`, selected: `${cur}|${per}` === unitNow }, unitText(cur, per))))));
     const pick = lists.length ? h("select", { class: "fa-run-official", "data-fk": fk("suggested"), "aria-label": `${label}: official statistics`, on: { change: ev => take("suggested", ev.target.value) } }, h("option", { value: "" }, chosen ? "None: type my own price" : "Official statistics…"),
-      ...lists.map(([who, list]) => h("optgroup", { label: who }, ...list.map(s => h("option", { value: s.id, selected: s.id === d.suggested }, s.text))))) : null;
+      ...lists.map(([who, list]) => h("optgroup", { label: who }, ...list.map(s => h("option", { value: s.id, selected: s.id === d.suggested }, s.text)))),
+      chosen && !lists.some(([, list]) => list.some(s => s.id === chosen.id)) ? h("option", { value: chosen.id, selected: true }, `${chosen.place}, ${chosen.year}: ${sig(chosen.price)} ${unitText(chosen.currency, chosen.per)}`) : null) : null;
     return { d, take, fk, wrong, lacks: built.lacks ?? null, chosen, priv, unit, node: priv ? h("p", { class: "fa-in-hint", "data-fk": fk("private") }, h("b", {}, priv), " from your price file") : h("div", { class: "fa-run-price" }, h("div", { class: "fa-run-in" }, input, unit), pick,
       chosen ? h("p", { class: "fa-in-hint", "data-fk": fk("source") }, `${chosen.place}, ${chosen.year}: ${chosen.includes}. `, h("a", { href: chosen.link, target: "_blank", rel: "noopener", title: chosen.citation }, "Source")) : null,
       wrongs ? h("p", { class: "fa-cost-wrong", role: "alert" }, wrongs) : null,
@@ -154,7 +156,9 @@ export function runningPart(t) {
       cell: h("div", {}, p.node, out && role && (p.priv || !p.lacks) ? h("p", { class: "fa-in-hint" }, role === "waste" ? "what you pay" : "what you get") : null),
       more: () => [p.priv ? null : field({ label: "The price is for", value: of, fk: p.fk("of"), options: [["", "the whole stream"], ...Object.entries(s.components).map(([id, a]) => [id, `only its ${words(id)}, ${sig(a.kg)} kg/h`])], on: v => p.take("of", v) }), ...range(p), money(l), said(l)] });
   }
-  const isUtility = l => l.group === "utilities";
+  const isUtility = l => l.group === "utilities", bought = id => o.lines.some(l => isUtility(l) && l.id === id), openEnergy = what => { R.energy = what; C.open.add("run-energy"); again("cost-fold-run-energy"); };
+  const energy = () => energyTable({ R, seg: t.seg, again, fold, has: id => bought(id) && inFile.utilities?.[id] == null, chosen: id => op.utilities?.[id]?.suggested,
+    take: (id, name) => { delete R.drafts[`u-${id}`]; if (run(x => setRun(x, ["utilities", id], { suggested: name }), `cost-take-${name}`)) again(`cost-take-${name}`); } });
   function utilityRow(l) {
     const level = levels.find(x => x.id === l.id), of = l.how ? l.how.split("; ")[0] : null, short = of && of.length > 70 ? `${of.slice(0, 67)}…` : of;
     if (level) {
@@ -166,7 +170,7 @@ export function runningPart(t) {
     }
     if (/^raised /.test(l.id)) return row({ key: `u-${l.id}`, id: l.name, sub: short, l, cell: h("p", { class: "fa-in-hint" }, l.price ? `${l.price.text}, your price of steam` : "the price of steam") });
     const p = utilityPrice(l.id, l.amount?.year_unit === "kWh" ? "kWh" : l.amount?.year_unit ?? "GJ"), selling = l.id === "electricity sold";
-    return row({ key: `u-${l.id}`, id: l.name, sub: short, l, cell: h("div", {}, p.node, selling && !op.utilities?.[l.id] && l.price ? h("p", { class: "fa-in-hint" }, `${l.price.text}: the price you pay for electricity, until you give another`) : null, l.id === "fuel" && l.status === "no amount" ? h("p", { class: "fa-in-hint" }, "The amount needs the efficiency of the fired heater, below.") : null), more: () => [...range(p), of !== short ? h("p", { class: "fa-in-hint" }, l.how) : null, money(l), said(l)] });
+    return row({ key: `u-${l.id}`, id: l.name, sub: short, l, cell: h("div", {}, p.node, selling && !op.utilities?.[l.id] && l.price ? h("p", { class: "fa-in-hint" }, `${l.price.text}: the price you pay for electricity, until you give another`) : null, energyLink(l.id, openEnergy), l.id === "fuel" && l.status === "no amount" ? h("p", { class: "fa-in-hint" }, "The amount needs the efficiency of the fired heater, below.") : null), more: () => [...range(p), of !== short ? h("p", { class: "fa-in-hint" }, l.how) : null, money(l), said(l)] });
   }
   function peopleRow() {
     const p = peoplePrice(), l = lineOf("labour", "salaries"), hourly = (p.chosen?.per ?? p.d.unit.split("|")[1]) === "hour", small = (k, label, unit) => h("label", { class: "fa-run-small" }, h("input", { type: "text", inputmode: "decimal", "data-fk": p.fk(k), value: p.d[k] ?? "", "aria-invalid": p.wrong(k) ? "true" : undefined, "aria-label": label, on: { change: ev => p.take(k, ev.target.value.trim()) } }), h("span", {}, unit), p.wrong(k) ? h("span", { class: "fa-cost-wrong", role: "alert" }, p.wrong(k)) : null);
@@ -241,7 +245,7 @@ export function runningPart(t) {
   // ---------------------------------------------------------------- 8. the remarks and the files
   const unused = o.warnings.filter(w => ["STREAM_INSIDE", "PRODUCT_PRICE"].includes(w.code)), says = runRemarks(o);
   const after = C.prices ? " It holds the prices of your private file that were used." : "", name = ext => costFileName(title, ext).replace(/ - cost\./, ext === "csv" ? " - running cost." : " - cost.");
-  return [top, h("p", { class: "fa-cost-rests" }, h("strong", {}, NOT_AN_OFFER), " Without income tax, land, start-up losses and the head office."), missing, make, table, list.length || o.capital ? matters : null, values, more(), file(),
+  return [top, h("p", { class: "fa-cost-rests" }, h("strong", {}, NOT_AN_OFFER), " Without income tax, land, start-up losses and the head office."), missing, make, table, energy(), list.length || o.capital ? matters : null, values, more(), file(),
     ...unused.map(w => h("div", { class: "fa-cost-note", role: "note" }, `${plainText(w.message)} `, op.streams?.[w.id] ? btn(`Forget the price of ${w.id}`, `cost-forget-${w.id}`, () => run(x => setRun(x, ["streams", w.id], null), "cost-run-table"), { ico: "undo" }) : null)),
     says.length ? warning("", { title: says.length === 1 ? "Please note" : `Please note, ${says.length} remarks`, open: true, attrs: { role: "note", "data-fk": "cost-run-remarks" }, details: [h("ul", {}, ...says.map(x => h("li", {}, x)))] }) : null,
     h("div", {}, h("div", { class: "fa-in-actions" }, btn("Download Excel", "cost-run-xlsx", () => save(xlsx([...runSheets(o, { title }), ...costSheets(c, { title, version })]), name("xlsx"), XLSX_TYPE, after), { ico: "table", title: "The cost per kg, every cost line, and the machines" }),

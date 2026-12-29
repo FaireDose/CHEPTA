@@ -42,6 +42,7 @@ import { checkProject, readProject } from "../ui/project.js";
 import { sizeDrum, sizeDecanter, flashBlockResult } from "../sizing/sizing.js";
 import { costFlowsheet } from "../cost/cost.js";
 import { costSummary } from "../cost/report.js";
+import { energyPrices } from "../cost/energy-prices.js";
 import { SETTINGS as COST_SETTINGS } from "../cost/section.js";
 
 export const RESULT_FORMAT = 1;
@@ -308,6 +309,15 @@ registerCapability({
     const c = costFlowsheet({ flowsheet, ...(userData ? { user_data: userData } : {}), ...(cost ? { cost } : {}) }, value, options);
     return { value: input.form === "summary" ? costSummary(c) : c, checks, qualifications, reproduction };
   },
+});
+
+// Official statistics as an indication (decision 2026-12-29-02): nothing of it enters a cost by itself.
+registerCapability({
+  name: "energy_prices", summary: "Prices of electricity and natural gas for industry by country, from official statistics: the last full year, the two years before, and two sizes of customer", status: "available",
+  input: { type: "object", additionalProperties: false, properties: {
+    what: { type: "string", enum: ["electricity", "gas"], description: "one energy; both without it" },
+    country: { type: "string", minLength: 1, description: "a country by its English name or code, e.g. \"Germany\" or \"DE\"; all without it" } } },
+  run: input => ({ value: energyPrices({ what: input.what ?? null, country: input.country ?? null }) }),
 });
 
 // W4 (proposal 0015, milestone M1): the size of a flash drum of a solved flowsheet (src/sizing/sizing.js)

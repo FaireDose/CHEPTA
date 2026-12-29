@@ -28,6 +28,7 @@ import { buildSection, compareSection } from "../src/api/section.js";
 import { costText, costCsv } from "../src/cost/report.js";
 import { operatingCsv } from "../src/cost/operating-report.js";
 import { suggestedPrices } from "../src/cost/prices.js";
+import { ENERGIES, energyPricesText } from "../src/cost/energy-prices.js";
 import { readOwnPrices } from "../src/cost/own-prices.js";
 import { saveCost } from "../src/cost/cost.js";
 import { startNodeRun, closeNodeWorkers } from "../src/runtime/node-worker.js";
@@ -63,6 +64,9 @@ Usage:
                                      --save: a copy of the project with these settings
                                      (never with the prices of your file)
   chepta cost --suggested-prices     prices of official statistics to choose by name
+  chepta cost --energy-prices [electricity|gas] [--country NAME]
+                                     electricity and gas for industry in 41 countries
+                                     and regions, last year and before, as an indication
   ("-" as the file reads standard input)
 
 Options:
@@ -195,7 +199,7 @@ async function cost(argv) {
   try {
     ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: {
       site: { type: "string" }, phase: { type: "string" }, reactors: { type: "string" }, prices: { type: "string" }, "use-prices": { type: "string" },
-      operating: { type: "boolean", default: false }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" }, "suggested-prices": { type: "boolean", default: false },
+      operating: { type: "boolean", default: false }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" }, "suggested-prices": { type: "boolean", default: false }, "energy-prices": { type: "boolean", default: false }, country: { type: "string" },
       format: { type: "string", default: "text" }, out: { type: "string" }, save: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`cost: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
@@ -203,6 +207,13 @@ async function cost(argv) {
     process.stdout.write(`Prices of official statistics. CHEPTA uses one only where you name it: { "suggested": "electricity-us-2025" }.\n\n${suggestedPrices().map(s => `${s.id.padEnd(22)} ${s.price} ${s.currency} per ${s.per}  ${s.what}; ${s.place}, ${s.year}; ${s.includes}`).join("\n")}\n`);
     process.exit(0);
   }
+  if (a["energy-prices"]) {
+    const what = files[0] ?? null;
+    if (files.length > 1 || (what && !ENERGIES.includes(what))) usage("--energy-prices goes alone, or with electricity or gas.");
+    try { process.stdout.write(energyPricesText({ what, country: a.country ?? null })); } catch (e) { usage(e.message); }
+    process.exit(0);
+  }
+  if (a.country != null) usage("--country goes with --energy-prices.");
   if (files.length !== 1) usage("cost needs one project file: chepta cost project.chepta.json");
   const oneOf = (k, list) => { if (a[k] != null && !list.includes(a[k])) usage(`--${k} is ${list.join(" or ")} (got ${a[k]}).`); };
   oneOf("site", ["existing", "new"]); oneOf("phase", ["solids", "mixed", "fluids"]); oneOf("reactors", ["usual", "as-drawn"]); oneOf("format", ["text", "json", "csv"]);
