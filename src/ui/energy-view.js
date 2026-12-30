@@ -192,7 +192,7 @@ export function energyPage(box, env) {
   /** One chart: its title, the drawing, the legend, and the value under the pointer, also with the arrow keys. */
   function chart({ id, title: name, note, legend, plot, at, read }) {
     const area = h("div", { class: "fa-heat-plot", tabindex: "0", role: "group", "aria-label": `${name}. Arrow keys read the values`, "data-fk": `energy-chart-${id}` }), says = h("p", { class: "fa-heat-read", "aria-live": "polite", "data-fk": `energy-read-${id}` }, "Point at the chart to read it");
-    const ys = plot.series.flatMap(s => s.segments[0].points.map(q => q.y)), [a, b] = plot.by === "y" ? [Math.min(...ys), Math.max(...ys)] : [plot.x0, plot.x1];
+    const ys = plot.series.filter(s => !s.width).flatMap(s => s.segments[0].points.map(q => q.y)), [a, b] = plot.by === "y" ? [Math.min(...ys), Math.max(...ys)] : [plot.x0, plot.x1];
     let now = null;
     const move = drawPlot(area, { compact: true, size: { W: 340, H: 290, R: 22 }, ...plot, show: v => { now = Math.min(b, Math.max(a, v)); const found = at(now); says.textContent = read(now, found); return found; } });
     area.addEventListener("keydown", ev => {
