@@ -35,7 +35,7 @@ import componentData from "../data/components.json" with { type: "json" };
 import modUnifacData from "../data/mod-unifac-2.json" with { type: "json" };
 import { CORRELATION_EQUATIONS } from "./correlations.js";
 import { vapourPressure } from "./psat.js";
-import { findComponent, USER_PREFIX } from "./components.js";
+import { findComponent, isElectrolyte, refuseElectrolyte, USER_PREFIX } from "./components.js";
 import { brent } from "../util/solve.js";
 import { atomBalance } from "./formula.js";
 import { fail } from "../util/errors.js";
@@ -247,7 +247,7 @@ function pairSets(key, p, ud) {
   const parts = String(key).split("+").map(s => s.trim()).filter(Boolean);
   if (parts.length !== 2) throw bad(`${what}: write the pair as "component+component", e.g. "water+lactic-acid".`);
   let i, j;
-  try { [i, j] = parts.map(k => findComponent(k, ud)); } catch (e) { throw bad(`${what}: ${e.message}`); }
+  try { [i, j] = parts.map(k => findComponent(k, ud)); [i, j].forEach(id => refuseElectrolyte(id, "it has no pairs with molecules")); } catch (e) { throw bad(`${what}: ${e.message}`); }
   if (i === j) throw bad(`${what} names the same component twice.`);
   if (!isObj(p)) throw bad(`${what} must be an object { NRTL: { ... }, source }.`);
   const source = sourceOf(p.source, what);
@@ -320,7 +320,7 @@ export function checkUserData(userData) {
     for (const n of [rec.name, ...rec.aliases].map(s => s.toLowerCase())) {
       let clash = null;
       try { clash = findComponent(n); } catch { /* not a databank name: fine */ }
-      if (clash) throw bad(`components["${id}"]: "${n}" is already the name of a databank component (${componentData.components[clash].name}); give your component another name.`);
+      if (clash && !isElectrolyte(clash)) throw bad(`components["${id}"]: "${n}" is already the name of a databank component (${componentData.components[clash].name}); give your component another name.`);
       if (names.has(n)) throw bad(`components["${id}"]: "${n}" is also the name of ${names.get(n)}.`);
       names.set(n, id);
     }
@@ -328,7 +328,7 @@ export function checkUserData(userData) {
   }
   for (const [key, props] of Object.entries(userData.properties ?? {})) {
     let id;
-    try { id = findComponent(key, ud); } catch (e) { throw bad(`properties["${key}"]: ${e.message}`); }
+    try { id = findComponent(key, ud); refuseElectrolyte(id, "records of a pure liquid do not describe it"); } catch (e) { throw bad(`properties["${key}"]: ${e.message}`); }
     if (id.startsWith(USER_PREFIX)) throw bad(`properties["${key}"]: give the records of your own component in its own entry (components["${id}"].properties).`);
     if (id === "water") {
       throw bad(`properties["${key}"]: water is calculated from IAPWS-IF97, the international standard, so records of your own are not used for it.`);
@@ -343,7 +343,7 @@ export function checkUserData(userData) {
   }
   for (const [key, g] of Object.entries(userData.groups ?? {})) {
     let id;
-    try { id = findComponent(key, ud); } catch (e) { throw bad(`groups["${key}"]: ${e.message}`); }
+    try { id = findComponent(key, ud); refuseElectrolyte(id, "it has no groups"); } catch (e) { throw bad(`groups["${key}"]: ${e.message}`); }
     if (id.startsWith(USER_PREFIX)) throw bad(`groups["${key}"]: give the groups of your own component in its own entry (components["${id}"].groups).`);
     if (given.has(`g|${id}`)) throw bad(`groups: ${componentData.components[id].name} is given twice ("${key}").`);
     given.add(`g|${id}`);

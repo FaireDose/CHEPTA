@@ -7,7 +7,7 @@
  * optional argument, already checked by checkUserData(), and never stores it. Without it the databank alone is used.
  */
 import componentData from "../data/components.json" with { type: "json" };
-import { findSalt, isIon } from "./electrolyte/ions.js";
+import { findSalt, isIon, listSalts, saltFromFormula, species as speciesRecord } from "./electrolyte/ions.js";
 import { fail } from "../util/errors.js";
 
 /** Ids of the user's own components start with this, so that they never collide with a databank id. */
@@ -16,6 +16,32 @@ export const USER_PREFIX = "user:";
 // a user-data argument is a checked overlay (an object with `components`); anything else (e.g. the index Array.map
 // passes as its second argument) is no user data
 const overlay = ud => (ud && typeof ud === "object" && !Array.isArray(ud) && ud.components ? ud : null);
+
+/**
+ * The salts, strong acids and bases of src/data/ions.json as components (class "electrolyte"; proposal 0035, step E4). A person types whole
+ * salts; the ions are found inside the liquid. They have no vapour pressure, no pairs and no records of a pure liquid: only the method for
+ * salts in water ("PITZER") calculates with them, and every other method refuses a stream that carries one (method-scope.js).
+ */
+const ELECTROLYTES = Object.fromEntries(listSalts().map(s => [s.id, Object.freeze({ name: s.name, formula: s.formula, cas: s.cas, aliases: s.aliases, MW: s.MW, class: "electrolyte", ions: s.ions })]));
+/** The id of a salt that is not in that list but is written as a formula of two known ions starts with this ("salt:KNO3"). */
+export const SALT_PREFIX = "salt:";
+const byFormula = new Map();
+function formulaSalt(id) {
+  if (!byFormula.has(id)) {
+    const formula = id.slice(SALT_PREFIX.length), ions = saltFromFormula(formula);
+    byFormula.set(id, ions && Object.freeze({ name: formula, formula, cas: null, aliases: [], class: "electrolyte", ions, MW: Object.entries(ions).reduce((a, [s, k]) => a + k * speciesRecord(s).MW, 0) }));
+  }
+  return byFormula.get(id);
+}
+const electrolyte = id => (Object.hasOwn(ELECTROLYTES, id) ? ELECTROLYTES[id] : String(id).startsWith(SALT_PREFIX) ? formulaSalt(id) : null);
+/** Is this the id of a salt, strong acid or base that falls apart into ions in water? */
+export const isElectrolyte = id => !!electrolyte(id);
+/** Refuse a salt where a molecule is needed (a property page, a pair, a reaction). */
+export function refuseElectrolyte(id, what) {
+  if (!isElectrolyte(id)) return;
+  const c = electrolyte(id);
+  throw fail("NOT_AVAILABLE", `${c.name} (${c.formula}) falls apart into ions in water (${Object.keys(c.ions).join(", ")}): ${what}. Use it in a stream with water and the property method for salts in water (model "PITZER").`);
+}
 
 /**
  * The record of a component, in the format of components.json: the databank's, with the user's property records,
@@ -30,7 +56,7 @@ export function componentRecord(id, userData = null) {
     if (!c) throw fail("BAD_INPUT", `Unknown component "${id}": it is not in this project's own data.`);
     return c;
   }
-  const c = componentData.components[id];
+  const c = componentData.components[id] ?? electrolyte(id);
   const props = ud?.properties[id], groups = ud?.groups[id];
   if (!props && !groups) return c;
   const out = { ...c };
@@ -75,6 +101,8 @@ const describe = (id, c) => ({
   ...(c.tier === "user" ? { user: true } : {}),
   // an inert solid (class "solid"): only flowsheets and flashes take it
   ...(c.class === "solid" ? { solid: true } : {}),
+  // a salt, strong acid or base: only the method for salts in water takes it
+  ...(c.class === "electrolyte" ? { electrolyte: true } : {}),
 });
 
 /**
@@ -87,11 +115,12 @@ const describe = (id, c) => ({
  * from ChemSep have r and q; those built from measured data alone have none until an open source
  * gives them (roadmap A3).
  * `aliases` are other names it is known by (lower case), for searching.
- * @param {{userData?: object}} [opts]  userData: a checked overlay (checkUserData)
+ * The salts, strong acids and bases (class "electrolyte") come with electrolytes: true only, after the databank's.
+ * @param {{userData?: object, electrolytes?: boolean}} [opts]  userData: a checked overlay (checkUserData)
  */
 export function listComponents(opts = {}) {
   const ud = overlay(opts?.userData);
-  const ids = [...Object.keys(componentData.components), ...Object.keys(ud?.components ?? {})];
+  const ids = [...Object.keys(componentData.components), ...(opts?.electrolytes ? Object.keys(ELECTROLYTES) : []), ...Object.keys(ud?.components ?? {})];
   return ids.map(id => describe(id, componentRecord(id, ud)));
 }
 
@@ -112,12 +141,12 @@ export function findComponent(key, userData = null) {
     const names = [id, c.name, c.cas, c.formula, ...(c.aliases || [])].filter(v => v != null).map(norm);
     if (names.includes(k) || names.includes(k.replace(/ /g, "-"))) return id;
   }
-  // salts, acids and bases CHEPTA knows as ions, but that no flash can use yet: say so (proposal 0035, steps E1 and E4)
-  const salt = findSalt(key);
-  if (salt) {
-    throw fail("NOT_AVAILABLE", `${salt.name} (${salt.formula}) splits into ions in water (${Object.keys(salt.ions).join(", ")}). CHEPTA has its ions and their activity, but no flash, unit or column can use it yet, so it cannot be chosen as a component. Do not replace it by another component: the answer would be wrong.`);
-  }
-  if (isIon(key)) throw fail("NOT_AVAILABLE", `${key} is an ion. Ions are not components: they are worked out inside a liquid with salts, acids or bases, which CHEPTA cannot flash yet.`);
+  const salt = findSalt(key);   // a salt, strong acid or base (class "electrolyte")
+  if (salt) return salt.id;
+  const text = String(key).trim();
+  if (isElectrolyte(text)) return text;
+  if (/^[A-Z(]/.test(text) && /[A-Z(]/.test(text.slice(1)) && saltFromFormula(text)) return SALT_PREFIX + text;   // KNO3, KH2PO4
+  if (isIon(key)) throw fail("NOT_AVAILABLE", `${key} is an ion. Ions are not components: they are worked out inside the liquid. Give the whole salt, acid or base, for example NaCl.`);
   const known = listComponents({ userData: ud }).map(c => c.name).join(", ");
   throw fail("BAD_INPUT", `Unknown component "${key}". Available: ${known}.`);
 }

@@ -311,6 +311,11 @@ export function pitzerModel(ids, data) {
         { ionic_strength_mol_kg: I, compared_up_to_mol_kg: limit });
     }
     if (I > limit * (1 + 1e-9)) {
+      // beyond both at once nothing holds the numbers: 8.4 mol/kg HCl at 107 degC gives 2.5 times the measured pressure of HCl (2026-12-30-05)
+      if (cold.length) {
+        throw failRange("OUT_OF_RANGE", `Pitzer model: too concentrated for this temperature. The ionic strength, ${I.toFixed(1)} mol/kg, is above ${limit.toFixed(1)} mol/kg, up to which these ion pairs were compared with measured values, and ${(T - 273.15).toFixed(1)} °C is outside the temperatures of ${cold.join("; ")}. One of the two is allowed with a warning, not both.`,
+          { ionic_strength_mol_kg: I, compared_up_to_mol_kg: limit, T_K: T });
+      }
       const text = `Pitzer model: the ionic strength, ${I.toFixed(1)} mol/kg, is above ${limit.toFixed(1)} mol/kg, up to which these ion pairs were compared with measured values. This is an extrapolation, not data.`;
       if (strictRanges()) throw failRange("OUT_OF_RANGE", `${text} The strict range mode refuses it.`, { ionic_strength_mol_kg: I, compared_up_to_mol_kg: limit });
       warnings.push({ code: "concentration", message: text });

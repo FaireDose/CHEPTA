@@ -77,7 +77,7 @@
 import { fail } from "../util/errors.js";
 import { stream, withMethod, componentFlows, scaleStream, phaseStream, phasesStream, hasCrystals } from "../stream/stream.js";
 import { twoLiquidStatements } from "../thermo/two-liquids.js";
-import { findComponent, componentRecord } from "../thermo/components.js";
+import { findComponent, componentRecord, isElectrolyte } from "../thermo/components.js";
 import { parseFormula } from "../thermo/formula.js";
 import { pure } from "../thermo/pure.js";
 import { unitMethod, enterMethod, leaveMethod, passedMethod, sameMethod, ownExtrapolations, methodReport } from "./own-method.js";
@@ -595,6 +595,7 @@ registerUnit({
     s.components.forEach((id, i) => {
       const n = nL[i];
       if (!(n > 0)) return;
+      if (isElectrolyte(id)) { left.push({ name: componentRecord(id).name, x: n / FL, why: "the volume of salt solutions is not calculated yet, so the power is that of the water alone, somewhat too low", salt: true }); return; }
       const c = pure(id, { userData: sys.userData });
       let rho;
       try { rho = c.property("liquidDensity", T); } catch (e) {
@@ -611,7 +612,7 @@ registerUnit({
     const notes = [spec.typical ? `Efficiency ${spec.efficiency * 100} % (a typical value; give the pump's own). ${vol}` : vol];
     const warnings = [];
     if (solid) warnings.push({ code: "SLURRY", message: "The inlet carries a solid: the power uses the liquid's density and volume flow only, and ignores the slurry's rheology (its viscosity and settling), which can raise the power of a real slurry pump.", remedy: "Check the power with the pump supplier's slurry data." });
-    for (const l of left) warnings.push({ code: "DENSITY_MISSING", message: `${l.name} (mole fraction ${+l.x.toPrecision(3)} in the liquid) has no liquid density here (${l.why}); it is left out of the liquid volume, an approximation of about its mole fraction in the power.`, remedy: `Give a liquid density of ${l.name} in My data.` });
+    for (const l of left) warnings.push({ code: "DENSITY_MISSING", message: `${l.name} (mole fraction ${+l.x.toPrecision(3)} in the liquid) has no liquid density here (${l.why}); it is left out of the liquid volume, an approximation of about its mole fraction in the power.`, remedy: l.salt ? "Set the pump's efficiency lower by the share of volume you expect of the salt." : `Give a liquid density of ${l.name} in My data.` });
     return { outlets: { out }, duty_kW: W, notes, ...(warnings.length ? { warnings } : {}), state: { power_kW: W, efficiency: spec.efficiency, volume_m3_h: V * 3600, dP_kPa: P - s.P_kPa } };
   },
 });

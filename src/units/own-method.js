@@ -28,12 +28,13 @@ import { quietly, strictRanges } from "../util/ranges.js";
 import { setsInput } from "../thermo/library.js";
 import { stream, hasCrystals, withMethod } from "../stream/stream.js";
 import { system } from "../system.js";
-import { cannotDescribe, methodScope } from "../thermo/method-scope.js";
+import { cannotDescribe, METHOD_SCOPE, methodScope } from "../thermo/method-scope.js";
 
 /** The keys of a unit's own property method, as a flowsheet's thermo. */
 export const METHOD_KEYS = ["model", "vapour", "sets", "prefer", "mixing"];
 const fmt = v => +Number(v).toPrecision(4);
 const isEos = model => ["PR", "SRK"].includes(String(model).toUpperCase());
+const isIons = model => String(model).toUpperCase() === "PITZER";
 
 /** A unit's own property method, checked: { model, vapour?, sets?, prefer?, mixing? }, as a flowsheet's thermo. `who` names the unit. */
 export function checkMethod(m0, who = "Column") {
@@ -41,7 +42,7 @@ export function checkMethod(m0, who = "Column") {
   if (!m || typeof m !== "object" || Array.isArray(m)) throw fail("BAD_INPUT", `${who}: method must be an object such as { model: "NRTL", vapour: "ideal" } (got ${JSON.stringify(m)}).`);
   const bad = Object.keys(m).filter(k => !METHOD_KEYS.includes(k));
   if (bad.length) throw fail("BAD_INPUT", `${who}: method: unknown key${bad.length > 1 ? "s" : ""} ${bad.join(", ")}. Known: ${METHOD_KEYS.join(", ")}.`);
-  if (typeof m.model !== "string" || !m.model) throw fail("BAD_INPUT", `${who}: method needs a model (NRTL, UNIQUAC, WILSON, MOD-UNIFAC-2, ideal, PR or SRK).`);
+  if (typeof m.model !== "string" || !m.model) throw fail("BAD_INPUT", `${who}: method needs a model (NRTL, UNIQUAC, WILSON, MOD-UNIFAC-2, ideal, PITZER, PR or SRK).`);
   const msets = setsInput(m.sets, `${who}: method.sets`), { sets: _s, ...rest } = m;
   m = msets ? { ...rest, sets: msets } : rest;
   if (m.mixing != null) {
@@ -60,12 +61,12 @@ export function methodSystem(sys, m, { who = "Column", solids = false } = {}) {
   const eos = isEos(m.model);
   try {
     return system({ components: sys.ids, model: m.model, ...(eos || m.vapour == null ? {} : { vapour: m.vapour }), ...(m.mixing ? { mixing: m.mixing } : {}), ...(m.sets ? { sets: m.sets } : {}),
-      ...(m.prefer ? { prefer: m.prefer } : {}), ...(solids && !eos && sys.solids?.length ? { solids: sys.solids } : {}), ...(sys.userData ? { userData: sys.userData } : {}) });
+      ...(m.prefer ? { prefer: m.prefer } : {}), ...(solids && !eos && !isIons(m.model) && sys.solids?.length ? { solids: sys.solids } : {}), ...(sys.userData ? { userData: sys.userData } : {}) });
   } catch (e) {
     throw fail(e.code ?? "BAD_INPUT", `${who}: its own property method (${m.model}): ${e.message}`, e.details);
   }
 }
-export const methodName = m => `${m.model}${m.mixing ? " + gE (MHV1)" : ""}${m.vapour && !isEos(m.model) ? ` with ${m.vapour === "ideal" ? "an ideal-gas" : `a ${m.vapour}`} vapour` : ""}`;
+export const methodName = m => isIons(m.model) ? METHOD_SCOPE.PITZER.label : `${m.model}${m.mixing ? " + gE (MHV1)" : ""}${m.vapour && !isEos(m.model) ? ` with ${m.vapour === "ideal" ? "an ideal-gas" : `a ${m.vapour}`} vapour` : ""}`;
 
 /**
  * The P-H border between two property methods: the stream keeps its component flows, its pressure and its enthalpy

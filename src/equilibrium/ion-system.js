@@ -1,0 +1,195 @@
+/**
+ * The property method "PITZER" of a system (proposal 0035, step E4): water with salts, strong acids and bases, dissolved gases and organic
+ * acids, in streams, flashes and flowsheets. It has the same methods as every other system, for whole components; the ions are found inside
+ * the liquid (src/thermo/electrolyte/liquid.js), the phases by src/equilibrium/ion-flash.js. The ion model itself is chosen in
+ * src/thermo/electrolyte/model.js; nothing here depends on Pitzer's equations.
+ *
+ * It accepts every component of a flowsheet, also those it cannot describe: a stream that really carries one is refused
+ * (src/thermo/method-scope.js), so a salt section can stand beside units in NRTL or Peng–Robinson.
+ */
+import { ionLiquid, ION_GASES } from "../thermo/electrolyte/liquid.js";
+import { M_WATER } from "../thermo/electrolyte/water.js";
+import { HEAT_NOTE } from "../thermo/electrolyte/enthalpy.js";
+import pitzerData from "../data/pitzer.json" with { type: "json" };
+import { isIon, species as speciesRecord } from "../thermo/electrolyte/ions.js";
+import { componentRecord, findComponent } from "../thermo/components.js";
+import { cannotDescribe, METHOD_SCOPE } from "../thermo/method-scope.js";
+import { checkUserData, userDataUsed } from "../thermo/user-data.js";
+import { sourceEntry } from "../thermo/library.js";
+import { idealGasEntropy } from "../thermo/enthalpy.js";
+import { ionFlash } from "./ion-flash.js";
+import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
+import { fail, failRange } from "../util/errors.js";
+import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
+import { collectExtrapolations, strictRanges } from "../util/ranges.js";
+
+const R = 8.314462618, P0 = 101.325;
+/** Has the ion data a number for how ions act on this neutral species (salting out)? */
+const actedOn = s => pitzerData.lambda.some(l => l.species.includes(s) && l.species.some(q => isIon(q)));
+export const ION_METHOD = "Pitzer (salts in water)";
+const P_IDEAL_kPa = 1000;   // above this an ideal-gas vapour is named in a warning
+const percent = v => `${+(100 * v).toPrecision(3)} mol %`;
+const kPa = v => `${+v.toPrecision(3)} kPa`;
+
+export function createIonSystem(cfg) {
+  if (!Array.isArray(cfg.components) || cfg.components.length < 1) throw fail("BAD_INPUT", "Give at least one component.");
+  if (cfg.vapour != null && String(cfg.vapour).toLowerCase() !== "ideal") throw fail("NOT_AVAILABLE", `The method for salts in water has an ideal-gas vapour for now; use vapour: "ideal" (got "${cfg.vapour}").`);
+  if (cfg.mixing != null) throw fail("BAD_INPUT", "mixing is a rule of the equations of state (PR, SRK); the method for salts in water has none.");
+  const ud = checkUserData(cfg.userData), ids = cfg.components.map(k => findComponent(k, ud)), n = ids.length;
+  if (new Set(ids).size !== n) throw fail("BAD_INPUT", "A component appears twice.");
+  if (!ids.includes("water")) throw fail("BAD_INPUT", "The method for salts in water (model \"PITZER\") needs water among the components.");
+  const comps = ids.map(id => componentRecord(id, ud)), names = comps.map(c => c.name), MW = comps.map(c => c.MW);
+  const electrolyte = comps.map(c => c.class === "electrolyte"), scope = METHOD_SCOPE.PITZER;
+  const liq = ionLiquid(ids, ud), { iw, roles, volatile } = liq;
+  const base = { ids, names, electrolyte };
+  const some = (z, i) => z[i] > 0;
+
+  /** Before a flash: is there something this method has no model for? */
+  function check(z) {
+    const no = cannotDescribe("PITZER", base, z);
+    if (no) throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${no.reason}. What to do: ${no.remedy}.`, { component: no.id });
+  }
+  const pressure = P => (P > P_IDEAL_kPa ? [`The vapour is taken as an ideal gas; at ${kPa(P)} that is an estimate (carbon dioxide at 10 bar and 25 °C: about 5 % off).`] : []);
+
+  /** Gases that ions could form, but that the stream does not name: ignored while they are little, else refused. */
+  function unnamedGases(e, P, two) {
+    const gases = liq.unnamed(e).filter(g => g.p > 1e-5 * P), named = e.lnp.reduce((a, v) => a + (v === null ? 0 : Math.exp(v)), 0);
+    const all = gases.reduce((a, g) => a + g.p, 0);
+    if (!gases.length || (!two && named + all <= P)) return [];
+    const list = gases.map(g => `${g.name} (${kPa(g.p)})`).join(", "), how = { "carbon-dioxide": "2 NaHCO3 as Na2CO3 + CO2 + H2O", ammonia: "(NH4)2SO4 as 2 NH3 + H2SO4", "hydrogen-chloride": "NaCl + HNO3 as NaNO3 + HCl", "nitric-acid": "NaNO3 + HCl as NaCl + HNO3" };
+    if (all > 1e-3 * P) {
+      const g = gases.reduce((a, b) => (b.p > a.p ? b : a));
+      throw fail("NOT_AVAILABLE", `${ION_METHOD}: this liquid would give off ${list} at a total pressure of ${kPa(P)}, but the stream does not list ${gases.length > 1 ? "them" : "it"} as a component, so it could not leave. What to do: write the feed with that gas as a component, with the same atoms${how[g.id] ? `, for example ${how[g.id]}` : ""}.`, { gases });
+    }
+    return [`${ION_METHOD}: ${list} would leave with the vapour too, but the stream does not list ${gases.length > 1 ? "them" : "it"} as a component; that is left out.`];
+  }
+
+  /** The liquid of an answer: may it be used, what to say about it, and its short description. */
+  check.liquid = (c, x) => {
+    const e = c.e?.l === c.l && c.e.T === c.T ? c.e : liq.evaluate(c.T, c.l), warnings = [], { sys } = e.solver, r = e.solution;
+    // molecules other than water and the gases, in the liquid: those the ion data do not know, and organic acids and bases that did not split
+    const kg = e.kg * (r?.water_kg ?? 1);
+    let organic = 0; const who = [];
+    ids.forEach((id, i) => {
+      if (!some(x, i) || i === iw || roles[i].light) return;
+      const m = roles[i].kind === "other" ? c.l[i] / kg : roles[i].organic ? r.molality[sys.species.findIndex(s => speciesRecord(s).component === id)] : 0;
+      if (m > 1e-6) { organic += m; who.push(i); }
+      if (roles[i].psat && e.lnp[i] !== null && m > 0 && Math.exp(e.lnp[i]) > roles[i].psat(c.T)) {
+        throw fail("PHASE_SPLIT", `${ION_METHOD}: more ${names[i]} than the water can hold: a second liquid would form. Two liquids with salts are not calculated yet (proposal 0035, step E11). Take ${names[i]} out before this unit.`);
+      }
+    });
+    const share = organic / (organic + 1 / M_WATER);
+    if (share > scope.other_max * (1 + 1e-9)) {
+      throw failRange("OUT_OF_RANGE", `${ION_METHOD}: the liquid holds ${percent(share)} of ${who.map(i => names[i]).join(", ")} as molecules (counted against the water); at most ${percent(scope.other_max)} is allowed, because the method does not know how salts act on ${who.length > 1 ? "them" : "it"}.`);
+    }
+    if (who.some(i => roles[i].kind === "other") && r) warnings.push(`${ION_METHOD}: ${who.filter(i => roles[i].kind === "other").map(i => names[i]).join(", ")}: taken as in pure water. That the salt drives it out is not calculated: ${scope.other_error}.`);
+    for (const i of who) warnings.push(...(roles[i].notes?.() ?? []));
+    if (r) warnings.push(...sys.check(r).map(w => w.message));
+    // gases: too strong for "infinitely dilute", or no numbers for how the ions act on them
+    const salty = r && r.ionicStrength > 0.5 ? [] : null;
+    ids.forEach((id, i) => {
+      const g = ION_GASES[id];
+      if (!some(x, i) || e.lnp[i] === null || !r || roles[i].kind !== "gas") return;
+      const q = roles[i].strong ? -1 : sys.species.findIndex(s => speciesRecord(s).component === id), m = q < 0 ? 0 : r.molality[q];
+      if (g?.max_mol_kg && m > g.max_mol_kg) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: ${m.toFixed(1)} mol/kg of dissolved ${names[i]}; at most ${g.max_mol_kg} mol/kg is allowed (${g.strong}). Use Peng–Robinson with the MHV1 rule or NRTL for strong ${names[i].toLowerCase()} in water without salts.`);
+      if (g?.warn_mol_kg && m > g.warn_mol_kg) warnings.push(`${ION_METHOD}: ${m.toFixed(1)} mol/kg of dissolved ${names[i]}: ${g.strong}.`);
+      if (g?.hot && r.ionicStrength > 4 && c.T > (id === "nitric-acid" ? 308.15 : 333.15)) warnings.push(`${ION_METHOD}: ${g.hot}.`);
+      if (salty && m > 1e-3 && !actedOn(sys.species[q])) salty.push(names[i]);
+    });
+    if (salty?.length) warnings.push(`${ION_METHOD}: how the salt drives ${salty.join(", ")} out of the water is not in the ion data, so ${salty.length > 1 ? "their pressures come" : "its pressure comes"} out too low. Measured for ammonia: 1.4 times the calculated one over 2.5 mol/kg NaOH, 2.6 times over 7 mol/kg.`);
+    warnings.push(...unnamedGases(e, c.P, c.type === null), ...(c.type === null ? pressure(c.P) : []));
+    warnings.push(...collectExtrapolations(() => liq.notes(c.T, c.l)).extrapolations.map(q => q.message));
+    if (!r) return { warnings, aqueous: null };
+    warnings.push(`${NO_SOLIDS}.`);
+    if (electrolyte.some((s, i) => s && some(x, i))) warnings.push(`${HEAT_NOTE}.`);
+    return { warnings, aqueous: { pH: r.pH, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw) } };
+  };
+  check.vapour = c => {
+    // without water nothing says when a gas condenses: compare with its own vapour pressure
+    if (!(c.v[iw] > 0)) ids.forEach((id, i) => {
+      const vp = roles[i].psat ?? null;
+      if (some(c.v, i) && vp && c.v[i] * c.P > vp(c.T)) throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${names[i]} would condense here, and this method knows no liquid without water. Use NRTL, UNIQUAC, Peng–Robinson or SRK in this unit.`);
+    });
+    return pressure(c.P);
+  };
+  const cite = list => [...new Set(list)].map(id => sourceEntry(id)).filter(Boolean);
+  check.sources = c => {
+    if (!(c.l[iw] > 0) || !c.e?.solution) return [];
+    const out = c.e.solver.sys.model.pairs(c.e.solution.molality).filter(p => p.tier).map(p => ({ pair: p.ions, set: "pitzer", tier: p.tier, source: "src/data/pitzer.json", source_ids: p.source_ids ?? [] }));
+    ids.forEach((id, i) => { const g = ION_GASES[id]; if (g && some(c.l, i)) out.push({ pair: [names[i], "Water"], set: "gas constant", tier: g.tier, source: g.source, source_ids: g.source_ids }); });
+    return out;
+  };
+
+  // ---- entropy, from the Gibbs energy as in src/thermo/enthalpy.js; a salt's zero is 1 mol/kg, ideal, at every temperature
+  const sIG = ids.map((_, i) => idealGasEntropy(T => liq.hGas(i, T)));
+  const gIG = (i, T) => liq.hGas(i, T) - T * sIG[i](T);
+  function phaseEntropy(type, T, P, x, e0) {
+    let g = 0, h = 0;
+    if (type === "vapour") x.forEach((y, i) => { if (y > 0) { h += y * liq.hGas(i, T); g += y * (gIG(i, T) + R * T * Math.log(y * P / P0)); } });
+    else {
+      const e = e0 ?? liq.evaluate(T, x), s = e.solver;
+      x.forEach((v, i) => {
+        if (!(v > 0)) return;
+        h += v * liq.hLiquid(i, T);
+        if (e.lnp[i] !== null) g += v * (gIG(i, T) + R * T * (e.lnp[i] - Math.log(P0)));
+        else if (roles[i].dissolves) g += v * R * T * Object.entries(s.sys.components[s.list.indexOf(i)].species).reduce((a, [q, nu]) => a + nu * e.solution.lnActivity[s.sys.species.indexOf(q)], 0);
+        else g += v * (liq.hLiquid(i, T) + R * T * Math.log(v / (x[iw] * M_WATER)));
+      });
+    }
+    return (h - g) / T;
+  }
+
+  const flash = ionFlash(liq, { check, phaseEntropy });
+  const point = (spec, incipient) => (z, given) => {
+    const r = flash({ z, [spec.given]: given, VF: spec.VF });
+    return { [spec.find]: r[spec.find], ...incipient(r, checkComposition(z, n)) };
+  };
+  const vapourOver = (r, z) => { const p = liq.evaluate(r.T, z).lnp.map(v => (v === null ? 0 : Math.exp(v))), s = p.reduce((a, b) => a + b, 0); return { y: p.map(v => v / s), warnings: r.warnings }; };
+
+  /** One phase at T and P: the state of the other systems' phase(). */
+  function phase(type, T0, Pin, z0, opts = {}) {
+    const T = checkTemperature(T0), P = checkPressure(Pin), z = checkComposition(z0, n), kind = type === "vapor" ? "vapour" : type;
+    if (kind !== "vapour" && kind !== "liquid") throw fail("BAD_INPUT", `Phase must be "liquid" or "vapour" (got ${JSON.stringify(type)}).`);
+    check(z);
+    let h = 0, e = null;
+    if (kind === "vapour") z.forEach((y, i) => {
+      if (!(y > 0)) return;
+      if (!volatile[i]) throw fail("BAD_INPUT", `${names[i]} stays in the liquid: it is not in the vapour (mole fraction ${y.toPrecision(3)} given).`);
+      h += y * liq.hGas(i, T);
+    }); else { e = liq.evaluate(T, z); z.forEach((x, i) => { if (x > 0) h += x * liq.hLiquid(i, T); }); }
+    return { phase: kind, T, P, composition: z, h_J_mol: h, ...(kind === "vapour" ? { Z: 1 } : {}), ...(opts.entropy ? { s_J_molK: phaseEntropy(kind, T, P, z, e) } : {}),
+      lnFugacity: kind === "vapour" ? z.map(y => Math.log(y * P)) : e.lnp.map(v => v ?? -Infinity), warnings: kind === "liquid" ? [`${HEAT_NOTE}.`] : [] };
+  }
+
+  /** The ions, the pH and the activities of a liquid of whole components x at T: for a person who asks. */
+  function aqueous(T0, x0) {
+    const T = checkTemperature(T0), x = checkComposition(x0, n);
+    check(x);
+    if (!(x[iw] > 0)) throw fail("BAD_INPUT", "There is no water in this stream, so it has no ions and no pH.");
+    liq.reset();
+    const l = x.slice(), e = liq.evaluate(T, l), r = e.solution;
+    if (!r) return { model: "PITZER", T_K: T, pH: null, water_activity: Math.exp(e.lnaw), ionic_strength_mol_kg: 0, species: [], warnings: ["Nothing here gives ions in water."] };
+    const { warnings } = check.liquid({ T, P: Infinity, l, e, type: "liquid" }, x), { sys } = e.solver, shown = v => (v < 1e-19 ? 0 : v);
+    return { model: "PITZER", T_K: T, pH: r.pH, pH_convention: PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
+      components_mol_kg: Object.fromEntries(ids.map((id, i) => [id, l[i] / e.kg]).filter(([id, v]) => id !== "water" && v > 0)),
+      species: sys.species.map((id, i) => ({ id, name: speciesRecord(id).name, charge: sys.charge[i], molality: shown(r.molality[i]), activity: shown(Math.exp(r.lnActivity[i])) })),
+      ...pairOrigin(sys, r), solids: NO_SOLIDS, warnings: warnings.filter(w => !w.startsWith(HEAT_NOTE) && !w.startsWith(NO_SOLIDS)) };
+  }
+
+  const refuse = what => () => { throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${what} is not available with salts in water yet. Flashes, bubble and dew points, and the pH and ions of a stream are.`); };
+  const info = {
+    components: comps.map((c, i) => ({ id: ids[i], name: c.name, formula: c.formula, Tb_K: c.Tb_K })), model: "PITZER", method: ION_METHOD, pairs: [], missingPairs: [], estimatedPairs: [],
+    vapour: "ideal gas", vapourModel: "ideal", advice: null, userData: userDataUsed(ids, ud, []),
+    electrolytes: { components: ids.filter((_, i) => electrolyte[i]), note: "Whole salts are typed and shown; the ions are found inside the liquid.", sources: cite(["usgs-phreeqc-pitzer", ...ids.flatMap(id => ION_GASES[id]?.source_ids ?? [])]) },
+  };
+  return {
+    ids, names, n, MW, model: "PITZER", kind: "ions", vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
+    warnings: () => [], extrapolations: () => [], flash, phase, aqueous, strict: strictRanges,
+    enthalpy: (ph, T, P, z) => phase(ph, T, P, z).h_J_mol, entropy: (ph, T, P, z) => phase(ph, T, P, z, { entropy: true }).s_J_molK,
+    bubbleT: point({ given: "P", VF: 0, find: "T" }, vapourOver), bubbleP: point({ given: "T", VF: 0, find: "P" }, vapourOver),
+    dewT: point({ given: "P", VF: 1, find: "T" }, r => ({ warnings: r.warnings })), dewP: point({ given: "T", VF: 1, find: "P" }, r => ({ warnings: r.warnings })),
+    ...Object.fromEntries([["gammas", "activity coefficients of whole salts"], ["psat", "the vapour pressure of a pure component"], ["equilibrium", "this"], ["boilingPoints", "boiling points of the pure components"], ["isLiquidStable", "a second liquid"],
+      ["txy", "the T-x-y diagram"], ["pxy", "the P-x-y diagram"], ["ternaryGrid", "the ternary diagram"], ["residueCurve", "the residue curve"], ["azeotropes", "the search for azeotropes"], ["findAzeotrope", "the search for azeotropes"],
+      ["solidSolubility", "solubility (step E7)"], ["solubilityCurve", "solubility (step E7)"], ["liquidusT", "solubility (step E7)"], ["sleDiagram", "solubility (step E7)"]].map(([k, what]) => [k, refuse(what)])),
+  };
+}

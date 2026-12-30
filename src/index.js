@@ -71,6 +71,7 @@ import { startRun, runAsync, workerStatus } from "./runtime/browser-worker.js"; 
 import { userDataDoc, readUserDataFile, mergeUserData, userDataPackage, userDataKeys, USER_DATA_FORMAT } from "./ui/user-data-file.js";
 import { ionModel, ionActivities } from "./thermo/electrolyte/model.js";   // ions in water (proposal 0035, steps E1 and E2)
 import { aqueousSystem } from "./equilibrium/speciation.js";   // ions at equilibrium and the pH (step E3)
+import { flashSolution, flashSolutionText, streamIons } from "./equilibrium/solution-flash.js";   // salts in the flash (step E4)
 import { solutionPH, titrationCurve, phText, titrationText } from "./equilibrium/ph.js";
 import { listSpecies as listIons, listSalts, ionsOf, dissociation, formationReaction } from "./thermo/electrolyte/ions.js";
 import pkg from "../package.json" with { type: "json" };
@@ -112,7 +113,7 @@ export {
   userDataDoc, readUserDataFile, mergeUserData, userDataPackage, userDataKeys, USER_DATA_FORMAT,
   checkReaction, checkReactions, reactionBalance, reactionProperties, speciesProperties, formationReference, reactionHeat, reactionRate, rateSpecies, RATE_FORMS, RATE_BASES,
   ionModel, ionActivities, listIons, listSalts, ionsOf, dissociation, formationReaction,
-  aqueousSystem, solutionPH, titrationCurve, phText, titrationText,
+  aqueousSystem, solutionPH, titrationCurve, phText, titrationText, flashSolution, flashSolutionText, streamIons,
   CheptaError, ERROR_CODES, isCheptaError,
   // records outside their range: continued with a warning, or refused in the strict mode (the maintainer, 2026-11-13)
   setStrictRanges, strictRanges, withRangePolicy, collectExtrapolations,

@@ -31,7 +31,7 @@
  * all apply, from 298.15 K: the reference stays the ideal gas at 298.15 K. Outside that range it refuses.
  */
 import componentData from "../data/components.json" with { type: "json" };
-import { componentRecord, noVapourPressureMessage } from "./components.js";
+import { componentRecord, refuseElectrolyte, noVapourPressureMessage } from "./components.js";
 import { checkUserData } from "./user-data.js";
 import { evaluate } from "./correlations.js";
 import { brent } from "../util/solve.js";
@@ -126,6 +126,7 @@ function formationOf(c) {
 export function pure(key, opts = {}) {
   const ud = checkUserData(opts.userData);
   const id = findComponent(key, ud);
+  refuseElectrolyte(id, "it has no properties as a pure liquid or vapour here");
   const c = componentRecord(id, ud);
   const data = { ...(c.properties || {}), ...(opts.properties || {}) };
   for (const [name, rec] of Object.entries(data)) {

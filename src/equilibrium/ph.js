@@ -6,8 +6,8 @@ import { aqueousSystem, dissolved } from "./speciation.js";
 import { species as speciesRecord } from "../thermo/electrolyte/ions.js";
 import { fail, isCheptaError } from "../util/errors.js";
 
-const CONVENTION = "molality scale, -log10 of the activity of H+; the activity of a single ion is a convention of the ion model, so in strong solutions a pH meter can differ by some tenths";
-const NO_SOLIDS = "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for yet";
+export const PH_CONVENTION = "molality scale, -log10 of the activity of H+; the activity of a single ion is a convention of the ion model, so in strong solutions a pH meter can differ by some tenths";
+export const NO_SOLIDS = "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for yet";
 const shown = v => (v < 1e-19 ? 0 : v);   // an absent component is carried as 1e-20 mol/kg
 const amountsOf = (o, what) => {
   if (!o || typeof o !== "object" || Array.isArray(o)) throw fail("BAD_INPUT", `Give ${what} as names with mol per kg of water, for example { "NaOH": 1, "CO2": 0.5 }.`);
@@ -15,7 +15,7 @@ const amountsOf = (o, what) => {
 };
 
 /** Where the numbers come from: the tiers, the pairs of ions that are estimates, and those without numbers. */
-function origin(system, answer) {
+export function pairOrigin(system, answer) {
   const pairs = system.model.pairs(answer.molality), name = p => p.ions.join(" with ");
   return {
     tiers: [...new Set([...pairs.map(p => p.tier), ...system.reactions.map(r => r.tier)].filter(Boolean))].sort(),
@@ -43,9 +43,9 @@ const noNumbers = pairs => `No ion model numbers for ${pairs.join("; ")}: only t
 export function solutionPH({ T_K = 298.15, molality, model = "PITZER", without = [], parameters } = {}) {
   const [names, amount] = amountsOf(molality, "the solution");
   const system = aqueousSystem(names, { model, without, parameters });
-  const r = system.solve(T_K, amount), from = origin(system, r);
+  const r = system.solve(T_K, amount), from = pairOrigin(system, r);
   return {
-    model, T_K, molality: { ...molality }, pH: r.pH, pH_convention: CONVENTION, solids: NO_SOLIDS,
+    model, T_K, molality: { ...molality }, pH: r.pH, pH_convention: PH_CONVENTION, solids: NO_SOLIDS,
     ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(r.lnWater), water_left_kg: r.water_kg,
     species: system.species.map((id, i) => ({ id, name: speciesRecord(id).name, molality: shown(r.molality[i]), activity: shown(Math.exp(r.lnActivity[i])) })),
     reactions: system.reactions.map((x, i) => ({ id: x.id, stoichiometry: x.stoichiometry, tier: x.tier, extent_mol: Math.abs(r.extent_mol[i]) < 1e-19 ? 0 : r.extent_mol[i] })),
@@ -84,7 +84,7 @@ export function titrationCurve({ T_K = 298.15, solution, add, to, steps = 20, st
   for (let k = 0; k <= steps; k++) {
     const x = to * k / steps;
     try {
-      const { r, point } = at(x), from = origin(system, r);
+      const { r, point } = at(x), from = pairOrigin(system, r);
       for (const w of warningsOf(system, r, from)) if (!warnings.some(v => v.code === w.code)) warnings.push({ ...w, from_added_mol: x });
       points.push(point);
       from.tiers.forEach(t => tiers.add(t)); from.estimated_pairs.forEach(p => estimated.add(p)); from.pairs_without_numbers.forEach(p => none.add(p));
@@ -110,7 +110,7 @@ export function titrationCurve({ T_K = 298.15, solution, add, to, steps = 20, st
     const best = at((a + b) / 2), peak = Math.abs(best.slope);
     if (peak > 2 * Math.min(...s.slice(0, k)) && peak > 2 * Math.min(...s.slice(k + 1))) steepest.push({ added_mol: best.point.added_mol, pH: best.point.pH });
   }
-  return { model, T_K, solution: { ...solution }, add: dissolved(add).name, strength_mol_kg, pH_convention: CONVENTION, solids: NO_SOLIDS, points, steepest, stopped,
+  return { model, T_K, solution: { ...solution }, add: dissolved(add).name, strength_mol_kg, pH_convention: PH_CONVENTION, solids: NO_SOLIDS, points, steepest, stopped,
     tiers: [...tiers].sort(), estimated_pairs: [...estimated], pairs_without_numbers: [...none], warnings };
 }
 

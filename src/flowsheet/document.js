@@ -33,7 +33,7 @@ import { checkReactions } from "../reactions/reaction.js";
 import { designSpecsShape } from "./design-specs.js";
 import { checkHeatSettings } from "./heat-settings.js";
 
-const MODELS = ["NRTL", "UNIQUAC", "WILSON", "MOD-UNIFAC-2", "ideal", "PR", "SRK"];
+const MODELS = ["NRTL", "UNIQUAC", "WILSON", "MOD-UNIFAC-2", "ideal", "PR", "SRK", "PITZER"];
 const BLOCK_KEYS = ["id", "type", "x", "y", "spec", "energy", "label"];
 // a flowsheet's property method: an unknown key is refused (proposal 0015, W8, the authoring contract)
 // missingPairs: what a pair with no stored set becomes ("estimate", "ideal", "refuse"; decision 2026-11-13-05, accepted in
