@@ -59,7 +59,7 @@ const PER = { steam: ["t", "GJ"], "cooling water": ["m3", "GJ"], "chilled water"
 export function priceWays(l, operating = null) {
   const U = operating?.utilities ?? {}, there = ["fuel", "electricity"].includes(l.utility) ? null : U[l.utility], money = (PER[l.utility] ?? ["GJ"]).flatMap(per => ["USD", "EUR"].map(c => ({ key: `${c}|${per}`, label: unitText(c, per) })));
   const heats = !["cooling water", "chilled water", "brine"].includes(l.utility) && !(l.utility === "own fluid" && l.T_out_K > l.T_in_K);
-  const made = l.utility === "fuel" ? [{ key: "fuel", label: "% of the gas used" }] : l.utility === "electricity" ? [{ key: "electricity", label: "% of the electricity used" }] : heats ? [{ key: "fuel", label: "% from gas" }] : [{ key: "electricity", label: "kW per kW electricity" }];
+  const made = l.utility === "fuel" ? [{ key: "fuel", label: "% of gas" }] : l.utility === "electricity" ? [{ key: "electricity", label: "% of electricity" }] : heats ? [{ key: "fuel", label: "% from gas" }] : [{ key: "electricity", label: "kW per kW power" }];
   const own = wayOf(l), out = [...(there ? [{ key: "", label: "as on the Cost page" }] : []), ...money, ...made];
   if (own && !out.some(w => w.key === own)) out.push({ key: own, label: own === "named" ? "as in the file" : unitText(...own.split("|")) });
   return out;
@@ -96,7 +96,7 @@ const WORDS = { today: "Today", one: "Least, one hot and one cold", least: "Leas
 /** The comparison: { heads, rows: [[name, ...kW]], cost: [...] } as text; the design only when there is one. */
 export function compareRows(u, withDesign) {
   const keys = ["today", "one", "least", ...(withDesign ? ["design"] : [])].filter(k => u.compare[k]), used = u.levels.filter(l => keys.some(k => u.compare[k].by_level[l.id] > 0)), kw = kwFormat(keys.flatMap(k => [...Object.values(u.compare[k].by_level), u.compare[k].not_served_kW]));
-  const rows = used.map(l => [l.id, ...keys.map(k => (u.compare[k].by_level[l.id] > 0 ? kw(u.compare[k].by_level[l.id]) : "–"))]);
+  const rows = used.map(l => [l.id, ...keys.map(k => { const v = kw(u.compare[k].by_level[l.id] ?? 0); return Number(v.replace(/,/g, "")) > 0 ? v : "–"; })]);
   if (keys.some(k => u.compare[k].not_served_kW > 0)) rows.push(["No utility fits", ...keys.map(k => (u.compare[k].not_served_kW > 0 ? kw(u.compare[k].not_served_kW) : "–"))]);
   return { heads: keys.map(k => WORDS[k]), rows, cost: keys.map(k => (u.compare[k].cost_year == null ? "–" : dollars(u.compare[k].cost_year))) };
 }

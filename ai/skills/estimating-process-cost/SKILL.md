@@ -270,6 +270,9 @@ Never change a rule to repair kind 1, 2 or 5.
 - **An exponent for the size** is a shortcut: check it against the price rules before you trust it. 0.65 came within ±15 % in 9 of 10 cases; one plant alone needs 1.07
   ([decision 2026-12-29-01](../../../docs/decisions/2026-12-29-01-complete-process.md), `validation/plant_size_exponent.mjs`).
 
+- **Steam pressure alone saves no money.** From one boiler a kWh of steam costs the same at every pressure, so two levels cost as much as one. The saving comes from a cheaper low-pressure steam (behind a turbine) or from less heat:
+  ask for the user's price before you praise a level ([decision 2026-12-30-08](../../../docs/decisions/2026-12-30-08-several-utilities.md), `test/heat-utilities.test.js`).
+
 ## Before you report
 
 - [ ] Size, pressure, material and number checked before the price.
@@ -286,5 +289,4 @@ Never change a rule to repair kind 1, 2 or 5.
 
 After each piece of cost work, add what was learned here: one lesson, its record, its test, the range it holds for.
 Change a line that turned out wrong; do not add a second one beside it. A rule or a number belongs in COST_METHOD.md, a
-decision in its dated file; this page only says how to work. Expected next: utility prices and heat integration
-(proposal 0031), electrochemical cells.
+decision in its dated file; this page only says how to work. Expected next: electrochemical cells.

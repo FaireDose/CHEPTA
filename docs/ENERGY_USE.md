@@ -22,6 +22,26 @@ What is not counted stands in one line under the first table. The Results panel 
 
 "Undo" in the toolbar takes back a change of this page, as any change of the flowsheet. Your settings are saved with the project (File > Save) and change no result of the flowsheet.
 
+## Steam, cooling water and refrigeration
+
+Your site has steam at several pressures or refrigeration? Then press **Use several utilities**. If not, leave it: nothing changes.
+
+![The utilities of the benzene plant](ui-review/2026-12-30-several-utilities/1-benzene-plant-dark.png)
+
+1. **Correct the list.** It starts with typical steam pressures, a fired heater and the coolants of the Cost page. Type your own values, add a utility or take one out.
+2. **Give prices.** Steam in $/t, or "% from gas": how much of the gas's heat reaches the steam. Refrigeration in $/GJ, or the kW of cold from 1 kW of power. The gas price is the one of the Cost page.
+3. **Read "Least needed" and "Per year".** The cheapest utility that is hot or cold enough comes first.
+4. **Compare** in the second table: today, one hot and one cold utility, all utilities, and your design of exchangers if you have one.
+
+| You see | It means |
+|---|---|
+| Steam at two pressures costs the same as one | from the same boiler it does. Type the price of your low-pressure steam if it is cheaper |
+| "No utility fits" | a stream is too hot or too cold for your list: add a hotter or colder utility |
+| Lines with names on the right-hand curve | each utility at its temperature, as long as its kW |
+| Own steam with a minus | steam that the surplus heat of the plant can make: an income, if somebody uses it |
+
+In "Try heat exchangers" every heater (H) and cooler (C) then shows its utility. Excel and the page to print hold both tables.
+
 ## Try heat exchangers, in five steps
 
 The part "Try heat exchangers" is further down on the same page.
@@ -57,10 +77,12 @@ A design of exchangers: `--network saved` (the one from the page), `--network de
 
 What you give goes before what is saved. The assistant's tool is `heat_targets`, with `dTmin_K`, `exclude` and `include`; it reads the saved settings in the same way. The answer says when saved settings were used.
 
+The utilities: `--utilities usual` (a list to start from), `--utilities mine.json` or `none`, with `--operating-settings prices.json` ([how to write them](models/heat-exchangers.md#several-utilities-steam-levels-cooling-water-refrigeration)). Without it the list saved in the project counts. The assistant's tools take `utilities` and `operating`.
+
 In the project file (format 15), only when something differs from the usual values: `"heatIntegration": { "dTmin_K": 15, "exclude": ["E2", "T1:condenser"], "include": ["R1"] }` in the flowsheet.
 
 ## What it does not say
 
 - Nothing about cost, distance, safety or start-up. Draw an exchanger, solve again and look at the cost.
-- Steam at several pressures is not distinguished yet (step A4).
+- Turbines, boilers and steam let down from one pressure to the next are not calculated.
 - A design on this page is a trial. To keep one, draw the exchangers in the flowsheet and solve it.

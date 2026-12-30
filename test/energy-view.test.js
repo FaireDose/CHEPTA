@@ -114,7 +114,7 @@ test("the project: format 15 only with own settings, a round trip, an older form
   const plain = projectOf(stateFromProject(project)); assert.ok(plain.fugacity_project < 15); assert.ok(!("heatIntegration" in plain.flowsheet));
   const heat = { dTmin_K: 20, exclude: ["T1:condenser"] }, saved = projectOf(stateFromProject(withHeat(heat))); assert.equal(saved.fugacity_project, 15); assert.deepEqual(saved.flowsheet.heatIntegration, heat); assert.ok(!("cost" in saved));
   assert.throws(() => readProject({ ...withHeat(heat), fugacity_project: 14 }), /Energy page .* need format 15 \(this file says format 14\)/); assert.throws(() => stateFromProject(withHeat({ colour: 1 })), /unknown key "colour"/);
-  const s = JSON.parse(readFileSync(new URL("../docs/schema/project-15.json", import.meta.url), "utf8")).$defs.flowsheet.properties.heatIntegration; assert.deepEqual(Object.keys(s.properties), ["dTmin_K", "exclude", "include", "network"]);
+  const s = JSON.parse(readFileSync(new URL("../docs/schema/project-15.json", import.meta.url), "utf8")).$defs.flowsheet.properties.heatIntegration; assert.deepEqual(Object.keys(s.properties), ["dTmin_K", "exclude", "include", "utilities", "network"]);
 });
 
 test("the settings start no new solution, and those of a deleted block go with it", () => {

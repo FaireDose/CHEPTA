@@ -217,11 +217,50 @@ What is left out stands in the answer with its reason, and counts neither in the
 **What to draw from the answer** (kW and K): `composite.hot` and `composite.cold` are the two curves as `[heat, temperature]`, already placed so that they come closest at the pinch;
 `grand` is the heat flow against the shifted temperature (hot streams `dTmin/2` colder, cold streams `dTmin/2` hotter); `streams` holds every stream with its pieces; `blocks` and `matches` say what lies above and below the pinch.
 
-**Limits.** It is a limit from temperatures, not a design: it says nothing about cost, distance, safety or start-up. One hot and one cold utility: steam levels come with step A4.
+**Limits.** It is a limit from temperatures, not a design: it says nothing about cost, distance, safety or start-up. One hot and one cold utility, unless you list those of your site ([below](#several-utilities-steam-levels-cooling-water-refrigeration)).
 A plant whose exchangers work closer than `dTmin_K` can use less than its target; the answer says so. A negative `cross_pinch_kW` means the same for one exchanger.
 
 **Checked** in [`test/heat-targets.test.js`](../../test/heat-targets.test.js): two open worked examples exactly; 60 random sets of streams, hydrocarbon mixtures and boiling butane against an independent calculation
 ([`validation/python/reference_heat_targets.py`](../../validation/python/reference_heat_targets.py)); the energy balance on every flowsheet; the duties against the cost engine's. Numbers and sources: [the decision](../decisions/2026-12-29-04-heat-targets.md).
+
+## Several utilities: steam levels, cooling water, refrigeration
+
+Proposal 0031, step A4; `src/flowsheet/heat-levels.js` (amounts) and `src/cost/heat-utilities.js` (prices). How much of each does the plant need at least, and what does it cost in a year?
+
+```
+node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json --utilities usual --operating-settings prices.json
+```
+
+`usual` is a list to start from; your own list is a file:
+
+```json
+[ { "id": "LP steam", "utility": "steam", "P_kPa": 239, "price": { "price": 20, "per": "t", "currency": "USD" } },
+  { "id": "MP steam", "utility": "steam", "P_kPa": 1136, "price": { "from": "fuel", "gives": 0.85 } },
+  { "id": "Fired heater", "utility": "fuel" },
+  { "id": "Cooling water", "utility": "cooling water", "T_in_K": 293.15, "T_out_K": 303.15 },
+  { "id": "Own steam", "utility": "steam", "made": true, "P_kPa": 143 } ]
+```
+
+| Key | Meaning |
+|---|---|
+| `utility` | `steam`, `hot water`, `own fluid` (hot oil, or a cold one), `fuel`, `electricity`, `cooling water`, `chilled water`, `brine` |
+| `P_kPa` or `T_K` | steam: absolute pressure, or the temperature at which it condenses |
+| `T_in_K`, `T_out_K` | the others. Coolants without them have those of the machine list |
+| `made` | steam that the plant raises from its own surplus heat: an income |
+| `price` | as in the operating cost, or `{ "from": "fuel" or "electricity", "gives": kW from 1 kW }`. Without it the operating cost's price |
+
+`prices.json` holds `utilities` (such as `"fuel": { "suggested": "gas-us-2025" }`), `hours_per_year` and `fired_heater_efficiency`, as in the [operating cost](cost.md). What the project has saved counts too. CHEPTA has no default price.
+
+**Method.** A utility is a stream like the others: half the smallest difference colder (heating) or warmer (cooling) on the shifted scale. What it brings in at its temperature no longer comes from the top, so the heat flow above it falls by that much. Nowhere may the flow fall below zero. Among all amounts that keep this, the cheapest are taken (a small linear program); equal prices: the one nearest to the process. Where the flow falls to zero at a utility is a new pinch.
+Without a price for every heating (or cooling) utility the nearest to the process comes first.
+
+**What comes back** in `value.utilities`: `levels` (kW, t/h or m³/h, $ a year, and the plant's temperatures that each serves), `pinches`, `not_served`, and `compare` with `today`, `one` (one hot and one cold utility), `least` and `design`. In a design every heater, cooler and open stream has `level`; `"level": "HP steam"` in a heater asks for one, and is refused when it is not hot enough.
+
+From a program: `CHEPTA.heatUtilities(targets, { utilities: CHEPTA.usualLevels(), operating })`; for a design `const levels = CHEPTA.pricedLevels(list, { operating }), d = CHEPTA.evaluateNetwork(targets, network, { levels })`, then `CHEPTA.heatUtilities(targets, { levels, operating, design: d })`.
+
+**Limits.** Steam counts with its heat of condensation only. A fired or electric heater is hot enough for everything, and its flue gas is not counted. Turbines and steam let down between levels are not calculated. "Least" is a limit from temperatures, not a design.
+
+**Checked** in [`test/heat-utilities.test.js`](../../test/heat-utilities.test.js): four printed examples, 80 random plants against [`validation/python/reference_heat_utilities.py`](../../validation/python/reference_heat_utilities.py), and the operating cost. Numbers and sources: [the decision](../decisions/2026-12-30-08-several-utilities.md).
 
 ## Trying a design of exchangers between the streams
 

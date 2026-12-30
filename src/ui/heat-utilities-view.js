@@ -11,8 +11,7 @@ import { warning } from "./warning.js";
 import { typedNumber } from "./cost-logic.js";
 import { setRun } from "./cost-running-logic.js";
 import { parseT } from "./app-logic.js";
-import { kwFormat } from "./energy-logic.js";
-import { withSettings } from "./energy-logic.js";
+import { kwFormat, withSettings } from "./energy-logic.js";
 import * as L from "./heat-utilities-logic.js";
 
 /** The part of the page. p: { site, error, u, settings, state, E, set, get, calm, again, T, tShow, tu, btn, fold, table, head, num, uid, withDesign }, as energy-view.js has them. */
@@ -46,8 +45,9 @@ export function utilitiesPart(p) {
       commit(v, text);
     } } }); };
   const needed = (v, fk, text, words, go) => { if (v == null) calm(() => { S.wrong = { at: fk, text: words, typed: text }; again(); }); else go(); };
+  const cell = (name, ...kids) => h("td", { class: "fug-num", "data-name": name }, ...kids);
   const row = e => {
-    const l = of.get(e.id), f = k => `energy-site-${k}-${e.id}`, change = (patch, at, text) => save(s => L.changeUtility(s, e.id, patch), at, text), ways = L.priceWays(e, op), way = S.way[e.id] ?? L.wayOf(e) ?? (ways[0].key === "" ? "" : null);
+    const l = of.get(e.id), f = k => `energy-site-${k}-${e.id}`, change = (patch, at, text) => save(s => L.changeUtility(s, e.id, patch), at, text), ways = L.priceWays(e, op), way = S.way[e.id] ?? L.wayOf(e) ?? ways[0].key;
     const bar = e.utility === "steam" ? h("div", {}, input(f("p"), `Pressure of ${e.id}, bar`, String(+(l.P_kPa / 100).toPrecision(4)), (v, text) => needed(v, f("p"), text, "Type a pressure in bar.", () => change({ P_kPa: v * 100, T_K: null }, f("p"), text)), "is-num"), wrongAt(f("p"))) : "–";
     const deg = k => input(f(k), `${k === "T_in_K" ? "Inlet" : "Outlet"} temperature of ${e.id}, ${tu}`, String(+tShow(l[k]).toFixed(1)), (v, text) => needed(v, f(k), text, "Type a temperature.", () => change({ T_in_K: l.T_in_K, T_out_K: l.T_out_K, [k]: +parseT(String(v), state.units)?.toFixed(6) }, f(k), text)), "is-num");
     const temp = l.T_in_K == null ? "–" : e.utility === "steam" ? tShow(l.T_in_K).toFixed(1) : h("div", {}, h("span", { class: "fa-site-two" }, deg("T_in_K"), " to ", deg("T_out_K")), wrongAt(f("T_in_K")), wrongAt(f("T_out_K")));
@@ -56,12 +56,13 @@ export function utilitiesPart(p) {
       // the same number in another currency or unit stays; from money to an efficiency it does not
       if (to === "" || ["fuel", "electricity"].includes(to) || (money(was) && money(to))) { delete S.way[e.id]; change({ price: to === "" ? null : L.typedPrice(e, to, money(to) ? e.price.price : null) }, f("way")); return; }
       calm(() => { S.way[e.id] = to; S.wrong = null; again(); });
-    } } }, ...(way == null ? [h("option", { value: "", selected: true, disabled: true }, "choose")] : []), ...ways.map(w => h("option", { value: w.key, selected: w.key === way }, w.label)));
-    const price = h("div", {}, h("span", { class: "fa-site-two" }, way === "" || way == null || way === "named" ? null : input(f("price"), `Price of ${e.id}`, S.way[e.id] ? "" : L.priceShown(e), (v, text) => { delete S.way[e.id]; change({ price: L.typedPrice(e, way, v) }, f("price"), text); }, "is-num"), select), wrongAt(f("price")), wrongAt(f("way")));
-    return h("tr", { class: l.kW > 0 ? "" : "is-out" }, h("th", { scope: "row" }, e.id, l.made ? h("small", {}, "raised from surplus heat, an income") : null), num(bar), num(temp), num(l.kW > 0 ? h("b", {}, kw(l.kW)) : "0"), num(price), num(L.yearCell(l), l.kW > 0 && l.lacks ? h("small", {}, l.lacks === "a price" ? "" : `missing: ${l.lacks}`) : null),
+    } } }, ...ways.map(w => h("option", { value: w.key, selected: w.key === way }, w.label)));
+    const price = h("div", {}, h("span", { class: "fa-site-two" }, way === "" || way === "named" ? null : input(f("price"), `Price of ${e.id}`, S.way[e.id] ? "" : L.priceShown(e), (v, text) => { delete S.way[e.id]; change({ price: L.typedPrice(e, way, v) }, f("price"), text); }, "is-num"), select), wrongAt(f("price")), wrongAt(f("way")));
+    return h("tr", { class: l.kW > 0 ? "" : "is-out" }, h("th", { scope: "row" }, e.id, l.made ? h("small", {}, "raised from surplus heat, an income") : null), cell("Pressure, bar", bar), cell(`Temperature, ${tu}`, temp), cell("Least needed, kW", l.kW > 0 ? h("b", {}, kw(l.kW)) : "0"), cell("Price", price), cell("Per year, $", L.yearCell(l), l.kW > 0 && l.lacks && l.lacks !== "a price" ? h("small", {}, `missing: ${l.lacks}`) : null),
       num(h("button", { type: "button", class: "fa-mini", "data-fk": f("del"), "aria-label": `Take ${e.id} out`, title: `Take ${e.id} out`, on: { click: () => save(s => L.dropUtility(s, e.id), "del") } }, icon("trash", 14))));
   };
   const main = table("Utilities of the site", "energy-site-table", [head("Utility", null, null), head("Pressure", "bar, absolute"), head("Temperature", tu), head("Least needed", "kW"), head("Price", null), head("Per year", "$"), h("th", {}, h("span", { class: "fa-visually-hidden" }, "Take out"))], settings.utilities.map(row));
+  main.classList.add("fa-site-table");
   const add = h("label", { class: "fa-net-field fa-site-add" }, h("span", {}, "Add a utility"), h("select", { "data-fk": "energy-site-add", on: { change: ev => { const kind = ev.target.value; if (kind) save(s => L.addUtility(s, kind, { assumptions, t: p.t }).settings, "add"); } } }, h("option", { value: "" }, "Choose"), ...L.KINDS.map(([k, name]) => h("option", { value: k }, name))));
 
   // ---- gas and electricity: one price for this page and the Cost page
