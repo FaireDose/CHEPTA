@@ -55,7 +55,8 @@ Median time in seconds (5 runs; the rated exchangers 3 runs, but one run for "be
 - **Same numbers:** 30,453 temperatures from 230 K to the critical point, old code beside new: identical in every bit, and the same error messages where there is no value.
 - **The comparison with the IAPWS tables** (`test/steam.test.js`) is unchanged, and the new functions are compared with it bit for bit (`test/water-liquid-heat-capacity.test.js`).
 - **It stays fast:** a test counts the work, not the seconds. One heat capacity takes 40 calls of the power function instead of 439, and one liquid enthalpy at 360 K takes 965 instead of 10,541.
-SUITE_LINE
+- **The whole test suite:** 2,561 tests, 2,548 passed, 0 failed, 12 skipped, 1 marked as an open point since before this change (a ternary azeotrope).
+- **The release replay:** all 7 cases pass, with the same key numbers, balances and warnings before and after. Its methanol plant (Peng-Robinson) is as fast as before, 171 s: it does not use this enthalpy.
 
 ## What was not done
 
