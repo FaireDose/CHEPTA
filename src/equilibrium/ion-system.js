@@ -9,7 +9,7 @@
  */
 import { ionLiquid, ION_GASES } from "../thermo/electrolyte/liquid.js";
 import { M_WATER } from "../thermo/electrolyte/water.js";
-import { HEAT_NOTE } from "../thermo/electrolyte/enthalpy.js";
+import { NO_HEAT } from "../thermo/electrolyte/enthalpy.js";
 import pitzerData from "../data/pitzer.json" with { type: "json" };
 import { isIon, species as speciesRecord } from "../thermo/electrolyte/ions.js";
 import { componentRecord, findComponent } from "../thermo/components.js";
@@ -101,7 +101,7 @@ export function createIonSystem(cfg) {
     warnings.push(...collectExtrapolations(() => liq.notes(c.T, c.l)).extrapolations.map(q => q.message));
     if (!r) return { warnings, aqueous: null };
     warnings.push(`${NO_SOLIDS}.`);
-    if (electrolyte.some((s, i) => s && some(x, i))) warnings.push(`${HEAT_NOTE}.`);
+    for (const id of new Set(ids.flatMap((_, i) => (some(x, i) ? liq.standard(i).unknown : [])))) warnings.push(`${NO_HEAT(id)}.`);
     return { warnings, aqueous: { pH: r.pH, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw) } };
   };
   check.vapour = c => {
@@ -120,20 +120,20 @@ export function createIonSystem(cfg) {
     return out;
   };
 
-  // ---- entropy, from the Gibbs energy as in src/thermo/enthalpy.js; a salt's zero is 1 mol/kg, ideal, at every temperature
+  // ---- entropy, from the Gibbs energy as in src/thermo/enthalpy.js: every dissolved species with its own (src/thermo/electrolyte/enthalpy.js)
   const sIG = ids.map((_, i) => idealGasEntropy(T => liq.hGas(i, T)));
   const gIG = (i, T) => liq.hGas(i, T) - T * sIG[i](T);
   function phaseEntropy(type, T, P, x, e0) {
     let g = 0, h = 0;
     if (type === "vapour") x.forEach((y, i) => { if (y > 0) { h += y * liq.hGas(i, T); g += y * (gIG(i, T) + R * T * Math.log(y * P / P0)); } });
     else {
-      const e = e0 ?? liq.evaluate(T, x), s = e.solver;
+      const e = e0?.h ? e0 : liq.evaluate(T, x, { slopes: "T" }), s = e.solver, total = e.l.reduce((a, b) => a + b, 0);
+      h = liq.enthalpy(e) / total;
       x.forEach((v, i) => {
         if (!(v > 0)) return;
-        h += v * liq.hLiquid(i, T);
         if (e.lnp[i] !== null) g += v * (gIG(i, T) + R * T * (e.lnp[i] - Math.log(P0)));
-        else if (roles[i].dissolves) g += v * R * T * Object.entries(s.sys.components[s.list.indexOf(i)].species).reduce((a, [q, nu]) => a + nu * e.solution.lnActivity[s.sys.species.indexOf(q)], 0);
-        else g += v * (liq.hLiquid(i, T) + R * T * Math.log(v / (x[iw] * M_WATER)));
+        else if (roles[i].dissolves) g += v * (liq.standard(i).g(T) + R * T * s.gives[s.list.indexOf(i)].reduce((a, [q, nu]) => a + nu * e.solution.lnActivity[q], 0));
+        else g += v * (liq.standard(i).g(T) + R * T * Math.log(v / (x[iw] * M_WATER)));
       });
     }
     return (h - g) / T;
@@ -156,9 +156,9 @@ export function createIonSystem(cfg) {
       if (!(y > 0)) return;
       if (!volatile[i]) throw fail("BAD_INPUT", `${names[i]} stays in the liquid: it is not in the vapour (mole fraction ${y.toPrecision(3)} given).`);
       h += y * liq.hGas(i, T);
-    }); else { e = liq.evaluate(T, z); z.forEach((x, i) => { if (x > 0) h += x * liq.hLiquid(i, T); }); }
+    }); else { e = liq.evaluate(T, z, { slopes: "T" }); h = liq.enthalpy(e); }
     return { phase: kind, T, P, composition: z, h_J_mol: h, ...(kind === "vapour" ? { Z: 1 } : {}), ...(opts.entropy ? { s_J_molK: phaseEntropy(kind, T, P, z, e) } : {}),
-      lnFugacity: kind === "vapour" ? z.map(y => Math.log(y * P)) : e.lnp.map(v => v ?? -Infinity), warnings: kind === "liquid" ? [`${HEAT_NOTE}.`] : [] };
+      lnFugacity: kind === "vapour" ? z.map(y => Math.log(y * P)) : e.lnp.map(v => v ?? -Infinity), warnings: [] };
   }
 
   /** The ions, the pH and the activities of a liquid of whole components x at T: for a person who asks. */
@@ -173,7 +173,7 @@ export function createIonSystem(cfg) {
     return { model: "PITZER", T_K: T, pH: r.pH, pH_convention: PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
       components_mol_kg: Object.fromEntries(ids.map((id, i) => [id, l[i] / e.kg]).filter(([id, v]) => id !== "water" && v > 0)),
       species: sys.species.map((id, i) => ({ id, name: speciesRecord(id).name, charge: sys.charge[i], molality: shown(r.molality[i]), activity: shown(Math.exp(r.lnActivity[i])) })),
-      ...pairOrigin(sys, r), solids: NO_SOLIDS, warnings: warnings.filter(w => !w.startsWith(HEAT_NOTE) && !w.startsWith(NO_SOLIDS)) };
+      ...pairOrigin(sys, r), solids: NO_SOLIDS, warnings: warnings.filter(w => !w.startsWith(NO_SOLIDS)) };
   }
 
   const refuse = what => () => { throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${what} is not available with salts in water yet. Flashes, bubble and dew points, and the pH and ions of a stream are.`); };

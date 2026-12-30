@@ -476,6 +476,8 @@ def main():
         "react": REACT + organic_ions.react_records(), **doc}
     if "--write" in sys.argv:
         (ROOT / "src/data/pitzer.json").write_text(dump(out))
+        ions = json.loads((ROOT / "src/data/ions.json").read_text())
+        (ROOT / "src/data/ions.json").write_text(dump({**ions, "heat": electrolyte_heats.ion_heats(doc)}))
 
 
 if __name__ == "__main__":

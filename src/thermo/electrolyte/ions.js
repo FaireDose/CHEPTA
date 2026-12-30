@@ -118,6 +118,19 @@ export function dissociation(id, T, opts = {}) {
   return { id, stoichiometry: r.stoichiometry, T_K: T, lnK, log10K: lnK / LN10, dlnK_dT: slope, dH_J_mol: slope * R * T * T };
 }
 
+// ---- heat content of dissolved ions (step E5). Cp = c + b (1/(T - TH)^2 - 1/(T0 - TH)^2) + d (1/(TD - T) - 1/(TD - T0)); its two integrals exactly
+const TH = 228, TD = 600;
+const overT = [T => Math.log(T), T => Math.log(T / (T - TH)) / TH ** 2 - 1 / (TH * (T - TH)), T => Math.log(T / (TD - T)) / TD];
+const plain = [T => T, T => -1 / (T - TH), T => -Math.log(TD - T)];
+const at0 = [overT, plain].map(f => f.map(g => g(T0)));
+/** Integral of Cp dT (J/mol) and of Cp/T dT (J/(mol K)) from 298.15 K to T. */
+export function capacityIntegrals([c, b, d], T) {
+  const c0 = c - b / (T0 - TH) ** 2 - d / (TD - T0), part = (f, k) => c0 * (f[0](T) - at0[k][0]) + b * (f[1](T) - at0[k][1]) + d * (f[2](T) - at0[k][2]);
+  return { h: part(plain, 1), s: part(overT, 0) };
+}
+/** The heat record of an ion that no reaction gives: { h0_J_mol, g0_J_mol, Cp }, or null. */
+export const ionHeat = id => (Object.hasOwn(ionData.heat.ions, id) ? ionData.heat.ions[id] : null);
+
 /**
  * dG, dH and K at 298.15 K of a reaction between dissolved species and water, from the formation data.
  * @param {Object<string, number>} stoichiometry  { "HSO4-": -1, "H+": 1, "SO4-2": 1 }

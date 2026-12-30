@@ -1,16 +1,16 @@
 {
-  "_about": "Gases over water with ions (proposal 0035, step E4): the partial pressure p of a molecule from the activities a of its species in the liquid (molality scale, infinite dilution in water), p = k(T) times the product of a^nu. Carbon dioxide and hydrogen sulfide take Henry's law of src/data/henry.json (IAPWS G7-04). form 'formation': ln k [bar] = dG/(R T0) - dH/R (1/T - 1/T0) + dCp/R (T0/T - 1 + ln(T/T0)) with the values gas minus dissolved at T0 = 298.15 K, times 100 for kPa. form 'ineel': ln(product of a^nu / p [atm]) = A + B/T + C ln T + D T. form 'sander': Hcp = Hcp0 exp(slope (1/T - 1/T0)) in mol/(m3 Pa), a volume of water of 997 kg/m3 as in the compilation. Cp_gas: heat capacity of the ideal gas, taken as constant.",
+  "_about": "Gases over water with ions (proposal 0035, step E4): the partial pressure p of a molecule from the activities a of its species in the liquid (molality scale, infinite dilution in water), p = k(T) times the product of a^nu. Carbon dioxide and hydrogen sulfide take Henry's law of src/data/henry.json (IAPWS G7-04). form 'formation': ln k [bar] = dG/(R T0) - dH/R (1/T - 1/T0) + dCp/R (T0/T - 1 + ln(T/T0)) with the values gas minus dissolved at T0 = 298.15 K, times 100 for kPa. form 'heat': the same with dCp = Cp of the gas minus the heat capacity of the anion of src/data/ions.json, which changes with T. form 'sander': Hcp = Hcp0 exp(slope (1/T - 1/T0)) in mol/(m3 Pa), a volume of water of 997 kg/m3 as in the compilation. Cp_gas: heat capacity of the ideal gas, taken as constant.",
   "gases": {
     "hydrogen-chloride": {
-      "species": { "H+": 1, "Cl-": 1 }, "form": "ineel", "A": 357.4334, "B": -3129.6252, "C": -62.0944, "D": 0.071717,
-      "T_K": [183.15, 383.15], "hot": "above 60 °C the pressure of HCl over strong acid is an estimate: at 107 °C it is 1.8 times the measured one at 5.3 mol/kg and 2.6 times at 6.5 mol/kg, while the total pressure up to 5 mol/kg stays within 1 %", "Cp_gas_J_molK": 29.12, "tier": "databank",
-      "source": "T. T. Nichols, D. D. Taylor, report INEEL/EXT-03-01167 (2003), eqn 13: Henry's law constant with complete dissociation, -90 to 110 degC; Cp of the gas: NBS tables 1982, page 2-47 (PDF page 55)",
-      "source_ids": ["ineel-2003-pitzer-acids", "nbs-tables-1982"]
+      "species": { "H+": 1, "Cl-": 1 }, "form": "heat", "dG_J_mol": 35929, "dH_J_mol": 74852,
+      "T_K": [273.15, 383.15], "hot": "above 60 °C the pressure of HCl over strong acid is an estimate: at 105 to 109 °C it is 0.85 to 1.05 times the measured one from 3.8 to 6.5 mol/kg, and about half of it at 1 to 2 mol/kg, where it is very small", "Cp_gas_J_molK": 29.12, "tier": "databank",
+      "source": "NBS tables 1982, pages 2-47 and 2-38 (PDF pages 55 and 46), rows HCl (g): -92.307, -95.299 kJ/mol, Cp 29.12 J/(mol K), and Cl- (ao): -167.159, -131.228; heat capacity of the dissolved ion: src/data/ions.json. Within 8 % of the constant of INEEL/EXT-03-01167, eqn 13, from 0 to 107 degC",
+      "source_ids": ["nbs-tables-1982", "ineel-2003-pitzer-acids"]
     },
     "nitric-acid": {
-      "species": { "H+": 1, "NO3-": 1 }, "form": "formation", "dG_J_mol": 36530, "dH_J_mol": 72300, "dCp_J_molK": 139.95,
-      "T_K": [273.15, 393.15], "hot": "above 35 °C the pressure of HNO3 over strong acid is an estimate: at 107 °C it agrees with the measured one within 6 % at 5.9 mol/kg and is 1.5 times it at 7.4 mol/kg", "Cp_gas_J_molK": 53.35, "tier": "databank",
-      "source": "NBS tables 1982, page 2-65 (PDF page 73), rows HNO3 (g): -135.06, -74.72 kJ/mol, Cp 53.35 J/(mol K), and HNO3 (ai): -207.36, -111.25, -86.6",
+      "species": { "H+": 1, "NO3-": 1 }, "form": "heat", "dG_J_mol": 36530, "dH_J_mol": 72300,
+      "T_K": [273.15, 393.15], "hot": "above 60 °C the pressure of HNO3 over strong acid is an estimate: it was fitted to three measured values at 106 to 109 °C, and measured sets differ by 30 % and more", "Cp_gas_J_molK": 53.35, "tier": "databank",
+      "source": "NBS tables 1982, page 2-65 (PDF page 73), rows HNO3 (g): -135.06, -74.72 kJ/mol, Cp 53.35 J/(mol K), and HNO3 (ai): -207.36, -111.25; heat capacity of the dissolved ion: src/data/ions.json",
       "source_ids": ["nbs-tables-1982"]
     },
     "ammonia": {

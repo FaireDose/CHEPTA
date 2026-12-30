@@ -24,6 +24,7 @@ from pathlib import Path
 
 import numpy as np
 from CoolProp.CoolProp import PropsSI
+from scipy.integrate import quad
 from scipy.optimize import brentq, least_squares
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -45,7 +46,9 @@ KEYS = ("beta0", "beta1", "beta2", "Cphi")
 WATER = [-2168.171441, -0.6287029748, 90658.32907, 837.3747218, -4591293.78, 0.0001932379794]
 # salt: the terms that are fitted (number, 1: a1, 2: a2), the largest molality of the heats, and whether the terms the pair has are kept and added to
 ALL = ("beta0-1", "beta1-1", "Cphi-1", "beta0-2", "beta1-2", "Cphi-2")
-FITS = {"HCl": (ALL, 8, False), "HNO3": (ALL, 8, False), "HBr": (ALL, 8, False), "NH4Cl": (ALL, 6, False), "NH4NO3": (ALL, 10, False), "LiOH": (ALL, 4, False),
+# HNO3: its pressure over hot strong acid (Ellis and Thwaites 1957, quoted in INEEL/EXT-03-01167, Table 17) is fitted too, with a third term of beta0;
+# with the heats alone, which are known at 25 degC only, it came out half as high as measured
+FITS = {"HCl": (ALL, 8, False), "HNO3": (ALL + ("beta0-3",), 8, False), "HBr": (ALL, 8, False), "NH4Cl": (ALL, 6, False), "NH4NO3": (ALL, 10, False), "LiOH": (ALL, 4, False),
         "LiNO3": (("beta0-1", "beta1-1", "beta0-2", "beta1-2"), 2, False), "NaOH": (ALL, 8, False), "NaNO3": (ALL, 6, False), "KOH": (ALL, 8, False),
         "KNO3": (ALL, 3.5, False), "CH3COONa": (ALL, 6, False), "CH3COOK": (ALL, 6, False), "(NH4)2SO4": (("beta0-1", "beta1-1", "Cphi-1"), 6, False),
         "NaBr": (ALL, 8, False), "KBr": (ALL, 5, False),
@@ -246,6 +249,28 @@ def capacity_rows(salt, top):
     return [r for r in rows if not (salt in ("HCl", "NaOH") and r[0] != T0)]   # Parker's 15, 20 and 30 degC are held back
 
 
+def ln_gas(gas, ions, T):
+    """ln of the partial pressure (kPa) of HCl or HNO3 over the product of the activities of its ions, as in src/thermo/electrolyte/liquid.js"""
+    q = json.loads((DATA.parents[2] / "src/data/ion-gases.json").read_text())["gases"][gas]
+    c = ions[{"hydrogen-chloride": "Cl-", "nitric-acid": "NO3-"}[gas]]
+    dH = lambda t: q["dH_J_mol"] + quad(lambda u: q["Cp_gas_J_molK"] - curve(c, u), T0, t)[0]
+    return math.log(100) - q["dG_J_mol"] / (R * T0) + quad(lambda t: dH(t) / (R * t * t), T0, T)[0]
+
+
+def hot_acid(pair, ions):
+    """[(T, m, twice the measured ln of the mean activity coefficient of HNO3)] over boiling acid under 1 atm"""
+    s = next(s for s in json.loads((DATA / "flash_measured.json").read_text())["sets"] if s["name"].startswith("HNO3, boiling"))
+    return [(t + 273.15, m, math.log(p * 101.325) - ln_gas("nitric-acid", ions, t + 273.15) - 2 * math.log(m)) for t, m, p in s["rows"]]
+
+
+def ln_gamma(salt, pair, m, T):
+    """nu ln(mean activity coefficient) of a salt alone"""
+    nc, na, *_ = stoichiometry(salt)
+    c, a = SALTS[salt]
+    lg = Pitzer({"pairs": [pair], "theta": [], "psi": [], "lambda": [], "zeta": []}, Z).solve({c: nc * m, a: na * m}, T)[0]
+    return nc * lg[c] + na * lg[a]
+
+
 def fit(salt, pair, ions, terms, top, keep, every=1):
     L, C = heats_of(salt, top)[::every], capacity_rows(salt, top)[::every]
     p = {k: (list(pair[k]) if keep else [pair[k][0]]) for k in KEYS if pair.get(k)}
@@ -253,18 +278,30 @@ def fit(salt, pair, ions, terms, top, keep, every=1):
     A, y, w = [], [], []
     for T, m, v in L:
         x = factors(salt, m)[0]
-        A.append([R * x[KEYS.index(t[:-2])] * (1 if t[-1] == "1" else -T) for t in terms])
+        A.append([R * x[KEYS.index(t[:-2])] * {"1": 1, "2": -T, "3": -T * T}[t[-1]] for t in terms])
         y.append(v - phi_L(salt, start, m, T))
         w.append(1 / (60 + 0.015 * abs(v)))
     for T, m, v in C:
         x = factors(salt, m)[0]
-        A.append([0 if t[-1] == "1" else -R * x[KEYS.index(t[:-2])] for t in terms])
+        A.append([R * x[KEYS.index(t[:-2])] * {"1": 0, "2": -1, "3": -2 * T}[t[-1]] for t in terms])
         y.append(v - cp0(salt, T, ions) - phi_Cp_excess(salt, start, m, T))
         w.append(1 / (4 + 4 / m))
+    if salt == "HNO3":
+        for T, m, v in hot_acid(pair, ions):
+            base, row = ln_gamma(salt, start, m, T), []
+            for t in terms:   # linear in the numbers: one step of each
+                one = {k: list(start[k]) for k in KEYS if start.get(k)}
+                q = one[t[:-2]]
+                q += [0.0] * (4 - len(q))
+                q[int(t[-1])] += 1
+                row.append(ln_gamma(salt, {**start, **one}, m, T) - base)
+            A.append(row)
+            y.append(v - base)
+            w.append(1 / 0.1)
     found = least(A, y, w)
     for t, v in zip(terms, found):
         a = p.setdefault(t[:-2], [0.0])
-        a += [0.0] * (3 - len(a))
+        a += [0.0] * (1 + int(t[-1]) - len(a))
         a[int(t[-1])] = float(f"{a[int(t[-1])] + v:.6g}")
     return {**start, **p}
 
@@ -339,6 +376,31 @@ def fit_acid(pairs, ions, every=1):
     return [float(f"{v:.6g}") for v in least_squares(off, [0] * 8, x_scale=[100, 0.3, 300, 1, 100, 0.3, 10, 0.03], diff_step=1e-3).x]
 
 
+def ion_heats(doc):
+    """The "heat" part of ions.json: enthalpy h0, Gibbs energy g0 (J/mol) at 298.15 K and heat capacity of the ions that no reaction gives. The
+    zeros are chosen so that they agree with what else is in a stream: HCl and HNO3 as gases at 25 degC, dry NaCl, KCl, CaCl2 and MgCl2 and pure
+    liquid H2SO4 are zero (NBS tables 1982); H+ is zero at every temperature, which is only a convention."""
+    rows = {(r[0], r[1]): r for r in json.loads((DATA / "nbs1982.json").read_text())["rows"]}
+    H = lambda s, st: rows[(s, st)][2]
+    curves = ion_curves({(p["cation"], p["anion"]): p for p in doc["pairs"]})
+    gases = json.loads((DATA.parents[2] / "src/data/ion-gases.json").read_text())["gases"]
+    h = {"Cl-": -gases["hydrogen-chloride"]["dH_J_mol"] / 1000, "NO3-": -gases["nitric-acid"]["dH_J_mol"] / 1000, "SO4-2": H("H2SO4", "ai") - H("H2SO4", "l")}
+    for ion, salt, n in (("Na+", "NaCl", 1), ("K+", "KCl", 1), ("Ca+2", "CaCl2", 2), ("Mg+2", "MgCl2", 2)):
+        h[ion] = H(ion, "ao") + n * H("Cl-", "ao") - H(salt, "cr") - n * h["Cl-"]
+    h["Li+"], h["Br-"] = -h["Cl-"], -h["Na+"]   # no dry salt was read: LiCl and NaBr in very much water are zero
+    atm = R * T0 * math.log(100 / 101.325) / 1000   # the constants are for 1 bar, CHEPTA's gases are zero at 1 atm
+    g = {"Cl-": atm - gases["hydrogen-chloride"]["dG_J_mol"] / 1000, "NO3-": atm - gases["nitric-acid"]["dG_J_mol"] / 1000}
+    text = {"Cl-": "at 25 degC: HCl in NSRDS-NBS 2 (Parker 1965), Table II; change with temperature: that of NaCl", "Br-": "at 25 degC: HBr, the same, Table III; change with temperature: that of NaCl",
+            "NO3-": "at 25 degC: HNO3, the same, Table III; change with temperature: that of NaCl", "Na+": "NaCl (Pitzer, Peiper and Busey 1984, Table A-4) minus Cl-", "K+": "KCl at 25 degC (Parker 1965, Table VII) minus Cl-",
+            "Li+": "LiCl at 25 degC (Parker 1965, Table V) minus Cl-", "SO4-2": "fitted to Na2SO4, 5 to 200 degC", "Mg+2": "fitted to Mg(NO3)2, 5 to 120 degC",
+            "Ca+2": "fitted to CaCl2, 5 to 25 degC; change with temperature: that of Mg+2, an estimate"}
+    ids = {"SO4-2": ["rogers-pitzer-1981", "thermoml-archive"], "Mg+2": ["thermoml-archive"], "Ca+2": ["thermoml-archive"], "Na+": ["pitzer-1984-nacl", "parker-1965"]}
+    return {"about": "Dissolved ions at infinite dilution, made by validation/python/electrolyte_heats.py: h0 and g0 in J/mol at 298.15 K (the zeros are explained in docs/models/electrolytes.md, Heat); Cp = c + b (1/(T - 228)^2 - 1/(T0 - 228)^2) "
+            "+ d (1/(600 - T) - 1/(600 - T0)), J/(mol K). Every other ion follows from its reaction: OH- from water, HSO4- from SO4-2, NH4+ from ammonia, HCO3- from carbon dioxide, an acid's ion from the acid. H+ is zero.",
+            "ions": {i: {"h0_J_mol": round(1000 * h[i], 1), "g0_J_mol": round(1000 * g.get(i, h[i]), 1), "Cp": curves[i], "tier": "estimate" if i == "Ca+2" else "fitted",
+                         "source": "Heat capacity " + text[i], "source_ids": ["nbs-tables-1982"] + ids.get(i, ["parker-1965", "pitzer-1984-nacl"])} for i in curves}}
+
+
 def temperature_terms(doc):
     """pitzer.json with the temperature terms fitted here; the numbers at 25 degC are not changed"""
     pairs = {(p["cation"], p["anion"]): p for p in doc["pairs"]}
@@ -360,6 +422,9 @@ def temperature_terms(doc):
         mean, worst, size = deviations(salt, new, ions, top)
         put(p, new, f"Temperature terms fitted for CHEPTA (validation/python/electrolyte_heats.py) to measured heats of dilution at 25 degC, to {top:g} mol/kg, and heat capacities: "
             f"off by {mean:.2f} kJ/mol on average, {worst:.2f} at most, where the heat reaches {size:.1f}", ["nbs-tables-1982"] if salt in ("CaCl2", "MgCl2", "K2SO4", "(NH4)2SO4", "Na2CO3") else ["parker-1965"], RANGE.get(salt, [273.15, 333.15]))
+        if salt == "HNO3":
+            p["heat"] += "; the pressure of HNO3 over boiling acid (3 values, 106 to 109 degC) was fitted too"
+            p["source_ids"].append("ineel-2003-pitzer-acids")
     x = fit_acid(pairs, ions)
     M = acid_model(pairs, x)
     d = [abs(acid_heat(M, m, T0) - v) / 1000 for _, m, v in heats_of("H2SO4", 7)]
