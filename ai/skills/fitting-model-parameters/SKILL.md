@@ -242,3 +242,13 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **A licence can forbid shipping but not looking.** Use such a list to find and compare, and take each value from an open source.
 - **Data that start at 0.3 mol/kg do not fix the dilute part.** Hold beta1 at the value of similar salts, or the fit goes wrong exactly where a buffer works.
 - **New data can break tests that assumed a gap** (PHREEQC compared without the new pairs). Change what is compared, never the expected value.
+
+### 6. Viscosity of liquid mixtures: 240 small fits and one general rule
+
+[Decision 2026-12-30-04](../../../docs/decisions/2026-12-30-04-liquid-mixture-viscosity.md); script `validation/liquid_viscosity_fit.mjs`.
+
+- **Look at the shape before adding numbers.** By mole fraction the excess with water needs many terms; by volume fraction three are enough, and all systems look alike.
+- **Hold back what the rule will meet:** whole systems for a general rule, whole articles for a pair, the warm half for the temperature, mixtures of three for the way pairs add up.
+- **State the error of another laboratory, not of the fit.** One article is followed within 1 %; a second one lies 6 % away on average, 21 % for 1 in 20.
+- **Pull a weak fit towards the general rule,** not towards zero: data up to 10 % of a component then stay sensible at 50 %.
+- **An archive has typing errors:** Celsius stored as kelvin, zeros, a set 40 % off. Compare the articles with each other first.

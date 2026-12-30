@@ -394,7 +394,7 @@ registerCapability({
     stream: { type: "object", description: "the fluid at its mean state in the tubes: flow_kmol_h or flow_kg_h by component, T_K and P_kPa; all liquid or all gas" },
     tubes: { type: "object", description: "D_i_m (inner diameter), D_o_m (optional), length_m (of one pass), per_pass (tubes side by side in one pass), passes (default 1), roughness_m (default 0, smooth)" },
     T_wall_K: { type: "number", description: "temperature of the tubes' inner surface; without it the change of the properties towards the wall is not counted" },
-    properties: { type: "object", description: "measured values of the user in place of CHEPTA's: k_W_mK, mu_Pa_s, cp_J_kgK, rho_kg_m3, mu_wall_Pa_s. Ask for the viscosity of a water mixture: the calculated one is often half the true one" },
+    properties: { type: "object", description: "measured values of the user in place of CHEPTA's: k_W_mK, mu_Pa_s, cp_J_kgK, rho_kg_m3, mu_wall_Pa_s. Ask for the measured viscosity when the result carries the warning WATER_MIXTURE_VISCOSITY" },
     user_data: USER_DATA } },
   run: input => {
     const userData = checkUserData(input.user_data ?? null), sys = flowsheetSystem({ components: input.components, thermo: input.thermo ?? { model: "NRTL" } }, userData);

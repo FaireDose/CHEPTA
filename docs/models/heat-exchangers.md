@@ -122,12 +122,26 @@ Short tubes (50 diameters) jump 1.4 to 1.5 times, long ones (600) up to 3.4 time
 |---|---|---|
 | Gas, conductivity | Mason and Saxena (eqn. 11.119c) | about 4 % for nonpolar gases, by the book |
 | Liquid, conductivity | Li (1976): volume fractions of the pure liquids | 907 measured values. With water: 3.4 % on average, 95 of 100 within 7.3 %, worst 30 % (much benzoic acid in water above 100 °C; else 10 %). Without water: 1.9 %, 4.3 %, 6 % |
-| Liquid, viscosity | logarithms added by mole fraction, as in the Pipe | **poor with water:** measured mixtures are typically 1.8 times as viscous, one in twenty more than 4 times. The result warns and gives the coefficient for both. Type in the measured value |
+| Liquid, viscosity | fitted to measured mixtures, or a rule: [below](#viscosity-of-liquid-mixtures) | the result says how it was found and how sure it is |
 | A dissolved component without records | left out up to 1 % of the mass, and named; above that refused | give your own values in `properties` |
 
 Checked in [`test/tube-side.test.js`](../../test/tube-side.test.js) against Example 7.3 of the book, an independent calculation
 ([`reference_tube_side.py`](../../validation/python/reference_tube_side.py)) that is itself compared with the open libraries ht, fluids and chemicals, CoolProp's water from 10 to 120 °C, and the measured mixtures
 ([`liquid_transport_check.mjs`](../../validation/liquid_transport_check.mjs)). Numbers: [the decision](../decisions/2026-12-29-10-tube-side.md).
+
+### Viscosity of liquid mixtures
+
+One rule for the Pipe, the inside of the tubes and the decanter (`src/thermo/liquid-viscosity.js`): the logarithms of the pure viscosities added by mole fraction, plus an excess for each pair. Mean deviation from the measured values, and 95 of 100 within, in %:
+
+| Pair | Excess | Two components | Three |
+|---|---|---|---|
+| Water with one of 30 measured components | fitted, with temperature | 5 / 18 | 11 / 29 |
+| Water with anything else | one general rule; 9 of 10 values between 0.65 and 1.52 times the result | 17 / 48 (systems it had not seen) | |
+| Without water, measured and far from the logarithms (210 pairs) | fitted, with temperature | 2 / 5 | 6 / 19 |
+| Without water, the rest | none, as before | 5 / 13 (measured ones); 9 of 10 between 0.7 and 1.18 times for one never measured | |
+
+`WATER_MIXTURE_VISCOSITY` warns where the real value may be below 0.7 or above 1.4 times the result, and gives the effect. Your own viscosity always wins. Not for salts in water. Sugars and other solids are refused: CHEPTA has no viscosity of the pure liquid.
+Before 2026-12-30 mixtures with water came out at about half their viscosity. Data, tests and the rules not taken: [the decision](../decisions/2026-12-30-04-liquid-mixture-viscosity.md).
 
 ## In the flowsheet
 

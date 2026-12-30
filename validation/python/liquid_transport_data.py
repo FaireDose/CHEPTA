@@ -3,7 +3,8 @@ Measured thermal conductivities and viscosities of liquid mixtures, to test the 
 (proposal 0031, step B1; docs/decisions/2026-12-29-10-tube-side.md).
 
     python validation/python/liquid_transport_data.py ThermoML.v2020-09-30.tgz --write   # the conductivity sets → validation/data/transport/
-    python validation/python/liquid_transport_data.py ThermoML.v2020-09-30.tgz --viscosity FILE.json   # all viscosity sets (large; not stored)
+    python validation/python/liquid_transport_data.py ThermoML.v2020-09-30.tgz --viscosity FILE.json   # all viscosity sets, to a file of your own
+    python validation/python/liquid_transport_data.py ThermoML.v2020-09-30.tgz --viscosity --write     # → validation/data/transport/liquid_viscosity.json
     node validation/liquid_transport_check.mjs [FILE.json]                                # the deviations of the rules, with CHEPTA's records
 
 Source: the bulk file of the NIST TRC ThermoML Archive (doi 10.18434/mds2-2422, open license), every liquid set of two or
@@ -25,6 +26,7 @@ sys.path.insert(0, str(HERE))
 import thermoml_read  # noqa: E402
 
 OUT = ROOT / "validation" / "data" / "transport" / "liquid_conductivity.json"
+OUT_MU = OUT.with_name("liquid_viscosity.json")
 WANT = {"k": ("Thermal conductivity", "Thermal conductivity"), "mu": ("Viscosity, Pa", "Viscosity")}
 
 
@@ -100,11 +102,23 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("tgz")
     ap.add_argument("--write", action="store_true")
-    ap.add_argument("--viscosity")
+    ap.add_argument("--viscosity", nargs="?", const="")
     a = ap.parse_args()
-    if a.viscosity:
+    if a.viscosity is not None:
         found = read(a.tgz, "mu")
-        Path(a.viscosity).write_text(json.dumps({"sets": found}))
+        if a.viscosity:
+            Path(a.viscosity).write_text(json.dumps({"sets": found}))
+        else:
+            # left out: rows without a temperature, and one article whose temperatures are plainly Celsius typed as kelvin (20 to 100)
+            for s in found:
+                s["rows"] = [r for r in s["rows"] if r[0] is not None and r[0] > 100]
+            found = [s for s in found if s["rows"]]
+            doc = json.loads(OUT_MU.read_text())
+            doc["sets"] = found + [s for s in doc["sets"] if s["kind"] != "thermoml"]
+            if a.write:
+                OUT_MU.write_text(dump(doc))
+            elif dump(doc) != OUT_MU.read_text():
+                sys.exit("the stored file differs; --write updates it")
         print(len(found), "sets,", sum(len(s["rows"]) for s in found), "values")
     else:
         found = read(a.tgz, "k")
