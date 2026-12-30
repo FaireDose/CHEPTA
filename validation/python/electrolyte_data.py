@@ -27,6 +27,7 @@ from chemicals.elements import molecular_weight
 from scipy.optimize import least_squares
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import electrolyte_heats  # noqa: E402
 import organic_ions  # noqa: E402
 from reference_pitzer import DATA, ROOT, Pitzer  # noqa: E402
 
@@ -279,9 +280,9 @@ def ions_json():
     diss = json.loads((DATA / "dissociation_goldberg2002.json").read_text())
     reactions = [{
         "id": "water", "stoichiometry": {"H2O": -1, "H+": 1, "OH-": 1},
-        "log10K": [293.29227, 0.1360833, -10576.913, -123.73158, 0, -6.996455e-5], "T_K": [273.15, 373.15], "tier": "databank",
-        "source": "pitzer.dat of PHREEQC 3.8.6, H2O = OH- + H+; within 0.02 of IAPWS R11-24 from 0 to 100 degC (test/electrolytes.test.js)",
-        "source_ids": ["usgs-phreeqc-pitzer"]}]
+        "log10K": electrolyte_heats.WATER, "T_K": [273.15, 473.15], "tier": "standard",
+        "source": "Fitted for CHEPTA (validation/python/electrolyte_heats.py) to IAPWS R11-24 along 1 atm or the vapour pressure, 0 to 200 degC (within 0.007 in log10 K), with the heat and heat capacity of the reaction at 25 degC of the NBS tables 1982",
+        "source_ids": ["iapws-r11-24", "nbs-tables-1982"]}]
     with_water = {"CO2": 1, "SO2": 1}
     for i, acid, base, pk, dh, dcp, approx, pg in diss["rows"]:
         st = {acid: -1, **({"H2O": -1} if acid in with_water else {}), "H+": 1, base: 1}
@@ -462,6 +463,7 @@ def main():
         doc["pairs"].append(rec)
     doc = limits(doc, tables)
     doc["pairs"] += organic_ions.pair_records()
+    doc = electrolyte_heats.temperature_terms(doc)
     for p in doc["pairs"]:
         print(p["cation"], p["anion"], p["tier"], p.get("like") or p.get("checked", "not compared"))
     out = {
