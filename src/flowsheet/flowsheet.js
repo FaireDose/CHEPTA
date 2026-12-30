@@ -30,7 +30,8 @@
  *     default 50 iterations (the Cavett problem in 37); Wegstein needed 170 for Cavett and
  *     oscillated without end on one case that direct substitution solves.
  *     The accelerated tear stream is flashed at the temperature and pressure just calculated
- *     for it (extrapolating the enthalpy flow as well can push the temperature out of range).
+ *     for it (extrapolating the enthalpy flow as well can push the temperature out of range); where its phases
+ *     jump by that (a stream at its boiling or dew point), at the pressure and the vapour fraction calculated.
  *     The start of a tear stream is its `guess` ({ flow_kmol_h, T_K, P_kPa }), else no flow.
  *     Converged when every component flow and the temperature of every tear stream change by
  *     less than `tolerance` (relative to the tear stream's total flow and to its
@@ -90,6 +91,11 @@ import { solveDesignSpecs, checkDesignSpecs, withStartValues } from "./design-sp
  *  substitution only: slowest, never overshoots). */
 export const SOLVER_DEFAULTS = Object.freeze({ method: "broyden", maxIterations: 50, tolerance: 1e-8, accelMin: -5, accelMax: 0 });
 export const SOLVER_METHODS = ["wegstein", "broyden", "direct"];
+// a boiling tear stream (setTears): the change of enthalpy, J/mol, that a change of 1 in mole fraction can explain, about five heats of evaporation;
+// at the end of a loop the composition no longer moves, so nothing larger than the tolerance is left (this project's choice)
+const JUMP_J_MOL = 2.5e5;
+// the whole flowsheet's energy balance: a warning above this part of all duties and of the enthalpies that enter and leave (this project's choice)
+const ENERGY_TOLERANCE = 1e-3;
 const GROWTH_LIMIT = 1e6;     // a tear stream above this many times the total feed: the loop accumulates
 // the whole flowsheet's component balance, relative to the total feed: at least 1e-6, and 1000 times the
 // tear tolerance (a converged recycle leaves an imbalance of about the tolerance times the recycle flow)
@@ -503,6 +509,20 @@ function blockExtrapolations(sys, r, noted) {
   return [...atStates, ...(r.extrapolations ?? []), ...noted.filter(n => !FINAL_STATE_KINDS.has(n.kind))];
 }
 
+/**
+ * The warning of a flowsheet whose energy balance does not close, or null (version 0.7.1). gap: feeds + duties - products - heat of reaction, kW;
+ * compared with ENERGY_TOLERANCE (or the material balance's tolerance, where larger) of the sum of all duties, the enthalpies of feeds and
+ * products and the heat of reaction, each without its sign. No answer without a product, or where a stream has no enthalpy.
+ */
+export function energyWarning({ gap, feeds, products, duties, reactionHeat = 0, tolerance = 0 }) {
+  const ends = [...feeds, ...products];
+  if (!products.length || ends.some(s => s.H_kW == null)) return null;
+  const scale = [...duties, ...ends.map(s => s.H_kW), reactionHeat].reduce((a, v) => a + Math.abs(v), 0), limit = Math.max(ENERGY_TOLERANCE, tolerance) * scale;
+  if (!(Math.abs(gap) > limit)) return null;
+  return { code: "ENERGY_BALANCE", energy_kW: gap, limit_kW: limit,
+    message: `The energy balance does not close: ${+Math.abs(gap).toPrecision(3)} kW ${gap < 0 ? "missing" : "too much"} (feeds + duties - products - heat of reaction). Do not trust the heat duties of this answer. If a recycle returns a boiling liquid or a vapour at its dew point, choose direct substitution as the solver's method and compare.` };
+}
+
 function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   if (!sys || typeof sys.flash !== "function") throw fail("BAD_INPUT", "solveFlowsheet: the first argument must be a system, e.g. CHEPTA.system({ components, model }).");
   const opt = { ...SOLVER_DEFAULTS, ...(fs?.solver ?? {}) };
@@ -809,7 +829,18 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
           // the accelerated guess may sit where the phase split does not converge (a liquid-liquid split next to a
           // plait point; CHEPTA-Lab's ethyl acetate plant, 2026-11-14): that tear then takes the computed stream, a
           // step of direct substitution, and the guess vector follows it
-          try { next = stream(sys, { flow_kmol_h: flows, T_K: s.T_K, P_kPa: s.P_kPa }); } catch (err2) {
+          const spec = { flow_kmol_h: flows, P_kPa: s.P_kPa };
+          try {
+            next = stream(sys, { ...spec, T_K: s.T_K });
+            // a tear at its boiling or dew point: T and P do not say whether it is liquid or vapour, and its heat of evaporation would be lost or
+            // made without a word (a column's distillate returned: 900 of 9,400 kW; decision 2026-12-30-07). Where the enthalpy jumps by more than
+            // the guess's other composition can explain, the tear keeps the vapour fraction of the pass. (Not whenever the vapour fraction differs: a
+            // gas of another composition may condense a little at its T, and moving its T stopped CHEPTA-Lab's methanol plant)
+            const other = JUMP_J_MOL * Math.max(...next.z.map((v, i) => Math.abs(v - s.z[i])));
+            if (s.VF != null && Math.abs(next.VF - s.VF) > 1e-9 && Math.abs(next.h_J_mol - s.h_J_mol) > other + 1e-3 && !s.phases.some(p => p.type === "solid")) {
+              try { next = stream(sys, { ...spec, VF: s.VF }); } catch (e2) { if (!e2?.code) throw e2; next = s; xs[k] = vec(s, e); }   // no such state: direct substitution
+            }
+          } catch (err2) {
             if (err2?.code !== "NO_CONVERGENCE") throw err2;
             xs[k] = vec(s, e);
           }
@@ -1050,6 +1081,9 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   }
   const duties = Object.values(results).reduce((a, r) => a + (r.duty_kW ?? 0), 0);
   const H = list => list.reduce((a, s) => a + (s.H_kW ?? 0), 0);
+  const reactionHeat = reactive.reduce((a, r) => a + r.reaction.heat_kW, 0), energyGap = H(feeds) + duties - H(products) - reactionHeat;
+  const energyOff = energyWarning({ gap: energyGap, feeds, products, duties: Object.values(results).map(r => r.duty_kW ?? 0), reactionHeat, tolerance: balTol });
+  if (energyOff) balanceWarnings.push(energyOff);
   // energy streams: the ones given (an energy feed into a block, or a block's heat into another), then one per block with
   // a duty and no energy stream (heater, drum, separator; a pump's power), in kW (+ into the block, - out of it)
   const energy = Object.fromEntries([
