@@ -14,6 +14,7 @@ https://water.usgs.gov/water-resources/software/PHREEQC/phreeqc-3.8.6-17100.tar.
    are never fitted: they test the fit (reference_pitzer.py).
 3. The largest ionic strength of each pair: where the model still follows the evaluated table within 2 % in the osmotic
    coefficient and 4 % in the mean activity coefficient.
+4. Organic acids and bases: organic_ions.py, whose species, reactions and pairs (fitted, or estimated from a similar salt) are added here.
 """
 import json
 import math
@@ -26,6 +27,7 @@ from chemicals.elements import molecular_weight
 from scipy.optimize import least_squares
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import organic_ions  # noqa: E402
 from reference_pitzer import DATA, ROOT, Pitzer  # noqa: E402
 
 T0 = 298.15
@@ -151,9 +153,9 @@ def survey(p):
 
 
 def with_survey(doc):
-    """pitzer.json with the original numbers of pitzer.dat, to compare the equations with PHREEQC"""
+    """pitzer.json with the original numbers of pitzer.dat, to compare the equations with PHREEQC: without the pairs of organic ions, which PHREEQC does not have"""
     back = lambda p: p if "survey" not in p else {**{k: v for k, v in p.items() if k not in ("beta0", "beta1", "beta2", "Cphi", "psi", "survey")}, **p["survey"]}
-    return {**doc, "pairs": [back(p) for p in doc["pairs"]], "psi": [back(p) for p in doc["psi"]]}
+    return {**doc, "pairs": [back(p) for p in doc["pairs"] if not organic_ions.is_organic(p)], "psi": [back(p) for p in doc["psi"]]}
 
 
 def refit(doc, salt, table, top):
@@ -318,6 +320,8 @@ def ions_json():
     for i, (name, formula, cas, ions, st) in SALTS.items():
         salts[i] = {"name": name, "formula": formula, "cas": cas, "aliases": ALIASES.get(i, []), "MW": round(molecular_weight(atoms(formula)), 4), "ions": ions,
                     "formation": formation(rows[(formula, st)], STATE[st])}
+    species.update(organic_ions.species_records(atoms, charge, molecular_weight))
+    reactions += organic_ions.dissociation_records()
     return {
         "_about": "Ions and other species dissolved in water, their dissociation, and the salts, acids and bases that give them (proposal 0035, step E1). Made by validation/python/electrolyte_data.py; do not edit by hand. "
                   "Standard state of a dissolved species: 1 mol/kg water, ideal (infinite dilution); of water: the pure liquid; H+ is zero by convention. Formation data at 298.15 K and 0.1 MPa. A species id is its formula with the charge last (SO4-2). "
@@ -325,6 +329,9 @@ def ions_json():
                   "salts: the 12 apparent components accepted on 2026-12-26; they are not in components.json until a flash can use them (step E4).",
         "water": {"formula": "H2O", "charge": 0, "MW": 18.015268, "formation": formation(w, "liquid")},
         "species": species, "reactions": reactions, "salts": salts,
+        "organic": "Acids and bases among CHEPTA's components, added by validation/python/organic_ions.py. Isomers have the same formula, so their id carries the usual prefix: o-, m-, p- (phthalic, isophthalic, terephthalic acid) and trans- (fumaric acid). "
+                   "tier estimate: pK not measured at ionic strength 0 and 25 degC, with uncertainty_pK. approximate: numbers taken from similar acids. no_open_data: components for which nothing usable was found.",
+        "no_open_data": organic_ions.NO_OPEN_DATA,
     }
 
 
@@ -454,15 +461,17 @@ def main():
         print(salt, rec["beta0"], rec["beta1"], rec["Cphi"], rec["source"].split(": ")[-1])
         doc["pairs"].append(rec)
     doc = limits(doc, tables)
+    doc["pairs"] += organic_ions.pair_records()
     for p in doc["pairs"]:
-        print(p["cation"], p["anion"], p["tier"], p.get("checked", "not compared"))
+        print(p["cation"], p["anion"], p["tier"], p.get("like") or p.get("checked", "not compared"))
     out = {
         "_about": "Pitzer's ion interaction numbers for species of src/data/ions.json in water (proposal 0035, step E2). Made by validation/python/electrolyte_data.py; do not edit by hand. "
                   "Each term is [a0, a1, ... a5]: P(T) = a0 + a1 (1/T - 1/T0) + a2 ln(T/T0) + a3 (T - T0) + a4 (T^2 - T0^2) + a5 (1/T^2 - 1/T0^2), T0 = 298.15 K. "
                   "beta0, beta1, beta2, Cphi: a cation with an anion (alpha 2, or 1.4 and 12 when both have two charges or more); theta: two cations or two anions; psi: two of one sign and one of the other; lambda: a neutral species with any species; zeta: a neutral species, a cation and an anion. "
                   "I_max: the largest ionic strength (mol/kg) at which the pair was compared with an evaluated table and still followed it (2 % in the osmotic coefficient, 4 % in the mean activity coefficient); checked.m_max 0: it misses the table from the first row; no checked entry: the pair was not compared. T_K: the temperatures a pair is known at.",
-        "notice": "Terms with the source usgs-phreeqc-pitzer are from the file pitzer.dat of PHREEQC 3.8.6 of the U.S. Geological Survey. CHANGED by CHEPTA on 2026-12-29: only the terms between the species of src/data/ions.json are kept (no Ba, Sr, Mn, Fe, B, Si, MgOH+ or H2S), written as JSON; the numbers are not changed, except: (1) Na+ with HCO3- and the triple Cl-, HCO3-, Na+ are those of the Survey's report WRI 88-4153 of 1988, because the newer ones miss measured NaHCO3 by 6 %; (2) the 25 degC values of Na+, K+ and Li+ with OH-, Mg+2 with Cl- and H+ with Br- are fitted by CHEPTA to evaluated tables. Every changed term keeps the original numbers under survey; the pairs with NH4+ and NO3- were added by CHEPTA. You do not have the original file here: https://water.usgs.gov/water-resources/software/PHREEQC/. The USGS User Rights Notice is in src/data/LICENSES.md.",
-        "react": REACT, **doc}
+        "notice": "Terms with the source usgs-phreeqc-pitzer are from the file pitzer.dat of PHREEQC 3.8.6 of the U.S. Geological Survey. CHANGED by CHEPTA on 2026-12-29: only the terms between the species of src/data/ions.json are kept (no Ba, Sr, Mn, Fe, B, Si, MgOH+ or H2S), written as JSON; the numbers are not changed, except: (1) Na+ with HCO3- and the triple Cl-, HCO3-, Na+ are those of the Survey's report WRI 88-4153 of 1988, because the newer ones miss measured NaHCO3 by 6 %; (2) the 25 degC values of Na+, K+ and Li+ with OH-, Mg+2 with Cl- and H+ with Br- are fitted by CHEPTA to evaluated tables. Every changed term keeps the original numbers under survey; the pairs with NH4+ and NO3-, and all pairs with ions of organic acids and bases, were added by CHEPTA. You do not have the original file here: https://water.usgs.gov/water-resources/software/PHREEQC/. The USGS User Rights Notice is in src/data/LICENSES.md.",
+        "estimates": "tier estimate: the pair was never measured; its numbers are those of the salt named under like, and uncertainty is the largest error in % that the same loan makes for salts that were measured, up to to_mol_kg (validation/python/organic_ions.py).",
+        "react": REACT + organic_ions.react_records(), **doc}
     if "--write" in sys.argv:
         (ROOT / "src/data/pitzer.json").write_text(dump(out))
 

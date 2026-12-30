@@ -226,3 +226,17 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - The same trap in its plain form: `validation/data/two_liquids/lle/cyclohexanone_water.json` has tie lines at 298.2 K
   only. Without a point near the boiling point, a fit to them says nothing about the split in a column. Name that
   measurement (check 6) and do not trust the split there.
+
+### 5. Salts of organic acids: numbers borrowed from a similar salt
+
+[Decision 2026-12-29-07](../../../docs/decisions/2026-12-29-07-organic-acids-as-ions.md); script `validation/python/organic_ions.py`.
+
+- **Test the loan before using it.** Leave a measured salt out, give it its neighbour's numbers, and write down the largest error. That error goes into the
+  record and the warning. Sodium propionate stands for benzoate within 1 %, but for acetate only within 6 % (φ) and 14 % (γ).
+- **The mean of a family is not safer** than its middle member: one odd salt (formate) spoils it.
+- **Charge first, then the distance between the charges, then OH groups.** Fumarate and maleate have the same formula and differ by 17 % in φ.
+- **Say when no test exists.** If only one salt of its kind was measured, take the error of using the wrong kind.
+- **A database typed over by others:** check each constant with its own heat and entropy (dG = dH - T dS). It costs nothing and finds wrong signs.
+- **A licence can forbid shipping but not looking.** Use such a list to find and compare, and take each value from an open source.
+- **Data that start at 0.3 mol/kg do not fix the dilute part.** Hold beta1 at the value of similar salts, or the fit goes wrong exactly where a buffer works.
+- **New data can break tests that assumed a gap** (PHREEQC compared without the new pairs). Change what is compared, never the expected value.
