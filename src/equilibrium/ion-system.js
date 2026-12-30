@@ -18,6 +18,7 @@ import { checkUserData, userDataUsed } from "../thermo/user-data.js";
 import { sourceEntry } from "../thermo/library.js";
 import { idealGasEntropy } from "../thermo/enthalpy.js";
 import { ionFlash } from "./ion-flash.js";
+import { CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
 import { fail, failRange } from "../util/errors.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
@@ -55,8 +56,8 @@ export function createIonSystem(cfg) {
   const pressure = P => (P > P_IDEAL_kPa ? [`The vapour is taken as an ideal gas; at ${kPa(P)} that is an estimate (carbon dioxide at 10 bar and 25 °C: about 5 % off).`] : []);
 
   /** Gases that ions could form, but that the stream does not name: ignored while they are little, else refused. */
-  function unnamedGases(e, P, two) {
-    const gases = liq.unnamed(e).filter(g => g.p > 1e-5 * P), named = e.lnp.reduce((a, v) => a + (v === null ? 0 : Math.exp(v)), 0);
+  function unnamedGases(e, P, two, v = []) {
+    const gases = liq.unnamed(e).filter(g => g.p > 1e-5 * P && !(v[ids.indexOf(g.id)] > 0)), named = e.lnp.reduce((a, v) => a + (v === null ? 0 : Math.exp(v)), 0);
     const all = gases.reduce((a, g) => a + g.p, 0);
     if (!gases.length || (!two && named + all <= P)) return [];
     const list = gases.map(g => `${g.name} (${kPa(g.p)})`).join(", "), how = { "carbon-dioxide": "2 NaHCO3 as Na2CO3 + CO2 + H2O", ammonia: "(NH4)2SO4 as 2 NH3 + H2SO4", "hydrogen-chloride": "NaCl + HNO3 as NaNO3 + HCl", "nitric-acid": "NaNO3 + HCl as NaCl + HNO3" };
@@ -100,7 +101,7 @@ export function createIonSystem(cfg) {
       if (salty && m > 1e-3 && !actedOn(sys.species[q])) salty.push(names[i]);
     });
     if (salty?.length) warnings.push(`${ION_METHOD}: how the salt drives ${salty.join(", ")} out of the water is not in the ion data, so ${salty.length > 1 ? "their pressures come" : "its pressure comes"} out too low. Measured for ammonia: 1.6 times the calculated one over 2.5 mol/kg NaOH, 2 to 3 times over 7 mol/kg.`);
-    warnings.push(...unnamedGases(e, c.P, c.type === null), ...(c.type === null ? pressure(c.P) : []));
+    warnings.push(...unnamedGases(e, c.P, c.type === null, c.v), ...(c.type === null ? pressure(c.P) : []));
     warnings.push(...collectExtrapolations(() => liq.notes(c.T, c.l)).extrapolations.map(q => q.message));
     if (!r) return { warnings, aqueous: null };
     warnings.push(...crystalNotes(e, c));
@@ -118,6 +119,7 @@ export function createIonSystem(cfg) {
       if (c.T < lo - 5 || c.T > hi + 5) {
         const text = `${ION_METHOD}: the solubility of ${rec.id} was compared with measured values from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C; at ${(c.T - 273.15).toFixed(1)} °C it is an extrapolation`;
         if (strictRanges()) throw failRange("OUT_OF_RANGE", `${text}, and the strict range mode refuses it.`);
+        if (c.T < lo - CRYSTAL_MARGIN_K || c.T > hi + CRYSTAL_MARGIN_K) throw failRange("OUT_OF_RANGE", `${text}; more than ${CRYSTAL_MARGIN_K} °C away it is refused.`);
         out.push(`${text}.`);
       }
       if (rec.tier === "estimate") out.push(`${ION_METHOD}: the solubility of ${rec.name.toLowerCase()} is an estimate. ${rec.source}.`);
@@ -129,7 +131,7 @@ export function createIonSystem(cfg) {
     const out = [], { unlisted } = tools.crystals ? tools.crystals.kit(c.l) : { unlisted: [] };
     if (!tools.crystals) return [`${NO_SOLIDS}.`];
     for (const { k, s } of tools.crystals.saturation(e, unlisted).map((x, i) => ({ k: unlisted[i], s: x.value }))) {
-      if (s > 1e-6 && tools.crystals.near(k.rec, e.T)) out.push(`${ION_METHOD}: ${k.rec.id} would fall out here (the solution holds ${Math.exp(s).toPrecision(3)} times its solubility product), but the salt is not a component, so it stays dissolved. What to do: add ${k.rec.salt.replace(/^salt:/, "")} to the components.`);
+      if (s > 1e-6) out.push(`${ION_METHOD}: ${k.rec.id} would fall out here (the solution holds ${Math.exp(s).toPrecision(3)} times its solubility product), but the salt is not a component, so it stays dissolved. What to do: add ${k.rec.salt.replace(/^salt:/, "")} to the components.`);
     }
     return out;
   }

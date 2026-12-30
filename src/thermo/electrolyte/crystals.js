@@ -20,8 +20,8 @@ import { findSalt } from "./ions.js";
 const R = 8.314462618, T0 = 298.15;
 export const CRYSTALS = Object.freeze(data.crystals.map(c => Object.freeze(c)));
 export const NO_CRYSTAL = Object.freeze(data.not_calculated);
-/** The largest distance (K) from the temperatures of its measured solubilities at which a crystal is still looked for. */
-export const CRYSTAL_MARGIN_K = 40;
+/** A crystal is looked for at every temperature of the ion model; an answer with one further than this (K) from the temperatures of its measured solubilities is refused. */
+export const CRYSTAL_MARGIN_K = 60;
 
 /** The crystals of one salt, by any name of it. */
 export const crystalsOfSalt = id => CRYSTALS.filter(c => c.salt === id || c.salt === `salt:${id}` || c.salt === findSalt(id)?.id);

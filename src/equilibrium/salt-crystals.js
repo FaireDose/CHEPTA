@@ -24,8 +24,9 @@
 import { brent } from "../util/solve.js";
 import { fail, failRange, isCheptaError } from "../util/errors.js";
 import { quietly } from "../util/ranges.js";
-import { CRYSTALS, CRYSTAL_MARGIN_K, crystalFunctions } from "../thermo/electrolyte/crystals.js";
+import { CRYSTALS, crystalFunctions } from "../thermo/electrolyte/crystals.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
+import { rachfordRice } from "./flash.js";
 
 const R = 8.314462618, H_SCALE = 1e4, TOL = 1e-10, FLOOR = 1e-11;
 const sum = v => { let s = 0; for (const x of v) s += x; return s; };
@@ -137,7 +138,6 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     }
     return null;
   }
-  const near = (rec, T) => T > rec.T_K[0] - CRYSTAL_MARGIN_K && T < rec.T_K[1] + CRYSTAL_MARGIN_K;
   /** ln(IAP/K) of each crystal of the kit over an evaluated liquid; -Infinity where it cannot be. */
   const saturation = (e, list, slopes = false) => list.map(k => {
     const p = e.solution ? liq.product(e, k.rec.ions, k.rec.water, slopes) : null;
@@ -147,7 +147,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
   /** Is this liquid (evaluated) free to stay as it is? The crystals that would fall out, strongest first. */
   function oversaturated(e, z) {
     const { list } = kit(z), s = saturation(e, list);
-    return list.map((k, i) => ({ k, s: s[i].value })).filter(x => x.s > 1e-9 && near(x.k.rec, e.T)).sort((a, b) => b.s - a.s);
+    return list.map((k, i) => ({ k, s: s[i].value })).filter(x => x.s > 1e-9).sort((a, b) => b.s - a.s);
   }
 
   // ---- 1. crystals and liquid at T
@@ -174,8 +174,19 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     if (!l || !(l[iw] > 0) || tooStrong(l)) return null;
     let e;
     try { e = liq.evaluate(T, l, { slopes }); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
+    // far above its data the ion model lets water's pressure rise when water leaves: such a liquid is not stable, and what it says of crystals is false
+    if (slopes === true && !(e.dlnp[iw][iw] > -1e-9)) return null;
     const s = saturation(e, list, slopes === true);
     return s.every(x => !Number.isNaN(x.value)) ? { l, e, s, c } : null;
+  }
+  /** Does every crystal of an answer take the oversaturation down when more of it forms? Far above its data the ion model has false answers where it does not. */
+  function stable(st, on, list) {
+    const H = on.map(p => on.map(q => dot(st.s[p].d, list[q].N))), big = Math.max(...H.map((r, a) => Math.abs(r[a])), 1e-300);
+    for (let a = 0; a < on.length; a++) {   // Cholesky's method, without the roots
+      if (H[a][a] < -1e-7 * big) return false;
+      if (H[a][a] > 1e-9 * big) for (let i = a + 1; i < on.length; i++) { const f = H[i][a] / H[a][a]; for (let j = a; j < on.length; j++) H[i][j] -= f * H[a][j]; }
+    }
+    return true;
   }
   /**
    * Newton's method on the crystals `act` (true/false for each of the list), from c. → { l, c, e, s } | { dry: true, last } | null.
@@ -191,8 +202,8 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       if (on.length === 0 || worst(st) < TOL) {
         // which crystal is still missing
         let add = -1;
-        st.s.forEach((x, q) => { if (!act[q] && x.value > 1e-9 && near(list[q].rec, T) && (add < 0 || x.value > st.s[add].value)) add = q; });
-        if (add < 0) return on.every(q => c[q] >= 0) ? { ...st, c } : null;
+        st.s.forEach((x, q) => { if (!act[q] && x.value > 1e-9 && (add < 0 || x.value > st.s[add].value)) add = q; });
+        if (add < 0) return on.every(q => c[q] >= 0) && stable(st, on, list) ? { ...st, c } : null;
         if (++rejoined > 24) return null;
         act[add] = true;
         continue;
@@ -229,24 +240,33 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     }
     return null;
   }
-  /** Moles of each crystal so that what is left has the composition of l (another amount of the same liquid): the start from an earlier answer. */
+  /**
+   * Moles of each crystal so that what is left has the composition of l (another amount of the same liquid): the start from an earlier answer. A crystal
+   * that would come out negative is gone: it is left out. null when nothing of the liquid would be left.
+   */
   function like(b, l, on, list) {
-    const V = [l, ...on.map(q => list[q].N)], A = V.map(a => V.map(x => dot(a, x))), x = linear(A, V.map(a => dot(a, b)), 1e-14);
-    if (!x || !(x[0] > 0) || x.some(v => v < 0)) return null;
-    const c = new Array(list.length).fill(0);
-    on.forEach((q, a) => { c[q] = x[a + 1]; });
-    return c;
+    for (on = on.slice(); ;) {
+      const V = [l, ...on.map(q => list[q].N)], A = V.map(a => V.map(x => dot(a, x))), x = linear(A, V.map(a => dot(a, b)), 1e-14);
+      if (!x || !(x[0] > 0)) return null;
+      let worst = 0, at = -1;
+      x.forEach((v, a) => { if (a && v < worst) { worst = v; at = a - 1; } });
+      if (at >= 0) { on.splice(at, 1); continue; }
+      const c = new Array(list.length).fill(0);
+      on.forEach((q, a) => { c[q] = x[a + 1]; });
+      return c;
+    }
   }
   /** The same mixture written with as much as possible of the salts that crystallise (NaCl for NaOH + HCl), the one that dissolves least first. */
   function favour(b, list, T) {
     const Z = exchange().free;
     if (!Z.length) return b;
-    const out = b.slice(), todo = list.filter(k => k.own >= 0 && near(k.rec, T)).sort((x, y) => solubility(x, T) - solubility(y, T));
-    for (const k of todo) for (const w of Z) {
+    const out = b.slice(), todo = list.filter(k => k.own >= 0).sort((x, y) => solubility(x, T) - solubility(y, T)), done = new Set();
+    for (const k of todo) for (const w of done.has(k.own) ? [] : Z) {
       const sign = Math.sign(w[k.own]);
+      done.add(k.own);
       if (Math.abs(w[k.own]) < 1e-9) continue;
       let t = Infinity;
-      for (let i = 0; i < n; i++) if (sign * w[i] < -1e-12) t = Math.min(t, out[i] / (-sign * w[i]));
+      for (let i = 0; i < n; i++) if (sign * w[i] < -1e-12) t = Math.min(t, done.has(i) ? 0 : out[i] / (-sign * w[i]));
       if (Number.isFinite(t) && t > 0) for (let i = 0; i < n; i++) out[i] = Math.max(0, out[i] + t * sign * w[i]);
     }
     return out;
@@ -255,17 +275,28 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
   function condensed(T, b) {
     const { list } = kit(b), none = () => new Array(list.length).fill(0);
     if (!(b[iw] > 0)) return dryOf(T, b, list, null);
+    const given = b;
     b = favour(b, list, T);
-    const keep = r => { if (r && !r.dry) warm = { l: r.l, act: r.c.map(v => v > 0), list }; return r && { ...r, list }; };
+    const keep = r => {
+      if (!r) return null;
+      if (b !== given && given.some((x, i) => x !== b[i])) {   // written as it was given: a gas in it has a pressure
+        const l0 = given.slice();
+        list.forEach((k, q) => { if (r.c[q]) for (let i = 0; i < n; i++) l0[i] -= r.c[q] * k.N[i]; });
+        const l = settle(l0, given.map((x, i) => (volatile[i] && x > 0 && i !== iw ? 1e-6 * x : 0))) ?? settle(l0), e = l && quiet(() => liq.evaluate(T, l, { slopes: true }));
+        if (e) r = { ...r, l, e, s: saturation(e, list, true) };
+      }
+      warm = { l: r.l, act: r.c.map(v => v > 0), list };
+      return { ...r, list };
+    };
     const done = r => (r?.dry ? dryOf(T, b, list, r.last) : keep(r));
     if (warm?.list === list) {
       const on = list.map((_, q) => q).filter(q => warm.act[q]), c = on.length ? like(b, warm.l, on, list) : none();
-      const r = c && newton(T, b, list, warm.act, c);
+      const r = c && newton(T, b, list, c.map(v => v > 0), c);
       if (r && !r.dry) return keep(r);
     }
     // from the solubility of each salt alone: the crystal of each salt that dissolves least at T
     const pick = new Map();
-    list.forEach((k, q) => { if (!near(k.rec, T) || !k.N.every((v, i) => !(v > 0) || b[i] > 0)) return; const m = solubility(k, T), was = pick.get(k.rec.salt); if (!was || m < was.m) pick.set(k.rec.salt, { q, m, k }); });
+    list.forEach((k, q) => { if (!k.N.every((v, i) => !(v > 0) || b[i] > 0)) return; const m = solubility(k, T), was = pick.get(k.rec.salt); if (!was || m < was.m) pick.set(k.rec.salt, { q, m, k }); });
     for (let part = 1; part > 0.05 && pick.size; part *= 0.5) {
       const c = none();
       let water = b[iw];
@@ -274,8 +305,8 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
         c[q] = Math.min(Math.max(0, x), (1 - 1e-9) * b[s] / k.N[s], k.N[iw] > 0 ? 0.9 * water / k.N[iw] : Infinity); water -= c[q] * k.N[iw];
       }
       if (!left(T, b, list, c, false)) continue;
-      const r = newton(T, b, list, c.map(v => v > 0), c);
-      if (r) return done(r);
+      const r = newton(T, b, list, c.map(v => v > 0), c), a = r && done(r);
+      if (a) return a;
       break;
     }
     return done(fromDilute(T, b, list));
@@ -284,16 +315,16 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
   function fromDilute(T, b, list) {
     const with_ = W => b.map((v, i) => (i === iw ? W : v)), none = new Array(list.length).fill(0);
     let W = Math.max(b[iw], 1e-6 * sum(b)), st = null;
-    for (let k = 0; k < 60; k++, W *= 1.6) { st = left(T, with_(W), list, none); if (st && st.s.every((x, q) => x.value < 0 || !near(list[q].rec, T))) break; st = null; }
+    for (let k = 0; k < 60; k++, W *= 1.6) { st = left(T, with_(W), list, none); if (st && st.s.every((x, q) => x.value < 0)) break; st = null; }
     if (!st) return null;
     let cur = { ...st, c: none }, f = 0.7;
     for (let k = 0; k < 400 && W > b[iw]; k++) {
       const next = Math.max(b[iw], W * f), b1 = with_(next), on = list.map((_, q) => q).filter(q => cur.c[q] > 0);
-      const c = on.length ? like(b1, cur.l, on, list) : none, r = c ? newton(T, b1, list, cur.c.map(v => v > 0), c) : null;
+      const c = on.length ? like(b1, cur.l, on, list) : none, r = c ? newton(T, b1, list, c.map(v => v > 0), c) : null;
       if (r?.dry) return r;
       if (r) { cur = r; W = next; f = Math.max(0.5, f * f); continue; }
       f = Math.sqrt(f);
-      if (f > 1 - 1e-6) return on.length ? { dry: true, last: cur } : null;
+      if (f > 1 - 1e-5) return on.length ? { dry: true, last: cur } : null;   // stuck: the liquid is used up (dryOf checks it), or nothing was found
     }
     return cur;
   }
@@ -304,7 +335,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
    * that can take or give water; null: no vapour, all of the water must be in crystals.
    */
   function solids(T, b, list, lnaw = null) {
-    const { rows } = exchange(), goal = rows.map(r => dot(r, b)), cols = list.filter(k => near(k.rec, T)).map(k => ({ k, a: rows.map(r => dot(r, k.N)), cost: k.f.lnK(T) }));
+    const { rows } = exchange(), goal = rows.map(r => dot(r, b)), cols = list.map(k => ({ k, a: rows.map(r => dot(r, k.N)), cost: k.f.lnK(T) }));
     if (lnaw !== null) cols.push({ k: null, a: rows.map(r => r[iw]), cost: lnaw });
     const size = Math.sqrt(dot(goal, goal));
     let best = null;
@@ -321,14 +352,34 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     best.S.forEach((q, i) => { const v = Math.max(0, best.x[i]); if (cols[q].k) c[list.indexOf(cols[q].k)] = v; else water = v; });
     return { c, water };
   }
+  /**
+   * The crystals of b without a liquid, or null when a liquid would form. last: the liquid that was left when the water was nearly used up. It is less stable than the
+   * crystals when its Gibbs energy lies above the plane through theirs: with d the differences of the potentials, A_k d = ln(IAP/K)_k for the crystals there, and
+   * the amounts of the liquid times d not negative.
+   */
   function dryOf(T, b, list, last) {
     const s = solids(T, b, list);
-    return s ? { dry: true, c: s.c, list, last } : null;
+    if (!s) return null;
+    if (last) {
+      const { rows } = exchange(), on = list.map((_, q) => q).filter(q => s.c[q] > 0), A = on.map(q => rows.map(r => dot(r, list[q].N))), si = on.map(q => last.s[q].value);
+      const y = linear(A.map(a => A.map(x => dot(a, x))), si, 1e-14);
+      if (y) {
+        const d = rows.map((_, r) => A.reduce((a, x, q) => a + x[r] * y[q], 0)), l = rows.map(r => dot(r, last.l));
+        if (dot(l, d) < -1e-9 * last.l[iw]) return null;
+      }
+    }
+    return { dry: true, c: s.c, list, last };
   }
 
   // ---- answers: { type, l, v, c, list, T, P, e, z }
+  let feed = null;   // the feed as it was given, where the solver works with another writing of it
   const answer = (T, P, l, v, c, list, e, z) => {
-    const total = l.map((x, i) => x + v[i] + list.reduce((a, k, q) => a + c[q] * k.N[i], 0)), same = total.every((x, i) => Math.abs(x - z[i]) <= 1e-12);
+    z = feed ?? z;
+    let total = l.map((x, i) => x + v[i] + list.reduce((a, k, q) => a + c[q] * k.N[i], 0)), same = total.every((x, i) => Math.abs(x - z[i]) <= 1e-12);
+    if (!same && sum(l) > 0) {   // the feed's own components again, as far as they reach
+      const l1 = settle(l.map((x, i) => x + z[i] - total[i]));
+      if (l1) { total = total.map((x, i) => x + l1[i] - l[i]); l = l1; e = liq.evaluate(T, l, { slopes: "T" }); same = total.every((x, i) => Math.abs(x - z[i]) <= 1e-12); }
+    }
     return { type: sum(v) > 0 ? null : "liquid", V: sum(v), l, v, c, list, T, P, e, iterations: 0, z: same ? null : total };
   };
   const crystalHeat = (c, list, T) => c.reduce((a, x, q) => a + (x > 0 ? x * list[q].f.h(T) : 0), 0);
@@ -379,19 +430,25 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       const v = zero(); v[iw] = z[iw] * (1 - x);
       return answer(T, P, r.l, v, r.c, r.list, r.e, z);
     }
-    // several volatile components: all equations at once, from more than one start
-    const starts = [];
-    if (first?.type === null) starts.push(first.v);
-    for (const f of [0.02, 0.3, 0.7, 0.95, 0.995]) starts.push(z.map((x, i) => (!volatile[i] ? 0 : i === iw ? f * x : roles[i].strong ? 0.01 * x : roles[i].light ? 0.999 * x : 0.5 * x)));
-    for (const v of starts) {
-      const r = together(z, { T, P }, { T, P, v });
-      if (r) return r;
+    // several volatile components: all equations at once, from more than one start: the flash without crystals, successive substitution, fixed shares
+    const from = v => together(z, { T, P }, { T, P, v });
+    let r = first?.type === null ? from(first.v) : null;
+    if (r) return r;
+    // the crystals and the liquid together against the vapour
+    let v = z.map((x, i) => (volatile[i] ? (roles[i].light ? 0.9 : 0.3) * x : 0));
+    for (let k = 1; k <= 24; k++) {
+      const b = z.map((x, i) => x - v[i]), s = quiet(() => condensed(T, b));
+      if (!s || s.dry) { v = v.map((x, i) => (i === iw ? 0.5 * x : x)); continue; }
+      const B = sum(b), K = z.map((x, i) => (s.e.lnp[i] === null || !(b[i] > 0) ? 0 : Math.exp(s.e.lnp[i]) / P * B / b[i])), V = Math.min(1 - 1e-9, Math.max(1e-9, rachfordRice(z, K)));
+      v = v.map((x, i) => (volatile[i] ? Math.min((1 - 1e-9) * z[i], 0.3 * x + 0.7 * z[i] * K[i] * V / (1 + V * (K[i] - 1))) : 0));
+      if ((k === 4 || k === 12 || k === 24) && (r = from(v))) return r;
     }
+    for (const f of [0.02, 0.3, 0.7, 0.95, 0.995]) if ((r = from(z.map((x, i) => (!volatile[i] ? 0 : i === iw ? f * x : roles[i].strong ? 0.01 * x : roles[i].light ? 0.999 * x : 0.5 * x))))) return r;
     // dry: also the last drop of the saturated solution would boil
-    const d = dryAt(z, T, P);
+    const d = dryAt(z, T, P), salt = Math.max(...z.map((x, i) => (volatile[i] ? 0 : x)));
     if (d) {
       const b = z.map((x, i) => (volatile[i] && i !== iw ? 1e-9 * x : x));
-      const r = quiet(() => { b[iw] = 1e-6 * Math.max(...z); return condensed(T, b); }), e = r?.dry ? r.last?.e : r?.e;
+      const q = quiet(() => { b[iw] = 1e-3 * salt; return condensed(T, b); }), e = q?.dry ? q.last?.e : q?.e;
       if (e && Math.exp(e.lnp[iw]) > (d.V > 0 ? d.v[iw] / d.V : 0) * P) return d;
     }
     return null;
@@ -417,6 +474,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       if (!Z.length) return l;
       const floor = zero(), l1 = l.slice();
       list.forEach((k, q) => { if (act[q] && k.own >= 0) floor[k.own] = 1; });
+      z0.forEach((x, i) => { if (volatile[i] && x > 0) floor[i] = 1; });
       for (const w of Z) for (const sign of [1, -1]) {
         const gain = l1.some((x, i) => floor[i] && sign * w[i] > 1e-9 && x < 1e-3 * sum(l1.filter((_, j) => j !== iw)));
         if (!gain) continue;
@@ -493,11 +551,9 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       if (gone !== undefined && it > 2) { if (++changes > 12) return null; act[gone] = false; c[gone] = 0; st = equations(u, c, T, lnP); if (!st) return null; continue; }
       if (st.norm < TOL) {
         let add = -1;
-        st.s.forEach((y, q) => { if (!act[q] && y.value > 1e-8 && near(list[q].rec, T) && (add < 0 || y.value > st.s[add].value)) add = q; });
+        st.s.forEach((y, q) => { if (!act[q] && y.value > 1e-8 && (add < 0 || y.value > st.s[add].value)) add = q; });
         if (add < 0) {
-          const back = settle(st.a.l.map((y, i) => y + z0[i] - z[i]));   // the feed's own components again, as far as they reach
-          const e1 = back ? liq.evaluate(T, back, { slopes: "T" }) : st.e;
-          return { ...answer(T, want.P ?? Math.exp(lnP), back ?? st.a.l, st.a.v, c, list, e1, z0), iterations: it };
+          return { ...answer(T, want.P ?? Math.exp(lnP), st.a.l, st.a.v, c, list, st.e, z0), iterations: it };
         }
         if (++changes > 12) return null;
         act[add] = true; c[add] = 1e-6 * scale;
@@ -548,7 +604,17 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     return mix(A, B, ga === gb ? 0 : -ga / (gb - ga), z);
   }
 
-  const byTemperature = (z, P, prop, T0) => search(T => atTP(z, T, P), prop, 1, T0, T_MIN, T_MAX, 8, z);
+  /** At T and P, also written with its gases first where that is needed. */
+  function anyTP(z, T, P) {
+    const r = atTP(z, T, P);
+    if (r || feed) return r;
+    const other = gasesFirst(z);
+    if (!other) return null;
+    feed = z;
+    try { return atTP(other, T, P); } finally { feed = null; }
+  }
+  const again = f => { const r = f(); if (r) return r; warm = null; return f(); };   // from the last answer, else from the beginning
+  const byTemperature = (z, P, prop, T0) => search(T => again(() => anyTP(z, T, P)), prop, 1, T0, T_MIN, T_MAX, 8, z);
   /** At P with the enthalpy H. T0: a first temperature. */
   function atEnergy(z, P, H, T0) {
     const share = sum(z.map((x, i) => (volatile[i] && i !== iw && roles[i].light ? x : 0)));
@@ -601,13 +667,35 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     const prop = s => sum(s.v) - VF;
     if (given.T !== undefined) {
       const p0 = quiet(() => totalP(condensed(given.T, z).e)) ?? liq.psatWater(given.T);
-      return search(x => atTP(z, given.T, Math.exp(x)), prop, -1, Math.log(p0), Math.log(1e-4), Math.log(1e5), 0.5, z);
+      return search(x => again(() => anyTP(z, given.T, Math.exp(x))), prop, -1, Math.log(p0), Math.log(1e-4), Math.log(1e5), 0.5, z);
     }
     return byTemperature(z, given.P, prop, T0);
   }
   /** An answer at its T with the enthalpy of its liquid ready. */
   const ready = s => { if (s?.e && !s.e.h) s.e = liq.evaluate(s.T, s.l, { slopes: "T" }); return s; };
-  const wrap = f => (...a) => { warm = null; const r = quietly(() => f(...a)); return ready(r); };
-  return { kit, oversaturated, saturation, near, condensed: (T, b) => { warm = null; return condensed(T, b); }, heat: crystalHeat, entropy: crystalEntropy,
-    atTP: wrap(atTP), atEnergy: wrap(atEnergy), atShare: wrap(atShare), byProperty: wrap((z, P, prop, T0) => byTemperature(z, P, prop, T0)) };
+  /** The same mixture written with as much as possible of the gases (Na2CO3 + CO2 + H2O for 2 NaHCO3): more of a gas can leave than the feed names. Null when that changes nothing. */
+  function gasesFirst(z) {
+    const out = z.slice();
+    let changed = false;
+    for (const w of exchange().free) for (let g = 0; g < n; g++) {
+      if (!volatile[g] || g === iw || Math.abs(w[g]) < 1e-9) continue;
+      const sign = Math.sign(w[g]);
+      let t = Infinity;
+      for (let i = 0; i < n; i++) if (sign * w[i] < -1e-12) t = Math.min(t, out[i] / (-sign * w[i]));
+      if (Number.isFinite(t) && t > 1e-12) { for (let i = 0; i < n; i++) out[i] = Math.max(0, out[i] + t * sign * w[i]); changed = true; }
+      break;
+    }
+    return changed ? out : null;
+  }
+  const wrap = f => (z, ...a) => {
+    warm = null; feed = null;
+    let r = quietly(() => f(z, ...a)), other = null;
+    if (!r && (other = gasesFirst(z))) {
+      warm = null; feed = z;
+      try { r = quietly(() => f(other, ...a)); } finally { feed = null; }
+    }
+    return ready(r);
+  };
+  return { kit, oversaturated, saturation, condensed: (T, b) => { warm = null; return condensed(T, b); }, heat: crystalHeat, entropy: crystalEntropy,
+    atTP: wrap(atTP), atEnergy: wrap(atEnergy), atShare: wrap(atShare), byProperty: wrap(byTemperature) };
 }
