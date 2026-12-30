@@ -100,7 +100,7 @@ def main():
         L = LIMITS[s]
         ids = {"H2SO4": ["gmitro-1963-sulfuric"], "NaOH": ["parker-1965", "nbs-tables-1982"]}.get(s, ["parker-1965"])
         out[i] = {"formula": s, "MW": M[s], "ion_to_percent": L.get("ion_to_percent") or float(f"{percent(s, L['ion_to_m']) + 0.005:.6g}"), "hot_from_percent": L.get("hot_from_percent") or float(f"{percent(s, L['hot_from_m']) - 0.02:.6g}"), "ramp_from_percent": L.get("ramp_from_percent") or float(f"{percent(s, L['hot_from_m']):.6g}"), "hot_K": L["hot_K"], "max_percent": L["max_percent"],
-                  "from_pure_liquid": s == "H2SO4", "heat_capacity": notes[s][0], "heat_capacity_error_percent": notes[s][1], "heat": rounded(table(s), (7, 7, 6, 5)), "boiling": rounded(boiling(s), (6, 6, 6)), "density": rounded(density(s), (6, 6, 4)), "source_ids": ids + ["ict-1928-vol3"]}
+                  "from_pure_liquid": s == "H2SO4", "heat_capacity": notes[s][0], "heat_capacity_error_percent": notes[s][1], **({"heat_capacity_assumed": True} if s == "KOH" else {}), "heat": rounded(table(s), (7, 7, 6, 5)), "boiling": rounded(boiling(s), (6, 6, 6)), "density": rounded(density(s), (6, 6, 4)), "source_ids": ids + ["ict-1928-vol3"]}
     text = json.dumps(out, ensure_ascii=False, separators=(", ", ": ")).replace('"heat": [[', '\n  "heat": [[').replace('"boiling"', '\n  "boiling"').replace('"density": [[', '\n  "density": [[').replace(', "source_ids"', ',\n  "source_ids"')
     for i in ID.values():
         text = text.replace(f'"{i}": {{', f'\n"{i}": {{')

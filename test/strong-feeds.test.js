@@ -60,6 +60,7 @@ test("a state is found again from its enthalpy; 100 % sulfuric acid is a feed", 
     const s = sys(k), a = st(s, { water: 100 - w, [k]: w }, T), b = stream(s, { flow_kg_h: { water: 100 - w, [k]: w }, P_kPa: 101.325, H_kW: a.H_kW });
     near(b.T_K, T, 1e-6, `${w} % ${k}`); near(heatOnly(a).percent, w, 1e-6, k);
   }
+  assert.ok(st(sys("KOH"), { water: 55, KOH: 45 }).warnings.some(w => /not measured in a free source.*estimate/.test(w)), "the assumed heat capacity of KOH is named");
   near(sys("H2SO4").enthalpy("liquid", 298.15, 101.325, [0, 1]), 0, 1e-6, "pure liquid H2SO4 at 25 °C is the zero");
 });
 

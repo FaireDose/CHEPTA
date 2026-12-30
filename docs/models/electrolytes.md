@@ -2,10 +2,10 @@
 
 Steps E1 to E5 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
-[2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md).
+[2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md).
 
 **What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, and the units of a flowsheet that heat, press, split and boil.
-**What it does not do yet:** commercial strengths (98 % H2SO4, 50 % NaOH, 37 % HCl), reactions between ions (E7), solids (E7, E8), columns (E9).
+**What it does not do yet:** boiling, pH and fumes of commercial strengths (98 % H2SO4, 50 % NaOH, 37 % HCl; [their heat is known](#strong-feeds)), reactions between ions (E7), solids (E7, E8), columns (E9).
 
 ## Salts in streams, flashes and flowsheets
 
@@ -14,6 +14,7 @@ chepta flash NaCl=5 --p-kpa 101.325 --vf 0            boiling point: 105.88 °C,
 chepta flash NaOH=3 CO2=2 --t-c 90 --p-kpa 101.325    what is liquid, what is vapour
 chepta run examples/brine-evaporator.chepta.json      a plant
 chepta run examples/acid-dilution-neutralisation.chepta.json    acid diluted and neutralised: temperatures and the cooler's duty
+chepta run examples/strong-acid-caustic-neutralisation.chepta.json    98 % acid and 50 % caustic into waste water
 ```
 
 ```js
@@ -93,6 +94,29 @@ Heat capacities of the solutions: NaCl 0.1 %, NaOH 0.5 %, KOH 1.1 % to 190 °C, 
 |---|---|---|---|---|---|---|---|---|
 | warning | 33 | 18 | 34 | 24 | 31 | 26 | 35 | 24 |
 | refused | 47 | 25 | 43 | 32 | 40 | 34 | 45 | 32 |
+
+Above "refused", H2SO4, HCl, HNO3, NaOH and KOH alone in water go on with their heat only: next section.
+
+<a id="strong-feeds"></a>
+#### Strong acid and caustic as feeds
+
+Decision: [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md). Code: `src/thermo/electrolyte/strong.js`, `src/units/strong-feeds.js`; data: `src/data/strong-solutions.json`, made by
+`python validation/python/strong_solutions.py --write`; second calculation: `reference_strong_feeds.py`; test: `test/strong-feeds.test.js`.
+
+| | H2SO4 | HCl | HNO3 | NaOH | KOH |
+|---|---|---|---|---|---|
+| Heat only, % by mass | 49 to 100 | 24.7 to 38 | 43.1 to 77.8 | 32.4 to 52.6 | 40.2 to 50.9 |
+| Heat of the solution, 25 °C | measured | measured | measured | measured | measured |
+| Heat capacity | measured, -20 to 25 °C, some to 80 °C | measured, 15 to 30 °C | measured, 25 °C | measured, 15 to 30 °C | **assumed** (NaOH's, less 50 J/(mol K)) |
+| Its likely error when hot | 5 % | 3 % | 3 % | 3 % | 6 % |
+| Density | 0 to 60 °C | 20 °C | 20 to 30 °C, to 63 % also hot | 0 to 100 °C | 15 °C |
+
+- **Temperature:** 0 to 120 °C, and below the boiling point. Outside it is refused.
+- **Zero:** that of the ion model, so such a stream mixes with every other one and balances close.
+- **Handover:** above its data the ion model is up to 12 J/g off the measured heats. Its value is kept at the handover and the difference fades out over 5 % by mass. No step: 0.1 J/g at most.
+- **Hot, between "warning" and "refused":** where the ion model refuses a liquid above 75 °C that is also rather strong, the heat goes on the same way.
+- **In the code:** the liquid of the answer has `aqueous.heat_only` `{ component, percent, density_kg_m3 }`; its pH is null. `heatOnly(stream)` reads it.
+- **Boiling:** old measured vapour pressures (1928) decide when to refuse and when to warn (within 10 K). They are shown nowhere as a result.
 
 **Not known:** the heat capacity of phosphoric acid and its ions (the answer says so), and heats of mixing of organic acids with water: a dissolved acid counts as its pure liquid. At the border to NRTL the enthalpy is
 kept; the temperature moves by less than 0.7 K for 1 mol % of an acid, because NRTL has a heat of mixing.
@@ -364,7 +388,7 @@ s.model.pairs(r.molality)                                          // [{ ions, t
 - **New weak acids and bases:** a line in the reaction list of `ions.json` (through `electrolyte_data.py`) and its species; `component` links the neutral one to
   CHEPTA's component, whose names then work. No code. A reaction with two reactants of its own (a carbamate) is also only data; none is there yet, so it is not tested.
 - **Estimated ion pairs:** a pair in `pitzer.json` with `"tier": "estimate"` and `"like": "Na+ with NO3-"` is used, named in a warning and listed in `estimated_pairs`.
-- **E11, electrolyte NRTL:** must also give `pairs(m)`; it must return the same quantities on the same scale (molality, infinite dilution in water). A mixed solvent needs one more argument, the
+- **E11, electrolyte NRTL:** a first fit needs bound water as a third number ([2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md#for-step-e11)). It must also give `pairs(m)`; it must return the same quantities on the same scale (molality, infinite dilution in water). A mixed solvent needs one more argument, the
   solvent's composition; Pitzer will refuse it.
 - **Electrochemical cell:** each side of the membrane is its own call with its own ions. Only neutral combinations (Na+ with OH-) are free of a convention; a single
   ion's activity follows Pitzer's own, unscaled. The test repeats the proposal's Na2SO4 example (118.9, 152.2 and 164.4 kJ/mol).

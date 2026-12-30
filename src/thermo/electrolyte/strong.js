@@ -116,7 +116,8 @@ export function strongFlash(ids, names, z, { T, P, H }) {
   if (T > boil) throw hot(C(T));
   const Hm = h(T), warnings = [`${HEAT_ONLY}. ${DILUTE_FIRST} for those.`, "Solids are not looked for: strong caustic and sulfuric acid can freeze at room temperature or a little below."];
   if (T > boil - NEAR_BOILING_K) warnings.push(nearBoiling(where, T, boil, P));
-  if (Math.abs(T - T0) > 15) warnings.push(`${where}: ${q.heat_capacity}; at ${C(T)} it is an extrapolation, likely within ${q.heat_capacity_error_percent} %.`);
+  if (q.heat_capacity_assumed) warnings.push(`${name}: ${q.heat_capacity}, an estimate, likely within ${q.heat_capacity_error_percent} %.`);
+  else if (Math.abs(T - T0) > 15) warnings.push(`${where}: ${q.heat_capacity}; at ${C(T)} it is an extrapolation, likely within ${q.heat_capacity_error_percent} %.`);
   return { spec: H !== undefined ? "PH" : "TP", T, P, VF: 0, H_J_mol: Hm, iterations: 0, warnings, sources: [{ pair: [name, "Water"], set: "strong solution, heat only", tier: "databank", source: "src/data/strong-solutions.json", source_ids: q.source_ids }],
     phases: [{ type: "liquid", name: "liquid", fraction: 1, composition: z.slice(), h_J_mol: Hm, aqueous: { pH: null, ionic_strength_mol_kg: null, water_activity: null, heat_only: { component: s.id, name, percent: w, density_kg_m3: q.density(w, T) } } }] };
 }

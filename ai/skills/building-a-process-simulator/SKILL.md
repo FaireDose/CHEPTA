@@ -327,6 +327,16 @@ records.
 - **Lesson 7, doubt the measurement too.** One set of CO2 in brine was up to 6 times off; Henry's law of pure water showed it.
 - **Record:** [decision 2026-12-30-05](../../../docs/decisions/2026-12-30-05-electrolyte-flash.md). **Test:** [test/electrolyte-flash.test.js](../../../test/electrolyte-flash.test.js).
 
+### A stream that only half of the model knows (strong acid and caustic, heat only; kind 2 or 3)
+
+[Decision 2026-12-30-13](../../../docs/decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md).
+
+- **Ask the old model first.** The table answers only where the ion model has refused, so no result that existed changes by a digit.
+- **Take the zero from the old model,** then balances close without any correction at the border.
+- **Two sources never meet exactly.** Keep the old model's value at the border and let the difference fade out; then test the step in steps of 0.05 %, at several temperatures.
+- **Say it in the state, refuse in the units.** The stream carries "heat only"; a short list names the units that may take it. A new unit is refused until someone adds it.
+- **A refusal needs its own words.** "So much water would leave" was wrong for a mixture that was too strong from the start.
+
 ### "Cannot be met" needs a proof, and an equality is not a limit (kind 1 or 3)
 
 - **Lesson 1, a stalled search does not show that a column is impossible.** A stabiliser asked for 0.01 kmol/h of methane in

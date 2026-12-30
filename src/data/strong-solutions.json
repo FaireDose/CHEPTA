@@ -19,7 +19,7 @@
   "boiling": [[28.5714, 7.9895, 2318.56], [33.3333, 8.16916, 2418.7], [37.5, 8.24306, 2482.09], [44.4444, 8.54339, 2673.54], [50.0, 8.82693, 2864.65], [54.5455, 9.09196, 3051.16]], 
   "density": [[32.0, 1349.0, -0.645], [36.0, 1390.0, -0.665], [40.0, 1430.0, -0.6825], [46.0, 1487.3, -0.7], [50.0, 1525.3, -0.715]],
   "source_ids": ["parker-1965", "nbs-tables-1982", "ict-1928-vol3"]}, 
-"potassium-hydroxide": {"formula": "KOH", "MW": 56.1056, "ion_to_percent": 40.2417, "hot_from_percent": 33.0335, "ramp_from_percent": 33.0535, "hot_K": 388.15, "max_percent": 50.9, "from_pure_liquid": false, "heat_capacity": "heat capacity above 25 % KOH not measured in a free source: taken from NaOH", "heat_capacity_error_percent": 6, 
+"potassium-hydroxide": {"formula": "KOH", "MW": 56.1056, "ion_to_percent": 40.2417, "hot_from_percent": 33.0335, "ramp_from_percent": 33.0535, "hot_K": 388.15, "max_percent": 50.9, "from_pure_liquid": false, "heat_capacity": "heat capacity above 25 % KOH not measured in a free source: taken from NaOH", "heat_capacity_error_percent": 6, "heat_capacity_assumed": true, 
   "heat": [[32.39169, 4761.392, 23.012, 0.0], [34.16864, 5280.208, 26.7776, 0.0], [36.15192, 5886.888, 29.7064, 0.0], [38.37961, 6660.928, 32.6352, 0.0], [40.89975, 7870.104, 35.9824, 0.0], [43.7744, 9418.184, 38.9112, 0.0], [45.69892, 10397.24, 40.6145, 0.0], [47.08359, 11070.86, 41.84, 0.0], [48.93312, 11966.24, 42.6768, 0.0], [50.93387, 12911.82, 43.0952, 0.0]], 
   "boiling": [[33.3333, 7.85618, 2280.17], [37.5, 7.84461, 2304.03], [44.4444, 7.92412, 2390.24], [50.0, 8.02413, 2488.13], [54.5455, 8.28121, 2644.71]], 
   "density": [[35.0, 1340.7, -0.66], [40.0, 1395.69, -0.6825], [45.0, 1452.31, -0.6971], [50.0, 1510.72, -0.715], [51.0, 1522.62, -0.715]],
