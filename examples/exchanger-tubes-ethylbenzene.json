@@ -1,0 +1,14 @@
+{
+  "capability": "size_exchanger",
+  "input": {
+    "components": ["ethylbenzene", "styrene"],
+    "thermo": { "model": "ideal" },
+    "hot": { "utility": { "kind": "fluid", "T_K": 388.15 } },
+    "cold": { "stream": { "flow_kg_h": { "ethylbenzene": 15000, "styrene": 15000 }, "T_K": 283.15, "P_kPa": 500 }, "T_out_K": 370.15 },
+    "arrangement": "shell-and-tube",
+    "U": { "film": {
+      "cold": { "tubeSide": { "tubes": { "D_i_m": 0.0198, "D_o_m": 0.0254, "per_pass": 26, "passes": 4 } }, "Rf": 0.000172 },
+      "hot": { "h": 8539, "Rf": 0.000086 },
+      "wall": { "material": "steel-aisi-1010" } } }
+  }
+}

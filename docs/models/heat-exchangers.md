@@ -39,8 +39,7 @@ Code: [`src/units/heat-exchange.js`](../../src/units/heat-exchange.js) (the calc
   Film coefficients are not a more rigorous route: Table 1.1 gives single examples of each order of magnitude (water
   at 10 m/s, an aniline-alcohol mixture at 3 m/s), not values for a given stream, so the U from them can lie far from
   a service range of Table 2.2 (with the defaults 1125 against 60 W/(m² K)). Coefficients calculated from the stream's
-  properties and the geometry: for the inside of the tubes, ["Inside the tubes"](#inside-the-tubes) below; the area and the rating do not use them yet
-  (step B2 of proposal 0031).
+  properties and the geometry: ["An exchanger with calculated tubes"](#an-exchanger-with-calculated-tubes) below.
 - **F = 1 with an isothermal side.** Against condensing steam (or a fluid at one temperature) F is 1 for every
   arrangement ("If one flow remains at constant temperature ... F must go to one", section 3.2, p. 116).
 - **Utilities.** Saturated steam at a pressure (condensing; its flow from the latent heat), water between two
@@ -64,8 +63,8 @@ flow (`flow_kg_h`) instead of the outlet temperature; steam and a fluid at one t
   arrangement cannot reach, counts as an infinite area, so the search stays where the exchanger can work. Bisection
   with the Illinois form of regula falsi, on 10 zones; the result is then calculated with all the zones, and the area
   of that last calculation is said when it differs from the one given by more than 0.2 %.
-- **What it is not.** U is the one of section 2 (a service, the films or the user's): the film coefficients are not
-  calculated from the exchanger's geometry and flows here (step B2 of proposal 0031 brings those of ["Inside the tubes"](#inside-the-tubes)).
+- **U** is the one of section 2 (a service, the films or the user's), or
+  [calculated tubes](#an-exchanger-with-calculated-tubes): then the length of the tubes gives the area.
 - **Design first, then rate** (the maintainer, 2026-10-21: "the area should be calculated at the design phase as a
   pre-sizing and then it is kept that area and U"). In the workspace, Design or Rating in the ribbon: switching to
   Rating starts from the area the design just calculated, and from the utility's flow; U comes from the same settings.
@@ -114,7 +113,7 @@ Short tubes (50 diameters) jump 1.4 to 1.5 times, long ones (600) up to 3.4 time
 | Gas above 10 bar | warning: the viscosity and conductivity are values for low pressure |
 | Velocity | a liquid below 1 m/s: warning (NPTEL). Water above 2.9 m/s: warning (U.S. Army TM 5-811-6). No open limit was found for other liquids at high velocity or for gases |
 | A gas that loses more than 10 % of its pressure | warning with a better estimate; use the Pipe |
-| Shell side | not calculated: the usual methods rest on charts of paid books |
+| Shell side | not calculated: the usual methods rest on charts of paid books. You give it |
 
 **Mixtures**
 
@@ -142,6 +141,52 @@ One rule for the Pipe, the inside of the tubes and the decanter (`src/thermo/liq
 
 `WATER_MIXTURE_VISCOSITY` warns where the real value may be below 0.7 or above 1.4 times the result, and gives the effect. Your own viscosity always wins. Not for salts in water. Sugars and other solids are refused: CHEPTA has no viscosity of the pure liquid.
 Before 2026-12-30 mixtures with water came out at about half their viscosity. Data, tests and the rules not taken: [the decision](../decisions/2026-12-30-04-liquid-mixture-viscosity.md).
+
+## An exchanger with calculated tubes
+
+You give the tubes and the coefficient of the shell side; CHEPTA finds the area and the length, or the duty (proposal 0031, step B2; `src/units/exchanger-tubes.js`).
+
+```
+node bin/chepta.mjs request examples/exchanger-tubes-ethylbenzene.json
+```
+
+A whole plant with two such exchangers: `examples/exchanger-tubes-ethanol.chepta.json`. As the assistant's tool: `size_exchanger`.
+
+```js
+U: { film: {
+  cold: { tubeSide: { tubes: { D_i_m: 0.0212, D_o_m: 0.0254, per_pass: 28, passes: 4 }, dP: "calculated" }, RfId: "industrial-liquids" },
+  hot: { h: 2000, Rf: 0.0002 },
+  wall: { material: "stainless-304" } } }
+```
+
+| Key | Meaning |
+|---|---|
+| `tubeSide` | on the side that is in the tubes, one side only. In a `heater` name the sides `process` and `utility`; in an `hx` block `hot` and `cold` |
+| `per_pass`, `passes` | tubes side by side in one pass, and passes in one shell. They set the velocity |
+| `length_m` | only in rating. `A_m2` of the block is then the outer surface of the tubes |
+| `h` or `hId` of the other side | the shell side, on the outer surface of the tubes. Yours: no open method was found |
+| `Rf` or `RfId` | dirt on each side, m² K/W, or a row of Table 2.3 |
+| `h_two_phase_W_m2K` | your coefficient where the fluid in the tubes boils, condenses or is two liquids. Without it such an exchanger is refused |
+| `dP: "calculated"` | the calculated pressure drop replaces the typed one of that stream. Default: only shown |
+| `properties` | your own viscosity, conductivity ... (needed for a fluid of your own) |
+
+**The sum.** For every zone, on the outer surface: 1/U = (Do/Di)(1/h tubes + dirt) + Do ln(Do/Di)/(2k) + dirt + 1/h shell (Lienhard and Lienhard, eqns. 2.22, 2.33, 2.36). The wall temperature is found from the same sum and repeated.
+Each stream has the property method of its own side. The area is the sum of the zones, so each resistance has its own part of the area: that is the share in %.
+
+**What comes back** in `tubes`:
+
+| Answer | Meaning |
+|---|---|
+| `length_m`, `tubes`, `velocity_m_s`, `dP_kPa`, `h_W_m2K` | the exchanger and the flow in it |
+| `resistances`, `largest` | tubes, shell side, dirt, wall: share, part of the area, what would help |
+| `uncertain` | the area and U with a wrong shell side, dirt, tube side or viscosity |
+| `warnings` | slow or fast flow, Reynolds number 2000 to 3500, unusual length, passes that do not fit the arrangement |
+| `zones` | along the tubes: temperature at the wall, coefficient, U, Reynolds number |
+
+**At Reynolds number 2300** the coefficient jumps. A zone is cut where the fluid passes it, so area and duty change smoothly with the flow, and a recycle converges. Only with one typed viscosity for all temperatures the whole exchanger jumps at once: a recycle there may have no steady answer, and the message names the exchanger.
+
+**Checked** in [`test/exchanger-tubes.test.js`](../../test/exchanger-tubes.test.js): an independent calculation without zones ([`reference_exchanger_tubes.py`](../../validation/python/reference_exchanger_tubes.py)) within 0.03 % in area, two published designs, limits by hand, design against rating, recycles. Numbers: [the decision](../decisions/2026-12-30-06-exchanger-tubes.md).
+On the screen: `node scripts/check-exchanger-tubes-screen.mjs`, run by hand.
 
 ## In the flowsheet
 

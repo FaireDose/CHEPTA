@@ -36,7 +36,7 @@ Most large errors sit in the size, not in the price rule. Before you look at any
 | Check | Why |
 |---|---|
 | Which size drives the price (volume, area, kW, m³/h) and where it comes from: simulated, printed, or an assumption | an assumed residence time or heat transfer coefficient is the user's to confirm |
-| For an exchanger: coefficient **and** temperature difference **and** duty, one after the other | each can be wrong by 2 times (HE4 below) |
+| For an exchanger: coefficient **and** temperature difference **and** duty, one after the other | each can be wrong by 2 times (HE4 below). With calculated tubes in the block ([2026-12-30-06](../../../docs/decisions/2026-12-30-06-exchanger-tubes.md)) the price takes that area; read `sizing.tubes.uncertain` before the price |
 | Is the size usual for this service? | a paper's machine can be far from practice (methanol reactors below) |
 | Pressure, vacuum and material: from the process, or a proposal | they change the wall, the weight and sometimes the kind of machine |
 | How many units: working, standing by, in parallel | the same money for one or for three |

@@ -11,7 +11,7 @@
  * Format 15 is the lowest format that holds a cost section (proposal 0032, decision 2026-12-26-06): `cost`, the equipment that is
  * not simulated, the user's changes to the machines and the settings of the estimate (src/cost/section.js). CHEPTA 0.7.0 reads such
  * a file, ignores the section and loses it when the person saves, so the format is raised and the older version says "format 15".
- * It is written only when the section holds something. The same format holds a flowsheet's `heatIntegration`, the settings of the heat
+ * It is written only when the section holds something. The same format holds an exchanger with calculated tubes (proposal 0031, step B2) and a flowsheet's `heatIntegration`, the settings of the heat
  * targets (proposal 0031, step A3; src/flowsheet/heat-settings.js), written only when one differs from the defaults: an older version
  * refuses the key as unknown. And it holds a property method of its own for a unit other than the column and the extraction (`method` in the
  * block's spec; the maintainer, 2026-12-29; src/units/own-method.js), which an older version refuses as an unknown key. The content of the user's own price file is never in it.
@@ -84,6 +84,7 @@
  *
  * A view helper (layer 6): no thermodynamics here.
  */
+import { usesTubes } from "../units/exchanger-tubes.js";
 import { initialState, applyPatch, VIEWS, userOverlay, CHART_DEFAULTS } from "./app-logic.js";
 import { PIPE_DEFAULTS } from "./pipe-logic.js";
 import { normalizeFlowsheet, flowsheetDocStatus } from "../flowsheet/document.js";
@@ -148,6 +149,9 @@ const hasHeatSettings = fs => fs?.heatIntegration != null;
 /** Does a unit other than a column (format 6) or an extraction have a property method of its own (2026-12-29)? Such a project needs format 15. */
 const hasOwnMethod = fs => !!fs?.blocks?.some(b => !["column", "extraction"].includes(b?.type) && b?.spec?.method != null);
 
+/** Does an exchanger or a heater have calculated tubes (proposal 0031, step B2), also in the design it was rated from? Such a project needs format 15. */
+const hasTubes = fs => !!fs?.blocks?.some(b => [b?.spec, b?.spec?.design].some(q => usesTubes(q?.U) || usesTubes(q?.sizing?.U)));
+
 /** The keys of `workbench`, in the order they are written. */
 const KEYS = ["view", "diagram", "model", "eos", "mixing", "vapour", "P_kPa", "T_K", "units", "basis", "inputs", "z", "flash", "sets", "prefer",
   "henryT_K", "henryP_kPa", "compareGases", "sleT_K", "solidUnit", "property", "steamP_kPa", "background", "residueCurves", "isotherms", "grid", "panels", "ribbon", "hx", "chart", "pipe"];
@@ -197,7 +201,7 @@ export function projectOf(state, { version = "", results, now = new Date() } = {
   const needs12 = usesColumnSpecs0029(flowsheet) || usesColumnSpecs0029(state.reactor) || usesColumnSpecs0029(state.column);
   const needs13 = hasEnergyFeed(flowsheet) || hasEnergyFeed(state.reactor) || hasEnergyFeed(state.column);
   const needs14 = hasColumnPressureDrop(flowsheet) || hasColumnPressureDrop(state.reactor) || hasColumnPressureDrop(state.column);
-  const needs15 = hasCost(state.cost) || [flowsheet, state.reactor, state.column].some(f => hasHeatSettings(f) || hasOwnMethod(f));
+  const needs15 = hasCost(state.cost) || [flowsheet, state.reactor, state.column].some(f => hasHeatSettings(f) || hasOwnMethod(f) || hasTubes(f)) || w.hx?.U?.tubes != null;
   const doc = { fugacity_project: needs15 ? 15 : needs14 ? 14 : needs13 ? 13 : needs12 ? 12 : needs11 ? 11 : needs10 ? 10 : needs9 ? 9 : needs8 ? 8 : needs7 ? 7 : needs6 ? 6 : w.chart ? 5 : needs4 ? 4 : state.userData ? 3 : 2, saved_with: `chepta ${version}`.trim(), saved_at: now.toISOString() };
   if (state.title) doc.title = String(state.title);
   doc.workbench = w;

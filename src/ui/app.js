@@ -18,6 +18,7 @@
  * renderTernary, the property explorer). State changes, the workspaces and the checks of
  * the inputs live in app-logic.js and workspaces.js (tested without a DOM).
  */
+import { withLength } from "./exchanger-tubes-view.js";
 import { warning, summaryOf, problemsWarning } from "./warning.js";
 import { injectAppStyles } from "./app-styles.js";
 import { h } from "./dom.js";
@@ -456,7 +457,7 @@ export function app(target, cfg = {}) {
             // Rating starts from the exchanger the design just sized: its area, and the utility's flow
             seg("Calculation", HX_TASKS.map(([k, label]) => [k, label]), hx.task, t => {
               const d = t === "rating" && hx.task !== "rating" ? ui.hxDesign : null;
-              set({ hx: { task: t, ...(d ? { rating: { area_m2: d.area_m2 }, ...(d.flow_kg_h ? { utility: { flow_kg_h: d.flow_kg_h } } : {}) } : {}) } });
+              set({ hx: { task: t, ...(d ? { rating: { area_m2: d.area_m2 }, ...(d.flow_kg_h ? { utility: { flow_kg_h: d.flow_kg_h } } : {}), ...(d.length_m && hx.U.source === "tubes" ? { U: { tubes: withLength(hx.U.tubes, d.length_m) } } : {}) } : {}) } });
             }),
             h("div", { class: "fa-hint" }, HX_TASKS.find(([k]) => k === hx.task)[2]))),
           group("Exchanger", h("div", { class: "fa-stack" },

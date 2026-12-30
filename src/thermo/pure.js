@@ -38,7 +38,7 @@ import { brent } from "../util/solve.js";
 import { findComponent } from "./system.js";
 import { steam, steamSat, STANDARD as IF97_NAME, VISCOSITY_STANDARD, CONDUCTIVITY_STANDARD } from "./iapws/steam.js";
 import { saturationT as saturationIF97, psatMPa as psatMPaIF97, hIdealGas as hIdealGasIF97, cpIdealGas as cpIdealGasIF97, psat as psatIF97, tsat as tsatIF97,
-  TC as TC_IF97 } from "./iapws/if97.js";
+  saturatedLiquidT, cpSaturatedLiquid, TC as TC_IF97 } from "./iapws/if97.js";
 import { viscosity as viscosityIAPWS, thermalConductivityParts as conductivityIAPWS } from "./iapws/transport.js";
 import { cubicEos, CUBICS } from "./eos/cubic.js";
 import { dimerK, monomerPressure, pureDimerEnthalpy, dimerEnthalpy } from "./vapour.js";
@@ -507,7 +507,7 @@ export function pure(key, opts = {}) {
     const hL = M * (s.liquid.h - h0), hV = M * (s.vapour.h - h0);
     return { T_K: T, P_kPa: s.p * 1000, hV_J_mol: hV, hL_J_mol: hL, dHvap_J_mol: hV - hL };
   };
-  return { ...base, ...waterMethods(c, base), saturation: waterSaturation, liquidEnthalpy: T => waterSaturation(T).hL_J_mol };
+  return { ...base, ...waterMethods(c, base), saturation: waterSaturation, liquidEnthalpy: T => M * (saturatedLiquidT(T).h - h0) };
 }
 
 // ---------------------------------------------------------------------------------------
@@ -545,14 +545,13 @@ function waterMethods(c, base) {
   const TT = 273.16, TMIN = 273.15;
   // name: [Tmin, Tmax, source, function of T in engine units]
   const sat = T => steamSat({ T_K: T });
-  // the thermodynamic properties from IF97 directly: steamSat adds the viscosity and the conductivity, which they do
-  // not need (the liquid enthalpy integrates the heat capacity, so this is called often); the same numbers
-  const satIF97 = T => saturationIF97(T, psatMPaIF97(T));
+  // the liquid's density and heat capacity from IF97 directly, without the vapour, the viscosity and the conductivity
+  // that steamSat adds (the liquid enthalpy integrates the heat capacity, so it is called very often); the same numbers
   const IF97_PROPS = {
     vapourPressure: [TMIN, TC_IF97, IF97_SOURCE, T => psatIF97(T)],
-    liquidDensity: [TMIN, TC_IF97, IF97_SOURCE, T => satIF97(T).liquid.rho],
+    liquidDensity: [TMIN, TC_IF97, IF97_SOURCE, T => saturatedLiquidT(T).rho],
     idealGasHeatCapacity: [TMIN, 1073.15, IF97_SOURCE, T => M * cpIdealGasIF97(T)],
-    liquidHeatCapacity: [TMIN, 647.0, IF97_SOURCE, T => M * satIF97(T).liquid.cp],
+    liquidHeatCapacity: [TMIN, 647.0, IF97_SOURCE, T => M * cpSaturatedLiquid(T)],
     heatOfVaporization: [TMIN, TC_IF97, IF97_SOURCE, T => M * sat(T).hfg_kJ_kg],
     liquidViscosity: [TT, TC_IF97, MU_SOURCE, T => sat(T).liquid.mu_Pa_s],
     vapourViscosity: [TT, 1173.15, MU_SOURCE, T => viscosityIAPWS(T, 0)],

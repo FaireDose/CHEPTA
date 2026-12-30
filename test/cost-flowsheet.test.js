@@ -31,8 +31,8 @@ const bad = (f, re) => assert.throws(f, e => e.code === "BAD_INPUT" && re.test(e
 
 // ---------------------------------------------------------------- 1. end to end
 
-const EXAMPLES = { "crystallizer-succinic-acid": ["CR1"], "design-spec-ethyl-acetate": [], "evaporator-citric-acid": [], "extraction-acetic-acid": [], "flowsheet-recycle": [], "heat-targets-benzene-toluene": [], "heater-flash": [], "membrane-co2": ["MB1"], "own-method-co2-compression": ["D1"], "tpa-recrystallization": ["D1", "D2", "D3", "CR1"] };
-test("the ten examples: every machine has a price or a clear reason with what to give", () => {
+const EXAMPLES = { "crystallizer-succinic-acid": ["CR1"], "design-spec-ethyl-acetate": [], "evaporator-citric-acid": [], "exchanger-tubes-ethanol": [], "extraction-acetic-acid": [], "flowsheet-recycle": [], "heat-targets-benzene-toluene": [], "heater-flash": [], "membrane-co2": ["MB1"], "own-method-co2-compression": ["D1"], "tpa-recrystallization": ["D1", "D2", "D3", "CR1"] };
+test("the eleven examples: every machine has a price or a clear reason with what to give", () => {
   assert.deepEqual(readdirSync(new URL("examples/", root)).filter(f => /\.chepta\.json$/.test(f)).map(f => f.replace(".chepta.json", "")).sort(), Object.keys(EXAMPLES).sort());
   for (const [f, missing] of Object.entries(EXAMPLES)) {
     const c = cost(f);
@@ -186,7 +186,7 @@ test("format 15: written only with a cost section, read back the same, refused w
   assert.equal(PROJECT_FORMAT, COST_FORMAT);
   for (const f of Object.keys(EXAMPLES)) {
     const p = example(f), plain = save(p), q = saveCost(p, SECTION), withCost = save(q);
-    assert.ok(!("cost" in plain) && (plain.fugacity_project < 15 || f === "own-method-co2-compression"), f);   // (that one is format 15 for its units' own methods)
+    assert.ok(!("cost" in plain) && (plain.fugacity_project < 15 || ["own-method-co2-compression", "exchanger-tubes-ethanol"].includes(f)), f);   // (format 15 for units' own methods, and for calculated tubes)
     assert.deepEqual(save({ ...p, cost: { items: [] } }), plain, `${f}: an empty section is none`);
     assert.equal(withCost.fugacity_project, 15); assert.deepEqual(withCost.cost, SECTION); assert.deepEqual(save(projectText(withCost)), withCost);
     const { cost: _, ...rest } = withCost; assert.deepEqual({ ...rest, fugacity_project: plain.fugacity_project }, plain);

@@ -77,14 +77,15 @@ function summaryOf(ws, id, state, ids, nameOf) {
     if (id === "hot" || id === "cold") return [names || "no components", ...side(hx[id])].join("; ");
     if (id === "wall") return hx.wall.S_MPa == null ? "allowable stress not given" : `${P(hx.wall.P_kPa, u)}, ${fmtShort(hx.wall.D_in_mm, 6)} mm, ${fmtShort(hx.wall.S_MPa, 6)} MPa`;
     const parts = [];
-    if (hx.task === "rating") parts.push(`area ${fmtShort(hx.rating.area_m2, 6)} m²`);
+    if (hx.task === "rating" && hx.U.source === "tubes") parts.push("your tubes");
+    else if (hx.task === "rating") parts.push(`area ${fmtShort(hx.rating.area_m2, 6)} m²`);
     else if (hx.mode === "two") {
       const sp = hx.spec, label = TWO_SPECS.find(([k]) => k === sp.kind)?.[1] ?? sp.kind;
       parts.push(`${label} ${sp.kind.endsWith("_K") ? T(sp.value, u) : sp.kind === "duty_kW" ? `${fmtShort(sp.value, 6)} kW` : `${fmtShort(sp.value, 6)} K`}`);
     } else parts.push(hx.process.out === "T" ? `outlet ${T(hx.process.T_out_K, u)}` : `outlet VF ${hx.process.VF_out}`);
     if (hx.mode !== "two") parts.push(lower(UTILITY_KINDS.find(([k]) => k === hx.utility.kind)?.[1] ?? hx.utility.kind));
     if (!(hx.mode !== "two" && hx.utility.kind === "electric")) {
-      parts.push(hx.U.source === "value" ? `U ${fmtShort(hx.U.value, 6)} W/(m² K)` : hx.U.source === "film" ? "U from films and wall" : `U from service, ${hx.U.pick}`);
+      parts.push(hx.U.source === "value" ? `U ${fmtShort(hx.U.value, 6)} W/(m² K)` : hx.U.source === "tubes" ? "U calculated in the tubes" : hx.U.source === "film" ? "U from films and wall" : `U from service, ${hx.U.pick}`);
       parts.push(hx.arrangement === "shell-and-tube" ? `shell and tube, ${hx.shells} shell${hx.shells === 1 ? "" : "s"}` : hx.arrangement.replace(/-/g, " "));
     }
     return parts.join("; ");

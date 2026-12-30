@@ -182,7 +182,8 @@ library documentation:
   - liquid: Σ x_i h_L,i + h^E, with the pure liquid on the liquid heat-capacity basis (the
     decision in pull request #34) and h^E from Gibbs–Helmholtz. The pure liquid is anchored at 298.15 K, or, for a
     liquid whose records start above it (a solid at 25 °C: adipic, benzoic, stearic acid), where they start:
-    h_L(Ta) = h_IG(Ta) + h_R,sat(Ta) − ΔHvap(Ta), then the integral of cp_L;
+    h_L(Ta) = h_IG(Ta) + h_R,sat(Ta) − ΔHvap(Ta), then the integral of cp_L. For water, cp_L is the saturated liquid's from
+    IAPWS-IF97, calculated without the vapour state (`cpSaturatedLiquid`; the same numbers);
 - **Equations of state:** Σ z_i h_IG,i + h_R(T, P, z), for either phase.
 - **Limits:** the header states them, including the end of the cp_L records.
 
