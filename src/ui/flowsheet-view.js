@@ -22,6 +22,7 @@ import { HENRY_GASES } from "../thermo/henry.js";
 import { mhv1Status } from "./mhv1-status.js";
 import { methodAdvice } from "../thermo/method-advice.js";
 import { componentRecord } from "../thermo/components.js";
+import { heatOnly } from "../thermo/electrolyte/strong.js";
 import { componentPicker } from "./component-picker.js";
 import { unitType } from "../units/units.js";
 import { flowsheetDocStatus, flowsheetSystem } from "../flowsheet/document.js";
@@ -1357,6 +1358,7 @@ function mhv1Note(fs, userData) {
     h("ul", {}, ...st.pairs.map(p => h("li", {}, `${p.pair}: ${p.source}`))),
     ...st.warnings.map(w => warning(w, { attrs: { role: "note", "data-fk": "fs-mhv1-warning" } })));
 }
+const strongOf = s => { const q = heatOnly(s); return q ? `${q.name} ${q.percent.toFixed(1)} %, heat only` : null; };
 const pHOf = s => s.phases?.find(p => p.aqueous)?.aqueous.pH ?? null;
 function methodProblem(ids, thermo, blocks = []) {
   const eos = ["PR", "SRK"].includes(thermo.model);
@@ -2533,6 +2535,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ["Pressure", s.P_kPa == null ? "–" : fmtP(s.P_kPa, u)],
         ["Vapour fraction", s.VF == null ? "–" : fmtShort(s.VF, 4)],
         ...(pHOf(s) != null ? [["pH of the liquid", pHOf(s).toFixed(2)]] : []),
+        ...(strongOf(s) ? [["Strong solution", strongOf(s)], ["Density", `${heatOnly(s).density_kg_m3.toFixed(0)} kg/m³`], ["Boiling, pH, fumes", "not calculated"]] : []),
         ...(s.phases?.some(p => p.type === "solid") ? [["Solid", `${fmtShort(massFlowToDisplay(solidMass(fs, s), u), 5)} ${u.massFlow ?? "kg/h"}${s.phases.some(p => p.type === "solid" && p.equilibrium) ? " (crystals in equilibrium)" : " (inert)"}`]] : []),
         ["Molar flow", `${fmtShort(flowToDisplay(s.F_kmol_h, u), 5)} ${u.flow ?? "kmol/h"}`],
         ["Mass flow", `${fmtShort(massFlowToDisplay(s.mass_kg_h, u), 5)} ${u.massFlow ?? "kg/h"}`], ["Enthalpy flow", kWText(s.H_kW, u, 5)],
@@ -2585,6 +2588,8 @@ function streamRows(fs, res, u, state) {
     ["Vapour fraction", "mol/mol", S.map(s => s.VF)],
     // a stream with salts, acids or bases: the pH of its liquid (proposal 0035)
     ...(S.some(s => pHOf(s) != null) ? [["pH of the liquid", "", S.map(pHOf)]] : []),
+    // strong acid or caustic: its heat only, no boiling, pH or fumes (src/thermo/electrolyte/strong.js)
+    ...(S.some(strongOf) ? [["Strong solution", "", S.map(strongOf), "text"]] : []),
     // crystals in equilibrium (proposal 0015, section 5) or an inert solid: their mass flow, where a stream has any
     ...(S.some(s => s.phases?.some(p => p.type === "solid")) ? [["Solid", u.massFlow ?? "kg/h", S.map(s => massFlowToDisplay(solidMass(fs, s), u))]] : []),
     ["Molar flow", u.flow ?? "kmol/h", S.map(s => flowToDisplay(s.F_kmol_h, u))],

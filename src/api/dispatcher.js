@@ -41,6 +41,7 @@ import { solutionPH, titrationCurve } from "../equilibrium/ph.js";
 import { flashSolution } from "../equilibrium/solution-flash.js";
 import ionData from "../data/ions.json" with { type: "json" };
 import pitzerData from "../data/pitzer.json" with { type: "json" };
+import strongData from "../data/strong-solutions.json" with { type: "json" };
 import { flowsheetRun, flowsheetDocStatus, flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
 import { stream } from "../stream/stream.js";
 import { tubeSide } from "../units/tube-side.js";
@@ -235,14 +236,14 @@ registerCapability({
 });
 
 registerCapability({
-  name: "flash_solution", summary: "Boiling point, vapour pressure or flash of a solution of salts, acids, bases and dissolved gases in water, with its pH and ions", status: "available",
+  name: "flash_solution", summary: "Boiling point, vapour pressure or flash of a solution of salts, acids, bases and dissolved gases in water, with its pH and ions; strong acid or caustic alone in water at a temperature and a pressure: its heat and density only", status: "available",
   input: { type: "object", additionalProperties: false, required: ["molality"], properties: { molality: { type: "object", description: AMOUNTS.replace(/ or ions with.*$/, "") },
     T_K: { type: "number", description: "temperature, K" }, P_kPa: { type: "number", description: "pressure, kPa" }, VF: { type: "number", description: "vapour fraction, 0 to 1, in moles; 0 is the boiling point" },
     H_J_mol: { type: "number", description: "enthalpy, J per mol of everything" }, S_J_molK: { type: "number", description: "entropy, J/(mol K)" } } },
   run: input => {
     const { value: r, extrapolations } = collectExtrapolations(() => flashSolution(input));
     return { value: r, qualifications: { tiers: r.liquid?.tiers ?? [], estimated_pairs: r.liquid?.estimated_pairs ?? [], pairs_without_numbers: r.liquid?.pairs_without_numbers ?? [], extrapolations, warnings: r.warnings },
-      reproduction: { method: { model: r.model }, databank_hash: (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData })) } };
+      reproduction: { method: { model: r.model }, databank_hash: r.liquid?.heat_only ? hash64({ ions: ionData, pitzer: pitzerData, strong: strongData }) : (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData })) } };
   },
 });
 

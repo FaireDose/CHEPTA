@@ -16,12 +16,11 @@
  */
 import data from "../../data/strong-solutions.json" with { type: "json" };
 import { ionLiquid } from "./liquid.js";
-import { M_WATER } from "./water.js";
 import { componentRecord } from "../components.js";
 import { pieces } from "../../util/interpolate.js";
 import { fail, failRange } from "../../util/errors.js";
 
-const T0 = 298.15, W = 1000 * M_WATER, TRACE = 1e-9, HOT_RAMP = 2;
+const T0 = 298.15, W = componentRecord("water").MW, TRACE = 1e-9, HOT_RAMP = 2;
 export const NEAR_BOILING_K = 10;
 const [T_LOW, T_HIGH] = data.T_K, C = T => `${(T - 273.15).toFixed(1)} °C`;
 export const STRONG_IDS = Object.keys(data).filter(k => data[k].heat);
@@ -68,7 +67,7 @@ export function strongHeat(id) {
       return table(w, T) + (f > 0 ? f * gap(Math.min(T, d.hot_K)) : 0);
     }
     if (T <= d.hot_K) return ion(w, T);
-    const r = smooth((w - d.hot_from_percent) / HOT_RAMP), a = ion(w, d.hot_K);
+    const r = smooth((w - d.ramp_from_percent) / HOT_RAMP), a = ion(w, d.hot_K);
     return a + (r < 1 ? (1 - r) * (ion(w, T) - a) : 0) + (r > 0 ? r * (table(w, T) - table(w, d.hot_K)) : 0);
   }
   const out = { ...d, id, h, pressure: (w, T) => { const [A, B] = line(d.boiling, w); return 10 ** (A - B / T); }, boiling: (w, P) => { const [A, B] = line(d.boiling, w); return B / (A - Math.log10(P)); },
@@ -115,7 +114,7 @@ export function strongFlash(ids, names, z, { T, P, H }) {
     }
   } else if (T < T_LOW - 1e-9 || T > T_HIGH + 1e-9) throw boil < T ? hot(C(T)) : failRange("OUT_OF_RANGE", `${where}, ${C(T)}: its heat is known from 0 to 120 °C.`);
   if (T > boil) throw hot(C(T));
-  const Hm = h(T), warnings = [`${HEAT_ONLY} (${where}). ${DILUTE_FIRST} for those.`, "Solids are not looked for: strong caustic and sulfuric acid can freeze at room temperature or a little below."];
+  const Hm = h(T), warnings = [`${HEAT_ONLY}. ${DILUTE_FIRST} for those.`, "Solids are not looked for: strong caustic and sulfuric acid can freeze at room temperature or a little below."];
   if (T > boil - NEAR_BOILING_K) warnings.push(nearBoiling(where, T, boil, P));
   if (Math.abs(T - T0) > 15) warnings.push(`${where}: ${q.heat_capacity}; at ${C(T)} it is an extrapolation, likely within ${q.heat_capacity_error_percent} %.`);
   return { spec: H !== undefined ? "PH" : "TP", T, P, VF: 0, H_J_mol: Hm, iterations: 0, warnings, sources: [{ pair: [name, "Water"], set: "strong solution, heat only", tier: "databank", source: "src/data/strong-solutions.json", source_ids: q.source_ids }],

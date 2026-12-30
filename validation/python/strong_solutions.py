@@ -22,8 +22,8 @@ M = {"H2SO4": 98.0785, "HCl": 36.4609, "HNO3": 63.0128, "NaOH": 39.9971, "KOH": 
 CPW = 75.31   # J/(mol K), water at 25 degC (IAPWS)
 ID = {"H2SO4": "sulfuric-acid", "HCl": "hydrogen-chloride", "HNO3": "nitric-acid", "NaOH": "sodium-hydroxide", "KOH": "potassium-hydroxide"}
 # ion_to: up to this strength (mol/kg) the ion model answers at 25 degC, as before; hot_from: above it the ion model refuses when it is also hot_K or more
-# (src/thermo/electrolyte/pitzer.js, LIMITS); max: the end of the measured values, % by mass
-LIMITS = {"H2SO4": dict(ion_to_percent=49.0, hot_from_percent=41.0, hot_K=348.15, max_percent=100.0),
+# with a little to spare, because the table is asked only when the ion model has refused (src/thermo/electrolyte/pitzer.js, LIMITS); ramp_from: there the heat capacity starts to change to the table's; max: the end of the measured values, % by mass
+LIMITS = {"H2SO4": dict(ion_to_percent=49.0, hot_from_percent=41.0, ramp_from_percent=41.7, hot_K=348.15, max_percent=100.0),
           "HCl": dict(ion_to_m=9, hot_from_m=6.6, hot_K=348.15, max_percent=38.0),
           "HNO3": dict(ion_to_m=12, hot_from_m=8.8, hot_K=348.15, max_percent=77.8),
           "NaOH": dict(ion_to_m=12, hot_from_m=8.8, hot_K=388.15, max_percent=52.6),
@@ -99,7 +99,7 @@ def main():
     for s, i in ID.items():
         L = LIMITS[s]
         ids = {"H2SO4": ["gmitro-1963-sulfuric"], "NaOH": ["parker-1965", "nbs-tables-1982"]}.get(s, ["parker-1965"])
-        out[i] = {"formula": s, "MW": M[s], "ion_to_percent": L.get("ion_to_percent") or float(f"{percent(s, L['ion_to_m']) + 5e-7:.8g}"), "hot_from_percent": L.get("hot_from_percent") or float(f"{percent(s, L['hot_from_m']):.6g}"), "hot_K": L["hot_K"], "max_percent": L["max_percent"],
+        out[i] = {"formula": s, "MW": M[s], "ion_to_percent": L.get("ion_to_percent") or float(f"{percent(s, L['ion_to_m']) + 0.005:.6g}"), "hot_from_percent": L.get("hot_from_percent") or float(f"{percent(s, L['hot_from_m']) - 0.02:.6g}"), "ramp_from_percent": L.get("ramp_from_percent") or float(f"{percent(s, L['hot_from_m']):.6g}"), "hot_K": L["hot_K"], "max_percent": L["max_percent"],
                   "from_pure_liquid": s == "H2SO4", "heat_capacity": notes[s][0], "heat_capacity_error_percent": notes[s][1], "heat": rounded(table(s), (7, 7, 6, 5)), "boiling": rounded(boiling(s), (6, 6, 6)), "density": rounded(density(s), (6, 6, 4)), "source_ids": ids + ["ict-1928-vol3"]}
     text = json.dumps(out, ensure_ascii=False, separators=(", ", ": ")).replace('"heat": [[', '\n  "heat": [[').replace('"boiling"', '\n  "boiling"').replace('"density": [[', '\n  "density": [[').replace(', "source_ids"', ',\n  "source_ids"')
     for i in ID.values():

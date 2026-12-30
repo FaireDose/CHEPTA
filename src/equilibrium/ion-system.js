@@ -147,7 +147,9 @@ export function createIonSystem(cfg) {
   function flash(spec = {}, opts = {}) {
     const z = Array.isArray(spec?.z) && spec.z.length === n && spec.z.every(v => v >= 0 && Number.isFinite(v)) ? spec.z : null, s = z && strongPart(ids, z);
     if (!s) try { return ionsOnly(spec, opts); } catch (e) {
-      if (z && e.code === "OUT_OF_RANGE" && !strictRanges() && tooMuch(z)) e.message += ` ${STRONG_ALONE}`;
+      const m = z && e.code === "OUT_OF_RANGE" ? strengthWith(z) : 0;
+      if (m > 9) e.message = `Salts in water: this mixture is too strong for the ion model (${names.filter((_, i) => z[i] > 0 && electrolyte[i]).join(", ")}, together ${m === Infinity ? "without water" : `${m.toFixed(0)} mol per kg of water`}). ${STRONG_ALONE}`;
+      else if (m > 6) e.message += ` ${STRONG_ALONE}`;
       throw e;
     }
     const has = k => spec[k] !== undefined && spec[k] !== null, given = ["T", "P", "H", "S", "VF"].filter(has).join(","), beyond = s.percent > strongHeat(s.id).ion_to_percent;
@@ -166,8 +168,8 @@ export function createIonSystem(cfg) {
     try { return ionsOnly(spec, opts); } catch (e) { if (e.code !== "OUT_OF_RANGE" || !known || strictRanges()) throw e; return heat(); }
   }
   const STRONG_ALONE = "Strong acid or caustic can be a feed only alone in water, with its heat. What to do: add water, or mix the strong feeds one after the other into the water.";
-  /** Does the mixture hold one of the strong acids and bases, and more than 6 mol of salts, acids and bases per kg of water? */
-  const tooMuch = z => ids.some((id, i) => z[i] > 0 && STRONG_IDS.includes(id)) && z.reduce((a, v, i) => a + (electrolyte[i] ? v : 0), 0) > 6 * M_WATER * z[iw];
+  /** mol of salts, acids and bases per kg of water in a mixture with one of the strong acids and bases; 0 without one. */
+  const strengthWith = z => (ids.some((id, i) => z[i] > 0 && STRONG_IDS.includes(id)) ? z.reduce((a, v, i) => a + (electrolyte[i] ? v : 0), 0) / (M_WATER * z[iw]) : 0);
   const point = (spec, incipient) => (z, given) => {
     const r = flash({ z, [spec.given]: given, VF: spec.VF });
     return { [spec.find]: r[spec.find], ...incipient(r, checkComposition(z, n)) };
