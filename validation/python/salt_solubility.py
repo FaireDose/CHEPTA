@@ -265,7 +265,7 @@ def main():
             for k, (p, e) in res.items():
                 print(f"{crystal:16}{k}  {text(e[used])} ({used.sum():3})  {text(e[~used])} ({(~used).sum():3})  {dH0 / 1000:7.2f}  {np.round(p, 4)}")
             p, e = res[count]
-            T = [r[0] + 273.15 for r, u in zip(rows, used) if u]
+            T = [r[0] + 273.15 for r in rows]
             _, salt, w, *_ = NBS[crystal]
             src = sorted({r[2] if not r[2].startswith("10.") else "nist-thermoml-archive" for r, u in zip(rows, used) if u})
             out.append({"id": crystal.replace(" ", "·"), "name": name, "salt": salt_id, "ions": IONS[salt], "water": w, "lnK0": round(p[0], 5), "dH0_J_mol": round(dH0), "Cp_J_molK": Cp,
@@ -284,7 +284,7 @@ def main():
     if "--write" in sys.argv:
         about = ("Crystals of salts in equilibrium with their solution (proposal 0035, step E8). Made by validation/python/salt_solubility.py; do not edit by hand. K = product of the activities of the ions and of water (water: molecules in the crystal). "
                  "lnK0 at 298.15 K; dH0: heat of dissolving in very much water at 298.15 K, positive when it cools; Cp: heat capacity of the crystal. ln K(T) follows from them and from the ions' heat capacities (src/data/ions.json, heat). "
-                 "activity_correction [a, b]: adds -a/R (1/T - 1/T0) + b/R (T0/T - 1 + ln(T/T0)), where the ion model is off at saturation; no heat goes with it. T_K: temperatures of the values used. I_saturated: the largest ionic strength (mol/kg) among them. checked: number of measured solubilities, average and largest difference in %.")
+                 "activity_correction [a, b]: adds -a/R (1/T - 1/T0) + b/R (T0/T - 1 + ln(T/T0)), where the ion model is off at saturation; no heat goes with it. T_K: temperatures of the values compared. I_saturated: the largest ionic strength (mol/kg) among those used. checked: number of measured solubilities, average and largest difference in %.")
         (ROOT / "src/data/salt-crystals.json").write_text(dump({"_about": about, "not_calculated": {k: v for k, v in NOT_FITTED.items()}, "double_salts": [{"name": a, "ions": b} for a, b in DOUBLE], "crystals": out}))
 
 

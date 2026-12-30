@@ -45,8 +45,10 @@ export function createIonSystem(cfg) {
   const liq = ionLiquid(ids, ud), { iw, roles, volatile } = liq;
   const base = { ids, names, electrolyte };
   // the salts that may crystallise: all, or those of the flowsheet's list of solids ([]: none)
-  const solids = cfg.solids == null ? null : (Array.isArray(cfg.solids) ? cfg.solids : [cfg.solids]).map(k => findComponent(k, ud));
-  for (const id of solids ?? []) if (!ids.includes(id)) throw fail("BAD_INPUT", `solids: ${id} is not a component of this system (${ids.join(", ")}).`);
+  const listed = cfg.solids == null ? null : (Array.isArray(cfg.solids) ? cfg.solids : [cfg.solids]).map(k => findComponent(k, ud));
+  // (a list with molecules only is meant for the activity models of the flowsheet: it does not switch the salts off)
+  const salts = listed?.filter(id => electrolyte[ids.indexOf(id)]), solids = listed?.length && !salts.length ? null : salts ?? null;
+  for (const id of listed ?? []) if (!ids.includes(id)) throw fail("BAD_INPUT", `solids: ${id} is not a component of this system (${ids.join(", ")}).`);
   const some = (z, i) => z[i] > 0;
 
   /** Before a flash: is there something this method has no model for? */

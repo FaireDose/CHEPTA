@@ -28,6 +28,7 @@ import { parseArgs } from "node:util";
 import { summarizeResult } from "../src/api/summary.js";
 import { buildSection, compareSection } from "../src/api/section.js";
 import { flashSolutionText } from "../src/equilibrium/solution-flash.js";
+import { crystallisationCsv, crystallisationText } from "../src/equilibrium/salt-solubility.js";
 import { phText, titrationText, titrationCsv } from "../src/equilibrium/ph.js";
 import { costText, costCsv } from "../src/cost/report.js";
 import { heatTargetsText } from "../src/flowsheet/heat-report.js";
@@ -112,6 +113,10 @@ Usage:
                                      boiling point, vapour pressure or flash of a salt
                                      solution, with its pH and ions; the boiling point:
                                      chepta flash NaCl=5 --p-kpa 101.325 --vf 0
+  chepta crystals NAME=MOLALITY [NAME=MOLALITY ...] [--from C --to C --steps N] [--format csv]
+                                     when a salt crystallises on cooling (100 to 0 C unless
+                                     given): solubility, first crystals, which and how much
+                                     chepta crystals Na2SO4=2
   ("-" as the file reads standard input)
 
 Options:
@@ -145,6 +150,7 @@ const args = process.argv.slice(2);
 if (args[0] === "section") await section(args.slice(1));
 if (args[0] === "ph") await ph(args.slice(1));
 if (args[0] === "flash") await flashText(args.slice(1));
+if (args[0] === "crystals") await crystals(args.slice(1));
 if (args[0] === "cost") await cost(args.slice(1));
 if (args[0] === "heat") await heat(args.slice(1));
 
@@ -372,6 +378,33 @@ async function ph(argv) {
     : r.outcome !== "ok" ? "" : a.format === "csv" ? titrationCsv(r.value) : a.add != null ? titrationText(r.value) : phText(r.value);
   if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
   if (r.outcome !== "ok") process.stderr.write(`chepta ph: ${r.outcome}: ${r.error?.message ?? ""}\n`);
+  process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
+  process.exit();
+}
+
+/** chepta crystals (src/equilibrium/salt-solubility.js): the capability salt_crystals. Exit code: the outcome's. */
+async function crystals(argv) {
+  let a, given;
+  try {
+    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { from: { type: "string" }, to: { type: "string" }, steps: { type: "string" },
+      format: { type: "string", default: "text" }, out: { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
+  } catch (e) { usage(`crystals: ${e.message}`); }
+  if (a.help) { process.stdout.write(HELP); process.exit(0); }
+  const number = (text, what) => { const v = Number(text); if (String(text).trim() === "" || !Number.isFinite(v)) usage(`crystals: ${what} needs a number (got ${JSON.stringify(text)}).`); return v; };
+  const molality = {};
+  for (const g of given) {
+    const k = g.lastIndexOf("="), name = (k < 0 ? g : g.slice(0, k)).trim();   // a salt without an amount: its solubility, shown with 1 mol/kg
+    if (!name || Object.hasOwn(molality, name)) usage(`crystals: write each salt once as NAME=MOLALITY, for example Na2SO4=2 (got ${g}).`);
+    molality[name] = k < 0 ? 1 : number(g.slice(k + 1), name);
+  }
+  if (!given.length) usage("crystals needs a solution: chepta crystals Na2SO4=2");
+  if (!["text", "json", "csv"].includes(a.format)) usage(`--format is text, json or csv (got ${a.format}).`);
+  const input = { molality, ...(a.from != null ? { T_from_K: number(a.from, "--from") + 273.15 } : {}), ...(a.to != null ? { T_to_K: number(a.to, "--to") + 273.15 } : {}), ...(a.steps != null ? { steps: number(a.steps, "--steps") } : {}) };
+  const h = startNodeRun({ capability: "salt_crystals", input }), r = await h.result, engine = engineCommit();
+  closeNodeWorkers();
+  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome !== "ok" ? "" : a.format === "csv" ? crystallisationCsv(r.value) : crystallisationText(r.value);
+  if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
+  if (r.outcome !== "ok") process.stderr.write(`chepta crystals: ${r.outcome}: ${r.error?.message ?? ""}\n`);
   process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
   process.exit();
 }
