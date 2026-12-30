@@ -888,6 +888,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Engineering, in the suggested order
 
+- **Rated exchangers in a recycle are still slow** (docs/decisions/2026-12-30-09-faster-water-enthalpy.md): 13 s for two, 37 s before the enthalpy of water was made faster. The rest is the number of flashes in the exchanger's search.
 - Extrapolation policy follow-ups (decided 2026-11-13, [decision 2026-11-13-03](decisions/2026-11-13-03-extrapolation-policy.md)):
   (a) a lenient twin of column case G3, a data PR that checks the warning beside the unchanged strict-mode case;
   (b) a small PR that gathers the pair parameter sets used outside their data range into `result.extrapolations`,
