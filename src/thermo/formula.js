@@ -37,11 +37,11 @@ export function parseFormula(formula) {
 /**
  * A formula that may carry a charge, written last: "SO4-2", "Na+", "Ca+2" (sign, then number), or "SO4^2-", "Ca^2+" (after ^).
  * Digits in front of a sign without ^ belong to the atoms ("NH4+", "NO3-"). Where that reading is probably not what was
- * meant ("Ca2+", "SO42-"), it throws and says how to write it.
+ * meant ("Ca2+", "SO42-"), it throws and says how to write it. The usual prefix of an isomer is skipped: "p-C6H4(COO)2-2".
  * @returns {{atoms: Object<string, number>, charge: number}|null}  null for an empty formula
  */
 export function parseSpecies(formula) {
-  const s = String(formula ?? "").replace(/\s+/g, "").replace(/\u2212/g, "-");
+  const s = String(formula ?? "").replace(/\s+/g, "").replace(/\u2212/g, "-").replace(/^(?:cis|trans|[omp])-/, "");
   if (!s) return null;
   const caret = /^(.+)\^(?:(\d*)([+-])|([+-])(\d+))$/.exec(s);
   const plain = caret ? null : /^(.*[^+-])([+-])(\d*)$/.exec(s);

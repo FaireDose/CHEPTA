@@ -18,7 +18,7 @@ Open the flowsheet and press the tab **Energy**. It needs a solved flowsheet; af
 5. **The streams:** take the tick away from a stream that must not give or take heat, for example because it is too far away or not safe. A column's condenser and reboiler have a box each. Both sides of an exchanger go together.
 6. **Reactors are left out** until you tick them: their heat comes from the reaction. A reactor that is not at one temperature cannot be taken in yet; the page says so.
 
-What is not counted stands in one line under the first table. The words, the limits and remarks are in the folds at the end.
+What is not counted stands in one line under the first table. The Results panel counts heating and cooling in the same way, a column's reboiler and condenser each on its own side, but there reactors, pipes and small duties count too, because the energy balance needs them. The words, the limits and remarks are in the folds at the end.
 
 "Undo" in the toolbar takes back a change of this page, as any change of the flowsheet. Your settings are saved with the project (File > Save) and change no result of the flowsheet.
 
@@ -37,4 +37,5 @@ In the project file (format 15), only when something differs from the usual valu
 ## What it does not say
 
 - Nothing about cost, distance, safety or start-up. Draw an exchanger, solve again and look at the cost.
-- Steam at several pressures is not distinguished yet (step A4), and it does not draw a network of exchangers (steps A5 and A6).
+- Steam at several pressures is not distinguished yet (step A4).
+- The page does not draw exchangers yet (step A6). With the command line or an assistant you can already try a design: `chepta heat project.chepta.json --network design.json` ([how to write one](models/heat-exchangers.md#trying-a-design-of-exchangers-between-the-streams)).

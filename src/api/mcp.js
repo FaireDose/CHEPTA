@@ -26,6 +26,7 @@ import { capabilities } from "./dispatcher.js";
 import { phText, titrationText } from "../equilibrium/ph.js";
 import { heatTargetsText } from "../flowsheet/heat-report.js";
 import { tubeSideText } from "../units/tube-side.js";
+import { heatNetworkText } from "../flowsheet/heat-network-report.js";
 import { costSummary } from "../cost/report.js";
 import { energyPricesText } from "../cost/energy-prices.js";
 
@@ -41,6 +42,7 @@ export const MCP_INSTRUCTIONS = [
   "solve_flowsheet takes a project file (.chepta.json) as input.project, or a flowsheet document as input.flowsheet; check_project and flowsheet_status check one without solving.",
   "To hold a product's purity, a flow or a temperature, add a design specification to the flowsheet (designSpecs: vary one input within required bounds, target one quantity) instead of trying values by hand; a target out of reach is refused with its value at both bounds.",
   "heat_targets says how much heating and cooling a flowsheet needs at least, beside what it uses now. It is a limit from the temperatures of the streams, not a design: say with which smallest temperature difference it was calculated and what was left out (value.notes), and check a change of the flowsheet by solving it again. Without options it uses the settings that the user saved in the project (heatIntegration); value.notes says so.",
+  "heat_network calculates a design of exchangers between the streams that heat_targets lists. Call it without a network first, then place exchangers one by one: join hot streams above the pinch with cold ones above it, and below it the same; read what is still to be heated and cooled, the closest approach and the largest duty each exchanger could take, change the design and try again. When an exchanger is refused, the message names it and says why. It is a study: the flowsheet does not change, and cost, distance, safety and start-up are not in it.",
   "cost_flowsheet estimates what the machines of a project cost; ask for form \"summary\" first. Always give the range with the price, say which machines have no price (the total is then a least value) and which materials are proposals the user must confirm, and never fill a gap with a price of your own. A price list of the user stays in the request: do not copy it anywhere. With operating it also gives the cost of running the plant and the cost per kg of product: ask the user for the main product and every price, never fill one in yourself, say first what is missing, and name a suggested price as an official statistic the user agreed to. The simple cost per kg leaves out income tax, building time and start-up; to compare with a published study, which mostly counts them, use the method \"after tax\" and give both numbers.",
   "solution_ph gives the pH and the ions of a water solution, titration_curve the pH while acid or base is added. Give the warnings with the pH, above all pairs of ions without numbers or with estimated ones, and say that a pH meter can differ in strong solutions.",
   "Every result has an outcome. Only \"ok\" carries numbers. \"missing_data\" means the data are not in CHEPTA: say so and never estimate the value; \"invalid_input\" names the fields or blocks to fix (error.where).",
@@ -83,6 +85,7 @@ export function resultSummary(r) {
   }
   if (r.capability === "heat_targets") return [`heat_targets: ok. ${heatTargetsText(r.value)}`, ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
   if (r.capability === "tube_side") return `tube_side: ok. ${tubeSideText(r.value)}`;
+  if (r.capability === "heat_network") return [`heat_network: ok.\n${heatNetworkText(r.value)}`, ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
   if (r.capability === "cost_flowsheet") {
     const s = r.value.chepta_cost_summary ? r.value : costSummary(r.value);
     return [`cost_flowsheet: ok. ${s.text}`, ...s.missing.map(m => `${m.id}: ${m.reason} ${m.give}`), ...(s.operating ? [...s.operating.missing.map(m => `Running cost, missing: ${m.text} Give: ${m.give}.`), ...s.operating.warnings.map(w => `Warning: ${w.message}`)] : []), ...s.warnings.map(w => `Warning: ${w.message}`), ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");

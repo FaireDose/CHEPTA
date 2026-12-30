@@ -214,7 +214,8 @@ history; where they differ, this section holds. The working rules for agent sess
    - a public user manual (first run, flowsheet, warnings and failed solves, own data, save and share), checked in
      the browser: after the skills; in 0.7 only if 0.7 is to be the public release;
    - a browser test of the workbench on a large plant (time, cancel, retry), together with the fix of the 60 s browser
-     limit (Lab's W1);
+     limit (Lab's W1): the limit is gone and the CO2 to methanol plant ran to its end in the browser
+     ([decision](docs/decisions/2026-12-29-08-solve-time-and-heat-panel.md), 2026-12-29);
    - a property-value cache, after 0.7, measured for hit rate and memory first;
    - the two guidance cards "find the exact missing measurement" and "explain what an update changes in engineering
      units": folded into the fitting and simulator skills, not separate cards;
@@ -429,7 +430,8 @@ Needs E1–E4, E6, G1–G4, E5, M5. Order (the maintainer, 2026-12-27): cost; el
 - [ ] Heat integration: plant utility targets and tube-side rating ([proposal 0031](proposals/0031-heat-integration.md),
       accepted 2026-12-03; the proposal merged in PR 290), and new heat-exchanger development.
       Built: the least heating and cooling of a flowsheet beside what it uses (steps A1 and A2, 2026-12-29), and the Energy page of the workbench
-      (A3, 2026-12-29, [docs/ENERGY_USE.md](docs/ENERGY_USE.md)); next: the tube side (B1, B2)
+      (A3, 2026-12-29, [docs/ENERGY_USE.md](docs/ENERGY_USE.md)); trying a design of exchangers, by request, command and assistant
+      (A5, 2026-12-29, [decision](docs/decisions/2026-12-29-09-heat-network.md)); next: placing them on the Energy page (A6), the tube side (B1, B2)
 - [x] Equipment sizing and cost for the units of v0.4 to v0.6
 - [x] Operating cost and cost of production of a flowsheet; cost view with both (2026-12-27)
       ([proposal 0032](proposals/0032-cost-estimation.md), accepted 2026-12-23)

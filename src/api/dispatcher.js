@@ -33,7 +33,7 @@ import { isCheptaError, fail } from "../util/errors.js";
 import { withRangePolicy } from "../util/ranges.js";
 import { hash64 } from "./hash.js";
 import { checkSchema } from "./schema.js";
-import { newRun, endRun, checkLimits } from "../runtime/envelope.js";
+import { newRun, endRun, requestLimits } from "../runtime/envelope.js";
 import { findComponent, componentRecord } from "../thermo/components.js";
 import { componentSources } from "../thermo/library.js";
 import { checkUserData } from "../thermo/user-data.js";
@@ -44,6 +44,7 @@ import { flowsheetRun, flowsheetDocStatus, flowsheetSystem, normalizeFlowsheet }
 import { stream } from "../stream/stream.js";
 import { tubeSide } from "../units/tube-side.js";
 import { utilityTargets } from "../flowsheet/heat-targets.js";
+import { evaluateNetwork } from "../flowsheet/heat-network.js";
 import { checkProject, readProject } from "../ui/project.js";
 import { sizeDrum, sizeDecanter, flashBlockResult } from "../sizing/sizing.js";
 import { costFlowsheet } from "../cost/cost.js";
@@ -106,7 +107,7 @@ export function run(request) {
     // (a flowsheet's column_starts change where its columns start, not the answer: not in the hash)
     const { column_starts: _starts, ...hashed } = input && typeof input === "object" ? input : {};
     reproduction.input_hash = hash64({ capability, input: input && typeof input === "object" && !Array.isArray(input) ? hashed : input });
-    theRun = newRun(reproduction.input_hash, checkLimits(request.limits));
+    theRun = newRun(reproduction.input_hash, requestLimits(request));
     if (cap.status === "unsupported") {
       return finish("failed", { outcome: "unsupported", rest: { error: { code: "NOT_AVAILABLE", message: `${cap.summary}: not available yet${cap.planned ? ` (${cap.planned})` : ""}.`, where: [] } } });
     }
@@ -329,6 +330,32 @@ registerCapability({
     const { flowsheet, userData } = flowsheetOf(input), { value, checks, qualifications, reproduction, timing, columnStarts } = solvedFlowsheet(flowsheet, userData);
     return { value: utilityTargets(value, Object.fromEntries(["dTmin_K", "exclude", "include"].filter(k => input[k] !== undefined).map(k => [k, input[k]]))),
       checks, qualifications, reproduction, timing, columnStarts };
+  },
+});
+
+// A design of exchangers between the streams of a flowsheet (proposal 0031, step A5; src/flowsheet/heat-network.js). Trying a second design does not need a
+// second solution of the flowsheet: the targets of an earlier answer can be given in place of the project.
+registerCapability({
+  name: "heat_network", summary: "Try a design of heat exchangers between the hot and cold streams of a flowsheet: duty, temperatures and closest approach of each, what is still to be heated and cooled beside today and the least possible, and where heat could still be reused", status: "available",
+  input: { ...FLOWSHEET_INPUT, properties: { ...FLOWSHEET_INPUT.properties,
+    targets: { type: "object", description: "in place of project or flowsheet: the value of an earlier heat_targets answer, so that the flowsheet is not solved again; or { dTmin_K, streams: [{ id, kind: \"hot\" or \"cold\", T_supply_K, T_target_K, duty_kW or CP_kW_K }] } with streams of your own" },
+    dTmin_K: { type: "number", description: "the smallest temperature difference, K; without it that of the design, else the setting saved in the flowsheet (heatIntegration), else 10" },
+    exclude: { type: "array", items: { type: "string", minLength: 1 }, description: "as in heat_targets; only with project or flowsheet" },
+    include: { type: "array", items: { type: "string", minLength: 1 }, description: "as in heat_targets; only with project or flowsheet" },
+    network: { type: "object", description: "the design; without it the exchangers that the flowsheet has today, a start that also lists the streams. { exchangers: [{ id: \"X1\", hot: \"T1:condenser\", cold: \"E1:cold\", duty_kW: 390, hot_after: null, cold_after: null }], splits }. Give one of duty_kW, T_hot_out_K, T_cold_out_K. hot, cold: stream ids of heat_targets. hot_after, cold_after: the exchanger that the stream leaves just before (null or left out: the first on it); every stream is followed from its own inlet, so a cold one from its cold end. A cooler is { id, hot, utility: \"cold\", hot_after }, a heater { id, cold, utility: \"hot\", cold_after }; without a duty it takes the rest of its stream. What no exchanger covers is listed as still to heat or cool. U (W/(m2 K), or { service } as in an exchanger's sizing) gives the area. A split: { id: \"S1\", stream, branches: [0.6, 0.4], after }, then hot_after \"S1.1\" is the start of its first branch and \"S1\" the place after the branches are together again" },
+    on_problem: { type: "string", enum: ["refuse", "unplaced"], description: "\"refuse\" (default): the first exchanger that cannot work is an error that names it, often with the largest duty that would work; \"unplaced\": it is taken out with what stands after it, listed in value.unplaced, and the rest is calculated" } } },
+  run: input => {
+    const { network, on_problem, targets, dTmin_K } = input, options = on_problem ? { on_problem } : {};
+    if (dTmin_K != null && network?.dTmin_K != null && network.dTmin_K !== dTmin_K) throw fail("BAD_INPUT", `Heat network: the smallest temperature difference is given twice, ${dTmin_K} K and ${network.dTmin_K} K in the design.`, { where: [{ field: "input.dTmin_K" }] });
+    if (targets != null) {
+      const other = ["project", "flowsheet", "user_data", "exclude", "include"].find(k => input[k] != null);
+      if (other) throw fail("BAD_INPUT", `Heat network: targets stand in place of the flowsheet: leave ${other} out.`, { where: [{ field: `input.${other}` }] });
+      return { value: evaluateNetwork(dTmin_K != null ? { ...targets, dTmin_K } : targets, network, options) };
+    }
+    const { flowsheet, userData } = flowsheetOf(input), { value, checks, qualifications, reproduction, timing, columnStarts } = solvedFlowsheet(flowsheet, userData), dT = dTmin_K ?? network?.dTmin_K;
+    const t = utilityTargets(value, { ...(dT != null ? { dTmin_K: dT } : {}), ...Object.fromEntries(["exclude", "include"].filter(k => input[k] !== undefined).map(k => [k, input[k]])) }), d = evaluateNetwork(t, network, options);
+    // what was counted, and how, is said with the design as with the targets
+    return { value: { ...d, notes: [...d.notes, ...t.notes], warnings: [...d.warnings, ...t.warnings] }, checks, qualifications, reproduction, timing, columnStarts };
   },
 });
 

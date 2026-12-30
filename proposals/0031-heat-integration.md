@@ -56,7 +56,7 @@ pinch (`cross_pinch_kW`, zero for a match entirely on one side); the per-exchang
 | At the pinch, a match above it needs CP_hot ≤ CP_cold, below it CP_hot ≥ CP_cold; split a stream when no match fits | Northwestern wiki, worked example ("Above Pinch CPh ≤ CPc", "Below Pinch CPh ≥ CPc") |
 | Few exchangers: "minimizing the size and quantity of heat exchangers plays a large role in decreasing capital costs" | Northwestern wiki, "Pinch technology" |
 | Limit stream splits and loops ("lest an unfeasible amount of stream splits and loops be generated") | Northwestern wiki, "Computer tools for HEN design" |
-| Minimum number of units (streams + utilities − 1 per side of the pinch) | engineering judgment, to be sourced |
+| Minimum number of units (streams + utilities − 1 per side of the pinch) | J. G. Mann, dissertation, Virginia Tech (1999), equations 3.2 and 3.3 (found for step A5, 2026-12-29); a guide, not a limit |
 | A minimum duty or area per exchanger; no chains of very small exchangers on one stream | engineering judgment, to be sourced |
 | Keep degrees of freedom for control: a bypass on a process-process exchanger, a trim utility exchanger after a recovery exchanger, a margin on the area | engineering judgment, to be sourced |
 | A minimum approach in each match not below the plant's ΔTmin (each exchanger's internal pinch, 0013) | follows from the targets' definition; checked by the engine already |

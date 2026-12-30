@@ -53,6 +53,7 @@ node bin/chepta.mjs capabilities                               # what can be cal
 node bin/chepta.mjs request request.json                       # any request; "-" reads standard input
 node bin/chepta.mjs cost examples/heater-flash.chepta.json     # what its machines cost: docs/COST_USE.md
 node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json   # the least heating and cooling: heat-exchangers.md
+node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json --network examples/heat-network-benzene-toluene.json   # try a design of exchangers
 ```
 
 `chepta cost` prints a table, or with `--format json` the result of the capability `cost_flowsheet`, or with `--format csv` one line for each machine. Assistants use `cost_flowsheet` with `form: "summary"` first: total, range, labels, what is `energy_prices` gives official prices of electricity and gas for industry by country (`chepta cost --energy-prices`): an indication for the user to choose from, never put in unasked.
@@ -61,7 +62,7 @@ missing, the five largest machines. With `operating` it also gives the cost of r
 From the npm package, once a release carries it: `npx -p chepta chepta run project.chepta.json` (the package's
 command is `chepta`).
 
-Options: `--time-ms N` (stop after N milliseconds; default 60000), `--compact` (one line), `--help`, `--version`. The
+Options: `--time-ms N` (stop after N milliseconds; default 60000, or longer where the flowsheet has a longer time limit saved, `solver.timeLimit_s`), `--compact` (one line), `--help`, `--version`. The
 result JSON is printed on standard output. Ctrl+C cancels the run (outcome `cancelled`).
 
 | Exit code | Outcome |
@@ -204,7 +205,7 @@ error.
 
 **Tools.** One per capability that is available; the ones listed as unsupported (`solve_column` until milestone M1's
 shortcut) are not offered (the `capabilities` tool lists them, with where they are planned). Today:
-`capabilities`, `find_component`, `component_info`, `solution_ph` and `titration_curve` (docs/models/electrolytes.md), `check_project`, `flowsheet_status`, `solve_flowsheet`, `heat_targets` (the least heating and cooling, docs/models/heat-exchangers.md), `size_drum` (a flash drum's size, docs/models/sizing.md), `solve_column`, `solve_membrane` (the Membrane block, docs/models/membrane.md), `solve_extraction` (the Extraction block, docs/models/extraction.md), `solve_evaporator` (the Evaporator block, docs/models/evaporator.md), `solve_crystallizer` (the Crystallizer block, docs/models/crystallizer.md). A tool's
+`capabilities`, `find_component`, `component_info`, `solution_ph` and `titration_curve` (docs/models/electrolytes.md), `check_project`, `flowsheet_status`, `solve_flowsheet`, `heat_targets` (the least heating and cooling, docs/models/heat-exchangers.md), `heat_network` (a design of exchangers between the streams, the same page), `size_drum` (a flash drum's size, docs/models/sizing.md), `solve_column`, `solve_membrane` (the Membrane block, docs/models/membrane.md), `solve_extraction` (the Extraction block, docs/models/extraction.md), `solve_evaporator` (the Evaporator block, docs/models/evaporator.md), `solve_crystallizer` (the Crystallizer block, docs/models/crystallizer.md). A tool's
 input schema is the capability's (a subset of JSON Schema 2020-12); its arguments are the request's `input`. Each
 tool is marked read-only. `tube_side`: the inside of an exchanger's tubes (docs/models/heat-exchangers.md).
 
@@ -215,7 +216,7 @@ An outcome other than `ok` is a tool execution error (`isError: true`) whose tex
 `where`. An unknown tool is a protocol error (-32602).
 
 **Time and cancellation.** Each call runs in a Node worker thread with a time limit of 60 s (`--time-ms N` to change
-it); a call that the host cancels (`notifications/cancelled`) ends its worker, and nothing more is sent for it.
+it; a longer `solver.timeLimit_s` saved in the flowsheet is not cut by the default); a call that the host cancels (`notifications/cancelled`) ends its worker, and nothing more is sent for it.
 
 ### Adding it to Claude Code
 
@@ -264,13 +265,16 @@ on the same thread, but the thread that waits can end the worker (`src/runtime/w
   library, since a chat artifact cannot load a second file: the script that defined `CHEPTA` is loaded again in the
   worker, by its address or, when it is written into the page, from its text. Where that cannot be done (no workers,
   a page whose security rules forbid them, the ES module build, Node), the request runs on the page's thread as
-  before, and the result says so: `run.worker` is false and `run.note` gives the reason.
-- **The workbench** solves its flowsheet in the worker: "Solving in the background… Stop" is shown meanwhile; a
+  before, and the result says so: `run.worker` is false and `run.note` gives the reason. The page stands still meanwhile, so
+  a limit always holds there: the engine stops between two units once `limits.time_ms` (else the saved limit, else 60 s) has passed.
+- **The workbench** solves its flowsheet in the worker: "Solving in the background… Stop" is shown meanwhile,
+  with the time and the place; no limit holds but the one typed on the Method page (it asks with `limits: { time_ms: null }`); a
   change to the flowsheet stops the older calculation, and its result, if it comes, is discarded (`resultGate`).
 
 ```js
 const r = await CHEPTA.runAsync(request);                // in a worker where the page allows one
 const { result, cancel, worker } = CHEPTA.startRun(request);
+CHEPTA.startRun(request, { onProgress: p => {} });       // the engine's reports, and { kind: "unit", unit } before each unit
 CHEPTA.workerStatus();                                   // { worker: true } or { worker: false, note }
 CHEPTA.run(request);                                     // unchanged: synchronous, on the caller's thread
 ```

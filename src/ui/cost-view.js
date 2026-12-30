@@ -475,6 +475,7 @@ export function notSolved(sol) {
   if (!sol) return ["No flowsheet yet.", "Choose the components and draw the flowsheet: the cost follows from its solution."];
   if (sol.pending) return ["The flowsheet is being solved.", "The cost follows when it is done."];
   if (sol.stale) return ["The flowsheet has changed since it was solved.", "Old prices are not shown. Solve it again to see the cost.", true];
+  if (sol.unfinished) return ["The calculation was not finished.", "It was stopped. Solve again to see the cost.", true];
   if (sol.error) return ["The flowsheet is not solved.", "See the message above. The cost follows from the solution."];
   if (!sol.result) return ["The flowsheet is not complete.", `${sol.status?.message ?? ""} The cost follows from its solution.`.trim()];
   return null;

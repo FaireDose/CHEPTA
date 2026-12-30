@@ -145,6 +145,7 @@ export function notYet(sol) {
   if (!sol) return ["No flowsheet yet.", "Choose the components and draw the flowsheet."];
   if (sol.pending) return ["The flowsheet is being solved.", "The answer follows when it is done."];
   if (sol.stale) return ["The flowsheet has changed since it was solved.", "Solve it again to see the answer.", "solve"];
+  if (sol.unfinished) return ["The calculation was not finished.", "It was stopped. Solve again to see the answer.", "solve"];
   if (sol.error) return ["The flowsheet is not solved.", "See the message above, correct it and solve again."];
   if (!sol.result) return ["The flowsheet is not complete.", `${sol.status?.message ?? ""} Complete it to see the answer.`.trim()];
   return null;

@@ -150,6 +150,10 @@ page inside a chat must ask the host for a download: a sandboxed frame blocks th
 status never says "Saved" when nobody knows: where the answer is missing or refused, it says what happened and what
 works instead (Copy, or the workbench in a browser).
 
+**A calculation that takes time.** Beside Stop stand the time that has passed and the place, changed once a second in place
+(`solve-progress.js`): nothing else is drawn again, and a screen reader hears "Solving in the background" once. A stopped
+calculation is "Not finished", never "did not converge". The text names the field on the screen, not a key of a file.
+
 ## 6. What a new view follows
 
 1. It sits in the workspace pattern above (or the block panel pattern), with the Inputs, canvas and Results it needs.

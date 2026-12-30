@@ -317,6 +317,7 @@ export const APP_CSS = `
 .fa-kv{width:100%; border-collapse:collapse; font-size:12.5px}
 .fug-app .fa-kv th{font-weight:400; color:var(--fug-fg2); font-size:12px; text-align:left; padding:4px 0}
 .fug-app .fa-kv td{text-align:right; padding:4px 0; white-space:nowrap}
+.fug-app .fa-heat-kv th.fug-num{text-align:right; white-space:nowrap}
 .fa-kv td small{color:var(--fug-muted); font-family:system-ui,sans-serif}
 .fa-form{display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:8px; margin-bottom:6px}
 .fug-app .fa-form label{display:flex; flex-direction:column; gap:2px; font-size:11.5px; color:var(--fug-fg2); align-items:stretch}
@@ -344,6 +345,11 @@ export const APP_CSS = `
 .fa-in-sec h4.fa-in-sub{font-size:12px; font-weight:600; margin:12px 0 4px; color:var(--fug-fg2)}
 .fa-in-hint{font-size:11.5px; color:var(--fug-fg2); margin:0 0 8px; line-height:1.4}
 .fa-in-sec .fa-in-hint:last-child{margin-bottom:0}
+/* the line of a running solve: the time and the place change in it once a second, Stop stays where it is */
+.fa-solving{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px}
+.fa-solving .fa-mini{order:1}
+.fa-solving-now{order:2; display:inline-flex; flex-wrap:wrap; gap:0 10px; color:var(--fug-fg); font-variant-numeric:tabular-nums}
+.fa-solving-time{min-width:3em; font-weight:600}
 .fa-slots{display:grid; gap:8px}
 .fa-slot{display:grid; gap:3px; background:var(--fug-bg); border:1px solid var(--fug-rule); border-radius:7px; padding:6px 7px 7px}
 .fa-slot label{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--fug-fg); font-weight:500}

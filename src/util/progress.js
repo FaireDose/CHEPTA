@@ -10,13 +10,21 @@
  */
 import { fail } from "./errors.js";
 
-let sink = null;
+let sink = null, unitsToo = false;
 
-/** Send every later report to fn (the worker's entry); null stops. Returns the previous sink. */
-export function setProgressSink(fn) {
+/** Send every later report to fn (the worker's entry); null stops. Returns the previous sink. With units, fn also gets { kind: "unit", unit }
+ *  before each unit is calculated (the workbench's line while it solves). */
+export function setProgressSink(fn, { units = false } = {}) {
   const before = sink;
   sink = typeof fn === "function" ? fn : null;
+  unitsToo = !!sink && units === true;
   return before;
+}
+
+/** The unit (block id) calculated next, for a sink that asked for units: a few microseconds. */
+export function reportUnit(unit) {
+  if (!unitsToo) return;
+  try { sink({ kind: "unit", unit }); } catch { /* as below */ }
 }
 
 /** Report the progress of the calculation now running (a small JSON-safe object). Never throws. The context set by
@@ -45,14 +53,16 @@ export const progressWanted = () => sink !== null;
  * between a column's Newton iterations; once the limit has passed it stays passed (a check that a block's own error
  * handling swallowed is made again at the next one, and the flowsheet turns the block's failure into OUT_OF_TIME).
  */
-let deadline = null, expired = false;
+let deadline = null, expired = false, limitS = null;
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 /** Run fn with a time limit of limit_s seconds (null: none); limits nest, the earlier deadline holds. */
 export function withTimeLimit(limit_s, fn) {
-  const before = { deadline, expired };
-  if (limit_s != null) { const d = now() + 1000 * limit_s; deadline = deadline == null ? d : Math.min(deadline, d); }
-  try { return fn(); } finally { deadline = before.deadline; expired = before.expired; }
+  const before = { deadline, expired, limitS };
+  if (limit_s != null) { const d = now() + 1000 * limit_s; if (deadline == null || d < deadline) { deadline = d; limitS = limit_s; } }
+  try { return fn(); } finally { ({ deadline, expired, limitS } = before); }
 }
+/** The limit in force, in seconds (the one that ends first), or null. */
+export const limitInForce = () => limitS;
 /** True once the time limit has passed. */
 export function timeUp() {
   if (deadline == null) return false;

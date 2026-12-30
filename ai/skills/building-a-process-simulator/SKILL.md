@@ -286,7 +286,7 @@ records.
 - **Lesson 4, an exact ion model has false solutions far outside its range,** for example with most of the water split into ions. Bound the unknowns by what was put in, and
   restart only from near states.
 - **Lesson 5, first the same numbers, then the measurement.** With the same constants PHREEQC and CHEPTA agree within 0.0002 in pH; that proves the solver, not the pH. The
-  certified buffers showed what is missing: phosphate is 0.06 off for want of ion pairs. They also confirmed the choice of NaHCO3 numbers made before.
+  certified buffers showed what is missing: phosphate was 0.06 off for want of ion pairs, and 0.01 once they were added. They also confirmed the choice of NaHCO3 numbers made before.
 - **Lesson 6, two programs can define the pH differently.** PHREEQC scales single ions (`-macinnes`) unless told not to: 11.57 against 11.50 for the same solution.
 - **Record:** [decision 2026-12-29-06](../../../docs/decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md). **Test:** [test/speciation.test.js](../../../test/speciation.test.js).
 
@@ -315,6 +315,14 @@ records.
 - **Test:** [test/columns-more-gas.test.js](../../../test/columns-more-gas.test.js).
 - **Range:** 6 to 15 stages at 280 kPa.
 
+### A design that a person or an assistant makes (heat exchanger networks)
+
+- **Lesson 1, give the next step with the answer.** Beside each duty stands the largest one that would work there, and a refusal names the exchanger and that number. An assistant then improves a design in a few tries.
+- **Lesson 2, put positions on the heat, not on the temperature.** Two exchangers in a row in counterflow look like a circle when you follow temperatures. Along the heat of each stream both have a fixed place, and nothing has to be solved.
+- **Lesson 3, a load exactly at the pinch has no side by its temperature.** The side is where the heat flow is zero. The reference and the engine first differed there, and the energy identity showed which was right.
+- **Lesson 4, a saved design must not heal itself.** When one exchanger loses its stream, those after it would get other temperatures. Take them out too and say why.
+- **Record:** [decision 2026-12-29-09](../../../docs/decisions/2026-12-29-09-heat-network.md). **Test:** [test/heat-network.test.js](../../../test/heat-network.test.js).
+
 ### A total that is a small difference of large ones (heat targets)
 
 - **Lesson 1, find an identity that must hold for every case.** Heat above the target = heaters below the pinch + coolers above it + heat carried across it. It is calculated on another road than the target, so it checks a whole
@@ -332,6 +340,14 @@ records.
 - **Lesson 4, settings that name blocks die with the block.** Names are given again: a new block would inherit the old one's exclusion without a word.
 - **Lesson 5, look at the numbers beside the page.** The Results panel said 627 kW and the new table 3,144 kW, both right. Say why, or make them agree.
 - **Record:** [decision 2026-12-29-05](../../../docs/decisions/2026-12-29-05-energy-page.md). **Test:** [test/energy-view.test.js](../../../test/energy-view.test.js); in a browser: `scripts/check-energy-screen.mjs`.
+
+### A field on the screen that a hidden outer limit overruled (the time limit)
+
+- **Lesson 1, look for a second limit around the one the person sets.** The field said "empty: none", and a fixed 60 s outside it ended every run. Test a setting above and below every default around it.
+- **Lesson 2, taking a limit away shows what it was covering.** Runs of a changed or replaced flowsheet had been ended by the 60 s; without it they would go on unseen. List what else ends a run before removing one end.
+- **Lesson 3, a timer has a largest value.** `setTimeout` above 2 147 483 647 ms fires at once; wait in pieces. "No limit" in JSON is `null`, not Infinity.
+- **Lesson 4, a total that sets off opposite signs hides both.** Heating and cooling are bought separately; keep the net only where a balance needs it, and show the lines that add up to it.
+- **Record:** [decision 2026-12-29-08](../../../docs/decisions/2026-12-29-08-solve-time-and-heat-panel.md). **Tests:** [test/solve-time.test.js](../../../test/solve-time.test.js), [test/heat-panel.test.js](../../../test/heat-panel.test.js); in a browser: `scripts/check-solve-time-screen.mjs`.
 
 ## What the engine already does (0.6.3-0.6.4)
 
@@ -354,14 +370,12 @@ Before building, check this list: the lesson may already be in the engine. State
 | Rigorous column: a start stuck too cold by gases is replaced | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
 | Design specifications walked from a solved column | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
 | **L1:** the three-phase flash fails at scattered points of a grid | none | — | — | **open** |
-| **W1:** browser solves stop at 60 s | none | — | — | **open** |
+| **W1:** browser solves stopped at 60 s: no limit now but the typed one | [test](../../../test/solve-time.test.js) | not yet | not yet | — |
 
-Released: [decision 2026-12-04-02](../../../docs/decisions/2026-12-04-02-release-0.6.4.md). While L1 and W1 are open:
+Released: [decision 2026-12-04-02](../../../docs/decisions/2026-12-04-02-release-0.6.4.md). While L1 is open:
 
 - **L1:** before calling a phase capability done, run a grid of T and P over the user's range (not one point) and
   report the points that fail; one converged point is not an envelope.
-- **W1:** the workbench stops a solve at 60 s (the default limit, [docs/models/tools.md](../../../docs/models/tools.md),
-  "Time and cancellation"). Use the command line with `--time-ms` for plant-sized solves.
 
 ## Report
 
