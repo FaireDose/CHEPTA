@@ -3,7 +3,7 @@
   "gases": {
     "hydrogen-chloride": {
       "species": { "H+": 1, "Cl-": 1 }, "form": "ineel", "A": 357.4334, "B": -3129.6252, "C": -62.0944, "D": 0.071717,
-      "T_K": [183.15, 383.15], "hot": "above 60 °C the pressure of HCl over strong acid is an estimate: at 107 °C and 5.3 mol/kg it is 1.8 times the measured one, while the total pressure stays within 7 %", "Cp_gas_J_molK": 29.12, "tier": "databank",
+      "T_K": [183.15, 383.15], "hot": "above 60 °C the pressure of HCl over strong acid is an estimate: at 107 °C it is 1.8 times the measured one at 5.3 mol/kg and 2.6 times at 6.5 mol/kg, while the total pressure up to 5 mol/kg stays within 1 %", "Cp_gas_J_molK": 29.12, "tier": "databank",
       "source": "T. T. Nichols, D. D. Taylor, report INEEL/EXT-03-01167 (2003), eqn 13: Henry's law constant with complete dissociation, -90 to 110 degC; Cp of the gas: NBS tables 1982, page 2-47 (PDF page 55)",
       "source_ids": ["ineel-2003-pitzer-acids", "nbs-tables-1982"]
     },

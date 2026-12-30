@@ -1,5 +1,5 @@
 {
- "about": "Measured sets for the flash of salt solutions (proposal 0035, step E4). None was used in a fit. A salt or gas named alone in a column is mol per kg of water; g_per_100g_water, weight_percent (of the solution) and weight_fraction say so. what: p_total (pressure at which the liquid boils), dp (vapour pressure of water minus that of the solution), boil_gas (partial pressure of the acid at the boiling point under 1 atm; the temperature is a result too), x_gas (mole fraction of CO2 in the liquid, salt counted), m_gas_ratio, henry (H = p/x of a trace, the mole fraction counted without the salt).",
+ "about": "Measured sets for the flash of salt solutions (proposal 0035, step E4). None was used in a fit. A salt or gas named alone in a column is mol per kg of water; g_per_100g_water, weight_percent (of the solution) and weight_fraction say so. what: p_total (pressure at which the liquid boils), dp (vapour pressure of water minus that of the solution), boil_gas (partial pressure of the acid at the boiling point under 1 atm; the temperature is a result too), x_gas (mole fraction of CO2 in the liquid, salt counted), m_gas_ratio, cp (heat capacity per mol of water plus whole salt), henry (H = p/x of a trace, the mole fraction counted without the salt).",
  "left_out": [
   {
    "doi": "10.1021/acs.jced.6b00381",
@@ -18,6 +18,11 @@
    "citation": "T. T. Nichols, D. D. Taylor, Thermodynamic Phase and Chemical Equilibrium at 0-110 degC for the H+-K+-Na+-Cl--H2O System up to 16 Molal and the HNO3-H2O System up to 20 Molal, report INEEL/EXT-03-01167 (2003)",
    "doi": "10.2172/819868",
    "open_copy": "https://www.osti.gov/servlets/purl/819868",
+   "access": "U.S. government report, free"
+  },
+  "haas-1976": {
+   "citation": "J. L. Haas, Jr., Physical Properties of the Coexisting Phases and Thermochemical Properties of the H2O Component in Boiling NaCl Solutions, U.S. Geological Survey Bulletin 1421-A (1976)",
+   "open_copy": "https://pubs.usgs.gov/bul/1421a/report.pdf",
    "access": "U.S. government report, free"
   },
   "paranjpe-1918": {
@@ -152,6 +157,40 @@
    "note": "every fourth point",
    "doi": "10.1021/je0200766",
    "set": 1
+  },
+  {
+   "name": "NaCl, boiling brine, 80 to 130 degC",
+   "what": "p_total",
+   "columns": ["t_C", "weight_percent:sodium-chloride", "p_bar"],
+   "rows": [
+    [80, 10, 0.442],
+    [90, 10, 0.655],
+    [100, 10, 0.947],
+    [110, 10, 1.338],
+    [120, 10, 1.855],
+    [130, 10, 2.524],
+    [80, 15, 0.423],
+    [90, 15, 0.626],
+    [100, 15, 0.905],
+    [110, 15, 1.28],
+    [120, 15, 1.774],
+    [130, 15, 2.414],
+    [80, 20, 0.4],
+    [90, 20, 0.592],
+    [100, 20, 0.856],
+    [110, 20, 1.211],
+    [120, 20, 1.679],
+    [130, 20, 2.285],
+    [80, 25, 0.37],
+    [90, 25, 0.55],
+    [100, 25, 0.796],
+    [110, 25, 1.128],
+    [120, 25, 1.566],
+    [130, 25, 2.134]
+   ],
+   "source": "haas-1976",
+   "table": "Tables 6, 10, 13 and 17",
+   "note": "evaluated from measured boiling points"
   },
   {
    "name": "KOH, vapour pressure, 0 to 40 degC",
@@ -651,6 +690,122 @@
    ],
    "source": "thermoml-archive",
    "doi": "10.1021/je049783k",
+   "set": 2
+  },
+  {
+   "name": "Heat capacity of NaCl, 25 degC",
+   "what": "cp",
+   "columns": ["T_K", "sodium-chloride", "cp_J_molK"],
+   "rows": [
+    [298.15, 0.9998, 73.336],
+    [298.15, 1.999, 72.233],
+    [298.15, 3.0, 71.741]
+   ],
+   "source": "thermoml-archive",
+   "doi": "10.1021/je0502400",
+   "set": 1
+  },
+  {
+   "name": "Heat capacity of CaCl2, 25 degC and above",
+   "what": "cp",
+   "columns": ["T_K", "calcium-chloride", "cp_J_molK"],
+   "rows": [
+    [298.15, 0.49, 72.867],
+    [298.15, 1.17, 70.368],
+    [298.15, 1.83, 68.613],
+    [298.15, 2.51, 67.434],
+    [298.15, 3.14, 66.909],
+    [298.15, 3.8, 66.642],
+    [298.15, 4.41, 67.116],
+    [298.15, 5.1, 67.696],
+    [298.15, 5.76, 68.494],
+    [298.15, 6.39, 68.756],
+    [288.15, 0.49, 72.679],
+    [288.15, 1.17, 69.97],
+    [288.15, 1.83, 68.193],
+    [288.15, 2.51, 66.993],
+    [288.15, 3.14, 66.219],
+    [288.15, 3.8, 66.162],
+    [288.15, 4.41, 66.37],
+    [288.15, 5.1, 67.179],
+    [288.15, 5.76, 67.959],
+    [288.15, 6.39, 68.203]
+   ],
+   "source": "thermoml-archive",
+   "doi": "10.1021/acs.jced.6b00812",
+   "set": 2
+  },
+  {
+   "name": "Heat capacity of Na2SO4, 10 degC and above",
+   "what": "cp",
+   "columns": ["T_K", "sodium-sulfate", "cp_J_molK"],
+   "rows": [
+    [298.15, 0.1012, 74.97],
+    [293.15, 0.1012, 74.934],
+    [288.15, 0.1012, 74.952],
+    [283.15, 0.1012, 74.989],
+    [298.15, 0.253, 74.628],
+    [293.15, 0.253, 74.572],
+    [288.15, 0.253, 74.572],
+    [283.15, 0.253, 74.554],
+    [298.15, 0.501, 74.395],
+    [293.15, 0.501, 74.319],
+    [288.15, 0.501, 74.28],
+    [283.15, 0.501, 74.204],
+    [298.15, 0.748, 74.469],
+    [293.15, 0.748, 74.39],
+    [288.15, 0.748, 74.331],
+    [283.15, 0.748, 74.233],
+    [298.15, 1.0, 74.757],
+    [293.15, 1.0, 74.676],
+    [288.15, 1.0, 74.616],
+    [283.15, 1.0, 74.495],
+    [298.15, 1.33, 75.366],
+    [293.15, 1.33, 75.282],
+    [288.15, 1.33, 75.219],
+    [283.15, 1.33, 75.115],
+    [298.15, 1.517, 75.795],
+    [293.15, 1.517, 75.774],
+    [288.15, 1.517, 75.646],
+    [283.15, 1.517, 75.518],
+    [298.15, 2.084, 77.321],
+    [293.15, 2.084, 77.389],
+    [288.15, 2.084, 77.321],
+    [283.15, 2.084, 77.164]
+   ],
+   "source": "thermoml-archive",
+   "doi": "10.1021/acs.jced.7b00265",
+   "set": 1
+  },
+  {
+   "name": "Heat capacity of KOH, 52 to 150 degC",
+   "what": "cp",
+   "columns": ["T_K", "potassium-hydroxide", "cp_J_molK"],
+   "rows": [
+    [325.0, 0.20097, 74.448],
+    [362.1, 0.20097, 74.894],
+    [399.2, 0.20097, 75.686],
+    [325.0, 0.50085, 73.805],
+    [362.1, 0.50085, 74.288],
+    [399.2, 0.50085, 75.057],
+    [325.0, 0.99903, 72.796],
+    [362.1, 0.99903, 73.452],
+    [399.2, 0.99903, 74.275],
+    [325.0, 2.0124, 71.276],
+    [362.1, 2.0124, 72.127],
+    [399.2, 2.0124, 72.969],
+    [325.0, 2.9999, 70.155],
+    [362.1, 2.9999, 71.117],
+    [399.2, 2.9999, 72.028],
+    [325.0, 4.5053, 69.177],
+    [362.1, 4.5053, 70.198],
+    [399.2, 4.5053, 71.125],
+    [325.0, 6.0016, 68.412],
+    [362.1, 6.0016, 69.616],
+    [399.2, 6.0016, 70.622]
+   ],
+   "source": "thermoml-archive",
+   "doi": "10.1021/acs.jced.7b00192",
    "set": 2
   }
  ]

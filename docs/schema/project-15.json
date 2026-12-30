@@ -209,7 +209,8 @@
                 "MOD-UNIFAC-2",
                 "ideal",
                 "PR",
-                "SRK"
+                "SRK",
+                "PITZER"
               ]
             },
             "vapour": {

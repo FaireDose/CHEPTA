@@ -34,6 +34,7 @@ export const LIMITS = Object.freeze({
   refuse_factor: 1.5,      // refused above this many times the largest ionic strength the pairs were compared at
   I_unchecked: 6,          // the ionic strength assumed for a pair that was not compared with an evaluated table
   trace_mol_kg: 1e-6,      // an ion below this takes no part: its pairs are not named
+  both_K: 15, both_factor: 1.1,   // refused where a solution is beyond both by more than this: the temperatures (K) and the strength
   T_margin_K: 10,          // a pair known at 25 degC only is used from 15 to 35 degC without a warning
 });
 
@@ -284,6 +285,7 @@ export function pitzerModel(ids, data) {
     let I = 0;
     for (let i = 0; i < n; i++) I += m[i] * half[i];
     const missing = [], small = [], unchecked = [], poor = [], cold = [], estimated = [];
+    let far = 0;   // K beyond the temperatures of the pairs
     let share = 0, reach = 0;
     for (const c of cat) for (const a of an) {
       if (!(m[c] > 0 && m[a] > 0) || REACT.has(key(ids[c], ids[a]))) continue;
@@ -300,7 +302,7 @@ export function pitzerModel(ids, data) {
       if (r.tier === "estimate") { /* named above */ } else if (!r.checked) unchecked.push(name);
       else if (!r.I_max) poor.push(`${name} (${r.checked.salt} is off by up to ${r.checked.largest_deviation_percent} %)`);
       const single = r.T_K[0] === r.T_K[1], lo = r.T_K[0] - (single ? LIMITS.T_margin_K : 0), hi = r.T_K[1] + (single ? LIMITS.T_margin_K : 0);
-      if (T < lo - 1e-9 || T > hi + 1e-9) cold.push(`${name} (${single ? "known at 25 °C only" : `known from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C`})`);
+      if (T < lo - 1e-9 || T > hi + 1e-9) far = Math.max(far, lo - T, T - hi), cold.push(`${name} (${single ? "known at 25 °C only" : `known from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C`})`);
     }
     if (missing.length) {
       throw fail("MISSING_DATA", `Pitzer model: no numbers for ${missing.join("; ")}, and both ions are main ones (above ${LIMITS.main_mol_kg} mol/kg). Taking them as zero would give a wrong answer without notice, so this solution is refused.`, { missing });
@@ -312,8 +314,8 @@ export function pitzerModel(ids, data) {
     }
     if (I > limit * (1 + 1e-9)) {
       // beyond both at once nothing holds the numbers: 8.4 mol/kg HCl at 107 degC gives 2.5 times the measured pressure of HCl (2026-12-30-05)
-      if (cold.length) {
-        throw failRange("OUT_OF_RANGE", `Pitzer model: too concentrated for this temperature. The ionic strength, ${I.toFixed(1)} mol/kg, is above ${limit.toFixed(1)} mol/kg, up to which these ion pairs were compared with measured values, and ${(T - 273.15).toFixed(1)} °C is outside the temperatures of ${cold.join("; ")}. One of the two is allowed with a warning, not both.`,
+      if (far > LIMITS.both_K && I > LIMITS.both_factor * limit) {
+        throw failRange("OUT_OF_RANGE", `Pitzer model: too concentrated for this temperature. The ionic strength, ${I.toFixed(1)} mol/kg, is above ${limit.toFixed(1)} mol/kg, up to which these ion pairs were compared with measured values, and ${(T - 273.15).toFixed(1)} °C is outside the temperatures of ${cold.join("; ")}. Far beyond one of the two is allowed with a warning, not beyond both.`,
           { ionic_strength_mol_kg: I, compared_up_to_mol_kg: limit, T_K: T });
       }
       const text = `Pitzer model: the ionic strength, ${I.toFixed(1)} mol/kg, is above ${limit.toFixed(1)} mol/kg, up to which these ion pairs were compared with measured values. This is an extrapolation, not data.`;

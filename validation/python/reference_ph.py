@@ -155,7 +155,7 @@ def ions_of(name):
     name = FEED.get(name, name)
     if name in Z:
         return {name: 1}
-    return {"NH4Cl": {"NH4+": 1, "Cl-": 1}, "KH2PO4": {"K+": 1, "H2PO4-": 1}, "NaH2PO4": {"Na+": 1, "H2PO4-": 1}, "Na2HPO4": {"Na+": 2, "HPO4-2": 1}, "KCl": {"K+": 1, "Cl-": 1}}[name]
+    return {"NH4Cl": {"NH4+": 1, "Cl-": 1}, "KH2PO4": {"K+": 1, "H2PO4-": 1}, "NaH2PO4": {"Na+": 1, "H2PO4-": 1}, "Na2HPO4": {"Na+": 2, "HPO4-2": 1}, "KCl": {"K+": 1, "Cl-": 1}, "KNO3": {"K+": 1, "NO3-": 1}, "NaNO3": {"Na+": 1, "NO3-": 1}}[name]
 
 
 def species_of(items):

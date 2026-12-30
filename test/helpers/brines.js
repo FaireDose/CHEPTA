@@ -26,7 +26,7 @@ function read(set, row) {
     else if (unit === "g_per_100g_water") o.m[id] = 10 * v / componentRecord(id).MW;
     else if (unit === "weight_percent") w[id] = v / 100; else if (unit === "weight_fraction") w[id] = v;
     else if (i < set.columns.length - 1) o.m[c] = v;
-    else o.value = v * (/mmHg/.test(c) ? MMHG : /psi/.test(c) ? PSI : /_atm/.test(c) ? ATM : 1);
+    else o.value = v * (/mmHg/.test(c) ? MMHG : /psi/.test(c) ? PSI : /_atm/.test(c) ? ATM : /_bar/.test(c) ? 100 : 1);
   });
   const left = 1 - Object.values(w).reduce((a, b) => a + b, 0);
   for (const [id, v] of Object.entries(w)) o.m[id] = v / left / componentRecord(id).MW * 1000;
@@ -49,6 +49,7 @@ export function calculate(set) {
     const q = read(set, row), { sys, z } = solution(q.m), out = { ...q };
     try {
       if (set.what === "p_total") out.calculated = sys.bubbleP(z, q.T_K).P;
+      else if (set.what === "cp") out.calculated = (sys.enthalpy("liquid", q.T_K + 0.5, 1000, z) - sys.enthalpy("liquid", q.T_K - 0.5, 1000, z));
       else if (set.what === "dp") { const p = solution({}); out.calculated = p.sys.bubbleP(p.z, q.T_K).P - sys.bubbleP(z, q.T_K).P; }
       else if (set.what === "boil_gas") { const b = sys.bubbleT(z, 101.325); out.T_calculated = b.T; out.calculated = b.y[1] * 101.325; }
       else if (set.what === "x_gas" || set.what === "m_gas_ratio") {   // the CO2 that dissolves under P

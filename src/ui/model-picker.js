@@ -15,7 +15,9 @@ export const EOS_CHOICES = [["PR", "Peng–Robinson"], ["SRK", "SRK"]];
 export const VAPOUR_CHOICES = [["ideal", "Ideal gas"], ["PR", "Peng–Robinson"], ["SRK", "SRK"]];
 /** The equations with the MHV1 mixing rule, named as in the engine's info.method: "PR + gE (MHV1)", "SRK + gE (MHV1)". Never "PSRK". */
 export const MHV1_CHOICES = [["PR|MHV1", "PR + gE (MHV1)"], ["SRK|MHV1", "SRK + gE (MHV1)"]];
-const isEos = m => EOS_CHOICES.some(([v]) => v === m);
+/** Salts, acids and bases in water (proposal 0035): for flowsheets and their units; the diagrams do not take it yet. */
+export const ION_CHOICE = ["PITZER", "Salts in water (Pitzer)"];
+const isEos = m => EOS_CHOICES.some(([v]) => v === m), isIons = m => m === ION_CHOICE[0];
 const last = { activity: "NRTL", eos: "PR", mixing: null };
 
 /** The equations a view offers: with `withMixing`, the MHV1 ones too. */
@@ -28,7 +30,7 @@ export function parseEquation(value) {
   return { model, mixing };
 }
 /** The method a picker reports for a pick of the kind: the model last used of that kind, with its mixing rule. */
-export const kindChoice = (kind, vapour) => (kind === "eos" ? { model: last.eos, vapour, mixing: last.mixing } : { model: last.activity, vapour, mixing: null });
+export const kindChoice = (kind, vapour) => (kind === "ions" ? { model: ION_CHOICE[0], vapour: "ideal", mixing: null } : kind === "eos" ? { model: last.eos, vapour, mixing: last.mixing } : { model: last.activity, vapour, mixing: null });
 
 /** The workbench patch (app-logic.js applyPatch) for a pick: the model only when it changed, the vapour and the mixing rule always. */
 export const workbenchPatch = (p, state) => ({ ...(p.model === state.model ? {} : { model: p.model }), vapour: p.vapour, mixing: p.mixing ?? null });
@@ -44,7 +46,7 @@ export const chartEquationPatch = (value, state) => { const { model, mixing } = 
 export function columnMethod(v, was) {
   if (!v) return null;
   const { model, mixing } = parseEquation(v);
-  return { model, ...(["PR", "SRK"].includes(model) ? (mixing ? { mixing } : {}) : { vapour: was?.vapour ?? "ideal" }) };
+  return { model, ...(["PR", "SRK"].includes(model) ? (mixing ? { mixing } : {}) : isIons(model) ? {} : { vapour: was?.vapour ?? "ideal" }) };
 }
 /** A labelled drop-down list; `later`: disabled entries with what each is for. */
 function dropdown({ id, label, value, choices, later = [], onPick, fk }) {
@@ -57,19 +59,20 @@ function dropdown({ id, label, value, choices, later = [], onPick, fk }) {
 
 /**
  * @param {{model:string, vapour?:string, mixing?:string|null, onChange:(p:{model:string, vapour:string, mixing:string|null})=>void, id:string, fk?:string}} o
- *        id: a unique prefix for the element ids; fk: prefix of the data-fk attributes (tests, focus keeping);
+ *        ions: true offers the method for salts in water too; id: a unique prefix for the element ids; fk: prefix of the data-fk attributes (tests, focus keeping);
  *        mixing: given (null or "MHV1") by the views that support the MHV1 rule, which then lists it with the equations
  * @returns {HTMLElement}
  */
-export function modelPicker({ model, vapour = "ideal", mixing, onChange, id, fk = "model" }) {
-  const eos = isEos(model);
+export function modelPicker({ model, vapour = "ideal", mixing, onChange, id, fk = "model", ions = false }) {
+  const eos = isEos(model), salts = isIons(model);
   const withMixing = mixing !== undefined;
   const mix = eos && withMixing ? mixing ?? null : null;
-  last[eos ? "eos" : "activity"] = model;
+  if (!salts) last[eos ? "eos" : "activity"] = model;
   if (eos && withMixing) last.mixing = mix;
-  const kind = dropdown({ id: `${id}-kind`, label: "Method", fk: `${fk}-kind`, value: eos ? "eos" : "activity",
-    choices: [["activity", "Activity model"], ["eos", "Equation of state"]],
+  const kind = dropdown({ id: `${id}-kind`, label: "Method", fk: `${fk}-kind`, value: salts ? "ions" : eos ? "eos" : "activity",
+    choices: [["activity", "Activity model"], ["eos", "Equation of state"], ...(ions || salts ? [["ions", ION_CHOICE[1]]] : [])],
     onPick: k => onChange(kindChoice(k, vapour)) });
+  if (salts) return h("div", { class: "fa-model-picker" }, kind);
   const which = dropdown({ id: `${id}-model`, label: eos ? "Equation" : "Liquid", fk: `${fk}-model`, value: eos ? equationValue(model, mix) : model,
     choices: eos ? equationChoices(withMixing) : ACTIVITY_CHOICES, later: eos ? FUTURE_MODELS.eos : FUTURE_MODELS.activity,
     onPick: m => { const p = parseEquation(m); onChange({ model: p.model, vapour, mixing: eos ? p.mixing : null }); } });
