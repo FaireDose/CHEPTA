@@ -43,6 +43,7 @@ import "./units/pipe.js";   // the Pipe block (proposal 0020)
 import "./units/evaporator.js";   // the Evaporator block (proposal 0015, milestone M3, step 10)
 import "./units/crystallizer.js";   // the Crystallizer block (proposal 0015, milestone M3, step 10)
 import { exchangerArea, exchangerApproach, exchangerRating, overallU, serviceU, foulingRf, filmH, metalConductivity, wallThickness, HEAT_TRANSFER } from "./units/heat-exchange.js";
+import { tubeSide, tubeSideText } from "./units/tube-side.js";   // the inside of the tubes: coefficient and pressure drop (proposal 0031, step B1)
 import { solveFlowsheet, checkFlowsheet, inspectFlowsheet, flowsheetStatus } from "./flowsheet/flowsheet.js";
 import { runFlowsheet, normalizeFlowsheet, flowsheetSystem, flowsheetDocStatus } from "./flowsheet/document.js";
 import { utilityTargets, problemTable } from "./flowsheet/heat-targets.js";   // the least heating and cooling (proposal 0031)
@@ -99,6 +100,7 @@ export {
   stream, componentFlows, scaleStream, phaseStream,
   registerUnit, runUnit, unitTypes, unitType, specStatus,
   exchangerArea, exchangerApproach, exchangerRating, overallU, serviceU, foulingRf, filmH, metalConductivity, wallThickness, HEAT_TRANSFER,
+  tubeSide, tubeSideText,
   solveFlowsheet, checkFlowsheet, inspectFlowsheet, flowsheetStatus,
   runFlowsheet, normalizeFlowsheet, flowsheetSystem, flowsheetDocStatus,
   utilityTargets, problemTable, heatTargetsText, evaluateNetwork, networkStudy, todaysNetwork, heatNetworkText,
