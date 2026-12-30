@@ -31,7 +31,7 @@ import { EXPONENTS, OWNER, RANGE_SOURCES, whatMatters } from "./matters.js";
 import { boughtAgain, readReplaced, worthOfAll } from "./replaced.js";
 import { EUR, readPrice, sourceOf } from "./prices.js";
 import { flowsheetUtilities } from "./utilities.js";
-import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices, mergeOperating } from "./operating-settings.js";
+import { DEFAULTS, SHARES, checkOperating, checkOperatingPrices, mergeOperating, steamPriceAt } from "./operating-settings.js";
 
 export const GROUPS = Object.freeze(["raw materials", "waste", "by-products", "leaves without a price", "utilities", "labour", "plant upkeep", "replaced parts", "capital"]);
 const FULL = COST.plant.additional_direct * COST.plant.indirect;
@@ -109,7 +109,7 @@ export function operatingCostOf(plain, settings = {}, prices = null) {
     if (!bySort.has(key)) bySort.set(key, { ...u, sign, ids: [], amounts: { ...u.amounts } }); else { const a = bySort.get(key).amounts; for (const k of Object.keys(a)) if (u.amounts[k] == null) delete a[k]; else a[k] += u.amounts[k]; }
     bySort.get(key).ids.push(u.id);
   }
-  const steamPrice = T => { const p = set.utilities?.steam; return Array.isArray(p) ? [...p].sort((a, b) => a.T_K - b.T_K).find(x => x.T_K >= T - 0.05) : p; };
+  const steamPrice = T => steamPriceAt(set.utilities?.steam, T);
   const thin = uses.filter(u => u.utility === "steam" && u.T_K < 373.15 - 0.05 && u.how !== "your steam");
   if (thin.length) notes.push(`${thin.map(u => u.id).join(", ")}: the machine list takes steam of ${thin.map(u => degC(u.T_K)).join(", ")}, 25 K above the process. That is steam under vacuum; most plants would use their lowest steam level or hot water. Give the steam levels of the plant.`);
   const SHOW = { steam: ["kg", "t", 1e-3], "cooling water": ["m3", "m³", 1], "chilled water": ["m3", "m³", 1], "hot water": ["m3", "m³", 1] };

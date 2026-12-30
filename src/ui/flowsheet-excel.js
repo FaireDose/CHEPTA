@@ -45,7 +45,7 @@ import { tubeTables } from "./exchanger-tubes-view.js";
 import { xlsx, ref, colName } from "./xlsx.js";
 import { pure } from "../thermo/pure.js";
 import { unitType } from "../units/units.js";
-import { findComponent, componentRecord } from "../thermo/components.js";
+import { findComponent, componentRecord, isElectrolyte } from "../thermo/components.js";
 import { flowsheetSystem } from "../flowsheet/document.js";
 import { columnSheet } from "./column-excel.js";
 import { heatSides } from "./heat-panel.js";
@@ -65,7 +65,7 @@ const F = (f, v) => ({ f, v });
 export function flowsheetSheets(fs, res, { version = "", names = {}, concept = false, userData = null } = {}) {
   // userData: the project's own data, checked (proposal 0012); its components and records are used as in the solve
   const comps = fs.components, n = comps.length, own = { userData };
-  const nameOf = id => names[id] ?? pure(id, own).name ?? id;
+  const nameOf = id => names[id] ?? (isElectrolyte(id) ? componentRecord(id) : pure(id, own)).name ?? id;
   const blocks = new Map(fs.blocks.map(b => [b.id, b]));
   const streams = fs.streams.filter(s => res.streams[s.id]);
 
@@ -75,9 +75,9 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
   I.push([{ v: "Inputs", s: "head" }], ["Blue: inputs you can change. Grey italics: calculated by CHEPTA. Black: formulas."], []);
   I.push([{ v: "Component", s: "bold" }, { v: "Id", s: "bold" }, { v: "Molar mass, g/mol", s: "bold" }]);
   const mwRow0 = I.length;
-  comps.forEach(c => I.push([nameOf(c), c, val(pure(c, own).MW)]));
+  comps.forEach(c => I.push([nameOf(c), c, val((isElectrolyte(c) ? componentRecord(c) : pure(c, own)).MW)]));
   const mwRange = `Inputs!$C$${mwRow0 + 1}:$C$${mwRow0 + n}`;
-  const methodText = `${fs.thermo.model}${["PR", "SRK"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour ?? "ideal"} vapour`}`;
+  const methodText = `${fs.thermo.model}${["PR", "SRK", "PITZER"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour ?? "ideal"} vapour`}`;
   I.push([], [{ v: "Method", s: "bold" }, methodText], []);
   const feedCell = {}, fracCell = {}, sepCell = {}, convCell = {};
   const reactionsById = new Map((fs.reactions ?? []).map(r => [r.id, r]));
@@ -379,7 +379,7 @@ function conceptFlashes(fs, res, { comps, nameOf, flowRef, inlets, userData = nu
     const zR = `${abs(r0, 2)}:${abs(r0 + n - 1, 2)}`, KR = `${abs(r0, 10)}:${abs(r0 + n - 1, 10)}`;
     comps.forEach((c, i) => {
       // the vapour-pressure record the activity-model flash uses (DIPPR 101 for every component, water included)
-      const r = r0 + i, p = pure(c, { userData }), rec = componentRecord(c, userData).vapourPressure, co = rec;
+      const r = r0 + i, p = isElectrolyte(c) ? {} : pure(c, { userData }), rec = componentRecord(c, userData).vapourPressure, co = rec;
       const usePsat = rec?.equation === "DIPPR101" && st.T_K < (p.Tc_K ?? Infinity) && st.T_K >= (rec.Tmin_K ?? 0) - 1e-9 && st.T_K <= (rec.Tmax_K ?? Infinity) + 1e-9;
       const xS = two ? res.streams[L.id].z[i] : null, yS = two ? res.streams[V.id].z[i] : null;
       let Ksol = two && xS > 1e-14 ? yS / xS : null;

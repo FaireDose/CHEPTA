@@ -17,8 +17,9 @@ export function heatNetworkText(d) {
     lines.push("", ...table([["exchanger", "hot stream", "cold stream", "kW", "hot °C", "cold °C", "closest K", "could move kW", ...(area ? ["m²"] : [])],
       ...X.map(x => [x.id, x.hot.branch ? `${x.hot.stream} (${x.hot.branch})` : x.hot.stream, x.cold.branch ? `${x.cold.stream} (${x.cold.branch})` : x.cold.stream, n(x.duty_kW), `${C(x.hot.T_in_K)} > ${C(x.hot.T_out_K)}`, `${C(x.cold.T_in_K)} > ${C(x.cold.T_out_K)}`, x.dT_min_K.toFixed(1), down(x.largest_duty_kW), ...(area ? [x.area_m2 == null ? "" : n(x.area_m2)] : [])])], [0, 1, 2]));
   }
-  const util = [...d.exchangers.filter(x => x.kind !== "exchanger").map(x => { const s = x.hot ?? x.cold; return [s.stream, x.id, x.kind === "heater" ? "heating" : "cooling", n(x.duty_kW), C(s.T_in_K), C(s.T_out_K)]; }), ...d.uncovered.map(q => [q.stream, "not placed", q.needs, n(q.duty_kW), C(q.T_from_K), C(q.T_to_K)])];
-  lines.push("", ...(util.length ? table([["still needs", "by", "", "kW", "from °C", "to °C"], ...util], [0, 1, 2]) : ["Every stream reaches its temperature without steam or cooling water."]));
+  const by = !!d.utilities, takes = x => (by ? [x.level ?? "none fits"] : []);
+  const util = [...d.exchangers.filter(x => x.kind !== "exchanger").map(x => { const s = x.hot ?? x.cold; return [s.stream, x.id, x.kind === "heater" ? "heating" : "cooling", ...takes(x), n(x.duty_kW), C(s.T_in_K), C(s.T_out_K)]; }), ...d.uncovered.map(q => [q.stream, "not placed", q.needs, ...takes(q), n(q.duty_kW), C(q.T_from_K), C(q.T_to_K)])];
+  lines.push("", ...(util.length ? table([["still needs", "by", "", ...(by ? ["utility"] : []), "kW", "from °C", "to °C"], ...util], by ? [0, 1, 2, 3] : [0, 1, 2]) : ["Every stream reaches its temperature without steam or cooling water."]));
   // where the heat above the least possible comes from; the lines add up to it
   const place = heating => (t.pinch ? `${heating ? "below" : "above"} the pinch` : heating ? "that other streams could give" : "that other streams could use");
   const why = [...X.filter(x => x.cross_pinch_kW).map(x => [`${x.id} moves heat from above to below the pinch`, n(x.cross_pinch_kW)]), ...d.splits.filter(s => s.cross_pinch_kW).map(s => [`the branches of ${s.id} mix at different temperatures`, n(s.cross_pinch_kW)]),

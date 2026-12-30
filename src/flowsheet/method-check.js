@@ -2,14 +2,14 @@
  * Does a method have to refuse what will reach its unit? Answered before the solve, where it can be known (layer 5; the maintainer,
  * 2026-12-29: every unit may have its own property method).
  *
- *   undescribed(sys, { blocks, edges })  → Map(block id → message)
+ *   undescribed(sys, { blocks, edges })  → Map(block id → message); its `notYet`: the blocks that cannot use their method at all yet, said before their form is filled
  *
  * What a method can describe is said in one place, src/thermo/method-scope.js. Here only what surely arrives is followed: a feed's
  * components, through the units that let everything pass (mixer, heater, exchanger, valve, pump, compressor, expander, pipe, splitter).
  * Behind a drum, a column or a reactor nothing is sure, and the border itself refuses during the solve (src/units/own-method.js).
  */
 import { componentFlows } from "../stream/stream.js";
-import { cannotDescribe, methodScope } from "../thermo/method-scope.js";
+import { cannotDescribe, methodScope, unitNotYet } from "../thermo/method-scope.js";
 import { methodParts, methodName } from "../units/own-method.js";
 
 const PASS = new Set(["mixer", "heater", "valve", "pump", "compressor", "expander", "pipe", "splitter"]);
@@ -44,13 +44,14 @@ function arrivals(sys, blocks, edges) {
 
 /** The units whose method cannot describe a stream that surely reaches them, each with its message. */
 export function undescribed(sys, { blocks, edges }) {
-  const out = new Map(), own = b => methodParts(b.spec?.method).filter(p => p.method?.model);
+  const out = new Map(), late_ = out.notYet = new Set(), own = b => methodParts(b.spec?.method).filter(p => p.method?.model);
   // nothing to look for: no salt among the components, and no unit with a method for salts
-  if (!sys?.electrolyte?.some(Boolean) && ![...blocks.values()].some(b => own(b).some(p => methodScope(p.method.model)?.kind === "ions in water"))) return out;
+  if (!sys?.electrolyte?.some(Boolean) && methodScope(sys?.model)?.kind !== "ions in water" && ![...blocks.values()].some(b => own(b).some(p => methodScope(p.method.model)?.kind === "ions in water"))) return out;
   const at = arrivals(sys, blocks, edges);
   for (const b of blocks.values()) {
     if (b.unit.ownMethod === null) continue;   // a splitter and a product calculate nothing: the stream passes as it is
-    const parts = own(b);
+    const parts = own(b), late = unitNotYet(parts.find(p => p.side == null)?.method.model ?? sys.model, b.type);
+    if (late) { late_.add(b.id); out.set(b.id, `${b.unit.label} ${b.id}: ${late.reason}. What to do: ${late.remedy}.`); continue; }
     for (const [port, ids] of Object.entries(b.ins)) {
       const method = parts.find(p => p.side == null || p.side === port)?.method ?? null;
       for (const id of ids) {

@@ -24,10 +24,12 @@
 import pkg from "../../package.json" with { type: "json" };
 import { capabilities } from "./dispatcher.js";
 import { phText, titrationText } from "../equilibrium/ph.js";
+import { flashSolutionText } from "../equilibrium/solution-flash.js";
 import { heatTargetsText } from "../flowsheet/heat-report.js";
 import { tubeSideText } from "../units/tube-side.js";
 import { exchangerTubesText } from "../units/exchanger-tubes.js";
 import { heatNetworkText } from "../flowsheet/heat-network-report.js";
+import { addUtilities } from "../cost/heat-utilities-report.js";
 import { costSummary } from "../cost/report.js";
 import { energyPricesText } from "../cost/energy-prices.js";
 
@@ -44,9 +46,11 @@ export const MCP_INSTRUCTIONS = [
   "To hold a product's purity, a flow or a temperature, add a design specification to the flowsheet (designSpecs: vary one input within required bounds, target one quantity) instead of trying values by hand; a target out of reach is refused with its value at both bounds.",
   "heat_targets says how much heating and cooling a flowsheet needs at least, beside what it uses now. It is a limit from the temperatures of the streams, not a design: say with which smallest temperature difference it was calculated and what was left out (value.notes), and check a change of the flowsheet by solving it again. Without options it uses the settings that the user saved in the project (heatIntegration); value.notes says so.",
   "heat_network calculates a design of exchangers between the streams that heat_targets lists. Call it without a network first, then place exchangers one by one: join hot streams above the pinch with cold ones above it, and below it the same; read what is still to be heated and cooled, the closest approach and the largest duty each exchanger could take, change the design and try again. When an exchanger is refused, the message names it and says why. Without a network it takes the design that the user drew and saved in the project (value.notes says so, value.unplaced what cannot work any more), else today's exchangers. It is a study: the flowsheet does not change, and cost, distance, safety and start-up are not in it.",
+  "Both heat tools take the utilities of the site (utilities: \"usual\" to start, or the user's own steam levels, cooling water and refrigeration) and then say in value.utilities how much of each is needed at least, which one every heater and cooler takes, and the cost of a year beside today's plant. CHEPTA has no default prices: ask the user for them, or let the user choose official gas and electricity prices with energy_prices. Never call the least cost a design.",
   "cost_flowsheet estimates what the machines of a project cost; ask for form \"summary\" first. Always give the range with the price, say which machines have no price (the total is then a least value) and which materials are proposals the user must confirm, and never fill a gap with a price of your own. A price list of the user stays in the request: do not copy it anywhere. With operating it also gives the cost of running the plant and the cost per kg of product: ask the user for the main product and every price, never fill one in yourself, say first what is missing, and name a suggested price as an official statistic the user agreed to. The simple cost per kg leaves out income tax, building time and start-up; to compare with a published study, which mostly counts them, use the method \"after tax\" and give both numbers.",
   "size_exchanger sizes or rates one heat exchanger with the tube side calculated; in a flowsheet the same U goes into a Heat exchanger block (spec.U, sides hot and cold) or a Heater block (spec.sizing.U, sides process and utility). The coefficient of the shell side and the dirt are the user's: ask for them, never guess, and give the range that value.tubes.uncertain shows for them with the area. Say what holds the exchanger back (value.tubes.resistances).",
   "solution_ph gives the pH and the ions of a water solution, titration_curve the pH while acid or base is added. Give the warnings with the pH, above all pairs of ions without numbers or with estimated ones, and say that a pH meter can differ in strong solutions.",
+  "flash_solution gives the boiling point, vapour pressure or flash of a salt solution. In a flowsheet, salts, acids and caustic (NaCl, NaOH, HCl) are components and need the method \"PITZER\", for the whole flowsheet or for the units they pass (method: { model: \"PITZER\" }); columns, reactors and crystallizers cannot take them yet. Always pass on that heats of solution and neutralisation and solids are not calculated.",
   "Every result has an outcome. Only \"ok\" carries numbers. \"missing_data\" means the data are not in CHEPTA: say so and never estimate the value; \"invalid_input\" names the fields or blocks to fix (error.where).",
   "Report the warnings and notes (qualifications) and the method and parameter sets (reproduction) with the numbers. A converged result is not a result validated against data.",
   "When you change a project for the user, show the change as a proposal, kept apart from their file until they apply it.",
@@ -86,13 +90,13 @@ export function resultSummary(r) {
     if (q.notes?.length) lines.push(`${q.notes.length} note(s) from the blocks (qualifications.notes).`);
     return lines.join("\n");
   }
-  if (r.capability === "heat_targets") return [`heat_targets: ok. ${heatTargetsText(r.value)}`, ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
+  if (r.capability === "heat_targets") return [`heat_targets: ok. ${addUtilities(heatTargetsText(r.value), r.value)}`, ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
   if (r.capability === "tube_side") return `tube_side: ok. ${tubeSideText(r.value)}`;
   if (r.capability === "size_exchanger") {
     const v = r.value;
     return `size_exchanger: ok. ${fmt(v.duty_kW)} kW, ${v.area_m2 == null ? "no area (no U)" : `${fmt(v.area_m2)} m²`}${v.U_W_m2K ? `, U ${fmt(v.U_W_m2K)} W/(m² K) (${v.U_how})` : ""}. Hot ${fmt(v.hot.T_in_K)} to ${fmt(v.hot.T_out_K)} K, cold ${fmt(v.cold.T_in_K)} to ${fmt(v.cold.T_out_K)} K, closest ${fmt(v.dT_min_K)} K.${v.tubes ? `\n${exchangerTubesText(v.tubes)}` : ""}`;
   }
-  if (r.capability === "heat_network") return [`heat_network: ok.\n${heatNetworkText(r.value)}`, ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
+  if (r.capability === "heat_network") return [`heat_network: ok.\n${addUtilities(heatNetworkText(r.value), r.value)}`, ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
   if (r.capability === "cost_flowsheet") {
     const s = r.value.chepta_cost_summary ? r.value : costSummary(r.value);
     return [`cost_flowsheet: ok. ${s.text}`, ...s.missing.map(m => `${m.id}: ${m.reason} ${m.give}`), ...(s.operating ? [...s.operating.missing.map(m => `Running cost, missing: ${m.text} Give: ${m.give}.`), ...s.operating.warnings.map(w => `Warning: ${w.message}`)] : []), ...s.warnings.map(w => `Warning: ${w.message}`), ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
@@ -101,6 +105,7 @@ export function resultSummary(r) {
     const rows = r.value.rows, one = k => (new Set(rows.map(x => x[k])).size === 1 ? rows[0][k] : null);
     return `energy_prices: ok. An indication for the user to choose from; never put one in unasked. A price is taken with its name, { "suggested": "<name>" }, in utilities.electricity or utilities.fuel of cost_flowsheet.\n${energyPricesText({ what: one("energy"), country: one("code") })}`;
   }
+  if (r.capability === "flash_solution") return `flash_solution: ok. ${flashSolutionText(r.value)}`;
   if (r.capability === "solution_ph") return `solution_ph: ok. ${phText(r.value)}`;
   if (r.capability === "titration_curve") return `titration_curve: ok. ${titrationText(r.value)}`;
   if (r.capability === "check_project") return `check_project: ${r.value?.ok ? "no problems" : `problems: ${(r.value?.problems ?? []).join(" ")}`}`;

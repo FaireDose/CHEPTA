@@ -66,9 +66,12 @@ Read on 2026-10-09:
    eqs. 25-27, p. 8) show to be a k_ij(T, z), the form that "k_ij(T) coefficients cannot accurately model" for "the most
    complex mixtures involving polar and associating compounds" (section 3.4, p. 8; as quoted in docs/decisions/2026-11-06-02-mhv1.md). It is only as good as its pairs' NRTL
    sets (the table below lists them). PSRK itself, Wong–Sandler and MHV2 are not in CHEPTA.
-5. **Electrolytes** (salts, ionized acids and bases): electrolyte NRTL or Pitzer. **Not in
-   a flash yet.** Pitzer's model gives the activities of ions in water, the pH and titration curves (`solutionPH`, `chepta ph`; [models/electrolytes.md](models/electrolytes.md));
-   streams, units and columns get it with step E4 of proposal 0035.
+5. **Electrolytes** (salts, ionized acids and bases): electrolyte NRTL or Pitzer. In CHEPTA: **Pitzer, model `"PITZER"`**, for water
+   with salts, strong acids, caustic, dissolved gases and organic acids ([models/electrolytes.md](models/electrolytes.md)): flashes, evaporators, exchangers, valves and pumps.
+   - Give it to the units that the salt passes (`method`), or to the whole flowsheet; units without salt keep NRTL or Peng–Robinson.
+   - At most 1 mol % of another substance (ethanol, sugar): the model does not know how salt acts on it.
+   - Not for columns, reactors and crystallizers yet; not for heats of dilution and neutralisation (step E5); the vapour is an ideal gas.
+   - Do not trust the pressure of HCl over strong hot acid (up to 2.6 times too high) nor that of ammonia over strong caustic (2 to 3 times too low).
 6. **Reduced temperature** by Kay's rule, Tr = T / Σ zᵢ Tc,ᵢ:
    - above about 0.75 (with no second liquid expected): an equation of state;
    - below it, for **polar** mixtures: an activity model for the liquid;
@@ -106,6 +109,7 @@ Every unit may have a property method of its own (the maintainer, 2026-12-29; ho
 
 | Plant | Flowsheet | Units with their own method |
 |---|---|---|
+| Brine, caustic or acid beside an organic section | Pitzer: the units the salt passes (rule 5) | NRTL or Peng–Robinson: the rest. A stream with salt is refused there |
 | Wet gas, then compression of the dry gas | NRTL, water with dissolved gases (rule 2, Henry's law) | Peng–Robinson: compressors, coolers, valves (rule 2) |
 | Gas-phase reactor and its loop, then distillation of the polar products | Peng–Robinson or SRK, with or without MHV1 (rules 2 and 4) | NRTL or UNIQUAC: the columns and drums at low pressure (rule 3) |
 | One drum or column with two liquids | the method of the rest | NRTL with a set fitted to liquid-liquid data (rule 7) |
@@ -158,7 +162,7 @@ Checked so far:
 | Polar liquids below 10 bar, one liquid | Wilson with pairs fitted to ThermoML data (332 sets) or ChemSep's databank pairs; ideal-gas or PR/SRK vapour | covered where the pairs exist (roadmap M1, proposal 0016); refused or warned where two liquids form |
 | Polar mixtures above 10 bar | (PSRK, MHV2, Wong–Sandler, CPA) | **SRK/PR + gE (MHV1)** with NRTL (proposal 0018, the maintainer, 2026-11-06; `mixing: "MHV1"`): pairs fitted inside the rule (CO + methanol and H2 + water within the 5 % gate; H2, CO2 and CH4 + methanol, CO and CH4 + water, and with PR CO2 + water, with fit-quality known issues; the water pairs but CO2 + water fitted to IAPWS G7-04) or the databank's NRTL sets; a light gas with a polar liquid without a set is refused (CO2 + water with SRK, nitrogen + ethanol). Against the k_ij fits on the same ThermoML data: better for every gas in methanol, and with PR for CO2 + water (11.4 % in P against 13.8 %); CHEPTA-Lab's separator runs under PR + gE (MHV1) (docs/decisions/2026-11-06-02-mhv1.md). Water's association: CPA, roadmap M3 (Privat and Jaubert 2023, section 3.4). PSRK's and MHV2's group tables are not open; CPA: roadmap M3 |
 | Water + hydrocarbons (two liquids) | (CPA, or a free-water approach) | **PR or SRK + gE (MHV1)** where the water + hydrocarbon pair has an NRTL set fitted to two-liquid data (water + cyclohexane: the three-phase temperature at 101.325 kPa 69.61 °C, measured 69.8 °C; water + ethanol + cyclohexane: the first bubbles of Gomis et al.'s two liquids 1.5-4.3 K above the measured; proposal 0030); PR or SRK with k_ij computes the two liquids and warns (CHEPTA has no water + hydrocarbon k_ij); CPA: roadmap M3 |
-| Electrolytes | (eNRTL, Pitzer) | **not available**, shown as "not available yet"; planned: roadmap M5 (ionic liquids: M6) |
+| Electrolytes | (eNRTL, Pitzer) | **Pitzer** in water: the flash, evaporators and the other units that only heat, press and split (proposal 0035, step E4; docs/decisions/2026-12-30-05-electrolyte-flash.md). NaCl brine within 0.2 % in vapour pressure to 130 °C. Mixed solvents (eNRTL), columns and reactors: later steps; ionic liquids: M6 |
 | Polymers | (Flory–Huggins, PC-SAFT) | **not available**; planned: roadmap M4 |
 
 ## Two liquids: extraction and decanting (proposal 0015, Part I, section 6)

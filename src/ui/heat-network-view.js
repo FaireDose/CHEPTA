@@ -18,6 +18,7 @@ import { typedNumber } from "./cost-logic.js";
 import { calculatedFlowsheet } from "./app-logic.js";
 import { kwFormat, withSettings } from "./energy-logic.js";
 import * as L from "./heat-network-logic.js";
+import { utilityTables } from "./heat-utilities-logic.js";
 import pkg from "../../package.json" with { type: "json" };
 
 const HOT = "var(--fug-s2)", COLD = "var(--fug-s1)", FG = "var(--fug-fg)", FG2 = "var(--fug-fg2)", BG = "var(--fug-bg)";
@@ -28,13 +29,14 @@ const plain = v => String(+v.toPrecision(5));   // a number for a field: no thou
  * has them. E.net keeps what is open: the form, the marked exchanger, the last answers. Never saved.
  */
 export function networkPart(p) {
-  const { t, settings, blocks, state, E, calm, again, room, tu, T, tShow, btn, fold, table, head, num } = p;
+  const { t, site = null, settings, blocks, state, E, calm, again, room, tu, T, tShow, btn, fold, table, head, num } = p;
   const N = (E.net ??= { form: {}, pick: null, said: "" }), streams = t.streams;
   // the targets are kept as long as the page keeps them: a change of the design is only the design
-  if (N.t !== t) { N.t = t; N.study = networkStudy(t); N.key = null; }
+  const levels = site ? JSON.stringify(site.levels) : null;
+  if (N.t !== t || N.levels !== levels) { N.t = t; N.levels = levels; N.study = networkStudy(t, { levels: site?.levels ?? null }); N.key = null; }
   const study = N.study, network = L.startOf(settings, t), key = JSON.stringify(network);
   if (N.key !== key) { N.key = key; N.d = study.evaluate(network, { on_problem: "unplaced" }); }
-  const d = N.d, name = id => L.streamName(id, streams, blocks), say = x => L.inWords(x, streams, blocks), rows = L.exchangerRows(d, streams, blocks), rowOf = new Map(rows.map(r => [r.id, r])), lost = L.unplacedRows(d, network, streams, blocks);
+  const d = N.d, uses = site?.answer(t, N.d) ?? null, levelOf = new Map(d.uncovered.map(x => [x.stream, x.level ?? "none fits"])), name = id => L.streamName(id, streams, blocks), say = x => L.inWords(x, streams, blocks), rows = L.exchangerRows(d, streams, blocks), rowOf = new Map(rows.map(r => [r.id, r])), lost = L.unplacedRows(d, network, streams, blocks);
   const known = id => rowOf.has(id) || lost.some(u => u.id === id), counted = new Map(d.streams.map(x => [x.id, x])), degrees = K => `${T(K)} ${tu}`;
   if (N.pick && !rowOf.has(N.pick)) N.pick = null;
   if (N.form.id && !known(N.form.id)) N.form = {};
@@ -104,7 +106,7 @@ export function networkPart(p) {
   const reads = h("p", { class: "fa-heat-read", "data-fk": "energy-hx-read" });
 
   // ---- files
-  const note = h("span", { class: "fa-in-hint", role: "status", "data-fk": "energy-hx-saved" }), desc = () => L.designTables(d, { network, streams, blocks, title: state.title, T: K => (K == null ? null : +tShow(K).toFixed(3)), unit: tu });
+  const note = h("span", { class: "fa-in-hint", role: "status", "data-fk": "energy-hx-saved" }), desc = () => L.designTables(d, { uses, withDesign: !!settings?.network, network, streams, blocks, title: state.title, T: K => (K == null ? null : +tShow(K).toFixed(3)), unit: tu });
   const file = (data, filename, type) => saveFile({ data, filename, type, say: x => { note.textContent = x; }, saved: `Saved ${filename}. If nothing was downloaded, the page does not allow downloads.`, done: `Saved ${filename}.` });
   const files = h("div", { class: "fa-in-actions" },
     btn("Page to print", "energy-hx-report", () => { const f = exportFileName(desc()).replace(/xlsx$/, "html"); file(report(), f, "text/html;charset=utf-8"); }, "download"),
@@ -123,7 +125,7 @@ export function networkPart(p) {
       imageButtons(curves, "chepta-heat-exchangers-curves", "energy-hx-curves")] : []),
     h("div", { class: "fa-run-folds" },
       why.rows.length ? fold("hx-why", "Where heat could still be reused", table("Where heat could still be reused", "energy-hx-why", [head("Where", null, null), head("Heat", "kW")], [...why.rows.map(r => h("tr", {}, h("th", { scope: "row" }, r.what), num(kwW(r.kW)))), h("tr", { class: "is-sum" }, h("th", { scope: "row" }, "Together"), num(kwW(why.total)))])) : null,
-      open.length ? fold("hx-open", "What still needs steam or cooling water", table("What still needs steam or cooling water", "energy-hx-open", [head("Stream", null, null), head("Needs", null, null), head("Heat", "kW"), head("From", tu), head("To", tu)], open.map(r => h("tr", {}, h("th", { scope: "row" }, r.name), h("td", {}, r.needs), num(kwO(r.kW)), num(T(r.from_K)), num(T(r.to_K)))))) : null,
+      open.length ? fold("hx-open", "What still needs steam or cooling water", table("What still needs steam or cooling water", "energy-hx-open", [head("Stream", null, null), head("Needs", null, null), ...(uses ? [head("Utility", null, null)] : []), head("Heat", "kW"), head("From", tu), head("To", tu)], open.map(r => h("tr", {}, h("th", { scope: "row" }, r.name), h("td", {}, r.needs), uses ? h("td", {}, levelOf.get(r.id)) : null, num(kwO(r.kW)), num(T(r.from_K)), num(T(r.to_K)))))) : null,
       fold("hx-more", "Remarks on this design", h("ul", { class: "fa-run-notes" }, ...[L.unitWords(d), "All exchangers work in counterflow. Pressure drop, cost, distance and safety are not counted.", ...notes].map(x => h("li", {}, x))))),
     files);
 
@@ -177,7 +179,7 @@ export function networkPart(p) {
     const kw = (parent, x, y, v, more = {}) => { const words = `${v} kW`, w = 6.7 * words.length; s("rect", { x: x - w / 2, y: y - 10, width: w, height: 13, fill: BG }, parent); put(parent, x, y, words, { "text-anchor": "middle", ...more }); };
     const shape = (parent, at, label, colourOf) => { const w = g.nodeWidth(label), r = g.radius; s("rect", { x: at.x - w / 2, y: at.y - r, width: w, height: 2 * r, rx: r, fill: BG, stroke: colourOf, "stroke-width": 2 }, parent); put(parent, at.x, at.y + 4, label, { fill: FG, "text-anchor": "middle", class: "is-name" }); };
     // what is still heated and cooled: smaller words, no control
-    for (const q of g.ends) { const e = s("g", {}, svg); s("title", {}, e).textContent = `${name(q.stream)} still needs ${q.kind === "heater" ? "heating" : "cooling"}: ${kwG(q.kW)} kW`; shape(e, q, q.kind === "heater" ? "H" : "C", q.kind === "heater" ? HOT : COLD); kw(e, q.x, q.y + 25, kwG(q.kW)); }
+    for (const q of g.ends) { const e = s("g", {}, svg); s("title", {}, e).textContent = `${name(q.stream)} still needs ${q.kind === "heater" ? "heating" : "cooling"}: ${kwG(q.kW)} kW`; shape(e, q, q.kind === "heater" ? "H" : "C", q.kind === "heater" ? HOT : COLD); kw(e, q.x, q.y + 25, kwG(q.kW)); if (uses) { const words = levelOf.get(q.stream), w = 6.7 * words.length; s("rect", { x: q.x - w / 2, y: q.y + 27, width: w, height: 13, fill: BG }, e); put(e, q.x, q.y + 37, words, { "text-anchor": "middle" }); } }
     for (const n of g.nodes) {
       const r = rowOf.get(n.id), e = s("g", { class: "fa-net-x", "data-x": n.id }, svg), low = n.cold ?? n.hot;
       s("title", {}, e).textContent = `${n.id}: ${r.from} to ${r.to}, ${kwX(r.kW)} kW`;
@@ -249,6 +251,7 @@ export function networkPart(p) {
     const tab = (heads, body) => `<table><thead><tr>${heads.map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${body.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>`, title = state.title ? `Heat exchangers: ${state.title}` : "Heat exchangers between the streams";
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title><style>@page{size:A4 landscape;margin:12mm}body{font:13px/1.45 system-ui,sans-serif;color:#15191d;background:#fff;max-width:1000px;margin:16px auto;padding:0 12px}h1{font-size:20px}h2{font-size:14px;margin:18px 0 6px}table{border-collapse:collapse}th,td{border-bottom:1px solid #dde1e5;padding:4px 14px 4px 0;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child,.x td:nth-child(-n+3),.x th:nth-child(-n+3){text-align:left}figure{margin:0;overflow-x:auto;break-inside:avoid}svg{max-width:100%;height:auto}p{color:#4c555e}</style></head><body><h1>${esc(title)}</h1>
 ${tab(["kW", "Today", "With this design", "Least possible", "Saved"], L.designRows(d))}<p>Smallest temperature difference chosen: ${+d.dTmin_K.toPrecision(4)} K. ${esc(L.unitWords(d))}</p>${lost.length ? `<p><b>Not counted, because it has no place any more:</b> ${esc(lost.map(u => `${u.id}: ${u.why}`).join(" "))}</p>` : ""}
+${uses ? utilityTables(uses, { T: K => (K == null ? null : +tShow(K).toFixed(1)), unit: tu }, !!settings?.network).map((q, i) => `<h2>${esc(q.name)}</h2>${tab(q.columns.map(c => (c.unit ? `${c.label}, ${c.unit}` : c.label)), q.rows.filter(r => i === 0 || r[0] === "Cost per year, $" || r.slice(1).some(v => v > 0)).map(r => r.map(v => (typeof v === "number" ? v.toLocaleString("en-US", { maximumSignificantDigits: 4, maximumFractionDigits: 1 }) : v ?? "–"))))}`).join("") : ""}
 <h2>The design</h2><figure>${pictures[0]}</figure>${rows.length ? `<div class="x">${tab(["Name", "From", "To", "Heat, kW", `Hot side, ${tu}`, `Cold side, ${tu}`, "Closest, K"], rows.map(r => [r.id, r.from, r.to, kwX(r.kW), pair(r.hot), pair(r.cold), r.closest_K == null ? "–" : `${r.closest_K.toFixed(1)}${r.near ? ` (less than the ${+d.dTmin_K.toPrecision(4)} K chosen)` : ""}`]))}</div>` : ""}
 <h2>The exchangers on the curves</h2><figure>${pictures[1]}</figure><p>Orange: streams that give heat. Blue: streams that take heat. A light band with a %: other streams lie at the same temperatures, and this part belongs to the exchanger.</p>
 <p>A study from temperatures and heat only: no pressure drop, cost, distance, safety or start-up. Calculated with CHEPTA ${esc(pkg.version)}, ${new Date().toISOString().slice(0, 10)}.</p></body></html>`;

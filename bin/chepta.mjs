@@ -27,10 +27,12 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { summarizeResult } from "../src/api/summary.js";
 import { buildSection, compareSection } from "../src/api/section.js";
+import { flashSolutionText } from "../src/equilibrium/solution-flash.js";
 import { phText, titrationText, titrationCsv } from "../src/equilibrium/ph.js";
 import { costText, costCsv } from "../src/cost/report.js";
 import { heatTargetsText } from "../src/flowsheet/heat-report.js";
 import { heatNetworkText } from "../src/flowsheet/heat-network-report.js";
+import { addUtilities } from "../src/cost/heat-utilities-report.js";
 import { operatingCsv } from "../src/cost/operating-report.js";
 import { suggestedPrices } from "../src/cost/prices.js";
 import { ENERGIES, energyPricesText } from "../src/cost/energy-prices.js";
@@ -71,6 +73,10 @@ Usage:
                                      saved: the design drawn on the Energy page and
                                      saved in the project;
                                      today: the exchangers the flowsheet has now
+                 with [--utilities FILE|usual|none] [--operating-settings FILE] [--operating-prices FILE]
+                                     the steam levels, cooling water and refrigeration of
+                                     the site (JSON; "usual": a list to start from): the
+                                     least of each, and the cost of a year with your prices
   chepta cost <project.chepta.json> [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
                  [--left-out PART,PART] [--operating [--operating-settings FILE] [--operating-prices FILE]]
@@ -101,6 +107,11 @@ Usage:
                                      --add: a titration curve, the pH while NAME is
                                      added up to MOL per kg of water, pure or as a
                                      solution of the given strength
+  chepta flash NAME=MOLALITY [NAME=MOLALITY ...] with two of --t-c, --p-kpa, --vf
+                 [--format text|json] [--out FILE]
+                                     boiling point, vapour pressure or flash of a salt
+                                     solution, with its pH and ions; the boiling point:
+                                     chepta flash NaCl=5 --p-kpa 101.325 --vf 0
   ("-" as the file reads standard input)
 
 Options:
@@ -133,6 +144,7 @@ function readJson(file) {
 const args = process.argv.slice(2);
 if (args[0] === "section") await section(args.slice(1));
 if (args[0] === "ph") await ph(args.slice(1));
+if (args[0] === "flash") await flashText(args.slice(1));
 if (args[0] === "cost") await cost(args.slice(1));
 if (args[0] === "heat") await heat(args.slice(1));
 
@@ -293,7 +305,7 @@ async function cost(argv) {
 async function heat(argv) {
   let a, files;
   try {
-    ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { "dt-min": { type: "string" }, "leave-out": { type: "string" }, "take-in": { type: "string" }, network: { type: "string" },
+    ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { "dt-min": { type: "string" }, "leave-out": { type: "string" }, "take-in": { type: "string" }, network: { type: "string" }, utilities: { type: "string" }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" },
       format: { type: "string", default: "text" }, out: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`heat: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
@@ -311,11 +323,14 @@ async function heat(argv) {
     else if (a.network === "saved") { if (!input.project?.flowsheet?.heatIntegration?.network) usage("--network saved: this project holds no design of exchangers. Draw one on the Energy page, or give a design file."); }
     else { const d = readJson(a.network); input.network = d?.network ?? d; }
   }
+  if (a.utilities != null) { const u = ["usual", "none"].includes(a.utilities) ? a.utilities : readJson(a.utilities); input.utilities = u?.utilities ?? u; }
+  if (a["operating-settings"]) input.operating = readJson(a["operating-settings"]);
+  if (a["operating-prices"]) input.operating_prices = readJson(a["operating-prices"]);
   const capability = a.network != null ? "heat_network" : "heat_targets", h = startNodeRun({ capability, input, ...(time ? { limits: { time_ms: time } } : {}) });
   process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));
   const r = await h.result, engine = engineCommit();
   closeNodeWorkers();
-  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? (a.network != null ? heatNetworkText : heatTargetsText)(r.value) : "";
+  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? addUtilities((a.network != null ? heatNetworkText : heatTargetsText)(r.value), r.value) : "";
   if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
   if (r.outcome !== "ok") process.stderr.write(`chepta heat: ${r.outcome}: ${r.error?.message ?? ""}\n`);
   process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
@@ -357,6 +372,34 @@ async function ph(argv) {
     : r.outcome !== "ok" ? "" : a.format === "csv" ? titrationCsv(r.value) : a.add != null ? titrationText(r.value) : phText(r.value);
   if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
   if (r.outcome !== "ok") process.stderr.write(`chepta ph: ${r.outcome}: ${r.error?.message ?? ""}\n`);
+  process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
+  process.exit();
+}
+
+/** chepta flash (src/equilibrium/solution-flash.js): the capability flash_solution. Exit code: the outcome's. */
+async function flashText(argv) {
+  let a, given;
+  try {
+    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { "t-c": { type: "string" }, "p-kpa": { type: "string" }, vf: { type: "string" },
+      format: { type: "string", default: "text" }, out: { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
+  } catch (e) { usage(`flash: ${e.message}`); }
+  if (a.help) { process.stdout.write(HELP); process.exit(0); }
+  const number = (text, what) => { const v = Number(text); if (String(text).trim() === "" || !Number.isFinite(v)) usage(`flash: ${what} needs a number (got ${JSON.stringify(text)}).`); return v; };
+  const molality = {};
+  for (const g of given) {
+    const k = g.lastIndexOf("=");
+    if (k < 1) usage(`flash: write each substance as NAME=MOLALITY, for example NaCl=5 (got ${g}).`);
+    const name = g.slice(0, k).trim();
+    if (Object.hasOwn(molality, name)) usage(`flash: ${name} is given twice.`);
+    molality[name] = number(g.slice(k + 1), name);
+  }
+  if (!["text", "json"].includes(a.format)) usage(`--format is text or json (got ${a.format}).`);
+  const input = { molality, ...(a["t-c"] != null ? { T_K: number(a["t-c"], "--t-c") + 273.15 } : {}), ...(a["p-kpa"] != null ? { P_kPa: number(a["p-kpa"], "--p-kpa") } : {}), ...(a.vf != null ? { VF: number(a.vf, "--vf") } : {}) };
+  const h = startNodeRun({ capability: "flash_solution", input }), r = await h.result, engine = engineCommit();
+  closeNodeWorkers();
+  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? flashSolutionText(r.value) : "";
+  if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
+  if (r.outcome !== "ok") process.stderr.write(`chepta flash: ${r.outcome}: ${r.error?.message ?? ""}\n`);
   process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
   process.exit();
 }

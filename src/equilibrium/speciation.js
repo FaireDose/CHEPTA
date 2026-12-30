@@ -38,7 +38,7 @@ const W = "H2O", H = "H+";
  * @returns {{id: string, name: string, species: Object<string, number>}}
  */
 export function dissolved(name) {
-  const text = String(name ?? "").trim();
+  const text = String(name ?? "").trim().replace(/^salt:/, "");   // the id of a salt written as a formula (components.js)
   const salt = findSalt(text);
   if (salt) return { id: salt.id, name: salt.name, species: salt.ions };
   if (text === W || /^water$/i.test(text)) throw fail("BAD_INPUT", "Water is the solvent: every amount is per kg of water. Leave it out of the list.");

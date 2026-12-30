@@ -289,6 +289,10 @@ don't fill it in.
   `warnings` for pairs without k_ij. If the user asks for other chemicals or pairs, say
   they are not in the databank yet and point to
   https://github.com/FaireDose/CHEPTA/blob/main/CONTRIBUTING.md; do not invent parameters.
+- Salts, strong acids and caustic (NaCl, NaOH, HCl, H2SO4, KNO3 ...) are components too (`CHEPTA.listComponents({ electrolytes: true })`), with water and
+  model `"PITZER"` only: for the whole flowsheet, or as `method: { model: "PITZER" }` in the units the salt passes. Type whole salts, never ions. Boiling point or
+  flash of one solution: `CHEPTA.flashSolution`; pH and ions of a stream: `CHEPTA.streamIons`. Columns, reactors and crystallizers refuse salts; heats of solution
+  and neutralisation and solids are not calculated: pass those notes on (docs/models/electrolytes.md).
 - A missing NRTL, UNIQUAC or Wilson pair is estimated by the engine from Modified UNIFAC 2.0 (tier "predicted", set
   `estimated-mod-unifac-2`) and every result says so: pass that warning on to the user, and say the pair is a
   prediction, not data. The strict range mode (`strictRanges`) or `missingPairs: "refuse"` refuses instead, naming the

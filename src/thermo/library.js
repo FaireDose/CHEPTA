@@ -33,7 +33,7 @@ import henryData from "../data/henry.json" with { type: "json" };
 import componentData from "../data/components.json" with { type: "json" };
 import knownIssues from "../data/known-issues.json" with { type: "json" };
 import mhv1Data from "../data/mhv1.json" with { type: "json" };
-import { findComponent } from "./components.js";
+import { findComponent, refuseElectrolyte } from "./components.js";
 import { isPolar } from "./method-advice.js";
 import { fail } from "../util/errors.js";
 
@@ -245,6 +245,7 @@ function labelProperty(key) {
  * constants, acentric factor, vapour pressure, UNIQUAC r and q, association, melting data and property records.
  */
 export function componentSources(id) {
+  refuseElectrolyte(findComponent(id), "its data are those of its ions");
   const c = comp(findComponent(id));
   const out = [];
   const rec = (key, ids) => { if (ids?.length) out.push({ key, label: labelProperty(key), source_ids: ids.slice() }); };
@@ -393,6 +394,7 @@ function add(spec) {
   if (!spec || typeof spec !== "object") throw fail("BAD_INPUT", "library.add needs an object: { model, i, j, set, params, source }.");
   const model = checkModel(spec.model);
   const i = findComponent(spec.i ?? ""), j = findComponent(spec.j ?? "");
+  [i, j].forEach(id => refuseElectrolyte(id, "it has no pairs with molecules"));
   if (i === j) throw fail("BAD_INPUT", "library.add: i and j must be two different components.");
   const set = typeof spec.set === "string" ? spec.set.trim() : "";
   if (!set) throw fail("BAD_INPUT", 'library.add: give the set a name, e.g. set: "my-paper".');

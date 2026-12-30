@@ -49,7 +49,7 @@
  *   duty = H_out - H_in + Σ_r ξ_r ΔrH_ref,r.
  */
 import { pure } from "../thermo/pure.js";
-import { componentRecord, findComponent } from "../thermo/components.js";
+import { componentRecord, findComponent, refuseElectrolyte } from "../thermo/components.js";
 import { checkUserData } from "../thermo/user-data.js";
 import { parseSpecies, chargeText } from "../thermo/formula.js";
 import { isIon, species as ionRecord } from "../thermo/electrolyte/ions.js";
@@ -123,6 +123,7 @@ export function checkReaction(r, opts = {}) {
   const stoichiometry = {};
   for (const [key, nu] of Object.entries(st)) {
     const id = isIon(key) ? key : findComponent(key, ud);
+    refuseElectrolyte(id, "a reaction with it is one between ions, which the reactors cannot calculate yet (proposal 0035, step E7)");
     num(nu, `${label}: the coefficient of ${key}`);
     if (nu === 0) throw fail("BAD_INPUT", `${label}: the coefficient of ${key} is 0; leave the component out instead.`);
     if (id in stoichiometry) throw fail("BAD_INPUT", `${label}: ${key} is listed twice (both are ${isIon(id) ? id : componentRecord(id, ud).name}).`);

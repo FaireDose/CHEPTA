@@ -17,8 +17,10 @@ import { solidSolubility, solubilityCurve, liquidusT, sleBinary } from "./equili
 import { fail } from "./util/errors.js";
 import { withInertSolids } from "./equilibrium/inert-solids.js";
 import { solidFlash } from "./equilibrium/solid-flash.js";
-import { findComponent, componentRecord } from "./thermo/components.js";
+import { findComponent, componentRecord, isElectrolyte } from "./thermo/components.js";
 import { checkUserData } from "./thermo/user-data.js";
+import { createIonSystem } from "./equilibrium/ion-system.js";
+import { besideSalts } from "./equilibrium/beside-salts.js";
 
 /**
  * Create a system with calculation methods attached.
@@ -28,6 +30,20 @@ import { checkUserData } from "./thermo/user-data.js";
  * s.bubbleT([0.5, 0.5], 101.325)   // { T: 377.2, y: [...], gamma: [...] }
  */
 export function system(cfg) {
+  const ions = String(cfg?.model ?? "").toUpperCase() === "PITZER";
+  // a method for molecules in a flowsheet that has salts elsewhere: built without them (src/equilibrium/beside-salts.js)
+  if (!ions && Array.isArray(cfg?.components)) {
+    const ud = checkUserData(cfg.userData);
+    let ids = null;
+    try { ids = cfg.components.map(k => findComponent(k, ud)); } catch { /* createSystem names the problem */ }
+    if (ids?.some(isElectrolyte)) {
+      if (new Set(ids).size !== ids.length) throw fail("BAD_INPUT", "A component appears twice.");
+      const electrolyte = ids.map(isElectrolyte), recs = ids.map(id => componentRecord(id, ud)), molecules = ids.filter((_, i) => !electrolyte[i]);
+      if (!molecules.length) throw fail("BAD_INPUT", `${recs.map(r => r.name).join(", ")}: salts alone cannot be calculated; add water and choose the method for salts in water (model "PITZER").`);
+      const fluid = system({ ...cfg, components: molecules });
+      return besideSalts({ ids, names: recs.map(r => r.name), MW: recs.map(r => r.MW), electrolyte, fluid, info: fluid.info });
+    }
+  }
   // components that may form a solid in equilibrium in every stream (proposal 0015, section 5;
   // src/equilibrium/solid-flash.js): the system's flash becomes a solid-liquid-vapour flash for them
   if (cfg?.solids != null) {
@@ -35,6 +51,7 @@ export function system(cfg) {
     const list = Array.isArray(solids) ? solids : [solids];
     const sys = system(rest);
     if (!list.length) return sys;
+    if (ions) throw fail("NOT_AVAILABLE", "Solids in equilibrium are not calculated with salts in water yet (proposal 0035, step E7). Leave the solids out, or give the unit that makes crystals NRTL as its own property method.");
     if (sys.kind === "eos") throw fail("NOT_AVAILABLE", `A solid in equilibrium needs an activity model for the liquid (its solubility); ${sys.model} is an equation of state.`);
     if (list.length > 1) throw fail("NOT_AVAILABLE", `One component that forms a solid at a time for now (got ${list.join(", ")}).`);
     let id;
@@ -69,6 +86,7 @@ export function system(cfg) {
         cp: recs.map(r => (r.class === "solid" ? r.properties.solidHeatCapacity : null)), fluid, base });
     }
   }
+  if (ions) return createIonSystem(cfg);
   const sys = createSystem(cfg);
   sys.flash = (spec, opts) => flash(sys, spec, opts);
   // diagrams work with every model: they use the system's own bubble point (bubble-any.js)

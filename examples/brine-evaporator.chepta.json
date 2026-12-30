@@ -1,0 +1,213 @@
+{
+  "fugacity_project": 15,
+  "saved_with": "chepta 0.7.0",
+  "saved_at": "2026-12-30T12:00:00.000Z",
+  "workbench": {
+    "view": "flowsheet",
+    "diagram": "txy",
+    "model": "NRTL",
+    "eos": "PR",
+    "vapour": "ideal",
+    "P_kPa": 101.325,
+    "T_K": null,
+    "units": {
+      "T": "C",
+      "P": "kPa",
+      "basis": "mass",
+      "viscosity": "mPa s",
+      "flow": "kmol/h",
+      "massFlow": "kg/h",
+      "duty": "kW"
+    },
+    "basis": "mole",
+    "inputs": {
+      "txy": [
+        null,
+        null
+      ],
+      "ternary": [
+        null,
+        null,
+        null
+      ],
+      "azeotropes": [],
+      "pxy": [
+        null,
+        null
+      ],
+      "envelope": [],
+      "flash": [],
+      "henry": {
+        "gas": "oxygen",
+        "solvent": "water"
+      },
+      "solid": [
+        "benzoic-acid",
+        "ethanol"
+      ],
+      "sle": [
+        "benzene",
+        "naphthalene"
+      ],
+      "properties": [
+        "water"
+      ],
+      "flowsheet": [],
+      "reactor": [],
+      "column": []
+    },
+    "z": {
+      "pxy": null,
+      "envelope": null
+    },
+    "flash": {
+      "spec": "PVF",
+      "T_K": 350,
+      "P_kPa": 101.325,
+      "VF": 0.5,
+      "Q_J_mol": 0,
+      "feedT_K": 298.15,
+      "feedP_kPa": 101.325,
+      "duty": false,
+      "z": null,
+      "flow": 100,
+      "flowUnit": "kmol/h"
+    },
+    "sets": {},
+    "prefer": null,
+    "henryT_K": 298.15,
+    "henryP_kPa": 101.325,
+    "compareGases": false,
+    "sleT_K": 298.15,
+    "solidUnit": "mole",
+    "property": "density",
+    "steamP_kPa": [
+      10,
+      100,
+      1000,
+      10000
+    ],
+    "background": true,
+    "residueCurves": true,
+    "isotherms": true,
+    "grid": 40,
+    "panels": {
+      "left": true,
+      "right": true
+    },
+    "ribbon": true
+  },
+  "flowsheet": {
+    "components": [
+      "water",
+      "sodium-chloride"
+    ],
+    "thermo": {
+      "model": "PITZER",
+      "vapour": "ideal"
+    },
+    "blocks": [
+      {
+        "id": "F1",
+        "type": "feed",
+        "spec": {
+          "flow_kg_h": {
+            "water": 9000,
+            "sodium-chloride": 1000
+          },
+          "T_K": 298.15,
+          "P_kPa": 150
+        },
+        "x": 80,
+        "y": 200
+      },
+      {
+        "id": "E1",
+        "type": "hx",
+        "spec": {
+          "T_cold_out_K": 318.15
+        },
+        "x": 250,
+        "y": 200
+      },
+      {
+        "id": "EV1",
+        "type": "evaporator",
+        "spec": {
+          "P_kPa": [
+            101.325
+          ],
+          "steam_P_kPa": 250,
+          "product_mass_fraction": {
+            "sodium-chloride": 0.25
+          },
+          "U_W_m2K": [
+            1500
+          ]
+        },
+        "x": 430,
+        "y": 200
+      },
+      {
+        "id": "P1",
+        "type": "product",
+        "x": 250,
+        "y": 340
+      },
+      {
+        "id": "P2",
+        "type": "product",
+        "x": 610,
+        "y": 90
+      },
+      {
+        "id": "P3",
+        "type": "product",
+        "x": 610,
+        "y": 240
+      }
+    ],
+    "streams": [
+      {
+        "id": "FEED",
+        "from": "F1.out",
+        "to": "E1.cold"
+      },
+      {
+        "id": "WARM",
+        "from": "E1.cold",
+        "to": "EV1.in",
+        "guess": {
+          "flow_kmol_h": {
+            "water": 499.58,
+            "sodium-chloride": 17.111
+          },
+          "T_K": 318.15,
+          "P_kPa": 150
+        },
+        "tear": true
+      },
+      {
+        "id": "BRINE",
+        "from": "EV1.product",
+        "to": "E1.hot"
+      },
+      {
+        "id": "PRODUCT",
+        "from": "E1.hot",
+        "to": "P1.in"
+      },
+      {
+        "id": "STEAM",
+        "from": "EV1.vapour",
+        "to": "P2.in"
+      },
+      {
+        "id": "CONDENSATE",
+        "from": "EV1.condensate",
+        "to": "P3.in"
+      }
+    ]
+  },
+  "title": "Brine concentrated from 10 % to 25 % salt; the hot product heats the feed"
+}

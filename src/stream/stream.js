@@ -24,7 +24,7 @@
  * sys.flash (src/equilibrium/flash.js) and the component records.
  */
 import { fail } from "../util/errors.js";
-import { findComponent } from "../thermo/components.js";
+import { componentRecord, findComponent, isElectrolyte } from "../thermo/components.js";
 import { pure } from "../thermo/pure.js";
 
 /** kW per (J/mol × kmol/h): 1000 mol/kmol over 3600 s/h, over 1000 W/kW. */
@@ -36,9 +36,11 @@ const finite = (v, what) => {
   return x;
 };
 
+// (a salt has no pure liquid, so pure() refuses it)
+const massOf = id => (isElectrolyte(id) ? componentRecord(id).MW : pure(id).MW);
 /** Molar masses of the system's components, g/mol (= kg/kmol); the system carries them (with the user's own
  *  components, proposal 0012). */
-export const molarMasses = sys => (sys.MW ? sys.MW.slice() : sys.ids.map(id => pure(id).MW));
+export const molarMasses = sys => (sys.MW ? sys.MW.slice() : sys.ids.map(massOf));
 // the molar masses of every stream built here, by stream (a stream's components may be the user's own, which pure()
 // alone cannot find)
 const streamMW = new WeakMap();
@@ -118,7 +120,7 @@ export function stream(sys, spec = {}) {
   if (has("S_kW_K")) fspec.S = finite(spec.S_kW_K, "S_kW_K") / (F * KW_PER);
   const r = sys.flash(fspec);
   const phases = r.phases.map(p => Object.freeze({
-    type: p.type, ...(p.name ? { name: p.name } : {}), ...(p.label ? { label: p.label } : {}), ...(p.equilibrium ? { equilibrium: true } : {}), fraction: p.fraction, composition: p.composition.slice(), h_J_mol: p.h_J_mol,
+    type: p.type, ...(p.name ? { name: p.name } : {}), ...(p.label ? { label: p.label } : {}), ...(p.equilibrium ? { equilibrium: true } : {}), ...(p.aqueous ? { aqueous: p.aqueous } : {}), fraction: p.fraction, composition: p.composition.slice(), h_J_mol: p.h_J_mol,
     F_kmol_h: F * p.fraction,
     flow_kmol_h: Object.fromEntries(sys.ids.map((id, i) => [id, F * p.fraction * p.composition[i]])),
   }));
@@ -147,7 +149,7 @@ export function withMethod(st, method) {
 /** A frozen stream from its parts (the shape stream() returns). */
 function build(st, { flows, phases, VF, h_J_mol }) {
   const ids = st.components, F = flows.reduce((a, v) => a + v, 0);
-  const MW = streamMW.get(st) ?? ids.map(id => pure(id).MW);
+  const MW = streamMW.get(st) ?? ids.map(massOf);
   const base = {
     id: null, name: null, spec: st.spec, components: ids.slice(),
     flow_kmol_h: Object.fromEntries(ids.map((id, i) => [id, flows[i]])), flows: flows.slice(), F_kmol_h: F,
@@ -186,7 +188,7 @@ export function phasesStream(st, picks) {
   if (!ps.length) return build(st, { flows: st.components.map(() => 0), phases: [], VF: null, h_J_mol: null });
   const flows = st.components.map(id => ps.reduce((a, p) => a + p.flow_kmol_h[id], 0));
   const sum = ps.reduce((a, p) => a + p.fraction, 0);
-  const phases = ps.map(p => ({ type: p.type, ...(p.equilibrium ? { equilibrium: true } : {}), fraction: p.fraction / sum, composition: p.composition, h_J_mol: p.h_J_mol }));
+  const phases = ps.map(p => ({ type: p.type, ...(p.equilibrium ? { equilibrium: true } : {}), ...(p.aqueous ? { aqueous: p.aqueous } : {}), fraction: p.fraction / sum, composition: p.composition, h_J_mol: p.h_J_mol }));
   return build(st, { flows, phases, VF: phases.filter(p => p.type === "vapour").reduce((a, p) => a + p.fraction, 0),
     h_J_mol: phases.reduce((a, p) => a + p.fraction * p.h_J_mol, 0) });
 }
@@ -201,7 +203,7 @@ export function phaseStream(st, type, k = 0) {
   const p = st.phases.filter(q => q.type === type)[k];
   if (!p || !(p.fraction > 0)) return build(st, { flows: st.components.map(() => 0), phases: [], VF: null, h_J_mol: null });
   const flows = st.components.map(id => p.flow_kmol_h[id]);
-  return build(st, { flows, phases: [{ type: p.type, ...(p.equilibrium ? { equilibrium: true } : {}), fraction: 1, composition: p.composition, h_J_mol: p.h_J_mol }], VF: type === "vapour" ? 1 : 0, h_J_mol: p.h_J_mol });
+  return build(st, { flows, phases: [{ type: p.type, ...(p.equilibrium ? { equilibrium: true } : {}), ...(p.aqueous ? { aqueous: p.aqueous } : {}), fraction: 1, composition: p.composition, h_J_mol: p.h_J_mol }], VF: type === "vapour" ? 1 : 0, h_J_mol: p.h_J_mol });
 }
 
 /**

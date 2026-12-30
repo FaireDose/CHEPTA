@@ -150,7 +150,7 @@ export function mergeExtrapolations(groups) {
   }
   return [...m.values()].map(n => {
     // a pair estimated or taken as ideal (decision 2026-11-13-05): no range; its own message and short form
-    if (n.kind === "estimatedPair") return { ...n, message: `${n.message.replace(/ Where: .*$/, "")}${n.where.length ? ` Where: ${n.where.join(", ")}.` : ""}` };
+    if (n.kind === "estimatedPair" || n.kind === "ionNote") return { ...n, message: `${n.message.replace(/ Where: .*$/, "")}${n.where.length ? ` Where: ${n.where.join(", ")}.` : ""}` };
     const full = extrapolationMessage({ ...n, lo: n.range[0], hi: n.range[1], value: n.at });
     const places = n.where.length ? ` Where: ${n.where.join(", ")}.` : "";
     return { ...n, message: `${full}${places}`,

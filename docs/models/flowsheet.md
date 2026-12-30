@@ -96,7 +96,7 @@ Every unit that calculates a fluid may have a property method of its own (the ma
 
 The answer: `blocks[id].method`, `blocks[id].state.boundary` (each converted inlet, with its temperature before and after), and `qualifications.block_methods` of a request, with the parameter sets. Heat targets, sizes and the cost take a block's streams in the block's method.
 
-**Limit:** a method must know every component of the flowsheet, also those that never reach the unit. Example: `examples/own-method-co2-compression.chepta.json`. When to use it: [METHOD_SELECTION.md](../METHOD_SELECTION.md#another-method-in-one-unit).
+**Limit:** a method must know every component of the flowsheet, also those that never reach the unit; salts, acids and caustic are the exception: NRTL or Peng–Robinson work beside them and refuse only a stream that carries one ([electrolytes.md](electrolytes.md)). Example: `examples/own-method-co2-compression.chepta.json`. When to use it: [METHOD_SELECTION.md](../METHOD_SELECTION.md#another-method-in-one-unit).
 
 ## Flowsheet document (layer 5)
 

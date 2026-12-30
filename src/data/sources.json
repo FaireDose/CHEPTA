@@ -600,6 +600,19 @@
         "validation/python/reference_membrane.py"
       ]
     },
+    "bmi-1329-hydroxides": {
+      "title": "Solubility of Lithium Hydroxide in Water and Vapor Pressure of Solutions of Lithium Hydroxide above 220 F",
+      "authors": "E. F. Stephan, P. D. Miller",
+      "published": "report BMI-1329, Battelle Memorial Institute (1959)",
+      "year": 1959,
+      "kind": "free copy",
+      "url": "https://www.osti.gov/servlets/purl/4255134",
+      "access": "U.S. government report, free to read",
+      "note": "Its Table 6 has NaOH from the International Critical Tables; tests only.",
+      "files": [
+        "validation/data/electrolytes/flash_measured.json"
+      ]
+    },
     "bo2025-article-ethyl-levulinate": {
       "title": "Isobaric Vapor-Liquid Equilibrium of Biomass-Derived Ethyl Levulinate and Ethanol at 40.0, 60.0 and 80.0 kPa",
       "authors": "W. Bo, X. Zhang, Q. Zhang, L. Chen, J. Liu, L. Ma, S. Ma",
@@ -2012,6 +2025,19 @@
         "validation/data/two_liquids/lle/isobutanol_water.json"
       ]
     },
+    "gmitro-1963-sulfuric": {
+      "title": "Vapor-Liquid Equilibria for Aqueous Sulfuric Acid",
+      "authors": "J. I. Gmitro, T. Vermeulen",
+      "published": "report UCRL-10886, Lawrence Radiation Laboratory (1963)",
+      "year": 1963,
+      "kind": "free copy",
+      "url": "https://www.osti.gov/servlets/purl/876220",
+      "access": "U.S. government report, free to read",
+      "note": "Tests only, read by eye.",
+      "files": [
+        "validation/data/electrolytes/flash_measured.json"
+      ]
+    },
     "goldberg-1981-uni-bivalent": {
       "title": "Evaluated activity and osmotic coefficients for aqueous solutions: thirty-six uni-bivalent electrolytes",
       "authors": "R. N. Goldberg",
@@ -2037,6 +2063,7 @@
       "url": "https://srd.nist.gov/jpcrdreprint/1.1416902.pdf",
       "access": "Free to read: the NIST reprint of the journal",
       "files": [
+        "src/data/ion-gases.json",
         "src/data/ions.json",
         "validation/data/electrolytes/dissociation_goldberg2002.json"
       ]
@@ -2287,6 +2314,19 @@
       "files": [
         "validation/data/vle/1-propanol_water_10-1016-j-jct-2016-10-001_101.3kPa.json",
         "validation/data/vle/2-propanol_water_10-1016-j-jct-2016-10-001_101.3kPa.json"
+      ]
+    },
+    "haas-1976-brine": {
+      "title": "Physical Properties of the Coexisting Phases and Thermochemical Properties of the H2O Component in Boiling NaCl Solutions",
+      "authors": "J. L. Haas, Jr.",
+      "published": "U.S. Geological Survey Bulletin 1421-A (1976)",
+      "year": 1976,
+      "kind": "free copy",
+      "url": "https://pubs.usgs.gov/bul/1421a/report.pdf",
+      "access": "U.S. government report, free to read",
+      "note": "Tests only.",
+      "files": [
+        "validation/data/electrolytes/flash_measured.json"
       ]
     },
     "haghtalab2015-carbon-dioxide-water": {
@@ -2739,6 +2779,21 @@
       "files": [
         "src/data/pitzer.json",
         "validation/data/electrolytes/activity_25C.json"
+      ]
+    },
+    "ineel-2003-pitzer-acids": {
+      "title": "Thermodynamic Phase and Chemical Equilibrium at 0-110 degC for the H+-K+-Na+-Cl--H2O System up to 16 Molal and the HNO3-H2O System up to 20 Molal Using an Association-Based Pitzer Model Compatible with ASPEN Plus",
+      "authors": "T. T. Nichols, D. D. Taylor",
+      "published": "report INEEL/EXT-03-01167, Idaho National Engineering and Environmental Laboratory (2003)",
+      "year": 2003,
+      "kind": "free copy",
+      "doi": "10.2172/819868",
+      "url": "https://www.osti.gov/servlets/purl/819868",
+      "access": "U.S. government report, free to read",
+      "note": "Eqn 13, the constant of HCl over its solution, is used; the measured values it quotes (Sako 1984 and 1985, Ellis and Thwaites 1957) are tests only.",
+      "files": [
+        "src/data/ion-gases.json",
+        "validation/data/electrolytes/flash_measured.json"
       ]
     },
     "inomata1986-carbon-dioxide-n-decane": {
@@ -4615,6 +4670,7 @@
       "access": "Free to read: NIST's own copy of the journal supplement",
       "note": "Formation data of ions and salts, read by eye from the scanned pages.",
       "files": [
+        "src/data/ion-gases.json",
         "src/data/ions.json",
         "validation/data/electrolytes/nbs1982.json"
       ]
@@ -4956,6 +5012,19 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/vle/1-pentanol_cyclohexane_10-1021-je700285j_101.3kPa.json"
+      ]
+    },
+    "paranjpe-1918": {
+      "title": "The Vapour Pressures of Concentrated Solutions",
+      "authors": "G. R. Paranjpe",
+      "published": "J. Indian Inst. Sci. 2 (1918) 59-72",
+      "year": 1918,
+      "kind": "open-access article",
+      "url": "https://journal.iisc.ac.in/index.php/iisc/article/download/1588/4648",
+      "access": "Free on the journal's own site",
+      "note": "KOH, NaOH and CaCl2, 0 to 40 degC; tests only, read by eye.",
+      "files": [
+        "validation/data/electrolytes/flash_measured.json"
       ]
     },
     "park2007-dimethyl-ether-methanol": {
