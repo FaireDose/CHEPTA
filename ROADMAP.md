@@ -433,8 +433,9 @@ Needs E1–E4, E6, G1–G4, E5, M5. Order (the maintainer, 2026-12-27): cost; el
       Built: the least heating and cooling of a flowsheet beside what it uses (steps A1 and A2, 2026-12-29), and the Energy page of the workbench
       (A3, 2026-12-29, [docs/ENERGY_USE.md](docs/ENERGY_USE.md)); trying a design of exchangers, by request, command and assistant
       (A5, 2026-12-29, [decision](docs/decisions/2026-12-29-09-heat-network.md)); placing them on the Energy page
-      (A6, 2026-12-30, [decision](docs/decisions/2026-12-30-02-heat-network-screen.md)); the inside of the tubes
-      (B1, 2026-12-29) and exchangers sized and rated with it (B2, 2026-12-30, [decision](docs/decisions/2026-12-30-06-exchanger-tubes.md)); left: several utilities (A4)
+      (A6, 2026-12-30, [decision](docs/decisions/2026-12-30-02-heat-network-screen.md)); several utilities, their least amounts and cost
+      (A4, 2026-12-30, [decision](docs/decisions/2026-12-30-08-several-utilities.md)); the inside of the tubes
+      (B1, 2026-12-29) and exchangers sized and rated with it (B2, 2026-12-30, [decision](docs/decisions/2026-12-30-06-exchanger-tubes.md))
 - [x] Equipment sizing and cost for the units of v0.4 to v0.6
 - [x] Operating cost and cost of production of a flowsheet; cost view with both (2026-12-27)
       ([proposal 0032](proposals/0032-cost-estimation.md), accepted 2026-12-23)

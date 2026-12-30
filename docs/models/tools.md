@@ -54,6 +54,7 @@ node bin/chepta.mjs request request.json                       # any request; "-
 node bin/chepta.mjs cost examples/heater-flash.chepta.json     # what its machines cost: docs/COST_USE.md
 node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json   # the least heating and cooling: heat-exchangers.md
 node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json --network examples/heat-network-benzene-toluene.json   # try a design of exchangers
+node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json --utilities usual   # the least of each steam level and coolant
 ```
 
 `chepta cost` prints a table, or with `--format json` the result of the capability `cost_flowsheet`, or with `--format csv` one line for each machine. Assistants use `cost_flowsheet` with `form: "summary"` first: total, range, labels, what is `energy_prices` gives official prices of electricity and gas for industry by country (`chepta cost --energy-prices`): an indication for the user to choose from, never put in unasked.

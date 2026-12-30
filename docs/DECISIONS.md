@@ -16,6 +16,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 - **The least heating and cooling of a plant** (docs/decisions/2026-12-29-04-heat-targets.md; proposal 0031, steps A1 and A2): built, with a request, a command and an assistant's tool. To check: the four streams of the Northwestern example
   against the page (the site did not answer on 2026-12-29).
 - **The Energy page** (docs/decisions/2026-12-29-05-energy-page.md; proposal 0031, step A3): built. To check: are the words of its two tables clear? Next steps of the proposal: the tube side (B1, B2), several utilities (A4).
+- **Steam at several pressures, cooling water and refrigeration** (docs/decisions/2026-12-30-08-several-utilities.md; proposal 0031, step A4): built: the least amount of each utility, its cost per year, and the utility of each heater and cooler. To check: Table 5.8 of NPTEL lecture 31
+  against the first test, and the words of the new part. Nothing to decide.
 - **No fixed 60 s on the screen, and heating and cooling separately in the Results panel** (docs/decisions/2026-12-29-08-solve-time-and-heat-panel.md): **decided by the maintainer, 2026-12-29;** built. To check: the words while it solves and after Stop.
 - **The order of the work for 0.8** (the maintainer, 2026-12-27; docs/decisions/2026-12-27-02-cost-last-changes.md): (1) cost; (2) the electrolyte model and heat integration (proposal 0031), at the same time; (3) the electrochemical cell;
   (4) the P&ID trial (proposal 0034). Release decisions are the maintainer's.

@@ -839,6 +839,17 @@ Stream tables and duties of decision 2026-12-29-09, for checking only. Not in th
 | NPTEL, IIT Roorkee, Process Integration, module 5, lecture 28 ([link](https://archive.nptel.ac.in/content/storage2/courses/103107094/module5/lecture3/lecture3.pdf)) | the four streams of Table 5.3, the network of Fig. 5.23 | free to read, no licence stated: single facts |
 | J. G. Mann, dissertation, Virginia Tech, 1999, chapter 3 ([link](http://hdl.handle.net/10919/29336)) | the four streams of Table 2.1, the network of Fig. 3.12, the rule for the number of units | open repository, in copyright: single facts |
 
+### Several utilities (`test/heat-utilities.test.js`, `validation/python/reference_heat_utilities.py`, `src/cost/heat-utilities.js`)
+
+Stream tables and duties of decision 2026-12-30-08, for checking only; the last row is a starting list in the built files.
+
+| Source | Taken from it | Rights |
+|---|---|---|
+| NPTEL, IIT Roorkee, Process Integration, module 5, lecture 31 and tutorial 07 ([link](https://archive.nptel.ac.in/content/storage2/courses/103107094/module5/lecture6/lecture6.pdf)) | two stream tables, the utilities and their duties | free to read, no licence stated: single facts |
+| D. Declercq, PinchCo case 27 ([link](https://pinchco.com/images/site/case27-pinchanalysisincaseofmultipleutilities.pdf)) | Tables 27.1 to 27.3 | free to read, no licence stated: single facts |
+| F. Özgülşen, MSc thesis, Boğaziçi University, 1988 ([link](https://digitalarchive.library.bogazici.edu.tr/bitstreams/3c9203a0-8d66-4b55-bcf1-6806eb59b5cf/download)) | the example of Fig. 2.30 | open repository, in copyright: single facts |
+| US Department of Energy, Steam System Tool Suite, Introduction Guide, 2009 ([link](https://www1.eere.energy.gov/manufacturing/tech_assistance/pdfs/steam_intro_tool_guide.pdf)) | three steam pressures, the efficiency of a gas boiler | work of the US government |
+
 ### Exchangers with hydrogen-rich gas (`validation/data/cost/hydrogen-exchangers.json`)
 
 Areas, duties, temperatures and gas compositions of decision 2026-12-26-09. In the repository only, not in the built files.
