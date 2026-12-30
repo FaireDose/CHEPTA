@@ -20,7 +20,7 @@
    "open_copy": "https://www.osti.gov/servlets/purl/819868",
    "access": "U.S. government report, free"
   },
-  "haas-1976": {
+  "haas-1976-brine": {
    "citation": "J. L. Haas, Jr., Physical Properties of the Coexisting Phases and Thermochemical Properties of the H2O Component in Boiling NaCl Solutions, U.S. Geological Survey Bulletin 1421-A (1976)",
    "open_copy": "https://pubs.usgs.gov/bul/1421a/report.pdf",
    "access": "U.S. government report, free"
@@ -30,12 +30,12 @@
    "open_copy": "https://journal.iisc.ac.in/index.php/iisc/article/download/1588/4648",
    "access": "free on the journal's own site; old enough to be out of copyright"
   },
-  "bmi-1329": {
+  "bmi-1329-hydroxides": {
    "citation": "E. F. Stephan, P. D. Miller, Solubility of Lithium Hydroxide in Water and Vapor Pressure of Solutions above 220 F, report BMI-1329 (1959)",
    "open_copy": "https://www.osti.gov/servlets/purl/4255134",
    "access": "U.S. government report, free"
   },
-  "gmitro-1963": {
+  "gmitro-1963-sulfuric": {
    "citation": "J. I. Gmitro, T. Vermeulen, Vapor-Liquid Equilibria for Aqueous Sulfuric Acid, report UCRL-10886 (1963)",
    "open_copy": "https://www.osti.gov/servlets/purl/876220",
    "access": "U.S. government report, free"
@@ -188,7 +188,7 @@
     [120, 25, 1.566],
     [130, 25, 2.134]
    ],
-   "source": "haas-1976",
+   "source": "haas-1976-brine",
    "table": "Tables 6, 10, 13 and 17",
    "note": "evaluated from measured boiling points"
   },
@@ -359,7 +359,7 @@
     [392, 13.5, 27],
     [392, 20.0, 44]
    ],
-   "source": "bmi-1329",
+   "source": "bmi-1329-hydroxides",
    "table": "Table 6, from the International Critical Tables"
   },
   {
@@ -384,7 +384,7 @@
     [75, 30, 223.1],
     [100, 30, 593.2]
    ],
-   "source": "gmitro-1963",
+   "source": "gmitro-1963-sulfuric",
    "table": "Table A-I, pages 43 and 44",
    "note": "calculated in the report from measured thermodynamic data, not measured directly; its uncertainty for water: 6 %"
   },

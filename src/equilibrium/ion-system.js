@@ -96,7 +96,7 @@ export function createIonSystem(cfg) {
       if (g?.hot && r.ionicStrength > 4 && c.T > (id === "nitric-acid" ? 308.15 : 333.15)) warnings.push(`${ION_METHOD}: ${g.hot}.`);
       if (salty && m > 1e-3 && !actedOn(sys.species[q])) salty.push(names[i]);
     });
-    if (salty?.length) warnings.push(`${ION_METHOD}: how the salt drives ${salty.join(", ")} out of the water is not in the ion data, so ${salty.length > 1 ? "their pressures come" : "its pressure comes"} out too low. Measured for ammonia: 1.4 times the calculated one over 2.5 mol/kg NaOH, 2.6 times over 7 mol/kg.`);
+    if (salty?.length) warnings.push(`${ION_METHOD}: how the salt drives ${salty.join(", ")} out of the water is not in the ion data, so ${salty.length > 1 ? "their pressures come" : "its pressure comes"} out too low. Measured for ammonia: 1.6 times the calculated one over 2.5 mol/kg NaOH, 2 to 3 times over 7 mol/kg.`);
     warnings.push(...unnamedGases(e, c.P, c.type === null), ...(c.type === null ? pressure(c.P) : []));
     warnings.push(...collectExtrapolations(() => liq.notes(c.T, c.l)).extrapolations.map(q => q.message));
     if (!r) return { warnings, aqueous: null };

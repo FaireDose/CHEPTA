@@ -1,12 +1,68 @@
 # Ions in water: salts, acids and bases
 
-Steps E1, E2 and E3 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
+Steps E1 to E4 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
 [2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md).
 
-**What it does today:** for a water solution of known ions it gives the activity of each ion and of water, the osmotic coefficient,
-and how these change with temperature and composition. From what was put into the water it finds the ions that are really there and the pH.
-**What it does not do yet:** flash a brine (E4), heats (E5). No stream, unit or screen uses it. Salts cannot be picked as components; trying says why.
+**What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, and the units of a flowsheet that heat, press, split and boil.
+**What it does not do yet:** heats of solution, dilution and neutralisation (E5), reactions between ions (E7), solids (E7, E8), columns (E9).
+
+## Salts in streams, flashes and flowsheets
+
+```
+chepta flash NaCl=5 --p-kpa 101.325 --vf 0            boiling point: 105.88 °C, 5.91 K above water; pH and ions
+chepta flash NaOH=3 CO2=2 --t-c 90 --p-kpa 101.325    what is liquid, what is vapour
+chepta run examples/brine-evaporator.chepta.json      a plant
+```
+
+```js
+const sys = CHEPTA.system({ components: ["water", "NaCl", "HCl"], model: "PITZER" });
+sys.flash({ z, T, P });   sys.bubbleT(z, P);          // as with every method: T-P, P-H, P-S, vapour fraction, bubble and dew point
+const s = CHEPTA.stream(sys, { flow_kg_h: { water: 900, NaCl: 100 }, T_K: 298.15, P_kPa: 101.325 });
+CHEPTA.streamIons(sys, s)                             // pH, every ion with molality and activity, ionic strength
+CHEPTA.flashSolution({ molality: { NaCl: 5 }, P_kPa: 101.325, VF: 0 })     // the request and the assistant's tool: flash_solution
+```
+
+In a flowsheet: `"thermo": { "model": "PITZER" }`, or `"method": { "model": "PITZER" }` in the units that the salt passes. On the screen: Method, "Salts in water (Pitzer)".
+
+| Point | Rule |
+|---|---|
+| Components | whole salts: the 12 (NaCl, KCl, NaOH, KOH, HCl, H2SO4, HNO3, Na2SO4, Na2CO3, NaHCO3, CaCl2, (NH4)2SO4), or the formula of two known ions (KNO3) |
+| One mixture written in two ways | the same answer (NaCl + KNO3, or KCl + NaNO3) |
+| What evaporates | water, HCl, HNO3, NH3, CO2, H2S, SO2, organic acids and small amounts of others. Never a salt, NaOH or H2SO4 |
+| CO2 in brine | less dissolves than in water (salting out), from the ion data |
+| Units | feed, product, mixer, splitter, heater, exchanger, valve, pump, compressor, expander, flash drum, component separator, evaporator |
+| Refused before the solve | columns, extraction, reactors, crystallizer, membrane, pipe |
+| Beside NRTL or Peng–Robinson | allowed. Those units calculate as if the salt did not exist, and refuse a stream that carries it |
+| Heat | the liquid warms like the water in it; within 1 % (NaCl) to 8 % (strong CaCl2) of measured heat capacities. No heat of solution, dilution or neutralisation |
+| Solids | not looked for. Above the solubility the answer is that of a solution in which nothing falls out; every answer says so |
+| Vapour | ideal gas; a warning above 10 bar |
+| Temperature | 0 to 200 °C for a liquid |
+| A gas the feed does not name (CO2 over NaHCO3) | refused where it matters, with the way to write the feed: Na2CO3 + CO2 + H2O |
+
+### How good it is
+
+Average difference of the vapour pressure from measured values that no fit used (more, and the sources: [decision 2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md)):
+
+| NaCl to 130 °C | NaCl + Na2SO4 | H2SO4 to 100 °C | NaOH, KOH to 40 °C | CaCl2 to 34 °C | CO2 over KCl | HCl, total |
+|---|---|---|---|---|---|---|
+| 0.2 % | 0.1 % | 0.5 % | 1.4 and 1.7 % | 2.4 % | 5 % | 2 % |
+
+**Not good:** the pressure of HCl alone above 60 °C over more than 4 mol/kg (1.8 times too high at 5.3 mol/kg and 107 °C, 2.6 times at 6.5), HNO3 above 7 mol/kg (1.5 times), NH3 (10 % too low at
+6.5 mol/kg in water; over 7 mol/kg NaOH the measured pressure is 2 to 3 times the calculated one, because the data have no number for how ions act on it). Each stands in the warning of the answer.
+
+### Other substances
+
+A molecule that the ion data do not know (ethanol, sugar) may be up to **1 mol %** of the liquid; the undissociated part of an organic acid counts too. It behaves as in pure water; the salt does not act on it.
+Evidence: methanol at 3 to 4 mol % in brine of 0 to 5 mol/kg NaCl, 40 to 124 °C (doi 10.1021/je049783k). The pressure of water is right within 2 % on average; that of methanol is up to half too low, so the total is up to
+15 % too low. At 1 mol % this is about 5 %. Ethanol over 1.2 mol/kg Na2SO4: the measured salt effect is a factor 2.4 (doi 10.1021/je0600956). Gases with a Henry's law constant (nitrogen, oxygen ...) have no such limit.
+
+### How it is solved
+
+The liquid takes moles of whole components and gives their partial pressures, with exact derivatives; the ions are solved inside (`src/thermo/electrolyte/liquid.js`). The flash (`src/equilibrium/ion-flash.js`) solves
+ln(vapour / liquid) of each volatile component, and the temperature where it is not given, in one Newton iteration. So water that boils at one temperature needs no case of its own. One liquid takes 0.1 ms, a flash 0.4 to 10 ms.
+
+## The activity of single ions
 
 ```js
 CHEPTA.ionActivities({ T_K: 298.15, molality: { NaCl: 6 } })
@@ -129,7 +185,7 @@ mixtures up to 100 °C, both with the Survey's original numbers: the same within
 |---|---|
 | Two main ions (above 0.1 mol/kg) without numbers for the pair, e.g. Ca+2 with NO3- | **refused**, the pair is named |
 | The same, but one ion is below 0.1 mol/kg | calculated, with a warning |
-| More concentrated than the tables the pairs were compared with | warning; **refused** above 1.5 times that |
+| More concentrated than the tables the pairs were compared with | warning; **refused** above 1.5 times that, and above 1.1 times where the solution is also more than 15 K outside the temperatures of its pairs |
 | Outside the temperatures of a pair (25 °C only: used from 15 to 35 °C) | warning; refused in the strict range mode |
 | Below 0 or above 200 °C | **refused** |
 | A pair never compared with measured values (e.g. Na+ with HSO4-, K+ with CO3-2) | warning |
@@ -252,13 +308,10 @@ s.check(r)                                                         // throws, or
 s.model.pairs(r.molality)                                          // [{ ions, tier }]: "databank", "fitted", "estimate", or null (no numbers)
 ```
 
-- **E4, flash:** water's fugacity follows from `lnWater`, that of CO2, NH3 or acetic acid from its own `lnActivity`, that of HCl or HNO3 from the sum over its
-  two ions. The derivative by the moles of water is −Σ n_j ∂/∂n_j / n_water, since only ratios matter. `solve` makes no range notes; `check` gives them all.
-  A flowsheet may mix methods, one per unit (the maintainer, 2026-12-29; built before E4): a method without numbers for a salt must refuse a stream that carries it.
-  Time per call with derivatives, one test machine: 0.04 ms with 6 species, 0.1 to 0.2 ms with 13, starting from the last answer; up to twice that from nothing.
-  A component with amount 0 stays in the list and is carried as 1e-20 mol/kg; the derivative of its own `lnActivity` is then about 1e20.
+- **E4, flash:** built; see above. For the solver of `s.solve`: the derivative by the moles of water is −Σ n_j ∂/∂n_j / n_water, since only ratios matter. `solve` makes no range notes; `check` gives them all.
+  A component with amount 0 stays in the list and is carried as 1e-20 mol/kg; the derivative of its own `lnActivity` is then about 1e20 (the flash leaves such components out).
   Use `start` only from a nearby state: above about 5 mol/kg a start from far away can end in a second, false solution of the ion model.
-- **E5, heats:** `r.extent_mol[q]` is how far reaction q of `s.reactions` went, per kg of the water put in, and `r.lnK_dT[q]` its slope, so the heat of the
+- **E5, heats:** one place, `excess()` in `src/thermo/electrolyte/enthalpy.js`; the flash already adds it to every liquid. `r.extent_mol[q]` is how far reaction q of `s.reactions` went, per kg of the water put in, and `r.lnK_dT[q]` its slope, so the heat of the
   equilibrium is Σ extent × R T² × lnK_dT. For the excess part: excess enthalpy = −R T² (Σ m_i ∂ln γ_i/∂T + (1/M_w) ∂ln a_w/∂T) per kg of water. For NaCl the slope agrees with the printed one from 25 to 100 °C. Pairs known at 25 °C only have no temperature slope of
   their own: their heats of dilution will be rough.
 - **New weak acids and bases:** a line in the reaction list of `ions.json` (through `electrolyte_data.py`) and its species; `component` links the neutral one to
