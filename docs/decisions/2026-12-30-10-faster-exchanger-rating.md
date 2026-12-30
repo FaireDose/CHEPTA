@@ -41,6 +41,8 @@ Median of 3 runs, seconds.
 | Two liquids, one exchanger | 0.18 | **0.04** |
 | Boiling / condensing, one exchanger | 0.31 / 0.76 | **0.11 / 0.10** |
 
+The examples, which rate nothing, take the same time as before within the spread of the measurement: the tubes example (a design) 1.5 and 1.3 s, brine evaporator 0.7 and 0.7 s, ethyl acetate 0.5 and 0.5 s, terephthalic acid 0.4 and 0.4 s, all others 0.2 s or less. The largest difference in any result is 0.
+
 ## What changed
 
 | Change | Effect |
