@@ -604,13 +604,13 @@ function area(sys, o, route, light = false, sides = null) {
 /** The logarithmic mean of two temperature differences (Lienhard and Lienhard, eqn. 3.13). */
 const logMean = (d1, d2) => (Math.abs(d1 - d2) < 1e-9 * Math.max(d1, d2) ? (d1 + d2) / 2 : (d1 - d2) / Math.log(d1 / d2));
 
-/** The arrangement's correction F from the terminal temperatures, with the effectiveness and its NTU; F null where the arrangement cannot reach them. */
+/** The arrangement's correction F from the terminal temperatures, with the effectiveness, its NTU and R = Cmin/Cmax; F null where the arrangement cannot reach them. */
 function correction(arr, shells, ThI, ThO, TcI, TcO) {
   const dTh = ThI - ThO, dTc = TcO - TcI, big = Math.max(dTh, dTc), small = Math.min(dTh, dTc);
   const R = big > 0 ? Math.max(0, small) / big : 0;
   const eps = big / (ThI - TcI);
   const nArr = ntuFor(arr, eps, R, shells), nCf = ntuFor("counterflow", eps, R);
-  return { eps, NTU: nArr, F: nArr == null ? null : nArr > 0 ? nCf / nArr : 1 };
+  return { eps, R, NTU: nArr, F: nArr == null ? null : nArr > 0 ? nCf / nArr : 1 };
 }
 
 /** The predictor's own failure: an enthalpy that is not a finite number at a sampled temperature. */
@@ -839,8 +839,8 @@ function ratedDuty({ H, C, N, arr, shells, A, qMax, needed, start, U, ends }) {
     for (let i = 0, last = Infinity; i < 6; i++) {
       const q = guess(), a = needed(q), off = Math.abs(a - A);
       if (off < 1e-7 * A) {
-        const { NTU } = correction(arr, shells, hot(0), hot(q), cold(0), cold(q));
-        if (NTU < 0.8 || (NTU > 1.5 && NTU < 3)) return q;
+        const { NTU, R } = correction(arr, shells, hot(0), hot(q), cold(0), cold(q));
+        if (NTU < 3 && (R < 0.29 || NTU < 0.9 || NTU > 1.1)) return q;   // (above R = 0.3 one effectiveness can have two NTU, between 0.96 and 1.04)
         break;
       }
       if (!(off < last / 4)) break;
