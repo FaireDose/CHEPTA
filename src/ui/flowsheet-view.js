@@ -1393,7 +1393,7 @@ function setupSections({ state, set, ui, uid, inputsSection, st }) {
   // anything, people would know. only if there are errors"): the method is in the toolbar, the blocks in the palette
   secs.push(inputsSection("1. Components",
     chips.length ? h("ol", { class: "fa-chips", "aria-label": "Components of the flowsheet" }, ...chips) : null,
-    methodProblem(fs.components, fs.thermo, fs.blocks) ? warning(methodProblem(fs.components, fs.thermo, fs.blocks), { attrs: { role: "alert", "data-fk": "fs-comp-problem" }, details: [usePR(state, set)] }) : null,
+    methodProblem(fs.components, fs.thermo, fs.blocks) ? warning(methodProblem(fs.components, fs.thermo, fs.blocks), { attrs: { role: "alert", "data-fk": "fs-comp-problem" }, details: /Salts in water/.test(methodProblem(fs.components, fs.thermo, fs.blocks)) ? [] : [usePR(state, set)] }) : null,
     h("div", { class: "fa-add" }, add)));
   const units = fs.blocks.filter(b => b.type !== "product");
   if (fs.components.length && units.length) secs.push(inputsSection("Flowsheet status",
@@ -1528,7 +1528,7 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
     // the same drop-down lists as the workbench's Model group (model-picker.js)
     modelPicker({ model: fs.thermo.model, vapour: fs.thermo.vapour ?? "ideal", mixing: fs.thermo.mixing ?? null, id: `fs-model-${uid}`, fk: "fs-model", ions: true,
       onChange: p => setThermo(thermoPatch(p, fs.thermo)) }),
-    problem ? warning(problem, { attrs: { role: "alert", "data-fk": "fs-method-problem" }, details: [usePR(state, set)] }) : null,
+    problem ? warning(problem, { attrs: { role: "alert", "data-fk": "fs-method-problem" }, details: /Salts in water/.test(problem) ? [] : [usePR(state, set)] }) : null,
     // the MHV1 mixing rule: what the engine does for these components, its refusal included (proposal 0018)
     eos && fs.thermo.mixing === "MHV1" && fs.components.length > 1 ? mhv1Note(fs, userOverlay(state)) : null,
     // the pair parameter sets: the same choice as the diagrams and the flash

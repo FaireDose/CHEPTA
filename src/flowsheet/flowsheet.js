@@ -302,7 +302,7 @@ export function flowsheetStatus(sys, fs) {
     } else if (b.qin && st.message) st = { ...st, message: st.message.replace(/duty_kW/g, `the energy stream ${b.qin.id}`) };
     // name the block in the message: "Flash drum V1: ..."
     out[b.id] = st.message ? { ...st, message: st.message.startsWith(`${b.unit.label}:`) ? `${b.unit.label} ${b.id}:${st.message.slice(b.unit.label.length + 1)}` : `${b.unit.label} ${b.id}: ${st.message}` } : st;
-    if ((out[b.id].ok || out[b.id].status === "invalid") && refused.has(b.id)) out[b.id] = { ...out[b.id], ok: false, status: "invalid", message: refused.get(b.id) };
+    if ((out[b.id].ok || out[b.id].status === "invalid" || refused.notYet.has(b.id)) && refused.has(b.id)) out[b.id] = { ...out[b.id], ok: false, status: "invalid", message: refused.get(b.id) };
     needed += st.needed ?? 0; given += st.given ?? 0;
   }
   const bad = Object.entries(out).filter(([, st]) => !st.ok);
@@ -503,6 +503,21 @@ export function outOfTime(ctx, extra = "", details = {}) {
  * it used (densities, viscosities, charts, solubility curves) as they were noted while it was calculated.
  */
 const FINAL_STATE_KINDS = new Set(["vapourPressure", "liquidHeatCapacity", "idealGasHeatCapacity", "heatOfVaporization", "henry", "iapws"]);
+// notes in the same list that are no record outside its range: the strict mode does not refuse them (the ion model refuses by itself)
+const NOT_A_RANGE = new Set(["estimatedPair", "ionNote"]);
+/** What the method for salts in water says of the liquids a block gives (src/equilibrium/ion-system.js), once each: heats and solids that are not in it, strength, estimated pairs. */
+function ionNotes(r) {
+  const out = [];
+  for (const got of Object.values(r.outlets ?? {})) for (const st of (Array.isArray(got) ? got : [got])) {
+    if (!st?.phases?.some(p => p.aqueous)) continue;
+    for (const w of st.warnings) {
+      if (/(above|below) its range \(/.test(w)) continue;   // noted where the record was used
+      const short = /^Heats of solution/.test(w) ? "Heats of solution, dilution and neutralisation are not calculated yet" : /^Everything is taken as dissolved/.test(w) ? "Solids are not looked for in salt solutions" : w.split(/; | \(|\. /)[0].slice(0, 120);
+      out.push({ component: null, property: `Salts in water: ${w.replace(/[\d.]+/g, "#").slice(0, 60)}`, kind: "ionNote", side: "note", range: null, at: st.T_K, distance: Math.abs(st.T_K - 298.15), how: null, message: w, short });
+    }
+  }
+  return out;
+}
 function blockExtrapolations(sys, r, noted) {
   const temps = new Set();
   // (an outlet written in another method than the flowsheet's is judged there: r.extrapolations)
@@ -518,7 +533,7 @@ function blockExtrapolations(sys, r, noted) {
   const used = n => !present.size || n.component == null || present.has(n.component)
     || (n.kind === "pairSet" || n.kind === "estimatedPair" ? n.component.split(" + ").every(c => present.has(c)) : !sys.names?.includes(n.component));
   const atStates = typeof sys.extrapolations === "function" ? [...temps].flatMap(T => sys.extrapolations(T)).filter(used) : [];
-  return [...atStates, ...(r.extrapolations ?? []), ...noted.filter(n => !FINAL_STATE_KINDS.has(n.kind))];
+  return [...atStates, ...ionNotes(r), ...(r.extrapolations ?? []), ...noted.filter(n => !FINAL_STATE_KINDS.has(n.kind))];
 }
 
 function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
@@ -643,7 +658,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
    * used outside the ranges is said when the loop stops without an answer (`strictPass`).
    */
   const strictOutside = ids => (strictRanges() ? mergeExtrapolations(ids.filter(id => blockNotes.has(id)).map(id => ({ where: id, notes: blockNotes.get(id) })))
-    .filter(e => e.kind !== "estimatedPair") : []);
+    .filter(e => !NOT_A_RANGE.has(e.kind)) : []);
   const strictNow = id => {
     const outside = strictOutside([id]);
     if (!outside.length) return;
@@ -1131,7 +1146,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   // either mode. A pair with no stored set is decided when the system is built (refused in the strict mode unless
   // thermo.missingPairs says otherwise), so an estimated pair here was asked for and is not refused again.
   const strict = strictRanges();
-  const outside = strict ? extrapolations.filter(e => e.kind !== "estimatedPair") : [];
+  const outside = strict ? extrapolations.filter(e => !NOT_A_RANGE.has(e.kind)) : [];
   if (outside.length) {
     throw failRange("OUT_OF_RANGE", `The strict range mode (strictRanges) refuses this answer: it uses ${outside.length === 1 ? "a record" : `${outside.length} records`} outside ${outside.length === 1 ? "its range" : "their ranges"}. ${outside.map(e => e.message).join(" ")} Without the strict mode the flowsheet is solved and these are warnings.`,
       { strictRanges: true, extrapolations: outside, where: [...new Set(outside.flatMap(e => e.where ?? []))].map(block => ({ block, message: outside.filter(e => e.where?.includes(block)).map(e => e.short ?? e.message).join("; ") })) });

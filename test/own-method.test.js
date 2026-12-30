@@ -116,7 +116,7 @@ test("wrong methods are named before the solve, with the unit and in words", () 
   const sys = system(WET), say = (method, type = "heater", spec = { T_K: 330 }) => specStatus(type, { ...spec, method }, { sys });
   assert.ok(say({ model: "PR" }).ok);
   assert.match(say({ model: "NRTL", solids: [] }).message, /Heater \/ cooler: method: unknown key solids/); assert.match(say({ vapour: "PR" }).message, /needs a model/); assert.match(say({ model: "NRTL", mixing: "MHV1" }).message, /goes with model "PR" or "SRK"/);
-  assert.match(say({ model: "PITZER" }).message, /not available as a unit's property method yet/);
+  assert.ok(say({ model: "PITZER" }).ok);   // since step E4 of proposal 0035
   // a component without critical constants: Peng-Robinson has no numbers for it
   const heater = method => ({ id: "E1", type: "heater", spec: { T_K: 330, ...(method ? { method } : {}) } });
   const st = method => flowsheetDocStatus({ components: ["water", "succinic-acid"], thermo: { model: "NRTL" }, blocks: [heater(method)], streams: [] }).blocks.E1;
@@ -220,11 +220,11 @@ test("the saved project: format 15, saved and opened again; an older format says
 });
 
 test("what a method can describe is said in one place, ready for salts (proposal 0035, step E4)", () => {
-  // no salt is a component yet: acetic acid is marked as one here, only to try the rule
+  // acetic acid is marked as a salt here, only to try the rule; real salts: test/electrolyte-flash.test.js
   const c = { ids: ["water", "ethanol", "acetic-acid"], names: ["Water", "Ethanol", "Acetic acid"], electrolyte: [false, false, true] };
-  assert.deepEqual(cannotDescribe("NRTL", c, [90, 10, 0]), null); assert.match(cannotDescribe("NRTL", c, [90, 0, 1]).reason, /Acetic acid is a salt: in water it falls apart into ions/); assert.match(cannotDescribe("pr", c, [0, 0, 1]).reason, /Peng–Robinson knows whole molecules only/);
-  assert.equal(cannotDescribe("PITZER", c, [90, 0, 10]), null); assert.match(cannotDescribe("PITZER", c, [70, 25, 5]).reason, /Ethanol is 25 mol % of the stream/); assert.equal(cannotDescribe("PITZER", c, [70, 25, 5], { amountsKnown: false }), null); assert.match(cannotDescribe("PITZER", c, [0, 1, 1]).reason, /there is no water here/);
-  assert.ok(Object.entries(METHOD_SCOPE).every(([k, m]) => m.built === (k !== "PITZER")));
+  assert.deepEqual(cannotDescribe("NRTL", c, [90, 10, 0]), null); assert.match(cannotDescribe("NRTL", c, [90, 0, 1]).reason, /Acetic acid is a salt, a strong acid or a base: in water it falls apart into ions/); assert.match(cannotDescribe("pr", c, [0, 0, 1]).reason, /Peng–Robinson knows whole molecules only/);
+  assert.equal(cannotDescribe("PITZER", c, [90, 0, 10]), null); assert.match(cannotDescribe("PITZER", c, [70, 25, 5]).reason, /Ethanol is 25 mol % of the stream/); assert.equal(cannotDescribe("PITZER", c, [70, 25, 5], { amountsKnown: false }), null); assert.match(cannotDescribe("PITZER", c, [0, 1, 1]).reason, /comes without water/); assert.match(cannotDescribe("PITZER", c, [0, 1, 0]).reason, /there is no water here/);
+  assert.ok(Object.entries(METHOD_SCOPE).every(([, m]) => m.built));
   // in a flowsheet: named before the solve where the salt surely arrives, and at the border where it cannot be known before
   const sys = system({ components: c.ids, model: "NRTL" }); sys.electrolyte = c.electrolyte;
   const plant = (F, method) => ({ blocks: [{ id: "F", type: "feed", spec: { flow_kmol_h: F, T_K: 320, P_kPa: 300 } }, { id: "M", type: "mixer", spec: { method: { model: "UNIQUAC" } } }, { id: "E", type: "heater", spec: { T_K: 330, method } }, { id: "A", type: "product" }],

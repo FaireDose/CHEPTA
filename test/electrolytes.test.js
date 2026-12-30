@@ -60,7 +60,7 @@ test("a reaction's charge is balanced like its elements; with ions it is refused
   throwsCode(() => checkReaction({ id: "n", stoichiometry: { "H+": -1, "OH-": -1, water: 1 }, phase: "liquid" }), "NOT_AVAILABLE", /reaction with ions \(H\+, OH-\)/);
 });
 
-test("the 12 salts, acids and bases: neutral, their ions add up to their formula, and none can be picked as a component", () => {
+test("the 12 salts, acids and bases: neutral, their ions add up to their formula, and they are listed as components only when asked for", () => {
   const salts = listSalts();
   assert.equal(salts.length, 12);
   const known = new Set(listComponents().map(c => c.id));
@@ -75,11 +75,10 @@ test("the 12 salts, acids and bases: neutral, their ions add up to their formula
     assert.equal(q, 0, `${s.name}: neutral`);
     assert.deepEqual(Object.entries(sum).sort(), Object.entries(parseFormula(s.formula)).sort(), s.name);
     assert.ok(!known.has(s.id), s.id);
-    for (const key of [s.id, s.name, s.formula, s.cas]) throwsCode(() => findComponent(key), "NOT_AVAILABLE", /no flash, unit or column can use it yet/);
+    for (const key of [s.id, s.name, s.formula, s.cas]) assert.equal(findComponent(key), s.id);   // step E4 (test/electrolyte-flash.test.js)
   }
-  throwsCode(() => createSystem({ components: ["water", "NaCl"], model: "NRTL" }), "NOT_AVAILABLE", /Sodium chloride.*Na\+, Cl-/);
   throwsCode(() => findComponent("Na+"), "NOT_AVAILABLE", /is an ion/);
-  assert.throws(() => runFlowsheet({ components: ["water", "caustic soda"], thermo: { model: "NRTL" }, blocks: [], streams: [] }), /Sodium hydroxide \(NaOH\) splits into ions/);
+  assert.throws(() => runFlowsheet({ components: ["water", "caustic soda"], thermo: { model: "NRTL" }, blocks: [], streams: [] }), /not ready|no blocks|block/i);
   assert.deepEqual(ionsOf({ "ammonium sulfate": 2, NaCl: 1 }), { "NH4+": 4, "SO4-2": 2, "Na+": 1, "Cl-": 1 });
   throwsCode(() => ionsOf({ benzene: 1 }), "BAD_INPUT", /not a salt, acid or base/);
 });
