@@ -74,7 +74,9 @@ No. Tested: the search begun at half, at 0.98 and at 1.3 times the answer; the r
 
 ## Checks
 
-@@CHECKS@@
+- **New test,** `test/rating-speed.test.js`: it counts flashes, not seconds.
+- **The whole test suite:** 2,582 tests, 2,569 passed, 0 failed, 12 skipped, 1 marked as an open point since before this change (a ternary azeotrope). No existing test or datum was changed.
+- **The release replay:** all 7 cases pass, with the same key numbers, balances and warnings before and after.
 
 ## What is left
 
