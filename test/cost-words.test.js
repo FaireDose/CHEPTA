@@ -57,7 +57,7 @@ test("a marked reference is taken out of the sentence", () => {
 });
 
 test("the design pressure in words: a vacuum is no 0, and an exchanger says which side has what", () => {
-  const { project, result } = examples.find(e => /evaporator/.test(e.f)), c = costFlowsheet(project, result), at = id => c.machines.find(m => m.id === id);
+  const { project, result } = examples.find(e => /evaporator-citric/.test(e.f)), c = costFlowsheet(project, result), at = id => c.machines.find(m => m.id === id);
   assert.equal(at("EV1-effect1").pressure_text, "2.69 bar in the shell, vacuum in the tubes"); assert.equal(at("EV1-effect1").vacuum_side, "tubes");
   assert.ok(at("EV1-effect1").assumptions.some(t => /; the tubes are under vacuum\.$/.test(t)));
   assert.deepEqual(["EV1-effect1-drum", "EV1-effect2", "EV1-effect3-drum"].map(id => at(id).pressure_text), ["vacuum", "vacuum", "vacuum"]);
