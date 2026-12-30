@@ -32,6 +32,7 @@ import { phText, titrationText, titrationCsv } from "../src/equilibrium/ph.js";
 import { costText, costCsv } from "../src/cost/report.js";
 import { heatTargetsText } from "../src/flowsheet/heat-report.js";
 import { heatNetworkText } from "../src/flowsheet/heat-network-report.js";
+import { addUtilities } from "../src/cost/heat-utilities-report.js";
 import { operatingCsv } from "../src/cost/operating-report.js";
 import { suggestedPrices } from "../src/cost/prices.js";
 import { ENERGIES, energyPricesText } from "../src/cost/energy-prices.js";
@@ -72,6 +73,10 @@ Usage:
                                      saved: the design drawn on the Energy page and
                                      saved in the project;
                                      today: the exchangers the flowsheet has now
+                 with [--utilities FILE|usual|none] [--operating-settings FILE] [--operating-prices FILE]
+                                     the steam levels, cooling water and refrigeration of
+                                     the site (JSON; "usual": a list to start from): the
+                                     least of each, and the cost of a year with your prices
   chepta cost <project.chepta.json> [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
                  [--left-out PART,PART] [--operating [--operating-settings FILE] [--operating-prices FILE]]
@@ -300,7 +305,7 @@ async function cost(argv) {
 async function heat(argv) {
   let a, files;
   try {
-    ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { "dt-min": { type: "string" }, "leave-out": { type: "string" }, "take-in": { type: "string" }, network: { type: "string" },
+    ({ values: a, positionals: files } = parseArgs({ args: argv, allowPositionals: true, options: { "dt-min": { type: "string" }, "leave-out": { type: "string" }, "take-in": { type: "string" }, network: { type: "string" }, utilities: { type: "string" }, "operating-settings": { type: "string" }, "operating-prices": { type: "string" },
       format: { type: "string", default: "text" }, out: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`heat: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
@@ -318,11 +323,14 @@ async function heat(argv) {
     else if (a.network === "saved") { if (!input.project?.flowsheet?.heatIntegration?.network) usage("--network saved: this project holds no design of exchangers. Draw one on the Energy page, or give a design file."); }
     else { const d = readJson(a.network); input.network = d?.network ?? d; }
   }
+  if (a.utilities != null) { const u = ["usual", "none"].includes(a.utilities) ? a.utilities : readJson(a.utilities); input.utilities = u?.utilities ?? u; }
+  if (a["operating-settings"]) input.operating = readJson(a["operating-settings"]);
+  if (a["operating-prices"]) input.operating_prices = readJson(a["operating-prices"]);
   const capability = a.network != null ? "heat_network" : "heat_targets", h = startNodeRun({ capability, input, ...(time ? { limits: { time_ms: time } } : {}) });
   process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));
   const r = await h.result, engine = engineCommit();
   closeNodeWorkers();
-  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? (a.network != null ? heatNetworkText : heatTargetsText)(r.value) : "";
+  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? addUtilities((a.network != null ? heatNetworkText : heatTargetsText)(r.value), r.value) : "";
   if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
   if (r.outcome !== "ok") process.stderr.write(`chepta heat: ${r.outcome}: ${r.error?.message ?? ""}\n`);
   process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;

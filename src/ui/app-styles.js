@@ -705,6 +705,17 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-heat-table small.fa-net-near{color:var(--fug-warn-fg); white-space:normal}
 .fa-net-scroll{width:100%} .fug-app .fa-net-table{max-width:none} .fug-app .fa-net-table tbody th button{font-weight:600}
 .fa-net-lost{display:grid; gap:6px}
+.fa-site-line{font-size:13px} .fug-app .fa-site .fa-heat-table{max-width:none} .fa-site-two{display:inline-flex; align-items:center; gap:4px; white-space:nowrap}
+.fug-app .fa-site input.is-num{width:4.4em; height:28px; text-align:right; box-sizing:border-box; font-variant-numeric:tabular-nums} .fug-app .fa-site td select{height:28px; max-width:9em} .fug-app .fa-site-table tbody>tr>*{vertical-align:middle}
+.fug-app .fa-site small.fa-cost-wrong{color:var(--fug-err-fg); white-space:normal; max-width:22em; margin-left:auto}
+.fa-site-energy{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:end} .fug-app .fa-site-energy label{font-size:12px; color:var(--fug-fg); margin:0}
+@container (max-width: 620px){
+  .fug-app .fa-site-table table,.fug-app .fa-site-table tbody{display:block} .fug-app .fa-site-table thead{display:none}
+  .fug-app .fa-site-table tr{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:8px 0; border-bottom:1px solid var(--fug-rule)}
+  .fug-app .fa-site-table tr>*{border:0; padding:0} .fug-app .fa-site-table tr>th{grid-area:1 / 1; text-align:left} .fug-app .fa-site-table tr>td:last-child{grid-area:1 / 2}
+  .fug-app .fa-site-table td[data-name]{grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; gap:10px} .fug-app .fa-site-table td[data-name]::before{content:attr(data-name); font-size:12px; color:var(--fug-fg2)}
+}
+@media (pointer: coarse){ .fug-app .fa-site .fa-mini{min-height:36px; min-width:36px; justify-content:center} .fug-app .fa-site input.is-num,.fug-app .fa-site select{height:36px} }
 @media (pointer: coarse){ .fug-app .fa-net .fa-mini{min-height:36px; min-width:36px; justify-content:center} .fug-app .fa-net-field>select,.fug-app .fa-net-field>input{height:38px} }
 @container (max-width: 620px){
   .fug-app .fa-net-table,.fug-app .fa-net-table tbody{display:block} .fug-app .fa-net-table thead{display:none}

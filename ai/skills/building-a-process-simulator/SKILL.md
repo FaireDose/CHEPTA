@@ -362,6 +362,13 @@ records.
 - **Lesson 6, test a drawing by its rules, on random cases.** Order along each line, no two circles at one place, no line through a foreign circle: 80 random designs check more than a few pictures.
 - **Record:** [decision 2026-12-29-09](../../../docs/decisions/2026-12-29-09-heat-network.md), on the screen [2026-12-30-02](../../../docs/decisions/2026-12-30-02-heat-network-screen.md). **Tests:** [test/heat-network.test.js](../../../test/heat-network.test.js), [test/heat-network-screen.test.js](../../../test/heat-network-screen.test.js); in a browser: `scripts/check-heat-network-screen.mjs`.
 
+### A cheapest choice with limits (several utilities)
+
+- **Lesson 1, write the limits as one small linear program,** also where a rule of thumb works. "Cheapest first" is exact for steam that condenses at one temperature, not for water that warms up.
+- **Lesson 2, solve the check another way:** the engine takes each side on the curve; the reference takes all streams and utilities in one program. 80 random cases agreed at the first run, so the few printed ones were not luck.
+- **Lesson 3, an option must cost nothing to who does not use it.** Compare the old answer with the new one key by key, with the option off.
+- **Record:** [decision 2026-12-30-08](../../../docs/decisions/2026-12-30-08-several-utilities.md). **Test:** [test/heat-utilities.test.js](../../../test/heat-utilities.test.js); in a browser: `scripts/check-heat-utilities-screen.mjs`.
+
 ### A total that is a small difference of large ones (heat targets)
 
 - **Lesson 1, find an identity that must hold for every case.** Heat above the target = heaters below the pinch + coolers above it + heat carried across it. It is calculated on another road than the target, so it checks a whole

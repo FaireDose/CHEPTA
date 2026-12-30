@@ -1,17 +1,20 @@
 /**
  * What the user set for the heat targets (layer 5; proposal 0031, step A3), saved in the flowsheet document and never seen by the solver:
  *
- *   "heatIntegration": { "dTmin_K": 15, "exclude": ["E2", "T1:condenser"], "include": ["R1"], "network": { "exchangers": [...], "splits": [...] } }
+ *   "heatIntegration": { "dTmin_K": 15, "exclude": ["E2", "T1:condenser"], "include": ["R1"], "network": { "exchangers": [...], "splits": [...] },
+ *                       "utilities": [{ "id": "LP steam", "utility": "steam", "P_kPa": 239 }, ...] }
  *
  * dTmin_K: the smallest temperature difference; exclude, include: blocks ("T1") or one of their streams ("T1:condenser") to leave out or to take in, as
- * the targets take them (./heat-targets.js). network: a design of exchangers as ./heat-network.js takes it, without its own dTmin_K (step A6). Only what differs from the defaults is kept, so a flowsheet without own settings is written as before.
+ * the targets take them (./heat-targets.js). network: a design of exchangers as ./heat-network.js takes it, without its own dTmin_K (step A6). utilities: the levels of steam,
+ * cooling water and refrigeration that the site has (./heat-levels.js, step A4); without the list there is one kind of heating and one of cooling. Only what differs from the defaults is kept, so a flowsheet without own settings is written as before.
  */
 import { fail } from "../util/errors.js";
+import { checkLevels } from "./heat-levels.js";
 
 /** The example of Linnhoff et al. (1982) as printed by Westphalen and Wolf Maciel; decision 1 of proposal 0031. */
 export const DTMIN_DEFAULT_K = 10;
-const KEYS = ["dTmin_K", "exclude", "include", "network"];
-export const EXCHANGER_KEYS = ["id", "hot", "cold", "utility", "duty_kW", "T_hot_out_K", "T_cold_out_K", "hot_after", "cold_after", "U"];
+const KEYS = ["dTmin_K", "exclude", "include", "network", "utilities"];
+export const EXCHANGER_KEYS = ["id", "hot", "cold", "utility", "duty_kW", "T_hot_out_K", "T_cold_out_K", "hot_after", "cold_after", "U", "level"];
 const SPLIT_KEYS = ["id", "stream", "branches", "after"];
 const PART = /^(hot|cold|condenser|reboiler|pumparound\d+|stage\d+|effect1)$/;
 
@@ -50,7 +53,7 @@ function savedNetwork(v, bad) {
     for (const k of numbers) if (x[k] != null && !(typeof x[k] === "number" && Number.isFinite(x[k]))) throw bad(`holds a wrong entry: ${x.id}: ${k} must be a number.`, "network");
     return JSON.parse(JSON.stringify(Object.fromEntries(keys.filter(k => x[k] != null).map(k => [k, x[k]]))));
   };
-  const exchangers = v.exchangers.map(x => tidy(x, EXCHANGER_KEYS, ["hot", "cold", "utility", "hot_after", "cold_after"], ["duty_kW", "T_hot_out_K", "T_cold_out_K"])), splits = (v.splits ?? []).map(x => tidy(x, SPLIT_KEYS, ["stream", "after"], []));
+  const exchangers = v.exchangers.map(x => tidy(x, EXCHANGER_KEYS, ["hot", "cold", "utility", "hot_after", "cold_after", "level"], ["duty_kW", "T_hot_out_K", "T_cold_out_K"])), splits = (v.splits ?? []).map(x => tidy(x, SPLIT_KEYS, ["stream", "after"], []));
   return { exchangers, ...(splits.length ? { splits } : {}) };
 }
 
@@ -72,6 +75,7 @@ export function checkHeatSettings(v, who = "flowsheet.heatIntegration") {
     if (v[k].length) out[k] = [...new Set(v[k])];
   }
   if (v.network != null) out.network = savedNetwork(v.network, bad);
+  if (v.utilities != null) { const list = checkLevels(v.utilities, text => bad(text, "utilities")); if (list.length) out.utilities = list; }
   const both = (out.include ?? []).find(id => out.exclude?.includes(id));
   if (both) throw bad(`names ${both} in exclude and in include: choose one.`);
   return Object.keys(out).length ? out : null;

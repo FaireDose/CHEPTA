@@ -369,7 +369,7 @@ Each a pull request with its tests; effort in working days of one session.
 | B2 | The `tubeSide` route in `exchangerArea` / `exchangerRating` zone by zone, design and rating; workspace fields; methanol plant demonstration | 1.5 |
 | A5 | `evaluateNetwork` (layer 5): placed exchangers on the segmented curves, temperatures, approach, cross-pinch heat, remaining utilities, unit count; Python reference of a network on the Northwestern example (its printed network: 2900 kW of heaters, 600 kW of cooler) | 1.5 |
 | A6 | Workbench network design: the grid editor, the exchangers drawn on the composite curves, saving in the project (format 14 or 15), the manual's method section | 3 |
-| A4 (0.7.x) | Several utilities on the grand composite curve (steam levels from IAPWS-IF97, cooling water, refrigeration) | 1.5 |
+| A4 (0.7.x) | Several utilities on the grand composite curve (steam levels from IAPWS-IF97, cooling water, refrigeration). **Built**, [2026-12-30-08](../docs/decisions/2026-12-30-08-several-utilities.md) | 1.5 |
 
 **Risks.** Segment count on wide-boiling mixtures (many flashes per stream: bounded by a maximum depth, with a
 warning); column condenser and reboiler curves depend on the profile's keys (to check in A2); low-pressure transport

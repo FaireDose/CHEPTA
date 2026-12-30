@@ -282,6 +282,25 @@
               },
               "description": "blocks to take in that are left out by default, such as a reactor at one temperature"
             },
+            "utilities": {
+              "type": "array",
+              "description": "the steam levels, cooling water and refrigeration of the site (src/flowsheet/heat-levels.js); without it one kind of heating and one of cooling",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "utility"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1 },
+                  "utility": { "enum": ["steam", "hot water", "own fluid", "fuel", "electricity", "cooling water", "chilled water", "brine"] },
+                  "made": { "type": "boolean", "description": "steam raised by the plant's own surplus heat" },
+                  "P_kPa": { "type": "number", "description": "steam: its pressure, absolute" },
+                  "T_K": { "type": "number", "description": "steam: the temperature at which it condenses, in place of the pressure" },
+                  "T_in_K": { "type": "number" },
+                  "T_out_K": { "type": "number" },
+                  "price": { "type": "object", "description": "{ price, per, currency } or { suggested }, as in the operating cost, or { from: \"fuel\" or \"electricity\", gives }; without it the price of the operating cost" }
+                }
+              }
+            },
             "network": {
               "type": "object",
               "description": "a design of heat exchangers drawn on the Energy page (src/flowsheet/heat-network.js): a study, the flowsheet does not change. An empty list of exchangers is a design without any, although the flowsheet has some",
@@ -304,7 +323,8 @@
                       "T_cold_out_K": { "type": "number" },
                       "hot_after": { "type": "string", "description": "the exchanger, split or branch that the hot stream leaves just before; without it the first on that stream" },
                       "cold_after": { "type": "string", "description": "the same for the cold stream, followed from its cold end" },
-                      "U": { "type": ["number", "object"], "description": "W/(m2 K), or { value }, { service } or { film }" }
+                      "U": { "type": ["number", "object"], "description": "W/(m2 K), or { value }, { service } or { film }" },
+                      "level": { "type": "string", "description": "a heater or cooler: the id of its utility, of utilities below; without it the first that fits" }
                     }
                   }
                 },
