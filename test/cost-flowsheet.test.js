@@ -31,7 +31,7 @@ const bad = (f, re) => assert.throws(f, e => e.code === "BAD_INPUT" && re.test(e
 
 // ---------------------------------------------------------------- 1. end to end
 
-const EXAMPLES = { "acid-dilution-neutralisation": [], "strong-acid-caustic-neutralisation": ["P1"], "brine-evaporator": [], "crystallizer-succinic-acid": ["CR1"], "design-spec-ethyl-acetate": [], "evaporator-citric-acid": [], "exchanger-tubes-ethanol": [], "extraction-acetic-acid": [], "flowsheet-recycle": [], "heat-targets-benzene-toluene": [], "heater-flash": [], "membrane-co2": ["MB1"], "own-method-co2-compression": ["D1"], "tpa-recrystallization": ["D1", "D2", "D3", "CR1"] };
+const EXAMPLES = { "acid-dilution-neutralisation": [], "strong-acid-caustic-neutralisation": [], "brine-evaporator": [], "crystallizer-succinic-acid": ["CR1"], "design-spec-ethyl-acetate": [], "evaporator-citric-acid": [], "exchanger-tubes-ethanol": [], "extraction-acetic-acid": [], "flowsheet-recycle": [], "heat-targets-benzene-toluene": [], "heater-flash": [], "membrane-co2": ["MB1"], "own-method-co2-compression": ["D1"], "tpa-recrystallization": ["D1", "D2", "D3", "CR1"] };
 test("the fourteen examples: every machine has a price or a clear reason with what to give", () => {
   assert.deepEqual(readdirSync(new URL("examples/", root)).filter(f => /\.chepta\.json$/.test(f)).map(f => f.replace(".chepta.json", "")).sort(), Object.keys(EXAMPLES).sort());
   for (const [f, missing] of Object.entries(EXAMPLES)) {
