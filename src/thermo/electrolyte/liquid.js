@@ -210,6 +210,36 @@ export function ionLiquid(ids, userData = null) {
     }
     return out;
   }
+  /**
+   * ln of the product of the activities of `ions` ({ species: number }) and of `water` molecules, for a crystal (crystals.js): null when an ion is not there.
+   * With slopes (an evaluated liquid with slopes: true) also d[j] by l[j]; dT needs slopes true or "T".
+   */
+  function product(e, ions, water, slopes = false) {
+    const r = e.solution, s = e.solver, at = Object.entries(ions).map(([id, nu]) => [s.sys.species.indexOf(id), nu]);
+    if (!r || at.some(([q]) => q < 0)) return null;
+    const out = { value: at.reduce((v, [q, nu]) => v + nu * r.lnActivity[q], water * e.lnaw) };
+    if (r.dlnWater_dT !== undefined) out.dT = at.reduce((v, [q, nu]) => v + nu * r.dlnActivity_dT[q], water * r.dlnWater_dT);
+    if (!slopes) return out;
+    const d = out.d = new Float64Array(n), kg = e.kg;
+    let sum = 0;
+    for (let c = 0; c < s.list.length; c++) {
+      const v = at.reduce((u, [q, nu]) => u + nu * r.dlnActivity[q][c], water * r.dlnWater[c]);
+      d[s.list[c]] = v / kg; sum += v * e.l[s.list[c]] / kg;
+    }
+    if (water) for (let j = 0; j < n; j++) if (roles[j].kind === "other" && e.l[j] > 0) { const v = -water * M_WATER / (kg * r.water_kg); d[j] = v; sum += v * e.l[j]; }
+    d[iw] = -sum / e.l[iw];
+    return out;
+  }
+  /** The solver of a choice of components (their places), as evaluate() makes it. */
+  const solverFor = list => solverOf(ids.map((_, i) => (list.includes(i) ? 1 : 0)));
+  /** What no reaction changes in 1 mol of a salt that may not be in the list, in the rows of the solver of the whole list; null when its ions are not there. */
+  function conservedOf(salt) {
+    const at = ids.map((_, i) => i).filter(i => i !== iw && roles[i].dissolves), { sys } = solverFor(at), ions = dissolved(salt).species;
+    return Object.keys(ions).every(s => sys.species.includes(s)) ? sys.conservedOf(ions) : null;
+  }
+  const single = new Map();
+  /** Water with one salt alone. */
+  const saltLiquid = salt => { if (!single.has(salt)) single.set(salt, ionLiquid(["water", salt], userData)); return single.get(salt); };
   /** Forget the earlier answers: a flash then gives the same digits whatever was calculated before it. */
   const reset = () => { for (const s of solvers.values()) s.last = null; };
 
@@ -242,5 +272,5 @@ export function ionLiquid(ids, userData = null) {
   const enthalpy = e => { let h = 0; for (let i = 0; i < n; i++) if (e.l[i] > 0) h += e.l[i] * e.h[i]; return h; };
   /** The heat capacity it would have if every activity stayed as it is, J/K: the start of a search. */
   const idealCapacity = (T, l) => { let c = 0; for (let i = 0; i < n; i++) if (l[i] > 0) c += l[i] * (standard(i).h(T + 0.1) - standard(i).h(T - 0.1)) / 0.2; return c; };
-  return { ids, names, n, iw, roles, volatile, evaluate, enthalpy, idealCapacity, standard, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: WATER.psat };
+  return { ids, names, n, iw, roles, volatile, evaluate, product, heatOf, solverFor, conservedOf, saltLiquid, enthalpy, idealCapacity, standard, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: WATER.psat };
 }

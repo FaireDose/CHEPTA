@@ -183,6 +183,14 @@
       "rows": [[0, 6.14], [0, 6.17], [0, 6.18], [0.25, 5.89], [0.5, 5.94], [0.57, 5.53], [1.0, 5.07], [1.0, 5.1], [2.56, 3.56], [3.6, 2.61], [3.95, 2.35], [4.33, 2.03], [5.01, 1.53], [5.13, 1.52], [6.03, 1.04], [7.08, 0.63], [8.36, 0.35]]
     },
     {
+      "salts": ["NaCl", "KCl"],
+      "source": "seidell-1919",
+      "where": "page 521 (PDF page 549), Precht and Wittgen 1881; at 25 and 80 degC Soch 1898. Not taken: Etard 1897 in the same table, which its note calls the less likely one",
+      "unit": "degC, g of each salt per 100 g of water, both crystals present",
+      "use": "held back",
+      "rows": [[0, 30, 11.2], [10, 29.7, 12.5], [20, 29.2, 14.7], [25, 29, 17.1], [30, 28.7, 17.2], [40, 28.2, 19.5], [50, 27.7, 22], [60, 27.2, 24.6], [70, 26.8, 27.3], [80, 26.4, 31], [90, 26.1, 32.9], [100, 25.8, 34.7]]
+    },
+    {
       "salts": ["NaCl", "Na2SO4"],
       "doi": "10.1016/j.fluid.2017.04.011",
       "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
@@ -479,12 +487,6 @@
     },
     {
       "solid": "NaCl",
-      "doi": "10.1021/je500854m",
-      "use": "held back",
-      "rows": [[40.0, 6.09339]]
-    },
-    {
-      "solid": "NaCl",
       "doi": "10.1021/je900040n",
       "use": "held back",
       "rows": [[20.0, 6.17441], [40.0, 6.2774], [60.0, 6.38073], [80.0, 6.58843]]
@@ -746,12 +748,6 @@
       "doi": "10.1021/acs.jced.9b00349",
       "use": "held back",
       "rows": [[60.0, 3.13941], [60.0, 3.17042]]
-    },
-    {
-      "solid": "Na2SO4",
-      "doi": "10.1021/je500854m",
-      "use": "held back",
-      "rows": [[40.0, 3.50379]]
     },
     {
       "solid": "Na2SO4 10H2O",
@@ -1164,6 +1160,7 @@
   ],
   "archive_left_out": {
     "10.1016/j.fluid.2017.10.034": "its NaCl of 0.6 to 3.9 mol/kg is not saturated",
+    "10.1021/je500854m": "NaCl with Na2SO4 at 40 degC: a trace of Na2SO4 (0.05 mol/kg) lowers its NaCl by 7 %, and its Na2SO4 falls and rises again along the curve; two other laboratories at 40 degC contradict it",
     "10.1016/j.fluid.2015.10.038": "gypsum 0.1157 mol/kg at 25 degC, eight times what every other source has"
   }
 }

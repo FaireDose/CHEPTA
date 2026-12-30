@@ -21,6 +21,7 @@
  * combinations of ions are free of a convention. Scale: molality, reference infinite dilution in pure water.
  */
 import pitzerData from "../../data/pitzer.json" with { type: "json" };
+import crystalData from "../../data/salt-crystals.json" with { type: "json" };
 import { species as speciesRecord } from "./ions.js";
 import { debyeHueckel, M_WATER } from "./water.js";
 import { fail, failRange } from "../../util/errors.js";
@@ -35,6 +36,7 @@ export const LIMITS = Object.freeze({
   I_unchecked: 6,          // the ionic strength assumed for a pair that was not compared with an evaluated table
   trace_mol_kg: 1e-6,      // an ion below this takes no part: its pairs are not named
   both_K: 15, both_factor: 1.1,   // refused where a solution is beyond both by more than this: the temperatures (K) and the strength
+  saturated_factor: 1.05,  // not refused up to this many times the strength of the saturated solutions that were compared (step E8)
   T_margin_K: 10,          // a pair known at 25 degC only is used from 15 to 35 degC without a warning
 });
 
@@ -106,6 +108,21 @@ export function jFunction(x) {
 
 const key = (...s) => s.slice().sort().join("|");
 const index = (list, names, value) => new Map(list.map(r => [key(...names(r)), value(r)]));
+let SATURATED = null;
+/**
+ * The saturated solutions that the ion model was compared with (src/data/salt-crystals.json): pair of ions → { I, T, follows }. follows: their solubilities up to T
+ * came out with one fitted number, so the pair is good up to there; otherwise only the strength at saturation is known, not the activities.
+ */
+function saturated() {
+  if (SATURATED) return SATURATED;
+  SATURATED = new Map();
+  for (const c of crystalData.crystals) {
+    if (!c.I_saturated) continue;
+    const k = key(...Object.keys(c.ions)), was = SATURATED.get(k), now = { I: c.I_saturated, T: c.T_K[1], follows: !c.activity_correction };
+    if (!was || now.T > was.T) SATURATED.set(k, now);
+  }
+  return SATURATED;
+}
 const tables = data => ({
   PAIRS: index(data.pairs, r => [r.cation, r.anion], r => r),
   THETA: index(data.theta, r => r.ions, r => r.theta),
@@ -275,6 +292,7 @@ export function pitzerModel(ids, data) {
    * @returns {{code: string, message: string}[]}
    */
   function check(T, m) {
+    const known = saturated();
     checkInput(T, m);
     debyeHueckel(T);
     const warnings = [], main = i => m[i] > LIMITS.main_mol_kg;
@@ -286,7 +304,7 @@ export function pitzerModel(ids, data) {
     for (let i = 0; i < n; i++) I += m[i] * half[i];
     const missing = [], small = [], unchecked = [], poor = [], cold = [], estimated = [];
     let far = 0;   // K beyond the temperatures of the pairs
-    let share = 0, reach = 0;
+    let share = 0, reach = 0, met = 0;
     for (const c of cat) for (const a of an) {
       if (!(m[c] > 0 && m[a] > 0) || REACT.has(key(ids[c], ids[a]))) continue;
       const name = `${ids[c]} with ${ids[a]}`, r = PAIRS.get(key(ids[c], ids[a]));
@@ -295,26 +313,27 @@ export function pitzerModel(ids, data) {
         else if ((main(c) || main(a)) && Math.min(m[c], m[a]) > LIMITS.trace_mol_kg) small.push(name);
         continue;
       }
-      const w = m[c] * az[c] * m[a] * az[a];
-      share += w; reach += w * (r.I_max ?? LIMITS.I_unchecked);
+      const w = m[c] * az[c] * m[a] * az[a], s = known.get(key(ids[c], ids[a])), good = s?.follows ? s : null, own = Math.max(r.I_max ?? LIMITS.I_unchecked, good?.I ?? 0);
+      share += w; reach += w * own; met += w * Math.max(own, s && T <= s.T + LIMITS.both_K ? s.I : 0);
       if (r.tier === "estimate" && Math.min(m[c], m[a]) > LIMITS.trace_mol_kg) estimated.push(`${name}${r.like ? ` (taken from ${r.like})` : ""}`);
       if (!(main(c) && main(a))) continue;
       if (r.tier === "estimate") { /* named above */ } else if (!r.checked) unchecked.push(name);
       else if (!r.I_max) poor.push(`${name} (${r.checked.salt} is off by up to ${r.checked.largest_deviation_percent} %)`);
-      const single = r.T_K[0] === r.T_K[1], lo = r.T_K[0] - (single ? LIMITS.T_margin_K : 0), hi = r.T_K[1] + (single ? LIMITS.T_margin_K : 0);
+      const single = r.T_K[0] === r.T_K[1], lo = r.T_K[0] - (single ? LIMITS.T_margin_K : 0), hi = Math.max(r.T_K[1] + (single ? LIMITS.T_margin_K : 0), good?.T ?? 0);
       if (T < lo - 1e-9 || T > hi + 1e-9) far = Math.max(far, lo - T, T - hi), cold.push(`${name} (${single ? "known at 25 °C only" : `known from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C`})`);
     }
     if (missing.length) {
       throw fail("MISSING_DATA", `Pitzer model: no numbers for ${missing.join("; ")}, and both ions are main ones (above ${LIMITS.main_mol_kg} mol/kg). Taking them as zero would give a wrong answer without notice, so this solution is refused.`, { missing });
     }
-    const limit = share > 0 ? reach / share : Infinity;
-    if (I > LIMITS.refuse_factor * limit) {
+    // a solution no stronger than a saturated one whose strength was measured is not refused: how strong it is, is known; the rest is a warning
+    const limit = share > 0 ? reach / share : Infinity, ends = I <= LIMITS.saturated_factor * met / share;
+    if (I > LIMITS.refuse_factor * limit && !ends) {
       throw failRange("OUT_OF_RANGE", `Pitzer model: too concentrated. The ionic strength is ${I.toFixed(1)} mol/kg; the ion pairs here were compared with measured values up to ${limit.toFixed(1)} mol/kg, and the error grows fast beyond it (refused above ${LIMITS.refuse_factor} times that).`,
         { ionic_strength_mol_kg: I, compared_up_to_mol_kg: limit });
     }
     if (I > limit * (1 + 1e-9)) {
       // beyond both at once nothing holds the numbers: 8.4 mol/kg HCl at 107 degC gives 2.5 times the measured pressure of HCl (2026-12-30-05)
-      if (far > LIMITS.both_K && I > LIMITS.both_factor * limit) {
+      if (far > LIMITS.both_K && I > LIMITS.both_factor * limit && !ends) {
         throw failRange("OUT_OF_RANGE", `Pitzer model: too concentrated for this temperature. The ionic strength, ${I.toFixed(1)} mol/kg, is above ${limit.toFixed(1)} mol/kg, up to which these ion pairs were compared with measured values, and ${(T - 273.15).toFixed(1)} °C is outside the temperatures of ${cold.join("; ")}. Far beyond one of the two is allowed with a warning, not beyond both.`,
           { ionic_strength_mol_kg: I, compared_up_to_mol_kg: limit, T_K: T });
       }

@@ -1,0 +1,43 @@
+/**
+ * Crystals of salts, with or without water in them (proposal 0035, step E8): when one is in equilibrium with a solution, and its heat.
+ *
+ *   crystal = its ions + w H2O        K(T) = product of the activities of the ions (molality scale) and of water to the power w
+ *
+ * Numbers: src/data/salt-crystals.json, made by validation/python/salt_solubility.py from measured solubilities. ln K0 and the heat of dissolving are
+ * those at 25 degC; the change of K with temperature follows from the heat of dissolving and the heat capacities of the crystal and of the dissolved
+ * ions, so solubility, heat and the ion model belong together:
+ *   h_c(T) = h_d(T0) - dH0 + Cp (T - T0),   ln K(T) = (g_c(T) - g_d(T)) / (R T),   h_d, g_d: the ions and water at infinite dilution (enthalpy.js)
+ * `activity_correction` adds a small term to ln K only, where the ion model is off at saturation: it corrects activities, so no heat goes with it.
+ *
+ * An organic acid whose solubility in water CHEPTA has as a measured curve is a crystal too: K(T) is the activity of its molecules in the saturated solution in
+ * pure water, calculated with the same ion model from the curve. That a salt drives the molecules out is not in the ion data, as everywhere in this method.
+ */
+import data from "../../data/salt-crystals.json" with { type: "json" };
+import { pieces } from "../../util/interpolate.js";
+import { quietly } from "../../util/ranges.js";
+import { findSalt } from "./ions.js";
+
+const R = 8.314462618, T0 = 298.15;
+export const CRYSTALS = Object.freeze(data.crystals.map(c => Object.freeze(c)));
+export const NO_CRYSTAL = Object.freeze(data.not_calculated);
+/** The largest distance (K) from the temperatures of its measured solubilities at which a crystal is still looked for. */
+export const CRYSTAL_MARGIN_K = 40;
+
+/** The crystals of one salt, by any name of it. */
+export const crystalsOfSalt = id => CRYSTALS.filter(c => c.salt === id || c.salt === `salt:${id}` || c.salt === findSalt(id)?.id);
+/** Mol of water in a crystal per mol of salt, the formula and the molar mass come from the record's id and the components. */
+
+/**
+ * The functions of temperature of a crystal: { lnK(T), dlnK_dT(T), h(T), g(T) }, J/mol of the formula with its water. Kept as polynomials.
+ * @param {object} c  a record of salt-crystals.json
+ * @param {(species: string) => ({ h: Function, g: Function })} heatOf  the dissolved species (and "H2O") at infinite dilution
+ */
+export function crystalFunctions(c, heatOf) {
+  const parts = Object.entries({ ...c.ions, ...(c.water ? { H2O: c.water } : {}) }).map(([s, nu]) => [heatOf(s), nu]);
+  const sum = (f, T) => quietly(() => parts.reduce((a, [x, nu]) => a + nu * x[f](T), 0));
+  const h0 = sum("h", T0) - c.dH0_J_mol, s0 = (h0 - sum("g", T0) - R * T0 * c.lnK0) / T0, [a = 0, b = 0] = c.activity_correction ?? [];
+  const h = T => h0 + c.Cp_J_molK * (T - T0), g = T => h(T) - T * (s0 + c.Cp_J_molK * Math.log(T / T0));
+  const exact = T => (g(T) - sum("g", T)) / (R * T) - a / R * (1 / T - 1 / T0) + b / R * (T0 / T - 1 + Math.log(T / T0));
+  const lnK = pieces(exact, { from: 273.15, to: 473.15, width: 20 });
+  return { lnK, dlnK_dT: T => (lnK(Math.min(T + 0.05, 473.15)) - lnK(Math.max(T - 0.05, 273.15))) / (Math.min(T + 0.05, 473.15) - Math.max(T - 0.05, 273.15)), h, g, Cp: () => c.Cp_J_molK };
+}

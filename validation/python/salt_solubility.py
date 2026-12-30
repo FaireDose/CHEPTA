@@ -26,6 +26,7 @@ from scipy.optimize import least_squares
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from electrolyte_data import dump   # noqa: E402
 from reference_electrolyte_heats import MODEL, R, T0, solve, standard   # noqa: E402
+from reference_ph import Z   # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "validation" / "data" / "electrolytes"
@@ -149,6 +150,7 @@ NAMES = {"sodium chloride": "NaCl", "potassium chloride": "KCl", "sodium sulfate
          "calcium sulfate dihydrate": "CaSO4", "ammonium chloride (NH4Cl)": "NH4Cl", "water": "H2O"}
 FROM_ARCHIVE = {"10.1016/j.fluid.2017.02.015": ["NH4Cl"], "10.1021/acs.jced.5b00603": ["CaCl2 6H2O"]}   # used in a fit; every other set is held back
 WRONG = {"10.1016/j.fluid.2017.10.034": "its NaCl of 0.6 to 3.9 mol/kg is not saturated",
+         "10.1021/je500854m": "NaCl with Na2SO4 at 40 degC: a trace of Na2SO4 (0.05 mol/kg) lowers its NaCl by 7 %, and its Na2SO4 falls and rises again along the curve; two other laboratories at 40 degC contradict it",
          "10.1016/j.fluid.2015.10.038": "gypsum 0.1157 mol/kg at 25 degC, eight times what every other source has"}
 MIXED = {("NaCl", "Na2SO4"), ("KCl", "NaCl")}
 
@@ -262,6 +264,8 @@ def main():
             src = sorted({r[2] if not r[2].startswith("10.") else "nist-thermoml-archive" for r, u in zip(rows, used) if u})
             out.append({"id": crystal.replace(" ", "·"), "name": name, "salt": salt_id, "ions": IONS[salt], "water": w, "lnK0": round(p[0], 5), "dH0_J_mol": round(dH0), "Cp_J_molK": Cp,
                         **({"activity_correction": [round(x, 3) for x in p[1:]]} if count > 1 else {}), "T_K": [round(min(T), 2), round(max(T), 2)], "tier": "fitted",
+                        # the strongest solution compared: the ion pair is then known up to there (src/thermo/electrolyte/pitzer.js)
+                        "I_saturated": round(max(r[1] for r, u in zip(rows, used) if u) * sum(v * Z[k]**2 for k, v in IONS[salt].items()) / 2, 2),
                         "checked": {"used": [int(used.sum()), round(float(np.abs(e[used]).mean()), 2), round(float(np.abs(e[used]).max()), 2)],
                                     **({"held_back": [int((~used).sum()), round(float(np.abs(e[~used]).mean()), 2), round(float(np.abs(e[~used]).max()), 2)]} if (~used).any() else {})},
                         "source": f"ln K0 fitted to {int(used.sum())} measured solubilities; heat: NBS tables 1982, page {NBS[crystal][7]} (PDF page {NBS[crystal][8]})" + (f"; {note}" if note else ""),
@@ -274,7 +278,7 @@ def main():
     if "--write" in sys.argv:
         about = ("Crystals of salts in equilibrium with their solution (proposal 0035, step E8). Made by validation/python/salt_solubility.py; do not edit by hand. K = product of the activities of the ions and of water (water: molecules in the crystal). "
                  "lnK0 at 298.15 K; dH0: heat of dissolving in very much water at 298.15 K, positive when it cools; Cp: heat capacity of the crystal. ln K(T) follows from them and from the ions' heat capacities (src/data/ions.json, heat). "
-                 "activity_correction [a, b]: adds -a/R (1/T - 1/T0) + b/R (T0/T - 1 + ln(T/T0)), where the ion model is off at saturation; no heat goes with it. T_K: temperatures of the values used. checked: number of measured solubilities, average and largest difference in %.")
+                 "activity_correction [a, b]: adds -a/R (1/T - 1/T0) + b/R (T0/T - 1 + ln(T/T0)), where the ion model is off at saturation; no heat goes with it. T_K: temperatures of the values used. I_saturated: the largest ionic strength (mol/kg) among them. checked: number of measured solubilities, average and largest difference in %.")
         (ROOT / "src/data/salt-crystals.json").write_text(dump({"_about": about, "not_calculated": {k: v for k, v in NOT_FITTED.items()}, "crystals": out}))
 
 

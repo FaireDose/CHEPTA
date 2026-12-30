@@ -46,12 +46,11 @@ export function system(cfg) {
   }
   // components that may form a solid in equilibrium in every stream (proposal 0015, section 5;
   // src/equilibrium/solid-flash.js): the system's flash becomes a solid-liquid-vapour flash for them
-  if (cfg?.solids != null) {
+  if (cfg?.solids != null && !ions) {
     const { solids, ...rest } = cfg;
     const list = Array.isArray(solids) ? solids : [solids];
     const sys = system(rest);
     if (!list.length) return sys;
-    if (ions) throw fail("NOT_AVAILABLE", "Solids in equilibrium are not calculated with salts in water yet (proposal 0035, step E7). Leave the solids out, or give the unit that makes crystals NRTL as its own property method.");
     if (sys.kind === "eos") throw fail("NOT_AVAILABLE", `A solid in equilibrium needs an activity model for the liquid (its solubility); ${sys.model} is an equation of state.`);
     if (list.length > 1) throw fail("NOT_AVAILABLE", `One component that forms a solid at a time for now (got ${list.join(", ")}).`);
     let id;

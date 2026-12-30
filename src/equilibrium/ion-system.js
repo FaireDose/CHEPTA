@@ -42,6 +42,9 @@ export function createIonSystem(cfg) {
   const electrolyte = comps.map(c => c.class === "electrolyte"), scope = METHOD_SCOPE.PITZER;
   const liq = ionLiquid(ids, ud), { iw, roles, volatile } = liq;
   const base = { ids, names, electrolyte };
+  // the salts that may crystallise: all, or those of the flowsheet's list of solids ([]: none)
+  const solids = cfg.solids == null ? null : (Array.isArray(cfg.solids) ? cfg.solids : [cfg.solids]).map(k => findComponent(k, ud));
+  for (const id of solids ?? []) if (!ids.includes(id)) throw fail("BAD_INPUT", `solids: ${id} is not a component of this system (${ids.join(", ")}).`);
   const some = (z, i) => z[i] > 0;
 
   /** Before a flash: is there something this method has no model for? */
@@ -100,12 +103,36 @@ export function createIonSystem(cfg) {
     warnings.push(...unnamedGases(e, c.P, c.type === null), ...(c.type === null ? pressure(c.P) : []));
     warnings.push(...collectExtrapolations(() => liq.notes(c.T, c.l)).extrapolations.map(q => q.message));
     if (!r) return { warnings, aqueous: null };
-    warnings.push(`${NO_SOLIDS}.`);
+    warnings.push(...crystalNotes(e, c));
     for (const id of new Set(ids.flatMap((_, i) => (some(x, i) ? liq.standard(i).unknown : [])))) warnings.push(`${NO_HEAT(id)}.`);
     const bare = sys.model.pairs(r.molality).filter(p => p.main && p.tier && !p.heat).map(p => p.ions.join(" with "));
     if (bare.length) warnings.push(`${HEAT_NOT_COMPARED(bare)}.`);
     return { warnings, aqueous: { pH: r.pH, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw) } };
   };
+  /** The crystals of an answer: are they used outside the temperatures of their measured solubilities, or only an estimate? */
+  check.crystals = c => {
+    const out = [];
+    c.list.forEach((k, q) => {
+      if (!(c.c[q] > 0)) return;
+      const { rec } = k, [lo, hi] = rec.T_K;
+      if (c.T < lo - 5 || c.T > hi + 5) {
+        const text = `${ION_METHOD}: the solubility of ${rec.id} was compared with measured values from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C; at ${(c.T - 273.15).toFixed(1)} °C it is an extrapolation`;
+        if (strictRanges()) throw failRange("OUT_OF_RANGE", `${text}, and the strict range mode refuses it.`);
+        out.push(`${text}.`);
+      }
+      if (rec.tier === "estimate") out.push(`${ION_METHOD}: the solubility of ${rec.name.toLowerCase()} is an estimate. ${rec.source}.`);
+    });
+    return out;
+  };
+  /** What to say about solids next to a solution. */
+  function crystalNotes(e, c) {
+    const out = [], { unlisted } = tools.crystals ? tools.crystals.kit(c.l) : { unlisted: [] };
+    if (!tools.crystals) return [`${NO_SOLIDS}.`];
+    for (const { k, s } of tools.crystals.saturation(e, unlisted).map((x, i) => ({ k: unlisted[i], s: x.value }))) {
+      if (s > 1e-6 && tools.crystals.near(k.rec, e.T)) out.push(`${ION_METHOD}: ${k.rec.id} would fall out here (the solution holds ${Math.exp(s).toPrecision(3)} times its solubility product), but the salt is not a component, so it stays dissolved. What to do: add ${k.rec.salt.replace(/^salt:/, "")} to the components.`);
+    }
+    return out;
+  }
   check.vapour = c => {
     // without water nothing says when a gas condenses: compare with its own vapour pressure
     if (!(c.v[iw] > 0)) ids.forEach((id, i) => {
@@ -141,12 +168,12 @@ export function createIonSystem(cfg) {
     return (h - g) / T;
   }
 
-  const flash = ionFlash(liq, { check, phaseEntropy });
+  const tools = {}, flash = ionFlash(liq, { check, phaseEntropy, solids, tools });
   const point = (spec, incipient) => (z, given) => {
     const r = flash({ z, [spec.given]: given, VF: spec.VF });
     return { [spec.find]: r[spec.find], ...incipient(r, checkComposition(z, n)) };
   };
-  const vapourOver = (r, z) => { const p = liq.evaluate(r.T, z).lnp.map(v => (v === null ? 0 : Math.exp(v))), s = p.reduce((a, b) => a + b, 0); return { y: p.map(v => v / s), warnings: r.warnings }; };
+  const vapourOver = (r, z) => { const p = liq.evaluate(r.T, r.phases.find(q => q.type === "liquid")?.composition ?? z).lnp.map(v => (v === null ? 0 : Math.exp(v))), s = p.reduce((a, b) => a + b, 0); return { y: p.map(v => v / s), warnings: r.warnings }; };
 
   /** One phase at T and P: the state of the other systems' phase(). */
   function phase(type, T0, Pin, z0, opts = {}) {
