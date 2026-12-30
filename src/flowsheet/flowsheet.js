@@ -1133,7 +1133,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   const H = list => list.reduce((a, s) => a + (s.H_kW ?? 0), 0);
   const reactionHeat = reactive.reduce((a, r) => a + r.reaction.heat_kW, 0), energyGap = H(feeds) + duties - H(products) - reactionHeat;
   const energyOff = energyWarning({ gap: energyGap, feeds, products, duties: Object.values(results).map(r => r.duty_kW ?? 0), reactionHeat, tolerance: balTol });
-  if (energyOff) balanceWarnings.push(energyOff);
+  if (energyOff && !balanceWarnings.length) balanceWarnings.push(energyOff);   // a plant whose material does not balance has that warning: its energy follows
   // energy streams: the ones given (an energy feed into a block, or a block's heat into another), then one per block with
   // a duty and no energy stream (heater, drum, separator; a pump's power), in kW (+ into the block, - out of it)
   const energy = Object.fromEntries([
