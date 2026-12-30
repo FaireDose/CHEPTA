@@ -8,10 +8,10 @@ export const MW_WATER = 0.018015268;
 const MMHG = 101.325 / 760, PSI = 6.894757293, ATM = 101.325;
 export const measuredBrines = () => JSON.parse(readFileSync(new URL("../../validation/data/electrolytes/flash_measured.json", import.meta.url)));
 const systems = new Map();
-/** { sys, z } of a solution given in mol per kg of water. */
-export function solution(m) {
-  const ids = ["water", ...Object.keys(m)], k = ids.join();
-  if (!systems.has(k)) systems.set(k, system({ components: ids, model: "PITZER" }));
+/** { sys, z } of a solution given in mol per kg of water. solids: [] switches the crystals of salts off. */
+export function solution(m, solids) {
+  const ids = ["water", ...Object.keys(m)], k = ids.join() + (solids ? " dissolved" : "");
+  if (!systems.has(k)) systems.set(k, system({ components: ids, model: "PITZER", solids }));
   const n = [1 / MW_WATER, ...Object.values(m)], s = n.reduce((a, b) => a + b, 0);
   return { sys: systems.get(k), z: n.map(v => v / s) };
 }
@@ -46,7 +46,8 @@ function other(set) {
 export function calculate(set) {
   if (set.what === "other") return other(set);
   return set.rows.map(row => {
-    const q = read(set, row), { sys, z } = solution(q.m), out = { ...q };
+    // the liquid alone: CaCl2 of 5.6 mol/kg at 0 degC was measured a little above its solubility
+    const q = read(set, row), { sys, z } = solution(q.m, set.what === "p_total" ? [] : undefined), out = { ...q };
     try {
       if (set.what === "p_total") out.calculated = sys.bubbleP(z, q.T_K).P;
       else if (set.what === "cp") out.calculated = (sys.enthalpy("liquid", q.T_K + 0.5, 1000, z) - sys.enthalpy("liquid", q.T_K - 0.5, 1000, z));

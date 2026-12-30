@@ -327,6 +327,14 @@ records.
 - **Lesson 7, doubt the measurement too.** One set of CO2 in brine was up to 6 times off; Henry's law of pure water showed it.
 - **Record:** [decision 2026-12-30-05](../../../docs/decisions/2026-12-30-05-electrolyte-flash.md). **Test:** [test/electrolyte-flash.test.js](../../../test/electrolyte-flash.test.js).
 
+### Crystals of salts in the flash (kind 3, once kind 2)
+
+- **Lesson 1:** a phase set that solves its own equations can still be wrong. Test every answer against the crystals and the liquid that are *not* there; far too strong solutions gave false roots, false dryness and the wrong hydrate.
+- **Lesson 2:** where one crystal turns into another the temperature stands still while the heat changes. A search by temperature must notice the jump and share the two states; it must not hunt between them.
+- **Lesson 3:** an independent program found what no own test could: the vapour's Gibbs energy of water was 70 J/mol beside its enthalpy, and ten waters in a crystal made 1 % per 10 °C of it. Follow the enthalpy.
+- **Lesson 4:** nearly dry states cost the most time, because the ion model tries long before it says no. Limit how much stronger one step may make the liquid (195 ms became 9 ms).
+- **Record and test:** [decision 2026-12-30-12](../../../docs/decisions/2026-12-30-12-salt-crystals.md), [test/salt-crystals.test.js](../../../test/salt-crystals.test.js).
+
 ### "Cannot be met" needs a proof, and an equality is not a limit (kind 1 or 3)
 
 - **Lesson 1, a stalled search does not show that a column is impossible.** A stabiliser asked for 0.01 kmol/h of methane in

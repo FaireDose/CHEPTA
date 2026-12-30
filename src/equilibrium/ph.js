@@ -7,7 +7,7 @@ import { species as speciesRecord } from "../thermo/electrolyte/ions.js";
 import { fail, isCheptaError } from "../util/errors.js";
 
 export const PH_CONVENTION = "molality scale, -log10 of the activity of H+; the activity of a single ion is a convention of the ion model, so in strong solutions a pH meter can differ by some tenths";
-export const NO_SOLIDS = "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for yet";
+export const NO_SOLIDS = "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for here";
 const shown = v => (v < 1e-19 ? 0 : v);   // an absent component is carried as 1e-20 mol/kg
 const amountsOf = (o, what) => {
   if (!o || typeof o !== "object" || Array.isArray(o)) throw fail("BAD_INPUT", `Give ${what} as names with mol per kg of water, for example { "NaOH": 1, "CO2": 0.5 }.`);

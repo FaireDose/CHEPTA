@@ -9,8 +9,8 @@
  *   h_c(T) = h_d(T0) - dH0 + Cp (T - T0),   d ln K / dT = (h_d - h_c) / (R T^2),   h_d: the ions and water at infinite dilution (enthalpy.js)
  * `activity_correction` adds a small term to ln K only, where the ion model is off at saturation: it corrects activities, so no heat goes with it.
  *
- * An organic acid whose solubility in water CHEPTA has as a measured curve is a crystal too: K(T) is the activity of its molecules in the saturated solution in
- * pure water, calculated with the same ion model from the curve. That a salt drives the molecules out is not in the ion data, as everywhere in this method.
+ * An organic acid that falls out when its salt is acidified is not calculated: its measured solubility is that in pure water, and how much less dissolves beside
+ * a salt is in no open data here (decision 2026-12-30-12). The answer names such an acid instead.
  */
 import data from "../../data/salt-crystals.json" with { type: "json" };
 import { pieces } from "../../util/interpolate.js";

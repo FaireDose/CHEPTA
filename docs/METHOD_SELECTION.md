@@ -70,7 +70,7 @@ Read on 2026-10-09:
    with salts, strong acids, caustic, dissolved gases and organic acids ([models/electrolytes.md](models/electrolytes.md)): flashes, evaporators, exchangers, valves and pumps.
    - Give it to the units that the salt passes (`method`), or to the whole flowsheet; units without salt keep NRTL or Peng–Robinson.
    - At most 1 mol % of another substance (ethanol, sugar): the model does not know how salt acts on it.
-   - Heats of dilution and neutralisation are calculated (step E5); the vapour is an ideal gas. Not for columns, reactors and crystallizers yet.
+   - Heats of dilution and neutralisation are calculated (step E5); the vapour is an ideal gas. Crystals of 14 salts fall out by themselves (step E8). Not for columns and reactors yet.
    - Refused as too strong at 25 °C: above 47 % H2SO4, 32 % NaOH, 40 % KOH, 25 % HCl, 43 % HNO3 ([models/electrolytes.md](models/electrolytes.md#heat)).
    - The pressure of HCl over hot acid is right within 15 % from 3.8 to 6.5 mol/kg. Do not trust that of ammonia over strong caustic (2 to 3 times too low).
 6. **Reduced temperature** by Kay's rule, Tr = T / Σ zᵢ Tc,ᵢ:

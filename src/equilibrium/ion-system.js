@@ -129,11 +129,15 @@ export function createIonSystem(cfg) {
     });
     return out;
   };
+  const isSolid = (id, T) => { if (!id) return false; const q = componentRecord(id, ud); return q.fusion?.Tm_K > T || (q.fusion?.available === false && q.class === "nonvolatile"); };
   /** What to say about solids next to a solution. */
   function crystalNotes(e, c) {
     if (!tools.crystals) return [`${NO_SOLIDS}.`];
     const r = e.solution, sp = e.solver.sys.species, { unlisted } = tools.crystals.kit(c.l);
     const out = crystalGaps(sp, s => r.molality[sp.indexOf(s)] ?? 0, !!c.list?.some((k, q) => c.c[q] > 0)).map(t => `${t}.`);
+    // acids that are solids when pure: their molecules, set free from a salt by a stronger acid
+    const solid = sp.filter((id, q) => r.molality[q] > 0.01 && isSolid(speciesRecord(id).component, c.T)).map(id => componentRecord(speciesRecord(id).component, ud));
+    if (solid.length) out.push(`${ION_METHOD}: whether ${solid.map(q => q.name.toLowerCase()).join(", ")} falls out as a solid is not calculated: its measured solubility is that in pure water, not beside a salt. Compare the molality of its molecules with the solubility.`);
     for (const { k, s } of tools.crystals.saturation(e, unlisted).map((x, i) => ({ k: unlisted[i], s: x.value }))) {
       if (s > 1e-6) out.push(`${ION_METHOD}: ${k.rec.id} would fall out here (the solution holds ${Math.exp(s).toPrecision(3)} times its solubility product), but the salt is not a component, so it stays dissolved. What to do: add ${k.rec.salt.replace(/^salt:/, "")} to the components.`);
     }
