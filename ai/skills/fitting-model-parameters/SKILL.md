@@ -231,6 +231,8 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 
 [Decision 2026-12-29-07](../../../docs/decisions/2026-12-29-07-organic-acids-as-ions.md); script `validation/python/organic_ions.py`.
 
+- **A first measurement does not always replace an estimate:** compare the paper's own series first. Two series of freezing points of one salt gave 1.05 and 0.69 for the same
+  number, so they became a test and not a fit ([2026-12-30-03](../../../docs/decisions/2026-12-30-03-disodium-terephthalate-check.md)).
 - **Test the loan before using it.** Leave a measured salt out, give it its neighbour's numbers, and write down the largest error. That error goes into the
   record and the warning. Sodium propionate stands for benzoate within 1 %, but for acetate only within 6 % (φ) and 14 % (γ).
 - **The mean of a family is not safer** than its middle member: one odd salt (formate) spoils it.

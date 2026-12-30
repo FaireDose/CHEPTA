@@ -154,6 +154,24 @@ test("an independent check: the certified pH of the phthalate buffer, 5 to 50 de
   }
 });
 
+/** osmotic coefficient from a freezing point: ln a_w = Hfus/R (1/T0 - 1/T) + dCp/R (T0/T - 1 - ln(T0/T)); water: 6009.5 J/mol, 38.1 J/(mol K) */
+const frozenPhi = (t, osmoles) => {
+  const T0 = 273.15, T = T0 + t, R = 8.314462618;
+  return -(6009.5 / R * (1 / T0 - 1 / T) + 38.1 / R * (T0 / T - 1 - Math.log(T0 / T))) / 0.018015268 / osmoles;
+};
+test("the estimate for disodium terephthalate against measured freezing points and solubilities (Rezazadeh 2021)", () => {
+  const d = read(`${D}organic_disodium_terephthalate.json`), TP = "p-C6H4(COO)2-2";
+  const at = (T, m, b) => ionActivities({ T_K: T, molality: { "Na+": 2 * m + b, [TP]: m, "OH-": b } });
+  // from 0.39 mol/kg on; below, the paper's two series contradict each other (0.69 and 1.05 at 0.09 mol/kg, the estimate gives 0.82)
+  for (const [, m, b, t] of d.freezing.bought_salt_table_8.filter(r => r[1] > 0.35)) {
+    const phi = frozenPhi(t, 3 * m + 2 * b);
+    assert.ok(Math.abs(at(273.15, m, b).osmotic_coefficient / phi - 1) < 0.12, `${m} mol/kg`);
+  }
+  // one solubility product must hold with little and with much NaOH
+  const lnK = ([, m, b, t]) => { const r = at(t + 273.15, m, b); return 2 * Math.log(r.activity["Na+"]) + Math.log(r.activity[TP]); };
+  assert.ok(Math.abs(lnK(d.solubility.weighing_table_5[0]) - lnK(d.solubility.weighing_more_NaOH_table_6[0])) < 0.05);
+});
+
 test("a solution of organic salts is calculated, and its limits hold", () => {
   const r = ionActivities({ T_K: T25, molality: { "Na+": 1, "p-C6H4(COO)2-2": 0.5 } });
   assert.ok(r.osmotic_coefficient > 0.7 && r.osmotic_coefficient < 1 && r.warnings.length >= 1);
