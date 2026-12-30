@@ -1,5 +1,5 @@
 {
-  "about": "Dry salts and hydrates at 298.15 K and 0.1 MPa, for the solids of proposal 0035, step E7; nothing uses them yet. Read by eye from the scanned pages of the NBS tables of 1982. Units: Hf and Gf kJ/mol, S and Cp J/(mol K). null: the table prints a dash. Heat of dissolving in very much water = Hf of the dissolved salt (rows ai of nbs1982.json) plus n times Hf of liquid water (-285.830) minus Hf of the solid. Example: Na2SO4 10H2O, -1389.51 - 2858.30 + 4327.26 = 79.45 kJ/mol taken up.",
+  "about": "Dry salts and hydrates at 298.15 K and 0.1 MPa, for the crystals of proposal 0035, step E8 (validation/python/salt_solubility.py). Read by eye from the scanned pages of the NBS tables of 1982. Units: Hf and Gf kJ/mol, S and Cp J/(mol K). null: the table prints a dash. Heat of dissolving in very much water = Hf of the dissolved salt (rows ai of nbs1982.json) plus n times Hf of liquid water (-285.830) minus Hf of the solid. Example: Na2SO4 10H2O, -1389.51 - 2858.30 + 4327.26 = 79.45 kJ/mol taken up.",
   "sources": { "nbs-tables-1982": { "citation": "D. D. Wagman and others, The NBS tables of chemical thermodynamic properties, J. Phys. Chem. Ref. Data 11, Supplement 2 (1982)", "open_copy": "https://srd.nist.gov/JPCRD/jpcrdS2Vol11.pdf", "access": "Free to read: NIST's own copy of the journal supplement" } },
   "columns": ["solid", "salt", "water", "Hf", "Gf", "S", "Cp", "page", "pdf_page"],
   "rows": [
@@ -25,6 +25,11 @@
     ["MgCl2 2H2O", "MgCl2", 2, -1279.72, -1118.00, 179.9, 159.20, "2-261", 269],
     ["MgCl2 4H2O", "MgCl2", 4, -1898.99, -1623.29, 264.0, 241.42, "2-261", 269],
     ["MgCl2 6H2O", "MgCl2", 6, -2499.02, -2114.64, 366.1, 315.06, "2-261", 269],
-    ["(NH4)2SO4", "(NH4)2SO4", 0, -1180.85, -901.67, 220.1, 187.49, "2-71", 79]
+    ["(NH4)2SO4", "(NH4)2SO4", 0, -1180.85, -901.67, 220.1, 187.49, "2-71", 79],
+    ["NH4Cl", "NH4Cl", 0, -314.43, -202.87, 94.6, 84.1, "2-68", 76],
+    ["NaNO3", "NaNO3", 0, -467.85, -367.00, 116.52, 92.88, "2-310", 318],
+    ["KNO3", "KNO3", 0, -494.63, -394.86, 133.05, 96.40, "2-338", 346],
+    ["CaSO4", "CaSO4", 0, -1434.11, -1321.79, 106.7, 99.66, "2-269", 277],
+    ["CaSO4 2H2O", "CaSO4", 2, -2022.63, -1797.28, 194.1, 186.02, "2-269", 277]
   ]
 }
