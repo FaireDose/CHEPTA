@@ -60,9 +60,13 @@ flow (`flow_kg_h`) instead of the outlet temperature; steam and a fluid at one t
   flash, water by IAPWS-IF97); the effectiveness is the duty over it. Two sides at constant temperature have no bound,
   and are refused.
 - **The search.** The area grows with the duty from zero; a duty that would cross the temperatures, or that the
-  arrangement cannot reach, counts as an infinite area, so the search stays where the exchanger can work. Bisection
-  with the Illinois form of regula falsi, on 10 zones; the result is then calculated with all the zones, and the area
-  of that last calculation is said when it differs from the one given by more than 0.2 %.
+  arrangement cannot reach, counts as an infinite area, so the search stays where the exchanger can work. Each trial is
+  a full calculation, on 10 zones (with calculated tubes, on all of them). The next duty to try comes from a rough area,
+  made with the temperatures already calculated, so 3 trials are usual; where that does not come closer, the interval
+  is halved. It ends when the area is met within 1e-7, or the duty is known within 1e-7 of the largest. The
+  result is then calculated with all the zones, and the area of that last calculation is said when it differs from the
+  one given by more than 0.2 %. The answer does not depend on where the search begins
+  ([decision 2026-12-30-10](../decisions/2026-12-30-10-faster-exchanger-rating.md)).
 - **U** is the one of section 2 (a service, the films or the user's), or
   [calculated tubes](#an-exchanger-with-calculated-tubes): then the length of the tubes gives the area.
 - **Design first, then rate** (the maintainer, 2026-10-21: "the area should be calculated at the design phase as a

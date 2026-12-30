@@ -125,6 +125,8 @@ export function listComponents(opts = {}) {
 }
 
 const norm = s => String(s).trim().toLowerCase().replace(/[\s_]+/g, " ");
+const namesOf = (id, c) => [id, c.name, c.cas, c.formula, ...(c.aliases || [])].filter(v => v != null).map(norm);
+let databankNames = null;   // name → { id, place } of the databank's components (fixed data, never the user's)
 
 /**
  * Find a component by id, name, alias or CAS number (case-insensitive); with userData the user's own components are
@@ -135,12 +137,18 @@ const norm = s => String(s).trim().toLowerCase().replace(/[\s_]+/g, " ");
  */
 export function findComponent(key, userData = null) {
   const ud = overlay(userData);
-  const k = norm(key);
-  const all = [...Object.entries(ud?.components ?? {}), ...Object.entries(componentData.components)];
-  for (const [id, c] of all) {
-    const names = [id, c.name, c.cas, c.formula, ...(c.aliases || [])].filter(v => v != null).map(norm);
-    if (names.includes(k) || names.includes(k.replace(/ /g, "-"))) return id;
+  const k = norm(key), dashed = k.replace(/ /g, "-");
+  for (const [id, c] of Object.entries(ud?.components ?? {})) {
+    const names = namesOf(id, c);
+    if (names.includes(k) || names.includes(dashed)) return id;
   }
+  // the databank's names, listed once: this is asked for every viscosity (decision 2026-12-30-10). The first component with the name wins
+  if (!databankNames) {
+    databankNames = new Map();
+    Object.entries(componentData.components).forEach(([id, c], place) => { for (const n of namesOf(id, c)) if (!databankNames.has(n)) databankNames.set(n, { id, place }); });
+  }
+  const a = databankNames.get(k), b = databankNames.get(dashed);
+  if (a || b) return (!b || a?.place <= b.place ? a : b).id;
   const salt = findSalt(key);   // a salt, strong acid or base (class "electrolyte")
   if (salt) return salt.id;
   const text = String(key).trim();

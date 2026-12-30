@@ -202,9 +202,17 @@ export function tubeExchanger({ S, r, Q, zones, F, own, shells, arrangement, lig
     }
   }
   const U = Z.map(z => 1 / (z.f.R + fixed));
-  if (light) return { area_m2: area, U, L };
+  if (light) return { area_m2: area, U, L, tubes: { dP_kPa: pressureDrop(Z, area), passing } };
   if (r.length_m == null) areaAt(L);   // the friction with the length found
   return { area_m2: area, U, L, report: report({ S, r: h2 === r.h2 ? r : { ...r, h2 }, passing, t, Z, L, area, F, ratio, wall, Rw, fixed, shells, arrangement }) };
+}
+
+/** The pressure drop in the tubes: each zone's friction for its part of the length, the turns once; null where no part of the flow can be calculated. */
+function pressureDrop(Z, area) {
+  const flow = Z.filter(z => z.f.Re != null && z.A > 0), sum = f => flow.reduce((a, z) => a + f(z), 0);
+  if (!flow.length) return null;
+  const friction = sum(z => z.f.friction * z.A / area), returns = sum(z => z.f.returns * z.A) / sum(z => z.A), boils = Z.some(z => z.st.kind === "other" && z.A > 0);
+  return { friction, returns, total: friction + returns, used: false, ...(boils ? { part_calculated: sum(z => z.A) / area } : {}) };
 }
 
 /** (What helps on the shell side: "Closer baffle spacing gives greater transfer co-efficient", "the pressure drop is more", NPTEL, the same module, p. 11.) */
@@ -221,8 +229,7 @@ function report({ S, r, passing, t, Z, L, area, F, ratio, wall, Rw, fixed, shell
   const areaWith = ({ R = z => z.f.R, dirt = 1, shell = 1 } = {}) => sum(Z, z => z.ua * (R(z) + dirt * (r.dirtIn.R * ratio + r.dirtOut.R) + Rw + 1 / (r.shell.h * shell)));
   const UA = sum(Z, z => z.ua);
 
-  // the pressure drop: each zone's friction for its part of the length, the turns once
-  const friction = sum(flow, z => z.f.friction * z.A / area), returns = calc > 0 ? sum(flow, z => z.f.returns * z.A) / sum(flow, z => z.A) : null;
+  const drop = pressureDrop(Z, area);
   const P_in = S.kind === "process" ? S.P_in : S.kind === "water" ? S.P_in : null;
 
   // the resistances: each one's part of the area
@@ -296,7 +303,7 @@ function report({ S, r, passing, t, Z, L, area, F, ratio, wall, Rw, fixed, shell
     side: r.side, fluid: typeof inner === "string" ? inner : inner[r.side], shell_side: shellName,
     D_i_m: t.D, D_o_m: t.Do, per_pass: t.n, passes: r.tubes.passes, shells, tubes: t.n * t.passes, length_m: L, area_m2: Math.PI * t.Do * L * t.n * t.passes,
     ...(flow.length ? { h_W_m2K: h, h_range_W_m2K: range(flow.map(z => z.f.h)), velocity_m_s: range(flow.map(z => z.f.velocity)), Re: range(flow.map(z => z.f.Re)), regimes: shares, T_wall_K: range(flow.map(z => z.f.Tw)),
-      dP_kPa: { friction, returns, total: friction + returns, used: false, ...(two.length ? { part_calculated: calc } : {}) }, faster: quicker } : {}),
+      dP_kPa: drop, faster: quicker } : {}),
     ...(passing ? { passing } : {}),
     ...(two.length ? { h_two_phase_W_m2K: r.h2, two_phase_share: part(two) } : {}),
     h_shell_W_m2K: r.shell.h, wall_W_mK: wall.k, resistances, largest: resistances.reduce((a, b) => (b.share > a.share ? b : a)).id, uncertain, warnings, notes,
@@ -318,7 +325,7 @@ export function exchangerTubesText(v) {
 /**
  * The calculated pressure drop in place of the given one (dP: "calculated"): calculate(dP) → { value, tubes }, tubes as in the result, repeated until the drop
  * put in is the drop found. P: the pressure at the inlet; start: a first guess, where one is known; iterating: inside a recycle that has not converged a part
- * without a drop (boiling) is let pass. → value; its tubes then say that the drop was used.
+ * without a drop (boiling) is let pass. calculate may give { tubes, finish() → value } in place of the value: then the whole result is made once, at the end. → value; its tubes then say that the drop was used.
  */
 export function settleDrop(calculate, P, { start = 0, iterating = false } = {}) {
   const run = x => {
@@ -327,14 +334,20 @@ export function settleDrop(calculate, P, { start = 0, iterating = false } = {}) 
     if (!d || d.part_calculated != null) throw fail("NOT_AVAILABLE", "The pressure drop is not calculated where the fluid in the tubes boils, condenses or is two liquids. Give the pressure drop of this side yourself.", { reason: "TWO_PHASE_TUBE_SIDE" });
     return { ...r, dP: d.total };
   };
+  /** The whole result at the drop found: calculated now where only the drop was, and marked. */
+  const settled = r => {
+    const value = r.finish ? r.finish() : r.value, tubes = r.finish ? value.tubes : r.tubes;
+    if (tubes.dP_kPa) tubes.dP_kPa.used = true;
+    return value;
+  };
   let x0 = start < 0.9 * P ? start : 0, r = run(x0), g0 = r.dP;
-  if (Math.abs(g0 - x0) <= 1e-8 * P) { r.tubes.dP_kPa.used = true; return r.value; }
+  if (Math.abs(g0 - x0) <= 1e-8 * P) return settled(r);
   let x = g0;
   for (let i = 0; i < 40; i++) {
     if (!(x < P)) throw bad(`the friction in the tubes would take more than the pressure there is (${g4(P)} kPa): give more tubes per pass, fewer passes or shorter tubes.`);
     r = run(x);
     const g = r.dP;
-    if (Math.abs(g - x) <= 1e-8 * P) { r.tubes.dP_kPa.used = true; return r.value; }
+    if (Math.abs(g - x) <= 1e-8 * P) return settled(r);
     const slope = (g - g0) / (x - x0), next = Math.abs(slope) < 0.9 ? x + (g - x) / (1 - slope) : g;
     x0 = x; g0 = g; x = next > 0 ? next : g;
   }
