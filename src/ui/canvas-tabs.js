@@ -218,7 +218,8 @@ export function dataPane({ data, sources, own, onOpen }) {
   const lines = [data.pairs ?? data.result, data.sets].filter(Boolean);
   const list = sources.sources;
   return h("div", { class: "fa-tab-data" },
-    lines.length ? h("section", { class: "fa-sec" }, h("h3", {}, "What the result rests on"), ...lines.map(l => h("p", { class: "fa-tab-line" }, l))) : null,
+    lines.length || data.units?.length ? h("section", { class: "fa-sec" }, h("h3", {}, "What the result rests on"), ...lines.map(l => h("p", { class: "fa-tab-line" }, l)),
+      ...(data.units ?? []).map(l => h("p", { class: "fa-tab-line", "data-fk": "tab-unit-method" }, `Its own method in ${l}`))) : null,
     own,
     h("section", { class: "fa-sec" }, h("h3", {}, `Sources used here${list.length ? ` (${list.length})` : ""}`),
       list.length

@@ -13,7 +13,9 @@ import { h, s as svgEl } from "./dom.js";
 import { icon } from "./icons.js";
 import { FUTURE_MODELS } from "./future-models.js";
 import { modelPicker, thermoPatch, columnMethod, MHV1_CHOICES, equationValue } from "./model-picker.js";
-import { listComponents, modelName } from "../thermo/system.js";
+import { ownMethodSection, ownMethodMark, ownMethodRows, ownWords, leavesAt } from "./own-method-view.js";
+import { listComponents, modelName, HENRY_MODELS } from "../thermo/system.js";
+import { HENRY_GASES } from "../thermo/henry.js";
 import { mhv1Status } from "./mhv1-status.js";
 import { methodAdvice } from "../thermo/method-advice.js";
 import { componentRecord } from "../thermo/components.js";
@@ -27,7 +29,7 @@ import { solveWatch, stoppedFailure } from "./solve-progress.js";
 import {
   PALETTE, addBlock, addFeedTo, connect, removeBlock, addOutlet, removeOutlet, splitKey, addSideDraw, removeSideDraw, setSpec, setCondenser, CONDENSER_SPEC_KEYS, moveBlock, setTear,
   setComponents, streamsOf, endOf, openInlets, deleteStream, setStreamLabel, streamName, setBlockLabel, blockName, feedOf, feedStreamOf,
-  energyOf, energyTargets, addEnergyFeed, connectEnergy, removeEnergy, setEnergyDuty, ENERGY_TARGETS, ENERGY_SOURCES,
+  materialBalanceRow, energyOf, energyTargets, addEnergyFeed, connectEnergy, removeEnergy, setEnergyDuty, ENERGY_TARGETS, ENERGY_SOURCES,
   placeEnergyFeed, connectEnergyFeed, disconnectEnergy, moveEnergy, showEnergy, ratingPatch, designPatch,
   REACTORS, SEPARATORS, REACTION_USERS, KINETIC, rangeModeNote, saveShared, hasShared, addReaction, setReaction, removeReaction, reactionsFile, importReactions, usedReactions,
 } from "./flowsheet-logic.js";
@@ -1085,6 +1087,8 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
   }
   if (b.type === "pipe") secs.push(...pipeBlockSections({ b, spec, setS, inputsSection, uid, u, T, plain, numberField, segRow, selectField }));
   if (ENERGY_TARGETS.includes(b.type) || ENERGY_SOURCES.includes(b.type)) secs.push(energySection({ fs, b, put, inputsSection, uid, f, set }));
+  const ownMethod = ownMethodSection({ b, fs, setS, open: (f.folds ??= new Set()), uid });
+  if (ownMethod) secs.push(ownMethod);
   // inlets: add a feed to an inlet that takes one more stream
   const ins = unitType(b.type).inlets;
   if (ins.length) {
@@ -1331,6 +1335,9 @@ function methodProblem(ids, thermo) {
   const them = xs => (xs.length === 1 ? "it" : "them");
   // an inert solid passes every method (src/equilibrium/inert-solids.js): it takes no part in the phase equilibrium
   const fluid = ids.filter(c => !byId().get(c)?.solid);
+  // gases with water as the only liquid dissolve by Henry's law (proposal 0017), as the engine calculates them (src/thermo/system.js)
+  const dissolve = HENRY_MODELS.includes(thermo.model) && (thermo.vapour ?? "ideal") === "ideal" && fluid.includes("water") && fluid.every(c => c === "water" || HENRY_GASES.includes(c));
+  if (dissolve) return "";
   const gases = eos ? [] : fluid.filter(c => !byId().get(c)?.activity);
   if (gases.length) return `${gases.map(nameOf).join(", ").replace(/, ([^,]*)$/, " and $1")} ${gases.length === 1 ? "is a light gas" : "are light gases"}: an activity model (${modelName(thermo.model)}) describes liquids, so it cannot calculate ${them(gases)}. Use Peng–Robinson or SRK, as gas-phase reactors and synthesis loops are simulated.`;
   const noRq = thermo.model === "UNIQUAC" ? fluid.filter(c => !byId().get(c)?.uniquac) : [];
@@ -1509,7 +1516,7 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
   const advice = methodAdvice({ ids: fs.components, names: fs.components.map(nameOf), formulas: fs.components.map(id => byId().get(id)?.formula),
     model: fs.thermo.model, eos });
   return inputsSection("2. Method",
-    h("p", { class: "fa-in-hint" }, "One property method for every block and stream."),
+    h("p", { class: "fa-in-hint" }, "The property method of every stream, and of every unit that has none of its own (a unit's form, Property method)."),
     ...advice.map(a => warning(a, { attrs: { role: "note", "data-fk": "fs-method-advice" } })),
     // the same drop-down lists as the workbench's Model group (model-picker.js)
     modelPicker({ model: fs.thermo.model, vapour: fs.thermo.vapour ?? "ideal", mixing: fs.thermo.mixing ?? null, id: `fs-model-${uid}`, fk: "fs-model",
@@ -2000,7 +2007,7 @@ export function flowsheetView(ctx) {
       const [w, hh] = b.type === "feed" ? [44, 26] : SIZE[b.type];   // a feed without a stream: the old oval, so it can be deleted
       const g = svgEl("g", { class: `fs-block fs-${b.type}` + (selected("block", b.id) ? " is-sel" : "") + (sol.loop?.includes(b.id) ? " is-failed" : "") + (sol.status?.blocks?.[b.id] && !sol.status.blocks[b.id].ok ? " is-incomplete" : ""),
         transform: `translate(${b.x ?? 0} ${b.y ?? 0})`, "data-block": b.id, tabindex: 0, role: "button",
-        "aria-label": `${LABEL[b.type]} ${blockName(b)}${sol.status?.blocks?.[b.id]?.ok === false ? ", not fully specified" : ""}` });
+        "aria-label": `${LABEL[b.type]} ${blockName(b)}${sol.status?.blocks?.[b.id]?.ok === false ? ", not fully specified" : ""}${ownWords(b) ? `, property method of its own: ${ownWords(b)}` : ""}` });
       g.append(shape(b.type, w, hh));
       if (b.type === "pfr") g.addEventListener("dblclick", () => { f.sel = { kind: "block", id: b.id }; f.below = "profile"; set({}); });
       let low = hh / 2;   // the lowest point of the block and its open inlets: the name goes below it
@@ -2024,6 +2031,8 @@ export function flowsheetView(ctx) {
         const warn = svgEl("circle", { cx: w / 2, cy: -hh / 2, r: 5, class: "fs-warn-dot" });
         const tt = svgEl("title", {}); tt.textContent = sol.status.blocks[b.id].message; warn.append(tt); g.append(warn);
       }
+      const mark = ownMethodMark(b, w, hh);
+      if (mark) g.append(mark);
       // energy stream: its own (an energy feed, or heat from or to another block), else the block's duty (a pump: its power)
       // (a block whose energy stream was taken out of the drawing, energy: false, shows none)
       if (unitType(b.type).duty && b.energy !== false) {
@@ -2315,19 +2324,19 @@ function drumSize(state, res, id) {
   if (seen) return seen;
   const rows = [], foot = [];
   try {
-    const fs = calculatedFlowsheet(state), sys = flowsheetSystem(fs, userOverlay(state)), r = flashBlockResult(fs, res, id);
+    const fs = calculatedFlowsheet(state), sys = flowsheetSystem(fs, userOverlay(state)), r = flashBlockResult(fs, res, id, sys);
     const m = x => `${fmtShort(x, 3)} m`;
     const liquids = [r.outlets.liquid, r.outlets.liquid2].filter(Boolean).flatMap(x => x.phases).filter(p => p.type === "liquid" && p.F_kmol_h > 0).length;
     if (r.outlets.vapour?.F_kmol_h > 0) {
       try {
-        const d = sizeDrum(r, { sys });
+        const d = sizeDrum(r, { sys: r.sys });
         rows.push(["Drum size (vertical)", `D ${m(d.dimensions.D_m)}, H ${m(d.dimensions.H_m)}`]);
         foot.push(`Drum: the vapour at ${fmtShort(100 * d.basis.fraction, 3)} % of the permitted velocity K √((ρL − ρV)/ρV), K = ${fmtShort(d.basis.K_m_s, 3)} m/s from the flow parameter; ${fmtShort(d.basis.residence_s / 60, 3)} min of liquid (University of Trieste and Oklahoma course slides). Other choices (horizontal, a fraction, a hold-up): the size_drum capability.`, ...d.notes);
       } catch (e) { foot.push(`Drum size: ${e.message}`); }
     }
     if (liquids === 2) {
       try {
-        const d = sizeDecanter(r, { sys });
+        const d = sizeDecanter(r, { sys: r.sys });
         rows.push(["Decanter size (vertical)", `D ${m(d.dimensions.D_m)}, H ${m(d.dimensions.H_m)}`]);
         foot.push(`Decanter: drops of ${fmtShort(d.basis.droplet_m * 1e6, 3)} μm of the ${d.basis.dispersed} liquid settle at ${fmtShort(d.basis.settling_m_s * 1000, 3)} mm/s (Stokes; University of Baghdad lecture notes).`, ...d.notes);
       } catch (e) { foot.push(`Decanter size: ${e.message}`); }
@@ -2460,6 +2469,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
           ["Feed side, permeate side", `${fmtP(r.state.P_feed_kPa, u)}, ${fmtP(r.state.permeate_P_kPa, u)}`],
           ["Flow, cells", `${r.state.flow}, ${r.state.cells}`],
         ] : []),
+        ...ownMethodRows(b, r, { temp: T => fmtTemp(T, u, 2), streamName: id => streamName(fs.streams.find(s => s.id === id)) ?? id }),
         r.balance.material != null ? ["Material balance", r.balance.material < 1e-9 ? "closed" : r.balance.material.toExponential(1)]
           : ["Mass balance", r.balance.mass < 1e-9 ? "closed" : r.balance.mass.toExponential(1)],
       ]), ...(r.reaction?.extents_kmol_h ? [reactionList(fs, r.reaction)] : []),
@@ -2469,7 +2479,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
       ...(z?.utility?.describe ? [h("div", { class: "fug-foot" }, `Utility: ${z.utility.describe}.`)] : []), ...(z?.note ? [h("div", { class: "fug-foot" }, z.note)] : []),
       ...(z?.rating ? [h("div", { class: "fug-foot" }, z.rating.summary)] : []), ...(z?.notes ?? []).map(n => h("div", { class: "fug-foot" }, n)),
       ...(drum?.foot ?? []).map(n => h("div", { class: "fug-foot" }, n)),
-      ...(r.warnings ?? []).map(w => warning(`${w.message}${w.remedy ? ` ${w.remedy}` : ""}`)), ...r.notes.map(n => warning(n)));
+      ...(r.warnings ?? []).map(w => warning(`${w.message}${w.remedy ? ` ${w.remedy}` : ""}`)), ...r.notes.filter(n => !(r.method && /^This unit (has|calculates with) its own property method/.test(n))).map(n => warning(n)));   // (its method and its border are in the rows above)
     } else out.push(h("div", { class: "fa-empty" }, sol.status.blocks?.[f.sel.id]?.ok === false ? sol.status.blocks[f.sel.id].message : "Not calculated yet."));
   } else if (f.sel?.kind === "energy") {
     const q = res?.energy?.[f.sel.id];
@@ -2482,7 +2492,9 @@ export function resultsPanel({ state, f, sol, u, set }) {
     out.push(h("div", { class: "fug-eyebrow" }, `Stream ${streamName(fs.streams.find(x => x.id === f.sel.id)) ?? f.sel.id}`));
     if (s) {
       out.push(kvList([
-        ["Temperature", s.T_K == null ? "–" : fmtTemp(s.T_K, u, 2)], ["Pressure", s.P_kPa == null ? "–" : fmtP(s.P_kPa, u)],
+        ["Temperature", s.T_K == null ? "–" : fmtTemp(s.T_K, u, 2)],
+        ...(q => (q ? [[`Temperature in ${blockName(q.block)}, by its own method (${ownWords(q.block)})`, fmtTemp(q.T_K, u, 2)]] : []))(leavesAt(fs, res, f.sel.id)),
+        ["Pressure", s.P_kPa == null ? "–" : fmtP(s.P_kPa, u)],
         ["Vapour fraction", s.VF == null ? "–" : fmtShort(s.VF, 4)],
         ...(s.phases?.some(p => p.type === "solid") ? [["Solid", `${fmtShort(massFlowToDisplay(solidMass(fs, s), u), 5)} ${u.massFlow ?? "kg/h"}${s.phases.some(p => p.type === "solid" && p.equilibrium) ? " (crystals in equilibrium)" : " (inert)"}`]] : []),
         ["Molar flow", `${fmtShort(flowToDisplay(s.F_kmol_h, u), 5)} ${u.flow ?? "kmol/h"}`],
@@ -2508,7 +2520,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
         wk ? ["Work (pumps and compressors in, expanders out)", `${wk >= 0 ? "+" : "−"}${kWText(Math.abs(wk), u)}`] : null,
         inner ? ["Heat recovered (energy streams)", kWText(inner, u, 5)] : null,
         res.balance.reaction_kW != null ? ["Heat of the reactions", kWText(res.balance.reaction_kW, u, 5)] : null,
-        ["Material balance", Object.values(res.balance.material_kmol_h).every(v => Math.abs(v) < 1e-6) ? "closed" : "check"],
+        materialBalanceRow(res.balance, nameOf),
         ["Energy balance", kWText(res.balance.energy_kW, u, 3)],
       ]),
       ...heatFolds({ fs, res, to: v => dutyToDisplay(v, u), unit: u.duty ?? "kW", open: (f.folds ??= new Set()) }),
@@ -2530,6 +2542,8 @@ function streamRows(fs, res, u, state) {
     ["From", "", ids.map(id => { const [bid, port] = fs.streams.find(s => s.id === id).from.split("."); return feedOf(fs, id) ? "feed" : `${nameOfBlock(bid)} ${outletName(fs.blocks.find(x => x.id === bid), port) ?? port}`; }), "text"],
     ["To", "", ids.map(id => { const e = endOf(fs, id); return e.kind === "product" ? "product" : `${nameOfBlock(e.block)} ${e.port}`; }), "text"],
     ["Temperature", tLabel(u), S.map(s => (s.T_K == null ? null : tToDisplay(s.T_K, u)))],
+    // a stream that leaves a unit with its own property method: the temperature it has there
+    ...(own => (own.some(q => q) ? [["Temperature in the unit it leaves", tLabel(u), own.map(q => (q ? tToDisplay(q.T_K, u) : null))]] : []))(ids.map(id => leavesAt(fs, res, id))),
     ["Pressure", u.P, S.map(s => (s.P_kPa == null ? null : pToDisplay(s.P_kPa, u)))],
     ["Vapour fraction", "mol/mol", S.map(s => s.VF)],
     // crystals in equilibrium (proposal 0015, section 5) or an inert solid: their mass flow, where a stream has any

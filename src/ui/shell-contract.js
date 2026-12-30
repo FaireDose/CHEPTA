@@ -19,6 +19,7 @@
  * as the Inputs panel's list of pairs), and no DOM. A view (layer 6), DOM-free part.
  */
 import { system } from "../system.js";
+import { methodParts } from "../units/own-method.js";
 import { library } from "../thermo/library.js";
 import { listComponents } from "../thermo/system.js";
 import { WORKSPACES, isEosModel } from "./workspaces.js";
@@ -59,7 +60,7 @@ export function methodOf(state) {
   if (own) {
     const t = own.thermo;
     return { label: thermoLabel(t), choice: "own", model: t.model, vapour: t.vapour ?? "ideal", mixing: t.mixing ?? null, page: OWN_METHOD[ws],
-      note: `The ${WORKSPACES.find(w => w.id === ws).label.toLowerCase()} keeps its own method, for every block and stream; it is chosen on its Method page.` };
+      note: `The ${WORKSPACES.find(w => w.id === ws).label.toLowerCase()} keeps its own method, for every stream and for every unit without a method of its own; it is chosen on its Method page.` };
   }
   if (FIXED_METHOD[v]) {
     return { label: FIXED_METHOD[v], choice: "fixed", model: null, vapour: null, mixing: null,
@@ -131,9 +132,19 @@ export function dataOf(state, result = null) {
       } catch { pairs = null; }
     }
   }
+  // units with a property method of their own (src/units/own-method.js): the tiers of its pairs too
+  const units = (ownDocument(state)?.blocks ?? []).flatMap(b => methodParts(b.spec?.method).filter(p => p.method.model).map(({ side, method: m }) => {
+    const name = `${b.label || b.id}${side ? ` (${side} side)` : ""}, ${modelLabel({ model: m.model, vapour: m.vapour ?? "ideal", mixing: m.mixing ?? null })}`;
+    if (m.model === "ideal" || basis == null) return `${name}: no pair parameters`;
+    try {
+      const eos = isEosModel(m.model), { sets: s, prefer: p, ...rest } = setsFor({ ...state, mixing: eos ? m.mixing ?? null : null }, m.model);
+      const info = system({ components: basis.ids, model: m.model, ...rest, ...(eos ? {} : { vapour: m.vapour ?? "ideal" }), ...(s || m.sets ? { sets: { ...s, ...m.sets } } : {}), ...(m.prefer ?? p ? { prefer: m.prefer ?? p } : {}) }).info;
+      return `${name}: ${tierSummary(tierCounts(info.pairs, eos ? [] : info.missingPairs ?? []), ...(eos ? ["k_ij pair"] : []))}`;
+    } catch (e) { return `${name}: ${e.message}`; }
+  }));
   const own = result?.data ?? null;
   const text = [pairs ?? own, sets].filter(Boolean).join("; ");
-  return { pairs, tiers, sets, result: own, text };
+  return { pairs, tiers, sets, result: own, text, ...(units.length ? { units } : {}) };
 }
 
 /** The display units and the composition basis: { T: "°C", P: "kPa", basis: "mol frac", text: "°C, kPa, mol frac" }. */

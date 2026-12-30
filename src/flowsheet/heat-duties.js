@@ -21,12 +21,21 @@ const sum = v => v.reduce((a, b) => a + b, 0);
 export const flowingStreams = (doc, result, id, side, port = null) => (doc.streams ?? []).filter(s => { const [b, p] = s[side].split("."); return b === id && (port == null || p === port); })
   .map(s => result.streams[s.id]).filter(s => s?.F_kmol_h > 0);
 
+/**
+ * The temperature of a stream as the block itself has it. A block with its own property method reports at its border the temperature on its own side
+ * (state.boundary, src/units/own-method.js); the stream table holds the flowsheet's. side: "to" an inlet, "from" an outlet of the block.
+ */
+export function ownTemperature(r, s, side) {
+  const q = r?.state?.boundary?.find(x => x.stream === s.id && x.port != null && x.into === (side === "to" ? "unit" : "flowsheet"));
+  return q ? (side === "to" ? q.T_after_K : q.T_before_K) : s.T_K;
+}
+
 /** The process temperatures of a block with one duty: a vessel's contents are at its outlet. */
 function ends(doc, result, b, r) {
   const ins = flowingStreams(doc, result, b.id, "to"), outs = flowingStreams(doc, result, b.id, "from"), hold = !["heater", "flash", "extraction"].includes(b.type);
   if (!ins.length || !outs.length) return null;
-  const out = ["flash", "extraction"].includes(b.type) ? r.state?.T_K ?? outs[0].T_K : outs[0].T_K, F = sum(ins.map(s => s.F_kmol_h));
-  return { in: hold ? out : b.type === "extraction" ? flowingStreams(doc, result, b.id, "to", "feed")[0]?.T_K ?? out : sum(ins.map(s => s.F_kmol_h * s.T_K)) / F, out };
+  const T_out = ownTemperature(r, outs[0], "from"), out = ["flash", "extraction"].includes(b.type) ? r.state?.T_K ?? T_out : T_out, F = sum(ins.map(s => s.F_kmol_h));
+  return { in: hold ? out : b.type === "extraction" ? flowingStreams(doc, result, b.id, "to", "feed")[0]?.T_K ?? out : sum(ins.map(s => s.F_kmol_h * ownTemperature(r, s, "to"))) / F, out };
 }
 
 export function heatDuties(doc, result) {

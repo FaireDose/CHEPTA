@@ -1,0 +1,39 @@
+{
+  "fugacity_project": 15,
+  "title": "CO2 from a fermenter to 20 bar: NRTL for the wet part, Peng-Robinson for the compressors",
+  "workbench": { "view": "flowsheet" },
+  "flowsheet": {
+    "components": ["carbon-dioxide", "water"],
+    "thermo": { "model": "NRTL", "vapour": "ideal" },
+    "blocks": [
+      { "id": "F1", "type": "feed", "x": 40, "y": 180, "label": "Gas from the fermenter", "spec": { "flow_kmol_h": { "carbon-dioxide": 100, "water": 5 }, "T_K": 308.15, "P_kPa": 110 } },
+      { "id": "V1", "type": "flash", "x": 130, "y": 180, "spec": { "T_K": 283.15, "P_kPa": 110 } },
+      { "id": "D1", "type": "separator", "x": 290, "y": 110, "label": "Dryer", "energy": false, "spec": { "fractions": { "carbon-dioxide": [1, "rest"], "water": [0, "rest"] } } },
+      { "id": "M1", "type": "mixer", "x": 400, "y": 110, "spec": {} },
+      { "id": "K1", "type": "compressor", "x": 550, "y": 110, "spec": { "P_kPa": 470, "method": { "model": "PR" } } },
+      { "id": "E1", "type": "heater", "x": 700, "y": 110, "spec": { "T_K": 313.15, "method": { "model": "PR" } } },
+      { "id": "K2", "type": "compressor", "x": 850, "y": 110, "spec": { "P_kPa": 2000, "method": { "model": "PR" } } },
+      { "id": "E2", "type": "heater", "x": 1000, "y": 110, "spec": { "T_K": 313.15, "method": { "model": "PR" } } },
+      { "id": "X1", "type": "splitter", "x": 1110, "y": 110, "spec": { "fractions": ["rest", 0.1] } },
+      { "id": "VL1", "type": "valve", "x": 850, "y": 260, "label": "Return valve", "spec": { "P_kPa": 110, "method": { "model": "PR" } } },
+      { "id": "P1", "type": "product", "x": 1200, "y": 110, "label": "CO2 at 20 bar" },
+      { "id": "P2", "type": "product", "x": 260, "y": 270, "label": "Water" },
+      { "id": "P3", "type": "product", "x": 400, "y": 220, "label": "Water from the dryer" }
+    ],
+    "streams": [
+      { "id": "S1", "from": "F1.out", "to": "V1.in" },
+      { "id": "S2", "from": "V1.vapour", "to": "D1.in" },
+      { "id": "S3", "from": "V1.liquid", "to": "P2.in" },
+      { "id": "S4", "from": "D1.out", "to": "M1.in" },
+      { "id": "S5", "from": "D1.out", "to": "P3.in" },
+      { "id": "S6", "from": "M1.out", "to": "K1.in" },
+      { "id": "S7", "from": "K1.out", "to": "E1.in" },
+      { "id": "S8", "from": "E1.out", "to": "K2.in" },
+      { "id": "S9", "from": "K2.out", "to": "E2.in" },
+      { "id": "S10", "from": "E2.out", "to": "X1.in" },
+      { "id": "S11", "from": "X1.out", "to": "P1.in" },
+      { "id": "S12", "from": "X1.out", "to": "VL1.in" },
+      { "id": "S13", "from": "VL1.out", "to": "M1.in" }
+    ]
+  }
+}

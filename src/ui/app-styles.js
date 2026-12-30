@@ -400,6 +400,9 @@ a.fa-mini{text-decoration:none}
 .fs-source{fill:var(--fug-accent); stroke:var(--fug-bg); stroke-width:1.2; cursor:move}
 .fs-source.is-incomplete{fill:var(--fug-bg); stroke:var(--fa-mark); stroke-width:1.8; stroke-dasharray:3 2}
 .fs-stream.is-sel .fs-source,.fs-source:hover{stroke:var(--fug-accent); stroke-width:5; stroke-opacity:.35}
+.fa-in-sec>.fa-cost-fold{border-top:0; padding-top:0}
+.fs-own-method rect{fill:var(--fug-bg); stroke:var(--fug-accent); stroke-width:1.4}
+.fs-own-method text{font-size:11px; font-weight:600; fill:var(--fug-accent)}
 .fs-name{font-size:12px; font-weight:600; fill:var(--fug-fg)}
 .fs-line{fill:none; stroke:var(--fug-fg2, #555); stroke-width:1.6}
 .fs-hit{fill:none; stroke:transparent; stroke-width:12; cursor:pointer}

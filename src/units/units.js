@@ -68,6 +68,10 @@
  * code one of WARNING_CODES: DRY_STAGE, FLOODING, WEEPING, VOLATILITY_VARIES, METHOD_RANGE), `sizing` (the dimensions it computed and their basis) and
  * `method` (its own property method, when it has one); runUnit passes them on. A block that returns none of them is
  * unchanged.
+ * Own method (the maintainer, 2026-12-29; ./own-method.js): every unit that calculates a fluid takes the key `method`, a property
+ * method of its own. runUnit builds the border around the unit: the unit itself only sees another `sys`. `ownMethod` of a
+ * registered unit: "border" (the default), "self" (it reads the key itself: column, extraction), null (nothing to calculate:
+ * splitter, product); `methodSides`: it may take one per side and gets them in `sides` (the exchanger).
  * Units: K, kPa, kmol/h, kW.
  */
 import { fail } from "../util/errors.js";
@@ -76,6 +80,7 @@ import { twoLiquidStatements } from "../thermo/two-liquids.js";
 import { findComponent, componentRecord } from "../thermo/components.js";
 import { parseFormula } from "../thermo/formula.js";
 import { pure } from "../thermo/pure.js";
+import { unitMethod, enterMethod, leaveMethod, ownExtrapolations, methodReport } from "./own-method.js";
 import { exchangerArea, exchangerApproach, exchangerRating, ARRANGEMENTS } from "./heat-exchange.js";
 
 const UNITS = new Map();
@@ -88,7 +93,10 @@ export function registerUnit(def, { replace = false } = {}) {
   const ports = list => (list ?? []).map(p => ({ port: p.port, min: p.min ?? 1, max: p.max ?? 1, optional: !!p.optional, label: p.label ?? p.port }));
   if (def.specKeys != null && !(Array.isArray(def.specKeys) && def.specKeys.every(k => typeof k === "string"))) throw fail("BAD_INPUT", `registerUnit: "${def.type}": specKeys must be a list of key names.`);
   if (def.reactive != null && !["elements", "mass"].includes(def.reactive)) throw fail("BAD_INPUT", `registerUnit: "${def.type}": reactive must be "elements" or "mass".`);
-  UNITS.set(def.type, Object.freeze({ ...def, specKeys: def.specKeys ? Object.freeze([...def.specKeys]) : null, label: def.label ?? def.type, inlets: ports(def.inlets), outlets: ports(def.outlets),
+  // a type that lists no keys, or lists `method` itself, reads its own specification
+  const ownMethod = def.ownMethod !== undefined ? def.ownMethod : def.specKeys && !def.specKeys.includes("method") ? "border" : "self";
+  if (![null, "border", "self"].includes(ownMethod)) throw fail("BAD_INPUT", `registerUnit: "${def.type}": ownMethod must be "border", "self" or null.`);
+  UNITS.set(def.type, Object.freeze({ ...def, ownMethod, specKeys: def.specKeys ? Object.freeze([...def.specKeys, ...(ownMethod === "border" ? ["method"] : [])]) : null, label: def.label ?? def.type, inlets: ports(def.inlets), outlets: ports(def.outlets),
     energy: def.energy ?? (def.duty ? "heat" : null), dutySpec: !!def.dutySpec, reactive: def.reactive ?? null }));
 }
 
@@ -265,7 +273,7 @@ function splitFlows(fl, n, what) {
 const SPLIT_SPECS = ["fractions", "flow_kmol_h", "flow_kg_h"];
 
 registerUnit({
-  type: "splitter", label: "Splitter", inlets: [{ port: "in", min: 1, max: Infinity }], outlets: [{ port: "out", min: 2, max: Infinity }],
+  type: "splitter", label: "Splitter", ownMethod: null, inlets: [{ port: "in", min: 1, max: Infinity }], outlets: [{ port: "out", min: 2, max: Infinity }],
   specKeys: SPLIT_SPECS,
   checkSpec(spec, { outletCount }) {
     const given = SPLIT_SPECS.filter(k => spec[k] != null);
@@ -418,7 +426,7 @@ registerUnit({
 });
 
 registerUnit({
-  type: "product", label: "Product", crystals: true, inlets: [{ port: "in" }], outlets: [],
+  type: "product", label: "Product", ownMethod: null, crystals: true, inlets: [{ port: "in" }], outlets: [],
   specKeys: [],
   checkSpec() { return {}; },
   solve() { return { outlets: {}, duty_kW: 0 }; },
@@ -487,7 +495,7 @@ const summary = hx => ({
 const HX_SPECS = ["T_hot_out_K", "T_cold_out_K", "VF_hot_out", "VF_cold_out", "duty_kW", "dTmin_K", "A_m2"];
 
 registerUnit({
-  type: "hx", label: "Heat exchanger", inlets: [{ port: "hot", label: "hot" }, { port: "cold", label: "cold" }],
+  type: "hx", label: "Heat exchanger", methodSides: true, inlets: [{ port: "hot", label: "hot" }, { port: "cold", label: "cold" }],
   outlets: [{ port: "hot", label: "hot" }, { port: "cold", label: "cold" }],
   // design: the specification a rated exchanger came from, kept by the workbench to go back to (not used here)
   specKeys: [...HX_SPECS, "dP_hot_kPa", "dP_cold_kPa", "U", "arrangement", "shells", "zones", "design"],
@@ -505,18 +513,19 @@ registerUnit({
     if (k === "A_m2" && spec.U == null) throw fail("BAD_INPUT", "Heat exchanger: rating an exchanger of a given area (A_m2) needs U: a service, film coefficients or a value.");
     return c;
   },
-  solve({ sys, inlets, spec }) {
+  solve({ sys, inlets, spec, sides }) {
     const hot = inlets.hot[0], cold = inlets.cold[0];
+    const sh = sides?.hot ?? sys, sc = sides?.cold ?? sys;   // each side in a method of its own, where it has one
     // a side without flow (an empty recycle at its start): nothing is exchanged, the streams pass at their outlet pressures
     if (!(hot.F_kmol_h > 0) || !(cold.F_kmol_h > 0)) {
-      const pass = (s, dP) => (s.F_kmol_h > 0 ? stream(sys, { flow_kmol_h: s.flows, P_kPa: s.P_kPa - dP, H_kW: s.H_kW }) : stream(sys, { flow_kmol_h: s.flows, T_K: s.T_K ?? 298.15, P_kPa: (s.P_kPa ?? 101.325) - dP }));
-      return { outlets: { hot: pass(hot, spec.dP_hot_kPa), cold: pass(cold, spec.dP_cold_kPa) }, duty_kW: 0,
+      const pass = (sys, s, dP) => (s.F_kmol_h > 0 ? stream(sys, { flow_kmol_h: s.flows, P_kPa: s.P_kPa - dP, H_kW: s.H_kW }) : stream(sys, { flow_kmol_h: s.flows, T_K: s.T_K ?? 298.15, P_kPa: (s.P_kPa ?? 101.325) - dP }));
+      return { outlets: { hot: pass(sh, hot, spec.dP_hot_kPa), cold: pass(sc, cold, spec.dP_cold_kPa) }, duty_kW: 0,
         notes: [`The ${!(hot.F_kmol_h > 0) ? "hot" : "cold"} side has no flow: nothing is exchanged.`], state: { duty_kW: 0 } };
     }
     const base = q => ({
       ...spec.sizing, ...(q != null ? { duty_kW: q } : {}),
-      hot: { stream: hot, dP_kPa: spec.dP_hot_kPa, ...(spec.kind === "T_hot_out_K" ? { T_out_K: spec.value } : spec.kind === "VF_hot_out" ? { VF_out: spec.value } : {}) },
-      cold: { stream: cold, dP_kPa: spec.dP_cold_kPa, ...(spec.kind === "T_cold_out_K" ? { T_out_K: spec.value } : spec.kind === "VF_cold_out" ? { VF_out: spec.value } : {}) },
+      hot: { stream: hot, ...(sides ? { sys: sh } : {}), dP_kPa: spec.dP_hot_kPa, ...(spec.kind === "T_hot_out_K" ? { T_out_K: spec.value } : spec.kind === "VF_hot_out" ? { VF_out: spec.value } : {}) },
+      cold: { stream: cold, ...(sides ? { sys: sc } : {}), dP_kPa: spec.dP_cold_kPa, ...(spec.kind === "T_cold_out_K" ? { T_out_K: spec.value } : spec.kind === "VF_cold_out" ? { VF_out: spec.value } : {}) },
     });
     if (!(hot.T_K > cold.T_K)) throw fail("BAD_INPUT", `Heat exchanger: the hot inlet (${+(hot.T_K - 273.15).toFixed(2)} °C) must be hotter than the cold inlet (${+(cold.T_K - 273.15).toFixed(2)} °C); swap the streams.`);
     let hx;
@@ -783,12 +792,22 @@ export function specStatus(type, spec = {}, { sys, outletCount, reactions } = {}
   const unknown = unknownSpecKey(u, spec);
   if (unknown) return { ...d, ok: false, status: "invalid", message: unknown.message };
   let status = d.missing.length ? "missing" : d.extra.length ? "extra" : "ok", message = "";
-  if (status === "ok" && sys && u.checkSpec) {
-    try { u.checkSpec(spec ?? {}, { sys, outletCount: n, reactions }); } catch (e) { status = "invalid"; message = e.message; }
+  if (status === "ok" && sys && (u.checkSpec || spec?.method != null)) {
+    try {
+      const own = unitMethod(u, sys, spec?.method);   // a method that cannot describe the components is found here, before the solve
+      u.checkSpec?.(unitSpec(u, spec ?? {}), { sys: own?.sys ?? sys, outletCount: n, reactions });
+    } catch (e) { status = "invalid"; message = e.message; }
   }
   if (status === "missing") message = `${u.label}: ${d.missing.length === 1 ? "missing" : `${d.missing.length} specifications missing`}: ${d.missing.join("; ")}.`;
   if (status === "extra") message = `${u.label}: too many specifications: ${d.extra.join("; ")}.`;
   return { ...d, ok: status === "ok", status, message };
+}
+
+/** A unit's specification without its own method, which the border around it reads. */
+function unitSpec(u, spec) {
+  if (u.ownMethod !== "border" || spec.method === undefined) return spec;
+  const { method: _m, ...rest } = spec;
+  return rest;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -833,6 +852,8 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
     }
     ins[p.port] = list;
   }
+  // the unit's own property method: its inlets are taken into it, its outlets back into the flowsheet's (./own-method.js)
+  const own = unitMethod(u, sys, spec.method), given = unitSpec(u, spec), usys = own?.sys ?? sys;
   // crystals in equilibrium (stream v2, the crystallizer's solid outlet): the property package has no solid phase, so a
   // block that recalculates its inlets would melt them; only a block registered with crystals: true takes them, unless the
   // flowsheet names the solid in thermo.solids
@@ -841,8 +862,10 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   if (!u.crystals && Object.values(ins).flat().some(s => hasCrystals(s) && !held(s))) {
     throw fail("NOT_AVAILABLE", `${u.label}: an inlet carries crystals from a crystallizer; this block would recalculate the stream as a fluid and melt them (the property methods have no solid phase yet). Send the crystals to a Product, or name the component in the flowsheet's solids (Method: solids in equilibrium), so that every block keeps it as a solid.`);
   }
-  const s = u.checkSpec ? u.checkSpec(spec, { sys, outletCount: n, reactions }) : spec;
-  const r = u.solve({ sys, inlets: ins, spec: s, outletCount: n, reactions, iterating, ...(restart ? { restart } : {}) });
+  const entered = own ? enterMethod(u, sys, own, ins) : null;
+  const s = u.checkSpec ? u.checkSpec(given, { sys: usys, outletCount: n, reactions }) : given;
+  let r = u.solve({ sys: usys, inlets: entered?.inlets ?? ins, spec: s, outletCount: n, reactions, iterating, ...(own?.sides ? { sides: { hot: own.of("hot").sys, cold: own.of("cold").sys } } : {}), ...(restart ? { restart } : {}) });
+  if (own) r = withOwnMethod(u, sys, own, entered, r);
   const outs = Object.values(r.outlets).flatMap(asList);
   const inList = Object.values(ins).flat();
   // material balance per component (a feed creates its flow; a product takes it out of the flowsheet); a reactor:
@@ -871,6 +894,14 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   // column's profile): not part of the answer, so not enumerable
   if (r.restart) Object.defineProperty(out, "restart", { value: r.restart, enumerable: false });
   return out;
+}
+
+/** A unit's answer in its own method, taken back into the flowsheet's method, with what happened at the border. */
+function withOwnMethod(u, sys, own, entered, r) {
+  const left = leaveMethod(u, sys, own, r.outlets), said = methodReport(sys, own, [...entered.boundary, ...left.boundary]);
+  const seen = o => Object.entries(o).flatMap(([port, v]) => asList(v).map(st => [port, st])), out = ownExtrapolations(own, [...seen(entered.inlets), ...seen(r.outlets)]);
+  return { ...r, outlets: left.outlets, notes: [...(r.notes ?? []), said.note], state: { ...(r.state ?? {}), ...said.state }, method: said.method,
+    ...(out.length || r.extrapolations?.length ? { extrapolations: [...(r.extrapolations ?? []), ...out] } : {}) };
 }
 
 /** The warning codes a block may return (proposal 0015, section 9, contract 2); a block adds its own code here. */

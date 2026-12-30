@@ -100,6 +100,22 @@ Read on 2026-10-09:
    below the triple point is "none, the component sublimes at this pressure" (carbon dioxide). In a liquid mixture
    nothing changes: a component below its melting point uses the supercooled liquid as its reference state.
 
+## Another method in one unit
+
+Every unit may have a property method of its own (the maintainer, 2026-12-29; how it works: [models/flowsheet.md](models/flowsheet.md#a-units-own-property-method)). Choose each unit's method by the rules above, for what flows through that unit.
+
+| Plant | Flowsheet | Units with their own method |
+|---|---|---|
+| Wet gas, then compression of the dry gas | NRTL, water with dissolved gases (rule 2, Henry's law) | Peng–Robinson: compressors, coolers, valves (rule 2) |
+| Gas-phase reactor and its loop, then distillation of the polar products | Peng–Robinson or SRK, with or without MHV1 (rules 2 and 4) | NRTL or UNIQUAC: the columns and drums at low pressure (rule 3) |
+| One drum or column with two liquids | the method of the rest | NRTL with a set fitted to liquid-liquid data (rule 7) |
+
+- **Put the border where the pressure is low.** Only the enthalpy is carried over. At 1.1 bar NRTL and Peng–Robinson differ by 1.3 K for CO2, at 20 bar by 22 K (the example), because the ideal gas of NRTL does not see the pressure.
+- **Give neighbours the same method.** A liquid at its boiling point in one method can hold a little vapour in the other; a pump then refuses it, and says so.
+- **With gases and an activity model in the flowsheet,** a Peng–Robinson or SRK vapour (`vapour`) narrows the difference to units with that equation; not with Henry's law, which needs the ideal gas.
+
+Example: `examples/own-method-co2-compression.chepta.json`, CO2 from a fermenter to 20 bar. Water condenses and CO2 dissolves in it at 1.1 bar: NRTL with Henry's law. The dry gas is compressed: Peng–Robinson.
+
 ## When in doubt: what other simulators do
 
 The maintainer, 2026-11-04: "check again what the other simulators are doing where you have a doubt, put this as a

@@ -1379,6 +1379,8 @@ const T_FLOOR = 30, T_CEIL = 2000; // K: limits of the temperature search of a P
 
 /** Activity models can resolve two liquids (splitThree), with the acid chemical theory too (vapourLnK). */
 const canThree = sys => sys.n >= 2 && (isEos(sys) || !!vapourLnK(sys));
+/** A dry gas in a system with Henry's law: every component present is a gas that would dissolve in water, and there is no water. */
+const onlyHenryGases = (sys, z) => Boolean(sys.henry?.some(Boolean)) && z.every((zi, i) => !(zi > 0) || sys.henry[i]);
 const isSplitError = e => e && e.code === "PHASE_SPLIT";
 
 /**
@@ -1719,6 +1721,12 @@ function phFast(sys, z, P, H, key = "H") {
     }
     if (!br) throw failRange("OUT_OF_RANGE", `${what}: no temperature gives the liquid ${w.prop} ${w.val}.`, { z, P, H });
     return [brent(hLiq, br[0], br[1], { xtol: 1e-9 }), P, single("liquid", z)];
+  }
+  if (onlyHenryGases(sys, z)) {
+    // no liquid to dissolve in, so no bubble point to start from: the feed is a gas, and T follows from its enthalpy
+    const br = stepBracket(hVap, 300, hVap(300) < 0 ? +1 : -1, hVap(300) < 0 ? T_CEIL : T_FLOOR);
+    if (!br) throw failRange("OUT_OF_RANGE", `${what}: no temperature gives the gas ${w.prop} ${w.val}.`, { z, P, H });
+    return [brent(hVap, br[0], br[1], { xtol: 1e-9 }), P, single("vapour", z)];
   }
   let Tb = null;
   try { Tb = (isEos(sys) ? eosBubbleTOnce(sys, z, P) : bubbleTCore(sys, z, P)).T; } catch (e) {

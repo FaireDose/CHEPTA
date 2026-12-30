@@ -13,7 +13,8 @@
  * a file, ignores the section and loses it when the person saves, so the format is raised and the older version says "format 15".
  * It is written only when the section holds something. The same format holds a flowsheet's `heatIntegration`, the settings of the heat
  * targets (proposal 0031, step A3; src/flowsheet/heat-settings.js), written only when one differs from the defaults: an older version
- * refuses the key as unknown. The content of the user's own price file is never in it.
+ * refuses the key as unknown. And it holds a property method of its own for a unit other than the column and the extraction (`method` in the
+ * block's spec; the maintainer, 2026-12-29; src/units/own-method.js), which an older version refuses as an unknown key. The content of the user's own price file is never in it.
  * Format 14 is the lowest format that holds a shortcut column with a pressure drop (finding T3-3 of CHEPTA-Lab, decision
  * 2026-12-09-11): a column block with dP_kPa or P_bottom_kPa. A format-13 reader refuses such a key as unknown without
  * saying why, so the format is raised and the older version says "format 14". It is written only when a column uses one.
@@ -87,6 +88,7 @@ import { initialState, applyPatch, VIEWS, userOverlay, CHART_DEFAULTS } from "./
 import { PIPE_DEFAULTS } from "./pipe-logic.js";
 import { normalizeFlowsheet, flowsheetDocStatus } from "../flowsheet/document.js";
 import { checkUserData } from "../thermo/user-data.js";
+import { methodParts } from "../units/own-method.js";
 import { checkCostSection, hasCost } from "../cost/section.js";
 
 /** The newest format this library writes; it reads this one and every older one. Format 3 adds the user's own data
@@ -101,7 +103,7 @@ const FORMAT_8_BLOCKS = ["pipe"];
 const FORMAT_6_BLOCKS = ["column", "membrane", "extraction", "evaporator", "crystallizer"];
 /** Does a flowsheet document choose the MHV1 mixing rule (PR / SRK + gE (MHV1), proposal 0018): in its thermo, or in a
  *  block's own method (a column)? Such a project needs format 7. */
-const usesMhv1 = fs => !!fs && (fs.thermo?.mixing != null || !!fs.blocks?.some(b => b?.spec?.method?.mixing != null));
+const usesMhv1 = fs => !!fs && (fs.thermo?.mixing != null || !!fs.blocks?.some(b => methodParts(b?.spec?.method).some(p => p.method.mixing != null)));
 /** Does the Heat exchanger workspace give a stream its own MHV1 method (hx.hot.mixing, hx.cold.mixing)? */
 const hxUsesMhv1 = hx => hx?.hot?.mixing != null || hx?.cold?.mixing != null;
 const hasBlock = (fs, types) => !!fs?.blocks?.some(b => types.includes(b?.type));
@@ -143,6 +145,8 @@ const hasColumnPressureDrop = fs => !!fs?.blocks?.some(b => b?.type === "column"
 
 /** Does a flowsheet document hold settings of the heat targets (proposal 0031, step A3)? Such a project needs format 15. */
 const hasHeatSettings = fs => fs?.heatIntegration != null;
+/** Does a unit other than a column (format 6) or an extraction have a property method of its own (2026-12-29)? Such a project needs format 15. */
+const hasOwnMethod = fs => !!fs?.blocks?.some(b => !["column", "extraction"].includes(b?.type) && b?.spec?.method != null);
 
 /** The keys of `workbench`, in the order they are written. */
 const KEYS = ["view", "diagram", "model", "eos", "mixing", "vapour", "P_kPa", "T_K", "units", "basis", "inputs", "z", "flash", "sets", "prefer",
@@ -193,7 +197,7 @@ export function projectOf(state, { version = "", results, now = new Date() } = {
   const needs12 = usesColumnSpecs0029(flowsheet) || usesColumnSpecs0029(state.reactor) || usesColumnSpecs0029(state.column);
   const needs13 = hasEnergyFeed(flowsheet) || hasEnergyFeed(state.reactor) || hasEnergyFeed(state.column);
   const needs14 = hasColumnPressureDrop(flowsheet) || hasColumnPressureDrop(state.reactor) || hasColumnPressureDrop(state.column);
-  const needs15 = hasCost(state.cost) || [flowsheet, state.reactor, state.column].some(hasHeatSettings);
+  const needs15 = hasCost(state.cost) || [flowsheet, state.reactor, state.column].some(f => hasHeatSettings(f) || hasOwnMethod(f));
   const doc = { fugacity_project: needs15 ? 15 : needs14 ? 14 : needs13 ? 13 : needs12 ? 12 : needs11 ? 11 : needs10 ? 10 : needs9 ? 9 : needs8 ? 8 : needs7 ? 7 : needs6 ? 6 : w.chart ? 5 : needs4 ? 4 : state.userData ? 3 : 2, saved_with: `chepta ${version}`.trim(), saved_at: now.toISOString() };
   if (state.title) doc.title = String(state.title);
   doc.workbench = w;
@@ -259,6 +263,7 @@ export function readProject(input) {
   if ((hasEnergyFeed(doc.flowsheet) || hasEnergyFeed(doc.reactor) || hasEnergyFeed(doc.column)) && f < 13) throw new Error(`A feed given by pressure and enthalpy or entropy (H_kW, h_J_mol, S_kW_K, s_J_molK) needs format 13 (this file says format ${f}).`);
   if ((hasColumnPressureDrop(doc.flowsheet) || hasColumnPressureDrop(doc.reactor) || hasColumnPressureDrop(doc.column)) && f < 14) throw new Error(`A column with a pressure drop (dP_kPa or P_bottom_kPa) needs format 14 (this file says format ${f}).`);
   if ([doc.flowsheet, doc.reactor, doc.column].some(hasHeatSettings) && f < 15) throw new Error(`The settings of the Energy page (flowsheet.heatIntegration) need format 15 (this file says format ${f}).`);
+  if ([doc.flowsheet, doc.reactor, doc.column].some(hasOwnMethod) && f < 15) throw new Error(`A property method of its own for a unit (method) needs format 15 (this file says format ${f}).`);
   if (w.chart != null && f < 5) throw new Error(`workbench.chart needs format 5 (this file says format ${f}).`);
   if ((hasBlock(doc.flowsheet, FORMAT_6_BLOCKS) || hasBlock(doc.reactor, FORMAT_6_BLOCKS)) && f < 6) throw new Error(`The flowsheet's column, crystallizer, evaporator, extraction and membrane blocks need format 6 (this file says format ${f}).`);
   if (doc.column != null && f < 6) throw new Error(`The Column workspace needs format 6 (this file says format ${f}).`);

@@ -14,6 +14,7 @@ import { checkCostSection } from "../cost/section.js";
 import { forgetGoneBlocks } from "../flowsheet/heat-settings.js";
 import { normalizeFlowsheet } from "../flowsheet/document.js";
 import { usedReactions } from "./flowsheet-logic.js";
+import { methodParts } from "../units/own-method.js";
 import { checkUserData } from "../thermo/user-data.js";
 import { listComponents, findComponent, MODELS, EOS_MODELS } from "../thermo/system.js";
 import { USER_PREFIX } from "../thermo/components.js";
@@ -930,8 +931,12 @@ export function calculatedFlowsheet(state) {
   if (!fs) return fs;
   const { sets, prefer } = setsFor(state, t.model ?? "NRTL");
   const all = { ...sets, ...(t.sets ?? {}) }, rule = t.prefer ?? prefer;
-  if (!Object.keys(all).length && !rule) return fs;
-  return { ...fs, thermo: { ...t, ...(Object.keys(all).length ? { sets: all } : {}), ...(rule ? { prefer: rule } : {}) } };
+  // the Library's choice goes with a unit's own property method too (src/units/own-method.js); a column keeps what its method says
+  const withSets = m => { const own = setsFor(state, m.model); const s = { ...own.sets, ...(m.sets ?? {}) }, p = m.prefer ?? own.prefer; return { ...m, ...(Object.keys(s).length ? { sets: s } : {}), ...(p ? { prefer: p } : {}) }; };
+  const blocks = fs.blocks?.map(b => { const parts = ["column", "extraction"].includes(b.type) ? [] : methodParts(b.spec?.method).filter(q => q.method.model);
+    return parts.length ? { ...b, spec: { ...b.spec, method: parts[0].side ? Object.fromEntries(parts.map(q => [q.side, withSets(q.method)])) : withSets(parts[0].method) } } : b; });
+  if (!Object.keys(all).length && !rule && !blocks?.some((b, i) => JSON.stringify(b) !== JSON.stringify(fs.blocks[i]))) return fs;
+  return { ...fs, ...(blocks ? { blocks } : {}), thermo: { ...t, ...(Object.keys(all).length ? { sets: all } : {}), ...(rule ? { prefer: rule } : {}) } };
 }
 
 /** The Library's choice in words, for the flowsheet's results: the rule, and how many pairs are set by hand. */

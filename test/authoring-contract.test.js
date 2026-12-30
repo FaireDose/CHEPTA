@@ -65,7 +65,7 @@ test("an unknown spec key through the request path: invalid_input naming the blo
   assert.equal(r.value, undefined);
   const w = r.error.where.find(x => x.block === id);
   assert.ok(w, JSON.stringify(r.error.where));
-  assert.match(w.message, /unknown specification key "outlet_T"\. Known: T_K, duty_kW, VF, A_m2, P_kPa, dP_kPa, sizing, design\./);
+  assert.match(w.message, /unknown specification key "outlet_T"\. Known: T_K, duty_kW, VF, A_m2, P_kPa, dP_kPa, sizing, design, method\./);
 });
 
 test("a block type registered without specKeys keeps its own check only; malformed specKeys are refused", () => {

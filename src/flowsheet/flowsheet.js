@@ -82,6 +82,7 @@ import "../units/pipe.js";   // the Pipe block (proposal 0020)
 import "../units/evaporator.js";   // the Evaporator block (proposal 0015, M3, step 10)
 import "../units/crystallizer.js";   // the Crystallizer block (proposal 0015, M3, step 10)
 import { checkReactions } from "../reactions/reaction.js";
+import { undescribed } from "./method-check.js";
 import { solveDesignSpecs, checkDesignSpecs, withStartValues } from "./design-specs.js";
 
 /** Solver settings: `method` "broyden" (quasi-Newton on all tear flows together; the default since the
@@ -280,7 +281,8 @@ export function flowsheetStatus(sys, fs) {
       dsProblem = { where: "designSpecs", message: e.message };
     }
   }
-  const { blocks, problems } = inspectFlowsheet(fs);
+  const { blocks, edges, problems } = inspectFlowsheet(fs);
+  const refused = undescribed(sys, { blocks, edges });   // a method that has no model for what reaches its unit
   if (dsProblem) problems.push(dsProblem);
   const reactions = reactionsOf(sys, fs);
   const out = {};
@@ -295,6 +297,7 @@ export function flowsheetStatus(sys, fs) {
     } else if (b.qin && st.message) st = { ...st, message: st.message.replace(/duty_kW/g, `the energy stream ${b.qin.id}`) };
     // name the block in the message: "Flash drum V1: ..."
     out[b.id] = st.message ? { ...st, message: st.message.startsWith(`${b.unit.label}:`) ? `${b.unit.label} ${b.id}:${st.message.slice(b.unit.label.length + 1)}` : `${b.unit.label} ${b.id}: ${st.message}` } : st;
+    if ((out[b.id].ok || out[b.id].status === "invalid") && refused.has(b.id)) out[b.id] = { ...out[b.id], ok: false, status: "invalid", message: refused.get(b.id) };
     needed += st.needed ?? 0; given += st.given ?? 0;
   }
   const bad = Object.entries(out).filter(([, st]) => !st.ok);
@@ -498,7 +501,8 @@ const FINAL_STATE_KINDS = new Set(["vapourPressure", "liquidHeatCapacity", "idea
 function blockExtrapolations(sys, r, noted) {
   const temps = new Set();
   for (const got of Object.values(r.outlets ?? {})) for (const st of (Array.isArray(got) ? got : [got])) if (st && Number.isFinite(st.T_K) && st.F_kmol_h > 0) temps.add(st.T_K);
-  if (Array.isArray(r.profile)) for (const p of r.profile) if (Number.isFinite(p?.T_K)) temps.add(p.T_K);
+  // (a profile in the unit's own method is judged there: r.extrapolations; a column's has always been judged in both)
+  if (Array.isArray(r.profile) && (r.type === "column" || !r.method?.boundary)) for (const p of r.profile) if (Number.isFinite(p?.T_K)) temps.add(p.T_K);
   // only the components the block's outlets carry: a record of a component absent from them is not used in its
   // answer (decision 2026-11-14-06); a pair, when both are present
   const present = new Set();
@@ -573,9 +577,11 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
         const cb = e?.details?.best?.kind === "column_design_specifications" ? e.details.best : null;
         throw outOfTime(ctx, cb ? ` ${b.unit.label} ${b.id} was searching for its design specifications: ${cb.column_solves} columns tried in ${+cb.elapsed_s.toPrecision(3)} s; the closest ${cb.specifications.map(q => `${q.label} ${+q.reached.toPrecision(6)} (asked ${+q.asked.toPrecision(6)})`).join(", ")}, at ${Object.entries(cb.at).map(([k, v]) => `${k} ${+v.toPrecision(6)}`).join(", ")} (details.best).` : "", cb ? { best: { block: b.id, ...cb } } : {});
       }
-      e.message = `${b.unit.label} ${b.id}: ${e.message.replace(new RegExp(`^${b.unit.label}: `), "")}`;
+      e.message = `${b.unit.label} ${b.id}: ${e.message.replace(new RegExp(`^${b.unit.label}: `), "")}${borderHint(b, inlets)}`;
       throw e;
     }
+    // at the border of a unit with its own method the outlets are named by their streams (the inlets are already)
+    for (const q of b.unit.ownMethod === "border" ? r.state?.boundary ?? [] : []) if (q.into === "flowsheet") q.stream = b.outs[q.port]?.[q.k] ?? q.stream;
     for (const [port, sids] of Object.entries(b.outs)) {
       const got = r.outlets[port];
       const list = Array.isArray(got) ? got : [got];
@@ -588,6 +594,16 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       ...(r.profile ? { profile: r.profile } : {}), ...(r.warnings ? { warnings: r.warnings } : {}), ...(r.method ? { method: r.method } : {}) };
     // the last calculation of a block is its answer: its extrapolations replace those of earlier iterations
     blockNotes.set(id, blockExtrapolations(sys, r, noted));
+  };
+  /** A unit that refuses a stream's phases, where the stream has just crossed from a unit with another method: say so, and what helps. */
+  const borderHint = (b, inlets) => {
+    if (!["pump", "compressor", "expander", "extraction"].includes(b.type)) return "";
+    for (const s of Object.values(inlets).flat()) {
+      const from = edges.find(e => e.id === s?.id)?.from, q = results[from]?.state?.boundary?.find(x => x.into === "flowsheet" && x.stream === s.id);
+      if (!q || JSON.stringify(blocks.get(from).spec.method) === JSON.stringify(b.spec?.method) || q.VF_before == null || Math.abs(q.VF_before - q.VF_after) < 1e-9) continue;
+      return ` Its inlet ${s.id} comes from ${from}, which has its own property method: there its vapour fraction is ${+q.VF_before.toPrecision(3)}, in the flowsheet's method ${+q.VF_after.toPrecision(3)}. Give ${b.id} the same property method as ${from}.`;
+    }
+    return "";
   };
   const blockNotes = new Map();
   let pass = null;   // the timing of the loop's pass now running (proposal 0027, (b))

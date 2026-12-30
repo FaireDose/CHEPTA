@@ -35,7 +35,8 @@ import { fail } from "../util/errors.js";
 import { withRangePolicy, collectExtrapolations } from "../util/ranges.js";
 import { checkUserData } from "../thermo/user-data.js";
 import { stream } from "../stream/stream.js";
-import { methodSystem } from "../units/columns/column.js";
+import { methodSystem, blockSystem, intoBlock } from "../units/own-method.js";
+import { unitType } from "../units/units.js";
 import { flowsheetOfResult } from "./flowsheet.js";
 import { normalizeFlowsheet, flowsheetSystem } from "./document.js";
 import { heatDuties, flowingStreams } from "./heat-duties.js";
@@ -297,11 +298,16 @@ function targets(result, o) {
 
   // 2. the temperature-heat curve of each
   const ids = sys.ids;
+  // a block with its own property method: its streams in that method, their enthalpies kept
+  const streamsAt = (id, side, port = null) => {
+    const b = known.get(id), own = blockSystem(unitType(b.type), sys, b.spec, port);
+    return { own, list: flowingStreams(doc, result, id, side, port).map(s => intoBlock(own, sys, s)) };
+  };
   const curveOf = x => {
     const { d, Q } = x;
     if (x.hx) {
-      const [s] = flowingStreams(doc, result, x.block, "to", x.hx), [e] = flowingStreams(doc, result, x.block, "from", x.hx);
-      return { ...curve(sys, s.flows, s.P_kPa, e.P_kPa, s.H_kW, s.H_kW + Q, s.T_K, tol), want: e.T_K };
+      const { own, list: [s] } = streamsAt(x.block, "to", x.hx), { list: [e] } = streamsAt(x.block, "from", x.hx);
+      return { ...curve(own, s.flows, s.P_kPa, e.P_kPa, s.H_kW, s.H_kW + Q, s.T_K, tol), want: e.T_K };
     }
     const r = result.blocks[d.block];
     if (d.type === "column" && d.part !== "stage") {
@@ -328,10 +334,10 @@ function targets(result, o) {
       return held(T, Q);
     }
     // a heater, a cooler, a drum or the first effect of an evaporator: the mixed inlet to the outlet
-    const s = inletOf(flowingStreams(doc, result, d.block, "to"));
+    const { own, list } = streamsAt(d.block, "to"), s = inletOf(list);
     if (!s) throw fail("BAD_INPUT", `Heat targets: ${d.id} has a duty and no flow: leave it out (exclude).`, { where: [{ block: d.block }] });
-    const outs = flowingStreams(doc, result, d.block, "from"), first = d.type === "evaporator" ? { T_K: r.state.T_effects_K[0], P_kPa: r.state.P_effects_kPa[0] } : d.type === "flash" ? r.state : outs[0];
-    return { ...curve(sys, s.flows, s.P, first.P_kPa, s.H, s.H + Q, s.T, tol), want: first.T_K };
+    const { list: outs } = streamsAt(d.block, "from"), first = d.type === "evaporator" ? { T_K: r.state.T_effects_K[0], P_kPa: r.state.P_effects_kPa[0] } : d.type === "flash" ? r.state : outs[0];
+    return { ...curve(own, s.flows, s.P, first.P_kPa, s.H, s.H + Q, s.T, tol), want: first.T_K };
   };
 
   const { value: streams, extrapolations } = collectExtrapolations(() => real.map(x => {
