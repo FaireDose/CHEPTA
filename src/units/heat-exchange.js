@@ -604,13 +604,13 @@ function area(sys, o, route, light = false, sides = null) {
 /** The logarithmic mean of two temperature differences (Lienhard and Lienhard, eqn. 3.13). */
 const logMean = (d1, d2) => (Math.abs(d1 - d2) < 1e-9 * Math.max(d1, d2) ? (d1 + d2) / 2 : (d1 - d2) / Math.log(d1 / d2));
 
-/** The arrangement's correction F from the terminal temperatures, with the effectiveness; F null where the arrangement cannot reach them. */
+/** The arrangement's correction F from the terminal temperatures, with the effectiveness and its NTU; F null where the arrangement cannot reach them. */
 function correction(arr, shells, ThI, ThO, TcI, TcO) {
   const dTh = ThI - ThO, dTc = TcO - TcI, big = Math.max(dTh, dTc), small = Math.min(dTh, dTc);
   const R = big > 0 ? Math.max(0, small) / big : 0;
   const eps = big / (ThI - TcI);
   const nArr = ntuFor(arr, eps, R, shells), nCf = ntuFor("counterflow", eps, R);
-  return { eps, F: nArr == null ? null : nArr > 0 ? nCf / nArr : 1 };
+  return { eps, NTU: nArr, F: nArr == null ? null : nArr > 0 ? nCf / nArr : 1 };
 }
 
 /** The predictor's own failure: an enthalpy that is not a finite number at a sampled temperature. */
@@ -779,12 +779,12 @@ function illinois(f, lo, hi, flo, fhi, within) {
 
 /**
  * The duty at which the area needed is the area A: a bracketed search that asks for few full calculations. `needed(q)`, the area at a duty with all its flashes, alone
- * decides (needed.gap: the smallest temperature difference there, where it was looked for); where to try next comes from a rough area, from the temperatures already calculated on both sides (straight lines between them) and the ratio
- * of the needed to the rough area at the last trials. The needed area grows with the duty, so every trial closes the bracket from one side; a guess outside the bracket,
+ * decides (needed.gap: the smallest temperature difference there, where it was looked for); where to try next comes from a rough area, from the temperatures
+ * already calculated on both sides (straight lines between them) and the ratio of the needed to the rough area at the last trials. The needed area grows with the duty, so every trial closes the bracket from one side; a guess outside the bracket,
  * or one after a trial that did not come much closer, is replaced by the middle of the bracket. Ends when the area is met within 1e-7 or the bracket is
  * 1e-7 of the largest duty. start: a duty to begin with (a last pass); it changes the number of trials, not the answer beyond these limits.
- * ends: the heat at which each side has the other's inlet temperature. → kW (where the area
- * has no value just above, as at a pinch: the largest duty found that works), or null when even the smallest duty needs more than A.
+ * ends: the heat at which each side has the other's inlet temperature. → kW (where the area has no value just above, as at a pinch: the largest duty found
+ * that works), or null when even the smallest duty needs more than A.
  */
 function ratedDuty({ H, C, N, arr, shells, A, qMax, needed, start, U, ends }) {
   const co = arr === "cocurrent", tol = 1e-7 * qMax;
@@ -832,12 +832,17 @@ function ratedDuty({ H, C, N, arr, shells, A, qMax, needed, start, U, ends }) {
     const r = rough(q);
     if (Number.isFinite(a) && Number.isFinite(r)) ratios = [[q, Math.log(a / r)], ...ratios.slice(0, 1)];
   };
-  // crossflow: the correlation of the book jumps where NTU passes 1, so close to there more than one duty can need the same area. Which one is taken must not depend
-  // on where the search begins: always from the whole range, without a start and without a bracket; if that does not come closer, the plain search on the area itself
+  // crossflow: the correlation of the book jumps where NTU passes 1, so close to there more than one duty can need the same area (at a large NTU the area even falls).
+  // Which one is taken must not depend on where the search begins: always from the whole range, without a start and without a bracket; close to the jump, at a large
+  // NTU, or where that does not come closer, the plain search on the needed area itself (the search of before decision 2026-12-30-10, trial by trial)
   if (arr === "crossflow-unmixed") {
     for (let i = 0, last = Infinity; i < 6; i++) {
       const q = guess(), a = needed(q), off = Math.abs(a - A);
-      if (off < 1e-7 * A) return q;
+      if (off < 1e-7 * A) {
+        const { NTU } = correction(arr, shells, hot(0), hot(q), cold(0), cold(q));
+        if (NTU < 0.8 || (NTU > 1.5 && NTU < 3)) return q;
+        break;
+      }
       if (!(off < last / 4)) break;
       last = off;
       taught(q, a);
@@ -869,7 +874,7 @@ function ratedDuty({ H, C, N, arr, shells, A, qMax, needed, start, U, ends }) {
  * Rate an exchanger (proposal 0013, step 8): given its area, U and arrangement, the duty and the outlets of both sides.
  * o: as exchangerArea, with `area_m2` and `U`, and no outlet specification or duty on either side (a water or fluid
  * utility gives its flow, flow_kg_h; steam and a constant-temperature fluid need nothing more). The duty is found by
- * bisection and the Illinois variant of regula falsi on the required area, which grows with the duty and has no bound
+ * a bracketed search (ratedDuty) on the required area, which grows with the duty and has no bound
  * as the duty reaches its largest value (a pinch at an end, or an arrangement at its limit); a duty with a temperature
  * cross counts as too large.
  * @returns the exchangerArea result at that duty, with `rating: { area_m2, duty_max_kW, effectiveness }`

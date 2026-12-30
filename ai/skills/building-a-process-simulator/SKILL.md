@@ -377,6 +377,11 @@ records.
 - **Test:** count the work (here the calls of `Math.pow`), not the seconds:
   [test/water-liquid-heat-capacity.test.js](../../../test/water-liquid-heat-capacity.test.js).
 - **Record:** [decision 2026-12-30-09](../../../docs/decisions/2026-12-30-09-faster-water-enthalpy.md).
+- **Lesson 2, let a rough model choose the next trial and the full one decide.** The rating of an exchanger tried 10 to 30
+  duties; a rough area from the temperatures already known brings it to 3, with the same answer.
+- **Lesson 3, compare old and new on random cases, not only on the examples.** They showed what the examples could not:
+  a correlation with three answers, and refusals that depended on the last digit.
+  [Test](../../../test/rating-speed.test.js), [decision 2026-12-30-10](../../../docs/decisions/2026-12-30-10-faster-exchanger-rating.md).
 
 ## What the engine already does (0.6.3-0.6.4)
 
