@@ -48,6 +48,8 @@ Small additions in `src/flowsheet/heat-network.js`: `networkStudy(targets)` keep
 - `test/heat-network-screen.test.js` (9 tests): the largest heat against cases solved by hand; the example step by step; refusals; order after adding, moving and taking out; the drawing of the printed NPTEL design and of 80 random designs, with nothing on top of another; saving, older formats, deleted and new blocks; the requests and the command line.
 - `scripts/check-heat-network-screen.mjs`, run by hand in Chromium: mouse, keyboard, touch, files, a changed flowsheet, 375 to 1680 px, light and dark, contrast, size of the text. It passes. CI does not run it.
 
+One older test was changed: `test/energy-view.test.js` lists the keys of the Energy settings in the file schema, and `network` is new there.
+
 ## Left out
 
 - Making and moving branches of a divided stream on the page.
