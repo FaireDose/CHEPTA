@@ -514,7 +514,7 @@ function area(sys, o, route, light = false, sides = null) {
   // so inside a zone the difference is at least the hot side's low end minus the cold side's high end; a cold side that boils while its pressure falls need
   // not rise: there the whole search is made)
   const rises = !(C.dP > 0) || cc.every(p => phaseClass(p.VF) === 0) || cc.every(p => phaseClass(p.VF) === 2);
-  const clear = light && rises && pts.every((p, k) => k === 0 || p.Th - pts[k - 1].Tc > 0 && pts[k - 1].Th - p.Tc > 0 && p.Th > p.Tc && pts[k - 1].Th > pts[k - 1].Tc);
+  const clear = light && rises && pts.every((p, k) => k === 0 || Math.min(p.Th, pts[k - 1].Th) - Math.max(p.Tc, pts[k - 1].Tc) > 1e-6);
   const along = clear ? { min: pts[0], extra: [] } : profileMinimum(H, C, Q, pts, co);
   {
     // a cross is named at its deepest point (the smallest difference found along the exchanger)
@@ -566,12 +566,13 @@ function area(sys, o, route, light = false, sides = null) {
     if (dA != null) A += dA;
     zones.push({ q0_kW: a.q, q1_kW: b.q, Th0_K: a.Th, Th1_K: b.Th, Tc0_K: a.Tc, Tc1_K: b.Tc, dT_lm_K: lm, UA_W_K: ua, area_m2: dA, hotVF: b.hVF, coldVF: b.cVF });
   }
-  if (light && !route) return { area_m2: A };
+  const gap = clear ? null : along.min.Th - along.min.Tc;   // the smallest difference, where it was looked for
+  if (light && !route) return { area_m2: A, gap };
   if (route) {
     const t = tubeExchanger({ ...inTubes, iterating: o.iterating === true, Q, F, shells: arr === "shell-and-tube" ? shells : 1, arrangement: arr, light,
       zones: zones.map(z => ({ q0: z.q0_kW, q1: z.q1_kW, lm: z.dT_lm_K, Th0: z.Th0_K, Th1: z.Th1_K, Tc0: z.Tc0_K, Tc1: z.Tc1_K })) });
     A = t.area_m2; U = UA / A;
-    if (light) return { area_m2: A, tubes: t.tubes };
+    if (light) return { area_m2: A, gap, tubes: t.tubes };
     zones.forEach((z, k) => { z.U_W_m2K = t.U[k]; z.area_m2 = z.UA_W_K / t.U[k]; });
     tubes = t.report;
     how = tubes.dP_kPa ? "tube side calculated, shell side given" : "both sides given, on the outer surface of the tubes";
@@ -763,13 +764,27 @@ function firstU(U, route, T_wall_K) {
   return quietly(() => overallU(U, { T_wall_K })).U_W_m2K;
 }
 
+/** Bisection while the upper end has no area, then the Illinois variant of regula falsi: f(q), the area needed less the area there is; flo < 0. */
+function illinois(f, lo, hi, flo, fhi, within) {
+  for (let i = 0, side = 0; i < 100 && hi - lo > within.q; i++) {
+    const inf = !Number.isFinite(fhi);
+    const m = inf ? (lo + hi) / 2 : (lo * fhi - hi * flo) / (fhi - flo);
+    const fm = f(m);
+    if (Math.abs(fm) < within.f) return m;
+    if (fm < 0) { lo = m; flo = fm; if (side === 1 && !inf) fhi /= 2; side = 1; }
+    else { hi = m; fhi = fm; if (side === -1) flo /= 2; side = -1; }
+  }
+  return (lo + hi) / 2;
+}
+
 /**
  * The duty at which the area needed is the area A: a bracketed search that asks for few full calculations. `needed(q)`, the area at a duty with all its flashes, alone
- * decides; where to try next comes from a rough area, from the temperatures already calculated on both sides (straight lines between them) and the ratio
+ * decides (needed.gap: the smallest temperature difference there, where it was looked for); where to try next comes from a rough area, from the temperatures already calculated on both sides (straight lines between them) and the ratio
  * of the needed to the rough area at the last trials. The needed area grows with the duty, so every trial closes the bracket from one side; a guess outside the bracket,
  * or one after a trial that did not come much closer, is replaced by the middle of the bracket. Ends when the area is met within 1e-7 or the bracket is
  * 1e-7 of the largest duty. start: a duty to begin with (a last pass); it changes the number of trials, not the answer beyond these limits.
- * ends: the heat at which each side has the other's inlet temperature. → kW, or null when even the smallest duty needs more than A.
+ * ends: the heat at which each side has the other's inlet temperature. → kW (where the area
+ * has no value just above, as at a pinch: the largest duty found that works), or null when even the smallest duty needs more than A.
  */
 function ratedDuty({ H, C, N, arr, shells, A, qMax, needed, start, U, ends }) {
   const co = arr === "cocurrent", tol = 1e-7 * qMax;
@@ -799,7 +814,7 @@ function ratedDuty({ H, C, N, arr, shells, A, qMax, needed, start, U, ends }) {
     const F = co || arr === "counterflow" ? 1 : correction(arr, shells, Th[0], Th[N], Tc[0], Tc[N]).F;
     return F > 0 ? UA / F : Infinity;
   };
-  let lo = qMax * 1e-7, hi = qMax * (1 - 1e-9), below = false;
+  let lo = qMax * 1e-7, hi = qMax * (1 - 1e-9), below = false, above = false;   // below: lo was tried; above: hi was, and has an area
   // the needed over the rough area at the last trials: [q, ln ratio]
   let ratios = [];
   const guess = () => {
@@ -808,28 +823,46 @@ function ratedDuty({ H, C, N, arr, shells, A, qMax, needed, start, U, ends }) {
       const [b, a] = ratios;
       return !a || Math.abs(b[0] - a[0]) < 1e-9 * qMax ? b[1] : b[1] + Math.max(-0.7, Math.min(0.7, (b[1] - a[1]) * (q - b[0]) / (b[0] - a[0])));
     };
-    let a = lo, b = hi;
-    for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (rough(m) * Math.exp(ln(m)) < A) a = m; else b = m; }
-    return (a + b) / 2;
+    const f = q => rough(q) * Math.exp(ln(q)) - A, flo = f(lo), fhi = f(hi);
+    return !(flo < 0) ? lo : illinois(f, lo, hi, flo, fhi, { q: 1e-10 * qMax, f: 1e-10 * A });
   };
   learn(null);
-  let q = start > lo && start < hi ? start : guess(), last = Infinity;
-  for (let i = 0; i < 100; i++) {
-    const a = needed(q), off = Math.abs(a - A);
-    if (off < 1e-7 * A) return q;
-    if (a < A) { lo = q; below = true; } else hi = q;
-    if (!(hi - lo > tol)) break;
+  const taught = (q, a) => {
     learn(q);
     const r = rough(q);
     if (Number.isFinite(a) && Number.isFinite(r)) ratios = [[q, Math.log(a / r)], ...ratios.slice(0, 1)];
-    let next = off < last / 4 || i === 0 ? guess() : NaN;
-    last = off;
-    // a guess as close as the limit to an end of the bracket goes just beyond it, so that the bracket closes
-    if (next - lo < 0.4 * tol) next = lo + 0.4 * tol;
-    if (hi - next < 0.4 * tol) next = hi - 0.4 * tol;
-    q = next > lo && next < hi ? next : (lo + hi) / 2;
+  };
+  // crossflow: the correlation of the book jumps where NTU passes 1, so close to there more than one duty can need the same area. Which one is taken must not depend
+  // on where the search begins: always from the whole range, without a start and without a bracket; if that does not come closer, the plain search on the area itself
+  if (arr === "crossflow-unmixed") {
+    for (let i = 0, last = Infinity; i < 6; i++) {
+      const q = guess(), a = needed(q), off = Math.abs(a - A);
+      if (off < 1e-7 * A) return q;
+      if (!(off < last / 4)) break;
+      last = off;
+      taught(q, a);
+    }
+    const f = q => needed(q) - A, flo = f(lo);
+    return flo < 0 ? illinois(f, lo, hi, flo, f(hi), { q: tol, f: 1e-7 * A }) : null;
   }
-  return below || needed(lo) < A ? (lo + hi) / 2 : null;
+  // gap: the smallest temperature difference along the exchanger at the two ends of the bracket, where it is known (below zero: the curves cross)
+  let q = start > lo && start < hi ? start : guess(), last = Infinity, gap = { lo: null, hi: null }, shut = false, width = Infinity;
+  for (let i = 0; i < 100; i++) {
+    const a = needed(q), off = Math.abs(a - A);
+    if (off < 1e-7 * A) return q;
+    if (a < A) { lo = q; below = true; gap.lo = needed.gap; } else { hi = q; above = Number.isFinite(a); gap.hi = above ? null : needed.gap; }
+    if (!(hi - lo > tol)) break;
+    taught(q, a);
+    let next = off < last / 4 || i === 0 ? guess() : NaN;
+    // the curves meet inside the exchanger before it needs so much area: then where they meet is searched for, by the smallest difference (every second step halves)
+    if (shut && !(hi - next > 0.4 * tol)) next = gap.lo > 0 && gap.hi < 0 && hi - lo < 0.6 * width ? lo + (hi - lo) * gap.lo / (gap.lo - gap.hi) : NaN;
+    if (!(next === next)) next = (lo + hi) / 2;
+    if (!above && hi - next < 0.4 * tol) shut = true;
+    last = off; width = hi - lo;
+    // a trial as close as the limit to an end of the bracket goes just beyond it, so that the bracket closes
+    q = Math.min(Math.max(next, lo + 0.4 * tol), hi - 0.4 * tol);
+  }
+  return below || needed(lo) < A ? (above ? (lo + hi) / 2 : lo) : null;
 }
 
 /**
@@ -886,8 +919,9 @@ function rating(sys, o, route, near = null, settling = null) {
   const N = route ? o.zones ?? 20 : 10, arr = o.arrangement ?? "counterflow", shells = o.shells ?? 1;
   let tried = null;
   const needed = q => {
-    try { tried = { q, ...quietly(() => area(sys, { ...rest, duty_kW: q, zones: N, ...(route ? { iterating: true } : {}) }, route, true, { H, C })) }; return tried.area_m2; }
-    catch (e) { if (e.code === "BAD_INPUT" && /Temperature cross|cannot reach these temperatures|would (reach its boiling point|freeze)/.test(e.message)) return Infinity; throw e; }
+    needed.gap = null;
+    try { tried = { q, ...quietly(() => area(sys, { ...rest, duty_kW: q, zones: N, ...(route ? { iterating: true } : {}) }, route, true, { H, C })) }; needed.gap = tried.gap; return tried.area_m2; }
+    catch (e) { needed.gap = e.details?.at ? e.details.at.Th - e.details.at.Tc : null; if (e.code === "BAD_INPUT" && /Temperature cross|cannot reach these temperatures|would (reach its boiling point|freeze)/.test(e.message)) return Infinity; throw e; }
   };
   const q = ratedDuty({ H, C, N, arr, shells, A, qMax, needed, start: near, U: () => firstU(o.U, route, (H.T_in + C.T_in) / 2), ends: { H: bounds[0], C: bounds[1] } });
   if (q == null) throw fail("BAD_INPUT", `Heat exchanger: even a very small duty needs more than ${A} m²: check U and the inlets.`);
