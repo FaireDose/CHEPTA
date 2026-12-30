@@ -2589,7 +2589,7 @@ function streamRows(fs, res, u, state) {
     // a stream with salts, acids or bases: the pH of its liquid (proposal 0035)
     ...(S.some(s => pHOf(s) != null) ? [["pH of the liquid", "", S.map(pHOf)]] : []),
     // strong acid or caustic: its heat only, no boiling, pH or fumes (src/thermo/electrolyte/strong.js)
-    ...(S.some(strongOf) ? [["Strong solution", "", S.map(strongOf), "text"]] : []),
+    ...(S.some(heatOnly) ? [["Strong solution, heat only", "% by mass", S.map(x => heatOnly(x)?.percent ?? null)]] : []),
     // crystals in equilibrium (proposal 0015, section 5) or an inert solid: their mass flow, where a stream has any
     ...(S.some(s => s.phases?.some(p => p.type === "solid")) ? [["Solid", u.massFlow ?? "kg/h", S.map(s => massFlowToDisplay(solidMass(fs, s), u))]] : []),
     ["Molar flow", u.flow ?? "kmol/h", S.map(s => flowToDisplay(s.F_kmol_h, u))],

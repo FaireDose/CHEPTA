@@ -87,6 +87,8 @@ The 3 % is a judgement from 25 % KOH, where the same assumption is 2 to 3 % off 
 
 - A plant with a recycle closes: three convergence methods agree.
 - States are found again from their enthalpy.
+- 4,000 random mixtures, before and after: the 3,188 that gave an answer give the same answer to the last digit. 100 that were refused now give their heat.
+- The screen: `docs/ui-review/2026-12-30-strong-feeds/`.
 - Test: `test/strong-feeds.test.js`. Independent calculation: `validation/python/reference_strong_feeds.py`.
 
 ## For step E11

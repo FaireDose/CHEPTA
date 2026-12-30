@@ -126,7 +126,8 @@ export function listMachines(project, result, options = {}) {
       const F = p.F_kmol_h ?? s.F_kmol_h * p.fraction;
       if (p.type === "solid" && F > 1e-12) r.solid = true;
       if (p.type !== "liquid" || !(F > 0)) continue;
-      const x = compOf(p.composition), d = liquid(x, s.T_K), kg = F * d.M;
+      const x = compOf(p.composition), strong = p.aqueous?.heat_only;   // strong acid or caustic: its measured density comes with the stream
+      const d = strong ? { rho: strong.density_kg_m3, M: sum(x.map((xi, i) => xi * sys().MW[i])), left: [] } : liquid(x, s.T_K), kg = F * d.M;
       r.kg_h += kg; r.m3_h += kg / d.rho; r.left.push(...d.left.filter(n => !r.left.includes(n)));
     }
     return r;
