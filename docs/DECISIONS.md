@@ -12,12 +12,12 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 - **The least heating and cooling of a plant** (docs/decisions/2026-12-29-04-heat-targets.md; proposal 0031, steps A1 and A2): built, with a request, a command and an assistant's tool. To check: the four streams of the Northwestern example
   against the page (the site did not answer on 2026-12-29).
-- **The Energy page** (docs/decisions/2026-12-29-05-energy-page.md; proposal 0031, step A3): built. To check: are the words of its two tables clear? Next steps of the proposal: the tube side (B1, B2), network design (A5, A6), several utilities (A4).
+- **The Energy page** (docs/decisions/2026-12-29-05-energy-page.md; proposal 0031, step A3): built. To check: are the words of its two tables clear? Next steps of the proposal: the tube side (B1, B2), several utilities (A4).
 - **No fixed 60 s on the screen, and heating and cooling separately in the Results panel** (docs/decisions/2026-12-29-08-solve-time-and-heat-panel.md): **decided by the maintainer, 2026-12-29;** built. To check: the words while it solves and after Stop.
 - **The order of the work for 0.8** (the maintainer, 2026-12-27; docs/decisions/2026-12-27-02-cost-last-changes.md): (1) cost; (2) the electrolyte model and heat integration (proposal 0031), at the same time; (3) the electrochemical cell;
   (4) the P&ID trial (proposal 0034). Release decisions are the maintainer's.
 - **Trying a design of heat exchangers** (docs/decisions/2026-12-29-09-heat-network.md; proposal 0031, step A5): built, engine only, with a request, a command and an assistant's tool. To check: Fig. 5.23 of the NPTEL lecture against the first test.
-  Next: placing exchangers on the Energy page (A6). The Northwestern page could still not be opened.
+  The Northwestern page could still not be opened. **Placing exchangers on the Energy page** (docs/decisions/2026-12-30-02-heat-network-screen.md; step A6): built, saved in the project, with a page to print. To check: its words.
 - **What complete process studies teach** (docs/decisions/2026-12-27-05-complete-process-studies.md): **accepted by the maintainer, 2026-12-29,** all three points.
 - **The plant cost and what a complete process needs** (docs/decisions/2026-12-29-01-complete-process.md): built. The plant by type of machine is the plant cost, one factor is the check; realistic low and high values; the checklist beside the process;
   owner's costs and replaced parts. **Accepted by the maintainer, 2026-12-29,** both points: 0.19 stays as the scatter for factors by type; the choice "new site" is removed.

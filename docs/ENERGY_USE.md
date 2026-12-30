@@ -22,6 +22,29 @@ What is not counted stands in one line under the first table. The Results panel 
 
 "Undo" in the toolbar takes back a change of this page, as any change of the flowsheet. Your settings are saved with the project (File > Save) and change no result of the flowsheet.
 
+## Try heat exchangers, in five steps
+
+The part "Try heat exchangers" is further down on the same page.
+
+![Two exchangers on the drawing and on the curves](ui-review/2026-12-30-heat-network/1-two-exchangers.png)
+
+1. **Choose two streams.** Press an orange line (gives heat) and a blue line (takes heat), or use the two lists.
+2. **Set the heat.** The largest that works there is already typed in, with what limits it. Type less if you like, then "Add exchanger".
+3. **Read the table on top:** today, with this design, least possible, saved.
+4. **Improve it.** Press an exchanger to change its heat, its streams or its place, or to take it out. If something cannot work, the page says why and what would; the design stays as it was. "Where heat could still be reused" tells where to look next.
+5. **Show it.** "Page to print" makes one file for any browser. Excel, CSV and both drawings are there too. File > Save keeps the design in the project.
+
+| On the drawing | Meaning |
+|---|---|
+| Two joined circles | an exchanger, with its kW below and the temperatures beside it |
+| H, C | heat still needed from steam or fuel, and heat still taken away by water or air |
+| Broken line | where heat is scarcest. Join orange and blue on the same side of it |
+| Slanted exchanger | it brings heat over that line, or its order on the two streams is opposite |
+| Light band with a % on the curves | other streams lie at the same temperatures; this part belongs to the exchanger |
+
+**After a change of the flowsheet** an exchanger may have "no place any more". It is listed with the reason and not counted, until you place it again or take it out.
+A design with divided streams (from a file) is drawn and calculated; making branches on the page comes later.
+
 ## With the command line or an assistant
 
 ```
@@ -29,6 +52,8 @@ node bin/chepta.mjs heat project.chepta.json                          # with the
 node bin/chepta.mjs heat project.chepta.json --dt-min 15 --leave-out E2,T1:condenser --take-in R1
 node bin/chepta.mjs heat project.chepta.json --leave-out "" --take-in ""   # nothing left out by hand, nothing taken in
 ```
+
+A design of exchangers: `--network saved` (the one from the page), `--network design.json` ([how to write one](models/heat-exchangers.md#trying-a-design-of-exchangers-between-the-streams)) or `--network today`. The assistant's tool is `heat_network`; it takes the saved design by itself.
 
 What you give goes before what is saved. The assistant's tool is `heat_targets`, with `dTmin_K`, `exclude` and `include`; it reads the saved settings in the same way. The answer says when saved settings were used.
 
@@ -38,4 +63,4 @@ In the project file (format 15), only when something differs from the usual valu
 
 - Nothing about cost, distance, safety or start-up. Draw an exchanger, solve again and look at the cost.
 - Steam at several pressures is not distinguished yet (step A4).
-- The page does not draw exchangers yet (step A6). With the command line or an assistant you can already try a design: `chepta heat project.chepta.json --network design.json` ([how to write one](models/heat-exchangers.md#trying-a-design-of-exchangers-between-the-streams)).
+- A design on this page is a trial. To keep one, draw the exchangers in the flowsheet and solve it.

@@ -1,7 +1,7 @@
 /**
  * The Energy page of the Flowsheet workspace (proposal 0031, step A3; docs/ENERGY_USE.md): the canvas's Energy tab. From top to bottom: how much heat the
  * plant could reuse with a table of what it uses and needs, where the heat can be saved, the two curves, the streams with a box each, and the explanations
- * in folds. Built like the Cost page (cost-view.js) and in its style.
+ * in folds, and below the streams the exchangers to try (heat-network-view.js, step A6). Built like the Cost page (cost-view.js) and in its style.
  *
  * Every number comes from the heat targets of the engine (energy-logic.js, heatAnswer). What the person sets goes into the flowsheet's heatIntegration,
  * with the flowsheet's own Undo; it starts no new solution.
@@ -16,6 +16,7 @@ import { calculatedFlowsheet } from "./app-logic.js";
 import { tLabel, tToDisplay } from "./properties-logic.js";
 import { typedNumber } from "./cost-logic.js";
 import { DTMIN_DEFAULT_K } from "../flowsheet/heat-settings.js";
+import { networkPart } from "./heat-network-view.js";
 import { answerKw, answerRows, curveAt, errorWords, headline, heatAnswer, kwFormat, notCounted, notYet, placeRows, remarks, streamRows, toggled, withSettings } from "./energy-logic.js";
 
 export const MANUAL_URL = "https://github.com/FaireDose/CHEPTA/blob/main/docs/ENERGY_USE.md";
@@ -65,9 +66,9 @@ export function energyPage(box, env) {
   if (waiting) { done(header, empty(waiting[0], waiting[1], waiting[2] ? btn("Solve", "energy-solve", () => env.solve(), "solve") : null)); return; }
 
   // ---- the answer, calculated once for the same solution and settings
-  const settings = fs.heatIntegration ?? null;
+  const settings = fs.heatIntegration ?? null, { network: design, ...own } = settings ?? {};
   function answer(s) {
-    const key = JSON.stringify(s ?? null);
+    const key = JSON.stringify({ ...s, network: undefined });   // the design of exchangers changes no target
     if (E.last?.result !== sol.result || E.last.key !== key) {
       const last = { result: sol.result, key };
       try { last.t = heatAnswer({ flowsheet: calculatedFlowsheet(get()), userData: get().userData ?? null, result: sol.result, settings: s }); } catch (e) { if (!e.code) throw e; last.error = e; }
@@ -88,7 +89,8 @@ export function energyPage(box, env) {
   });
   const { t, error } = answer(settings), streams = t?.streams ?? error.details?.streams ?? [];
   const wrongAt = at => (E.error?.at === at ? h("p", { class: "fa-cost-wrong", id: `energy-e-${uid}`, role: "alert" }, E.error.text) : null);
-  const usual = () => (settings ? btn("Back to the usual settings", "energy-usual", () => change(() => null, "usual"), "undo") : null);
+  const usual = () => (Object.keys(own).length ? btn("Back to the usual settings", "energy-usual", () => change(s => (s?.network ? { network: s.network } : null), "usual"), "undo") : null);
+  const kept = design?.exchangers.length ? h("p", { class: "fa-cost-note", "data-fk": "energy-hx-kept" }, "Your design of heat exchangers is kept. It comes back when its streams count.") : null;
 
   // ---- the field and the streams: also there when nothing is counted
   const dT = settings?.dTmin_K ?? DTMIN_DEFAULT_K, dId = `energy-dt-${uid}`, wrong = wrongAt("dt");
@@ -111,12 +113,12 @@ export function energyPage(box, env) {
   if (error) {
     if (error.details?.reason === "NO_STREAMS") {
       done(header, streams.length ? empty("No stream is counted.", rows.every(r => r.fixed) ? "What this flowsheet heats or cools has no path of temperatures. Draw a heater or a cooler to see the answer." : "Tick a stream below, or add a heater or a cooler to the flowsheet.")
-        : empty("Nothing in this flowsheet is heated or cooled.", "Add a heater, a cooler or a column, and solve it to see how much heat can be reused."), streamTable);
+        : empty("Nothing in this flowsheet is heated or cooled.", "Add a heater, a cooler or a column, and solve it to see how much heat can be reused."), kept, streamTable);
       return;
     }
     const e = errorWords(error);
     done(header, warning(e.text, { title: "The answer cannot be calculated with these streams", open: true, attrs: { role: "alert", "data-fk": "energy-error" }, details: [h("div", { class: "fa-in-actions" },
-      e.block && blocks.has(e.block) ? btn(`Leave ${e.block} out`, "energy-leave", () => change(s => ({ ...(s ?? {}), include: (s?.include ?? []).filter(x => x !== e.block), exclude: [...(s?.exclude ?? []), e.block] }), "leave"), "minus") : null, usual())] }), wrongAt("leave"), wrongAt("usual"));
+      e.block && blocks.has(e.block) ? btn(`Leave ${e.block} out`, "energy-leave", () => change(s => ({ ...(s ?? {}), include: (s?.include ?? []).filter(x => x !== e.block), exclude: [...(s?.exclude ?? []), e.block] }), "leave"), "minus") : null, usual())] }), wrongAt("leave"), wrongAt("usual"), kept);
     return;
   }
 
@@ -146,18 +148,22 @@ export function energyPage(box, env) {
     plot: { by: "y", series: [{ name: "Heat passed down", label: false, color: colour.net, segments: [{ points: net.map(([x, y]) => ({ x, y })) }] }], x0: 0, x1: flowMax, xLabel: "Heat flow, kW", yLabel: `Shifted T, ${tu}`, aria: "Grand composite curve: shifted temperature against heat flow" },
     at: y => [curveAt(byT, y)], read: (y, v) => (v[0].length ? `${y.toFixed(1)} ${tu}: ${v[0].map(kwG).join(" to ")} kW` : `${y.toFixed(1)} ${tu}`) });
 
-  // ---- 4. the explanations
+  // ---- 4. exchangers to try (heat-network-view.js)
+  const network = networkPart({ t, settings, blocks, state, E, set, get, ui, uid, undo: env.undo, calm, again, room: Math.floor(box.clientWidth || 0) - 8, tu, T, tShow, btn, fold, table, head, num });
+
+  // ---- 5. the explanations
   const p = t.pinch, half = `${+(t.dTmin_K / 2).toPrecision(4)} K`;
   const words = [["Least possible", "What is left when every hot stream heats cold streams as far as the temperatures allow."],
     ["Smallest temperature difference", "How much hotter the stream that gives heat must be. A smaller one saves more steam and needs larger exchangers."],
     ["Pinch", `The temperature at which heat is scarcest. Above it the plant lacks heat, below it the plant has too much. ${p ? `Here: ${T(p.T_hot_K)} ${tu} for the streams that give heat, ${T(p.T_cold_K)} ${tu} for those that take it.` : "This plant has none."} Steam used below it, cooling water used above it and heat passed across it are what could be saved.`],
     ["Composite curves", "All streams that give heat as one line, and all that take heat as another. What the lower line has more on the right is the heating needed, what the upper one has more on the left the cooling."],
-    ["Grand composite curve", `The heat passed down from each temperature to the next colder one: at the top the heating needed, at the bottom the cooling. "Shifted" means that streams that give heat are drawn ${half} colder and the others ${half} warmer.`]];
+    ["Grand composite curve", `The heat passed down from each temperature to the next colder one: at the top the heating needed, at the bottom the cooling. "Shifted" means that streams that give heat are drawn ${half} colder and the others ${half} warmer.`],
+    ["Drawing of the design", "Each stream is a line: orange ones give heat and run from left to right, blue ones take heat and run from right to left. Two joined circles are an exchanger. H is a heater, C a cooler. A good design joins orange and blue on the same side of the broken line; a slanted exchanger brings heat over it, and that heat is then missing on the left."]];
   const more = [...remarks(t), ...(t.pinch?.more ? [`Heat is as scarce at ${t.pinch.more.map(q => `${T(q.T_shifted_K)} ${tu}`).join(", ")} (shifted); the hottest is given as the pinch.`] : []), ...(t.extrapolations ?? []).map(e => `Used outside its range: ${e.short ?? e.message}`)];
   const points = [...both.map(([, c, name]) => [name, "T", c]), ["Grand composite curve", "Shifted T", t.grand]];
   const pointTable = ([name, y, c]) => { const kw = kwFormat(c.map(q => q[0])); return h("div", {}, h("h4", {}, name), h("div", { class: "fug-scroll fa-tab-scroll", tabindex: "0", role: "region", "aria-label": `Points: ${name}` }, h("table", { class: "fa-table fa-heat-table", "aria-label": `Points: ${name}` }, h("thead", {}, h("tr", {}, head("Heat", "kW"), head(y, tu))), h("tbody", {}, ...c.map(([H, K]) => h("tr", {}, num(kw(H)), num(tShow(K).toFixed(2)))))))); };
 
-  done(header, top, answerTable, out, problemsWarning(t.warnings.map(w => w.message), { what: "warnings", attrs: { role: "note", "data-fk": "energy-warnings" } }), where, h("div", { class: "fa-heat-charts" }, composite, grand), streamTable, h("div", { class: "fa-run-folds" },
+  done(header, top, answerTable, out, problemsWarning(t.warnings.map(w => w.message), { what: "warnings", attrs: { role: "note", "data-fk": "energy-warnings" } }), where, h("div", { class: "fa-heat-charts" }, composite, grand), streamTable, network, h("div", { class: "fa-run-folds" },
     fold("words", "What the words mean", h("dl", { class: "fa-cost-origin fa-heat-words" }, ...words.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))),
     fold("points", "The points of the curves", h("div", { class: "fa-heat-points" }, ...points.map(pointTable))),
     fold("limits", "Limits and remarks", h("ul", { class: "fa-run-notes" }, ...["The limit comes from temperatures only. It says nothing about cost, distance, safety or start-up.", "All heating counts as one kind and all cooling as one kind: steam at several pressures is not distinguished yet.",

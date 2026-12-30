@@ -321,7 +321,9 @@ records.
 - **Lesson 2, put positions on the heat, not on the temperature.** Two exchangers in a row in counterflow look like a circle when you follow temperatures. Along the heat of each stream both have a fixed place, and nothing has to be solved.
 - **Lesson 3, a load exactly at the pinch has no side by its temperature.** The side is where the heat flow is zero. The reference and the engine first differed there, and the energy identity showed which was right.
 - **Lesson 4, a saved design must not heal itself.** When one exchanger loses its stream, those after it would get other temperatures. Take them out too and say why.
-- **Record:** [decision 2026-12-29-09](../../../docs/decisions/2026-12-29-09-heat-network.md). **Test:** [test/heat-network.test.js](../../../test/heat-network.test.js).
+- **Lesson 5, a number that is offered must work for the whole design.** The largest duty of one exchanger alone took the heat that another one used; the page offered it and then refused it. Look for it with all others in place.
+- **Lesson 6, test a drawing by its rules, on random cases.** Order along each line, no two circles at one place, no line through a foreign circle: 80 random designs check more than a few pictures.
+- **Record:** [decision 2026-12-29-09](../../../docs/decisions/2026-12-29-09-heat-network.md), on the screen [2026-12-30-02](../../../docs/decisions/2026-12-30-02-heat-network-screen.md). **Tests:** [test/heat-network.test.js](../../../test/heat-network.test.js), [test/heat-network-screen.test.js](../../../test/heat-network-screen.test.js); in a browser: `scripts/check-heat-network-screen.mjs`.
 
 ### A total that is a small difference of large ones (heat targets)
 

@@ -1466,7 +1466,7 @@ export function app(target, cfg = {}) {
     if (ui.tabsFilled[id] || ui.status.busy) return;
     ui.tabsFilled[id] = true;
     if (id === "cost" || id === "energy") {
-      const env = { get: () => state, set, ui, uid, solve: () => solveNow(state, ui, set) };
+      const env = { get: () => state, set, ui, uid, solve: () => solveNow(state, ui, set), undo: () => stepFlowsheet(state, set, ui, "undo") };
       if (id === "cost") costPage(costBox, env); else energyPage(energyBox, env);
     } else if (id === "table") {
       const exp = ui.status.info?.export;

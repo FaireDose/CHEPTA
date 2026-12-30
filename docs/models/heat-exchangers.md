@@ -217,7 +217,7 @@ Proposal 0031, step A5; `src/flowsheet/heat-network.js`. The section above says 
 node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json --network examples/heat-network-benzene-toluene.json
 ```
 
-`--network today` starts from the exchangers the flowsheet has. From a program: `CHEPTA.evaluateNetwork(CHEPTA.utilityTargets(result), network)`; as the request or assistant's tool: `heat_network`.
+On the screen: [ENERGY_USE.md](../ENERGY_USE.md#try-heat-exchangers-in-five-steps). `--network saved` is the design drawn there; `--network today` starts from the exchangers the flowsheet has. From a program: `CHEPTA.evaluateNetwork(CHEPTA.utilityTargets(result), network)`; as the request or assistant's tool: `heat_network`.
 
 **A design**
 
