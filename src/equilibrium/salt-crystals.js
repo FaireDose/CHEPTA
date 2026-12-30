@@ -497,9 +497,11 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       vol.forEach((i, q) => { share[i] = 1 / (1 + Math.exp(uu[q])); L[i] = m[i] * share[i]; V[i] = m[i] / (1 + Math.exp(-uu[q])); });
       return { l: L, v: V, share, V: sum(V) };
     };
-    const equations = (uu, cc, TT, lp) => {
+    // a step may not make the liquid far stronger at once: the ion model needs long to say that it has no answer there
+    const strength = x => sum(x.map((y, i) => (volatile[i] ? 0 : y))) / x[iw];
+    const equations = (uu, cc, TT, lp, before = null) => {
       const a = amounts(uu, cc);
-      if (!a || tooStrong(a.l)) return null;
+      if (!a || tooStrong(a.l) || (before && strength(a.l) > 1.5 * strength(before.l))) return null;
       const e = quiet(() => liq.evaluate(TT, a.l, { slopes: true }));
       if (!e || !(e.dlnp[iw][iw] > -1e-9)) return null;
       const s = saturation(e, list, true), on = list.map((_, q) => q).filter(q => act[q]), r = [];
@@ -540,7 +542,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
         const uu = u.map((y, q) => y + step * x[q]), cc = c.slice(), TT = more && freeT ? T + step * x[m - 1] : T, lp = more && !freeT ? lnP + step * x[m - 1] : lnP;
         on.forEach((q, r) => { cc[q] = c[q] + step * x[k + r]; });
         if (TT < T_MIN || TT > T_MAX) continue;
-        const t = equations(uu, cc, TT, lp);
+        const t = equations(uu, cc, TT, lp, a);
         if (t && (t.norm <= st.norm * (1 - 1e-4 * step) || t.norm < TOL || half === 8)) { next = { t, uu, cc, TT, lp }; break; }
       }
       if (!next) return null;

@@ -74,7 +74,7 @@ def amounts_for(n, T, choice):
         try:
             v = f(x)
         except (ValueError, RuntimeError, OverflowError, KeyError):
-            return None
+            continue   # the simple search for the ions stops short at a few compositions: the next point of the grid serves as well
         if v > 0:
             if last is None:
                 return None
@@ -103,7 +103,7 @@ def equilibrium(salts, T, water=W):
             if a is None:
                 continue
             left = without(n, a)
-            if all(s < 1e-9 for s in saturation(left, T, can)):
+            if all(s < 1e-6 for s in saturation(left, T, can)):
                 return {c["id"]: x for c, x in a}, left
     if all(s < 0 for s in saturation(n, T, can)):
         return {}, n

@@ -6,7 +6,7 @@
  * Numbers: src/data/salt-crystals.json, made by validation/python/salt_solubility.py from measured solubilities. ln K0 and the heat of dissolving are
  * those at 25 degC; the change of K with temperature follows from the heat of dissolving and the heat capacities of the crystal and of the dissolved
  * ions, so solubility, heat and the ion model belong together:
- *   h_c(T) = h_d(T0) - dH0 + Cp (T - T0),   ln K(T) = (g_c(T) - g_d(T)) / (R T),   h_d, g_d: the ions and water at infinite dilution (enthalpy.js)
+ *   h_c(T) = h_d(T0) - dH0 + Cp (T - T0),   d ln K / dT = (h_d - h_c) / (R T^2),   h_d: the ions and water at infinite dilution (enthalpy.js)
  * `activity_correction` adds a small term to ln K only, where the ion model is off at saturation: it corrects activities, so no heat goes with it.
  *
  * An organic acid whose solubility in water CHEPTA has as a measured curve is a crystal too: K(T) is the activity of its molecules in the saturated solution in
@@ -34,10 +34,12 @@ export const crystalsOfSalt = id => CRYSTALS.filter(c => c.salt === id || c.salt
 export function crystalFunctions(c, heatOf) {
   const parts = Object.entries({ ...c.ions, ...(c.water ? { H2O: c.water } : {}) }).map(([s, nu]) => [heatOf(s), nu]);
   const sum = (f, T) => quietly(() => parts.reduce((a, [x, nu]) => a + nu * x[f](T), 0));
-  const h0 = sum("h", T0) - c.dH0_J_mol, s0 = (h0 - sum("g", T0) - R * T0 * c.lnK0) / T0, [a = 0, b = 0] = c.activity_correction ?? [];
-  const h = T => h0 + c.Cp_J_molK * (T - T0), g = T => h(T) - T * (s0 + c.Cp_J_molK * Math.log(T / T0));
-  const exact = T => (g(T) - sum("g", T)) / (R * T) - a / R * (1 / T - 1 / T0) + b / R * (T0 / T - 1 + Math.log(T / T0));
-  const lnK = pieces(exact, { from: 273.15, to: 473.15, width: 20 });
+  const h0 = sum("h", T0) - c.dH0_J_mol, [a = 0, b = 0] = c.activity_correction ?? [], h = T => h0 + c.Cp_J_molK * (T - T0);
+  // van 't Hoff's equation with the enthalpies themselves (Simpson's rule), because water's Gibbs energy here is that of a vapour taken as an ideal gas, some 70 J/mol beside its enthalpy
+  const slope = T => (sum("h", T) - h(T)) / (R * T * T);
+  const own = T => { const n = 24, d = (T - T0) / n; let v = slope(T0) + slope(T); for (let k = 1; k < n; k++) v += (k % 2 ? 4 : 2) * slope(T0 + k * d); return c.lnK0 + v * d / 3; };
+  const range = { from: 273.15, to: 473.15, width: 20 }, plain = pieces(own, range), g = T => R * T * plain(T) + sum("g", T);
+  const lnK = pieces(T => own(T) - a / R * (1 / T - 1 / T0) + b / R * (T0 / T - 1 + Math.log(T / T0)), range);
   return { lnK, dlnK_dT: T => (lnK(Math.min(T + 0.05, 473.15)) - lnK(Math.max(T - 0.05, 273.15))) / (Math.min(T + 0.05, 473.15) - Math.max(T - 0.05, 273.15)), h, g, Cp: () => c.Cp_J_molK };
 }
 

@@ -296,8 +296,8 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     return null;
   }
 
-  /** The state at P with a property X (enthalpy, entropy) of the whole: `of(core)`. */
-  function atEnergy(z, P, H) {
+  /** The state at P with the enthalpy H. first: asked for an answer before the slow search. */
+  function atEnergy(z, P, H, first = () => null) {
     const dry = z.every((v, i) => !(v > 0) || volatile[i]);
     const vapourAt = () => {
       let T = 400;
@@ -323,7 +323,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     if (b.T !== null && !dry) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - Hb) / latent); if (tooStrong(l)) throw tooDry(z); }
     const r = two(z, { P, H }, { T: T0, P, V: guess });
     if (!r && stoppedDry && b.T !== null) throw tooDry(z);
-    return r ?? bySearch(z, P, core => heat(core) - H, T0);
+    return r ?? first() ?? bySearch(z, P, core => heat(core) - H, T0);
   }
   /** The evaluated liquid of an answer; kept in it. */
   const evaluated = c => (c.e?.l === c.l && c.e.T === c.T && c.e.h ? c.e : (c.e = liq.evaluate(c.T, c.l, { slopes: "T" })));
@@ -392,8 +392,10 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
   const recoverable = e => isCheptaError(e) && ["OUT_OF_RANGE", "NO_CONVERGENCE"].includes(e.code);
   /** The state for one specification: without crystals where nothing falls out, else with them. */
   function state(kind, z, { T, P, X }, entropyOf) {
-    const plain = () => (kind === "TP" ? atTP(z, T, P) : kind === "PH" ? atEnergy(z, P, X) : kind === "PS" ? bySearch(z, P, c => entropyOf(c) - X, 373.15) : atShare(z, kind === "PVF" ? { P } : { T }, X));
+    const plain = () => (kind === "TP" ? atTP(z, T, P) : kind === "PH" ? atEnergy(z, P, X, falls) : kind === "PS" ? bySearch(z, P, c => entropyOf(c) - X, 373.15) : atShare(z, kind === "PVF" ? { P } : { T }, X));
     const dry = !(z[iw] > 0) && z.some((v, i) => v > 0 && !volatile[i]);
+    // the quick way without crystals found nothing: mostly because the salt falls out
+    const falls = () => { if (dry || !some) return null; const c = withCrystals(kind, z, { T, P, X }, entropyOf, null); return c?.c.some(v => v > 0) ? c : null; };
     let core = null, error = null;
     const some = crystals && crystals.kit(z).list.length > 0;
     // crystals that already fall out of the feed as one liquid: they come first, for without them there may be no answer at all
@@ -404,7 +406,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
       if (with_ || core || error) return { core: with_, plain: core, error };
     }
     if (!dry) try { core = plain(); } catch (e) { if (!crystals || !recoverable(e)) throw e; error = e; }
-    if (!crystals || (core && !(sum(core.l) > 0 && some && crystals.oversaturated(liquidOf(core), z).length))) return { core };
+    if (!crystals || core?.list || (core && !(sum(core.l) > 0 && some && crystals.oversaturated(liquidOf(core), z).length))) return { core };
     return { core: withCrystals(kind, z, { T, P, X }, entropyOf, core), plain: core, error };
   }
   const liquidOf = c => (c.e?.l === c.l && c.e.T === c.T ? c.e : (c.e = liq.evaluate(c.T, c.l)));
