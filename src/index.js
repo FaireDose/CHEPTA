@@ -52,6 +52,8 @@ import { evaluateNetwork, networkStudy, todaysNetwork } from "./flowsheet/heat-n
 import { heatNetworkText } from "./flowsheet/heat-network-report.js";
 import { checkProject, readProject, PROJECT_FORMAT } from "./ui/project.js";
 import { run, capabilities, OUTCOMES, RESULT_FORMAT } from "./api/dispatcher.js";
+import { heatUtilities, pricedLevels, usualLevels } from "./cost/heat-utilities.js";   // several utilities: the least of each and its cost (proposal 0031, step A4)
+import { heatUtilitiesText } from "./cost/heat-utilities-report.js";
 import { costFlowsheet, saveCost } from "./cost/cost.js";   // the cost estimate of a solved flowsheet (proposal 0032)
 import { costSummary, costText, costCsv } from "./cost/report.js";
 import { listMachines } from "./cost/machines.js";
@@ -103,7 +105,7 @@ export {
   tubeSide, tubeSideText,
   solveFlowsheet, checkFlowsheet, inspectFlowsheet, flowsheetStatus,
   runFlowsheet, normalizeFlowsheet, flowsheetSystem, flowsheetDocStatus,
-  utilityTargets, problemTable, heatTargetsText, evaluateNetwork, networkStudy, todaysNetwork, heatNetworkText,
+  utilityTargets, problemTable, heatTargetsText, evaluateNetwork, networkStudy, todaysNetwork, heatNetworkText, heatUtilities, pricedLevels, usualLevels, heatUtilitiesText,
   checkProject, readProject, PROJECT_FORMAT,
   run, capabilities, OUTCOMES, RESULT_FORMAT, startRun, runAsync, workerStatus,
   sizeDrum, sizeDecanter, flashBlockResult, columnDiameter, membraneArea,

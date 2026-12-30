@@ -132,6 +132,7 @@ function shareSide(t, all, side) {
 /**
  * The least amount of each level: the head of this file. targets: what utilityTargets or problemTable returned (also after JSON). levels: from resolveLevels,
  * with usd_per_GJ where the price is known. from_K, to_K: the stretch of the plant's own temperatures that the level serves, between the pinches.
+ * line: its place beside the grand composite curve, [[heat flow, shifted T], ...]; T is null for a level that is hot enough for everything.
  */
 export function shareLevels(t, levels) {
   const sides = Object.fromEntries(["hot", "cold"].map(k => [k, shareSide(t, levels, k)])), half = t.dTmin_K / 2, temps = T => ({ T_shifted_K: T, T_hot_K: T + half, T_cold_K: T - half });
@@ -142,7 +143,7 @@ export function shareLevels(t, levels) {
     // from the pinch towards the level: heating starts at the nearest pinch below it, cooling at the nearest one above it
     const start = hot ? Math.max(...marks.filter(T => T < x.lo - SAME_K), Math.min(...S.ends)) : Math.min(...marks.filter(T => T > x.hi + SAME_K), Math.max(...S.ends)), end = hot ? Math.min(x.hi, Math.max(...S.ends)) : Math.max(x.lo, Math.min(...S.ends));
     const before = T => sum(S.L.map((y, k) => (k === i ? 0 : S.q[k] * S.later(y, { T, first: false })))), top = Number.isFinite(x.lo);
-    const line = !top ? null : hot ? [[before(x.lo), x.lo], [before(x.hi) + kW, x.hi]] : [[before(x.hi), x.hi], [before(x.lo) + kW, x.lo]];
+    const line = !top ? [[before(Infinity), null], [before(Infinity) + kW, null]] : hot ? [[before(x.lo), x.lo], [before(x.hi) + kW, x.hi]] : [[before(x.hi), x.hi], [before(x.lo) + kW, x.lo]];
     return { id: l.id, side: l.side, kW, from_K: start + own, to_K: end + own, line };
   });
   return { levels: out, pinches: [...sides.hot.pinches, ...sides.cold.pinches].sort((a, b) => b - a).map(temps), not_served: { hot_kW: sides.hot.open, cold_kW: sides.cold.open }, by_price: { hot: sides.hot.by_price, cold: sides.cold.by_price } };

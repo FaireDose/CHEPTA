@@ -121,11 +121,11 @@ export function heatUtilities(targets, o = {}) {
   const used = new Set(Object.values(compare).flatMap(c => Object.keys(c.by_level).filter(id => c.by_level[id] > 0))), missing_prices = levels.filter(l => used.has(l.id) && l.lacks).map(l => ({ id: l.id, lacks: l.lacks }));
   for (const [side, word] of [["hot", "heating"], ["cold", "cooling"]]) {
     const mine = levels.filter(l => l.side === side);
-    if (mine.length > 1 && !shared.by_price[side]) notes.push(`Not every ${word} utility has a price, so the ${side === "hot" ? "coldest that is hot" : "warmest that is cold"} enough comes first.`);
+    if (mine.length > 1 && targets[`${side}_utility_kW`] > 0 && !shared.by_price[side]) notes.push(`Not every ${word} utility has a price, so the ${side === "hot" ? "coldest that is hot" : "warmest that is cold"} enough comes first.`);
     const open = shared.not_served[`${side}_kW`], T = mine.map(l => l.T_in_K);
     if (open > 0) notes.push(mine.length ? `${+open.toPrecision(4)} kW of ${word} cannot be served: they are needed ${side === "hot" ? `above ${(Math.max(...T) - targets.dTmin_K - 273.15).toFixed(1)}` : `below ${(Math.min(...T) + targets.dTmin_K - 273.15).toFixed(1)}`} °C or too close to a pinch. Add a utility that is ${side === "hot" ? "hotter" : "colder"}.` : `The list has no utility for the ${+open.toPrecision(4)} kW of ${word}.`);
   }
   if (rows.some(r => r.made && r.kW > 0)) notes.push("Steam made by the plant counts as an income only if somebody uses it. It is raised from water at its boiling point; warming the water before is not counted.");
-  if (rows.some(r => r.utility === "fuel" || r.utility === "electricity")) notes.push("A fired or electric heater is taken as hot enough for everything. The heat that its flue gas could still give is not counted.");
+  if (levels.some(l => used.has(l.id) && l.T_in_K == null)) notes.push("A fired or electric heater is taken as hot enough for everything. The heat that its flue gas could still give is not counted.");
   return { dTmin_K: targets.dTmin_K, hours_per_year: hours, currency: "USD", year: DATA.year, levels: rows, pinches: shared.pinches, not_served: shared.not_served, by_price: shared.by_price, compare, ...(today ? { today } : {}), missing_prices, notes };
 }

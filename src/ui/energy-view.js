@@ -8,7 +8,7 @@
  *
  * A view (layer 6).
  */
-import { h } from "./dom.js";
+import { h, text } from "./dom.js";
 import { icon } from "./icons.js";
 import { warning, problemsWarning } from "./warning.js";
 import { drawPlot } from "./plot.js";
@@ -17,6 +17,8 @@ import { tLabel, tToDisplay } from "./properties-logic.js";
 import { typedNumber } from "./cost-logic.js";
 import { DTMIN_DEFAULT_K } from "../flowsheet/heat-settings.js";
 import { networkPart } from "./heat-network-view.js";
+import { utilitiesPart } from "./heat-utilities-view.js";
+import { siteOf } from "./heat-utilities-logic.js";
 import { answerKw, answerRows, curveAt, errorWords, headline, heatAnswer, kwFormat, notCounted, notYet, placeRows, remarks, streamRows, toggled, withSettings } from "./energy-logic.js";
 
 export const MANUAL_URL = "https://github.com/FaireDose/CHEPTA/blob/main/docs/ENERGY_USE.md";
@@ -66,9 +68,9 @@ export function energyPage(box, env) {
   if (waiting) { done(header, empty(waiting[0], waiting[1], waiting[2] ? btn("Solve", "energy-solve", () => env.solve(), "solve") : null)); return; }
 
   // ---- the answer, calculated once for the same solution and settings
-  const settings = fs.heatIntegration ?? null, { network: design, ...own } = settings ?? {};
+  const settings = fs.heatIntegration ?? null, { network: design, utilities: listed, ...own } = settings ?? {};
   function answer(s) {
-    const key = JSON.stringify({ ...s, network: undefined });   // the design of exchangers changes no target
+    const key = JSON.stringify({ ...s, network: undefined, utilities: undefined });   // the design of exchangers and the utilities change no target
     if (E.last?.result !== sol.result || E.last.key !== key) {
       const last = { result: sol.result, key };
       try { last.t = heatAnswer({ flowsheet: calculatedFlowsheet(get()), userData: get().userData ?? null, result: sol.result, settings: s }); } catch (e) { if (!e.code) throw e; last.error = e; }
@@ -89,7 +91,7 @@ export function energyPage(box, env) {
   });
   const { t, error } = answer(settings), streams = t?.streams ?? error.details?.streams ?? [];
   const wrongAt = at => (E.error?.at === at ? h("p", { class: "fa-cost-wrong", id: `energy-e-${uid}`, role: "alert" }, E.error.text) : null);
-  const usual = () => (Object.keys(own).length ? btn("Back to the usual settings", "energy-usual", () => change(s => (s?.network ? { network: s.network } : null), "usual"), "undo") : null);
+  const usual = () => (Object.keys(own).length ? btn("Back to the usual settings", "energy-usual", () => change(s => (s?.network || s?.utilities ? { ...(s.network ? { network: s.network } : {}), ...(s.utilities ? { utilities: s.utilities } : {}) } : null), "usual"), "undo") : null);
   const kept = design?.exchangers.length ? h("p", { class: "fa-cost-note", "data-fk": "energy-hx-kept" }, "Your design of heat exchangers is kept. It comes back when its streams count.") : null;
 
   // ---- the field and the streams: also there when nothing is counted
@@ -136,6 +138,11 @@ export function energyPage(box, env) {
       [...places.rows.map(r => h("tr", {}, h("th", { scope: "row" }, r.name), h("td", {}, r.why), num(kwP(r.kW), r.of ? h("small", {}, `of ${kwP(r.of)}`) : null))),
         places.rows.length > 1 ? h("tr", { class: "is-sum" }, h("th", { scope: "row" }, "Together"), h("td", {}), num(kwP(places.total))) : null].filter(Boolean))) : null;
 
+  // ---- the utilities of the site, with the prices of the Cost page (heat-utilities-view.js)
+  const prices = ui.cost?.prices ?? null;
+  let site = null, siteError = null;
+  try { site = siteOf({ settings, cost: state.cost ?? null, prices }); } catch (e) { if (!e.code) throw e; siteError = e; }
+
   // ---- 3. the curves
   const tu = tLabel(u), tShow = K => tToDisplay(K, u), toPoints = curve => [{ points: curve.map(([H, K]) => ({ x: H, y: tShow(K) })) }], span = v => (v.length > 1 ? `${v[0].toFixed(1)} to ${v[1].toFixed(1)}` : v[0].toFixed(1));
   const { hot, cold } = t.composite, colour = { hot: "var(--fug-s2)", cold: "var(--fug-s1)", net: "var(--fug-s3)" }, both = [["hot", hot, "Streams that give heat", "give heat at"], ["cold", cold, "Streams that take heat", "take heat at"]].filter(c => c[1].length);
@@ -144,12 +151,25 @@ export function energyPage(box, env) {
     plot: { series: both.map(([k, c, name]) => ({ name, label: false, color: colour[k], segments: toPoints(c) })), x0: 0, x1: heatMax, xLabel: "Heat, kW", yLabel: `T, ${tu}`, aria: "Composite curves: temperature against heat, of the streams that give heat and of those that take it" },
     at: x => both.map(([, c]) => curveAt(shown(c), x)), read: (x, v) => `${kwC(x)} kW: ${both.map(([, , , verb], i) => (v[i].length ? `${verb} ${span(v[i])} ${tu}` : null)).filter(Boolean).join(", ")}` });
   const net = shown(t.grand), flowMax = Math.max(...net.map(p => p[0])), kwG = kwFormat([flowMax]), byT = net.map(([q, y]) => [y, q]);
-  const grand = chart({ id: "grand", title: "Grand composite curve", note: "How much heat passes down at each temperature. At zero, heat is scarcest.", legend: [[colour.net, "Heat passed down"]],
-    plot: { by: "y", series: [{ name: "Heat passed down", label: false, color: colour.net, segments: [{ points: net.map(([x, y]) => ({ x, y })) }] }], x0: 0, x1: flowMax, xLabel: "Heat flow, kW", yLabel: `Shifted T, ${tu}`, aria: "Grand composite curve: shifted temperature against heat flow" },
+  // each utility is a line of its own, at its temperature on the shifted scale
+  const least = site?.answer(t), top_K = Math.max(...t.grand.map(q => q[1]), ...(least?.levels ?? []).flatMap(l => l.line ?? []).map(q => q[1] ?? 0)), sideColour = { hot: "var(--fug-s2)", cold: "var(--fug-s1)" };
+  const levelLines = (least?.levels ?? []).filter(l => l.line).map(l => ({ name: l.id, label: false, color: sideColour[l.side], width: 3, segments: [{ points: l.line.map(([x, K]) => ({ x, y: tShow(K ?? top_K + 12) })) }] }));
+  const nameLevels = ({ svg, sx, sy }) => {
+    const taken = [];
+    for (const l of levelLines) {
+      const [a, b] = l.segments[0].points, w = 6.4 * l.name.length; let X = Math.min(330 - w, Math.max(62, (sx(a.x) + sx(b.x)) / 2 - w / 2)), Y = sy(Math.max(a.y, b.y)) - 5;
+      while (taken.some(q => Math.abs(q.Y - Y) < 13 && X < q.X + q.w + 4 && q.X < X + w + 4)) Y -= 13;
+      taken.push({ X, Y, w }); text(svg, X, Y, l.name, { "font-size": 12, fill: "var(--fug-fg)", class: "fa-site-name" });
+    }
+  };
+  const grand = chart({ id: "grand", title: "Grand composite curve", note: "How much heat passes down at each temperature. At zero, heat is scarcest.", legend: [[colour.net, "Heat passed down"], ...(levelLines.length ? [...new Set(least.levels.filter(l => l.line).map(l => l.side))].map(k => [sideColour[k], k === "hot" ? "Heating utilities" : "Cooling utilities"]) : [])],
+    plot: { by: "y", series: [{ name: "Heat passed down", label: false, color: colour.net, segments: [{ points: net.map(([x, y]) => ({ x, y })) }] }, ...levelLines], ...(levelLines.length ? { overlay: nameLevels } : {}), x0: 0, x1: flowMax, xLabel: "Heat flow, kW", yLabel: `Shifted T, ${tu}`, aria: "Grand composite curve: shifted temperature against heat flow" },
     at: y => [curveAt(byT, y)], read: (y, v) => (v[0].length ? `${y.toFixed(1)} ${tu}: ${v[0].map(kwG).join(" to ")} kW` : `${y.toFixed(1)} ${tu}`) });
 
   // ---- 4. exchangers to try (heat-network-view.js)
-  const network = networkPart({ t, settings, blocks, state, E, set, get, ui, uid, undo: env.undo, calm, again, room: Math.floor(box.clientWidth || 0) - 8, tu, T, tShow, btn, fold, table, head, num });
+  const network = networkPart({ t, site, settings, blocks, state, E, set, get, ui, uid, undo: env.undo, calm, again, room: Math.floor(box.clientWidth || 0) - 8, tu, T, tShow, btn, fold, table, head, num });
+
+  const withDesign = !!design?.exchangers.length, utilities = utilitiesPart({ t, site, error: siteError, u: site?.answer(t, E.net.d), withDesign, prices, settings, state, E, set, get, calm, again, tShow, tu, btn, fold, table, head, num, uid });
 
   // ---- 5. the explanations
   const p = t.pinch, half = `${+(t.dTmin_K / 2).toPrecision(4)} K`;
@@ -163,10 +183,10 @@ export function energyPage(box, env) {
   const points = [...both.map(([, c, name]) => [name, "T", c]), ["Grand composite curve", "Shifted T", t.grand]];
   const pointTable = ([name, y, c]) => { const kw = kwFormat(c.map(q => q[0])); return h("div", {}, h("h4", {}, name), h("div", { class: "fug-scroll fa-tab-scroll", tabindex: "0", role: "region", "aria-label": `Points: ${name}` }, h("table", { class: "fa-table fa-heat-table", "aria-label": `Points: ${name}` }, h("thead", {}, h("tr", {}, head("Heat", "kW"), head(y, tu))), h("tbody", {}, ...c.map(([H, K]) => h("tr", {}, num(kw(H)), num(tShow(K).toFixed(2)))))))); };
 
-  done(header, top, answerTable, out, problemsWarning(t.warnings.map(w => w.message), { what: "warnings", attrs: { role: "note", "data-fk": "energy-warnings" } }), where, h("div", { class: "fa-heat-charts" }, composite, grand), streamTable, network, h("div", { class: "fa-run-folds" },
+  done(header, top, answerTable, out, problemsWarning(t.warnings.map(w => w.message), { what: "warnings", attrs: { role: "note", "data-fk": "energy-warnings" } }), where, utilities, h("div", { class: "fa-heat-charts" }, composite, grand), streamTable, network, h("div", { class: "fa-run-folds" },
     fold("words", "What the words mean", h("dl", { class: "fa-cost-origin fa-heat-words" }, ...words.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))),
     fold("points", "The points of the curves", h("div", { class: "fa-heat-points" }, ...points.map(pointTable))),
-    fold("limits", "Limits and remarks", h("ul", { class: "fa-run-notes" }, ...["The limit comes from temperatures only. It says nothing about cost, distance, safety or start-up.", "All heating counts as one kind and all cooling as one kind: steam at several pressures is not distinguished yet.",
+    fold("limits", "Limits and remarks", h("ul", { class: "fa-run-notes" }, ...["The limit comes from temperatures only. It says nothing about cost, distance, safety or start-up.", ...(listed ? [] : ["All heating counts as one kind and all cooling as one kind, until you give the utilities of your site."]),
       "Exchangers that the flowsheet has already are counted with both of their streams.", "Heat of reactors is left out until you tick it.", ...more].map(x => h("li", {}, x))))));
 
   /** One chart: its title, the drawing, the legend, and the value under the pointer, also with the arrow keys. */

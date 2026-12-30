@@ -43,7 +43,7 @@ import pitzerData from "../data/pitzer.json" with { type: "json" };
 import { flowsheetRun, flowsheetDocStatus, flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
 import { stream } from "../stream/stream.js";
 import { tubeSide } from "../units/tube-side.js";
-import { utilityTargets } from "../flowsheet/heat-targets.js";
+import { problemTable, utilityTargets } from "../flowsheet/heat-targets.js";
 import { evaluateNetwork } from "../flowsheet/heat-network.js";
 import { checkHeatSettings } from "../flowsheet/heat-settings.js";
 import { checkProject, readProject } from "../ui/project.js";
@@ -52,6 +52,8 @@ import { blockSystem, methodParts } from "../units/own-method.js";
 import { unitType } from "../units/units.js";
 import { costFlowsheet } from "../cost/cost.js";
 import { costSummary } from "../cost/report.js";
+import { heatUtilities, pricedLevels, usualLevels } from "../cost/heat-utilities.js";
+import { mergeOperating } from "../cost/operating-settings.js";
 import { energyPrices } from "../cost/energy-prices.js";
 import { BESIDE_ANSWERS } from "../cost/beside.js";
 import { SETTINGS as COST_SETTINGS } from "../cost/section.js";
@@ -332,22 +334,49 @@ registerCapability({
   },
 });
 
+/** The utilities of the site for the two heat requests (proposal 0031, step A4). */
+const UTILITY_INPUT = {
+  utilities: { type: ["array", "string"], description: "the utilities of the site: the least amount of each, the cheapest that is hot or cold enough first, and what they cost in a year (value.utilities). \"usual\": a list to start from, steam of 20, 150 and 400 psig, a fired heater, cooling water, chilled water and brine. Or a list: { id: \"LP steam\", utility: \"steam\", P_kPa: 239 (or T_K), price }, { id, utility: \"cooling water\", \"chilled water\" or \"brine\", T_in_K, T_out_K (or without: those of the cost estimate) }, \"hot water\" or \"own fluid\" (hot oil) with both temperatures, \"fuel\" (a fired heater) or \"electricity\" (hot enough for everything), and { utility: \"steam\", made: true, P_kPa }: steam that the plant's own surplus heat raises. price: { price, per, currency }, or { from: \"fuel\" or \"electricity\", gives: kW from 1 kW of it }; without one that of operating. Without the list the one saved in the flowsheet (heatIntegration.utilities), else one kind of heating and one of cooling; \"none\": not the saved one" },
+  operating: { type: "object", description: "prices for the utilities, with the fields utilities (electricity, fuel, steam, \"cooling water\", ...), hours_per_year and fired_heater_efficiency of cost_flowsheet's operating; they go before those saved in the project. CHEPTA has no default price: ask the user" },
+  operating_prices: { type: "object", description: "private prices of the user, as in cost_flowsheet; they stay in this request" },
+};
+/** What the user set for the utilities, or null: { utilities, operating, operating_prices, assumptions }. */
+function utilitiesOf(input, flowsheet = null) {
+  const cost = input.project != null ? input.project.cost ?? null : null, assumptions = cost?.assumptions ?? {};
+  if (typeof input.utilities === "string" && !["usual", "none"].includes(input.utilities)) throw fail("BAD_INPUT", `Utilities: utilities is a list, "usual" or "none" (got ${JSON.stringify(input.utilities)}).`, { where: [{ field: "input.utilities" }] });
+  const list = input.utilities === "none" ? null : input.utilities === "usual" ? usualLevels(assumptions) : input.utilities ?? checkHeatSettings(flowsheet?.heatIntegration)?.utilities;
+  if (!list?.length) {
+    const extra = ["operating", "operating_prices"].find(k => input[k] != null);
+    if (extra) throw fail("BAD_INPUT", `Utilities: ${extra} holds prices for the utilities, and there is no list of utilities: give utilities, for example "usual".`, { where: [{ field: `input.${extra}` }] });
+    return null;
+  }
+  const o = { utilities: list, operating: mergeOperating(cost?.operating, input.operating), operating_prices: input.operating_prices ?? null, assumptions };
+  return { ...o, levels: pricedLevels(list, o) };   // a wrong price is refused before the flowsheet is solved
+}
+/** Targets given with an answer, or streams by hand, at the smallest difference that the design uses. */
+const targetsFor = (t, dT) => (t.grand && t.dTmin_K === dT ? t : { ...(({ side: _s, ...x }) => x)(problemTable(t.streams.filter(s => s.included !== false), { dTmin_K: dT })), streams: t.streams, ...(t.blocks ? { blocks: t.blocks } : {}) });
+/** The answer with its utilities. */
+const withUtilities = (t, set, design = null) => { const { levels, operating, operating_prices } = set; return heatUtilities(t, { levels, operating, operating_prices, ...(design ? { design } : {}) }); };
+
 // The least heating and cooling (proposal 0031; docs/models/heat-exchangers.md): the flowsheet solved, then its pinch analysis (src/flowsheet/heat-targets.js).
 registerCapability({
   name: "heat_targets", summary: "The least heating and cooling a flowsheet needs (pinch analysis), beside what it uses now: the pinch, the curves, and the heaters, coolers and exchangers that stand on the wrong side of it", status: "available",
   input: { ...FLOWSHEET_INPUT, properties: { ...FLOWSHEET_INPUT.properties,
     dTmin_K: { type: "number", description: "the smallest temperature difference between a stream that gives heat and one that takes it, K; without it the setting saved in the flowsheet (heatIntegration), else 10" },
     exclude: { type: "array", items: { type: "string", minLength: 1 }, description: "ids of blocks to leave out, or one stream of a block such as \"T1:condenser\"; without it the list saved in the flowsheet (heatIntegration)" },
-    include: { type: "array", items: { type: "string", minLength: 1 }, description: "ids of blocks to take in that are left out by default: a reactor at one temperature (its duty holds the heat of reaction), or a duty below 0.1 % of the total; without it the list saved in the flowsheet (heatIntegration)" } } },
+    include: { type: "array", items: { type: "string", minLength: 1 }, description: "ids of blocks to take in that are left out by default: a reactor at one temperature (its duty holds the heat of reaction), or a duty below 0.1 % of the total; without it the list saved in the flowsheet (heatIntegration)" },
+    ...UTILITY_INPUT } },
   run: input => {
-    const { flowsheet, userData } = flowsheetOf(input), { value, checks, qualifications, reproduction, timing, columnStarts } = solvedFlowsheet(flowsheet, userData);
+    const { flowsheet, userData } = flowsheetOf(input), site = utilitiesOf(input, flowsheet), { value, checks, qualifications, reproduction, timing, columnStarts } = solvedFlowsheet(flowsheet, userData);
     const t = utilityTargets(value, Object.fromEntries(["dTmin_K", "exclude", "include"].filter(k => input[k] !== undefined).map(k => [k, input[k]]))), saved = checkHeatSettings(flowsheet.heatIntegration)?.network;
+    let design = null;
     // a design saved on the Energy page: what it gives, in short
     if (saved) {
-      const d = evaluateNetwork(t, saved, { on_problem: "unplaced" }), n = v => +v.toPrecision(4), k = d.units.exchangers, out = d.unplaced.length;
+      const d = design = evaluateNetwork(t, saved, { on_problem: "unplaced", levels: site?.levels ?? null }), n = v => +v.toPrecision(4), k = d.units.exchangers, out = d.unplaced.length;
       t.saved_design = { exchangers: k, ...d.remaining, unplaced: d.unplaced };
       t.notes.push(`A design of ${k} exchanger${k === 1 ? "" : "s"} is saved in the project: with it ${n(d.remaining.hot_utility_kW)} kW of heating and ${n(d.remaining.cold_utility_kW)} kW of cooling are left${out ? `; ${out} more cannot work any more` : ""}. heat_network shows it.`);
     }
+    if (site) t.utilities = withUtilities(t, site, design);
     return { value: t,
       checks, qualifications, reproduction, timing, columnStarts };
   },
@@ -362,8 +391,9 @@ registerCapability({
     dTmin_K: { type: "number", description: "the smallest temperature difference, K; without it that of the design, else the setting saved in the flowsheet (heatIntegration), else 10" },
     exclude: { type: "array", items: { type: "string", minLength: 1 }, description: "as in heat_targets; only with project or flowsheet" },
     include: { type: "array", items: { type: "string", minLength: 1 }, description: "as in heat_targets; only with project or flowsheet" },
-    network: { type: ["object", "string"], description: "the design; without it the one saved in the flowsheet (heatIntegration.network, drawn on the Energy page), else the exchangers that the flowsheet has today, a start that also lists the streams; \"today\" asks for these although a design is saved. { exchangers: [{ id: \"X1\", hot: \"T1:condenser\", cold: \"E1:cold\", duty_kW: 390, hot_after: null, cold_after: null }], splits }. Give one of duty_kW, T_hot_out_K, T_cold_out_K. hot, cold: stream ids of heat_targets. hot_after, cold_after: the exchanger that the stream leaves just before (null or left out: the first on it); every stream is followed from its own inlet, so a cold one from its cold end. A cooler is { id, hot, utility: \"cold\", hot_after }, a heater { id, cold, utility: \"hot\", cold_after }; without a duty it takes the rest of its stream. What no exchanger covers is listed as still to heat or cool. U (W/(m2 K), or { service } as in an exchanger's sizing) gives the area. A split: { id: \"S1\", stream, branches: [0.6, 0.4], after }, then hot_after \"S1.1\" is the start of its first branch and \"S1\" the place after the branches are together again" },
-    on_problem: { type: "string", enum: ["refuse", "unplaced"], description: "\"refuse\" (default): the first exchanger that cannot work is an error that names it, often with the largest duty that would work; \"unplaced\": it is taken out with what stands after it, listed in value.unplaced, and the rest is calculated; this is the default for the design saved in the flowsheet" } } },
+    network: { type: ["object", "string"], description: "the design; without it the one saved in the flowsheet (heatIntegration.network, drawn on the Energy page), else the exchangers that the flowsheet has today, a start that also lists the streams; \"today\" asks for these although a design is saved. { exchangers: [{ id: \"X1\", hot: \"T1:condenser\", cold: \"E1:cold\", duty_kW: 390, hot_after: null, cold_after: null }], splits }. Give one of duty_kW, T_hot_out_K, T_cold_out_K. hot, cold: stream ids of heat_targets. hot_after, cold_after: the exchanger that the stream leaves just before (null or left out: the first on it); every stream is followed from its own inlet, so a cold one from its cold end. A cooler is { id, hot, utility: \"cold\", hot_after }, a heater { id, cold, utility: \"hot\", cold_after }; without a duty it takes the rest of its stream. What no exchanger covers is listed as still to heat or cool. U (W/(m2 K), or { service } as in an exchanger's sizing) gives the area. level: the id of the utility that a heater or cooler takes; without it the first that fits. A split: { id: \"S1\", stream, branches: [0.6, 0.4], after }, then hot_after \"S1.1\" is the start of its first branch and \"S1\" the place after the branches are together again" },
+    on_problem: { type: "string", enum: ["refuse", "unplaced"], description: "\"refuse\" (default): the first exchanger that cannot work is an error that names it, often with the largest duty that would work; \"unplaced\": it is taken out with what stands after it, listed in value.unplaced, and the rest is calculated; this is the default for the design saved in the flowsheet" },
+    ...UTILITY_INPUT } },
   run: input => {
     const { on_problem, targets, dTmin_K } = input, today = input.network === "today", options = on_problem ? { on_problem } : {};
     if (typeof input.network === "string" && !today) throw fail("BAD_INPUT", `Heat network: network is a design, or "today" (got ${JSON.stringify(input.network)}).`, { where: [{ field: "input.network" }] });
@@ -372,12 +402,15 @@ registerCapability({
     if (targets != null) {
       const other = ["project", "flowsheet", "user_data", "exclude", "include"].find(k => input[k] != null);
       if (other) throw fail("BAD_INPUT", `Heat network: targets stand in place of the flowsheet: leave ${other} out.`, { where: [{ field: `input.${other}` }] });
-      return { value: evaluateNetwork(dTmin_K != null ? { ...targets, dTmin_K } : targets, network, options) };
+      const site = utilitiesOf(input), t = dTmin_K != null ? { ...targets, dTmin_K } : targets, d = evaluateNetwork(t, network, { ...options, levels: site?.levels ?? null });
+      if (site) d.utilities = withUtilities(targetsFor(t, d.dTmin_K), site, d);
+      return { value: d };
     }
-    const { flowsheet, userData } = flowsheetOf(input), saved = network == null && !today ? checkHeatSettings(flowsheet.heatIntegration)?.network : null;
+    const { flowsheet, userData } = flowsheetOf(input), saved = network == null && !today ? checkHeatSettings(flowsheet.heatIntegration)?.network : null, site = utilitiesOf(input, flowsheet);
     if (saved) { network = saved; options.on_problem ??= "unplaced"; }
     const { value, checks, qualifications, reproduction, timing, columnStarts } = solvedFlowsheet(flowsheet, userData), dT = dTmin_K ?? network?.dTmin_K;
-    const t = utilityTargets(value, { ...(dT != null ? { dTmin_K: dT } : {}), ...Object.fromEntries(["exclude", "include"].filter(k => input[k] !== undefined).map(k => [k, input[k]])) }), d = evaluateNetwork(t, network, options);
+    const t = utilityTargets(value, { ...(dT != null ? { dTmin_K: dT } : {}), ...Object.fromEntries(["exclude", "include"].filter(k => input[k] !== undefined).map(k => [k, input[k]])) }), d = evaluateNetwork(t, network, { ...options, levels: site?.levels ?? null });
+    if (site) d.utilities = withUtilities(targetsFor(t, d.dTmin_K), site, d);
     // what was counted, and how, is said with the design as with the targets
     return { value: { ...d, notes: [...(saved ? ["The design saved in the project was used."] : []), ...d.notes, ...t.notes], warnings: [...d.warnings, ...t.warnings] }, checks, qualifications, reproduction, timing, columnStarts };
   },

@@ -8,6 +8,7 @@
 import { relinked, todaysNetwork, without } from "../flowsheet/heat-network.js";
 import { deletedBlock } from "../flowsheet/heat-settings.js";
 import { kwFormat, placeName } from "./energy-logic.js";
+import { utilityTables } from "./heat-utilities-logic.js";
 
 export { without };
 /** The design to work on: the saved one, else the exchangers that the flowsheet has today. */
@@ -125,7 +126,7 @@ export function unitWords(d) {
 /** The rows of the exchanger table, in the order of the design: numbers as the engine gives them. */
 export function exchangerRows(d, streams, blocks) {
   const name = s => (s ? `${streamName(s.stream, streams, blocks)}${s.branch ? `, branch ${s.branch}` : ""}` : null);
-  return d.exchangers.map(x => ({ id: x.id, kind: x.kind, from: name(x.hot) ?? "Steam or fuel", to: name(x.cold) ?? "Cooling water or air", kW: x.duty_kW, hot: x.hot && [x.hot.T_in_K, x.hot.T_out_K], cold: x.cold && [x.cold.T_in_K, x.cold.T_out_K],
+  return d.exchangers.map(x => ({ id: x.id, kind: x.kind, from: name(x.hot) ?? x.level ?? "Steam or fuel", to: name(x.cold) ?? x.level ?? "Cooling water or air", kW: x.duty_kW, hot: x.hot && [x.hot.T_in_K, x.hot.T_out_K], cold: x.cold && [x.cold.T_in_K, x.cold.T_out_K],
     closest_K: x.dT_min_K, near: x.warnings.some(w => w.code === "SMALL_DIFFERENCE"), branch: !!(x.hot?.branch || x.cold?.branch) }));
 }
 /** What no exchanger covers: [{ id, name, needs, kW, from_K, to_K }]. */
@@ -266,7 +267,7 @@ export function gridLayout(d, { room = 0, names = 150 } = {}) {
 // ---------------------------------------------------------------- the files
 
 /** The design as tables for Excel (diagram-export.js), in the units on the screen: { title, file, about, tables }. */
-export function designTables(d, { network, streams, blocks, title, T, unit }) {
+export function designTables(d, { uses = null, withDesign = true, network, streams, blocks, title, T, unit }) {
   const name = id => streamName(id, streams, blocks), tCol = label => ({ label, unit }), kW = label => ({ label, unit: "kW" });
   const why = reuseRows(d, streams, blocks);
   return { title: `Heat exchangers between the streams${title ? `: ${title}` : ""}`, file: ["heat exchangers", title].filter(Boolean).join(" "),
@@ -275,6 +276,7 @@ export function designTables(d, { network, streams, blocks, title, T, unit }) {
       { name: "Heating and cooling", columns: [{ label: "", unit: "" }, kW("Today"), kW("With this design"), kW("Least possible"), kW("Saved by the design")], rows: [["Heating", "hot_utility_kW"], ["Cooling", "cold_utility_kW"]].map(([w, k]) => [w, d.today[k], d.remaining[k], d.targets[k], d.saved[k]]) },
       { name: "Exchangers", columns: [{ label: "Name", unit: "" }, { label: "Gives heat", unit: "" }, { label: "Takes heat", unit: "" }, kW("Heat"), tCol("Hot side in"), tCol("Hot side out"), tCol("Cold side in"), tCol("Cold side out"), { label: "Closest difference", unit: "K" }],
         rows: exchangerRows(d, streams, blocks).map(r => [r.id, r.from, r.to, r.kW, ...(r.hot ?? [null, null]).map(T), ...(r.cold ?? [null, null]).map(T), r.closest_K]) },
-      { name: "Still heated or cooled", columns: [{ label: "Stream", unit: "" }, { label: "Needs", unit: "" }, kW("Heat"), tCol("From"), tCol("To")], rows: d.uncovered.map(u => [name(u.stream), u.needs, u.duty_kW, T(u.T_from_K), T(u.T_to_K)]) },
+      { name: "Still heated or cooled", columns: [{ label: "Stream", unit: "" }, { label: "Needs", unit: "" }, ...(uses ? [{ label: "Utility", unit: "" }] : []), kW("Heat"), tCol("From"), tCol("To")], rows: d.uncovered.map(u => [name(u.stream), u.needs, ...(uses ? [u.level ?? "none fits"] : []), u.duty_kW, T(u.T_from_K), T(u.T_to_K)]) },
+      ...(uses ? utilityTables(uses, { T, unit }, withDesign) : []),
       ...(why.rows.length ? [{ name: "Could still be reused", columns: [{ label: "Where", unit: "" }, kW("Heat")], rows: [...why.rows.map(r => [r.what, r.kW]), ["Together", why.total]] }] : [])].filter(t => t.rows.length) };
 }

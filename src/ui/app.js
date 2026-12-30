@@ -313,7 +313,7 @@ export function app(target, cfg = {}) {
     api.state = state;
     renderChrome();
     // the cost settings change no result: only the Cost tab is drawn again
-    if ("cost" in patch && tabbed) { ui.tabsFilled.cost = false; if (atCost()) fillTab("cost"); }
+    if ("cost" in patch && tabbed) { ui.tabsFilled.cost = false; if (atCost()) fillTab("cost"); else if (state.flowsheet?.heatIntegration?.utilities) ui.tabsFilled.energy = false; }
     // nor do the settings of the Energy tab, which the flowsheet holds
     if (tabbed && JSON.stringify(fs0?.heatIntegration) !== JSON.stringify(state.flowsheet?.heatIntegration)) { ui.tabsFilled.energy = false; if (tabOf(ui.canvasTab, state.view) === "energy") fillTab("energy"); }
     // redraw when what the canvas shows differs from what it last drew (also for changes made
