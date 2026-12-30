@@ -41,11 +41,14 @@ assert.deepEqual(await A.page.evaluate(() => [...document.querySelectorAll("[dat
 await A.pick("E2");
 await A.row("Property method of this unit", r => r === "Peng–Robinson");
 const E2 = await A.results();
-assert.match(E2["S10, going out"], /^40(\.00)? °C in this unit, 18\.21 °C in the stream table \(−21\.79 K\)$/); assert.match(E2["S9, coming in"], /^186\.08 °C in this unit, 177\.06 °C/);
+assert.ok(!Object.keys(E2).some(k => /coming in/.test(k)), "it comes in the same method");
+await A.pick("K1"); await A.row("S6, coming in", r => /^12\.16 °C in this unit, 10\.82 °C before \(\+1\.3\d K; NRTL before\)$/.test(r ?? "")); await A.shot("first-compressor.png"); await A.pick("E2");
 const fold = A.at("fs-fold-method-E2"); assert.equal(await fold.innerText(), "Property method: Peng–Robinson"); await fold.click();
 await A.at("fs-zoom-fit").click(); await A.shot("form-and-results.png");
 await A.page.getByRole("tab", { name: "Table" }).click();
-assert.match(await A.page.locator(".fa-stream").innerText(), /Temperature in the unit it leaves/);
+assert.match(await A.page.locator(".fa-stream").innerText(), /Method[\s\S]*Peng–Robinson/);
+const cells = await A.page.evaluate(() => { const t = document.querySelector(".fa-stream"), head = [...t.querySelectorAll("thead th")].map(x => x.textContent), row = n => [...[...t.querySelectorAll("tbody tr")].find(r => r.firstChild.textContent === n).children].map(x => x.textContent); return Object.fromEntries(head.map((h, i) => [h, [row("Temperature")[i], row("Method")[i]]])); });
+for (const id of ["S10", "S11", "S12"]) assert.deepEqual(cells[id], ["40", "Peng–Robinson"], id); assert.equal(cells.S4[1], "flowsheet");
 await A.page.locator(".fa-stream").evaluate(t => { t.parentElement.scrollLeft = 1e4; }); await A.shot("stream-table.png"); await A.page.getByRole("tab", { name: /^Data/ }).click();
 assert.equal(await A.page.locator('[data-fk="tab-unit-method"]').count(), 5); console.log(await A.page.locator('[data-fk="tab-unit-method"]').first().innerText());
 const saved = await A.page.evaluate(() => w.project?.() ?? null); if (saved) { assert.equal(saved.fugacity_project, 15); assert.equal(saved.flowsheet.blocks.find(b => b.id === "K1").spec.method.model, "PR"); }
@@ -73,7 +76,7 @@ const hx = { fugacity_project: 15, title: "", workbench: { view: "flowsheet" }, 
   blocks: [feed("F1", 60, 450), feed("F2", 200, 300), { id: "X1", type: "hx", x: 260, y: 130, spec: { T_cold_out_K: 340 } }, end("P1", 60), end("P2", 200)],
   streams: [["S1", "F1.out", "X1.hot"], ["S2", "F2.out", "X1.cold"], ["S3", "X1.hot", "P1.in"], ["S4", "X1.cold", "P2.in"]].map(([id, from, to]) => ({ id, from, to })) } };
 const C = await open(hx); await C.row("Material balance", r => /^closed/.test(r ?? "")); await C.pick("X1"); await C.at("fs-fold-method-X1").click(); await C.at("fs-method-hot-X1").selectOption("SRK");
-await C.row("Property method of this unit", r => r === "hot side SRK"); assert.equal(Object.keys(await C.results()).filter(k => /coming in|going out/.test(k)).length, 2, "only the hot side has a border");
+await C.row("Property method of this unit", r => r === "hot side SRK"); assert.equal(Object.keys(await C.results()).filter(k => /coming in/.test(k)).length, 1, "only the hot side has a border");
 await C.at("fs-method-cold-X1").selectOption("SRK"); await C.row("Property method of this unit", r => r === "hot side SRK, cold side SRK"); await C.shot("exchanger-sides.png"); await C.close();
 const cr = example("crystallizer-succinic-acid"), F = cr.flowsheet.blocks.find(b => b.type === "crystallizer"); F.spec.method = { model: "PR" }; cr.fugacity_project = 15;
 const D = await open(cr); await D.pick(F.id); await D.page.locator(".fa-dof.is-bad", { hasText: "its own property method (PR)" }).first().waitFor(); await D.close();

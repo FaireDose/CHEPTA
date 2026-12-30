@@ -1,5 +1,6 @@
 // Every unit may have its own property method (the maintainer, 2026-12-29; src/units/own-method.js, docs/models/flowsheet.md):
-// at its border the flows, the pressure and the enthalpy of a stream are kept, and the temperature is found again.
+// a stream keeps the method and the temperature of the unit it leaves (2026-12-30); where the next unit has another method, its flows, its
+// pressure and its enthalpy are kept at the inlet, and the temperature is found again.
 // The check of the border is written out here with the systems' own flashes, not with the functions of the border.
 // Methods (docs/METHOD_SELECTION.md): two activity models with their fitted or databank sets for the polar liquids, Peng-Robinson
 // for compressed dry gas. Where a test uses a method for another reason, it says so.
@@ -65,25 +66,33 @@ const CASES = [
   ["crystallizer", { components: ["water", "succinic-acid"], model: "MOD-UNIFAC-2" }, { model: "NRTL" }, { in: { flow_kg_h: [900, 200], T_K: 345, P_kPa: 101.325 } }, { solute: "succinic-acid", T_K: 290 }, { outletCount: 2 }],
 ];
 
-test("the border of every kind of unit against flashes done by hand, both ways; and its balances close", () => {
+test("the border of every kind of unit against flashes done by hand, in at the unit and out at the next one; and its balances close", () => {
   assert.deepEqual(CASES.map(c => c[0]).sort(), unitTypes().filter(u => u.ownMethod === "border" && !u.type.startsWith("test-")).map(u => u.type).sort(), "a case for each kind");
   let moved = 0;
+  const bare = ({ method: _, ...s }) => JSON.parse(JSON.stringify(s));
   for (const [type, fs, method, feeds, spec, more = {}] of CASES) {
     const sys = system(fs), own = system({ components: fs.components, ...method });
     const ins = Object.fromEntries(Object.entries(feeds).map(([p, v]) => [p, list(v).map(s => stream(sys, s))]));
     const got = runUnit(type, { sys, inlets: ins, spec: { ...spec, method }, ...more });
-    // by hand: the inlets into the other system, the unit in that system without a method of its own, the outlets back
+    // by hand: the inlets into the other system, and the unit in that system without a method of its own
     const alone = runUnit(type, { sys: own, inlets: Object.fromEntries(Object.entries(ins).map(([p, l]) => [p, l.map(s => across(own, s))])), spec, ...more });
     assert.equal(got.duty_kW, alone.duty_kW, `${type}: the duty is the unit's own`);
     assert.deepEqual(got.reaction?.generation, alone.reaction?.generation);
     for (const [port, v] of Object.entries(alone.outlets)) list(v).forEach((s, k) => {
       const out = list(got.outlets[port])[k];
-      assert.deepEqual(out.flows, s.flows, type); assert.equal(out.P_kPa, s.P_kPa); near(out.H_kW, s.H_kW, 1e-7 * Math.max(1, Math.abs(s.H_kW)), `${type} ${port}: enthalpy`);
-      if (type === "crystallizer" && port === "crystals") { assert.equal(out.T_K, s.T_K, "crystals the flowsheet's method has no solid for go on as they are"); assert.ok(out.phases[0].equilibrium); return; }
-      if (s.F_kmol_h > 0) { near(out.T_K, across(sys, s).T_K, 1e-9, `${type} ${port}: temperature`); if (Math.abs(out.T_K - s.T_K) > 0.01) moved++; }
+      // what leaves is what the unit made: its temperature, its phases, its method, to the last digit
+      assert.deepEqual(out.method, checkMethod(method), `${type} ${port}`); assert.deepEqual(bare(out), bare(s), `${type} ${port}`);
+      if (!(s.F_kmol_h > 0)) return;
+      const heat = (sy, to, m) => runUnit("mixer", { sys: sy, inlets: { in: { ...to, id: "S7" } }, spec: m ? { method: m } : {} });
+      // the next unit: in the same method nothing is converted; in the flowsheet's the enthalpy is kept
+      if (type === "crystallizer" && port === "crystals") { assert.throws(() => heat(sys, out), /crystals/); return; }
+      const same = heat(sys, out, method); assert.deepEqual(bare({ ...same.outlets.out, id: null }), bare(s), "the same method again: the same state"); assert.deepEqual(same.state.boundary, []);
+      const next = heat(sys, out), q = next.state.boundary[0]; near(next.outlets.out.T_K, across(sys, s).T_K, 1e-9, `${type} ${port}: temperature in the next unit`); near(next.outlets.out.H_kW, s.H_kW, 1e-7 * Math.max(1, Math.abs(s.H_kW)), `${type} ${port}: enthalpy`);
+      assert.equal(next.outlets.out.method, undefined); assert.deepEqual([q.stream, q.T_before_K, q.T_after_K, q.from], ["S7", s.T_K, next.outlets.out.T_K, checkMethod(method)]);
+      if (Math.abs(q.dT_K) > 0.01) moved++;
     });
     if (type !== "feed") near(got.balance.energy_kW, 0, 1e-6 * Math.max(1, ...Object.values(ins).flat().map(s => Math.abs(s.H_kW))), `${type}: energy balance over the border`);
-    assert.equal(got.method.model, method.model); assert.ok(got.state.boundary.length > 0 && got.notes.some(n => /its own property method/.test(n)), type);
+    assert.equal(got.method.model, method.model); assert.ok((type === "feed" || got.state.boundary.length > 0) && got.notes.some(n => /its own property method/.test(n)), type);
     // and the same method as the flowsheet's: no border, the same digits as without
     const { components: _c, ...same } = fs, twice = runUnit(type, { sys, inlets: ins, spec: { ...spec, method: same }, ...more }), plain = runUnit(type, { sys, inlets: ins, spec, ...more });
     assert.deepEqual(JSON.parse(JSON.stringify(twice.outlets)), JSON.parse(JSON.stringify(plain.outlets)), type); assert.equal(twice.duty_kW, plain.duty_kW); assert.deepEqual(twice.state.boundary, []); assert.equal(twice.method.same_as_flowsheet, true);
@@ -95,9 +104,9 @@ test("an exchanger between two streams: a method for both sides, or for one", ()
   const sys = system(WET), own = system({ components: WET.components, ...NONIDEAL }), hot = stream(sys, steamy), cold = stream(sys, liquid), go = method => runUnit("hx", { sys, inlets: { hot, cold }, spec: { T_cold_out_K: 340, method } });
   const both = go(NONIDEAL), each = go({ hot: NONIDEAL, cold: NONIDEAL }), one = go({ hot: NONIDEAL });
   assert.equal(JSON.stringify(both.outlets), JSON.stringify(each.outlets));
-  assert.ok(one.state.boundary.every(q => q.port === "hot") && one.state.boundary.length === 2);
+  assert.ok(one.state.boundary.every(q => q.port === "hot") && one.state.boundary.length === 1);
   near(one.outlets.cold.T_K, 340, 1e-9, "the cold side stays in the flowsheet's method"); near(one.balance.energy_kW, 0, 1e-6);
-  near(one.outlets.hot.T_K, across(sys, stream(own, { flow_kmol_h: hot.flows, P_kPa: 300, H_kW: hot.H_kW - one.state.duty_kW })).T_K, 1e-7);
+  near(one.outlets.hot.T_K, stream(own, { flow_kmol_h: hot.flows, P_kPa: 300, H_kW: hot.H_kW - one.state.duty_kW }).T_K, 1e-7); assert.deepEqual([one.outlets.hot.method, one.outlets.cold.method], [NONIDEAL, undefined]);
   assert.deepEqual(methodParts({ hot: SRK }), [{ side: "hot", method: SRK }]);
   assert.throws(() => runUnit("heater", { sys, inlets: { in: cold }, spec: { T_K: 330, method: { hot: SRK } } }), /hot and the cold side is the heat exchanger's/);
   assert.throws(() => go({ hot: SRK, model: "PR" }), /model cannot stand beside hot and cold/);
@@ -124,11 +133,13 @@ test("the example: wet CO2 in NRTL, the compressors in Peng-Robinson, a recycle 
   // the wet part is that of the plant all in NRTL (METHOD_SELECTION, rule 2: a gas dissolved in water, Henry's law)
   for (const id of ["S2", "S3", "S4"]) near(r.streams[id].F_kmol_h, plain.streams[id].F_kmol_h, 1e-9, id);
   assert.ok(kW(r, ["K1", "K2"]) < kW(plain, ["K1", "K2"]) - 5, "a real gas takes less work"); assert.ok(r.blocks.E2.duty_kW < plain.blocks.E2.duty_kW - 14, "and gives more heat");
-  // what is asked in the unit is met in its own method, and the border says what the stream table shows
-  const q = r.blocks.E2.state.boundary; assert.deepEqual(q.map(x => [x.stream, x.into]), [["S9", "unit"], ["S10", "flowsheet"]]);
-  near(q[1].T_before_K, 313.15, 1e-9); near(q[1].T_after_K, r.streams.S10.T_K, 0); assert.ok(q[1].dT_K < -20, "NRTL takes the gas at 20 bar for ideal");
-  near(ownTemperature(r.blocks.E2, r.streams.S10, "from"), 313.15, 1e-9); near(ownTemperature(r.blocks.VL1, r.streams.S12, "to"), 313.15, 1e-6, "the next unit in Peng-Robinson sees 40 °C again");
-  assert.ok(r.blocks.VL1.state.boundary[1].T_before_K < 295, "the valve cools a real gas");
+  // the temperature you type is the one the stream has, also behind the splitter and at the product; no unit in the same method converts it
+  for (const id of ["S8", "S10", "S11", "S12"]) { near(r.streams[id].T_K, 313.15, 1e-9, id); assert.deepEqual(r.streams[id].method, { model: "PR" }); }
+  for (const id of ["E1", "K2", "E2", "VL1"]) assert.deepEqual(r.blocks[id].state.boundary, [], id); assert.equal(r.streams.S6.method, undefined);
+  assert.ok(r.streams.S13.T_K < 295, "the valve cools a real gas");
+  // two borders are left, both at low pressure: into the first compressor, and the returned gas into the mixer
+  assert.deepEqual(Object.entries(r.blocks).flatMap(([id, b]) => (b.state?.boundary ?? []).map(q => `${q.stream} ${id}`)), ["S6 K1", "S13 M1"]);
+  near(ownTemperature(r.blocks.K1, r.streams.S6, "to"), r.blocks.K1.state.boundary[0].T_after_K, 0); near(ownTemperature(r.blocks.VL1, r.streams.S12, "to"), 313.15, 1e-9);
   // every unit with the flowsheet's own method: to the last digit the plant without
   const same = runFlowsheet(without(doc, b => { b.spec.method = b.type === "splitter" ? undefined : { model: "NRTL", vapour: "ideal" }; if (b.type === "splitter") delete b.spec.method; }));
   assert.equal(JSON.stringify(same.streams), JSON.stringify(plain.streams)); assert.equal(JSON.stringify(same.balance), JSON.stringify(plain.balance)); assert.equal(JSON.stringify(same.loops), JSON.stringify(plain.loops));
@@ -146,9 +157,9 @@ test("a stream that boils in one method at the border: the pump says where it co
   const plant = pump => line([{ id: "F", type: "feed", spec: { flow_kmol_h: { ethanol: 40, water: 60 }, T_K: 350, P_kPa: 101.325 } }, { id: "V", type: "flash", spec: { P_kPa: 101.325, VF: 0.3, method: OTHER } },
     { id: "P", type: "pump", spec: { P_kPa: 500, ...pump } }, { id: "A", type: "product" }, { id: "B", type: "product" }],
   { model: "MOD-UNIFAC-2", streams: [{ id: "S1", from: "F.out", to: "V.in" }, { id: "S2", from: "V.vapour", to: "A.in" }, { id: "S3", from: "V.liquid", to: "P.in" }, { id: "S4", from: "P.out", to: "B.in" }] });
-  assert.throws(() => runFlowsheet(plant({})), e => /Pump P: a pump needs a liquid/.test(e.message) && /S3 comes from V, which has its own property method: there its vapour fraction is 0, in the flowsheet's method 0\.\d+\. Give P the same property method as V\./.test(e.message));
+  assert.throws(() => runFlowsheet(plant({})), e => /Pump P: a pump needs a liquid/.test(e.message) && /S3 comes from V in another property method: there its vapour fraction is 0, in the method of P 0\.\d+\. Give P the same property method as V\./.test(e.message));
   const r = runFlowsheet(plant({ method: OTHER })); assert.ok(r.blocks.P.duty_kW > 0); near(r.balance.energy_kW, 0, 1e-6);
-  near(r.blocks.V.state.VF, 0.3, 1e-9); assert.ok(r.streams.S3.VF > 0, "the stream table is in the flowsheet's method");
+  near(r.blocks.V.state.VF, 0.3, 1e-9); assert.equal(r.streams.S3.VF, 0, "a boiling liquid stays one on its way");
 });
 
 test("two liquids at the border, and one method that sees only one", () => {
@@ -156,7 +167,7 @@ test("two liquids at the border, and one method that sees only one", () => {
   const c = { components: ["1-butanol", "water"], model: "NRTL" }, sys = system(c), own = system({ components: c.components, model: "ideal" }), s = stream(sys, { flow_kmol_h: [20, 80], T_K: 310, P_kPa: 200 });
   assert.equal(s.phases.length, 2);
   const r = runUnit("heater", { sys, inlets: { in: s }, spec: { T_K: 330, method: { model: "ideal" } } });
-  near(r.state.boundary[0].T_after_K, across(own, s).T_K, 1e-9); assert.equal(r.outlets.out.phases.length, 2, "two liquids again in the flowsheet"); near(r.balance.energy_kW, 0, 1e-6);
+  near(r.state.boundary[0].T_after_K, across(own, s).T_K, 1e-9); assert.equal(r.outlets.out.phases.length, 1); assert.equal(runUnit("mixer", { sys, inlets: { in: r.outlets.out } }).outlets.out.phases.length, 2, "two liquids again in the next unit"); near(r.balance.energy_kW, 0, 1e-6);
 });
 
 test("crystals: a method that holds the solid keeps it, an equation of state refuses it with the reason", () => {
@@ -174,22 +185,23 @@ test("energy streams, a design specification that reads a stream, and a feed wit
   const doc = line([F("F1", 420, NONIDEAL), F("F2", 320), { id: "E1", type: "heater", spec: { T_K: 400, method: NONIDEAL } }, { id: "E2", type: "heater", spec: {} }, { id: "A", type: "product" }, { id: "B", type: "product" }],
     { streams: [{ id: "S1", from: "F1.out", to: "E1.in" }, { id: "S2", from: "E1.out", to: "A.in" }, { id: "S3", from: "F2.out", to: "E2.in" }, { id: "S4", from: "E2.out", to: "B.in" }], energyStreams: [{ id: "Q1", from: "E1", to: "E2" }] });
   const r = runFlowsheet(doc), own = system({ components: WET.components, ...NONIDEAL }), at = T => stream(own, { flow_kmol_h: [40, 60], T_K: T, P_kPa: 300 }).H_kW;
-  near(r.streams.S1.H_kW, at(420), 1e-6, "the feed's T and P mean the enthalpy of its own method"); near(r.blocks.E1.state.boundary[0].T_after_K, 420, 1e-6);
+  near(r.streams.S1.H_kW, at(420), 1e-6, "the feed's T and P mean the enthalpy of its own method"); near(r.streams.S1.T_K, 420, 1e-9); assert.deepEqual(r.blocks.E1.state.boundary, []);
   near(r.blocks.E1.duty_kW, at(400) - at(420), 1e-6); near(r.blocks.E2.duty_kW, -r.blocks.E1.duty_kW, 1e-9); near(r.balance.energy_kW, 0, 1e-6);
-  // a target on a stream's temperature is the one of the stream table (the flowsheet's method)
+  near(r.streams.S2.T_K, 400, 1e-9);
+  // a target on a stream's temperature is the one of the stream table: that of the unit it leaves
   doc.designSpecs = [{ id: "DS1", vary: { block: "E1", key: "T_K", min: 385, max: 415 }, target: { stream: "S2", quantity: "T_K", value: r.streams.S2.T_K + 3 } }];
-  const d = runFlowsheet(doc); near(d.streams.S2.T_K, r.streams.S2.T_K + 3, 1e-3); assert.ok(d.blocks.E1.state.boundary[1].T_before_K > 400);
+  const d = runFlowsheet(doc); near(d.streams.S2.T_K, r.streams.S2.T_K + 3, 1e-3); near(d.designSpecs[0].varied.value, 403, 1e-3, "the temperature typed in the unit is the same one");
 });
 
 test("what comes after the solve takes the unit's own method: heat targets, sizes, cost, the request, a section", async () => {
   const doc = example(), r = runFlowsheet(doc), t = CHEPTA.utilityTargets(r, { dTmin_K: 10 }), hot = t.streams.find(s => s.id === "E2:hot");
-  const into = q => q.state.boundary[0].T_after_K; near(hot.T_supply_K, into(r.blocks.E2), 0.05); near(hot.T_target_K, 313.15, 0.05);
+  near(hot.T_supply_K, r.streams.S9.T_K, 0.05); near(hot.T_target_K, 313.15, 0.05);
   const saved = JSON.parse(JSON.stringify(r)); assert.deepEqual(CHEPTA.utilityTargets(saved, { dTmin_K: 10, project: doc }).streams, t.streams, "also from a saved result");
   const machines = CHEPTA.costFlowsheet(doc, r).machines, k2 = machines.find(m => m.id === "K2"), pr = system({ components: doc.flowsheet.components, model: "PR" }), S8 = r.streams.S8;
   const Z = pr.phase("vapour", 313.15, 470, [1, 0]).Z, flow = S8.F_kmol_h * Z * 8.314462618 * 313.15 / 470;
   near(k2.size.flow_m3_h, flow, 1e-3 * flow, "the compressor's gas volume in Peng-Robinson, at 40 °C");
   const out = await request({ capability: "solve_flowsheet", input: { project: doc } }); assert.equal(out.outcome, "ok");
-  assert.deepEqual(out.qualifications.block_methods.K1.pairs.map(p => p.pair.length), [2]); assert.equal(out.qualifications.block_methods.K1.boundary_streams.length, 2); assert.equal(out.reproduction.block_methods.K1.model, "PR");
+  assert.deepEqual(out.qualifications.block_methods.K1.pairs.map(p => p.pair.length), [2]); assert.equal(out.qualifications.block_methods.K1.boundary_streams.length, 1); assert.deepEqual(out.value.streams.S11.method, { model: "PR" }); assert.equal(out.reproduction.block_methods.K1.model, "PR");
   const req = { capability: "solve_flowsheet", input: { flowsheet: doc.flowsheet } }, whole = JSON.parse(JSON.stringify(await request(req)));
   const cut = buildSection(req, { blocks: ["K2", "E2"], result: whole, state: "PH" }), again = JSON.parse(JSON.stringify(await request(cut.request)));
   assert.equal(again.outcome, "ok"); assert.deepEqual(compareSection(whole, again, { request: cut.request, blocks: ["K2", "E2"] }).differences, []);
@@ -229,4 +241,37 @@ test("the Results row Material balance: judged against the plant's feeds, not in
   assert.equal(materialBalanceRow(b(0, 0))[1], "closed");
   // the same line as the engine's own warning
   const r = runFlowsheet(example()); assert.match(materialBalanceRow(r.balance)[1], /^closed/); assert.equal(r.balance.warnings, undefined);
+});
+
+test("a salt between two units: two units in one method hand a stream on without the flowsheet's method", () => {
+  // the stand-in for step E4: a flowsheet whose own method can calculate nothing at all, as NRTL will not with a salt. UNIQUAC plays the part of Pitzer
+  const sys = system({ components: WET.components, model: "NRTL" }), m = OTHER; for (const k of ["flash", "phase", "gammas"]) sys[k] = () => { throw new Error("the flowsheet's method was used"); };
+  const fs = { blocks: [{ id: "F", type: "feed", spec: { flow_kmol_h: { ethanol: 40, water: 60 }, T_K: 320, P_kPa: 300, method: m } }, { id: "M", type: "mixer", spec: { method: m } }, { id: "E", type: "heater", spec: { T_K: 350, method: m } }, { id: "X", type: "splitter", spec: { fractions: ["rest", 0.2] } }, { id: "V", type: "valve", spec: { dP_kPa: 0, method: m } }, { id: "A", type: "product" }],
+    streams: [{ id: "S1", from: "F.out", to: "M.in" }, { id: "S2", from: "M.out", to: "E.in" }, { id: "S3", from: "E.out", to: "X.in" }, { id: "S4", from: "X.out", to: "A.in" }, { id: "S5", from: "X.out", to: "V.in" }, { id: "S6", from: "V.out", to: "M.in", tear: true }] };
+  for (const method of ["broyden", "wegstein", "direct"]) { const r = CHEPTA.solveFlowsheet(sys, { ...fs, solver: { method } }); near(r.streams.S4.T_K, 350, 1e-9); near(r.streams.S4.F_kmol_h, 100, 1e-5); assert.ok(Object.values(r.streams).every(s => s.method.model === "UNIQUAC")); near(r.balance.energy_kW, 0, 1e-3); }
+  // a tear stream has one method from its first pass on: a guess is meant in it, and a second start from the answer moves nothing
+  const r = CHEPTA.solveFlowsheet(sys, fs), s = r.streams.S6; fs.streams[5].guess = { flow_kmol_h: s.flow_kmol_h, T_K: s.T_K, P_kPa: s.P_kPa };
+  const again = CHEPTA.solveFlowsheet(sys, fs); assert.ok(again.loops[0].iterations <= 2, `${again.loops[0].iterations} passes`); near(again.streams.S6.T_K, s.T_K, 1e-6);
+});
+
+test("a boiling tear stream keeps its phase: the energy of the recycle closes with every solver", () => {
+  // the distillate of a total condenser, a liquid at its bubble point, returned to the feed; before 2026-12-30 the default solver lost 909 of 9,402 kW
+  for (const method of [undefined, { model: "NRTL", vapour: "ideal" }]) {
+    const reb = ["broyden", "wegstein", "direct"].map(solver => {
+      const r = runFlowsheet({ components: ["1-butanol", "water"], thermo: { model: method ? "UNIQUAC" : "NRTL" }, solver: { method: solver },
+        blocks: [{ id: "F", type: "feed", spec: { flow_kmol_h: { "1-butanol": 180, water: 180 }, T_K: 350, P_kPa: 101.325 } }, { id: "M", type: "mixer" }, { id: "C", type: "column", spec: { mode: "rigorous", stages: 6, feed_stage: 3, phases: "VLL", reflux_ratio: 2, bottoms_kmol_h: 180, ...(method ? { method } : {}) } }, { id: "X", type: "splitter", spec: { fractions: [0.3, "rest"] } }, { id: "A", type: "product" }, { id: "B", type: "product" }],
+        streams: [{ id: "S1", from: "F.out", to: "M.in" }, { id: "S2", from: "M.out", to: "C.in" }, { id: "S3", from: "C.distillate", to: "X.in" }, { id: "S4", from: "X.out", to: "M.in", tear: true }, { id: "S5", from: "X.out", to: "A.in" }, { id: "S6", from: "C.bottoms", to: "B.in" }] });
+      near(r.balance.energy_kW, 0, 1e-3, solver); return r.blocks.C.state.reboiler_kW; });
+    near(reb[0], reb[2], 1e-2); near(reb[1], reb[2], 1e-2);
+  }
+});
+
+test("a splitter with inlets of two methods mixes them in the flowsheet's; a column and an extraction hand their products on in their method", () => {
+  const sys = system(WET), a = runUnit("heater", { sys, inlets: { in: stream(sys, liquid) }, spec: { T_K: 330, method: OTHER } }).outlets.out, b = stream(sys, liquid);
+  const x = runUnit("splitter", { sys, inlets: { in: [a, b] }, spec: { fractions: [0.5, 0.5] } }), y = runUnit("splitter", { sys, inlets: { in: [a, a] }, spec: { fractions: [0.5, 0.5] } });
+  assert.equal(x.outlets.out[0].method, undefined); assert.equal(x.state.boundary.length, 1); near(x.balance.energy_kW, 0, 1e-6); assert.deepEqual(y.outlets.out[0].method, OTHER); near(y.outlets.out[0].T_K, 330, 1e-6);
+  const col = method => runUnit("column", { sys, inlets: { in: b }, spec: { mode: "rigorous", stages: 10, feed_stage: 5, condenser: "total", reflux_ratio: 2, distillate_kmol_h: 35, P_kPa: 101.325, ...(method ? { method } : {}) }, outletCount: 0 });
+  const c = col(OTHER), alone = runUnit("column", { sys: system({ ...WET, ...OTHER }), inlets: { in: across(system({ ...WET, ...OTHER }), b) }, spec: { mode: "rigorous", stages: 10, feed_stage: 5, condenser: "total", reflux_ratio: 2, distillate_kmol_h: 35, P_kPa: 101.325 }, outletCount: 0 });
+  for (const k of ["distillate", "bottoms"]) { assert.deepEqual(c.outlets[k].method, OTHER); near(c.outlets[k].T_K, alone.outlets[k].T_K, 1e-6); near(c.outlets[k].T_K, k === "distillate" ? c.state.T_distillate_K : c.state.T_bottoms_K, 1e-5, "the stage's temperature"); }
+  assert.equal(col(null).outlets.distillate.method, undefined);
 });

@@ -133,6 +133,17 @@ export function stream(sys, spec = {}) {
 /** Heat duty in kW between two enthalpy flows (out minus in), e.g. of a heater. */
 export const dutyKW = (H_in_kW, H_out_kW) => H_out_kW - H_in_kW;
 
+/**
+ * The same stream marked with the property method its state belongs to (`method`: { model, vapour, ... }), where that is not the flowsheet's; null: the
+ * flowsheet's, no mark. A stream keeps the method of the unit it leaves (src/units/own-method.js; the maintainer, 2026-12-30).
+ */
+export function withMethod(st, method) {
+  if (method == null && st.method === undefined) return st;
+  const { method: _was, ...rest } = st;
+  const MW = streamMW.get(st), out = Object.freeze(method == null ? rest : { ...rest, method });
+  return MW ? remember(out, MW) : out;
+}
+
 /** A frozen stream from its parts (the shape stream() returns). */
 function build(st, { flows, phases, VF, h_J_mol }) {
   const ids = st.components, F = flows.reduce((a, v) => a + v, 0);
@@ -140,7 +151,7 @@ function build(st, { flows, phases, VF, h_J_mol }) {
   const base = {
     id: null, name: null, spec: st.spec, components: ids.slice(),
     flow_kmol_h: Object.fromEntries(ids.map((id, i) => [id, flows[i]])), flows: flows.slice(), F_kmol_h: F,
-    mass_kg_h: flows.reduce((a, v, i) => a + v * MW[i], 0), T_K: st.T_K, P_kPa: st.P_kPa,
+    mass_kg_h: flows.reduce((a, v, i) => a + v * MW[i], 0), T_K: st.T_K, P_kPa: st.P_kPa, ...(st.method ? { method: st.method } : {}),
   };
   if (!(F > 0)) return remember(Object.freeze({ ...base, z: flows.map(() => 0), VF: null, phases: [], h_J_mol: null, H_kW: 0, MW: null, warnings: ["The stream has no flow."], sources: st.sources ?? [] }), MW);
   const z = flows.map(v => v / F);

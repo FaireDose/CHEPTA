@@ -267,7 +267,7 @@ vapour + liquid condenser: a column block with `condenser: "vapour_liquid"`, one
 refuse the condenser only when solving, so the format is raised and the older version names it; it is written only when
 a column uses this condenser.
 
-Format 15 also holds a property method of its own (`method`, the keys of a flowsheet's `thermo`) for every unit that calculates a fluid (the maintainer, 2026-12-29). The border around the unit is built once, in `runUnit`
+Format 15 also holds a property method of its own (`method`, the keys of a flowsheet's `thermo`) for every unit that calculates a fluid (the maintainer, 2026-12-29). A stream keeps the method of the unit it leaves (`method` of the stream, 2026-12-30). The border at a unit's inlets is built once, in `runUnit`
 (`src/units/own-method.js`); the column (format 6) uses the same functions. What a method can describe is said in one place, `src/thermo/method-scope.js`.
 
 **The request path** (`src/api/dispatcher.js`). One dispatcher over the existing functions, for the workbench (the

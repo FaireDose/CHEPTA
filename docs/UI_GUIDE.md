@@ -98,7 +98,7 @@ Nothing smaller than 11 px on screen, chart labels included (at 375 px wide too)
   is selected.
 - On the drawing, a block that lacks a specification is dashed, a block with a warning has an amber dot; energy
   streams are dashed and red, with their duty.
-- A unit with a property method of its own carries a small boxed **M** at its upper left corner, the method in its tooltip (2026-12-30). Its form has the folded line "Property method: ...", its Results both temperatures of each stream.
+- A unit with a property method of its own carries a small boxed **M** at its upper left corner, the method in its tooltip (2026-12-30). Its form has the folded line "Property method: ...", its Results the temperature before and after of each inlet that comes in another method. The stream table then has a row "Method".
 - A stream's line is solid. **Dashed means incomplete or broken** (a block without its specification, a feed without
   its state, a stream with a missing end), or an energy stream; a line being dragged is dashed until it is dropped. A
   stream that is complete and working is never dashed: the maintainer read a dashed recycle as "not working"

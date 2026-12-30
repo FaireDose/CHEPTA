@@ -75,12 +75,12 @@
  * Units: K, kPa, kmol/h, kW.
  */
 import { fail } from "../util/errors.js";
-import { stream, componentFlows, scaleStream, phaseStream, phasesStream, hasCrystals } from "../stream/stream.js";
+import { stream, withMethod, componentFlows, scaleStream, phaseStream, phasesStream, hasCrystals } from "../stream/stream.js";
 import { twoLiquidStatements } from "../thermo/two-liquids.js";
 import { findComponent, componentRecord } from "../thermo/components.js";
 import { parseFormula } from "../thermo/formula.js";
 import { pure } from "../thermo/pure.js";
-import { unitMethod, enterMethod, leaveMethod, ownExtrapolations, methodReport } from "./own-method.js";
+import { unitMethod, enterMethod, leaveMethod, passedMethod, sameMethod, ownExtrapolations, methodReport } from "./own-method.js";
 import { exchangerArea, exchangerApproach, exchangerRating, ARRANGEMENTS } from "./heat-exchange.js";
 
 const UNITS = new Map();
@@ -852,20 +852,24 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
     }
     ins[p.port] = list;
   }
-  // the unit's own property method: its inlets are taken into it, its outlets back into the flowsheet's (./own-method.js)
-  const own = unitMethod(u, sys, spec.method), given = unitSpec(u, spec), usys = own?.sys ?? sys;
+  // the method the unit calculates with, its own or the flowsheet's: an inlet written in another one is taken into it (./own-method.js)
+  // (a unit that calculates no fluid works in its inlets' method and passes it on; a column or an extraction reads an inlet in its own method itself)
+  const own = unitMethod(u, sys, spec.method), given = unitSpec(u, spec);
+  const passed = u.ownMethod === null ? passedMethod(sys, Object.values(ins).flat().map(s => s.method ?? null)) : null, usys = own?.sys ?? passed?.sys ?? sys;
+  const reads = u.ownMethod === "self" && spec.method && (type !== "column" || spec.mode === "rigorous" || ["absorber", "stripper"].includes(spec.configuration)) ? spec.method : null;
+  const entered = enterMethod(u, sys, own, ins, s => !!passed?.method || (!!reads && !!s.method && sameMethod(sys, s.method, reads)));
   // crystals in equilibrium (stream v2, the crystallizer's solid outlet): the property package has no solid phase, so a
   // block that recalculates its inlets would melt them; only a block registered with crystals: true takes them, unless the
   // flowsheet names the solid in thermo.solids
   // a system whose flash holds that solid (thermo.solids; src/equilibrium/solid-flash.js) takes them everywhere
-  const held = s => s.phases.filter(p => p.type === "solid" && p.equilibrium).every(p => p.composition.every((v, k) => !(v > 0) || sys.solids?.includes(sys.ids[k])));
-  if (!u.crystals && Object.values(ins).flat().some(s => hasCrystals(s) && !held(s))) {
+  const held = (s, at) => s.phases.filter(p => p.type === "solid" && p.equilibrium).every(p => p.composition.every((v, k) => !(v > 0) || at.solids?.includes(sys.ids[k])));
+  if (!u.crystals && Object.entries(entered.inlets).some(([p, l]) => l.some(s => hasCrystals(s) && !held(s, own ? own.of(p).sys : usys)))) {
     throw fail("NOT_AVAILABLE", `${u.label}: an inlet carries crystals from a crystallizer; this block would recalculate the stream as a fluid and melt them (the property methods have no solid phase yet). Send the crystals to a Product, or name the component in the flowsheet's solids (Method: solids in equilibrium), so that every block keeps it as a solid.`);
   }
-  const entered = own ? enterMethod(u, sys, own, ins) : null;
   const s = u.checkSpec ? u.checkSpec(given, { sys: usys, outletCount: n, reactions }) : given;
-  let r = u.solve({ sys: usys, inlets: entered?.inlets ?? ins, spec: s, outletCount: n, reactions, iterating, ...(own?.sides ? { sides: { hot: own.of("hot").sys, cold: own.of("cold").sys } } : {}), ...(restart ? { restart } : {}) });
-  if (own) r = withOwnMethod(u, sys, own, entered, r);
+  let r = u.solve({ sys: usys, inlets: entered.inlets, spec: s, outletCount: n, reactions, iterating, ...(own?.sides ? { sides: { hot: own.of("hot").sys, cold: own.of("cold").sys } } : {}), ...(restart ? { restart } : {}) });
+  if (u.ownMethod !== "self") r = withOwnMethod(u, sys, own, entered, passed ? { ...r, outlets: Object.fromEntries(Object.entries(r.outlets).map(([p, v]) => [p, asList(v).map(st => withMethod(st, passed.method))])) } : r, passed);
+  else if (entered.boundary.length) r = { ...r, state: { ...(r.state ?? {}), boundary: [...entered.boundary, ...(r.state?.boundary ?? [])] }, ...(r.restart ? { restart: r.restart } : {}) };
   const outs = Object.values(r.outlets).flatMap(asList);
   const inList = Object.values(ins).flat();
   // material balance per component (a feed creates its flow; a product takes it out of the flowsheet); a reactor:
@@ -896,11 +900,13 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   return out;
 }
 
-/** A unit's answer in its own method, taken back into the flowsheet's method, with what happened at the border. */
-function withOwnMethod(u, sys, own, entered, r) {
-  const left = leaveMethod(u, sys, own, r.outlets), said = methodReport(sys, own, [...entered.boundary, ...left.boundary]);
-  const seen = o => Object.entries(o).flatMap(([port, v]) => asList(v).map(st => [port, st])), out = ownExtrapolations(own, [...seen(entered.inlets), ...seen(r.outlets)]);
-  return { ...r, outlets: left.outlets, notes: [...(r.notes ?? []), said.note], state: { ...(r.state ?? {}), ...said.state }, method: said.method,
+/** A unit's answer with the method of its outlets, and what happened to the inlets that came in another method. */
+function withOwnMethod(u, sys, own, entered, r, passed) {
+  const outlets = passed ? r.outlets : leaveMethod(own, r.outlets), boundary = entered.boundary;
+  if (!own) return { ...r, outlets, ...(boundary.length ? { state: { ...(r.state ?? {}), boundary } } : {}) };
+  const said = methodReport(sys, own), seen = o => Object.entries(o).flatMap(([port, v]) => asList(v).map(st => [port, st]));
+  const out = ownExtrapolations(own, [...seen(entered.inlets), ...seen(r.outlets)]);
+  return { ...r, outlets, notes: [...(r.notes ?? []), said.note], state: { ...(r.state ?? {}), method: own.method, boundary }, method: said.method,
     ...(out.length || r.extrapolations?.length ? { extrapolations: [...(r.extrapolations ?? []), ...out] } : {}) };
 }
 

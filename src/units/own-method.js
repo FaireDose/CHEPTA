@@ -5,17 +5,20 @@
  *   spec.method = { model: "PR" }                       // as a flowsheet's thermo: model, vapour, sets, prefer, mixing
  *   spec.method = { hot: { model: "PR" } }              // the exchanger between two streams: a method for one side, or for each
  *
- * Every stream of a flowsheet is in the flowsheet's method. Around a unit with its own method:
- *  - a stream that enters is taken into the unit's method, the unit calculates, and what leaves is taken back;
- *  - at each border the component flows, the pressure and the enthalpy flow are kept and the temperature is found (a P-H flash in
- *    the receiving method). Two methods do not give one enthalpy at the same T and P (their departure and excess enthalpies differ),
- *    so keeping T would create or lose heat. The change of temperature is reported (`state.boundary`);
+ * A stream belongs to the method of the unit it leaves, with its temperature and its phases (the maintainer, 2026-12-30: the stream table shows
+ * the temperature of that unit). Where that is not the flowsheet's method, the stream carries it (`method`). Then:
+ *  - a unit takes its inlets into the method it calculates with, its own or the flowsheet's. An inlet that is in that method already is taken as it
+ *    is; any other keeps its component flows, its pressure and its enthalpy flow, and its temperature is found by a P-H flash in the receiving
+ *    method. Two methods do not give one enthalpy at the same T and P (their departure and excess enthalpies differ), so keeping T would create
+ *    or lose heat. The change of temperature is reported by the receiving unit (`state.boundary`);
+ *  - what leaves stays in the unit's method;
  *  - a temperature in the unit's specification is the temperature in the unit's own method;
  *  - a state the receiving method cannot represent is refused, with the stream and the reason.
  *
  * runUnit (./units.js) does this around every unit, so no unit knows of it. Three kinds of unit differ (`ownMethod`):
  *  - the column and the extraction carry their own path from before ("self"): the column uses the functions here;
- *  - a splitter and a product calculate no fluid (null). A feed does: its T and P mean an enthalpy only with a method.
+ *  - a splitter and a product calculate no fluid (null): a splitter passes the method of its inlet on. A feed does calculate: its T and P mean an
+ *    enthalpy only with a method.
  *
  * A method that comes out the same as the flowsheet's (the same model, vapour and parameters) has no border, and the
  * unit's answer is the one without it, to the last digit.
@@ -23,7 +26,7 @@
 import { fail } from "../util/errors.js";
 import { quietly, strictRanges } from "../util/ranges.js";
 import { setsInput } from "../thermo/library.js";
-import { stream, hasCrystals } from "../stream/stream.js";
+import { stream, hasCrystals, withMethod } from "../stream/stream.js";
 import { system } from "../system.js";
 import { cannotDescribe, methodScope } from "../thermo/method-scope.js";
 
@@ -97,10 +100,17 @@ function ownSystem(sys, method, who) {
   const scope = methodScope(method.model);
   if (scope && !scope.built) throw fail("NOT_AVAILABLE", `${who}: ${scope.label} is not available as a unit's property method yet (docs/METHOD_SELECTION.md, rule 5).`);
   const own = quietly(() => methodSystem(sys, method, { who, solids: true }));
-  const r = { sys: own, method, same: signature(own) === signature(sys) };
+  const mark = signature(own), r = { sys: own, method, mark, same: mark === signature(sys) };
   known.set(key, r);
   return r;
 }
+
+/** The method a stream is written in, ready to use: the one it carries, else the flowsheet's (method null). */
+const writtenIn = (sys, method) => { const o = method ? ownSystem(sys, method, "Stream") : null; return o && !o.same ? o : { sys, method: null, same: true, mark: null }; };
+/** Are two methods (null: the flowsheet's) the same for the numbers? */
+export const sameMethod = (sys, a, b) => { const x = writtenIn(sys, a), y = writtenIn(sys, b); return x.mark === y.mark; };
+/** The system a stream is written in. */
+export const streamSystem = (sys, st) => writtenIn(sys, st.method).sys;
 
 const SIDES = ["hot", "cold"];
 /** The methods in a `method` key: one for the whole unit (side null), or those of the exchanger's sides. */
@@ -131,55 +141,65 @@ export function unitMethod(u, sys, method) {
 
 /**
  * The system a block calculates with: its own method's, else the flowsheet's. For everything that calculates with a block's streams
- * after the solve (heat targets, cost, sizes). Streams are saved in the flowsheet's method: take them in with intoBlock.
+ * after the solve (heat targets, cost, sizes). A stream is saved in the method of the unit it leaves: take it in with intoBlock.
  * @param {object} u  its unit type; port: the side of an exchanger
  */
 export function blockSystem(u, sys, spec, port = null) {
   if (u.type === "column" && spec?.method) return methodSystem(sys, spec.method);
   return unitMethod(u, sys, spec?.method)?.of(port).sys ?? sys;
 }
-/** A solved stream in a block's system (blockSystem), its enthalpy kept; the same stream where the system is the flowsheet's. */
-export const intoBlock = (own, sys, st) => (own === sys || !(st.F_kmol_h > 0) ? st : stream(own, { flow_kmol_h: st.flows, P_kPa: st.P_kPa, H_kW: st.H_kW }));
+/** A solved stream in a block's system (blockSystem), its enthalpy kept; the same stream where it is written in that method already. */
+export function intoBlock(own, sys, st) {
+  if (!(st.F_kmol_h > 0)) return st;
+  const at = streamSystem(sys, st);
+  return at === own || signature(at) === signature(own) ? st : stream(own, { flow_kmol_h: st.flows, P_kPa: st.P_kPa, H_kW: st.H_kW });
+}
 
 const holds = (sys, st) => st.phases.filter(p => p.type === "solid" && p.equilibrium).every(p => p.composition.every((v, k) => !(v > 0) || sys.solids?.includes(sys.ids[k])));
 const inletName = (s, port, many, k) => (s.id ? `the inlet ${s.id}` : many ? `inlet ${k + 1} (${port})` : `the ${port === "in" ? "" : `${port} `}inlet`);
 
-/** The inlets of a unit in its own method: { inlets, boundary }. */
-export function enterMethod(u, sys, own, ins) {
+/**
+ * The inlets of a unit in the method it calculates with (`own`, else the flowsheet's): { inlets, boundary }. Only an inlet that is written in
+ * another method is converted; `boundary` lists those, each with the method it comes in (`from`). `keep`: an inlet that the unit takes as it is.
+ */
+export function enterMethod(u, sys, own, ins, keep = () => false) {
   const boundary = [], inlets = {};
   for (const [port, list] of Object.entries(ins)) {
-    const o = own.of(port);
+    const o = own?.of(port), to = o && !o.same ? o : writtenIn(sys, null);
     inlets[port] = list.map((s, k) => {
-      if (o.same || !(s.F_kmol_h > 0)) return s;
+      if (keep(s)) return s;
+      const from = writtenIn(sys, s.method);
+      if (!(s.F_kmol_h > 0)) return from.mark === to.mark ? s : withMethod(s, null);
       const what = inletName(s, port, list.length > 1, k);
-      refuseUndescribed(sys, s, o.method, u.label, what);
-      if (hasCrystals(s) && !holds(o.sys, s)) {
-        if (u.crystals) return s;   // it reads the flows and the enthalpy only (the crystallizer)
-        throw fail("NOT_AVAILABLE", `${u.label}: ${what} carries crystals, and ${methodName(o.method)}, its own property method, has no solid: they would melt. Choose an activity model such as NRTL for this unit and name the component among the flowsheet's solids, or take the crystals out before it.`, { stream: s.id ?? what });
+      if (to.method) refuseUndescribed(sys, s, to.method, u.label, what);
+      if (from.mark === to.mark) return s;
+      if (!to.method) refuseUndescribed(sys, s, { model: sys.model }, u.label, what);
+      const name = to.method ? `its own method (${methodName(to.method)})` : `the flowsheet's method (${sys.info?.method ?? sys.model})`;
+      if (hasCrystals(s) && !holds(to.sys, s)) {
+        if (u.crystals) return withMethod(s, null);   // it reads the flows and the enthalpy only (the crystallizer)
+        throw fail("NOT_AVAILABLE", `${u.label}: ${what} carries crystals, and ${to.method ? `${methodName(to.method)}, its own property method,` : name} has no solid: they would melt. Choose an activity model such as NRTL for this unit and name the component among the flowsheet's solids, or take the crystals out before it.`, { stream: s.id ?? what });
       }
-      const c = crossBoundary(o.sys, s.flows, s.P_kPa, s.H_kW, what, `its own method (${methodName(o.method)})`, { who: u.label, unit: "this unit" });
-      boundary.push({ stream: s.id ?? what, port, k, into: "unit", P_kPa: s.P_kPa, H_kW: s.H_kW, T_before_K: s.T_K, T_after_K: c.T_K, dT_K: c.T_K - s.T_K, VF_before: s.VF, VF_after: c.VF });
+      const c = crossBoundary(to.sys, s.flows, s.P_kPa, s.H_kW, what, name, { who: u.label, unit: "this unit" });
+      boundary.push({ stream: s.id ?? what, port, k, into: "unit", from: from.method ?? { model: sys.model }, P_kPa: s.P_kPa, H_kW: s.H_kW, T_before_K: s.T_K, T_after_K: c.T_K, dT_K: c.T_K - s.T_K, VF_before: s.VF, VF_after: c.VF });
       return c;
     });
   }
   return { inlets, boundary };
 }
 
-/** The outlets of a unit taken back into the flowsheet's method: { outlets, boundary }. */
-export function leaveMethod(u, sys, own, outs) {
-  const boundary = [], outlets = {}, back = `the flowsheet's method (${sys.info?.method ?? sys.model})`;
-  const one = (s, port, k, many) => {
-    const o = own.of(port);
-    if (!s || o.same || !(s.F_kmol_h > 0)) return s;
-    // crystals that the flowsheet's method has no solid for go on as they are (to a product or a crystallizer: runUnit)
-    if (hasCrystals(s) && !holds(sys, s)) return s;
-    const what = many ? `outlet ${k + 1} (${port})` : port === "out" ? "the outlet" : `the outlet "${port}"`;
-    const c = crossBoundary(sys, s.flows, s.P_kPa, s.H_kW, what, back, { who: u.label, unit: "this unit" });
-    boundary.push({ stream: what, port, k, into: "flowsheet", P_kPa: s.P_kPa, H_kW: c.H_kW, T_before_K: s.T_K, T_after_K: c.T_K, dT_K: c.T_K - s.T_K, VF_before: s.VF, VF_after: c.VF });
-    return c;
-  };
-  for (const [port, got] of Object.entries(outs)) outlets[port] = Array.isArray(got) ? got.map((s, k) => one(s, port, k, true)) : one(got, port, 0, false);
-  return { outlets, boundary };
+/**
+ * The method a unit that calculates no fluid (a splitter) works in: that of its inlets where they all have one method, else the flowsheet's.
+ * An inlet without flow counts too, so that a recycle does not change the method on its way.
+ */
+export function passedMethod(sys, methods) {
+  const [first, ...rest] = methods;
+  return methods.length && rest.every(m => sameMethod(sys, m, first)) ? writtenIn(sys, first) : writtenIn(sys, null);
+}
+
+/** The outlets of a unit, each written in the unit's own method (none: the flowsheet's). */
+export function leaveMethod(own, outs) {
+  const one = (s, port) => { const o = own?.of(port); return s ? withMethod(s, o && !o.same ? o.method : null) : s; };
+  return Object.fromEntries(Object.entries(outs).map(([port, got]) => [port, Array.isArray(got) ? got.map(s => one(s, port)) : one(got, port)]));
 }
 
 /** The records of a unit's own method used outside their range, at its inlets and outlets in that method. */
@@ -192,12 +212,12 @@ export function ownExtrapolations(own, streams) {
   });
 }
 
-const KEPT = "P-H: component flows, pressure and enthalpy flow kept; the temperature found by a P-H flash in the receiving method";
-/** What a unit's answer says of its own method: { state, method, note }. */
-export function methodReport(sys, own, boundary) {
+const KEPT = "P-H: at an inlet that comes in another method, component flows, pressure and enthalpy flow kept; the temperature found by a P-H flash in the receiving method";
+/** What a unit's answer says of its own method: { method, note }. */
+export function methodReport(sys, own) {
   const flowsheet = sys.info?.method ?? sys.model;
   const words = methodParts(own.method).map(p => `${methodName(p.method)}${p.side ? ` on the ${p.side} side` : ""}`).join(" and ");
-  if (own.same) return { state: { method: own.method, boundary: [] }, method: { ...own.method, flowsheet_model: flowsheet, same_as_flowsheet: true }, note: `This unit has its own property method, ${words}: the same as the flowsheet's, so nothing changes at its border.` };
-  return { state: { method: own.method, boundary }, method: { ...own.method, flowsheet_model: flowsheet, boundary: KEPT },
-    note: `This unit calculates with its own property method, ${words}; the flowsheet uses ${flowsheet}. A temperature in its specification is meant in its own method. Where a stream crosses, the flows, the pressure and the enthalpy are kept, so its temperature changes (state.boundary).` };
+  if (own.same) return { method: { ...own.method, flowsheet_model: flowsheet, same_as_flowsheet: true }, note: `This unit has its own property method, ${words}: the same as the flowsheet's.` };
+  return { method: { ...own.method, flowsheet_model: flowsheet, boundary: KEPT },
+    note: `This unit calculates with its own property method, ${words}; the flowsheet uses ${flowsheet}. Its temperatures, and those of the streams that leave it, are in that method. An inlet that comes in another method keeps its flows, its pressure and its enthalpy, so its temperature changes (state.boundary).` };
 }

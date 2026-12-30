@@ -49,6 +49,7 @@ export function undescribed(sys, { blocks, edges }) {
   if (!sys?.electrolyte?.some(Boolean) && ![...blocks.values()].some(b => own(b).some(p => methodScope(p.method.model)?.kind === "ions in water"))) return out;
   const at = arrivals(sys, blocks, edges);
   for (const b of blocks.values()) {
+    if (b.unit.ownMethod === null) continue;   // a splitter and a product calculate nothing: the stream passes as it is
     const parts = own(b);
     for (const [port, ids] of Object.entries(b.ins)) {
       const method = parts.find(p => p.side == null || p.side === port)?.method ?? null;

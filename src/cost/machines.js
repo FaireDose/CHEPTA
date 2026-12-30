@@ -90,16 +90,17 @@ export function listMachines(project, result, options = {}) {
     if (result.streams[s.id]) ends[side].get(b).push({ port, ...result.streams[s.id] });
   }
   /** The property method a block calculates with: its own (src/units/own-method.js), else the flowsheet's. */
-  const sysOf = (id, port = null) => { const b = doc.blocks.find(x => x.id === id); return b?.spec?.method && b.type !== "column" ? blockSystem(unitType(b.type), sys(), b.spec, port) : sys(); };
+  const sysOf = (id, port = null) => { const b = doc.blocks.find(x => x.id === id); return b?.spec?.method ? blockSystem(unitType(b.type), sys(), b.spec, port) : sys(); };
   // a block with its own method: its streams in that method, each with it (`own`), so that temperatures and densities are the block's
   const inOwn = new Map();
   const asBlock = (id, side, s) => {
     const key = `${id} ${side} ${s.id}`;
-    if (!inOwn.has(key)) { const own = sysOf(id, s.port); inOwn.set(key, own === sys() ? s : { port: s.port, ...intoBlock(own, sys(), s), id: s.id, own }); }
+    if (["extraction", "splitter", "product"].includes(blockOf.get(id)?.type)) return s;
+    if (!inOwn.has(key)) { const own = sysOf(id, s.port); inOwn.set(key, own === sys() && !s.method ? s : { port: s.port, ...intoBlock(own, sys(), s), id: s.id, own }); }
     return inOwn.get(key);
   };
-  const ownBlocks = new Set(doc.blocks.filter(b => b.spec?.method && !["column", "extraction"].includes(b.type)).map(b => b.id));
-  const flowing = (id, side, port) => (ends[side].get(id) ?? []).filter(s => s.F_kmol_h > 0 && (port == null || s.port === port)).map(s => (ownBlocks.has(id) ? asBlock(id, side, s) : s));
+  const anyOwn = doc.blocks.some(b => b.spec?.method) || Object.values(result.streams).some(s => s?.method);
+  const flowing = (id, side, port) => (ends[side].get(id) ?? []).filter(s => s.F_kmol_h > 0 && (port == null || s.port === port)).map(s => (anyOwn ? asBlock(id, side, s) : s));
   const inlets = (id, port) => flowing(id, "to", port), outlets = (id, port) => flowing(id, "from", port);
   const total = streams => { const n = sys().ids.map((_, i) => sum(streams.map(s => s.flows[i]))), F = sum(n); return { F, z: n.map(v => v / F) }; };
   const share = (z, id) => { const i = sys().ids.indexOf(id); return i < 0 ? 0 : z[i]; };

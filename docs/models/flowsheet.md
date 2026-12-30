@@ -84,16 +84,17 @@ Every unit that calculates a fluid may have a property method of its own (the ma
 | Keys | those of the flowsheet's `thermo`: `model`, `vapour`, `sets`, `prefer`, `mixing` |
 | Without it | the flowsheet's method |
 | Units | all but the splitter and the product, which calculate no fluid. The exchanger between two streams also takes `{ "hot": {...}, "cold": {...} }`, one side or both. The extraction keeps its own liquid method |
-| At the border | component flows, pressure and enthalpy flow are kept; the temperature is found by a P-H flash in the receiving method, on the way in and on the way out |
-| A temperature you give | is meant in the unit's own method. The stream table shows the stream in the flowsheet's method, so it can show another number |
-| The next unit | takes the stream from the flowsheet's method. If it has the same own method, it finds the first unit's temperature again, because the enthalpy was kept |
-| A feed | its T and P are meant in its own method; its enthalpy goes on |
-| Design specifications | a target on a stream reads the stream table (the flowsheet's method); a target on a block reads the block |
+| A stream | keeps the method, the temperature and the phases of the unit it leaves (the maintainer, 2026-12-30), also through a splitter and to a product. Where that is not the flowsheet's method, the stream says so: `streams[id].method`, a row "Method" in the table |
+| At the next unit | the same method: nothing is converted. Another one: component flows, pressure and enthalpy flow are kept, and the temperature is found by a P-H flash in the method of that unit, which reports the change |
+| A temperature you give | is meant in the unit's own method, and it is the one the stream table shows |
+| Several inlets of a splitter | one method: kept. Several: mixed in the flowsheet's |
+| A tear stream | has the method of the unit it leaves from the first pass on; a guess is meant in it |
+| Design specifications | a target on a stream reads the stream table |
 | The same method as the flowsheet's | no border: the same digits as without |
 | Crystals | go on where both methods hold the solid (`thermo.solids`); an equation of state refuses them |
 | Refused | a state that the receiving method cannot represent, and a substance it has no model for (`src/thermo/method-scope.js`), where possible before the solve |
 
-The answer: `blocks[id].method`, `blocks[id].state.boundary` (each stream's temperature on both sides), and `qualifications.block_methods` of a request, with the parameter sets. Heat targets, sizes and the cost take a block's streams in the block's method.
+The answer: `blocks[id].method`, `blocks[id].state.boundary` (each converted inlet, with its temperature before and after), and `qualifications.block_methods` of a request, with the parameter sets. Heat targets, sizes and the cost take a block's streams in the block's method.
 
 **Limit:** a method must know every component of the flowsheet, also those that never reach the unit. Example: `examples/own-method-co2-compression.chepta.json`. When to use it: [METHOD_SELECTION.md](../METHOD_SELECTION.md#another-method-in-one-unit).
 

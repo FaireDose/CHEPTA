@@ -13,7 +13,7 @@ import { h, s as svgEl } from "./dom.js";
 import { icon } from "./icons.js";
 import { FUTURE_MODELS } from "./future-models.js";
 import { modelPicker, thermoPatch, columnMethod, MHV1_CHOICES, equationValue } from "./model-picker.js";
-import { ownMethodSection, ownMethodMark, ownMethodRows, ownWords, leavesAt } from "./own-method-view.js";
+import { ownMethodSection, ownMethodMark, ownMethodRows, ownWords, streamMethod } from "./own-method-view.js";
 import { listComponents, modelName, HENRY_MODELS } from "../thermo/system.js";
 import { HENRY_GASES } from "../thermo/henry.js";
 import { mhv1Status } from "./mhv1-status.js";
@@ -2493,7 +2493,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
     if (s) {
       out.push(kvList([
         ["Temperature", s.T_K == null ? "–" : fmtTemp(s.T_K, u, 2)],
-        ...(q => (q ? [[`Temperature in ${blockName(q.block)}, by its own method (${ownWords(q.block)})`, fmtTemp(q.T_K, u, 2)]] : []))(leavesAt(fs, res, f.sel.id)),
+        ...(streamMethod(s) ? [["Method", streamMethod(s)]] : []),
         ["Pressure", s.P_kPa == null ? "–" : fmtP(s.P_kPa, u)],
         ["Vapour fraction", s.VF == null ? "–" : fmtShort(s.VF, 4)],
         ...(s.phases?.some(p => p.type === "solid") ? [["Solid", `${fmtShort(massFlowToDisplay(solidMass(fs, s), u), 5)} ${u.massFlow ?? "kg/h"}${s.phases.some(p => p.type === "solid" && p.equilibrium) ? " (crystals in equilibrium)" : " (inert)"}`]] : []),
@@ -2542,8 +2542,8 @@ function streamRows(fs, res, u, state) {
     ["From", "", ids.map(id => { const [bid, port] = fs.streams.find(s => s.id === id).from.split("."); return feedOf(fs, id) ? "feed" : `${nameOfBlock(bid)} ${outletName(fs.blocks.find(x => x.id === bid), port) ?? port}`; }), "text"],
     ["To", "", ids.map(id => { const e = endOf(fs, id); return e.kind === "product" ? "product" : `${nameOfBlock(e.block)} ${e.port}`; }), "text"],
     ["Temperature", tLabel(u), S.map(s => (s.T_K == null ? null : tToDisplay(s.T_K, u)))],
-    // a stream that leaves a unit with its own property method: the temperature it has there
-    ...(own => (own.some(q => q) ? [["Temperature in the unit it leaves", tLabel(u), own.map(q => (q ? tToDisplay(q.T_K, u) : null))]] : []))(ids.map(id => leavesAt(fs, res, id))),
+    // the property method a stream is written in: that of the unit it leaves; only where one is not the flowsheet's
+    ...(S.some(streamMethod) ? [["Method", "", S.map(x => streamMethod(x) ?? "flowsheet"), "text"]] : []),
     ["Pressure", u.P, S.map(s => (s.P_kPa == null ? null : pToDisplay(s.P_kPa, u)))],
     ["Vapour fraction", "mol/mol", S.map(s => s.VF)],
     // crystals in equilibrium (proposal 0015, section 5) or an inert solid: their mass flow, where a stream has any
@@ -2594,7 +2594,7 @@ export function columnTable({ fs, b, r, u }) {
           cell(s.duty_kW === 0 ? "0" : dutyToDisplay(s.duty_kW, u).toFixed(1)),
           ...(flood ? [cell(flood[s.stage] == null ? "–" : (100 * flood[s.stage]).toFixed(1))] : []),
           ...fs.components.map(c => cell(frac(s.x[c]))), ...fs.components.map(c => cell(s.y ? frac(s.y[c]) : "–")), ...liquidCells(s)))))),
-      h("p", { class: "fa-in-hint" }, r.state.configuration ? `Liquid and vapour leaving each stage, counted from the top; every stage is an equilibrium stage${r.state.reboiler === "partial" ? `, stage ${r.state.stages} the reboiler` : ""}. The vapour of stage 1 is the top gas, the liquid of stage ${r.state.stages} the bottom liquid. Duty: heat added (negative: removed).${flood ? " Flooding: the vapour's velocity over Fair's flooding velocity on each tray." : ""}` : `Liquid and vapour leaving each stage; stage 1 is the ${cond}${r.state.condenser === "total" ? " (its liquid is the reflux; the distillate leaves as liquid too, so it has no vapour)" : ""}, stage ${r.state.stages} the reboiler. Duty: heat added (the condenser's is negative).${two ? ` x is the whole liquid; where a stage holds two liquids, the light (x′) and the heavy (x″) one are given, named by density; both leave the stage together${r.state.condenser === "decanter" ? "; in the decanter they are separated: its liquid and x are the reflux's, the other liquid is the distillate" : ""}.` : ""}${r.state.boundary ? ` The column's own method: ${r.state.boundary.map(q => `${q.stream} ${q.dT_K >= 0 ? "+" : ""}${q.dT_K.toFixed(2)} K`).join(", ")} across the boundary.` : ""}${flood ? " Flooding: the vapour's velocity over Fair's flooding velocity on each tray (the condenser and the reboiler are not trays)." : ""}`));
+      h("p", { class: "fa-in-hint" }, r.state.configuration ? `Liquid and vapour leaving each stage, counted from the top; every stage is an equilibrium stage${r.state.reboiler === "partial" ? `, stage ${r.state.stages} the reboiler` : ""}. The vapour of stage 1 is the top gas, the liquid of stage ${r.state.stages} the bottom liquid. Duty: heat added (negative: removed).${flood ? " Flooding: the vapour's velocity over Fair's flooding velocity on each tray." : ""}` : `Liquid and vapour leaving each stage; stage 1 is the ${cond}${r.state.condenser === "total" ? " (its liquid is the reflux; the distillate leaves as liquid too, so it has no vapour)" : ""}, stage ${r.state.stages} the reboiler. Duty: heat added (the condenser's is negative).${two ? ` x is the whole liquid; where a stage holds two liquids, the light (x′) and the heavy (x″) one are given, named by density; both leave the stage together${r.state.condenser === "decanter" ? "; in the decanter they are separated: its liquid and x are the reflux's, the other liquid is the distillate" : ""}.` : ""}${r.state.boundary?.length ? ` The column's own method: ${r.state.boundary.map(q => `${q.stream} ${q.dT_K >= 0 ? "+" : ""}${q.dT_K.toFixed(2)} K`).join(", ")} across the boundary.` : ""}${flood ? " Flooding: the vapour's velocity over Fair's flooding velocity on each tray (the condenser and the reboiler are not trays)." : ""}`));
   }
   const row = (label, f) => h("tr", {}, h("th", { scope: "row" }, label), ...p.map(s => h("td", { class: "fug-num" }, f(s))));
   return h("div", { class: "fs-tables", "data-fk": "fs-column-table" }, h("h3", {}, `${blockName(b)}: the column`),

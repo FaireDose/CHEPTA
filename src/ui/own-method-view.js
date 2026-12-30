@@ -1,6 +1,6 @@
 /**
  * A unit's own property method on the screen (layer 6; the maintainer, 2026-12-29; src/units/own-method.js): the folded line in every unit's form,
- * the mark in the drawing, the rows of the Results panel, and the temperatures that a unit with its own method has for its streams.
+ * the mark in the drawing, the rows of the Results panel, and the method a stream is written in.
  * No thermodynamics here: the numbers are those the solve reported at the border (state.boundary).
  */
 import { h, s as svgEl } from "./dom.js";
@@ -37,7 +37,7 @@ export function ownMethodSection({ b, fs, setS, open, uid }) {
     h("summary", { "data-fk": `fs-fold-${key}` }, now ? `Property method: ${now}` : `Property method: as the flowsheet (${flowsheet})`),
     h("div", { class: "fa-cost-foldbody" },
       ...(u.methodSides ? ["hot", "cold"].flatMap(k => picker(k === "hot" ? "Hot side" : "Cold side", side(k), m => setSide(k, m), `-${k}`)) : picker("Method", method, m => setS({ method: m }), "")),
-      h("p", { class: "fa-in-hint" }, b.type === "feed" ? "The temperature and pressure above are meant in this method. The stream table shows the feed in the flowsheet's method, with the same enthalpy." : "Temperatures in this form are meant in the unit's method. Streams cross its border with their enthalpy kept, so the stream table can show another temperature.")));
+      h("p", { class: "fa-in-hint" }, b.type === "feed" ? "The temperature and pressure above are meant in this method." : "Temperatures in this form, and of the streams that leave, are in this method. A stream that comes in another method keeps its enthalpy, so its temperature can change (Results).")));
   d.addEventListener("toggle", () => { open[d.open ? "add" : "delete"](key); });
   return h("section", { class: "fa-in-sec" }, d);
 }
@@ -53,19 +53,12 @@ export function ownMethodMark(b, w, hh) {
 }
 
 const change = dT => `${dT >= 0 ? "+" : "−"}${Math.abs(dT).toFixed(2)} K`;
-/** The Results rows of a unit with its own method: the method, and each stream's temperature in the unit beside the one of the stream table. */
+/** The Results rows of a unit: its own method, and each inlet that came in another method, with its temperature before and in this unit. */
 export function ownMethodRows(b, r, { temp, streamName }) {
-  if (!r?.method || unitType(b.type).ownMethod !== "border") return [];
-  const at = r.state?.boundary ?? [];
-  return [["Property method of this unit", `${ownWords(b) ?? r.method.model}${r.method.same_as_flowsheet ? " (the same as the flowsheet's)" : ""}`],
-    ...at.map(q => { const inside = q.into === "unit" ? q.T_after_K : q.T_before_K, table = q.into === "unit" ? q.T_before_K : q.T_after_K;
-      return [`${streamName(q.stream)}, ${q.into === "unit" ? "coming in" : "going out"}`, `${temp(inside)} in this unit, ${temp(table)} in the stream table (${change(table - inside)})`]; })];
+  if (!r || (unitType(b.type).ownMethod !== "border" && b.type !== "extraction" && r.method)) return [];   // (a column's own rows say it)
+  return [...(r.method ? [["Property method of this unit", `${ownWords(b) ?? r.method.model}${r.method.same_as_flowsheet ? " (the same as the flowsheet's)" : ""}`]] : []),
+    ...(r.state?.boundary ?? []).filter(q => q.into === "unit").map(q => [`${streamName(q.stream)}, coming in`, `${temp(q.T_after_K)} in this unit, ${temp(q.T_before_K)} before (${change(q.T_after_K - q.T_before_K)}; ${methodWords(q.from)} before)`])];
 }
 
-/** The temperature (K) that a stream has in the unit it leaves, where that unit has its own method and it differs; else null. */
-export function leavesAt(fs, res, sid) {
-  const from = fs.streams.find(s => s.id === sid)?.from.split(".")[0], b = fs.blocks.find(x => x.id === from), r = res?.blocks?.[from];
-  if (!b || unitType(b.type).ownMethod !== "border") return null;
-  const q = r?.state?.boundary?.find(x => x.into === "flowsheet" && x.stream === sid);
-  return q && Math.abs(q.dT_K) >= 0.005 ? { T_K: q.T_before_K, block: b } : null;
-}
+/** The method a stream is written in, in words, or null where it is the flowsheet's. */
+export const streamMethod = s => (s?.method ? methodWords(s.method) : null);

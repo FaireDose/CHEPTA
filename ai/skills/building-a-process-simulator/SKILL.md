@@ -293,10 +293,11 @@ records.
 ### Two property methods in one flowsheet (kind 2 or 3)
 
 - **Lesson 1, keep the enthalpy, not the temperature,** where a stream passes from one method into another; else heat is made or lost at every border.
-- **Lesson 2, energy closes and the temperature can still look wrong.** CO2 cooled to 40 °C at 20 bar in Peng–Robinson reads 18 °C in NRTL. Check `state.boundary` before you look for a bug, and put the border where the pressure is low.
+- **Lesson 2, energy closes and the temperature can still look wrong.** CO2 cooled to 40 °C at 20 bar in Peng–Robinson reads 18 °C in NRTL. So a stream keeps the method of the unit it leaves, and only the next unit converts it. Check `state.boundary` before you look for a bug.
 - **Lesson 3, build it once around the units,** and test every kind of unit against flashes done by hand; and that the same method gives the same digits as none.
 - **Lesson 4, look for everything that calculates again after the solve** (heat targets, sizes, cost, charts, exports): each needs the block's method too.
-- **Lesson 5, a new path meets old gaps.** A dry gas in a Henry's law system had no P-H flash, and the screen refused gases that the engine takes.
+- **Lesson 5, T and P do not say whether a boiling stream is liquid or vapour.** A torn distillate was flashed again at T and P, and the default solver "converged" with 900 kW missing. Look at the energy balance of the plant, not only at the change per pass; compare with direct substitution. A correction in the recycle solver needs `npm run replay`: the first one passed every test and stopped the methanol plant.
+- **Lesson 6, a new path meets old gaps.** A dry gas in a Henry's law system had no P-H flash, and the screen refused gases that the engine takes.
 - **Record:** [decision 2026-12-30-01](../../../docs/decisions/2026-12-30-01-own-method-every-unit.md). **Test:** [test/own-method.test.js](../../../test/own-method.test.js).
 
 ### "Cannot be met" needs a proof, and an equality is not a limit (kind 1 or 3)

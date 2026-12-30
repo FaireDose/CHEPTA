@@ -22,12 +22,11 @@ export const flowingStreams = (doc, result, id, side, port = null) => (doc.strea
   .map(s => result.streams[s.id]).filter(s => s?.F_kmol_h > 0);
 
 /**
- * The temperature of a stream as the block itself has it. A block with its own property method reports at its border the temperature on its own side
- * (state.boundary, src/units/own-method.js); the stream table holds the flowsheet's. side: "to" an inlet, "from" an outlet of the block.
+ * The temperature of a stream as the block itself has it. An outlet is saved with the temperature of the unit it leaves; an inlet that came in another
+ * property method was converted, and the block reports its temperature (state.boundary, src/units/own-method.js). side: "to" an inlet, "from" an outlet.
  */
 export function ownTemperature(r, s, side) {
-  const q = r?.state?.boundary?.find(x => x.stream === s.id && x.port != null && x.into === (side === "to" ? "unit" : "flowsheet"));
-  return q ? (side === "to" ? q.T_after_K : q.T_before_K) : s.T_K;
+  return (side === "to" ? r?.state?.boundary?.find(x => x.stream === s.id && x.into === "unit")?.T_after_K : null) ?? s.T_K;
 }
 
 /** The process temperatures of a block with one duty: a vessel's contents are at its outlet. */

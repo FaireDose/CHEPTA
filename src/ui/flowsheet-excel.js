@@ -158,7 +158,8 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
 
   // ---- Streams sheet: one column per stream
   const col = new Map(streams.map((s, k) => [s.id, 2 + k]));
-  const R = { from: 1, to: 2, T: 3, P: 4, VF: 5, flow0: 6 };
+  // the property method of each stream, where one is not the flowsheet's (src/units/own-method.js)
+  const marked = streams.some(s => res.streams[s.id].method), R = { from: 1, to: 2, T: 3, P: 4, VF: 5, ...(marked ? { method: 6 } : {}), flow0: marked ? 7 : 6 };
   R.total = R.flow0 + n; R.mass = R.total + 1; R.H = R.mass + 1; R.x0 = R.H + 1;
   const S = [];
   S[0] = [{ v: "Streams", s: "head" }, null, ...streams.map(s => ({ v: s.label || s.id, s: "bold" }))];
@@ -167,13 +168,13 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
   const flowRef = (sid, i) => `${colName(col.get(sid))}${R.flow0 + i + 1}`;
   // concept model: the drums as formulas on the "Flash models" sheet
   const flash = concept ? conceptFlashes(fs, res, { comps, nameOf, flowRef, userData, inlets: bid => fs.streams.filter(s => s.to === `${bid}.in` && col.has(s.id)).map(s => s.id) }) : null;
-  // (not the outlets of a drum with its own property method: their temperature in the flowsheet's method is not the drum's)
-  const fromFlash = s => (flash && !res.blocks[portOf(s.from).block]?.state?.boundary?.length ? flash.cond[portOf(s.from).block] : null);
+  const fromFlash = s => (flash ? flash.cond[portOf(s.from).block] : null);
   const cond = (s, k, key) => (res.streams[s.id][k] == null ? null
     : fromFlash(s) ? F(fromFlash(s)[key], res.streams[s.id][k]) : val(res.streams[s.id][k]));
   S[R.T] = ["Temperature", "K", ...streams.map(s => cond(s, "T_K", "T"))];
   S[R.P] = ["Pressure", "kPa", ...streams.map(s => cond(s, "P_kPa", "P"))];
   S[R.VF] = ["Vapour fraction", "mol/mol", ...streams.map(s => (res.streams[s.id].VF == null ? null : val(res.streams[s.id].VF)))];
+  if (marked) S[R.method] = ["Property method", null, ...streams.map(s => (res.streams[s.id].method ? methodName(res.streams[s.id].method) : "flowsheet"))];
   const inletsOf = (bid, port = "in") => fs.streams.filter(s => s.to === `${bid}.${port}` && col.has(s.id)).map(s => s.id);
   /** The formula of component i's flow in stream s, with refOf(sid, i) giving the cells of the other streams and
    *  drum(s, i) the formula of a flash drum outlet (null: a value from CHEPTA). */
@@ -261,7 +262,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
   const A = [
     [{ v: "About this workbook", s: "head" }],
     [`Exported from the CHEPTA workbench ${version}`.trim()],
-    [`Components: ${comps.map(nameOf).join(", ")}. Method: ${fs.thermo.model}.${fs.blocks.some(ownWords) ? ` Units with a property method of their own: ${fs.blocks.filter(ownWords).map(b => `${b.label || b.id} (${ownWords(b)})`).join(", ")}. The streams are in the flowsheet's method.` : ""}`],
+    [`Components: ${comps.map(nameOf).join(", ")}. Method: ${fs.thermo.model}.${fs.blocks.some(ownWords) ? ` Units with a property method of their own: ${fs.blocks.filter(ownWords).map(b => `${b.label || b.id} (${ownWords(b)})`).join(", ")}. A stream is in the method of the unit it leaves.` : ""}`],
     [`Recycles (tear streams): ${loops}.`],
     [],
     [{ v: "Colours", s: "bold" }],

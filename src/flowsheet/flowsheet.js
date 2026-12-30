@@ -30,7 +30,8 @@
  *     default 50 iterations (the Cavett problem in 37); Wegstein needed 170 for Cavett and
  *     oscillated without end on one case that direct substitution solves.
  *     The accelerated tear stream is flashed at the temperature and pressure just calculated
- *     for it (extrapolating the enthalpy flow as well can push the temperature out of range).
+ *     for it (extrapolating the enthalpy flow as well can push the temperature out of range); where its phases
+ *     jump by that (a stream at its boiling or dew point), at the pressure and the vapour fraction calculated.
  *     The start of a tear stream is its `guess` ({ flow_kmol_h, T_K, P_kPa }), else no flow.
  *     Converged when every component flow and the temperature of every tear stream change by
  *     less than `tolerance` (relative to the tear stream's total flow and to its
@@ -70,7 +71,8 @@
  */
 import { fail, failRange } from "../util/errors.js";
 import { withRangePolicy, collectExtrapolations, mergeExtrapolations, strictRanges } from "../util/ranges.js";
-import { stream } from "../stream/stream.js";
+import { stream, withMethod } from "../stream/stream.js";
+import { methodParts, passedMethod, sameMethod, streamSystem, enterMethod, unitMethod } from "../units/own-method.js";
 import { reportProgress, reportUnit, progressWanted, withTimeLimit, limitInForce, timeUp } from "../util/progress.js";
 import { runUnit, unitType, specStatus } from "../units/units.js";
 import "../units/reactors.js";   // registers the conversion and yield reactors
@@ -91,6 +93,9 @@ import { solveDesignSpecs, checkDesignSpecs, withStartValues } from "./design-sp
  *  substitution only: slowest, never overshoots). */
 export const SOLVER_DEFAULTS = Object.freeze({ method: "broyden", maxIterations: 50, tolerance: 1e-8, accelMin: -5, accelMax: 0 });
 export const SOLVER_METHODS = ["wegstein", "broyden", "direct"];
+// a boiling tear stream (setTears): the change of enthalpy, J/mol, that a change of 1 in mole fraction can explain, about five heats of evaporation;
+// at the end of a loop the composition no longer moves, so nothing larger than the tolerance is left (this project's choice)
+const JUMP_J_MOL = 2.5e5;
 const GROWTH_LIMIT = 1e6;     // a tear stream above this many times the total feed: the loop accumulates
 // the whole flowsheet's component balance, relative to the total feed: at least 1e-6, and 1000 times the
 // tear tolerance (a converged recycle leaves an imbalance of about the tolerance times the recycle flow)
@@ -500,9 +505,10 @@ export function outOfTime(ctx, extra = "", details = {}) {
 const FINAL_STATE_KINDS = new Set(["vapourPressure", "liquidHeatCapacity", "idealGasHeatCapacity", "heatOfVaporization", "henry", "iapws"]);
 function blockExtrapolations(sys, r, noted) {
   const temps = new Set();
-  for (const got of Object.values(r.outlets ?? {})) for (const st of (Array.isArray(got) ? got : [got])) if (st && Number.isFinite(st.T_K) && st.F_kmol_h > 0) temps.add(st.T_K);
-  // (a profile in the unit's own method is judged there: r.extrapolations; a column's has always been judged in both)
-  if (Array.isArray(r.profile) && (r.type === "column" || !r.method?.boundary)) for (const p of r.profile) if (Number.isFinite(p?.T_K)) temps.add(p.T_K);
+  // (an outlet written in another method than the flowsheet's is judged there: r.extrapolations)
+  for (const got of Object.values(r.outlets ?? {})) for (const st of (Array.isArray(got) ? got : [got])) if (st && !st.method && Number.isFinite(st.T_K) && st.F_kmol_h > 0) temps.add(st.T_K);
+  for (const q of r.method ? [] : r.state?.boundary ?? []) temps.add(q.T_after_K);   // an inlet taken into the flowsheet's method
+  if (Array.isArray(r.profile) && !r.method?.boundary) for (const p of r.profile) if (Number.isFinite(p?.T_K)) temps.add(p.T_K);
   // only the components the block's outlets carry: a record of a component absent from them is not used in its
   // answer (decision 2026-11-14-06); a pair, when both are present
   const present = new Set();
@@ -580,8 +586,6 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       e.message = `${b.unit.label} ${b.id}: ${e.message.replace(new RegExp(`^${b.unit.label}: `), "")}${borderHint(b, inlets)}`;
       throw e;
     }
-    // at the border of a unit with its own method the outlets are named by their streams (the inlets are already)
-    for (const q of b.unit.ownMethod === "border" ? r.state?.boundary ?? [] : []) if (q.into === "flowsheet") q.stream = b.outs[q.port]?.[q.k] ?? q.stream;
     for (const [port, sids] of Object.entries(b.outs)) {
       const got = r.outlets[port];
       const list = Array.isArray(got) ? got : [got];
@@ -599,11 +603,34 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   const borderHint = (b, inlets) => {
     if (!["pump", "compressor", "expander", "extraction"].includes(b.type)) return "";
     for (const s of Object.values(inlets).flat()) {
-      const from = edges.find(e => e.id === s?.id)?.from, q = results[from]?.state?.boundary?.find(x => x.into === "flowsheet" && x.stream === s.id);
-      if (!q || JSON.stringify(blocks.get(from).spec.method) === JSON.stringify(b.spec?.method) || q.VF_before == null || Math.abs(q.VF_before - q.VF_after) < 1e-9) continue;
-      return ` Its inlet ${s.id} comes from ${from}, which has its own property method: there its vapour fraction is ${+q.VF_before.toPrecision(3)}, in the flowsheet's method ${+q.VF_after.toPrecision(3)}. Give ${b.id} the same property method as ${from}.`;
+      if (!(s?.F_kmol_h > 0) || s.VF == null) continue;
+      let q = null;
+      try { q = enterMethod(b.unit, sys, unitMethod(b.unit, sys, b.spec?.method), { in: [s] }).boundary[0]; } catch { /* its own message stands */ }
+      if (!q || Math.abs(q.VF_before - q.VF_after) < 1e-9) continue;
+      const from = edges.find(e => e.id === s.id)?.from;
+      return ` Its inlet ${s.id} comes from ${from} in another property method: there its vapour fraction is ${+q.VF_before.toPrecision(3)}, in the method of ${b.id} ${+q.VF_after.toPrecision(3)}. Give ${b.id} the same property method as ${from}.`;
     }
     return "";
+  };
+  /**
+   * The method (null: the flowsheet's) each stream is written in, known before the solve: that of the unit it leaves, passed on by a splitter whose
+   * inlets agree. A tear stream starts in it, and its guess is meant in it, so that what a loop compares never changes its method.
+   */
+  const methods = new Map();
+  const methodOf = (e, seen = new Set()) => {
+    if (methods.has(e.id)) return methods.get(e.id);
+    if (seen.has(e.id)) return undefined;
+    seen.add(e.id);
+    const b = blocks.get(e.from), parts = methodParts(b.spec?.method);
+    let m = null;
+    if (b.unit.ownMethod === null) {
+      const ins = edges.filter(x => x.to === b.id).map(x => methodOf(x, seen)).filter(x => x !== undefined);
+      m = passedMethod(sys, ins).method;
+    } else m = parts.find(p => p.side == null || p.side === e.fromPort)?.method ?? null;
+    if (m && !m.model) m = { ...m, model: sys.model };   // (an extraction may name only its sets)
+    if (m && (sameMethod(sys, m, null) || (b.type === "column" && (b.spec.mode ?? "shortcut") !== "rigorous" && !["absorber", "stripper"].includes(b.spec.configuration)))) m = null;
+    if (seen.size === 1) methods.set(e.id, m);
+    return m;
   };
   const blockNotes = new Map();
   let pass = null;   // the timing of the loop's pass now running (proposal 0027, (b))
@@ -653,7 +680,8 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
     for (const e of tears) {
       const g = e.guess ?? {};
       if (e.energy) { qvals.set(e.id, Number.isFinite(Number(g.duty_kW)) ? Number(g.duty_kW) : 0); continue; }
-      values.set(e.id, Object.freeze({ ...stream(sys, { flow_kmol_h: g.flow_kmol_h ?? new Array(sys.n).fill(0), T_K: g.T_K ?? 298.15, P_kPa: g.P_kPa ?? 101.325 }), id: e.id }));
+      const m = methodOf(e), at = m ? streamSystem(sys, { method: m }) : sys;
+      values.set(e.id, Object.freeze({ ...withMethod(stream(at, { flow_kmol_h: g.flow_kmol_h ?? new Array(sys.n).fill(0), T_K: g.T_K ?? 298.15, P_kPa: g.P_kPa ?? 101.325 }), m), id: e.id }));
     }
     // a tear's value: a material stream's component flows, an energy stream's duty
     const tearValue = e => (e.energy ? { duty_kW: qvals.get(e.id) } : values.get(e.id));
@@ -834,7 +862,19 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
           // the accelerated guess may sit where the phase split does not converge (a liquid-liquid split next to a
           // plait point; CHEPTA-Lab's ethyl acetate plant, 2026-11-14): that tear then takes the computed stream, a
           // step of direct substitution, and the guess vector follows it
-          try { next = stream(sys, { flow_kmol_h: flows, T_K: s.T_K, P_kPa: s.P_kPa }); } catch (err2) {
+          const at = streamSystem(sys, s), spec = { flow_kmol_h: flows, P_kPa: s.P_kPa };
+          try {
+            next = stream(at, { ...spec, T_K: s.T_K });
+            // a tear at its boiling or dew point: T and P do not say whether it is liquid or vapour, and its heat of evaporation would be lost or
+            // made without a word (a column's distillate returned: 900 of 9,400 kW; decision 2026-12-30-01). Where the enthalpy jumps by more than
+            // the guess's other composition can explain, the tear keeps the vapour fraction of the pass. (Not whenever the vapour fraction differs: a
+            // gas of another composition may condense a little at its T, and moving its T stopped CHEPTA-Lab's methanol plant)
+            const other = JUMP_J_MOL * Math.max(...next.z.map((v, i) => Math.abs(v - s.z[i])));
+            if (s.VF != null && Math.abs(next.VF - s.VF) > 1e-9 && Math.abs(next.h_J_mol - s.h_J_mol) > other + 1e-3 && !s.phases.some(p => p.type === "solid")) {
+              try { next = stream(at, { ...spec, VF: s.VF }); } catch (e2) { if (!e2?.code) throw e2; next = s; xs[k] = vec(s, e); }   // no such state: direct substitution
+            }
+            next = withMethod(next, s.method ?? null);
+          } catch (err2) {
             if (err2?.code !== "NO_CONVERGENCE") throw err2;
             xs[k] = vec(s, e);
           }
