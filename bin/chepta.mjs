@@ -64,10 +64,12 @@ Usage:
                                      (default 10 K); --take-in: a reactor at one
                                      temperature, which is left out otherwise; what is
                                      not given comes from the project's saved settings
-  chepta heat <project.chepta.json> --network <design.json>|today [the options above]
+  chepta heat <project.chepta.json> --network <design.json>|saved|today [the options above]
                                      try a design of exchangers between the streams:
                                      what each does, what is still to be heated and
                                      cooled, and where heat could still be reused;
+                                     saved: the design drawn on the Energy page and
+                                     saved in the project;
                                      today: the exchangers the flowsheet has now
   chepta cost <project.chepta.json> [--phase solids|mixed|fluids]
                  [--reactors usual|as-drawn] [--prices FILE [--use-prices ID,ID|all]]
@@ -303,9 +305,11 @@ async function heat(argv) {
   if (time != null && !(time > 0)) usage(`--time-ms needs a positive number of milliseconds (got ${JSON.stringify(a["time-ms"])}).`);
   const input = { project: readJson(files[0]), ...(dT != null ? { dTmin_K: dT } : {}), ...(a["leave-out"] != null ? { exclude: list("leave-out") } : {}), ...(a["take-in"] != null ? { include: list("take-in") } : {}) };
   if (a.network != null) {
-    // a design file: the network itself, or { "network": { ... } }; "today" starts from the exchangers the flowsheet has
+    // a design file: the network itself, or { "network": { ... } }; "saved" is the design saved in the project, "today" starts from the exchangers the flowsheet has
     if (a.out && a.out === a.network) usage(`--out ${a.out} is the design file; give another file.`);
-    if (a.network !== "today") { const d = readJson(a.network); input.network = d?.network ?? d; }
+    if (a.network === "today") input.network = "today";
+    else if (a.network === "saved") { if (!input.project?.flowsheet?.heatIntegration?.network) usage("--network saved: this project holds no design of exchangers. Draw one on the Energy page, or give a design file."); }
+    else { const d = readJson(a.network); input.network = d?.network ?? d; }
   }
   const capability = a.network != null ? "heat_network" : "heat_targets", h = startNodeRun({ capability, input, ...(time ? { limits: { time_ms: time } } : {}) });
   process.once("SIGINT", () => h.cancel("Cancelled from the command line (Ctrl+C)."));

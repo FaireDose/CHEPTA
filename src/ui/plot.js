@@ -46,8 +46,9 @@ export function tickLabel(v, step) {
  *   with one x for each y, such as the heat flow of a grand composite curve)
  * @param {{W?:number, H?:number, R?:number}} [o.size]  the drawing's width and height and its room right of the axis, in drawing units, where two
  *   charts stand side by side: a smaller drawing is shrunk less, so its text stays readable
+ * @param {function} [o.overlay]  called with { svg, sx, sy } after the curves are drawn: more marks on the same axes (the exchangers on the composite curves)
  */
-export function drawPlot(plot, { compact, series, xLabel, yLabel, log, show, x0, x1, aria, y: yRange, labels: labelMode = "end", onPick, by = "x", size = {} }) {
+export function drawPlot(plot, { compact, series, xLabel, yLabel, log, show, x0, x1, aria, y: yRange, labels: labelMode = "end", onPick, by = "x", size = {}, overlay }) {
   const W = size.W ?? (compact ? 400 : 600), H = size.H ?? (compact ? 320 : 360), R = size.R ?? (labelMode === "top" ? 24 : 60), T = labelMode === "top" ? 44 : 14, B = 42;
   let L = 58;
   // text in drawing units: a compact drawing is shown on a phone at about 340 px, so 13 units are 11 px (docs/UI_GUIDE.md)
@@ -157,6 +158,7 @@ export function drawPlot(plot, { compact, series, xLabel, yLabel, log, show, x0,
     for (const lb of labels) text(svg, Math.min(lb.x + 6, W - R + 6), lb.y + 4, lb.name, { fill: "var(--fug-fg2)", "font-size": 11 });
   }
 
+  overlay?.({ svg, sx, sy });
   const hover = s("g", { "pointer-events": "none" }, svg);
   const moveY = y => {
     y = clamp(y, y0, y1);

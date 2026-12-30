@@ -669,6 +669,36 @@ a.fa-mini{text-decoration:none}
 .fug-app .fa-heat-words{grid-template-columns:12em minmax(0,1fr); max-width:80ch}
 @container (max-width: 620px){ .fa-heat-top,.fa-heat-charts{grid-template-columns:minmax(0,1fr)} .fug-app .fa-heat-dt{justify-content:start; padding-top:0} .fug-app .fa-heat-words{grid-template-columns:minmax(0,1fr); gap:0} .fa-heat-words dd{margin-bottom:6px} }
 
+/* "Try heat exchangers" on the Energy page (heat-network-view.js; decision 2026-12-30-02) */
+.fug-app .fa-net{border-top:2px solid var(--fug-rule); padding-top:14px; gap:10px} .fa-net>*{min-width:0; max-width:100%} .fa-net h4{font-size:13px; font-weight:600; margin:6px 0 0}
+.fa-net>.fa-warn,.fa-net>.fa-run-folds,.fa-net>.fa-net-form{width:100%; box-sizing:border-box}
+.fa-net-form{background:var(--fa-panel); border-radius:8px; padding:10px 12px; display:grid; grid-template-columns:minmax(0,1fr); gap:8px} .fa-net-form h4{margin:0}
+.fa-net-fields{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%,220px),1fr)); gap:8px 14px; align-items:end}
+.fug-app .fa-net-field{display:grid; gap:4px; margin:0; font-size:12px; color:var(--fug-fg); min-width:0} .fug-app .fa-net-field>select,.fug-app .fa-net-field>input{width:100%; min-width:0; box-sizing:border-box; height:30px}
+.fug-app .fa-net-field.is-kw>input{max-width:9em}
+.fug-app .fa-net-main{border-color:var(--fug-accent); color:var(--fug-accent); font-weight:600}
+.fa-net-said:empty{display:none}
+.fa-net-draw{overflow-x:auto; width:100%; border:1px solid var(--fug-rule); border-radius:6px; padding:4px; box-sizing:border-box} .fa-net-draw>svg{display:block; max-width:none}
+.fa-net-draw:focus-visible{outline:2px solid var(--fug-accent); outline-offset:2px}
+.fa-net-line,.fa-net-x[role],.fa-net-band{cursor:pointer} .fa-net-line:hover line{stroke-width:4}
+.fa-net-x:focus,.fa-net-band:focus{outline:none} .fa-net-x:focus-visible rect[rx],.fa-net-x.is-on:focus-visible rect[rx]{stroke:var(--fug-accent); stroke-width:4}
+.fa-net-x.is-on line:not(.is-room){stroke-width:4} .fa-net-x.is-on rect[rx]{fill:var(--fug-fg); stroke:var(--fug-fg)} .fa-net-x.is-on .is-name{fill:var(--fug-bg)}
+.fa-net-band.is-on path{fill-opacity:1; stroke:var(--fug-fg); stroke-width:2; stroke-dasharray:none} .fa-net-band.is-on text{font-weight:700}
+.fug-app .fa-net-table tr.is-on{background:color-mix(in srgb, var(--fug-accent) 12%, transparent)}
+.fa-net-curves{width:100%; max-width:860px}
+.fa-heat-legend i.is-shared{background:none; height:9px; border:1px dashed var(--fug-fg2); box-sizing:border-box; flex:none}
+.fug-app .fa-heat-table small.fa-net-near{color:var(--fug-warn-fg); white-space:normal}
+.fa-net-scroll{width:100%} .fug-app .fa-net-table{max-width:none} .fug-app .fa-net-table tbody th button{font-weight:600}
+.fa-net-lost{display:grid; gap:6px}
+@media (pointer: coarse){ .fug-app .fa-net .fa-mini{min-height:36px; min-width:36px; justify-content:center} .fug-app .fa-net-field>select,.fug-app .fa-net-field>input{height:38px} }
+@container (max-width: 620px){
+  .fug-app .fa-net-table,.fug-app .fa-net-table tbody{display:block} .fug-app .fa-net-table thead{display:none}
+  .fug-app .fa-net-table tr{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 12px; padding:8px 6px; border-bottom:1px solid var(--fug-rule)}
+  .fug-app .fa-net-table tr>*{border:0; padding:0; text-align:left} .fug-app .fa-net-table tr>th{grid-area:1 / 1} .fug-app .fa-net-table tr>td:last-child{grid-area:1 / 2}
+  .fug-app .fa-net-table td[data-name]{grid-column:1 / -1; display:grid; grid-template-columns:9em minmax(0,1fr); gap:8px} .fa-net-table td[data-name]::before{content:attr(data-name); color:var(--fug-fg2)}
+  .fug-app .fa-net-table td.fug-num[data-name]{text-align:left} .fug-app .fa-net-table td[data-name] small{grid-column:2}
+}
+
 /* the flowsheet's Design specs page, a main view (design-specs-view.js; decision 2026-12-02-02) */
 .fa-ds{padding:4px 2px 12px; max-width:1040px; min-width:0}
 .fa-ds-head{display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:0 0 12px}

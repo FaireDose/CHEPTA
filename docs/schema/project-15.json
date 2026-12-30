@@ -280,6 +280,48 @@
                 "minLength": 1
               },
               "description": "blocks to take in that are left out by default, such as a reactor at one temperature"
+            },
+            "network": {
+              "type": "object",
+              "description": "a design of heat exchangers drawn on the Energy page (src/flowsheet/heat-network.js): a study, the flowsheet does not change. An empty list of exchangers is a design without any, although the flowsheet has some",
+              "additionalProperties": false,
+              "required": ["exchangers"],
+              "properties": {
+                "exchangers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id"],
+                    "properties": {
+                      "id": { "type": "string", "minLength": 1 },
+                      "hot": { "type": "string", "description": "the stream that gives heat, such as \"T1:condenser\"; \"E3 (deleted):hot\" when its block was deleted" },
+                      "cold": { "type": "string", "description": "the stream that takes heat, such as \"E1:cold\"" },
+                      "utility": { "enum": ["hot", "cold"], "description": "\"hot\": a heater of the cold stream; \"cold\": a cooler of the hot stream" },
+                      "duty_kW": { "type": "number" },
+                      "T_hot_out_K": { "type": "number" },
+                      "T_cold_out_K": { "type": "number" },
+                      "hot_after": { "type": "string", "description": "the exchanger, split or branch that the hot stream leaves just before; without it the first on that stream" },
+                      "cold_after": { "type": "string", "description": "the same for the cold stream, followed from its cold end" },
+                      "U": { "type": ["number", "object"], "description": "W/(m2 K), or { value }, { service } or { film }" }
+                    }
+                  }
+                },
+                "splits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id"],
+                    "properties": {
+                      "id": { "type": "string", "minLength": 1 },
+                      "stream": { "type": "string" },
+                      "branches": { "type": "array", "items": { "type": "number" }, "description": "the shares of the flow, together 1" },
+                      "after": { "type": "string" }
+                    }
+                  }
+                }
+              }
             }
           }
         },
