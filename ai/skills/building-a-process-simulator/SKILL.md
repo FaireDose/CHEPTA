@@ -369,6 +369,15 @@ records.
 - **Lesson 4, a total that sets off opposite signs hides both.** Heating and cooling are bought separately; keep the net only where a balance needs it, and show the lines that add up to it.
 - **Record:** [decision 2026-12-29-08](../../../docs/decisions/2026-12-29-08-solve-time-and-heat-panel.md). **Tests:** [test/solve-time.test.js](../../../test/solve-time.test.js), [test/heat-panel.test.js](../../../test/heat-panel.test.js); in a browser: `scripts/check-solve-time-screen.mjs`.
 
+### A slow calculation: look for work that is thrown away first
+
+- **Lesson:** measure with the profiler (`node --cpu-prof`), then ask what each slow function returns and what its caller
+  uses. The enthalpy of liquid water took 77 % of a plant with two exchangers; more than half of that was the steam's state,
+  which nobody used. Leaving it out made the plant almost 3 times faster with identical results, so no table was needed.
+- **Test:** count the work (here the calls of `Math.pow`), not the seconds:
+  [test/water-liquid-heat-capacity.test.js](../../../test/water-liquid-heat-capacity.test.js).
+- **Record:** [decision 2026-12-30-09](../../../docs/decisions/2026-12-30-09-faster-water-enthalpy.md).
+
 ## What the engine already does (0.6.3-0.6.4)
 
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
