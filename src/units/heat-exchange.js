@@ -467,7 +467,7 @@ function withDrop(o, route, run) {
   if (route?.dP !== "calculated") return run(o);
   const s = o[route.side];
   if (!s?.stream) throw fail("BAD_INPUT", `The ${route.side} side is a utility: its pressure drop is shown, but it cannot replace anything. Leave dP: "calculated" out.`);
-  return settleDrop(x => { const value = run({ ...o, [route.side]: { ...s, dP_kPa: x } }); return { value, tubes: value.tubes }; }, s.stream.P_kPa, { start: o.start?.dP_kPa, iterating: o.iterating });
+  return settleDrop(x => { const r = run({ ...o, [route.side]: { ...s, dP_kPa: x } }); return r.finish ? r : { value: r, tubes: r.tubes }; }, s.stream.P_kPa, { start: o.start?.dP_kPa, iterating: o.iterating });
 }
 
 function area(sys, o, route, light = false, sides = null) {
@@ -571,7 +571,7 @@ function area(sys, o, route, light = false, sides = null) {
     const t = tubeExchanger({ ...inTubes, iterating: o.iterating === true, Q, F, shells: arr === "shell-and-tube" ? shells : 1, arrangement: arr, light,
       zones: zones.map(z => ({ q0: z.q0_kW, q1: z.q1_kW, lm: z.dT_lm_K, Th0: z.Th0_K, Th1: z.Th1_K, Tc0: z.Tc0_K, Tc1: z.Tc1_K })) });
     A = t.area_m2; U = UA / A;
-    if (light) return { area_m2: A };
+    if (light) return { area_m2: A, tubes: t.tubes };
     zones.forEach((z, k) => { z.U_W_m2K = t.U[k]; z.area_m2 = z.UA_W_K / t.U[k]; });
     tubes = t.report;
     how = tubes.dP_kPa ? "tube side calculated, shell side given" : "both sides given, on the outer surface of the tubes";
@@ -848,10 +848,13 @@ export function exchangerRating(sys, o = {}) {
   const A = tubesArea(route, (o.arrangement === "shell-and-tube" ? o.shells : null) ?? 1);
   if (o.area_m2 != null && !(Math.abs(o.area_m2 / A - 1) <= 1e-3)) throw fail("BAD_INPUT", `The tubes have an outer surface of ${+A.toPrecision(6)} m², not ${o.area_m2} m²: give the area of the tubes, or leave it out.`);
   let near = o.start?.duty_kW ?? null;   // as in exchangerApproach
-  return withDrop({ ...o, area_m2: A }, route, x => { const hx = rating(sys, x, route, near); near = hx.duty_kW; return hx; });
+  // while the pressure drop in the tubes is being settled only the duty and the drop are calculated, and the other side, which stays the same, keeps its states
+  const other = {}, settling = route.dP === "calculated";
+  return withDrop({ ...o, area_m2: A }, route, x => { const r = rating(sys, x, route, near, settling ? { other } : null); near = r.duty_kW; return r; });
 }
 
-function rating(sys, o, route, near = null) {
+/** settling: { other }, the side out of the tubes, kept from one pressure drop to the next → { duty_kW, tubes: { dP_kPa, passing }, finish() → the whole result }. */
+function rating(sys, o, route, near = null, settling = null) {
   const A = finite(o.area_m2, "area_m2", { positive: true });
   if (o.U == null) throw fail("BAD_INPUT", "Rating needs U: a service, film coefficients or a value.");
   if (o.duty_kW != null) throw fail("BAD_INPUT", "Rating finds the duty from the area: leave the duty out.");
@@ -866,7 +869,8 @@ function rating(sys, o, route, near = null) {
   const { area_m2, ...rest } = o;
   // the largest duty: each side brought to the other's inlet temperature (a constant-temperature utility sets no bound)
   const sideOf = (sd, role) => (sd.utility ? utilitySide(sd.utility, role) : processSide(sd.sys ?? sys, sd, role));
-  const H = sideOf(o.hot, "hot"), C = sideOf(o.cold, "cold");
+  const sideKept = role => (settling && role === route.other ? settling.other.side ??= sideOf(o[role], role) : sideOf(o[role], role));
+  const H = sideKept("hot"), C = sideKept("cold");
   if (!(H.T_in > C.T_in)) throw fail("BAD_INPUT", `The hot side (${fmtK(H.T_in)}) must enter hotter than the cold side (${fmtK(C.T_in)}).`);
   const bound = (s, role, Tother) => {
     if (s.kind === "process") {
@@ -880,15 +884,22 @@ function rating(sys, o, route, near = null) {
   if (!Number.isFinite(qMax)) throw fail("BAD_INPUT", "With a constant-temperature utility on both sides the duty has no bound: give a process stream or a utility with a flow.");
   // (a duty that is only tried may make the fluid in the tubes boil: refused at the duty found, not on the way; what it uses outside a record's range is no part of the answer)
   const N = route ? o.zones ?? 20 : 10, arr = o.arrangement ?? "counterflow", shells = o.shells ?? 1;
+  let tried = null;
   const needed = q => {
-    try { return quietly(() => area(sys, { ...rest, duty_kW: q, zones: N, ...(route ? { iterating: true } : {}) }, route, true, { H, C })).area_m2; }
+    try { tried = { q, ...quietly(() => area(sys, { ...rest, duty_kW: q, zones: N, ...(route ? { iterating: true } : {}) }, route, true, { H, C })) }; return tried.area_m2; }
     catch (e) { if (e.code === "BAD_INPUT" && /Temperature cross|cannot reach these temperatures|would (reach its boiling point|freeze)/.test(e.message)) return Infinity; throw e; }
   };
   const q = ratedDuty({ H, C, N, arr, shells, A, qMax, needed, start: near, U: () => firstU(o.U, route, (H.T_in + C.T_in) / 2), ends: { H: bounds[0], C: bounds[1] } });
   if (q == null) throw fail("BAD_INPUT", `Heat exchanger: even a very small duty needs more than ${A} m²: check U and the inlets.`);
-  const hx = area(sys, { ...rest, duty_kW: q }, route, false, { H, C });
-  const summary = `Rated: ${A} m² with U = ${+hx.U_W_m2K.toPrecision(4)} W/(m² K) transfers ${+q.toPrecision(5)} kW, ${+(100 * q / qMax).toFixed(1)} % of the most these inlets allow (${+qMax.toPrecision(5)} kW).`;
-  const notes = [];
-  if (Math.abs(hx.area_m2 / A - 1) > 2e-3) notes.push(`With all ${o.zones ?? 20} zones the area at this duty is ${+hx.area_m2.toPrecision(5)} m² (the search used 10).`);
-  return { ...hx, notes: [...notes, ...hx.notes], rating: { area_m2: A, duty_max_kW: qMax, effectiveness: q / qMax, summary } };
+  const finish = () => {
+    const hx = area(sys, { ...rest, duty_kW: q }, route, false, { H, C });
+    const summary = `Rated: ${A} m² with U = ${+hx.U_W_m2K.toPrecision(4)} W/(m² K) transfers ${+q.toPrecision(5)} kW, ${+(100 * q / qMax).toFixed(1)} % of the most these inlets allow (${+qMax.toPrecision(5)} kW).`;
+    const notes = [];
+    if (Math.abs(hx.area_m2 / A - 1) > 2e-3) notes.push(`With all ${o.zones ?? 20} zones the area at this duty is ${+hx.area_m2.toPrecision(5)} m² (the search used 10).`);
+    return { ...hx, notes: [...notes, ...hx.notes], rating: { area_m2: A, duty_max_kW: qMax, effectiveness: q / qMax, summary } };
+  };
+  if (!settling) return finish();
+  if (tried?.q !== q) needed(q);
+  // (a state that is only let pass on the way through a recycle is refused by the whole result)
+  return tried?.q === q && (o.iterating || !tried.tubes.passing) ? { duty_kW: q, tubes: tried.tubes, finish } : finish();
 }

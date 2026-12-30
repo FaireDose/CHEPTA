@@ -96,6 +96,8 @@ export function listComponents(opts = {}) {
 }
 
 const norm = s => String(s).trim().toLowerCase().replace(/[\s_]+/g, " ");
+const namesOf = (id, c) => [id, c.name, c.cas, c.formula, ...(c.aliases || [])].filter(v => v != null).map(norm);
+let databankNames = null;   // name → { id, place } of the databank's components (fixed data, never the user's)
 
 /**
  * Find a component by id, name, alias or CAS number (case-insensitive); with userData the user's own components are
@@ -106,12 +108,18 @@ const norm = s => String(s).trim().toLowerCase().replace(/[\s_]+/g, " ");
  */
 export function findComponent(key, userData = null) {
   const ud = overlay(userData);
-  const k = norm(key);
-  const all = [...Object.entries(ud?.components ?? {}), ...Object.entries(componentData.components)];
-  for (const [id, c] of all) {
-    const names = [id, c.name, c.cas, c.formula, ...(c.aliases || [])].filter(v => v != null).map(norm);
-    if (names.includes(k) || names.includes(k.replace(/ /g, "-"))) return id;
+  const k = norm(key), dashed = k.replace(/ /g, "-");
+  for (const [id, c] of Object.entries(ud?.components ?? {})) {
+    const names = namesOf(id, c);
+    if (names.includes(k) || names.includes(dashed)) return id;
   }
+  // the databank's names, listed once: this is asked for every viscosity (decision 2026-12-30-10). The first component with the name wins
+  if (!databankNames) {
+    databankNames = new Map();
+    Object.entries(componentData.components).forEach(([id, c], place) => { for (const n of namesOf(id, c)) if (!databankNames.has(n)) databankNames.set(n, { id, place }); });
+  }
+  const a = databankNames.get(k), b = databankNames.get(dashed);
+  if (a || b) return (!b || a?.place <= b.place ? a : b).id;
   // salts, acids and bases CHEPTA knows as ions, but that no flash can use yet: say so (proposal 0035, steps E1 and E4)
   const salt = findSalt(key);
   if (salt) {
