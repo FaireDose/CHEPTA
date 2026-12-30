@@ -20,6 +20,7 @@ import { variableColumnKeys, COLUMN_ENTRY_FIELDS, FEED_SECOND_LIQUID, FEED_SECON
 import { TWO_LIQUID_STAGES } from "../units/columns/two-liquids.js";
 import { COLUMN_RESTARTS } from "../flowsheet/flowsheet.js";
 import { unitType } from "../units/units.js";
+import { timeText } from "./solve-progress.js";
 
 export { COLUMN_RESTARTS, TWO_LIQUID_STAGES, FEED_SECOND_LIQUID, FEED_SECOND_LIQUID_LIMIT };
 
@@ -290,21 +291,34 @@ const WHAT_TO_DO = {
  */
 export function explainFailure(err, fs = null) {
   if (!err?.details) return null;
+  if (err.code === "CANCELLED") {
+    return { kind: "stopped", title: "Not finished: you stopped the calculation", best: null, nearest: null,
+      lines: [`It ran for ${timeText(err.details.ran_s ?? 0)}${err.details.at_words ? ` and was at: ${err.details.at_words}` : ""}.`, "This says nothing about whether the flowsheet has a solution."] };
+  }
   const d = err.details;
   const fmt = v => (Number.isFinite(v) ? String(+Number(v).toPrecision(6)) : "–");
   const varyOf = id => (fs?.designSpecs ?? []).find(x => x.id === id)?.vary;
   const where = (id, x) => { const v = varyOf(id); return v ? `${v.block} ${keyWords(v.key).toLowerCase()}${v.component ? ` (${v.component})` : ""}${v.index != null ? ` [${v.index + 1}]` : ""} = ${fmt(x)}` : `${id} at ${fmt(x)}`; };
-  const best = d.best?.at ? d.best.at : null;
+  // (a column's own search reports its closest column in another form: said on its own line below)
+  const search = d.best?.kind === "column_design_specifications" ? d.best : null, best = d.best?.at && !search ? d.best.at : null;
   const bestLines = best ? Object.keys(best).map(id => `${id}: best point so far ${where(id, best[id])}, where the target is ${fmt(d.best.reached?.[id])} (asked ${fmt(d.best.asked?.[id])}).`) : [];
   if (err.code === "OUT_OF_TIME") {
     const w = d.where ?? {};
     const lines = [];
     if (w.block) lines.push(`Stopped while calculating ${w.block}${w.loop ? ` in the recycle through ${w.loop.join(", ")}, pass ${w.iteration}${w.residual != null ? ` (the recycle still changing by ${Number(w.residual).toExponential(2)}, tolerance ${w.tolerance})` : ""}` : ""}.`);
     if (d.designSpecs?.length) lines.push(`Design specification${d.designSpecs.length > 1 ? "s" : ""} ${d.designSpecs.join(", ")}: solve ${d.solve ?? "?"}${d.at ? `, at ${Object.entries(d.at).map(([id, x]) => where(id, x)).join(", ")}` : ""}${d.bracket ? `; the answer is between ${fmt(d.bracket[0])} and ${fmt(d.bracket[1])}` : ""}.`);
+    // (ended from outside, in the middle of a long step: the last place the screen knew)
+    if (!w.block && d.at_words) lines.push(`Stopped at: ${d.at_words}.`);
+    if (search) lines.push(`The column was looking for its specifications; the closest so far: ${search.specifications.map(q => `${q.label} ${fmt(q.reached)} (asked ${fmt(q.asked)})`).join(", ")}.`);
     lines.push(...bestLines);
-    if (d.timing?.total_s != null) lines.push(`Time used: ${d.timing.total_s} s of the ${d.timing.timeLimit_s ?? "?"} s allowed.`);
-    lines.push(best ? "Raise the time limit, or press Use as start to go on from the best point." : "Raise the time limit (Method page, Solve settings), or start the recycles closer to the answer.");
-    return { kind: "time", title: "Stopped at the time limit", lines, best, nearest: null };
+    const limit = d.limit_s ?? d.timing?.timeLimit_s ?? fs?.solver?.timeLimit_s, used = d.timing?.total_s ?? d.ran_s;
+    if (used != null) lines.push(`Time used: ${+Number(used).toPrecision(3)} s${limit != null ? ` of the ${limit} s allowed` : ""}.`);
+    const slow = Object.entries(d.timing?.blocks ?? {}).sort((a, b) => b[1].s - a[1].s).slice(0, 3).filter(([, b]) => b.s >= 0.01);
+    if (slow.length) lines.push(`Most of it went to ${slow.map(([id, b]) => `${id} (${+b.s.toPrecision(3)} s)`).join(", ")}.`);
+    // limit_s: not typed, but the limit of a page that cannot calculate in the background (src/runtime/browser-worker.js, runOnPage)
+    if (d.limit_s != null) lines.push("This page cannot calculate in the background, so it stops by itself.");
+    lines.push(`Type a longer time in the field "Time limit" (Method page, Solve settings)${d.limit_s != null ? "" : ", or empty it for no limit"}${best ? ", or press Use as start to go on from the best point" : ""}.`);
+    return { kind: "time", title: `Not finished: stopped at the time limit${limit != null ? ` of ${limit} s` : ""}`, lines, best, nearest: null };
   }
   if (d.reason && (d.designSpec || d.designSpecs || REASONS[d.reason])) {
     const id = d.designSpec ?? (Array.isArray(d.designSpecs) ? d.designSpecs.join(", ") : "");

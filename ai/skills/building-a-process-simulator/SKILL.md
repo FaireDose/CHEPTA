@@ -325,6 +325,14 @@ records.
 - **Lesson 5, look at the numbers beside the page.** The Results panel said 627 kW and the new table 3,144 kW, both right. Say why, or make them agree.
 - **Record:** [decision 2026-12-29-05](../../../docs/decisions/2026-12-29-05-energy-page.md). **Test:** [test/energy-view.test.js](../../../test/energy-view.test.js); in a browser: `scripts/check-energy-screen.mjs`.
 
+### A field on the screen that a hidden outer limit overruled (the time limit)
+
+- **Lesson 1, look for a second limit around the one the person sets.** The field said "empty: none", and a fixed 60 s outside it ended every run. Test a setting above and below every default around it.
+- **Lesson 2, taking a limit away shows what it was covering.** Runs of a changed or replaced flowsheet had been ended by the 60 s; without it they would go on unseen. List what else ends a run before removing one end.
+- **Lesson 3, a timer has a largest value.** `setTimeout` above 2 147 483 647 ms fires at once; wait in pieces. "No limit" in JSON is `null`, not Infinity.
+- **Lesson 4, a total that sets off opposite signs hides both.** Heating and cooling are bought separately; keep the net only where a balance needs it, and show the lines that add up to it.
+- **Record:** [decision 2026-12-29-08](../../../docs/decisions/2026-12-29-08-solve-time-and-heat-panel.md). **Tests:** [test/solve-time.test.js](../../../test/solve-time.test.js), [test/heat-panel.test.js](../../../test/heat-panel.test.js); in a browser: `scripts/check-solve-time-screen.mjs`.
+
 ## What the engine already does (0.6.3-0.6.4)
 
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
@@ -346,14 +354,12 @@ Before building, check this list: the lesson may already be in the engine. State
 | Rigorous column: a start stuck too cold by gases is replaced | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
 | Design specifications walked from a solved column | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
 | **L1:** the three-phase flash fails at scattered points of a grid | none | — | — | **open** |
-| **W1:** browser solves stop at 60 s | none | — | — | **open** |
+| **W1:** browser solves stopped at 60 s: no limit now but the typed one | [test](../../../test/solve-time.test.js) | not yet | not yet | — |
 
-Released: [decision 2026-12-04-02](../../../docs/decisions/2026-12-04-02-release-0.6.4.md). While L1 and W1 are open:
+Released: [decision 2026-12-04-02](../../../docs/decisions/2026-12-04-02-release-0.6.4.md). While L1 is open:
 
 - **L1:** before calling a phase capability done, run a grid of T and P over the user's range (not one point) and
   report the points that fail; one converged point is not an envelope.
-- **W1:** the workbench stops a solve at 60 s (the default limit, [docs/models/tools.md](../../../docs/models/tools.md),
-  "Time and cancellation"). Use the command line with `--time-ms` for plant-sized solves.
 
 ## Report
 

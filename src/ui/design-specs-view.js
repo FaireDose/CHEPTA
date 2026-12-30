@@ -135,8 +135,11 @@ function specCard({ d, k, fs, put, uid, u, result, kit, nameOf }) {
 
 /** The engine's refusal of a design specification, or the time limit, in plain words, with "Use as start" where the
  *  solve has a best point, and the engine's own message folded under it. */
-export function failureBox(x, { fs, put, f, set, message = null, open = null }) {
-  const buttons = [];
+export function failureBox(x, { fs, put, f, set, message = null, open = null, again = null, limit = null }) {
+  const buttons = [], button = (label, fk, click) => h("button", { type: "button", class: "fa-mini", "data-fk": fk, on: { click } }, label);
+  // a calculation that was stopped: start it again, or change the time limit first
+  if (again) buttons.push(button("Solve again", "fs-solve-again", again));
+  if (limit && x.kind === "time") buttons.push(button("Change the time limit", "fs-limit-open", limit));
   if (x.best && (fs.designSpecs ?? []).some(d => d.id in x.best)) {
     buttons.push(h("button", { type: "button", class: "fa-mini", "data-fk": "fs-ds-use-best", title: "Give each design specification's best value so far as its start, and solve again",
       on: { click: () => put(useAsStart(fs, x.best)) } }, "Use as start"));

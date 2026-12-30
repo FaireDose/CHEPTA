@@ -214,7 +214,8 @@ history; where they differ, this section holds. The working rules for agent sess
    - a public user manual (first run, flowsheet, warnings and failed solves, own data, save and share), checked in
      the browser: after the skills; in 0.7 only if 0.7 is to be the public release;
    - a browser test of the workbench on a large plant (time, cancel, retry), together with the fix of the 60 s browser
-     limit (Lab's W1);
+     limit (Lab's W1): the limit is gone and the CO2 to methanol plant ran to its end in the browser
+     ([decision](docs/decisions/2026-12-29-08-solve-time-and-heat-panel.md), 2026-12-29);
    - a property-value cache, after 0.7, measured for hit rate and memory first;
    - the two guidance cards "find the exact missing measurement" and "explain what an update changes in engineering
      units": folded into the fitting and simulator skills, not separate cards;

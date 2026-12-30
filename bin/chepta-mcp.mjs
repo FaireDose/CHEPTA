@@ -6,7 +6,7 @@
  * so a time limit or the host's cancellation stops it. Standard output carries only MCP messages; notes go to standard
  * error. How to add it to a host: docs/models/tools.md.
  *
- *   npx chepta-mcp [--time-ms N]      (default time limit of a call: 60000 ms)
+ *   npx chepta-mcp [--time-ms N]      (default time limit of a call: 60000 ms, or longer if the flowsheet has a longer one saved)
  */
 import { createInterface } from "node:readline";
 import { createMcpServer } from "../src/api/mcp.js";

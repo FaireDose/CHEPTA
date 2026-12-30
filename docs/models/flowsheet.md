@@ -165,12 +165,21 @@ sequential modular:
    varied value, the bracket and the best point so far (`error.details.best`, to give as `vary.guess`), and where the
    time went. No partial answer is returned.
    In the workbench (release 0.6.4): the Method page's **Solve settings** has the **Time limit** in seconds (empty:
-   none); where the columns start is no setting there (`columnRestart` stays for project files and the API). When the limit passes, the drawing shows where the solve stopped (the block, the recycle and its pass,
+   none; a page that cannot calculate in the background: 60 s); where the columns start is no setting there (`columnRestart` stays for project files and the API). When the limit passes, the drawing shows where the solve stopped (the block, the recycle and its pass,
    the design specification's solve and its value) and the best point so far, with **Use as start**. Each rigorous
    column's form has **Restart from the beginning**: it solves the flowsheet again at once with that column in
    `coldColumns` for that one run and drops the profile kept for it; the other columns start from their last answers,
    and the canvas and the Results panel say which column was restarted. A request's own `limits.time_ms`, which ends the worker from outside,
    reports the same design-specification progress in its `OUT_OF_TIME` message (CHEPTA-Lab's request 18).
+
+   | Where it runs (decision 2026-12-29-08) | No limit given | `solver.timeLimit_s` saved in the flowsheet | `limits.time_ms` given |
+   |---|---|---|---|
+   | On the screen, in the background | none; Stop ends it | that one, also above 60 s | – |
+   | On the screen, a page without workers | 60 s | that one | – |
+   | Command line, requests, assistants | 60 s | that one, also above 60 s | always that one; `null`: none |
+
+   While it solves, the screen shows the time and the place: the design specification's try, the recycle and its round, the unit. "Not finished"
+   (stopped by the person or by the limit) and "Did not converge" are two different messages.
 8. **The exchangers' duty predictor** (decision 2026-12-01-01; always on, with no user switch: decision 2026-12-02-01) lets
    a heat exchanger given by its minimum approach (`dTmin_K`), in counterflow with no pressure drop on either side,
    guess its duty first, as the two-stream form of the composite-curve (pinch) construction: the smallest over T in

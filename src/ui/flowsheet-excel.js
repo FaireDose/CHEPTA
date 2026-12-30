@@ -47,6 +47,7 @@ import { unitType } from "../units/units.js";
 import { findComponent, componentRecord } from "../thermo/components.js";
 import { flowsheetSystem } from "../flowsheet/document.js";
 import { columnSheet } from "./column-excel.js";
+import { heatSides } from "./heat-panel.js";
 
 const portOf = end => { const i = end.lastIndexOf("."); return { block: end.slice(0, i), port: end.slice(i + 1) }; };
 const val = v => ({ v, s: "value" });
@@ -226,6 +227,15 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
     const heat = res.blocks[q.block]?.reaction?.heat_kW;
     E.push([q.id, q.block, F(`${outs.map(Hcell).join("+") || "0"}-(${ins.map(Hcell).join("+") || "0"})${heat != null ? `+(${+heat.toPrecision(12)})` : ""}`, q.duty_kW),
       heat != null ? "enthalpy flows out minus in, plus the heat of the reactions at 298.15 K (from CHEPTA)" : "enthalpy flows out minus in"]);
+  }
+  // as the plant buys them: a column's reboiler and condenser each on its own side (the duties above are net over a block)
+  const sides = heatSides(fs, res);
+  if (sides.rows.length) {
+    E.push([], [{ v: "Heating and cooling, one by one", s: "bold" }, { v: "Block", s: "bold" }, { v: "Heating, kW", s: "bold" }, { v: "Cooling, kW", s: "bold" }]);
+    const from = E.length + 1;
+    for (const r of sides.rows) E.push([r.name, r.block, r.duty_kW > 0 ? val(r.duty_kW) : null, r.duty_kW < 0 ? val(-r.duty_kW) : null]);
+    const to = E.length;
+    E.push(["Together", null, F(`SUM(C${from}:C${to})`, sides.heating_kW), F(`SUM(D${from}:D${to})`, sides.cooling_kW)]);
   }
   const reactors = fs.blocks.filter(b => res.blocks[b.id]?.reaction);
   E.push([], [{ v: reactors.length ? "Material balance: feeds plus what the reactors make, minus products" : "Material balance: feeds minus products", s: "bold" }, { v: "kmol/h", s: "bold" }]);

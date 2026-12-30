@@ -1,6 +1,7 @@
 /**
  * Every place where a solved flowsheet is heated or cooled from outside a stream (layer 5; proposal 0031, step A2): one list, read by the
- * heat targets (./heat-targets.js) and by the utilities of the cost engine (src/cost/utilities.js), so that the two never differ on a duty.
+ * heat targets (./heat-targets.js), by the utilities of the cost engine (src/cost/utilities.js) and by the Results panel (boughtHeat, below), so that
+ * they never differ on a duty.
  *
  *   heatDuties(doc, result) → [{ id, block, type, part, service, duty_kW, T, joined?, stage?, k?, tubes? }]
  *
@@ -53,4 +54,15 @@ export function heatDuties(doc, result) {
     add(own || tubes || ["pipe", "separator", "membrane"].includes(b.type) ? b.id : `${b.id}-${side}`, "main", own ? side : `${Q > 0 ? "heats" : "cools"} the ${b.type.replace(/-/g, " ")}`, Q, ends(doc, result, b, r), tubes ? { tubes: true } : {});
   }
   return list;
+}
+
+const ROUND_OFF_KW = 1e-6;   // a duty below 1 mW is a solver's round-off (an adiabatic drum), not heat
+
+/**
+ * The heating and cooling a plant buys: the duties of the list that no other block gives or takes, heating and cooling added up each on its own side.
+ *   → { heating_kW, cooling_kW, duties }   both positive; heating_kW - cooling_kW is the net heat over the plant's boundary, as in its energy balance
+ */
+export function boughtHeat(doc, result) {
+  const duties = heatDuties(doc, result).filter(d => d.joined == null && Math.abs(d.duty_kW) > ROUND_OFF_KW);
+  return { heating_kW: sum(duties.map(d => Math.max(d.duty_kW, 0))), cooling_kW: sum(duties.map(d => Math.max(-d.duty_kW, 0))), duties };
 }

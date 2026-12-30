@@ -15,13 +15,15 @@ import { h, ticks } from "./dom.js";
 import { icon } from "./icons.js";
 import { emptyFlowsheet, flowsheetSystem } from "../flowsheet/document.js";
 import { addBlock, addFeedTo, setCondenser } from "./flowsheet-logic.js";
-import { flowsheetInputs, ensureUi, solution, resultsPanel, flowsheetKey, columnTable } from "./flowsheet-view.js";
+import { flowsheetInputs, ensureUi, solution, solveNow, resultsPanel, flowsheetKey, columnTable } from "./flowsheet-view.js";
 import { chartBox } from "./reactor-charts.js";
 import { drawPlot } from "./plot.js";
 import { calculatedFlowsheet, userOverlay } from "./app-logic.js";
 import { listComponents } from "../thermo/system.js";
 import { tLabel, tToDisplay, fmtShort } from "./properties-logic.js";
 import { warning } from "./warning.js";
+import { explainFailure } from "./design-specs-logic.js";
+import { failureBox } from "./design-specs-view.js";
 import { columnBinary, equilibriumCurve, mccabeThiele } from "./column-mccabe.js";
 import { imageButtons } from "./export-image.js";
 
@@ -128,15 +130,15 @@ export function columnView(ctx) {
   const CID = cid(fs), shown = f.sel ? f.sel : { kind: "block", id: CID };
   side.replaceChildren(...resultsPanel({ state: a.state, f: { ...f, sel: shown }, sol, u, set: a.set }));
   if (sol.pending) {
-    notes.append(h("div", { class: "fa-in-hint", role: "status", "data-fk": "col-solving" }, "Solving in the background… ",
-      h("button", { type: "button", class: "fa-mini", "data-fk": "col-stop", on: { click: () => f.pending?.cancel("Stopped from the workbench.") } }, "Stop")));
+    notes.append(f.pending.watch.line("col", () => f.pending?.cancel("Stopped from the workbench.")));
   }
   const res = sol.result, r = res?.blocks?.[CID] ?? null, b = fs.blocks.find(x => x.id === CID);
   below?.replaceChildren(...(r?.profile ? [columnTable({ fs, b, r, u })] : []));
   if (!r) {
     const why = sol.pending ? "Solving…" : sol.error ?? sol.status?.message ?? "Give the feed and the column's specifications (Edit).";
-    plot.replaceChildren(sol.error ? warning(sol.error, { attrs: { role: "alert", "data-fk": "col-error" }, open: true }) : h("div", { class: "fa-empty fa-need" }, why));
-    return { data: sol.error ? "Not solved" : why, error: sol.error ?? null };
+    const x = sol.unfinished ? explainFailure(sol.failure, fs) : null;
+    plot.replaceChildren(x ? failureBox(x, { fs, put: next => a.set({ flowsheet: next }), f, set, again: () => { ui.drawnKey = null; solveNow(a.state, cui, set); } }) : sol.error ? warning(sol.error, { attrs: { role: "alert", "data-fk": "col-error" }, open: true }) : h("div", { class: "fa-empty fa-need" }, why));
+    return { data: sol.unfinished ? "Not finished" : sol.diverged ? "Did not converge" : sol.error ? "Not solved" : why, error: sol.error ?? null };
   }
   const rigorous = r.state?.mode === "rigorous";
   // McCabe-Thiele's construction is for a distillation column (an absorber's or stripper's operating line is not drawn yet)
