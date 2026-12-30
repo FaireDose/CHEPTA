@@ -168,7 +168,7 @@ test("the example: solved, saved as format 15 and opened, Excel, cost with the a
   assert.deepEqual(saved.flowsheet.blocks.find(b => b.id === "E1").spec.U, file.flowsheet.blocks.find(b => b.id === "E1").spec.U);
   const sheet = flowsheetSheets(file.flowsheet, r.value).sheets.find(s => s.name === "Exchanger tubes"); assert.ok(sheet.rows.some(row => row[0] === "Length" && Math.abs(row[1] - z.tubes.length_m) < 1e-12));
   const c = run({ capability: "cost_flowsheet", input: { project: file } }); assert.equal(c.outcome, "ok");
-  const m = c.value.machines.find(q => q.block === "E1"); close(m.size.area_m2, z.area_m2, 1e-9, "the cost takes this area"); assert.match(m.assumptions.join(" "), /In the tubes: the cold stream/);
+  const m = c.value.machines.find(q => q.block === "E1"); close(m.size.area_m2, z.area_m2, 1e-9, "the cost takes this area"); assert.match(m.assumptions.join(" "), /In the tubes: the cold stream/); assert.ok(!c.value.warnings.some(w => w.code === "EXCHANGER_AREA"), "no typical U was used");
   const { request, blocks } = { request: { capability: "solve_flowsheet", input: { project: file } }, blocks: ["E2"] }, cut = buildSection(request, { blocks, result: r }), part = run(cut.request); assert.equal(part.outcome, "ok");
   close(part.value.blocks.E2.sizing.area_m2, r.value.blocks.E2.sizing.area_m2, 1e-7, "the heater alone, cut from the plant");
 });

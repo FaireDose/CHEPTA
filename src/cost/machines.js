@@ -344,7 +344,7 @@ export function listMachines(project, result, options = {}) {
       const f = fluidOf(id, q);
       if (main && z?.area_m2 > 0 && get("U_W_m2K") == null && kind !== "fired heater") {
         const u = z.utility ?? {};
-        return utilitySizes({ area_m2: z.area_m2, P_utility_kPa: u.P_kPa ?? null, assumptions: [`Area from the block's own sizing${spec.A_m2 != null ? " (your area)" : ""}: U = ${sig(z.U_W_m2K)} W/(m² K) (${z.U_how}), ${z.arrangement}.`] }, q, { ...f, h2: 0 }, get, z.tubes);
+        return utilitySizes({ area_m2: z.area_m2, P_utility_kPa: u.P_kPa ?? null, assumptions: [`Area from the block's own sizing${spec.A_m2 != null ? " (your area)" : ""}: U = ${sig(z.U_W_m2K)} W/(m² K) (${z.U_how}), ${z.arrangement}.`, ...(u.kind === "steam" ? [`Steam of the block: ${degC(u.T_in_K)}.`] : [])] }, q, { ...f, h2: 0 }, get, z.tubes);
       }
       const got = withUtility(q, f, get, kind);
       if (q < 0 && REACTORS.includes(blockOf.get(id).type)) got.assumptions.push("A hot reactor often raises steam instead of heating cooling water: the temperature difference is then smaller and the area larger. Give the temperatures of the coolant and U if so.");
@@ -687,7 +687,9 @@ export function listMachines(project, result, options = {}) {
   if (old.length) warn("OLD_CHANGE", null, `The project keeps changes for ${old.join(", ")}, but the flowsheet has no such machine now: they are not used.`);
   const low = machines.filter(m => m.simulated && m.vacuum);
   if (low.length) warn("VACUUM", null, `${low.map(m => m.id).join(", ")} run${low.length > 1 ? "" : "s"} under vacuum. The ejectors or vacuum pumps are not in the simulation: add them as cost items.`);
-  if (machines.some(m => m.simulated && !m.missing && EXCHANGER_KINDS.includes(m.kind))) warn("EXCHANGER_AREA", null, `An exchanger's area from a typical U can be wrong by a factor of 2, which changes its price by 0.57 to 2 times.${reference("decision 2026-12-25-11")} Give your own U or area where you have one.`);
+  // an area from calculated tubes does not come from a typical U: the block says how unsure it is
+  const fromTubes = m => m.assumptions?.some(a => /^In the tubes: .*as given in the block/.test(a));
+  if (machines.some(m => m.simulated && !m.missing && EXCHANGER_KINDS.includes(m.kind) && !fromTubes(m))) warn("EXCHANGER_AREA", null, `An exchanger's area from a typical U can be wrong by a factor of 2, which changes its price by 0.57 to 2 times.${reference("decision 2026-12-25-11")} Give your own U or area where you have one.`);
   const rich = machines.filter(m => m.size_label === "rough" && EXCHANGER_KINDS.includes(m.kind)).map(m => m.id), one = ids => ids.length === 1;
   if (rich.length) warn("HYDROGEN_AREA", null, `The area of ${rich.join(", ")} is rough, because the gas is rich in hydrogen: with the rule used, 9 of 12 published exchangers came out inside a factor of 2.${reference("decision 2026-12-26-09")} The range of ${one(rich) ? "its price is" : "their prices is"} wider for it. If ${one(rich) ? "the area looks" : "an area looks"} too large, look at the temperature difference inside the exchanger too: where it is small the area grows, and no better U changes that, only the process. Give your own U or area where you have one.`);
   if (heavier.length) warn("HYDROGEN_AREA", null, `The area of ${heavier.join(", ")} is probably far too large, and so ${one(heavier) ? "is its price" : "are their prices"}: the gas is rich in hydrogen, and the U used is made for heavier gas. A small temperature difference inside the exchanger can be a second reason. Give your own U or area.`);
