@@ -10,22 +10,39 @@
  *
  * Two kinds of method:
  *  - "molecules": the activity models and the equations of state. They know whole molecules and no ions, so a salt is refused;
- *  - "ions in water": Pitzer's model (proposal 0035, step E4: not in the flash yet). It needs water, and besides the salts it
- *    takes the acids, bases and gases that the ion data know (src/data/ions.json). Any other substance is refused above
- *    `other_max`, a mole fraction. That limit is this project's choice, a placeholder: step E4 sets it with its tests.
+ *  - "ions in water": Pitzer's model (proposal 0035). It needs water, and besides the salts it takes the acids, bases and gases that the
+ *    ion data know (src/data/ions.json) and every gas with a Henry's law constant. Any other molecule is refused above `other_max`, a mole
+ *    fraction, because the model does not know how the salt acts on it (docs/models/electrolytes.md, "Other substances", has the evidence).
  *
- * For step E4: a salt is a component with `electrolyte: true` at its place in the system's `electrolyte` list (as
- * `nonvolatile`, src/thermo/system.js); a new method gets a row in METHOD_SCOPE, and `built: true` once a system can use it.
+ * A salt is a component with `electrolyte: true` at its place in the system's `electrolyte` list (as `nonvolatile`, src/thermo/system.js); a new
+ * method gets a row in METHOD_SCOPE, and `built: true` once a system can use it. `not_yet`: the units that cannot use it, each with the reason.
  */
 import { speciesOfComponent } from "./electrolyte/ions.js";
+import henryData from "../data/henry.json" with { type: "json" };
+
+const GASES = new Set([...henryData.pairs.map(p => p.gas), "ammonia", "sulfur-dioxide"]);
+const AMINES = new Set(["mea", "dea", "mdea"]);
+const LATER = Object.freeze({ column: "distillation, absorption and stripping with salts come later (proposal 0035, step E9)", extraction: "two liquids with salts come later (step E11)",
+  crystallizer: "crystals of salts come later (steps E7 and E8)", membrane: "a membrane does not know how salts are held back", pipe: "the density and viscosity of salt solutions are not in CHEPTA yet",
+  ...Object.fromEntries(["conversion-reactor", "equilibrium-reactor", "gibbs-reactor", "yield-reactor", "cstr", "pfr"].map(k => [k, "reactions between ions come later (step E7)"])) });
 
 const molecules = label => Object.freeze({ label, kind: "molecules", built: true });
 /** Each method: its name in words, what it describes, and whether a system can be built with it today. */
 export const METHOD_SCOPE = Object.freeze({
   NRTL: molecules("NRTL"), UNIQUAC: molecules("UNIQUAC"), WILSON: molecules("Wilson"), "MOD-UNIFAC-2": molecules("Mod. UNIFAC 2.0"),
   ideal: molecules("the ideal solution"), PR: molecules("Peng–Robinson"), SRK: molecules("SRK"),
-  PITZER: Object.freeze({ label: "Pitzer (salts in water)", kind: "ions in water", built: false, other_max: 0.01 }),
+  PITZER: Object.freeze({ label: "Pitzer (salts in water)", kind: "ions in water", built: true, other_max: 0.01, other_error: "its own pressure over the salt solution comes out too low, by up to half at 5 mol/kg NaCl (measured with methanol); the pressure of water stays within some 2 %", not_yet: LATER }),
 });
+
+/**
+ * Why a unit cannot use a method yet, or null: { reason, remedy }. Answered before the solve (src/flowsheet/method-check.js) and by the unit.
+ * @param {string} model
+ * @param {string} type  the unit's type ("column", "cstr", ...)
+ */
+export function unitNotYet(model, type) {
+  const scope = methodScope(model), why = scope?.not_yet?.[type];
+  return why ? { reason: `${scope.label} does not work in this unit yet: ${why}`, remedy: "if no salt reaches this unit, give it a property method of its own, for example NRTL; otherwise leave it out for now" } : null;
+}
 
 /** The row of a method (its name in any case), or null for a name that is not a method. */
 export const methodScope = model => METHOD_SCOPE[Object.keys(METHOD_SCOPE).find(k => k.toLowerCase() === String(model ?? "").toLowerCase())] ?? null;
@@ -44,11 +61,17 @@ export function cannotDescribe(model, sys, amounts, { amountsKnown = true } = {}
   const say = (i, reason, remedy) => ({ id: sys.ids[i], component: sys.names[i], reason, remedy });
   if (scope.kind === "molecules") {
     const i = here.find(isSalt);
-    return i === undefined ? null : say(i, `${sys.names[i]} is a salt: in water it falls apart into ions, and ${scope.label} knows whole molecules only`, "use the method for salts in water in this unit, or take the salt out before it");
+    return i === undefined ? null : say(i, `${sys.names[i]} is a salt, a strong acid or a base: in water it falls apart into ions, and ${scope.label} knows whole molecules only`, "use the method for salts in water in this unit, or take the salt out before it");
   }
-  const water = sys.ids.indexOf("water");
-  if (!(amounts[water] > 0)) return say(here[0], `${scope.label} describes salts dissolved in water, and there is no water here`, "use NRTL, UNIQUAC, Peng–Robinson or SRK in this unit");
+  const water = sys.ids.indexOf("water"), dry = !(amounts[water] > 0);
+  if (dry) {
+    const salt = here.find(isSalt), liquid = here.find(i => !isSalt(i) && !GASES.has(sys.ids[i]));
+    if (salt !== undefined) return say(salt, `${sys.names[salt]} comes without water, and dry salts, acids and bases are not calculated yet (proposal 0035, step E7)`, "give it as a solution in water, for example 25 % by mass");
+    return liquid === undefined ? null : say(liquid, `${scope.label} describes salts dissolved in water, and there is no water here`, "use NRTL, UNIQUAC, Peng–Robinson or SRK in this unit");
+  }
+  const amine = here.find(i => AMINES.has(sys.ids[i])), acid = here.find(i => ["carbon-dioxide", "hydrogen-sulfide"].includes(sys.ids[i]));
+  if (amine !== undefined && acid !== undefined) return say(amine, `${sys.names[amine]} with ${sys.names[acid]} makes substances that the ion data do not have yet (step E6)`, "take one of them out before this unit");
   if (!amountsKnown) return null;
-  const other = here.filter(i => i !== water && !isSalt(i) && !speciesOfComponent(sys.ids[i]) && amounts[i] / total > scope.other_max).sort((a, b) => amounts[b] - amounts[a])[0];
+  const other = here.filter(i => i !== water && !isSalt(i) && !GASES.has(sys.ids[i]) && !speciesOfComponent(sys.ids[i]) && amounts[i] / total > scope.other_max).sort((a, b) => amounts[b] - amounts[a])[0];
   return other === undefined ? null : say(other, `${sys.names[other]} is ${+(100 * amounts[other] / total).toPrecision(3)} mol % of the stream, and ${scope.label} describes water with salts and at most ${100 * scope.other_max} mol % of another substance`, "use NRTL or UNIQUAC in this unit, or take that substance out before it");
 }

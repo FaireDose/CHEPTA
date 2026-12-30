@@ -1,0 +1,1052 @@
+{
+  "chepta_result": 1,
+  "capability": "solve_flowsheet",
+  "outcome": "ok",
+  "value": {
+    "components": [
+      "water",
+      "sodium-chloride"
+    ],
+    "rangeMode": "lenient",
+    "extrapolations": [
+      {
+        "component": null,
+        "property": "Salts in water: Everything is taken as dissolved: a solid that would form (f",
+        "kind": "ionNote",
+        "side": "note",
+        "range": null,
+        "at": 380.09086659100876,
+        "distance": 81.94086659100878,
+        "how": null,
+        "message": "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for yet. Where: F1, EV1, E1.",
+        "short": "Solids are not looked for in salt solutions",
+        "where": [
+          "F1",
+          "EV1",
+          "E1"
+        ]
+      },
+      {
+        "component": null,
+        "property": "Salts in water: Heats of solution, dilution and neutralisation are not calcu",
+        "kind": "ionNote",
+        "side": "note",
+        "range": null,
+        "at": 380.09086659100876,
+        "distance": 81.94086659100878,
+        "how": null,
+        "message": "Heats of solution, dilution and neutralisation are not calculated yet (proposal 0035, step E5): a salt counts as already dissolved and without a heat capacity of its own. Balances close; the duty and the temperature of a mixer that dilutes or neutralises strong acid or caustic are wrong by that heat. Where: F1, EV1, E1.",
+        "short": "Heats of solution, dilution and neutralisation are not calculated yet",
+        "where": [
+          "F1",
+          "EV1",
+          "E1"
+        ]
+      },
+      {
+        "component": null,
+        "property": "Salts in water: Pitzer model: # °C is outside the temperatures of Na+ with C",
+        "kind": "ionNote",
+        "side": "note",
+        "range": null,
+        "at": 380.09086659100876,
+        "distance": 81.94086659100878,
+        "how": null,
+        "message": "Pitzer model: 106.9 °C is outside the temperatures of Na+ with Cl- (known from 0 to 100 °C). This is an extrapolation, not data. Where: EV1.",
+        "short": "Pitzer model: 106",
+        "where": [
+          "EV1"
+        ]
+      },
+      {
+        "component": null,
+        "property": "Dissociation constant \"water\"",
+        "unit": "K",
+        "range": [
+          273.15,
+          373.15
+        ],
+        "at": 386.4912234185875,
+        "side": "above",
+        "distance": 13.341223418587504,
+        "how": "its own equation",
+        "message": "Dissociation constant \"water\" at 386.49 K is 13.34 K above its range (273.15-373.15 K): its own equation. This is an extrapolation, not data. Where: EV1, E1.",
+        "where": [
+          "EV1",
+          "E1"
+        ],
+        "short": "Dissociation constant \"water\" extrapolated 13.34 K above its range"
+      }
+    ],
+    "streams": {
+      "FEED": {
+        "id": "FEED",
+        "name": null,
+        "spec": "TP",
+        "components": [
+          "water",
+          "sodium-chloride"
+        ],
+        "flow_kmol_h": {
+          "water": 499.5759155561279,
+          "sodium-chloride": 17.11074760278426
+        },
+        "flows": [
+          499.5759155561279,
+          17.11074760278426
+        ],
+        "F_kmol_h": 516.6866631589121,
+        "mass_kg_h": 10000,
+        "z": [
+          0.966883705690848,
+          0.03311629430915208
+        ],
+        "T_K": 298.15,
+        "P_kPa": 150,
+        "VF": 0,
+        "phases": [
+          {
+            "type": "liquid",
+            "name": "liquid",
+            "aqueous": {
+              "pH": 6.862894377657933,
+              "ionic_strength_mol_kg": 1.9011955709007238,
+              "water_activity": 0.9351584961892399
+            },
+            "fraction": 1,
+            "composition": [
+              0.966883705690848,
+              0.03311629430915208
+            ],
+            "h_J_mol": -42531.291444791146,
+            "F_kmol_h": 516.6866631589121,
+            "flow_kmol_h": {
+              "water": 499.5759155561279,
+              "sodium-chloride": 17.11074760278426
+            }
+          }
+        ],
+        "h_J_mol": -42531.291444791146,
+        "H_kW": -6104.264182346756,
+        "MW": 19.354089650509135,
+        "warnings": [
+          "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for yet.",
+          "Heats of solution, dilution and neutralisation are not calculated yet (proposal 0035, step E5): a salt counts as already dissolved and without a heat capacity of its own. Balances close; the duty and the temperature of a mixer that dilutes or neutralises strong acid or caustic are wrong by that heat."
+        ],
+        "sources": [
+          {
+            "pair": [
+              "Na+",
+              "Cl-"
+            ],
+            "set": "pitzer",
+            "tier": "databank",
+            "source": "src/data/pitzer.json",
+            "source_ids": []
+          }
+        ]
+      },
+      "WARM": {
+        "id": "WARM",
+        "name": null,
+        "spec": "PH",
+        "components": [
+          "water",
+          "sodium-chloride"
+        ],
+        "flow_kmol_h": {
+          "water": 499.5759155561279,
+          "sodium-chloride": 17.11074760278426
+        },
+        "flows": [
+          499.5759155561279,
+          17.11074760278426
+        ],
+        "F_kmol_h": 516.6866631589121,
+        "mass_kg_h": 10000,
+        "z": [
+          0.966883705690848,
+          0.03311629430915208
+        ],
+        "T_K": 318.1499999999999,
+        "P_kPa": 150,
+        "VF": 0,
+        "phases": [
+          {
+            "type": "liquid",
+            "name": "liquid",
+            "aqueous": {
+              "pH": 6.5754638505077745,
+              "ionic_strength_mol_kg": 1.9011957036889293,
+              "water_activity": 0.9345301315045298
+            },
+            "fraction": 1,
+            "composition": [
+              0.966883705690848,
+              0.03311629430915208
+            ],
+            "h_J_mol": -41075.211047162826,
+            "F_kmol_h": 516.6866631589121,
+            "flow_kmol_h": {
+              "water": 499.5759155561279,
+              "sodium-chloride": 17.11074760278426
+            }
+          }
+        ],
+        "h_J_mol": -41075.211047162826,
+        "H_kW": -5895.281592918513,
+        "MW": 19.354089650509135,
+        "warnings": [
+          "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for yet.",
+          "Heats of solution, dilution and neutralisation are not calculated yet (proposal 0035, step E5): a salt counts as already dissolved and without a heat capacity of its own. Balances close; the duty and the temperature of a mixer that dilutes or neutralises strong acid or caustic are wrong by that heat."
+        ],
+        "sources": [
+          {
+            "pair": [
+              "Na+",
+              "Cl-"
+            ],
+            "set": "pitzer",
+            "tier": "databank",
+            "source": "src/data/pitzer.json",
+            "source_ids": []
+          }
+        ]
+      },
+      "BRINE": {
+        "id": "BRINE",
+        "name": null,
+        "spec": "PH",
+        "components": [
+          "water",
+          "sodium-chloride"
+        ],
+        "flow_kmol_h": {
+          "water": 166.52530518381408,
+          "sodium-chloride": 17.11074760278426
+        },
+        "flows": [
+          166.52530518381408,
+          17.11074760278426
+        ],
+        "F_kmol_h": 183.63605278659836,
+        "mass_kg_h": 3999.9999999718625,
+        "T_K": 380.09086659100876,
+        "P_kPa": 101.325,
+        "z": [
+          0.9068225038431397,
+          0.09317749615686029
+        ],
+        "VF": 0,
+        "phases": [
+          {
+            "type": "liquid",
+            "aqueous": {
+              "pH": 5.744741874241199,
+              "ionic_strength_mol_kg": 5.703587100095119,
+              "water_activity": 0.7839478640046394
+            },
+            "fraction": 1,
+            "composition": [
+              0.9068225038431397,
+              0.09317749615686029
+            ],
+            "h_J_mol": -34277.98733346651,
+            "F_kmol_h": 183.63605278659836,
+            "flow_kmol_h": {
+              "water": 166.52530518381408,
+              "sodium-chloride": 17.11074760278426
+            }
+          }
+        ],
+        "h_J_mol": -34277.98733346651,
+        "H_kW": -1748.5206364963349,
+        "MW": 21.78221508943139,
+        "warnings": [
+          "Dissociation constant \"water\" at 380.09 K is 6.94 K above its range (273.15-373.15 K): its own equation. This is an extrapolation, not data.",
+          "Pitzer model: 106.9 °C is outside the temperatures of Na+ with Cl- (known from 0 to 100 °C). This is an extrapolation, not data.",
+          "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for yet.",
+          "Heats of solution, dilution and neutralisation are not calculated yet (proposal 0035, step E5): a salt counts as already dissolved and without a heat capacity of its own. Balances close; the duty and the temperature of a mixer that dilutes or neutralises strong acid or caustic are wrong by that heat."
+        ],
+        "sources": [
+          {
+            "pair": [
+              "Na+",
+              "Cl-"
+            ],
+            "set": "pitzer",
+            "tier": "databank",
+            "source": "src/data/pitzer.json",
+            "source_ids": []
+          }
+        ]
+      },
+      "PRODUCT": {
+        "id": "PRODUCT",
+        "name": null,
+        "spec": "PH",
+        "components": [
+          "water",
+          "sodium-chloride"
+        ],
+        "flow_kmol_h": {
+          "water": 166.52530518381408,
+          "sodium-chloride": 17.11074760278426
+        },
+        "flows": [
+          166.52530518381408,
+          17.11074760278426
+        ],
+        "F_kmol_h": 183.63605278659836,
+        "mass_kg_h": 3999.9999999718625,
+        "z": [
+          0.9068225038431397,
+          0.09317749615686029
+        ],
+        "T_K": 320.3295938823317,
+        "P_kPa": 101.325,
+        "VF": 0,
+        "phases": [
+          {
+            "type": "liquid",
+            "name": "liquid",
+            "aqueous": {
+              "pH": 6.306193823908677,
+              "ionic_strength_mol_kg": 5.703586485861476,
+              "water_activity": 0.7742350470942428
+            },
+            "fraction": 1,
+            "composition": [
+              0.9068225038431397,
+              0.09317749615686029
+            ],
+            "h_J_mol": -38374.880675079854,
+            "F_kmol_h": 183.63605278659836,
+            "flow_kmol_h": {
+              "water": 166.52530518381408,
+              "sodium-chloride": 17.11074760278426
+            }
+          }
+        ],
+        "h_J_mol": -38374.880675079854,
+        "H_kW": -1957.503225924549,
+        "MW": 21.78221508943139,
+        "warnings": [
+          "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for yet.",
+          "Heats of solution, dilution and neutralisation are not calculated yet (proposal 0035, step E5): a salt counts as already dissolved and without a heat capacity of its own. Balances close; the duty and the temperature of a mixer that dilutes or neutralises strong acid or caustic are wrong by that heat."
+        ],
+        "sources": [
+          {
+            "pair": [
+              "Na+",
+              "Cl-"
+            ],
+            "set": "pitzer",
+            "tier": "databank",
+            "source": "src/data/pitzer.json",
+            "source_ids": []
+          }
+        ]
+      },
+      "STEAM": {
+        "id": "STEAM",
+        "name": null,
+        "spec": "PH",
+        "components": [
+          "water",
+          "sodium-chloride"
+        ],
+        "flow_kmol_h": {
+          "water": 333.0506103723138,
+          "sodium-chloride": 0
+        },
+        "flows": [
+          333.0506103723138,
+          0
+        ],
+        "F_kmol_h": 333.0506103723138,
+        "mass_kg_h": 6000.000000028138,
+        "T_K": 380.09086659100876,
+        "P_kPa": 101.325,
+        "z": [
+          1,
+          0
+        ],
+        "VF": 1,
+        "phases": [
+          {
+            "type": "vapour",
+            "fraction": 1,
+            "composition": [
+              1,
+              0
+            ],
+            "h_J_mol": 2771.180152685967,
+            "F_kmol_h": 333.0506103723138,
+            "flow_kmol_h": {
+              "water": 333.0506103723138,
+              "sodium-chloride": 0
+            }
+          }
+        ],
+        "h_J_mol": 2771.180152685967,
+        "H_kW": 256.37312258436197,
+        "MW": 18.01528,
+        "warnings": [
+          "Dissociation constant \"water\" at 380.09 K is 6.94 K above its range (273.15-373.15 K): its own equation. This is an extrapolation, not data.",
+          "Pitzer model: 106.9 °C is outside the temperatures of Na+ with Cl- (known from 0 to 100 °C). This is an extrapolation, not data.",
+          "Everything is taken as dissolved: a solid that would form (for example calcium carbonate) is not looked for yet.",
+          "Heats of solution, dilution and neutralisation are not calculated yet (proposal 0035, step E5): a salt counts as already dissolved and without a heat capacity of its own. Balances close; the duty and the temperature of a mixer that dilutes or neutralises strong acid or caustic are wrong by that heat."
+        ],
+        "sources": [
+          {
+            "pair": [
+              "Na+",
+              "Cl-"
+            ],
+            "set": "pitzer",
+            "tier": "databank",
+            "source": "src/data/pitzer.json",
+            "source_ids": []
+          }
+        ]
+      },
+      "CONDENSATE": {
+        "id": "CONDENSATE",
+        "name": null,
+        "spec": "TP",
+        "components": [
+          "water",
+          "sodium-chloride"
+        ],
+        "flow_kmol_h": {
+          "water": 0,
+          "sodium-chloride": 0
+        },
+        "flows": [
+          0,
+          0
+        ],
+        "F_kmol_h": 0,
+        "mass_kg_h": 0,
+        "z": [
+          0,
+          0
+        ],
+        "T_K": 380.09086659100876,
+        "P_kPa": 101.325,
+        "VF": null,
+        "phases": [],
+        "h_J_mol": null,
+        "H_kW": 0,
+        "MW": null,
+        "warnings": [
+          "The stream has no flow."
+        ],
+        "sources": []
+      }
+    },
+    "energy": {
+      "Q-EV1": {
+        "id": "Q-EV1",
+        "block": "EV1",
+        "kind": "heat",
+        "duty_kW": 4403.13407900654
+      }
+    },
+    "blocks": {
+      "F1": {
+        "type": "feed",
+        "duty_kW": 0,
+        "balance": {
+          "material": 0,
+          "energy_kW": 0
+        },
+        "notes": []
+      },
+      "EV1": {
+        "type": "evaporator",
+        "duty_kW": 4403.13407900654,
+        "balance": {
+          "material": 1.1001526246735202e-16,
+          "energy_kW": 0
+        },
+        "notes": [
+          "1 effect in forward feed; each a heater and a flash at its pressure, no heat losses. The steam is saturated at 250 kPa (400.6 K) and leaves as saturated condensate (latent heat 2181 kJ/kg, IAPWS-IF97).",
+          "The boiling-point rise of an effect: its boiling temperature minus the bubble temperature of its vapour condensed at its pressure (for a vapour of one solvent, the solvent's boiling point there).",
+          "The steam for a product mass fraction of 0.25 of Sodium chloride: 7267 kg/h."
+        ],
+        "state": {
+          "effects": 1,
+          "P_effects_kPa": [
+            101.325
+          ],
+          "steam_P_kPa": 250,
+          "steam_T_K": 400.56362925665564,
+          "steam_hfg_kJ_kg": 2181.1501245597574,
+          "steam_kg_h": 7267.396455630472,
+          "evaporated_kg_h": 6000.000000028138,
+          "steam_economy": 0.8256051581415503,
+          "T_effects_K": [
+            380.09086659100876
+          ],
+          "BPR_K": [
+            6.964630995040864
+          ],
+          "duties_kW": [
+            4403.13407900654
+          ],
+          "target": {
+            "sodium-chloride": 0.25
+          }
+        },
+        "sizing": {
+          "dimensions": {
+            "A_m2": [
+              143.38185653191334
+            ],
+            "total_A_m2": 143.38185653191334
+          },
+          "basis": "each effect's area from its duty, A = Q / (U ΔT), ΔT the heating medium's condensing temperature minus the effect's boiling temperature",
+          "source": "the heat-transfer rate equation Q = U A ΔT (M. Subramanian, Heat Transfer: Evaporation, SSN College of Engineering, 2019, slides 19 and 30)"
+        },
+        "profile": [
+          {
+            "effect": 1,
+            "P_kPa": 101.325,
+            "T_K": 380.09086659100876,
+            "duty_kW": 4403.13407900654,
+            "T_heating_K": 400.56362925665564,
+            "dT_K": 20.472762665646883,
+            "BPR_K": 6.964630995040864,
+            "T_condensing_K": 373.1262355959679,
+            "vapour_kg_h": 6000.000000028138,
+            "liquid_kg_h": 3999.9999999718625,
+            "liquid_mass_fractions": {
+              "water": 0.7499999999982414,
+              "sodium-chloride": 0.2500000000017586
+            },
+            "U_W_m2K": 1500,
+            "A_m2": 143.38185653191334
+          }
+        ]
+      },
+      "E1": {
+        "type": "hx",
+        "duty_kW": 0,
+        "balance": {
+          "material": 0,
+          "energy_kW": -2.9103830456733704e-11
+        },
+        "notes": [],
+        "state": {
+          "duty_kW": 208.98258942824577
+        },
+        "sizing": {
+          "duty_kW": 208.98258942824577,
+          "area_m2": null,
+          "U_W_m2K": null,
+          "U_how": null,
+          "UA_kW_K": 5.390530630681307,
+          "dT_mean_K": 38.76846339371094,
+          "dT_min_K": 22.17959388233544,
+          "dT_min_zones_K": 22.17959388233544,
+          "pinch": {
+            "q_kW": 208.98258942824577,
+            "Th_K": 320.3295938823317,
+            "Tc_K": 298.1499999999963,
+            "hot_VF": 0,
+            "cold_VF": 0,
+            "inside": false
+          },
+          "F": 1,
+          "arrangement": "counterflow",
+          "shells": null,
+          "zones": [
+            {
+              "q0_kW": 0,
+              "q1_kW": 10.449129471412288,
+              "Th0_K": 380.0908665910089,
+              "Th1_K": 377.1222685558111,
+              "Tc0_K": 318.1499999999999,
+              "Tc1_K": 317.1498298604831,
+              "dT_lm_K": 60.95135519323715,
+              "UA_W_K": 171.43391542788322,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 10.449129471412288,
+              "q1_kW": 20.898258942824576,
+              "Th0_K": 377.1222685558111,
+              "Th1_K": 374.15085245789635,
+              "Tc0_K": 317.1498298604831,
+              "Tc1_K": 316.14964163574723,
+              "dT_lm_K": 58.981334791720975,
+              "UA_W_K": 177.15993556793836,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 20.898258942824576,
+              "q1_kW": 31.347388414236868,
+              "Th0_K": 374.15085245789635,
+              "Th1_K": 371.17674655652144,
+              "Tc0_K": 316.14964163574723,
+              "Tc1_K": 315.14944087888085,
+              "dT_lm_K": 57.00856287205356,
+              "UA_W_K": 183.29052593140548,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 31.347388414236868,
+              "q1_kW": 41.79651788564915,
+              "Th0_K": 371.17674655652144,
+              "Th1_K": 368.20007846967536,
+              "Tc0_K": 315.14944087888085,
+              "Tc1_K": 314.149233211243,
+              "dT_lm_K": 55.033160380071266,
+              "UA_W_K": 189.8696967291769,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 41.79651788564915,
+              "q1_kW": 52.24564735706144,
+              "Th0_K": 368.20007846967536,
+              "Th1_K": 365.22097539696784,
+              "Tc0_K": 314.149233211243,
+              "Tc1_K": 313.1490243305454,
+              "dT_lm_K": 53.055247449074976,
+              "UA_W_K": 196.9480866419835,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 52.24564735706144,
+              "q1_kW": 62.694776828473735,
+              "Th0_K": 365.22097539696784,
+              "Th1_K": 362.2395643347483,
+              "Tc0_K": 313.1490243305454,
+              "Tc1_K": 312.1488200199976,
+              "dT_lm_K": 51.07494356903733,
+              "UA_W_K": 204.5842587625837,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 62.694776828473735,
+              "q1_kW": 73.14390629988603,
+              "Th0_K": 362.2395643347483,
+              "Th1_K": 359.25597228107966,
+              "Tc0_K": 312.1488200199976,
+              "Tc1_K": 311.1486261586388,
+              "dT_lm_K": 49.092367735659046,
+              "UA_W_K": 212.84631304964327,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 73.14390629988603,
+              "q1_kW": 83.5930357712983,
+              "Th0_K": 359.25597228107966,
+              "Th1_K": 356.2703264281969,
+              "Tc0_K": 311.1486261586388,
+              "Tc1_K": 310.1484487329856,
+              "dT_lm_K": 47.10763857377339,
+              "UA_W_K": 221.81390933125024,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 83.5930357712983,
+              "q1_kW": 94.0421652427106,
+              "Th0_K": 356.2703264281969,
+              "Th1_K": 353.2827543403602,
+              "Tc0_K": 310.1484487329856,
+              "Tc1_K": 309.14829385014446,
+              "dT_lm_K": 45.12087442868566,
+              "UA_W_K": 231.58082824674256,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 94.0421652427106,
+              "q1_kW": 104.49129471412289,
+              "Th0_K": 353.2827543403602,
+              "Th1_K": 350.2933841149934,
+              "Tc0_K": 309.14829385014446,
+              "Tc1_K": 308.14816775255207,
+              "dT_lm_K": 43.132193417630305,
+              "UA_W_K": 242.25824479265194,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 104.49129471412289,
+              "q1_kW": 114.94042418553518,
+              "Th0_K": 350.2933841149934,
+              "Th1_K": 347.30234452622705,
+              "Tc0_K": 308.14816775255207,
+              "Tc1_K": 307.1480768345231,
+              "dT_lm_K": 41.14171343197335,
+              "UA_W_K": 253.97895711586318,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 114.94042418553518,
+              "q1_kW": 125.38955365694747,
+              "Th0_K": 347.30234452622705,
+              "Th1_K": 344.3097651504164,
+              "Tc0_K": 307.1480768345231,
+              "Tc1_K": 306.1480276607962,
+              "dT_lm_K": 39.149552078449986,
+              "UA_W_K": 266.9029124643307,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 125.38955365694747,
+              "q1_kW": 135.83868312835975,
+              "Th0_K": 344.3097651504164,
+              "Th1_K": 341.31577647505657,
+              "Tc0_K": 306.1480276607962,
+              "Tc1_K": 305.14802698729545,
+              "dT_lm_K": 37.15582654419059,
+              "UA_W_K": 281.2245196317945,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 135.83868312835975,
+              "q1_kW": 146.28781259977205,
+              "Th0_K": 341.31577647505657,
+              "Th1_K": 338.32050999466634,
+              "Tc0_K": 305.14802698729545,
+              "Tc1_K": 304.1480817843442,
+              "dT_lm_K": 35.16065336518742,
+              "UA_W_K": 297.18246025991067,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 146.28781259977205,
+              "q1_kW": 156.73694207118433,
+              "Th0_K": 338.32050999466634,
+              "Th1_K": 335.3240983004004,
+              "Tc0_K": 304.1480817843442,
+              "Tc1_K": 303.148199262588,
+              "dT_lm_K": 33.16414806958755,
+              "UA_W_K": 315.0730556831165,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 156.73694207118433,
+              "q1_kW": 167.1860715425966,
+              "Th0_K": 335.3240983004004,
+              "Th1_K": 332.32667517458765,
+              "Tc0_K": 303.148199262588,
+              "Tc1_K": 302.1483869019089,
+              "dT_lm_K": 31.16642465375761,
+              "UA_W_K": 335.2687896509319,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 167.1860715425966,
+              "q1_kW": 177.6352010140089,
+              "Th0_K": 332.32667517458765,
+              "Th1_K": 329.32837570750485,
+              "Tc0_K": 302.1483869019089,
+              "Tc1_K": 301.1486524836411,
+              "dT_lm_K": 29.167594826429706,
+              "UA_W_K": 358.24446731356846,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 177.6352010140089,
+              "q1_kW": 188.0843304854212,
+              "Th0_K": 329.32837570750485,
+              "Th1_K": 326.3293364619977,
+              "Tc0_K": 301.1486524836411,
+              "Tc1_K": 300.14900412643226,
+              "dT_lm_K": 27.167766917026352,
+              "UA_W_K": 384.61495577922113,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 188.0843304854212,
+              "q1_kW": 198.5334599568335,
+              "Th0_K": 326.3293364619977,
+              "Th1_K": 323.3296957227826,
+              "Tc0_K": 300.14900412643226,
+              "Tc1_K": 299.14945032611433,
+              "dT_lm_K": 25.16704427434005,
+              "UA_W_K": 415.1909678986851,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            },
+            {
+              "q0_kW": 198.5334599568335,
+              "q1_kW": 208.98258942824577,
+              "Th0_K": 323.3296957227826,
+              "Th1_K": 320.3295938823317,
+              "Tc0_K": 299.14945032611433,
+              "Tc1_K": 298.1499999999963,
+              "dT_lm_K": 23.165522853129744,
+              "UA_W_K": 451.06383040262625,
+              "area_m2": null,
+              "hotVF": 0,
+              "coldVF": 0
+            }
+          ],
+          "hot": {
+            "kind": "process",
+            "T_in_K": 380.0908665910089,
+            "T_out_K": 320.3295938823317,
+            "P_in_kPa": 101.325,
+            "P_out_kPa": 101.325,
+            "VF_out": 0,
+            "flow_kg_h": 3999.9999999718625
+          },
+          "cold": {
+            "kind": "process",
+            "T_in_K": 298.1499999999963,
+            "T_out_K": 318.1499999999999,
+            "P_in_kPa": 150,
+            "P_out_kPa": 150,
+            "VF_out": 0,
+            "flow_kg_h": 10000
+          },
+          "notes": []
+        }
+      },
+      "P1": {
+        "type": "product",
+        "duty_kW": 0,
+        "balance": {
+          "material": 0,
+          "energy_kW": 0
+        },
+        "notes": []
+      },
+      "P3": {
+        "type": "product",
+        "duty_kW": 0,
+        "balance": {
+          "material": 0,
+          "energy_kW": 0
+        },
+        "notes": []
+      },
+      "P2": {
+        "type": "product",
+        "duty_kW": 0,
+        "balance": {
+          "material": 0,
+          "energy_kW": 0
+        },
+        "notes": []
+      }
+    },
+    "order": [
+      "F1",
+      [
+        "EV1",
+        "E1"
+      ],
+      "P1",
+      "P3",
+      "P2"
+    ],
+    "loops": [
+      {
+        "blocks": [
+          "EV1",
+          "E1"
+        ],
+        "tears": [
+          "WARM"
+        ],
+        "iterations": 2,
+        "residual": 0,
+        "tolerance": 1e-8
+      }
+    ],
+    "balance": {
+      "material_kmol_h": {
+        "water": -5.684341886080802e-14,
+        "sodium-chloride": 0
+      },
+      "balanceTolerance": 0.0001,
+      "limit_kmol_h": 0.05166866631589121,
+      "energy_kW": -2.887645678129047e-11
+    }
+  },
+  "checks": {
+    "material_kmol_h": 5.684341886080802e-14,
+    "energy_kW": -2.887645678129047e-11,
+    "blocks": {
+      "F1": {
+        "material": 0,
+        "energy_kW": 0
+      },
+      "EV1": {
+        "material": 1.1001526246735202e-16,
+        "energy_kW": 0
+      },
+      "E1": {
+        "material": 0,
+        "energy_kW": -2.9103830456733704e-11
+      },
+      "P1": {
+        "material": 0,
+        "energy_kW": 0
+      },
+      "P3": {
+        "material": 0,
+        "energy_kW": 0
+      },
+      "P2": {
+        "material": 0,
+        "energy_kW": 0
+      }
+    },
+    "balance_tolerance": 0.0001,
+    "balance_limit_kmol_h": 0.05166866631589121,
+    "loops": [
+      {
+        "tears": [
+          "WARM"
+        ],
+        "iterations": 2,
+        "residual": 0,
+        "tolerance": 1e-8
+      }
+    ]
+  },
+  "qualifications": {
+    "pairs": [],
+    "missing_pairs": [],
+    "notes": [
+      {
+        "block": "EV1",
+        "note": "1 effect in forward feed; each a heater and a flash at its pressure, no heat losses. The steam is saturated at 250 kPa (400.6 K) and leaves as saturated condensate (latent heat 2181 kJ/kg, IAPWS-IF97)."
+      },
+      {
+        "block": "EV1",
+        "note": "The boiling-point rise of an effect: its boiling temperature minus the bubble temperature of its vapour condensed at its pressure (for a vapour of one solvent, the solvent's boiling point there)."
+      },
+      {
+        "block": "EV1",
+        "note": "The steam for a product mass fraction of 0.25 of Sodium chloride: 7267 kg/h."
+      }
+    ],
+    "warnings": []
+  },
+  "reproduction": {
+    "library": "0.7.0",
+    "input_hash": "53e48a272f07e1a6",
+    "method": {
+      "model": "PITZER",
+      "vapour": "ideal"
+    },
+    "parameter_sets": [],
+    "databank_hash": "091b6c1a8038f086",
+    "user_data_hash": null,
+    "engine_commit": "5f1ec5ef919b2c03a786d20a0291992590c2c041",
+    "engine_local_changes": true
+  },
+  "run": {
+    "id": "run-myacs5nc-1",
+    "input_hash": "53e48a272f07e1a6",
+    "limits": {
+      "time_ms": 60000
+    },
+    "status": "done",
+    "elapsed_ms": 1366.582321,
+    "timing": {
+      "total_s": 1.356,
+      "blocks": {
+        "F1": {
+          "calls": 1,
+          "s": 0.027
+        },
+        "EV1": {
+          "calls": 2,
+          "s": 1.095
+        },
+        "E1": {
+          "calls": 2,
+          "s": 0.193
+        },
+        "P1": {
+          "calls": 1,
+          "s": 0
+        },
+        "P3": {
+          "calls": 1,
+          "s": 0
+        },
+        "P2": {
+          "calls": 1,
+          "s": 0
+        }
+      },
+      "loops": [
+        {
+          "blocks": [
+            "EV1",
+            "E1"
+          ],
+          "tears": [
+            "WARM"
+          ],
+          "passes": [
+            {
+              "iteration": 1,
+              "s": 0.85,
+              "slowest": {
+                "block": "EV1",
+                "s": 0.731
+              }
+            },
+            {
+              "iteration": 2,
+              "s": 0.44,
+              "slowest": {
+                "block": "EV1",
+                "s": 0.364
+              }
+            }
+          ]
+        }
+      ],
+      "columnRestart": "previous"
+    }
+  }
+}

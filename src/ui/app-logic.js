@@ -549,7 +549,7 @@ export function applyPatch(state, patch = {}) {
   // the user's own data first: the components below may be theirs
   if ("userData" in patch) {
     next.userData = normalizeUserData(patch.userData);
-    const known = new Set(listComponents({ userData: overlayOf(next.userData) }).map(c => c.id));
+    const known = new Set(listComponents({ userData: overlayOf(next.userData), electrolytes: true }).map(c => c.id));
     const gone = id => id != null && !known.has(id);
     // a component the flowsheet uses cannot be taken away (its document would no longer read)
     const used = (("flowsheet" in patch ? patch.flowsheet : next.flowsheet)?.components ?? []).map(String).filter(gone);

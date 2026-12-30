@@ -13,6 +13,7 @@ import { h, s as svgEl } from "./dom.js";
 import { icon } from "./icons.js";
 import { FUTURE_MODELS } from "./future-models.js";
 import { modelPicker, thermoPatch, columnMethod, MHV1_CHOICES, equationValue } from "./model-picker.js";
+import { methodParts } from "../units/own-method.js";
 import { tubeFields, tubeRows, tubePanel, newTubesU, dirtOf, dropUsed, tubesOuterArea } from "./exchanger-tubes-view.js";   // an exchanger with calculated tubes (proposal 0031, step B2)
 import { usesTubes } from "../units/exchanger-tubes.js";
 import { ownMethodSection, ownMethodMark, ownMethodRows, ownWords, streamMethod } from "./own-method-view.js";
@@ -55,7 +56,7 @@ import { designSpecPage, failureBox, answerLine, targetText } from "./design-spe
 // the drawing is synchronous, so it never mixes two workbenches
 let drawing = null;
 const enter = state => { drawing = userOverlay(state); };
-const byId = () => new Map(listComponents({ userData: drawing }).map(c => [c.id, c]));
+const byId = () => new Map(listComponents({ userData: drawing, electrolytes: true }).map(c => [c.id, c]));
 const nameOf = id => byId().get(id)?.name ?? id;
 // the models with parameters per pair (Modified UNIFAC 2.0 and the ideal solution have none)
 const PAIR_MODELS = ["NRTL", "UNIQUAC", "WILSON", "PR", "SRK"];
@@ -216,7 +217,7 @@ export function solution(state, ui, redraw = null) {
   if (f.pending && f.pending.key !== key) dropPending(f, "A newer version of the flowsheet replaced this calculation.");
   // a method that cannot describe a component (light gases with an activity model): that is the one thing to say,
   // with its remedy, not the error of the calculation it would start
-  const problem = methodProblem(fs.components, fs.thermo);
+  const problem = methodProblem(fs.components, fs.thermo, fs.blocks);
   if (problem) return { status: { ready: false, message: problem, structure: [], blocks: {} }, result: null, error: problem, method: true };
   let status;
   try { status = flowsheetDocStatus(fs, ud); } catch (e) { return { status: { ready: false, message: e.message, structure: [], blocks: {} }, result: null, error: e.message }; }
@@ -1356,12 +1357,18 @@ function mhv1Note(fs, userData) {
     h("ul", {}, ...st.pairs.map(p => h("li", {}, `${p.pair}: ${p.source}`))),
     ...st.warnings.map(w => warning(w, { attrs: { role: "note", "data-fk": "fs-mhv1-warning" } })));
 }
-function methodProblem(ids, thermo) {
+const pHOf = s => s.phases?.find(p => p.aqueous)?.aqueous.pH ?? null;
+function methodProblem(ids, thermo, blocks = []) {
   const eos = ["PR", "SRK"].includes(thermo.model);
   const list = xs => `${xs.map(nameOf).join(", ")} ha${xs.length === 1 ? "s" : "ve"}`;
   const them = xs => (xs.length === 1 ? "it" : "them");
   // an inert solid passes every method (src/equilibrium/inert-solids.js): it takes no part in the phase equilibrium
-  const fluid = ids.filter(c => !byId().get(c)?.solid);
+  const salts = ids.filter(c => byId().get(c)?.electrolyte || String(c).startsWith("salt:"));
+  if (thermo.model === "PITZER") return ids.includes("water") ? "" : "Salts in water: add water to the components.";
+  if (salts.length && !blocks.some(b => methodParts(b.spec?.method).some(p => String(p.method?.model).toUpperCase() === "PITZER"))) {
+    return `${salts.map(nameOf).join(", ")}: a salt, acid or base falls apart into ions, which ${modelName(thermo.model)} does not know. Choose the method "Salts in water (Pitzer)", here or in the form of every unit that it passes.`;
+  }
+  const fluid = ids.filter(c => !byId().get(c)?.solid && !salts.includes(c));
   // gases with water as the only liquid dissolve by Henry's law (proposal 0017), as the engine calculates them (src/thermo/system.js)
   const dissolve = HENRY_MODELS.includes(thermo.model) && (thermo.vapour ?? "ideal") === "ideal" && fluid.includes("water") && fluid.every(c => c === "water" || HENRY_GASES.includes(c));
   if (dissolve) return "";
@@ -1376,15 +1383,15 @@ function methodProblem(ids, thermo) {
 
 function setupSections({ state, set, ui, uid, inputsSection, st }) {
   const f = ensureUi(ui), fs = state.flowsheet;
-  const all = listComponents({ userData: drawing });
-  const eos = ["PR", "SRK"].includes(fs.thermo.model);
+  const all = listComponents({ userData: drawing, electrolytes: true });
+  const eos = ["PR", "SRK"].includes(fs.thermo.model), ions = fs.thermo.model === "PITZER";
   const changeComps = ids => { const r = setComponents(fs, ids); f.note = r.note; set({ flowsheet: r.fs }); };
   // type a name, formula or CAS number (component-picker.js); every component can be chosen, and the Components and
   // Method pages say when the property method cannot use one (methodProblem)
   const add = componentPicker({
     id: `fa-fs-addcomp-${uid}`, fk: "fs-addcomp", label: "Add a component", clearOnPick: true,
     components: all.filter(c => !fs.components.includes(c.id)),
-    status: c => (eos || c.activity ? {} : { note: "gas: needs Peng–Robinson or SRK" }),
+    status: c => (c.electrolyte ? (ions ? {} : { note: "salt, acid or base: needs the method Salts in water" }) : ions || eos || c.activity ? {} : { note: "gas: needs Peng–Robinson or SRK" }),
     placeholder: fs.components.length ? "Add: name, formula, CAS…" : "Choose: name, formula, CAS…",
     onPick: id => { if (id) changeComps([...fs.components, id]); },
   });
@@ -1404,7 +1411,7 @@ function setupSections({ state, set, ui, uid, inputsSection, st }) {
   }
   if (f.setup === "method") {
     // the Method page: the property method and the recycle solver
-    return [methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, problem: methodProblem(fs.components, fs.thermo) }),
+    return [methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, problem: methodProblem(fs.components, fs.thermo, fs.blocks) }),
       ...solverSection({ fs, set, uid, inputsSection })];
   }
   const secs = [];
@@ -1413,7 +1420,7 @@ function setupSections({ state, set, ui, uid, inputsSection, st }) {
   // anything, people would know. only if there are errors"): the method is in the toolbar, the blocks in the palette
   secs.push(inputsSection("1. Components",
     chips.length ? h("ol", { class: "fa-chips", "aria-label": "Components of the flowsheet" }, ...chips) : null,
-    methodProblem(fs.components, fs.thermo) ? warning(methodProblem(fs.components, fs.thermo), { attrs: { role: "alert", "data-fk": "fs-comp-problem" }, details: [usePR(state, set)] }) : null,
+    methodProblem(fs.components, fs.thermo, fs.blocks) ? warning(methodProblem(fs.components, fs.thermo, fs.blocks), { attrs: { role: "alert", "data-fk": "fs-comp-problem" }, details: /Salts in water/.test(methodProblem(fs.components, fs.thermo, fs.blocks)) ? [] : [usePR(state, set)] }) : null,
     h("div", { class: "fa-add" }, add)));
   const units = fs.blocks.filter(b => b.type !== "product");
   if (fs.components.length && units.length) secs.push(inputsSection("Flowsheet status",
@@ -1546,16 +1553,16 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
     h("p", { class: "fa-in-hint" }, "The property method of every stream, and of every unit that has none of its own (a unit's form, Property method)."),
     ...advice.map(a => warning(a, { attrs: { role: "note", "data-fk": "fs-method-advice" } })),
     // the same drop-down lists as the workbench's Model group (model-picker.js)
-    modelPicker({ model: fs.thermo.model, vapour: fs.thermo.vapour ?? "ideal", mixing: fs.thermo.mixing ?? null, id: `fs-model-${uid}`, fk: "fs-model",
+    modelPicker({ model: fs.thermo.model, vapour: fs.thermo.vapour ?? "ideal", mixing: fs.thermo.mixing ?? null, id: `fs-model-${uid}`, fk: "fs-model", ions: true,
       onChange: p => setThermo(thermoPatch(p, fs.thermo)) }),
-    problem ? warning(problem, { attrs: { role: "alert", "data-fk": "fs-method-problem" }, details: [usePR(state, set)] }) : null,
+    problem ? warning(problem, { attrs: { role: "alert", "data-fk": "fs-method-problem" }, details: /Salts in water/.test(problem) ? [] : [usePR(state, set)] }) : null,
     // the MHV1 mixing rule: what the engine does for these components, its refusal included (proposal 0018)
     eos && fs.thermo.mixing === "MHV1" && fs.components.length > 1 ? mhv1Note(fs, userOverlay(state)) : null,
     // the pair parameter sets: the same choice as the diagrams and the flash
     PAIR_MODELS.includes(fs.thermo.model) ? h("p", { class: "fa-in-hint", "data-fk": "fs-sets" },
       `Pair parameter sets: ${setsLabel(state)}. The rule for every pair is in the Library; a pair's own set is chosen in the Inputs panel of the phase-equilibrium diagrams. The flowsheet uses the same choice.`) : null,
     // a component that may form a solid in equilibrium in every stream (proposal 0015, section 5): one for now
-    !eos ? (() => {
+    !eos && fs.thermo.model !== "PITZER" ? (() => {
       const can = fs.components.filter(c => { try { const r = componentRecord(c, userOverlay(state)); return !!(r?.solubility?.length || (r?.fusion && r.fusion.available !== false)); } catch { return false; } });
       if (!can.length) return null;
       const cur = fs.thermo.solids?.[0] ?? "";
@@ -2525,6 +2532,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ...(streamMethod(s) ? [["Method", streamMethod(s)]] : []),
         ["Pressure", s.P_kPa == null ? "–" : fmtP(s.P_kPa, u)],
         ["Vapour fraction", s.VF == null ? "–" : fmtShort(s.VF, 4)],
+        ...(pHOf(s) != null ? [["pH of the liquid", pHOf(s).toFixed(2)]] : []),
         ...(s.phases?.some(p => p.type === "solid") ? [["Solid", `${fmtShort(massFlowToDisplay(solidMass(fs, s), u), 5)} ${u.massFlow ?? "kg/h"}${s.phases.some(p => p.type === "solid" && p.equilibrium) ? " (crystals in equilibrium)" : " (inert)"}`]] : []),
         ["Molar flow", `${fmtShort(flowToDisplay(s.F_kmol_h, u), 5)} ${u.flow ?? "kmol/h"}`],
         ["Mass flow", `${fmtShort(massFlowToDisplay(s.mass_kg_h, u), 5)} ${u.massFlow ?? "kg/h"}`], ["Enthalpy flow", kWText(s.H_kW, u, 5)],
@@ -2575,6 +2583,8 @@ function streamRows(fs, res, u, state) {
     ...(S.some(streamMethod) ? [["Method", "", S.map(x => streamMethod(x) ?? "flowsheet"), "text"]] : []),
     ["Pressure", u.P, S.map(s => (s.P_kPa == null ? null : pToDisplay(s.P_kPa, u)))],
     ["Vapour fraction", "mol/mol", S.map(s => s.VF)],
+    // a stream with salts, acids or bases: the pH of its liquid (proposal 0035)
+    ...(S.some(s => pHOf(s) != null) ? [["pH of the liquid", "", S.map(pHOf)]] : []),
     // crystals in equilibrium (proposal 0015, section 5) or an inert solid: their mass flow, where a stream has any
     ...(S.some(s => s.phases?.some(p => p.type === "solid")) ? [["Solid", u.massFlow ?? "kg/h", S.map(s => massFlowToDisplay(solidMass(fs, s), u))]] : []),
     ["Molar flow", u.flow ?? "kmol/h", S.map(s => flowToDisplay(s.F_kmol_h, u))],

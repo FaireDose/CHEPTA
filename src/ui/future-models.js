@@ -17,7 +17,6 @@ export const FUTURE_MODELS = {
   // mixtures with ions (salts, acids, bases in water)
   electrolyte: [
     { id: "enrtl", label: "eNRTL", note: "Electrolyte NRTL (Chen et al., 1982): ions in water and mixed solvents, salt solubility, pH. Not available yet." },
-    { id: "pitzer", label: "Pitzer", note: "Pitzer equations (Pitzer, 1973): activity coefficients of ions in concentrated aqueous solutions. Not available yet." },
   ],
   // polymers (a chain length, not a boiling point)
   polymer: [

@@ -154,6 +154,10 @@ export function fluidProperties(sys, s, ph, own, warnings) {
   if (!gas) {
     const needed = [...(own.rho_kg_m3 == null ? ["liquidDensity"] : []), ...(own.mu_Pa_s == null ? ["liquidViscosity"] : []), ...(own.k_W_mK == null ? ["liquidThermalConductivity"] : [])];
     if (own.k_W_mK == null && x.filter(v => v > 0).length > 1 && !needed.includes("liquidDensity")) needed.push("liquidDensity");
+    if (needed.length && x.some((xi, i) => xi > 0 && sys.electrolyte?.[i])) {
+      const words = { liquidDensity: "density (rho_kg_m3)", liquidViscosity: "viscosity (mu_Pa_s)", liquidThermalConductivity: "heat conductivity (k_W_mK)" };
+      throw fail("NOT_AVAILABLE", `Tube side: a salt solution is in the tubes, and CHEPTA has no density, viscosity and heat conductivity of salt solutions yet. Give your own ${[...new Set(needed.map(n => words[n]))].join(", ")} of the solution, or type U for the exchanger.`);
+    }
     const r = needed.length ? liquidParts(sys, x, T, needed) : { x, left: [] };
     if (r.left.length) warnings.push({ code: "TRACE_LEFT_OUT", message: `${r.left.join(", ")}: no value of a property needed here, and at most ${100 * TRACE} % of the mass each. Left out of the liquid's properties.` });
     x = r.x;

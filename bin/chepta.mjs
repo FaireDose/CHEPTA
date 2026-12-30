@@ -27,6 +27,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { summarizeResult } from "../src/api/summary.js";
 import { buildSection, compareSection } from "../src/api/section.js";
+import { flashSolutionText } from "../src/equilibrium/solution-flash.js";
 import { phText, titrationText, titrationCsv } from "../src/equilibrium/ph.js";
 import { costText, costCsv } from "../src/cost/report.js";
 import { heatTargetsText } from "../src/flowsheet/heat-report.js";
@@ -101,6 +102,11 @@ Usage:
                                      --add: a titration curve, the pH while NAME is
                                      added up to MOL per kg of water, pure or as a
                                      solution of the given strength
+  chepta flash NAME=MOLALITY [NAME=MOLALITY ...] with two of --t-c, --p-kpa, --vf
+                 [--format text|json] [--out FILE]
+                                     boiling point, vapour pressure or flash of a salt
+                                     solution, with its pH and ions; the boiling point:
+                                     chepta flash NaCl=5 --p-kpa 101.325 --vf 0
   ("-" as the file reads standard input)
 
 Options:
@@ -133,6 +139,7 @@ function readJson(file) {
 const args = process.argv.slice(2);
 if (args[0] === "section") await section(args.slice(1));
 if (args[0] === "ph") await ph(args.slice(1));
+if (args[0] === "flash") await flashText(args.slice(1));
 if (args[0] === "cost") await cost(args.slice(1));
 if (args[0] === "heat") await heat(args.slice(1));
 
@@ -357,6 +364,34 @@ async function ph(argv) {
     : r.outcome !== "ok" ? "" : a.format === "csv" ? titrationCsv(r.value) : a.add != null ? titrationText(r.value) : phText(r.value);
   if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
   if (r.outcome !== "ok") process.stderr.write(`chepta ph: ${r.outcome}: ${r.error?.message ?? ""}\n`);
+  process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
+  process.exit();
+}
+
+/** chepta flash (src/equilibrium/solution-flash.js): the capability flash_solution. Exit code: the outcome's. */
+async function flashText(argv) {
+  let a, given;
+  try {
+    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { "t-c": { type: "string" }, "p-kpa": { type: "string" }, vf: { type: "string" },
+      format: { type: "string", default: "text" }, out: { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
+  } catch (e) { usage(`flash: ${e.message}`); }
+  if (a.help) { process.stdout.write(HELP); process.exit(0); }
+  const number = (text, what) => { const v = Number(text); if (String(text).trim() === "" || !Number.isFinite(v)) usage(`flash: ${what} needs a number (got ${JSON.stringify(text)}).`); return v; };
+  const molality = {};
+  for (const g of given) {
+    const k = g.lastIndexOf("=");
+    if (k < 1) usage(`flash: write each substance as NAME=MOLALITY, for example NaCl=5 (got ${g}).`);
+    const name = g.slice(0, k).trim();
+    if (Object.hasOwn(molality, name)) usage(`flash: ${name} is given twice.`);
+    molality[name] = number(g.slice(k + 1), name);
+  }
+  if (!["text", "json"].includes(a.format)) usage(`--format is text or json (got ${a.format}).`);
+  const input = { molality, ...(a["t-c"] != null ? { T_K: number(a["t-c"], "--t-c") + 273.15 } : {}), ...(a["p-kpa"] != null ? { P_kPa: number(a["p-kpa"], "--p-kpa") } : {}), ...(a.vf != null ? { VF: number(a.vf, "--vf") } : {}) };
+  const h = startNodeRun({ capability: "flash_solution", input }), r = await h.result, engine = engineCommit();
+  closeNodeWorkers();
+  const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? flashSolutionText(r.value) : "";
+  if (a.out) { try { writeFileSync(a.out, text); } catch (e) { usage(`cannot write ${a.out}: ${e.message}`); } } else process.stdout.write(text);
+  if (r.outcome !== "ok") process.stderr.write(`chepta flash: ${r.outcome}: ${r.error?.message ?? ""}\n`);
   process.exitCode = EXIT_CODES[r.outcome] ?? EXIT_CODES.error;
   process.exit();
 }

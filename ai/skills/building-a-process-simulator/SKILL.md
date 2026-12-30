@@ -308,6 +308,17 @@ records.
 - **Lesson 6, a new path meets old gaps.** A dry gas in a Henry's law system had no P-H flash, and the screen refused gases that the engine takes.
 - **Record:** [decision 2026-12-30-01](../../../docs/decisions/2026-12-30-01-own-method-every-unit.md). **Test:** [test/own-method.test.js](../../../test/own-method.test.js).
 
+### Salts in the flash (kind 2 or 3)
+
+- **Lesson 1, choose unknowns that cannot leave the range.** With ln(vapour / liquid) of each component, and T solved together with the enthalpy, pure water, a trace of salt and CO2 in caustic need no case of their own.
+- **Lesson 2, leave the old path alone.** Salts got their own flash; the other methods calculate without the salt and only keep its place in the lists. "Not a digit changes" is then true by construction, and a test proves it.
+- **Lesson 3, the total can be right and a part wrong.** The pressure over hydrochloric acid is within 2 %, that of HCl alone 2.6 times too high. Compare every component with a measurement, not the sum.
+- **Lesson 4, two extrapolations at once are not the sum of two.** Too strong was fine, too hot was fine; both together gave 2.5 times.
+- **Lesson 5, look at what is slow before you make it faster.** Half of the time was the steam tables, not the ions; most of the rest were trial states without water left, each failing slowly.
+- **Lesson 6, a note inside a stream is not seen.** What is not calculated must reach the Warnings page and the summary of the result.
+- **Lesson 7, doubt the measurement too.** One set of CO2 in brine was up to 6 times off; Henry's law of pure water showed it.
+- **Record:** [decision 2026-12-30-05](../../../docs/decisions/2026-12-30-05-electrolyte-flash.md). **Test:** [test/electrolyte-flash.test.js](../../../test/electrolyte-flash.test.js).
+
 ### "Cannot be met" needs a proof, and an equality is not a limit (kind 1 or 3)
 
 - **Lesson 1, a stalled search does not show that a column is impossible.** A stabiliser asked for 0.01 kmol/h of methane in

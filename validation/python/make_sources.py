@@ -669,6 +669,12 @@ SEEDS = {
         "note": "Stokes' law with 150 um drops, capped at 4e-3 m/s; the interface width of a horizontal vessel; the dispersion band 10 % of the height; examples 1 and 2 (test/sizing.test.js; example 2 writes the inlet flow as 2.932e-3 m3/s where its numbers give 8.49e-3).",
         "files": ["src/sizing/sizing.js", "test/sizing.test.js"],
     },
+    # the flash of salt solutions (proposal 0035, step E4)
+    "ineel-2003-pitzer-acids": {"title": "Thermodynamic Phase and Chemical Equilibrium at 0-110 degC for the H+-K+-Na+-Cl--H2O System up to 16 Molal and the HNO3-H2O System up to 20 Molal Using an Association-Based Pitzer Model Compatible with ASPEN Plus", "authors": "T. T. Nichols, D. D. Taylor", "published": "report INEEL/EXT-03-01167, Idaho National Engineering and Environmental Laboratory (2003)", "year": 2003, "kind": "free copy", "doi": "10.2172/819868", "url": "https://www.osti.gov/servlets/purl/819868", "access": "U.S. government report, free to read", "note": "Eqn 13, the constant of HCl over its solution, is used; the measured values it quotes (Sako 1984 and 1985, Ellis and Thwaites 1957) are tests only.", "files": ["src/data/ion-gases.json", "validation/data/electrolytes/flash_measured.json"]},
+    "haas-1976-brine": {"title": "Physical Properties of the Coexisting Phases and Thermochemical Properties of the H2O Component in Boiling NaCl Solutions", "authors": "J. L. Haas, Jr.", "published": "U.S. Geological Survey Bulletin 1421-A (1976)", "year": 1976, "kind": "free copy", "url": "https://pubs.usgs.gov/bul/1421a/report.pdf", "access": "U.S. government report, free to read", "note": "Tests only.", "files": ["validation/data/electrolytes/flash_measured.json"]},
+    "paranjpe-1918": {"title": "The Vapour Pressures of Concentrated Solutions", "authors": "G. R. Paranjpe", "published": "J. Indian Inst. Sci. 2 (1918) 59-72", "year": 1918, "kind": "open-access article", "url": "https://journal.iisc.ac.in/index.php/iisc/article/download/1588/4648", "access": "Free on the journal's own site", "note": "KOH, NaOH and CaCl2, 0 to 40 degC; tests only, read by eye.", "files": ["validation/data/electrolytes/flash_measured.json"]},
+    "gmitro-1963-sulfuric": {"title": "Vapor-Liquid Equilibria for Aqueous Sulfuric Acid", "authors": "J. I. Gmitro, T. Vermeulen", "published": "report UCRL-10886, Lawrence Radiation Laboratory (1963)", "year": 1963, "kind": "free copy", "url": "https://www.osti.gov/servlets/purl/876220", "access": "U.S. government report, free to read", "note": "Tests only, read by eye.", "files": ["validation/data/electrolytes/flash_measured.json"]},
+    "bmi-1329-hydroxides": {"title": "Solubility of Lithium Hydroxide in Water and Vapor Pressure of Solutions of Lithium Hydroxide above 220 F", "authors": "E. F. Stephan, P. D. Miller", "published": "report BMI-1329, Battelle Memorial Institute (1959)", "year": 1959, "kind": "free copy", "url": "https://www.osti.gov/servlets/purl/4255134", "access": "U.S. government report, free to read", "note": "Its Table 6 has NaOH from the International Critical Tables; tests only.", "files": ["validation/data/electrolytes/flash_measured.json"]},
     # src/thermo/electrolyte/, src/data/ions.json, src/data/pitzer.json (proposal 0035, steps E1 and E2)
     "nbs-tables-1982": {
         "title": "The NBS tables of chemical thermodynamic properties",
@@ -679,7 +685,7 @@ SEEDS = {
         "url": "https://srd.nist.gov/JPCRD/jpcrdS2Vol11.pdf",
         "access": "Free to read: NIST's own copy of the journal supplement",
         "note": "Formation data of ions and salts, read by eye from the scanned pages.",
-        "files": ["validation/data/electrolytes/nbs1982.json", "src/data/ions.json"],
+        "files": ["validation/data/electrolytes/nbs1982.json", "src/data/ions.json", "src/data/ion-gases.json"],
     },
     "goldberg-2002-ionization": {
         "title": "Thermodynamic quantities for the ionization reactions of buffers",
@@ -690,7 +696,7 @@ SEEDS = {
         "doi": "10.1063/1.1416902",
         "url": "https://srd.nist.gov/jpcrdreprint/1.1416902.pdf",
         "access": "Free to read: the NIST reprint of the journal",
-        "files": ["validation/data/electrolytes/dissociation_goldberg2002.json", "src/data/ions.json"],
+        "files": ["validation/data/electrolytes/dissociation_goldberg2002.json", "src/data/ions.json", "src/data/ion-gases.json"],
     },
     "nist-srd-46": {
         "title": "NIST Critically Selected Stability Constants of Metal Complexes Database, NIST Standard Reference Database 46, Version 8.0",

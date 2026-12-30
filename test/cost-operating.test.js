@@ -170,11 +170,13 @@ test("amounts: steam by its heat of condensation, water by its warming, fuel by 
 });
 
 test("all example projects run; every heated or cooled machine of the list has its utility, and nothing is left out in silence", () => {
-  assert.equal(EXAMPLES.length, 11);
+  assert.equal(EXAMPLES.length, 12);
   for (const f of EXAMPLES) {
     const { project, result } = solve(f), c = costFlowsheet(project, result, { operating: true }), o = c.operating, u = o.utilities;
     assert.ok(o.missing.length > 0 && o.year_total.at_least, f); assert.equal(o.profit, null);
-    for (const m of listMachines(project, result).machines.filter(m => m.size.duty_kW > 0 && m.block && !/effect[23]/.test(m.id) && project.flowsheet.blocks.find(b => b.id === m.block).type !== "hx")) assert.ok([...u.uses, ...o.missing].some(x => x.id === m.id), `${f}: ${m.id}`);
+    // (an exchanger between two streams of the plant needs none: the brine example heats its feed with its product)
+    const between = new Set(project.flowsheet.blocks.filter(b => b.type === "hx").map(b => b.id));
+    for (const m of listMachines(project, result).machines.filter(m => m.size.duty_kW > 0 && m.block && !between.has(m.block) && !/effect[23]/.test(m.id))) assert.ok([...u.uses, ...o.missing].some(x => x.id === m.id), `${f}: ${m.id}`);
     for (const x of u.uses) { const m = c.machines.find(y => y.id === x.id); if (x.utility === "steam" && !/effect/.test(x.id)) assert.ok(m.assumptions.join(" ").includes(degC(x.T_K)), `${f}: ${x.id}`); }
     const text = operatingText(o); assert.match(text, /To complete it:/); assert.ok(!/undefined|NaN|null/.test(text), f); assert.ok(!("operating" in costFlowsheet(project, result)), "only when asked");
   }

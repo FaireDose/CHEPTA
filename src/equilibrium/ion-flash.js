@@ -1,0 +1,383 @@
+/**
+ * The flash of water with salts, acids, bases and gases (proposal 0035, step E4): one liquid with ions and an ideal-gas vapour.
+ *
+ * The liquid is src/thermo/electrolyte/liquid.js: moles of whole components in, partial pressures p_i with exact derivatives out. A salt has
+ * no partial pressure and stays in the liquid. At equilibrium p_i(l, T) = P v_i / V for every volatile component.
+ *
+ * Method. Unknowns: u_i = ln(v_i / l_i) of each volatile component, and T (or ln P) where it is not given, with the enthalpy or the vapour
+ * fraction as the last equation. All are solved together by Newton's method, so a mixture that boils at one temperature (pure water, a trace
+ * of salt) needs no case of its own. With u the amounts of a feed can never become negative, and a component that is almost all in one phase
+ * makes its equation nearly straight. At given T and P the equations are the slope of the Gibbs energy, which is convex as long as the liquid
+ * is stable, so there is one answer (M. L. Michelsen, Fluid Phase Equilib. 9 (1982) 1 and 21, for the two phases and their stability).
+ *
+ * Which phases there are: the feed is liquid when the sum of its partial pressures does not reach P. It is vapour only when nothing in it must
+ * stay liquid and no drop of water with what dissolves from the vapour can exist (the dew point).
+ *
+ * Not looked for: solids (step E7) and a second liquid (step E11); a molecule that would form a liquid of its own is refused.
+ */
+import { brent } from "../util/solve.js";
+import { fail, failRange, isCheptaError } from "../util/errors.js";
+import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
+import { rachfordRice } from "./flash.js";
+import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
+import { excess } from "../thermo/electrolyte/enthalpy.js";
+
+const TOL = 1e-10, MAX_IT = 60, H_SCALE = 1e4, DT = 0.02;
+const sum = v => v.reduce((a, b) => a + b, 0);
+const C = T => `${+(T - 273.15).toFixed(2)} °C`;
+
+/** Solve A x = b for one column, with row exchange; null when singular. */
+function linear(A, b) {
+  const n = b.length;
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let i = c + 1; i < n; i++) if (Math.abs(A[i][c]) > Math.abs(A[p][c])) p = i;
+    if (!(Math.abs(A[p][c]) > 1e-300)) return null;
+    [A[p], A[c]] = [A[c], A[p]]; [b[p], b[c]] = [b[c], b[p]];
+    for (let i = c + 1; i < n; i++) {
+      const f = A[i][c] / A[c][c];
+      if (f === 0) continue;
+      for (let j = c; j < n; j++) A[i][j] -= f * A[c][j];
+      b[i] -= f * b[c];
+    }
+  }
+  for (let i = n - 1; i >= 0; i--) { for (let j = i + 1; j < n; j++) b[i] -= A[i][j] * b[j]; b[i] /= A[i][i]; }
+  return b.every(Number.isFinite) ? b : null;
+}
+
+/**
+ * The flash of a liquid of src/thermo/electrolyte/liquid.js.
+ * @param {object} liq
+ * @param {object} words  { check(core, z) → warnings, or throws; entropy(core) } from the system
+ * @returns {(spec: object, opts?: object) => object}  the same specification and result as src/equilibrium/flash.js
+ */
+export function ionFlash(liq, { check, phaseEntropy }) {
+  const { n, iw, names, volatile } = liq;
+  const totalP = e => { let s = 0; for (const v of e.lnp) if (v !== null) s += Math.exp(v); return s; };
+  const inLiquid = T => {
+    if (T < T_MIN - 1e-9 || T > T_MAX + 1e-9) throw failRange("OUT_OF_RANGE", `Salts in water: a liquid at ${C(T)} is outside the range of the ion model (0 to 200 °C).`);
+    return Math.min(Math.max(T, T_MIN), T_MAX);
+  };
+  const hLiq = (T, l, sol) => { let h = 0; for (let i = 0; i < n; i++) if (l[i] > 0) h += l[i] * liq.hLiquid(i, T); const L = sum(l); return h + L * excess(T, l.map(v => v / L), sol); };
+  const hVap = (T, v) => { let h = 0; for (let i = 0; i < n; i++) if (v[i] > 0) h += v[i] * liq.hGas(i, T); return h; };
+  const zero = () => new Array(n).fill(0);
+  // Far stronger than any solution the ion model allows (its limit is near 22 mol/kg of ionic strength): such a trial is not calculated, it would
+  // only fail slowly. Counted: mol of what stays in the liquid, twice (two ions at least), per kg of water
+  const STRONG = 80;
+  const tooStrong = l => { let s = 0; for (let i = 0; i < n; i++) if (!volatile[i]) s += l[i]; return 2 * s > STRONG * l[iw] * M_WATER; };
+
+  /** The temperature where g rises through zero, by Newton's method inside a bracket. g(T) → [value, slope]; null when it stays on one side. */
+  function rising(g, lo, hi, T) {
+    let a = lo, b = hi, seenLow = false, seenHigh = false;
+    for (let k = 0; k < 100; k++) {
+      const [f, s] = g(T);
+      if (Math.abs(f) < 1e-13) return T;
+      if (f < 0) { a = T; seenLow = true; } else { b = T; seenHigh = true; }
+      let next = T - f / s;
+      if (!(next > a && next < b)) next = f < 0 ? (seenHigh ? (a + b) / 2 : Math.min(hi, next > a ? next : a + 30)) : (seenLow ? (a + b) / 2 : Math.max(lo, next < b ? next : b - 30));
+      if (Math.abs(next - T) < 1e-11 * T) { return (next === hi && f < 0 && !seenHigh) || (next === lo && f > 0 && !seenLow) ? null : next; }
+      T = next;
+    }
+    throw fail("NO_CONVERGENCE", "Salts in water: no boiling point was found.");
+  }
+  /** Bubble point of z: at P its T (null when it boils at every temperature of the range, or at none), at T its P. */
+  const bubbleP = (z, T) => liq.evaluate(T, z);
+  function bubbleT(z, P) {
+    let e = null;
+    const at = T => { e = liq.evaluate(T, z, { slopes: true }); const p = totalP(e); let s = 0; e.lnp.forEach((v, i) => { if (v !== null) s += Math.exp(v) * e.dlnp_dT[i]; }); return [Math.log(p / P), s / p]; };
+    const T = rising(at, T_MIN, T_MAX, 373.15);
+    return T === null ? { T: null, below: totalP(e) > P } : { T, e: liq.evaluate(T, z) };
+  }
+
+  /**
+   * The drop that would be in equilibrium with the vapour y at T: what dissolves in 1 mol of water so that every other partial pressure is that
+   * of the vapour. Returns { l, ratio }: ratio = p_water(drop) / p_water(vapour), below 1 where water condenses. Independent of y's water.
+   */
+  function drop(y, T, P) {
+    const l = zero(); l[iw] = 1;
+    const rest = y.map((v, i) => i).filter(i => i !== iw && y[i] > 0), kg = M_WATER;
+    for (const i of rest) {
+      const r = liq.roles[i], nu = r.species ? sum(Object.values(r.species)) : 1;
+      l[i] = Math.min(20, Math.max(1e-18, Math.exp((Math.log(y[i] * P) - liq.lnK(i, T)) / nu))) * kg;
+    }
+    let e = null;
+    if (rest.some(i => liq.roles[i].dissolves)) {
+      for (let it = 0; ; it++) {
+        if (it > 80) throw fail("NO_CONVERGENCE", "Salts in water: no dew point was found.");
+        e = liq.evaluate(T, l, { slopes: true });
+        const b = rest.map(i => Math.log(y[i] * P) - e.lnp[i]);
+        const big = Math.max(...b.map(Math.abs));
+        if (big < 1e-11) break;
+        const x = linear(rest.map(i => rest.map(j => e.dlnp[i][j] * l[j])), b);
+        if (!x) throw fail("NO_CONVERGENCE", "Salts in water: no dew point was found.");
+        const step = Math.min(1, 1.5 / Math.max(...x.map(Math.abs)));
+        rest.forEach((i, k) => { l[i] = Math.min(l[i] * Math.exp(step * x[k]), 60 * kg); });
+        if (step === 1 && Math.max(...x.map(Math.abs)) < 1e-12) break;
+      }
+    } else for (const i of rest) l[i] = Math.exp(Math.log(y[i] * P) - liq.lnK(i, T)) * kg;
+    e = liq.evaluate(T, l);
+    return { l, e, ratio: Math.exp(e.lnp[iw]) / (y[iw] * P) };
+  }
+  const wet = (z, T, P) => {
+    if (!(z[iw] > 0) || T > T_MAX) {
+      if (z[iw] > 0 && z[iw] * P > 0.5 * liq.psatWater(Math.min(T, 640))) throw failRange("OUT_OF_RANGE", `Salts in water: steam at ${C(T)} and ${+P.toPrecision(5)} kPa is near its dew point, above the 200 °C where the ion model ends.`);
+      return false;
+    }
+    if (T < T_MIN) return z[iw] * P > liq.psatWater(T);
+    return drop(z, T, P).ratio < 1;
+  };
+  function dewT(z, P) {
+    // an acid gas holds water back far above its dew point: search on T
+    const f = T => { const d = drop(z, T, P); return Math.log(d.ratio); };
+    let lo = T_MIN, hi = Math.min(T_MAX, 373.15 + 40), fhi;
+    for (;;) { try { fhi = f(hi); } catch (e) { if (!isCheptaError(e)) throw e; fhi = 1; } if (fhi > 0 || hi >= T_MAX) break; lo = hi; hi = Math.min(T_MAX, hi + 40); }
+    if (!(fhi > 0)) throw failRange("OUT_OF_RANGE", "Salts in water: the dew point is above 200 °C, where the ion model ends.");
+    // a first point below the dew point, from above: the drop is dilute near it and may be too strong for the model far below
+    let a = hi, step = 5;
+    for (;;) {
+      const t = Math.max(lo, a - step); let ft;
+      ft = f(t);
+      if (ft <= 0) { lo = t; break; }
+      hi = t; a = t; if (t <= T_MIN) return null;
+    }
+    return brent(f, lo, hi, { xtol: 1e-11 });
+  }
+
+  /** One phase of the feed z; or two, from u. Everything a result needs. */
+  const one = (type, z, T, P) => ({ type, V: type === "vapour" ? 1 : 0, l: type === "liquid" ? z : zero(), v: type === "vapour" ? z : zero(), T, P, e: null, iterations: 0 });
+
+  /**
+   * Two phases. want: { T, P } (nothing more), { P, H }, { P, VF } or { T, VF }; from: { T, P, V } a first guess.
+   */
+  let stoppedDry = false;   // the last two() ended because its liquid became too strong
+  function two(z, want, from) {
+    stoppedDry = false;
+    const list = z.map((_, i) => i).filter(i => volatile[i] && z[i] > 0), k = list.length;
+    const more = want.H !== undefined || want.VF !== undefined, freeT = want.T === undefined, m = k + (more ? 1 : 0);
+    let T = want.T ?? from.T, lnP = Math.log(want.P ?? from.P);
+    const stay = z.map((v, i) => (volatile[i] ? 0 : v));
+    const amounts = u => {
+      const l = stay.slice(), v = zero(), w = new Float64Array(k);
+      list.forEach((i, q) => { l[i] = z[i] / (1 + Math.exp(u[q])); v[i] = z[i] / (1 + Math.exp(-u[q])); w[q] = v[i] * l[i] / z[i]; });
+      return { l, v, w, V: sum(v) };
+    };
+    // first u: K-values of the feed as a liquid, then of the liquid they give, at the guessed share of vapour
+    let u = null, l0 = z, V0 = from.V;
+    for (let pass = 0; pass < 3; pass++) {
+      let e;
+      try { e = liq.evaluate(T, l0); } catch (err) { if (!isCheptaError(err) || !u) { if (!isCheptaError(err)) throw err; l0 = z.map((v, i) => (i === iw ? v : liq.roles[i].dissolves && volatile[i] ? v * 1e-3 : v)); if (pass < 2) continue; } break; }
+      const L = sum(l0), K = z.map((_, i) => (e.lnp[i] === null ? 0 : Math.min(1e30, Math.exp(e.lnp[i] - lnP) * L / l0[i])));
+      const V = V0 ?? Math.min(1 - 1e-9, Math.max(1e-9, rachfordRice(z, K)));
+      u = Float64Array.from(list, i => Math.max(-60, Math.min(60, Math.log(Math.max(K[i], 1e-300) * V / (1 - V)))));
+      l0 = amounts(u).l;
+      if (V0 != null) { // keep the guessed share: water makes up the difference
+        const w = Math.max(1e-3 * z[iw], Math.min((1 - 1e-6) * z[iw], z[iw] - (V - sum(amounts(u).v) + amounts(u).v[iw])));
+        const q = list.indexOf(iw); u[q] = Math.log((z[iw] - w) / w); l0 = amounts(u).l;
+      }
+    }
+    if (!u) u = Float64Array.from(list, () => 0);
+
+    const equations = (uu, TT, lp) => {
+      const a = amounts(uu), e = liq.evaluate(TT, a.l, { slopes: true }), r = new Float64Array(m);
+      list.forEach((i, q) => { r[q] = e.lnp[i] - Math.log(a.v[i] / a.V) - lp; });
+      if (want.H !== undefined) r[k] = (hVap(TT, a.v) + hLiq(TT, a.l, e.solution) - want.H) / H_SCALE;
+      if (want.VF !== undefined) r[k] = a.V - want.VF;
+      return { a, e, r, norm: Math.sqrt(sum(Array.from(r, x => x * x))) };
+    };
+    if (tooStrong(amounts(u).l)) return null;
+    let s, dry = false;
+    try { s = equations(u, T, lnP); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
+    for (let it = 1; it <= MAX_IT; it++) {
+      const { a, e, r } = s, J = Array.from({ length: m }, () => new Float64Array(m));
+      list.forEach((i, q) => {
+        for (let c = 0; c < k; c++) J[q][c] = a.w[c] * (1 / a.V - e.dlnp[i][list[c]]);
+        J[q][q] -= a.l[i] / z[i];
+        if (more) J[q][k] = freeT ? e.dlnp_dT[i] : -1;
+      });
+      if (want.H !== undefined) {
+        list.forEach((i, c) => { J[k][c] = a.w[c] * (liq.hGas(i, T) - liq.hLiquid(i, T)) / H_SCALE; });
+        J[k][k] = (hVap(T + DT, a.v) + hLiq(T + DT, a.l, e.solution) - hVap(T - DT, a.v) - hLiq(T - DT, a.l, e.solution)) / (2 * DT * H_SCALE);
+      }
+      if (want.VF !== undefined) list.forEach((i, c) => { J[k][c] = a.w[c]; });
+      const x = linear(J, Array.from(r, v => -v));
+      if (!x) break;
+      let step = 1;
+      for (let q = 0; q < k; q++) step = Math.min(step, 3 / Math.abs(x[q]));
+      if (more) step = Math.min(step, (freeT ? 15 : 1.5) / Math.abs(x[k]));
+      let next = null;
+      for (let half = 0; half < 12; half++, step /= 2) {
+        const uu = u.map((v, q) => v + step * x[q]), TT = more && freeT ? T + step * x[k] : T, lp = more && !freeT ? lnP + step * x[k] : lnP;
+        if (TT < T_MIN || TT > T_MAX) continue;
+        dry = tooStrong(amounts(uu).l);
+        if (dry) continue;
+        let t;
+        try { t = equations(uu, TT, lp); } catch (err) { if (!isCheptaError(err)) throw err; continue; }
+        if (!Number.isFinite(t.norm)) continue;
+        if (t.norm <= s.norm * (1 - 1e-4 * step) || t.norm < TOL || half === 7) { next = { t, uu, TT, lp }; break; }
+      }
+      if (!next) { stoppedDry = dry; break; }
+      const done = next.t.norm < TOL || (step === 1 && Math.max(...x.map(Math.abs)) < 1e-9);
+      ({ t: s, uu: u, TT: T, lp: lnP } = next);
+      if (done) return { type: null, V: s.a.V, l: s.a.l, v: s.a.v, T, P: want.P ?? Math.exp(lnP), e: s.e, iterations: it };
+    }
+    return null;
+  }
+
+  const tooDry = z => {
+    const kept = names.filter((_, i) => z[i] > 0 && !volatile[i]);
+    return failRange("OUT_OF_RANGE", `Salts in water: so much water would leave that the rest is too concentrated for the ion model (${kept.join(", ") || "the acid"} stays in the liquid). Boiling it further, and dry salt, need the solids of step E7 (proposal 0035). Give less heat, a lower temperature or a higher pressure.`);
+  };
+
+  /** The state at T and P. */
+  function atTP(z, T, P) {
+    const dry = z.every((v, i) => !(v > 0) || volatile[i]);
+    if (!(z[iw] > 0)) return one("vapour", z, T, P);   // checked by the system: gases without water
+    if (T > T_MAX || T < T_MIN) {
+      if (dry && !wet(z, T, P)) return one("vapour", z, T, P);
+      inLiquid(T);
+    }
+    let bubble = null;
+    try { bubble = bubbleP(z, T); } catch (e) { if (!isCheptaError(e) || e.code !== "OUT_OF_RANGE") throw e; }
+    if (bubble && totalP(bubble) <= P) return { ...one("liquid", z, T, P), e: bubble };
+    if (dry) {
+      let w = true;
+      try { w = wet(z, T, P); } catch (e) { if (!isCheptaError(e)) throw e; }
+      if (!w) return one("vapour", z, T, P);
+    }
+    const r = two(z, { T, P }, { T, P, V: null }) ?? two(z, { T, P }, { T, P, V: 0.5 * sum(z.map((v, i) => (volatile[i] ? v : 0))) });
+    if (!r) throw tooDry(z);
+    return r;
+  }
+
+  /** The state at P with a property X (enthalpy, entropy) of the whole: `of(core)`. */
+  function atEnergy(z, P, H) {
+    const dry = z.every((v, i) => !(v > 0) || volatile[i]);
+    const vapourAt = () => {
+      let T = 400;
+      for (let k = 0; k < 60; k++) { const d = (hVap(T, z) - H) / ((hVap(T + 1, z) - hVap(T - 1, z)) / 2); T = Math.max(150, Math.min(2500, T - d)); if (Math.abs(d) < 1e-10) break; }
+      return one("vapour", z, T, P);
+    };
+    if (!(z[iw] > 0)) return vapourAt();
+    let b = null;
+    try { b = bubbleT(z, P); } catch (e) { if (!isCheptaError(e) || e.code !== "OUT_OF_RANGE") throw e; b = { T: null, below: true }; }
+    const top = b.T ?? (b.below ? null : T_MAX);
+    if (top !== null) {
+      const Hb = hLiq(top, z, b.e?.solution ?? null);
+      if (H <= Hb) {
+        const cold = hLiq(T_MIN, z, null);
+        if (H < cold - 1e-6) throw failRange("OUT_OF_RANGE", `Salts in water: at this enthalpy (${H.toFixed(1)} J/mol) the liquid is colder than 0 °C, where the ion model ends; ice is not calculated.`);
+        const f = T => [(hLiq(T, z, null) - H) / H_SCALE, (hLiq(T + DT, z, null) - hLiq(T - DT, z, null)) / (2 * DT * H_SCALE)];
+        const T = rising(f, T_MIN, top + 1e-6, Math.max(T_MIN, top - Math.max(0, (Hb - H) / 75))) ?? top;
+        return { ...one("liquid", z, T, P), e: liq.evaluate(T, z) };
+      }
+      if (b.T === null) throw failRange("OUT_OF_RANGE", `Salts in water: at this enthalpy the liquid is hotter than 200 °C, where the ion model ends.`);
+    }
+    if (dry) {
+      const g = vapourAt();
+      let w = true;
+      try { w = wet(z, g.T, P); } catch (e) { if (!isCheptaError(e)) throw e; }
+      if (!w) return g;
+    }
+    const T0 = b.T ?? 298.15, latent = liq.hGas(iw, T0) - liq.hLiquid(iw, T0), share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
+    const guess = b.T !== null ? Math.max(1e-6, Math.min(0.98 * share, (H - hLiq(b.T, z, b.e.solution)) / latent)) : null;
+    // more heat than evaporates all but a last strong drop: nothing to search for
+    if (b.T !== null && !dry) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - hLiq(b.T, z, b.e.solution)) / latent); if (tooStrong(l)) throw tooDry(z); }
+    const r = two(z, { P, H }, { T: T0, P, V: guess });
+    if (!r && stoppedDry && b.T !== null) throw tooDry(z);
+    return r ?? bySearch(z, P, core => heat(core) - H, T0);
+  }
+  const heat = c => (sum(c.v) > 0 ? hVap(c.T, c.v) : 0) + (sum(c.l) > 0 ? hLiq(c.T, c.l, c.e?.solution ?? null) : 0);
+
+  /** The slow, safe way: the temperature at which a property of the T-P state has its value. */
+  function bySearch(z, P, g, T0) {
+    const f = T => g(atTP(z, T, P));
+    let a = Math.max(T_MIN, Math.min(T_MAX, T0)), fa = f(a), step = 1, b = a, fb = fa;
+    for (let k = 0; k < 200 && fa * fb > 0; k++) {
+      b = fa < 0 ? a + step : a - step;
+      if (b < T_MIN - 1e-9 && a > T_MIN + 1e-9) b = T_MIN;
+      try { fb = f(b); } catch (e) { if (!isCheptaError(e) || step < 1e-7) throw e; step /= 4; fb = fa; continue; }
+      if (fa * fb > 0) { a = b; fa = fb; step *= 1.6; }
+    }
+    if (fa * fb > 0) throw fail("NO_CONVERGENCE", "Salts in water: no temperature was found for this enthalpy or entropy.");
+    return atTP(z, fb === 0 ? b : brent(f, Math.min(a, b), Math.max(a, b), { xtol: 1e-11 }), P);
+  }
+
+  function atShare(z, given, VF) {
+    const stay = sum(z.map((v, i) => (volatile[i] ? 0 : v)));
+    if (!(z[iw] > 0)) throw fail("BAD_INPUT", "flash: this feed has no water, so with the method for salts in water it has no liquid; a vapour fraction cannot be specified.");
+    if (VF >= 1 - stay - 1e-9 && stay > 0) {
+      const who = names.filter((_, i) => z[i] > 0 && !volatile[i]).join(", ");
+      throw fail("BAD_INPUT", `flash: ${who} stay${who.includes(",") ? "" : "s"} in the liquid, so the vapour fraction stays below ${(1 - stay).toPrecision(4)} (got ${VF}). Give a smaller one, or the temperature or the enthalpy.`);
+    }
+    if (given.T !== undefined) {
+      const T = inLiquid(given.T);
+      let e = null;
+      if (VF < 1) try { e = bubbleP(z, T); } catch (err) { if (VF === 0 || !isCheptaError(err)) throw err; }   // more gas than the water could ever hold
+      if (VF === 0) return { ...one("liquid", z, T, totalP(e)), e };
+      const dewP = () => Math.exp(brent(x => Math.log(drop(z, T, Math.exp(x)).ratio), Math.log(1e-3 * liq.psatWater(T)), Math.log(liq.psatWater(T) / z[iw]) + 1e-9, { xtol: 1e-12 }));
+      if (VF === 1) return one("vapour", z, T, dewP());
+      const r = e && two(z, { T, VF }, { T, P: totalP(e), V: VF });
+      if (r) return r;
+      // by the pressure: the share of vapour falls as it rises
+      const f = x => share(z, T, Math.exp(x)) - VF, at = Math.log(liq.psatWater(T));
+      let lo = at, hi = at;
+      for (let k = 0; k < 60 && f(lo) < 0; k++) lo -= 0.5;
+      for (let k = 0; k < 60 && f(hi) > 0; k++) hi += 0.5;
+      return atTP(z, T, Math.exp(brent(f, lo, hi, { xtol: 1e-13 })));
+    }
+    const P = given.P;
+    let b = { T: null, below: true };
+    if (VF < 1) try { b = bubbleT(z, P); } catch (err) { if (VF === 0 || !isCheptaError(err)) throw err; }
+    if (VF === 0) {
+      if (b.T === null) throw failRange("OUT_OF_RANGE", `Salts in water: at ${+P.toPrecision(5)} kPa this liquid ${b.below ? "boils below 0 °C (a gas that hardly dissolves counts too)" : "boils above 200 °C"}, outside the range of the ion model.`);
+      return { ...one("liquid", z, b.T, P), e: b.e };
+    }
+    if (VF === 1) { const T = dewT(z, P); if (T === null) throw failRange("OUT_OF_RANGE", "Salts in water: the dew point is below 0 °C, where the ion model ends."); return one("vapour", z, T, P); }
+    const r = two(z, { P, VF }, { T: b.T ?? 298.15, P, V: VF });
+    if (r) return r;
+    if (b.T !== null) throw tooDry(z);
+    return bySearch(z, P, c => (c.type === "vapour" ? 1 : sum(c.v)) - VF, 320);
+  }
+  const share = (z, T, P) => { const c = atTP(z, T, P); return c.type === "vapour" ? 1 : sum(c.v); };
+
+  return function flash(spec = {}, opts = {}) {
+    if (!spec || typeof spec !== "object") throw fail("BAD_INPUT", "flash needs a specification such as { z, T, P }.");
+    const z = checkComposition(spec.z, n, "Feed composition");
+    const has = k => spec[k] !== undefined && spec[k] !== null, keys = ["T", "P", "H", "S", "VF"].filter(has);
+    const kind = { "T,P": "TP", "P,H": "PH", "P,S": "PS", "P,VF": "PVF", "T,VF": "TVF" }[keys.join(",")];
+    if (!kind) throw fail("BAD_INPUT", `flash: give the feed z and two of T, P, H, S, VF as { z, T, P }, { z, P, H }, { z, P, S }, { z, P, VF } or { z, T, VF } (got ${keys.join(", ") || "none"}).`);
+    const T = has("T") ? checkTemperature(spec.T) : undefined, P = has("P") ? checkPressure(spec.P) : undefined;
+    const X = kind === "PH" ? Number(spec.H) : kind === "PS" ? Number(spec.S) : kind === "TP" ? 0 : Number(spec.VF);
+    if (!Number.isFinite(X)) throw fail("BAD_INPUT", `flash: ${keys[1]} must be a number.`);
+    if (has("VF") && !(X >= 0 && X <= 1)) throw fail("BAD_INPUT", `flash: VF must be between 0 and 1 (got ${JSON.stringify(spec.VF)}).`);
+    check(z);
+    liq.reset();
+    const entropyOf = c => { const V = sum(c.v), L = sum(c.l); return (V > 0 ? V * phaseEntropy("vapour", c.T, c.P, c.v.map(x => x / V)) : 0) + (L > 0 ? L * phaseEntropy("liquid", c.T, c.P, c.l.map(x => x / L), c.e) : 0); };
+    const core = kind === "TP" ? atTP(z, T, P) : kind === "PH" ? atEnergy(z, P, X) : kind === "PS" ? bySearch(z, P, c => entropyOf(c) - X, 373.15)
+      : atShare(z, kind === "PVF" ? { P } : { T }, X);
+    return finish(kind, z, core, opts, entropyOf);
+  };
+
+  function finish(kind, z, c, opts, entropyOf) {
+    const V = sum(c.v), L = sum(c.l), phases = [], out = { spec: kind, T: c.T, P: c.P, VF: c.type === "vapour" ? 1 : c.type === "liquid" ? 0 : V };
+    if (V > 0) phases.push({ type: "vapour", name: "vapour", fraction: V, composition: c.v.map(x => x / V), h_J_mol: hVap(c.T, c.v) / V });
+    let warnings = [], aqueous = null;
+    if (L > 0) {
+      const x = c.l.map(v => v / L);
+      ({ warnings, aqueous } = check.liquid(c, x));
+      phases.push({ type: "liquid", name: "liquid", fraction: L, composition: x, h_J_mol: hLiq(c.T, c.l, c.e?.solution ?? null) / L, ...(aqueous ? { aqueous } : {}) });
+    } else warnings = check.vapour(c);
+    Object.assign(out, { H_J_mol: heat(c), phases, iterations: c.iterations, warnings: [...new Set(warnings)], sources: check.sources(c) });
+    if (kind === "PS" || opts?.entropy) out.S_J_molK = entropyOf(c);
+    if (opts?.entropy) out.phases = phases.map(p => ({ ...p, s_J_molK: phaseEntropy(p.type, c.T, c.P, p.composition) }));
+    if (opts?.feed) {
+      const f = flashFeed(z, opts.feed);
+      out.feed = f; out.duty_J_mol = out.H_J_mol - f.H_J_mol;
+    }
+    return out;
+  }
+  function flashFeed(z, { T, P }) {
+    const Tf = checkTemperature(T, "Feed temperature"), Pf = checkPressure(P, "Feed pressure");
+    return { T: Tf, P: Pf, H_J_mol: heat(atTP(z, Tf, Pf)) };
+  }
+}

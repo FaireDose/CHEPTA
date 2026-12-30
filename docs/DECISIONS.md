@@ -11,7 +11,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 ### Waiting for the maintainer
 
 - **Version 0.7.1, a repair** (docs/decisions/2026-12-30-07-version-0.7.1.md): asked for by the maintainer on 2026-12-30; prepared, with the steps and the notes to publish it.
-- **Four more plants by CHEPTA-Lab before 0.8** (the maintainer, 2026-12-30): from Lab's list of 20, to test new and old parts. Lab proposes which four.
+- **Six more plants by CHEPTA-Lab before 0.8** (the maintainer, 2026-12-30), to test new and old parts: a small LNG plant; acetone + chloroform; acetic acid + water with an entrainer;
+  a brine concentrator (needs E4 and E5); and, with the general cell of proposal 0036, sodium sulfate split into caustic and sulfuric acid, and a hydrogen plant after a published simulation.
 - **The least heating and cooling of a plant** (docs/decisions/2026-12-29-04-heat-targets.md; proposal 0031, steps A1 and A2): built, with a request, a command and an assistant's tool. To check: the four streams of the Northwestern example
   against the page (the site did not answer on 2026-12-29).
 - **The Energy page** (docs/decisions/2026-12-29-05-energy-page.md; proposal 0031, step A3): built. To check: are the words of its two tables clear? Next steps of the proposal: the tube side (B1, B2), several utilities (A4).
@@ -46,6 +47,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 - **Electrolytes and the reactions of ions** (roadmap M5, proposal 0035; docs/decisions/2026-12-26-07-electrolytes-proposal.md): **accepted by the maintainer, 2026-12-26 and 2026-12-27, with changes:** Pitzer and electrolyte NRTL (step E11) both in 0.8, on one shared ion
   solver; salts, acids and caustic first, amines last and dropped first if time runs short; no paper downloads now; the rest as recommended. Sour water and amines stay refused until their steps are built.
   **E1 and E2 built, 2026-12-29** (docs/decisions/2026-12-29-03-ions-and-pitzer.md): ions, dissociation, Pitzer; no flash uses them yet. **E3 built, 2026-12-29** (docs/decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md): ions at equilibrium, pH, titration curves.
+  **E4 built, 2026-12-30** (docs/decisions/2026-12-30-05-electrolyte-flash.md): salts, acids and caustic in flashes and flowsheets, beside units in NRTL or Peng–Robinson. Next: E5, the heats. Small and useful before E9: fit how salts drive ammonia out (measured data found).
   **Organic acids and bases as ions, 2026-12-29** (docs/decisions/2026-12-29-07-organic-acids-as-ions.md): built. **Waits for the maintainer:** the values to check; one free paper to download (number 12 of docs/missing-properties/TO_DOWNLOAD.md; number 13 came on 2026-12-30 and confirms the estimate for disodium terephthalate, docs/decisions/2026-12-30-03-disodium-terephthalate-check.md);
   may the FDCA constants stay an estimate (recommended: yes)? Later: phthalic acid as a full component (ChemSep has everything).
   **To do, from the maintainer, 2026-12-29:** (1) make all acids and bases among CHEPTA's components electrolytes, with furoic and phthalic acid new; (2) ion pairs without measurements may take the numbers of a similar salt, marked "estimate";

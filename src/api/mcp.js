@@ -24,6 +24,7 @@
 import pkg from "../../package.json" with { type: "json" };
 import { capabilities } from "./dispatcher.js";
 import { phText, titrationText } from "../equilibrium/ph.js";
+import { flashSolutionText } from "../equilibrium/solution-flash.js";
 import { heatTargetsText } from "../flowsheet/heat-report.js";
 import { tubeSideText } from "../units/tube-side.js";
 import { exchangerTubesText } from "../units/exchanger-tubes.js";
@@ -47,6 +48,7 @@ export const MCP_INSTRUCTIONS = [
   "cost_flowsheet estimates what the machines of a project cost; ask for form \"summary\" first. Always give the range with the price, say which machines have no price (the total is then a least value) and which materials are proposals the user must confirm, and never fill a gap with a price of your own. A price list of the user stays in the request: do not copy it anywhere. With operating it also gives the cost of running the plant and the cost per kg of product: ask the user for the main product and every price, never fill one in yourself, say first what is missing, and name a suggested price as an official statistic the user agreed to. The simple cost per kg leaves out income tax, building time and start-up; to compare with a published study, which mostly counts them, use the method \"after tax\" and give both numbers.",
   "size_exchanger sizes or rates one heat exchanger with the tube side calculated; in a flowsheet the same U goes into a Heat exchanger block (spec.U, sides hot and cold) or a Heater block (spec.sizing.U, sides process and utility). The coefficient of the shell side and the dirt are the user's: ask for them, never guess, and give the range that value.tubes.uncertain shows for them with the area. Say what holds the exchanger back (value.tubes.resistances).",
   "solution_ph gives the pH and the ions of a water solution, titration_curve the pH while acid or base is added. Give the warnings with the pH, above all pairs of ions without numbers or with estimated ones, and say that a pH meter can differ in strong solutions.",
+  "flash_solution gives the boiling point, vapour pressure or flash of a salt solution. In a flowsheet, salts, acids and caustic (NaCl, NaOH, HCl) are components and need the method \"PITZER\", for the whole flowsheet or for the units they pass (method: { model: \"PITZER\" }); columns, reactors and crystallizers cannot take them yet. Always pass on that heats of solution and neutralisation and solids are not calculated.",
   "Every result has an outcome. Only \"ok\" carries numbers. \"missing_data\" means the data are not in CHEPTA: say so and never estimate the value; \"invalid_input\" names the fields or blocks to fix (error.where).",
   "Report the warnings and notes (qualifications) and the method and parameter sets (reproduction) with the numbers. A converged result is not a result validated against data.",
   "When you change a project for the user, show the change as a proposal, kept apart from their file until they apply it.",
@@ -101,6 +103,7 @@ export function resultSummary(r) {
     const rows = r.value.rows, one = k => (new Set(rows.map(x => x[k])).size === 1 ? rows[0][k] : null);
     return `energy_prices: ok. An indication for the user to choose from; never put one in unasked. A price is taken with its name, { "suggested": "<name>" }, in utilities.electricity or utilities.fuel of cost_flowsheet.\n${energyPricesText({ what: one("energy"), country: one("code") })}`;
   }
+  if (r.capability === "flash_solution") return `flash_solution: ok. ${flashSolutionText(r.value)}`;
   if (r.capability === "solution_ph") return `solution_ph: ok. ${phText(r.value)}`;
   if (r.capability === "titration_curve") return `titration_curve: ok. ${titrationText(r.value)}`;
   if (r.capability === "check_project") return `check_project: ${r.value?.ok ? "no problems" : `problems: ${(r.value?.problems ?? []).join(" ")}`}`;
