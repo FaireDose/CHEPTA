@@ -155,3 +155,12 @@ test("when does it crystallise: the request, the text and the table", () => {
   const q = run({ capability: "salt_crystals", input: { molality: { NaCl: 7 } } }); assert.equal(q.outcome, "ok"); assert.ok(q.value.rows.every(x => x.crystals.length === 1));
   assert.equal(run({ capability: "salt_crystals", input: {} }).outcome, "invalid_input");
 });
+
+test("the workbook for Excel has a row for the crystals, and the cost list a tank with a price", async () => {
+  const { flowsheetSheets } = await import("../src/ui/flowsheet-excel.js"), { flowsheetRun } = await import("../src/flowsheet/document.js"), { costFlowsheet } = await import("../src/cost/cost.js");
+  const p = read("examples/salt-crystallizer-nacl.chepta.json"), { flowsheet, result } = flowsheetRun(p), sheets = JSON.stringify(flowsheetSheets(flowsheet ?? p.flowsheet, result));
+  assert.match(sheets, /"Crystals NaCl","kg\/h"/); assert.doesNotMatch(sheets, /NaN/);
+  const g = read("examples/glauber-salt-cooling.chepta.json"), cost = { machines: { CR1: { assume: { residence_s: 7200 }, material: "stainless" } } };
+  const tankOf = (q, r) => costFlowsheet({ ...q, cost }, r).machines.find(m => m.id === "CR1"), cooled = tankOf(g, flowsheetRun(g).result);
+  assert.equal(cooled.status, "priced", cooled.reason); assert.match(cooled.size_text, /2\d(\.\d)? m³/); assert.match(tankOf(p, result).reason, /vacuum/);   // no price rule for a tank under vacuum
+});

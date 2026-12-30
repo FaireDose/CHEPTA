@@ -67,7 +67,7 @@ spec: { solute: "sodium-chloride", P_kPa: 20, evaporated_kg_h: 7000 }        // 
 | A second salt that falls out | leaves with the crystals; a warning says so |
 | Yield | dry salt in the crystals over the salt fed. Where the salt forms from others (NaOH + HCl): over the most the ions allow |
 | Heat | contains the heat of crystallising |
-| Slurry, size, price | as for other solids. The tank needs a residence time and stainless steel to have a price |
+| Slurry, size, price | as for other solids. The tank needs a residence time and stainless steel to have a price; under vacuum it has a size but no price, because CHEPTA has no price rule for that |
 
 Beside published values: Glauber's salt at 10 °C leaves 8.34 % Na2SO4 in the solution (Seidell 1919: 8.3 %). An evaporating NaCl crystallizer gives 0.7 % more salt than WaterTAP's example, for 3 % more heat.
 Which salts and how good: [electrolytes.md](electrolytes.md#crystals).

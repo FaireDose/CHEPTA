@@ -5760,6 +5760,21 @@
         "validation/data/vle/ethyl-lactate_methanol_10-1021-je900481e_101.33kPa.json"
       ]
     },
+    "rezazadeh-2021": {
+      "title": "Solubility and freezing points of disodium terephthalate in water-ethylene glycol mixtures",
+      "authors": "A. Rezazadeh, K. Thomsen, H. N. Gavala, I. V. Skiadas, P. L. Fosbol",
+      "published": "J. Chem. Eng. Data (2021)",
+      "year": 2021,
+      "kind": "free copy",
+      "doi": "10.1021/acs.jced.1c00052",
+      "url": "https://orbit.dtu.dk/en/publications/02c3175d-1d2e-4764-8e95-078ea4af3d92",
+      "access": "Peer-reviewed manuscript, free to read at the Technical University of Denmark",
+      "note": "Solubility in water with caustic, Tables 5 and 6.",
+      "files": [
+        "src/data/salt-crystals.json",
+        "validation/data/electrolytes/organic_disodium_terephthalate.json"
+      ]
+    },
     "rodrigues2005-cyclohexane-n-heptane": {
       "title": "Experimental vapor-liquid equilibria data for binary mixtures of xylene isomers",
       "authors": "W. L. Rodrigues, S. Mattedi, J. C. N. Abreu",
