@@ -935,7 +935,8 @@ function rating(sys, o, route, near = null, settling = null) {
     const summary = `Rated: ${A} m² with U = ${+hx.U_W_m2K.toPrecision(4)} W/(m² K) transfers ${+q.toPrecision(5)} kW, ${+(100 * q / qMax).toFixed(1)} % of the most these inlets allow (${+qMax.toPrecision(5)} kW).`;
     const notes = [];
     if (Math.abs(hx.area_m2 / A - 1) > 2e-3) notes.push(`With all ${o.zones ?? 20} zones the area at this duty is ${+hx.area_m2.toPrecision(5)} m² (the search used 10).`);
-    return { ...hx, notes: [...notes, ...hx.notes], rating: { area_m2: A, duty_max_kW: qMax, effectiveness: q / qMax, summary } };
+    // the area is the one given, also for the price; the area of all zones at this duty can be far from it where the streams almost touch (the note says it)
+    return { ...hx, area_m2: A, notes: [...notes, ...hx.notes], rating: { area_m2: A, area_at_duty_m2: hx.area_m2, duty_max_kW: qMax, effectiveness: q / qMax, summary } };
   };
   if (!settling) return finish();
   if (tried?.q !== q) needed(q);

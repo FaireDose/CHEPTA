@@ -8,6 +8,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { system, stream, runUnit, exchangerArea, exchangerRating } from "../src/index.js";
 import { effectiveness, ARRANGEMENTS } from "../src/units/heat-exchange.js";
+import { solveFlowsheet } from "../src/index.js";
+import { listMachines } from "../src/cost/machines.js";
 import { normalizeHx, hxCalc } from "../src/ui/hx-logic.js";
 
 const C = t => t + 273.15;
@@ -176,4 +178,17 @@ test("the flowsheet's Rate this exchanger: a design solved, then rated with its 
   // electric heating, or no U, cannot be rated
   assert.equal(ratingPatch("heater", { T_K: 350, sizing: { utility: { kind: "electric" } } }, { sizing: { area_m2: null } }), null);
   assert.equal(ratingPatch("hx", { T_cold_out_K: 330 }, { sizing: { area_m2: null, U_W_m2K: null } }), null);
+});
+
+test("an exchanger far too large: the area given stays its area, in the result and for the price; the area at its duty is beside it", () => {
+  const components = ["ethanol", "water"], thermo = { model: "NRTL" }, U = { value: 800 };
+  const flowsheet = { components, thermo,
+    blocks: [{ id: "A", type: "feed", spec: { flow_kmol_h: { ethanol: 60, water: 40 }, T_K: 400, P_kPa: 250 } }, { id: "B", type: "feed", spec: { flow_kmol_h: { ethanol: 20, water: 180 }, T_K: 300, P_kPa: 250 } },
+      { id: "E", type: "hx", spec: { A_m2: 400, U } }, { id: "P", type: "product" }, { id: "Q", type: "product" }],
+    streams: [{ id: "1", from: "A.out", to: "E.hot" }, { id: "2", from: "B.out", to: "E.cold" }, { id: "3", from: "E.hot", to: "P.in" }, { id: "4", from: "E.cold", to: "Q.in" }] };
+  const result = solveFlowsheet(system({ components, ...thermo }), flowsheet), z = result.blocks.E.sizing ?? result.blocks.E;
+  assert.equal(z.area_m2, 400); assert.equal(z.rating.area_m2, 400);
+  assert.ok(Math.abs(z.rating.area_at_duty_m2 / 400 - 1) > 0.02, `the case is meant to differ: ${z.rating.area_at_duty_m2}`);
+  assert.ok(z.notes.some(n => /With all 20 zones the area at this duty is/.test(n)));
+  assert.equal(listMachines({ flowsheet }, result).machines.find(m => m.block === "E").size.area_m2, 400);
 });

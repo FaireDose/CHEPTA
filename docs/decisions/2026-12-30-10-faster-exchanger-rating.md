@@ -5,7 +5,7 @@ Branch `claude/faster-exchanger-rating`. Asked by the coordinator: the open poin
 ## In short
 
 - **Two rated exchangers in a recycle now take 0.4 s instead of 2.9 s.** With calculated tubes: 1.6 s instead of 4.3 s.
-- **The answers are the same** within the limits the search already had: the heat within 1 part in 10 million of the most the exchanger could transfer.
+- **The heat and the temperatures are the same** within the limits the search already had: the heat within 1 part in 10 million of the most the exchanger could transfer.
 - **What took the time:** the search tried 10 to 30 heats for each exchanger, and flashed both streams again along the whole exchanger for each one. Now 3 trials are usually enough.
 - **Every example gives the same result to the last digit.** None of them rates an exchanger, so the cases below were made for this.
 
@@ -67,6 +67,8 @@ The examples, which rate nothing, take the same time as before within the spread
 Three things to know:
 
 - **An exchanger that is far too large.** The streams then almost touch, and the area "with all 20 zones" depends on the last digits of the heat. It changed by 2 % in the case above and by 37 % in the most extreme random one (7033 m²). The heat and the temperatures did not. The old value was just as arbitrary.
+  **Found in the review and repaired here:** the cost estimate took this arbitrary area in place of the one you typed. In 22 of 112 random cases the two differed by more than 2 %, at worst 11 times.
+  The result's `area_m2` is now your area; the other is `rating.area_at_duty_m2`, and the note says it as before. The screen showed your area already. CHEPTA 0.7.0 and 0.7.1 have the error.
 - **Some of these were refused before by accident.** The old search could stop just beyond the point where the streams touch, and then reported a temperature cross. The new one stops just before it and gives the result. This was so in 8 of the 335 random cases. No case that worked before is refused now.
 - **Crossflow.** The book's equation jumps at one point (NTU = 1), and close to it up to three heats need the same area. This was so before. There the old search is kept, trial by trial, so the same one is found. The answer no longer depends on where the search begins.
 
