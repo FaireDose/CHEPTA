@@ -33,6 +33,8 @@
  *    k interpolated linearly in temperature; outside the table its end value with a warning, refused in the strict
  *    range mode), 1/U = 1/h_hot + Rf_hot + t/k + Rf_cold +
  *    1/h_cold (eqn. 2.36 for fouling), or the user's own value.
+ *  - or a calculated coefficient inside the tubes (U.film.<side>.tubeSide, proposal 0031, step B2): ./exchanger-tubes.js; each zone then has a U of
+ *    its own, and the result has `tubes` (length, velocity, pressure drop, the resistances, how unsure the size is).
  * Rating (proposal 0013, step 8): exchangerRating(sys, { hot, cold, U, area_m2, arrangement }) finds the duty whose
  * required area (the zones above) is the given area, so the outlets of both sides follow; the effectiveness is that
  * duty over the largest one (each side brought to the other's inlet temperature). In rating a water or fluid utility
@@ -61,6 +63,7 @@ import { fail, CheptaError, ERROR_CODES } from "../util/errors.js";
 import { strictRanges, noteExtrapolation, quietly, collectExtrapolations, noteAgain } from "../util/ranges.js";
 import { stream } from "../stream/stream.js";
 import { steam, steamSat } from "../thermo/iapws/steam.js";
+import { usesTubes, dropGiven, tubeRoute, tubeExchanger, tubesArea, cuts, settleDrop } from "./exchanger-tubes.js";
 
 /** The data of src/data/heat-transfer.json (Lienhard and Lienhard): services, film coefficients, fouling, metals. */
 export const HEAT_TRANSFER = data;
@@ -150,6 +153,7 @@ export function overallU(spec, { T_wall_K = null } = {}) {
     const s = serviceU(spec.service, spec.pick ?? "low");
     return { U_W_m2K: s.U_W_m2K, how: `${s.label}: ${s.range[0] ?? "…"}-${s.range[1] ?? "…"} W/(m² K)${s.bound ? ` (${s.bound})` : ""}, ${spec.pick && spec.pick !== "low" ? `${spec.pick} taken` : "the low end taken (the larger area)"}; ${s.source}`, parts: [] };
   }
+  if (usesTubes(spec)) throw fail("BAD_INPUT", "U with a calculated tube side (tubeSide) needs the streams: size or rate the exchanger (exchangerArea, exchangerRating, or the Heat exchanger and Heater blocks).");
   if (spec.film) {
     const parts = [];
     const side = (o, which) => {
@@ -291,7 +295,7 @@ function processSide(sys, s, role) {
     if (!(q > 0)) throw fail("BAD_INPUT", `The ${role} side's outlet (${fmtK(out.T_K)}${out.VF != null ? `, vapour fraction ${+out.VF.toFixed(4)}` : ""}) would ${role === "hot" ? "take heat in" : "give heat out"}: the ${role} stream must ${role === "hot" ? "cool down" : "heat up"}.`);
     return q;
   };
-  return { kind: "process", st, at, ownQ, T_in: st.T_K, P_in: st.P_kPa, dP };
+  return { kind: "process", sys, st, at, ownQ, T_in: st.T_K, P_in: st.P_kPa, dP };
 }
 
 /** A utility side: { kind: "steam", P_kPa } (condensing, hot only), { kind: "water", T_in_K, T_out_K, P_kPa },
@@ -349,14 +353,14 @@ function utilitySide(u, role) {
       const Ti = finite(u.T_in_K, "Utility T_in_K", { positive: true }), cp = finite(u.cp_J_kgK, "Utility heat capacity cp_J_kgK", { positive: true });
       const C = finite(u.flow_kg_h, "Utility flow flow_kg_h", { positive: true }) / 3600 * cp / 1000;   // kW/K
       const sign = role === "cold" ? 1 : -1;
-      return { kind, T_in: Ti, P_in: null, flowGiven: true, T: q => Ti + sign * q / C, qTo: T => C * Math.abs(T - Ti), flow: () => C * 3600 * 1000 / cp,
+      return { kind, cp, T_in: Ti, P_in: null, flowGiven: true, T: q => Ti + sign * q / C, qTo: T => C * Math.abs(T - Ti), flow: () => C * 3600 * 1000 / cp,
         describe: Q => `a fluid of your own, ${+(C * 3600 * 1000 / cp).toPrecision(5)} kg/h, cp ${cp} J/(kg K), from ${fmtK(Ti)} to ${fmtK(Ti + sign * Q / C)}` };
     }
     const Ti = finite(u.T_in_K, "Utility T_in_K", { positive: true }), To = finite(u.T_out_K, "Utility T_out_K", { positive: true });
     const cp = finite(u.cp_J_kgK, "Utility heat capacity cp_J_kgK", { positive: true });
     if (role === "cold" ? !(To > Ti) : !(To < Ti)) throw fail("BAD_INPUT", `The utility on the ${role} side must ${role === "cold" ? "warm up" : "cool down"}: inlet ${fmtK(Ti)}, outlet ${fmtK(To)}.`);
     const dT = Math.abs(To - Ti);
-    return { kind, T_in: Ti, P_in: null, T: (q, Q) => Ti + (To - Ti) * (Q > 0 ? q / Q : 0), flow: Q => Q * 1000 / (cp * dT) * 3600,
+    return { kind, cp, T_in: Ti, P_in: null, T: (q, Q) => Ti + (To - Ti) * (Q > 0 ? q / Q : 0), flow: Q => Q * 1000 / (cp * dT) * 3600,
       describe: Q => `a fluid of your own from ${fmtK(Ti)} to ${fmtK(To)}, cp ${cp} J/(kg K): ${+(Q * 1000 / (cp * dT) * 3600).toPrecision(5)} kg/h` };
   }
   throw fail("BAD_INPUT", `Unknown utility "${kind}". Known: steam, water, fluid (electric heating needs no exchanger).`);
@@ -428,8 +432,24 @@ function profileMinimum(H, C, Q, pts, co) {
  * @param {number|object} [o.U]    see overallU; without it, no area
  * @param {string} [o.arrangement="counterflow"]  with `shells` for "shell-and-tube" (one shell pass, two tube passes each)
  * @param {number} [o.zones=20]
+ * With calculated tubes a flowsheet also gives o.start { dP_kPa, duty_kW } (its last pass: only where the search begins) and o.iterating (a recycle that has not
+ * converged yet: ./exchanger-tubes.js).
  */
 export function exchangerArea(sys, o = {}) {
+  const route = tubeRoute(o.U);
+  if (route?.length_m != null) throw fail("BAD_INPUT", "The length follows from the duty. Leave length_m out, or rate the exchanger you have (exchangerRating, or the area A_m2 in a flowsheet).");
+  return withDrop(o, route, x => area(sys, x, route));
+}
+
+/** With dP: "calculated" the pressure drop in the tubes replaces the one given for that side; else the calculation as it is. */
+function withDrop(o, route, run) {
+  if (route?.dP !== "calculated") return run(o);
+  const s = o[route.side];
+  if (!s?.stream) throw fail("BAD_INPUT", `The ${route.side} side is a utility: its pressure drop is shown, but it cannot replace anything. Leave dP: "calculated" out.`);
+  return settleDrop(x => { const value = run({ ...o, [route.side]: { ...s, dP_kPa: x } }); return { value, tubes: value.tubes }; }, s.stream.P_kPa, { start: o.start?.dP_kPa, iterating: o.iterating });
+}
+
+function area(sys, o, route, light = false) {
   const arr = o.arrangement ?? "counterflow";
   if (!ARRANGEMENTS.includes(arr)) throw fail("BAD_INPUT", `Unknown arrangement "${arr}". Known: ${ARRANGEMENTS.join(", ")}.`);
   const shells = o.shells == null ? 1 : finite(o.shells, "shells", { positive: true });
@@ -469,7 +489,10 @@ export function exchangerArea(sys, o = {}) {
   // the temperature difference everywhere along the exchanger, not only at the zone boundaries (decision
   // 2026-11-25-04): the grid, the points where a side starts or ends a phase change between two boundaries (the
   // curves bend there, so a pinch often sits there), and the smallest grid points refined by golden-section search
-  const along = profileMinimum(H, C, Q, pts, co);
+  // (a search that asks only for the area can leave this out where it cannot find a cross: the hot side falls and the cold side rises along the exchanger,
+  // so inside a zone the difference is at least the hot side's low end minus the cold side's high end)
+  const clear = light && pts.every((p, k) => k === 0 || p.Th - pts[k - 1].Tc > 0 && pts[k - 1].Th - p.Tc > 0 && p.Th > p.Tc && pts[k - 1].Th > pts[k - 1].Tc);
+  const along = clear ? { min: pts[0], extra: [] } : profileMinimum(H, C, Q, pts, co);
   {
     // a cross is named at its deepest point (the smallest difference found along the exchanger)
     const p = along.min;
@@ -480,7 +503,7 @@ export function exchangerArea(sys, o = {}) {
     }
   }
   let U = null, how = null, parts = [];
-  if (o.U != null) {
+  if (o.U != null && !route) {
     const Twall = (hc.reduce((a, p) => a + p.T, 0) / hc.length + cc.reduce((a, p) => a + p.T, 0) / cc.length) / 2;
     const u = overallU(o.U, { T_wall_K: Twall });
     U = u.U_W_m2K; how = u.how; parts = u.parts;
@@ -501,9 +524,19 @@ export function exchangerArea(sys, o = {}) {
     const bend = c => c.some((p, k) => Math.abs(p.T - (c[0].T + (c[N].T - c[0].T) * k / N)) > 0.02 * Math.max(1e-9, Math.abs(c[N].T - c[0].T)));
     linear = !(bend(hc) || bend(cc));
   }
+  // a calculated tube side: zones are cut where its coefficient jumps (./exchanger-tubes.js)
+  const inTubes = route && { S: route.side === "hot" ? H : C, r: route, own: q => (route.side === "hot" || co ? q : Q - q) };
+  if (route) {
+    const more = cuts(inTubes.S, route, Q, pts.map((p, k) => ({ q: p.q, st: route.side === "hot" ? hc[k].st : cc[co ? k : N - k].st })), inTubes.own);
+    for (const q of more) {
+      const T = (s, x) => (s.kind === "process" ? s.at(x, Q) : { T_K: s.T(x, Q), VF: null }), h = T(H, q), c = T(C, co ? q : Q - q);
+      pts.push({ q, Th: h.T_K, Tc: c.T_K, hVF: h.VF, cVF: c.VF });
+    }
+    if (more.length) pts.sort((a, b) => a.q - b.q);
+  }
   const zones = [];
-  let A = 0, UA = 0;
-  for (let k = 0; k < N; k++) {
+  let A = 0, UA = 0, tubes = null;
+  for (let k = 0; k + 1 < pts.length; k++) {
     const a = pts[k], b = pts[k + 1], dQ = (b.q - a.q) * 1000;   // W
     const d1 = a.Th - a.Tc, d2 = b.Th - b.Tc;
     const lm = Math.abs(d1 - d2) < 1e-9 * Math.max(d1, d2) ? (d1 + d2) / 2 : (d1 - d2) / Math.log(d1 / d2);
@@ -512,6 +545,16 @@ export function exchangerArea(sys, o = {}) {
     const dA = U ? ua / U : null;
     if (dA != null) A += dA;
     zones.push({ q0_kW: a.q, q1_kW: b.q, Th0_K: a.Th, Th1_K: b.Th, Tc0_K: a.Tc, Tc1_K: b.Tc, dT_lm_K: lm, UA_W_K: ua, area_m2: dA, hotVF: b.hVF, coldVF: b.cVF });
+  }
+  if (route) {
+    const t = tubeExchanger({ ...inTubes, iterating: o.iterating === true, Q, F, shells: arr === "shell-and-tube" ? shells : 1, arrangement: arr, light,
+      zones: zones.map(z => ({ q0: z.q0_kW, q1: z.q1_kW, lm: z.dT_lm_K, Th0: z.Th0_K, Th1: z.Th1_K, Tc0: z.Tc0_K, Tc1: z.Tc1_K })) });
+    A = t.area_m2; U = UA / A;
+    if (light) return { area_m2: A };
+    zones.forEach((z, k) => { z.U_W_m2K = t.U[k]; z.area_m2 = z.UA_W_K / t.U[k]; });
+    tubes = t.report;
+    how = tubes.dP_kPa ? "tube side calculated, shell side given" : "both sides given, on the outer surface of the tubes";
+    parts = tubes.resistances.map(p => ({ what: p.what, R_m2K_W: p.R_m2K_W, from: p.from }));
   }
   const Fmin = F;
   const dTminZones = Math.min(...pts.map(p => p.Th - p.Tc));
@@ -524,7 +567,7 @@ export function exchangerArea(sys, o = {}) {
   if (arr === "shell-and-tube" || arr === "crossflow-unmixed") {
     notes.push(`LMTD correction F = ${F.toFixed(3)} for the ${arr === "shell-and-tube" ? `${shells}-shell exchanger` : "crossflow exchanger"}, from the terminal temperatures${linear ? "" : "; a side changes phase, so its temperature is not linear in its heat and F from the terminal temperatures is an approximation"}${F < 0.75 ? ". F is below 0.75: the arrangement is far from counterflow; more shells in series would help" : ""}.`);
   }
-  if (U != null && parts.length) notes.push(`U = ${U.toPrecision(4)} W/(m² K): ${parts.map(p => `${p.what} ${p.R_m2K_W.toExponential(3)} m² K/W (${p.from})`).join("; ")}.`);
+  if (U != null && parts.length && !tubes) notes.push(`U = ${U.toPrecision(4)} W/(m² K): ${parts.map(p => `${p.what} ${p.R_m2K_W.toExponential(3)} m² K/W (${p.from})`).join("; ")}.`);
   return {
     duty_kW: Q, arrangement: arr, shells: arr === "shell-and-tube" ? shells : null,
     U_W_m2K: U, U_how: how, U_parts: parts,
@@ -532,7 +575,7 @@ export function exchangerArea(sys, o = {}) {
     pinch: { q_kW: at.q, Th_K: at.Th, Tc_K: at.Tc, hot_VF: at.hVF ?? null, cold_VF: at.cVF ?? null, inside: at.q > 1e-9 * Q && at.q < Q * (1 - 1e-9) }, F, F_min: Fmin,
     zones, hot: side(H, hc, "hot"), cold: side(C, cc, "cold"),
     outlets: { hot: H.kind === "process" ? hc[N].st : null, cold: C.kind === "process" ? cc[N].st : null },
-    notes,
+    notes: tubes ? [...notes, ...tubes.notes] : notes, ...(tubes ? { tubes } : {}),
   };
 }
 
@@ -593,8 +636,14 @@ export function approachDutyGuess(hot, cold, dT, heatAt) {
  * The result says which: `approach: { predictor: "accepted" | "rejected" | "off" | "not-applicable" }`.
  */
 export function exchangerApproach(sys, o = {}) {
+  let near = o.start?.duty_kW ?? null;   // the duty found before (with another pressure drop, or in the last pass of a recycle): the next one lies close to it
+  return withDrop(o, tubeRoute(o.U), x => { const hx = approach(sys, x, near); near = hx.duty_kW; return hx; });
+}
+
+function approach(sys, o, near0 = null) {
   const dT = finite(o.dTmin_K, "dTmin_K", { positive: true });
   const { dTmin_K, predictor, ...rest } = o;
+  rest.U = dropGiven(o.U);   // the pressure drop of calculated tubes is settled outside this search
   const H = o.hot, C = o.cold;
   if (!H?.stream || !C?.stream) throw fail("BAD_INPUT", "The minimum approach needs two process streams.");
   const hot = H.stream, cold = C.stream, sh = H.sys ?? sys, sc = C.sys ?? sys;
@@ -636,6 +685,10 @@ export function exchangerApproach(sys, o = {}) {
   if (!(dminWith(10)(qMax * 1e-6) > dT)) throw fail("BAD_INPUT", `Heat exchanger: the inlets are ${+(hot.T_K - cold.T_K).toFixed(2)} K apart, not more than the minimum approach of ${dT} K.`);
   // bisection until the upper end has no temperature cross, then the Illinois variant of regula falsi
   const search = (dmin, lo, hi) => {
+    if (near0 != null) {
+      const a = near0 * 0.998, b = Math.min(near0 * 1.002, hi), low = dmin(a);
+      if (low > dT && dmin(b) < dT) { lo = a; hi = b; }
+    }
     let flo = dmin(lo) - dT, fhi = dmin(hi) - dT, cross = fhi <= -1 - dT + 1e-12, side = 0;
     for (let i = 0; i < 60 && hi - lo > 1e-5 * qMax; i++) {
       const m = cross ? (lo + hi) / 2 : (lo * fhi - hi * flo) / (fhi - flo);
@@ -681,6 +734,16 @@ export function exchangerApproach(sys, o = {}) {
  * @returns the exchangerArea result at that duty, with `rating: { area_m2, duty_max_kW, effectiveness }`
  */
 export function exchangerRating(sys, o = {}) {
+  const route = tubeRoute(o.U);
+  if (!route) return rating(sys, o, null);
+  if (route.length_m == null) throw fail("BAD_INPUT", "To rate an exchanger give the length of its tubes (tubes.length_m).");
+  const A = tubesArea(route, (o.arrangement === "shell-and-tube" ? o.shells : null) ?? 1);
+  if (o.area_m2 != null && !(Math.abs(o.area_m2 / A - 1) <= 1e-3)) throw fail("BAD_INPUT", `The tubes have an outer surface of ${+A.toPrecision(6)} m², not ${o.area_m2} m²: give the area of the tubes, or leave it out.`);
+  let near = o.start?.duty_kW ?? null;   // as in exchangerApproach
+  return withDrop({ ...o, area_m2: A }, route, x => { const hx = rating(sys, x, route, near); near = hx.duty_kW; return hx; });
+}
+
+function rating(sys, o, route, near = null) {
   const A = finite(o.area_m2, "area_m2", { positive: true });
   if (o.U == null) throw fail("BAD_INPUT", "Rating needs U: a service, film coefficients or a value.");
   if (o.duty_kW != null) throw fail("BAD_INPUT", "Rating finds the duty from the area: leave the duty out.");
@@ -707,23 +770,38 @@ export function exchangerRating(sys, o = {}) {
   };
   const qMax = Math.min(bound(H, "hot", C.T_in), bound(C, "cold", H.T_in));
   if (!Number.isFinite(qMax)) throw fail("BAD_INPUT", "With a constant-temperature utility on both sides the duty has no bound: give a process stream or a utility with a flow.");
-  const area = q => {
-    try { return exchangerArea(sys, { ...rest, duty_kW: q, zones: 10 }).area_m2; }
+  // (a duty that is only tried may make the fluid in the tubes boil: refused at the duty found, not on the way)
+  const needed = q => {
+    try { return route ? quietly(() => area(sys, { ...rest, duty_kW: q, iterating: true }, route, true)).area_m2 : exchangerArea(sys, { ...rest, duty_kW: q, zones: 10 }).area_m2; }
     catch (e) { if (e.code === "BAD_INPUT" && /Temperature cross|cannot reach these temperatures|would (reach its boiling point|freeze)/.test(e.message)) return Infinity; throw e; }
   };
   let lo = qMax * 1e-7, hi = qMax * (1 - 1e-9);
-  if (!(area(lo) < A)) throw fail("BAD_INPUT", `Heat exchanger: even a very small duty needs more than ${A} m²: check U and the inlets.`);
-  let flo = area(lo) - A, fhi = area(hi) - A, side = 0;
+  // close to a duty already found: the secant from there, and the search below only where that leaves its neighbourhood
+  const secant = () => {
+    let q0 = near, f0 = needed(q0) - A, q1 = near * (f0 > 0 ? 1 - 1e-4 : 1 + 1e-4);
+    for (let i = 0; i < 8 && q1 < hi && Math.abs(q1 / near - 1) < 0.05; i++) {
+      if (Math.abs(f0) < 1e-7 * A) return q0;
+      const f1 = needed(q1) - A;
+      if (!Number.isFinite(f1)) return null;
+      const next = q1 - f1 * (q1 - q0) / (f1 - f0);
+      q0 = q1; f0 = f1; q1 = next;
+    }
+    return null;
+  };
+  const found = near != null ? secant() : null;
+  if (found != null) lo = hi = found;
+  else if (!(needed(lo) < A)) throw fail("BAD_INPUT", `Heat exchanger: even a very small duty needs more than ${A} m²: check U and the inlets.`);
+  let flo = found != null ? 0 : needed(lo) - A, fhi = found != null ? 0 : needed(hi) - A, side = 0;
   for (let i = 0; i < 100 && hi - lo > 1e-7 * qMax; i++) {
     const inf = !Number.isFinite(fhi);
     const m = inf ? (lo + hi) / 2 : (lo * fhi - hi * flo) / (fhi - flo);
-    const fm = area(m) - A;
+    const fm = needed(m) - A;
     if (Math.abs(fm) < 1e-7 * A) { lo = hi = m; break; }
     if (fm < 0) { lo = m; flo = fm; if (side === 1 && !inf) fhi /= 2; side = 1; }
     else { hi = m; fhi = fm; if (side === -1) flo /= 2; side = -1; }
   }
   const q = (lo + hi) / 2;
-  const hx = exchangerArea(sys, { ...rest, duty_kW: q });
+  const hx = route ? area(sys, { ...rest, duty_kW: q }, route) : exchangerArea(sys, { ...rest, duty_kW: q });
   const summary = `Rated: ${A} m² with U = ${+hx.U_W_m2K.toPrecision(4)} W/(m² K) transfers ${+q.toPrecision(5)} kW, ${+(100 * q / qMax).toFixed(1)} % of the most these inlets allow (${+qMax.toPrecision(5)} kW).`;
   const notes = [];
   if (Math.abs(hx.area_m2 / A - 1) > 2e-3) notes.push(`With all ${o.zones ?? 20} zones the area at this duty is ${+hx.area_m2.toPrecision(5)} m² (the search used 10).`);

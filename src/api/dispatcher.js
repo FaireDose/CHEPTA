@@ -43,6 +43,7 @@ import pitzerData from "../data/pitzer.json" with { type: "json" };
 import { flowsheetRun, flowsheetDocStatus, flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
 import { stream } from "../stream/stream.js";
 import { tubeSide } from "../units/tube-side.js";
+import { exchangerArea, exchangerApproach, exchangerRating } from "../units/heat-exchange.js";
 import { utilityTargets } from "../flowsheet/heat-targets.js";
 import { evaluateNetwork } from "../flowsheet/heat-network.js";
 import { checkHeatSettings } from "../flowsheet/heat-settings.js";
@@ -424,6 +425,41 @@ registerCapability({
     const userData = checkUserData(input.user_data ?? null), sys = flowsheetSystem({ components: input.components, thermo: input.thermo ?? { model: "NRTL" } }, userData);
     const value = tubeSide(sys, { stream: stream(sys, input.stream), tubes: input.tubes, T_wall_K: input.T_wall_K, properties: input.properties });
     return { value, qualifications: { notes: value.notes, warnings: value.warnings }, reproduction: systemReproduction(sys, userData) };
+  },
+});
+
+// One exchanger with its tubes calculated or a typed U (proposals 0013 and 0031, step B2; docs/models/heat-exchangers.md).
+const HX_SIDE = "{ stream, dP_kPa } with one outlet, T_out_K or VF_out, on one side only (stream: flow_kmol_h or flow_kg_h by component, T_K, P_kPa; components and thermo here when they differ from the request's); or { utility: { kind: \"steam\", P_kPa } | { kind: \"water\", T_in_K, T_out_K, P_kPa } | { kind: \"fluid\", T_K } | { kind: \"fluid\", T_in_K, T_out_K, cp_J_kgK } }; in rating water and a fluid give flow_kg_h in place of T_out_K";
+registerCapability({
+  name: "size_exchanger", summary: "Size a heat exchanger (area, tubes, length) for a duty or an outlet, or rate one that exists: the coefficient and the pressure drop inside the tubes are calculated, what holds the exchanger back and how unsure the size is are said", status: "available",
+  input: { type: "object", additionalProperties: false, required: ["hot", "cold", "U"], properties: {
+    components: { type: "array", items: { type: "string", minLength: 1 }, description: "component ids or names of the streams" },
+    thermo: { type: "object", description: "the property method, as a flowsheet's thermo: { model, vapour, sets, mixing }; default NRTL with an ideal-gas vapour" },
+    hot: { type: "object", description: `the hot side: ${HX_SIDE}` },
+    cold: { type: "object", description: "the cold side, the same way" },
+    duty_kW: { type: "number", description: "the heat exchanged, in place of an outlet" },
+    dTmin_K: { type: "number", description: "the smallest temperature difference, in place of an outlet (two streams)" },
+    rate: { type: "boolean", description: "true: the exchanger exists, find its duty; give the length of the tubes (length_m), or area_m2 with a typed U" },
+    area_m2: { type: "number", description: "the area of an existing exchanger with a typed U" },
+    U: { type: ["object", "number"], description: "calculated tubes: { film: { cold: { tubeSide: { tubes: { D_i_m, D_o_m, per_pass (tubes side by side in one pass), passes (in one shell), length_m (rate only), roughness_m }, h_two_phase_W_m2K (the user's coefficient where this fluid boils or condenses), dP: \"calculated\" (use the calculated pressure drop for the stream), properties }, Rf or RfId (dirt, m² K/W) }, hot: { h (the shell side's coefficient, W/(m² K): ask the user, CHEPTA has no method and never guess it), Rf or RfId }, wall: { material or k_W_mK } } }, with hot and cold exchanged when the hot fluid is in the tubes. Or a typed U: { value } or { service }" },
+    arrangement: { type: "string", enum: ["counterflow", "cocurrent", "shell-and-tube", "crossflow-unmixed"], description: "default counterflow; \"shell-and-tube\" for 2, 4, 6 ... passes" },
+    shells: { type: "integer", minimum: 1, description: "shells in series (shell-and-tube)" },
+    user_data: USER_DATA } },
+  run: input => {
+    const userData = checkUserData(input.user_data ?? null), systems = [];
+    const sys = (components, thermo) => {
+      if (!components?.length) throw fail("BAD_INPUT", "Give the components of the streams.");
+      const s = flowsheetSystem({ components, thermo: thermo ?? { model: "NRTL" } }, userData); systems.push(s); return s;
+    };
+    const side = s => {
+      if (!s.stream) return s;
+      const { components, thermo, stream: st, ...rest } = s, own = sys(components ?? input.components, thermo ?? input.thermo);
+      return { ...rest, sys: own, stream: stream(own, st) };
+    };
+    const { duty_kW, dTmin_K, area_m2, U, arrangement, shells } = input, o = { hot: side(input.hot), cold: side(input.cold), U, arrangement, shells, duty_kW };
+    const r = input.rate ? exchangerRating(null, { ...o, area_m2 }) : dTmin_K != null ? exchangerApproach(null, { ...o, dTmin_K }) : exchangerArea(null, o);
+    const { outlets, ...value } = r;
+    return { value, qualifications: { notes: r.notes, warnings: r.tubes?.warnings ?? [] }, ...(systems.length ? { reproduction: systemReproduction(systems[0], userData) } : {}) };
   },
 });
 

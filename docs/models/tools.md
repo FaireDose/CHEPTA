@@ -207,7 +207,7 @@ error.
 shortcut) are not offered (the `capabilities` tool lists them, with where they are planned). Today:
 `capabilities`, `find_component`, `component_info`, `solution_ph` and `titration_curve` (docs/models/electrolytes.md), `check_project`, `flowsheet_status`, `solve_flowsheet`, `heat_targets` (the least heating and cooling, docs/models/heat-exchangers.md), `heat_network` (a design of exchangers between the streams, the same page), `size_drum` (a flash drum's size, docs/models/sizing.md), `solve_column`, `solve_membrane` (the Membrane block, docs/models/membrane.md), `solve_extraction` (the Extraction block, docs/models/extraction.md), `solve_evaporator` (the Evaporator block, docs/models/evaporator.md), `solve_crystallizer` (the Crystallizer block, docs/models/crystallizer.md). A tool's
 input schema is the capability's (a subset of JSON Schema 2020-12); its arguments are the request's `input`. Each
-tool is marked read-only. `tube_side`: the inside of an exchanger's tubes (docs/models/heat-exchangers.md).
+tool is marked read-only. `tube_side`: the inside of an exchanger's tubes; `size_exchanger`: an exchanger sized or rated with it (both docs/models/heat-exchangers.md).
 
 **Results.** The dispatcher's whole result is the tool's structured content; the text has a short summary (for
 `solve_flowsheet`: the streams' flows, temperatures, pressures and vapour fractions, the balances, each pair's

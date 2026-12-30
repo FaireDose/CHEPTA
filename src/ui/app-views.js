@@ -10,6 +10,7 @@
  * throws, the view says so and draws nothing there; nothing is estimated. Sources come from
  * the library (CHEPTA.library, src/thermo/library.js).
  */
+import { tubeRows, tubePanel } from "./exchanger-tubes-view.js";
 import { warning, summaryOf, problemsWarning } from "./warning.js";
 import { h, s, text, ticks, basisView } from "./dom.js";
 import { icon } from "./icons.js";
@@ -810,6 +811,7 @@ function flashView(ctx) {
 // ---------------------------------------------------------------------------------------
 // Heat exchanger (proposal 0013, steps 2 and 8): pre-sizing by zones, or rating a given area (src/units/heat-exchange.js); the inputs: hx-view.js
 
+const tubeFolds = new Set();
 const ARR = { counterflow: "counterflow", cocurrent: "cocurrent", "shell-and-tube": "shell and tube", "crossflow-unmixed": "crossflow" };
 
 function hxView(ctx) {
@@ -830,7 +832,7 @@ function hxView(ctx) {
   // the last design, which Rating starts from (its area and the utility's flow; U from the same settings)
   if (ui && r && !r.rating && r.area_m2 > 0) {
     const util = r.hot.kind !== "process" ? r.hot : r.cold.kind !== "process" ? r.cold : null;
-    ui.hxDesign = { area_m2: +r.area_m2.toPrecision(6), flow_kg_h: util?.flow_kg_h > 0 ? +util.flow_kg_h.toPrecision(6) : null };
+    ui.hxDesign = { ...(r.tubes ? { length_m: +r.tubes.length_m.toPrecision(6) } : {}), area_m2: +r.area_m2.toPrecision(6), flow_kg_h: util?.flow_kg_h > 0 ? +util.flow_kg_h.toPrecision(6) : null };
   }
   const T = K => +tToDisplay(K, u).toFixed(2);
   const wallRows = wall ? [["Minimum wall thickness", fmtShort(wall.t_mm, 4), "mm"], ["of which for the pressure", fmtShort(wall.t_pressure_mm, 4), "mm"]] : [];
@@ -881,10 +883,13 @@ function hxView(ctx) {
       util?.flow_kg_h != null ? ["Utility", fmtShort(util.flow_kg_h, 5), "kg/h"] : null,
       ...wallRows,
     ]),
+    r.tubes ? kv(tubeRows(r.tubes, !!r.rating)) : null,
+    r.tubes ? tubePanel(r.tubes, { rated: !!r.rating, open: tubeFolds, id: "hx" }) : null,
+    ...(r.tubes?.warnings ?? []).map(w => warning(w.message)),
     r.U_how ? h("div", { class: "fug-foot" }, `U: ${r.U_how}`) : null,
     util ? h("div", { class: "fug-foot" }, `Utility: ${util.describe}.`) : null,
     r.rating ? h("div", { class: "fug-foot" }, r.rating.summary) : null,
-    ...r.notes.map(n => warning(n)),
+    ...r.notes.filter(n => !r.tubes?.notes.includes(n) && !(r.tubes && n.startsWith("U ="))).map(n => warning(n)),
     hx.wall.S_MPa == null ? h("div", { class: "fug-foot" }, "Wall thickness: give the allowable stress in Inputs.") : wall ? h("div", { class: "fug-foot" }, `Wall: ${wall.method}.`) : null,
     read].filter(Boolean));
   move(r.duty_kW / 2);

@@ -8,10 +8,12 @@ import { h } from "./dom.js";
 import { HX_DEFAULTS, HX_STREAM_MAX, UTILITY_KINDS, TWO_SPECS, streamZ } from "./hx-logic.js";
 import { modelPicker, hxMethodPatch } from "./model-picker.js";
 import { HEAT_TRANSFER, ARRANGEMENTS } from "../units/heat-exchange.js";
+import { tubeFields, newTubesU, dirtOf, tubesOuterArea } from "./exchanger-tubes-view.js";
 import { tLabel, tToDisplay, pToDisplay, fmtShort } from "./properties-logic.js";
 import { parseT, parseP } from "./app-logic.js";
 
 const ARR_LABEL = { counterflow: "Counterflow", cocurrent: "Cocurrent (parallel flow)", "shell-and-tube": "Shell and tube (2 tube passes per shell)", "crossflow-unmixed": "Crossflow, neither stream mixed" };
+const tubeFolds = new Set();   // the open folds of the tubes' fields
 const num = t => { const v = Number(String(t).trim().replace(",", ".")); return Number.isFinite(v) ? v : null; };
 const rangeText = r => (r.bound ? r.bound : `${r.U[0]}-${r.U[1]}`);
 
@@ -73,7 +75,8 @@ export function hxInputs({ state, set, uid, inputsSection, field, seg, listInput
 
   // rating: the exchanger's area replaces the outlet (utility mode) or the specification (two-stream mode)
   const areaSec = () => inputsSection("Exchanger",
-    nField("Heat-transfer area, m²", hx.rating.area_m2, v => put({ rating: { area_m2: v } }), "hx-area", { min: 1e-9 }),
+    hx.U.source === "tubes" ? h("p", { class: "fa-in-hint" }, `Area: ${tubesOuterArea(hx.U.tubes, hx.arrangement === "shell-and-tube" ? hx.shells : 1)?.toPrecision(4) ?? "give the length of the tubes"} m², the outer surface of the tubes.`)
+      : nField("Heat-transfer area, m²", hx.rating.area_m2, v => put({ rating: { area_m2: v } }), "hx-area", { min: 1e-9 }),
     h("p", { class: "fa-in-hint" }, "The duty and both outlets follow from the area, U and the arrangement below."));
   if (hx.mode === "utility") {
     const p = hx.process;
@@ -113,6 +116,7 @@ export function hxInputs({ state, set, uid, inputsSection, field, seg, listInput
   // one side at a constant temperature (condensing steam, a fluid of one temperature): R = 0, so F = 1 whatever the arrangement
   const isothermal = !two && (hx.utility.kind === "steam" || hx.utility.kind === "fluid-T");
   if (!(hx.mode === "utility" && hx.utility.kind === "electric")) {
+    const tubeSides = two ? [["cold", "Cold stream"], ["hot", "Hot stream"]] : [["process", "Process stream"], ["utility", "Utility", dirtOf(hx.utility.kind)]];
     const U = hx.U, srv = HEAT_TRANSFER.services.rows, row = srv.find(r => r.id === U.service);
     const filmRows = [["", "Your own"], ...HEAT_TRANSFER.film.rows.map(r => [r.id, `${r.label} (${r.h})`])];
     const foulRows = [["", "None"], ...HEAT_TRANSFER.fouling.rows.map(r => [r.id, `${r.label} (${r.bound ?? (r.Rf[0] === r.Rf[1] ? r.Rf[0] : `${r.Rf[0]}-${r.Rf[1]}`)})`])];
@@ -126,7 +130,13 @@ export function hxInputs({ state, set, uid, inputsSection, field, seg, listInput
     const metals = [["", "Your own conductivity"], ...HEAT_TRANSFER.metals.rows.map(m => [m.id, m.label])];
     const w = U.film.wall;
     secs.push(inputsSection("Heat transfer coefficient U",
-      seg("U from", [["service", "Service"], ["film", "Films and wall"], ["value", "Your own"]], U.source, s => put({ U: { source: s } })),
+      seg("U from", [["service", "Service"], ["tubes", "Tubes"], ["film", "Films"], ["value", "Your own"]], U.source, s => put({ U: { source: s, ...(s === "tubes" && !U.tubes ? { tubes: newTubesU(...tubeSides) } : {}) } })),
+      ...(U.source === "tubes" ? [h("p", { class: "fa-in-hint" }, "CHEPTA calculates the coefficient inside the tubes; you give the shell side."),
+        ...tubeFields({ U: U.tubes, sides: tubeSides, setU: next => put({ U: { tubes: next } }), rated: rating, open: tubeFolds, id: "hx",
+          stream: k => k !== "utility", ownFluid: k => k === "utility" && hx.utility.kind === "fluid",
+          kit: {
+            number: (label, value, onValue, key, { unit, whole, zero, needed, title, placeholder } = {}) => nField(unit ? `${label}, ${unit}` : label, value, v => { if (whole && v != null && !Number.isInteger(v)) return false; onValue(v); }, `hx-t-${key}`, { min: zero ? 0 : 1e-12, empty: !needed, title: title ?? (value == null ? placeholder : undefined) }),
+            select: (label, options, value, onPick, key) => select(label, options, value, onPick, `hx-t-${key}`) } })] : []),
       ...(U.source === "service" ? [
         select("Service (Lienhard and Lienhard, Table 2.2)", srv.map(r => [r.id, `${r.label}: ${rangeText(r)}`]), U.service, v => put({ U: { service: v } }), "hx-service"),
         seg("Value in the range", [["low", "Low"], ["mid", "Middle"], ["high", "High"]], U.pick, pk => put({ U: { pick: pk } })),
@@ -138,7 +148,7 @@ export function hxInputs({ state, set, uid, inputsSection, field, seg, listInput
         nField("Wall thickness, mm", w.t_mm, v => put({ U: { film: { wall: { t_mm: v } } } }), "hx-twall", { min: 0 }),
         h("p", { class: "fa-in-hint" }, "1/U = 1/h hot + fouling + wall + fouling + 1/h cold (a plane wall). The metal's conductivity is taken at the mean temperature of the two sides."),
         h("p", { class: "fa-in-hint" }, "Not a more rigorous design: the h of Table 1.1 are single examples of their order of magnitude (water at 10 m/s, an aniline-alcohol mixture at 3 m/s), not values for your stream, so U from them can lie far from the service ranges of Table 2.2. Choose the rows closest to your fluids and compare with a service."),
-      ] : [nField("U, W/(m² K)", U.value, v => put({ U: { value: v } }), "hx-uval", { min: 1e-9 })])));
+      ] : U.source === "tubes" ? [] : [nField("U, W/(m² K)", U.value, v => put({ U: { value: v } }), "hx-uval", { min: 1e-9 })])));
     secs.push(inputsSection("Arrangement",
       select("Flow arrangement", ARRANGEMENTS.map(a => [a, ARR_LABEL[a]]), hx.arrangement, a => put({ arrangement: a }), "hx-arr"),
       hx.arrangement === "shell-and-tube" ? nField("Shells in series", hx.shells, v => { if (!Number.isInteger(v)) return false; put({ shells: v }); }, "hx-shells", { min: 1, max: 10 }) : null,
