@@ -1,0 +1,6 @@
+{
+  "exchangers": [
+    { "id": "X1", "hot": "T1:condenser", "cold": "E1:cold", "duty_kW": 400 },
+    { "id": "X2", "hot": "E3:hot", "cold": "E1:cold", "duty_kW": 144, "cold_after": "X1" }
+  ]
+}

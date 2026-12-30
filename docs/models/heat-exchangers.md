@@ -155,6 +155,51 @@ A plant whose exchangers work closer than `dTmin_K` can use less than its target
 **Checked** in [`test/heat-targets.test.js`](../../test/heat-targets.test.js): two open worked examples exactly; 60 random sets of streams, hydrocarbon mixtures and boiling butane against an independent calculation
 ([`validation/python/reference_heat_targets.py`](../../validation/python/reference_heat_targets.py)); the energy balance on every flowsheet; the duties against the cost engine's. Numbers and sources: [the decision](../decisions/2026-12-29-04-heat-targets.md).
 
+## Trying a design of exchangers between the streams
+
+Proposal 0031, step A5; `src/flowsheet/heat-network.js`. The section above says how much heat could be reused. Here you say **which stream heats which**, and see what that gives.
+
+```
+node bin/chepta.mjs heat examples/heat-targets-benzene-toluene.chepta.json --network examples/heat-network-benzene-toluene.json
+```
+
+`--network today` starts from the exchangers the flowsheet has. From a program: `CHEPTA.evaluateNetwork(CHEPTA.utilityTargets(result), network)`; as the request or assistant's tool: `heat_network`.
+
+**A design**
+
+```json
+{ "exchangers": [
+    { "id": "X1", "hot": "T1:condenser", "cold": "E1:cold", "duty_kW": 400 },
+    { "id": "X2", "hot": "E3:hot", "cold": "E1:cold", "duty_kW": 144, "cold_after": "X1" },
+    { "id": "C1", "hot": "E3:hot", "utility": "cold", "hot_after": "X2" } ] }
+```
+
+| Key | Meaning |
+|---|---|
+| `hot`, `cold` | the streams, by the names of the table "stream" that `chepta heat` prints |
+| `duty_kW`, or `T_hot_out_K`, or `T_cold_out_K` | one of them. An outlet at the boiling point is refused: it does not say how much boils |
+| `hot_after`, `cold_after` | the exchanger this stream leaves just before; nothing: the first one. **A cold stream is followed from its cold end** |
+| `utility` | `"cold"`: a cooler; `"hot"`: a heater. Without a duty it takes the rest. You need not place them: what is left over is listed |
+| `U` | W/(m² K), or `{ "service": "..." }` as in the exchanger block: then the area too |
+| `splits` | `[{ "id": "S1", "stream": "E1:cold", "branches": [0.6, 0.4], "after": "X1" }]`. `"cold_after": "S1.1"` is the start of the first branch, `"S1"` the place after the branches are together again |
+
+**What comes back**
+
+| Answer | Meaning |
+|---|---|
+| Closest approach (`dT_min_K`) | the smallest temperature difference anywhere along the exchanger, also inside where a stream starts to boil. Below your smallest difference: a warning. Zero or less: refused |
+| Could move (`largest_duty_kW`) | the most this exchanger could take at its place with your smallest difference, while the others keep their duties |
+| Heat that could still be reused, and where | exchangers that move heat across the pinch, heating below it, cooling above it. The lines add up to what the design needs above the least possible |
+| Units | exchangers, heaters and coolers. "Usual" is streams + utilities − 1, counted on each side of the pinch for the least heating (Mann 1999, equations 3.2 and 3.3). A guide: some plants need one more, some fewer |
+| `bands` | where each exchanger lies on the two curves, for a drawing |
+| Not placed (`unplaced`) | with `on_problem: "unplaced"`, for an old design after the flowsheet changed: what cannot work any more is taken out with all that stands after it |
+
+**How to find a good design.** Join hot streams above the pinch with cold ones above it, and below it the same. Start at the pinch, give each exchanger its largest duty, then look at "where heat could still be reused".
+
+**Limits.** Counterflow; no pressure drop of the new exchangers; no cost, distance, safety or start-up; the flowsheet does not change. To keep a design, draw the exchangers and solve again.
+
+**Checked** in [`test/heat-network.test.js`](../../test/heat-network.test.js): two printed networks, 80 random designs against [`validation/python/reference_heat_network.py`](../../validation/python/reference_heat_network.py), butane against CoolProp, and one design drawn into its flowsheet. Numbers and sources: [the decision](../decisions/2026-12-29-09-heat-network.md).
+
 ## How it is checked
 
 [`test/heat-exchange.test.js`](../../test/heat-exchange.test.js),
