@@ -232,6 +232,14 @@ records.
 - **Range:** the gas sweep from 0 to 50 times the request's gas; light components with K up to 5 still pull the
   reference state down a little.
 
+### A rule from a paper for a new range (the inside of tubes, kind 2)
+
+- **Lesson 1, test all open rules on measured data before choosing,** and keep some data back. The rule that software prefers for liquid conductivity misses water mixtures by 19 %; one that its source gives for hydrocarbons only is within 3.4 %.
+- **Lesson 2, test the properties beside the one you were asked about.** The search was for conductivity. The larger error was in the viscosity rule in use since the Pipe: half the measured value in water mixtures.
+- **Lesson 3, state an error as its effect on the answer.** "The coefficient would be 3440 in place of 4640" says more than "the viscosity is uncertain".
+- **Lesson 4, a worked example can contradict itself.** One prints 1.75 and uses 1.74; another names one set of numbers and calculates with a second. Find which numbers give the printed result, and write it down.
+- **Record:** [decision 2026-12-29-10](../../../docs/decisions/2026-12-29-10-tube-side.md). **Test:** [test/tube-side.test.js](../../../test/tube-side.test.js).
+
 ### A column that starts at the wrong temperature (kind 3)
 
 - **Lesson 1, print the start before touching the solver.** A column that works at 385-418 K was started with every
