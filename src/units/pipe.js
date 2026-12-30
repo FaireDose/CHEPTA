@@ -361,17 +361,17 @@ function checkSpec(spec) {
 }
 
 /** The density (kg/m³) and viscosity (Pa s) of one fluid phase of composition x at T, P (see the header). */
-function phaseProps(sys, type, x, T, P_kPa, viscosity) {
+export function phaseProps(sys, type, x, T, P_kPa, viscosity, who = "Pipe") {
   if (type === "vapour") {
     const Z = sys.phase("vapour", T, P_kPa, x).Z ?? 1;
     const M = x.reduce((a, xi, i) => a + xi * sys.MW[i], 0);
-    return { rho: M / 1000 * P_kPa * 1000 / (Z * R * T), mu: viscosity ?? gasViscosity(sys, x, T, "Pipe"), Z };
+    return { rho: M / 1000 * P_kPa * 1000 / (Z * R * T), mu: viscosity ?? gasViscosity(sys, x, T, who), Z };
   }
   let v = 0, mass = 0, lnMu = 0, sx = 0;
   x.forEach((xi, i) => {
     if (!(xi > 1e-12)) return;
     const c = pure(sys.ids[i], { userData: sys.userData });
-    const get = (name, what) => { try { return c.property(name, T); } catch (e) { e.message = `Pipe: the liquid's ${what} needs the ${what} of ${c.name}: ${e.message}`; throw e; } };
+    const get = (name, what) => { try { return c.property(name, T); } catch (e) { e.message = `${who}: the liquid's ${what} needs the ${what} of ${c.name}: ${e.message}`; throw e; } };
     v += xi * c.MW / 1000 / get("liquidDensity", "density");
     mass += xi * c.MW / 1000;
     if (viscosity == null) lnMu += xi * Math.log(get("liquidViscosity", "viscosity"));

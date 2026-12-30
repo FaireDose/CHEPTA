@@ -1,0 +1,10 @@
+{
+  "capability": "tube_side",
+  "input": {
+    "components": ["water"],
+    "thermo": { "model": "ideal" },
+    "stream": { "flow_kg_h": { "water": 40000 }, "T_K": 303.15, "P_kPa": 400 },
+    "tubes": { "D_i_m": 0.0157, "D_o_m": 0.01905, "length_m": 4.88, "per_pass": 30, "passes": 4, "roughness_m": 1.5e-6 },
+    "T_wall_K": 318.15
+  }
+}

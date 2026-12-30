@@ -199,7 +199,7 @@ Every organic acid and base among CHEPTA's components, with its ions; also 2-fur
 | Na+ with lactic, glycolic, 3-hydroxypropionic acid | sodium acetate | choline lactate and glycolate against choline acetate | 12 % | 14 % |
 | Na+ with an acid that keeps one COOH | sodium hydrogen succinate | hydrogen malonate, adipate, dihydrogen citrate | 12 % | 20 % |
 | Two COO- close together, or with OH groups (phthalic, succinic, itaconic, malic, glucaric) | disodium maleate | hydrogen citrate, tartrates, oxalate | 9 % | 23 % |
-| Two COO- far apart (terephthalic, isophthalic, FDCA, adipic) | disodium fumarate | nothing: the only measured salt of its kind. The error is that of taking the other kind | 17 % | 39 % |
+| Two COO- far apart (terephthalic, isophthalic, FDCA, adipic) | disodium fumarate | nothing: the only measured salt of its kind. The error is that of taking the other kind. Disodium terephthalate was tested later: within 11 % from 0.4 to 0.6 mol/kg ([2026-12-30-03](../decisions/2026-12-30-03-disodium-terephthalate-check.md)) | 17 % | 39 % |
 | Salicylate; phenolate | sodium hydrogen succinate; sodium propionate | nothing similar: the worst case among all measured salts | 27 %; 35 % | 51 %; 91 % |
 | K+ with one charge | the sodium salt plus the measured step from sodium to potassium | formate, hydrogen malonate, hydrogen adipate | 2 % more | 6 % more |
 | K+ with two charges | the sodium salt | tartrate, citrate | 12 % more | 32 % more |
