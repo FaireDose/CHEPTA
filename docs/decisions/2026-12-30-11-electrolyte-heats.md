@@ -14,7 +14,7 @@ Branch `claude/electrolyte-heats-e5`. It builds on [salts in flashes and flowshe
 
 | | CHEPTA | Published |
 |---|---|---|
-| HCl and NaOH, 1.00 mol/L each, both at 22.0 °C, mixed in a cup | 28.9 °C | 28.9 °C ([OpenStax, Chemistry 2e](https://openstax.org/books/chemistry-2e/pages/5-2-calorimetry), example 5.5) |
+| HCl and NaOH, 1.00 mol/L each, both at 22.0 °C, mixed in a cup | 29.1 °C | 28.9 °C ([OpenStax, Chemistry 2e](https://openstax.org/books/chemistry-2e/pages/5-2-calorimetry), example 5.5); a real cup takes a little of the heat |
 | 1 t/h of 35 % sulfuric acid diluted to 15 % with water, all at 25 °C | 27.3 °C | 27.4 °C, by hand from [Craig and Vinal 1940](https://nvlpubs.nist.gov/nistpubs/jres/24/jresv24n4p475_A1b.pdf), tables 1 and 2 |
 | then neutralised with 20 % caustic | 63.0 °C | 63.2 °C, by hand from the [NBS tables](https://srd.nist.gov/JPCRD/jpcrdS2Vol11.pdf) and measured heat capacities |
 | cooler to 30 °C | 126 kW | – |
