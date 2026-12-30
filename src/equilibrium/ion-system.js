@@ -17,6 +17,7 @@ import { cannotDescribe, METHOD_SCOPE } from "../thermo/method-scope.js";
 import { checkUserData, userDataUsed } from "../thermo/user-data.js";
 import { sourceEntry } from "../thermo/library.js";
 import { idealGasEntropy } from "../thermo/enthalpy.js";
+import { STRONG_IDS, HEAT_ONLY, DILUTE_FIRST, strongFlash, strongHeat, strongPart } from "../thermo/electrolyte/strong.js";
 import { ionFlash } from "./ion-flash.js";
 import { crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
@@ -178,7 +179,34 @@ export function createIonSystem(cfg) {
     return (h - g) / T;
   }
 
-  const tools = {}, flash = ionFlash(liq, { check, phaseEntropy, solids, tools });
+  const tools = {}, ionsOnly = ionFlash(liq, { check, phaseEntropy, solids, tools });
+  /** Strong acid or caustic alone in water, above the ion model's strength: its heat from a table (src/thermo/electrolyte/strong.js). Every other flash is the ion model's. */
+  function flash(spec = {}, opts = {}) {
+    const z = Array.isArray(spec?.z) && spec.z.length === n && spec.z.every(v => v >= 0 && Number.isFinite(v)) ? spec.z : null, s = z && strongPart(ids, z);
+    if (!s) try { return ionsOnly(spec, opts); } catch (e) {
+      const m = z && e.code === "OUT_OF_RANGE" ? strengthWith(z) : 0;
+      if (m > 9) e.message = `Salts in water: this mixture is too strong for the ion model (${names.filter((_, i) => z[i] > 0 && electrolyte[i]).join(", ")}, together ${m === Infinity ? "without water" : `${m.toFixed(0)} mol per kg of water`}). ${STRONG_ALONE}`;
+      else if (m > 6) e.message += ` ${STRONG_ALONE}`;
+      throw e;
+    }
+    const has = k => spec[k] !== undefined && spec[k] !== null, given = ["T", "P", "H", "S", "VF"].filter(has).join(","), beyond = s.percent > strongHeat(s.id).ion_to_percent;
+    const heat = () => {
+      const x = checkComposition(z, n), P = checkPressure(spec.P), at = (t, p) => strongFlash(ids, names, x, { T: checkTemperature(t), P: checkPressure(p) });
+      const r = strongFlash(ids, names, x, given === "T,P" ? { T: checkTemperature(spec.T), P } : { H: Number(spec.H), P });
+      if (opts?.feed) { const f = at(opts.feed.T, opts.feed.P); r.feed = { T: f.T, P: f.P, H_J_mol: f.H_J_mol }; r.duty_J_mol = r.H_J_mol - f.H_J_mol; }
+      return r;
+    };
+    const known = (given === "T,P" || given === "P,H" && Number.isFinite(Number(spec.H))) && !opts?.entropy;
+    if (beyond) {
+      if (known) return heat();
+      if (["T,P", "P,H", "P,S", "P,VF", "T,VF"].includes(given)) throw fail("NOT_AVAILABLE", `${HEAT_ONLY} (${names[s.i]}, ${s.percent.toFixed(1)} % by mass). ${DILUTE_FIRST}, or give a temperature and a pressure.`);
+      return ionsOnly(spec, opts);   // it says what is wrong with the specification
+    }
+    try { return ionsOnly(spec, opts); } catch (e) { if (e.code !== "OUT_OF_RANGE" || !known || strictRanges()) throw e; return heat(); }
+  }
+  const STRONG_ALONE = "Strong acid or caustic can be a feed only alone in water, with its heat. What to do: add water, or mix the strong feeds one after the other into the water.";
+  /** mol of salts, acids and bases per kg of water in a mixture with one of the strong acids and bases; 0 without one. */
+  const strengthWith = z => (ids.some((id, i) => z[i] > 0 && STRONG_IDS.includes(id)) ? z.reduce((a, v, i) => a + (electrolyte[i] ? v : 0), 0) / (M_WATER * z[iw]) : 0);
   const point = (spec, incipient) => (z, given) => {
     const r = flash({ z, [spec.given]: given, VF: spec.VF });
     return { [spec.find]: r[spec.find], ...incipient(r, checkComposition(z, n)) };
@@ -190,6 +218,11 @@ export function createIonSystem(cfg) {
     const T = checkTemperature(T0), P = checkPressure(Pin), z = checkComposition(z0, n), kind = type === "vapor" ? "vapour" : type;
     if (kind !== "vapour" && kind !== "liquid") throw fail("BAD_INPUT", `Phase must be "liquid" or "vapour" (got ${JSON.stringify(type)}).`);
     check(z);
+    const s = kind === "liquid" ? strongPart(ids, z) : null;
+    if (s && s.percent > strongHeat(s.id).ion_to_percent) {
+      if (opts.entropy) throw fail("NOT_AVAILABLE", `${HEAT_ONLY}, and no entropy. ${DILUTE_FIRST}.`);
+      return { phase: kind, T, P, composition: z, h_J_mol: strongFlash(ids, names, z, { T, P }).H_J_mol, lnFugacity: null, warnings: [HEAT_ONLY] };
+    }
     let h = 0, e = null;
     if (kind === "vapour") z.forEach((y, i) => {
       if (!(y > 0)) return;
@@ -204,6 +237,8 @@ export function createIonSystem(cfg) {
   function aqueous(T0, x0) {
     const T = checkTemperature(T0), x = checkComposition(x0, n);
     check(x);
+    const s = strongPart(ids, x);
+    if (s && s.percent > strongHeat(s.id).ion_to_percent) throw fail("NOT_AVAILABLE", `${HEAT_ONLY} (${names[s.i]}, ${s.percent.toFixed(1)} % by mass). ${DILUTE_FIRST}.`);
     if (!(x[iw] > 0)) throw fail("BAD_INPUT", "There is no water in this stream, so it has no ions and no pH.");
     liq.reset();
     const l = x.slice(), e = liq.evaluate(T, l), r = e.solution;

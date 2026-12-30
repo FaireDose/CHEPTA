@@ -41,6 +41,7 @@
  * written as fixed split fractions per component. Temperatures of other streams, enthalpies and
  * duties stay values from CHEPTA.
  */
+import { heatOnly } from "../thermo/electrolyte/strong.js";
 import { tubeTables } from "./exchanger-tubes-view.js";
 import { xlsx, ref, colName } from "./xlsx.js";
 import { pure } from "../thermo/pure.js";
@@ -224,6 +225,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
       return F(`IF(${cl}${R.total + 1}>0,${cl}${R.flow0 + i + 1}/${cl}${R.total + 1},0)`, st.F_kmol_h > 0 ? st.z[i] : 0);
     })];
   });
+  if (streams.some(s => heatOnly(res.streams[s.id]))) S.push(["Strong solution, heat only (no boiling, pH, fumes)", "% by mass", ...streams.map(s => heatOnly(res.streams[s.id])?.percent ?? null)]);
 
   // the crystals of salts in each stream, one row per crystal: from CHEPTA
   const crystals = [...new Set(streams.flatMap(s => (res.streams[s.id].phases ?? []).filter(p => p.crystal && p.fraction > 0).map(p => p.crystal)))];

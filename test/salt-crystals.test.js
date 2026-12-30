@@ -123,7 +123,7 @@ test("solutions without a crystal, and crystals switched off", () => {
 test("what is refused or named: NaOH, NaNO3, too far from the data, an estimate, an acid that may fall out", () => {
   refused(() => saltSolubility("NaOH", 298.15), "MISSING_DATA", /no crystal of Sodium hydroxide/);
   const n = solution({ NaNO3: 6 }), r = n.sys.flash({ z: n.z, T: 298.15, P: 101.325 }); assert.ok(r.warnings.some(w => /Crystals of Na\+ with NO3-.*not looked for/.test(w)));
-  const caustic = solution({ NaOH: 25 }); refused(() => caustic.sys.flash({ z: caustic.z, T: 298.15, P: 101.325 }), "OUT_OF_RANGE", /./);
+  const caustic = solution({ NaOH: 25 }); refused(() => caustic.sys.flash({ z: caustic.z, P: 101.325, VF: 0 }), "NOT_AVAILABLE", /heat only/);   // 50 %: a feed with its heat only (decision 2026-12-30-13)
   const c = solution({ CaCl2: 6.6 }); assert.ok(c.sys.flash({ z: c.z, T: 280, P: 101.325 }).phases.some(p => p.crystal === "CaCl2·6H2O"));
   const k = solution({ KNO3: 6 }); withRangePolicy({ strictRanges: true }, () => refused(() => k.sys.flash({ z: k.z, T: 318, P: 101.325 }), "OUT_OF_RANGE", /./));
   const t = solution({ "disodium-terephthalate": 1 }), q = t.sys.flash({ z: t.z, T: 298.15, P: 101.325 }); assert.equal(solids(q).length, 1); assert.ok(q.warnings.some(w => /solubility of disodium terephthalate is an estimate/.test(w)));
@@ -163,4 +163,14 @@ test("the workbook for Excel has a row for the crystals, and the cost list a tan
   const g = read("examples/glauber-salt-cooling.chepta.json"), cost = { machines: { CR1: { assume: { residence_s: 7200 }, material: "stainless" } } };
   const tankOf = (q, r) => costFlowsheet({ ...q, cost }, r).machines.find(m => m.id === "CR1"), cooled = tankOf(g, flowsheetRun(g).result);
   assert.equal(cooled.status, "priced", cooled.reason); assert.match(cooled.size_text, /2\d(\.\d)? m³/); assert.match(tankOf(p, result).reason, /vacuum/);   // no price rule for a tank under vacuum
+});
+
+test("98 % acid and 50 % caustic, both known by their heat only, in water: the heat boils a part of it, and Glauber's salt falls out on cooling", () => {
+  const sys = system({ components: ["water", "H2SO4", "NaOH"], model: "PITZER" }), st = kg => stream(sys, { flow_kg_h: kg, T_K: 298.15, P_kPa: 101.325 }), mix = (...l) => runUnit("mixer", { sys, inlets: { in: l } }).outlets.out;
+  const feeds = [st({ water: 20, H2SO4: 980 }), st({ water: 799.37, NaOH: 799.37 }), st({ water: 2600 })], hot = mix(mix(feeds[0], feeds[2]), feeds[1]);
+  assert.ok(hot.VF > 0.1 && hot.T_K > 373.15, "it boils");
+  const { outlets: { out }, duty_kW } = runUnit("heater", { sys, inlets: { in: hot }, spec: { T_K: 288.15 } }), s = out.phases.find(p => p.type === "solid");
+  assert.equal(s.crystal, "Na2SO4·10H2O"); near(out.H_kW - feeds.reduce((a, f) => a + f.H_kW, 0), duty_kW, 1e-6, "energy, kW");
+  // by hand: 1,419 kg/h of Na2SO4 in 3,780 kg/h of water; 13.4 g per 100 g of water stay dissolved at 15 °C (Seidell 1919, page 667, held back from the fit): 2,494 kg/h of crystals
+  near(s.F_kmol_h / 11 * 322.19, 2494, 30, "crystals, kg/h");
 });

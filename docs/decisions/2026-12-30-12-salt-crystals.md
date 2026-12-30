@@ -127,4 +127,6 @@ All values: `validation/data/electrolytes/solubility_measured.json`. Fit: `pytho
 
 ## To decide
 
-Nothing new. The open question of step E5 (98 % sulfuric acid, 50 % caustic as feeds) stays.
+Nothing. The strong feeds (98 % sulfuric acid, 50 % caustic) are decided and built: [2026-12-30-13](2026-12-30-13-strong-acid-and-caustic-feeds.md).
+
+The two steps were joined by the coordinator on 2026-12-30: strong acid and strong caustic in water give crystals too (last test of `test/salt-crystals.test.js`).

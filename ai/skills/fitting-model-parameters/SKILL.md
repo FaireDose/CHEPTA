@@ -261,6 +261,10 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **Choose the form that stays tame.** a (1/T - 1/T0) + b ln(T/T0) makes the heat a straight line in T. Powers of T fit as well and run away outside.
 - **Keep the numbers at 25 °C** and fit only the slopes: what was reviewed stays reviewed.
 - **Look at what a better heat does to the activities.** For Na2SO4 it made them worse, so it was not taken; for CaCl2 those at 100 °C were held in the fit.
+- **Read how a table was made before using it.** A report printed two tables of one acid: in the second the change of the heat capacity had been adjusted until vapour pressures fitted. Only the first is measured
+  ([2026-12-30-13](../../../docs/decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md)).
+- **Check a table read by eye with thermodynamics:** the partial heats of water and acid must be the tangents of one curve (Gibbs-Duhem). A wrong digit shows at once.
+- **Old books are free now:** the International Critical Tables (1926 to 1930) are in the public domain in the USA and hold densities, heat capacities and vapour pressures of acids and bases.
 - **Report texts can be free where the PDF refuses programs:** CORE's interface holds the text of old laboratory reports.
 
 ### 8. Solubility constants of salts

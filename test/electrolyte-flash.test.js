@@ -132,7 +132,7 @@ test("salts as components: found by name, formula and CAS number, and refused wh
 test("what is refused, in everyday words", () => {
   const salt = system({ components: ["water", "NaCl", "ethanol", "nitrogen"], model: "PITZER" });
   assert.equal(salt.flash({ z: [0, 1, 0, 0], T: 300, P: 100 }).phases[0].crystal, "NaCl", "a dry salt, since step E8");
-  const caustic = system({ components: ["water", "NaOH"], model: "PITZER" }); refused(() => caustic.flash({ z: [0, 1], T: 300, P: 100 }), "NOT_AVAILABLE", /comes without water/);
+  const caustic = system({ components: ["water", "NaOH"], model: "PITZER" }); refused(() => caustic.flash({ z: [0, 1], T: 300, P: 100 }), "OUT_OF_RANGE", /known up to 52\.6 %/);   // (a feed to 52.6 % since decision 2026-12-30-13)
   assert.equal(salt.flash({ z: [0, 0, 0, 1], T: 300, P: 100 }).VF, 1);
   assert.deepEqual(salt.flash({ z: [0.9, 0.1, 0, 0], T: 400, P: 101.325 }).phases.map(p => p.type), ["vapour", "solid"], "boiled dry, since step E8");
   const potash = solution({ KOH: 6 }); refused(() => potash.sys.flash({ z: potash.z, T: 460, P: 101.325 }), "OUT_OF_RANGE", /so much water would leave/);

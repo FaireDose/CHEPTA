@@ -335,6 +335,16 @@ records.
 - **Lesson 4:** nearly dry states cost the most time, because the ion model tries long before it says no. Limit how much stronger one step may make the liquid (195 ms became 9 ms).
 - **Record and test:** [decision 2026-12-30-12](../../../docs/decisions/2026-12-30-12-salt-crystals.md), [test/salt-crystals.test.js](../../../test/salt-crystals.test.js).
 
+### A stream that only half of the model knows (strong acid and caustic, heat only; kind 2 or 3)
+
+[Decision 2026-12-30-13](../../../docs/decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md).
+
+- **Ask the old model first.** The table answers only where the ion model has refused, so no result that existed changes by a digit.
+- **Take the zero from the old model,** then balances close without any correction at the border.
+- **Two sources never meet exactly.** Keep the old model's value at the border and let the difference fade out; then test the step in steps of 0.05 %, at several temperatures.
+- **Say it in the state, refuse in the units.** The stream carries "heat only"; a short list names the units that may take it. A new unit is refused until someone adds it.
+- **A refusal needs its own words.** "So much water would leave" was wrong for a mixture that was too strong from the start.
+
 ### "Cannot be met" needs a proof, and an equality is not a limit (kind 1 or 3)
 
 - **Lesson 1, a stalled search does not show that a column is impossible.** A stabiliser asked for 0.01 kmol/h of methane in
