@@ -33,6 +33,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   mixtures before step B2: **agreed by the maintainer, 2026-12-30,** and built, the next line.
 - **The viscosity of liquid mixtures** (docs/decisions/2026-12-30-04-liquid-mixture-viscosity.md): built. 240 pairs fitted to measurements (30 with water), one general rule for water with anything else. Mean error with water 43 % before, 5 % now. Nothing to decide.
   Wanted: measured viscosities of water with furfural, furfuryl alcohol, 1-butanol, propionic and levulinic acid, GVL. Later: solutions of sugars, and of salts (step E4 and later).
+- **Exchangers with calculated tubes** (docs/decisions/2026-12-30-06-exchanger-tubes.md; proposal 0031, step B2): built. Area, length, velocity and pressure drop from the tubes and the shell side you give; what holds the exchanger back; how wrong the area can be.
+  Nothing to decide. To check: two published examples. Later: a rough area for the exchangers designed on the Energy page; a faster enthalpy of liquid water.
 - **Germany beside the USA, and energy prices by country** (docs/decisions/2026-12-29-02-germany-and-energy-prices.md): built, 2026-12-29. **Accepted by the maintainer, 2026-12-29,** all six points: today's tax rate (30.2 %), the plant cost at US level,
   0.7 % for insurance and local tax, write-off in equal amounts over 10 years, two sizes of customer, euros only beside the cost per kg.
 - **The cost on the screen** (docs/decisions/2026-12-27-01-cost-screen.md): **accepted by the maintainer, 2026-12-27,** all three points: largest machine first; the volume or the area alone is enough for added drums and exchangers; the price file is forgotten when

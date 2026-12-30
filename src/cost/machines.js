@@ -299,11 +299,14 @@ export function listMachines(project, result, options = {}) {
     if (x.ownFilm) x.assumptions.push(`The gas film is calculated from the gas's own properties, because the gas is rich in hydrogen. This size is rough: with the rule 9 of 12 published exchangers came out inside a factor of 2, one fewer than the goal.${reference("decision 2026-12-26-09")} Condensation in the gas is not counted.`);
     return x.ownFilm ? { size_label: "rough", size_factor: [0.5, 2] } : old.length ? { hydrogen: true } : {};
   }
-  function utilitySizes(u, q, f, get) {
+  /** Which side is in the tubes, where the block calculated them (proposal 0031, step B2), and the words for it. */
+  const inTubes = v => (v ? { side: v.side, said: `In the tubes: ${v.fluid}, as given in the block: ${v.tubes} tubes, ${sig(v.length_m)} m long. The coefficient of the shell side is the user's.` } : null);
+  function utilitySizes(u, q, f, get, tubes = null) {
     const how = hydrogenWords(u, [f], get);
     if (u.P_utility_kPa == null) u.assumptions.push("The pressure of the coolant (or of your steam) is not known, so the shell has no design pressure of its own.");
-    u.assumptions.push("The process is taken in the tubes, the utility in the shell.");
-    return { size: { area_m2: u.area_m2, duty_kW: Math.abs(q) }, sides: { shell: u.P_utility_kPa ?? null, tube: f.P_kPa }, ...how,
+    const swapped = tubes && tubes.side !== (q > 0 ? "cold" : "hot");   // the utility in the tubes
+    u.assumptions.push(tubes ? inTubes(tubes).said : "The process is taken in the tubes, the utility in the shell.");
+    return { size: { area_m2: u.area_m2, duty_kW: Math.abs(q) }, sides: swapped ? { shell: f.P_kPa, tube: u.P_utility_kPa ?? null } : { shell: u.P_utility_kPa ?? null, tube: f.P_kPa }, ...how,
       P_kPa: Math.max(f.P_kPa, u.P_utility_kPa ?? 0), P_low_kPa: f.P_kPa, T_K: Math.max(f.T_in_K, f.T_out_K), assumptions: u.assumptions };
   }
   const fired = (q, T, P, get, why) => {
@@ -341,7 +344,7 @@ export function listMachines(project, result, options = {}) {
       const f = fluidOf(id, q);
       if (main && z?.area_m2 > 0 && get("U_W_m2K") == null && kind !== "fired heater") {
         const u = z.utility ?? {};
-        return utilitySizes({ area_m2: z.area_m2, P_utility_kPa: u.P_kPa ?? null, assumptions: [`Area from the block's own sizing${spec.A_m2 != null ? " (your area)" : ""}: U = ${sig(z.U_W_m2K)} W/(m² K) (${z.U_how}), ${z.arrangement}.`] }, q, { ...f, h2: 0 }, get);
+        return utilitySizes({ area_m2: z.area_m2, P_utility_kPa: u.P_kPa ?? null, assumptions: [`Area from the block's own sizing${spec.A_m2 != null ? " (your area)" : ""}: U = ${sig(z.U_W_m2K)} W/(m² K) (${z.U_how}), ${z.arrangement}.`] }, q, { ...f, h2: 0 }, get, z.tubes);
       }
       const got = withUtility(q, f, get, kind);
       if (q < 0 && REACTORS.includes(blockOf.get(id).type)) got.assumptions.push("A hot reactor often raises steam instead of heating cooling water: the temperature difference is then smaller and the area larger. Give the temperatures of the coolant and U if so.");
@@ -349,11 +352,11 @@ export function listMachines(project, result, options = {}) {
     });
   }
   /** An exchanger between two process streams: the higher pressure in the tubes. */
-  function between(x, q, hot, cold, get) {
-    const tube = hot.P_kPa >= cold.P_kPa ? hot : cold, shell = tube === hot ? cold : hot;
+  function between(x, q, hot, cold, get, tubes = null) {
+    const tube = tubes ? (tubes.side === "hot" ? hot : cold) : hot.P_kPa >= cold.P_kPa ? hot : cold, shell = tube === hot ? cold : hot;
     const how = hydrogenWords(x, [hot, cold], get);
-    x.assumptions.push(`The ${tube === hot ? "hot" : "cold"} side is taken in the tubes, because its pressure is higher (CHEPTA's own choice).`);
-    return { size: { area_m2: x.area_m2, duty_kW: q }, sides: { shell: shell.P_kPa, tube: tube.P_kPa }, ...how, P_kPa: tube.P_kPa, P_low_kPa: shell.P_kPa, T_K: hot.T_in_K, assumptions: x.assumptions };
+    x.assumptions.push(tubes ? inTubes(tubes).said : `The ${tube === hot ? "hot" : "cold"} side is taken in the tubes, because its pressure is higher (CHEPTA's own choice).`);
+    return { size: { area_m2: x.area_m2, duty_kW: q }, sides: { shell: shell.P_kPa, tube: tube.P_kPa }, ...how, P_kPa: Math.max(tube.P_kPa, shell.P_kPa), P_low_kPa: Math.min(tube.P_kPa, shell.P_kPa), T_K: hot.T_in_K, assumptions: x.assumptions };
   }
   const pressures = id => { const p = [...inlets(id), ...outlets(id)].map(s => s.P_kPa); return p.length ? { P_kPa: Math.max(...p) } : {}; };
   const pumpSize = (m3_h, dP_kPa, rho, eta) => ({ flow_m3_h: m3_h, head_m: dP_kPa * 1000 / (rho * G), shaft_kW: m3_h / 3600 * dP_kPa / eta, density_kg_m3: rho });
@@ -395,7 +398,7 @@ export function listMachines(project, result, options = {}) {
     if (!(q >= NO_DUTY_kW)) { no_machine.push({ block: b.id, type: b.type, reason: `Its duty is ${sig(q)} kW: nothing is exchanged.` }); return; }
     add({ id: b.id, block: b.id, kind: "heat exchanger", service: "exchanger between two process streams" }, get => {
       const hot = fluid(b.id, -1, { port: "hot" }), cold = fluid(b.id, 1, { port: "cold" }), z = r.sizing ?? {};
-      if (z.area_m2 > 0 && get("U_W_m2K") == null) return between({ area_m2: z.area_m2, assumptions: [`Area from the block's own sizing: U = ${sig(z.U_W_m2K)} W/(m² K) (${z.U_how}), ${z.arrangement}.`] }, q, { ...hot, h2: 0 }, { ...cold, h2: 0 }, get);
+      if (z.area_m2 > 0 && get("U_W_m2K") == null) return between({ area_m2: z.area_m2, assumptions: [`Area from the block's own sizing: U = ${sig(z.U_W_m2K)} W/(m² K) (${z.U_how}), ${z.arrangement}.`] }, q, { ...hot, h2: 0 }, { ...cold, h2: 0 }, get, z.tubes);
       return between(processExchanger({ duty_kW: q, hot, cold, dT_K: z.dT_mean_K ?? null }, get), q, hot, cold, get);
     });
   }

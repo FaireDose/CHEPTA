@@ -3212,6 +3212,14 @@
         "validation/liquid_transport_check.mjs"
       ]
     },
+    "lewin-exchanger-design": {
+      "title": "Plant Design (054410), lecture 7: heat exchanger design",
+      "authors": "D. R. Lewin, Technion",
+      "kind": "course notes",
+      "url": "https://userpages.umbc.edu/~dfrey1/ench445/heat_exch_design.pdf",
+      "access": "Free to read on the page of a university course (UMBC); no licence stated, so only the numbers of one exercise are used, cited, nothing copied",
+      "note": "Class Exercise 2, pp. 7-32 to 7-41: ethylbenzene and styrene heated by steam, used as a test; the size of a 1 inch, 12 BWG tube."
+    },
     "li2012-cyclohexane-n-butyl-acetate": {
       "title": "Determination and Prediction of Vapor Liquid Equilibria for a System Containing Water + Butyl Acetate + Cyclohexane + Ethanol",
       "authors": "G. Li, Z. Li",
@@ -4790,8 +4798,8 @@
       "authors": "NPTEL (Indian Institutes of Technology and Indian Institute of Science)",
       "kind": "course notes",
       "url": "https://archive.nptel.ac.in/content/storage2/courses/103103027/pdf/mod1.pdf",
-      "access": "Free course, CC BY-NC-SA (stated on nptel.ac.in); one number is taken, cited, not its text",
-      "note": "Step 6, p. 14: a liquid slower than 1 m/s in the tubes asks for more passes.",
+      "access": "Free course, CC BY-NC-SA (stated on nptel.ac.in); single numbers are taken, cited, not its text",
+      "note": "Step 6, p. 14: a liquid slower than 1 m/s in the tubes asks for more passes. P. 8: usual tube lengths. P. 11: baffles. Pp. 17-26: the worked design used as a test.",
       "files": [
         "src/units/tube-side.js"
       ]

@@ -548,6 +548,11 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
 
   // a block starts from its last answer in the run unless the run is "cold" or names it in solver.coldColumns
   const warm = id => ctx.restart === "previous" && !ctx.cold?.has(id);
+  /** A loop that swings because the flow in an exchanger's tubes jumps between laminar and turbulent: named, with what helps. */
+  const jumps = seq => {
+    const near = seq.filter(id => results[id]?.sizing?.tubes?.warnings.some(w => w.code === "FLOW_TRANSITION"));
+    return near.length ? `. The Reynolds number in the tubes of ${near.join(" and ")} is near 2300, where the coefficient jumps: the loop may swing between two answers. Change the number of tubes or passes there` : "";
+  };
   /** Calculate one block from the streams known now, and store its outlet streams. */
   const calc = (id, iterating = false) => {
     const b = blocks.get(id);
@@ -574,7 +579,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
         restart: warm(id) ? ctx.restarts.get(id) ?? null : null }));
       r = got.value; noted = got.extrapolations;
       if (r.restart && warm(id)) ctx.restarts.set(id, r.restart);
-      if (r.restart) ctx.answers.set(id, r.restart);
+      if (r.restart && !r.restart.tubes) ctx.answers.set(id, r.restart);   // an exchanger's (src/units/units.js, tubeRun) serves this run only
       timed();
     } catch (e) {
       timed();
@@ -1074,7 +1079,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       // the net change of each component in the last accepted pass (decision 2026-11-14-08: Lab's plant gained 0.24
       // kmol/h of ethanol and lost 0.42 of ester per pass for 200 passes)
       const nr = netReport();
-      throw stop(` in ${opt.maxIterations} iterations: the tear stream${tears.length > 1 ? "s" : ""} still change${tears.length > 1 ? "" : "s"} by ${err.toExponential(2)} (relative) per iteration; the tolerance is ${opt.tolerance}${nr.text}`, nr.details);
+      throw stop(` in ${opt.maxIterations} iterations: the tear stream${tears.length > 1 ? "s" : ""} still change${tears.length > 1 ? "" : "s"} by ${err.toExponential(2)} (relative) per iteration; the tolerance is ${opt.tolerance}${nr.text}${jumps(seq)}`, nr.details);
     }
     // a splitter by flow whose inlet was short of the asked flow is allowed while the loop iterates, not in its answer
     const short = seq.filter(id => results[id]?.state?.limited);
@@ -1083,6 +1088,9 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       throw fail("BAD_INPUT", `${blocks.get(id).unit.label} ${id}: in the converged loop through ${seq.join(", ")} its outlets asked take ${+asked.toPrecision(6)} ${st.by}, more than its inlet's ${+st.inlet.toPrecision(6)} ${st.by}; lower the asked flow or give fractions.`,
         { block: id, asked, available: st.inlet, unit: st.by, loop: comp });
     }
+    // an exchanger whose fluid boils in the tubes without a coefficient of the person's own is let pass on the way, not in the answer
+    const boils = seq.find(id => results[id]?.state?.passing);
+    if (boils) throw fail("NOT_AVAILABLE", `${blocks.get(boils).unit.label} ${boils}: ${results[boils].state.passing}`, { block: boils, reason: "TWO_PHASE_TUBE_SIDE", loop: comp });
     loops.push({ blocks: seq, tears: tears.map(e => e.id), iterations: it, residual: err, tolerance: opt.tolerance, ...(safeguards.length ? { safeguards } : {}), ...(negligible.passes ? { negligibleNegative: { ...negligible } } : {}), ...(warnings.length ? { warnings } : {}) });
   }
 

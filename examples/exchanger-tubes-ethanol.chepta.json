@@ -1,0 +1,167 @@
+{
+ "fugacity_project": 15,
+ "workbench": {
+  "view": "flowsheet"
+ },
+ "flowsheet": {
+  "components": [
+   "ethanol",
+   "water"
+  ],
+  "thermo": {
+   "model": "NRTL"
+  },
+  "blocks": [
+   {
+    "id": "F1",
+    "type": "feed",
+    "label": "Fermented mash",
+    "x": 40,
+    "y": 220,
+    "spec": {
+     "flow_kmol_h": {
+      "ethanol": 40,
+      "water": 960
+     },
+     "T_K": 303.15,
+     "P_kPa": 500
+    }
+   },
+   {
+    "id": "E1",
+    "type": "hx",
+    "label": "Feed preheater",
+    "x": 200,
+    "y": 200,
+    "spec": {
+     "dTmin_K": 20,
+     "dP_hot_kPa": 20,
+     "arrangement": "shell-and-tube",
+     "shells": 3,
+     "U": {
+      "film": {
+       "cold": {
+        "tubeSide": {
+         "tubes": {
+          "D_i_m": 0.0157,
+          "D_o_m": 0.01905,
+          "per_pass": 28,
+          "passes": 2,
+          "roughness_m": 0.0000015
+         },
+         "dP": "calculated"
+        },
+        "RfId": "industrial-liquids"
+       },
+       "hot": {
+        "h": 2000,
+        "RfId": "industrial-liquids"
+       },
+       "wall": {
+        "material": "stainless-304"
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "E2",
+    "type": "heater",
+    "label": "Steam heater",
+    "x": 380,
+    "y": 220,
+    "spec": {
+     "T_K": 393.15,
+     "sizing": {
+      "utility": {
+       "kind": "steam",
+       "P_kPa": 400
+      },
+      "arrangement": "shell-and-tube",
+      "U": {
+       "film": {
+        "process": {
+         "tubeSide": {
+          "tubes": {
+           "D_i_m": 0.0157,
+           "D_o_m": 0.01905,
+           "per_pass": 28,
+           "passes": 4,
+           "roughness_m": 0.0000015
+          },
+          "dP": "calculated"
+         },
+         "RfId": "industrial-liquids"
+        },
+        "utility": {
+         "h": 8000,
+         "RfId": "steam-clean"
+        },
+        "wall": {
+         "material": "stainless-304"
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "id": "D1",
+    "type": "flash",
+    "label": "Flash drum",
+    "x": 560,
+    "y": 220,
+    "spec": {
+     "P_kPa": 120,
+     "duty_kW": 0
+    }
+   },
+   {
+    "id": "P1",
+    "type": "product",
+    "label": "Ethanol-rich vapour",
+    "x": 720,
+    "y": 120
+   },
+   {
+    "id": "P2",
+    "type": "product",
+    "label": "Cooled water",
+    "x": 200,
+    "y": 360
+   }
+  ],
+  "streams": [
+   {
+    "id": "S1",
+    "from": "F1.out",
+    "to": "E1.cold"
+   },
+   {
+    "id": "S2",
+    "from": "E1.cold",
+    "to": "E2.in"
+   },
+   {
+    "id": "S3",
+    "from": "E2.out",
+    "to": "D1.in"
+   },
+   {
+    "id": "S4",
+    "from": "D1.vapour",
+    "to": "P1.in"
+   },
+   {
+    "id": "S5",
+    "from": "D1.liquid",
+    "to": "E1.hot"
+   },
+   {
+    "id": "S6",
+    "from": "E1.hot",
+    "to": "P2.in"
+   }
+  ]
+ }
+}

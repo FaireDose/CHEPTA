@@ -240,6 +240,14 @@ records.
 - **Lesson 4, a worked example can contradict itself.** One prints 1.75 and uses 1.74; another names one set of numbers and calculates with a second. Find which numbers give the printed result, and write it down.
 - **Record:** [decision 2026-12-29-10](../../../docs/decisions/2026-12-29-10-tube-side.md). **Test:** [test/tube-side.test.js](../../../test/tube-side.test.js).
 
+### An equation that jumps, inside a search (exchangers with calculated tubes, kind 3)
+
+- **Lesson 1, cut where it jumps.** The coefficient jumps at Reynolds number 2300 and where boiling starts. Judged by the middle of each zone, area and duty jumped too and a search could stop beside the answer. With the zone cut at the point itself the point moves smoothly, and nothing had to be smoothed or frozen.
+- **Lesson 2, refuse the answer, not the way to it.** In the third pass of a recycle a stream boiled that does not in the answer. Such a state gets a stand-in while the loop runs, and the converged answer is refused if it still needs it.
+- **Lesson 3, find the case that really has no answer** and test its message: here one viscosity for all temperatures.
+- **Lesson 4, compare step by step with a published design.** The last number differed by 21 %; the steps showed a chart (16 %) and a squared diameter ratio in the source (12 %).
+- **Record:** [decision 2026-12-30-06](../../../docs/decisions/2026-12-30-06-exchanger-tubes.md). **Test:** [test/exchanger-tubes.test.js](../../../test/exchanger-tubes.test.js).
+
 ### A column that starts at the wrong temperature (kind 3)
 
 - **Lesson 1, print the start before touching the solver.** A column that works at 385-418 K was started with every

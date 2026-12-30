@@ -30,6 +30,8 @@
  *    consumption by the zone method of src/units/heat-exchange.js; it is not a specification (it changes no outlet).
  *    Rating (step 8): `A_m2` with the sizing (a utility, U; water or a fluid with its flow_kg_h) is the heater's
  *    specification instead of its outlet: the outlet follows from the area;
+ *    With U.film.process.tubeSide or U.film.utility.tubeSide (./exchanger-tubes.js) the coefficient and the pressure drop in the
+ *    tubes are calculated; dP: "calculated" there lets that drop replace the one given;
  *  - "hx", a heat exchanger between two process streams (inlets and outlets hot and cold), adiabatic overall: one
  *    specification, an outlet temperature or vapour fraction of either side, the duty, or the minimum approach dTmin_K;
  *  - "valve": an adiabatic pressure drop (a P-H flash at the inlet enthalpy);
@@ -82,6 +84,7 @@ import { parseFormula } from "../thermo/formula.js";
 import { pure } from "../thermo/pure.js";
 import { unitMethod, enterMethod, leaveMethod, passedMethod, sameMethod, ownExtrapolations, methodReport } from "./own-method.js";
 import { exchangerArea, exchangerApproach, exchangerRating, ARRANGEMENTS } from "./heat-exchange.js";
+import { usesTubes, wantsDrop, dropGiven, namedSides, tubeRoute, settleDrop } from "./exchanger-tubes.js";   // the tube side calculated (proposal 0031, step B2)
 
 const UNITS = new Map();
 
@@ -411,19 +414,34 @@ registerUnit({
       const z = spec.sizing;
       if (!z?.utility || z.utility.kind === "electric" || z.U == null) throw fail("BAD_INPUT", "Heater: rating an exchanger of a given area (A_m2) needs its sizing: a utility (steam, water or a fluid) and U.");
     }
-    return { ...c, dP_kPa: has("dP_kPa") ? num(spec.dP_kPa, "Heater: dP_kPa", { min: 0 }) : 0, sizing: checkSizing(spec.sizing, "Heater") };
+    const sizing = checkSizing(spec.sizing, "Heater");
+    checkTubes(sizing?.U, has("A_m2"), "Heater");
+    if (wantsDrop(sizing?.U) && (has("P_kPa") || TVF)) throw fail("BAD_INPUT", "Heater: the calculated pressure drop of the tubes sets the outlet pressure: leave out P_kPa (and VF beside T_K), or keep the drop only shown (dP: \"given\").");
+    return { ...c, dP_kPa: has("dP_kPa") ? num(spec.dP_kPa, "Heater: dP_kPa", { min: 0 }) : 0, sizing };
   },
-  solve({ sys, inlets, spec }) {
+  solve({ sys, inlets, spec, iterating, restart }) {
     const s = mixed(sys, inlets.in).stream;   // several inlets: mixed first
-    const { dP_kPa, sizing, ...c } = spec;
-    if (c.A_m2 != null) return rateHeater(sys, s, c.P_kPa != null ? s.P_kPa - c.P_kPa : dP_kPa, c.A_m2, sizing);
-    if (c.P_kPa == null && !(c.T_K != null && c.VF != null)) c.P_kPa = s.P_kPa - dP_kPa;   // T and VF fix P themselves
-    if (c.P_kPa != null && !(c.P_kPa > 0)) throw fail("BAD_INPUT", `Heater: the pressure drop (${dP_kPa} kPa) is larger than the inlet pressure (${s.P_kPa} kPa).`);
-    const out = outletAt(sys, s.flows, s.H_kW ?? 0, c);
-    const duty = (out.H_kW ?? 0) - (s.H_kW ?? 0);
-    return { outlets: { out }, duty_kW: duty, ...(sizing ? { sizing: sizeHeater(sys, s, out, duty, sizing) } : {}) };
+    const { dP_kPa, sizing, ...c } = spec, run = usesTubes(sizing?.U) ? { iterating, start: restart ?? undefined } : {};
+    if (c.A_m2 != null) return rateHeater(sys, s, c.P_kPa != null ? s.P_kPa - c.P_kPa : dP_kPa, c.A_m2, sizing, run);
+    if (wantsDrop(sizing?.U) && s.F_kmol_h > 0) return settleDrop(x => {
+      const r = designHeater(sys, s, { ...c, P_kPa: s.P_kPa - x }, x, { ...sizing, U: dropGiven(sizing.U) }, run), t = r.sizing.tubes;
+      if (t && t.side !== (r.duty_kW > 0 ? "cold" : "hot")) throw fail("BAD_INPUT", "Heater: the utility is in the tubes: its pressure drop is shown, but it cannot replace the stream's. Leave dP: \"calculated\" out.");
+      return { value: r, tubes: t ?? { dP_kPa: { total: 0 } } };   // no duty: nothing is sized, nothing lost
+    }, s.P_kPa, { start: restart?.dP_kPa, iterating });
+    return designHeater(sys, s, c, dP_kPa, sizing, run);
   },
 });
+
+/** The heater with an outlet specification c; dP_kPa: the pressure drop. */
+function designHeater(sys, s, c, dP_kPa, sizing, run = {}) {
+  c = { ...c };
+  if (c.P_kPa == null && !(c.T_K != null && c.VF != null)) c.P_kPa = s.P_kPa - dP_kPa;   // T and VF fix P themselves
+  if (c.P_kPa != null && !(c.P_kPa > 0)) throw fail("BAD_INPUT", `Heater: the pressure drop (${dP_kPa} kPa) is larger than the inlet pressure (${s.P_kPa} kPa).`);
+  const out = outletAt(sys, s.flows, s.H_kW ?? 0, c);
+  const duty = (out.H_kW ?? 0) - (s.H_kW ?? 0);
+  const size = sizing ? sizeHeater(sys, s, out, duty, sizing, run) : null;
+  return { outlets: { out }, duty_kW: duty, ...(size ? { sizing: size, ...tubeWarnings(size), ...tubeRun(size, Math.abs(duty)) } : {}) };
+}
 
 registerUnit({
   type: "product", label: "Product", ownMethod: null, crystals: true, inlets: [{ port: "in" }], outlets: [],
@@ -448,8 +466,16 @@ function checkSizing(z, who) {
   return JSON.parse(JSON.stringify(z));
 }
 
+/** A U with a calculated tube side, checked before anything is solved: the length of the tubes goes with a given area, and only with it. */
+function checkTubes(U, rated, who) {
+  if (!usesTubes(U)) return;
+  const r = tubeRoute(namedSides(U, true));
+  if (rated && r.length_m == null) throw fail("BAD_INPUT", `${who}: rating with calculated tubes needs their length (tubes.length_m).`);
+  if (!rated && r.length_m != null) throw fail("BAD_INPUT", `${who}: the length of the tubes follows from the duty: leave tubes.length_m out, or rate the exchanger with its area A_m2.`);
+}
+
 /** The area and utility of a heater (or cooler) from its inlet, outlet and duty. */
-function sizeHeater(sys, inlet, out, duty, z) {
+function sizeHeater(sys, inlet, out, duty, z, run = {}) {
   if (Math.abs(duty) < 1e-9) return { note: "No duty: nothing to size." };
   if (z.utility.kind === "electric") {
     if (duty < 0) throw fail("BAD_INPUT", "Heater: electric heating cannot cool; choose water or a fluid of your own.");
@@ -457,7 +483,7 @@ function sizeHeater(sys, inlet, out, duty, z) {
   }
   const proc = { stream: inlet, dP_kPa: Math.max(0, inlet.P_kPa - out.P_kPa) };
   const hx = exchangerArea(sys, {
-    duty_kW: Math.abs(duty), U: z.U ?? undefined, arrangement: z.arrangement, shells: z.shells, zones: z.zones,
+    ...run, duty_kW: Math.abs(duty), U: namedSides(z.U, duty > 0) ?? undefined, arrangement: z.arrangement, shells: z.shells, zones: z.zones,
     ...(duty > 0 ? { hot: { utility: z.utility }, cold: proc } : { hot: proc, cold: { utility: z.utility } }),
   });
   return summary(hx);
@@ -467,16 +493,30 @@ function sizeHeater(sys, inlet, out, duty, z) {
  * A heater rated (proposal 0013, step 8): the area, U and the utility give the outlet. The utility heats when it enters
  * hotter than the process stream (steam always heats), else it cools.
  */
-function rateHeater(sys, inlet, dP, A, z) {
+function rateHeater(sys, inlet, dP, A, z, run = {}) {
+  // no flow (an empty recycle at its start): nothing is exchanged
+  if (!(inlet.F_kmol_h > 0)) return { outlets: { out: stream(sys, { flow_kmol_h: inlet.flows, T_K: inlet.T_K ?? 298.15, P_kPa: Math.max(1e-3, (inlet.P_kPa ?? 101.325) - dP) }) }, duty_kW: 0, notes: ["No flow: nothing is exchanged."] };
   if (!(dP >= 0 && inlet.P_kPa - dP > 0)) throw fail("BAD_INPUT", `Heater: the outlet pressure must lie between 0 and the inlet pressure (${inlet.P_kPa} kPa).`);
   const ut = z.utility, Tu = ut.kind === "steam" ? Infinity : ut.T_K ?? ut.T_in_K;
   const heat = Tu > inlet.T_K;
   const proc = { stream: inlet, dP_kPa: dP }, util = { utility: ut };
-  const hx = exchangerRating(sys, { area_m2: A, U: z.U, arrangement: z.arrangement, shells: z.shells, zones: z.zones,
+  const hx = exchangerRating(sys, { ...run, area_m2: A, U: namedSides(z.U, heat), arrangement: z.arrangement, shells: z.shells, zones: z.zones,
     ...(heat ? { hot: util, cold: proc } : { hot: proc, cold: util }) });
   const out = heat ? hx.outlets.cold : hx.outlets.hot;
-  return { outlets: { out }, duty_kW: (out.H_kW ?? 0) - (inlet.H_kW ?? 0), sizing: summary(hx) };
+  return { outlets: { out }, duty_kW: (out.H_kW ?? 0) - (inlet.H_kW ?? 0), sizing: summary(hx), ...tubeWarnings(hx), ...tubeRun(hx, hx.duty_kW) };
 }
+
+/**
+ * Calculated tubes inside a flowsheet run: where the next calculation of the block may start (restart), and, inside a recycle that has not converged, a state
+ * that holds only on the way (./exchanger-tubes.js): the flowsheet refuses a loop that converges so (state.passing).
+ */
+const tubeRun = (z, duty_kW, state) => {
+  if (!z?.tubes) return {};
+  return { restart: { tubes: true, duty_kW, dP_kPa: z.tubes.dP_kPa?.total ?? 0 }, ...(z.tubes.passing ? { state: { ...state, passing: z.tubes.passing } } : {}) };
+};
+
+/** The warnings of the calculated tubes go with the block's; records outside their range are gathered by the caller. */
+const tubeWarnings = r => { const w = (r.tubes?.warnings ?? []).filter(x => x.code !== "OUT_OF_RANGE"); return w.length ? { warnings: w.map(({ code, message }) => ({ code, message })) } : {}; };
 
 /** What a block reports of a sizing (exchangerArea without its streams). */
 const summary = hx => ({
@@ -486,6 +526,7 @@ const summary = hx => ({
   ...(hx.rating ? { rating: hx.rating } : {}),
   // a minimum approach: whether its duty came from the first guess or the search (decision 2026-12-01-01)
   ...(hx.approach ? { approach: hx.approach } : {}),
+  ...(hx.tubes ? { tubes: hx.tubes } : {}),
 });
 
 // ---------------------------------------------------------------------------------------
@@ -511,9 +552,11 @@ registerUnit({
     c.sizing = spec.U != null || spec.arrangement != null ? { U: spec.U, arrangement: spec.arrangement, shells: spec.shells, zones: spec.zones } : { zones: spec.zones };
     if (c.sizing.arrangement != null && !ARRANGEMENTS.includes(c.sizing.arrangement)) throw fail("BAD_INPUT", `Heat exchanger: unknown arrangement "${c.sizing.arrangement}". Known: ${ARRANGEMENTS.join(", ")}.`);
     if (k === "A_m2" && spec.U == null) throw fail("BAD_INPUT", "Heat exchanger: rating an exchanger of a given area (A_m2) needs U: a service, film coefficients or a value.");
+    if (usesTubes(spec.U) && (spec.U.film.process || spec.U.film.utility)) throw fail("BAD_INPUT", "Heat exchanger: name the two sides hot and cold.");
+    checkTubes(spec.U, k === "A_m2", "Heat exchanger");
     return c;
   },
-  solve({ sys, inlets, spec, sides }) {
+  solve({ sys, inlets, spec, sides, iterating, restart }) {
     const hot = inlets.hot[0], cold = inlets.cold[0];
     const sh = sides?.hot ?? sys, sc = sides?.cold ?? sys;   // each side in a method of its own, where it has one
     // a side without flow (an empty recycle at its start): nothing is exchanged, the streams pass at their outlet pressures
@@ -523,7 +566,7 @@ registerUnit({
         notes: [`The ${!(hot.F_kmol_h > 0) ? "hot" : "cold"} side has no flow: nothing is exchanged.`], state: { duty_kW: 0 } };
     }
     const base = q => ({
-      ...spec.sizing, ...(q != null ? { duty_kW: q } : {}),
+      ...spec.sizing, ...(usesTubes(spec.sizing.U) ? { iterating, start: restart ?? undefined } : {}), ...(q != null ? { duty_kW: q } : {}),
       hot: { stream: hot, ...(sides ? { sys: sh } : {}), dP_kPa: spec.dP_hot_kPa, ...(spec.kind === "T_hot_out_K" ? { T_out_K: spec.value } : spec.kind === "VF_hot_out" ? { VF_out: spec.value } : {}) },
       cold: { stream: cold, ...(sides ? { sys: sc } : {}), dP_kPa: spec.dP_cold_kPa, ...(spec.kind === "T_cold_out_K" ? { T_out_K: spec.value } : spec.kind === "VF_cold_out" ? { VF_out: spec.value } : {}) },
     });
@@ -533,7 +576,7 @@ registerUnit({
     else if (spec.kind === "dTmin_K") hx = exchangerApproach(sys, { ...base(null), dTmin_K: spec.value });
     else if (spec.kind === "A_m2") hx = exchangerRating(sys, { ...base(null), area_m2: spec.value });
     else hx = exchangerArea(sys, base(null));
-    return { outlets: { hot: hx.outlets.hot, cold: hx.outlets.cold }, duty_kW: 0, sizing: summary(hx), state: { duty_kW: hx.duty_kW } };
+    return { outlets: { hot: hx.outlets.hot, cold: hx.outlets.cold }, duty_kW: 0, sizing: summary(hx), state: { duty_kW: hx.duty_kW }, ...tubeWarnings(hx), ...tubeRun(hx, hx.duty_kW, { duty_kW: hx.duty_kW }) };
   },
 });
 
@@ -913,6 +956,8 @@ function withOwnMethod(u, sys, own, entered, r, passed) {
 /** The warning codes a block may return (proposal 0015, section 9, contract 2); a block adds its own code here. */
 export const WARNING_CODES = ["DRY_STAGE", "FLOODING", "WEEPING", "VOLATILITY_VARIES", "CONDENSATION", "SECOND_SOLID", "SLURRY", "DENSITY_MISSING", "METHOD_RANGE", "METHOD_SPLIT", "FLOW_TRANSITION", "FITTINGS_LAMINAR",
   "TWO_PHASE_VISCOUS", "TWO_PHASE_ELEVATION", "FEED_VAPOUR", "WATER_MIXTURE_VISCOSITY",
+  // the inside of an exchanger's tubes (proposal 0031, step B2)
+  "TRACE_LEFT_OUT", "LOW_PRESSURE_TRANSPORT", "VELOCITY_LOW", "VELOCITY_HIGH", "GAS_EXPANDS", "CONDENSES_AT_WALL", "BOILS_AT_WALL", "PASSES", "TUBE_LENGTH",
   // two liquids predicted only, or contradicted by one-liquid measurements (proposal 0019, section 3)
   "TWO_LIQUIDS",
   // a column feed that holds a second liquid above the column's limit: a decanter first (proposal 0024, (a))
