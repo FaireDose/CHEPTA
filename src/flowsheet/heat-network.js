@@ -11,11 +11,16 @@
  *               { id, hot, utility: "cold", hot_after } or { id, cold, utility: "hot", cold_after }      a cooler or a heater; without a duty it takes the rest
  *               hot_after, cold_after: the exchanger that this stream leaves just before; null or left out: the first on that stream. Every stream is followed
  *               from its own inlet, so the cold one from its cold end. U: a number (W/(m² K)), { value }, { service } or { film }: then the area too
+ *               level: the id of the utility that a heater or cooler uses; without it the first that fits, see below
  *   splits      { id: "S1", stream, branches: [0.6, 0.4], after }: "S1.1" as hot_after or cold_after is the start of its first branch, "S1" the place after the
  *               branches are together again. A branch has the stream's own curve with its share of the heat. A split inside a branch is refused
  * on_problem  "refuse" (default): the first problem is thrown, its exchanger named in the message and in details.exchanger.
  *             "unplaced": the exchanger is taken out with everything that stands after it, listed in `unplaced` with the reason, and the rest is calculated.
  *             For a design saved before the flowsheet changed: what is left in place has the inlets that its order gives it, nothing moves to another place.
+ *
+ * levels (step A4): networkStudy(targets, { levels }) and evaluateNetwork(targets, network, { levels }) take the site's utilities (./heat-levels.js, resolveLevels).
+ * Every heater and cooler, and every stream that is still open, then has `level`, the id of the cheapest utility that keeps the smallest difference along its
+ * whole duty, or null with `level_why`. Without levels nothing changes.
  *
  * Each exchanger comes back with its duty, its four temperatures, dT_min_K (the smallest difference anywhere along it: both curves are straight between their
  * corners, so it lies at a corner of one of them), cross_pinch_kW, largest_duty_kW (what it could move at this place with the smallest difference allowed, while
@@ -37,6 +42,7 @@ import { fail } from "../util/errors.js";
 import { overallU } from "../units/heat-exchange.js";
 import { problemTable, DTMIN_DEFAULT_K, NEGLIGIBLE_SHARE } from "./heat-targets.js";
 import { EXCHANGER_KEYS, checkNetworkShape } from "./heat-settings.js";
+import { levelFor } from "./heat-levels.js";
 
 const CROSS_K = 1e-6;     // a difference of this or less is a temperature cross
 const CURVE_K = 0.05;     // the curves are followed to 0.02 K: a difference is called too small only when more than this is missing
@@ -46,6 +52,15 @@ const n4 = x => +Number(x).toPrecision(5);
 const floor4 = x => { const d = 10 ** (Math.floor(Math.log10(x)) - 3); return +(Math.floor(x / d) * d).toPrecision(4); };
 const C = T => `${(T - 273.15).toFixed(1)} °C`;
 const num = v => typeof v === "number" && Number.isFinite(v);
+
+/** The utility of each heater and cooler of the flowsheet as it is today: [{ id, stream, side, kW, level, level_why }]. */
+export function todaysLevels(targets, levels) {
+  const streams = new Map(targets.streams.map(s => [s.id, s]));
+  return targets.blocks.map(b => {
+    const s = streams.get(b.stream), c = curveOf(s), side = b.duty_kW > 0 ? "hot" : "cold", l = levelFor(part(c, 0, c.total), side, levels, targets.dTmin_K);
+    return { id: b.id, stream: b.stream, side, kW: Math.abs(b.duty_kW), level: l.id, ...(l.id == null ? { level_why: l.why } : { dT_min_K: l.dT_min_K }) };
+  });
+}
 
 /** The exchangers that the flowsheet has now, as a design to start from. */
 export const todaysNetwork = targets => ({ exchangers: (targets?.matches ?? []).map(m => ({ id: m.id, hot: m.hot, cold: m.cold, duty_kW: m.duty_kW })) });
@@ -146,6 +161,8 @@ function checkUnit(x, streams, all) {
   if (strange.length) throw problem(x.id, "UNKNOWN_KEY", `unknown key "${strange[0]}". Known: ${EXCHANGER_KEYS.join(", ")}.`);
   const util = x.utility ?? null;
   if (util != null && !["hot", "cold"].includes(util)) throw problem(x.id, "UTILITY", "utility is \"hot\" (a heater) or \"cold\" (a cooler).");
+  if (x.level != null && !util) throw problem(x.id, "LEVEL", "level names the utility of a heater or cooler, and this exchanger has two streams.");
+  if (x.level != null && typeof x.level !== "string") throw problem(x.id, "LEVEL", "level is the id of a utility.");
   const sides = util === "hot" ? ["cold"] : util === "cold" ? ["hot"] : ["hot", "cold"];
   for (const side of ["hot", "cold"]) {
     const name = x[side];
@@ -266,6 +283,13 @@ function calculate(ctx, units, splits, quick = false) {
   };
   const load = (kind, pieces) => ({ kind, segments: pieces.map(x => ({ T_from_K: x.T0, T_to_K: x.T1, duty_kW: x.q })) });
   const end = (p, pieces) => ({ stream: p.stream, ...(p.s ? { branch: `${p.s.id}.${p.k + 1}` } : {}), T_in_K: pieces[0].T0, T_out_K: pieces.at(-1).T1 });
+  /** The utility of a heater or cooler; nothing when no levels were given. */
+  const level = (kind, ps, wanted = null, id = null) => {
+    if (!ctx.levels) return {};
+    const l = levelFor(ps, kind === "hot" ? "cold" : "hot", ctx.levels, dT, wanted);
+    if (wanted != null && l.id == null) throw problem(id, "LEVEL", l.why);
+    return { level: l.id, ...(l.id != null ? { level_dT_min_K: l.dT_min_K } : { level_why: l.why }) };
+  };
   const small = LITTLE * ctx.scale, clean = v => (Math.abs(v) <= small ? 0 : v);
 
   const exchangers = units.map(u => {
@@ -273,7 +297,7 @@ function calculate(ctx, units, splits, quick = false) {
     if (u.utility) {
       if (quick) return { id: u.id, dT_min_K: null };
       const kind = u.utility === "hot" ? "cold" : "hot", ps = piece(pl[kind], q), s = side(load(kind, ps));
-      return { id: u.id, kind: kind === "hot" ? "cooler" : "heater", duty_kW: q, hot: null, cold: null, [kind]: end(pl[kind], ps), dT_min_K: null, misplaced_kW: clean(kind === "hot" ? s.above_kW : s.below_kW), bands: { [kind]: bandOf(kind, ps) }, warnings };
+      return { id: u.id, kind: kind === "hot" ? "cooler" : "heater", duty_kW: q, hot: null, cold: null, [kind]: end(pl[kind], ps), dT_min_K: null, misplaced_kW: clean(kind === "hot" ? s.above_kW : s.below_kW), bands: { [kind]: bandOf(kind, ps) }, warnings, ...level(kind, ps, u.level, u.id) };
     }
     const h = piece(pl.hot, q), c = piece(pl.cold, q), z = along(h, c), m = closest(z);
     if (quick) {
@@ -317,7 +341,7 @@ function calculate(ctx, units, splits, quick = false) {
     const own = items.flatMap(it => (it.unit ? [it.unit] : it.branches.flat().map(x => x.unit))), util = sum(own.filter(u => u.utility).map(dutyOf));
     const ps = left ? part(s.curve, used, s.curve.total) : [], p = left ? side(load(s.kind, ps)) : null;
     return { id: s.id, kind: s.kind, T_supply_K: s.curve.pieces[0].Ta, T_target_K: s.curve.pieces.at(-1).Tb, duty_kW: s.curve.total, exchanged_kW: sum(own.filter(u => !u.utility).map(dutyOf)), utility_kW: util, left_kW: left,
-      T_reached_K: left ? ps[0].T0 : s.curve.pieces.at(-1).Tb, order: items.map(it => (it.unit ? it.unit.id : it.split.id)), ...(left ? { misplaced_kW: clean(s.kind === "hot" ? p.above_kW : p.below_kW), band: bandOf(s.kind, ps) } : {}) };
+      T_reached_K: left ? ps[0].T0 : s.curve.pieces.at(-1).Tb, order: items.map(it => (it.unit ? it.unit.id : it.split.id)), ...(left ? { misplaced_kW: clean(s.kind === "hot" ? p.above_kW : p.below_kW), band: bandOf(s.kind, ps), ...level(s.kind, ps) } : {}) };
   });
   return { exchangers, splits: splitsOut, streams: list };
 }
@@ -349,7 +373,7 @@ function bandMaker(composite) {
  *     what stops it: { reason: "DIFFERENCE", exchanger, at: { q_kW, T_hot_K, T_cold_K } | null }, { reason: "STREAM", stream } (it takes all that is left), or the
  *     reason of a refusal with its exchanger and message. duty_kW 0: nothing works at that place.
  */
-export function networkStudy(targets) {
+export function networkStudy(targets, { levels = null } = {}) {
   if (!targets || typeof targets !== "object" || !Array.isArray(targets.streams)) throw fail("BAD_INPUT", "Heat network: the first argument is what utilityTargets returned, or { dTmin_K, streams } with streams of your own.");
   const counted = targets.streams.filter(s => s?.included !== false), ids = counted.map(s => s?.id);
   if (!ids.every(id => typeof id === "string" && id) || new Set(ids).size < ids.length) throw fail("BAD_INPUT", "Heat network: every stream needs its own id.");
@@ -358,7 +382,7 @@ export function networkStudy(targets) {
   const ready = dT => {
     if (made.has(dT)) return made.get(dT);
     const { side, ...t } = problemTable(counted, { dTmin_K: dT }), streams = new Map(counted.map(s => [s.id, { id: s.id, kind: s.kind, curve: curveOf(s) }]).filter(([, s]) => s.curve.total > 0)), scale = sum([...streams.values()].map(s => s.curve.total));
-    const v = { t, ctx: { streams, all: targets.streams, dT, side, scale, bandOf: bandMaker(t.composite) } };
+    const v = { t, ctx: { streams, all: targets.streams, levels, dT, side, scale, bandOf: bandMaker(t.composite) } };
     made.set(dT, v);
     return v;
   };
@@ -404,7 +428,7 @@ export function networkStudy(targets) {
 }
 
 /** What the design does: the head of this file. */
-export const evaluateNetwork = (targets, network, o = {}) => networkStudy(targets).evaluate(network, o);
+export const evaluateNetwork = (targets, network, { levels = null, ...o } = {}) => networkStudy(targets, { levels }).evaluate(network, o);
 
 /** The design calculated; with `drop`, what cannot work is taken out with all that stands after it, each with its reason. */
 function settle(ctx, design, drop, quick = false) {
@@ -434,7 +458,7 @@ function report(targets, design, own, base, t, ctx, { r, unplaced }) {
   const of = kind => r.exchangers.filter(x => x.kind === kind), open = kind => r.streams.filter(s => s.kind === kind && s.left_kW > 0), kW = v => sum(v.map(x => x.duty_kW ?? x.left_kW));
   const hot = kW(of("heater")) + sum(open("cold").map(s => s.left_kW)), cold = kW(of("cooler")) + sum(open("hot").map(s => s.left_kW)), clean = v => (Math.abs(v) <= small ? 0 : v);
   const crumb = NEGLIGIBLE_SHARE * scale;   // too little for a heater or cooler of its own
-  const uncovered = r.streams.filter(s => s.left_kW > 0).map(s => ({ stream: s.id, needs: s.kind === "hot" ? "cooling" : "heating", duty_kW: s.left_kW, T_from_K: s.T_reached_K, T_to_K: s.T_target_K, misplaced_kW: s.misplaced_kW, little: s.left_kW < crumb }));
+  const uncovered = r.streams.filter(s => s.left_kW > 0).map(s => ({ stream: s.id, needs: s.kind === "hot" ? "cooling" : "heating", duty_kW: s.left_kW, T_from_K: s.T_reached_K, T_to_K: s.T_target_K, misplaced_kW: s.misplaced_kW, little: s.left_kW < crumb, ...("level" in s ? { level: s.level, ...(s.level != null ? { level_dT_min_K: s.level_dT_min_K } : { level_why: s.level_why }) } : {}) }));
   const parts = { above_least_kW: clean(hot - t.hot_utility_kW), across_pinch_kW: clean(sum(of("exchanger").map(x => x.cross_pinch_kW))), mixing_kW: clean(sum(r.splits.map(s => s.cross_pinch_kW))),
     heating_below_kW: clean(sum([...of("heater").map(x => x.misplaced_kW), ...open("cold").map(s => s.misplaced_kW)])), cooling_above_kW: clean(sum([...of("cooler").map(x => x.misplaced_kW), ...open("hot").map(s => s.misplaced_kW)])) };
 
@@ -449,6 +473,8 @@ function report(targets, design, own, base, t, ctx, { r, unplaced }) {
   if (dT !== base) notes.push(`The design uses ${n4(dT)} K as the smallest temperature difference; the targets were made with ${n4(base)} K and are calculated again.`);
   const crumbs = uncovered.filter(u => u.little);
   if (crumbs.length) notes.push(`Not counted as a heater or cooler, because it is so little: ${crumbs.map(u => `${n4(u.duty_kW)} kW of ${u.stream}`).join(", ")}.`);
+  const ignored = ctx.levels ? [] : design.exchangers.filter(x => x.level != null).map(x => x.id);
+  if (ignored.length) notes.push(`${ignored.join(", ")} name${ignored.length === 1 ? "s" : ""} a utility, and no list of utilities is given: it is not looked at.`);
   const missing = own ? [] : (targets.matches ?? []).filter(m => !r.exchangers.some(x => x.hot?.stream === m.hot && x.cold?.stream === m.cold));
   if (missing.length) notes.push(`The flowsheet exchanges heat in ${missing.map(m => `${m.id} (${n4(m.duty_kW)} kW)`).join(", ")} today; this design does not, so those streams count as open unless something else covers them.`);
   if (hot < t.hot_utility_kW - small) notes.push(`The design needs less heating than the least possible with ${n4(dT)} K, because some exchangers work closer than that.`);

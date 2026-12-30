@@ -31,7 +31,10 @@ export const METHODS = Object.freeze(["simple", "after tax"]);
 export const AFTER_TAX_SETTINGS = Object.freeze(["tax", "losses", "depreciation", "depreciation_years", "steam_plant", "building", "startup_months", "startup_product", "startup_raw_materials", "startup_variable", "startup_fixed", "land", "loan", "loan_interest", "loan_years"]);
 const DEPRECIATION = ["US", "straight line", "falling"], MONTHS = 36;
 const PRICE_KEYS = ["product", "streams", "utilities", "labour"], HOURS = 8760;
-const DIMENSIONS = { electricity: ["GJ"], "electricity sold": ["GJ"], steam: ["kg", "GJ"], "cooling water": ["m3", "kg", "GJ"], "chilled water": ["m3", "kg", "GJ"], "hot water": ["m3", "kg", "GJ"], brine: ["GJ"], "own fluid": ["GJ"], fuel: ["GJ"] };
+export const DIMENSIONS = { electricity: ["GJ"], "electricity sold": ["GJ"], steam: ["kg", "GJ"], "cooling water": ["m3", "kg", "GJ"], "chilled water": ["m3", "kg", "GJ"], "hot water": ["m3", "kg", "GJ"], brine: ["GJ"], "own fluid": ["GJ"], fuel: ["GJ"] };
+
+/** The price for steam that condenses at T_K: the one price, or of a list the lowest level that is hot enough. */
+export const steamPriceAt = (p, T_K) => (Array.isArray(p) ? [...p].sort((a, b) => a.T_K - b.T_K).find(x => x.T_K >= T_K - 0.05) : p);
 
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v), number = v => typeof v === "number" && Number.isFinite(v);
 const copy = v => JSON.parse(JSON.stringify(v));
