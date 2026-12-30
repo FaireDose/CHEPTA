@@ -298,6 +298,14 @@ records.
 - **Lesson 6, two programs can define the pH differently.** PHREEQC scales single ions (`-macinnes`) unless told not to: 11.57 against 11.50 for the same solution.
 - **Record:** [decision 2026-12-29-06](../../../docs/decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md). **Test:** [test/speciation.test.js](../../../test/speciation.test.js).
 
+### The heat of a salt solution (kind 2 or 3)
+
+- **Lesson 1, take the heat from the Gibbs energy you already have.** H = -RT² d(G/RT)/dT needs only d ln a/dT at equilibrium. Balances, evaporation and neutralisation then agree without a rule for each.
+- **Lesson 2, one value per ion, not per salt.** With "every dry salt is zero" NaOH + HCl and NaCl + water would differ. Test: write one mixture in two ways and compare to the last digit.
+- **Lesson 3, sweep, then go back.** Flash a grid of T and P, then find each state again from H, VF and S. This showed a false answer near dryness that no single test had met.
+- **Lesson 4, a second program should take another road.** Here it adds up the ions one by one; repeating the derivative would have repeated a mistake.
+- **Record:** [decision 2026-12-30-11](../../../docs/decisions/2026-12-30-11-electrolyte-heats.md). **Test:** [test/electrolyte-heats.test.js](../../../test/electrolyte-heats.test.js).
+
 ### Two property methods in one flowsheet (kind 2 or 3)
 
 - **Lesson 1, keep the enthalpy, not the temperature,** where a stream passes from one method into another; else heat is made or lost at every border.
