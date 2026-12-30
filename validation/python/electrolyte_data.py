@@ -280,7 +280,7 @@ def ions_json():
     diss = json.loads((DATA / "dissociation_goldberg2002.json").read_text())
     reactions = [{
         "id": "water", "stoichiometry": {"H2O": -1, "H+": 1, "OH-": 1},
-        "log10K": electrolyte_heats.WATER, "T_K": [273.15, 473.15], "tier": "standard",
+        "log10K": electrolyte_heats.WATER, "T_K": [273.15, 473.15], "tier": "fitted",
         "source": "Fitted for CHEPTA (validation/python/electrolyte_heats.py) to IAPWS R11-24 along 1 atm or the vapour pressure, 0 to 200 degC (within 0.007 in log10 K), with the heat and heat capacity of the reaction at 25 degC of the NBS tables 1982",
         "source_ids": ["iapws-r11-24", "nbs-tables-1982"]}]
     with_water = {"CO2": 1, "SO2": 1}

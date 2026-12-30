@@ -52,8 +52,8 @@ FITS = {"HCl": (ALL, 8, False), "HNO3": (ALL + ("beta0-3",), 8, False), "HBr": (
         "LiNO3": (("beta0-1", "beta1-1", "beta0-2", "beta1-2"), 2, False), "NaOH": (ALL, 8, False), "NaNO3": (ALL, 6, False), "KOH": (ALL, 8, False),
         "KNO3": (ALL, 3.5, False), "CH3COONa": (ALL, 6, False), "CH3COOK": (ALL, 6, False), "(NH4)2SO4": (("beta0-1", "beta1-1", "Cphi-1"), 6, False),
         "NaBr": (ALL, 8, False), "KBr": (ALL, 5, False),
-        # the terms of pitzer.dat follow measured activities up to 100 degC and stay; only the slope at 25 degC is corrected
-        "CaCl2": (("beta0-1", "beta1-1", "Cphi-1"), 5, True), "MgCl2": (("beta0-1", "beta1-1", "Cphi-1"), 6, True), "K2SO4": (("beta0-1", "beta1-1"), 0.6, True),
+        # the terms of pitzer.dat follow measured activities up to 100 degC and stay; the slope at 25 degC is corrected (CaCl2: also the heat capacity of strong solutions)
+        "CaCl2": (("beta0-1", "beta1-1", "Cphi-1", "beta0-2", "Cphi-2"), 6.5, True), "MgCl2": (("beta0-1", "beta1-1", "Cphi-1"), 6, True), "K2SO4": (("beta0-1", "beta1-1"), 0.6, True),
         "Na2CO3": (("beta0-1", "beta1-1", "Cphi-1"), 3, True)}
 # not taken: Na2SO4. The same correction halves the error of its heats (0.40 to 0.18 kJ/mol) but moves its activities at 50 to 100 degC away from the
 # measured ones (6.0 to 6.5 % in the osmotic coefficient)

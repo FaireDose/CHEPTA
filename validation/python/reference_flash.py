@@ -13,9 +13,11 @@ method and exact derivatives. Units: K, kPa, mol per kg of water.
 import json
 import math
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from CoolProp.CoolProp import PropsSI
+from scipy.integrate import quad
 from scipy.optimize import brentq
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -35,11 +37,15 @@ def p_water(T):
     return PropsSI("P", "T", T, "Q", 0, "Water") / 1000
 
 
+@lru_cache(None)
 def ln_k(name, T):
     """ln of partial pressure (kPa) over the product of activities (molality scale)"""
     g = GASES.get(NAMES[name])
-    if g and g["form"] == "ineel":
-        return math.log(101.325) - (g["A"] + g["B"] / T + g["C"] * math.log(T) + g["D"] * T)
+    if g and g["form"] == "heat":   # by numerical integration of the heat capacities; the JavaScript has the integrals as formulas
+        c, b, d = IONS["heat"]["ions"]["Cl-" if name == "HCl" else "NO3-"]["Cp"]
+        dcp = lambda t: g["Cp_gas_J_molK"] - (c + b * (1 / (t - 228)**2 - 1 / (T0 - 228)**2) + d * (1 / (600 - t) - 1 / (600 - T0)))
+        dh = lambda t: g["dH_J_mol"] + quad(dcp, T0, t)[0]
+        return math.log(100) - g["dG_J_mol"] / (R * T0) + quad(lambda t: dh(t) / (R * t * t), T0, T)[0]
     if g:
         return math.log(100) - g["dG_J_mol"] / (R * T0) - g["dH_J_mol"] / R * (1 / T - 1 / T0) + g["dCp_J_molK"] / R * (T0 / T - 1 + math.log(T / T0))
     p, w = next(p for p in HENRY["pairs"] if p["gas"] == NAMES[name]), HENRY["solvents"]["water"]["vapourPressure"]

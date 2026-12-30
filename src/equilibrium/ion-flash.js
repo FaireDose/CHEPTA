@@ -193,8 +193,11 @@ export function ionFlash(liq, { check, phaseEntropy }) {
       return { a, e, r, norm: Math.sqrt(sum(Array.from(r, x => x * x))) };
     };
     if (tooStrong(amounts(u).l)) return null;
+    // far above its data the ion model can let water's pressure rise again when water leaves: no such liquid is stable, and a flash there has a false answer
+    const stable = t => t.e.dlnp[iw][iw] > 0;
     let s, dry = false;
     try { s = equations(u, T, lnP); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
+    if (!stable(s)) return null;
     let capacity = null;
     for (let it = 1; it <= MAX_IT; it++) {
       const { a, e, r } = s, J = Array.from({ length: m }, () => new Float64Array(m));
@@ -223,7 +226,7 @@ export function ionFlash(liq, { check, phaseEntropy }) {
         if (dry) continue;
         let t;
         try { t = equations(uu, TT, lp); } catch (err) { if (!isCheptaError(err)) throw err; continue; }
-        if (!Number.isFinite(t.norm)) continue;
+        if (!Number.isFinite(t.norm) || !stable(t)) continue;
         if (t.norm <= s.norm * (1 - 1e-4 * step) || t.norm < TOL || half === 7) { next = { t, uu, TT, lp }; break; }
       }
       if (!next) { stoppedDry = dry; break; }
@@ -255,7 +258,9 @@ export function ionFlash(liq, { check, phaseEntropy }) {
       try { w = wet(z, T, P); } catch (e) { if (!isCheptaError(e)) throw e; }
       if (!w) return one("vapour", z, T, P);
     }
-    const r = two(z, { T, P }, { T, P, V: null }) ?? two(z, { T, P }, { T, P, V: 0.5 * sum(z.map((v, i) => (volatile[i] ? v : 0))) });
+    const share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
+    let r = two(z, { T, P }, { T, P, V: null });
+    for (const V of [0.5, 0.05]) r ??= two(z, { T, P }, { T, P, V: V * share });
     if (!r) throw tooDry(z);
     return r;
   }
@@ -271,7 +276,7 @@ export function ionFlash(liq, { check, phaseEntropy }) {
       try { e = liq.evaluate(T, z, { slopes: "T" }); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
       const f = hLiq(e) - H, boils = totalP(e) > P;
       if (f <= 0 && boils) return null;
-      if (Math.abs(f) < 1e-7) return { ...one("liquid", z, T, P), e };
+      if (Math.abs(f) < 1e-7) return boils ? null : { ...one("liquid", z, T, P), e };
       if (f > 0 && T === T_MIN) {
         if (f < 1e-6) return { ...one("liquid", z, T, P), e };
         throw failRange("OUT_OF_RANGE", `Salts in water: at this enthalpy (${H.toFixed(1)} J/mol) the liquid is colder than 0 °C, where the ion model ends; ice is not calculated.`);
@@ -323,11 +328,16 @@ export function ionFlash(liq, { check, phaseEntropy }) {
   /** The slow, safe way: the temperature at which a property of the T-P state has its value. */
   function bySearch(z, P, g, T0) {
     const f = T => g(atTP(z, T, P));
-    let a = Math.max(T_MIN, Math.min(T_MAX, T0)), fa = f(a), step = 1, b = a, fb = fa;
+    // start where there is an answer: a strong solution is boiled dry above its boiling point, so go down from there
+    let a = Math.max(T_MIN, Math.min(T_MAX, T0)), fa = null;
+    for (let first = null; fa === null; a = Math.max(T_MIN, a - 12)) {
+      try { fa = f(a); break; } catch (e) { if (!isCheptaError(e)) throw e; first ??= e; if (a === T_MIN) throw first; }
+    }
+    let step = 1, b = a, fb = fa;
     for (let k = 0; k < 200 && fa * fb > 0; k++) {
       b = fa < 0 ? a + step : a - step;
       if (b < T_MIN - 1e-9 && a > T_MIN + 1e-9) b = T_MIN;
-      try { fb = f(b); } catch (e) { if (!isCheptaError(e) || step < 1e-7) throw e; step /= 4; fb = fa; continue; }
+      try { fb = f(b); } catch (e) { if (!isCheptaError(e) || step < 1e-7 || b === T_MIN) throw e; step *= fa < 0 ? 0.25 : 1.6; fb = fa; continue; }   // up: closer; down: past it
       if (fa * fb > 0) { a = b; fa = fb; step *= 1.6; }
     }
     if (fa * fb > 0) throw fail("NO_CONVERGENCE", "Salts in water: no temperature was found for this enthalpy or entropy.");
