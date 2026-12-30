@@ -1,0 +1,44 @@
+{
+ "note": "A real plant of 3 MW and 16 bar, two stacks in parallel of 163 cells in series, 25 wt% KOH, 70 degC. The voltage curve is the authors' equation fitted to the plant's own measurements (their Fig. 6a); the powers are of their steady state at 9135 A. Entered from the text and the tables of a saved web page whose figures were damaged: nothing here is read from a figure.",
+ "source": "sakas-2022",
+ "where": "Tables 1 and 2; sections 'Stack operation', 'Energy balance verification', 'Power consumption during steady-state operation', 'Circulation mass flow balance'",
+ "plant": {
+  "I_A": 9135,
+  "parallel_stacks": 2,
+  "cells_in_series": 163,
+  "cell_diameter_m": 1.84,
+  "KOH_wt": 0.25,
+  "T_C": 70,
+  "P_bar": 16.1,
+  "current_efficiency": 0.86
+ },
+ "power": {
+  "shunt_kW": 308.84,
+  "shunt_share": 0.112,
+  "overvoltage_share": 0.203,
+  "hydrogen_share": 0.685,
+  "hydrogen_basis": "higher heating value (found by calculation, not stated)"
+ },
+ "heat_removed_share": {
+  "anode_exchanger": 0.502,
+  "cathode_exchanger": 0.472,
+  "to_ambient": 0.0264,
+  "with_the_gases": 0.003
+ },
+ "hydrogen_share_of_chemical_power": {
+  "product": 0.971,
+  "impurity_of_the_gases": 0.025,
+  "deoxidizer": 0.004
+ },
+ "curve": {
+  "form": "V = E_rev + (r1 + r2 T) i + s ln((t1 + t2 T + t3/T^2) i + 1), T in degC, i in A/cm2",
+  "r1": 0.8,
+  "r2": -0.00763,
+  "s": 0.1795,
+  "t1": 20,
+  "t2": 0.1,
+  "t3": 350000,
+  "form_note": "the logarithm (natural, not of 10) and the form of the t terms are this project's reading: the equations did not survive in the saved page; with them the power is within 2 % of the text's, with the logarithm of 10 it is 18 % low",
+  "measured_range": "40 to 100 % of the current; 70, 61.15 and 59.6 degC"
+ }
+}

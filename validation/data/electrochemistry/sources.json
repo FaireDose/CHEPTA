@@ -140,6 +140,13 @@
    "url": "https://www.osti.gov/servlets/purl/1712664",
    "access": "free accepted manuscript (OSTI): single facts",
    "used_for": "assumed voltage and efficiency for CO2 to CO, Table 3"
+  },
+  "sakas-2022": {
+   "citation": "G. Sakas, A. Ibáñez-Rioja, V. Ruuskanen, A. Kosonen, J. Ahola, O. Bergmann, Dynamic energy and mass balance model for an industrial alkaline water electrolyzer plant process, Int. J. Hydrogen Energy 47 (2022) 4328-4345",
+   "doi": "10.1016/j.ijhydene.2021.11.126",
+   "url": "https://doi.org/10.1016/j.ijhydene.2021.11.126",
+   "access": "CC BY 4.0",
+   "used_for": "a 3 MW plant: power, voltage curve, losses"
   }
  }
 }

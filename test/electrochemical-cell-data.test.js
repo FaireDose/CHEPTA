@@ -53,3 +53,14 @@ test("every value names a source that is listed", () => {
   for (const id of seen) assert.ok(sources[id], `source ${id} is not in sources.json`);
   assert.deepEqual(Object.keys(sources).filter(id => !seen.has(id)), []);
 });
+
+test("the 3 MW alkaline plant (Sakas 2022): the authors' curve gives the power that follows from their text, within 3 %", () => {
+  const p = read("alkaline_plant_3mw"), { I_A, parallel_stacks, cells_in_series, cell_diameter_m, T_C: T, P_bar, KOH_wt } = p.plant, c = p.curve, K = T + 273.15;
+  const i = I_A / parallel_stacks / (Math.PI / 4 * cell_diameter_m ** 2) / 1e4, total = p.power.shunt_kW / p.power.shunt_share;   // A/cm2, kW
+  const E0 = 1.5184 - 1.5421e-3 * K + 9.523e-5 * K * Math.log(K) + 9.84e-8 * K * K, rev = E0 + 8.314 * K / (2 * F) * 1.5 * Math.log(P_bar - 0.312 * (1 - KOH_wt));   // LeRoy's equation; water vapour over the lye roughly
+  const V = rev + (c.r1 + c.r2 * T) * i + c.s * Math.log((c.t1 + c.t2 * T + c.t3 / T ** 2) * i + 1);
+  assert.ok(Math.abs(V * cells_in_series * I_A / 1000 / total - 1) < 0.03, `${V} V`);
+  const kg_h = p.plant.current_efficiency * parallel_stacks * cells_in_series * I_A / parallel_stacks / (2 * F) * 2.016 * 3.6;
+  assert.ok(Math.abs(total / kg_h - 57.3) < 0.2, `${total / kg_h} kWh/kg`);
+  assert.ok(Math.abs(kg_h * 39.4 / total - p.power.hydrogen_share) < 0.01, "the hydrogen's share is on the higher heating value");
+});

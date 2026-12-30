@@ -136,6 +136,18 @@ expected: bubbles, contacts and electrode resistance are not in the rule. The so
 **One measured point repairs it** (tried *after* the comparison, so an indication, not a proof). The point at 75 °C, 7 bar, 3000 A/m² gives one extra
 resistance (0.85 Ω cm²). With it the other 34 points, at other temperatures, pressures and currents, are within 4.1 %. This is why the form asks for one point.
 
+**A real plant of 3 MW** (added 2026-12-30; [Sakas and others 2022](https://doi.org/10.1016/j.ijhydene.2021.11.126), CC BY; 326 cells of 1.84 m, 25 % KOH, 70 °C, 16 bar, 1718 A/m²), which nothing here was adjusted to:
+
+| | Voltage per cell | Against the plant |
+|---|---|---|
+| The plant (2757 kW at 9135 A, calculated from the paper's text) | 1.85 V | |
+| The rule alone | 1.65 V | −11 % |
+| The rule with the one point of the *other*, 50 kW stack | 1.79 V | **−3 %** |
+
+- **Electricity:** 48 kg/h of hydrogen, so **57 kWh/kg**. Of the power 20 % is lost to the overvoltages and 11 % to currents that pass beside the cells; the hydrogen carries 68.5 % (higher heating value).
+- **Current efficiency 86 %,** far below the 97.5 to 100 % one may expect: in a long stack with common lye channels the side currents count. The form should not offer 100 % as the usual value for alkaline cells.
+- The figures of the paper (mass flows, heat flows) are not read yet: the copy had damaged pictures.
+
 **Na2SO4 with bipolar membranes.** Rule M adds up the membranes; rule S uses the total resistance of another laboratory's stack
 ([Membranes 2024, 14, 262](https://pmc.ncbi.nlm.nih.gov/articles/PMC11677961/), 13.5 Ω cm²) and its efficiency, 88.9 %:
 
