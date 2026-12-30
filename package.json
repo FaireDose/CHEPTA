@@ -1,6 +1,6 @@
 {
   "name": "chepta",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Chemical process simulation built for AI chat artifacts, starting with phase equilibria.",
   "license": "MIT",
   "author": "FaireDose",

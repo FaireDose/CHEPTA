@@ -224,7 +224,8 @@ history; where they differ, this section holds. The working rules for agent sess
 8. **0.7 → 0.8:** new heat-exchanger development, heat integration (proposal 0031), equipment sizing and cost, and
    process costing (proposal 0032, PR 291). Their accepted decisions stand; only the release moves. **The order for 0.8**
    (the maintainer, 2026-12-27): cost; then the electrolyte model (proposal 0035) and heat integration at the same time;
-   then the electrochemical cell (proposal 0036); then the P&ID trial (proposal 0034). The maintainer decides the release.
+   then the electrochemical cell (proposal 0036); then the P&ID trial (proposal 0034). Before the release CHEPTA-Lab
+   simulates four more plants of its list (the maintainer, 2026-12-30). The maintainer decides the release.
 
 ## The program after M4 (v0.7 onward)
 

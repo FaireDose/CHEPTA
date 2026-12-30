@@ -96,6 +96,8 @@ export const SOLVER_METHODS = ["wegstein", "broyden", "direct"];
 // a boiling tear stream (setTears): the change of enthalpy, J/mol, that a change of 1 in mole fraction can explain, about five heats of evaporation;
 // at the end of a loop the composition no longer moves, so nothing larger than the tolerance is left (this project's choice)
 const JUMP_J_MOL = 2.5e5;
+// the whole flowsheet's energy balance: a warning above this part of all duties and of the enthalpies that enter and leave (this project's choice)
+const ENERGY_TOLERANCE = 1e-3;
 const GROWTH_LIMIT = 1e6;     // a tear stream above this many times the total feed: the loop accumulates
 // the whole flowsheet's component balance, relative to the total feed: at least 1e-6, and 1000 times the
 // tear tolerance (a converged recycle leaves an imbalance of about the tolerance times the recycle flow)
@@ -519,6 +521,20 @@ function blockExtrapolations(sys, r, noted) {
     || (n.kind === "pairSet" || n.kind === "estimatedPair" ? n.component.split(" + ").every(c => present.has(c)) : !sys.names?.includes(n.component));
   const atStates = typeof sys.extrapolations === "function" ? [...temps].flatMap(T => sys.extrapolations(T)).filter(used) : [];
   return [...atStates, ...(r.extrapolations ?? []), ...noted.filter(n => !FINAL_STATE_KINDS.has(n.kind))];
+}
+
+/**
+ * The warning of a flowsheet whose energy balance does not close, or null (version 0.7.1). gap: feeds + duties - products - heat of reaction, kW;
+ * compared with ENERGY_TOLERANCE (or the material balance's tolerance, where larger) of the sum of all duties, the enthalpies of feeds and
+ * products and the heat of reaction, each without its sign. No answer without a product, or where a stream has no enthalpy.
+ */
+export function energyWarning({ gap, feeds, products, duties, reactionHeat = 0, tolerance = 0 }) {
+  const ends = [...feeds, ...products];
+  if (!products.length || ends.some(s => s.H_kW == null)) return null;
+  const scale = [...duties, ...ends.map(s => s.H_kW), reactionHeat].reduce((a, v) => a + Math.abs(v), 0), limit = Math.max(ENERGY_TOLERANCE, tolerance) * scale;
+  if (!(Math.abs(gap) > limit)) return null;
+  return { code: "ENERGY_BALANCE", energy_kW: gap, limit_kW: limit,
+    message: `The energy balance does not close: ${+Math.abs(gap).toPrecision(3)} kW ${gap < 0 ? "missing" : "too much"} (feeds + duties - products - heat of reaction). Do not trust the heat duties of this answer. If a recycle returns a boiling liquid or a vapour at its dew point, choose direct substitution as the solver's method and compare.` };
 }
 
 function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
@@ -1115,6 +1131,9 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   }
   const duties = Object.values(results).reduce((a, r) => a + (r.duty_kW ?? 0), 0);
   const H = list => list.reduce((a, s) => a + (s.H_kW ?? 0), 0);
+  const reactionHeat = reactive.reduce((a, r) => a + r.reaction.heat_kW, 0), energyGap = H(feeds) + duties - H(products) - reactionHeat;
+  const energyOff = energyWarning({ gap: energyGap, feeds, products, duties: Object.values(results).map(r => r.duty_kW ?? 0), reactionHeat, tolerance: balTol });
+  if (energyOff && !balanceWarnings.length) balanceWarnings.push(energyOff);   // a plant whose material does not balance has that warning: its energy follows
   // energy streams: the ones given (an energy feed into a block, or a block's heat into another), then one per block with
   // a duty and no energy stream (heater, drum, separator; a pump's power), in kW (+ into the block, - out of it)
   const energy = Object.fromEntries([
