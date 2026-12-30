@@ -61,6 +61,10 @@ export function ionFlash(liq, { check, phaseEntropy }) {
   const hLiq = (T, l, sol) => { let h = 0; for (let i = 0; i < n; i++) if (l[i] > 0) h += l[i] * liq.hLiquid(i, T); const L = sum(l); return h + L * excess(T, l.map(v => v / L), sol); };
   const hVap = (T, v) => { let h = 0; for (let i = 0; i < n; i++) if (v[i] > 0) h += v[i] * liq.hGas(i, T); return h; };
   const zero = () => new Array(n).fill(0);
+  // Far stronger than any solution the ion model allows (its limit is near 22 mol/kg of ionic strength): such a trial is not calculated, it would
+  // only fail slowly. Counted: mol of what stays in the liquid, twice (two ions at least), per kg of water
+  const STRONG = 80;
+  const tooStrong = l => { let s = 0; for (let i = 0; i < n; i++) if (!volatile[i]) s += l[i]; return 2 * s > STRONG * l[iw] * M_WATER; };
 
   /** The temperature where g rises through zero, by Newton's method inside a bracket. g(T) → [value, slope]; null when it stays on one side. */
   function rising(g, lo, hi, T) {
@@ -145,7 +149,9 @@ export function ionFlash(liq, { check, phaseEntropy }) {
   /**
    * Two phases. want: { T, P } (nothing more), { P, H }, { P, VF } or { T, VF }; from: { T, P, V } a first guess.
    */
+  let stoppedDry = false;   // the last two() ended because its liquid became too strong
   function two(z, want, from) {
+    stoppedDry = false;
     const list = z.map((_, i) => i).filter(i => volatile[i] && z[i] > 0), k = list.length;
     const more = want.H !== undefined || want.VF !== undefined, freeT = want.T === undefined, m = k + (more ? 1 : 0);
     let T = want.T ?? from.T, lnP = Math.log(want.P ?? from.P);
@@ -178,7 +184,8 @@ export function ionFlash(liq, { check, phaseEntropy }) {
       if (want.VF !== undefined) r[k] = a.V - want.VF;
       return { a, e, r, norm: Math.sqrt(sum(Array.from(r, x => x * x))) };
     };
-    let s;
+    if (tooStrong(amounts(u).l)) return null;
+    let s, dry = false;
     try { s = equations(u, T, lnP); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
     for (let it = 1; it <= MAX_IT; it++) {
       const { a, e, r } = s, J = Array.from({ length: m }, () => new Float64Array(m));
@@ -201,12 +208,14 @@ export function ionFlash(liq, { check, phaseEntropy }) {
       for (let half = 0; half < 12; half++, step /= 2) {
         const uu = u.map((v, q) => v + step * x[q]), TT = more && freeT ? T + step * x[k] : T, lp = more && !freeT ? lnP + step * x[k] : lnP;
         if (TT < T_MIN || TT > T_MAX) continue;
+        dry = tooStrong(amounts(uu).l);
+        if (dry) continue;
         let t;
         try { t = equations(uu, TT, lp); } catch (err) { if (!isCheptaError(err)) throw err; continue; }
         if (!Number.isFinite(t.norm)) continue;
         if (t.norm <= s.norm * (1 - 1e-4 * step) || t.norm < TOL || half === 7) { next = { t, uu, TT, lp }; break; }
       }
-      if (!next) break;
+      if (!next) { stoppedDry = dry; break; }
       const done = next.t.norm < TOL || (step === 1 && Math.max(...x.map(Math.abs)) < 1e-9);
       ({ t: s, uu: u, TT: T, lp: lnP } = next);
       if (done) return { type: null, V: s.a.V, l: s.a.l, v: s.a.v, T, P: want.P ?? Math.exp(lnP), e: s.e, iterations: it };
@@ -271,7 +280,10 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     }
     const T0 = b.T ?? 298.15, latent = liq.hGas(iw, T0) - liq.hLiquid(iw, T0), share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
     const guess = b.T !== null ? Math.max(1e-6, Math.min(0.98 * share, (H - hLiq(b.T, z, b.e.solution)) / latent)) : null;
+    // more heat than evaporates all but a last strong drop: nothing to search for
+    if (b.T !== null && !dry) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - hLiq(b.T, z, b.e.solution)) / latent); if (tooStrong(l)) throw tooDry(z); }
     const r = two(z, { P, H }, { T: T0, P, V: guess });
+    if (!r && stoppedDry && b.T !== null) throw tooDry(z);
     return r ?? bySearch(z, P, core => heat(core) - H, T0);
   }
   const heat = c => (sum(c.v) > 0 ? hVap(c.T, c.v) : 0) + (sum(c.l) > 0 ? hLiq(c.T, c.l, c.e?.solution ?? null) : 0);

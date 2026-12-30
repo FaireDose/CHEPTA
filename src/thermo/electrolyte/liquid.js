@@ -23,6 +23,7 @@ import { pure } from "../pure.js";
 import { henry, henryInfo, HENRY_GASES } from "../henry.js";
 import { dimerK, monomerPressure } from "../vapour.js";
 import { fail, failRange, isCheptaError } from "../../util/errors.js";
+import { pieces } from "../../util/interpolate.js";
 import { quietly, noteExtrapolation } from "../../util/ranges.js";
 
 const R = 8.314462618, T0 = 298.15, H_T = 0.01;
@@ -35,6 +36,14 @@ export function lnGasConstant(id, T) {
   if (g.form === "sander") return -Math.log(g.Hcp0_mol_m3Pa * Math.exp(g.slope_K * (1 / T - 1 / T0))) + Math.log(997 / 1000);
   return -g.dG_J_mol / (R * T0) - g.dH_J_mol / R * (1 / T - 1 / T0) + g.dCp_J_molK / R * (T0 / T - 1 + Math.log(T / T0)) + Math.log(100);
 }
+
+/** Pure water, as in every activity model: ln of the vapour pressure, the enthalpy of the liquid and of the ideal gas. Kept as polynomials: the IAPWS equations took half of a flash. */
+const WATER = (() => {
+  let sys = null, one = null;
+  const get = () => (sys ??= createSystem({ components: ["water"], model: "ideal" })), gas = () => (one ??= pure("water")), range = { from: 273.15, to: 473.15, width: 10 };
+  // the step of the slopes reaches 0.01 K beyond the ends of the range; there the functions themselves are called
+  return { lnP: pieces(T => Math.log(get().psat(T)[0]), range), hL: pieces(T => quietly(() => get().enthalpy("liquid", T, 101.325, [1])), range), hG: pieces(T => gas().hIdealGas(T), range), psat: T => get().psat(T)[0] };
+})();
 
 /** What each component is in the liquid. kind: "water", "ions" (never evaporates), "gas" (over its species), "other" (a molecule the ion data do not know). */
 function roleOf(id, ud) {
@@ -67,8 +76,6 @@ export function ionLiquid(ids, userData = null) {
   const n = ids.length, iw = ids.indexOf("water"), roles = ids.map(id => roleOf(id, userData));
   const names = ids.map(id => componentRecord(id, userData).name);
   const volatile = roles.map(r => r.kind === "water" || !!r.lnK);
-  const waterSystem = createSystem({ components: ["water"], model: "ideal" });
-  const water = pure("water");
   const pureOf = new Map(), single = i => {   // the pure liquid of an organic component, as in the activity models
     if (!pureOf.has(i)) pureOf.set(i, quietly(() => createSystem({ components: [ids[i]], model: "ideal", userData })));
     return pureOf.get(i);
@@ -85,7 +92,7 @@ export function ionLiquid(ids, userData = null) {
     }
     return c;
   };
-  const lnKof = (i, T) => (i === iw ? Math.log(waterSystem.psat(T)[0]) : roles[i].lnK(T));
+  const lnKof = (i, T) => (i === iw ? WATER.lnP(T) : roles[i].lnK(T));
   const lnK = (i, T) => {
     const c = at(T);
     if (c.lnK[i] === undefined) { c.lnK[i] = lnKof(i, T); c.slope[i] = (lnKof(i, T + H_T) - lnKof(i, T - H_T)) / (2 * H_T); }
@@ -94,14 +101,14 @@ export function ionLiquid(ids, userData = null) {
   /** Enthalpy of the ideal gas, J/mol, zero at 298.15 K. */
   const hGas = (i, T) => {
     const c = at(T);
-    return c.hG[i] ??= i === iw ? water.hIdealGas(T) : roles[i].strong ? ION_GASES[ids[i]].Cp_gas_J_molK * (T - T0) : pure(ids[i], { userData }).hIdealGas(T);
+    return c.hG[i] ??= i === iw ? WATER.hG(T) : roles[i].strong ? ION_GASES[ids[i]].Cp_gas_J_molK * (T - T0) : pure(ids[i], { userData }).hIdealGas(T);
   };
   /** Enthalpy of a component in the liquid, J/mol (enthalpy.js says what it holds). */
   const hLiquid = (i, T) => {
     const c = at(T);
     if (c.hL[i] === undefined) {
       const r = roles[i];
-      c.hL[i] = i === iw ? quietly(() => waterSystem.enthalpy("liquid", T, 101.325, [1]))
+      c.hL[i] = i === iw ? WATER.hL(T)
         : r.organic ? quietly(() => single(i).enthalpy("liquid", T, 101.325, [1]))
           : r.lnK ? hGas(i, T) - R * T * T * lnK(i, T).slope[i] : 0;
     }
@@ -206,5 +213,5 @@ export function ionLiquid(ids, userData = null) {
       }
     });
   }
-  return { ids, names, n, iw, roles, volatile, evaluate, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: T => waterSystem.psat(T)[0] };
+  return { ids, names, n, iw, roles, volatile, evaluate, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: WATER.psat };
 }
