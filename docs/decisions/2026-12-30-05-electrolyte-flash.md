@@ -68,6 +68,7 @@ For NaOH at 120 °C the 10 % are at most 2 % of the pressure itself. Osmotic coe
 |---|---|
 | columns, extraction, reactors, crystallizer, membrane, pipe with this method | boiled almost dry, or below 0 °C, or liquid above 200 °C |
 | a salt that reaches a unit in NRTL or Peng–Robinson | too concentrated (as decided: a warning, then refused at 1.5 times) |
+| | a salt solution in calculated tubes (step B2), until you give its density, viscosity and heat conductivity |
 | more than 1 mol % of another substance; a dry salt; MEA, DEA or MDEA with CO2 (E6) | a second liquid (E11) |
 
 ## Speed (one test machine)

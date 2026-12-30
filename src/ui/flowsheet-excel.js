@@ -41,6 +41,7 @@
  * written as fixed split fractions per component. Temperatures of other streams, enthalpies and
  * duties stay values from CHEPTA.
  */
+import { tubeTables } from "./exchanger-tubes-view.js";
 import { xlsx, ref, colName } from "./xlsx.js";
 import { pure } from "../thermo/pure.js";
 import { unitType } from "../units/units.js";
@@ -257,6 +258,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
     E.push([nameOf(c), null, F(f, res.balance.material_kmol_h[c] ?? 0)]);
   });
 
+  const tubed = fs.blocks.filter(b => res.blocks[b.id]?.sizing?.tubes);
   // ---- About
   const loops = res.loops.length ? res.loops.map(l => `${l.tears.join(", ")} (${l.iterations} iterations in CHEPTA)`).join("; ") : "none";
   const A = [
@@ -301,6 +303,8 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
       { name: "Energy and balances", rows: E, cols: [26, 10, 20, 30] },
       // each column's inputs, results and profile (proposal 0015, M2b)
       ...fs.blocks.filter(b => b.type === "column" && res.blocks[b.id]?.state).map(b => columnSheet(b, res.blocks[b.id], { comps, nameOf, model: methodText })),
+      // exchangers with calculated tubes (proposal 0031, step B2)
+      ...(tubed.length ? [{ name: "Exchanger tubes", rows: tubed.flatMap(b => tubeTables(res.blocks[b.id].sizing.tubes, b.label || b.id).flatMap(t => [[{ v: t.title, s: "head" }], t.columns.map(c => ({ v: c.unit ? `${c.label}, ${c.unit}` : c.label, s: "bold" })), ...t.rows, []])), cols: [44, 22, 22, 18, 40, 60, 16, 12, 16] }] : []),
       // records used outside their range (the maintainer, 2026-11-13): one row each, the short form and the whole text
       ...(res.extrapolations?.length ? [{ name: "Warnings", rows: [[{ v: "Records used outside their range", s: "head" }],
         ["Each record is continued beyond the range of its data and the result carries a warning. This is an extrapolation, not data."], [],

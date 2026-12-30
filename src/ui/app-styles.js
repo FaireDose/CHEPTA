@@ -541,6 +541,18 @@ a.fa-mini{text-decoration:none}
 .fa-cost-beside li.is-out{border-left-color:var(--fug-warn-fg)}
 .fa-cost-says{margin:0; padding-left:16px; display:grid; gap:3px; font-size:12px; overflow-wrap:anywhere}
 .fa-cost-fold{border-top:1px solid var(--fug-rule); padding-top:8px}
+.fa-tubes-box{display:grid; grid-template-columns:minmax(0,1fr); gap:6px; margin-top:12px}
+.fa-tubes-box h4{margin:6px 0 0; font-size:12.5px; font-weight:600}
+.fug-app .fa-tubes{width:100%; border-collapse:collapse}
+.fug-app .fa-tubes th,.fug-app .fa-tubes td{font-size:12px; font-weight:400; vertical-align:top; padding:4px 8px 4px 0}
+.fug-app .fa-tubes tbody th{color:var(--fug-fg)}
+.fug-app .fa-tubes tr:has(+.fa-tubes-help)>*{border-bottom:0; padding-bottom:0}
+.fug-app .fa-tubes td.fug-num,.fug-app .fa-tubes th.fug-num{text-align:right; padding-right:0; padding-left:8px; white-space:nowrap}
+.fug-app .fa-tubes thead th{color:var(--fug-fg2); font-size:11.5px}
+.fa-tubes th small{display:block; color:var(--fug-fg2); font-size:11px}
+.fug-app .fa-tubes .is-largest th,.fug-app .fa-tubes .is-largest td{font-weight:600}
+.fa-tubes .is-largest small{font-weight:400}
+.fug-app .fa-tubes .fa-tubes-help td{color:var(--fug-fg2); font-size:11.5px; padding-top:0; padding-bottom:6px; border-top:0}
 .fa-cost-detail .fa-cost-fold{border-top:0; padding-top:4px}
 .fa-cost-fold>summary{cursor:pointer; font-weight:600; font-size:12.5px}
 .fa-cost-fold>summary:focus-visible{outline:2px solid var(--fug-accent); outline-offset:2px; border-radius:4px}

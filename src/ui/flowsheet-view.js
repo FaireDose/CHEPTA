@@ -14,6 +14,8 @@ import { icon } from "./icons.js";
 import { FUTURE_MODELS } from "./future-models.js";
 import { modelPicker, thermoPatch, columnMethod, MHV1_CHOICES, equationValue } from "./model-picker.js";
 import { methodParts } from "../units/own-method.js";
+import { tubeFields, tubeRows, tubePanel, newTubesU, dirtOf, dropUsed, tubesOuterArea } from "./exchanger-tubes-view.js";   // an exchanger with calculated tubes (proposal 0031, step B2)
+import { usesTubes } from "../units/exchanger-tubes.js";
 import { ownMethodSection, ownMethodMark, ownMethodRows, ownWords, streamMethod } from "./own-method-view.js";
 import { listComponents, modelName, HENRY_MODELS } from "../thermo/system.js";
 import { HENRY_GASES } from "../thermo/henry.js";
@@ -507,15 +509,16 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       h("p", { class: "fa-in-hint" }, "P and Q = 0: an adiabatic drum.")));
   } else if (b.type === "heater" && spec.A_m2 != null) {
     secs.push(inputsSection("Rating",
-      plain("A_m2", "Area of the exchanger", "m²"),
-      h("p", { class: "fa-in-hint" }, "The area and U of the design are kept (Sizing below); the outlet follows from them. Change the area to rate another exchanger."),
+      usesTubes(spec.sizing?.U) ? h("p", { class: "fa-in-hint" }, `Area: ${fmtShort(spec.A_m2, 4)} m², the outer surface of the tubes (Sizing below). The outlet follows from it.`) : plain("A_m2", "Area of the exchanger", "m²"),
+      usesTubes(spec.sizing?.U) ? null : h("p", { class: "fa-in-hint" }, "The area and U of the design are kept (Sizing below); the outlet follows from them. Change the area to rate another exchanger."),
       backToDesign(spec, setS, b.id)),
-      inputsSection("Pressure", spec.P_kPa != null ? P("P_kPa", "Outlet pressure") : P("dP_kPa", "Pressure drop"), h("p", { class: "fa-in-hint" }, "Empty pressure drop: none.")));
+      dropUsed(spec.sizing?.U, "process") ? inputsSection("Pressure", h("p", { class: "fa-in-hint" }, "Pressure drop: calculated in the tubes (Sizing below).")) : inputsSection("Pressure", spec.P_kPa != null ? P("P_kPa", "Outlet pressure") : P("dP_kPa", "Pressure drop"), h("p", { class: "fa-in-hint" }, "Empty pressure drop: none.")));
   } else if (b.type === "heater") {
     const modes = [["T_K", "T"], ["duty_kW", "Duty"], ["VF", "VF"], ["T_K+VF", "T, VF"]];
     const keys = shown(modes, ["T_K", "duty_kW", "VF"]);
     secs.push(inputsSection("Outlet", modeSeg(modes, ["T_K", "duty_kW", "VF"]), ...keys.map(fieldFor)));
-    if (!(keys.includes("T_K") && keys.includes("VF"))) {
+    if (dropUsed(spec.sizing?.U, "process") && spec.P_kPa == null) secs.push(inputsSection("Pressure", h("p", { class: "fa-in-hint" }, "Pressure drop: calculated in the tubes (Sizing below).")));
+    else if (!(keys.includes("T_K") && keys.includes("VF"))) {
       secs.push(inputsSection("Pressure", spec.P_kPa != null ? P("P_kPa", "Outlet pressure") : P("dP_kPa", "Pressure drop"),
         h("button", { type: "button", class: "fa-mini", "data-fk": `fs-pmode-${b.id}`, on: { click: () => setS(spec.P_kPa != null ? { P_kPa: null } : { dP_kPa: null, P_kPa: 101.325 }) } },
           spec.P_kPa != null ? "Give a pressure drop instead" : "Give the outlet pressure instead"),
@@ -1063,9 +1066,9 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         h("p", { class: "fa-in-hint" }, "Empty pressure drop: none.")])));
   }
   // proposal 0013: the heater's optional sizing, the two-stream exchanger, the valve, the pump, energy streams
-  if (b.type === "heater") secs.push(sizingSection({ b, spec, setS, inputsSection, uid, u, done, rateable: energyOf(fs, b.id)?.role !== "in" }));
+  if (b.type === "heater") secs.push(sizingSection({ b, spec, setS, inputsSection, uid, u, done, open: (f.folds ??= new Set()), rateable: energyOf(fs, b.id)?.role !== "in" }));
   if (b.type === "column" && (spec.mode === "rigorous" || ["absorber", "stripper"].includes(spec.configuration))) secs.push(columnSizingSection({ b, spec, setS, inputsSection, uid, done }));
-  if (b.type === "hx") secs.push(...hxSections({ b, spec, setS, inputsSection, uid, u, T, P, plain, done }));
+  if (b.type === "hx") secs.push(...hxSections({ b, spec, setS, inputsSection, uid, u, T, P, plain, done, open: (f.folds ??= new Set()) }));
   if (b.type === "compressor" || b.type === "expander") {
     const up = b.type === "compressor", word = up ? "rise" : "drop", eta = up ? COMPRESSOR_EFFICIENCY : EXPANDER_EFFICIENCY;
     const mode = spec.ratio != null ? "r" : spec.dP_kPa != null ? "dP" : "P";
@@ -1116,17 +1119,30 @@ function selectField(label, options, current, onPick, fk, uid) {
     h("select", { id, "data-fk": fk, on: { change: ev => onPick(ev.target.value) } }, ...options.map(([v, t]) => h("option", { value: v, selected: v === current }, t))));
 }
 
-/** U for a block's sizing: none, a service of Table 2.2 (low end) or the person's own value. */
-function uFields(U, onU, uid, id, { optional = true } = {}) {
-  const src = U == null ? "" : U.value != null ? "value" : "service";
+/** What the fields of calculated tubes are built from (exchanger-tubes-view.js), in this form's own style. */
+const tubeKit = (id, uid) => ({
+  number: (label, value, onValue, key, { unit, placeholder, whole, zero, needed, title } = {}) => numberField(label, value == null ? "" : String(value), t => {
+    const v = num(t);
+    if (v === undefined || (v == null && needed) || (v != null && (zero ? v < 0 : !(v > 0))) || (whole && v != null && !Number.isInteger(v))) return false;
+    onValue(v);
+  }, { id: `${id}-t-${key}`, uid, unit, placeholder, title }),
+  select: (label, options, value, onPick, key) => selectField(label, options, value, onPick, `${id}-t-${key}`, uid),
+});
+
+/** U for a block's sizing: none, a service of Table 2.2 (low end), the person's own value, or calculated inside the tubes (tubes: its settings). */
+function uFields(U, onU, uid, id, { optional = true, tubes = null } = {}) {
+  const src = U == null ? "" : usesTubes(U) ? "tubes" : U.value != null ? "value" : "service";
   return [
-    selectField("U", [...(optional ? [["", "No U (no area)"]] : []), ["service", "A service (Lienhard and Lienhard, Table 2.2, low end)"], ["value", "Your own"]], src,
-      v => onU(v === "" ? null : v === "value" ? { value: 500 } : { service: "steam-water-oil" }), `${id}-usrc`, uid),
+    selectField("U", [...(optional ? [["", "No U (no area)"]] : []), ["service", "A service (Lienhard and Lienhard, Table 2.2, low end)"], ["value", "Your own"], ...(tubes ? [["tubes", "Calculated inside the tubes"]] : [])], src,
+      v => onU(v === "" ? null : v === "value" ? { value: 500 } : v === "tubes" ? newTubesU(...tubes.sides) : { service: "steam-water-oil" }), `${id}-usrc`, uid),
+    ...(src === "tubes" && tubes ? tubeFields({ U, setU: onU, kit: tubeKit(id, uid), id, ...tubes }) : []),
     src === "service" ? selectField("Service", HEAT_TRANSFER.services.rows.map(r => [r.id, `${r.label}: ${r.bound ?? `${r.U[0]}-${r.U[1]}`} W/(m² K)`]), U.service,
       v => onU({ service: v }), `${id}-usvc`, uid) : null,
     src === "value" ? numberField("U", String(U.value), t => { const v = num(t); if (!(v > 0)) return false; onU({ value: v }); }, { id: `${id}-uval`, uid, unit: "W/(m² K)" }) : null,
   ];
 }
+
+const shellsField = (n, onN, id, uid) => numberField("Shells in series", n == null ? "" : String(n), t => { const v = num(t); if (v === undefined || (v != null && !(Number.isInteger(v) && v >= 1 && v <= 10))) return false; onN(v); }, { id: `${id}-shells`, uid, placeholder: "1" });
 
 /** Rating (flowsheet-logic.js ratingPatch): back to the design that was rated. */
 function backToDesign(spec, setS, id) {
@@ -1140,16 +1156,18 @@ function rateButton(type, spec, setS, done, id) {
   if (!patch) return h("p", { class: "fa-in-hint" }, `Rating keeps the area and U that the design gives: ${type === "hx" ? "give U" : "choose a utility (not electric) and U"}, and let the flowsheet solve first.`);
   return h("button", { type: "button", class: "fa-mini", "data-fk": `fs-rate-${id}`,
     title: "Keep this area and U as the exchanger's specification: the outlets then follow from them",
-    on: { click: () => setS(patch) } }, icon("hx", 14), `Rate this exchanger: keep ${fmtShort(patch.A_m2, 4)} m² and U = ${fmtShort(patch.U?.value ?? patch.sizing.U.value, 4)} W/(m² K)`);
+    on: { click: () => setS(patch) } }, icon("hx", 14), `Rate this exchanger: keep ${fmtShort(patch.A_m2, 4)} m² ${usesTubes(patch.U ?? patch.sizing.U) ? "and its tubes" : `and U = ${fmtShort(patch.U?.value ?? patch.sizing.U.value, 4)} W/(m² K)`}`);
 }
 
 /** The heater's optional sizing: a utility and U give the area and the utility's consumption (not a specification). */
-function sizingSection({ b, spec, setS, inputsSection, uid, u, done, rateable }) {
+function sizingSection({ b, spec, setS, inputsSection, uid, u, done, open, rateable }) {
   const rating = spec.A_m2 != null;
   const z = spec.sizing ?? null, ut = z?.utility ?? null;
   const kind = !ut ? "" : ut.kind === "fluid" && ut.T_K != null ? "fluid-T" : ut.kind;
   const putZ = patch => setS({ sizing: patch == null ? null : { ...(z ?? {}), ...patch } });
   const putU = patch => putZ({ utility: { ...ut, ...patch } });
+  // rating with calculated tubes: their outer surface is the area
+  const putAll = patch => { const n = { ...z, ...patch }; setS({ sizing: n, ...(rating && usesTubes(n.U) ? { A_m2: tubesOuterArea(n.U, n.arrangement === "shell-and-tube" ? n.shells ?? 1 : 1) ?? spec.A_m2 } : {}) }); };
   const tf = (key, label) => numberField(label, ut?.[key] == null ? "" : String(+tToDisplay(ut[key], u).toFixed(3)), t => { const v = parseT(t, u); if (v == null) return false; putU({ [key]: v }); }, { id: `${b.id}-sz-${key}`, uid, unit: tLabel(u) });
   const pf = (key, label) => numberField(label, ut?.[key] == null ? "" : fmtShort(pToDisplay(ut[key], u), 6), t => { const v = parseP(t, u); if (v == null) return false; putU({ [key]: v }); }, { id: `${b.id}-sz-${key}`, uid, unit: u.P });
   const DEF = { steam: { kind: "steam", P_kPa: 300 }, water: { kind: "water", T_in_K: 303.15, T_out_K: 313.15 }, "fluid-T": { kind: "fluid", T_K: 423.15 },
@@ -1165,8 +1183,10 @@ function sizingSection({ b, spec, setS, inputsSection, uid, u, done, rateable })
     (kind === "water" || kind === "fluid") && rating ? numberField("Utility flow", ut.flow_kg_h == null ? "" : String(ut.flow_kg_h), t => { const v = num(t); if (!(v > 0)) return false; putU({ flow_kg_h: v }); }, { id: `${b.id}-sz-flow`, uid, unit: "kg/h" }) : null,
     kind === "fluid-T" ? tf("T_K", "Utility temperature") : null,
     kind === "fluid" ? numberField("Utility heat capacity", String(ut.cp_J_kgK), t => { const v = num(t); if (!(v > 0)) return false; putU({ cp_J_kgK: v }); }, { id: `${b.id}-sz-cp`, uid, unit: "J/(kg K)" }) : null,
-    ...(kind && kind !== "electric" ? [...uFields(z.U, U => putZ({ U }), uid, `${b.id}-sz`, { optional: false }),
-      selectField("Arrangement", ARRS, z.arrangement ?? "counterflow", v => putZ({ arrangement: v }), `${b.id}-sz-arr`, uid)] : []),
+    ...(kind && kind !== "electric" ? [...uFields(z.U, U => putAll({ U }), uid, `${b.id}-sz`, { optional: false, tubes: rating && !usesTubes(z.U) ? null
+        : { sides: [["process", "Process stream"], ["utility", "Utility", dirtOf(kind)]], rated: rating, open, stream: k => k === "process", ownFluid: k => k === "utility" && kind === "fluid" } }),
+      selectField("Arrangement", ARRS, z.arrangement ?? "counterflow", v => putAll({ arrangement: v, ...(v === "shell-and-tube" ? {} : { shells: null }) }), `${b.id}-sz-arr`, uid),
+      z.arrangement === "shell-and-tube" ? shellsField(z.shells, n => putAll({ shells: n }), `${b.id}-sz`, uid) : null] : []),
     !rating && rateable && kind ? rateButton("heater", spec, setS, done, b.id) : null);
 }
 
@@ -1228,17 +1248,24 @@ function columnSizingSection({ b, spec, setS, inputsSection, uid, done }) {
 }
 
 /** The two-stream exchanger: one specification, pressure drops, and U (optional) for the area. */
-function hxSections({ b, spec, setS, inputsSection, uid, u, T, P, plain, done }) {
+function hxSections({ b, spec, setS, inputsSection, uid, u, T, P, plain, done, open }) {
+  const calculated = usesTubes(spec.U), rated = spec.A_m2 != null, tubes = { sides: [["cold", "Cold stream"], ["hot", "Hot stream"]], rated, open };
+  // rating with tubes: their outer surface is the area
+  const area = (U, shells = spec.shells) => (rated && usesTubes(U) ? { A_m2: tubesOuterArea(U, spec.arrangement === "shell-and-tube" ? shells : 1) ?? spec.A_m2 } : {});
+  const setU = U => setS({ U, ...area(U) });
+  const drops = [["hot", "Hot side pressure drop"], ["cold", "Cold side pressure drop"]].map(([k, label]) => (dropUsed(spec.U, k) ? h("p", { class: "fa-in-hint" }, `${label}: calculated in the tubes.`) : P(`dP_${k}_kPa`, label)));
+  const shells = spec.arrangement === "shell-and-tube" ? shellsField(spec.shells, n => setS({ shells: n, ...(rated && calculated ? { A_m2: tubesOuterArea(spec.U, n ?? 1) ?? spec.A_m2 } : {}) }), b.id, uid) : null;
+  const arrange = v => setS({ arrangement: v, ...(v === "shell-and-tube" ? {} : { shells: null }), ...(rated && calculated ? { A_m2: tubesOuterArea(spec.U, v === "shell-and-tube" ? spec.shells ?? 1 : 1) ?? spec.A_m2 } : {}) });
   if (spec.A_m2 != null) {
     return [
       inputsSection("Rating",
-        plain("A_m2", "Area of the exchanger", "m²"),
-        h("p", { class: "fa-in-hint" }, "The area and U of the design are kept; both outlets follow from them. Change the area or U to rate another exchanger."),
+        calculated ? h("p", { class: "fa-in-hint" }, `Area: ${fmtShort(spec.A_m2, 4)} m², the outer surface of the tubes below. Both outlets follow from it.`) : plain("A_m2", "Area of the exchanger", "m²"),
+        calculated ? null : h("p", { class: "fa-in-hint" }, "The area and U of the design are kept; both outlets follow from them. Change the area or U to rate another exchanger."),
         backToDesign(spec, setS, b.id),
-        P("dP_hot_kPa", "Hot side pressure drop"), P("dP_cold_kPa", "Cold side pressure drop")),
+        ...drops),
       inputsSection("U and arrangement (kept from the design)",
-        ...uFields(spec.U, U => setS({ U }), uid, `${b.id}-hx`, { optional: false }),
-        selectField("Arrangement", ARRS, spec.arrangement ?? "counterflow", v => setS({ arrangement: v }), `${b.id}-hx-arr`, uid)),
+        ...uFields(spec.U, setU, uid, `${b.id}-hx`, { optional: false, tubes: calculated ? tubes : null }),
+        selectField("Arrangement", ARRS, spec.arrangement ?? "counterflow", arrange, `${b.id}-hx-arr`, uid), shells),
     ];
   }
   const KINDS = [["T_hot_out_K", "Hot T out"], ["T_cold_out_K", "Cold T out"], ["VF_hot_out", "Hot VF"], ["VF_cold_out", "Cold VF"], ["duty_kW", "Duty"], ["dTmin_K", "Min ΔT"]];
@@ -1249,10 +1276,10 @@ function hxSections({ b, spec, setS, inputsSection, uid, u, T, P, plain, done })
       cur === "T_hot_out_K" || cur === "T_cold_out_K" ? T(cur, cur === "T_hot_out_K" ? "Hot outlet temperature" : "Cold outlet temperature")
         : cur === "duty_kW" ? plain("duty_kW", "Duty", "kW", "heat exchanged") : cur === "dTmin_K" ? plain("dTmin_K", "Minimum approach", "K")
         : cur ? plain(cur, cur === "VF_hot_out" ? "Hot outlet vapour fraction" : "Cold outlet vapour fraction", "mol/mol", "0 to 1") : h("p", { class: "fa-in-hint" }, "Choose one; the other outlet follows from the energy balance."),
-      P("dP_hot_kPa", "Hot side pressure drop"), P("dP_cold_kPa", "Cold side pressure drop")),
+      ...drops),
     inputsSection("Area (optional)",
-      ...uFields(spec.U, U => setS({ U }), uid, `${b.id}-hx`),
-      selectField("Arrangement", ARRS, spec.arrangement ?? "counterflow", v => setS({ arrangement: v }), `${b.id}-hx-arr`, uid),
+      ...uFields(spec.U, setU, uid, `${b.id}-hx`, { tubes }),
+      selectField("Arrangement", ARRS, spec.arrangement ?? "counterflow", arrange, `${b.id}-hx-arr`, uid), shells,
       h("p", { class: "fa-in-hint" }, "Each side's temperature follows its own curve, in zones; a temperature cross is an error."),
       cur ? rateButton("hx", spec, setS, done, b.id) : null),
   ];
@@ -1904,7 +1931,7 @@ export function flowsheetView(ctx) {
   // (the maintainer, 2026-11-13): one line each in the Warnings tab, the whole text when opened
   for (const e of res?.extrapolations ?? []) notes.append(warning(e.message, { title: e.short, attrs: { role: "note", "data-fk": "fs-extrapolation" } }));
   // the plant out of balance beyond solver.balanceTolerance of its feed (decision 2026-11-18-02): open, it is the answer's
-  for (const w of res?.balance?.warnings ?? []) notes.append(warning(w.message, { title: "The flowsheet does not balance: check the specifications", attrs: { role: "alert", "data-fk": "fs-balance" }, open: true }));
+  for (const w of res?.balance?.warnings ?? []) notes.append(warning(w.message, { title: w.code === "ENERGY_BALANCE" ? "The energy balance does not close" : "The flowsheet does not balance: check the specifications", attrs: { role: "alert", "data-fk": "fs-balance" }, open: true }));
 
   // ---- the drawing
   const pos = new Map(fs.blocks.map(b => [b.id, b]));
@@ -2377,6 +2404,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
         z?.area_m2 != null ? [z.rating ? "Area (given)" : "Area", `${fmtShort(z.rating?.area_m2 ?? z.area_m2, 4)} m²`] : null,
         z?.rating ? ["Effectiveness", fmtShort(z.rating.effectiveness, 4)] : null,
         z?.U_W_m2K != null ? ["U", `${fmtShort(z.U_W_m2K, 4)} W/(m² K)`] : null,
+        ...(z?.tubes ? tubeRows(z.tubes, !!z.rating) : []),
         z?.dT_min_K != null ? ["Smallest ΔT", `${fmtShort(z.dT_min_K, 4)} K`] : null,
         z?.utility?.flow_kg_h != null ? ["Utility", `${fmtShort(z.utility.flow_kg_h, 5)} kg/h`] : null,
         ...(drum?.rows ?? []),
@@ -2484,7 +2512,8 @@ export function resultsPanel({ state, f, sol, u, set }) {
       ...(r.reaction ? [h("div", { class: "fug-foot" }, "The duty is the enthalpy out minus in plus the heat of the reactions at 298.15 K (the enthalpies are against each ideal gas at 298.15 K), so at another temperature it differs from that heat.")] : []),
       ...(r.reaction?.heat ? [h("div", { class: "fug-foot" }, `Heat of reaction: ${r.reaction.heat.from}.`)] : []),
       ...(z?.utility?.describe ? [h("div", { class: "fug-foot" }, `Utility: ${z.utility.describe}.`)] : []), ...(z?.note ? [h("div", { class: "fug-foot" }, z.note)] : []),
-      ...(z?.rating ? [h("div", { class: "fug-foot" }, z.rating.summary)] : []), ...(z?.notes ?? []).map(n => h("div", { class: "fug-foot" }, n)),
+      ...(z?.rating ? [h("div", { class: "fug-foot" }, z.rating.summary)] : []), ...(z?.notes ?? []).filter(n => !z.tubes?.notes.includes(n)).map(n => h("div", { class: "fug-foot" }, n)),
+      ...(z?.tubes ? [tubePanel(z.tubes, { rated: !!z.rating, open: (f.folds ??= new Set()), id: b.id })] : []),
       ...(drum?.foot ?? []).map(n => h("div", { class: "fug-foot" }, n)),
       ...(r.warnings ?? []).map(w => warning(`${w.message}${w.remedy ? ` ${w.remedy}` : ""}`)), ...r.notes.filter(n => !(r.method && /^This unit (has|calculates with) its own property method/.test(n))).map(n => warning(n)));   // (its method and its border are in the rows above)
     } else out.push(h("div", { class: "fa-empty" }, sol.status.blocks?.[f.sel.id]?.ok === false ? sol.status.blocks[f.sel.id].message : "Not calculated yet."));

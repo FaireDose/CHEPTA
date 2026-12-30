@@ -9,6 +9,8 @@
  * Product; disconnecting or deleting gives one back. So the flowsheet is always complete in
  * structure, and the degrees of freedom are the only thing left to fill in.
  */
+import { usesTubes } from "../units/exchanger-tubes.js";
+import { withLength } from "./exchanger-tubes-view.js";
 import { unitType } from "../units/units.js";
 import "../units/reactors.js";   // the reactor blocks, registered
 import "../units/columns/column.js";   // the Column block, registered
@@ -426,7 +428,8 @@ const keep = v => +v.toPrecision(6);
 export function ratingPatch(type, spec, done) {
   const z = done?.sizing;
   if (!(z?.area_m2 > 0) || !(z.U_W_m2K > 0)) return null;
-  const U = { value: keep(z.U_W_m2K) };
+  // calculated tubes: the exchanger is its tubes, kept with the length found; else the U found becomes a value
+  const own = type === "hx" ? spec.U : spec.sizing?.U, U = z.tubes && usesTubes(own) ? withLength(own, keep(z.tubes.length_m)) : { value: keep(z.U_W_m2K) };
   if (type === "hx") {
     return { ...Object.fromEntries(HX_DESIGN.map(k => [k, null])), A_m2: keep(z.area_m2), U, design: { ...pick(spec, HX_DESIGN), U: spec.U ?? null } };
   }

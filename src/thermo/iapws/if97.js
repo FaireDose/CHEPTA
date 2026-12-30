@@ -510,6 +510,33 @@ export function saturationT(T, p = psatMPa(T)) {
   return { T, p, liquid: { ...liquid, phase: "liquid" }, vapour: { ...vapour, phase: "vapour" } };
 }
 
+/**
+ * Saturated liquid alone at T (K): the same state as saturationT(T).liquid, without the vapour's (most of the work of
+ * a saturation state is the vapour's 43 residual terms).
+ */
+export function saturatedLiquidT(T, p = psatMPa(T)) {
+  return T <= T_13 ? region1(T, p) : { ...region3(rho3(T, p, "liquid"), T), p };
+}
+
+/**
+ * Isobaric heat capacity of the saturated liquid at T (K), kJ/(kg K): the same number, to the last bit, as
+ * saturationT(T).liquid.cp. In region 1 it needs only d2gamma/dtau2 (Table 3: cp = -R tau^2 gamma_tautau), so only that
+ * sum is made, with the terms of gamma1 in the same order. The liquid enthalpy of water in an activity-coefficient model
+ * integrates it (enthalpy.js), 8 values per 25 K, so it is the most used of the steam-table functions.
+ */
+export function cpSaturatedLiquid(T) {
+  const p = psatMPa(T);
+  if (T > T_13) return saturatedLiquidT(T, p).cp;
+  const tau = 1386 / T, a = 7.1 - p / 16.53, b = tau - 1.222;
+  let gtt = 0, lastI = 0, aI = 1;
+  for (const [I, J, n] of R1) {
+    if (J === 0 || J === 1) continue;                                    // no second derivative in tau
+    if (I !== lastI) { aI = Math.pow(a, I); lastI = I; }
+    gtt += n * aI * (J * (J - 1) * Math.pow(b, J - 2));
+  }
+  return -R * tau * tau * gtt;
+}
+
 /** Saturation pressure, kPa (Eq. 30). */
 export const psat = T => psatMPa(T) * 1000;
 /** Saturation temperature, K (Eq. 31). */

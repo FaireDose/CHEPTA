@@ -240,6 +240,14 @@ records.
 - **Lesson 4, a worked example can contradict itself.** One prints 1.75 and uses 1.74; another names one set of numbers and calculates with a second. Find which numbers give the printed result, and write it down.
 - **Record:** [decision 2026-12-29-10](../../../docs/decisions/2026-12-29-10-tube-side.md). **Test:** [test/tube-side.test.js](../../../test/tube-side.test.js).
 
+### An equation that jumps, inside a search (exchangers with calculated tubes, kind 3)
+
+- **Lesson 1, cut where it jumps.** The coefficient jumps at Reynolds number 2300 and where boiling starts. Judged by the middle of each zone, area and duty jumped too and a search could stop beside the answer. With the zone cut at the point itself the point moves smoothly, and nothing had to be smoothed or frozen.
+- **Lesson 2, refuse the answer, not the way to it.** In the third pass of a recycle a stream boiled that does not in the answer. Such a state gets a stand-in while the loop runs, and the converged answer is refused if it still needs it.
+- **Lesson 3, find the case that really has no answer** and test its message: here one viscosity for all temperatures.
+- **Lesson 4, compare step by step with a published design.** The last number differed by 21 %; the steps showed a chart (16 %) and a squared diameter ratio in the source (12 %).
+- **Record:** [decision 2026-12-30-06](../../../docs/decisions/2026-12-30-06-exchanger-tubes.md). **Test:** [test/exchanger-tubes.test.js](../../../test/exchanger-tubes.test.js).
+
 ### A column that starts at the wrong temperature (kind 3)
 
 - **Lesson 1, print the start before touching the solver.** A column that works at 385-418 K was started with every
@@ -296,7 +304,7 @@ records.
 - **Lesson 2, energy closes and the temperature can still look wrong.** CO2 cooled to 40 °C at 20 bar in Peng–Robinson reads 18 °C in NRTL. So a stream keeps the method of the unit it leaves, and only the next unit converts it. Check `state.boundary` before you look for a bug.
 - **Lesson 3, build it once around the units,** and test every kind of unit against flashes done by hand; and that the same method gives the same digits as none.
 - **Lesson 4, look for everything that calculates again after the solve** (heat targets, sizes, cost, charts, exports): each needs the block's method too.
-- **Lesson 5, T and P do not say whether a boiling stream is liquid or vapour.** A torn distillate was flashed again at T and P, and the default solver "converged" with 900 kW missing. Look at the energy balance of the plant, not only at the change per pass; compare with direct substitution. A correction in the recycle solver needs `npm run replay`: the first one passed every test and stopped the methanol plant.
+- **Lesson 5, T and P do not say whether a boiling stream is liquid or vapour.** A torn distillate was flashed again at T and P, and the default solver "converged" with 900 kW missing. Look at the energy balance of the plant, not only at the change per pass; compare with direct substitution. A correction in the recycle solver needs `npm run replay`: the first one passed every test and stopped the methanol plant. Since 0.7.1 the engine warns itself (`ENERGY_BALANCE`): a balance that only stands in the result is not read by anyone.
 - **Lesson 6, a new path meets old gaps.** A dry gas in a Henry's law system had no P-H flash, and the screen refused gases that the engine takes.
 - **Record:** [decision 2026-12-30-01](../../../docs/decisions/2026-12-30-01-own-method-every-unit.md). **Test:** [test/own-method.test.js](../../../test/own-method.test.js).
 
@@ -371,6 +379,15 @@ records.
 - **Lesson 3, a timer has a largest value.** `setTimeout` above 2 147 483 647 ms fires at once; wait in pieces. "No limit" in JSON is `null`, not Infinity.
 - **Lesson 4, a total that sets off opposite signs hides both.** Heating and cooling are bought separately; keep the net only where a balance needs it, and show the lines that add up to it.
 - **Record:** [decision 2026-12-29-08](../../../docs/decisions/2026-12-29-08-solve-time-and-heat-panel.md). **Tests:** [test/solve-time.test.js](../../../test/solve-time.test.js), [test/heat-panel.test.js](../../../test/heat-panel.test.js); in a browser: `scripts/check-solve-time-screen.mjs`.
+
+### A slow calculation: look for work that is thrown away first
+
+- **Lesson:** measure with the profiler (`node --cpu-prof`), then ask what each slow function returns and what its caller
+  uses. The enthalpy of liquid water took 77 % of a plant with two exchangers; more than half of that was the steam's state,
+  which nobody used. Leaving it out made the plant almost 3 times faster with identical results, so no table was needed.
+- **Test:** count the work (here the calls of `Math.pow`), not the seconds:
+  [test/water-liquid-heat-capacity.test.js](../../../test/water-liquid-heat-capacity.test.js).
+- **Record:** [decision 2026-12-30-09](../../../docs/decisions/2026-12-30-09-faster-water-enthalpy.md).
 
 ## What the engine already does (0.6.3-0.6.4)
 

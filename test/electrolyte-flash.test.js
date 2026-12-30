@@ -195,6 +195,16 @@ test("a salt where it cannot go is refused before the solve, naming the unit and
   assert.match(say(one("PITZER", "heater", { T_K: 330 }, ["water", "NaCl", "ethanol"], { water: 90, NaCl: 5, ethanol: 5 })), /Ethanol is 5 mol % of the stream/);
 });
 
+test("brine inside calculated tubes: refused with what to give, and calculated with the person's own values", () => {
+  const go = properties => runFlowsheet({ components: ["water", "NaCl"], thermo: { model: "PITZER" },
+    blocks: [{ id: "A", type: "feed", spec: { flow_kmol_h: { water: 1000, NaCl: 50 }, T_K: 300, P_kPa: 400 } }, { id: "P", type: "product" },
+      { id: "H", type: "heater", spec: { T_K: 350, sizing: { utility: { kind: "steam", P_kPa: 400 }, arrangement: "shell-and-tube", U: { film: { utility: { h: 8000 }, wall: { material: "stainless-304" },
+        process: { tubeSide: { tubes: { D_i_m: 0.0157, D_o_m: 0.01905, per_pass: 28, passes: 4 }, ...(properties ? { properties } : {}) } } } } } } }],
+    streams: [{ id: "1", from: "A.out", to: "H.in" }, { id: "2", from: "H.out", to: "P.in" }] });
+  refused(() => go(null), "NOT_AVAILABLE", /a salt solution is in the tubes.*Give your own density.*viscosity.*heat conductivity.*or type U/);
+  assert.ok(JSON.stringify(go({ rho_kg_m3: 1100, mu_Pa_s: 0.0009, k_W_mK: 0.6 })).includes("area_m2"));   // the three values are round numbers, not data
+});
+
 test("a project with salts: format 15, saved and opened; the request, the text and the assistant's tool", () => {
   const project = read("examples/brine-evaporator.chepta.json"), check = checkProject(project); assert.ok(check.ok, JSON.stringify(check.problems));
   const again = projectOf(stateFromProject(readProject(project))); assert.equal(again.fugacity_project, 15); assert.equal(again.flowsheet.thermo.model, "PITZER");

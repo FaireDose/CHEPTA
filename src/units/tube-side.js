@@ -10,6 +10,8 @@
  *   }) → { h_W_m2K, Nu, Re, Pr, regime, f_darcy, velocity_m_s, dP_kPa: { friction, returns, total }, wall, properties,
  *          if_flow_doubled, explanation, notes, warnings, extrapolations }
  *
+ * In place of the stream, fluid: { T_K, mass_kg_h } with all of its properties given: a liquid that is not one of CHEPTA's components.
+ *
  * Equations (J. H. Lienhard V, J. H. Lienhard IV, A Heat Transfer Textbook, 6th ed., version 6.00 (2024), free from
  * https://ahtt.mit.edu/; the printed page numbers):
  *  - turbulent, 2300 <= Re <= 5e6 and 0.6 <= Pr <= 1e5: Gnielinski, eqn. (7.41), p. 369, with Filonenko's friction factor of a
@@ -30,8 +32,7 @@ import { pure } from "../thermo/pure.js";
 import { stream as makeStream } from "../stream/stream.js";
 import { liLiquidConductivity, LIQUID_CONDUCTIVITY_ERROR, LI_SOURCE } from "../thermo/liquid-conductivity.js";
 import { liquidViscosityOf } from "../thermo/liquid-viscosity.js";
-import { mixtureConductivity } from "./kinetic-reactors.js";
-import { frictionFactor, phaseProps, FITTINGS, RE_LAMINAR, RE_TURBULENT } from "./pipe.js";
+import { frictionFactor, phaseProps, mixtureConductivity, FITTINGS, RE_LAMINAR, RE_TURBULENT } from "./flow-properties.js";
 
 /** Where the heat transfer changes from the laminar equation to Gnielinski's (its stated range, eqn. 7.41). */
 export const RE_GNIELINSKI = 2300;
@@ -104,7 +105,7 @@ const known = (o, keys, what) => {
 const TUBE_KEYS = ["D_i_m", "D_o_m", "length_m", "per_pass", "passes", "roughness_m"];
 const PROPERTY_KEYS = ["k_W_mK", "mu_Pa_s", "cp_J_kgK", "rho_kg_m3", "mu_wall_Pa_s"];
 
-function checkTubes(t) {
+export function checkTubes(t) {
   if (!t || typeof t !== "object") throw fail("BAD_INPUT", "Tube side: give the tubes: { D_i_m, length_m, per_pass, passes, roughness_m }.");
   known(t, TUBE_KEYS, "tubes");
   const whole = (v, what) => { const n = num(v, what); if (!Number.isInteger(n)) throw fail("BAD_INPUT", `Tube side: ${what} must be a whole number (got ${v}).`); return n; };
@@ -117,7 +118,7 @@ function checkTubes(t) {
 }
 
 /** The stream's one phase, or a refusal that says why. */
-function onePhase(s) {
+export function onePhase(s) {
   const ps = s.phases.filter(p => p.fraction > 1e-12);
   if (ps.some(p => p.type === "solid")) throw fail("NOT_AVAILABLE", "Tube side: the stream carries a solid; heat transfer to a slurry is not modelled.", { reason: "SOLID_TUBE_SIDE" });
   const V = ps.some(p => p.type === "vapour"), L = ps.filter(p => p.type === "liquid").length;
@@ -146,13 +147,17 @@ function liquidParts(sys, x, T, needed) {
 const NAME_OF = { liquidDensity: "rho_kg_m3", liquidViscosity: "mu_Pa_s", liquidThermalConductivity: "k_W_mK" };
 
 /** Density, viscosity, heat capacity and conductivity of the phase at the stream's state, each with how it was found. */
-function fluidProperties(sys, s, ph, own, warnings) {
+export function fluidProperties(sys, s, ph, own, warnings) {
   const gas = ph.type === "vapour", T = s.T_K, P = s.P_kPa, how = {};
   let x = ph.composition;
   const M = x.reduce((a, xi, i) => a + xi * sys.MW[i], 0) / 1000;   // kg/mol
   if (!gas) {
     const needed = [...(own.rho_kg_m3 == null ? ["liquidDensity"] : []), ...(own.mu_Pa_s == null ? ["liquidViscosity"] : []), ...(own.k_W_mK == null ? ["liquidThermalConductivity"] : [])];
     if (own.k_W_mK == null && x.filter(v => v > 0).length > 1 && !needed.includes("liquidDensity")) needed.push("liquidDensity");
+    if (needed.length && x.some((xi, i) => xi > 0 && sys.electrolyte?.[i])) {
+      const words = { liquidDensity: "density (rho_kg_m3)", liquidViscosity: "viscosity (mu_Pa_s)", liquidThermalConductivity: "heat conductivity (k_W_mK)" };
+      throw fail("NOT_AVAILABLE", `Tube side: a salt solution is in the tubes, and CHEPTA has no density, viscosity and heat conductivity of salt solutions yet. Give your own ${[...new Set(needed.map(n => words[n]))].join(", ")} of the solution, or type U for the exchanger.`);
+    }
     const r = needed.length ? liquidParts(sys, x, T, needed) : { x, left: [] };
     if (r.left.length) warnings.push({ code: "TRACE_LEFT_OUT", message: `${r.left.join(", ")}: no value of a property needed here, and at most ${100 * TRACE} % of the mass each. Left out of the liquid's properties.` });
     x = r.x;
@@ -189,6 +194,21 @@ const waterIndex = sys => sys.ids.indexOf("water");
 /** Water with something else: both above 1 % of the molecules. */
 const waterMixture = (sys, x) => { const i = waterIndex(sys); return i >= 0 && x[i] > 0.01 && x[i] < 0.99; };
 
+/** The viscosity of a liquid at the wall: your own, else the records'; null with your own viscosity of the fluid and none for the wall. */
+export const wallViscosity = (sys, x, Tw, P, own) => own.mu_wall_Pa_s ?? (own.mu_Pa_s != null ? null : phaseProps(sys, "liquid", x, Tw, P, null, "Tube side").mu);
+
+/**
+ * Coefficient and friction of a fluid { gas, rho, mu, cp, k, T_K, mass_kg_h } in tubes (checkTubes) with the wall at Tw (null: not counted) and the
+ * viscosity muW there. flow: times the flow; viscosity: another one of the fluid, for what the result would then be. Pressures in kPa.
+ */
+export function tubeNumbers(p, t, { Tw = null, muW = null, flow = 1, viscosity = p.mu } = {}) {
+  const G = flow * p.mass_kg_h / 3600 / (t.n * Math.PI * t.D ** 2 / 4), Re = G * t.D / viscosity;
+  const film = tubeFilm({ Re, Pr: viscosity * p.cp / p.k, D_L: t.D / t.L, relRough: t.eps / t.D, gas: p.gas,
+    hotWall: Tw != null && Tw > p.T_K, muRatio: p.gas || muW == null || Tw === p.T_K ? null : p.mu / muW, TRatio: p.gas && Tw != null ? p.T_K / Tw : null });
+  const v2 = G ** 2 / (2 * p.rho) / 1000;
+  return { Re, ...film, h: film.Nu * p.k / t.D, velocity: G / p.rho, friction: film.f * t.passes * t.L / t.D * v2, returns: film.f * (t.passes - 1) * FITTINGS["return-bend"][1] * v2 };
+}
+
 /** See the file header. */
 export function tubeSide(sys, o = {}) {
   const { value, extrapolations } = collectExtrapolations(() => core(sys, o));
@@ -196,38 +216,49 @@ export function tubeSide(sys, o = {}) {
 }
 
 function core(sys, o) {
+  if (o.fluid) return ownFluid(o);
   if (!sys || typeof sys.flash !== "function") throw fail("BAD_INPUT", "Tube side: the first argument must be a system (CHEPTA.system).");
   known(o, ["stream", "tubes", "T_wall_K", "properties"], "the options");
   const s = o.stream;
   if (!s || !Array.isArray(s.flows)) throw fail("BAD_INPUT", "Tube side: give a stream (CHEPTA.stream).");
   if (s.flows.length !== sys.ids.length || (s.components && s.components.some((id, i) => id !== sys.ids[i]))) throw fail("BAD_INPUT", "Tube side: the stream belongs to another system (other components).");
   if (!(s.F_kmol_h > 0)) throw fail("BAD_INPUT", "Tube side: the stream has no flow.");
+  const { t, own, Tw } = checked(o), warnings = [], ph = onePhase(s);
+  return answer({ sys, s, ph, p: fluidProperties(sys, s, ph, own, warnings), t, own, Tw, warnings });
+}
+
+function checked(o) {
   const t = checkTubes(o.tubes), own = {};
   known(o.properties ?? {}, PROPERTY_KEYS, "properties");
   for (const k of PROPERTY_KEYS) if (o.properties?.[k] != null) own[k] = num(o.properties[k], `properties.${k}`);
   const Tw = o.T_wall_K == null ? null : num(o.T_wall_K, "the wall temperature T_wall_K");
   if (Tw == null && own.mu_wall_Pa_s != null) throw fail("BAD_INPUT", "Tube side: properties.mu_wall_Pa_s needs the wall temperature T_wall_K too (is the wall hotter or colder than the fluid?).");
 
-  const warnings = [], notes = [], explanation = [];
-  const ph = onePhase(s), T = s.T_K, P = s.P_kPa;
-  const p = fluidProperties(sys, s, ph, own, warnings), { gas, rho, mu, cp, k } = p;
-  const area = t.n * Math.PI * t.D ** 2 / 4, G = s.mass_kg_h / 3600 / area, Pr = mu * cp / k;
+  return { t, own, Tw };
+}
+
+/** A liquid that is not one of CHEPTA's components (a heat transfer oil): fluid { T_K, mass_kg_h }, with its four properties given. */
+function ownFluid(o) {
+  known(o, ["fluid", "tubes", "T_wall_K", "properties"], "the options");
+  const { t, own, Tw } = checked(o), need = PROPERTY_KEYS.slice(0, 4).filter(k => own[k] == null);
+  if (need.length) throw fail("BAD_INPUT", `Tube side: a fluid of your own needs its properties: ${need.map(k => `properties.${k}`).join(", ")}.`);
+  const s = { T_K: num(o.fluid.T_K, "fluid.T_K"), P_kPa: null, mass_kg_h: num(o.fluid.mass_kg_h, "fluid.mass_kg_h") };
+  const p = { gas: false, rho: own.rho_kg_m3, mu: own.mu_Pa_s, cp: own.cp_J_kgK, k: own.k_W_mK, x: null, n: 1, found: null, how: Object.fromEntries(PROPERTY_KEYS.slice(0, 4).map(k => [k, "your own value"])) };
+  return answer({ sys: null, s, ph: null, p, t, own, Tw, warnings: [] });
+}
+
+function answer({ sys, s, ph, p, t, own, Tw, warnings }) {
+  const notes = [], explanation = [], T = s.T_K, P = s.P_kPa, { gas, rho, mu, cp, k } = p, Pr = mu * cp / k;
 
   // the wall
   let muW = null;
   if (Tw != null && !gas) {
-    muW = own.mu_wall_Pa_s ?? null;
-    if (muW == null && own.mu_Pa_s == null) muW = phaseProps(sys, "liquid", p.x, Tw, P, null, "Tube side").mu;
+    muW = wallViscosity(sys, p.x, Tw, P, own);
     if (muW == null) notes.push("No correction for the wall: with your own viscosity, give the one at the wall too (properties.mu_wall_Pa_s).");
   }
-  const wall = Tw == null ? {} : { hotWall: Tw > T, muRatio: gas || muW == null || Tw === T ? null : mu / muW, TRatio: gas ? T / Tw : null };
-  const at = (flow, viscosity = mu) => {
-    const Re = flow * G * t.D / viscosity, film = tubeFilm({ Re, Pr: viscosity * cp / k, D_L: t.D / t.L, relRough: t.eps / t.D, gas, ...wall });
-    const v2 = (flow * G) ** 2 / (2 * rho) / 1000;   // kPa
-    return { Re, ...film, h: film.Nu * k / t.D, friction: film.f * t.passes * t.L / t.D * v2, returns: film.f * (t.passes - 1) * FITTINGS["return-bend"][1] * v2 };
-  };
-  const r = at(1), velocity = G / rho, dP = r.friction + r.returns;
-  if (!(dP < P)) throw fail("BAD_INPUT", `Tube side: the friction would take ${g4(dP)} kPa, more than the pressure of the stream (${g4(P)} kPa): give more tubes per pass, fewer passes or shorter tubes.`);
+  const hotWall = Tw != null && Tw > T, at = (flow, viscosity = mu) => tubeNumbers({ gas, rho, mu, cp, k, T_K: T, mass_kg_h: s.mass_kg_h }, t, { Tw, muW, flow, viscosity });
+  const r = at(1), velocity = r.velocity, dP = r.friction + r.returns;
+  if (P != null && !(dP < P)) throw fail("BAD_INPUT", `Tube side: the friction would take ${g4(dP)} kPa, more than the pressure of the stream (${g4(P)} kPa): give more tubes per pass, fewer passes or shorter tubes.`);
 
   // what the flow is like, and what holds the coefficient down
   const twice = quietly(() => at(2)), hF = twice.h / r.h, pF = (twice.friction + twice.returns) / dP;
@@ -239,7 +270,7 @@ function core(sys, o) {
     explanation.push(`${r.regime === "turbulent" ? "Turbulent flow" : "Between laminar and turbulent"} (Reynolds number ${g4(r.Re)}): the core is mixed, and the thin layer at the wall holds the coefficient down${gas ? ". A gas conducts heat poorly" : Pr > 50 ? `. This liquid is viscous (Prandtl number ${g3(Pr)})` : ""}.`);
     explanation.push(change);
   }
-  if (r.wallNu !== 1) explanation.push(`The wall is ${wall.hotWall ? "hotter" : "colder"} than the fluid: the coefficient is ${g3(r.wallNu)} times, the friction ${g3(r.wallF)} times the value without this.`);
+  if (r.wallNu !== 1) explanation.push(`The wall is ${hotWall ? "hotter" : "colder"} than the fluid: the coefficient is ${g3(r.wallNu)} times, the friction ${g3(r.wallF)} times the value without this.`);
 
   // warnings
   if (r.Re >= RE_LAMINAR && r.Re <= RE_TURBULENT) {
@@ -252,14 +283,14 @@ function core(sys, o) {
     warnings.push({ code: "WATER_MIXTURE_VISCOSITY", message: `The liquid's viscosity is uncertain${p.found.pairs.length ? `: ${p.found.pairs.join(", ")} has no open measurement in CHEPTA` : " this far from the measured temperatures"}. The true one may be ${g3(lo)} to ${g3(hi)} times the calculated one: the coefficient would be ${g3(thin.h)} to ${g3(thick.h)} in place of ${g3(r.h)} W/(m² K), the friction ${g3(thin.friction + thin.returns)} to ${g3(thick.friction + thick.returns)} in place of ${g3(dP)} kPa. Give the measured viscosity (properties.mu_Pa_s) if you have it.`,
       h_best_W_m2K: thin.h, h_worst_W_m2K: thick.h });
   }
-  const iw = waterIndex(sys), water = iw < 0 ? 0 : ph.composition[iw] * sys.MW[iw] / ph.composition.reduce((a, xi, i) => a + xi * sys.MW[i], 0);   // mass fraction
+  const iw = sys ? waterIndex(sys) : -1, water = iw < 0 ? 0 : ph.composition[iw] * sys.MW[iw] / ph.composition.reduce((a, xi, i) => a + xi * sys.MW[i], 0);   // mass fraction
   if (!gas && velocity < VELOCITY.liquid_least) warnings.push({ code: "VELOCITY_LOW", message: `${g3(velocity)} m/s is slow for a liquid in tubes (usual: at least ${VELOCITY.liquid_least} m/s): the coefficient is low and dirt settles. More passes or fewer tubes make it faster.` });
   if (!gas && water > 0.5 && velocity > VELOCITY.water_most) warnings.push({ code: "VELOCITY_HIGH", message: `${g3(velocity)} m/s is fast for water in tubes (design values go up to ${g3(VELOCITY.water_most)} m/s, for copper alloys 2.1 to 2.7): it erodes the tubes at their entrance.` });
   if (gas && dP > 0.1 * P) {
     const root = 1 - 2 * dP / P;   // isothermal ideal gas, friction only: P1² − P2² = 2 P1 dP
     warnings.push({ code: "GAS_EXPANDS", message: `The gas loses ${g3(100 * dP / P)} % of its pressure, and gets faster on the way, which is not counted: ${root > 0 ? `the drop would be nearer to ${g3(P * (1 - Math.sqrt(root)))} kPa than ${g3(dP)} kPa` : "it would not get through these tubes"}. Calculate it as a Pipe, or in shorter pieces.` });
   }
-  if (Tw != null) {
+  if (Tw != null && sys) {
     try {
       const w = quietly(() => makeStream(sys, { flow_kmol_h: s.flows, T_K: Tw, P_kPa: P })), other = w.phases.some(q => q.fraction > 1e-9 && q.type === (gas ? "liquid" : "vapour"));
       if (other) warnings.push({ code: gas ? "CONDENSES_AT_WALL" : "BOILS_AT_WALL", message: `At the wall's ${celsius(Tw)} the ${gas ? "gas starts to condense" : "liquid starts to boil"}. This is not counted: the coefficient is that of the ${gas ? "dry gas" : "liquid alone"}.` });

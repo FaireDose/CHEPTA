@@ -96,6 +96,8 @@ export const SOLVER_METHODS = ["wegstein", "broyden", "direct"];
 // a boiling tear stream (setTears): the change of enthalpy, J/mol, that a change of 1 in mole fraction can explain, about five heats of evaporation;
 // at the end of a loop the composition no longer moves, so nothing larger than the tolerance is left (this project's choice)
 const JUMP_J_MOL = 2.5e5;
+// the whole flowsheet's energy balance: a warning above this part of all duties and of the enthalpies that enter and leave (this project's choice)
+const ENERGY_TOLERANCE = 1e-3;
 const GROWTH_LIMIT = 1e6;     // a tear stream above this many times the total feed: the loop accumulates
 // the whole flowsheet's component balance, relative to the total feed: at least 1e-6, and 1000 times the
 // tear tolerance (a converged recycle leaves an imbalance of about the tolerance times the recycle flow)
@@ -536,6 +538,20 @@ function blockExtrapolations(sys, r, noted) {
   return [...atStates, ...ionNotes(r), ...(r.extrapolations ?? []), ...noted.filter(n => !FINAL_STATE_KINDS.has(n.kind))];
 }
 
+/**
+ * The warning of a flowsheet whose energy balance does not close, or null (version 0.7.1). gap: feeds + duties - products - heat of reaction, kW;
+ * compared with ENERGY_TOLERANCE (or the material balance's tolerance, where larger) of the sum of all duties, the enthalpies of feeds and
+ * products and the heat of reaction, each without its sign. No answer without a product, or where a stream has no enthalpy.
+ */
+export function energyWarning({ gap, feeds, products, duties, reactionHeat = 0, tolerance = 0 }) {
+  const ends = [...feeds, ...products];
+  if (!products.length || ends.some(s => s.H_kW == null)) return null;
+  const scale = [...duties, ...ends.map(s => s.H_kW), reactionHeat].reduce((a, v) => a + Math.abs(v), 0), limit = Math.max(ENERGY_TOLERANCE, tolerance) * scale;
+  if (!(Math.abs(gap) > limit)) return null;
+  return { code: "ENERGY_BALANCE", energy_kW: gap, limit_kW: limit,
+    message: `The energy balance does not close: ${+Math.abs(gap).toPrecision(3)} kW ${gap < 0 ? "missing" : "too much"} (feeds + duties - products - heat of reaction). Do not trust the heat duties of this answer. If a recycle returns a boiling liquid or a vapour at its dew point, choose direct substitution as the solver's method and compare.` };
+}
+
 function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   if (!sys || typeof sys.flash !== "function") throw fail("BAD_INPUT", "solveFlowsheet: the first argument must be a system, e.g. CHEPTA.system({ components, model }).");
   const opt = { ...SOLVER_DEFAULTS, ...(fs?.solver ?? {}) };
@@ -563,6 +579,11 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
 
   // a block starts from its last answer in the run unless the run is "cold" or names it in solver.coldColumns
   const warm = id => ctx.restart === "previous" && !ctx.cold?.has(id);
+  /** A loop that swings because the flow in an exchanger's tubes jumps between laminar and turbulent: named, with what helps. */
+  const jumps = seq => {
+    const near = seq.filter(id => results[id]?.sizing?.tubes?.warnings.some(w => w.code === "FLOW_TRANSITION"));
+    return near.length ? `. The Reynolds number in the tubes of ${near.join(" and ")} is near 2300, where the coefficient jumps: the loop may swing between two answers. Change the number of tubes or passes there` : "";
+  };
   /** Calculate one block from the streams known now, and store its outlet streams. */
   const calc = (id, iterating = false) => {
     const b = blocks.get(id);
@@ -589,7 +610,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
         restart: warm(id) ? ctx.restarts.get(id) ?? null : null }));
       r = got.value; noted = got.extrapolations;
       if (r.restart && warm(id)) ctx.restarts.set(id, r.restart);
-      if (r.restart) ctx.answers.set(id, r.restart);
+      if (r.restart && !r.restart.tubes) ctx.answers.set(id, r.restart);   // an exchanger's (src/units/units.js, tubeRun) serves this run only
       timed();
     } catch (e) {
       timed();
@@ -1089,7 +1110,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       // the net change of each component in the last accepted pass (decision 2026-11-14-08: Lab's plant gained 0.24
       // kmol/h of ethanol and lost 0.42 of ester per pass for 200 passes)
       const nr = netReport();
-      throw stop(` in ${opt.maxIterations} iterations: the tear stream${tears.length > 1 ? "s" : ""} still change${tears.length > 1 ? "" : "s"} by ${err.toExponential(2)} (relative) per iteration; the tolerance is ${opt.tolerance}${nr.text}`, nr.details);
+      throw stop(` in ${opt.maxIterations} iterations: the tear stream${tears.length > 1 ? "s" : ""} still change${tears.length > 1 ? "" : "s"} by ${err.toExponential(2)} (relative) per iteration; the tolerance is ${opt.tolerance}${nr.text}${jumps(seq)}`, nr.details);
     }
     // a splitter by flow whose inlet was short of the asked flow is allowed while the loop iterates, not in its answer
     const short = seq.filter(id => results[id]?.state?.limited);
@@ -1098,6 +1119,9 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       throw fail("BAD_INPUT", `${blocks.get(id).unit.label} ${id}: in the converged loop through ${seq.join(", ")} its outlets asked take ${+asked.toPrecision(6)} ${st.by}, more than its inlet's ${+st.inlet.toPrecision(6)} ${st.by}; lower the asked flow or give fractions.`,
         { block: id, asked, available: st.inlet, unit: st.by, loop: comp });
     }
+    // an exchanger whose fluid boils in the tubes without a coefficient of the person's own is let pass on the way, not in the answer
+    const boils = seq.find(id => results[id]?.state?.passing);
+    if (boils) throw fail("NOT_AVAILABLE", `${blocks.get(boils).unit.label} ${boils}: ${results[boils].state.passing}`, { block: boils, reason: "TWO_PHASE_TUBE_SIDE", loop: comp });
     loops.push({ blocks: seq, tears: tears.map(e => e.id), iterations: it, residual: err, tolerance: opt.tolerance, ...(safeguards.length ? { safeguards } : {}), ...(negligible.passes ? { negligibleNegative: { ...negligible } } : {}), ...(warnings.length ? { warnings } : {}) });
   }
 
@@ -1130,6 +1154,9 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   }
   const duties = Object.values(results).reduce((a, r) => a + (r.duty_kW ?? 0), 0);
   const H = list => list.reduce((a, s) => a + (s.H_kW ?? 0), 0);
+  const reactionHeat = reactive.reduce((a, r) => a + r.reaction.heat_kW, 0), energyGap = H(feeds) + duties - H(products) - reactionHeat;
+  const energyOff = energyWarning({ gap: energyGap, feeds, products, duties: Object.values(results).map(r => r.duty_kW ?? 0), reactionHeat, tolerance: balTol });
+  if (energyOff && !balanceWarnings.length) balanceWarnings.push(energyOff);   // a plant whose material does not balance has that warning: its energy follows
   // energy streams: the ones given (an energy feed into a block, or a block's heat into another), then one per block with
   // a duty and no energy stream (heater, drum, separator; a pump's power), in kW (+ into the block, - out of it)
   const energy = Object.fromEntries([

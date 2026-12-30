@@ -8,9 +8,11 @@
  * of an exchanger of a given area). Two modes: "utility" (one process stream of the workspace's components and model, against steam, water or a fluid
  * of the person's own, or electric heating) and "two" (two process streams that never mix: each has its own
  * components, at most HX_STREAM_MAX, and its own method; until they are chosen, the workspace's). U from a service (Table 2.2 of Lienhard
- * and Lienhard), from film coefficients and a wall, or the person's own. Units inside: K, kPa, kmol/h, kW, m².
+ * and Lienhard), calculated inside the tubes (U.source "tubes", U.tubes the request of src/units/exchanger-tubes.js), from film coefficients and a wall, or the person's own. Units inside: K, kPa, kmol/h, kW, m².
  */
 import { stream } from "../stream/stream.js";
+import { usesTubes, namedSides } from "../units/exchanger-tubes.js";
+import { withLength, tubeTables } from "./exchanger-tubes-view.js";
 import { exchangerArea, exchangerApproach, exchangerRating, wallThickness, HEAT_TRANSFER, ARRANGEMENTS } from "../units/heat-exchange.js";
 
 // components and model null: the workspace's (two-stream mode sets them per stream)
@@ -67,15 +69,23 @@ function merge(prev, patch) {
   return out;
 }
 
+const SIDE_NAMES = { two: { process: "cold", utility: "hot" }, utility: { cold: "process", hot: "utility" } };
+/** Calculated tubes with their sides named for the mode: hot and cold, or process and utility. */
+const tubesFor = (U, mode) => (Object.keys(U.film).some(k => SIDE_NAMES[mode]?.[k]) ? { ...U, film: Object.fromEntries(Object.entries(U.film).map(([k, v]) => [SIDE_NAMES[mode][k] ?? k, v])) } : U);
+
 /** The settings with a patch merged in, checked (an unknown mode, arrangement or utility throws, naming it). */
 export function normalizeHx(patch, prev = HX_DEFAULTS) {
   const s = merge(prev ?? HX_DEFAULTS, patch ?? {});
+  // the tubes are replaced as a whole; between the two modes their sides change names (the numbers stay)
+  if (patch?.U?.tubes !== undefined) s.U.tubes = patch.U.tubes;
+  if (s.U.tubes?.film) s.U.tubes = tubesFor(s.U.tubes, s.mode);
   if (!["design", "rating"].includes(s.task)) throw new Error(`hx.task must be "design" or "rating" (got ${JSON.stringify(s.task)}).`);
   if (!(s.rating.area_m2 > 0)) throw new Error(`hx.rating.area_m2 must be a positive area in m² (got ${s.rating.area_m2}).`);
   if (!["utility", "two"].includes(s.mode)) throw new Error(`hx.mode must be "utility" or "two" (got ${JSON.stringify(s.mode)}).`);
   if (!ARRANGEMENTS.includes(s.arrangement)) throw new Error(`hx.arrangement "${s.arrangement}" is not one of ${ARRANGEMENTS.join(", ")}.`);
   if (!UTILITY_KINDS.some(([k]) => k === s.utility.kind)) throw new Error(`hx.utility.kind "${s.utility.kind}" is not one of ${UTILITY_KINDS.map(k => k[0]).join(", ")}.`);
-  if (!["service", "film", "value"].includes(s.U.source)) throw new Error(`hx.U.source must be service, film or value (got ${JSON.stringify(s.U.source)}).`);
+  if (!["service", "film", "value", "tubes"].includes(s.U.source)) throw new Error(`hx.U.source must be service, film, value or tubes (got ${JSON.stringify(s.U.source)}).`);
+  if (s.U.source === "tubes" && !usesTubes(s.U.tubes)) throw new Error("hx.U.tubes must hold the tubes ({ film: { cold: { tubeSide: { tubes } }, hot: { h }, wall } }).");
   if (!TWO_SPECS.some(([k]) => k === s.spec.kind)) throw new Error(`hx.spec.kind "${s.spec.kind}" is not one of ${TWO_SPECS.map(k => k[0]).join(", ")}.`);
   if (!HEAT_TRANSFER.services.rows.some(r => r.id === s.U.service)) throw new Error(`hx.U.service "${s.U.service}" is not a row of Table 2.2.`);
   if (!(Number.isInteger(s.shells) && s.shells >= 1 && s.shells <= 10)) throw new Error(`hx.shells must be a whole number from 1 to 10 (got ${s.shells}).`);
@@ -97,8 +107,9 @@ export function streamZ(z, n) {
   return z.map(v => v / sum);
 }
 
-/** The U request of the engine (overallU) from the settings. */
-export function uRequest(U) {
+/** The U request of the engine (overallU, or calculated tubes: src/units/exchanger-tubes.js) from the settings. In design the length of the tubes is found. */
+export function uRequest(U, rating = false) {
+  if (U.source === "tubes") return rating ? U.tubes : withLength(U.tubes, null);
   if (U.source === "value") return { value: U.value };
   if (U.source === "service") return { service: U.service, pick: U.pick };
   const f = U.film, sideOf = o => ({ ...(o.h != null ? { h: o.h } : { hId: o.hId }), ...(o.Rf != null ? { Rf: o.Rf } : o.RfId ? { RfId: o.RfId } : {}) });
@@ -125,10 +136,10 @@ export function utilityRequest(u, rating = false) {
  */
 export function hxCalc(sys, hx, systems = {}) {
   const mk = (s, sy = sys) => stream(sy, { flow_kmol_h: streamZ(s.z, sy.n).map(v => v * s.flow), T_K: s.T_K, P_kPa: s.P_kPa });
-  const common = { U: uRequest(hx.U), arrangement: hx.arrangement, shells: hx.shells, zones: hx.zones };
+  const rating = hx.task === "rating", tubes = hx.U.source === "tubes", U = uRequest(hx.U, rating), common = { U, arrangement: hx.arrangement, shells: hx.shells, zones: hx.zones };
   let result = null, electric = null, process = null;
   if (hx.task === "rating") {
-    const A = hx.rating.area_m2;
+    const A = tubes ? undefined : hx.rating.area_m2;   // calculated tubes: their outer surface
     if (hx.mode === "utility") {
       const p = hx.process, ut = hx.utility;
       if (ut.kind === "electric") throw new Error("Electric heating has no heat-transfer area to rate: choose steam, water or a fluid, or design.");
@@ -136,7 +147,7 @@ export function hxCalc(sys, hx, systems = {}) {
       // the utility heats when it is hotter than the process inlet (steam only heats)
       const heat = ut.kind === "steam" || (ut.kind === "fluid-T" ? ut.T_K : ut.T_in_K) > p.T_K;
       const proc = { stream: process, dP_kPa: p.dP_kPa }, util = { utility: utilityRequest(ut, true) };
-      result = exchangerRating(sys, { ...common, area_m2: A, ...(heat ? { hot: util, cold: proc } : { hot: proc, cold: util }) });
+      result = exchangerRating(sys, { ...common, U: namedSides(U, heat), area_m2: A, ...(heat ? { hot: util, cold: proc } : { hot: proc, cold: util }) });
     } else {
       const sh = systems.hot ?? sys, sc = systems.cold ?? sys;
       const hot = mk(hx.hot, sh), cold = mk(hx.cold, sc);
@@ -156,7 +167,7 @@ export function hxCalc(sys, hx, systems = {}) {
     } else {
       const proc = { stream: process, dP_kPa: p.dP_kPa, ...out };
       const util = { utility: utilityRequest(hx.utility) };
-      result = exchangerArea(sys, { ...common, ...(heat ? { hot: util, cold: proc } : { hot: proc, cold: util }) });
+      result = exchangerArea(sys, { ...common, U: namedSides(U, heat), ...(heat ? { hot: util, cold: proc } : { hot: proc, cold: util }) });
     }
   } else {
     const sh = systems.hot ?? sys, sc = systems.cold ?? sys;
@@ -182,5 +193,5 @@ export function hxTables(r, { tFmt, tUnit }) {
       { label: "ΔT", unit: "K" }, { label: "Zone UA", unit: "W/K" }, { label: "Zone area", unit: "m²" }],
     rows: [...r.zones.map(z => [z.q0_kW, tFmt(z.Th0_K), tFmt(z.Tc0_K), z.Th0_K - z.Tc0_K, z.UA_W_K, z.area_m2]),
       [r.duty_kW, tFmt(r.zones.at(-1).Th1_K), tFmt(r.zones.at(-1).Tc1_K), r.zones.at(-1).Th1_K - r.zones.at(-1).Tc1_K, null, null]],
-  }];
+  }, ...(r.tubes ? tubeTables(r.tubes) : [])];
 }

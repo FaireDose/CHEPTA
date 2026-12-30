@@ -27,6 +27,7 @@ import { phText, titrationText } from "../equilibrium/ph.js";
 import { flashSolutionText } from "../equilibrium/solution-flash.js";
 import { heatTargetsText } from "../flowsheet/heat-report.js";
 import { tubeSideText } from "../units/tube-side.js";
+import { exchangerTubesText } from "../units/exchanger-tubes.js";
 import { heatNetworkText } from "../flowsheet/heat-network-report.js";
 import { costSummary } from "../cost/report.js";
 import { energyPricesText } from "../cost/energy-prices.js";
@@ -45,6 +46,7 @@ export const MCP_INSTRUCTIONS = [
   "heat_targets says how much heating and cooling a flowsheet needs at least, beside what it uses now. It is a limit from the temperatures of the streams, not a design: say with which smallest temperature difference it was calculated and what was left out (value.notes), and check a change of the flowsheet by solving it again. Without options it uses the settings that the user saved in the project (heatIntegration); value.notes says so.",
   "heat_network calculates a design of exchangers between the streams that heat_targets lists. Call it without a network first, then place exchangers one by one: join hot streams above the pinch with cold ones above it, and below it the same; read what is still to be heated and cooled, the closest approach and the largest duty each exchanger could take, change the design and try again. When an exchanger is refused, the message names it and says why. Without a network it takes the design that the user drew and saved in the project (value.notes says so, value.unplaced what cannot work any more), else today's exchangers. It is a study: the flowsheet does not change, and cost, distance, safety and start-up are not in it.",
   "cost_flowsheet estimates what the machines of a project cost; ask for form \"summary\" first. Always give the range with the price, say which machines have no price (the total is then a least value) and which materials are proposals the user must confirm, and never fill a gap with a price of your own. A price list of the user stays in the request: do not copy it anywhere. With operating it also gives the cost of running the plant and the cost per kg of product: ask the user for the main product and every price, never fill one in yourself, say first what is missing, and name a suggested price as an official statistic the user agreed to. The simple cost per kg leaves out income tax, building time and start-up; to compare with a published study, which mostly counts them, use the method \"after tax\" and give both numbers.",
+  "size_exchanger sizes or rates one heat exchanger with the tube side calculated; in a flowsheet the same U goes into a Heat exchanger block (spec.U, sides hot and cold) or a Heater block (spec.sizing.U, sides process and utility). The coefficient of the shell side and the dirt are the user's: ask for them, never guess, and give the range that value.tubes.uncertain shows for them with the area. Say what holds the exchanger back (value.tubes.resistances).",
   "solution_ph gives the pH and the ions of a water solution, titration_curve the pH while acid or base is added. Give the warnings with the pH, above all pairs of ions without numbers or with estimated ones, and say that a pH meter can differ in strong solutions.",
   "flash_solution gives the boiling point, vapour pressure or flash of a salt solution. In a flowsheet, salts, acids and caustic (NaCl, NaOH, HCl) are components and need the method \"PITZER\", for the whole flowsheet or for the units they pass (method: { model: \"PITZER\" }); columns, reactors and crystallizers cannot take them yet. Always pass on that heats of solution and neutralisation and solids are not calculated.",
   "Every result has an outcome. Only \"ok\" carries numbers. \"missing_data\" means the data are not in CHEPTA: say so and never estimate the value; \"invalid_input\" names the fields or blocks to fix (error.where).",
@@ -79,6 +81,7 @@ export function resultSummary(r) {
     for (const p of q.pairs ?? []) lines.push(`Pair ${[].concat(p.pair).join(" + ")}: set ${p.set ?? "?"}, tier ${p.tier ?? "?"}.`);
     if (q.missing_pairs?.length) lines.push(`Pairs without parameters: ${q.missing_pairs.map(p => [].concat(p).join(" + ")).join(", ")}.`);
     for (const e of q.estimated_pairs ?? []) lines.push(`Warning: ${e.message}`);
+    for (const [id, b] of Object.entries(v.blocks ?? {})) if (b.sizing?.tubes) lines.push(`Exchanger ${id}: ${fmt(b.sizing.area_m2)} m². ${exchangerTubesText({ ...b.sizing.tubes, warnings: [] })}`);
     for (const w of q.warnings ?? []) lines.push(`Warning (${w.block}): ${w.message}`);
     for (const d of v.designSpecs ?? []) lines.push(`Design specification ${d.id}: ${d.target.quantity}${d.target.component ? ` of ${d.target.component}` : ""} of ${d.target.stream ?? d.target.block} ${fmt(d.target.reached)} (asked ${fmt(d.target.asked)}), ${d.varied.block} ${d.varied.key}${d.varied.component ? ` (${d.varied.component})` : ""}${d.varied.index != null ? ` [${d.varied.index}]` : ""} = ${fmt(d.varied.value)}; ${d.solves} solves.`);
     if (streams.length > 12) lines.push(`(${streams.length - 12} more streams in value.streams)`);
@@ -87,6 +90,10 @@ export function resultSummary(r) {
   }
   if (r.capability === "heat_targets") return [`heat_targets: ok. ${heatTargetsText(r.value)}`, ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
   if (r.capability === "tube_side") return `tube_side: ok. ${tubeSideText(r.value)}`;
+  if (r.capability === "size_exchanger") {
+    const v = r.value;
+    return `size_exchanger: ok. ${fmt(v.duty_kW)} kW, ${v.area_m2 == null ? "no area (no U)" : `${fmt(v.area_m2)} m²`}${v.U_W_m2K ? `, U ${fmt(v.U_W_m2K)} W/(m² K) (${v.U_how})` : ""}. Hot ${fmt(v.hot.T_in_K)} to ${fmt(v.hot.T_out_K)} K, cold ${fmt(v.cold.T_in_K)} to ${fmt(v.cold.T_out_K)} K, closest ${fmt(v.dT_min_K)} K.${v.tubes ? `\n${exchangerTubesText(v.tubes)}` : ""}`;
+  }
   if (r.capability === "heat_network") return [`heat_network: ok.\n${heatNetworkText(r.value)}`, ...(r.qualifications?.warnings ?? []).map(w => `Warning from the simulation (${w.block}): ${w.message}`)].join("\n");
   if (r.capability === "cost_flowsheet") {
     const s = r.value.chepta_cost_summary ? r.value : costSummary(r.value);

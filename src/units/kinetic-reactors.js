@@ -46,6 +46,8 @@ import { flash } from "../equilibrium/flash.js";
 import { integrateStiff } from "../util/ode.js";
 import { registerUnit } from "./units.js";
 import { has, num, inletOf, bracket } from "./reactors.js";
+import { gasViscosity, wilke, mixtureConductivity } from "./flow-properties.js";
+export { gasViscosity, wilke, mixtureConductivity };
 
 const R = 8.314462618;
 
@@ -58,24 +60,6 @@ function pureLiquidLnF(sys, T, P) {
     try { return sys.phase("liquid", T, P, sys.ids.map((__, k) => (k === i ? 1 : 0))).lnFugacity[i]; } catch { return NaN; }
   });
 }
-
-/** A gas mixture's viscosity (Pa s) at low pressure: Wilke's rule on the pure vapours' records. */
-export function gasViscosity(sys, y, T, who = "Ergun") {
-  const mu = sys.ids.map((id, i) => {
-    if (!(y[i] > 0)) return 0;
-    try { return pure(id, { userData: sys.userData }).property("vapourViscosity", T); } catch (e) {
-      e.message = `${who}: the gas viscosity needs the vapour viscosity of ${id} (${e.message}); or give the mixture's viscosity_Pa_s.`; throw e;
-    }
-  });
-  return wilke(y, mu, sys.MW);
-}
-
-/** Wilke's rule: the viscosity of a gas mixture from its components' (y mole fractions, mu Pa s, M g/mol). */
-export const wilke = (y, mu, M) => wilkeMean(y, mu, mu, M);
-/** Conductivity of a gas mixture: Wilke's weights on the pure gases' conductivities k (Mason and Saxena; Lienhard and Lienhard, 6th ed., eq. (11.119c)). */
-export const mixtureConductivity = (y, k, mu, M) => wilkeMean(y, k, mu, M);
-const wilkeMean = (y, q, mu, M) => y.reduce((s, yi, i) => (yi > 0 ? s + yi * q[i] / y.reduce((d, yj, j) =>
-  (yj > 0 ? d + yj * (1 + Math.sqrt(mu[i] / mu[j]) * (M[j] / M[i]) ** 0.25) ** 2 / Math.sqrt(8 * (1 + M[i] / M[j])) : d), 0) : s), 0);
 
 /** Molar volume (m3/mol) of a liquid of composition x: the pure liquids' volumes added. */
 function liquidVolume(sys, x, T) {

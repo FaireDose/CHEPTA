@@ -1,0 +1,121 @@
+{
+ "_source": "validation/python/reference_exchanger_tubes.py (CoolProp 8.2.0)",
+ "cases": [
+  {
+   "case": {
+    "Di": 0.0157,
+    "Do": 0.01905,
+    "rough": 1.5e-06,
+    "k_wall": 60.0,
+    "name": "cold water in the tubes, one temperature outside",
+    "T_in_K": 293.15,
+    "T_out_K": 333.15,
+    "P_kPa": 400,
+    "flow_kg_h": 60000,
+    "per_pass": 50,
+    "passes": 4,
+    "h_shell": 8000,
+    "Rf_in": 0.0002,
+    "Rf_out": 0.0001,
+    "T_shell_K": 393.15
+   },
+   "result": {
+    "duty_kW": 2786.852915139039,
+    "area_m2": 22.325016416623793,
+    "length_m": 1.8651636311356374,
+    "friction_kPa": 14.796703431271283,
+    "returns_kPa": 4.6706674951927845,
+    "tube_share": 0.20547550678584742,
+    "cut_kW": []
+   }
+  },
+  {
+   "case": {
+    "Di": 0.0157,
+    "Do": 0.01905,
+    "rough": 1.5e-06,
+    "k_wall": 60.0,
+    "name": "hot water in the tubes against cooling water",
+    "T_in_K": 363.15,
+    "T_out_K": 318.15,
+    "P_kPa": 400,
+    "flow_kg_h": 40000,
+    "per_pass": 60,
+    "passes": 1,
+    "h_shell": 2500,
+    "Rf_in": 0,
+    "Rf_out": 0.0002,
+    "Ts_in_K": 298.15,
+    "Ts_out_K": 313.15,
+    "P_shell_kPa": 101.325
+   },
+   "result": {
+    "duty_kW": 2094.651285495641,
+    "area_m2": 52.45349853510256,
+    "length_m": 14.607582807217959,
+    "friction_kPa": 10.316355933242246,
+    "returns_kPa": 0.0,
+    "tube_share": 0.23125006760690667,
+    "cut_kW": []
+   }
+  },
+  {
+   "case": {
+    "Di": 0.0157,
+    "Do": 0.01905,
+    "rough": 1.5e-06,
+    "k_wall": 60.0,
+    "name": "slow water that passes Reynolds number 2300",
+    "T_in_K": 288.15,
+    "T_out_K": 343.15,
+    "P_kPa": 300,
+    "flow_kg_h": 6000,
+    "per_pass": 90,
+    "passes": 1,
+    "h_shell": 5000,
+    "Rf_in": 0,
+    "Rf_out": 0,
+    "T_shell_K": 393.15
+   },
+   "result": {
+    "duty_kW": 383.3633231772456,
+    "area_m2": 16.346345411445366,
+    "length_m": 3.0348225998472462,
+    "friction_kPa": 0.031489992530801085,
+    "returns_kPa": 0.0,
+    "tube_share": 0.9270057646801153,
+    "cut_kW": [
+     174.08979938514008
+    ]
+   }
+  },
+  {
+   "case": {
+    "Di": 0.0157,
+    "Do": 0.01905,
+    "rough": 1.5e-06,
+    "k_wall": 60.0,
+    "name": "laminar water only",
+    "T_in_K": 288.15,
+    "T_out_K": 323.15,
+    "P_kPa": 300,
+    "flow_kg_h": 1500,
+    "per_pass": 60,
+    "passes": 2,
+    "h_shell": 5000,
+    "Rf_in": 0.0001,
+    "Rf_out": 0,
+    "T_shell_K": 373.15
+   },
+   "result": {
+    "duty_kW": 60.967832949961284,
+    "area_m2": 4.2863347226879,
+    "length_m": 0.5968428336502255,
+    "friction_kPa": 0.004258930308845654,
+    "returns_kPa": 0.0028007878321976527,
+    "tube_share": 0.9240884336056405,
+    "cut_kW": []
+   }
+  }
+ ]
+}

@@ -62,7 +62,10 @@ coordinator's session id with the PR link, what to check and what to decide.
 - **0.7 → 0.8,** in this order (the maintainer, 2026-12-27, [decision 2026-12-27-02](decisions/2026-12-27-02-cost-last-changes.md)):
   (1) equipment sizing and cost, process costing (proposal 0032); (2) the electrolyte model and the reactions of ions
   (proposal 0035) and heat integration with new heat-exchanger development (proposal 0031), at the same time; (3) the
-  electrochemical cell (proposal 0036, not accepted yet: it waits for the maintainer); (4) the P&ID trial (proposal 0034). The maintainer decides the release.
+  electrochemical cell (proposal 0036, not accepted yet: it waits for the maintainer); (4) the P&ID trial (proposal 0034). **Before the release CHEPTA-Lab simulates four more plants** from its list of 20
+  (the maintainer, 2026-12-30), to test the new parts and the old ones. The maintainer decides the release.
+- **0.7.1,** a repair of boiling recycles, comes from its own branch, which starts at 0.7.0
+  ([decision 2026-12-30-07](decisions/2026-12-30-07-version-0.7.1.md)).
 - What each step holds: [ROADMAP.md](../ROADMAP.md), section "The next gate".
 - Version numbers are not copied here: the version on `main` is in [package.json](../package.json), the published
   ones are the [GitHub releases](https://github.com/FaireDose/CHEPTA/releases) and npm.
