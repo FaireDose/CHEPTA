@@ -48,6 +48,8 @@ import { evaluateNetwork } from "../flowsheet/heat-network.js";
 import { checkHeatSettings } from "../flowsheet/heat-settings.js";
 import { checkProject, readProject } from "../ui/project.js";
 import { sizeDrum, sizeDecanter, flashBlockResult } from "../sizing/sizing.js";
+import { blockSystem, methodParts } from "../units/own-method.js";
+import { unitType } from "../units/units.js";
 import { costFlowsheet } from "../cost/cost.js";
 import { costSummary } from "../cost/report.js";
 import { energyPrices } from "../cost/energy-prices.js";
@@ -145,7 +147,7 @@ const FLOWSHEET_INPUT = {
   type: "object", additionalProperties: false,
   properties: {
     project: { type: "object", description: "a CHEPTA project file (fugacity_project, flowsheet, user_data)" },
-    flowsheet: { type: "object", description: "a flowsheet document (components, thermo, blocks, streams; src/flowsheet/document.js). A feed block: flow_kmol_h or flow_kg_h and the state as two of T_K, P_kPa, VF (T and P, P and VF, T and VF) or P_kPa with one of H_kW (total enthalpy flow, kW, as a stream reports it), h_J_mol (per mole), S_kW_K (total entropy flow, kW/K) or s_J_molK (per mole): a P-H or P-S flash (a project file in format 13); any other pair, more than one energy value, or T_K or VF with one is refused. Optional designSpecs (proposal 0022): [{ id, vary: { block, key, component (a feed's flow of one component; without it the feed's total flow, its composition kept) or index (a splitter's outlet, from 0), min, max (required), guess }, target: { stream or block, quantity, component, value, ratio_of }, tolerance }]: the solver varies the input within its bounds until the target is met, recycles converged at every step. vary: feed flow_kmol_h, flow_kg_h, T_K, P_kPa; splitter fractions, flow_kmol_h, flow_kg_h (index); heater T_K, duty_kW; flash T_K, P_kPa, duty_kW; column: a number its specification gives and its mode uses (rigorous: reflux_ratio, boilup_ratio, distillate_kmol_h, bottoms_kmol_h, condenser_duty_kW, reboiler_duty_kW, condenser_T_K, vapour_distillate_kmol_h, vapour_share, side_draws with index; shortcut: reflux_ratio, reflux_over_minimum, the key recoveries; absorber/stripper: stage_duties_kW with index). target quantity of a stream: flow_kmol_h, flow_kg_h, component_flow_kmol_h, component_flow_kg_h, mole_fraction, mass_fraction, T_K, VF; of a block: duty_kW; ratio_of { stream or block, quantity, component } makes the value a ratio. tolerance: relative to the value (absolute for fractions and VF); default 1e-6, or 100 times solver.tolerance where that is looser; a tolerance you give is used, with a warning when it is tighter than 100 times solver.tolerance. One specification: bracket and Brent's method; several: Broyden's method with bounds; limits solver.designSpecIterations (a number, or { bracket: 8, solve: 50 }). A target out of reach is refused (not_converged, reason \"unreachable\") with the nearest value reached and its value at both bounds; checks.design_specs lists each as asked and as reached, and value.designSpecs the varied values (also written into value.blocks[id].spec). solver.columnRestart: \"previous\" (the default) starts each rigorous column from its last answer in the next recycle pass and design-specification solve, \"cold\" from its own start every time; solver.coldColumns: a list of column block ids started from their own start every time in this run, the others as solver.columnRestart says (the workbench's Restart button of one column); solver.timeLimit_s: a time limit of the solve itself, ended with out_of_time naming the block, the loop's iteration and, in a design specification, the solve, the varied value, the bracket and the best point (error.details.best); run.timing gives the time per block, recycle pass and design-specification solve (proposal 0027); an exchanger given by dTmin_K gets a first guess of its duty that the search checks (decision 2026-12-01-01; blocks[id].sizing.approach.predictor says which path gave the duty)." },
+    flowsheet: { type: "object", description: "a flowsheet document (components, thermo, blocks, streams; src/flowsheet/document.js). Every block except a splitter and a product may have spec.method, a property method of its own with the keys of thermo, e.g. { model: \"PR\" } (an hx also { hot, cold }); its streams cross with their enthalpy kept, and its temperatures are meant in it (qualifications.block_methods). A feed block: flow_kmol_h or flow_kg_h and the state as two of T_K, P_kPa, VF (T and P, P and VF, T and VF) or P_kPa with one of H_kW (total enthalpy flow, kW, as a stream reports it), h_J_mol (per mole), S_kW_K (total entropy flow, kW/K) or s_J_molK (per mole): a P-H or P-S flash (a project file in format 13); any other pair, more than one energy value, or T_K or VF with one is refused. Optional designSpecs (proposal 0022): [{ id, vary: { block, key, component (a feed's flow of one component; without it the feed's total flow, its composition kept) or index (a splitter's outlet, from 0), min, max (required), guess }, target: { stream or block, quantity, component, value, ratio_of }, tolerance }]: the solver varies the input within its bounds until the target is met, recycles converged at every step. vary: feed flow_kmol_h, flow_kg_h, T_K, P_kPa; splitter fractions, flow_kmol_h, flow_kg_h (index); heater T_K, duty_kW; flash T_K, P_kPa, duty_kW; column: a number its specification gives and its mode uses (rigorous: reflux_ratio, boilup_ratio, distillate_kmol_h, bottoms_kmol_h, condenser_duty_kW, reboiler_duty_kW, condenser_T_K, vapour_distillate_kmol_h, vapour_share, side_draws with index; shortcut: reflux_ratio, reflux_over_minimum, the key recoveries; absorber/stripper: stage_duties_kW with index). target quantity of a stream: flow_kmol_h, flow_kg_h, component_flow_kmol_h, component_flow_kg_h, mole_fraction, mass_fraction, T_K, VF; of a block: duty_kW; ratio_of { stream or block, quantity, component } makes the value a ratio. tolerance: relative to the value (absolute for fractions and VF); default 1e-6, or 100 times solver.tolerance where that is looser; a tolerance you give is used, with a warning when it is tighter than 100 times solver.tolerance. One specification: bracket and Brent's method; several: Broyden's method with bounds; limits solver.designSpecIterations (a number, or { bracket: 8, solve: 50 }). A target out of reach is refused (not_converged, reason \"unreachable\") with the nearest value reached and its value at both bounds; checks.design_specs lists each as asked and as reached, and value.designSpecs the varied values (also written into value.blocks[id].spec). solver.columnRestart: \"previous\" (the default) starts each rigorous column from its last answer in the next recycle pass and design-specification solve, \"cold\" from its own start every time; solver.coldColumns: a list of column block ids started from their own start every time in this run, the others as solver.columnRestart says (the workbench's Restart button of one column); solver.timeLimit_s: a time limit of the solve itself, ended with out_of_time naming the block, the loop's iteration and, in a design specification, the solve, the varied value, the bracket and the best point (error.details.best); run.timing gives the time per block, recycle pass and design-specification solve (proposal 0027); an exchanger given by dTmin_K gets a first guess of its duty that the search checks (decision 2026-12-01-01; blocks[id].sizing.approach.predictor says which path gave the duty)." },
     user_data: USER_DATA,
   },
 };
@@ -259,6 +261,15 @@ registerCapability({
  */
 const rangeNotes = v => ({ rangeMode: v.rangeMode, extrapolations: v.extrapolations ?? [] });
 
+/** The parameter set of each pair in a unit's own property method (each side of an exchanger): { pairs, missing_pairs }, for the qualifications. */
+function ownPairs(sys, flowsheet, id) {
+  const b = (flowsheet.blocks ?? []).find(x => x.id === id), parts = methodParts(b?.spec?.method);
+  const of = port => { const info = blockSystem(unitType(b.type), sys, b.spec, port).info ?? {};
+    return { pairs: (info.pairs ?? []).map(p => ({ pair: p.pair, set: p.set ?? null, tier: p.tier ?? null })), missing_pairs: info.missingPairs ?? [] }; };
+  if (!b || b.type === "extraction" || !parts.length) return {};
+  return parts.some(p => p.side) ? { sides: Object.fromEntries(parts.map(p => [p.side, of(p.side)])) } : of(null);
+}
+
 /** A solved flowsheet as a request's result: the value, the checks, the qualifications and the reproduction. */
 function solvedFlowsheet(flowsheet, userData, options = {}) {
   normalizeFlowsheet(flowsheet, userData);
@@ -302,11 +313,12 @@ function solvedFlowsheet(flowsheet, userData, options = {}) {
         .flatMap(([id, b]) => (b.state?.two_liquids ?? []).map(t => ({ block: id, ...t }))) } : {}),
       // blocks with their own property method (a column, milestone M2b), and the P-H boundary's temperature changes
       ...(Object.values(result.blocks).some(b => b.method) ? { block_methods: Object.fromEntries(Object.entries(result.blocks).filter(([, b]) => b.method)
-        .map(([id, b]) => [id, { ...b.method, ...(b.state?.boundary ? { boundary_streams: b.state.boundary } : {}) }])) } : {}),
+        .map(([id, b]) => [id, { ...b.method, ...ownPairs(sys, flowsheet, id), ...(b.state?.boundary ? { boundary_streams: b.state.boundary } : {}) }])) } : {}),
     },
     reproduction: { ...systemReproduction(sys, userData),
       ...(Object.values(result.blocks).some(b => b.method) ? { block_methods: Object.fromEntries(Object.entries(result.blocks).filter(([, b]) => b.method)
-        .map(([id, b]) => [id, { model: b.method.model, vapour: b.method.vapour ?? null, ...(b.method.mixing ? { mixing: b.method.mixing } : {}), sets: b.method.sets ?? null, prefer: b.method.prefer ?? null }])) } : {}) },
+        .map(([id, b]) => { const one = m => ({ model: m.model, vapour: m.vapour ?? null, ...(m.mixing ? { mixing: m.mixing } : {}), sets: m.sets ?? null, prefer: m.prefer ?? null });
+          const parts = methodParts(b.method); return [id, parts.some(p => p.side) ? Object.fromEntries(parts.map(p => [p.side, one(p.method)])) : one(b.method)]; })) } : {}) },
   };
 }
 
@@ -439,11 +451,11 @@ registerCapability({
     if (!b) throw fail("BAD_INPUT", `No block "${input.block}" in the flowsheet.`, { where: [{ field: "input.block" }] });
     if (b.type !== "flash") throw fail("BAD_INPUT", `Block ${b.id} is a ${b.type}; only a flash drum is sized here.`, { where: [{ field: "input.block", block: b.id }] });
     const { sys, result } = flowsheetRun(flowsheet, userData);
-    const r = flashBlockResult(d, result, b.id);
+    const r = flashBlockResult(d, result, b.id, sys);
     const two = [r.outlets?.liquid, r.outlets?.liquid2].filter(Boolean).flatMap(s => s.phases).filter(p => p.type === "liquid" && p.F_kmol_h > 0).length === 2;
     const value = { block: b.id, ...rangeNotes(result) };
-    if (r.outlets?.vapour?.F_kmol_h > 0) value.drum = sizeDrum(r, { ...(input.drum ?? {}), sys });
-    if (two) value.decanter = sizeDecanter(r, { ...(input.decanter ?? {}), sys });
+    if (r.outlets?.vapour?.F_kmol_h > 0) value.drum = sizeDrum(r, { ...(input.drum ?? {}), sys: r.sys });
+    if (two) value.decanter = sizeDecanter(r, { ...(input.decanter ?? {}), sys: r.sys });
     if (!value.drum && !value.decanter) throw fail("BAD_INPUT", `Block ${b.id} holds one liquid and no vapour: there is nothing to separate, so no size.`, { where: [{ block: b.id }] });
     return { value, qualifications: { notes: [...(value.drum?.notes ?? []), ...(value.decanter?.notes ?? [])].map(n => ({ block: b.id, note: n })),
       sources: [...new Set([...(value.drum?.source ?? []), ...(value.decanter?.source ?? [])])] }, reproduction: systemReproduction(sys, userData) };

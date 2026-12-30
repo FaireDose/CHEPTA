@@ -399,6 +399,19 @@ export function setSpec(fs, id, patch) {
   return out;
 }
 
+/**
+ * The Results row "Material balance" of a solved flowsheet: do feeds and products agree, component by component? The difference is judged against the
+ * plant's feeds, on the engine's own line (balance.limit_kmol_h, solver.balanceTolerance of the feeds, 0.01 % unless changed; src/flowsheet/flowsheet.js),
+ * so that "closed" here and the engine's warning never disagree. A converged recycle leaves a difference of about its tolerance times the recycle flow, far
+ * below that line; a fixed limit in kmol/h called every large plant "check" (decision 2026-12-30-01).
+ */
+export function materialBalanceRow(balance, nameOf = c => c) {
+  const [worst, off] = Object.entries(balance.material_kmol_h).reduce((a, [c, v]) => (Math.abs(v) > a[1] ? [c, Math.abs(v)] : a), [null, 0]);
+  const feeds = balance.limit_kmol_h / balance.balanceTolerance, share = feeds > 0 ? off / feeds : 0, percent = `${share > 0 ? Number((100 * share).toPrecision(1)).toFixed(Math.max(0, Math.ceil(-Math.log10(100 * share)))) : 0} %`;
+  if (off > balance.limit_kmol_h) return ["Material balance", `not closed: ${nameOf(worst)} differs by ${+off.toPrecision(3)} kmol/h between feeds and products, ${percent} of the feeds`];
+  return ["Material balance", share < 1e-9 ? "closed" : `closed: feeds and products agree within ${percent} of the feeds`];
+}
+
 /*
  * Rating in the flowsheet (proposal 0013, step 8): a block is designed first (an outlet, a duty or an approach gives its
  * area), then rated: its area and U are kept as its specification (A_m2), and the outlets follow from them. The design

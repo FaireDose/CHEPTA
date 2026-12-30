@@ -69,6 +69,8 @@ import { strictRanges, noteExtrapolation, collectExtrapolations } from "../util/
 import { pure, R } from "../thermo/pure.js";
 import { columnHydraulics } from "../units/columns/hydraulics.js";
 import { fibreCount } from "../units/membrane.js";
+import { blockSystem, intoBlock } from "../units/own-method.js";
+import { unitType } from "../units/units.js";
 
 const IN = 0.0254, FT = 0.3048, LB_FT3 = 0.45359237 / FT ** 3, G = 9.80665;
 /** Fermeglia (2021), slide 83; Bagajewicz (2013, 2018): K (ft/s) against ln F. */
@@ -103,7 +105,7 @@ export function kDrum(F) {
   if (!(F >= f.Fmin && F <= f.Fmax)) {
     if (strictRanges()) throw failRange("OUT_OF_RANGE", `Drum: the flow parameter (W_L/W_V)·√(ρV/ρL) = ${Number(F).toPrecision(3)} is outside ${f.Fmin}-${f.Fmax}, the range of the chart the K fit follows (Fermeglia 2021, slide 83); give your own K_m_s.`);
     noteExtrapolation({ component: null, property: "Drum: the K chart (Fermeglia 2021, slide 83), flow parameter", lo: f.Fmin, hi: f.Fmax, value: F, unit: "", kind: "chart",
-      how: "the chart's end value is held; give your own K_m_s for a sized drum" });
+      how: "the chart's end value is held; a K of your own can be given for a sized drum" });
     F = Math.min(Math.max(F, f.Fmin), f.Fmax);
   }
   const l = Math.log(F);
@@ -273,9 +275,10 @@ function flashOf(r, o, who) {
 
 /**
  * A flash block's result of a solved flowsheet, with its outlet streams (a flowsheet's block result names no outlets):
- * the flowsheet document, its result (solveFlowsheet), and the block's id.
+ * the flowsheet document, its result (solveFlowsheet), and the block's id. With `sys`, the flowsheet's system, the answer also holds the
+ * `sys` to size with: the drum's own property method where it has one, and its outlets in that method.
  */
-export function flashBlockResult(doc, result, id) {
+export function flashBlockResult(doc, result, id, sys = null) {
   const b = (doc?.blocks ?? []).find(x => x.id === id), r = result?.blocks?.[id];
   if (!b || b.type !== "flash") throw fail("BAD_INPUT", `No flash drum "${id}" in the flowsheet.`);
   if (!r) throw fail("BAD_INPUT", `The flash drum ${id} is not calculated.`);
@@ -284,7 +287,9 @@ export function flashBlockResult(doc, result, id) {
     const [from, port] = String(s.from ?? "").split(".");
     if (from === id && result.streams?.[s.id]) outlets[port] = result.streams[s.id];
   }
-  return { ...r, type: "flash", outlets };
+  if (!sys) return { ...r, type: "flash", outlets };
+  const own = blockSystem(unitType("flash"), sys, b.spec);
+  return { ...r, type: "flash", sys: own, outlets: Object.fromEntries(Object.entries(outlets).map(([port, s]) => [port, intoBlock(own, sys, s)])) };
 }
 
 const DRUM_OPTIONS = ["sys", "orientation", "fraction", "residence_min", "holdup_m3", "feedLine_m", "K_m_s"];

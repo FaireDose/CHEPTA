@@ -48,7 +48,10 @@ import { findComponent, componentRecord } from "../thermo/components.js";
 import { flowsheetSystem } from "../flowsheet/document.js";
 import { columnSheet } from "./column-excel.js";
 import { heatSides } from "./heat-panel.js";
+import { blockSystem, methodParts, methodName } from "../units/own-method.js";
 
+/** A unit's own property method in words ("PR", or "PR on the hot side"), or null. */
+const ownWords = b => methodParts(b.spec?.method).filter(p => p.method.model).map(p => `${methodName(p.method)}${p.side ? ` on the ${p.side} side` : ""}`).join(", ") || null;
 const portOf = end => { const i = end.lastIndexOf("."); return { block: end.slice(0, i), port: end.slice(i + 1) }; };
 const val = v => ({ v, s: "value" });
 const inp = v => ({ v, s: "input" });
@@ -147,14 +150,16 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
     } else if (["flash", "heater", "mixer"].includes(b.type) && Object.keys(spec).length) {
       I.push([{ v: `${unitType(b.type).label} ${b.label || b.id}`, s: "bold" }, concept && b.type === "flash"
         ? "(as specified in CHEPTA; in this workbook change T and P on the Flash models sheet)" : "(used by CHEPTA; change it there)"]);
-      for (const [k, v] of Object.entries(spec)) I.push([k, null, val(v)]);
+      for (const [k, v] of Object.entries(spec)) if (k !== "method") I.push([k, null, val(v)]);
+      if (ownWords(b)) I.push(["property method of its own", null, val(ownWords(b))]);
       I.push([]);
     }
   }
 
   // ---- Streams sheet: one column per stream
   const col = new Map(streams.map((s, k) => [s.id, 2 + k]));
-  const R = { from: 1, to: 2, T: 3, P: 4, VF: 5, flow0: 6 };
+  // the property method of each stream, where one is not the flowsheet's (src/units/own-method.js)
+  const marked = streams.some(s => res.streams[s.id].method), R = { from: 1, to: 2, T: 3, P: 4, VF: 5, ...(marked ? { method: 6 } : {}), flow0: marked ? 7 : 6 };
   R.total = R.flow0 + n; R.mass = R.total + 1; R.H = R.mass + 1; R.x0 = R.H + 1;
   const S = [];
   S[0] = [{ v: "Streams", s: "head" }, null, ...streams.map(s => ({ v: s.label || s.id, s: "bold" }))];
@@ -169,6 +174,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
   S[R.T] = ["Temperature", "K", ...streams.map(s => cond(s, "T_K", "T"))];
   S[R.P] = ["Pressure", "kPa", ...streams.map(s => cond(s, "P_kPa", "P"))];
   S[R.VF] = ["Vapour fraction", "mol/mol", ...streams.map(s => (res.streams[s.id].VF == null ? null : val(res.streams[s.id].VF)))];
+  if (marked) S[R.method] = ["Property method", null, ...streams.map(s => (res.streams[s.id].method ? methodName(res.streams[s.id].method) : "flowsheet"))];
   const inletsOf = (bid, port = "in") => fs.streams.filter(s => s.to === `${bid}.${port}` && col.has(s.id)).map(s => s.id);
   /** The formula of component i's flow in stream s, with refOf(sid, i) giving the cells of the other streams and
    *  drum(s, i) the formula of a flash drum outlet (null: a value from CHEPTA). */
@@ -256,7 +262,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
   const A = [
     [{ v: "About this workbook", s: "head" }],
     [`Exported from the CHEPTA workbench ${version}`.trim()],
-    [`Components: ${comps.map(nameOf).join(", ")}. Method: ${fs.thermo.model}.`],
+    [`Components: ${comps.map(nameOf).join(", ")}. Method: ${fs.thermo.model}.${fs.blocks.some(ownWords) ? ` Units with a property method of their own: ${fs.blocks.filter(ownWords).map(b => `${b.label || b.id} (${ownWords(b)})`).join(", ")}. A stream is in the method of the unit it leaves.` : ""}`],
     [`Recycles (tear streams): ${loops}.`],
     [],
     [{ v: "Colours", s: "bold" }],
@@ -360,7 +366,7 @@ function conceptFlashes(fs, res, { comps, nameOf, flowRef, inlets, userData = nu
     const Ftot = zIn.reduce((a, b2) => a + b2, 0) || 1;
     const z = zIn.map(f => f / Ftot);
     let gz = null;
-    if (!two && sys?.gammas) { try { gz = sys.gammas(z, st.T_K); } catch { gz = null; } }
+    if (!two && sys?.gammas) { try { gz = blockSystem(unitType("flash"), sys, b.spec).gammas(z, st.T_K); } catch { gz = null; } }
     rows.push([{ v: "Component", s: "bold" }, { v: "Inlet, kmol/h", s: "bold" }, { v: "z", s: "bold" }, ...["A", "B", "C", "D", "E"].map(v => ({ v, s: "bold" })),
       { v: "Psat, kPa", s: "bold" }, { v: "γ", s: "bold" }, { v: "K", s: "bold" }, { v: "x (liquid)", s: "bold" }, { v: "y (vapour)", s: "bold" },
       { v: V ? `${V.label || V.id}, kmol/h` : "vapour, kmol/h", s: "bold" }, { v: L ? `${L.label || L.id}, kmol/h` : "liquid, kmol/h", s: "bold" }]);

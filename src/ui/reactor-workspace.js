@@ -23,6 +23,8 @@ import { flowsheetInputs, ensureUi, solution, resultsPanel, flowsheetKey } from 
 import { profilePanel, chartBox } from "./reactor-charts.js";
 import { calculatedFlowsheet, userOverlay } from "./app-logic.js";
 import { listComponents } from "../thermo/system.js";
+import { blockSystem } from "../units/own-method.js";
+import { unitType } from "../units/units.js";
 import { tLabel, tToDisplay, fmtShort } from "./properties-logic.js";
 import { warning } from "./warning.js";
 
@@ -141,7 +143,7 @@ function drawChart(chart, { fs, sol, res, rui, set, u, ud }) {
       h("p", { class: "fug-foot" }, "In each reaction's standard state (ideal gases at 100 kPa, or pure liquids), from the components' formation data and heat capacities; a curve stops where a record's range ends."));
   }
   if (chart === "rate") {
-    const sys = flowsheetSystem(fs, ud);
+    const sys = blockSystem(unitType(b.type), flowsheetSystem(fs, ud), b.spec);   // the reactor's own property method, where it has one
     const feed = sol.result?.streams?.[fs.streams.find(s => s.to === `${RID}.in`)?.id];
     if (!feed) return h("div", { class: "fa-empty" }, "Give the feed (Edit, Feed) to see the rates at its composition.");
     const n = fs.components.map(c => feed.flow_kmol_h[c]), P = feed.P_kPa;

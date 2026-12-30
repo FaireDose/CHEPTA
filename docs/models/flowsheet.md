@@ -71,6 +71,33 @@ given, and what is missing or extra. A flowsheet is solved only when every block
 **Shown as "coming later" in the workbench:** compressor (after the mixture entropy, proposal 0013 step 6), reactors,
 distillation and extraction. Reactors are designed in proposal 0010 (Draft).
 
+### A unit's own property method
+
+Every unit that calculates a fluid may have a property method of its own (the maintainer, 2026-12-29; `src/units/own-method.js`):
+
+```json
+{ "id": "K1", "type": "compressor", "spec": { "P_kPa": 470, "method": { "model": "PR" } } }
+```
+
+| Point | What holds |
+|---|---|
+| Keys | those of the flowsheet's `thermo`: `model`, `vapour`, `sets`, `prefer`, `mixing` |
+| Without it | the flowsheet's method |
+| Units | all but the splitter and the product, which calculate no fluid. The exchanger between two streams also takes `{ "hot": {...}, "cold": {...} }`, one side or both. The extraction keeps its own liquid method |
+| A stream | keeps the method, the temperature and the phases of the unit it leaves (the maintainer, 2026-12-30), also through a splitter and to a product. Where that is not the flowsheet's method, the stream says so: `streams[id].method`, a row "Method" in the table |
+| At the next unit | the same method: nothing is converted. Another one: component flows, pressure and enthalpy flow are kept, and the temperature is found by a P-H flash in the method of that unit, which reports the change |
+| A temperature you give | is meant in the unit's own method, and it is the one the stream table shows |
+| Several inlets of a splitter | one method: kept. Several: mixed in the flowsheet's |
+| A tear stream | has the method of the unit it leaves from the first pass on; a guess is meant in it |
+| Design specifications | a target on a stream reads the stream table |
+| The same method as the flowsheet's | no border: the same digits as without |
+| Crystals | go on where both methods hold the solid (`thermo.solids`); an equation of state refuses them |
+| Refused | a state that the receiving method cannot represent, and a substance it has no model for (`src/thermo/method-scope.js`), where possible before the solve |
+
+The answer: `blocks[id].method`, `blocks[id].state.boundary` (each converted inlet, with its temperature before and after), and `qualifications.block_methods` of a request, with the parameter sets. Heat targets, sizes and the cost take a block's streams in the block's method.
+
+**Limit:** a method must know every component of the flowsheet, also those that never reach the unit. Example: `examples/own-method-co2-compression.chepta.json`. When to use it: [METHOD_SELECTION.md](../METHOD_SELECTION.md#another-method-in-one-unit).
+
 ## Flowsheet document (layer 5)
 
 [`src/flowsheet/document.js`](../../src/flowsheet/document.js) (proposal 0006, step 4) holds the

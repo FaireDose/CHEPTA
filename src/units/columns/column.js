@@ -93,8 +93,9 @@
  *
  * The column's own method (proposal 0015, Part I, section 3): the P-H boundary at every stream that enters or leaves
  * the column keeps the component flows, the pressure and the enthalpy flow, and finds the temperature by a P-H flash in
- * the receiving method (the change is reported in state.boundary); a state the receiving method cannot represent is
- * refused with the reason. The flowsheet's energy balance then closes, since the enthalpy flows are kept.
+ * the receiving method (the change is reported in state.boundary); the products leave in the column's method; a state the receiving method cannot represent is
+ * refused with the reason. The flowsheet's energy balance then closes, since the enthalpy flows are kept. The functions of the
+ * border are shared with every other unit (../own-method.js).
  *
  * The keys of the other mode are kept (so that a person can switch back) and not used. Several feeds: the rigorous mode
  * only; each enters its stage as one stream. Outlets as the shortcut's; `profile` holds every stage (T, P, L, V, x, y,
@@ -117,15 +118,14 @@
  * Units: K, kPa, kmol/h, kW.
  */
 import { fail } from "../../util/errors.js";
-import { setsInput } from "../../thermo/library.js";
-import { stream } from "../../stream/stream.js";
-import { system } from "../../system.js";
+import { stream, withMethod } from "../../stream/stream.js";
 import { findComponent, componentRecord } from "../../thermo/components.js";
 import { EOS_GASES, isPolar } from "../../thermo/method-advice.js";
 import { HENRY_GASES } from "../../thermo/henry.js";
 import { anyBubbleT, anyBubbleP } from "../../equilibrium/bubble-any.js";
 import { refuseNotUsableLiquid, kijText } from "../../thermo/eos/system.js";
 import { registerUnit } from "../units.js";
+import { checkMethod, methodSystem, methodName, crossBoundary, refuseUndescribed, sameMethod } from "../own-method.js";
 import { solveCascade, belowFreezing, fusionOf } from "./engine.js";
 import { TWO_LIQUID_STAGES } from "./two-liquids.js";
 import { fug, boilup, wholeStages, shareInReferenceLiquid, GAS_K, GAS_SHARE_LIMIT, VOLATILITY_TOLERANCE } from "./shortcut.js";
@@ -161,8 +161,6 @@ const condenserKeysGiven = spec => Object.keys(CONDENSER_KEYS).filter(k => has(s
 const notThisCondenser = (k, what) => fail("BAD_INPUT", `Column: ${k} is the vapour + liquid condenser's: give it with condenser: "vapour_liquid"${what ? ` (${what})` : ""}.`);
 /** The specifications of a reboiled stripper (one of them). */
 const STRIPPER_SPECS = ["boilup_ratio", "bottoms_kmol_h", "reboiler_duty_kW", "distillate_kmol_h"];
-/** The keys of a column's own property method (milestone M2b), as a flowsheet's thermo: model, vapour, sets, prefer. */
-const METHOD_KEYS = ["model", "vapour", "sets", "prefer", "mixing"];
 /** Where a column feed's second liquid goes (proposal 0024, (b)): onto the stages with the rest of the feed (today's
  *  behaviour), or around them into the distillate or the bottoms (the user's choice, no default by volatility). */
 export const FEED_SECOND_LIQUID = Object.freeze(["stages", "top", "bottom"]);
@@ -630,23 +628,6 @@ function gasSolubilityCheck(csys, T_K, what) {
   return warnings;
 }
 
-/** A column's own property method: { model, vapour?, sets?, prefer? }, as a flowsheet's thermo. */
-function checkMethod(m0) {
-  let m = m0;
-  if (!m || typeof m !== "object" || Array.isArray(m)) throw fail("BAD_INPUT", `Column: method must be an object such as { model: "NRTL", vapour: "ideal" } (got ${JSON.stringify(m)}).`);
-  const bad = Object.keys(m).filter(k => !METHOD_KEYS.includes(k));
-  if (bad.length) throw fail("BAD_INPUT", `Column: method: unknown key${bad.length > 1 ? "s" : ""} ${bad.join(", ")}. Known: ${METHOD_KEYS.join(", ")}.`);
-  if (typeof m.model !== "string" || !m.model) throw fail("BAD_INPUT", "Column: method needs a model (NRTL, UNIQUAC, WILSON, MOD-UNIFAC-2, ideal, PR or SRK).");
-  const msets = setsInput(m.sets, "Column: method.sets"), { sets: _s, ...rest } = m;
-  m = msets ? { ...rest, sets: msets } : rest;
-  if (m.mixing != null) {
-    if (String(m.mixing).toUpperCase() !== "MHV1") throw fail("BAD_INPUT", `Column: method.mixing "${m.mixing}" is not a mixing rule of CHEPTA. Use "MHV1" (PR or SRK + gE (MHV1)), or leave it out.`);
-    if (!["PR", "SRK"].includes(String(m.model).toUpperCase())) throw fail("BAD_INPUT", `Column: method.mixing "MHV1" goes with model "PR" or "SRK"; model "${m.model}" has none.`);
-    return { ...m, mixing: "MHV1" };
-  }
-  return { ...m };
-}
-
 /** The design specifications a spec carries, by name (for the count of the degrees of freedom). */
 const designKeys = spec => [...PURITY.filter(k => has(spec, k)), ...(Array.isArray(spec.specifications) ? spec.specifications.map(d => `specifications: ${d?.kind}`) : []),
   // the end temperatures (proposal 0029): the reboiler's always, the condenser's except the vapour + liquid condenser's own
@@ -890,37 +871,6 @@ function solveShortcut(sys, feed, s) {
   return { outlets: { distillate, bottoms }, duty_kW: Qr - Qc, notes, warnings, profile, state };
 }
 
-/**
- * A column's own property method (milestone M2b): a system of the flowsheet's components with the method's model,
- * vapour, parameter sets and preferences, and the flowsheet's user data.
- */
-export function methodSystem(sys, m) {
-  const eos = ["PR", "SRK"].includes(String(m.model).toUpperCase());
-  try {
-    return system({ components: sys.ids, model: m.model, ...(eos || m.vapour == null ? {} : { vapour: m.vapour }), ...(m.mixing ? { mixing: m.mixing } : {}), ...(m.sets ? { sets: m.sets } : {}),
-      ...(m.prefer ? { prefer: m.prefer } : {}), ...(sys.userData ? { userData: sys.userData } : {}) });
-  } catch (e) {
-    throw fail(e.code ?? "BAD_INPUT", `Column: its own property method (${m.model}): ${e.message}`);
-  }
-}
-const methodName = m => `${m.model}${m.mixing ? " + gE (MHV1)" : ""}${m.vapour && !["PR", "SRK"].includes(String(m.model).toUpperCase()) ? ` with ${m.vapour === "ideal" ? "an ideal-gas" : `a ${m.vapour}`} vapour` : ""}`;
-
-/**
- * The P-H boundary between two property methods (proposal 0015, Part I, section 3): the stream keeps its component
- * flows, its pressure and its enthalpy flow, and its temperature is found by a P-H flash in the receiving method. A
- * shared enthalpy reference does not make two methods agree at the same T and P (their departure and excess enthalpies
- * differ), so recalculating at the same T would create or lose energy. A state the receiving method cannot represent
- * (no P-H solution, a phase it cannot have) is refused with the reason.
- */
-function crossBoundary(to, flows, P, H_kW, what, toName) {
-  try {
-    return stream(to, { flow_kmol_h: flows, P_kPa: P, H_kW });
-  } catch (e) {
-    throw fail(e.code ?? "NO_CONVERGENCE", `Column: ${what} cannot cross into ${toName} with its enthalpy kept (${fmt(H_kW)} kW at ${fmt(P)} kPa): ${e.message} The receiving method cannot represent this state; choose another method for the column, or change the stream.`,
-      { stream: what });
-  }
-}
-
 /** The rigorous column (milestones M2a and M2b): the column engine with the flowsheet's method or its own; see the
  *  file header. */
 
@@ -1088,6 +1038,8 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
   if (own) {
     feeds.forEach((f, k) => {
       const name = feeds.length > 1 ? `feed ${k + 1}` : "the feed";
+      refuseUndescribed(sys, f, s.method, "Column", name);
+      if (f.method && sameMethod(sys, f.method, s.method)) return;   // it comes in the column's method already
       const c = crossBoundary(own, f.flows, f.P_kPa, f.H_kW, name, `the column's method (${methodName(s.method)})`);
       colFeeds[k] = c;
       boundary.push({ stream: name, into: "column", P_kPa: f.P_kPa, H_kW: f.H_kW, T_before_K: f.T_K, T_after_K: c.T_K, dT_K: c.T_K - f.T_K, VF_before: f.VF, VF_after: c.VF });
@@ -1130,48 +1082,32 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
   const d = r.products.distillate.flows.map(kmol), b = r.products.bottoms.flows.map(kmol);
   let distillate, bottoms, vapourDistillate = null;
   const dv = vl ? r.products.vapour_distillate.flows.map(kmol) : null;
-  // the side draws leave as the stage's liquid at its bubble point, or its vapour at its dew point
-  const side = r.products.draws.map((q, k) => {
-    const flows = q.flows.map(kmol), name = `side draw ${k + 1}`;
-    if (!own) return stream(sys, { flow_kmol_h: flows, P_kPa: P, VF: q.phase === "liquid" ? 0 : 1 });
-    const st = crossBoundary(sys, flows, P, q.H_W / 1000, name, `the flowsheet's method (${sys.model})`);
-    boundary.push({ stream: name, into: "flowsheet", P_kPa: P, H_kW: st.H_kW, T_before_K: q.T_K, T_after_K: st.T_K, dT_K: st.T_K - q.T_K, VF_after: st.VF });
-    return st;
-  });
-  if (own) {
-    // the products leave with the column's enthalpies; in the flowsheet's method their temperatures follow by P-H
-    const flowsheetName = `the flowsheet's method (${sys.model})`;
-    distillate = crossBoundary(sys, d, P, r.products.distillate.H_W / 1000, "the distillate", flowsheetName);
-    bottoms = crossBoundary(sys, b, P, r.products.bottoms.H_W / 1000, "the bottoms", flowsheetName);
-    if (vl) vapourDistillate = crossBoundary(sys, dv, P, r.products.vapour_distillate.H_W / 1000, "the vapour distillate", flowsheetName);
-    for (const [name, st, T] of [["the distillate", distillate, r.products.distillate.T_K], ...(vl ? [["the vapour distillate", vapourDistillate, r.products.vapour_distillate.T_K]] : []), ["the bottoms", bottoms, r.products.bottoms.T_K]]) {
-      boundary.push({ stream: name, into: "flowsheet", P_kPa: P, H_kW: st.H_kW, T_before_K: T, T_after_K: st.T_K, dT_K: st.T_K - T, VF_after: st.VF });
-    }
+  // the side draws leave as the stage's liquid at its bubble point, or its vapour at its dew point; every product in the
+  // column's method (its own, or the flowsheet's), at the temperature it has in the column (the maintainer, 2026-12-30)
+  const side = r.products.draws.map(q => stream(csys, { flow_kmol_h: q.flows.map(kmol), P_kPa: P, VF: q.phase === "liquid" ? 0 : 1 }));
+  if (separator) {
+    // an absorber's or stripper's products by their enthalpy flows (a P-H flash lands on the stage's temperature):
+    // the top gas may have no bubble point at all (a gas of nitrogen and carbon dioxide), so not by VF
+    distillate = byEnthalpy(csys, d, P, r.products.distillate);
+    bottoms = byEnthalpy(csys, b, P, r.products.bottoms);
   } else {
-    if (separator) {
-      // an absorber's or stripper's products by their enthalpy flows (a P-H flash lands on the stage's temperature):
-      // the top gas may have no bubble point at all (a gas of nitrogen and carbon dioxide), so not by VF
-      distillate = byEnthalpy(sys, d, P, r.products.distillate);
-      bottoms = byEnthalpy(sys, b, P, r.products.bottoms);
-    } else {
-      // the vapour + liquid condenser's two distillates by their enthalpy flows (a P-H flash lands on the condenser's
-      // temperature, as for an absorber's products): its vapour of light gases may have no dew point to search for
-      // (a subcooled total condenser's distillate: at its temperature, below the bubble point; proposal 0029)
-      // A partial condenser's vapour distillate that holds non-condensable gases may have no saturation point the
-      // search by VF finds (a vapour fraction search that brackets with a bubble point the vapour has not): then by its
-      // enthalpy flow too, as the vapour + liquid condenser's (docs/decisions/2026-12-09-12-column-noncondensables.md)
-      distillate = vl ? byEnthalpy(sys, d, P, r.products.distillate) : s.subcooling ? stream(sys, { flow_kmol_h: d, P_kPa: P, T_K: r.products.distillate.T_K })
-        : saturatedOrByEnthalpy(sys, d, P, total ? 0 : 1, r.products.distillate);
-      bottoms = saturatedOrByEnthalpy(sys, b, P, 0, r.products.bottoms);
-      if (vl) vapourDistillate = byEnthalpy(sys, dv, P, r.products.vapour_distillate);
-    }
+    // the vapour + liquid condenser's two distillates by their enthalpy flows (a P-H flash lands on the condenser's
+    // temperature, as for an absorber's products): its vapour of light gases may have no dew point to search for
+    // (a subcooled total condenser's distillate: at its temperature, below the bubble point; proposal 0029)
+    // A partial condenser's vapour distillate that holds non-condensable gases may have no saturation point the
+    // search by VF finds (a vapour fraction search that brackets with a bubble point the vapour has not): then by its
+    // enthalpy flow too, as the vapour + liquid condenser's (docs/decisions/2026-12-09-12-column-noncondensables.md)
+    distillate = vl ? byEnthalpy(csys, d, P, r.products.distillate) : s.subcooling ? stream(csys, { flow_kmol_h: d, P_kPa: P, T_K: r.products.distillate.T_K })
+      : saturatedOrByEnthalpy(csys, d, P, total ? 0 : 1, r.products.distillate);
+    bottoms = saturatedOrByEnthalpy(csys, b, P, 0, r.products.bottoms);
+    if (vl) vapourDistillate = byEnthalpy(csys, dv, P, r.products.vapour_distillate);
   }
   // the bypassed second liquid joins its product (mixed at the product's pressure: a P-H flash of the mixture)
   if (fsl.bypass.length && !toDecanter) {
     const into = s.feedSecondLiquid === "top" ? distillate : bottoms, name = s.feedSecondLiquid === "top" ? "the distillate" : "the bottoms";
     let mixed;
     try {
-      mixed = stream(sys, { flow_kmol_h: into.flows.map((v, i) => v + fsl.total.flows[i]), P_kPa: P, H_kW: into.H_kW + fsl.total.H_kW });
+      mixed = stream(csys, { flow_kmol_h: into.flows.map((v, i) => v + fsl.total.flows[i]), P_kPa: P, H_kW: into.H_kW + fsl.total.H_kW });
     } catch (e) {
       throw fail(e.code ?? "NO_CONVERGENCE", `Column: the bypassed second liquid could not be mixed into ${name} (a P-H flash of the mixture at ${fmt(P)} kPa): ${e.message}`);
     }
@@ -1212,7 +1148,7 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     ...dimerNote(csys, "on every stage (the stage's apparent mole fractions count a dimer as two molecules)"),
     ...fsl.notes,
     ...(r.solver.two_liquid_stage ? [`The stages' two liquids by the smooth two-liquid stage (two_liquid_stage "smooth"; proposal 0024): a smoothed complementarity between the second liquid's fraction and the tangent-plane distance on every stage, solved with the smoothing parameter lowered in steps to ${r.solver.two_liquid_stage.eps} (${r.solver.two_liquid_stage.steps.map(q => `${q.eps}: ${q.iterations} iterations`).join(", ")}); checked after convergence: ${r.solver.two_liquid_stage.check?.stages_two_liquids ?? 0} stages with two liquids, ${r.solver.two_liquid_stage.check?.stages_one_liquid ?? 0} with one, each of them stable as one liquid (tangent-plane test).`] : []),
-    ...(own ? [`The column uses its own property method, ${methodName(s.method)}, while the flowsheet uses ${sys.info?.method ?? sys.model}. At each stream that enters or leaves the column the component flows, the pressure and the enthalpy flow are kept and the temperature is found by a P-H flash in the receiving method (state.boundary): ${boundary.map(q => `${q.stream} ${q.dT_K >= 0 ? "+" : ""}${fmt(q.dT_K)} K`).join(", ")}.`] : []),
+    ...(own ? [`The column uses its own property method, ${methodName(s.method)}, while the flowsheet uses ${sys.info?.method ?? sys.model}. The products leave in the column's method.${boundary.length ? ` At each feed that comes in another method the component flows, the pressure and the enthalpy flow are kept and the temperature is found by a P-H flash in the column's method (state.boundary): ${boundary.map(q => `${q.stream} ${q.dT_K >= 0 ? "+" : ""}${fmt(q.dT_K)} K`).join(", ")}.` : ""}`] : []),
     ...r.notes,
   ];
   if (!own && (Math.abs(distillate.T_K - r.stages[0].T_K) > 0.01 || Math.abs(bottoms.T_K - r.stages[N - 1].T_K) > 0.01)) {
@@ -1255,7 +1191,8 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
   // what the next calculation of this block in the same flowsheet run starts from (proposal 0027, (a)); not part of the
   // answer (not enumerable: it does not appear in results)
   const restartOut = { stages: r.stages.map(st => ({ l: st.l, v: st.v, T_K: st.T_K, L_mol_s: st.L_mol_s, ...(st.U_mol_s != null ? { U_mol_s: st.U_mol_s } : {}) })), ...(r.adjusted ? { adjusted: r.adjusted } : {}) };
-  return withRestart(restartOut, { outlets: { distillate, ...(vl ? { vapour_distillate: vapourDistillate } : {}), bottoms, ...(nDraws ? { side } : {}) }, duty_kW: Qr - Qc + Qstages, notes, warnings, profile, state, ...(sizing ? { sizing } : {}),
+  const marked = outs => (own && !sameMethod(sys, s.method, null) ? Object.fromEntries(Object.entries(outs).map(([k, v]) => [k, Array.isArray(v) ? v.map(q => withMethod(q, s.method)) : withMethod(v, s.method)])) : outs);
+  return withRestart(restartOut, { outlets: marked({ distillate, ...(vl ? { vapour_distillate: vapourDistillate } : {}), bottoms, ...(nDraws ? { side } : {}) }), duty_kW: Qr - Qc + Qstages, notes, warnings, profile, state, ...(sizing ? { sizing } : {}),
     ...(extrapolations?.length ? { extrapolations } : {}),
     ...(own ? { method: { ...s.method, flowsheet_model: sys.info?.method ?? sys.model, boundary: "P-H: component flows, pressure and enthalpy flow kept; the temperature found by a P-H flash in the receiving method" } } : {}) });
 }

@@ -73,9 +73,11 @@ function boundaryState(id, { result, boundaries, state }) {
   const s = result.value?.streams?.[id];
   if (!isObj(s) || !isObj(s.flow_kmol_h) || !Number.isFinite(s.P_kPa) || (state === "PH" ? !Number.isFinite(s.H_kW) : !Number.isFinite(s.T_K)))
     bad(`The saved result has no complete state for stream ${id} (flow_kmol_h, P_kPa and ${state === "PH" ? "H_kW" : "T_K"}).`);
+  // a stream written in the method of the unit it leaves: the feed that takes its place has that method (src/units/own-method.js)
+  const own = s.method ? { method: { ...s.method } } : {};
   const source = `the saved result, stream ${id} (${state === "PH" ? "P-H" : "T-P"})`;
-  if (state === "PH") return { spec: { flow_kmol_h: { ...s.flow_kmol_h }, P_kPa: s.P_kPa, H_kW: s.H_kW }, source };
-  return { spec: { flow_kmol_h: { ...s.flow_kmol_h }, T_K: s.T_K, P_kPa: s.P_kPa }, source };
+  if (state === "PH") return { spec: { flow_kmol_h: { ...s.flow_kmol_h }, P_kPa: s.P_kPa, H_kW: s.H_kW, ...own }, source };
+  return { spec: { flow_kmol_h: { ...s.flow_kmol_h }, T_K: s.T_K, P_kPa: s.P_kPa, ...own }, source };
 }
 
 /**

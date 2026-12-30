@@ -161,7 +161,7 @@ function ownMethodFlowsheet(model, column, feed = { flow_kmol_h: { "1-butanol": 
 }
 
 for (const [flowsheetModel, columnModel] of [["UNIQUAC", "NRTL"], ["NRTL", "UNIQUAC"]]) {
-  test(`the P-H boundary, flowsheet ${flowsheetModel} and column ${columnModel}: flows, pressure and enthalpy kept at every stream, the temperature from a P-H flash in the receiving method, no energy created or lost`, () => {
+  test(`the P-H boundary, flowsheet ${flowsheetModel} and column ${columnModel}: the feed enters with its enthalpy kept, the products leave in the column's method, no energy created or lost`, () => {
     const sys = system({ components: f1.components, model: flowsheetModel });
     const own = system({ components: f1.components, model: columnModel });
     const r = solveFlowsheet(sys, ownMethodFlowsheet(flowsheetModel, { phases: "VLL", condenser: "decanter", distillate_kmol_h: 126, method: { model: columnModel, vapour: "ideal" } }));
@@ -177,15 +177,15 @@ for (const [flowsheetModel, columnModel] of [["UNIQUAC", "NRTL"], ["NRTL", "UNIQ
     // the same T in the other method would not keep the energy: the boundary is needed
     const sameT = stream(own, { flow_kmol_h: feed.flows, P_kPa: feed.P_kPa, T_K: feed.T_K });
     assert.ok(Math.abs(sameT.H_kW - feed.H_kW) > 1, `the methods differ at the same T by ${sameT.H_kW - feed.H_kW} kW`);
-    // out of the column: each product's enthalpy flow is the column's, its temperature by P-H in the flowsheet's method
-    for (const [sid, name] of [["D", "the distillate"], ["B", "the bottoms"]]) {
-      const q = c.state.boundary.find(x => x.stream === name), s = r.streams[sid];
-      assert.equal(q.into, "flowsheet");
-      assert.ok(Math.abs(q.H_kW - s.H_kW) < 1e-9);
-      assert.ok(Math.abs(q.T_after_K - s.T_K) < 1e-9);
-      // both directions: back across into the column's method, the stream returns to the column's temperature
-      const back = stream(own, { flow_kmol_h: s.flows, P_kPa: s.P_kPa, H_kW: s.H_kW });
-      assert.ok(Math.abs(back.T_K - q.T_before_K) < 1e-6, `${name}: back in ${columnModel} at ${back.T_K} K, the column's ${q.T_before_K} K`);
+    // out of the column: each product is written in the column's method, at its stage's temperature (the maintainer, 2026-12-30)
+    for (const [sid, name, T] of [["D", "the distillate", c.state.T_distillate_K], ["B", "the bottoms", c.state.T_bottoms_K]]) {
+      const s = r.streams[sid];
+      assert.equal(s.method.model, columnModel);
+      assert.ok(Math.abs(s.T_K - T) < 1e-5, `${name}: ${s.T_K} K, the column's ${T} K`);
+      // both directions: across into the flowsheet's method and back, the stream returns to the column's temperature
+      const out = stream(sys, { flow_kmol_h: s.flows, P_kPa: s.P_kPa, H_kW: s.H_kW });
+      const back = stream(own, { flow_kmol_h: s.flows, P_kPa: s.P_kPa, H_kW: out.H_kW });
+      assert.ok(Math.abs(back.T_K - s.T_K) < 1e-6, `${name}: back in ${columnModel} at ${back.T_K} K, the column's ${s.T_K} K`);
     }
     // the block's and the flowsheet's energy balance: in + duty = out, in the flowsheet's method
     assert.ok(Math.abs(c.balance.energy_kW) < 1e-6, `block ${c.balance.energy_kW} kW`);
@@ -206,7 +206,9 @@ test("the P-H boundary in a recycle: part of the distillate back to the feed, th
   const r = solveFlowsheet(sys, fs);
   assert.equal(r.loops.length, 1);
   const c = r.blocks.C1;
-  assert.ok(c.state.boundary.length === 3 && c.state.boundary.every(q => Number.isFinite(q.dT_K)));
+  assert.ok(c.state.boundary.length === 1 && Number.isFinite(c.state.boundary[0].dT_K));
+  // the returned part of the distillate keeps the column's method through the splitter, and the mixer takes it into the flowsheet's
+  assert.equal(r.streams.R.method.model, "NRTL"); assert.equal(r.blocks.M1.state.boundary[0].stream, "R");
   const duties = sum(Object.values(r.blocks).map(b => b.duty_kW ?? 0));
   const feedsH = r.streams.A.H_kW, productsH = r.streams.D2.H_kW + r.streams.W.H_kW;
   // the flowsheet's balance from its own streams: feed + duties = products, to the recycle's tolerance
@@ -238,7 +240,7 @@ test("the column's own method through the request path: the block's method and b
   const r = run({ capability: "solve_flowsheet", input: { flowsheet: fs } });
   assert.equal(r.outcome, "ok", r.error?.message);
   assert.equal(r.qualifications.block_methods.C1.model, "NRTL");
-  assert.equal(r.qualifications.block_methods.C1.boundary_streams.length, 3);
+  assert.equal(r.qualifications.block_methods.C1.boundary_streams.length, 1);
   assert.deepEqual(r.reproduction.block_methods.C1, { model: "NRTL", vapour: "ideal", sets: null, prefer: null });
   assert.equal(r.reproduction.method.model, "UNIQUAC");
 });
@@ -329,10 +331,13 @@ for (const id of ["G1-own-method-boundary", "G2-own-method-recycle"]) {
     const col = r.blocks.C1, at = Object.fromEntries(col.state.boundary.map(q => [q.stream, q]));
     const near = (a, e, what) => assert.ok(Math.abs(a - e) <= tol.boundary.T_K_absolute, `${what}: ${a} vs ${e}`);
     near(at["the feed"].T_after_K, b.column_feed.column_method.T_K, "the feed in the column's method");
-    near(r.streams.D.T_K, b.products.distillate.flowsheet_method.T_K, "the distillate in the flowsheet's method");
-    near(r.streams.W2.T_K, b.products.bottoms.flowsheet_method.T_K, "the bottoms in the flowsheet's method");
-    near(at["the distillate"].dT_K, b.products.distillate.dT_K, "the distillate's change");
-    near(at["the bottoms"].dT_K, b.products.bottoms.dT_K, "the bottoms' change");
+    // the products leave in the column's method (2026-12-30); taken into the flowsheet's, as the next unit does, they are the reference's
+    for (const [sid, name] of [["D", "distillate"], ["W2", "bottoms"]]) {
+      const s = r.streams[sid], next = stream(sys, { flow_kmol_h: s.flows, P_kPa: s.P_kPa, H_kW: s.H_kW });
+      assert.equal(s.method.model, c.column.method?.model ?? s.method.model);
+      near(next.T_K, b.products[name].flowsheet_method.T_K, `the ${name} in the flowsheet's method`);
+      near(next.T_K - s.T_K, b.products[name].dT_K, `the ${name}'s change`);
+    }
     assert.ok(Math.abs(col.state.condenser_kW * 1000 / b.energy.Q_condenser_W - 1) <= tol.engine_against_reference.duties_relative);
     assert.ok(Math.abs(col.state.reboiler_kW * 1000 / b.energy.Q_reboiler_W - 1) <= tol.engine_against_reference.duties_relative);
     // no energy created or lost: the case's limit, relative to the feed times 10 kJ/mol

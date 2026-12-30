@@ -27,13 +27,14 @@
  * Units: K, kPa, kmol/h (the engine: mol/s).
  */
 import { fail } from "../util/errors.js";
-import { stream } from "../stream/stream.js";
+import { stream, withMethod } from "../stream/stream.js";
 import { system } from "../system.js";
 import { library } from "../thermo/library.js";
 import { liquidTangentPlane } from "../equilibrium/stability.js";
 import { solveCascade } from "./columns/engine.js";
 import { MAX_LL_STAGES } from "./columns/extraction.js";
 import { registerUnit } from "./units.js";
+import { sameMethod } from "./own-method.js";
 
 const SPEC_KEYS = ["stages", "T_K", "adiabatic", "P_kPa", "method"];
 /** The largest vapour fraction of an inlet the block takes in (condensed into the stages, with a warning); this project's choice. */
@@ -158,6 +159,7 @@ function solve({ sys, inlets, spec }) {
     adia = solveAdiabatic(g, (feed.F_kmol_h * feed.T_K + solvent.F_kmol_h * solvent.T_K) / (feed.F_kmol_h + solvent.F_kmol_h), Hin);
     T = adia.T; r = adia.rr;
   } else { T = spec.T ?? feed.T_K; r = run(T); }
+  const mark = { model, ...(sets ? { sets } : {}), ...(spec.method?.prefer ? { prefer: spec.method.prefer } : {}) };
   const toKmol = fl => fl.map(v => v / KMOL_H);
   const rafFlows = toKmol(r.products.down), extFlows = toKmol(r.products.up);
   let raffinate, extract;
@@ -203,7 +205,8 @@ function solve({ sys, inlets, spec }) {
       : "Isothermal: every stage and both outlets at the block's temperature; the duty is the heat that keeps them there.",
   ];
   return {
-    outlets: { extract, raffinate },
+    // with a method of its own the outlets are written in it (src/units/own-method.js)
+    outlets: spec.method ? Object.fromEntries(Object.entries({ extract, raffinate }).map(([k, v]) => [k, withMethod(v, sameMethod(sys, mark, null) ? null : mark)])) : { extract, raffinate },
     duty_kW: spec.adiabatic ? 0 : (extract.H_kW ?? 0) + (raffinate.H_kW ?? 0) - (feed.H_kW ?? 0) - (solvent.H_kW ?? 0),
     notes, warnings, profile,
     state: { stages: N, T_K: T, adiabatic: !!spec.adiabatic, P_kPa: P, solvent_to_feed: solvent.F_kmol_h / feed.F_kmol_h,

@@ -27,6 +27,8 @@ import { checkUserData } from "../thermo/user-data.js";
 import { normalizeFlowsheet, flowsheetSystem } from "../flowsheet/document.js";
 import { drumGeometry, sizeDecanter, columnDiameter } from "../sizing/sizing.js";
 import { trayHydraulics } from "../units/columns/hydraulics.js";
+import { blockSystem, intoBlock } from "../units/own-method.js";
+import { unitType } from "../units/units.js";
 import { steamSat } from "../thermo/iapws/steam.js";
 import { MACHINE_KINDS, EXCHANGER_KINDS, MIXED, NO_MATERIAL, checkMachine, checkSize, lackingSizes } from "./machine.js";
 import { itemMachines } from "./items.js";
@@ -87,12 +89,23 @@ export function listMachines(project, result, options = {}) {
     if (!ends[side].has(b)) ends[side].set(b, []);
     if (result.streams[s.id]) ends[side].get(b).push({ port, ...result.streams[s.id] });
   }
-  const flowing = (id, side, port) => (ends[side].get(id) ?? []).filter(s => s.F_kmol_h > 0 && (port == null || s.port === port));
+  /** The property method a block calculates with: its own (src/units/own-method.js), else the flowsheet's. */
+  const sysOf = (id, port = null) => { const b = doc.blocks.find(x => x.id === id); return b?.spec?.method ? blockSystem(unitType(b.type), sys(), b.spec, port) : sys(); };
+  // a block with its own method: its streams in that method, each with it (`own`), so that temperatures and densities are the block's
+  const inOwn = new Map();
+  const asBlock = (id, side, s) => {
+    const key = `${id} ${side} ${s.id}`;
+    if (["extraction", "splitter", "product"].includes(blockOf.get(id)?.type)) return s;
+    if (!inOwn.has(key)) { const own = sysOf(id, s.port); inOwn.set(key, own === sys() && !s.method ? s : { port: s.port, ...intoBlock(own, sys(), s), id: s.id, own }); }
+    return inOwn.get(key);
+  };
+  const anyOwn = doc.blocks.some(b => b.spec?.method) || Object.values(result.streams).some(s => s?.method);
+  const flowing = (id, side, port) => (ends[side].get(id) ?? []).filter(s => s.F_kmol_h > 0 && (port == null || s.port === port)).map(s => (anyOwn ? asBlock(id, side, s) : s));
   const inlets = (id, port) => flowing(id, "to", port), outlets = (id, port) => flowing(id, "from", port);
   const total = streams => { const n = sys().ids.map((_, i) => sum(streams.map(s => s.flows[i]))), F = sum(n); return { F, z: n.map(v => v / F) }; };
   const share = (z, id) => { const i = sys().ids.indexOf(id); return i < 0 ? 0 : z[i]; };
   const massShare = (z, id) => { const i = sys().ids.indexOf(id), M = sum(z.map((v, j) => v * sys().MW[j])); return i < 0 ? 0 : z[i] * sys().MW[i] / M; };
-  const vapourRho = (T, P, z) => sum(z.map((v, i) => v * sys().MW[i])) * P / ((sys().phase("vapour", T, P, z).Z ?? 1) * R * T);
+  const vapourRho = (T, P, z, own = sys()) => sum(z.map((v, i) => v * own.MW[i])) * P / ((own.phase("vapour", T, P, z).Z ?? 1) * R * T);
   /** kg/m³ and kg/kmol of a liquid from the pure liquids' records, volumes adding up; dissolved gases left out. */
   function liquid(x, T) {
     let v = 0, m = 0, out = 0; const names = [];
@@ -125,7 +138,7 @@ export function listMachines(project, result, options = {}) {
       const F = p.F_kmol_h ?? s.F_kmol_h * p.fraction;
       if (p.type !== "vapour" || !(F > 0)) continue;
       const y = compOf(p.composition), kg = F * sum(y.map((v, i) => v * sys().MW[i]));
-      r.kg_h += kg; r.kmol_h += F; r.m3_h += kg / vapourRho(s.T_K, s.P_kPa, y);
+      r.kg_h += kg; r.kmol_h += F; r.m3_h += kg / vapourRho(s.T_K, s.P_kPa, y, s.own);
     }
     return r;
   }
@@ -156,7 +169,7 @@ export function listMachines(project, result, options = {}) {
     let side, own = {};
     if (duty > 0 && a < 0.5 && b > a + 0.02) side = `boiling ${w}`;
     else if (duty < 0 && b < 0.5 && a > b + 0.02) side = w === "water" ? "condensing steam" : "condensing organic";
-    else if ((a + b) / 2 >= 0.5) { own = ownFilm(z, (Ti + To) / 2, P); side = { gas: vapourRho(gasAt, P, z), ...(own.film > 0 ? { film: own.film } : {}) }; }
+    else if ((a + b) / 2 >= 0.5) { own = ownFilm(z, (Ti + To) / 2, P); side = { gas: vapourRho(gasAt, P, z, ins[0].own), ...(own.film > 0 ? { film: own.film } : {}) }; }
     else side = w === "water" ? "water" : "organic liquid";
     const gas = typeof side === "object";
     return { T_in_K: Ti, T_out_K: To, side, P_kPa: P, hydrogen: gas && duty < 0 && h2 >= 0.5 && b < a - 1e-3, h2: gas ? h2 : 0, lacks: own.lacks };
@@ -368,7 +381,7 @@ export function listMachines(project, result, options = {}) {
       }
       if (two) {
         const byPort = { vapour: outlets(b.id, "vapour")[0], liquid: outlets(b.id, "liquid")[0], liquid2: outlets(b.id, "liquid2")[0] };
-        const { dimensions: d } = sizeDecanter({ type: "flash", state: r.state, outlets: byPort }, { sys: sys() });
+        const { dimensions: d } = sizeDecanter({ type: "flash", state: r.state, outlets: byPort }, { sys: sysOf(b.id) });
         if (!size || d.volume_m3 > size.volume_m3) size = { volume_m3: d.volume_m3, diameter_m: d.D_m, length_m: d.H_m };
         said.push(`Two liquids: the settling of drops of 150 µm needs ${sig(d.volume_m3)} m³${reference("src/sizing/sizing.js")}; the larger of the two volumes is taken.`);
       }
@@ -616,7 +629,7 @@ export function listMachines(project, result, options = {}) {
       add({ id: `${b.id}-effect${n}-drum`, block: b.id, part: `effect ${n} separator`, kind: "drum", service: "separates vapour and solution" }, get => {
         const w = sys().ids.map(c => e.liquid_mass_fractions?.[c] ?? 0), mol = w.map((v, i) => v / sys().MW[i]), l = liquid(mol.map(v => v / sum(mol)), e.T_K), water = sys().ids.map(c => (c === "water" ? 1 : 0));
         if (!(e.vapour_kg_h > 0)) throw miss("the effect makes no vapour.");
-        const { dimensions: d } = drumGeometry({ WL_kg_s: e.liquid_kg_h / 3600, WV_kg_s: e.vapour_kg_h / 3600, rhoL: l.rho, rhoV: vapourRho(e.T_K, e.P_kPa, water) }, { fraction: get("drum_fraction"), residence_min: get("drum_min") });
+        const { dimensions: d } = drumGeometry({ WL_kg_s: e.liquid_kg_h / 3600, WV_kg_s: e.vapour_kg_h / 3600, rhoL: l.rho, rhoV: vapourRho(e.T_K, e.P_kPa, water, sysOf(b.id)) }, { fraction: get("drum_fraction"), residence_min: get("drum_min") });
         return { size: { volume_m3: d.volume_m3, diameter_m: d.D_m, length_m: d.H_m }, P_kPa: e.P_kPa, T_K: e.T_K, assumptions: [`Upright drum: ${100 * get("drum_fraction")} % of the permitted vapour velocity, ${get("drum_min")} min of liquid (${cite("drum_min")}).`,
           ...(l.left.length ? [`${l.left.join(", ")} has no liquid density: the solution is taken with the density of the rest.`] : [])] };
       });
