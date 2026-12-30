@@ -49,7 +49,7 @@ test("every value names a source that is listed", () => {
     if (typeof o.source === "string") seen.add(o.source);
     Object.values(o).forEach(walk);
   };
-  walk(settings); walk(measured);
+  walk(settings); walk(measured); walk(read("alkaline_plant_3mw"));
   for (const id of seen) assert.ok(sources[id], `source ${id} is not in sources.json`);
   assert.deepEqual(Object.keys(sources).filter(id => !seen.has(id)), []);
 });
