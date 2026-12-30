@@ -252,3 +252,13 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **State the error of another laboratory, not of the fit.** One article is followed within 1 %; a second one lies 6 % away on average, 21 % for 1 in 20.
 - **Pull a weak fit towards the general rule,** not towards zero: data up to 10 % of a component then stay sensible at 50 %.
 - **An archive has typing errors:** Celsius stored as kelvin, zeros, a set 40 % off. Compare the articles with each other first.
+
+### 7. Heats of salt solutions: the temperature terms of an ion model
+
+[Decision 2026-12-30-11](../../../docs/decisions/2026-12-30-11-electrolyte-heats.md); script `validation/python/electrolyte_heats.py`.
+
+- **A heat of dilution fixes the change with temperature,** which activities at 25 °C cannot. HCl fitted to its heats alone met its measured pressures at 107 °C, which had been 2.6 times too high.
+- **Choose the form that stays tame.** a (1/T - 1/T0) + b ln(T/T0) makes the heat a straight line in T. Powers of T fit as well and run away outside.
+- **Keep the numbers at 25 °C** and fit only the slopes: what was reviewed stays reviewed.
+- **Look at what a better heat does to the activities.** For Na2SO4 it made them worse, so it was not taken; for CaCl2 those at 100 °C were held in the fit.
+- **Report texts can be free where the PDF refuses programs:** CORE's interface holds the text of old laboratory reports.

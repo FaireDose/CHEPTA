@@ -19,7 +19,7 @@
  * the same matrix. An amount of zero is carried as 1e-20 mol/kg, so an absent ion needs no case of its own.
  *
  * It never asks which ion model it has (src/thermo/electrolyte/model.js), nor which acid: a weak acid or base is a line of
- * src/data/ions.json with its dissociation. Enthalpy (step E5): `extent_mol` of each reaction and `lnK_dT` are in the answer.
+ * src/data/ions.json with its dissociation. The enthalpy (step E5, src/thermo/electrolyte/enthalpy.js) needs only `dlnActivity_dT` and `dlnWater_dT`.
  */
 import { ionModel, M_WATER } from "../thermo/electrolyte/model.js";
 import { dissociation, dissociationReactions, findSalt, isSpecies, saltFromFormula, species as speciesRecord, speciesByName, speciesOfComponent } from "../thermo/electrolyte/ions.js";
@@ -244,7 +244,7 @@ export function aqueousSystem(components, opts = {}) {
    * The solution at equilibrium.
    * @param {number} T  K
    * @param {number[]} amount  mol of each component per kg of the water put in, in the order of `components`
-   * @param {{derivatives?: boolean, start?: Float64Array}} [o]  start: `state` of an earlier answer, to save time
+   * @param {{derivatives?: boolean|"T", start?: Float64Array}} [o]  derivatives "T": only those by the temperature; start: `state` of an earlier answer, to save time
    * @returns {object} T_K, amount, water_kg (left per kg put in), molality[], lnActivity[], lnGamma[] (order of `species`), lnWater,
    *   pH, ionicStrength, extent_mol[] (order of `reactions`), iterations, state; with derivatives also dlnActivity[i][j] and
    *   dlnWater[j] by amount[j], dlnActivity_dT[i], dlnWater_dT
@@ -313,20 +313,19 @@ export function aqueousSystem(components, opts = {}) {
     out.lnK_dT = K.k.map(k => k.dlnK_dT);
 
     if (o.derivatives) {
-      const B = matrix(n + 1, nc + 1);   // columns: the amounts, then the temperature
+      const nd = o.derivatives === "T" ? 0 : nc, B = matrix(n + 1, nd + 1);   // columns: the amounts, then the temperature
       for (let q = 0; q < nr; q++) {
         let v = g.dlnGamma_dT[sec[q]] - Aw[q] * g.dlnWater_dT - K.dlnK[q];
         for (let k = 0; k < nm; k++) v -= A[q][k] * g.dlnGamma_dT[masters[k]];
-        B[q][nc] = -v;
+        B[q][nd] = -v;
       }
-      for (let k = 0; k <= nm; k++) for (let j = 0; j < nc; j++) B[nr + k][j] = (k < nm ? Tc[k][j] : Tcw[j]) / r.e.scale[nr + k];
-      if (!gauss(J.map(x => Float64Array.from(x)), B, n + 1, nc + 1)) throw fail("NO_CONVERGENCE", "Ions at equilibrium: the derivatives of the answer do not exist at this state (the matrix is singular).");
-      const col = (c, i) => { let s = c === nc ? g.dlnGamma_dT[i] : 0; for (let j = 0; j < n; j++) s += dg[i][j] * m0[j] * B[j][c]; return s + B[i][c]; };
-      const wat = c => { let s = c === nc ? g.dlnWater_dT : 0; for (let j = 0; j < n; j++) s += g.dlnWater_dm[j] * m0[j] * B[j][c]; return s; };
-      out.dlnActivity = ids.map((_, i) => comps.map((__, j) => col(j, i)));
-      out.dlnActivity_dT = ids.map((_, i) => col(nc, i));
-      out.dlnWater = comps.map((_, j) => wat(j));
-      out.dlnWater_dT = wat(nc);
+      for (let k = 0; k <= nm; k++) for (let j = 0; j < nd; j++) B[nr + k][j] = (k < nm ? Tc[k][j] : Tcw[j]) / r.e.scale[nr + k];
+      if (!gauss(J.map(x => Float64Array.from(x)), B, n + 1, nd + 1)) throw fail("NO_CONVERGENCE", "Ions at equilibrium: the derivatives of the answer do not exist at this state (the matrix is singular).");
+      const col = (c, i) => { let s = c === nd ? g.dlnGamma_dT[i] : 0; for (let j = 0; j < n; j++) s += dg[i][j] * m0[j] * B[j][c]; return s + B[i][c]; };
+      const wat = c => { let s = c === nd ? g.dlnWater_dT : 0; for (let j = 0; j < n; j++) s += g.dlnWater_dm[j] * m0[j] * B[j][c]; return s; };
+      if (nd) { out.dlnActivity = ids.map((_, i) => comps.map((__, j) => col(j, i))); out.dlnWater = comps.map((_, j) => wat(j)); }
+      out.dlnActivity_dT = ids.map((_, i) => col(nd, i));
+      out.dlnWater_dT = wat(nd);
     }
     return out;
   }

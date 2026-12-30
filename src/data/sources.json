@@ -1279,6 +1279,19 @@
         "validation/data/vle/cyclohexane_cyclohexanone_10-1021-je100474b_tpx.json"
       ]
     },
+    "craig-vinal-1940": {
+      "title": "Thermodynamic properties of sulfuric-acid solutions and their relation to the electromotive force and heat of reaction of the lead storage battery",
+      "authors": "D. N. Craig, G. W. Vinal",
+      "published": "J. Research Natl. Bur. Standards 24 (1940) 475-490",
+      "year": 1940,
+      "kind": "free copy",
+      "url": "https://nvlpubs.nist.gov/nistpubs/jres/24/jresv24n4p475_A1b.pdf",
+      "access": "A work of the U.S. government, free to read",
+      "note": "Heat of dilution and heat capacity of sulfuric acid; tests only.",
+      "files": [
+        "validation/data/electrolytes/heats_measured.json"
+      ]
+    },
     "cripwell2015-1-butanol-ethanol": {
       "title": "Vapor Liquid Equilibria Measurements for the Nine n-Alkane/Ketone Pairs Comprising 2-, 3-, and 4-Heptanone with n-Octane, n-Nonane, and n-Decane",
       "authors": "J. T. Cripwell, C. E. Schwarz, A. J. Burger",
@@ -2035,7 +2048,9 @@
       "access": "U.S. government report, free to read",
       "note": "Tests only, read by eye.",
       "files": [
-        "validation/data/electrolytes/flash_measured.json"
+        "src/data/pitzer.json",
+        "validation/data/electrolytes/flash_measured.json",
+        "validation/data/electrolytes/heats_measured.json"
       ]
     },
     "goldberg-1981-uni-bivalent": {
@@ -4931,6 +4946,18 @@
         "validation/data/two_liquids/lle/isoamyl-alcohol_water.json"
       ]
     },
+    "openstax-chemistry-2e": {
+      "title": "Chemistry 2e, section 5.2, example 5.5",
+      "authors": "P. Flowers, K. Theopold, R. Langley, W. R. Robinson",
+      "published": "OpenStax (2019)",
+      "kind": "open-access article",
+      "url": "https://openstax.org/books/chemistry-2e/pages/5-2-calorimetry",
+      "access": "CC BY 4.0",
+      "note": "Neutralisation in a cup, 22.0 to 28.9 degC; a test only.",
+      "files": [
+        "test/electrolyte-heats.test.js"
+      ]
+    },
     "orchilles2007-methanol-methyl-acetate": {
       "title": "Isobaric Vapor-Liquid Equilibria for Methyl Acetate + Methanol + 1-Ethyl-3-methylimidazolium Trifluoromethanesulfonate at 100 kPa",
       "authors": "A. V. Orchilles, P. J. Miguel, E. Vercher, A. Martinez-Andreu",
@@ -5039,6 +5066,21 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/dimethyl-ether_methanol_px_park2007.json"
+      ]
+    },
+    "parker-1965": {
+      "title": "Thermal Properties of Aqueous Uni-univalent Electrolytes",
+      "authors": "V. B. Parker",
+      "published": "NSRDS-NBS 2, National Bureau of Standards (1965)",
+      "year": 1965,
+      "kind": "standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/NSRDS/nbsnsrds2.pdf",
+      "access": "A work of the U.S. government, free to read",
+      "note": "Heats of dilution, heat capacities and heats of neutralisation of 1:1 electrolytes; the temperature terms of the ion pairs are fitted to them.",
+      "files": [
+        "src/data/ions.json",
+        "src/data/pitzer.json",
+        "validation/data/electrolytes/heats_measured.json"
       ]
     },
     "pavlicek2012-1-propanol-ethanol": {
@@ -5209,6 +5251,8 @@
       "url": "https://srd.nist.gov/jpcrdreprint/1.555709.pdf",
       "access": "Free to read: the NIST reprint of the journal",
       "files": [
+        "src/data/ions.json",
+        "validation/data/electrolytes/heats_measured.json",
         "validation/data/electrolytes/nacl_temperature.json"
       ]
     },
@@ -5740,6 +5784,20 @@
         "validation/data/vle/1-pentanol_diethyl-carbonate_10-1021-je0201018_101.3kPa.json",
         "validation/data/vle/diethyl-carbonate_ethanol_10-1021-je0201018_101.3kPa.json",
         "validation/data/vle/diethyl-carbonate_methanol_10-1021-je0201018_101.3kPa.json"
+      ]
+    },
+    "rogers-pitzer-1981": {
+      "title": "High temperature thermodynamic properties of aqueous sodium sulfate solutions",
+      "authors": "P. S. Z. Rogers, K. S. Pitzer",
+      "published": "Lawrence Berkeley Laboratory (1981)",
+      "year": 1981,
+      "kind": "free copy",
+      "url": "https://escholarship.org/uc/item/0h16k3xc",
+      "access": "Report of a U.S. government laboratory, free to read at eScholarship and CORE",
+      "note": "Measured heat capacities, 31 to 202 degC (Table I), read in the text of the report held by CORE.",
+      "files": [
+        "src/data/ions.json",
+        "validation/data/electrolytes/heats_measured.json"
       ]
     },
     "romanramirez2015-propionic-acid-water": {
@@ -6374,6 +6432,21 @@
       "url": "https://github.com/CalebBell/thermo",
       "access": "Open source, MIT",
       "license": "MIT"
+    },
+    "thermoml-archive": {
+      "title": "ThermoML/Data Archive",
+      "authors": "National Institute of Standards and Technology",
+      "published": "ThermoML.v2020-09-30.tgz",
+      "year": 2020,
+      "kind": "thermoml",
+      "doi": "10.18434/mds2-2422",
+      "url": "https://data.nist.gov/od/ds/mds2-2422/ThermoML.v2020-09-30.tgz",
+      "access": "NIST open license",
+      "note": "Heat capacities of salt solutions; each set names its record and article in the file.",
+      "files": [
+        "src/data/ions.json",
+        "validation/data/electrolytes/heats_measured.json"
+      ]
     },
     "thermoml-bulk-liquid-conductivity": {
       "title": "ThermoML/Data Archive, bulk file ThermoML.v2020-09-30.tgz: measured thermal conductivities and viscosities of liquid mixtures",

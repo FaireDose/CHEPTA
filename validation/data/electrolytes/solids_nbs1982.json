@@ -1,0 +1,30 @@
+{
+  "about": "Dry salts and hydrates at 298.15 K and 0.1 MPa, for the solids of proposal 0035, step E7; nothing uses them yet. Read by eye from the scanned pages of the NBS tables of 1982. Units: Hf and Gf kJ/mol, S and Cp J/(mol K). null: the table prints a dash. Heat of dissolving in very much water = Hf of the dissolved salt (rows ai of nbs1982.json) plus n times Hf of liquid water (-285.830) minus Hf of the solid. Example: Na2SO4 10H2O, -1389.51 - 2858.30 + 4327.26 = 79.45 kJ/mol taken up.",
+  "sources": { "nbs-tables-1982": { "citation": "D. D. Wagman and others, The NBS tables of chemical thermodynamic properties, J. Phys. Chem. Ref. Data 11, Supplement 2 (1982)", "open_copy": "https://srd.nist.gov/JPCRD/jpcrdS2Vol11.pdf", "access": "Free to read: NIST's own copy of the journal supplement" } },
+  "columns": ["solid", "salt", "water", "Hf", "Gf", "S", "Cp", "page", "pdf_page"],
+  "rows": [
+    ["NaCl", "NaCl", 0, -411.153, -384.138, 72.13, 50.50, "2-301", 309],
+    ["KCl", "KCl", 0, -436.747, -409.14, 82.59, 51.30, "2-330", 338],
+    ["NaOH", "NaOH", 0, -425.609, -379.494, 64.455, 59.54, "2-299", 307],
+    ["NaOH H2O", "NaOH", 1, -734.543, -629.338, 99.50, 90.17, "2-300", 308],
+    ["Na2SO4", "Na2SO4", 0, -1387.08, -1270.16, 149.58, 128.20, "2-306", 314],
+    ["Na2SO4 10H2O", "Na2SO4", 10, -4327.26, -3646.85, 592.0, null, "2-307", 315],
+    ["K2SO4", "K2SO4", 0, -1437.79, -1321.37, 175.56, 131.46, "2-335", 343],
+    ["Na2CO3", "Na2CO3", 0, -1130.68, -1044.44, 134.98, 112.30, "2-313", 321],
+    ["Na2CO3 H2O", "Na2CO3", 1, -1431.26, -1285.31, 168.11, 145.60, "2-314", 322],
+    ["Na2CO3 7H2O", "Na2CO3", 7, -3199.96, -2714.2, 422.2, null, "2-314", 322],
+    ["Na2CO3 10H2O", "Na2CO3", 10, -4081.32, -3427.66, 562.7, 550.32, "2-314", 322],
+    ["NaHCO3", "NaHCO3", 0, -950.81, -851.0, 101.7, 87.61, "2-314", 322],
+    ["CaCl2", "CaCl2", 0, -795.8, -748.1, 104.6, 72.59, "2-267", 275],
+    ["CaCl2 H2O", "CaCl2", 1, -1109.2, null, null, null, "2-268", 276],
+    ["CaCl2 2H2O", "CaCl2", 2, -1402.9, null, null, null, "2-268", 276],
+    ["CaCl2 4H2O", "CaCl2", 4, -2009.6, null, null, null, "2-268", 276],
+    ["CaCl2 6H2O", "CaCl2", 6, -2607.9, null, null, null, "2-268", 276],
+    ["MgCl2", "MgCl2", 0, -641.32, -591.79, 89.62, 71.38, "2-260", 268],
+    ["MgCl2 H2O", "MgCl2", 1, -966.63, -861.74, 137.2, 115.27, "2-261", 269],
+    ["MgCl2 2H2O", "MgCl2", 2, -1279.72, -1118.00, 179.9, 159.20, "2-261", 269],
+    ["MgCl2 4H2O", "MgCl2", 4, -1898.99, -1623.29, 264.0, 241.42, "2-261", 269],
+    ["MgCl2 6H2O", "MgCl2", 6, -2499.02, -2114.64, 366.1, 315.06, "2-261", 269],
+    ["(NH4)2SO4", "(NH4)2SO4", 0, -1180.85, -901.67, 220.1, 187.49, "2-71", 79]
+  ]
+}

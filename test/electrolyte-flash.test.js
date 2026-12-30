@@ -26,9 +26,10 @@ const sets = new Map(measuredBrines().sets.map(s => [s.name, calculate(s)]));
 const from = start => [...sets].find(([n]) => n.startsWith(start))[1];
 
 test("vapour pressures and boiling points of brines, caustic and sulfuric acid against measured values", () => {
-  // name, average and largest deviation allowed in %, rounded up from what came out on 2026-12-30
-  for (const [name, average, largest] of [["NaCl, vapour pressure", 0.25, 0.8], ["NaCl with Na2SO4", 0.15, 0.4], ["NaCl, boiling brine", 0.25, 0.6], ["KOH, vapour", 1.8, 6.5], ["NaOH, vapour", 1.4, 9.5], ["CaCl2, vapour", 2.5, 13.5],
-    ["H2SO4", 0.6, 1.7], ["HCl, total", 2.1, 8], ["CO2 over KCl", 5.5, 10.5], ["Salting out of CO2", 3.7, 8.5], ["NaOH, lowering", 10, 18]]) {
+  // name, average and largest deviation allowed in %, rounded up from what came out on 2026-12-30. Step E5 (temperature terms fitted to measured heats) made KOH, NaOH
+  // and HCl better, and CaCl2 (2.4 to 2.7, values of 1918) and H2SO4 (0.5 to 0.7) a little worse: docs/decisions/2026-12-30-11-electrolyte-heats.md
+  for (const [name, average, largest] of [["NaCl, vapour pressure", 0.25, 0.8], ["NaCl with Na2SO4", 0.15, 0.4], ["NaCl, boiling brine", 0.25, 0.6], ["KOH, vapour", 1.6, 6.6], ["NaOH, vapour", 1.2, 9.5], ["CaCl2, vapour", 2.7, 13.5],
+    ["H2SO4", 0.8, 1.2], ["HCl, total", 0.9, 2.7], ["CO2 over KCl", 5.5, 10.5], ["Salting out of CO2", 3.7, 8.5], ["NaOH, lowering", 7.8, 18]]) {
     const d = deviation(from(name));
     assert.ok(d.average <= average && Math.abs(d.largest) <= largest, `${name}: ${d.average.toFixed(2)} % on average, ${d.largest.toFixed(1)} % at most`);
   }
@@ -39,10 +40,10 @@ test("vapour pressures and boiling points of brines, caustic and sulfuric acid a
 
 test("the acids and ammonia over their solutions: how far off, as the warnings say", () => {
   const hcl = from("HCl, boiling").find(p => p.m["hydrogen-chloride"] === 5.282737);
-  near(hcl.calculated / hcl.value, 1.8, 0.05, "HCl at 107 °C and 5.3 mol/kg"); near(hcl.T_calculated, hcl.T_K, 0.6, "its boiling point");
-  const r = solution({ HCl: 5.3 }), b = r.sys.bubbleT(r.z, 101.325); assert.ok(b.warnings.some(w => /1\.8 times the measured one/.test(w)));
+  near(hcl.calculated / hcl.value, 0.92, 0.03, "HCl at 107 °C and 5.3 mol/kg (1.8 before step E5)"); near(hcl.T_calculated, hcl.T_K, 0.6, "its boiling point");
+  const r = solution({ HCl: 5.3 }), b = r.sys.bubbleT(r.z, 101.325); assert.ok(b.warnings.some(w => /0\.85 to 1\.05 times the measured one/.test(w)));
   assert.match(from("HCl, boiling").find(p => p.m["hydrogen-chloride"] > 8.4).refused, /^OUT_OF_RANGE.*not beyond both/);
-  const hno3 = from("HNO3")[0]; near(hno3.calculated / hno3.value, 1.06, 0.02, "HNO3 at 107 °C and 5.9 mol/kg");
+  for (const p of from("HNO3").slice(0, 2)) near(p.calculated / p.value, 1, 0.06, "HNO3 at 107 °C, fitted since step E5");
   near(deviation(from("NH3 in water")).mean, -10, 0.5, "NH3, 10 % by mass");
   const salted = from("NH3 with NaOH"); assert.ok(salted.every(p => p.calculated < p.value));
   const a = solution({ ammonia: 2, NaOH: 2 }); assert.ok(a.sys.flash({ z: a.z, T: 320, P: 101.325 }).warnings.some(w => /drives Ammonia out of the water is not in the ion data/.test(w)));
@@ -107,14 +108,15 @@ test("one mixture written with other salts is the same mixture; the ions on requ
   const s = stream(a.sys, { flow_kmol_h: { water: 100, NaCl: 2, KNO3: 1 }, T_K: 330, P_kPa: 101.325 }), ions = streamIons(a.sys, s), m = Object.fromEntries(ions.species.map(q => [q.id, q.molality]));
   near(m["Na+"], 2 / (100 * MW_WATER), 1e-7, "Na+"); near(m["Cl-"], m["Na+"], 1e-7, "Cl-"); near(m["K+"] * 2, m["Na+"], 1e-7, "K+");
   assert.equal(ions.pH, s.phases[0].aqueous.pH); assert.match(ions.solids, /not looked for/);
-  assert.ok(s.warnings.some(w => /not looked for yet/.test(w)) && s.warnings.some(w => /Heats of solution, dilution and neutralisation are not calculated yet/.test(w)));
+  assert.ok(s.warnings.some(w => /not looked for yet/.test(w)) && !s.warnings.some(w => /[Hh]eats? /.test(w)), "the heats are calculated");
   refused(() => streamIons(system({ components: ["water", "ethanol"], model: "NRTL" }), s), "NOT_AVAILABLE", /salts in water/);
 });
 
-test("the simple enthalpy: heat capacities against measured ones", () => {
-  for (const [name, average, largest] of [["Heat capacity of NaCl", 0.7, 1], ["Heat capacity of KOH", 1.2, 2.1], ["Heat capacity of Na2SO4", 1.8, 6.2], ["Heat capacity of CaCl2", 4.5, 8]]) {
+test("heat capacities against measured ones", () => {   // more: test/electrolyte-heats.test.js
+  for (const [name, average, largest] of [["Heat capacity of NaCl", 0.1, 0.2], ["Heat capacity of KOH", 0.5, 0.9], ["Heat capacity of Na2SO4", 0.25, 0.7], ["Heat capacity of CaCl2", 2.5, 12]]) {
     const d = deviation(from(name)); assert.ok(d.n > 2 && d.average <= average && Math.abs(d.largest) <= largest, `${name}: ${d.average.toFixed(2)}, ${d.largest.toFixed(1)}`);
   }
+  const k = solution({ KH2PO4: 1 }); assert.ok(k.sys.flash({ z: k.z, T: 320, P: 101.325 }).warnings.some(w => /heat capacity of phosphoric acid and its ions is not in the data/.test(w)));
 });
 
 test("salts as components: found by name, formula and CAS number, and refused where a molecule is needed", () => {
@@ -210,7 +212,7 @@ test("a project with salts: format 15, saved and opened; the request, the text a
   const again = projectOf(stateFromProject(readProject(project))); assert.equal(again.fugacity_project, 15); assert.equal(again.flowsheet.thermo.model, "PITZER");
   assert.equal(checkProject({ ...project, fugacity_project: 14 }).ok, false);
   const r = flashSolution({ molality: { NaCl: 5 }, P_kPa: 101.325, VF: 0 }); near(r.boiling_point_rise_K, 5.91, 0.02, "boiling-point rise of 5 mol/kg NaCl");
-  assert.match(flashSolutionText(r), /boils 5\.9\d K above pure water[\s\S]*pH 5\.80[\s\S]*Na\+/);
+  assert.match(flashSolutionText(r), /boils 5\.9\d K above pure water[\s\S]*pH 5\.79[\s\S]*Na\+/);
   const q = run({ capability: "flash_solution", input: { molality: { NaOH: 3, CO2: 2 }, T_K: 363.15, P_kPa: 101.325 } }); assert.equal(q.outcome, "ok"); near(q.value.liquid.pH, 9.07, 0.01, "pH"); assert.ok(q.qualifications.warnings.length);
   assert.equal(run({ capability: "flash_solution", input: { molality: { NaCl: 3 }, T_K: 400, P_kPa: 101.325 } }).outcome, "invalid_input"); assert.equal(run({ capability: "flash_solution", input: { molality: { NaCl: 3 }, T_K: 400 } }).outcome, "invalid_input");
 });

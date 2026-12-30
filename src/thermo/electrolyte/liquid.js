@@ -14,9 +14,11 @@
  * Units: K, kPa, mol. The vapour is an ideal gas. The effect of pressure on the liquid is left out.
  */
 import gasData from "../../data/ion-gases.json" with { type: "json" };
-import { aqueousSystem } from "../../equilibrium/speciation.js";
+import { aqueousSystem, dissolved } from "../../equilibrium/speciation.js";
 import { M_WATER } from "./water.js";
-import { speciesOfComponent } from "./ions.js";
+import { capacityIntegrals, ionHeat, speciesOfComponent } from "./ions.js";
+import { speciesHeats } from "./enthalpy.js";
+import { idealGasEntropy } from "../enthalpy.js";
 import { componentRecord } from "../components.js";
 import { createSystem } from "../system.js";
 import { pure } from "../pure.js";
@@ -32,7 +34,10 @@ export const ION_GASES = gasData.gases;
 /** ln k(T), kPa: the partial pressure is k times the product of the activities. */
 export function lnGasConstant(id, T) {
   const g = ION_GASES[id];
-  if (g.form === "ineel") return -(g.A + g.B / T + g.C * Math.log(T) + g.D * T) + Math.log(101.325);
+  if (g.form === "heat") {   // the same, with the heat capacity of the anion, which changes with T
+    const q = capacityIntegrals(ionHeat(Object.keys(g.species).find(s => s !== "H+")).Cp, T), H = g.Cp_gas_J_molK * (T - T0) - q.h, S = g.Cp_gas_J_molK * Math.log(T / T0) - q.s;
+    return -g.dG_J_mol / (R * T0) - g.dH_J_mol / R * (1 / T - 1 / T0) + (S - H / T) / R + Math.log(100);
+  }
   if (g.form === "sander") return -Math.log(g.Hcp0_mol_m3Pa * Math.exp(g.slope_K * (1 / T - 1 / T0))) + Math.log(997 / 1000);
   return -g.dG_J_mol / (R * T0) - g.dH_J_mol / R * (1 / T - 1 / T0) + g.dCp_J_molK / R * (T0 / T - 1 + Math.log(T / T0)) + Math.log(100);
 }
@@ -42,7 +47,7 @@ const WATER = (() => {
   let sys = null, one = null;
   const get = () => (sys ??= createSystem({ components: ["water"], model: "ideal" })), gas = () => (one ??= pure("water")), range = { from: 273.15, to: 473.15, width: 10 };
   // the step of the slopes reaches 0.01 K beyond the ends of the range; there the functions themselves are called
-  return { lnP: pieces(T => Math.log(get().psat(T)[0]), range), hL: pieces(T => quietly(() => get().enthalpy("liquid", T, 101.325, [1])), range), hG: pieces(T => gas().hIdealGas(T), range), psat: T => get().psat(T)[0] };
+  return { lnP: pieces(T => Math.log(get().psat(T)[0]), range), hL: pieces(T => quietly(() => get().enthalpy("liquid", T, 101.325, [1])), range), hG: pieces(T => gas().hIdealGas(T), range), sG: (() => { let s = null; return T => (s ??= idealGasEntropy(t => gas().hIdealGas(t)))(T); })(), psat: T => get().psat(T)[0] };
 })();
 
 /** What each component is in the liquid. kind: "water", "ions" (never evaporates), "gas" (over its species), "other" (a molecule the ion data do not know). */
@@ -76,10 +81,6 @@ export function ionLiquid(ids, userData = null) {
   const n = ids.length, iw = ids.indexOf("water"), roles = ids.map(id => roleOf(id, userData));
   const names = ids.map(id => componentRecord(id, userData).name);
   const volatile = roles.map(r => r.kind === "water" || !!r.lnK);
-  const pureOf = new Map(), single = i => {   // the pure liquid of an organic component, as in the activity models
-    if (!pureOf.has(i)) pureOf.set(i, quietly(() => createSystem({ components: [ids[i]], model: "ideal", userData })));
-    return pureOf.get(i);
-  };
 
   // ---- the functions of temperature: ln k_i (water: ln P_sat) and their slopes, the enthalpies; the last few temperatures are kept
   const kept = new Map();
@@ -103,16 +104,32 @@ export function ionLiquid(ids, userData = null) {
     const c = at(T);
     return c.hG[i] ??= i === iw ? WATER.hG(T) : roles[i].strong ? ION_GASES[ids[i]].Cp_gas_J_molK * (T - T0) : pure(ids[i], { userData }).hIdealGas(T);
   };
-  /** Enthalpy of a component in the liquid, J/mol (enthalpy.js says what it holds). */
+  // ---- the enthalpy and Gibbs energy of what is dissolved, at infinite dilution (enthalpy.js); kept as polynomials, one for each component
+  const range = { from: 273.15, to: 473.15, width: 20 };
+  /** A neutral species that is a component of CHEPTA, also one that this liquid does not list (carbon dioxide behind NaHCO3). */
+  const neutral = id => {
+    const i = ids.indexOf(id), r = i >= 0 ? roles[i] : roleOf(id, userData), hG = T => pure(id, { userData }).hIdealGas(T);
+    if (r.organic) { const one = quietly(() => createSystem({ components: [id], model: "ideal", userData })), h = T => quietly(() => one.enthalpy("liquid", T, 101.325, [1])), s = idealGasEntropy(h); return { h, g: T => h(T) - T * s(T) }; }
+    const s = idealGasEntropy(hG);
+    return { h: T => hG(T) - R * T * T * (r.lnK(T + H_T) - r.lnK(T - H_T)) / (2 * H_T), g: T => hG(T) - T * s(T) + R * T * (r.lnK(T) - Math.log(101.325)) };
+  };
+  const water = { h: WATER.hL, g: T => WATER.hG(T) - T * WATER.sG(T) + R * T * (WATER.lnP(T) - Math.log(101.325)) };
+  const heatOf = speciesHeats(neutral, water), made = new Map();
+  /** { h, g, unknown } of component i as it dissolves, J/mol; unknown: ids of molecules whose heat capacity is not known. */
+  const standard = i => {
+    if (!made.has(i)) {
+      if (i === iw) made.set(i, { ...water, unknown: [] });
+      else if (roles[i].dissolves) {
+        const of = Object.entries(dissolved(ids[i]).species).map(([s, nu]) => [heatOf(s), nu]), sum = f => pieces(T => quietly(() => of.reduce((a, [x, nu]) => a + nu * x[f](T), 0)), range);
+        made.set(i, { h: sum("h"), g: sum("g"), unknown: [...new Set(of.map(([x]) => x.unknown).filter(Boolean))] });
+      } else { const v = neutral(ids[i]); made.set(i, { h: pieces(v.h, range), g: pieces(v.g, range), unknown: [] }); }
+    }
+    return made.get(i);
+  };
+  /** Enthalpy of component i at infinite dilution in water, J/mol. */
   const hLiquid = (i, T) => {
     const c = at(T);
-    if (c.hL[i] === undefined) {
-      const r = roles[i];
-      c.hL[i] = i === iw ? WATER.hL(T)
-        : r.organic ? quietly(() => single(i).enthalpy("liquid", T, 101.325, [1]))
-          : r.lnK ? hGas(i, T) - R * T * T * lnK(i, T).slope[i] : 0;
-    }
-    return c.hL[i];
+    return c.hL[i] ??= standard(i).h(T);
   };
 
   // ---- the ions: one solver for each set of components that are really there
@@ -125,7 +142,7 @@ export function ionLiquid(ids, userData = null) {
       const list = ids.map((_, i) => i).filter(i => roles[i].dissolves && l[i] > 0);
       const sys = aqueousSystem(list.map(i => ids[i]));
       const index = list.map(i => (roles[i].species ? Object.entries(roles[i].species).map(([id, nu]) => [sys.species.indexOf(id), nu]) : null));
-      s = { sys, list, index, last: null };
+      s = { sys, list, index, gives: sys.components.map(c => Object.entries(c.species).map(([id, nu]) => [sys.species.indexOf(id), nu])), last: null };
       solvers.set(k, s);
     }
     return s;
@@ -133,8 +150,9 @@ export function ionLiquid(ids, userData = null) {
 
   /**
    * The liquid at T with l[i] moles of each component (l of water above 0).
-   * @param {{slopes?: boolean}} [o]
+   * @param {{slopes?: boolean|"T"}} [o]  "T": only the slopes by the temperature
    * @returns {object} lnp[i] (null for what stays in the liquid), solution, solver, kg (of water put in); with slopes dlnp[i][j] by l[j], dlnp_dT[i]
+   *   and h[i], the partial molar enthalpy of each component (J/mol; the enthalpy of the liquid is the sum of l[i] h[i])
    */
   function evaluate(T, l, { slopes = false } = {}) {
     const kg = l[iw] * M_WATER;
@@ -165,6 +183,12 @@ export function ionLiquid(ids, userData = null) {
     }
     const out = { T, l, kg, lnp, lnaw, solution: r, solver: s };
     if (!slopes) return out;
+    out.h = new Array(n).fill(0);
+    for (let i = 0; i < n; i++) if (l[i] > 0) out.h[i] = hLiquid(i, T);
+    if (r) {
+      out.h[iw] -= R * T * T * r.dlnWater_dT;
+      s.list.forEach((i, c) => { let d = 0; for (const [q, nu] of s.gives[c]) d += nu * r.dlnActivity_dT[q]; out.h[i] -= R * T * T * d; });
+    }
     out.dlnp_dT = new Array(n).fill(0);
     out.dlnp = Array.from({ length: n }, () => new Float64Array(n));
     for (let i = 0; i < n; i++) {
@@ -173,6 +197,7 @@ export function ionLiquid(ids, userData = null) {
       out.dlnp_dT[i] = lnK(i, T).slope[i];
       const terms = i === iw || other ? null : s.index[s.list.indexOf(i)];
       if (r && !other) out.dlnp_dT[i] += i === iw ? r.dlnWater_dT : terms.reduce((v, [q, nu]) => v + nu * r.dlnActivity_dT[q], 0);
+      if (slopes === "T") continue;
       // by the amounts per kg of water, then by moles; a change of the water scales them all
       let sum = 0;
       if (!other) for (let c = 0; c < s.list.length; c++) {
@@ -213,5 +238,9 @@ export function ionLiquid(ids, userData = null) {
       }
     });
   }
-  return { ids, names, n, iw, roles, volatile, evaluate, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: WATER.psat };
+  /** The enthalpy of a liquid from evaluate(..., { slopes }), J for the amounts it was given. */
+  const enthalpy = e => { let h = 0; for (let i = 0; i < n; i++) if (e.l[i] > 0) h += e.l[i] * e.h[i]; return h; };
+  /** The heat capacity it would have if every activity stayed as it is, J/K: the start of a search. */
+  const idealCapacity = (T, l) => { let c = 0; for (let i = 0; i < n; i++) if (l[i] > 0) c += l[i] * (standard(i).h(T + 0.1) - standard(i).h(T - 0.1)) / 0.2; return c; };
+  return { ids, names, n, iw, roles, volatile, evaluate, enthalpy, idealCapacity, standard, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: WATER.psat };
 }

@@ -171,8 +171,8 @@ def text(s, z):
 
 
 def phreeqc(exe, dat):
-    """All cases through PHREEQC. Its own pitzer.dat, plus the weak acids it does not have (constants of ions.json), the second step
-    of sulfuric acid as in ions.json, and the pairs of NH4+ of pitzer.json."""
+    """All cases through PHREEQC. Its own pitzer.dat, plus the weak acids it does not have (constants of ions.json), water's own dissociation and the
+    second step of sulfuric acid as in ions.json, and the pairs of NH4+ of pitzer.json."""
     names, master, spec = {}, [], []   # names: CHEPTA's species -> PHREEQC's
     for s in Z:
         names[s] = s
@@ -194,12 +194,14 @@ def phreeqc(exe, dat):
             a = [(-r["pK"] * L10 + h / T0 - c * (1 + math.log(T0))) / L10, 0, (c * T0 - h) / L10, c, 0, 0]
             add = [p - q for p, q in zip(add, a)]
             spec.append(f" {base} + {n - i} H+ = {names[forms[i]]}\n  -analytic {' '.join(f'{v:.12g}' for v in add)}")
+    w = next(r for r in IONS["reactions"] if r["id"] == "water")["log10K"]   # CHEPTA's own since step E5
+    spec.append(f" H2O = OH- + H+\n  -analytic {' '.join(f'{v:.12g}' for v in w)}")
     r = next(r for r in IONS["reactions"] if r["id"] == "sulfate-2")
     c, h = r["dCp_J_molK"] / R, r["dH_J_mol"] / R
     a = [(-r["pK"] * L10 + h / T0 - c * (1 + math.log(T0))) / L10, 0, (c * T0 - h) / L10, c, 0, 0]
     spec.append(f" SO4-2 + H+ = HSO4-\n  -analytic {' '.join(f'{-v:.12g}' for v in a)}")
     nh4 = [p for p in PITZER["pairs"] if p["cation"] == "NH4+" and p["anion"] in ("Cl-", "SO4-2")]
-    pit = [f" -{k}\n  {names['NH4+']} {p['anion']} {p[j][0]}" for j, k in (("beta0", "B0"), ("beta1", "B1"), ("Cphi", "C0")) for p in nh4]
+    pit = [f" -{k}\n  {names['NH4+']} {p['anion']} {' '.join(map(str, p[j]))}" for j, k in (("beta0", "B0"), ("beta1", "B1"), ("Cphi", "C0")) for p in nh4]
     out = []
     for name, t, items in CASES:
         have = [s for s in Z if s in ("H+", "OH-") or any(s in f for f, _ in CHAINS) or s in ("Na+", "K+", "Cl-")]
@@ -250,7 +252,7 @@ def main():
             print(f"  {b['name']:40} {t:3} degC  p(aH gCl) {v:7.3f}  calculated {q:7.3f}  {q - v:+.3f}")
     if "--write" in sys.argv:
         FIXTURE.write_text(json.dumps({"about": "Ions at equilibrium for test/speciation.test.js, made by validation/python/reference_ph.py. amount: mol per kg of the water put in. phreeqc: PHREEQC 3.8.6 with its pitzer.dat, "
-                                       "plus the weak acids of src/data/ions.json it does not have (their constants, no Pitzer numbers), the second step of sulfuric acid of ions.json and the NH4+ pairs of pitzer.json; compare with the Survey's numbers "
+                                       "plus the weak acids of src/data/ions.json it does not have (their constants, no Pitzer numbers), the dissociation of water and the second step of sulfuric acid of ions.json and the NH4+ pairs of pitzer.json; compare with the Survey's numbers "
                                        "(`survey` in pitzer.json). reference: the second solution in Python with CHEPTA's own numbers.", "cases": cases}, indent=1) + "\n")
 
 

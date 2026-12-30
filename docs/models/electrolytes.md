@@ -1,11 +1,11 @@
 # Ions in water: salts, acids and bases
 
-Steps E1 to E4 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
+Steps E1 to E5 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
-[2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md).
+[2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md).
 
-**What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, and the units of a flowsheet that heat, press, split and boil.
-**What it does not do yet:** heats of solution, dilution and neutralisation (E5), reactions between ions (E7), solids (E7, E8), columns (E9).
+**What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, and the units of a flowsheet that heat, press, split and boil.
+**What it does not do yet:** commercial strengths (98 % H2SO4, 50 % NaOH, 37 % HCl), reactions between ions (E7), solids (E7, E8), columns (E9).
 
 ## Salts in streams, flashes and flowsheets
 
@@ -13,6 +13,7 @@ and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/el
 chepta flash NaCl=5 --p-kpa 101.325 --vf 0            boiling point: 105.88 °C, 5.91 K above water; pH and ions
 chepta flash NaOH=3 CO2=2 --t-c 90 --p-kpa 101.325    what is liquid, what is vapour
 chepta run examples/brine-evaporator.chepta.json      a plant
+chepta run examples/acid-dilution-neutralisation.chepta.json    acid diluted and neutralised: temperatures and the cooler's duty
 ```
 
 ```js
@@ -34,7 +35,7 @@ In a flowsheet: `"thermo": { "model": "PITZER" }`, or `"method": { "model": "PIT
 | Units | feed, product, mixer, splitter, heater, exchanger, valve, pump, compressor, expander, flash drum, component separator, evaporator |
 | Refused before the solve | columns, extraction, reactors, crystallizer, membrane, pipe |
 | Beside NRTL or Peng–Robinson | allowed. Those units calculate as if the salt did not exist, and refuse a stream that carries it |
-| Heat | the liquid warms like the water in it; within 1 % (NaCl) to 8 % (strong CaCl2) of measured heat capacities. No heat of solution, dilution or neutralisation |
+| Heat | dilution, neutralisation, dissociation and the heat capacity of the solution are calculated: a mixer gives the temperature. See [Heat](#heat) |
 | Solids | not looked for. Above the solubility the answer is that of a solution in which nothing falls out; every answer says so |
 | Vapour | ideal gas; a warning above 10 bar |
 | Temperature | 0 to 200 °C for a liquid |
@@ -42,14 +43,59 @@ In a flowsheet: `"thermo": { "model": "PITZER" }`, or `"method": { "model": "PIT
 
 ### How good it is
 
-Average difference of the vapour pressure from measured values that no fit used (more, and the sources: [decision 2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md)):
+Average difference of the vapour pressure from measured values that no fit used (more, and the sources: [decision 2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md); before and after step E5: [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md)):
 
 | NaCl to 130 °C | NaCl + Na2SO4 | H2SO4 to 100 °C | NaOH, KOH to 40 °C | CaCl2 to 34 °C | CO2 over KCl | HCl, total |
 |---|---|---|---|---|---|---|
-| 0.2 % | 0.1 % | 0.5 % | 1.4 and 1.7 % | 2.4 % | 5 % | 2 % |
+| 0.2 % | 0.1 % | 0.7 % | 1.2 and 1.6 % | 2.7 % | 5 % | 0.9 % |
 
-**Not good:** the pressure of HCl alone above 60 °C over more than 4 mol/kg (1.8 times too high at 5.3 mol/kg and 107 °C, 2.6 times at 6.5), HNO3 above 7 mol/kg (1.5 times), NH3 (10 % too low at
+**Not good:** the pressure of HCl alone over boiling weak acid (half of the measured value at 1 to 2 mol/kg, where it is very small; 0.85 to 1.05 times from 3.8 to 6.5 mol/kg), HNO3 (fitted to three hot values; measured sets differ by 30 %), NH3 (10 % too low at
 6.5 mol/kg in water; over 7 mol/kg NaOH the measured pressure is 2 to 3 times the calculated one, because the data have no number for how ions act on it). Each stands in the warning of the answer.
+
+### Heat
+
+Decision: [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md). Code: `src/thermo/electrolyte/enthalpy.js`. All tables: `node validation/ion_heats_table.mjs`.
+
+**There is no separate heat model.** The enthalpy is the temperature derivative of the Gibbs energy that also gives the vapour pressures and the pH. So what evaporates, dilutes or neutralises takes
+the heat that belongs to it, and a recycle closes its balance.
+
+**What is zero.** Only differences count, so the zeros are a choice. They are chosen to fit the rest of CHEPTA:
+
+| Zero at 25 °C | Then follows |
+|---|---|
+| every gas and volatile substance as an ideal gas (as in all methods), also HCl and HNO3 | water, CO2, NH3, SO2, organic acids; Cl- and NO3- from the heat of dissolving the acid gas |
+| dry NaCl, KCl, CaCl2, MgCl2 | Na+, K+, Ca+2, Mg+2 |
+| pure liquid H2SO4 | SO4-2 |
+| LiCl and NaBr in very much water (no dry salt was read) | Li+, Br- |
+| H+ at every temperature | a convention that cancels |
+
+Every other ion follows from its reaction: OH- from water, HSO4- from SO4-2, NH4+ from ammonia, HCO3- from CO2, the ion of an acid from the acid. Each ion has one value, whatever salt brought it: NaCl + KNO3 and
+KCl + NaNO3, or HCl + NaOH and NaCl + water, have the same enthalpy. So NaOH, Na2SO4 and the others are *not* zero as dry salts; their numbers for step E7 are in `validation/data/electrolytes/solids_nbs1982.json`.
+
+| Salt, acid or base | Heat of dilution at 25 °C: average and largest difference, kJ/mol (largest heat) | How |
+|---|---|---|
+| NaCl, KCl | 0.04, 0.05 (2.0) and 0.05, 0.10 (2.0) | compared, not fitted |
+| HCl, HNO3 | 0.01, 0.02 (8.2) and 0.03, 0.05 (2.8) | fitted |
+| H2SO4 | 0.15, 0.37 (31.2) | fitted |
+| NaOH, KOH | 0.04, 0.05 (2.0) and 0.05, 0.10 (4.4) | fitted |
+| CaCl2 | 0.23, 0.49 (14.4) | fitted |
+| Na2SO4 | 0.40, 0.83 (7.1) | compared, not fitted |
+| Na2CO3, NaHCO3 | 0.11, 0.31 (6.3) and 0.02, 0.03 (0.7) | fitted; compared, not fitted |
+| (NH4)2SO4 | 0.19, 0.56 (1.9) | fitted |
+| MgCl2, K2SO4, nitrates, NH4Cl, bromides, LiOH, acetates of Na and K | 0.01 to 0.10 | fitted |
+| every other pair (Na+ with HSO4-, formate, phosphates, other organic acids, bicarbonates of Ca ...) | not compared: the answer says so | from the numbers at 25 °C or from `pitzer.dat` |
+
+Heat capacities of the solutions: NaCl 0.1 %, NaOH 0.5 %, KOH 1.1 % to 190 °C, Na2SO4 0.3 % to 177 °C, CaCl2 1.8 %, H2SO4 1.9 % on average. The heat of HCl or HNO3 with NaOH or KOH, 15 to 32 °C, 18 measured values: within 0.25 of 59 kJ/mol.
+
+**Too strong.** At 25 °C the method warns above and refuses above these strengths, % by mass:
+
+| | H2SO4 | HCl | HNO3 | NaOH | KOH | NaCl | CaCl2 | Na2CO3 |
+|---|---|---|---|---|---|---|---|---|
+| warning | 33 | 18 | 34 | 24 | 31 | 26 | 35 | 24 |
+| refused | 47 | 25 | 43 | 32 | 40 | 34 | 45 | 32 |
+
+**Not known:** the heat capacity of phosphoric acid and its ions (the answer says so), and heats of mixing of organic acids with water: a dissolved acid counts as its pure liquid. At the border to NRTL the enthalpy is
+kept; the temperature moves by less than 0.7 K for 1 mol % of an acid, because NRTL has a heat of mixing.
 
 ### Other substances
 
@@ -74,7 +120,7 @@ CHEPTA.formationReaction({ H2O: -1, "H+": 1, "OH-": 1 })   // dG, dH and log10 K
 ## The pH of a solution, and a titration curve
 
 ```
-chepta ph NaOH=1 CO2=0.5                                                    pH 11.52, and every ion with its amount
+chepta ph NaOH=1 CO2=0.5                                                    pH 11.51, and every ion with its amount
 chepta ph "acetic acid=0.1" --add NaOH --to 0.2 --steps 20 --strength 1     the pH while 1 mol/kg caustic is added
 ```
 
@@ -104,7 +150,7 @@ CHEPTA.titrationCurve({ solution: { "acetic acid": 0.1 }, add: "NaOH", to: 0.2, 
 | Certified carbonate buffer (NIST), 10 to 35 °C | 0.009 to 0.014 too low; its uncertainty is 0.010 |
 | Measured phosphate buffers with HCl, pH 2.3 | within 0.003 |
 | Certified phosphate buffers (NIST), 5 to 50 °C | 0.004 to 0.011 too low; its uncertainty is about 0.01 |
-| Phosphate with caustic, pH 11.6 to 11.8 | 0.002 to 0.024 too low |
+| Phosphate with caustic, pH 11.6 to 11.8 | 0.003 to 0.026 too low |
 
 Before 2026-12-29 the phosphate buffers were 0.06 off: there were no Pitzer numbers for sodium and potassium with the phosphate ions. Now H2PO4- and HPO4-2 have measured ones
 (within 1.2 % of their tables; Na2HPO4 to 2, K2HPO4 to 0.8 mol/kg), and PO4-3 takes those of trisodium citrate, as an estimate. The buffers were not used for it. Salts without numbers,
@@ -114,7 +160,7 @@ sulfite for example, are named in a warning, and above 0.1 mol/kg of both ions t
 
 | 1 mol/kg NaOH with | CHEPTA | PHREEQC, CHEPTA's convention | PHREEQC as shipped |
 |---|---|---|---|
-| 0.5 mol CO2 | 11.52 | 11.50 | 11.57 |
+| 0.5 mol CO2 | 11.51 | 11.50 | 11.57 |
 | 0.9 mol CO2 | 8.72 | 8.59 | – |
 | 1.0 mol CO2 | 7.82 | 7.73 | 7.70 |
 
@@ -164,7 +210,7 @@ NaCl from 0 to 100 °C and to 6 mol/kg: within 0.4 % in φ and 0.7 % in γ of Pi
 | (NH4)2SO4, 1 and 3 mol/kg | 6 | 1.3 % | 0.11 % |
 | (NH4)2SO4, a second laboratory | 4 | 8.0 % | 0.22 % (its uncertainty: 0.4 %) |
 | KNO3, 1 and 3 mol/kg | 6 | 1.1 % | 0.05 % |
-| NaNO3, to 6 mol/kg | 20 | 1.0 % | 0.07 % |
+| NaNO3, to 6 mol/kg, 25 and 45 °C | 20 | 1.9 % (1.0 % before step E5) | 0.19 % |
 | Mg(NO3)2, 0.8 to 1.4 mol/kg | 11 | 1.5 % | 0.10 % |
 | Mg(NO3)2 + MgSO4 mixed | 67 | 3.0 % | 0.20 % |
 | HNO3, vapour pressure, to 8 mol/kg | 11 | 4.2 % | 0.6 % |
@@ -186,7 +232,7 @@ mixtures up to 100 °C, both with the Survey's original numbers: the same within
 | Two main ions (above 0.1 mol/kg) without numbers for the pair, e.g. Ca+2 with NO3- | **refused**, the pair is named |
 | The same, but one ion is below 0.1 mol/kg | calculated, with a warning |
 | More concentrated than the tables the pairs were compared with | warning; **refused** above 1.5 times that, and above 1.1 times where the solution is also more than 15 K outside the temperatures of its pairs |
-| Outside the temperatures of a pair (25 °C only: used from 15 to 35 °C) | warning; refused in the strict range mode |
+| Outside the temperatures of a pair (0 to 60 °C for the fitted ones, to 100 °C for NaCl, NaOH, KOH, CaCl2, Na2SO4; 25 °C only: used from 15 to 35 °C) | warning; refused in the strict range mode |
 | Below 0 or above 200 °C | **refused** |
 | A pair never compared with measured values (e.g. Na+ with HSO4-, K+ with CO3-2) | warning |
 | Two ions of the same sign without a mixing term (e.g. Cl- with NO3-) | warning; taken as zero |
@@ -197,7 +243,8 @@ The limit in a mixture is the average of the pairs' limits, weighted by the char
 ## The data
 
 - **Ions and salts:** NBS tables 1982, read by eye. NO3- is taken from the row of HNO3: the ion's own row disagrees with four other rows and with CODATA.
-- **Dissociation:** Goldberg et al. 2002, with temperature (0 to 60 °C). Water: the equation in PHREEQC's file, within 0.02 of the IAPWS standard from 0 to 100 °C.
+- **Dissociation:** Goldberg et al. 2002, with temperature (0 to 60 °C). Water: fitted to the IAPWS standard from 0 to 200 °C (within 0.007) with the measured heat of the reaction; until step E5 the equation in PHREEQC's file (within 0.02).
+- **Heat:** heats of dilution and heat capacities of Parker 1965 and the NBS tables 1982 (free, U.S. government), ThermoML and others: `validation/data/electrolytes/heats_measured.json`. Fits: `python validation/python/electrolyte_heats.py`. The values at 25 °C of the ion pairs were not changed.
 - **Pitzer numbers:** U.S. Geological Survey, `pitzer.dat` (notice and changes: [LICENSES.md](../../src/data/LICENSES.md)). Fitted here, at 25 °C: NH4+ with Cl-, NO3-,
   SO4-2; NO3- with H+, Na+, K+, Li+, Mg+2. Refitted at 25 °C, with the Survey's temperature terms: OH- with Na+, K+, Li+; Mg+2 with Cl-; H+ with Br-. The original numbers stay
   beside the new ones (`survey`).
@@ -311,9 +358,9 @@ s.model.pairs(r.molality)                                          // [{ ions, t
 - **E4, flash:** built; see above. For the solver of `s.solve`: the derivative by the moles of water is −Σ n_j ∂/∂n_j / n_water, since only ratios matter. `solve` makes no range notes; `check` gives them all.
   A component with amount 0 stays in the list and is carried as 1e-20 mol/kg; the derivative of its own `lnActivity` is then about 1e20 (the flash leaves such components out).
   Use `start` only from a nearby state: above about 5 mol/kg a start from far away can end in a second, false solution of the ion model.
-- **E5, heats:** one place, `excess()` in `src/thermo/electrolyte/enthalpy.js`; the flash already adds it to every liquid. `r.extent_mol[q]` is how far reaction q of `s.reactions` went, per kg of the water put in, and `r.lnK_dT[q]` its slope, so the heat of the
-  equilibrium is Σ extent × R T² × lnK_dT. For the excess part: excess enthalpy = −R T² (Σ m_i ∂ln γ_i/∂T + (1/M_w) ∂ln a_w/∂T) per kg of water. For NaCl the slope agrees with the printed one from 25 to 100 °C. Pairs known at 25 °C only have no temperature slope of
-  their own: their heats of dilution will be rough.
+- **E5, heats:** built. The liquid's `evaluate(T, l, { slopes: "T" })` gives `h[i]`, the partial molar enthalpy of each component (J/mol); the enthalpy is Σ l_i h_i. It needs only `dlnActivity_dT` and `dlnWater_dT` of the
+  solver. `solve(..., { derivatives: "T" })` gives those two alone and is nearly as fast as none.
+  A new ion needs either a reaction that leads to it or an entry in `ions.json`, "heat".
 - **New weak acids and bases:** a line in the reaction list of `ions.json` (through `electrolyte_data.py`) and its species; `component` links the neutral one to
   CHEPTA's component, whose names then work. No code. A reaction with two reactants of its own (a carbamate) is also only data; none is there yet, so it is not tested.
 - **Estimated ion pairs:** a pair in `pitzer.json` with `"tier": "estimate"` and `"like": "Na+ with NO3-"` is used, named in a warning and listed in `estimated_pairs`.

@@ -27,6 +27,7 @@ from chemicals.elements import molecular_weight
 from scipy.optimize import least_squares
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import electrolyte_heats  # noqa: E402
 import organic_ions  # noqa: E402
 from reference_pitzer import DATA, ROOT, Pitzer  # noqa: E402
 
@@ -279,9 +280,9 @@ def ions_json():
     diss = json.loads((DATA / "dissociation_goldberg2002.json").read_text())
     reactions = [{
         "id": "water", "stoichiometry": {"H2O": -1, "H+": 1, "OH-": 1},
-        "log10K": [293.29227, 0.1360833, -10576.913, -123.73158, 0, -6.996455e-5], "T_K": [273.15, 373.15], "tier": "databank",
-        "source": "pitzer.dat of PHREEQC 3.8.6, H2O = OH- + H+; within 0.02 of IAPWS R11-24 from 0 to 100 degC (test/electrolytes.test.js)",
-        "source_ids": ["usgs-phreeqc-pitzer"]}]
+        "log10K": electrolyte_heats.WATER, "T_K": [273.15, 473.15], "tier": "fitted",
+        "source": "Fitted for CHEPTA (validation/python/electrolyte_heats.py) to IAPWS R11-24 along 1 atm or the vapour pressure, 0 to 200 degC (within 0.007 in log10 K), with the heat and heat capacity of the reaction at 25 degC of the NBS tables 1982",
+        "source_ids": ["iapws-r11-24", "nbs-tables-1982"]}]
     with_water = {"CO2": 1, "SO2": 1}
     for i, acid, base, pk, dh, dcp, approx, pg in diss["rows"]:
         st = {acid: -1, **({"H2O": -1} if acid in with_water else {}), "H+": 1, base: 1}
@@ -462,6 +463,7 @@ def main():
         doc["pairs"].append(rec)
     doc = limits(doc, tables)
     doc["pairs"] += organic_ions.pair_records()
+    doc = electrolyte_heats.temperature_terms(doc)
     for p in doc["pairs"]:
         print(p["cation"], p["anion"], p["tier"], p.get("like") or p.get("checked", "not compared"))
     out = {
@@ -469,11 +471,13 @@ def main():
                   "Each term is [a0, a1, ... a5]: P(T) = a0 + a1 (1/T - 1/T0) + a2 ln(T/T0) + a3 (T - T0) + a4 (T^2 - T0^2) + a5 (1/T^2 - 1/T0^2), T0 = 298.15 K. "
                   "beta0, beta1, beta2, Cphi: a cation with an anion (alpha 2, or 1.4 and 12 when both have two charges or more); theta: two cations or two anions; psi: two of one sign and one of the other; lambda: a neutral species with any species; zeta: a neutral species, a cation and an anion. "
                   "I_max: the largest ionic strength (mol/kg) at which the pair was compared with an evaluated table and still followed it (2 % in the osmotic coefficient, 4 % in the mean activity coefficient); checked.m_max 0: it misses the table from the first row; no checked entry: the pair was not compared. T_K: the temperatures a pair is known at.",
-        "notice": "Terms with the source usgs-phreeqc-pitzer are from the file pitzer.dat of PHREEQC 3.8.6 of the U.S. Geological Survey. CHANGED by CHEPTA on 2026-12-29: only the terms between the species of src/data/ions.json are kept (no Ba, Sr, Mn, Fe, B, Si, MgOH+ or H2S), written as JSON; the numbers are not changed, except: (1) Na+ with HCO3- and the triple Cl-, HCO3-, Na+ are those of the Survey's report WRI 88-4153 of 1988, because the newer ones miss measured NaHCO3 by 6 %; (2) the 25 degC values of Na+, K+ and Li+ with OH-, Mg+2 with Cl- and H+ with Br- are fitted by CHEPTA to evaluated tables. Every changed term keeps the original numbers under survey; the pairs with NH4+ and NO3-, and all pairs with ions of organic acids and bases, were added by CHEPTA. You do not have the original file here: https://water.usgs.gov/water-resources/software/PHREEQC/. The USGS User Rights Notice is in src/data/LICENSES.md.",
+        "notice": "Terms with the source usgs-phreeqc-pitzer are from the file pitzer.dat of PHREEQC 3.8.6 of the U.S. Geological Survey. CHANGED by CHEPTA on 2026-12-29: only the terms between the species of src/data/ions.json are kept (no Ba, Sr, Mn, Fe, B, Si, MgOH+ or H2S), written as JSON; the numbers are not changed, except: (1) Na+ with HCO3- and the triple Cl-, HCO3-, Na+ are those of the Survey's report WRI 88-4153 of 1988, because the newer ones miss measured NaHCO3 by 6 %; (2) the 25 degC values of Na+, K+ and Li+ with OH-, Mg+2 with Cl- and H+ with Br- are fitted by CHEPTA to evaluated tables; (3) on 2026-12-30 the temperature terms of the pairs with a heat entry were fitted to measured heats of dilution. Every changed term keeps the original numbers under survey; the pairs with NH4+ and NO3-, and all pairs with ions of organic acids and bases, were added by CHEPTA. You do not have the original file here: https://water.usgs.gov/water-resources/software/PHREEQC/. The USGS User Rights Notice is in src/data/LICENSES.md.",
         "estimates": "tier estimate: the pair was never measured; its numbers are those of the salt named under like, and uncertainty is the largest error in % that the same loan makes for salts that were measured, up to to_mol_kg (validation/python/organic_ions.py).",
         "react": REACT + organic_ions.react_records(), **doc}
     if "--write" in sys.argv:
         (ROOT / "src/data/pitzer.json").write_text(dump(out))
+        ions = json.loads((ROOT / "src/data/ions.json").read_text())
+        (ROOT / "src/data/ions.json").write_text(dump({**ions, "heat": electrolyte_heats.ion_heats(doc)}))
 
 
 if __name__ == "__main__":

@@ -20,7 +20,6 @@ import { fail, failRange, isCheptaError } from "../util/errors.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
 import { rachfordRice } from "./flash.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
-import { excess } from "../thermo/electrolyte/enthalpy.js";
 
 const TOL = 1e-10, MAX_IT = 60, H_SCALE = 1e4, DT = 0.02;
 const sum = v => v.reduce((a, b) => a + b, 0);
@@ -58,7 +57,16 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     if (T < T_MIN - 1e-9 || T > T_MAX + 1e-9) throw failRange("OUT_OF_RANGE", `Salts in water: a liquid at ${C(T)} is outside the range of the ion model (0 to 200 °C).`);
     return Math.min(Math.max(T, T_MIN), T_MAX);
   };
-  const hLiq = (T, l, sol) => { let h = 0; for (let i = 0; i < n; i++) if (l[i] > 0) h += l[i] * liq.hLiquid(i, T); const L = sum(l); return h + L * excess(T, l.map(v => v / L), sol); };
+  /** Enthalpy of an evaluated liquid; one evaluated without slopes is evaluated again. */
+  const hLiq = e => liq.enthalpy(e.h ? e : liq.evaluate(e.T, e.l, { slopes: "T" }));
+  /**
+   * What the ions add to the heat capacity, J/K per kg of water: from one more liquid, 0.5 K away. It changes slowly, so a search keeps it for
+   * 10 K. It only leads the search; the answer does not depend on it.
+   */
+  const ionCapacity = e => {
+    const d = e.T + 0.5 > T_MAX ? -0.5 : 0.5;
+    try { return ((hLiq(liq.evaluate(e.T + d, e.l, { slopes: "T" })) - hLiq(e)) / d - liq.idealCapacity(e.T + d / 2, e.l)) / e.kg; } catch (err) { if (!isCheptaError(err)) throw err; return 0; }
+  };
   const hVap = (T, v) => { let h = 0; for (let i = 0; i < n; i++) if (v[i] > 0) h += v[i] * liq.hGas(i, T); return h; };
   const zero = () => new Array(n).fill(0);
   // Far stronger than any solution the ion model allows (its limit is near 22 mol/kg of ionic strength): such a trial is not calculated, it would
@@ -81,12 +89,12 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     throw fail("NO_CONVERGENCE", "Salts in water: no boiling point was found.");
   }
   /** Bubble point of z: at P its T (null when it boils at every temperature of the range, or at none), at T its P. */
-  const bubbleP = (z, T) => liq.evaluate(T, z);
+  const bubbleP = (z, T) => liq.evaluate(T, z, { slopes: "T" });
   function bubbleT(z, P) {
     let e = null;
-    const at = T => { e = liq.evaluate(T, z, { slopes: true }); const p = totalP(e); let s = 0; e.lnp.forEach((v, i) => { if (v !== null) s += Math.exp(v) * e.dlnp_dT[i]; }); return [Math.log(p / P), s / p]; };
+    const at = T => { e = liq.evaluate(T, z, { slopes: "T" }); const p = totalP(e); let s = 0; e.lnp.forEach((v, i) => { if (v !== null) s += Math.exp(v) * e.dlnp_dT[i]; }); return [Math.log(p / P), s / p]; };
     const T = rising(at, T_MIN, T_MAX, 373.15);
-    return T === null ? { T: null, below: totalP(e) > P } : { T, e: liq.evaluate(T, z) };
+    return T === null ? { T: null, below: totalP(e) > P } : { T, e: liq.evaluate(T, z, { slopes: "T" }) };
   }
 
   /**
@@ -180,13 +188,17 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     const equations = (uu, TT, lp) => {
       const a = amounts(uu), e = liq.evaluate(TT, a.l, { slopes: true }), r = new Float64Array(m);
       list.forEach((i, q) => { r[q] = e.lnp[i] - Math.log(a.v[i] / a.V) - lp; });
-      if (want.H !== undefined) r[k] = (hVap(TT, a.v) + hLiq(TT, a.l, e.solution) - want.H) / H_SCALE;
+      if (want.H !== undefined) r[k] = (hVap(TT, a.v) + hLiq(e) - want.H) / H_SCALE;
       if (want.VF !== undefined) r[k] = a.V - want.VF;
       return { a, e, r, norm: Math.sqrt(sum(Array.from(r, x => x * x))) };
     };
     if (tooStrong(amounts(u).l)) return null;
+    // far above its data the ion model can let water's pressure rise again when water leaves: no such liquid is stable, and a flash there has a false answer
+    const stable = t => t.e.dlnp[iw][iw] > -1e-9;   // zero for pure water
     let s, dry = false;
     try { s = equations(u, T, lnP); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
+    if (!stable(s)) return null;
+    let capacity = null;
     for (let it = 1; it <= MAX_IT; it++) {
       const { a, e, r } = s, J = Array.from({ length: m }, () => new Float64Array(m));
       list.forEach((i, q) => {
@@ -195,8 +207,10 @@ export function ionFlash(liq, { check, phaseEntropy }) {
         if (more) J[q][k] = freeT ? e.dlnp_dT[i] : -1;
       });
       if (want.H !== undefined) {
-        list.forEach((i, c) => { J[k][c] = a.w[c] * (liq.hGas(i, T) - liq.hLiquid(i, T)) / H_SCALE; });
-        J[k][k] = (hVap(T + DT, a.v) + hLiq(T + DT, a.l, e.solution) - hVap(T - DT, a.v) - hLiq(T - DT, a.l, e.solution)) / (2 * DT * H_SCALE);
+        // e.h is the partial molar enthalpy: exact slopes by the amounts
+        list.forEach((i, c) => { J[k][c] = a.w[c] * (liq.hGas(i, T) - e.h[i]) / H_SCALE; });
+        if (!capacity || Math.abs(T - capacity.T) > 10) capacity = { T, C: ionCapacity(e) };
+        J[k][k] = ((hVap(T + DT, a.v) - hVap(T - DT, a.v)) / (2 * DT) + liq.idealCapacity(T, a.l) + capacity.C * e.kg) / H_SCALE;
       }
       if (want.VF !== undefined) list.forEach((i, c) => { J[k][c] = a.w[c]; });
       const x = linear(J, Array.from(r, v => -v));
@@ -212,7 +226,7 @@ export function ionFlash(liq, { check, phaseEntropy }) {
         if (dry) continue;
         let t;
         try { t = equations(uu, TT, lp); } catch (err) { if (!isCheptaError(err)) throw err; continue; }
-        if (!Number.isFinite(t.norm)) continue;
+        if (!Number.isFinite(t.norm) || !stable(t)) continue;
         if (t.norm <= s.norm * (1 - 1e-4 * step) || t.norm < TOL || half === 7) { next = { t, uu, TT, lp }; break; }
       }
       if (!next) { stoppedDry = dry; break; }
@@ -244,9 +258,38 @@ export function ionFlash(liq, { check, phaseEntropy }) {
       try { w = wet(z, T, P); } catch (e) { if (!isCheptaError(e)) throw e; }
       if (!w) return one("vapour", z, T, P);
     }
-    const r = two(z, { T, P }, { T, P, V: null }) ?? two(z, { T, P }, { T, P, V: 0.5 * sum(z.map((v, i) => (volatile[i] ? v : 0))) });
+    const share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
+    let r = two(z, { T, P }, { T, P, V: null });
+    for (const V of [0.5, 0.05]) r ??= two(z, { T, P }, { T, P, V: V * share });
     if (!r) throw tooDry(z);
     return r;
+  }
+
+  /**
+   * The feed as one liquid with the enthalpy H, or null when it boils on the way there or no such liquid can be calculated. Newton's method on T, with the slope
+   * of the last two points from the third on. Usually four liquids, no more than the boiling point alone would take.
+   */
+  function asLiquid(z, P, H) {
+    let T = 320, last = null, C = 0;
+    for (let k = 0; k < 40; k++) {
+      let e;
+      try { e = liq.evaluate(T, z, { slopes: "T" }); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
+      const f = hLiq(e) - H, boils = totalP(e) > P;
+      if (f <= 0 && boils) return null;
+      if (Math.abs(f) < 1e-7) return boils ? null : { ...one("liquid", z, T, P), e };
+      if (f > 0 && T === T_MIN) {
+        if (f < 1e-6) return { ...one("liquid", z, T, P), e };
+        throw failRange("OUT_OF_RANGE", `Salts in water: at this enthalpy (${H.toFixed(1)} J/mol) the liquid is colder than 0 °C, where the ion model ends; ice is not calculated.`);
+      }
+      if (f < 0 && T === T_MAX) return null;
+      if (k === 0) C = liq.idealCapacity(T, z);
+      else if (Math.abs(T - last.T) > 1e-9) { const s = (f - last.f) / (T - last.T); if (s > 0.5 * C && s < 2 * C) C = s; }
+      last = { T, f };
+      const next = Math.min(T_MAX, Math.max(T_MIN, T - f / C));
+      if (Math.abs(next - T) < 1e-11 * T) return boils ? null : { ...one("liquid", z, T, P), e };
+      T = next;
+    }
+    return null;
   }
 
   /** The state at P with a property X (enthalpy, entropy) of the whole: `of(core)`. */
@@ -258,44 +301,43 @@ export function ionFlash(liq, { check, phaseEntropy }) {
       return one("vapour", z, T, P);
     };
     if (!(z[iw] > 0)) return vapourAt();
+    const liquid = asLiquid(z, P, H);
+    if (liquid) return liquid;
     let b = null;
     try { b = bubbleT(z, P); } catch (e) { if (!isCheptaError(e) || e.code !== "OUT_OF_RANGE") throw e; b = { T: null, below: true }; }
-    const top = b.T ?? (b.below ? null : T_MAX);
-    if (top !== null) {
-      const Hb = hLiq(top, z, b.e?.solution ?? null);
-      if (H <= Hb) {
-        const cold = hLiq(T_MIN, z, null);
-        if (H < cold - 1e-6) throw failRange("OUT_OF_RANGE", `Salts in water: at this enthalpy (${H.toFixed(1)} J/mol) the liquid is colder than 0 °C, where the ion model ends; ice is not calculated.`);
-        const f = T => [(hLiq(T, z, null) - H) / H_SCALE, (hLiq(T + DT, z, null) - hLiq(T - DT, z, null)) / (2 * DT * H_SCALE)];
-        const T = rising(f, T_MIN, top + 1e-6, Math.max(T_MIN, top - Math.max(0, (Hb - H) / 75))) ?? top;
-        return { ...one("liquid", z, T, P), e: liq.evaluate(T, z) };
-      }
-      if (b.T === null) throw failRange("OUT_OF_RANGE", `Salts in water: at this enthalpy the liquid is hotter than 200 °C, where the ion model ends.`);
-    }
+    const Hb = b.e ? hLiq(b.e) : null;
+    if (b.T === null && !b.below) throw failRange("OUT_OF_RANGE", `Salts in water: at this enthalpy the liquid is hotter than 200 °C, where the ion model ends.`);
     if (dry) {
       const g = vapourAt();
       let w = true;
       try { w = wet(z, g.T, P); } catch (e) { if (!isCheptaError(e)) throw e; }
       if (!w) return g;
     }
-    const T0 = b.T ?? 298.15, latent = liq.hGas(iw, T0) - liq.hLiquid(iw, T0), share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
-    const guess = b.T !== null ? Math.max(1e-6, Math.min(0.98 * share, (H - hLiq(b.T, z, b.e.solution)) / latent)) : null;
+    const T0 = b.T ?? 298.15, latent = liq.hGas(iw, T0) - (b.e?.h[iw] ?? liq.hLiquid(iw, T0)), share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
+    const guess = b.T !== null ? Math.max(1e-6, Math.min(0.98 * share, (H - Hb) / latent)) : null;
     // more heat than evaporates all but a last strong drop: nothing to search for
-    if (b.T !== null && !dry) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - hLiq(b.T, z, b.e.solution)) / latent); if (tooStrong(l)) throw tooDry(z); }
+    if (b.T !== null && !dry) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - Hb) / latent); if (tooStrong(l)) throw tooDry(z); }
     const r = two(z, { P, H }, { T: T0, P, V: guess });
     if (!r && stoppedDry && b.T !== null) throw tooDry(z);
     return r ?? bySearch(z, P, core => heat(core) - H, T0);
   }
-  const heat = c => (sum(c.v) > 0 ? hVap(c.T, c.v) : 0) + (sum(c.l) > 0 ? hLiq(c.T, c.l, c.e?.solution ?? null) : 0);
+  /** The evaluated liquid of an answer; kept in it. */
+  const evaluated = c => (c.e?.l === c.l && c.e.T === c.T && c.e.h ? c.e : (c.e = liq.evaluate(c.T, c.l, { slopes: "T" })));
+  const heat = c => (sum(c.v) > 0 ? hVap(c.T, c.v) : 0) + (sum(c.l) > 0 ? hLiq(evaluated(c)) : 0);
 
   /** The slow, safe way: the temperature at which a property of the T-P state has its value. */
   function bySearch(z, P, g, T0) {
     const f = T => g(atTP(z, T, P));
-    let a = Math.max(T_MIN, Math.min(T_MAX, T0)), fa = f(a), step = 1, b = a, fb = fa;
+    // start where there is an answer: a strong solution is boiled dry above its boiling point, so go down from there
+    let a = Math.max(T_MIN, Math.min(T_MAX, T0)), fa = null;
+    for (let first = null; fa === null; a = Math.max(T_MIN, a - 12)) {
+      try { fa = f(a); break; } catch (e) { if (!isCheptaError(e)) throw e; first ??= e; if (a === T_MIN) throw first; }
+    }
+    let step = 1, b = a, fb = fa;
     for (let k = 0; k < 200 && fa * fb > 0; k++) {
       b = fa < 0 ? a + step : a - step;
       if (b < T_MIN - 1e-9 && a > T_MIN + 1e-9) b = T_MIN;
-      try { fb = f(b); } catch (e) { if (!isCheptaError(e) || step < 1e-7) throw e; step /= 4; fb = fa; continue; }
+      try { fb = f(b); } catch (e) { if (!isCheptaError(e) || step < 1e-7 || b === T_MIN) throw e; step *= fa < 0 ? 0.25 : 1.6; fb = fa; continue; }   // up: closer; down: past it
       if (fa * fb > 0) { a = b; fa = fb; step *= 1.6; }
     }
     if (fa * fb > 0) throw fail("NO_CONVERGENCE", "Salts in water: no temperature was found for this enthalpy or entropy.");
@@ -365,7 +407,7 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     if (L > 0) {
       const x = c.l.map(v => v / L);
       ({ warnings, aqueous } = check.liquid(c, x));
-      phases.push({ type: "liquid", name: "liquid", fraction: L, composition: x, h_J_mol: hLiq(c.T, c.l, c.e?.solution ?? null) / L, ...(aqueous ? { aqueous } : {}) });
+      phases.push({ type: "liquid", name: "liquid", fraction: L, composition: x, h_J_mol: hLiq(evaluated(c)) / L, ...(aqueous ? { aqueous } : {}) });
     } else warnings = check.vapour(c);
     Object.assign(out, { H_J_mol: heat(c), phases, iterations: c.iterations, warnings: [...new Set(warnings)], sources: check.sources(c) });
     if (kind === "PS" || opts?.entropy) out.S_J_molK = entropyOf(c);

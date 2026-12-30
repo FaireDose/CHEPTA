@@ -339,13 +339,17 @@ export function pitzerModel(ids, data) {
     return warnings;
   }
 
-  /** The pairs of a cation and an anion that take part, and where their numbers come from; tier null: no numbers, taken as zero. */
+  const main = (m, i) => m[i] > LIMITS.main_mol_kg;
+  /**
+   * The pairs of a cation and an anion that take part, and where their numbers come from; tier null: no numbers, taken as zero. heat: its heat of dilution was
+   * compared with measured ones; main: both ions are main ones.
+   */
   function pairsUsed(m) {
     const out = [];
     for (const c of cat) for (const a of an) {
       if (!(Math.min(m[c], m[a]) > LIMITS.trace_mol_kg) || REACT.has(key(ids[c], ids[a]))) continue;
       const r = PAIRS.get(key(ids[c], ids[a]));
-      out.push({ ions: [ids[c], ids[a]], tier: r?.tier ?? null, ...(r?.like ? { like: r.like } : {}) });
+      out.push({ ions: [ids[c], ids[a]], tier: r?.tier ?? null, heat: !!r?.heat, main: main(m, c) && main(m, a), ...(r?.like ? { like: r.like } : {}) });
     }
     return out;
   }
