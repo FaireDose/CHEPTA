@@ -174,3 +174,34 @@ test("98 % acid and 50 % caustic, both known by their heat only, in water: the h
   // by hand: 1,419 kg/h of Na2SO4 in 3,780 kg/h of water; 13.4 g per 100 g of water stay dissolved at 15 °C (Seidell 1919, page 667, held back from the fit): 2,494 kg/h of crystals
   near(s.F_kmol_h / 11 * 322.19, 2494, 30, "crystals, kg/h");
 });
+
+test("ions that come in with other substances: gas scrubbing, acid and salt, and what must be a component", () => {
+  const kg = { CO2: 44.0095, NaOH: 39.9971 }, scrub = (co2, naoh) => ({ CO2: co2 / kg.CO2, NaOH: naoh / kg.NaOH, Na2CO3: 0, NaHCO3: 0 });
+  for (const [m, T, P] of [[scrub(224.874, 99.265), 315.5, 278], [scrub(117.905, 115.046), 353, 189]]) {
+    const s = solution(m), r = s.sys.flash({ z: s.z, T, P }); assert.equal(solids(r)[0].crystal, "NaHCO3"); assert.ok(r.VF > 0);
+    near(s.sys.flash({ z: s.z, P, H: r.H_J_mol }).T, T, 1e-4, "T from the enthalpy");
+  }
+  // 200 kg of water, 49 kg of H2SO4, 58 kg of NaCl: the same crystals with and without HCl among the components
+  const m = { H2SO4: 2.5, NaCl: 4.96212, Na2SO4: 0 }, [a, b] = [solution(m), solution({ ...m, HCl: 0 })].map(s => solids(s.sys.flash({ z: s.z, T: 298.15, P: 101.325 })).map(p => [p.crystal, p.fraction]));
+  assert.equal(a.length, 1); assert.equal(a[0][0], b[0][0]); near(a[0][1], b[0][1], 1e-7, "NaCl");
+  // CaSO4 falls out and leaves HCl or NaCl
+  for (const [x, left] of [["H2SO4", "HCl"], ["Na2SO4", "NaCl"]]) {
+    const s = solution({ [x]: 0.1, CaCl2: 0.1, CaSO4: 0 }), t = solution({ [x]: 0.1, CaCl2: 0.1, CaSO4: 0, [left]: 0 });
+    for (const spec of [{ T: 298.15, P: 101.325 }, { P: 20, VF: 0.1 }]) refused(() => s.sys.flash({ z: s.z, ...spec }), "BAD_INPUT", new RegExp(`CaSO4·2H2O falls out here, and ${left} is left.*add ${left} to the components`));
+    assert.equal(solids(t.sys.flash({ z: t.z, T: 298.15, P: 101.325 }))[0].crystal, "CaSO4·2H2O");
+  }
+});
+
+test("random mixtures: none fails that works with the crystals switched off", () => {
+  let seed = 77, n = 0, found = 0; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (const ids of [["H2SO4", "NaCl", "Na2SO4", "HCl"], ["H2SO4", "CaCl2", "CaSO4", "HCl"], ["Na2SO4", "CaCl2", "CaSO4", "NaCl"], ["H2SO4", "NaOH", "Na2SO4"], ["Na2SO4", "KCl", "K2SO4", "NaCl"], ["HNO3", "KCl", "KNO3", "HCl"], ["CO2", "NaOH", "Na2CO3", "NaHCO3"], ["ammonia", "HCl", "NH4Cl"]]) {
+    for (let k = 0; k < 12; k++) {
+      const m = Object.fromEntries(ids.map((id, i) => [id, i < 2 ? rnd() * (k % 2 ? 6 : 2) : rnd() < 0.6 ? 0 : rnd() * 2])), T = 278.15 + 90 * rnd(), P = 101.325 * (rnd() < 0.5 ? 1 : 0.5 + 3 * rnd()), on = solution(m), off = solution(m, []);
+      let without = null; try { without = off.sys.flash({ z: off.z, T, P }); } catch (e) { assert.ok(e.code, e.stack); }
+      if (!without) continue;
+      const r = on.sys.flash({ z: on.z, T, P }); n++;
+      if (solids(r).length) found++; else near(r.H_J_mol, without.H_J_mol, 1e-3, JSON.stringify(m));
+    }
+  }
+  assert.ok(n > 50 && found > 12, `${n} mixtures, ${found} with crystals`);
+});

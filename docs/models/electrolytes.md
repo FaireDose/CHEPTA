@@ -139,6 +139,7 @@ A crystal falls out when the product of the activities of its ions, and of the w
 | Which crystal | the stable one, found by the flash; several at once are possible |
 | Every flash | T-P, P-H, P-S and vapour fraction give crystals, boiling included, down to dry salt |
 | Salts made by a reaction | NaOH + HCl gives crystals of NaCl if NaCl is among the components |
+| What is left in solution | must be writable with the components: H2SO4 + CaCl2 gives CaSO4 and leaves HCl. The answer says what to add |
 | Heat | that of the crystal: its ions minus the heat of dissolving (NBS tables), so crystallising, dissolving and evaporating fit together |
 | Switch off | "Crystals of salts: stay dissolved", in a file `"solids": []` beside `"model": "PITZER"` |
 | Temperature | warning more than 5 °C outside the compared solubilities, refused more than 60 °C outside |

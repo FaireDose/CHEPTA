@@ -333,6 +333,7 @@ records.
 - **Lesson 2:** where one crystal turns into another the temperature stands still while the heat changes. A search by temperature must notice the jump and share the two states; it must not hunt between them.
 - **Lesson 3:** an independent program found what no own test could: the vapour's Gibbs energy of water was 70 J/mol beside its enthalpy, and ten waters in a crystal made 1 % per 10 °C of it. Follow the enthalpy.
 - **Lesson 4:** nearly dry states cost the most time, because the ion model tries long before it says no. Limit how much stronger one step may make the liquid (195 ms became 9 ms).
+- **Lesson 5:** test mixtures whose ions come from *other* components (CO2 + NaOH), at random, beside the same flash with the new feature switched off. A slope by a component that is absent is zero, and the search stood still.
 - **Record and test:** [decision 2026-12-30-12](../../../docs/decisions/2026-12-30-12-salt-crystals.md), [test/salt-crystals.test.js](../../../test/salt-crystals.test.js).
 
 ### A stream that only half of the model knows (strong acid and caustic, heat only; kind 2 or 3)

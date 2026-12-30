@@ -22,6 +22,7 @@ import { checkComposition, checkPressure, checkTemperature } from "../util/input
 import { rachfordRice } from "./flash.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
 import { saltCrystals } from "./salt-crystals.js";
+import { listSalts } from "../thermo/electrolyte/ions.js";
 
 const TOL = 1e-10, MAX_IT = 60, H_SCALE = 1e4, DT = 0.02;
 const sum = v => v.reduce((a, b) => a + b, 0);
@@ -245,6 +246,17 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     return failRange("OUT_OF_RANGE", `Salts in water: so much water would leave that the rest is too concentrated for the ion model (${kept.join(", ") || "the acid"} stays in the liquid). CHEPTA has no crystal for all of it at these conditions${solids && !solids.length ? " (solids are switched off here)" : ""}. Give less heat, a lower temperature or a higher pressure.`);
   };
 
+  /** A crystal falls out, but the rest cannot be written with the components: which one to add; or null. */
+  const missingSalt = (z, T, core) => {
+    if (!crystals || !(z[iw] > 0)) return null;
+    let e = null;
+    try { e = core && sum(core.l) > 0 ? liquidOf(core) : liq.evaluate(T, z); } catch (x) { if (!isCheptaError(x)) throw x; }
+    const m = e?.solution && crystals.missing(e, z);
+    if (!m) return null;
+    const salt = listSalts().find(s => s.ions[m.cation] && s.ions[m.anion] && Object.keys(s.ions).length === 2), name = salt?.formula ?? `the salt of ${m.cation} and ${m.anion}`;
+    return fail("BAD_INPUT", `Salts in water: ${m.crystal} falls out here, and ${name} is left in the solution, but ${name} is not a component, so the solution cannot be written. What to do: add ${name} to the components (its flow in the feed can be zero).`, { crystal: m.crystal, missing: salt?.id ?? null });
+  };
+
   /** The state at T and P. stop(e): asked once, with the feed as one liquid; true: give up here (null). */
   function atTP(z, T, P, stop = null) {
     const dry = z.every((v, i) => !(v > 0) || volatile[i]);
@@ -403,7 +415,12 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
       try { core = atTP(z, T, P, e => crystals.oversaturated(e, z).length > 0); } catch (e) { if (!recoverable(e)) throw e; error = e; }
       if (core && !(core.e && sum(core.l) > 0 && core.type === null && crystals.oversaturated(liquidOf(core), z).length)) return { core };
       const with_ = withCrystals(kind, z, { T, P, X }, entropyOf, core);
-      if (with_ || core || error) return { core: with_, plain: core, error };
+      if (with_) return { core: with_ };
+      // gases can leave the feed, and the solution without them holds its salts: the flash without crystals, if its liquid is not oversaturated
+      if (core || error) return { core: null, plain: core, error };
+      try { core = plain(); } catch (e) { if (!recoverable(e)) throw e; return { core: null, error: e }; }
+      if (!(sum(core.l) > 0 && crystals.oversaturated(liquidOf(core), z).length)) return { core };
+      return { core: withCrystals(kind, z, { T, P, X }, entropyOf, core), plain: core };   // a second start, from its vapour
     }
     if (!dry) try { core = plain(); } catch (e) { if (!crystals || !recoverable(e)) throw e; error = e; }
     if (!crystals || core?.list || (core && !(sum(core.l) > 0 && some && crystals.oversaturated(liquidOf(core), z).length))) return { core };
@@ -445,6 +462,8 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
         return finish(kind, z, c, opts, entropyOf);
       }
     }
+    const lacking = missingSalt(z, T ?? plain?.T ?? 298.15, plain);
+    if (lacking) throw lacking;
     if (error) throw error;
     if (plain) finish(kind, z, plain, opts, entropyOf);   // says why, where the solution without crystals is out of range
     throw tooDry(z);
@@ -484,7 +503,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
   function flashFeed(z, { T, P }) {
     const Tf = checkTemperature(T, "Feed temperature"), Pf = checkPressure(P, "Feed pressure");
     const { core, error } = state("TP", z, { T: Tf, P: Pf, X: 0 }, null);
-    if (!core) throw error ?? tooDry(z);
+    if (!core) throw missingSalt(z, Tf, null) ?? error ?? tooDry(z);
     return { T: Tf, P: Pf, H_J_mol: heat(core) };
   }
 }

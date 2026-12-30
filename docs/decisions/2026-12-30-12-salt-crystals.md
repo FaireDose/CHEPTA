@@ -97,6 +97,10 @@ All tables: `node validation/salt_crystals_table.mjs` (`--all`: every value).
 | Stays dissolved, the answer names it | NaNO3, NaOH, KOH, MgCl2, bromides, phosphates, CaCO3 and all others |
 | Refused | a solution above the limit of the ion model |
 
+**Salts that meet in the solution.** Crystals also form where the ions come from other substances: NaHCO3 from CO2 and caustic, NaCl or CaSO4 beside acid. The solution that is left must be writable with
+the components: H2SO4 with CaCl2 leaves HCl, so HCl must be a component. If not, the answer says which one to add. About 1,000 random mixtures of ten kinds were compared with the crystals switched
+off: one failed, because the crystals leave ammonium with carbonate, for which the ion model has no numbers (the message says so).
+
 **Organic acids** (terephthalic, benzoic, succinic). CHEPTA has their solubility in pure water. Beside a salt less dissolves, and no number for that is in the free data used here. The curve would need this new
 assumption, so the acid stays dissolved and the answer says so.
 

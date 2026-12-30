@@ -28,7 +28,7 @@ import { CRYSTALS, crystalFunctions } from "../thermo/electrolyte/crystals.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
 import { rachfordRice } from "./flash.js";
 
-const R = 8.314462618, H_SCALE = 1e4, TOL = 1e-10, FLOOR = 1e-11;
+const R = 8.314462618, H_SCALE = 1e4, TOL = 1e-10, FLOOR = 1e-11, MISSES = 100;
 const sum = v => { let s = 0; for (const x of v) s += x; return s; };
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 
@@ -151,6 +151,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
   }
 
   // ---- 1. crystals and liquid at T
+  let misses = 0;    // liquids of this flash for which the ion model had no answer: each takes long, so their number has an end
   let warm = null;   // the last answer of this flash: { l, act }
   const alone = new Map();
   /** Solubility of a crystal alone in water, mol of its salt per kg of water, for a start; at steps of 5 K. */
@@ -168,12 +169,13 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
   /** The liquid left when c of the crystals has formed; null where it cannot be calculated. */
   function left(T, b, list, c, slopes = true) {
     const l0 = b.slice(), floor = zero(), size = b[iw] + 1e-300;
-    list.forEach((k, q) => { if (!c[q]) return; for (let i = 0; i < n; i++) l0[i] -= c[q] * k.N[i]; for (let i = 0; i < n; i++) if (k.N[i] > 0 && i !== iw) floor[i] = FLOOR * size; });
+    const all = zero();   // a trace of every salt that could crystallise: the ion model has slopes only by components that are there
+    list.forEach((k, q) => { for (let i = 0; i < n; i++) { if (c[q]) l0[i] -= c[q] * k.N[i]; if (k.N[i] > 0 && i !== iw) { all[i] = FLOOR * size; if (c[q]) floor[i] = all[i]; } } });
     if (!(l0[iw] > 0) && !exchange().free.length) return null;
-    const l = settle(l0, floor);
-    if (!l || !(l[iw] > 0) || tooStrong(l)) return null;
+    const l = settle(l0, all) ?? settle(l0, floor);
+    if (!l || !(l[iw] > 0) || tooStrong(l) || misses > MISSES) return null;
     let e;
-    try { e = liq.evaluate(T, l, { slopes }); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
+    try { e = liq.evaluate(T, l, { slopes }); } catch (err) { if (!isCheptaError(err)) throw err; misses++; return null; }
     // far above its data the ion model lets water's pressure rise when water leaves: such a liquid is not stable, and what it says of crystals is false
     if (slopes === true && !(e.dlnp[iw][iw] > -1e-9)) return null;
     const s = saturation(e, list, slopes === true);
@@ -197,7 +199,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     act = act.slice();
     let last = st, rejoined = 0;
     const scale = Math.max(...b.map((v, i) => (i === iw ? 0 : v)), 1e-300), worst = s => Math.max(0, ...s.s.map((x, q) => (act[q] ? Math.abs(x.value) : 0)));
-    for (let it = 0; it < 120; it++) {
+    for (let it = 0; it < 40; it++) {
       const on = list.map((_, q) => q).filter(q => act[q]);
       if (on.length === 0 || worst(st) < TOL) {
         // which crystal is still missing
@@ -222,13 +224,13 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       const rewritten = exchange().free.length > 0;
       for (let i = 0; i < n; i++) if (drain[i] > 0 && (i === iw || !rewritten) && step * drain[i] > 0.9 * st.l[i]) { step = 0.9 * st.l[i] / drain[i]; stop = -1; }
       const before = worst(st), slope = on.reduce((a, _, k) => a + g[k] * dc[k], 0);
-      let next = null;
-      for (let half = 0; half < 24; half++, step /= 2) {
+      let next = null, none = 0;
+      for (let half = 0; half < 24 && none < 12; half++, step /= 2) {
         const c1 = c.slice();
         on.forEach((q, a) => { c1[q] = Math.max(0, c[q] + step * dc[a]); });
         if (half === 0 && stop >= 0) c1[stop] = 0;
         const t = left(T, b, list, c1);
-        if (!t) continue;
+        if (!t) { none++; continue; }
         // the Gibbs energy falls along the step as long as the oversaturation keeps its sign on the way (its slope is -s)
         const now = on.reduce((a, q, k) => a + t.s[q].value * dc[k], 0);
         if (now >= -0.5 * Math.abs(slope) || worst(t) < 0.7 * before || half === 23) { next = { t, c1 }; break; }
@@ -317,14 +319,14 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     let W = Math.max(b[iw], 1e-6 * sum(b)), st = null;
     for (let k = 0; k < 60; k++, W *= 1.6) { st = left(T, with_(W), list, none); if (st && st.s.every((x, q) => x.value < 0)) break; st = null; }
     if (!st) return null;
-    let cur = { ...st, c: none }, f = 0.7;
+    let cur = { ...st, c: none }, f = 0.7, failed = 0;
     for (let k = 0; k < 400 && W > b[iw]; k++) {
       const next = Math.max(b[iw], W * f), b1 = with_(next), on = list.map((_, q) => q).filter(q => cur.c[q] > 0);
       const c = on.length ? like(b1, cur.l, on, list) : none, r = c ? newton(T, b1, list, c.map(v => v > 0), c) : null;
       if (r?.dry) return r;
       if (r) { cur = r; W = next; f = Math.max(0.5, f * f); continue; }
       f = Math.sqrt(f);
-      if (f > 1 - 1e-5) return on.length ? { dry: true, last: cur } : null;   // stuck: the liquid is used up (dryOf checks it), or nothing was found
+      if (f > 1 - 1e-5 || ++failed > 20) return on.length ? { dry: true, last: cur } : null;   // stuck: the liquid is used up (dryOf checks it), or nothing was found
     }
     return cur;
   }
@@ -470,19 +472,14 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     // written so that every salt that crystallises also has some of itself in the liquid
     let z = z0.slice();
     const rewrite = l => {
-      const Z = exchange().free;
-      if (!Z.length) return l;
-      const floor = zero(), l1 = l.slice();
-      list.forEach((k, q) => { if (act[q] && k.own >= 0) floor[k.own] = 1; });
-      z0.forEach((x, i) => { if (volatile[i] && x > 0) floor[i] = 1; });
-      for (const w of Z) for (const sign of [1, -1]) {
-        const gain = l1.some((x, i) => floor[i] && sign * w[i] > 1e-9 && x < 1e-3 * sum(l1.filter((_, j) => j !== iw)));
-        if (!gain) continue;
-        let t = Infinity;
-        for (let i = 0; i < n; i++) if (sign * w[i] < -1e-12) t = Math.min(t, l1[i] / (-sign * w[i]));
-        if (Number.isFinite(t)) for (let i = 0; i < n; i++) l1[i] += 0.5 * t * sign * w[i];
-      }
-      return l1;
+      if (!exchange().free.length) return l;
+      const salts = l.reduce((a, x, i) => (i === iw ? a : a + x), 0), need = zero().map((_, i) => list.some((k, q) => act[q] && k.own === i) || (volatile[i] && i !== iw && z0[i] > 0)), few = 1e-3 * salts;
+      if (!l.some((x, i) => need[i] && x < few)) return l;
+      for (const f of [0.2, 0.05, 0.01, 1e-3]) { const l1 = settle(l, need.map((q, i) => (q ? (l[i] < few ? f * salts : Math.min(0.5 * l[i], f * salts)) : 0))); if (l1) return l1; }
+      // not all of them at once: each where it can be
+      let out = l;
+      need.forEach((q, i) => { if (q && out[i] < few) for (const f of [0.05, 1e-3]) { const l1 = settle(out, out.map((x, k) => (k === i ? f * salts : need[k] ? Math.min(0.5 * x, few) : 0))); if (l1) { out = l1; break; } } });
+      return out;
     };
     const total = (l, v, cc) => l.map((x, i) => x + v[i] + list.reduce((a, k, q) => a + cc[q] * k.N[i], 0));
     let l = rewrite(s0.l), v = z0.map((x, i) => Math.min(from.v[i], (1 - 1e-9) * x));
@@ -512,9 +509,21 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       const norm = Math.sqrt(dot(r, r));
       return Number.isFinite(norm) ? { a, e, s, on, r, norm } : null;
     };
-    let st = equations(u, c, T, lnP), changes = 0;
+    let st = equations(u, c, T, lnP), changes = 0, written = 0;
     if (!st) return null;
+    /** The liquid of st written again, so that a crystal just found can take its salt from it (NaHCO3 from NaOH + CO2). */
+    const again = () => {
+      const l1 = rewrite(st.a.l);
+      if (l1.every((x, i) => x === st.a.l[i])) return false;
+      z = total(l1, st.a.v, c);
+      u = Float64Array.from(vol, i => Math.log(Math.max(st.a.v[i], 1e-300) / l1[i]));
+      return true;
+    };
     for (let it = 1; it <= 80; it++) {
+      if (written < 12 && exchange().free.length && list.some((k, q) => act[q] && k.own >= 0 && st.a.l[k.own] < 1e-3 * sum(st.a.l.filter((_, j) => j !== iw)))) {
+        written++;
+        if (again() && !(st = equations(u, c, T, lnP))) return null;
+      }
       const { a, e, s, on } = st, m = k + on.length + (more ? 1 : 0), J = Array.from({ length: m }, () => new Float64Array(m));
       // how each unknown moves the liquid and the vapour
       const moves = [...vol.map((i, q) => { const w = a.v[i] * a.share[i]; return { l: [[i, -w]], v: [[i, w]], q }; }),
@@ -558,7 +567,9 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
           return { ...answer(T, want.P ?? Math.exp(lnP), st.a.l, st.a.v, c, list, st.e, z0), iterations: it };
         }
         if (++changes > 12) return null;
-        act[add] = true; c[add] = 1e-6 * scale;
+        act[add] = true;
+        if (exchange().free.length) again();
+        c[add] = 1e-6 * scale;
         st = equations(u, c, T, lnP);
         if (!st) return null;
       }
@@ -689,8 +700,26 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     }
     return changed ? out : null;
   }
+  /**
+   * Why no answer was found, if it is that: a crystal falls out, and what is left in solution cannot be written with the components (CaSO4 from H2SO4 + CaCl2 leaves
+   * HCl). e: the liquid without crystals. → { crystal, cation, anion } of the missing salt or acid, or null
+   */
+  function missing(e, z) {
+    const list = kit(z).list.length ? kit(z).list : [];
+    for (const { k } of oversaturated(e, z)) {
+      const at = x => settle(e.l.map((v, i) => v - x * k.N[i])), size = sum(e.l) - e.l[iw];
+      let lo = 0, hi = size;
+      for (let j = 0; j < 50; j++) { const x = (lo + hi) / 2; if (at(x)) lo = x; else hi = x; }
+      const l = lo > 0 ? at(lo) : e.l, e1 = quiet(() => quietly(() => liq.evaluate(e.T, l)));
+      if (!e1 || !(saturation(e1, [k])[0].value > 1e-6)) continue;   // it stops because the crystal has formed, not because of the writing
+      const sp = e1.solver.sys, of = sign => sp.species.map((id, i) => ({ id, m: e1.solution.molality[i], q: sp.charge[i] })).filter(x => Math.sign(x.q) === sign && !k.rec.ions[x.id] && !(k.rec.ions["SO4-2"] && x.id === "HSO4-")).sort((a, b) => b.m - a.m)[0];
+      const c = of(1), a = of(-1);
+      if (c?.m > 1e-3 && a?.m > 1e-3) return { crystal: k.rec.id, cation: c.id, anion: a.id };
+    }
+    return null;
+  }
   const wrap = f => (z, ...a) => {
-    warm = null; feed = null;
+    warm = null; feed = null; misses = 0;
     let r = quietly(() => f(z, ...a)), other = null;
     if (!r && (other = gasesFirst(z))) {
       warm = null; feed = z;
@@ -698,6 +727,6 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     }
     return ready(r);
   };
-  return { kit, oversaturated, saturation, condensed: (T, b) => { warm = null; return condensed(T, b); }, heat: crystalHeat, entropy: crystalEntropy,
+  return { kit, missing: (e, z) => quietly(() => missing(e, z)), oversaturated, saturation, condensed: (T, b) => { warm = null; misses = 0; return condensed(T, b); }, heat: crystalHeat, entropy: crystalEntropy,
     atTP: wrap(atTP), atEnergy: wrap(atEnergy), atShare: wrap(atShare), byProperty: wrap(byTemperature) };
 }
