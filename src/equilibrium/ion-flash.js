@@ -389,7 +389,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
   // ---- crystals of salts
   const crystals = solids && !solids.length ? null : saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, solids);
   tools.crystals = crystals;
-  const recoverable = e => isCheptaError(e) && ["OUT_OF_RANGE", "NO_CONVERGENCE", "BAD_INPUT"].includes(e.code);
+  const recoverable = e => isCheptaError(e) && ["OUT_OF_RANGE", "NO_CONVERGENCE"].includes(e.code);
   /** The state for one specification: without crystals where nothing falls out, else with them. */
   function state(kind, z, { T, P, X }, entropyOf) {
     const plain = () => (kind === "TP" ? atTP(z, T, P) : kind === "PH" ? atEnergy(z, P, X) : kind === "PS" ? bySearch(z, P, c => entropyOf(c) - X, 373.15) : atShare(z, kind === "PVF" ? { P } : { T }, X));

@@ -55,6 +55,12 @@ NOT_FITTED = {"NaNO3": "its saturated solution has 8.6 mol/kg at 0 degC and 10.8
               "CaCl2 4H2O": "its saturated solutions have 9 mol/kg and more; the ion pair is known to 5 and refused above 7.5", "CaCl2 2H2O": "the same, 11.5 mol/kg and more"}
 
 
+# crystals made of two salts, not calculated: where all their ions are strong the answer says so. Those of pitzer.dat (PHREEQC), and two without a name seen beside
+# (NH4)2SO4 + Na2SO4 (doi 10.1021/acs.jced.7b00847)
+DOUBLE = [("glaserite, K3Na(SO4)2", ["Na+", "K+", "SO4-2"]), ("burkeite, Na6CO3(SO4)2", ["Na+", "CO3-2", "SO4-2"]), ("trona, Na3H(CO3)2 2H2O", ["Na+", "HCO3-", "CO3-2"]),
+          ("glauberite, Na2Ca(SO4)2", ["Na+", "Ca+2", "SO4-2"]), ("syngenite, K2Ca(SO4)2 H2O", ["K+", "Ca+2", "SO4-2"]), ("crystals of sodium and ammonium sulfate together", ["Na+", "NH4+", "SO4-2"])]
+
+
 def molality(salt, unit, row):
     v = row[1]
     if unit.startswith("mass percent"):
@@ -279,7 +285,7 @@ def main():
         about = ("Crystals of salts in equilibrium with their solution (proposal 0035, step E8). Made by validation/python/salt_solubility.py; do not edit by hand. K = product of the activities of the ions and of water (water: molecules in the crystal). "
                  "lnK0 at 298.15 K; dH0: heat of dissolving in very much water at 298.15 K, positive when it cools; Cp: heat capacity of the crystal. ln K(T) follows from them and from the ions' heat capacities (src/data/ions.json, heat). "
                  "activity_correction [a, b]: adds -a/R (1/T - 1/T0) + b/R (T0/T - 1 + ln(T/T0)), where the ion model is off at saturation; no heat goes with it. T_K: temperatures of the values used. I_saturated: the largest ionic strength (mol/kg) among them. checked: number of measured solubilities, average and largest difference in %.")
-        (ROOT / "src/data/salt-crystals.json").write_text(dump({"_about": about, "not_calculated": {k: v for k, v in NOT_FITTED.items()}, "crystals": out}))
+        (ROOT / "src/data/salt-crystals.json").write_text(dump({"_about": about, "not_calculated": {k: v for k, v in NOT_FITTED.items()}, "double_salts": [{"name": a, "ions": b} for a, b in DOUBLE], "crystals": out}))
 
 
 if __name__ == "__main__":

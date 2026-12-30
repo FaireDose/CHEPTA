@@ -15,7 +15,7 @@
 import data from "../../data/salt-crystals.json" with { type: "json" };
 import { pieces } from "../../util/interpolate.js";
 import { quietly } from "../../util/ranges.js";
-import { findSalt } from "./ions.js";
+import { findSalt, species } from "./ions.js";
 
 const R = 8.314462618, T0 = 298.15;
 export const CRYSTALS = Object.freeze(data.crystals.map(c => Object.freeze(c)));
@@ -23,10 +23,9 @@ export const NO_CRYSTAL = Object.freeze(data.not_calculated);
 /** A crystal is looked for at every temperature of the ion model; an answer with one further than this (K) from the temperatures of its measured solubilities is refused. */
 export const CRYSTAL_MARGIN_K = 60;
 
+export const DOUBLE_SALTS = Object.freeze(data.double_salts);
 /** The crystals of one salt, by any name of it. */
 export const crystalsOfSalt = id => CRYSTALS.filter(c => c.salt === id || c.salt === `salt:${id}` || c.salt === findSalt(id)?.id);
-/** Mol of water in a crystal per mol of salt, the formula and the molar mass come from the record's id and the components. */
-
 /**
  * The functions of temperature of a crystal: { lnK(T), dlnK_dT(T), h(T), g(T) }, J/mol of the formula with its water. Kept as polynomials.
  * @param {object} c  a record of salt-crystals.json
@@ -40,4 +39,19 @@ export function crystalFunctions(c, heatOf) {
   const exact = T => (g(T) - sum("g", T)) / (R * T) - a / R * (1 / T - 1 / T0) + b / R * (T0 / T - 1 + Math.log(T / T0));
   const lnK = pieces(exact, { from: 273.15, to: 473.15, width: 20 });
   return { lnK, dlnK_dT: T => (lnK(Math.min(T + 0.05, 473.15)) - lnK(Math.max(T - 0.05, 273.15))) / (Math.min(T + 0.05, 473.15) - Math.max(T - 0.05, 273.15)), h, g, Cp: () => c.Cp_J_molK };
+}
+
+/**
+ * What to say about crystals that CHEPTA cannot look for, from the molality of each species: main ions without a crystal in the data, and double salts.
+ * @param {(id: string) => number} m  mol per kg of water
+ * @param {boolean} falling  whether crystals are there: double salts matter then only
+ * @returns {string[]}
+ */
+export function crystalGaps(species_, m, falling) {
+  const main = species_.filter(s => m(s) > 0.1), z = s => species(s).charge, out = [];
+  const pairs = main.filter(s => z(s) > 0 && s !== "H+").flatMap(c => main.filter(a => z(a) < 0 && a !== "HSO4-").map(a => [c, a]));
+  const none = pairs.filter(([c, a]) => !CRYSTALS.some(k => k.ions[c] && k.ions[a]));
+  if (none.length) out.push(`Crystals of ${none.map(p => p.join(" with ")).join("; ")} are not looked for: CHEPTA has no solubility for them that its ion model could use, so above that solubility the answer is a solution in which they stay dissolved`);
+  if (falling) for (const d of DOUBLE_SALTS) if (d.ions.every(s => main.includes(s))) out.push(`A crystal of two salts (${d.name}) can form in place of the single salts here; it is not calculated`);
+  return out;
 }

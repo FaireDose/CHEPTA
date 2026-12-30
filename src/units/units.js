@@ -77,7 +77,7 @@
  * Units: K, kPa, kmol/h, kW.
  */
 import { fail } from "../util/errors.js";
-import { stream, withMethod, componentFlows, scaleStream, phaseStream, phasesStream, hasCrystals } from "../stream/stream.js";
+import { stream, withMethod, componentFlows, scaleStream, phaseStream, phasesStream, solidPicks, hasCrystals } from "../stream/stream.js";
 import { twoLiquidStatements } from "../thermo/two-liquids.js";
 import { findComponent, componentRecord, isElectrolyte } from "../thermo/components.js";
 import { parseFormula } from "../thermo/formula.js";
@@ -363,7 +363,7 @@ registerUnit({
     const outlets = { vapour: phaseStream(all, "vapour") };
     // an inert solid (src/equilibrium/inert-solids.js) leaves with the liquid, as a slurry; a separator after the
     // drum can take it out (a filter)
-    const solid = all.phases.some(p => p.type === "solid") ? [["solid", 0]] : null;
+    const solid = all.phases.some(p => p.type === "solid") ? solidPicks(all) : null;
     if (solid) {
       if (liquids > 1 && outletCount < 3) {
         outlets.liquid = phasesStream(all, [["liquid", 0], ["liquid", 1], ...solid]);
@@ -906,7 +906,7 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   // block that recalculates its inlets would melt them; only a block registered with crystals: true takes them, unless the
   // flowsheet names the solid in thermo.solids
   // a system whose flash holds that solid (thermo.solids; src/equilibrium/solid-flash.js) takes them everywhere
-  const held = (s, at) => s.phases.filter(p => p.type === "solid" && p.equilibrium).every(p => p.composition.every((v, k) => !(v > 0) || at.solids?.includes(sys.ids[k])));
+  const held = (s, at) => s.phases.filter(p => p.type === "solid" && p.equilibrium).every(p => (p.crystal && at.holdsCrystals) || p.composition.every((v, k) => !(v > 0) || at.solids?.includes(sys.ids[k])));
   if (!u.crystals && Object.entries(entered.inlets).some(([p, l]) => l.some(s => hasCrystals(s) && !held(s, own ? own.of(p).sys : usys)))) {
     throw fail("NOT_AVAILABLE", `${u.label}: an inlet carries crystals from a crystallizer; this block would recalculate the stream as a fluid and melt them (the property methods have no solid phase yet). Send the crystals to a Product, or name the component in the flowsheet's solids (Method: solids in equilibrium), so that every block keeps it as a solid.`);
   }
@@ -919,7 +919,9 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   // material balance per component (a feed creates its flow; a product takes it out of the flowsheet); a reactor:
   // in + generation = out, and the generation balances the elements (or the mass)
   let material = 0;
-  const gen = u.reactive ? r.reaction.generation : null;
+  // crystals of a salt whose ions came with other salts (NaCl from NaOH + HCl): the outlets name it, with the same atoms; that counts like a reaction without heat
+  const exchange = !u.reactive && type !== "feed" && type !== "product" && usys.kind === "ions" ? exchanged(sys, inList, outs) : null;
+  const gen = u.reactive ? r.reaction.generation : exchange;
   if (type !== "feed" && type !== "product") {
     const fin = sumFlows(sys, inList), fout = sumFlows(sys, outs);
     const scale = Math.max(1e-30, fin.reduce((a, v) => a + v, 0));
@@ -937,7 +939,7 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
     notes: r.notes ?? [], ...(r.state ? { state: r.state } : {}), ...(r.sizing ? { sizing: r.sizing } : {}), ...(u.reactive ? { reaction: r.reaction } : {}),
     ...(r.profile ? { profile: r.profile } : {}), ...(r.warnings?.length ? { warnings: checkWarnings(u, r.warnings) } : {}), ...(r.method ? { method: r.method } : {}),
     // records used outside their range in the block's own method (src/util/ranges.js; a column with its own method)
-    ...(r.extrapolations?.length ? { extrapolations: r.extrapolations } : {}) };
+    ...(r.extrapolations?.length ? { extrapolations: r.extrapolations } : {}), ...(exchange ? { exchange } : {}) };
   // what the block's next calculation in the same flowsheet run may start from (proposal 0027, (a); the rigorous
   // column's profile): not part of the answer, so not enumerable
   if (r.restart) Object.defineProperty(out, "restart", { value: r.restart, enumerable: false });
@@ -970,6 +972,16 @@ function checkWarnings(u, list) {
     if (!w || !WARNING_CODES.includes(w.code) || typeof w.message !== "string") throw new Error(`Internal: ${u.label} returned a warning without a known code and a message (${JSON.stringify(w)}). Please report this.`);
     return { code: w.code, message: w.message, ...(w.stage != null ? { stage: w.stage } : {}), ...(w.remedy ? { remedy: w.remedy } : {}) };
   });
+}
+
+/**
+ * What a unit with salts changed in the writing of its mixture, kmol/h per component, or null: outlets minus inlets, only where every element balances.
+ */
+function exchanged(sys, ins, outs) {
+  const fin = sumFlows(sys, ins), gen = sumFlows(sys, outs).map((v, i) => v - fin[i]), scale = fin.reduce((a, v) => a + v, 0);
+  if (!gen.some(v => Math.abs(v) > 1e-9 * scale)) return null;
+  const { relative } = generationBalance(sys, gen.map(v => (Math.abs(v) > 1e-13 * scale ? v : 0)), fin);
+  return Object.values(relative).every(d => d < 1e-9) ? gen : null;
 }
 
 /** The atoms of a component of the system ({C: 2, H: 6, O: 1}), or null without a formula CHEPTA can read. */

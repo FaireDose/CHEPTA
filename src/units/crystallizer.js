@@ -32,6 +32,8 @@
  * a solute without melting data (no open data, or give them in My data); an equation of state (no activity
  * coefficients for the solid); an evaporation larger than the solvent, or a feed that is not all liquid.
  *
+ * Salts in water (method "PITZER"): src/units/salt-crystallizer.js, with hydrates and several salts at once. The rest of this text is for molecules.
+ *
  * Not modelled: hydrates and solvates (the solid is the pure solute), several solids at once (a eutectic mother liquor
  * that would deposit a second solid is warned of), crystal size and growth rates, the liquid the crystals carry (a
  * solid-liquid separator, postponed with the dryer by the maintainer on 2026-10-29).
@@ -43,8 +45,10 @@ import { brent } from "../util/solve.js";
 import { stream, crystalStream, molarMasses, scaleStream, joinStreams } from "../stream/stream.js";
 import { findComponent } from "../thermo/components.js";
 import { registerUnit } from "./units.js";
+import { CRYSTALS, crystalsOfSalt } from "../thermo/electrolyte/crystals.js";
 import { solidHeat } from "../equilibrium/sle.js";
 import { system as makeSystem } from "../system.js";
+import { solveSalts } from "./salt-crystallizer.js";
 
 /** The NRTL sets fitted to measured solubilities (validation/python/fit_sle.py). */
 export const SLE_SET = "fitted-sle-thermoml";
@@ -90,9 +94,12 @@ function checkSpec(spec, { sys }) {
   const i = sys.ids.indexOf(id);
   if (i < 0) throw fail("BAD_INPUT", `Crystallizer: solute: ${spec.solute} is not a component of this system (${sys.ids.join(", ")}).`);
   if (sys.n < 2) throw fail("BAD_INPUT", "Crystallizer: a solution needs a solvent as well as the solute.");
-  if (typeof sys.solidSolubility !== "function" || !sys.gammas) throw fail("BAD_INPUT", `Crystallizer: the solubility needs an activity model (NRTL, UNIQUAC, Wilson, Modified UNIFAC 2.0 or the ideal solution); the flowsheet uses ${sys.model}.`);
+  const salts = sys.kind === "ions";   // salts in water: their own solubility constants (src/units/salt-crystallizer.js)
+  if (salts && !sys.holdsCrystals) throw fail("BAD_INPUT", "Crystallizer: crystals of salts are switched off in this flowsheet (Method: solids). Switch them on for this unit.");
+  if (salts && !crystalsOfSalt(id).length) throw fail("MISSING_DATA", `Crystallizer: CHEPTA has no crystal of ${sys.names[i]} for salts in water. It has: ${[...new Set(CRYSTALS.map(c => c.id))].join(", ")}.`);
+  if (!salts && (typeof sys.solidSolubility !== "function" || !sys.gammas)) throw fail("BAD_INPUT", `Crystallizer: the solubility needs an activity model (NRTL, UNIQUAC, Wilson, Modified UNIFAC 2.0 or the ideal solution); the flowsheet uses ${sys.model}.`);
   const f = sys.fusion?.[i];
-  if (!sys.solubility?.[i] && (!(f?.Tm_K > 0) || !(f?.Hfus_J_mol > 0))) throw fail("MISSING_DATA", `Crystallizer: ${sys.names[i]} has no melting temperature and enthalpy of fusion and no measured solubility curve (no open data in the open sources); add them as your own data (My data, Melting data or Solubility).`);
+  if (!salts && !sys.solubility?.[i] && (!(f?.Tm_K > 0) || !(f?.Hfus_J_mol > 0))) throw fail("MISSING_DATA", `Crystallizer: ${sys.names[i]} has no melting temperature and enthalpy of fusion and no measured solubility curve (no open data in the open sources); add them as your own data (My data, Melting data or Solubility).`);
   const out = { i };
   if (has(spec, "T_K")) out.T_K = positive(spec.T_K, "T_K");
   if (has(spec, "P_kPa")) out.P_kPa = positive(spec.P_kPa, "P_kPa");
@@ -175,6 +182,7 @@ function solve({ sys, inlets, spec, outletCount }) {
   const Hin = ins.reduce((a, s) => a + (s.H_kW ?? 0), 0);
   const F = flows.reduce((a, v) => a + v, 0);
   if (!(F > 0)) throw fail("BAD_INPUT", "Crystallizer: the feed has no flow.");
+  if (sys.kind === "ions") return solveSalts({ sys, ins, flows, Hin, spec, outletCount });
   const i = spec.i, name = sys.names[i], MW = molarMasses(sys);
   const { Tm_K = null, Hfus_J_mol = null } = sys.fusion?.[i] ?? {};
   const notes = [], warnings = [];

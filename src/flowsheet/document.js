@@ -87,7 +87,7 @@ export function normalizeFlowsheet(doc, userData = null) {
     throw fail("BAD_INPUT", `flowsheet.thermo.missingPairs ${JSON.stringify(t.missingPairs)} is not one of ${MISSING_PAIRS.map(m => `"${m}"`).join(", ")}: "estimate" fits a pair with no stored set to Modified UNIFAC 2.0 (with a warning), "ideal" takes it as ideal, "refuse" stops with the pair named.`,
       { where: [{ field: "flowsheet.thermo.missingPairs" }] });
   }
-  const thermo = { model, vapour, ...(mixing ? { mixing } : {}), ...(tsets ? { sets: { ...tsets } } : {}), ...(t.prefer ? { prefer: t.prefer } : {}), ...(t.solids?.length ? { solids: t.solids.slice() } : {}),
+  const thermo = { model, vapour, ...(mixing ? { mixing } : {}), ...(tsets ? { sets: { ...tsets } } : {}), ...(t.prefer ? { prefer: t.prefer } : {}), ...(t.solids?.length || (t.solids && String(model).toUpperCase() === "PITZER") ? { solids: t.solids.slice() } : {}),
     ...(t.missingPairs != null ? { missingPairs: t.missingPairs } : {}) };
   const objList = (list, keys, what) => {
     if (list == null) return [];

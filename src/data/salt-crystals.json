@@ -5,6 +5,14 @@
     "CaCl2 4H2O": "its saturated solutions have 9 mol/kg and more; the ion pair is known to 5 and refused above 7.5",
     "CaCl2 2H2O": "the same, 11.5 mol/kg and more"
   },
+  "double_salts": [
+    {"name": "glaserite, K3Na(SO4)2", "ions": ["Na+", "K+", "SO4-2"]},
+    {"name": "burkeite, Na6CO3(SO4)2", "ions": ["Na+", "CO3-2", "SO4-2"]},
+    {"name": "trona, Na3H(CO3)2 2H2O", "ions": ["Na+", "HCO3-", "CO3-2"]},
+    {"name": "glauberite, Na2Ca(SO4)2", "ions": ["Na+", "Ca+2", "SO4-2"]},
+    {"name": "syngenite, K2Ca(SO4)2 H2O", "ions": ["K+", "Ca+2", "SO4-2"]},
+    {"name": "crystals of sodium and ammonium sulfate together", "ions": ["Na+", "NH4+", "SO4-2"]}
+  ],
   "crystals": [
     {"id": "NaCl", "name": "Sodium chloride", "salt": "sodium-chloride", "ions": {"Na+": 1, "Cl-": 1}, "water": 0, "lnK0": 3.63012, "dH0_J_mol": 3874, "Cp_J_molK": 50.5, "T_K": [290.77, 373.14], "tier": "fitted", "I_saturated": 6.65, "checked": {"used": [12, 0.12, 0.23], "held_back": [116, 0.95, 3.5]}, "source": "ln K0 fitted to 12 measured solubilities; heat: NBS tables 1982, page 2-301 (PDF page 309)", "source_ids": ["nbs-tables-1982", "potter-clynne-1978"]},
     {"id": "KCl", "name": "Potassium chloride", "salt": "potassium-chloride", "ions": {"K+": 1, "Cl-": 1}, "water": 0, "lnK0": 2.07435, "dH0_J_mol": 17208, "Cp_J_molK": 51.3, "T_K": [298.57, 366.55], "tier": "fitted", "I_saturated": 7.22, "checked": {"used": [11, 0.37, 0.47], "held_back": [114, 1.01, 10.7]}, "source": "ln K0 fitted to 11 measured solubilities; heat: NBS tables 1982, page 2-330 (PDF page 338)", "source_ids": ["nbs-tables-1982", "potter-clynne-1978"]},

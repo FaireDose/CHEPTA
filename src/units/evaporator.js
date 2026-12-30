@@ -34,6 +34,9 @@
  * P_i). With nonvolatile components (proposal 0009, class "nonvolatile") the vapour holds the solvent only and the
  * rise is caused by them.
  *
+ * With salts in water (Pitzer) the liquid can be saturated: the crystals leave with it, as a slurry. A salt that dissolves less in hot water (CaSO4) can so
+ * fall out in the first effect: in a real evaporator it scales the tubes.
+ *
  * Refused, with the reason: pressures that do not fall from effect to effect; an effect whose heating medium
  * condenses at or below its boiling temperature (no driving force); a product concentration that the feed already
  * has, or that boiling cannot reach.
@@ -42,7 +45,7 @@
  */
 import { fail } from "../util/errors.js";
 import { brent } from "../util/solve.js";
-import { stream, phaseStream, molarMasses } from "../stream/stream.js";
+import { stream, phaseStream, phasesStream, solidPicks, molarMasses } from "../stream/stream.js";
 import { findComponent } from "../thermo/components.js";
 import { steamSat } from "../thermo/iapws/steam.js";
 import { registerUnit } from "./units.js";
@@ -115,6 +118,9 @@ function dof(spec) {
   return out;
 }
 
+/** The crystals in a stream: [{ crystal, mass_kg_h }]. */
+export const crystalsOf = (sys, st, MW) => st.phases.filter(p => p.type === "solid" && p.crystal && p.fraction > 0).map(p => ({ crystal: p.crystal, mass_kg_h: p.F_kmol_h * p.composition.reduce((a, x, i) => a + x * MW[i], 0) }));
+
 const massFraction = (s, MW, i) => {
   const m = s.flows.reduce((a, v, k) => a + v * MW[k], 0);
   return m > 0 ? s.flows[i] * MW[i] / m : 0;
@@ -133,7 +139,9 @@ export function evaporatorEffects(sys, feed, P, Q1) {
     const all = stream(sys, { flow_kmol_h: liquid.flows, P_kPa: P[k], H_kW: (liquid.H_kW ?? 0) + Q });
     const V = phaseStream(all, "vapour");
     const liquids = all.phases.filter(p => p.type === "liquid").length;
-    const L = liquids > 1 ? stream(sys, { flow_kmol_h: all.flows.map((v, i) => v - V.flows[i]), T_K: all.T_K, P_kPa: P[k] }) : phaseStream(all, "liquid", 0);
+    // crystals of a salt leave with the liquid, as a slurry, and go on to the next effect (where some may dissolve again)
+    const solids = solidPicks(all);
+    const L = solids.length ? phasesStream(all, [["liquid", 0], ...solids]) : liquids > 1 ? stream(sys, { flow_kmol_h: all.flows.map((v, i) => v - V.flows[i]), T_K: all.T_K, P_kPa: P[k] }) : phaseStream(all, "liquid", 0);
     // the vapour condensed at the effect's pressure: the heating medium of the next effect, and the reference of the
     // boiling-point rise
     const C = V.F_kmol_h > 0 ? stream(sys, { flow_kmol_h: V.flows, P_kPa: P[k], VF: 0 }) : null;
@@ -200,7 +208,7 @@ function solve({ sys, inlets, spec }) {
     profile.push({
       effect: k + 1, P_kPa: P[k], T_K: T, duty_kW: e.Q_kW, T_heating_K: Theat, dT_K: dT,
       BPR_K: e.C ? T - e.C.T_K : null, T_condensing_K: e.C ? e.C.T_K : null,
-      vapour_kg_h: vkg, liquid_kg_h: e.L.mass_kg_h,
+      vapour_kg_h: vkg, liquid_kg_h: e.L.mass_kg_h, ...(crystalsOf(sys, e.L, MW).length ? { crystals_kg_h: Object.fromEntries(crystalsOf(sys, e.L, MW).map(c => [c.crystal, c.mass_kg_h])) } : {}),
       liquid_mass_fractions: Object.fromEntries(sys.ids.map((id, i) => [id, massFraction(e.L, MW, i)])),
       ...(A != null ? { U_W_m2K: spec.U[k], A_m2: A } : {}),
     });
@@ -227,6 +235,8 @@ function solve({ sys, inlets, spec }) {
       ? `${sugars.join(", ")}: the ideal solution (Raoult's law) gives the boiling-point rise without activity coefficients; real sugar solutions boil higher. CHEPTA has no fitted pairs of water with ${sugars.length > 1 ? "these sugars" : "this sugar"} yet.`
       : `${sugars.join(", ")} with ${sys.model}: Modified UNIFAC 2.0 does not describe sugar solutions (it gives water an activity coefficient above 1 and splits water + glucose into two liquids near 55 % by mass); use the ideal solution until fitted pairs exist.`);
   }
+  const fell = crystalsOf(sys, product, MW);
+  if (fell.length) notes.push(`${fell.map(c => `${fmt(c.mass_kg_h)} kg/h of ${c.crystal}`).join(", ")} crystallises and leaves with the product, as a slurry. The product's concentration counts the crystals too; the boiling-point rise is that of the saturated solution.`);
   if (N > 1) notes.push(`The condensates of effects 1 to ${N - 1} leave together, mixed at ${fmt(Pc)} kPa (the first effect's pressure, where they stay liquid; in a plant they are often flashed from chest to chest instead).`);
   if (spec.target) notes.push(`The steam for a product mass fraction of ${spec.target[1]} of ${sys.names[spec.target[0]]}: ${fmt(steam_kg_h)} kg/h.`);
   const economy = evaporated / steam_kg_h;

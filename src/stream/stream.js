@@ -118,9 +118,16 @@ export function stream(sys, spec = {}) {
   if (has("VF")) fspec.VF = finite(spec.VF, "VF");
   if (has("H_kW")) fspec.H = finite(spec.H_kW, "H_kW") / (F * KW_PER);
   if (has("S_kW_K")) fspec.S = finite(spec.S_kW_K, "S_kW_K") / (F * KW_PER);
-  const r = sys.flash(fspec);
+  const r = inOwnComponents(sys.flash(fspec));
+  if (r.z) {   // a salt that crystallises was made from other salts of the feed: the same atoms, written with the salts that are there
+    const now = r.z.map(v => v * r.moles * F), total = now.reduce((a, v) => a + v, 0);
+    return finished({ ...base, flow_kmol_h: Object.fromEntries(sys.ids.map((id, i) => [id, now[i]])), flows: now, F_kmol_h: total, mass_kg_h: now.reduce((a, v, i) => a + v * MW[i], 0) }, r, total, r.z);
+  }
+  return finished(base, r, F, z);
+
+  function finished(base, r, F, z) {
   const phases = r.phases.map(p => Object.freeze({
-    type: p.type, ...(p.name ? { name: p.name } : {}), ...(p.label ? { label: p.label } : {}), ...(p.equilibrium ? { equilibrium: true } : {}), ...(p.aqueous ? { aqueous: p.aqueous } : {}), fraction: p.fraction, composition: p.composition.slice(), h_J_mol: p.h_J_mol,
+    type: p.type, ...(p.name ? { name: p.name } : {}), ...(p.label ? { label: p.label } : {}), ...kept(p), fraction: p.fraction, composition: p.composition.slice(), h_J_mol: p.h_J_mol,
     F_kmol_h: F * p.fraction,
     flow_kmol_h: Object.fromEntries(sys.ids.map((id, i) => [id, F * p.fraction * p.composition[i]])),
   }));
@@ -130,6 +137,19 @@ export function stream(sys, spec = {}) {
     MW: z.reduce((a, v, i) => a + v * MW[i], 0),
     warnings: r.warnings ?? [], sources: r.sources ?? [],
   }), MW);
+  }
+}
+
+/** What a phase carries besides its amount: whether it is a solid in equilibrium, which crystal, the pH of a salt solution. */
+const kept = p => ({ ...(p.equilibrium ? { equilibrium: true } : {}), ...(p.crystal ? { crystal: p.crystal } : {}), ...(p.aqueous ? { aqueous: p.aqueous } : {}) });
+/**
+ * A flash whose mixture was written with other whole components (src/equilibrium/salt-crystals.js: `z`, per mole of the feed): everything per mole of the
+ * mixture as it is written now, and `moles`, its moles per mole of the feed (CaCl2 + Na2SO4 is 2 mol, CaSO4 + 2 NaCl is 3).
+ */
+function inOwnComponents(r) {
+  if (!r.z) return r;
+  const moles = r.z.reduce((a, v) => a + v, 0);
+  return { ...r, moles, z: r.z.map(v => v / moles), VF: r.VF / moles, H_J_mol: r.H_J_mol / moles, phases: r.phases.map(p => ({ ...p, fraction: p.fraction / moles })) };
 }
 
 /** Heat duty in kW between two enthalpy flows (out minus in), e.g. of a heater. */
@@ -188,7 +208,7 @@ export function phasesStream(st, picks) {
   if (!ps.length) return build(st, { flows: st.components.map(() => 0), phases: [], VF: null, h_J_mol: null });
   const flows = st.components.map(id => ps.reduce((a, p) => a + p.flow_kmol_h[id], 0));
   const sum = ps.reduce((a, p) => a + p.fraction, 0);
-  const phases = ps.map(p => ({ type: p.type, ...(p.equilibrium ? { equilibrium: true } : {}), ...(p.aqueous ? { aqueous: p.aqueous } : {}), fraction: p.fraction / sum, composition: p.composition, h_J_mol: p.h_J_mol }));
+  const phases = ps.map(p => ({ type: p.type, ...(p.crystal ? { name: p.name } : {}), ...kept(p), fraction: p.fraction / sum, composition: p.composition, h_J_mol: p.h_J_mol }));
   return build(st, { flows, phases, VF: phases.filter(p => p.type === "vapour").reduce((a, p) => a + p.fraction, 0),
     h_J_mol: phases.reduce((a, p) => a + p.fraction * p.h_J_mol, 0) });
 }
@@ -203,7 +223,7 @@ export function phaseStream(st, type, k = 0) {
   const p = st.phases.filter(q => q.type === type)[k];
   if (!p || !(p.fraction > 0)) return build(st, { flows: st.components.map(() => 0), phases: [], VF: null, h_J_mol: null });
   const flows = st.components.map(id => p.flow_kmol_h[id]);
-  return build(st, { flows, phases: [{ type: p.type, ...(p.equilibrium ? { equilibrium: true } : {}), ...(p.aqueous ? { aqueous: p.aqueous } : {}), fraction: 1, composition: p.composition, h_J_mol: p.h_J_mol }], VF: type === "vapour" ? 1 : 0, h_J_mol: p.h_J_mol });
+  return build(st, { flows, phases: [{ type: p.type, ...(p.crystal ? { name: p.name } : {}), ...kept(p), fraction: 1, composition: p.composition, h_J_mol: p.h_J_mol }], VF: type === "vapour" ? 1 : 0, h_J_mol: p.h_J_mol });
 }
 
 /**
@@ -231,6 +251,9 @@ export function crystalStream(sys, { flow_kmol_h, T_K, P_kPa, h_J_mol, id = null
     warnings: ["Crystals in equilibrium: the solid's enthalpy is the liquid's minus the enthalpy of fusion (a labelled approximation)."], sources: [],
   }), MW);
 }
+
+/** Every solid phase of a stream, as picks for phasesStream: more than one crystal can be there. */
+export const solidPicks = st => st.phases.filter(p => p.type === "solid").map((_, k) => ["solid", k]);
 
 /** Does the stream carry crystals in equilibrium (crystalStream)? */
 export const hasCrystals = st => !!st?.phases?.some(p => p.type === "solid" && p.equilibrium);

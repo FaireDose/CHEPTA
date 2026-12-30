@@ -514,7 +514,7 @@ function ionNotes(r) {
     if (!st?.phases?.some(p => p.aqueous)) continue;
     for (const w of st.warnings) {
       if (/(above|below) its range \(/.test(w)) continue;   // noted where the record was used
-      const short = /^The heat of dilution of/.test(w) ? "Heat of dilution not compared with measured values" : /^Everything is taken as dissolved/.test(w) ? "Solids are not looked for in salt solutions" : w.split(/; | \(|\. /)[0].slice(0, 120);
+      const short = /^The heat of dilution of/.test(w) ? "Heat of dilution not compared with measured values" : /^Everything is taken as dissolved/.test(w) ? "Solids are not looked for in salt solutions" : /^Crystals of .* are not looked for/.test(w) ? "Some crystals are not looked for" : w.split(/; | \(|\. /)[0].slice(0, 120);
       out.push({ component: null, property: `Salts in water: ${w.replace(/[\d.]+/g, "#").slice(0, 60)}`, kind: "ionNote", side: "note", range: null, at: st.T_K, distance: Math.abs(st.T_K - 298.15), how: null, message: w, short });
     }
   }
@@ -628,7 +628,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       sids.forEach((sid, k) => values.set(sid, Object.freeze({ ...list[k], id: sid })));
     }
     if (b.qout) qvals.set(b.qout.id, -r.duty_kW);   // the heat this block gives up
-    results[id] = { type: b.type, duty_kW: r.duty_kW, balance: r.balance, notes: r.notes, ...(r.state ? { state: r.state } : {}), ...(r.sizing ? { sizing: r.sizing } : {}),
+    results[id] = { type: b.type, duty_kW: r.duty_kW, balance: r.balance, notes: r.notes, ...(r.exchange ? { exchange: r.exchange } : {}), ...(r.state ? { state: r.state } : {}), ...(r.sizing ? { sizing: r.sizing } : {}),
       ...(r.reaction ? { reaction: r.reaction } : {}),
       // Unit v2 (proposal 0015, contract 2): a block's profile, warnings and method reach the result (and the request path's qualifications)
       ...(r.profile ? { profile: r.profile } : {}), ...(r.warnings ? { warnings: r.warnings } : {}), ...(r.method ? { method: r.method } : {}) };
@@ -1132,6 +1132,8 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
   // what the reactors generate (kmol/h per component) and the heat of their reactions (kW)
   const reactive = Object.values(results).filter(r => r.reaction);
   const gen = reactive.reduce((acc, r) => acc.map((v, i) => v + r.reaction.generation[i]), new Array(sys.n).fill(0));
+  // salts written with other salts where they crystallise (src/units/units.js, exchanged): the same atoms, no heat of its own
+  for (const r of Object.values(results)) if (r.exchange) r.exchange.forEach((v, i) => { gen[i] += v; });
   const fin = sum(feeds).map((v, i) => v + gen[i]), fout = sum(products);
   // the whole flowsheet must balance: a converged loop that does not is not converged (fail loudly)
   const Fin = sum(feeds).reduce((a, v) => a + v, 0);
@@ -1194,7 +1196,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       // each component's imbalance is checked against balanceTolerance times the fresh feed (decision 2026-11-18-02)
       balanceTolerance: balTol, limit_kmol_h: balLimit, ...(balanceWarnings.length ? { warnings: balanceWarnings } : {}),
       energy_kW: H(feeds) + duties - H(products) - reactive.reduce((a, r) => a + r.reaction.heat_kW, 0),
-      ...(reactive.length ? { generation_kmol_h: Object.fromEntries(sys.ids.map((id, i) => [id, gen[i]])),
+      ...(reactive.length || gen.some(v => v !== 0) ? { generation_kmol_h: Object.fromEntries(sys.ids.map((id, i) => [id, gen[i]])),
         reaction_kW: reactive.reduce((a, r) => a + r.reaction.heat_kW, 0) } : {}),
     },
   };

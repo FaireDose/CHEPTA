@@ -18,7 +18,7 @@ import { checkUserData, userDataUsed } from "../thermo/user-data.js";
 import { sourceEntry } from "../thermo/library.js";
 import { idealGasEntropy } from "../thermo/enthalpy.js";
 import { ionFlash } from "./ion-flash.js";
-import { CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
+import { crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
 import { fail, failRange } from "../util/errors.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
@@ -28,6 +28,7 @@ const R = 8.314462618, P0 = 101.325;
 /** Has the ion data a number for how ions act on this neutral species (salting out)? */
 const actedOn = s => pitzerData.lambda.some(l => l.species.includes(s) && l.species.some(q => isIon(q)));
 export const ION_METHOD = "Pitzer (salts in water)";
+const CRYSTALS_LOOKED_FOR = "Crystals of the salts are looked for (saturation: 1 is saturated); those CHEPTA has no solubility for are named in a warning";
 const P_IDEAL_kPa = 1000;   // above this an ideal-gas vapour is named in a warning
 const percent = v => `${+(100 * v).toPrecision(3)} mol %`;
 const kPa = v => `${+v.toPrecision(3)} kPa`;
@@ -128,8 +129,9 @@ export function createIonSystem(cfg) {
   };
   /** What to say about solids next to a solution. */
   function crystalNotes(e, c) {
-    const out = [], { unlisted } = tools.crystals ? tools.crystals.kit(c.l) : { unlisted: [] };
     if (!tools.crystals) return [`${NO_SOLIDS}.`];
+    const r = e.solution, sp = e.solver.sys.species, { unlisted } = tools.crystals.kit(c.l);
+    const out = crystalGaps(sp, s => r.molality[sp.indexOf(s)] ?? 0, !!c.list?.some((k, q) => c.c[q] > 0)).map(t => `${t}.`);
     for (const { k, s } of tools.crystals.saturation(e, unlisted).map((x, i) => ({ k: unlisted[i], s: x.value }))) {
       if (s > 1e-6) out.push(`${ION_METHOD}: ${k.rec.id} would fall out here (the solution holds ${Math.exp(s).toPrecision(3)} times its solubility product), but the salt is not a component, so it stays dissolved. What to do: add ${k.rec.salt.replace(/^salt:/, "")} to the components.`);
     }
@@ -204,7 +206,15 @@ export function createIonSystem(cfg) {
     return { model: "PITZER", T_K: T, pH: r.pH, pH_convention: PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
       components_mol_kg: Object.fromEntries(ids.map((id, i) => [id, l[i] / e.kg]).filter(([id, v]) => id !== "water" && v > 0)),
       species: sys.species.map((id, i) => ({ id, name: speciesRecord(id).name, charge: sys.charge[i], molality: shown(r.molality[i]), activity: shown(Math.exp(r.lnActivity[i])) })),
-      ...pairOrigin(sys, r), solids: NO_SOLIDS, warnings: warnings.filter(w => !w.startsWith(NO_SOLIDS)) };
+      // how near each crystal is: 1 is saturated
+      saturation: saturation(e, l), ...pairOrigin(sys, r), solids: tools.crystals ? CRYSTALS_LOOKED_FOR : NO_SOLIDS, warnings: warnings.filter(w => !w.startsWith(NO_SOLIDS)) };
+  }
+
+  /** The crystals these ions could make, the nearest first: { crystal, name, ratio }, ratio = product of the activities over the solubility constant. */
+  function saturation(e, l) {
+    if (!tools.crystals) return [];
+    const { list, unlisted } = tools.crystals.kit(l), all = [...list, ...unlisted];
+    return tools.crystals.saturation(e, all).map((s, i) => ({ crystal: all[i].rec.id, name: all[i].rec.name, ratio: Math.exp(s.value) })).sort((a, b) => b.ratio - a.ratio);
   }
 
   const refuse = what => () => { throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${what} is not available with salts in water yet. Flashes, bubble and dew points, and the pH and ions of a stream are.`); };
@@ -214,7 +224,7 @@ export function createIonSystem(cfg) {
     electrolytes: { components: ids.filter((_, i) => electrolyte[i]), note: "Whole salts are typed and shown; the ions are found inside the liquid.", sources: cite(["usgs-phreeqc-pitzer", ...ids.flatMap(id => ION_GASES[id]?.source_ids ?? [])]) },
   };
   return {
-    ids, names, n, MW, model: "PITZER", kind: "ions", vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
+    ids, names, n, MW, model: "PITZER", kind: "ions", holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
     warnings: () => [], extrapolations: () => [], flash, phase, aqueous, strict: strictRanges,
     enthalpy: (ph, T, P, z) => phase(ph, T, P, z).h_J_mol, entropy: (ph, T, P, z) => phase(ph, T, P, z, { entropy: true }).s_J_molK,
     bubbleT: point({ given: "P", VF: 0, find: "T" }, vapourOver), bubbleP: point({ given: "T", VF: 0, find: "P" }, vapourOver),
