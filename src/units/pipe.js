@@ -36,7 +36,7 @@
  * The fluid's properties at each node: a gas's density from the system's own vapour model, rho = M P / (Z R T), its
  * viscosity by Wilke's rule on the pure vapours' low-pressure records (src/units/kinetic-reactors.js); a liquid's density
  * from the pure liquids' density records (the volumes add up, as the pump does; the pressure effect neglected) and its
- * viscosity by the logarithmic mole-fraction rule (as src/sizing/sizing.js); viscosity_Pa_s, the person's own value,
+ * viscosity by src/thermo/liquid-viscosity.js, which says how sure it is; viscosity_Pa_s, the person's own value,
  * replaces the records. Over each segment the properties are the mean of its two ends (as DWSIM, "a arithmetic mean of
  * inlet and outlet conditions"), and the outlet pressure of the segment is iterated until the balance closes.
  * Kinetic and potential energy are left out of the energy balance (100 m of elevation is 0.98 kJ/kg), so the enthalpy
@@ -86,6 +86,7 @@ import { fail } from "../util/errors.js";
 import { brent } from "../util/solve.js";
 import { stream } from "../stream/stream.js";
 import { pure, R } from "../thermo/pure.js";
+import { liquidViscosityOf } from "../thermo/liquid-viscosity.js";
 import { registerUnit } from "./units.js";
 import { gasViscosity } from "./kinetic-reactors.js";
 
@@ -360,24 +361,24 @@ function checkSpec(spec) {
   return c;
 }
 
-/** The density (kg/m³) and viscosity (Pa s) of one fluid phase of composition x at T, P (see the header). */
+/** The density (kg/m³) and viscosity (Pa s) of one fluid phase of composition x at T, P (see the header); viscosity: how a liquid's was found. */
 export function phaseProps(sys, type, x, T, P_kPa, viscosity, who = "Pipe") {
   if (type === "vapour") {
     const Z = sys.phase("vapour", T, P_kPa, x).Z ?? 1;
     const M = x.reduce((a, xi, i) => a + xi * sys.MW[i], 0);
     return { rho: M / 1000 * P_kPa * 1000 / (Z * R * T), mu: viscosity ?? gasViscosity(sys, x, T, who), Z };
   }
-  let v = 0, mass = 0, lnMu = 0, sx = 0;
+  let v = 0, mass = 0;
   x.forEach((xi, i) => {
     if (!(xi > 1e-12)) return;
     const c = pure(sys.ids[i], { userData: sys.userData });
     const get = (name, what) => { try { return c.property(name, T); } catch (e) { e.message = `${who}: the liquid's ${what} needs the ${what} of ${c.name}: ${e.message}`; throw e; } };
     v += xi * c.MW / 1000 / get("liquidDensity", "density");
     mass += xi * c.MW / 1000;
-    if (viscosity == null) lnMu += xi * Math.log(get("liquidViscosity", "viscosity"));
-    sx += xi;
   });
-  return { rho: mass / v, mu: viscosity ?? Math.exp(lnMu / sx) };
+  if (viscosity != null) return { rho: mass / v, mu: viscosity };
+  const m = liquidViscosityOf(sys, x, T, who);
+  return { rho: mass / v, mu: m.mu, viscosity: m };
 }
 
 /** The fluid phases of a stream (fraction above 1e-12). */
@@ -410,7 +411,7 @@ function nodeProps(sys, s, kind, viscosity) {
   const x = mV / (mV + mL);
   const gas = phaseProps(sys, "vapour", V.composition, T, P, null), liq = phaseProps(sys, "liquid", L.composition, T, P, null);
   const hm = homogeneous(x, liq.rho, gas.rho);
-  return { rho: hm.rho, mu: null, tp: { x, rhoL: liq.rho, rhoG: gas.rho, muL: liq.mu, muG: gas.mu, holdup_L: hm.holdup_L } };
+  return { rho: hm.rho, mu: null, viscosity: liq.viscosity, tp: { x, rhoL: liq.rho, rhoG: gas.rho, muL: liq.mu, muG: gas.mu, holdup_L: hm.holdup_L } };
 }
 
 function solve({ sys, inlets, spec: c }) {
@@ -448,8 +449,9 @@ function solve({ sys, inlets, spec: c }) {
     const x = st(stream(sys, { flow_kmol_h: flows, P_kPa: P, H_kW: a.H_kW - Q }), where(i, dx));
     return state(x, a.Q_kW - Q);
   };
+  const start = state(s, 0);
   const p = pipeProfile({ geometry: { L: c.L, D: c.D, roughness: c.roughness, dz: c.dz, K: c.fittings.K, LD: c.fittings.LD }, mass_kg_s,
-    start: state(s, 0), end, segments: c.segments, friction_factor: c.friction_factor });
+    start, end, segments: c.segments, friction_factor: c.friction_factor });
   const duty = p.last.Q_kW;   // heat in (negative: lost to the surroundings)
   // the outlet: the P-H flash at the inlet's enthalpy plus the heat
   const out = st(stream(sys, { flow_kmol_h: flows, P_kPa: p.last.P_kPa, H_kW: H0 + duty }), "at the outlet");
@@ -462,6 +464,12 @@ function solve({ sys, inlets, spec: c }) {
   if (c.friction_factor != null) notes.push(`The friction factor is your own (Darcy f = ${c.friction_factor}), not from the Reynolds number and the roughness.`);
   if (c.viscosity != null) notes.push(`The viscosity is your own (${c.viscosity} Pa s), not from the components' records.`);
   else if (single.includes("vapour")) notes.push("The gas viscosity is the low-pressure value (Wilke's rule on the pure vapours' records); at high pressure a gas is more viscous, which changes the friction factor little in turbulent flow.");
+  const mix = start.viscosity ?? p.last.viscosity;   // how the liquid's viscosity was found
+  if (mix && mix.kind !== "pure") notes.push(`The liquid's viscosity: ${mix.how}.`);
+  if (mix?.unsure) {
+    const Re = first.Re, f = r => frictionFactor(Re / r, c.roughness / c.D).f / first.friction_factor;
+    warnings.push({ code: "WATER_MIXTURE_VISCOSITY", message: `The liquid's viscosity is uncertain${mix.pairs.length ? `: ${mix.pairs.join(", ")} has no open measurement in CHEPTA` : " this far from the measured temperatures"}. The true one may be ${+mix.range[0].toFixed(2)} to ${+mix.range[1].toFixed(2)} times the calculated one${Re && c.friction_factor == null ? `, and the friction ${+f(mix.range[0]).toFixed(2)} to ${+f(mix.range[1]).toFixed(2)} times` : ""}. Give the measured viscosity if you have it.` });
+  }
   if (single.includes("liquid") || tp) notes.push("The liquid's density is from the pure liquids' records (their volumes add up), without the effect of pressure.");
   if (tp) {
     const where = type === "vapour-liquid" ? (kinds.size > 1 ? "from the inlet, then one phase" : "along the whole pipe")

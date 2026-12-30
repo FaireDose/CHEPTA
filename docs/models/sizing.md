@@ -23,8 +23,8 @@ the drum and Fair's flooding chart the chart's end value is held, with a note:
 
 - vapour density ρV = M P / (Z R T), Z from the system's vapour model (1 for an ideal-gas vapour);
 - a liquid's density from the pure liquids' density records, volumes adding up;
-- a liquid's viscosity by ln μ = Σ x_i ln μ_i over the pure liquids' records (the thermo library's preferred rule for
-  liquid mixtures, `MIXING_LOG_MOLAR`; MIT). Only the decanter needs it.
+- a liquid's viscosity by the one rule for liquid mixtures ([heat-exchangers.md](heat-exchangers.md#viscosity-of-liquid-mixtures)).
+  Only the decanter needs it; a note says when it is uncertain.
 
 ## Vapour-liquid drum (`sizeDrum`)
 

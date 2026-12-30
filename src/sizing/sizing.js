@@ -18,9 +18,8 @@
  *
  * The phases are the flash block's outlets (runUnit or a flowsheet's block result) at the drum's T and P: the vapour's
  * density from the system's own vapour model, ρV = M P / (Z R T); a liquid's from the pure liquids' density records,
- * volumes adding up (as the kinetic reactors do, src/units/kinetic-reactors.js); a liquid's viscosity from the pure
- * liquids' records by the logarithmic mole-fraction rule ln μ = Σ x_i ln μ_i (the thermo library's preferred rule for
- * liquid mixtures, ViscosityLiquidMixture, MIXING_LOG_MOLAR = chemicals.utils.mixing_logarithmic; MIT). A record outside
+ * volumes adding up (as the kinetic reactors do, src/units/kinetic-reactors.js); a liquid's viscosity by
+ * src/thermo/liquid-viscosity.js (measured mixtures, or a rule, with how sure it is). A record outside
  * its range is continued with a warning (src/util/ranges.js; the strict range mode refuses, OUT_OF_RANGE), and a property
  * without a record refuses (MISSING_DATA).
  *
@@ -67,6 +66,7 @@
 import { fail, failRange } from "../util/errors.js";
 import { strictRanges, noteExtrapolation, collectExtrapolations } from "../util/ranges.js";
 import { pure, R } from "../thermo/pure.js";
+import { liquidViscosityOf } from "../thermo/liquid-viscosity.js";
 import { columnHydraulics } from "../units/columns/hydraulics.js";
 import { fibreCount } from "../units/membrane.js";
 import { blockSystem, intoBlock } from "../units/own-method.js";
@@ -81,7 +81,6 @@ export const DECANTER_DEFAULTS = Object.freeze({ droplet_um: 150, maxSettling_m_
 export const DRUM_SOURCES = Object.freeze(["fermeglia-flash-2021", "ou-che4253-flash"]);
 export const HORIZONTAL_SOURCES = Object.freeze(["coker-ogj-1993"]);
 export const DECANTER_SOURCES = Object.freeze(["albayati-decanters"]);
-const MU_RULE = "the thermo library's logarithmic mole-fraction rule for liquid mixtures (MIT)";
 
 const num = (v, what, { min = -Infinity, max = Infinity, open = false } = {}) => {
   const x = Number(v);
@@ -239,7 +238,7 @@ export function decanterGeometry({ light, heavy }, o = {}) {
 
 /** A liquid's molar volume (m³/mol) and viscosity (Pa s) at T from the pure liquids' records; viscosity only if asked. */
 function liquidProps(sys, x, T, who, viscosity) {
-  let v = 0, mass = 0, lnMu = 0;
+  let v = 0, mass = 0;
   x.forEach((xi, i) => {
     if (!(xi > 1e-12)) return;
     const c = pure(sys.ids[i], { userData: sys.userData });
@@ -248,10 +247,9 @@ function liquidProps(sys, x, T, who, viscosity) {
     };
     v += xi * c.MW / 1000 / get("liquidDensity", "density");
     mass += xi * c.MW / 1000;
-    if (viscosity) lnMu += xi * Math.log(get("liquidViscosity", "viscosity"));
   });
-  const s = x.reduce((a, xi) => a + (xi > 1e-12 ? xi : 0), 0);
-  return { rho: mass / v, mu: viscosity ? Math.exp(lnMu / s) : null };
+  const m = viscosity ? liquidViscosityOf(sys, x, T, who) : null;
+  return { rho: mass / v, mu: m?.mu ?? null, viscosity: m };
 }
 
 /** The liquid phases of a flash result's liquid outlets: [{ F_kmol_h, x }], refusing a slurry. */
@@ -339,15 +337,16 @@ export function sizeDecanter(unitResult, options = {}) {
   const liq = liquidPhases(unitResult, who);
   if (liq.length !== 2) throw fail("BAD_INPUT", `${who}: the drum holds ${liq.length === 1 ? "one liquid" : "no liquid"}; a decanter needs two.`);
   const phases = liq.map(p => {
-    const { rho, mu } = liquidProps(sys, p.x, T, who, true);
+    const { rho, mu, viscosity } = liquidProps(sys, p.x, T, who, true);
     const W = p.F_kmol_h / 3.6 * p.x.reduce((a, xi, i) => a + xi * sys.MW[i], 0) / 1000;
-    return { Q_m3_s: W / rho, rho, mu, F_kmol_h: p.F_kmol_h, x: Object.fromEntries(sys.ids.map((id, i) => [id, p.x[i]])) };
+    return { Q_m3_s: W / rho, rho, mu, viscosity, F_kmol_h: p.F_kmol_h, x: Object.fromEntries(sys.ids.map((id, i) => [id, p.x[i]])) };
   }).sort((a, b) => a.rho - b.rho);
   const [light, heavy] = phases.map(({ Q_m3_s, rho, mu }) => ({ Q_m3_s, rho, mu }));
   const { sys: _s, ...o } = options;
   const out = decanterGeometry({ light, heavy }, o);
-  out.basis = { ...out.basis, T_K: T, P_kPa: P, viscosityRule: MU_RULE,
+  out.basis = { ...out.basis, T_K: T, P_kPa: P, viscosityRule: `light: ${phases[0].viscosity.how}; heavy: ${phases[1].viscosity.how}`,
     compositions: { light: phases[0].x, heavy: phases[1].x } };
+  phases.forEach(({ viscosity: m }, i) => { if (m.unsure) out.notes.push(`The viscosity of the ${i ? "heavy" : "light"} liquid is uncertain: ${m.how}. The settling velocity changes with it.`); });
   if (unitResult.outlets?.vapour?.F_kmol_h > 0) out.notes.push("The drum also has a vapour: sizeDrum sizes it for the vapour velocity.");
   return out;
 }

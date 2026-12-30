@@ -84,16 +84,18 @@ test("the borders: a jump at Re 2300, none in the coefficient at 3500, small one
   assert.ok(!codes(at(1500)).includes("FLOW_TRANSITION") && !codes(at(5000)).includes("FLOW_TRANSITION"));
 });
 
-test("water with ethanol: Li's rule with its error, and the viscosity's warning until a measured one is given", () => {
-  const sys = system({ components: ["water", "ethanol"], model: "NRTL" }), s = stream(sys, { flow_kg_h: { water: 50000, ethanol: 50000 }, T_K: 310, P_kPa: 300 });
-  const r = tubeSide(sys, { stream: s, tubes: TUBES });
-  assert.match(r.properties.how.k_W_mK, /Li's rule .*worst 30 %/);
-  assert.ok(r.properties.k_W_mK > .17 && r.properties.k_W_mK < .62);
-  const w = r.warnings.find(x => x.code === "WATER_MIXTURE_VISCOSITY");
-  assert.ok(w.h_worst_W_m2K < w.h_typical_W_m2K && w.h_typical_W_m2K < r.h_W_m2K);
-  const given = tubeSide(sys, { stream: s, tubes: TUBES, T_wall_K: 330, properties: { mu_Pa_s: r.properties.mu_Pa_s * 1.8 } });
+// Until 2026-12-30 water with ethanol carried the warning; its viscosity is fitted to measured mixtures now (test/liquid-viscosity.test.js), so the warning is tested with water and propionic acid, a pair without a measurement.
+test("water mixtures: Li's rule with its error, the viscosity's warning only where nothing was measured, and not with your own", () => {
+  const at = (id, o = {}) => { const sys = system({ components: ["water", id], model: "NRTL" }); return tubeSide(sys, { stream: stream(sys, { flow_kg_h: { water: 50000, [id]: 50000 }, T_K: 310.15, P_kPa: 300 }), tubes: TUBES, ...o }); };
+  const r = at("ethanol");
+  assert.match(r.properties.how.k_W_mK, /Li's rule .*worst 30 %/); assert.match(r.properties.how.mu_Pa_s, /fitted to measured mixtures/);
+  assert.ok(r.properties.k_W_mK > .17 && r.properties.k_W_mK < .62 && !codes(r).includes("WATER_MIXTURE_VISCOSITY"));
+  near(r.h_W_m2K, at("ethanol", { properties: { mu_Pa_s: 1.64e-3 } }).h_W_m2K, .01, "with the measured viscosity");
+  const q = at("propionic-acid"), w = q.warnings.find(x => x.code === "WATER_MIXTURE_VISCOSITY");
+  assert.ok(w.h_worst_W_m2K < q.h_W_m2K && q.h_W_m2K < w.h_best_W_m2K);
+  const given = at("propionic-acid", { T_wall_K: 330, properties: { mu_Pa_s: q.properties.mu_Pa_s * 1.52 } });
   assert.ok(!codes(given).includes("WATER_MIXTURE_VISCOSITY")); assert.ok(given.notes.some(n => /viscosity.*the one at the wall/.test(n)));
-  near(given.h_W_m2K, w.h_typical_W_m2K, 1e-9, "the value the warning gave");
+  near(given.h_W_m2K, w.h_worst_W_m2K, 1e-9, "the value the warning gave");
 });
 
 test("a component without a record: refused, a trace left out by name, your own values taken", () => {

@@ -1910,6 +1910,20 @@
         "validation/data/1-butanol_water_lle_garcia-cano2020_365.73K.json"
       ]
     },
+    "gervasi-2020-aiomfac-visc": {
+      "title": "A predictive group-contribution model for the viscosity of aqueous organic aerosol",
+      "authors": "N. R. Gervasi, D. O. Topping, A. Zuend",
+      "year": 2020,
+      "published": "Atmos. Chem. Phys. 20 (2020) 2987-3008",
+      "kind": "open-access article",
+      "doi": "10.5194/acp-20-2987-2020",
+      "url": "https://acp.copernicus.org/articles/20/2987/2020/acp-20-2987-2020.pdf",
+      "access": "Open access, CC BY 4.0",
+      "note": "Eqs. (1)-(9), pp. 2989-2991: compared, not used by the engine.",
+      "files": [
+        "validation/liquid_viscosity_rules.mjs"
+      ]
+    },
     "gierycz2009-2-butanol-cyclohexane": {
       "title": "Vapor-Liquid Equilibria in Binary Systems Formed by Cyclohexane with Alcohols",
       "authors": "P. Gierycz, A. Kosowski, R. Swietlik",
@@ -2487,6 +2501,21 @@
         "validation/data/vle/methyl-palmitate_methyl-stearate_10-1021-je3003699_10.0kPa_tx.json"
       ]
     },
+    "howard-1958-acetone-water": {
+      "title": "The viscosity of acetone-water solutions up to their normal boiling points",
+      "authors": "K. S. Howard, R. A. McAllister",
+      "year": 1958,
+      "published": "A.I.Ch.E. Journal 4 (1958) 362-366",
+      "kind": "free copy",
+      "doi": "10.1002/aic.690040326",
+      "url": "https://texashistory.unt.edu/ark:/67531/metapth1202959/",
+      "access": "Reprint as Lamar State College of Technology Research Series, Paper No. 15, free to read on The Portal to Texas History",
+      "note": "Table 1, p. 365.",
+      "files": [
+        "src/data/liquid-viscosity.json",
+        "validation/data/transport/liquid_viscosity.json"
+      ]
+    },
     "howlader2017-carbon-dioxide-water": {
       "title": "Measurement and correlation of solubility of carbon dioxide in triglycerides",
       "authors": "M. S. Howlader, W. T. French, H. Toghiani, B. Hartenbower, L. Pearson, J. DuBien, N. Rai",
@@ -2921,6 +2950,20 @@
       "access": "The journal article may be subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license)",
       "via": "the NIST TRC ThermoML Archive"
     },
+    "karunarathne-2019-eyring-nrtl": {
+      "title": "Applicability of NRTL Model for Prediction of the Viscosity of Alkanolamine + Water Mixtures",
+      "authors": "S. S. Karunarathne, L. E. Oi",
+      "year": 2019,
+      "published": "Proceedings of SIMS 60 (2019)",
+      "kind": "open-access article",
+      "doi": "10.3384/ecp2017073",
+      "url": "https://ep.liu.se/ecp/170/011/ecp19170011.pdf",
+      "access": "Open access, free to read at Linkoping University Electronic Press",
+      "note": "Eyring's equation with an excess energy, eqs. (1)-(3): compared, not used by the engine.",
+      "files": [
+        "validation/liquid_viscosity_rules.mjs"
+      ]
+    },
     "kastanidis2018-carbon-dioxide-water": {
       "title": "Solubility of Methane and Carbon Dioxide in the Aqueous Phase of the Ternary (Methane + Carbon Dioxide + Water) Mixture: Experimental Measurements and Molecular Dynamics Simulations",
       "authors": "P. Kastanidis, V. K. Michalis, G. E. Romanos, A. K. Stubos, I. G. Economou, I. N. Tsimpanogiannis",
@@ -3029,6 +3072,20 @@
       "files": [
         "validation/data/vle/1-propanol_propylene-oxide_10-1016-j-jct-2015-02-006_333.15K.json",
         "validation/data/vle/ethanol_propylene-oxide_10-1016-j-jct-2015-02-006_333.15K.json"
+      ]
+    },
+    "koohyar-2012-acids-water": {
+      "title": "Investigation on thermodynamic properties for binary systems of water + formic, acetic, trichloroacetic, lactic, and citric acid at T = 292.15 K and atmospheric pressure",
+      "authors": "F. Koohyar, H. Ghasemnejad-Bosra, M. Sharifirad",
+      "year": 2012,
+      "published": "Studia UBB Chemia 57(4) (2012) 217-231",
+      "kind": "open-access article",
+      "url": "https://studia.reviste.ubbcluj.ro/index.php/chemia/issue/download/769/2349",
+      "access": "Free to read on the journal's site",
+      "note": "Table 1, pp. 219-220: formic and acetic acid.",
+      "files": [
+        "src/data/liquid-viscosity.json",
+        "validation/data/transport/liquid_viscosity.json"
       ]
     },
     "kooijman-taylor-2006-chemsep-book": {
@@ -3794,6 +3851,19 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/vle/acetone_furfural_10-1016-j-jct-2018-03-019_101.3kPa.json"
+      ]
+    },
+    "majstorovic-2016-thesis": {
+      "title": "Experimental measuring and modelling of thermodynamic properties of multicomponent liquid mixtures of esters and alcohols present in vine production, PhD thesis (in Serbian)",
+      "authors": "D. Majstorovic",
+      "year": 2016,
+      "published": "University of Belgrade",
+      "kind": "open thesis",
+      "url": "https://phaidrabg.bg.ac.rs/open/o:15768",
+      "access": "Open thesis, free to read in the university's repository",
+      "note": "ASOG-VISCO, eqs. (6.14)-(6.20), Tables 6.4 and 6.5, pp. 85-87: compared, not used by the engine.",
+      "files": [
+        "validation/liquid_viscosity_rules.mjs"
       ]
     },
     "mali2017-aniline-dmf": {
@@ -4837,6 +4907,20 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/vle/2-propanol_water_10-1016-j-jct-2017-02-005_100.0kPa.json"
+      ]
+    },
+    "ornok-2024-viscosity-models": {
+      "title": "Viscosity for Some Organic Binary Liquid Systems: A Theoretical Study on Correlative Modeling",
+      "authors": "H. M. Ornok, M. N. Ullah, M. M. H. Rocky, F. I. Chowdhury, S. Akhtar",
+      "year": 2024,
+      "published": "J. Appl. Sci. Process Eng. 11(2) (2024) 153",
+      "kind": "open-access article",
+      "doi": "10.33736/jaspe.6493.2024",
+      "url": "https://publisher.unimas.my/ojs/index.php/JASPE/article/view/6493",
+      "access": "Open access, CC BY-NC-SA 4.0; one equation is taken, cited, not its text",
+      "note": "The Grunberg-Nissan equation, eq. (1). No numbers taken.",
+      "files": [
+        "src/thermo/liquid-viscosity.js"
       ]
     },
     "ou-che4253-flash": {
@@ -6224,6 +6308,19 @@
       "note": "Each set names its article; used to compare mixing rules, never fitted.",
       "files": [
         "validation/data/transport/liquid_conductivity.json"
+      ]
+    },
+    "thermoml-bulk-liquid-viscosity": {
+      "title": "ThermoML/Data Archive, bulk file ThermoML.v2020-09-30.tgz: measured viscosities of liquid mixtures",
+      "authors": "National Institute of Standards and Technology",
+      "kind": "thermoml",
+      "doi": "10.18434/mds2-2422",
+      "url": "https://data.nist.gov/od/ds/mds2-2422/ThermoML.v2020-09-30.tgz",
+      "access": "NIST open license",
+      "note": "Each set names its article by DOI; the excess viscosities of 240 pairs are fitted to them.",
+      "files": [
+        "src/data/liquid-viscosity.json",
+        "validation/data/transport/liquid_viscosity.json"
       ]
     },
     "thermoml-electrolytes": {

@@ -29,6 +29,7 @@ import { collectExtrapolations, noteExtrapolation, quietly } from "../util/range
 import { pure } from "../thermo/pure.js";
 import { stream as makeStream } from "../stream/stream.js";
 import { liLiquidConductivity, LIQUID_CONDUCTIVITY_ERROR, LI_SOURCE } from "../thermo/liquid-conductivity.js";
+import { liquidViscosityOf } from "../thermo/liquid-viscosity.js";
 import { mixtureConductivity } from "./kinetic-reactors.js";
 import { frictionFactor, phaseProps, FITTINGS, RE_LAMINAR, RE_TURBULENT } from "./pipe.js";
 
@@ -157,13 +158,13 @@ function fluidProperties(sys, s, ph, own, warnings) {
     x = r.x;
   }
   const n = x.filter(v => v > 0).length, get = (i, name) => pure(sys.ids[i], { userData: sys.userData }).property(name, T);
-  let rho = own.rho_kg_m3, mu = own.mu_Pa_s, k = own.k_W_mK, cp = own.cp_J_kgK;
+  let found = null, rho = own.rho_kg_m3, mu = own.mu_Pa_s, k = own.k_W_mK, cp = own.cp_J_kgK;
   for (const [key, v] of [["rho_kg_m3", rho], ["mu_Pa_s", mu], ["cp_J_kgK", cp], ["k_W_mK", k]]) if (v != null) how[key] = "your own value";
   if (rho == null || mu == null) {
-    // with your own density the records' one is not needed: a liquid's viscosity alone (the logarithmic rule), or a gas's
-    const p = rho != null && !gas ? { mu: Math.exp(x.reduce((a, xi, i) => (xi > 0 ? a + xi * Math.log(get(i, "liquidViscosity")) : a), 0)) } : phaseProps(sys, ph.type, x, T, P, mu ?? null, "Tube side");
+    // with your own density the records' one is not needed: a liquid's viscosity alone, or a gas's
+    const p = rho != null && !gas ? { viscosity: liquidViscosityOf(sys, x, T, "Tube side") } : phaseProps(sys, ph.type, x, T, P, mu ?? null, "Tube side");
     if (rho == null) { rho = p.rho; how.rho_kg_m3 = gas ? "the property method" : n > 1 ? "the pure liquids' volumes added" : "the component's record"; }
-    if (mu == null) { mu = p.mu; how.mu_Pa_s = n < 2 ? "the component's record" : gas ? "Wilke's rule" : "logarithms added by mole fraction (without water: 9 of 10 measured mixtures within -30 and +20 %)"; }
+    if (mu == null) { found = p.viscosity ?? null; mu = found?.mu ?? p.mu; how.mu_Pa_s = found?.how ?? (n < 2 ? "the component's record" : "Wilke's rule"); }
   }
   if (cp == null) {
     const h = t => sys.phase(gas ? "vapour" : "liquid", t, P, ph.composition).h_J_mol;
@@ -182,7 +183,7 @@ function fluidProperties(sys, s, ph, own, warnings) {
   for (const [what, v] of [["density", rho], ["viscosity", mu], ["heat capacity", cp], ["thermal conductivity", k]]) {
     if (!(v > 0 && Number.isFinite(v))) throw fail("OUT_OF_RANGE", `Tube side: the ${what} at ${celsius(T)} is not a positive number (${v}); give your own value in properties.`);
   }
-  return { gas, rho, mu, cp, k, x, n, how };
+  return { gas, rho, mu, cp, k, x, n, how, found };
 }
 const waterIndex = sys => sys.ids.indexOf("water");
 /** Water with something else: both above 1 % of the molecules. */
@@ -246,11 +247,10 @@ function core(sys, o) {
     warnings.push({ code: "FLOW_TRANSITION", message: `Reynolds number ${g4(r.Re)}: between ${RE_LAMINAR} and ${RE_TURBULENT} the flow may be laminar or turbulent, and nobody can say which. If laminar the coefficient is ${g3(lam)}, if turbulent ${g3(turb)} W/(m² K); ${g3(r.h)} is used. Better change the number of tubes or passes.`, h_laminar_W_m2K: lam, h_turbulent_W_m2K: turb });
   }
   if (gas && P > P_LOW_kPa && (own.mu_Pa_s == null || own.k_W_mK == null)) warnings.push({ code: "LOW_PRESSURE_TRANSPORT", message: `The gas is at ${g4(P / 100)} bar: its viscosity and conductivity are values for low pressure, uncertain above 10 bar. Give your own if you have them.` });
-  if (!gas && own.mu_Pa_s == null && waterMixture(sys, p.x)) {
-    // 4655 measured values of the ThermoML Archive (validation/liquid_transport_check.mjs): the middle one is 1.8 times the rule, one in twenty more than 4 times
-    const a = quietly(() => at(1, 1.8 * mu)), b = quietly(() => at(1, 4 * mu));
-    warnings.push({ code: "WATER_MIXTURE_VISCOSITY", message: `Water with something else is usually more viscous than calculated here: in measured mixtures typically 1.8 times, in one of twenty more than 4 times. The coefficient would then be ${g3(a.h)} or ${g3(b.h)} in place of ${g3(r.h)} W/(m² K), and the friction ${g3(a.friction + a.returns)} or ${g3(b.friction + b.returns)} in place of ${g3(dP)} kPa. Give the measured viscosity (properties.mu_Pa_s) before you size with this.`,
-      h_typical_W_m2K: a.h, h_worst_W_m2K: b.h });
+  if (p.found?.unsure) {
+    const [lo, hi] = p.found.range, thin = quietly(() => at(1, lo * mu)), thick = quietly(() => at(1, hi * mu));
+    warnings.push({ code: "WATER_MIXTURE_VISCOSITY", message: `The liquid's viscosity is uncertain${p.found.pairs.length ? `: ${p.found.pairs.join(", ")} has no open measurement in CHEPTA` : " this far from the measured temperatures"}. The true one may be ${g3(lo)} to ${g3(hi)} times the calculated one: the coefficient would be ${g3(thin.h)} to ${g3(thick.h)} in place of ${g3(r.h)} W/(m² K), the friction ${g3(thin.friction + thin.returns)} to ${g3(thick.friction + thick.returns)} in place of ${g3(dP)} kPa. Give the measured viscosity (properties.mu_Pa_s) if you have it.`,
+      h_best_W_m2K: thin.h, h_worst_W_m2K: thick.h });
   }
   const iw = waterIndex(sys), water = iw < 0 ? 0 : ph.composition[iw] * sys.MW[iw] / ph.composition.reduce((a, xi, i) => a + xi * sys.MW[i], 0);   // mass fraction
   if (!gas && velocity < VELOCITY.liquid_least) warnings.push({ code: "VELOCITY_LOW", message: `${g3(velocity)} m/s is slow for a liquid in tubes (usual: at least ${VELOCITY.liquid_least} m/s): the coefficient is low and dirt settles. More passes or fewer tubes make it faster.` });
