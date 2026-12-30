@@ -10,6 +10,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
 
 ### Waiting for the maintainer
 
+- **Version 0.7.1, a repair** (docs/decisions/2026-12-30-07-version-0.7.1.md): asked for by the maintainer on 2026-12-30; prepared, with the steps and the notes to publish it.
+- **Four more plants by CHEPTA-Lab before 0.8** (the maintainer, 2026-12-30): from Lab's list of 20, to test new and old parts. Lab proposes which four.
 - **The least heating and cooling of a plant** (docs/decisions/2026-12-29-04-heat-targets.md; proposal 0031, steps A1 and A2): built, with a request, a command and an assistant's tool. To check: the four streams of the Northwestern example
   against the page (the site did not answer on 2026-12-29).
 - **The Energy page** (docs/decisions/2026-12-29-05-energy-page.md; proposal 0031, step A3): built. To check: are the words of its two tables clear? Next steps of the proposal: the tube side (B1, B2), several utilities (A4).

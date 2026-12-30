@@ -34,7 +34,7 @@ To keep it at hand, or to use ChatGPT: [the steps](https://fairedose.github.io/C
 - Five published plants are rebuilt in [CHEPTA-Lab](https://github.com/FaireDose/CHEPTA-Lab), which records what matches
   the paper and what does not.
 
-**Status: early (v0.7.0).** The results are model predictions: compare them with measured data before you use them for design.
+**Status: early (v0.7.1).** The results are model predictions: compare them with measured data before you use them for design.
 
 ## Next
 
