@@ -507,14 +507,14 @@ export function outOfTime(ctx, extra = "", details = {}) {
 const FINAL_STATE_KINDS = new Set(["vapourPressure", "liquidHeatCapacity", "idealGasHeatCapacity", "heatOfVaporization", "henry", "iapws"]);
 // notes in the same list that are no record outside its range: the strict mode does not refuse them (the ion model refuses by itself)
 const NOT_A_RANGE = new Set(["estimatedPair", "ionNote"]);
-/** What the method for salts in water says of the liquids a block gives (src/equilibrium/ion-system.js), once each: heats and solids that are not in it, strength, estimated pairs. */
+/** What the method for salts in water says of the liquids a block gives (src/equilibrium/ion-system.js), once each: solids that are not in it, heats without a comparison, strength, estimated pairs. */
 function ionNotes(r) {
   const out = [];
   for (const got of Object.values(r.outlets ?? {})) for (const st of (Array.isArray(got) ? got : [got])) {
     if (!st?.phases?.some(p => p.aqueous)) continue;
     for (const w of st.warnings) {
       if (/(above|below) its range \(/.test(w)) continue;   // noted where the record was used
-      const short = /^Heats of solution/.test(w) ? "Heats of solution, dilution and neutralisation are not calculated yet" : /^Everything is taken as dissolved/.test(w) ? "Solids are not looked for in salt solutions" : w.split(/; | \(|\. /)[0].slice(0, 120);
+      const short = /^The heat of dilution of/.test(w) ? "Heat of dilution not compared with measured values" : /^Everything is taken as dissolved/.test(w) ? "Solids are not looked for in salt solutions" : w.split(/; | \(|\. /)[0].slice(0, 120);
       out.push({ component: null, property: `Salts in water: ${w.replace(/[\d.]+/g, "#").slice(0, 60)}`, kind: "ionNote", side: "note", range: null, at: st.T_K, distance: Math.abs(st.T_K - 298.15), how: null, message: w, short });
     }
   }

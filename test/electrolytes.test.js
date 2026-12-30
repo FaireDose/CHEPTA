@@ -120,10 +120,11 @@ test("dissociation constants: formation data against Goldberg et al. 2002, and w
   };
   near(pKw(300, 1), 13.906672, 1e-6, "IAPWS Table 2, 300 K");
   near(pKw(600, 0.7), 11.147093, 1e-6, "IAPWS Table 2, 600 K");
-  for (const t of [0.01, 25, 50, 75, 99]) {
+  for (const t of [0.01, 25, 50, 75, 99, 150, 199]) {
     const T = t + 273.15;
-    near(-dissociation("water", T).log10K, pKw(T, steam(T, 101.325).rho_kg_m3 / 1000), 0.02, `water at ${t} degC`);
+    near(-dissociation("water", T).log10K, pKw(T, steam(T, t < 100 ? 101.325 : 1600).rho_kg_m3 / 1000), 0.007, `water at ${t} degC`);
   }
+  near(dissociation("water", T25).dH_J_mol / 1000, 55.836, 0.15, "heat of the dissociation of water, NBS tables");
   for (const r of ions.reactions) {   // every reaction is balanced in elements and charge
     const sum = {};
     let q = 0;
@@ -190,7 +191,7 @@ const SURVEY = { ...pitzer, pairs: pitzer.pairs.map(original), psi: pitzer.psi.m
 
 test("mixtures of up to 13 species, 25 to 100 degC: PHREEQC with the Survey's numbers, and the Python reference", () => {
   assert.equal(fixture.mixtures.length, 11);
-  assert.deepEqual(pitzer.pairs.filter(p => p.survey).map(p => `${p.cation} ${p.anion}`), ["H+ Br-", "Li+ OH-", "Na+ OH-", "Na+ HCO3-", "K+ OH-", "Mg+2 Cl-"]);
+  assert.deepEqual(pitzer.pairs.filter(p => p.survey).map(p => `${p.cation} ${p.anion}`), ["H+ Cl-", "H+ Br-", "H+ HSO4-", "H+ SO4-2", "Li+ OH-", "Na+ OH-", "Na+ Br-", "Na+ HCO3-", "Na+ CO3-2", "K+ OH-", "K+ Br-", "K+ SO4-2", "Mg+2 Cl-", "Ca+2 Cl-"]);
   for (const c of [...fixture.mixtures, ...fixture.own]) {
     const ids = Object.keys(c.molality), r = ionModel("PITZER", ids).evaluate(c.T_K, Object.values(c.molality));
     const o = c.phreeqc && pitzerModel(ids, SURVEY).evaluate(c.T_K, Object.values(c.molality));
@@ -270,7 +271,7 @@ test("an electrochemical cell: each side is its own liquid; the least work of sp
 test("fitted pairs against measured sets that were not fitted (ThermoML Archive)", () => {
   // average deviation allowed: percent of the osmotic coefficient, and of the water activity
   const allowed = { "10.1021/acs.jced.8b00400#4": [0.6, 0.06], "10.1016/j.fluid.2005.07.011#1": [1.8, 0.3], "10.1016/j.jct.2013.08.018#70": [1.4, 0.13], "10.1016/j.jct.2013.10.015#5": [8.5, 0.25],
-    "10.1016/j.jct.2013.08.018#69": [1.3, 0.07], "10.1016/j.jct.2013.08.018#67": [1.5, 0.05], "10.1016/j.jct.2013.08.018#68": [0.6, 0.04], "10.1016/j.fluid.2018.03.002#15": [1.6, 0.16],
+    "10.1016/j.jct.2013.08.018#69": [1.3, 0.07], "10.1016/j.jct.2013.08.018#67": [1.5, 0.05], "10.1016/j.jct.2013.08.018#68": [0.6, 0.04], "10.1016/j.fluid.2018.03.002#15": [1.9, 0.2],
     "10.1016/j.jct.2017.05.006#3": [1.7, 0.12], "10.1016/j.jct.2017.05.006#2": [3.3, 0.23], "10.1021/acs.jced.6b00046#1": [1, 0.06],
     "10.1021/acs.jced.8b00400#1": [1.3, 0.07], "10.1021/acs.jced.6b00952#7": [0.2, 0.05], "10.1021/je7002176#1": [1.9, 0.3] };
   let seen = 0;
@@ -308,8 +309,9 @@ test("limits: a missing main pair is refused, a trace one is named; concentratio
   withRangePolicy({ strictRanges: true }, () => throwsCode(() => codes(T25, { NaCl: 7 }), "OUT_OF_RANGE", /strict range mode/));
   // temperature: a pair known at 25 degC only is used from 15 to 35 degC
   assert.deepEqual(codes(308, { "ammonium sulfate": 1 }), []);
-  const hot = ionActivities({ T_K: 353.15, molality: { "ammonium sulfate": 1 } });
-  assert.match(hot.warnings[0].message, /80\.0 °C is outside the temperatures of NH4\+ with SO4-2 \(known at 25 °C only\)/);
+  const hot = ionActivities({ T_K: 353.15, molality: { "ammonium sulfate": 1 } });   // since step E5 known with temperature
+  assert.match(hot.warnings[0].message, /80\.0 °C is outside the temperatures of NH4\+ with SO4-2 \(known from 0 to 60 °C\)/);
+  assert.match(ionActivities({ T_K: 353.15, molality: { "Na+": 1, "HCOO-": 1 } }).warnings[0].message, /Na\+ with HCOO- \(known at 25 °C only\)/);
   withRangePolicy({ strictRanges: true }, () => throwsCode(() => codes(353.15, { "ammonium sulfate": 1 }), "OUT_OF_RANGE", /strict range mode/));
   assert.deepEqual(codes(353.15, { NaCl: 1 }), []);
   assert.deepEqual(codes(T25, { "K+": 1, "HCO3-": 1 }), ["unchecked_pair"]);

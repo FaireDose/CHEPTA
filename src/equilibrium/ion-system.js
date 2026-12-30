@@ -9,7 +9,7 @@
  */
 import { ionLiquid, ION_GASES } from "../thermo/electrolyte/liquid.js";
 import { M_WATER } from "../thermo/electrolyte/water.js";
-import { NO_HEAT } from "../thermo/electrolyte/enthalpy.js";
+import { HEAT_NOT_COMPARED, NO_HEAT } from "../thermo/electrolyte/enthalpy.js";
 import pitzerData from "../data/pitzer.json" with { type: "json" };
 import { isIon, species as speciesRecord } from "../thermo/electrolyte/ions.js";
 import { componentRecord, findComponent } from "../thermo/components.js";
@@ -102,6 +102,8 @@ export function createIonSystem(cfg) {
     if (!r) return { warnings, aqueous: null };
     warnings.push(`${NO_SOLIDS}.`);
     for (const id of new Set(ids.flatMap((_, i) => (some(x, i) ? liq.standard(i).unknown : [])))) warnings.push(`${NO_HEAT(id)}.`);
+    const bare = sys.model.pairs(r.molality).filter(p => p.main && p.tier && !p.heat).map(p => p.ions.join(" with "));
+    if (bare.length) warnings.push(`${HEAT_NOT_COMPARED(bare)}.`);
     return { warnings, aqueous: { pH: r.pH, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw) } };
   };
   check.vapour = c => {

@@ -57,6 +57,7 @@ FITS = {"HCl": (ALL, 8, False), "HNO3": (ALL + ("beta0-3",), 8, False), "HBr": (
         "Na2CO3": (("beta0-1", "beta1-1", "Cphi-1"), 3, True)}
 # not taken: Na2SO4. The same correction halves the error of its heats (0.40 to 0.18 kJ/mol) but moves its activities at 50 to 100 degC away from the
 # measured ones (6.0 to 6.5 % in the osmotic coefficient)
+COMPARED = {"NaCl": 6, "KCl": 5, "LiCl": 8, "LiBr": 8, "NaHCO3": 1.2, "Na2SO4": 3}   # the numbers of pitzer.dat are good enough; not fitted
 RANGE = {"KOH": [273.15, 373.15], "NaOH": [273.15, 373.15], "CaCl2": [273.15, 373.15]}   # the others: 0 to 60 degC, as the Survey's pairs with temperature terms
 
 
@@ -271,6 +272,12 @@ def ln_gamma(salt, pair, m, T):
     return nc * lg[c] + na * lg[a]
 
 
+def osmotic(salt, pair, m, T):
+    nc, na, *_ = stoichiometry(salt)
+    c, a = SALTS[salt]
+    return Pitzer({"pairs": [pair], "theta": [], "psi": [], "lambda": [], "zeta": []}, Z).solve({c: nc * m, a: na * m}, T)[1]
+
+
 def fit(salt, pair, ions, terms, top, keep, every=1):
     L, C = heats_of(salt, top)[::every], capacity_rows(salt, top)[::every]
     p = {k: (list(pair[k]) if keep else [pair[k][0]]) for k in KEYS if pair.get(k)}
@@ -286,16 +293,23 @@ def fit(salt, pair, ions, terms, top, keep, every=1):
         A.append([R * x[KEYS.index(t[:-2])] * {"1": 0, "2": -1, "3": -2 * T}[t[-1]] for t in terms])
         y.append(v - cp0(salt, T, ions) - phi_Cp_excess(salt, start, m, T))
         w.append(1 / (4 + 4 / m))
+    def one_step(t):
+        """the pair with one unit more of a term: activities are linear in the numbers"""
+        one = {k: list(start[k]) for k in KEYS if start.get(k)}
+        q = one[t[:-2]]
+        q += [0.0] * (4 - len(q))
+        q[int(t[-1])] += 1
+        return {**start, **one}
+    if salt == "CaCl2":   # the osmotic coefficients that the numbers of pitzer.dat give at 100 degC, right within 0.7 %, are held
+        for m in (0.5, 1, 1.5, 2.3, 3, 4):
+            base = osmotic(salt, start, m, 373.15)
+            A.append([osmotic(salt, one_step(t), m, 373.15) - base for t in terms])
+            y.append(0.0)
+            w.append(1 / 0.002)
     if salt == "HNO3":
         for T, m, v in hot_acid(pair, ions):
-            base, row = ln_gamma(salt, start, m, T), []
-            for t in terms:   # linear in the numbers: one step of each
-                one = {k: list(start[k]) for k in KEYS if start.get(k)}
-                q = one[t[:-2]]
-                q += [0.0] * (4 - len(q))
-                q[int(t[-1])] += 1
-                row.append(ln_gamma(salt, {**start, **one}, m, T) - base)
-            A.append(row)
+            base = ln_gamma(salt, start, m, T)
+            A.append([ln_gamma(salt, one_step(t), m, T) - base for t in terms])
             y.append(v - base)
             w.append(1 / 0.1)
     found = least(A, y, w)
@@ -425,6 +439,10 @@ def temperature_terms(doc):
         if salt == "HNO3":
             p["heat"] += "; the pressure of HNO3 over boiling acid (3 values, 106 to 109 degC) was fitted too"
             p["source_ids"].append("ineel-2003-pitzer-acids")
+    for salt, top in COMPARED.items():
+        p = pairs[SALTS[salt]]
+        mean, worst, size = deviations(salt, p, ions, top)
+        p["heat"] = f"Not fitted; heats of dilution at 25 degC compared with measured ones to {top:g} mol/kg (validation/python/electrolyte_heats.py): off by {mean:.2f} kJ/mol on average, {worst:.2f} at most, where the heat reaches {size:.1f}"
     x = fit_acid(pairs, ions)
     M = acid_model(pairs, x)
     d = [abs(acid_heat(M, m, T0) - v) / 1000 for _, m, v in heats_of("H2SO4", 7)]

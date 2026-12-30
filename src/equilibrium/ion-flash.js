@@ -194,7 +194,7 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     };
     if (tooStrong(amounts(u).l)) return null;
     // far above its data the ion model can let water's pressure rise again when water leaves: no such liquid is stable, and a flash there has a false answer
-    const stable = t => t.e.dlnp[iw][iw] > 0;
+    const stable = t => t.e.dlnp[iw][iw] > -1e-9;   // zero for pure water
     let s, dry = false;
     try { s = equations(u, T, lnP); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
     if (!stable(s)) return null;

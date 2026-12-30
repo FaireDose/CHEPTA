@@ -201,7 +201,7 @@
       "Li+": {"h0_J_mol": 74852.0, "g0_J_mol": 74852.0, "Cp": [68.6176, 0.0, 0.0], "tier": "fitted", "source": "Heat capacity LiCl at 25 degC (Parker 1965, Table V) minus Cl-", "source_ids": ["nbs-tables-1982", "parker-1965", "pitzer-1984-nacl"]},
       "SO4-2": {"h0_J_mol": -95281.0, "g0_J_mol": -95281.0, "Cp": [-246.366, -531946.0, -75037.2], "tier": "fitted", "source": "Heat capacity fitted to Na2SO4, 5 to 200 degC", "source_ids": ["nbs-tables-1982", "rogers-pitzer-1981", "thermoml-archive"]},
       "Mg+2": {"h0_J_mol": -10144.0, "g0_J_mol": -10144.0, "Cp": [31.2055, 381254.0, 2247.78], "tier": "fitted", "source": "Heat capacity fitted to Mg(NO3)2, 5 to 120 degC", "source_ids": ["nbs-tables-1982", "thermoml-archive"]},
-      "Ca+2": {"h0_J_mol": 68356.0, "g0_J_mol": 68356.0, "Cp": [26.0039, 381254.0, 2247.78], "tier": "estimate", "source": "Heat capacity fitted to CaCl2, 5 to 25 degC; change with temperature: that of Mg+2, an estimate", "source_ids": ["nbs-tables-1982", "thermoml-archive"]}
+      "Ca+2": {"h0_J_mol": 68356.0, "g0_J_mol": 68356.0, "Cp": [27.2923, 381254.0, 2247.78], "tier": "estimate", "source": "Heat capacity fitted to CaCl2, 5 to 25 degC; change with temperature: that of Mg+2, an estimate", "source_ids": ["nbs-tables-1982", "thermoml-archive"]}
     }
   }
 }

@@ -22,6 +22,9 @@ const R = 8.314462618, T0 = 298.15;
 /** Species whose own heat capacity is not known: shown in the answer. */
 export const NO_HEAT = id => `The heat capacity of ${species(id).name} and its ions is not in the data (taken as that of the reaction alone), so heating and cooling this solution is an estimate`;
 
+/** Pairs of ions whose heat of dilution was never compared with a measured one. */
+export const HEAT_NOT_COMPARED = pairs => `The heat of dilution of ${pairs.join("; ")} was not compared with measured values, so the temperature after mixing and the duty of this solution are estimates (some kJ per mol of salt)`;
+
 /**
  * Standard enthalpy and Gibbs energy of dissolved species.
  * @param {(component: string) => ({ h: (T: number) => number, g: (T: number) => number })} neutral  for a species that is a component of CHEPTA

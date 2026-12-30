@@ -4,6 +4,7 @@
   "parker-1965": {"citation": "V. B. Parker, Thermal Properties of Aqueous Uni-univalent Electrolytes, NSRDS-NBS 2, National Bureau of Standards (1965)", "open_copy": "https://nvlpubs.nist.gov/nistpubs/Legacy/NSRDS/nbsnsrds2.pdf", "access": "U.S. government publication, free", "tables": "II to VII (heat capacity), XI to XV (heat of dilution), XVII (neutralisation)"},
   "nbs-tables-1982": {"citation": "D. D. Wagman and others, The NBS tables of chemical thermodynamic properties, J. Phys. Chem. Ref. Data 11, Supplement 2 (1982)", "open_copy": "https://srd.nist.gov/JPCRD/jpcrdS2Vol11.pdf", "access": "Free to read: NIST reprint"},
   "gmitro-1963-sulfuric": {"citation": "J. I. Gmitro, T. Vermeulen, Vapor-Liquid Equilibria for Aqueous Sulfuric Acid, report UCRL-10886 (1963)", "open_copy": "https://www.osti.gov/servlets/purl/876220", "access": "U.S. government report, free", "tables": "IV"},
+  "craig-vinal-1940": {"citation": "D. N. Craig, G. W. Vinal, Thermodynamic properties of sulfuric-acid solutions and their relation to the electromotive force and heat of reaction of the lead storage battery, J. Research Natl. Bur. Standards 24 (1940) 475-490, RP1294", "open_copy": "https://nvlpubs.nist.gov/nistpubs/jres/24/jresv24n4p475_A1b.pdf", "access": "U.S. government publication, free"},
   "rogers-pitzer-1981": {"citation": "P. S. Z. Rogers, K. S. Pitzer, High temperature thermodynamic properties of aqueous sodium sulfate solutions, report of the Lawrence Berkeley Laboratory (1981)", "open_copy": "https://escholarship.org/uc/item/0h16k3xc", "access": "U.S. government laboratory report, free at eScholarship and CORE"},
   "pitzer-1984-nacl": {"citation": "K. S. Pitzer, J. C. Peiper, R. H. Busey, Thermodynamic properties of aqueous sodium chloride solutions, J. Phys. Chem. Ref. Data 13 (1984) 1-102", "doi": "10.1063/1.555709", "open_copy": "https://srd.nist.gov/jpcrdreprint/1.555709.pdf", "access": "Free to read: NIST reprint"},
   "thermoml-archive": {"citation": "ThermoML/Data Archive, National Institute of Standards and Technology", "doi": "10.18434/mds2-2422", "open_copy": "https://data.nist.gov/od/ds/mds2-2422/ThermoML.v2020-09-30.tgz", "access": "NIST open license"}
@@ -312,6 +313,11 @@
    "rows": [["NaOH", 100, 100, 16.8, 14059], ["NaOH", 100, 100, 15.67, 14114], ["KOH", 100, 100, 16.77, 14157], ["KOH", 100, 100, 15.63, 14218], ["NaOH", 540, 540, 20, 13773], ["NaOH", 283, 283, 20, 13793], ["NaOH", 550, 550, 24.99, 13571], ["NaOH", 284, 284, 32.27, 13199],
     ["NaOH", 282.5, 282.5, 32.27, 13261], ["NaOH", 260, 260, 32.3, 13271], ["KOH", 273.4, 273.4, 20, 13858], ["NaOH", 18.42, 18.42, 25, 14249], ["NaOH", 17.14, 17.14, 25, 14314], ["NaOH", 46.5, 1065.5, 25, 13828]]},
   {"salt": "HNO3 + base", "what": "neutralisation", "unit": "cal/mol, heat given off", "columns": ["base", "water_acid", "water_base", "t_C", "value"], "source_id": "parker-1965", "where": "Table XVII, PDF page 70",
-   "rows": [["NaOH", 100, 100, 16.76, 13988], ["NaOH", 100, 100, 15.56, 14050], ["KOH", 100, 100, 16.77, 14220], ["KOH", 100, 100, 15.63, 14293]]}
+   "rows": [["NaOH", 100, 100, 16.76, 13988], ["NaOH", 100, 100, 15.56, 14050], ["KOH", 100, 100, 16.77, 14220], ["KOH", 100, 100, 15.63, 14293]]},
+  {"salt": "H2SO4", "what": "dilution", "unit": "kcal/mol, heat given off when diluted to 0.1388 mol/kg", "T_K": 298.15, "columns": ["mol_kg", "value"], "source_id": "craig-vinal-1940", "where": "Table 1, column 4, page 477",
+   "rows": [[0.2775, 0.39], [0.5551, 0.6], [1.1101, 0.76], [1.8502, 0.95], [2.2202, 1.05], [2.7753, 1.21], [3.7004, 1.53], [4.626, 1.89],
+    [5.551, 2.28], [6.938, 2.86]]},
+  {"salt": "H2SO4", "what": "cp_g", "unit": "cal/(g K)", "T_K": 293.15, "columns": ["mol_kg", "value"], "source_id": "craig-vinal-1940", "where": "Table 2, column 5, page 480 (values of Biron, smoothed)",
+   "rows": [[0.5551, 0.9549], [1.11, 0.9177], [1.85, 0.8767], [2.775, 0.8339], [3.7, 0.7945], [4.626, 0.7579], [5.551, 0.7238], [6.938, 0.677]]}
  ]
 }
