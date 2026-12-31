@@ -114,6 +114,7 @@ Details: [docs/models/electrolytes.md](../models/electrolytes.md#alcohols).
 - NaBr, NaNO3, NH4Cl with alcohol: only near dry alcohol, or no crystal in CHEPTA to compare with.
 - NaCH3COO at 10 to 20 %: the authors call these solutions supersaturated.
 - One of two contradicting rows of Ohe 1971; the correction of 1969 to Hashitani 1968 is applied; NaCl solubilities below 1 mol/kg of je020173z (its own uncertainty is as large).
+- Other salts with ethanol and water in J-STAGE articles of 1952 and 1964: only as graphs.
 - **Not obtained:** articles of J-STAGE of 1975, 1983 and 1990 (the site did not give them), the heats of NaCl solutions in ethanol and water, salts in Vercher's articles (paywalled).
 
 ## Tests changed
