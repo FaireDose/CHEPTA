@@ -110,7 +110,7 @@ ARTICLES = {
     "matsuyama1995": {"citation": "K. Matsuyama, K. Mishima, H. Eya, M. Sakemi, M. Nagatani, Y. Arai, Salt effect of potassium acetate on vapor-liquid equilibria of ethanol-water and methanol-ethanol systems, Kagaku Kogaku Ronbunshu 21 (1995) 230-233",
                       "doi": "10.1252/kakoronbunshu.21.230", "open_copy": "https://www.jstage.jst.go.jp/article/kakoronbunshu1975/21/1/21_1_230/_pdf", "access": JSTAGE, "tables": "Tables 1 to 4, page 231"},
     "hashitani1968": {"citation": "M. Hashitani, M. Hirata, Y. Hirose, Salt effect in vapor-liquid equilibrium and distillation with salt (three ternary systems: ethanol-, i-propanol-, n-propanol-, water-calcium chloride), Kagaku Kogaku 32 (1968) 182-187",
-                      "doi": "10.1252/kakoronbunshu1953.32.182", "open_copy": "https://www.jstage.jst.go.jp/article/kakoronbunshu1953/32/2/32_2_182/_pdf", "access": JSTAGE, "tables": "Table 1, page 184; Table 4, page 185"},
+                      "doi": "10.1252/kakoronbunshu1953.32.182", "open_copy": "https://www.jstage.jst.go.jp/article/kakoronbunshu1953/32/2/32_2_182/_pdf", "access": JSTAGE, "tables": "Table 1, page 184; Table 4, page 185; correction: 33 (1969) 705"},
     "ohe1971": {"citation": "S. Ohe, K. Yokoyama, S. Nakamura, Vapor-liquid equilibrium data of methanol-ethanol-water-calcium chloride system, Kagaku Kogaku 35 (1971) 104-107",
                 "doi": "10.1252/kakoronbunshu1953.35.104", "open_copy": "https://www.jstage.jst.go.jp/article/kakoronbunshu1953/35/1/35_1_104/_pdf", "access": JSTAGE, "tables": "Table 1, page 106"},
     "souza2014": {"citation": "Influence of the sodium acetate on the vapor-liquid equilibrium of the system water-ethanol at normal pressure, Blucher Chemical Engineering Proceedings (COBEQ 2014)",
@@ -130,7 +130,8 @@ KAC = {"methanol": [(.501, .980), (1.007, .952), (1.5, .927), (2.002, .903), (2.
        "water": [(1.004, .965), (2.018, .929), (3.002, .887), (3.992, .845), (4.995, .805), (6.004, .767), (6.99, .728)]}
 # x, y, mole fraction of the salt (undissociated) in the whole liquid, degC; 1 atm
 HASHITANI = [(.105, .655, .0636, 85.6), (.426, .836, .0952, 86.1), (.457, .840, .0970, 86.0), (.583, .880, .1052, 86.1), (.791, .931, .0919, 83.5)]
-HASHITANI_SATURATED = [(.106, .785, .168, 97.5), (.233, .830, .161, 92.0), (.385, .860, .159, 91.0), (.482, .868, .170, 90.6), (.666, .908, .179, 90.5), (.860, .952, .164, 90.8), (.907, .969, .171, 91.5),
+HASHITANI_STRONG = [   # printed as saturated; the authors' correction (Kagaku Kogaku 33 (1969) 705, doi 10.1252/kakoronbunshu1953.33.705) says that they were not, so they are solutions of the strength N
+    (.106, .785, .168, 97.5), (.233, .830, .161, 92.0), (.385, .860, .159, 91.0), (.482, .868, .170, 90.6), (.666, .908, .179, 90.5), (.860, .952, .164, 90.8), (.907, .969, .171, 91.5),
                        (.917, .973, .167, 90.7), (.929, .973, .160, 89.7), (.962, .989, .165, 90.0)]
 # x methanol, x ethanol, y methanol, y ethanol, degC; 16.7 % CaCl2 by mass, 1 atm
 OHE = [(.051, .850, .065, .897, 81.2), (.063, .043, .269, .281, 85.3), (.073, .152, .176, .484, 81.2), (.099, .398, .146, .667, 80.0), (.142, .091, .349, .354, 80.4), (.149, .750, .170, .783, 80.2), (.200, .299, .305, .495, 78.8),
@@ -154,8 +155,8 @@ def by_hand():
     for s, t in KAC.items():
         out.append(article("matsuyama1995", "activity", "KCH3COO", "ethanol" if s == "water" else s, [(298.15, 0 if s == "water" else 1, m, a) for m, a in t]))
     mol = lambda N, x: N / (1 - N) / kg_of(x, "ethanol")   # noqa: E731
-    out.append(article("hashitani1968", "vle", "CaCl2", "ethanol", [(t + 273.15, x, mol(N, x), 101.325, y) for x, y, N, t in HASHITANI]))
-    out.append(article("hashitani1968", "vle", "CaCl2", "ethanol", [(t + 273.15, x, mol(N, x), 101.325, y) for x, y, N, t in HASHITANI_SATURATED], saturated=True))
+    out.append(article("hashitani1968", "vle", "CaCl2", "ethanol", [(t + 273.15, x, mol(N, x), 101.325, y) for x, y, N, t in HASHITANI + HASHITANI_STRONG],
+                       note="the correction of 1969 (Kagaku Kogaku 33, 705) is applied: the rows printed as saturated were not"))
     out.append(article("souza2014", "vle", "NaCH3COO", "ethanol", [(T, x, 0.06 / 0.76, 101.325, y) for x, y, T in SOUZA], note="0.06 mol per litre of solution, taken with 0.76 kg/L at the boiling point; the change by the density does not matter at this strength"))
     out.append({**article("ohe1971", "vle4", "CaCl2", "methanol", []), "columns": ["T_K", "x_methanol", "x_ethanol", "m", "P_kPa", "y_methanol", "y_ethanol"],
                 "rows": [[round(t + 273.15, 2), a, b, round(ms(0.167, "CaCl2"), 6), 101.325, c, d] for a, b, c, d, t in OHE]})

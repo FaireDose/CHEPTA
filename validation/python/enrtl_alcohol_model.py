@@ -20,6 +20,7 @@ from enrtl_model import AL, H, MW, R, RHO, T0, TRACE, at, slope_dh   # noqa: F40
 ROOT = Path(__file__).resolve().parents[2]
 M = {"methanol": 0.0320419, "ethanol": 0.0460684}
 BETA = {"methanol": 0.7, "ethanol": 0.3}   # water's activity in the salt-free mixture is near n_w/(n_w + BETA n_s)
+KAPPA = {"Ca+2": 0.5}   # how well alcohol takes a place on this cation, against water's; 1 for every other
 L_BJ = 1.671008e-3 * 1e8   # e^2/k in Angstrom K, the same number as in src/thermo/electrolyte/water.js
 
 
@@ -112,7 +113,7 @@ class Mixed:
 
     def places(self, T, n):
         E = sum(n[a] * abs(self.z[a]) for a in self.a)
-        return [(n[c] * n[a] * abs(self.z[a]) / E * self.p[c, a]["N"], np.exp(at(self.p[c, a]["lnK"], T))) for c, a in self.bound]
+        return [(n[c] * n[a] * abs(self.z[a]) / E * self.p[c, a]["N"], np.exp(at(self.p[c, a]["lnK"], T)), KAPPA.get(self.ids[c], 1)) for c, a in self.bound]
 
     def alcohol_share(self, water, ns):
         """0 in water, 1 in dry alcohol: how far the alcohol takes the places on the cations"""
@@ -121,7 +122,7 @@ class Mixed:
 
     def bind(self, T, water, ns, n, aw):
         q = self.alcohol_share(water, ns)
-        return -sum(v * np.log((1 + K * (aw + q)) / (1 + K)) for v, K in self.places(T, n)) if self.bound else 0
+        return -sum(v * np.log((1 + K * (aw + k * q)) / (1 + K)) for v, K, k in self.places(T, n)) if self.bound else 0
 
     def state(self, T, water, ns, n):
         """moles in; returns them as arrays, the free water and ln a_w as the free liquid has it"""
@@ -132,13 +133,13 @@ class Mixed:
         t = self.terms(T)
         if not self.bound:
             return T, n, ns, t, w0, w0, self.mu_water(T, [w0] + ns, n, t)
-        P = [(np.real(v), np.real(K)) for v, K in self.places(T, n)]
-        W, most, q = np.real(w0), sum(v for v, _ in P), np.real(self.alcohol_share(w0, ns))
+        P = [(np.real(v), np.real(K), k) for v, K, k in self.places(T, n)]
+        W, most, q = np.real(w0), sum(p[0] for p in P), np.real(self.alcohol_share(w0, ns))
         lo, hi, w = np.maximum(W - most, W * 1e-9), W.copy(), np.maximum(W - 0.8 * most, 0.2 * W)
 
         def f(w):
             aw = np.exp(self.mu_water(T, [w + 0j] + ns, n, t))
-            return w - W + sum(v * K * aw / (1 + K * (aw + q)) for v, K in P)
+            return w - W + sum(v * K * aw / (1 + K * (aw + k * q)) for v, K, k in P)
         for _ in range(60):
             v = f(w)
             hi, lo = np.where(v > 0, w, hi), np.where(v <= 0, w, lo)
