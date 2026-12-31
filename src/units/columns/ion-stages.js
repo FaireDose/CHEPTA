@@ -124,7 +124,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   });
 
   // ---- one stage
-  const memory = Array.from({ length: N }, () => ({ last: null })), memoryT = Array.from({ length: N }, () => ({ last: null }));
+  const memory = Array.from({ length: N }, () => ({ last: null })), memoryT = Array.from({ length: N }, () => ({ last: null })), memoryP = Array.from({ length: N }, () => ({ last: null }));
   /** The stage at its unknowns: flows, enthalpies and their slopes by the stage's own unknowns. */
   function stage(j, u, slopes = true) {
     const o = j * m, T = u[o + nT], V = Math.exp(u[o + nV]), l = new Array(n).fill(0), le = new Array(n).fill(0);
@@ -317,21 +317,46 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     return B;
   }
 
+  /**
+   * A straight line from below the point where the caustic is used up ends far above it, and the pressure of the gas jumps by decades. So no pressure may pass three
+   * times the largest one that the gas has now anywhere, or comes in with: the amount is then the one that gives this pressure (bisection between old and new).
+   */
+  const reacts = W.ids.map((_, i) => i).filter(i => i !== iw && vol[i] && W.roles[i].dissolves && feedAll[i] > 0);
+  const comesWith = W.ids.map((_, i) => Math.max(0, ...inp.feeds.map(x => (Number.isFinite(x.q) && x.q < 0.5 ? P * work.to(x.flows)[i] / sum(work.to(x.flows)) : 0))));
+  function tame(u, w, S) {
+    if (!reacts.length) return;
+    const top = reacts.map(i => Math.log(3 * Math.max(comesWith[i], 1e-12 * P, ...S.map(s => (s.lnp[i] === null ? 0 : Math.exp(s.lnp[i]))))));
+    for (let j = 0; j < N; j++) {
+      const o = j * m, l = new Array(n).fill(0);
+      for (let i = 0; i < n; i++) if (here[i][j]) l[i] = Math.exp(w[o + i]);
+      const lnpOf = i => { const e = attempt(() => W.evaluate(w[o + nT], l.map((x, k) => (reacts.includes(k) ? Math.max(x, DILUTE * l[iw] * M_WATER) : x)), { memory: memoryP[j] })); return e ? e.lnp[i] : Infinity; };
+      reacts.forEach((i, q) => {
+        if (!(w[o + i] > u[o + i]) || l[i] < 1e-9 * l[iw] || lnpOf(i) <= top[q]) return;
+        let lo = u[o + i], hi = w[o + i];
+        for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; l[i] = Math.exp(mid); if (lnpOf(i) > top[q]) hi = mid; else lo = mid; }
+        w[o + i] = lo; l[i] = Math.exp(lo);
+      });
+    }
+  }
+
   // ---- Newton's method
   let iterations = 0;
   // far from the answer the logarithm of a trace can be off by a hundred: it must not hide the rest
-  const size = r => { let s = 0; for (const x of r) { const a = Math.abs(x); s += a < 1 ? a * a : 2 * a - 1; } return Math.sqrt(s); };
-  const attempt = (g, no = null) => { try { return g(); } catch (e) { if (globalThis.DBG) console.log("     !", e.message.slice(0, 200)); if (!isCheptaError(e) || e.code === "OUT_OF_TIME") throw e; return no; } };
+  const size = r => { let s = 0; r.forEach((x, k) => { const a = k % m < n ? 2 * Math.tanh(Math.abs(x) / 2) : Math.min(Math.abs(x), 1 + Math.log(1 + Math.abs(x))); s += a * a; }); return Math.sqrt(s); };
+  /** What the line search looks at: the material balances against the feed of the component. A trace that is still off by decades must not stop the front below it. */
+  const merit = (S, r, hold) => { let s = 0; for (let j = 0; j < N; j++) { const o = j * m; for (let i = 0; i < n; i++) if (S[j].l[i] > 0) { const a = outflow(i, S[j], hold), c = inflow(i, j, S, hold), x = 2 * (a - c) / (a + c + 0.2 * feedAll[i]); s += x * x; } for (let c = n; c < m; c++) { const a = Math.abs(r[o + c]), x = Math.min(a, 1 + Math.log(1 + a)); s += x * x; } } return Math.sqrt(s); };
+  const attempt = (g, no = null) => { try { return g(); } catch (e) { if (!isCheptaError(e) || e.code === "OUT_OF_TIME") throw e; return no; } };
   /** From u; → { ok, u, S, r, why }. tol: the size of the residuals that is enough. */
   function newton(u0, hold, { maxIt, tol }) {
     let u = Float64Array.from(u0), why = null, stalls = 0;
     let S = attempt(() => states(u, true));
     if (!S) return { ok: false, u, S: null, why: "its start is outside the range of the ion model" };
-    let r = residuals(S, hold), f0 = size(r);
+    let r = residuals(S, hold), f0 = size(r), g0 = merit(S, r, hold);
+    const seen = [g0];
     const dbg = globalThis.DBG;
     for (let it = 0; ; it++) {
       checkTime();
-      if (dbg) { const big = [...r].map((x, k) => [Math.abs(x), k]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([x, k]) => `${x.toExponential(1)}@${Math.floor(k / m) + 1}.${k % m === nT ? 'E' : k % m === nV ? 'S' : W.ids[k % m]}`); console.log('   it', it, 'w', hold?.w, 'f', f0.toExponential(2), big.join(' '), 'T', S.map(s => s.T.toFixed(1)).join(' ')); }
+      if (dbg) { const big = [...r].map((x, k) => [Math.abs(x), k]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([x, k]) => `${x.toExponential(1)}@${Math.floor(k / m) + 1}.${k % m === nT ? 'E' : k % m === nV ? 'S' : W.ids[k % m]}`); console.log('   it', it, 'w', hold?.w, 'f', f0.toExponential(2), 'lam', globalThis.LAM?.toExponential(1), big.join(' '), 'T', S.map(s => s.T.toFixed(1)).join(' ')); }
       if (!Number.isFinite(f0)) return { ok: false, u, S, r, why: "a flow became zero" };
       if (f0 < tol) return { ok: true, u, S, r };
       if (it >= maxIt) return { ok: false, u, S, r, why: why ?? `${maxIt} iterations were not enough` };
@@ -340,9 +365,10 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
       if (!du) return { ok: false, u, S, r, why: "the matrix is singular" };
       let lam = 1;
       for (let j = 0; j < N; j++) {
-        const o = j * m, kg = S[j].l[iw] * M_WATER;
+        const o = j * m;
         lam = Math.min(lam, 25 / Math.abs(du[o + nT]), 1.5 / Math.abs(du[o + nV]));
-        for (let i = 0; i < n; i++) if (S[j].l[i] > 1e-6 * kg) { const d = du[o + i]; lam = Math.min(lam, d > 0 ? (i === iw ? 2 : 10) / d : (i === iw ? 0.7 : 0.9) / Math.abs(d)); }
+        const d = du[o + iw];
+        lam = Math.min(lam, d > 0 ? 2 / d : 0.7 / Math.abs(d));
       }
       let best = null;
       for (let half = 0; half < 9; half++, lam /= 2) {
@@ -350,21 +376,25 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
           const c = k % m, j = (k - c) / m, x = c < n ? v + Math.log(Math.max(1 + lam * du[k], 1e-10)) : v + lam * du[k];
           if (c === nT) return Math.min(T_MAX - 1e-6, Math.max(T_MIN + 1e-6, x));
           if (c === nX) return extra(j) ? Math.max(x, 0.1 * v) : v;
-          return c < n && c !== iw ? Math.min(x, Math.max(v + 2.5, u[j * m + iw] - 18)) : x;   // a trace may rise by many decades, but stays a trace
+          if (c >= n || c === iw) return x;
+          // the other amounts one by one: what the balance asks for, not below a twentieth of a real amount, not above what the liquid could be
+          return Math.min(Math.max(x, v > u[j * m + iw] - 17 ? v - 3 : -Infinity), Math.max(v + 1, u[j * m + iw] - 0.8));
         });
-        if (globalThis.DBG > 1) console.log('lam', lam, [...w].map((x, k) => (k % m < n ? Math.exp(x).toExponential(2) : x.toFixed(2))).join(' '), '\n du', [...du].map(x => x.toExponential(1)).join(' '));
-        const Sw = attempt(() => states(w, true));
+        if (globalThis.DBG > 8) console.log('lam', lam, [...w].map((x, k) => (k % m < n ? Math.exp(x).toExponential(2) : x.toFixed(2))).join(' '), '\n du', [...du].map(x => x.toExponential(1)).join(' '));
+        const Sw = attempt(() => { tame(u, w, S); return states(w, true); });
         if (!Sw) continue;
-        const rw = residuals(Sw, hold), fw = size(rw);
+        const rw = residuals(Sw, hold), fw = size(rw), gw = merit(Sw, rw, hold);
+        if (dbg > 2) console.log('      try', lam.toExponential(1), fw.toExponential(2), [...rw].map((x, k) => [Math.abs(x), k]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([x, k]) => `${x.toExponential(1)}@${Math.floor(k / m) + 1}.${k % m === nT ? 'E' : k % m === nV ? 'S' : W.ids[k % m]}`).join(' '), 'CO2/K', Sw.slice(-5).map((s, q) => (s.l[2] / s.l[1]).toFixed(3) + '<' + (S.slice(-5)[q].l[2] / S.slice(-5)[q].l[1]).toFixed(3) + ' p' + Math.exp(s.lnp[2]).toExponential(1)).join(' '));
         if (!Number.isFinite(fw)) continue;
-        if (!best || fw < best.fw) best = { w, Sw, rw, fw };
-        if (fw < f0 * (1 - 1e-3 * lam)) break;
+        if (!best || gw < best.gw) best = { w, Sw, rw, fw, gw };
+        if (g0 < 1e-3 && fw < f0) { best = { w, Sw, rw, fw, gw }; break; }   // only traces are left
+        if (gw < Math.max(...seen.slice(-4)) * (1 - 1e-3 * lam)) { best = { w, Sw, rw, fw, gw }; break; }
         // near the answer rounding is all that is left
         if (f0 < 1e-7) break;
       }
       if (!best) return { ok: false, u, S, r, why: "every trial step left the range of the ion model" };
-      if (!(best.fw < f0)) { if (f0 < 1e2 * tol && f0 < 1e-7) return { ok: true, u, S, r }; if (++stalls > 3) return { ok: false, u, S, r, why: "the residual stopped falling" }; } else stalls = Math.max(0, stalls - 1);
-      u = best.w; S = best.Sw; r = best.rw; f0 = best.fw;
+      if (!(best.fw < f0) && !(best.gw < g0)) { if (f0 < 1e2 * tol && f0 < 1e-7) return { ok: true, u, S, r }; if (++stalls > 5) return { ok: false, u, S, r, why: "the residual stopped falling" }; } else stalls = 0;
+      globalThis.LAM = lam; u = best.w; S = best.Sw; r = best.rw; f0 = best.fw; g0 = best.gw; seen.push(g0);
     }
   }
 
