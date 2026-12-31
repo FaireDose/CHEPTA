@@ -1478,7 +1478,7 @@ export function solveCascade(opts = {}) {
   const stages = P.map((p, j) => ({
     stage: j + 1, name: j === 0 && hasCondenser ? "condenser" : j === N - 1 && hasReboiler ? "reboiler" : j === 0 ? "top" : j === N - 1 ? "bottom" : feeds.some(f => f.stage === j) ? "feed" : "stage",
     T_K: p.T, P_kPa: th.P_kPa, L_mol_s: p.L, V_mol_s: j === 0 && total ? 0 : p.V, x: p.x, y: j === 0 && total ? null : p.y,
-    K: j === 0 && total ? null : p.K, duty_W: endOf(j) === 0 ? -Qc : endOf(j) === 1 ? Qr : QJ[j], l: p.l, v: p.v, residuals: stageRes[j],
+    K: j === 0 && total ? null : p.K, duty_W: endOf(j) === 0 ? -Qc : endOf(j) === 1 ? Qr : QJ[j], l: p.l, v: p.v, residuals: stageRes[j], ...(p.aqueous ? { aqueous: p.aqueous } : {}),
     ...(p.U ? { U_mol_s: p.U } : {}), ...(p.W ? { W_mol_s: p.W } : {}),
     ...(j === 0 && subcool ? { subcooled_T_K: p.T - subcool, subcooling_K: subcool } : {}),
     ...(th.liquids ? { liquids: j === 0 && decanter ? decanterLiquids : th.liquids(p.x, p.T, p.L, j) } : {}),

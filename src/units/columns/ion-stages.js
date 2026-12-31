@@ -522,7 +522,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   function from(prev) {
     const u = new Float64Array(nv), tiny = 1e-30 * F;
     prev.forEach((s, j) => {
-      const o = j * m, l = s.work ?? work.to(s.l);
+      const o = j * m, l = work.to(s.l);
       for (let i = 0; i < n; i++) if (here[i][j]) u[o + i] = Math.log(Math.max(l[i], tiny));
       u[o + nT] = clampT(s.T_K);
       u[o + nV] = Math.log(Math.max(s.V_mol_s > 0 ? s.V_mol_s : sum(s.v), 1e-6 * F));
@@ -596,8 +596,12 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   const out = P1.map(({ s, l }) => {
     const j = s.j, v = gasOf(s), L = sum(l), V = sum(v), x = l.map(a => a / L), y = v.map(a => a / V), U = liquidDraw(s) * L / s.L;
     const K = list.map((k, i) => (k >= 0 && s.lnp[k] !== null && x[i] > 0 ? Math.exp(s.lnp[k] - lnP) / x[i] : 0));
-    return { l, v, T: s.T, L, V, x, y, K, hL: s.HL / L, hV: j === 0 && total ? null : s.HV / V, r: s.r, U, W: vapourDraw(s), Upa: Upa[j], xd: null, Kr: null, Kd: null, hD: null, work: s.l };
+    return { l, v, T: s.T, L, V, x, y, K, hL: s.HL / L, hV: j === 0 && total ? null : s.HV / V, r: s.r, U, W: vapourDraw(s), Upa: Upa[j], xd: null, Kr: null, Kd: null, hD: null, aqueous: aqueousOf(s) };
   });
+  function aqueousOf({ liquid: e }) {
+    const q = e.solution, ids = e.solver.sys.species;
+    return { pH: q?.pH ?? null, ionic_strength_mol_kg: q?.ionicStrength ?? 0, water_activity: Math.exp(e.lnaw), ions: Object.fromEntries(ids.map((id, i) => [id, q?.molality[i] ?? 0]).filter(([, v]) => v > 1e-19)) };
+  }
   const material = Math.max(...S.flatMap((s, j) => s.l.map((x, i) => (x > 0 ? Math.abs(outflow(i, s, null) - inflow(i, j, S, null)) : 0)))), relative = Math.max(...S.flatMap((s, j) => s.l.map((x, i) => (x > 0 ? Math.abs(r[j * m + i]) : 0))));
   const residual = { material, equilibrium: 0, summation: Math.max(...S.map(s => Math.abs(s.p - 1))), energy: Math.max(...S.map((s, j) => (ends[j] ? 0 : Math.abs(energy(j, S, null))))), specifications: Math.max(0, ...S.map((_, j) => Math.max(ends[j] ? Math.abs(r[j * m + nT]) : 0, extras[j] ? Math.abs(r[j * m + nX]) : 0))), material_relative: relative };
   return { answer: out, tried, iterations, start: name, residuals: residual };

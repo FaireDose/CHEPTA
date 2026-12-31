@@ -970,7 +970,9 @@ export const WARNING_CODES = ["DRY_STAGE", "FLOODING", "WEEPING", "VOLATILITY_VA
   // a column feed that holds a second liquid above the column's limit: a decanter first (proposal 0024, (a))
   "FEED_TWO_LIQUIDS",
   // diluting strong acid or caustic boils the water, or nearly (./strong-feeds.js)
-  "NEAR_BOILING"];
+  "NEAR_BOILING",
+  // columns with ions (./columns/ion-results.js): a salt above its solubility on a stage; CO2, which is slow, on equilibrium stages
+  "SATURATED", "SLOW_REACTION"];
 
 /** A block's warnings: each { code, message, stage?, remedy? }, its code one of WARNING_CODES (a bug otherwise). */
 function checkWarnings(u, list) {

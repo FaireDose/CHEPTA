@@ -20,6 +20,7 @@ import { idealGasEntropy } from "../thermo/enthalpy.js";
 import { STRONG_IDS, HEAT_ONLY, DILUTE_FIRST, strongFlash, strongHeat, strongPart } from "../thermo/electrolyte/strong.js";
 import { ionFlash } from "./ion-flash.js";
 import { reactingWater } from "./reacting-water.js";
+import { solutionVolume } from "../thermo/electrolyte/volume.js";
 import { crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
 import { fail, failRange } from "../util/errors.js";
@@ -260,6 +261,15 @@ export function createIonSystem(cfg) {
     return tools.crystals.saturation(e, all).map((s, i) => ({ crystal: all[i].rec.id, name: all[i].rec.name, ratio: Math.exp(s.value) })).sort((a, b) => b.ratio - a.ratio);
   }
 
+  /** The liquid of a column's stage (src/units/columns/ion-results.js): may the method be used there, what to say, and the crystals it is above saturation for. v null: no vapour. */
+  function stageLiquid(T, P, l, v) {
+    liq.reset();
+    const e = liq.evaluate(T, l), L = l.reduce((a, b) => a + b, 0), kit = tools.crystals?.kit(l), all = kit ? [...kit.list, ...kit.unlisted] : [];
+    const { warnings } = check.liquid({ T, P, l, e, v: v ?? [], type: v ? null : "liquid" }, l.map(x => x / L));
+    const saturated = all.length ? tools.crystals.saturation(e, all).map((s, i) => ({ crystal: all[i].rec.id, name: all[i].rec.name, ratio: Math.exp(s.value) })).filter(s => s.ratio > 1 + 1e-6) : [];
+    return { warnings: warnings.filter(w => !/ would fall out here /.test(w) && !w.startsWith(NO_SOLIDS)), saturated };
+  }
+
   let water = null;
   const refuse = what => () => { throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${what} is not available with salts in water yet. Flashes, bubble and dew points, and the pH and ions of a stream are.`); };
   const info = {
@@ -268,7 +278,7 @@ export function createIonSystem(cfg) {
     electrolytes: { components: ids.filter((_, i) => electrolyte[i]), note: "Whole salts are typed and shown; the ions are found inside the liquid.", sources: cite([...(MODEL === "ENRTL" ? ["akula-2022-enrtl", "hamer-wu-1972", "staples-1981-sulfuric", "ict-1928-vol3"] : ["usgs-phreeqc-pitzer"]), ...ids.flatMap(id => ION_GASES[id]?.source_ids ?? [])]) },
   };
   return {
-    ids, names, n, MW, model: MODEL, kind: "ions", liquidCheck: check.liquid, holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
+    ids, names, n, MW, model: MODEL, kind: "ions", stageLiquid, liquidDensity: (T, x) => { liq.reset(); return solutionVolume(liq, liq.evaluate(T, x), ud); }, holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
     warnings: () => [], extrapolations: () => [], flash, phase, aqueous, strict: strictRanges,
     get water() { return (water ??= reactingWater(liq, ud)); },   // reactions in water with ions (step E7)
     enthalpy: (ph, T, P, z) => phase(ph, T, P, z).h_J_mol, entropy: (ph, T, P, z) => phase(ph, T, P, z, { entropy: true }).s_J_molK,

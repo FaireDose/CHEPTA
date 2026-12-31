@@ -191,8 +191,11 @@ export function trayHydraulics(trays, options = {}) {
   };
 }
 
+/** What the size of a column with ions rests on. */
+export const IONS_ASSUMED = "Salt solution on the trays: its density comes from the volumes of its ions; its surface tension is taken as that of water. The flooding velocity changes only with the power 0.2 of the surface tension.";
 /** The liquid's density (kg/m³) and surface tension (N/m) at T from the pure liquids' records (see the header). */
 function liquidOf(sys, x, T, stage) {
+  if (sys.kind === "ions") return { rho: sys.liquidDensity(T, x).kg_m3, sigma: pure("water").property("surfaceTension", T) };   // a salt solution: IONS_ASSUMED
   let v = 0, mass = 0;
   const parts = [];
   x.forEach((xi, i) => {
@@ -234,5 +237,9 @@ export function columnHydraulics(sys, profile, options = {}) {
   const trays = profileTrays(sys, profile);
   const out = trayHydraulics(trays, options);
   out.stages = out.stages.map((r, k) => ({ ...r, T_K: trays[k].T_K, Z: trays[k].Z }));
+  if (sys.kind === "ions") {
+    const beyond = profile.filter(s => s.name !== "condenser" && s.name !== "reboiler").map(s => sys.liquidDensity(s.T_K, sys.ids.map(id => Number(s.x[id] ?? 0))).beyond).find(Boolean);
+    out.notes.push(IONS_ASSUMED, ...(beyond ? [beyond] : []));
+  }
   return out;
 }
