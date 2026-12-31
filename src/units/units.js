@@ -76,7 +76,7 @@
  * splitter, product); `methodSides`: it may take one per side and gets them in `sides` (the exchanger).
  * Units: K, kPa, kmol/h, kW.
  */
-import { fail } from "../util/errors.js";
+import { fail, isCheptaError } from "../util/errors.js";
 import { stream, withMethod, componentFlows, scaleStream, phaseStream, phasesStream, solidPicks, hasCrystals } from "../stream/stream.js";
 import { twoLiquidStatements } from "../thermo/two-liquids.js";
 import { findComponent, componentRecord } from "../thermo/components.js";
@@ -85,6 +85,7 @@ import { pure } from "../thermo/pure.js";
 import { unitMethod, enterMethod, leaveMethod, passedMethod, sameMethod, ownExtrapolations, methodReport } from "./own-method.js";
 import { exchangerArea, exchangerApproach, exchangerRating, ARRANGEMENTS } from "./heat-exchange.js";
 import { solutionWarnings } from "./flow-properties.js";
+import { isIonMethod } from "../thermo/method-scope.js";
 import { checkStrong, dilutionWarnings } from "./strong-feeds.js";   // strong acid and caustic, heat only
 import { usesTubes, wantsDrop, dropGiven, namedSides, tubeRoute, settleDrop } from "./exchanger-tubes.js";   // the tube side calculated (proposal 0031, step B2)
 
@@ -874,7 +875,30 @@ function unitSpec(u, spec) {
  * @returns {{type:string, outlets:object, duty_kW:number, balance:{material:number, energy_kW:number},
  *   notes:string[], state?:object, reaction?:object, sizing?:object, profile?:object[], warnings?:object[], method?:object}}
  */
-export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reactions = [], iterating = false, restart = null } = {}) {
+export function runUnit(type, args = {}) {
+  try { return calculate(type, args); } catch (e) { throw otherIonMethod(type, args, e); }
+}
+/**
+ * Too strong for Pitzer (acid, caustic, salts), and electrolyte NRTL can calculate this very unit: the message says so first. It is tried, not guessed, so it is never
+ * promised where it fails too.
+ */
+function otherIonMethod(type, args, e) {
+  const own = args?.spec?.method, model = own?.model ?? own?.hot?.model ?? own?.cold?.model ?? args?.sys?.model;
+  if (!isCheptaError(e) || !["OUT_OF_RANGE", "NOT_AVAILABLE", "NO_CONVERGENCE"].includes(e.code) || !/strong|concentrated/.test(e.message) || String(model).toUpperCase() !== "PITZER" || !unitType(type).ownMethod) return e;
+  const label = `${unitType(type).label}: `, bare = m => (m.startsWith(label) ? m.slice(label.length) : m);
+  let other = null;
+  try { calculate(type, { ...args, spec: { ...args.spec, method: { model: "ENRTL" } }, restart: null }); } catch (e2) {
+    // it fails too: for its strength, or a pair of ions without numbers (then it is no way out), or for something else that the user can change
+    if (!isCheptaError(e2)) throw e2;
+    if (!["OUT_OF_RANGE", "NO_CONVERGENCE", "BAD_INPUT"].includes(e2.code) || /strong|concentrated/.test(e2.message)) return e;
+    other = bare(e2.message);
+  }
+  e.message = other ? `${label}choose Electrolyte NRTL in this unit: it takes this strength, Pitzer does not. One more thing to change there: ${other}`
+    : `${label}choose Electrolyte NRTL in this unit: it calculates this case, Pitzer does not. The reason: ${bare(e.message)}`;
+  e.details = { ...(e.details ?? {}), method_that_works: "ENRTL" };
+  return e;
+}
+function calculate(type, { sys, inlets = {}, spec = {}, outletCount, reactions = [], iterating = false, restart = null } = {}) {
   const u = unitType(type);
   if (!sys || typeof sys.flash !== "function") throw fail("BAD_INPUT", `${u.label}: a system (property package) is needed.`);
   if (spec == null || typeof spec !== "object" || Array.isArray(spec)) throw fail("BAD_INPUT", `${u.label}: the specification must be an object.`);
@@ -911,7 +935,7 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   if (!u.crystals && Object.entries(entered.inlets).some(([p, l]) => l.some(s => hasCrystals(s) && !held(s, own ? own.of(p).sys : usys)))) {
     throw fail("NOT_AVAILABLE", `${u.label}: an inlet carries crystals from a crystallizer; this block would recalculate the stream as a fluid and melt them (the property methods have no solid phase yet). Send the crystals to a Product, or name the component in the flowsheet's solids (Method: solids in equilibrium), so that every block keeps it as a solid.`);
   }
-  checkStrong(u, entered.inlets, usys);
+  checkStrong(u, entered.inlets, usys, isIonMethod(reads?.model) ? String(reads.model).toUpperCase() : null);
   const s = u.checkSpec ? u.checkSpec(given, { sys: usys, outletCount: n, reactions }) : given;
   let r = u.solve({ sys: usys, inlets: entered.inlets, spec: s, outletCount: n, reactions, iterating, ...(own?.sides ? { sides: { hot: own.of("hot").sys, cold: own.of("cold").sys } } : {}), ...(restart ? { restart } : {}) });
   if (u.ownMethod !== "self") r = withOwnMethod(u, sys, own, entered, passed ? { ...r, outlets: Object.fromEntries(Object.entries(r.outlets).map(([p, v]) => [p, asList(v).map(st => withMethod(st, passed.method))])) } : r, passed);

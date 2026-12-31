@@ -1083,6 +1083,8 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
   if (separator && !ions) gasSolubilityCheck(csys, Math.max(...r.stages.map(st => st.T_K)), `${what}'s stages`);   // warnings given once, above
   const vl = s.condenser === "vapour_liquid";
   const total = s.condenser === "total" || s.condenser === "decanter" || vl, N = s.N;   // (vl: the port "distillate" is its liquid)
+  // first: a stage outside the range of the ion model is named by its number, before a product of it is refused without one
+  const ionPart = ions ? ionStages(csys, r.stages, { total: s.condenser === "total", withIons: s.stageIons }) : null;
   const kmol = v => v / KMOL_H;
   // with ions a gas can be used up to 1e-60 of what came in: below 1e-20 of its product such a flow is nothing, and a flash could not hold it
   const some = f => { const t = 1e-20 * sum(f); return ions ? f.map(v => (v < t ? 0 : v)) : f; };
@@ -1132,7 +1134,7 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     ...(st.U_mol_s ? { side_liquid_kmol_h: kmol(st.U_mol_s) } : {}), ...(st.W_mol_s ? { side_vapour_kmol_h: kmol(st.W_mol_s) } : {}),
     ...(s.phases === "VLL" ? { liquids: st.liquids ? { light: liquid(st.liquids.light), heavy: liquid(st.liquids.heavy), named_by: st.liquids.named, ...(st.liquids.reflux ? { reflux: st.liquids.reflux } : {}) } : null } : {}) }));
   // a liquid with ions: the pH of each stage, what was taken out, what became of the caustic, and its warnings (./ion-results.js)
-  const ionPart = ions ? ionStages(csys, r.stages, { total: s.condenser === "total", withIons: s.stageIons }) : null, ionState = {};
+  const ionState = {};
   if (ions) {
     profile.forEach((st, k) => { st.aqueous = ionPart.aqueous[k]; });
     if (colFeeds.some(f => f.flows[csys.ids.indexOf("carbon-dioxide")] > 0)) ionPart.warnings.unshift({ code: "SLOW_REACTION", message: `${CO2_IS_SLOW}.`, remedy: `${CO2_REMEDY}.` });

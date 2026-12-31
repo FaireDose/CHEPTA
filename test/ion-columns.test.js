@@ -121,6 +121,27 @@ test("refused, with what to do: the shortcut, a decanter, a second liquid; and a
 });
 const B = (id, type, spec) => ({ id, type, ...(spec ? { spec } : {}) }), S = (id, from, to) => ({ id, from, to });
 
+test("too strong for Pitzer: the message says first to choose electrolyte NRTL, where that method calculates the case, and a column names the stage", () => {
+  const acid = [[{ water: 700 / 18.015, HNO3: 0.4 * 700 / 63 }, 300]], dist = { mode: "rigorous", stages: 10, feed_stage: 5, reflux_ratio: 1, distillate_kmol_h: 15 };
+  assert.match(refused(() => column(["water", "HNO3"], "PITZER", acid, { ...dist, distillate_kmol_h: 30 })).message, /^Column: choose Electrolyte NRTL in this unit.*stage 10 /);
+  // an absorber that makes strong hydrochloric acid
+  const make = model => column(["water", "HCl", "nitrogen"], model, [[{ water: 50 }, 280], [{ HCl: 14, nitrogen: 20 }, 320]], { ...absorber, stages: 5 });
+  assert.match(refused(() => make("PITZER")).message, /^Column: choose Electrolyte NRTL in this unit.*stage \d+ \(/); assert.ok(make("ENRTL").outlets.bottoms.flows[1] > 10);
+  const unit = (type, model, z, spec) => { const sys = system({ components: Object.keys(z), model }), s = stream(sys, { flow_kg_h: z, T_K: 300, P_kPa: 101.325 }); return runUnit(type, { sys, inlets: { in: [s] }, spec }); };
+  for (const z of [{ water: 700, HCl: 300 }, { water: 550, NaOH: 450 }]) { assert.match(refused(() => unit("flash", "PITZER", z, { P_kPa: 101.325, VF: 0.1 })).message, /^Flash drum: choose Electrolyte NRTL in this unit/); unit("flash", "ENRTL", z, { P_kPa: 101.325, VF: 0.1 }); }
+  // another reason beside the strength is said too; and what neither method can calculate gets no such advice
+  assert.match(refused(() => column(["water", "HCl"], "PITZER", [[{ water: 38.9, HCl: 8.2 }, 300]], { configuration: "stripper", reboiler: "partial", stages: 5, boilup_ratio: 0.02 })).message, /takes this strength.*condenses in the colder feed/);
+  // the advice works: 30 % HCl from a flowsheet in Pitzer into a column with its own method
+  assert.ok(column(["water", "HCl"], "PITZER", [[{ water: 38.9, HCl: 8.2 }, 300]], { configuration: "stripper", reboiler: "partial", stages: 5, boilup_ratio: 0.3, method: { model: "ENRTL" } }).outlets.distillate.flows[1] > 3);
+  assert.doesNotMatch(refused(() => unit("flash", "PITZER", { water: 100, H2SO4: 900 }, { P_kPa: 101.325, VF: 0.1 })).message, /choose Electrolyte/);
+});
+
+test("the size of a column with ions: density of the measured solutions, viscosity shown, surface tension of water named", () => {
+  const r = column(["water", "NaOH", "HCl", "nitrogen"], "PITZER", [[{ water: 100, NaOH: 12 }, 298], [{ HCl: 0.5, nitrogen: 100 }, 330]], { ...absorber, stages: 4, sizing: {} }), s = r.sizing.stages[1], p = r.profile[1];
+  const own = r.sys.solution(p.T_K, r.sys.ids.map(id => p.x[id])); near(s.rhoL_kg_m3, own.rho, 1e-9, "density"); near(s.muL_Pa_s, own.mu, 1e-15, "viscosity"); assert.ok(own.rho > 1150);
+  assert.ok(r.sizing.notes.some(n => /surface tension is taken as that of water/.test(n)));
+});
+
 test("every specification of a distillation holds with ions: purities, recovery, temperature, ratios, duties, pump-around, side draw, condensers", () => {
   const acid = [[{ water: 70, HNO3: 10 }, 350]], run = spec => column(["water", "HNO3"], "ENRTL", acid, { mode: "rigorous", stages: 12, feed_stage: 7, ...spec });
   const x = (s, i) => s.flows[i] / s.F_kmol_h;

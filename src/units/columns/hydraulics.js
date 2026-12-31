@@ -237,6 +237,6 @@ export function columnHydraulics(sys, profile, options = {}) {
   const trays = profileTrays(sys, profile);
   const out = trayHydraulics(trays, options);
   out.stages = out.stages.map((r, k) => ({ ...r, T_K: trays[k].T_K, Z: trays[k].Z, ...(trays[k].mu ? { muL_Pa_s: trays[k].mu } : {}) }));
-  if (sys.kind === "ions") out.notes.push(IONS_ASSUMED, ...new Set(trays.flatMap(t => t.notes)));   // what of the density was estimated or lies beyond measured solutions
+  if (sys.kind === "ions") out.notes.push(IONS_ASSUMED, ...new Map(trays.flatMap(t => t.notes).map(q => [q.replace(/\d+(\.\d+)?/g, "#"), q])).values());   // what of the density was estimated or lies beyond measured solutions
   return out;
 }

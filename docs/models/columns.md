@@ -576,7 +576,9 @@ leave nothing. So the CO2 of such a column is the best that is possible, not a d
 **Refused:** the shortcut, a decanter, two liquids on the stages, a stage outside the range of the ion model (named by its number). **Warned:** a stage near the edge of the range (`METHOD_RANGE`), a salt above its solubility
 (`SATURATED`; crystals inside a column are not calculated), CO2 (`SLOW_REACTION`).
 
-**Diameter:** the density of the liquid from its ions, the surface tension of water (assumed; the notes say it).
+**Diameter:** the density of the measured salt solutions (`sys.solution`), the surface tension of water (assumed; the notes say it). The viscosity of each stage is shown; Fair's rule does not use it.
+
+**Too strong for Pitzer:** where electrolyte NRTL calculates the case, the message says first to choose it in this unit (every unit; `src/units/units.js` tries it before it says so).
 
 ## Design specifications and side draws (milestone M4)
 
