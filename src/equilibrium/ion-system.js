@@ -268,7 +268,7 @@ export function createIonSystem(cfg) {
     electrolytes: { components: ids.filter((_, i) => electrolyte[i]), note: "Whole salts are typed and shown; the ions are found inside the liquid.", sources: cite([...(MODEL === "ENRTL" ? ["akula-2022-enrtl", "hamer-wu-1972", "staples-1981-sulfuric", "ict-1928-vol3"] : ["usgs-phreeqc-pitzer"]), ...ids.flatMap(id => ION_GASES[id]?.source_ids ?? [])]) },
   };
   return {
-    ids, names, n, MW, model: MODEL, kind: "ions", holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
+    ids, names, n, MW, model: MODEL, kind: "ions", liquidCheck: check.liquid, holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
     warnings: () => [], extrapolations: () => [], flash, phase, aqueous, strict: strictRanges,
     get water() { return (water ??= reactingWater(liq, ud)); },   // reactions in water with ions (step E7)
     enthalpy: (ph, T, P, z) => phase(ph, T, P, z).h_J_mol, entropy: (ph, T, P, z) => phase(ph, T, P, z, { entropy: true }).s_J_molK,

@@ -151,24 +151,25 @@ export function ionLiquid(ids, userData = null, model = "PITZER") {
 
   /**
    * The liquid at T with l[i] moles of each component (l of water above 0).
-   * @param {{slopes?: boolean|"T"}} [o]  "T": only the slopes by the temperature
+   * @param {{slopes?: boolean|"T", memory?: object}} [o]  slopes "T": only those by the temperature; memory: { last } of the caller's own, where the search for the ions starts
+   *   from (a stage of a column) in place of the last liquid of any kind
    * @returns {object} lnp[i] (null for what stays in the liquid), solution, solver, kg (of water put in); with slopes dlnp[i][j] by l[j], dlnp_dT[i]
    *   and h[i], the partial molar enthalpy of each component (J/mol; the enthalpy of the liquid is the sum of l[i] h[i])
    */
-  function evaluate(T, l, { slopes = false } = {}) {
+  function evaluate(T, l, { slopes = false, memory = null } = {}) {
     const kg = l[iw] * M_WATER;
     if (!(kg > 0)) throw fail("BAD_INPUT", "The method for salts in water needs water in the liquid.");
     const s = solverOf(l), a = s.list.map(i => l[i] / kg);
     let r = null, lnaw = 0, w = 1;
     if (s.list.length) {
       // start from the last answer only when it is near: far away the ion model has false solutions
-      const q = s.last, near = q && Math.abs(q.T - T) < 15 && a.every((v, k) => v < 1.4 * q.a[k] && v > q.a[k] / 1.4);
+      const q = memory ? memory.last : s.last, near = q && q.a.length === a.length && (!memory || q.of === s) && Math.abs(q.T - T) < 15 && a.every((v, k) => v < 1.4 * q.a[k] && v > q.a[k] / 1.4);
       try { r = s.sys.solve(T, a, { derivatives: slopes, start: near ? q.state : undefined }); } catch (e) {
         // no answer because the water is almost gone: that is a range, not a failure of the method
         if (isCheptaError(e) && (e.code === "NO_CONVERGENCE" || /More water would be used up/.test(e.message))) throw failRange("OUT_OF_RANGE", `Salts in water: this liquid is too concentrated for the ion model. ${e.message}`, e.details);
         throw e;
       }
-      s.last = { T, a, state: r.state };
+      if (memory) memory.last = { T, a, state: r.state, of: s }; else s.last = { T, a, state: r.state };
       lnaw = r.lnWater; w = r.water_kg;
     }
     let others = 0;

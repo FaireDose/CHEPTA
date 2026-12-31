@@ -91,7 +91,7 @@ export function strongPart(ids, z, model = "PITZER") {
   const iw = ids.indexOf("water"), here = z.map((v, i) => i).filter(i => i !== iw && z[i] > TRACE);
   if (here.length !== 1 || !STRONG_IDS.includes(ids[here[0]])) return null;
   const i = here[0], d = limitsOf(ids[i], model);
-  if (!d) return null;
+  if (!d || (ids[i] === "hydrogen-chloride" && !(z[iw] > 0))) return null;   // dry hydrogen chloride is a gas
   const a = z[i] * d.MW, percent = 100 * a / (a + (z[iw] ?? 0) * W);
   return percent > d.hot_from_percent ? { i, id: ids[i], percent } : null;
 }

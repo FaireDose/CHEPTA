@@ -59,7 +59,7 @@ function moleculeVolume(id, ud) {
   return { v: 1000 * c.MW / 997, known: false };
 }
 /** The molecule that an ion comes from (acetic acid for acetate), or null. */
-function parent(id) {
+export function parentMolecule(id) {
   for (let s = id, k = 0; k < 4; k++) {
     const c = species(s).component;
     if (c) return c;
@@ -97,7 +97,7 @@ export function solutionVolume(liq, e, ud = null) {
     if (!(n > 1e-19 * kg)) return;
     const f = speciesVolume(id);
     if (f) { cm3 += n * f(e.T, r.ionicStrength); return; }
-    cm3 += n * guess(`~${id}`, parent(id), species(id).MW).v;
+    cm3 += n * guess(`~${id}`, parentMolecule(id), species(id).MW).v;
     if (r.molality[i] > 1e-3) assumed.push(species(id).name);
   });
   for (let i = 0; i < liq.n; i++) if (liq.roles[i].kind === "other" && e.l[i] > 0) {
