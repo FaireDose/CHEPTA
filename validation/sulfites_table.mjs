@@ -68,7 +68,8 @@ export function compare(model) {
   for (const c of ["Na2SO3 7H2O", "Na2SO3"]) {
     let k = -1;
     put(`${c}, in water`, d.solubility.in_NaOH[c].filter(r => r[0] === 0).map(([, m, T]) => solid(`${m}`, c, +(T - K0).toFixed(2), perKg({ water: W - m, NaOH: 2 * m, SO2: m }), false)));
-    put(`${c}, in caustic to 17 %`, d.solubility.in_NaOH[c].filter(r => r[0] > 0).map(r => [r, model === "PITZER" && ++k % 2 === 0]).filter(([r]) => r[0] < 0.18).map(([[x, m, T], f]) => { const kg = 1 - x, n = x * 1000 / MW.NaOH / kg, s3 = m / kg; return solid(`${m} in ${100 * x} % NaOH`, c, +(T - K0).toFixed(2), { ...perKg({ water: W - s3, NaOH: n + 2 * s3, SO2: s3 }), free: n / (1 - s3 / W) }, f); }));
+    const caustic = d.solubility.in_NaOH[c].filter(r => r[0] > 0).map(r => [r, model === "PITZER" && ++k % 2 === 0]);
+    for (const [label, take] of [["3 to 15 %", x => x < 0.18], ["20 and 30 %", x => x >= 0.18]]) put(`${c}, in caustic of ${label}`, caustic.filter(([r]) => take(r[0])).map(([[x, m, T], f]) => { const kg = 1 - x, n = x * 1000 / MW.NaOH / kg, s3 = m / kg; return solid(`${m} in ${100 * x} % NaOH`, c, +(T - K0).toFixed(2), { ...perKg({ water: W - s3, NaOH: n + 2 * s3, SO2: s3 }), free: n / (1 - s3 / W) }, f); }));
   }
   const by = new Map();
   for (const r of out) { const k = `${r.name}|${r.use}`; if (by.has(k)) by.get(k).rows.push(...r.rows); else by.set(k, r); }

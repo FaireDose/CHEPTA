@@ -17,7 +17,7 @@ test("measured values that no fit used: average and largest difference, both met
   const allowed = { "activity of water, Na2SO3, 25 °C": [0.2, 0.3, 0.2, 0.4], "pressure of water, NaHSO3, 25 °C": [0.5, 0.7, 0.5, 0.7], "pH of NaHSO3, 25 °C, to 7 mol/kg": [0.15, 0.2, 0.13, 0.25], "SO2 over sulfite, Reason 2001": [6, 21, 5, 23],
     "SO2 over sulfite, Johnstone 1938": [23, 50, 27, 54], "SO2 in water, 1 atm, 20 to 50 °C": [3, 4, 3, 4], "SO2 in Na2SO4 solution, 1 atm, 20 to 50 °C": [2, 4, 4, 7], "SO2 in NaHSO3 solution, 1 atm, 20 to 60 °C": [18, 55, 18, 56],
     "Na2SO3 7H2O, in water": [3, 9, 4, 8], "Na2SO3, in water": [2, 4, 7, 8], "Na2SO3 7H2O, beside the other salt": [5, 10, 4, 10], "Na2S2O5, beside the other salt": [4, 9, 5, 9], "Na2SO3, beside the other salt": [8, 32, 12, 42],
-    "Na2SO3 7H2O, in caustic to 17 %": [4, 10, 25, 46], "Na2SO3, in caustic to 17 %": [2, 5, 9, 24] };
+    "Na2SO3 7H2O, in caustic of 3 to 15 %": [4, 10, 25, 46], "Na2SO3, in caustic of 3 to 15 %": [2, 5, 9, 24], "Na2SO3, in caustic of 20 and 30 %": [8, 37, 55, 62] };
   for (const [k, model] of [[0, "PITZER"], [2, "ENRTL"]]) {
     const rows = compare(model).filter(r => r.use === "test");
     for (const [name, limits] of Object.entries(allowed)) { const r = rows.find(q => q.name === name); assert.ok(r && !r.lost, name); assert.ok(r.average <= limits[k] && Math.abs(r.largest) <= limits[k + 1], `${model}, ${name}: ${r.average.toFixed(2)} on average, ${r.largest.toFixed(2)} at most`); }
@@ -56,6 +56,11 @@ test("no jump and one temperature for one enthalpy: SO2 into 3 mol/kg caustic, 1
       if (Math.abs(s % 0.5) < 0.01) near(quietly(() => sys.flash({ z, P: 2000, H: r.H_J_mol })).T, T, 1e-6, "found again");
     }
   }
+});
+
+test("electrolyte NRTL says that crystals of sulfite beside strong caustic come out too early; Pitzer has no need to", () => {
+  const notes = model => { const { sys, z } = liquid({ NaOH: 6, Na2SO3: 2 }, model), r = sys.flash({ z, T: 313.15, P: 101.325 }); assert.ok(r.phases.some(p => p.crystal === "Na2SO3")); return r.warnings.filter(w => /beside caustic comes out too low/.test(w)).length; };
+  assert.equal(notes("ENRTL"), 1); assert.equal(notes("PITZER"), 0);
 });
 
 test("limits: potassium sulfite is refused by name, too strong is refused, SO2 in water is calculated to 2 mol/kg", () => {

@@ -570,7 +570,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
         if (!(amount > 0)) return;
         phases.push({ type: "solid", name: `crystals of ${k.rec.id}`, crystal: k.rec.id, equilibrium: true, fraction: amount, composition: k.N.map(x => x * c.c[q] / amount), h_J_mol: c.c[q] * k.f.h(c.T) / amount });
       });
-      warnings = [...warnings, ...check.crystals(c)];
+      warnings = [...warnings, ...check.crystals(c, L > 0 ? evaluated(c) : null)];
       if (c.z) out.z = c.z;
     }
     Object.assign(out, { H_J_mol: heat(c), phases, iterations: c.iterations, warnings: [...new Set(warnings)], sources: check.sources(c) });

@@ -200,7 +200,7 @@ chepta run examples/sulfur-dioxide-scrubber.chepta.json               flue gas, 
 | Components | Na2SO3 and NaHSO3, or NaOH with SO2: the same answer |
 | Pressure of SO2 over sulfite with bisulfite | 4 to 6 % off on average, 22 % at most, 38 to 66 °C, about 30 % salts (values no fit has seen) |
 | Exactly neutral NaHSO3 | the pressure of SO2 may be twice too high |
-| Crystals | Na2SO3·7H2O below about 33 °C, Na2SO3 above; Na2S2O5 out of strong bisulfite. In strong caustic use Pitzer: electrolyte NRTL is 14 % off on average |
+| Crystals | Na2SO3·7H2O below about 33 °C, Na2SO3 above; Na2S2O5 out of strong bisulfite. In strong caustic use Pitzer: electrolyte NRTL dissolves too little, by 14 % in 3 to 15 % NaOH and by half in 20 to 30 % (the answer says so) |
 | **Oxidation** | **sulfite does not become sulfate here.** With oxygen a part of it does, in minutes or hours. A column warns; feed the part you expect as Na2SO4 |
 | Density, viscosity | density measured at 25 °C (NaHSO3) and 19 °C (Na2SO3); viscosity an estimate from Na2SO4 and NaHSO4 |
 | K+, NH4+, Ca+2, Mg+2 with sulfite | no numbers: refused above 0.1 mol/kg |

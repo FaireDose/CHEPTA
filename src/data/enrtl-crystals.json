@@ -14,7 +14,7 @@
   "NaHCO3": {"lnK0":-0.90221,"activity_correction":[1036.487,202.218]},
   "KNO3": {"lnK0":-0.17732,"activity_correction":[2942.221]},
   "CaCl2·6H2O": {"lnK0":9.02841,"activity_correction":[-825.447]},
-  "Na2SO3": {"lnK0":0.17544},
-  "Na2SO3·7H2O": {"lnK0":-1.68167},
+  "Na2SO3": {"lnK0":0.17544,"beside":{"ion":"OH-","above_mol_kg":1,"text":"beside caustic comes out too low: by 14 % on average in 3 to 15 % NaOH, by half in 20 to 30 %. Pitzer is closer (2 and 7 %)"}},
+  "Na2SO3·7H2O": {"lnK0":-1.68167,"beside":{"ion":"OH-","above_mol_kg":1,"text":"beside caustic comes out too low: by 14 % on average in 3 to 15 % NaOH, by half in 20 to 30 %. Pitzer is closer (2 and 7 %)"}},
   "Na2S2O5": {"lnK0":2.05758}
 }

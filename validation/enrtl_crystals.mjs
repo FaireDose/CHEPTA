@@ -12,6 +12,8 @@ import { quietly } from "../src/util/ranges.js";
 import { measured, molality } from "./salt_crystals_table.mjs";
 
 const SULFITES = Object.fromEntries(JSON.parse(readFileSync(new URL("data/electrolytes/sulfite_fit.json", import.meta.url), "utf8")).crystals.map(c => [c.id, c.lnK0_enrtl]));
+// no number of this model tells how OH- and SO3-2 act on each other (validation/sulfites_table.mjs: 14 % off on average in 3 to 15 % NaOH, 51 % in 20 and 30 %)
+const BESIDE = { ion: "OH-", above_mol_kg: 1, text: "beside caustic comes out too low: by 14 % on average in 3 to 15 % NaOH, by half in 20 to 30 %. Pitzer is closer (2 and 7 %)" };
 const T0 = 298.15, R = 8.314462618, W = 1 / 0.018015268, out = {};
 const REACH = { KNO3: 318.15 };   // K: Pitzer's model ends at 30 °C (4.7 mol/kg); this one answers to the next point (7.4 mol/kg)
 /** Least squares with one to three columns. */
@@ -22,7 +24,7 @@ function least(A, y) {
 }
 for (const c of CRYSTALS) {
   if (c.tier === "estimate") continue;
-  if (SULFITES[c.id]) { out[c.id] = { lnK0: SULFITES[c.id] }; continue; }   // fitted with their ion pairs (validation/python/sulfites.py)
+  if (SULFITES[c.id]) { out[c.id] = { lnK0: SULFITES[c.id], ...(c.salt === "sodium-sulfite" ? { beside: BESIDE } : {}) }; continue; }   // fitted with their ion pairs (validation/python/sulfites.py)
   const liq = ionLiquid(["water", c.salt], null, "ENRTL"), bare = crystalFunctions({ ...c, activity_correction: undefined }, liq.heatOf);
   const rows = measured.tables.filter(t => t.solid === c.id.replace("·", " ") && t.use === "fit").flatMap(t => t.rows.map(r => [r[0] + 273.15, molality(t.salt, t.unit, r)]))
     .concat(measured.archive.filter(a => a.solid === c.id.replace("·", " ") && a.use === "fit").flatMap(a => a.rows.map(r => [r[0] + 273.15, r[1]]))).filter(([T]) => T > c.T_K[0] - 0.6 && T < (REACH[c.id] ?? c.T_K[1]) + 0.6);
