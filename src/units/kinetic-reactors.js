@@ -47,6 +47,7 @@ import { integrateStiff } from "../util/ode.js";
 import { registerUnit } from "./units.js";
 import { has, num, inletOf, bracket } from "./reactors.js";
 import { gasViscosity, wilke, mixtureConductivity } from "./flow-properties.js";
+import { checkPhases, hasIons, ionCstr, ionPfr } from "./ion-reactors.js";   // salts, acids and caustic (proposal 0035, step E7)
 export { gasViscosity, wilke, mixtureConductivity };
 
 const R = 8.314462618;
@@ -127,6 +128,7 @@ function checkReactions(spec, reactions, sys, who) {
     if (seen.has(id)) throw fail("BAD_INPUT", `${who}: ${r.name} is listed twice.`);
     seen.add(id);
     if (!r.rate) throw fail("MISSING_DATA", `${who}: ${r.name} has no rate law. Give its kinetics on the Reactions page (a form and its constants, or your own formula).`);
+    if (hasIons(sys)) return r;   // what the reaction holds is checked by the solver (src/equilibrium/reacting-water.js)
     for (const c of Object.keys(r.stoichiometry)) if (!sys.ids.includes(c)) throw fail("BAD_INPUT", `${who} (${r.name}): ${c} is in the reaction but not a component of this simulation (${sys.names.join(", ")}).`);
     return r;
   });
@@ -134,6 +136,7 @@ function checkReactions(spec, reactions, sys, who) {
 
 function checkCommon(spec, reactions, sys, who) {
   const rx = checkReactions(spec, reactions, sys, who);
+  checkPhases(sys, rx, who);
   const phases = spec.phases == null ? 1 : Number(spec.phases);
   if (phases !== 1 && phases !== 2) throw fail("BAD_INPUT", `${who}: "phases" is 1 (the whole mixture in the reactions' phase) or 2 (vapour and liquid, each reaction in its own).`);
   const used = [...new Set(rx.map(r => r.phase))];
@@ -281,6 +284,7 @@ registerUnit({
     const rx = spec.reactions, heats = rx.map(r => reactionHeat(r, { userData: sys.userData }));
     const F0 = fin.reduce((a, v) => a + v, 0);
     if (!(F0 > 0)) return noFlow(sys, inlet, spec, rx, heats, P);
+    if (hasIons(sys)) return ionCstr({ sys, inlet, spec, newton });
     const nu = rx.map(r => sys.ids.map(id => r.stoichiometry[id] ?? 0));
     const amounts = x => fin.map((v, j) => v + nu.reduce((s, row, r) => s + row[j] * x[r], 0));
     const warnings = [];
@@ -353,6 +357,7 @@ registerUnit({
     const rx = spec.reactions, heats = rx.map(r => reactionHeat(r, { userData: sys.userData }));
     const F0 = fin.reduce((a, v) => a + v, 0);
     if (!(F0 > 0)) return noFlow(sys, inlet, spec, rx, heats, P0);
+    if (hasIons(sys)) return ionPfr({ sys, inlet, spec });
     const nR = rx.length, nu = rx.map(r => sys.ids.map(id => r.stoichiometry[id] ?? 0));
     const amounts = x => fin.map((v, j) => v + nu.reduce((s, row, r) => s + row[j] * x[r], 0));
     const A = spec.tubes * Math.PI * spec.D_m ** 2 / 4, perim = spec.tubes * Math.PI * spec.D_m, L = spec.L_m;

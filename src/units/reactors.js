@@ -39,8 +39,10 @@ import { fail } from "../util/errors.js";
 import { stream } from "../stream/stream.js";
 import { findComponent } from "../thermo/components.js";
 import { reactionHeat, formationReference, standardStateShift } from "../reactions/reaction.js";
+import { aqueousHeat, inWater, streamEnthalpyInWater } from "../reactions/aqueous.js";
 import { registerUnit, componentAtoms } from "./units.js";
 import { reactionEquilibrium, gibbsReactions } from "../equilibrium/reaction-equilibrium.js";
+import { checkPhases, hasIons, inWaterHeat, ionEquilibrium, waterReport } from "./ion-reactors.js";   // salts, acids and caustic (proposal 0035, step E7)
 
 export const has = (spec, k) => spec?.[k] !== undefined && spec?.[k] !== null && spec?.[k] !== "";
 export const num = (v, what, { min = -Infinity, max = Infinity } = {}) => {
@@ -65,6 +67,9 @@ export function outletConditions(spec, who) {
   c.dP_kPa = has(spec, "dP_kPa") ? num(spec.dP_kPa, `${who}: dP_kPa`, { min: 0 }) : 0;
   return c;
 }
+
+/** The flows that leave: with ions a crystal can be written with another salt than the flows that were given (the same atoms). */
+const made = (sys, out, flows) => (hasIons(sys) ? out.flows : flows);
 
 /** The inlets mixed (flows and enthalpy flows added, at the lowest inlet pressure). */
 export function inletOf(sys, list) {
@@ -125,8 +130,9 @@ function checkConversion(spec, { sys, reactions = [] }) {
     if (!e || typeof e !== "object") throw fail("BAD_INPUT", `${where}: give { reaction, key, conversion }.`);
     const r = byId.get(e.reaction);
     if (!r) throw fail("BAD_INPUT", `${where}: no reaction "${e.reaction}" in the flowsheet's reactions (${[...byId.keys()].join(", ") || "none written yet"}).`);
-    const nu = sys.ids.map(id => r.stoichiometry[id] ?? 0);
-    for (const id of Object.keys(r.stoichiometry)) if (!sys.ids.includes(id)) throw fail("BAD_INPUT", `${where} (${r.name}): ${id} is in the reaction but not a component of this simulation (${sys.names.join(", ")}).`);
+    checkPhases(sys, [r], where);
+    const nu = hasIons(sys) ? sys.water.change(r) : sys.ids.map(id => r.stoichiometry[id] ?? 0);
+    if (!hasIons(sys)) for (const id of Object.keys(r.stoichiometry)) if (!sys.ids.includes(id)) throw fail("BAD_INPUT", `${where} (${r.name}): ${id} is in the reaction but not a component of this simulation (${sys.names.join(", ")}).`);
     if (!has(e, "key")) throw fail("BAD_INPUT", `${where} (${r.name}): name its key reactant, whose conversion is given.`);
     const key = indexOf(sys, e.key, where);
     if (!(nu[key] < 0)) throw fail("BAD_INPUT", `${where} (${r.name}): the key ${sys.names[key]} must be a reactant of the reaction (a negative coefficient).`);
@@ -174,25 +180,29 @@ registerUnit({
     for (const st of spec.steps) {
       const base = spec.order === "series" ? flows[st.key] : fin[st.key];
       const xi = st.conversion * base / -st.nu[st.key];
-      flows = flows.map((v, i) => v + st.nu[i] * xi);
-      flows = checkAvailable(sys, flows, fin, who, `${st.reaction.name} at a conversion of ${st.conversion} of ${sys.names[st.key]}`);
+      const written = hasIons(sys) ? sys.water.amounts(flows, [st.nu], [xi]) : null;   // the same solution, written so that no salt is negative
+      flows = written ?? flows.map((v, i) => v + st.nu[i] * xi);
+      if (!written) flows = checkAvailable(sys, flows, fin, who, `${st.reaction.name} at a conversion of ${st.conversion} of ${sys.names[st.key]}`);
       const h = reactionHeat(st.reaction, { userData: sys.userData });
       extents[st.reaction.id] = (extents[st.reaction.id] ?? 0) + xi;
       conversions[st.reaction.id] = { key: sys.ids[st.key], conversion: st.conversion };
-      heats[st.reaction.id] = { dH_J_mol: h.dH_J_mol, from: h.from };
+      heats[st.reaction.id] = { dH_J_mol: h.dH_J_mol, from: h.from, ...inWaterHeat(sys, st.reaction, 298.15) };
       heat_kW += xi * h.dH_J_mol / 3600;
       for (const n of h.notes) if (!notes.includes(n)) notes.push(n);
     }
-    const generation = flows.map((v, i) => v - fin[i]);
     const { out, duty } = outletAndDuty(sys, inlet, flows, heat_kW, spec, who);
+    const generation = made(sys, out, flows).map((v, i) => v - fin[i]), water = waterReport(sys, out);
     const keyConversion = Object.fromEntries([...new Set(spec.steps.map(st => st.key))].map(k => [sys.ids[k], fin[k] > 0 ? -generation[k] / fin[k] : 0]));
     return { outlets: { out }, duty_kW: duty, notes,
-      reaction: { generation, heat_kW, extents_kmol_h: extents, conversions, keyConversion, heats, order: spec.order } };
+      reaction: { generation, heat_kW, extents_kmol_h: extents, conversions, keyConversion, heats, order: spec.order, ...(water ? { water } : {}) } };
   },
 });
 
 // ---------------------------------------------------------------------------------------------------------------
 // Yield reactor
+
+/** On the zeros of the stream enthalpies; with ions the sum over what the component is in water. */
+const enthalpyOfFormation = (sys, i) => (hasIons(sys) ? aqueousHeat(inWater(sys.ids[i], sys.userData), sys.userData).dH_J_mol : formationReference(sys.ids[i], { userData: sys.userData }).Hf_J_mol);
 
 function checkYield(spec, { sys }) {
   const who = "Yield reactor";
@@ -241,8 +251,8 @@ function checkYield(spec, { sys }) {
     const h = spec.heatOfReaction;
     if (!h || typeof h !== "object" || Array.isArray(h)) throw fail("BAD_INPUT", `${who}: heatOfReaction must be { dH_J_mol, phase: "vapour" | "liquid", source }: per mol of ${sys.names[key]} converted, at 298.15 K.`);
     num(h.dH_J_mol, `${who}: heatOfReaction.dH_J_mol`);
-    const phase = { vapour: "vapour", gas: "vapour", vapor: "vapour", liquid: "liquid" }[String(h.phase ?? "").toLowerCase()];
-    if (!phase) throw fail("BAD_INPUT", `${who}: heatOfReaction.phase must be "vapour" (every species as the ideal gas) or "liquid" (as the pure liquids).`);
+    const phase = { vapour: "vapour", gas: "vapour", vapor: "vapour", liquid: "liquid", ...(hasIons(sys) ? { aqueous: "aqueous" } : {}) }[String(h.phase ?? "").toLowerCase()];
+    if (!phase) throw fail("BAD_INPUT", `${who}: heatOfReaction.phase must be "vapour" (every species as the ideal gas) or "liquid" (as the pure liquids)${hasIons(sys) ? ', or "aqueous" (dissolved in much water)' : ""}.`);
     if (typeof h.source !== "string" || !h.source.trim()) throw fail("BAD_INPUT", `${who}: heatOfReaction needs its "source".`);
     heatOfReaction = { dH_J_mol: h.dH_J_mol, phase, source: h.source };
   }
@@ -285,7 +295,7 @@ registerUnit({
     const fin = inlet.flows;
     const converted = spec.conversion * fin[spec.key];   // kmol/h of key
     const generation = spec.dn.map(v => v * converted);
-    const flows = checkAvailable(sys, fin.map((v, i) => v + generation[i]), fin, who, `the yields at a conversion of ${spec.conversion} of ${sys.names[spec.key]}`);
+    const flows = (hasIons(sys) ? sys.water.amounts(fin, [generation], [1]) : null) ?? checkAvailable(sys, fin.map((v, i) => v + generation[i]), fin, who, `the yields at a conversion of ${spec.conversion} of ${sys.names[spec.key]}`);
     const notes = [];
     const off = yieldElements(sys, spec.dn);
     if (Object.keys(off).length) {
@@ -295,7 +305,7 @@ registerUnit({
     let dH, from;
     try {
       dH = 0;
-      spec.dn.forEach((v, i) => { if (v !== 0) dH += v * formationReference(sys.ids[i], { userData: sys.userData }).Hf_J_mol; });
+      spec.dn.forEach((v, i) => { if (v !== 0) dH += v * enthalpyOfFormation(sys, i); });
       from = "formation data";
     } catch (e) {
       if (!spec.heatOfReaction) {
@@ -303,15 +313,15 @@ registerUnit({
         throw e;
       }
       let shift = 0;
-      spec.dn.forEach((v, i) => { if (v !== 0) shift += v * standardStateShift(sys.ids[i], spec.heatOfReaction.phase, sys.userData); });
+      spec.dn.forEach((v, i) => { if (v !== 0) shift += v * (spec.heatOfReaction.phase === "aqueous" ? Object.entries(inWater(sys.ids[i], sys.userData)).reduce((a, [q, k]) => a + k * streamEnthalpyInWater(q, sys.userData), 0) : standardStateShift(sys.ids[i], spec.heatOfReaction.phase, sys.userData)); });
       dH = spec.heatOfReaction.dH_J_mol - shift;
-      from = `the heat of reaction given (${spec.heatOfReaction.dH_J_mol} J/mol of ${sys.names[spec.key]} at 298.15 K, ${spec.heatOfReaction.phase === "vapour" ? "ideal gases" : "pure liquids"}; ${spec.heatOfReaction.source})`;
+      from = `the heat of reaction given (${spec.heatOfReaction.dH_J_mol} J/mol of ${sys.names[spec.key]} at 298.15 K, ${{ vapour: "ideal gases", liquid: "pure liquids", aqueous: "in water" }[spec.heatOfReaction.phase]}; ${spec.heatOfReaction.source})`;
       notes.push(`No heat of reaction from formation data (${e.message}); the given heat of reaction is used.`);
     }
     const heat_kW = converted * dH / 3600;
-    const { out, duty } = outletAndDuty(sys, inlet, flows, heat_kW, spec, who);
+    const { out, duty } = outletAndDuty(sys, inlet, flows, heat_kW, spec, who), water = waterReport(sys, out);
     return { outlets: { out }, duty_kW: duty, notes,
-      reaction: { generation, heat_kW, converted_kmol_h: { [sys.ids[spec.key]]: converted }, keyConversion: { [sys.ids[spec.key]]: spec.conversion },
+      reaction: { generation: water ? out.flows.map((v, i) => v - fin[i]) : generation, ...(water ? { water } : {}), heat_kW, converted_kmol_h: { [sys.ids[spec.key]]: converted }, keyConversion: { [sys.ids[spec.key]]: spec.conversion },
         heat: { dH_J_mol: dH, per: `mol of ${sys.names[spec.key]} converted`, from }, elementImbalance: off,
         ...(spec.closure != null ? { closure: { [sys.ids[spec.closure]]: spec.dn[spec.closure] } } : {}) } };
   },
@@ -345,7 +355,8 @@ function checkEquilibrium(spec, { sys, reactions = [] }) {
     if (!r) throw fail("BAD_INPUT", `${where}: no reaction "${id}" in the flowsheet's reactions (${[...byId.keys()].join(", ") || "none written yet"}).`);
     if (seen.has(r.id)) throw fail("BAD_INPUT", `${where}: ${r.name} is listed twice.`);
     seen.add(r.id);
-    for (const c of Object.keys(r.stoichiometry)) if (!sys.ids.includes(c)) throw fail("BAD_INPUT", `${where} (${r.name}): ${c} is in the reaction but not a component of this simulation (${sys.names.join(", ")}).`);
+    checkPhases(sys, [r], where);
+    if (!hasIons(sys)) for (const c of Object.keys(r.stoichiometry)) if (!sys.ids.includes(c)) throw fail("BAD_INPUT", `${where} (${r.name}): ${c} is in the reaction but not a component of this simulation (${sys.names.join(", ")}).`);
     const a = typeof e === "object" ? e.approach : null;
     let approach = null;
     if (a != null && a !== "") {
@@ -410,6 +421,7 @@ const EQUILIBRIUM = {
         reaction: { generation: fin.map(() => 0), heat_kW: 0, extents_kmol_h: {}, keyConversion: {}, heats: {},
           equilibrium: { T_K: out.T_K, P_kPa: P, phase: spec.phase, phases: spec.phases, mode: spec.mode, residual: 0, iterations: 0, reactions: {} } } };
     }
+    if (hasIons(sys)) return ionEquilibrium({ sys, inlet, spec });
     let guess = null;
     const at = T => {
       const eq = reactionEquilibrium(sys, { reactions, feed: fin, T_K: T, P_kPa: P, approach, guess, phases: spec.phases });
