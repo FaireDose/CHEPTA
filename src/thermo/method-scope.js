@@ -13,12 +13,14 @@
  *  - "ions in water": Pitzer's model and electrolyte NRTL (proposal 0035). They need water, and besides the salts they take the acids, bases and gases that the
  *    ion data know (src/data/ions.json) and every gas with a Henry's law constant. Any other molecule is refused above `other_max`, a mole
  *    fraction, because the model does not know how the salt acts on it (docs/models/electrolytes.md, "Other substances", has the evidence).
+ *    Electrolyte NRTL takes methanol and ethanol as solvents beside water; how far each salt may go with them stands in src/data/enrtl-alcohol.json (electrolyte/alcohols.js).
  *
  * A salt is a component with `electrolyte: true` at its place in the system's `electrolyte` list (as `nonvolatile`, src/thermo/system.js); a new
  * method gets a row in METHOD_SCOPE, and `built: true` once a system can use it. `not_yet`: the units that cannot use it, each with the reason.
  */
 import { speciesOfComponent } from "./electrolyte/ions.js";
 import { crystalsOfSalt } from "./electrolyte/crystals.js";
+import { isSolvent } from "./electrolyte/alcohols.js";
 import henryData from "../data/henry.json" with { type: "json" };
 
 const GASES = new Set([...henryData.pairs.map(p => p.gas), "ammonia", "sulfur-dioxide"]);
@@ -82,6 +84,7 @@ export function cannotDescribe(model, sys, amounts, { amountsKnown = true } = {}
   const amine = here.find(i => AMINES.has(sys.ids[i])), acid = here.find(i => ["carbon-dioxide", "hydrogen-sulfide"].includes(sys.ids[i]));
   if (amine !== undefined && acid !== undefined) return say(amine, `${sys.names[amine]} with ${sys.names[acid]} makes substances that the ion data do not have yet (step E6)`, "take one of them out before this unit");
   if (!amountsKnown) return null;
-  const other = here.filter(i => i !== water && !isSalt(i) && !GASES.has(sys.ids[i]) && !speciesOfComponent(sys.ids[i]) && amounts[i] / total > scope.other_max).sort((a, b) => amounts[b] - amounts[a])[0];
+  const other = here.filter(i => i !== water && !isSalt(i) && !GASES.has(sys.ids[i]) && !speciesOfComponent(sys.ids[i]) && !isSolvent(model, sys.ids[i]) && amounts[i] / total > scope.other_max).sort((a, b) => amounts[b] - amounts[a])[0];
+  if (other !== undefined && isSolvent("ENRTL", sys.ids[other])) return say(other, `${sys.names[other]} is ${+(100 * amounts[other] / total).toPrecision(3)} mol % of the stream, and ${scope.label} describes water with salts and at most ${100 * scope.other_max} mol % of another substance`, "choose Electrolyte NRTL in this unit: it takes methanol and ethanol as solvents beside water; without salt, NRTL or UNIQUAC does too");
   return other === undefined ? null : say(other, `${sys.names[other]} is ${+(100 * amounts[other] / total).toPrecision(3)} mol % of the stream, and ${scope.label} describes water with salts and at most ${100 * scope.other_max} mol % of another substance`, "use NRTL or UNIQUAC in this unit, or take that substance out before it");
 }

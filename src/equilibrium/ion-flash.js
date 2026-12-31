@@ -74,6 +74,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
   };
   const hVap = (T, v) => { let h = 0; for (let i = 0; i < n; i++) if (v[i] > 0) h += v[i] * liq.hGas(i, T); return h; };
   const zero = () => new Array(n).fill(0);
+  const solvents = liq.roles.map((r, i) => i).filter(i => liq.roles[i].kind === "solvent");
   // Far stronger than any solution the ion model allows (its limit is near 22 mol/kg of ionic strength): such a trial is not calculated, it would
   // only fail slowly. Counted: mol of what stays in the liquid, twice (two ions at least), per kg of water
   const STRONG = 80;
@@ -107,6 +108,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
    * of the vapour. Returns { l, ratio }: ratio = p_water(drop) / p_water(vapour), below 1 where water condenses. Independent of y's water.
    */
   function drop(y, T, P) {
+    if (solvents.some(i => y[i] > 0)) return dropWithAlcohol(y, T, P);
     const l = zero(); l[iw] = 1;
     const rest = y.map((v, i) => i).filter(i => i !== iw && y[i] > 0), kg = M_WATER;
     for (const i of rest) {
@@ -130,6 +132,25 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     } else for (const i of rest) l[i] = Math.exp(Math.log(y[i] * P) - liq.lnK(i, T)) * kg;
     e = liq.evaluate(T, l);
     return { l, e, ratio: Math.exp(e.lnp[iw]) / (y[iw] * P) };
+  }
+  /**
+   * The same where an alcohol condenses with the water: amounts W whose partial pressures, times their sum, are those of the vapour (M. L. Michelsen 1982, the tangent plane of a
+   * vapour with a liquid as the trial phase). ratio = 1 / sum of W: below 1 where a drop forms.
+   */
+  function dropWithAlcohol(y, T, P) {
+    const who = y.map((_, i) => i).filter(i => y[i] > 0), W = zero(), goal = who.map(i => Math.log(y[i] * P));
+    for (const i of who) { const r = liq.roles[i]; W[i] = i === iw || r.kind === "solvent" ? y[i] * P / Math.exp(liq.lnK(i, T)) : 1e-6; }
+    const water = W[iw];
+    for (const i of who) if (i !== iw && liq.roles[i].kind !== "solvent") { const r = liq.roles[i], nu = r.species ? sum(Object.values(r.species)) : 1; W[i] = Math.min(20, Math.max(1e-18, Math.exp((Math.log(y[i] * P) - liq.lnK(i, T)) / nu))) * water * M_WATER; }
+    for (let it = 0; it < 100; it++) {
+      const total = sum(W), e = liq.evaluate(T, W, { slopes: true }), b = who.map((i, k) => goal[k] - e.lnp[i] - Math.log(total)), big = Math.max(...b.map(Math.abs));
+      if (big < 1e-11) return { l: W, e, ratio: 1 / total };
+      const x = linear(who.map(i => who.map(j => (e.dlnp[i][j] + 1 / total) * W[j])), b);
+      if (!x) break;
+      const step = Math.min(1, 1.5 / Math.max(...x.map(Math.abs)));
+      who.forEach((i, k) => { W[i] *= Math.exp(step * x[k]); });
+    }
+    throw fail("NO_CONVERGENCE", "Salts in water: no dew point was found.");
   }
   const wet = (z, T, P) => {
     if (!(z[iw] > 0) || T > T_MAX) {

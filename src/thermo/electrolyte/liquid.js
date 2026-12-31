@@ -6,6 +6,7 @@
  *   CO2, NH3, ...    p = k(T) a of the molecule             k: src/data/ion-gases.json, or Henry's law of src/data/henry.json
  *   HCl, HNO3        p = k(T) a(H+) a(Cl-)                  the molecule in the liquid is left out: the acid is taken as fully split
  *   an organic acid  p = P_sat gamma_inf M_w a              gamma_inf: infinitely dilute in water, from the NRTL pair (monomers in the vapour)
+ *   an alcohol       p = P_sat a                            methanol and ethanol with electrolyte NRTL: a solvent beside water, its pure liquid = 1 (enrtl-alcohol.js)
  *   another molecule p = P_sat gamma_inf M_w m              the same with the molality: the salt does not act on it (no salting out)
  * and their exact derivatives by temperature and by moles. Salting out of CO2 comes from the ion model's lambda and zeta terms.
  * Another molecule lowers the activity of water as an ideal solute, ln a_w = ... - M_w m, which with activity coefficient 1 on the molality
@@ -24,6 +25,7 @@ import { createSystem } from "../system.js";
 import { pure } from "../pure.js";
 import { henry, henryInfo, HENRY_GASES } from "../henry.js";
 import { dimerK, monomerPressure } from "../vapour.js";
+import { isSolvent, solventSpecies } from "./alcohols.js";
 import { fail, failRange, isCheptaError } from "../../util/errors.js";
 import { pieces } from "../../util/interpolate.js";
 import { quietly, noteExtrapolation } from "../../util/ranges.js";
@@ -50,9 +52,14 @@ const WATER = (() => {
   return { lnP: pieces(T => Math.log(get().psat(T)[0]), range), hL: pieces(T => quietly(() => get().enthalpy("liquid", T, 101.325, [1])), range), hG: pieces(T => gas().hIdealGas(T), range), sG: (() => { let s = null; return T => (s ??= idealGasEntropy(t => gas().hIdealGas(t)))(T); })(), psat: T => get().psat(T)[0] };
 })();
 
-/** What each component is in the liquid. kind: "water", "ions" (never evaporates), "gas" (over its species), "other" (a molecule the ion data do not know). */
-function roleOf(id, ud) {
+/** What each component is in the liquid. kind: "water", "ions" (never evaporates), "gas" (over its species), "other" (a molecule the ion data do not know), "solvent" (an alcohol beside the water). */
+function roleOf(id, ud, model) {
   if (id === "water") return { kind: "water" };
+  if (isSolvent(model, id)) {
+    let one = null;
+    const psat = T => quietly(() => (one ??= createSystem({ components: [id], model: "ideal", userData: ud })).psat(T)[0]);
+    return { kind: "solvent", dissolves: true, species: { [solventSpecies(id)]: 1 }, lnK: T => Math.log(psat(T)), psat };
+  }
   const rec = componentRecord(id, ud), gas = ION_GASES[id], s = speciesOfComponent(id);
   if (gas) return { kind: "gas", species: gas.species, dissolves: true, lnK: T => lnGasConstant(id, T), range: gas.T_K, strong: rec.class === "electrolyte" };
   if (rec.class === "electrolyte") return { kind: "ions", dissolves: true };
@@ -79,7 +86,7 @@ function roleOf(id, ud) {
  * @param {string} model  the ion model (model.js)
  */
 export function ionLiquid(ids, userData = null, model = "PITZER") {
-  const n = ids.length, iw = ids.indexOf("water"), roles = ids.map(id => roleOf(id, userData));
+  const n = ids.length, iw = ids.indexOf("water"), roles = ids.map(id => roleOf(id, userData, model));
   const names = ids.map(id => componentRecord(id, userData).name);
   const volatile = roles.map(r => r.kind === "water" || !!r.lnK);
 
@@ -109,7 +116,11 @@ export function ionLiquid(ids, userData = null, model = "PITZER") {
   const range = { from: 273.15, to: 473.15, width: 20 };
   /** A neutral species that is a component of CHEPTA, also one that this liquid does not list (carbon dioxide behind NaHCO3). */
   const neutral = id => {
-    const i = ids.indexOf(id), r = i >= 0 ? roles[i] : roleOf(id, userData), hG = T => pure(id, { userData }).hIdealGas(T);
+    const i = ids.indexOf(id), r = i >= 0 ? roles[i] : roleOf(id, userData, model), hG = T => pure(id, { userData }).hIdealGas(T);
+    if (r.kind === "solvent") {   // the pure liquid, whose Gibbs energy is that of its vapour at P_sat
+      const one = quietly(() => createSystem({ components: [id], model: "ideal", userData })), s = idealGasEntropy(hG);
+      return { h: T => quietly(() => one.enthalpy("liquid", T, 101.325, [1])), g: T => hG(T) - T * s(T) + R * T * (r.lnK(T) - Math.log(101.325)) };
+    }
     if (r.organic) { const one = quietly(() => createSystem({ components: [id], model: "ideal", userData })), h = T => quietly(() => one.enthalpy("liquid", T, 101.325, [1])), s = idealGasEntropy(h); return { h, g: T => h(T) - T * s(T) }; }
     const s = idealGasEntropy(hG);
     return { h: T => hG(T) - R * T * T * (r.lnK(T + H_T) - r.lnK(T - H_T)) / (2 * H_T), g: T => hG(T) - T * s(T) + R * T * (r.lnK(T) - Math.log(101.325)) };
@@ -121,7 +132,7 @@ export function ionLiquid(ids, userData = null, model = "PITZER") {
     if (!made.has(i)) {
       if (i === iw) made.set(i, { ...water, unknown: [] });
       else if (roles[i].dissolves) {
-        const of = Object.entries(dissolved(ids[i]).species).map(([s, nu]) => [heatOf(s), nu]), sum = f => pieces(T => quietly(() => of.reduce((a, [x, nu]) => a + nu * x[f](T), 0)), range);
+        const of = Object.entries(roles[i].kind === "solvent" ? roles[i].species : dissolved(ids[i]).species).map(([s, nu]) => [heatOf(s), nu]), sum = f => pieces(T => quietly(() => of.reduce((a, [x, nu]) => a + nu * x[f](T), 0)), range);
         made.set(i, { h: sum("h"), g: sum("g"), unknown: [...new Set(of.map(([x]) => x.unknown).filter(Boolean))] });
       } else { const v = neutral(ids[i]); made.set(i, { h: pieces(v.h, range), g: pieces(v.g, range), unknown: [] }); }
     }
@@ -141,7 +152,7 @@ export function ionLiquid(ids, userData = null, model = "PITZER") {
     let s = solvers.get(k);
     if (!s) {
       const list = ids.map((_, i) => i).filter(i => roles[i].dissolves && l[i] > 0);
-      const sys = aqueousSystem(list.map(i => ids[i]), { model });
+      const sys = aqueousSystem(list.map(i => (roles[i].kind === "solvent" ? solventSpecies(ids[i]) : ids[i])), { model });
       const index = list.map(i => (roles[i].species ? Object.entries(roles[i].species).map(([id, nu]) => [sys.species.indexOf(id), nu]) : null));
       s = { sys, list, index, gives: sys.components.map(c => Object.entries(c.species).map(([id, nu]) => [sys.species.indexOf(id), nu])), last: null };
       solvers.set(k, s);
