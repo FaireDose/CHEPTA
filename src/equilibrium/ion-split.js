@@ -10,7 +10,7 @@ import { isCheptaError } from "../util/errors.js";
 
 /** Ionic strength, mol per kg of water and alcohol, above which a trial liquid is not looked at. */
 const STRONGEST = 40;
-/** @param {object} sys  aqueousSystem  @param {object} r  its answer */
+/** @param {object} sys  aqueousSystem  @param {object} r  its answer  @returns {number} the sum of the amounts of the best trial liquid: 1 when the solution is stable */
 export function splitsIn(sys, r) {
   const { model, species, charge: z } = sys, n = species.length, NW = 1 / M_WATER, keep = species.map((_, i) => i).filter(i => r.molality[i] > 1e-9);
   const sol = keep.filter(i => alcoholOf(species[i]));
@@ -26,6 +26,7 @@ export function splitsIn(sys, r) {
     return { x, w: (1 - salt) * (1 - a) };
   };
   const salt = 1 - xw - alcohol, a0 = alcohol / (alcohol + xw);
+  let most = 1;
   // liquids rich in the alcohol with little salt, and the other way round
   for (const [a, s] of [[Math.max(0.3, 1.5 * a0), 0.15 * salt], [0.8, 0.02 * salt], [0.3 * a0, Math.min(0.35, 2 * salt)], [0.03 * a0, Math.min(0.4, 4 * salt)]]) {
     let t = from(Math.min(a, 0.95), s);
@@ -45,9 +46,9 @@ export function splitsIn(sys, r) {
         for (const i of sol) away = Math.max(away, Math.abs(x[i] * total / r.molality[i] - 1));
         t = { x, w: w / S };
         if (away < 1e-4) break;                       // it is the solution itself
-        if (move < 1e-7) { if (S > 1 + 1e-6 && away > 1e-2) return true; break; }
+        if (move < 1e-7) { if (S > 1 + 1e-6 && away > 1e-2) most = Math.max(most, S); break; }
       }
     } catch (err) { if (!isCheptaError(err)) throw err; }
   }
-  return false;
+  return most;
 }

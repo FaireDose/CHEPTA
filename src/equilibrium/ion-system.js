@@ -25,7 +25,7 @@ import { reactingWater } from "./reacting-water.js";
 import { saltAlone, saltsOf, shownProperties, solutionProperties } from "../thermo/electrolyte/solution.js";
 import { crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
-import { alcoholOf, LIMIT, NO_PH } from "../thermo/electrolyte/alcohols.js";
+import { alcoholOf, LIMIT, NO_PH, tooMuchAlcohol } from "../thermo/electrolyte/alcohols.js";
 import { splitsIn } from "./ion-split.js";
 import { fail, failRange } from "../util/errors.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
@@ -129,8 +129,8 @@ export function createIonSystem(cfg) {
     const who = alcohols.map(i => names[i].toLowerCase()).join(" and "), { sys } = e.solver, sp = sys.species, kg = 1 + sp.reduce((a, s, q) => a + (alcoholOf(s) ? r.molality[q] * speciesRecord(s).MW / 1000 : 0), 0);
     const weak = sp.filter((s, q) => sys.charge[q] === 0 && !alcoholOf(s) && r.molality[q] / kg > 1e-3).map(s => speciesRecord(s).name);
     if (weak.length && y > LIMIT.weak) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who}: how weak acids, bases and gases dissolve and split there is not in the data; up to ${percent(LIMIT.weak)} they are taken as in water, as an estimate. What to do: take the ${who} or the ${weak[0]} out before this unit.`);
-    if (r.ionicStrength > 1e-3 && splitsIn(sys, r)) {
-      const wrong = sys.model.oneLiquid(r.molality);
+    const split = r.ionicStrength > 1e-3 ? splitsIn(sys, r) : 1, wrong = split > 1 ? sys.model.oneLiquid(r.molality) : null;
+    if (split > (wrong ? 1.1 : 1)) {   // a salt measured as one liquid stays one when the trial is less than 10 % better: near dry ethanol with little CaCl2
       if (wrong) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: the method would split this liquid into two, but ${wrong} is known as one liquid at every composition: so much salt beside so little ${who} is beyond its numbers. What to do: less salt in this unit, or take the ${who} out before it.`);
       throw fail("PHASE_SPLIT", `${ION_METHOD}: this liquid would split into two, one rich in salt and one rich in ${who}. Two liquids with salts are not calculated yet. What to do: less salt or less ${who} in this unit, or split it by hand with a measured composition.`);
     }
@@ -159,6 +159,7 @@ export function createIonSystem(cfg) {
     if (!tools.crystals) return [`${NO_SOLIDS}.`];
     const r = e.solution, sp = e.solver.sys.species, { unlisted } = tools.crystals.kit(c.l);
     const out = crystalGaps(sp, s => r.molality[sp.indexOf(s)] ?? 0, !!c.list?.some((k, q) => c.c[q] > 0)).map(t => `${t}.`);
+    if (tooMuchAlcohol(liq, e.l)) for (const k of tools.crystals.outOfPlace(e, c.l)) out.push(`${ION_METHOD}: which crystal of ${k.rec.name.replace(/ with .*$/, "").toLowerCase()} would form above ${(k.rec.T_K[1] - 273.15).toFixed(0)} °C beside an alcohol is not in the data, so it stays dissolved.`);
     // acids that are solids when pure: their molecules, set free from a salt by a stronger acid
     const solid = sp.filter((id, q) => r.molality[q] > 0.01 && isSolid(speciesRecord(id).component, c.T)).map(id => componentRecord(speciesRecord(id).component, ud));
     if (solid.length) out.push(`${ION_METHOD}: whether ${solid.map(q => q.name.toLowerCase()).join(", ")} falls out as a solid is not calculated: its measured solubility is that in pure water, not beside a salt. Compare the molality of its molecules with the solubility.`);

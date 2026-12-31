@@ -181,6 +181,7 @@ def usable(s):
 
 
 WEIGHT = {"vle": (25, 25), "pressure": (25,), "activity": (40,), "gamma": (8,), "gamma_inf": (15,), "solubility": (8,), "tie": (4, 4, 4), "vle4": (25, 25, 25)}
+CALCIUM = {"vle": (25, 45), "pressure": (15,), "vle4": (25, 45, 45)}   # no set of numbers meets all of its data: the composition of the vapour counts more here
 TESTS = ("j.fluid.2016.08.030 KCl", "acs.jced.8b00081", "souza2014")
 
 
@@ -250,7 +251,7 @@ def fit(job):
     def off(p):
         n, out = numbers(p), []
         for q, base in data:
-            for j, (v, w) in enumerate(zip(deviations(q, model(salt, *numbers_of(q, alcohol, n, others)), constant(p)), WEIGHT[q["kind"]])):
+            for j, (v, w) in enumerate(zip(deviations(q, model(salt, *numbers_of(q, alcohol, n, others)), constant(p)), {**WEIGHT, **(CALCIUM if salt == "CaCl2" else {})}[q["kind"]])):
                 v = v - base[j] if base else v
                 out.append(np.nan_to_num(8 * np.tanh(v * w / 8), nan=8) / len(v)**0.25)
         out.append([(p[i] - PRIOR[k][0]) / PRIOR[k][1] * 0.3 for i, k in enumerate(KEYS)] + [0.3 * v for v in p[nk:nk + len(slopes)]])

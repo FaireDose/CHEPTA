@@ -22,6 +22,7 @@
  * (`settle`); the answer's `z` then differs from the feed's. A crystal whose salt is not among the components cannot leave: it is named in a warning.
  */
 import { brent } from "../util/solve.js";
+import { tooMuchAlcohol } from "../thermo/electrolyte/alcohols.js";
 import { fail, failRange, isCheptaError } from "../util/errors.js";
 import { quietly } from "../util/ranges.js";
 import { CRYSTALS, crystalFor, crystalFunctions } from "../thermo/electrolyte/crystals.js";
@@ -44,6 +45,9 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
 
   // ---- the mixture written with other whole components: the same amounts of what no reaction changes (./whole-components.js)
   const { exchange, settle } = wholeComponents(liq);
+
+  /** Beside an alcohol: a hydrate above the temperatures of its data, where the salt has no other crystal here (CaCl2·6H2O melts near 30 °C; what follows it is not in the data). */
+  const outOfPlace = (rec, e) => rec.water > 0 && e.T > rec.T_K[1] + 5 && !CRYSTALS.some(c => c !== rec && c.salt === rec.salt) && tooMuchAlcohol(liq, e.l);
 
   // ---- the crystals that a feed could form
   const kits = new Map();
@@ -82,6 +86,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
   }
   /** ln(IAP/K) of each crystal of the kit over an evaluated liquid; -Infinity where it cannot be. */
   const saturation = (e, list, slopes = false) => list.map(k => {
+    if (outOfPlace(k.rec, e)) return { value: -Infinity };
     const p = e.solution ? liq.product(e, k.rec.ions, k.rec.water, slopes) : null;
     return p ? { ...p, value: p.value - k.f.lnK(e.T), ...(p.dT !== undefined ? { dT: p.dT - k.f.dlnK_dT(e.T) } : {}) } : { value: -Infinity };
   });
@@ -708,6 +713,6 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     }
     return ready(r);
   };
-  return { kit, missing: (e, z) => quietly(() => missing(e, z)), oversaturated, saturation, condensed: (T, b) => { warm = null; misses = 0; return condensed(T, b); }, heat: crystalHeat, entropy: crystalEntropy,
+  return { kit, outOfPlace: (e, z) => kit(z).list.filter(k => outOfPlace(k.rec, e)), missing: (e, z) => quietly(() => missing(e, z)), oversaturated, saturation, condensed: (T, b) => { warm = null; misses = 0; return condensed(T, b); }, heat: crystalHeat, entropy: crystalEntropy,
     atTP: wrap(atTP), atEnergy: wrap(atEnergy), atShare: wrap(atShare), byProperty: wrap(byTemperature) };
 }
