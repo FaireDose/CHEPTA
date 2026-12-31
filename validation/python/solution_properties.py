@@ -52,12 +52,12 @@ SALTS = {
     "sodium hydrogen malate": ("Na+|C2H3(OH)(COOH)COO-", "C4H5NaO5"), "potassium hydrogen succinate": ("K+|C4H5O4-", "C4H5KO4"),
     "trisodium citrate": ("Na+|C6H5O7-3", "C6H5Na3O7"), "tripotassium citrate": ("K+|C6H5O7-3", "C6H5K3O7"), "disodium hydrogen citrate": ("Na+|C6H6O7-2", "C6H6Na2O7"), "sodium dihydrogen citrate": ("Na+|C6H7O7-", "C6H7NaO7"),
     "NH3": ("NH3", "H3N"), "H3PO4": ("H3PO4", "H3O4P"),
-    "NaHSO4": ("Na+|HSO4-", "HNaO4S"), "KHSO4": ("K+|HSO4-", "HKO4S"), "KHS": ("K+|HS-", "HKS"),
+    "NaHSO4": ("Na+|HSO4-", "HNaO4S"), "NaHSO3": ("Na+|HSO3-", "HNaO3S"), "KHSO4": ("K+|HSO4-", "HKO4S"), "KHS": ("K+|HS-", "HKS"),
     "aniline hydrochloride": ("C6H5NH3+|Cl-", "C6H8ClN"), "methylamine hydrochloride": ("CH5NH+|Cl-", "CH6ClN"),
 }
 # An ion of which no salt was measured takes, gram for gram, the numbers of a similar one
 LIKE = {
-    "rho": {"HSO3-": "HSO4-", "HO2-": "OH-", "C6H5O-": "C6H5COO-", "C2H3COO-": "C2H5COO-", "CH3CO(CH2)2COO-": "CH3COO-", "HO(CH2)2COO-": "CH3CH(OH)COO-", "C4H3OCOO-": "C6H4(OH)COO-", "C6H4(O)COO-2": "o-C6H4(COO)2-2",
+    "rho": {"HO2-": "OH-", "C6H5O-": "C6H5COO-", "C2H3COO-": "C2H5COO-", "CH3CO(CH2)2COO-": "CH3COO-", "HO(CH2)2COO-": "CH3CH(OH)COO-", "C4H3OCOO-": "C6H4(OH)COO-", "C6H4(O)COO-2": "o-C6H4(COO)2-2",
             "C4H3O4-": "C4H5O4-", "trans-C2H2(COOH)COO-": "C4H5O4-", "C3H4(COOH)COO-": "C4H5O4-", "C4H8(COOH)COO-": "C4H5O4-", "(CHOH)4(COOH)COO-": "C2H3(OH)(COOH)COO-", "(CHOH)4(COO)2-2": "C2H3(OH)(COO)2-2",
             "o-C6H4(COOH)COO-": "C6H4(OH)COO-", "m-C6H4(COOH)COO-": "C6H4(OH)COO-", "p-C6H4(COOH)COO-": "C6H4(OH)COO-", "C4H2O(COOH)COO-": "C6H4(OH)COO-", "C4H2O(COO)2-2": "o-C6H4(COO)2-2",
             "C2H7NOH+": "NH4+", "C4H11NO2H+": "NH4+", "CH5NH+": "NH4+", "C5H5NH+": "NH4+", "C6H5NH3+": "NH4+", "C5H13NO2H+": "NH4+"},
@@ -144,6 +144,12 @@ def caustic():
         W = {k: v for k, v in (("NaOH", xa * share * m["NaOH"] / tot), ("KOH", xa * (1 - share) * m["KOH"] / tot)) if v > 0}
         out += [dict(q="rho", W=W, t=t, v=rho * 1000, at="erdahl-1972"), dict(q="mu", W=W, t=t, v=mu / d["erdahl"]["water_cP"][str(int(t))], at="erdahl-1972")]
     return out
+
+
+def bisulfite():
+    """NaHSO3 at 25 degC to 42 % (Morgan 1960, Table XI)"""
+    rows = json.loads((DATA / "sulfite_measured.json").read_text())["NaHSO3_25C"]["density"]["rows"]
+    return [dict(q="rho", W={"NaHSO3": m * MW["NaHSO3"] / (1000 + m * MW["NaHSO3"])}, t=25.0, v=v * 1000, at="morgan-1960") for m, v in rows]
 
 
 def archive():
@@ -243,7 +249,7 @@ def fits(values):
         if len(r["W"]) > 1:
             test.append(r)
             continue
-        if r["at"] == "ict":
+        if r["at"] in ("ict", "morgan-1960"):
             use[r["q"], s].append(r)
         elif r["at"] == "bousfield-1905":
             (use[r["q"], s] if r["W"][s] > 0.34 else test).append(r)
@@ -346,7 +352,7 @@ def write(curves):
     used = sorted({a for c in curves.values() for a in c.used if a.startswith("10.")})
     head = {"_about": "Density and viscosity of water with salts, acids and bases: the curves v = sum c[j][i] W^(i/2) x^j (cm3/g) and g = sum c[j][i] W^i x^j, x = (t - 25)/75, t in C, W the mass fraction of everything "
             "dissolved; k: the heat conductivity is that of water times 1 - sum of k w; w: strongest solution fitted, t: least and highest temperature, strong (viscosity): [w0, least, highest temperature measured above the strength w0], n: number of values. Mixing rule and use: src/thermo/electrolyte/solution.js. Made by validation/python/solution_properties.py --write.",
-            "source_ids": ["ict-1928-vol3", "ict-1929-vol5", "erdahl-1972-caustic", "bousfield-lowry-1905-naoh", "thermoml-archive"], "articles": used,
+            "source_ids": ["ict-1928-vol3", "ict-1929-vol5", "erdahl-1972-caustic", "bousfield-lowry-1905-naoh", "morgan-1960-sulfite", "thermoml-archive"], "articles": used,
             "molecule": {"g": round(sum(g) / len(g), 1), "g_range": [round(min(g), 1), round(max(g), 1)], "cm3_mol": GASES}, "k_mean": table_k(lambda *_: None), "like": LIKE}
     lines = ",\n  ".join(f"{json.dumps(k)}: {json.dumps(r)}" for k, r in salts.items())
     OUT.write_text(json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ',\n "salts": {\n  ' + lines + "\n }\n}\n")
@@ -491,7 +497,7 @@ if __name__ == "__main__":
     if a.thermoml:
         thermoml(a.thermoml)
         sys.exit()
-    curves, test = fits(ict() + caustic() + archive())
+    curves, test = fits(ict() + caustic() + bisulfite() + archive())
     if a.write:
         write(curves)
         write_tests(test)

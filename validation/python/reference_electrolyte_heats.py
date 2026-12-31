@@ -54,7 +54,10 @@ def standard(s, T):
     if s == "CO2":   # from the gas, whose heat capacity CoolProp has
         gas = (PropsSI("HMOLAR", "T", T, "D", 1e-6, "CO2") - PropsSI("HMOLAR", "T", T0, "D", 1e-6, "CO2"))
         return gas - R * T * T * (ln_k("CO2", T + 0.05) - ln_k("CO2", T - 0.05)) / 0.1
-    way = {"OH-": ("water", 1), "HSO4-": ("sulfate-2", -1), "HCO3-": ("carbonate-1", 1), "CO3-2": ("carbonate-2", 1)}[s]
+    if s == "SO2":
+        gas = (PropsSI("HMOLAR", "T", T, "D", 1e-6, "SulfurDioxide") - PropsSI("HMOLAR", "T", T0, "D", 1e-6, "SulfurDioxide"))
+        return gas - R * T * T * (ln_k("SO2", T + 0.05) - ln_k("SO2", T - 0.05)) / 0.1
+    way = {"HSO3-": ("sulfite-1", 1), "SO3-2": ("sulfite-2", 1), "OH-": ("water", 1), "HSO4-": ("sulfate-2", -1), "HCO3-": ("carbonate-1", 1), "CO3-2": ("carbonate-2", 1)}[s]
     r = REACTIONS[way[0]]
     return way[1] * (heat_of(r, T) - sum(nu * standard(k, T) for k, nu in r["stoichiometry"].items() if k != s))
 

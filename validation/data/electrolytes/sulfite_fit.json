@@ -1,0 +1,1176 @@
+{
+ "about": "Made by validation/python/sulfites.py --write from sulfite_measured.json; read by electrolyte_data.py, enrtl_fit.py, salt_solubility.py and enrtl_crystals.mjs. deviations: number of values, average and largest difference in % (water: of ln a_w; SO2: of the pressure; crystals: of the solubility)",
+ "pitzer": {
+  "pairs": [
+   {
+    "cation": "H+",
+    "anion": "HSO3-",
+    "beta0": [
+     -0.00767489
+    ],
+    "beta1": [
+     0.617913
+    ],
+    "tier": "databank",
+    "source_ids": [
+     "goldberg-parker-1985-so2"
+    ],
+    "source": "The activity coefficients of Goldberg and Parker 1985, eqn 4 with B = 2.0, for SO2 in water at 25 degC; these numbers give them within 0.1 %",
+    "T_K": [
+     273.15,
+     333.15
+    ],
+    "checked": {
+     "salt": "SO2 in water",
+     "m_max": 2.5,
+     "largest_deviation_percent": 0.1,
+     "source_id": "goldberg-parker-1985-so2"
+    },
+    "I_max": 0.25
+   },
+   {
+    "cation": "Na+",
+    "anion": "HSO3-",
+    "beta0": [
+     -0.00784577,
+     -268.078,
+     -0.829037
+    ],
+    "beta1": [
+     0.162293,
+     -310.728
+    ],
+    "Cphi": [
+     0.0021468,
+     -1.50641
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "morgan-1960-sulfite",
+     "reason-2001-wellman-lord",
+     "iupac-sds-26-sulfites"
+    ],
+    "source": "Fitted for CHEPTA (validation/python/sulfites.py), HSO3- and SO3-2 together, to vapour pressures of water over NaHSO3 at 25 degC (0.57 to 7.0 mol/kg), freezing points, the solubility of Na2S2O5 to 97 degC, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC. Osmotic coefficient off by up to 10.2 %. S2O5-2 is counted as HSO3-",
+    "T_K": [
+     273.15,
+     370.35
+    ],
+    "checked": {
+     "salt": "NaHSO3",
+     "m_max": 7.0,
+     "largest_deviation_percent": 10.2,
+     "source_id": "morgan-1960-sulfite"
+    },
+    "I_max": 7.0
+   },
+   {
+    "cation": "Na+",
+    "anion": "SO3-2",
+    "beta0": [
+     0.0763074,
+     -208.296,
+     -0.856722
+    ],
+    "beta1": [
+     0.43179,
+     -1449.69
+    ],
+    "Cphi": [
+     0.00164337,
+     -29.6006
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "morgan-1960-sulfite",
+     "reason-2001-wellman-lord",
+     "iupac-sds-26-sulfites",
+     "nist-thermoml-archive"
+    ],
+    "source": "Fitted for CHEPTA (validation/python/sulfites.py), HSO3- and SO3-2 together, to activities of water over Na2SO3 at 25 degC (0.2 to 2.1 mol/kg), freezing points, its solubility from 0 to 100 degC in water and with NaOH or Na2S2O5, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC. Osmotic coefficient off by up to 5.8 %. S2O5-2 is counted as HSO3-",
+    "T_K": [
+     273.15,
+     373.15
+    ],
+    "checked": {
+     "salt": "Na2SO3",
+     "m_max": 2.06,
+     "largest_deviation_percent": 5.8,
+     "source_id": "morgan-1960-sulfite"
+    },
+    "I_max": 6.18,
+    "heat": "One heat of dilution at 25 degC (0.28 to 0.07 mol/kg) and the heat of dissolving Na2SO3 were used; the rest follows from solubilities and pressures, 0 to 100 degC"
+   }
+  ],
+  "theta": [
+   {
+    "ions": [
+     "HSO3-",
+     "SO3-2"
+    ],
+    "theta": [
+     0.0382295
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "morgan-1960-sulfite",
+     "reason-2001-wellman-lord",
+     "iupac-sds-26-sulfites"
+    ]
+   },
+   {
+    "ions": [
+     "OH-",
+     "SO3-2"
+    ],
+    "theta": [
+     0.0697714
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "nist-thermoml-archive"
+    ]
+   },
+   {
+    "ions": [
+     "SO4-2",
+     "HSO3-"
+    ],
+    "theta": [
+     0.0
+    ],
+    "tier": "estimate",
+    "source": "Taken as zero and tested: the pressures of SO2 over Na2SO3 + NaHSO3 with 6 % of Na2SO4 (Reason 2001) come out as well as without it",
+    "source_ids": [
+     "reason-2001-wellman-lord"
+    ]
+   },
+   {
+    "ions": [
+     "SO4-2",
+     "SO3-2"
+    ],
+    "theta": [
+     0.0
+    ],
+    "tier": "estimate",
+    "source": "Taken as zero and tested: the pressures of SO2 over Na2SO3 + NaHSO3 with 6 % of Na2SO4 (Reason 2001) come out as well as without it",
+    "source_ids": [
+     "reason-2001-wellman-lord"
+    ]
+   }
+  ],
+  "psi": [
+   {
+    "ions": [
+     "Na+",
+     "HSO3-",
+     "SO3-2"
+    ],
+    "psi": [
+     0.00488181
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "morgan-1960-sulfite",
+     "reason-2001-wellman-lord",
+     "iupac-sds-26-sulfites"
+    ]
+   },
+   {
+    "ions": [
+     "Na+",
+     "OH-",
+     "SO3-2"
+    ],
+    "psi": [
+     -0.0204455
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "nist-thermoml-archive"
+    ]
+   }
+  ],
+  "lambda": [
+   {
+    "species": [
+     "Na+",
+     "SO2"
+    ],
+    "lambda": [
+     0.09467
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "iupac-sds-12-so2"
+    ]
+   },
+   {
+    "species": [
+     "K+",
+     "SO2"
+    ],
+    "lambda": [
+     0.0355
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "iupac-sds-12-so2"
+    ]
+   },
+   {
+    "species": [
+     "NH4+",
+     "SO2"
+    ],
+    "lambda": [
+     0.03869
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "iupac-sds-12-so2"
+    ]
+   },
+   {
+    "species": [
+     "H+",
+     "SO2"
+    ],
+    "lambda": [
+     0.05725
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "iupac-sds-12-so2"
+    ]
+   },
+   {
+    "species": [
+     "Cl-",
+     "SO2"
+    ],
+    "lambda": [
+     -0.09776
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "iupac-sds-12-so2"
+    ]
+   }
+  ]
+ },
+ "enrtl": {
+  "pairs": [
+   {
+    "cation": "Na+",
+    "anion": "HSO3-",
+    "tau_wca": [
+     6.16052,
+     3827.03,
+     12.1947
+    ],
+    "tau_caw": [
+     -2.8999,
+     -405.837,
+     -1.90319
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "morgan-1960-sulfite",
+     "reason-2001-wellman-lord",
+     "iupac-sds-26-sulfites"
+    ],
+    "source": "Fitted for CHEPTA (validation/python/sulfites.py), HSO3- and SO3-2 together, to vapour pressures of water over NaHSO3 at 25 degC (0.57 to 7.0 mol/kg), freezing points, the solubility of Na2S2O5 to 97 degC, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC. Osmotic coefficient off by up to 12.9 %. S2O5-2 is counted as HSO3-",
+    "T_K": [
+     273.15,
+     370.35
+    ],
+    "checked": {
+     "salt": "NaHSO3",
+     "m_max": 7.0,
+     "largest_deviation_percent": 12.9,
+     "source_id": "morgan-1960-sulfite"
+    },
+    "I_max": 7.0,
+    "bound_water": {
+     "N": 3.0781,
+     "lnK": [
+      2.9025,
+      1311.99,
+      -0.565138
+     ]
+    }
+   },
+   {
+    "cation": "Na+",
+    "anion": "SO3-2",
+    "tau_wca": [
+     7.47063,
+     3494.0,
+     10.8635
+    ],
+    "tau_caw": [
+     -3.62842,
+     -810.101,
+     -2.88933
+    ],
+    "tier": "fitted",
+    "source_ids": [
+     "morgan-1960-sulfite",
+     "reason-2001-wellman-lord",
+     "iupac-sds-26-sulfites",
+     "nist-thermoml-archive"
+    ],
+    "source": "Fitted for CHEPTA (validation/python/sulfites.py), HSO3- and SO3-2 together, to activities of water over Na2SO3 at 25 degC (0.2 to 2.1 mol/kg), freezing points, its solubility from 0 to 100 degC in water and with NaOH or Na2S2O5, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC. Osmotic coefficient off by up to 3.8 %. S2O5-2 is counted as HSO3-",
+    "T_K": [
+     273.15,
+     373.15
+    ],
+    "checked": {
+     "salt": "Na2SO3",
+     "m_max": 2.06,
+     "largest_deviation_percent": 3.8,
+     "source_id": "morgan-1960-sulfite"
+    },
+    "I_max": 6.18,
+    "bound_water": {
+     "N": 3.0781,
+     "lnK": [
+      2.9025,
+      1311.99,
+      -0.565138
+     ]
+    },
+    "heat": "One heat of dilution at 25 degC (0.28 to 0.07 mol/kg) and the heat of dissolving Na2SO3 were used; the rest follows from solubilities and pressures, 0 to 100 degC"
+   }
+  ]
+ },
+ "crystals": [
+  {
+   "id": "Na2SO3",
+   "name": "Sodium sulfite without water",
+   "salt": "sodium-sulfite",
+   "ions": {
+    "Na+": 2,
+    "SO3-2": 1
+   },
+   "water": 0,
+   "lnK0": -0.41446,
+   "dH0_J_mol": -13260,
+   "Cp_J_molK": 120.25,
+   "T_K": [
+    304.8,
+    373.15
+   ],
+   "tier": "fitted",
+   "I_saturated": 8.94,
+   "checked": {
+    "used": [
+     48,
+     3.06,
+     31.9
+    ],
+    "held_back": [
+     80,
+     4.25,
+     43.7
+    ]
+   },
+   "source": "ln K0 fitted with the ion pairs (validation/python/sulfites.py); heat of dissolving: -13.26 kJ/mol (Vanderzee, in Goldberg and Parker 1985, page 352)",
+   "source_ids": [
+    "iupac-sds-26-sulfites",
+    "nbs-tables-1982",
+    "goldberg-parker-1985-so2"
+   ],
+   "lnK0_enrtl": 0.17544
+  },
+  {
+   "id": "Na2SO3·7H2O",
+   "name": "Sodium sulfite with 7 H2O",
+   "salt": "sodium-sulfite",
+   "ions": {
+    "Na+": 2,
+    "SO3-2": 1
+   },
+   "water": 7,
+   "lnK0": -1.93156,
+   "dH0_J_mol": 47430,
+   "Cp_J_molK": 426.8,
+   "T_K": [
+    273.15,
+    306.65
+   ],
+   "tier": "fitted",
+   "I_saturated": 9.25,
+   "checked": {
+    "used": [
+     42,
+     3.87,
+     19.2
+    ],
+    "held_back": [
+     52,
+     3.48,
+     9.5
+    ]
+   },
+   "source": "ln K0 fitted with the ion pairs (validation/python/sulfites.py); heat of dissolving: the same with the NBS tables 1982, page 2-306 (PDF page 314); heat capacity estimated: that of Na2SO3 plus 43.8 J/(mol K) for each water, as in Na2CO3 10H2O",
+   "source_ids": [
+    "iupac-sds-26-sulfites",
+    "nbs-tables-1982",
+    "goldberg-parker-1985-so2"
+   ],
+   "lnK0_enrtl": -1.68167
+  },
+  {
+   "id": "Na2S2O5",
+   "name": "Sodium metabisulfite, Na2S2O5 (one mole here is half of it: NaHSO3 less half a water)",
+   "salt": "sodium-bisulfite",
+   "ions": {
+    "Na+": 1,
+    "HSO3-": 1
+   },
+   "water": -0.5,
+   "lnK0": 2.04622,
+   "dH0_J_mol": 14485,
+   "Cp_J_molK": 82.4,
+   "T_K": [
+    279.15,
+    370.35
+   ],
+   "tier": "fitted",
+   "I_saturated": 11.15,
+   "checked": {
+    "used": [
+     29,
+     0.9,
+     2.8
+    ],
+    "held_back": [
+     17,
+     3.36,
+     8.2
+    ]
+   },
+   "source": "ln K0 fitted with the ion pairs (validation/python/sulfites.py); heat of dissolving: from the crystal (NBS tables 1982, page 2-308, PDF page 316) and HSO3- (Goldberg and Parker 1985); the heat measured in 700 H2O, 8.6 kJ/mol, does not agree with it (28.5) or with the solubilities; heat capacity estimated: for each atom that of Na2SO4, so 164.8 J/(mol K) for Na2S2O5",
+   "source_ids": [
+    "iupac-sds-26-sulfites",
+    "nbs-tables-1982",
+    "goldberg-parker-1985-so2"
+   ],
+   "lnK0_enrtl": 2.05758
+  }
+ ],
+ "deviations": {
+  "PITZER": {
+   "water over Na2SO3, 25 °C": {
+    "fitted": [
+     5,
+     2.8,
+     5.4
+    ],
+    "test": [
+     5,
+     2.8,
+     5.8
+    ]
+   },
+   "water over Na2SO3 + NaHSO3, 25 °C": {
+    "test": [
+     6,
+     15.0,
+     15.8
+    ]
+   },
+   "water over NaHSO3, 25 °C": {
+    "fitted": [
+     3,
+     8.6,
+     10.2
+    ],
+    "test": [
+     2,
+     6.4,
+     8.7
+    ]
+   },
+   "SO2 over NaHSO3, 25 °C": {
+    "test": [
+     5,
+     105.7,
+     172.3
+    ]
+   },
+   "freezing of Na2SO3, Foerster": {
+    "fitted": [
+     10,
+     4.0,
+     7.9
+    ]
+   },
+   "freezing of Na2SO3, Hartley": {
+    "test": [
+     6,
+     7.9,
+     20.3
+    ]
+   },
+   "freezing of NaHSO3, Foerster": {
+    "fitted": [
+     5,
+     2.7,
+     9.0
+    ],
+    "test": [
+     5,
+     1.4,
+     2.6
+    ]
+   },
+   "SO2, Reason, series 1, 54.4 °C": {
+    "fitted": [
+     14,
+     6.3,
+     19.0
+    ]
+   },
+   "SO2, Reason, series 2, 48.9 °C": {
+    "test": [
+     8,
+     8.1,
+     13.7
+    ]
+   },
+   "SO2, Reason, series 3, 54.4 °C": {
+    "fitted": [
+     8,
+     5.2,
+     12.6
+    ]
+   },
+   "SO2, Reason, series 4, 54.4 °C": {
+    "test": [
+     6,
+     5.1,
+     18.1
+    ]
+   },
+   "SO2, Reason, series 5, 65.6 °C": {
+    "fitted": [
+     6,
+     4.4,
+     11.5
+    ]
+   },
+   "SO2, Reason, series 6, 54.4 °C": {
+    "test": [
+     4,
+     13.4,
+     18.7
+    ]
+   },
+   "SO2, Reason, series 8, 38 to 66 °C": {
+    "test": [
+     4,
+     3.1,
+     6.0
+    ]
+   },
+   "SO2, Reason, series 9, 38 to 66 °C": {
+    "test": [
+     4,
+     1.3,
+     2.7
+    ]
+   },
+   "SO2, Johnstone 1938, 90 °C": {
+    "fitted": [
+     6,
+     14.8,
+     47.8
+    ],
+    "test": [
+     5,
+     14.9,
+     22.7
+    ]
+   },
+   "SO2, Johnstone 1938, 70 °C": {
+    "fitted": [
+     6,
+     22.6,
+     72.5
+    ],
+    "test": [
+     5,
+     19.1,
+     35.2
+    ]
+   },
+   "SO2, Johnstone 1938, 50 °C": {
+    "fitted": [
+     5,
+     19.6,
+     65.0
+    ],
+    "test": [
+     4,
+     24.5,
+     41.5
+    ]
+   },
+   "SO2, Johnstone 1938, 35 °C": {
+    "fitted": [
+     6,
+     14.1,
+     47.0
+    ],
+    "test": [
+     4,
+     29.4,
+     48.4
+    ]
+   },
+   "Na2SO3 7H2O | Foerster": {
+    "fitted": [
+     15,
+     2.2,
+     11.1
+    ]
+   },
+   "Na2SO3 7H2O | Hartley": {
+    "test": [
+     7,
+     3.5,
+     8.4
+    ]
+   },
+   "Na2SO3 7H2O | Kobe": {
+    "test": [
+     4,
+     1.1,
+     3.2
+    ]
+   },
+   "Na2SO3 | Masson's evaluation of 27 points of 8 laboratories": {
+    "fitted": [
+     7,
+     3.4,
+     5.8
+    ]
+   },
+   "Na2SO3 | Kobe": {
+    "test": [
+     5,
+     1.6,
+     3.2
+    ]
+   },
+   "Na2S2O5 | Foerster": {
+    "fitted": [
+     21,
+     0.9,
+     2.8
+    ]
+   },
+   "Na2SO3 7H2O | beside the other salt, Sotova, 0 °C": {
+    "test": [
+     4,
+     3.7,
+     6.1
+    ]
+   },
+   "Na2SO3 7H2O | beside the other salt, Jager, 15 °C": {
+    "test": [
+     6,
+     5.4,
+     9.1
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Jager, 15 °C": {
+    "test": [
+     2,
+     7.1,
+     8.2
+    ]
+   },
+   "Na2SO3 7H2O | beside the other salt, Arii, 25 °C": {
+    "fitted": [
+     8,
+     5.5,
+     8.1
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Arii, 25 °C": {
+    "fitted": [
+     8,
+     0.9,
+     1.4
+    ]
+   },
+   "Na2SO3 7H2O | beside the other salt, Jager, 25 °C": {
+    "test": [
+     6,
+     3.6,
+     6.7
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Jager, 25 °C": {
+    "test": [
+     5,
+     2.0,
+     4.3
+    ]
+   },
+   "Na2SO3 | beside the other salt, Arii, 35 °C": {
+    "test": [
+     10,
+     3.0,
+     5.2
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Arii, 35 °C": {
+    "test": [
+     5,
+     1.3,
+     2.8
+    ]
+   },
+   "Na2SO3 | beside the other salt, Jager, 45 °C": {
+    "test": [
+     6,
+     9.8,
+     19.3
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Jager, 45 °C": {
+    "test": [
+     3,
+     4.2,
+     6.6
+    ]
+   },
+   "Na2SO3 | beside the other salt, Sotova, 60 °C": {
+    "test": [
+     4,
+     17.3,
+     29.2
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Sotova, 60 °C": {
+    "test": [
+     1,
+     8.0,
+     8.0
+    ]
+   },
+   "Na2SO3 | beside the other salt, Sotova, 100 °C": {
+    "test": [
+     5,
+     4.2,
+     10.0
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Sotova, 100 °C": {
+    "test": [
+     1,
+     5.9,
+     5.9
+    ]
+   },
+   "Na2SO3 7H2O | in water, archive": {
+    "test": [
+     7,
+     1.9,
+     2.8
+    ]
+   },
+   "Na2SO3 7H2O | in caustic, archive": {
+    "fitted": [
+     19,
+     4.5,
+     19.2
+    ],
+    "test": [
+     18,
+     3.9,
+     9.5
+    ]
+   },
+   "Na2SO3 | in water, archive": {
+    "test": [
+     10,
+     0.9,
+     1.2
+    ]
+   },
+   "Na2SO3 | in caustic, archive": {
+    "fitted": [
+     41,
+     3.0,
+     31.9
+    ],
+    "test": [
+     40,
+     3.6,
+     43.7
+    ]
+   }
+  },
+  "ENRTL": {
+   "water over Na2SO3, 25 °C": {
+    "fitted": [
+     5,
+     1.7,
+     2.7
+    ],
+    "test": [
+     5,
+     2.1,
+     3.8
+    ]
+   },
+   "water over Na2SO3 + NaHSO3, 25 °C": {
+    "test": [
+     6,
+     14.3,
+     16.5
+    ]
+   },
+   "water over NaHSO3, 25 °C": {
+    "fitted": [
+     3,
+     8.8,
+     12.9
+    ],
+    "test": [
+     2,
+     7.5,
+     10.9
+    ]
+   },
+   "SO2 over NaHSO3, 25 °C": {
+    "test": [
+     5,
+     80.3,
+     145.8
+    ]
+   },
+   "freezing of Na2SO3, Foerster": {
+    "fitted": [
+     10,
+     2.6,
+     3.9
+    ]
+   },
+   "freezing of Na2SO3, Hartley": {
+    "test": [
+     6,
+     4.3,
+     12.9
+    ]
+   },
+   "freezing of NaHSO3, Foerster": {
+    "fitted": [
+     5,
+     2.7,
+     8.0
+    ],
+    "test": [
+     5,
+     1.4,
+     3.8
+    ]
+   },
+   "SO2, Reason, series 1, 54.4 °C": {
+    "fitted": [
+     14,
+     7.2,
+     24.5
+    ]
+   },
+   "SO2, Reason, series 2, 48.9 °C": {
+    "test": [
+     8,
+     5.4,
+     11.2
+    ]
+   },
+   "SO2, Reason, series 3, 54.4 °C": {
+    "fitted": [
+     8,
+     4.5,
+     19.2
+    ]
+   },
+   "SO2, Reason, series 4, 54.4 °C": {
+    "test": [
+     6,
+     5.7,
+     22.2
+    ]
+   },
+   "SO2, Reason, series 5, 65.6 °C": {
+    "fitted": [
+     6,
+     5.0,
+     13.9
+    ]
+   },
+   "SO2, Reason, series 6, 54.4 °C": {
+    "test": [
+     4,
+     4.0,
+     5.9
+    ]
+   },
+   "SO2, Reason, series 8, 38 to 66 °C": {
+    "test": [
+     4,
+     1.9,
+     4.4
+    ]
+   },
+   "SO2, Reason, series 9, 38 to 66 °C": {
+    "test": [
+     4,
+     0.8,
+     1.1
+    ]
+   },
+   "SO2, Johnstone 1938, 90 °C": {
+    "fitted": [
+     6,
+     18.6,
+     30.7
+    ],
+    "test": [
+     5,
+     19.5,
+     33.7
+    ]
+   },
+   "SO2, Johnstone 1938, 70 °C": {
+    "fitted": [
+     6,
+     22.0,
+     36.9
+    ],
+    "test": [
+     5,
+     17.9,
+     29.0
+    ]
+   },
+   "SO2, Johnstone 1938, 50 °C": {
+    "fitted": [
+     5,
+     24.8,
+     32.8
+    ],
+    "test": [
+     4,
+     29.8,
+     46.1
+    ]
+   },
+   "SO2, Johnstone 1938, 35 °C": {
+    "fitted": [
+     6,
+     24.0,
+     35.3
+    ],
+    "test": [
+     4,
+     37.1,
+     52.0
+    ]
+   },
+   "Na2SO3 7H2O | Foerster": {
+    "fitted": [
+     15,
+     2.9,
+     9.4
+    ]
+   },
+   "Na2SO3 7H2O | Hartley": {
+    "test": [
+     7,
+     4.5,
+     7.3
+    ]
+   },
+   "Na2SO3 7H2O | Kobe": {
+    "test": [
+     4,
+     3.2,
+     4.5
+    ]
+   },
+   "Na2SO3 | Masson's evaluation of 27 points of 8 laboratories": {
+    "fitted": [
+     7,
+     0.7,
+     1.4
+    ]
+   },
+   "Na2SO3 | Kobe": {
+    "test": [
+     5,
+     4.2,
+     6.2
+    ]
+   },
+   "Na2S2O5 | Foerster": {
+    "fitted": [
+     21,
+     0.9,
+     2.2
+    ]
+   },
+   "Na2SO3 7H2O | beside the other salt, Sotova, 0 °C": {
+    "test": [
+     4,
+     3.4,
+     5.0
+    ]
+   },
+   "Na2SO3 7H2O | beside the other salt, Jager, 15 °C": {
+    "test": [
+     6,
+     4.7,
+     8.6
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Jager, 15 °C": {
+    "test": [
+     2,
+     6.7,
+     7.6
+    ]
+   },
+   "Na2SO3 7H2O | beside the other salt, Arii, 25 °C": {
+    "fitted": [
+     8,
+     3.6,
+     5.8
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Arii, 25 °C": {
+    "fitted": [
+     8,
+     0.7,
+     1.5
+    ]
+   },
+   "Na2SO3 7H2O | beside the other salt, Jager, 25 °C": {
+    "test": [
+     6,
+     2.1,
+     4.3
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Jager, 25 °C": {
+    "test": [
+     5,
+     2.4,
+     4.7
+    ]
+   },
+   "Na2SO3 | beside the other salt, Arii, 35 °C": {
+    "test": [
+     10,
+     9.5,
+     17.6
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Arii, 35 °C": {
+    "test": [
+     5,
+     2.1,
+     3.2
+    ]
+   },
+   "Na2SO3 | beside the other salt, Jager, 45 °C": {
+    "test": [
+     6,
+     5.8,
+     11.2
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Jager, 45 °C": {
+    "test": [
+     3,
+     4.8,
+     8.0
+    ]
+   },
+   "Na2SO3 | beside the other salt, Sotova, 60 °C": {
+    "test": [
+     4,
+     25.1,
+     36.5
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Sotova, 60 °C": {
+    "test": [
+     1,
+     6.3,
+     6.3
+    ]
+   },
+   "Na2SO3 | beside the other salt, Sotova, 100 °C": {
+    "test": [
+     5,
+     6.9,
+     13.3
+    ]
+   },
+   "Na2S2O5 | beside the other salt, Sotova, 100 °C": {
+    "test": [
+     1,
+     7.8,
+     7.8
+    ]
+   },
+   "Na2SO3 7H2O | in water, archive": {
+    "test": [
+     7,
+     2.7,
+     6.7
+    ]
+   },
+   "Na2SO3 7H2O | in caustic, archive": {
+    "fitted": [
+     19,
+     30.9,
+     85.7
+    ],
+    "test": [
+     18,
+     29.8,
+     82.8
+    ]
+   },
+   "Na2SO3 | in water, archive": {
+    "test": [
+     10,
+     5.9,
+     6.5
+    ]
+   },
+   "Na2SO3 | in caustic, archive": {
+    "fitted": [
+     41,
+     41.8,
+     199.2
+    ],
+    "test": [
+     40,
+     43.6,
+     207.2
+    ]
+   }
+  }
+ }
+}

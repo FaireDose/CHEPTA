@@ -22,9 +22,10 @@ const throwsCode = (fn, code, re) => assert.throws(fn, e => isCheptaError(e) && 
 // the original numbers of the U.S. Geological Survey, which PHREEQC has
 const NUMBERS = ["beta0", "beta1", "beta2", "Cphi", "psi", "survey"];
 const original = p => (p.survey ? { ...Object.fromEntries(Object.entries(p).filter(([k]) => !NUMBERS.includes(k))), ...p.survey } : p);
-// PHREEQC's file has no pairs of organic ions and phosphates, which CHEPTA added (validation/python/organic_ions.py)
+// PHREEQC's file has no pairs of organic ions, phosphates and sulfites (validation/python/sulfites.py), which CHEPTA added (validation/python/organic_ions.py)
 const inorganic = p => ![p.cation, p.anion].some(s => /C|P/.test(s) && !["Cl-", "HCO3-", "CO3-2", "Ca+2"].includes(s));
-const SURVEY = { ...pitzer, pairs: pitzer.pairs.filter(inorganic).map(original), psi: pitzer.psi.map(original) };
+const noSulfite = p => !(p.ions ?? p.species ?? [p.anion]).some(s => ["SO2", "HSO3-", "SO3-2"].includes(s));
+const SURVEY = { ...pitzer, pairs: pitzer.pairs.filter(inorganic).filter(noSulfite).map(original), psi: pitzer.psi.filter(noSulfite).map(original), theta: pitzer.theta.filter(noSulfite), lambda: pitzer.lambda.filter(noSulfite) };
 const solve = (o, T = T25, opts = {}, more = {}) => { const s = aqueousSystem(Object.keys(o), opts); return { s, r: s.solve(T, Object.values(o), more) }; };
 
 test("31 solutions: PHREEQC with the Survey's numbers, and the second solution in Python with CHEPTA's", () => {
@@ -176,20 +177,20 @@ test("the origin of the pairs of ions: tiers, estimated pairs with a warning, an
   const r = solutionPH({ molality: { NaOH: 1, CO2: 0.5 } });
   assert.deepEqual([r.tiers, r.estimated_pairs, r.pairs_without_numbers, r.warnings], [["databank", "fitted"], [], [], []]);
   assert.deepEqual(solutionPH({ molality: { KH2PO4: 0.025, Na2HPO4: 0.025 } }).pairs_without_numbers, []);
-  const b = solutionPH({ molality: { NaHSO3: 0.025, Na2SO3: 0.025 } });   // sulfite has no numbers
-  assert.deepEqual(b.pairs_without_numbers.sort(), ["Na+ with HSO3-", "Na+ with SO3-2"]);
+  const b = solutionPH({ molality: { KHSO3: 0.025, K2SO3: 0.025 } });   // potassium sulfite has no numbers; that of sodium since decision 2026-12-31-06
+  assert.deepEqual(b.pairs_without_numbers.sort(), ["K+ with HSO3-", "K+ with SO3-2"]);
   assert.match(b.warnings[0].message, /No ion model numbers for .*0\.05 to 0\.08 too low/);
   // a pair taken from a similar salt: one that is shipped, and one made up from sodium nitrate for a pair without numbers
   const a = solutionPH({ molality: { "lactic acid": 1, NaOH: 0.5 } });
   assert.deepEqual([a.tiers.includes("estimate"), a.estimated_pairs, a.pairs_without_numbers], [true, ["Na+ with CH3CH(OH)COO-"], []]);
   assert.match(a.warnings.find(w => w.code === "estimated_pair").message, /Na\+ with CH3CH\(OH\)COO- \(taken from sodium acetate; error up to \d+ %, in activity coefficients \d+ %\) are an estimate from a similar salt, not data/);
   assert.deepEqual(solutionPH({ molality: { "acetic acid": 1, NaOH: 0.5 } }).estimated_pairs, []);
-  const like = pitzer.pairs.find(p => p.cation === "Na+" && p.anion === "NO3-");
-  const parameters = { ...pitzer, pairs: [...pitzer.pairs, { ...like, anion: "HSO3-", tier: "estimate", like: "Na+ with NO3-", checked: undefined }] };
-  throwsCode(() => solutionPH({ molality: { SO2: 1, NaOH: 0.5 } }), "MISSING_DATA", /Na\+ with HSO3-/);
-  const e = solutionPH({ molality: { SO2: 1, NaOH: 0.5 }, parameters });
-  assert.deepEqual([e.tiers.includes("estimate"), e.estimated_pairs], [true, ["Na+ with HSO3-"]]);
-  assert.match(e.warnings.find(w => w.code === "estimated_pair").message, /Na\+ with HSO3- \(taken from Na\+ with NO3-\) are an estimate from a similar salt, not data/);
+  const like = pitzer.pairs.find(p => p.cation === "K+" && p.anion === "NO3-");
+  const parameters = { ...pitzer, pairs: [...pitzer.pairs, { ...like, anion: "HSO3-", tier: "estimate", like: "K+ with NO3-", checked: undefined }] };
+  throwsCode(() => solutionPH({ molality: { SO2: 1, KOH: 0.5 } }), "MISSING_DATA", /K\+ with HSO3-/);
+  const e = solutionPH({ molality: { SO2: 1, KOH: 0.5 }, parameters });
+  assert.deepEqual([e.tiers.includes("estimate"), e.estimated_pairs], [true, ["K+ with HSO3-"]]);
+  assert.match(e.warnings.find(w => w.code === "estimated_pair").message, /K\+ with HSO3- \(taken from K\+ with NO3-\) are an estimate from a similar salt, not data/);
 });
 
 test("titration: equivalence points, dilution, and a stop where the ion model may not be used", () => {

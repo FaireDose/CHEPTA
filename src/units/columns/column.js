@@ -130,7 +130,7 @@ import { ionKit, solveCascade, belowFreezing, fusionOf } from "./engine.js";
 import { TWO_LIQUID_STAGES } from "./two-liquids.js";
 import { fug, boilup, wholeStages, shareInReferenceLiquid, GAS_K, GAS_SHARE_LIMIT, VOLATILITY_TOLERANCE } from "./shortcut.js";
 import { hydraulicsOptions, columnHydraulics } from "./hydraulics.js";
-import { CO2_IS_SLOW, CO2_REMEDY, ionBalance, ionStages, refuseWithIons } from "./ion-results.js";
+import { CO2_IS_SLOW, CO2_REMEDY, OXIDATION, OXIDATION_REMEDY, ionBalance, ionStages, refuseWithIons } from "./ion-results.js";
 
 /** The column's modes: built, and planned. */
 /** The column's configurations (proposal 0015, Part I, section 1); extraction comes later. */
@@ -1137,6 +1137,8 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
   const ionState = {};
   if (ions) {
     profile.forEach((st, k) => { st.aqueous = ionPart.aqueous[k]; });
+    const fed = id => colFeeds.some(f => f.flows[csys.ids.indexOf(id)] > 0);
+    if (fed("oxygen") && ["sulfur-dioxide", "sodium-sulfite", "sodium-bisulfite"].some(fed)) ionPart.warnings.unshift({ code: "SLOW_REACTION", message: `${OXIDATION}.`, remedy: `${OXIDATION_REMEDY}.` });
     if (colFeeds.some(f => f.flows[csys.ids.indexOf("carbon-dioxide")] > 0)) ionPart.warnings.unshift({ code: "SLOW_REACTION", message: `${CO2_IS_SLOW}.`, remedy: `${CO2_REMEDY}.` });
     Object.assign(ionState, ionBalance(csys, { work: ionKit(csys).work, feeds: colFeeds, gasOut: distillate, gasFlows: r.products.distillate.flows.map(kmol), liquidOut: bottoms, bottom: r.stages[N - 1].aqueous, separator }));
   }

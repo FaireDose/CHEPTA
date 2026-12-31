@@ -24,5 +24,11 @@
   "co2_packing_texas": {
     "source": {"source_id": "tsai-2010-structured-packing", "citation": "R. E. Tsai, Mass Transfer Area of Structured Packing, dissertation, University of Texas at Austin, 2010", "open_copy": "https://sites.utexas.edu/rochelle/files/2015/02/Mass_Transfer_Area_of_Structured_Packing.pdf", "access": "free to read", "tables": "Figure 4.6 (packed column: air in with 380 to 400 ppm CO2, out with 60 to 320 ppm, about 3 m of packing) and Appendix D (0.1 mol/L NaOH, 25 C, 400 ppm in, 250 ppm out)", "kind": "measured"},
     "NaOH_mol_L": 0.1, "T_C": 25, "packing_m": 3.048, "CO2_in_ppm": 400, "CO2_out_ppm": 250, "CO2_out_range_ppm": [60, 320]
+  },
+  "so2_caustic_norsund": {
+    "source": {"source_id": "norsund-2023-sulfite-scrubbers", "citation": "D. Norsund, Sulfite Oxidation in Wet Flue Gas Scrubbers, master's thesis, Department of Space, Earth and Environment, Chalmers University of Technology, Gothenburg, 2023", "open_copy": "https://odr.chalmers.se/bitstreams/386e18ab-9c02-42c6-846a-99820e4f3153/download", "access": "free to read", "tables": "Tables 2, 4 and 5 (pages 11 to 14), 7 and 8 (pages 14 and 15), 11 and 13 (pages 18 and 19), section 4.2 (page 20)", "kind": "simulated by others (Aspen Plus RADFRAC, sulfite oxidised by a rate), not measured"},
+    "note": "The sulfite in the liquid is that of the base case of each plant; the thesis does not print it for the other pH values. Its sulfite was compared with measurements there and did not agree (0.2 to 21,000 mg/l in the plant), the SO2 taken up was not measured.",
+    "gothenburg": {"T_C": 65, "P_kPa": 100, "gas_mol_s": {"sulfur-dioxide": 0.189366, "oxygen": 68.1391, "carbon-dioxide": 87.3579, "water": 191.845, "nitrogen": 717.892}, "liquid_m3_h": 470, "SO4_g_L": 40, "SO3_mg_L": 6384.3, "packing": {"height_m": 3.0, "diameter_m": 4.5, "area_m2_m3": 110}, "columns": ["pH", "SO2_taken_up_percent"], "rows": [[6.02, 90.85], [6.36, 95.54], [7.0, 96.81], [7.51, 96.91], [8.0, 96.91]]},
+    "odense": {"T_C": 58.4, "P_kPa": 96.825, "gas_mol_s": {"sulfur-dioxide": 0.248, "oxygen": 77.94, "carbon-dioxide": 135.45, "water": 267.72, "nitrogen": 924.56}, "liquid_m3_h": 480, "SO4_g_L": 40.9, "SO3_mg_L": 3705.26, "packing": {"height_m": 4.2, "diameter_m": 4.5, "area_m2_m3": 83}, "columns": ["pH", "SO2_taken_up_percent"], "rows": [[6.5, 99.35]]}
   }
 }

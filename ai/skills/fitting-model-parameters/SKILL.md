@@ -305,6 +305,16 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **An impossible number may be another quantity.** Densities of 20 kg/m³ in ThermoML were differences from water, not errors.
 - **One article against four:** look at each article's own error before you blame the model; leave it out only with the reason written down.
 
+### 11. Sulfite and bisulfite: two salts that turn into each other
+
+[Decision 2026-12-31-06](../../../docs/decisions/2026-12-31-06-so2-in-caustic.md); script `validation/python/sulfites.py`; test [test/sulfites.test.js](../../../test/sulfites.test.js).
+
+- **Fit salts that react with each other in one go,** with every kind of data: water, gas pressure, freezing, solubility. One kind alone gives numbers that fail on the others.
+- **Leave each set out once.** The one whose removal halves the misfit of all others is the odd one: write the reason in the data file.
+- **At a neutral salt the gas pressure is steepest.** 0.5 % of lost gas makes a factor of two there. Fit beside that point, keep the point as a test, and say how far off it is.
+- **Old measurements live on in free theses.** A table of 1938 behind a paywall was printed again in an open thesis of 2001.
+- **What a model cannot hold, do not fit.** Electrolyte NRTL has no number for two negative ions: its error with caustic is told, not hidden in the other numbers.
+
 ### 12. Salts with a second solvent
 
 [Decision 2026-12-31-05](../../../docs/decisions/2026-12-31-05-salts-with-alcohol.md); script `validation/python/enrtl_alcohol_fit.py`.

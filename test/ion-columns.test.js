@@ -14,7 +14,7 @@ import { unitNotYet } from "../src/thermo/method-scope.js";
 import { columnSheet } from "../src/ui/column-excel.js";
 import { ionColumns, ionTables, ionText, percentText } from "../src/ui/column-ions.js";
 import { species } from "../src/thermo/electrolyte/ions.js";
-import { airOverCaustic, ammoniaStripper, hclScrubber, nitricAcid } from "../validation/ion_columns_table.mjs";
+import { airOverCaustic, ammoniaStripper, causticScrubber, hclScrubber, nitricAcid } from "../validation/ion_columns_table.mjs";
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} against ${b}`);
@@ -25,7 +25,7 @@ const refused = f => { try { f(); } catch (e) { assert.ok(e.code, `an error of C
 const codes = r => r.warnings.map(w => w.code);
 const absorber = { configuration: "absorber" }, W = 1 / 0.018015268;
 
-const NAME = { H2O: "water", HNO3: "nitric-acid", HCl: "hydrogen-chloride", ammonia: "ammonia", CO2: "carbon-dioxide", nitrogen: "nitrogen", NaCl: "sodium-chloride", NaOH: "sodium-hydroxide" };
+const NAME = { H2O: "water", HNO3: "nitric-acid", HCl: "hydrogen-chloride", ammonia: "ammonia", SO2: "sulfur-dioxide", CO2: "carbon-dioxide", nitrogen: "nitrogen", NaCl: "sodium-chloride", NaOH: "sodium-hydroxide" };
 test("four columns against an independent solution, stage by stage: temperature, pH and every flow, traces down to 1e-27 mol/h", () => {
   for (const c of read("validation/fixtures/ion_columns.json").cases) {
     const q = c.input, own = f => Object.fromEntries(Object.entries(f).map(([k, v]) => [NAME[k], v])), comps = Object.keys(own(c.stages.at(-1).liquid_mol));
@@ -40,6 +40,15 @@ test("four columns against an independent solution, stage by stage: temperature,
       else rel(p.x[NAME[k]] * p.L_kmol_h, v, 0.05, `${at}, ${k} in the liquid`);
     });
     if (dist) rel(r.outlets.distillate.flows[1], c.distillate_acid_mol, 2e-3, "acid in the distillate");
+  }
+});
+
+test("two published caustic scrubbers for SO2, simulated by others with rates; three equilibrium stages take up a little more", () => {
+  const d = read("validation/data/electrolytes/ion_columns_published.json").so2_caustic_norsund;
+  for (const model of ["PITZER", "ENRTL"]) {
+    near(causticScrubber("odense", 6.5, model).taken_up, d.odense.rows[0][1], 0.3, `Odense, pH 6.5, ${model}`);
+    let last = 0;
+    for (const [pH, up] of d.gothenburg.rows.slice(0, 3)) { const q = causticScrubber("gothenburg", pH, model).taken_up; assert.ok(q > up && q < up + 4, `Gothenburg, pH ${pH}, ${model}: ${q}, published ${up}`); assert.ok(q > last); last = q; }
   }
 });
 
@@ -111,7 +120,8 @@ test("refused, with what to do: the shortcut, a decanter, a second liquid; and a
   assert.match(refused(() => column(comps, "ENRTL", acid, { ...base, condenser: "decanter", phases: "VLL" })).message, /decanter.*What to do/);
   assert.match(refused(() => column(comps, "ENRTL", acid, { ...base, phases: "VLL" })).message, /second liquid.*What to do/);
   assert.match(refused(() => column(["water", "NaCl", "HCl"], "PITZER", [[{ water: 100, NaCl: 9, HCl: 0.5 }, 360]], { mode: "rigorous", stages: 6, feed_stage: 3, reflux_ratio: 0.5, distillate_kmol_h: 30 })).message, /stage 6 .*leaves the range of the method/);
-  assert.match(refused(() => column(["water", "NaOH", "sulfur-dioxide", "nitrogen"], "PITZER", [[{ water: 100, NaOH: 1 }, 300], [{ "sulfur-dioxide": 0.8, nitrogen: 30 }, 320]], { ...absorber, stages: 3 })).message, /no numbers for Na\+ with HSO3-/);
+  // (caustic soda with SO2 is calculated since decision 2026-12-31-06; caustic potash has no numbers yet)
+  assert.match(refused(() => column(["water", "KOH", "sulfur-dioxide", "nitrogen"], "PITZER", [[{ water: 100, KOH: 1 }, 300], [{ "sulfur-dioxide": 0.8, nitrogen: 30 }, 320]], { ...absorber, stages: 3 })).message, /no numbers for K\+ with HSO3-/);
   // no gas leaves the top: the steam condenses in the cold feed
   assert.match(refused(() => column(["water", "ammonia"], "PITZER", [[{ water: 100, ammonia: 0.5 }, 320]], { configuration: "stripper", reboiler: "partial", stages: 5, boilup_ratio: 0.05 })).message, /condenses in the colder feed.*preheat the feed/);
   assert.match(refused(() => column(comps, "ENRTL", acid, { ...base, subcooling_K: 120 })).message, /below 0 °C.*less subcooling/);

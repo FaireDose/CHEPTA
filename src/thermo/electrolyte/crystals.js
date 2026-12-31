@@ -25,7 +25,7 @@ export const NO_CRYSTAL = Object.freeze(data.not_calculated);
 export const CRYSTAL_MARGIN_K = 60;
 
 export const DOUBLE_SALTS = Object.freeze(data.double_salts);
-/** A crystal with the solubility constant that belongs to an ion model ("PITZER", "ENRTL"). */
+/** A crystal with the solubility constant that belongs to an ion model ("PITZER", "ENRTL"); beside: { ion, above_mol_kg, text }, where that model is known to be off. */
 export const crystalFor = (c, model) => (model === "ENRTL" && own[c.id] ? { ...c, activity_correction: undefined, ...own[c.id] } : c);
 /** The crystals of one salt, by any name of it. */
 export const crystalsOfSalt = id => CRYSTALS.filter(c => c.salt === id || c.salt === `salt:${id}` || c.salt === findSalt(id)?.id);

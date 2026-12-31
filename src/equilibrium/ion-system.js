@@ -23,7 +23,7 @@ import { flash as moleculeFlash } from "./flash.js";
 import { ionFlash } from "./ion-flash.js";
 import { reactingWater } from "./reacting-water.js";
 import { saltAlone, saltsOf, shownProperties, solutionProperties } from "../thermo/electrolyte/solution.js";
-import { crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
+import { crystalFor, crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
 import { alcoholOf, LIMIT, NO_PH, tooMuchAlcohol } from "../thermo/electrolyte/alcohols.js";
 import { splitsIn } from "./ion-split.js";
@@ -146,7 +146,7 @@ export function createIonSystem(cfg) {
     return [...cold, ...(weak.length ? [`${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who} is taken as in water without it: an estimate.`] : [])];
   }
   /** The crystals of an answer: are they used outside the temperatures of their measured solubilities, or only an estimate? */
-  check.crystals = c => {
+  check.crystals = (c, e) => {
     const out = [];
     c.list.forEach((k, q) => {
       if (!(c.c[q] > 0)) return;
@@ -158,6 +158,8 @@ export function createIonSystem(cfg) {
         if (c.T < lo - CRYSTAL_MARGIN_K || c.T > hi + CRYSTAL_MARGIN_K) throw failRange("OUT_OF_RANGE", `${text}; more than ${CRYSTAL_MARGIN_K} °C away it is refused.`);
         out.push(`${text}.`);
       }
+      const b = crystalFor(rec, liq.model).beside, sp = b && e ? e.solver.sys.species.indexOf(b.ion) : -1;
+      if (sp >= 0 && e.solution.molality[sp] > b.above_mol_kg) out.push(`${ION_METHOD}: the solubility of ${rec.id} ${b.text}.`);
       if (rec.tier === "estimate") out.push(`${ION_METHOD}: the solubility of ${rec.name.toLowerCase()} is an estimate. ${rec.source}.`);
     });
     return out;

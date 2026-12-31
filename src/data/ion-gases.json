@@ -20,10 +20,10 @@
       "source_ids": ["nbs-tables-1982", "goldberg-2002-ionization"]
     },
     "sulfur-dioxide": {
-      "species": { "SO2": 1 }, "form": "sander", "Hcp0_mol_m3Pa": 0.013, "slope_K": 2900,
-      "T_K": [273.15, 323.15], "tier": "databank",
-      "source": "R. Sander, Compilation of Henry's law constants (version 5.0.0), Atmos. Chem. Phys. 23 (2023) 10901, table A1.8, first row (Burkholder et al. 2019, a review)",
-      "source_ids": ["sander2023-henry"]
+      "species": { "SO2": 1 }, "form": "formation", "dG_J_mol": 510, "dH_J_mol": 26970, "dCp_J_molK": -155,
+      "T_K": [273.15, 393.15], "tier": "databank",
+      "source": "R. N. Goldberg, V. B. Parker, J. Res. Natl. Bur. Stand. 90 (1985) 341, pages 346 and 348: an evaluation of the measured solubilities from 5 to 120 °C with the heats of dissolving; with the heats of the two dissociations of the same authors",
+      "source_ids": ["goldberg-parker-1985-so2"]
     }
   }
 }

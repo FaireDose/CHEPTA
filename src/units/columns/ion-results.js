@@ -29,6 +29,10 @@ export function refuseWithIons(model, spec) {
 export const CO2_IS_SLOW = "Carbon dioxide reacts slowly in water. An equilibrium stage takes up or gives off far more of it than a real tray or a metre of packing, also with caustic";
 export const CO2_REMEDY = "Read the CO2 of this column as the best that is possible. For the size, use a measured column or the maker's numbers. HCl, SO2 and ammonia react at once: there only the way of the gas to the liquid holds a real tray back";
 
+/** SO2 with oxygen: said on every column that has both. Source: docs/models/electrolytes.md, "Sulfur dioxide in caustic". */
+export const OXIDATION = "Oxygen turns dissolved sulfite and bisulfite into sulfate. That is not calculated: this result leaves them as they are. In a real scrubber a small or a large part becomes sulfate, depending on traces of metals, pH and time";
+export const OXIDATION_REMEDY = "Sulfate does not take up SO2 any more, and it uses the same caustic. Measure the sulfate of the liquid, or feed the part you expect as sodium sulfate";
+
 /**
  * @param {object} sys  the column's system (a method for ions)
  * @param {object[]} stages  of the engine's answer, each with x, T_K, P_kPa, l, v and aqueous
@@ -82,4 +86,4 @@ export function ionBalance(sys, { work, feeds, gasOut, gasFlows = gasOut.flows, 
   }
   return out;
 }
-const BASES = new Set(["sodium-hydroxide", "potassium-hydroxide", "sodium-carbonate", "sodium-bicarbonate", "K2CO3", "KHCO3", "LiOH", "Ca(OH)2", "Mg(OH)2", "Na2SO3"]);
+const BASES = new Set(["sodium-hydroxide", "potassium-hydroxide", "sodium-carbonate", "sodium-bicarbonate", "K2CO3", "KHCO3", "LiOH", "Ca(OH)2", "Mg(OH)2", "sodium-sulfite", "sodium-bisulfite"]);
