@@ -784,7 +784,7 @@ SEEDS = {
         "url": "https://www.osti.gov/servlets/purl/1963954",
         "access": "Accepted manuscript, free by the U.S. public-access rule (OSTI 1963954)",
         "note": "The equations of the symmetric electrolyte NRTL model (appendices), and 8 and -4 for a pair without numbers.",
-        "files": ["src/data/enrtl.json", "src/thermo/electrolyte/enrtl.js"],
+        "files": ["src/data/enrtl.json", "src/thermo/electrolyte/enrtl.js", "src/thermo/electrolyte/enrtl-alcohol.js"],
     },
     "wang-2022-hydration": {
         "title": "Bridging atomistic simulations and thermodynamic hydration models of aqueous electrolyte solutions",
@@ -960,6 +960,7 @@ SEEDS = {
     },
 }
 
+
 # validation files whose source is one of the seeds (matched by url)
 SEED_BY_URL = {v["url"]: k for k, v in SEEDS.items()}
 SEED_BY_URL["https://webbook.nist.gov/chemistry/"] = "nist-webbook"
@@ -983,6 +984,40 @@ def parse_citation(c):
     published = ", ".join(parts[jidx:])
     year = int(re.search(r"\((\d{4})\)", published).group(1))
     return authors, title, published, year
+
+
+# salts in water with methanol or ethanol: many sets in one file, each with its citation (validation/python/salts_with_alcohol_data.py)
+def mixed_solvent_sources():
+    d, fitted, out = json.loads((VAL / "electrolytes/salts_with_alcohol.json").read_text()), (DATA / "enrtl-alcohol.json").read_text(), {}
+    initials = r"(?:-?[A-Z]\.[ -]*)+$"
+    for key, c in d["sources"].items():
+        sid, archive, parts = f"mixed-solvent-{key}", "trc.nist.gov/ThermoML" in c["open_copy"], c["citation"].split(", ")
+        if archive:   # "Surname, A. B., Surname, C., title, journal"; some records give first names
+            who, short = [], bool(re.match(initials, parts[1]))
+            while re.match(initials, parts[1]) if short else len(parts[0].split()) == 1:
+                who.append(f"{parts[1]} {parts[0]}"); parts = parts[2:]
+            text = ", ".join(parts)
+            title, published = re.match(r"(.*), ([^,]*\(\d{4}\)[^,]*)$", text).groups()
+            year = int(re.search(r"\((\d{4})\)", published).group(1))
+            who = ", ".join(who)
+        else:
+            who, title, published, year = parse_citation(c["citation"])
+            who = ", ".join(who)
+        out[sid] = {"title": title, "authors": who, "published": published, "year": year, "kind": "thermoml" if archive else "open-access article", "doi": c["doi"], "url": c["open_copy"], "access": c["access"],
+                    **({"via": "the NIST TRC ThermoML Archive"} if archive else {}), "note": f"Salts in water with methanol or ethanol: {c['tables']}.",
+                    "files": ["validation/data/electrolytes/salts_with_alcohol.json"] + (["src/data/enrtl-alcohol.json"] if f'"{sid}"' in fitted else [])}
+    return out
+
+
+SEEDS.update(mixed_solvent_sources())
+SEEDS["mixed-solvent-permittivity"] = {
+    "title": "Dielectric properties of methanol mixtures with ethanol, isomers of propanol, and butanol", "authors": "A. Chmielewska, M. Zurada, K. Klimaszewski, A. Bald", "published": "J. Chem. Eng. Data 54 (2009) 801-806", "year": 2009,
+    "kind": "thermoml", "doi": "10.1021/je800593p", "url": "https://trc.nist.gov/ThermoML/10.1021/je800593p.html", "access": "NIST TRC ThermoML Archive, open data", "via": "the NIST TRC ThermoML Archive",
+    "note": "Relative permittivity of methanol and ethanol, 15 to 35 degC.", "files": ["src/data/enrtl-alcohol.json"]}
+SEEDS["mixed-solvent-permittivity-water"] = {
+    "title": "Measurement and modelling of static dielectric constants of aqueous solutions of methanol, ethanol and acetic acid at T = 293.15 K and 91.3 kPa", "authors": "M. Mohsen-Nia, H. Amiri", "published": "J. Chem. Thermodyn. 57 (2013) 67-70", "year": 2013,
+    "kind": "thermoml", "doi": "10.1016/j.jct.2012.08.009", "url": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2012.08.009.html", "access": "NIST TRC ThermoML Archive, open data", "via": "the NIST TRC ThermoML Archive",
+    "note": "Relative permittivity of water with methanol and with ethanol at 20 degC: a check of the average by mass, not fitted.", "files": ["src/data/enrtl-alcohol.json"]}
 
 
 def validation_sources():

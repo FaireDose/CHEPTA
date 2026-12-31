@@ -182,7 +182,7 @@ def usable(s):
 
 WEIGHT = {"vle": (25, 25), "pressure": (25,), "activity": (40,), "gamma": (8,), "gamma_inf": (15,), "solubility": (8,), "tie": (4, 4, 4), "vle4": (25, 25, 25)}
 CALCIUM = {"vle": (25, 45), "pressure": (15,), "vle4": (25, 45, 45)}   # no set of numbers meets all of its data: the composition of the vapour counts more here
-TESTS = ("j.fluid.2016.08.030 KCl", "acs.jced.8b00081", "souza2014")
+TESTS = ("j.fluid.2016.08.030 KCl", "acs.jced.8b00081", "magalhaes2014")
 
 
 def is_test(s):
@@ -301,7 +301,7 @@ def write(done):
     for (salt, alcohol), (like, note, I, x) in LIKE.items():
         q = next(p for p in pairs if p["salt"] == like and p["alcohol"] == alcohol)
         c, _, a, _ = IONS[salt]
-        pairs.append({"salt": salt, "alcohol": alcohol, "cation": c, "anion": a, **{k: q[k] for k in KEYS}, "tier": "estimate", "like": like, "note": note, "x_max": x, "I_max": I, "T_K": [298.15, 353.95], "source_ids": q["source_ids"] + ["mixed-solvent-souza2014"]})
+        pairs.append({"salt": salt, "alcohol": alcohol, "cation": c, "anion": a, **{k: q[k] for k in KEYS}, "tier": "estimate", "like": like, "note": note, "x_max": x, "I_max": I, "T_K": [298.15, 353.95], "source_ids": q["source_ids"] + ["mixed-solvent-magalhaes2014"]})
     from enrtl_alcohol_model import KAPPA
     doc = {"_about": "Electrolyte NRTL numbers of salts with methanol and ethanol, beside those with water in enrtl.json (proposal 0035, step E11, second part). Made by validation/python/enrtl_alcohol_fit.py; do not edit by hand. "
                      "tau_sca: alcohol and salt, tau_cas: salt and alcohol; t1, t2, u: energy of moving the salt from water into the alcohol over R T, per mole of charge: w (t1 + t2 (1 - w) + u P/N), w the mass fraction of the alcohol in the free solvents. "

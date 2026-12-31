@@ -361,14 +361,17 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     const T0 = b.T ?? 298.15, latent = liq.hGas(iw, T0) - (b.e?.h[iw] ?? liq.hLiquid(iw, T0)), share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
     const guess = b.T !== null ? Math.max(1e-6, Math.min(0.98 * share, (H - Hb) / latent)) : null;
     // more heat than evaporates all but a last strong drop: nothing to search for
-    if (b.T !== null && !dry) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - Hb) / latent); if (tooStrong(l)) throw tooDry(z); }
-    let r = two(z, { P, H }, { T: T0, P, V: guess });
+    const spirit = liq.roles.some((q, i) => q.kind === "solvent" && z[i] > 0);   // an alcohol leaves with the water: more heat than would boil the water alone away
+    if (b.T !== null && !dry && !spirit) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - Hb) / latent); if (tooStrong(l)) throw tooDry(z); }
+    let r = null;
+    if (spirit && b.T !== null && !dry) try { const c = atShare(z, { P }, Math.min(guess, 0.95 * share)); r = two(z, { P, H }, { T: c.T, P, V: null, v: c.v }); } catch (e) { if (!isCheptaError(e)) throw e; }
+    r ??= two(z, { P, H }, { T: T0, P, V: guess });
     if (!r && !stoppedDry && !short) try {   // a little gas over much liquid: from the state at the temperature that the liquid alone would have
       const l = asLiquid(z, P, H, true), c = l && atTP(z, l.T, P);
       if (c && c.type === null) r = two(z, { P, H }, { T: c.T, P, V: null, v: c.v.map((x, i) => Math.min(x, (1 - 1e-12) * z[i])) });
     } catch (e) { if (!isCheptaError(e) || e.details?.searched) throw e; }
     if (!r && atDew) return atDew;
-    if (!r && stoppedDry && b.T !== null) throw tooDry(z);
+    if (!r && stoppedDry && b.T !== null && !spirit) throw tooDry(z);
     if (r) return r;
     const lack = short;
     if (lack && !withCrystals("TP", z, { T: T0, P }, null, null)?.c.some(v => v > 0)) throw tooLittle(lack, z, true);   // instead of the slow search for crystals

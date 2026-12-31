@@ -626,7 +626,16 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     if (z[iw] > 0) {
       // the saturated solution boils: its temperature, then the vapour that the heat makes
       const start = quiet(() => boilingStart(z, P, T0, share));
-      if (start && start.H < H) {
+      if (start && start.H < H && alcohols.some(i => z[i] > 0)) {
+        // the alcohol leaves with the water: the state with about that much vapour, then the one with the enthalpy
+        const all = sum(z.map((x, i) => (volatile[i] ? x : 0))), latent = liq.hGas(iw, start.T) - liq.hLiquid(iw, start.T);
+        let VF = Math.min(0.9 * all, (H - start.H) / latent);
+        for (let k = 0; k < 4 && VF > 1e-9; k++) {
+          const c = quiet(() => atShare(z, { P }, VF, start.T, true)), r = c && quiet(() => together(z, { P, H }, { T: c.T, P, v: c.v }));
+          if (r) return r;
+          VF = c ? Math.min(0.5 * (VF + all), Math.max(0.3 * VF, VF + (H - heat(c)) / latent)) : 0.6 * VF;
+        }
+      } else if (start && start.H < H) {
         const latent = liq.hGas(iw, start.T) - liq.hLiquid(iw, start.T);
         for (const f of [1, 0.6]) {
           const v = start.v.slice(); v[iw] = Math.min(0.98 * z[iw], v[iw] + f * (H - start.H) / latent);
@@ -658,7 +667,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     return { T, v, H: hVap(T, v) + hLiq(s.e) + crystalHeat(s.c, s.list, T), s };
   }
   /** At P or T with the share VF of all moles in the vapour. */
-  function atShare(z, given, VF, T0) {
+  function atShare(z, given, VF, T0, quick = false) {
     const vol = ids.map((_, i) => i).filter(i => volatile[i] && z[i] > 0), watery = vol.length === 1;
     if (watery || VF === 0) {
       const v = zero(); v[iw] = VF;
@@ -672,6 +681,22 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       const r = x === null ? null : quiet(() => out(x, at(x)));
       if (r) return r;
     }
+    // beside an alcohol: all equations at once, from the vapour over the liquid that is left when VF has gone
+    if (VF > 0 && VF < sum(vol.map(i => z[i])) && alcohols.some(i => z[i] > 0)) {
+      let v = z.map((x, i) => (volatile[i] ? VF * x / sum(vol.map(q => z[q])) : 0)), T = given.T ?? T0, P = given.P;
+      for (let k = 1; k <= 12; k++) {
+        const c = quiet(() => condensed(T, z.map((x, i) => x - v[i])));
+        if (!c || c.dry) break;
+        const e = c.e, p = totalP(e), b = z.map((x, i) => x - v[i]);
+        if (given.T === undefined) { let slope = 0; e.lnp.forEach((x, i) => { if (x !== null && b[i] > 0) slope += Math.exp(x) / p * e.dlnp_dT[i]; }); T = Math.min(T_MAX, Math.max(T_MIN, T - Math.max(-15, Math.min(15, Math.log(p / P) / slope)))); } else P = p;
+        // the vapour of these pressures, no component beyond what there is
+        const K = z.map((x, i) => (volatile[i] && z[i] > 0 && e.lnp[i] !== null ? Math.exp(e.lnp[i]) / p / b[i] : 0));
+        let lo = 0, hi = 1e6; for (let j = 0; j < 80; j++) { const t = (lo + hi) / 2; if (sum(z.map((x, i) => x * t * K[i] / (1 + t * K[i]))) < VF) lo = t; else hi = t; }
+        v = v.map((x, i) => (K[i] ? 0.4 * x + 0.6 * z[i] * lo * K[i] / (1 + lo * K[i]) : 0));
+        if (k % 4 === 0) { const r = quiet(() => together(z, given.T !== undefined ? { T, VF } : { P, VF }, { T, P, v })); if (r) return r; }
+      }
+    }
+    if (quick) return null;
     const prop = s => sum(s.v) - VF;
     if (given.T !== undefined) {
       const p0 = quiet(() => totalP(condensed(given.T, z).e)) ?? liq.psatWater(given.T);

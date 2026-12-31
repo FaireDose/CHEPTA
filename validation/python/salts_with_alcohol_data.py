@@ -125,7 +125,7 @@ ARTICLES = {
                       "doi": "10.1252/kakoronbunshu1953.32.182", "open_copy": "https://www.jstage.jst.go.jp/article/kakoronbunshu1953/32/2/32_2_182/_pdf", "access": JSTAGE, "tables": "Table 1, page 184; Table 4, page 185; correction: 33 (1969) 705"},
     "ohe1971": {"citation": "S. Ohe, K. Yokoyama, S. Nakamura, Vapor-liquid equilibrium data of methanol-ethanol-water-calcium chloride system, Kagaku Kogaku 35 (1971) 104-107",
                 "doi": "10.1252/kakoronbunshu1953.35.104", "open_copy": "https://www.jstage.jst.go.jp/article/kakoronbunshu1953/35/1/35_1_104/_pdf", "access": JSTAGE, "tables": "Table 1, page 106"},
-    "souza2014": {"citation": "Influence of the sodium acetate on the vapor-liquid equilibrium of the system water-ethanol at normal pressure, Blucher Chemical Engineering Proceedings (COBEQ 2014)",
+    "magalhaes2014": {"citation": "W. A. P. Magalhães, M. F. Mendes, Influence of the sodium acetate on the vapor-liquid equilibrium of the system water-ethanol at normal pressure, Blucher Chemical Engineering Proceedings (2014), COBEQ 2014",
                   "doi": "10.5151/chemeng-cobeq2014-0835-23438-173549", "open_copy": "https://pdf.blucher.com.br/chemicalengineeringproceedings/cobeq2014/0835-23438-173549.pdf", "access": "Open access", "tables": "Table 1, page 5"},
 }
 
@@ -153,7 +153,7 @@ OHE = [(.051, .850, .065, .897, 81.2), (.063, .043, .269, .281, 85.3), (.073, .1
        (.100, .600, .128, .747, 80.8), (.300, .400, .392, .505, 77.4), (.500, .200, .659, .232, 74.9), (.600, .100, .795, .101, 75.0), (.100, .500, .135, .705, 80.6), (.300, .300, .435, .416, 77.7), (.400, .200, .556, .290, 76.4),
        (.500, .100, .731, .133, 74.4), (.300, .200, .484, .329, 77.1), (.100, .300, .178, .584, 79.9), (.300, .100, .541, .209, 77.3)]
 # x, y, K at 0.06 mol/L sodium acetate, 1 atm
-SOUZA = [(.2, .677, 353.95), (.4, .736, 353.25), (.6, .797, 352.55), (.8, .854, 351.85), (.9, .918, 351.85), (.95, .953, 352.05)]
+MAGALHAES = [(.2, .677, 353.95), (.4, .736, 353.25), (.6, .797, 352.55), (.8, .854, 351.85), (.9, .918, 351.85), (.95, .953, 352.05)]
 
 
 def article(key, kind, salt, alcohol, values, **more):
@@ -169,7 +169,7 @@ def by_hand():
     mol = lambda N, x: N / (1 - N) / kg_of(x, "ethanol")   # noqa: E731
     out.append(article("hashitani1968", "vle", "CaCl2", "ethanol", [(t + 273.15, x, mol(N, x), 101.325, y) for x, y, N, t in HASHITANI + HASHITANI_STRONG],
                        note="the correction of 1969 (Kagaku Kogaku 33, 705) is applied: the rows printed as saturated were not"))
-    out.append(article("souza2014", "vle", "NaCH3COO", "ethanol", [(T, x, 0.06 / 0.76, 101.325, y) for x, y, T in SOUZA], note="0.06 mol per litre of solution, taken with 0.76 kg/L at the boiling point; the change by the density does not matter at this strength"))
+    out.append(article("magalhaes2014", "vle", "NaCH3COO", "ethanol", [(T, x, 0.06 / 0.76, 101.325, y) for x, y, T in MAGALHAES], note="0.06 mol per litre of solution, taken with 0.76 kg/L at the boiling point; the change by the density does not matter at this strength"))
     out.append({**article("ohe1971", "vle4", "CaCl2", "methanol", []), "columns": ["T_K", "x_methanol", "x_ethanol", "m", "P_kPa", "y_methanol", "y_ethanol"],
                 "rows": [[round(t + 273.15, 2), a, b, round(ms(0.167, "CaCl2"), 6), 101.325, c, d] for a, b, c, d, t in OHE]})
     return out
