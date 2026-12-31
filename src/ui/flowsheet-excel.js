@@ -120,6 +120,14 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
         })]);
       }
       I.push([]);
+    } else if (res.blocks[b.id]?.reaction?.water) {
+      // salts, acids and caustic: the ions are solved in CHEPTA, so the outlet flows are values
+      const q = res.blocks[b.id].reaction, w = q.water;
+      I.push([{ v: `${unitType(b.type).label} ${b.label || b.id}`, s: "bold" }, "(solved in CHEPTA with its ions: its outlet flows are values; change it there)"]);
+      for (const [id, xi] of Object.entries(q.extents_kmol_h ?? {})) I.push([`${reactionsById.get(id)?.name || id}: extent, kmol/h`, null, val(xi)]);
+      for (const [text, v] of [["Reactor volume, m3", q.kinetic?.V_m3], ["Residence time, s", q.kinetic?.residence_s], ["pH", w.pH], ["Density of the solution, kg/m3", w.density_kg_m3], ["Gas, kg/h", w.gas_kg_h || null],
+        ...w.crystals.map(c => [`Crystals of ${c.crystal}, kg/h`, c.kg_h])]) if (v != null) I.push([text, null, val(v)]);
+      I.push([]);
     } else if (b.type === "conversion-reactor") {
       // the conversion of each reaction's key: an input; the outlet flows are formulas of it (proposal 0010, step 7)
       I.push([{ v: `Conversion reactor ${b.label || b.id}: conversion of each reaction's key (${spec.order === "series" ? "in series" : "in parallel"})`, s: "bold" }]);
@@ -225,6 +233,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
       return F(`IF(${cl}${R.total + 1}>0,${cl}${R.flow0 + i + 1}/${cl}${R.total + 1},0)`, st.F_kmol_h > 0 ? st.z[i] : 0);
     })];
   });
+  if (streams.some(s => res.streams[s.id].phases?.some(p => p.aqueous?.pH != null))) S.push(["pH of the liquid", null, ...streams.map(s => { const v = res.streams[s.id].phases?.find(p => p.aqueous)?.aqueous.pH; return v == null ? null : val(v); })]);
   if (streams.some(s => heatOnly(res.streams[s.id]))) S.push(["Strong solution, heat only (no boiling, pH, fumes)", "% by mass", ...streams.map(s => heatOnly(res.streams[s.id])?.percent ?? null)]);
 
   // the crystals of salts in each stream, one row per crystal: from CHEPTA

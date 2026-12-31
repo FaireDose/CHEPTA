@@ -144,7 +144,7 @@ export function checkReaction(r, opts = {}) {
   const phase = PHASES[String(r.phase ?? "").toLowerCase()];
   if (!phase) throw fail("BAD_INPUT", `${label}: "phase" must be "vapour", "liquid" or "aqueous" (in water, with ions), found ${JSON.stringify(r.phase)}.`);
   const species = water ? netReaction(stoichiometry, ud) : null;
-  if (water && happensByItself(species)) throw fail("BAD_INPUT", `${label} ${BY_ITSELF}.`, { by_itself: true });
+  if (water && happensByItself(species)) throw fail("BAD_INPUT", `${label}: ${BY_ITSELF}.`, { by_itself: true });
   const reversible = r.reversible ?? false;
   if (typeof reversible !== "boolean") throw fail("BAD_INPUT", `${label}: "reversible" must be true or false.`);
 

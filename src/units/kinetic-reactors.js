@@ -118,6 +118,7 @@ function rates(sys, reactions, st, T, P, warnings) {
 
 function checkReactions(spec, reactions, sys, who) {
   const list = spec.reactions;
+  if (who === "CSTR" && hasIons(sys) && (list == null || (Array.isArray(list) && !list.length))) return [];   // a neutralisation tank: the ions react by themselves
   if (!Array.isArray(list) || !list.length) throw fail("BAD_INPUT", `${who}: give its reactions: { reactions: [{ reaction: "R1" }] }; each needs a rate law (its kinetics, on the Reactions page).`);
   const byId = new Map(reactions.map(r => [r.id, r]));
   const seen = new Set();
@@ -142,7 +143,7 @@ function checkCommon(spec, reactions, sys, who) {
   const used = [...new Set(rx.map(r => r.phase))];
   if (used.length > 1 && phases === 1) throw fail("BAD_INPUT", `${who}: its reactions are in the vapour and in the liquid (${rx.map(r => `${r.name}: ${r.phase}`).join(", ")}); choose vapour and liquid (phases: 2).`);
   if (has(spec, "P_kPa") && has(spec, "dP_kPa")) throw fail("BAD_INPUT", `${who}: give the pressure P_kPa or the pressure drop dP_kPa, not both.`);
-  return { reactions: rx, used, phases, catalyst: rx.some(r => r.rate.per === "catalyst-mass"), volume: rx.some(r => r.rate.per !== "catalyst-mass") };
+  return { reactions: rx, used, phases, catalyst: rx.some(r => r.rate.per === "catalyst-mass"), volume: !rx.length || rx.some(r => r.rate.per !== "catalyst-mass") };
 }
 
 function checkCstr(spec, { sys, reactions = [] }) {
@@ -265,16 +266,17 @@ registerUnit({
   specKeys: ["reactions", "phases", "T_K", "duty_kW", "VF", "P_kPa", "dP_kPa", "V_m3", "W_kg", "liquidFraction"],
   inlets: [{ port: "in", min: 1, max: Infinity }], outlets: [{ port: "out" }],
   checkSpec: checkCstr,
-  dof(spec) {
+  dof(spec, { sys } = {}) {
     const missing = [], extra = [];
     const list = Array.isArray(spec?.reactions) ? spec.reactions : [];
-    if (!list.length) missing.push("the reactions (with their kinetics)");
+    const alone = !list.length && hasIons(sys);   // a neutralisation tank
+    if (!list.length && !alone) missing.push("the reactions (with their kinetics)");
     if (!has(spec, "V_m3") && !has(spec, "W_kg")) missing.push("the volume V_m3 (or the catalyst mass W_kg)");
     const thermal = ["T_K", "duty_kW"].filter(k => has(spec, k));
     if (!thermal.length) missing.push("the temperature T_K or the duty duty_kW");
     if (thermal.length > 1) extra.push("give T_K or duty_kW, not both");
     if (Number(spec?.phases) === 2 && has(spec, "V_m3") && !has(spec, "liquidFraction")) missing.push("the liquid's share of the volume, liquidFraction");
-    return { needed: 3, given: (list.length ? 1 : 0) + (has(spec, "V_m3") || has(spec, "W_kg") ? 1 : 0) + thermal.length, missing, extra };
+    return { needed: 3, given: (list.length || alone ? 1 : 0) + (has(spec, "V_m3") || has(spec, "W_kg") ? 1 : 0) + thermal.length, missing, extra };
   },
   solve({ sys, inlets, spec }) {
     const who = "CSTR";

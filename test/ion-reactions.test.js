@@ -12,7 +12,11 @@ import { runFlowsheet } from "../src/flowsheet/document.js";
 import { checkReaction, checkReactions, reactionProperties, equilibriumConstant } from "../src/reactions/reaction.js";
 import { onElements } from "../src/reactions/aqueous.js";
 import { componentRecord } from "../src/thermo/components.js";
-import { readProject } from "../src/ui/project.js";
+import { readProject, checkProject } from "../src/ui/project.js";
+import { run as request } from "../src/api/dispatcher.js";
+import { resultSummary } from "../src/api/mcp.js";
+import { flowsheetSheets } from "../src/ui/flowsheet-excel.js";
+import { targetText } from "../src/ui/design-specs-view.js";
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} against ${b} (allowed ${tol})`);
@@ -137,7 +141,7 @@ test("gas and crystals inside a reactor", () => {
 
 test("what is refused, and what to do instead", () => {
   for (const st of [{ HCl: -1, NaOH: -1, NaCl: 1, water: 1 }, { "acetic-acid": -1, NaOH: -1, CH3COONa: 1, water: 1 }, { "H+": -1, "OH-": -1, water: 1 }, { CO2: -1, NaOH: -2, Na2CO3: 1, water: 1 }, { CaCl2: -1, Na2SO4: -1, CaSO4: 1, NaCl: 2 }])
-    refused(() => checkReaction(rx("n", st)), "BAD_INPUT", /happens by itself/);
+    refused(() => checkReaction(rx("n", st)), "BAD_INPUT", /happens by itself.*mix the streams in a mixer/);
   refused(() => checkReaction({ ...rx("s", sapSt), phase: "liquid" }), "NOT_AVAILABLE", /in water/);
   refused(() => checkReaction(rx("s", sapSt, { rate: law({ k: { k0: 1, Ea_J_mol: 0 }, orders: { CH3COONa: 1 } }) })), "BAD_INPUT", /Name the ion/);
   const sys = PZ(["water", "ethyl-acetate", "NaOH", "ethanol"]), f = feedOf(sys, { water: 100, "ethyl-acetate": 0.1, NaOH: 0.1 });
@@ -172,4 +176,26 @@ test("random feeds: what a mixer calculates, the tank and the tube calculate, an
     const T = 285 + 45 * rnd(), f = feedOf(sys, flows, T), m = go("mixer", sys, f, {}).outlets.out; assert.ok(m.H_kW !== 0);
     for (const [u, spec] of [["cstr", { V_m3: 0.4 }], ["pfr", { L_m: 10, D_m: 0.2 }]]) closed(go(u, sys, f, { ...spec, reactions: ["sap"], ...(rnd() < 0.5 ? { duty_kW: 0 } : { T_K: T }) }, sap({}, st)));
   }
+});
+
+test("a neutralisation tank: a CSTR with a volume and no reaction; without ions a reaction stays needed", () => {
+  const f = (model, comps = ["water", "HCl", "NaOH"], acid = { HCl: 0.5 }, base = { NaOH: 0.4 }) => ({ components: comps, thermo: { model }, blocks: [{ id: "A", type: "feed", spec: { flow_kmol_h: { water: 55, ...acid }, T_K: T0, P_kPa: P } }, { id: "B", type: "feed", spec: { flow_kmol_h: { water: 55, ...base }, T_K: T0, P_kPa: P } },
+    { id: "T", type: "cstr", spec: { reactions: [], V_m3: 2, duty_kW: 0 } }, { id: "P", type: "product" }], streams: [{ id: "1", from: "A.out", to: "T.in" }, { id: "2", from: "B.out", to: "T.in" }, { id: "3", from: "T.out", to: "P.in" }] });
+  const r = runFlowsheet({ ...f("PITZER"), designSpecs: [{ id: "pH", vary: { block: "B", key: "flow_kmol_h", component: "NaOH", min: 0, max: 1 }, target: { stream: "3", quantity: "pH", value: 7 } }] }), q = r.blocks.T.reaction;
+  near(q.water.pH, 7, 1e-3, "pH"); near(r.streams["3"].T_K - T0, 0.5 * 56.5e3 / (110 * 75.3), 0.15, "warming"); near(q.kinetic.residence_s, 2 * 3600 / q.kinetic.Q_m3_h, 1e-9, "time");
+  assert.throws(() => runFlowsheet(f("NRTL", ["water", "ethanol"], { ethanol: 1 }, { ethanol: 1 })), /the reactions \(with their kinetics\)/);
+});
+
+test("the project file, the assistant's text, Excel and the cost list of the saponification", () => {
+  const project = read("examples/saponification-tank-tube.chepta.json"), doc = readProject(project).flowsheet, r = runFlowsheet(doc);
+  const check = checkProject(project); assert.ok(check.ok, JSON.stringify(check.problems)); assert.equal(project.fugacity_project, 15);
+  const text = resultSummary(request({ capability: "solve_flowsheet", input: { project } }));
+  assert.match(text, /Reactor R1: pH 12\.11, solution 998\.1 kg\/m³, 1796 s in it, 76\.8\d % of ethyl-acetate converted/); assert.match(text, /Stream PRODUCT: .*, pH 7\./);
+  const sheets = JSON.stringify(flowsheetSheets(doc, r, {})); assert.ok(sheets.includes("pH of the liquid") && sheets.includes("Density of the solution, kg/m3"));
+  const cost = request({ capability: "cost_flowsheet", input: { project } }).value.machines, tank = cost.find(m => m.id === "R1"), tube = cost.find(m => m.id === "R2");
+  assert.equal(tank.kind, "stirred tank"); near(tank.size.liquid_m3 ?? tank.size.volume_m3 * 0.8, 5, 1.3, "the tank's volume"); assert.equal(tube.kind, "tubular reactor");
+  assert.equal(targetText({ stream: "S", quantity: "pH" }), "pH in S");
+  // a reaction written with ions, saved in a flowsheet
+  const ions = structuredClone(doc); ions.reactions[0].stoichiometry = { "ethyl-acetate": -1, "OH-": -1, "CH3COO-": 1, ethanol: 1 };
+  near(runFlowsheet(ions).streams.S2.flow_kmol_h["ethyl-acetate"], r.streams.S2.flow_kmol_h["ethyl-acetate"], 1e-7, "with ions");
 });

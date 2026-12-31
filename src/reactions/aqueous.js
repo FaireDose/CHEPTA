@@ -89,7 +89,7 @@ export function happensByItself(net) {
   return left.every(v => Math.abs(v) < 1e-9);
 }
 
-export const BY_ITSELF = "happens by itself and at once in every stream with ions: neutralisation, dissociation and crystals are calculated without it. What to do: delete it, and mix the streams in a mixer, a heater or any reactor; the heat, the pH and the crystals come out of the balance";
+export const BY_ITSELF = "This happens by itself and at once in every stream with ions. Neutralisation, dissociation and crystals are calculated without it. What to do: delete it, and mix the streams in a mixer, a heater or any reactor; the heat, the pH and the crystals come out of the balance";
 
 // ---- one zero
 const zeros = new WeakMap(), PLAIN = {};

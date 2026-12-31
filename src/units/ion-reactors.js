@@ -160,7 +160,8 @@ export function ionCstr({ sys, inlet, spec, newton }) {
     return r.s ?? s0;
   }
   let s = null;
-  if (rx.length === 1) s = solveOne([0], 0);
+  if (!rx.length) s = at([]);   // a neutralisation tank
+  else if (rx.length === 1) s = solveOne([0], 0);
   else {
     const all = part => x => { const q = at(x); if (!q) return null; const r = c.rates(q); return x.map((v, k) => v - 3.6 * part * size[k] * r[k]); }, fits = x => (c.amounts(x) ? [0] : [-1]);
     let x = newton(all(1), rx.map(() => 0), fits, c.F0);
@@ -182,7 +183,7 @@ export function ionCstr({ sys, inlet, spec, newton }) {
   const notes = c.notes();
   for (const [k, by] of stops) notes.push(stoppedBy(sys, rx[k], at(rx.map(() => 0)), s, by));
   if (spec.phases !== 2 && s.QV > 1e-6 * s.QL) notes.push("Gas forms in the tank: the volume given is that of the solution, and the gas takes no part of it. For a volume shared with gas choose vapour and liquid (phases: 2).");
-  if (spec.duty_kW != null) notes.push("A CSTR with a given duty can have more than one steady state; this is the one with the smallest conversion that was met.");
+  if (rx.length && spec.duty_kW != null) notes.push("A CSTR with a given duty can have more than one steady state; this is the one with the smallest conversion that was met.");
   return { outlets: { out: res.out }, duty_kW: dutyOf(spec, inlet, res), notes, reaction: res.reaction };
 }
 

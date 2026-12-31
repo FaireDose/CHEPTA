@@ -46,6 +46,9 @@ export function unitNotYet(model, type) {
   return why ? { reason: `${scope.label} does not work in this unit yet: ${why}`, remedy: "if no salt reaches this unit, give it a property method of its own, for example NRTL; otherwise leave it out for now" } : null;
 }
 
+/** Does a method describe ions in water? */
+export const knowsIons = model => methodScope(model)?.kind === "ions in water";
+
 /** The row of a method (its name in any case), or null for a name that is not a method. */
 export const methodScope = model => METHOD_SCOPE[Object.keys(METHOD_SCOPE).find(k => k.toLowerCase() === String(model ?? "").toLowerCase())] ?? null;
 
