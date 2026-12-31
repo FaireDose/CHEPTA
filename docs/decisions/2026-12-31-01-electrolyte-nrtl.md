@@ -107,6 +107,7 @@ Not compared here: the calculated pressures of Gmitro and Vermeulen (UCRL-10886)
 - **Derivatives** against differences; **Gibbs-Duhem** to 1e-9.
 - **694 of 696 flashes** at full strength are found again from enthalpy, entropy or vapour fraction. The two others are acid mixtures boiled almost dry, refused with a message (Pitzer: 3 of 245).
 - **A plant with a recycle:** `examples/hydrogen-chloride-from-acid.chepta.json`. 1,000 kg/h of 37 % acid give 156 kg/h of HCl gas and leave 843 kg/h of 25 % acid; two ways of solving agree.
+- **Pitzer is unchanged:** 700 random mixtures, before and after: the same digits, warnings and refusals.
 - **Speed:** 0.6 to 1.7 times the time of a Pitzer flash.
 
 **The screen** in light and dark, 1280 and 375 px: `docs/ui-review/2026-12-31-electrolyte-nrtl/` (`node scripts/check-ion-models-screen.mjs`). The release replay: 7 of 7 cases.
