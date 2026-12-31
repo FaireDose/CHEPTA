@@ -20,7 +20,7 @@ from enrtl_model import AL, H, MW, R, RHO, T0, TRACE, at, slope_dh   # noqa: F40
 ROOT = Path(__file__).resolve().parents[2]
 M = {"methanol": 0.0320419, "ethanol": 0.0460684}
 BETA = {"methanol": 0.7, "ethanol": 0.3}   # water's activity in the salt-free mixture is near n_w/(n_w + BETA n_s)
-KAPPA = {"Ca+2": 0.5}   # how well alcohol takes a place on this cation, against water's; 1 for every other
+KAPPA = {"Ca+2": 0.0}   # how well alcohol takes a place on this cation, against water's; 1 for every other
 L_BJ = 1.671008e-3 * 1e8   # e^2/k in Angstrom K, the same number as in src/thermo/electrolyte/water.js
 
 
@@ -104,7 +104,7 @@ class Mixed:
         for (k, c, a), q in self.q.items():
             if q.get("t1"):
                 w = mass[k + 1] / tot
-                out = out + X[c] * X[a] / E * w * (at(q["t1"], T) + at(q.get("t2", [0]), T) * mass[0] / tot)
+                out = out + X[c] * X[a] / E * w * (at(q["t1"], T) + at(q.get("t2", [0]), T) * mass[0] / tot + at(q.get("u", [0]), T) * X[c] * X[a] / E / N)
         return out
 
     def mu_water(self, T, nm, n, t):

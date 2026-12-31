@@ -33,8 +33,9 @@ IONS = {"NaCl": ("Na+", 1, "Cl-", 1), "KCl": ("K+", 1, "Cl-", 1), "CaCl2": ("Ca+
         "(NH4)2SO4": ("NH4+", 2, "SO4-2", 1)}
 Z = {"Na+": 1, "K+": 1, "Ca+2": 2, "NH4+": 1, "Cl-": -1, "Br-": -1, "NO3-": -1, "CH3COO-": -1, "OH-": -1, "SO4-2": -2, "CO3-2": -2}
 KEYS = ("tau_sca", "tau_cas", "t1", "t2")
-PRIOR = {"tau_sca": (6, 2), "tau_cas": (-3, 1.5), "t1": (3, 6), "t2": (3, 4)}
-SLOPE = {"tau_sca": 1000, "tau_cas": 500, "t1": 3000, "t2": 3000}   # K, the usual size of a change by 1/T
+THIRD = ("CaCl2",)   # the salts whose energy of moving changes with the strength of the solution: a fifth number, u
+PRIOR = {"tau_sca": (6, 2), "tau_cas": (0, 4), "t1": (0, 8), "t2": (3, 4), "u": (0, 20)}
+SLOPE = {"tau_sca": 1000, "tau_cas": 500, "t1": 3000, "t2": 3000, "u": 3000}   # K, the usual size of a change by 1/T
 BORN = 3.0
 # ---- the solvents: pure permittivities 15 to 35 degC (doi 10.1021/je800593p, ThermoML), A + B (1/T - 1/T0); the mixture by mass (as in the open IDAES package), checked with doi 10.1016/j.jct.2012.08.009
 EPS = {"methanol": [(288.15, 34.62), (293.15, 33.60), (298.15, 32.60), (303.15, 31.65), (308.15, 30.72)], "ethanol": [(288.15, 25.92), (293.15, 25.12), (298.15, 24.35), (303.15, 23.60), (308.15, 22.87)]}
@@ -139,12 +140,15 @@ def deviations(s, mod, lnk=None):
     raise ValueError(k)
 
 
+GAMMA_INF_OFF = 0.24
 NEUTRAL = {"tau_sca": [6], "tau_cas": [-3], "t1": [3], "t2": [3]}
 
 
 def pair_error(s):
     """how far CHEPTA's NRTL pair is off without salt, from the rows of the same laboratory; None without such rows"""
     source = {"je049783k": "je049783k", "mishima1987": "mishima1987", "matsuyama1995": "mishima1987"}.get(s["source"])
+    if s["kind"] == "gamma_inf":   # KCl, whose effect is known from its solubility, comes out 0.24 too high in the same article at 50 to 80 degC: the pair, not the salt
+        return [np.full(len(s["rows"]), GAMMA_INF_OFF)]
     if s["kind"] != "vle" or not source:
         return None
     bare = next(q for q in SETS if q["source"] == source and q["kind"] == "vle")
@@ -167,17 +171,28 @@ def usable(s):
         rows = [r for r in rows if r[2] > 1]
     if s["salt"] == "CaCl2":   # beyond this the numbers in water themselves are not known
         rows = [r for r in rows if r[2] < 7]
+    if s["source"] == "ohe1971":   # two rows of the same liquid (0.542 and 0.543 methanol, 0.377 ethanol) with y 0.553 and 0.335: the second contradicts the first and every neighbour
+        rows = [r for r in rows if r[1] != 0.543]
+    if s["salt"] == "NaBr" and s["kind"] == "solubility":   # the crystal without water only
+        rows = [r for r in rows if r[1] > 0.45 or r[0] > 340]
     if s["kind"] in ("solubility",):
         rows = [r for r in rows if r[1] > 0]
     return rows
 
 
-WEIGHT = {"vle": (25, 25), "pressure": (25,), "activity": (40,), "gamma": (8,), "solubility": (8,), "tie": (4, 4, 4), "vle4": (25, 25, 25)}
-TESTS = ("j.fluid.2016.08.030", "acs.jced.8b00081", "souza2014")
+WEIGHT = {"vle": (25, 25), "pressure": (25,), "activity": (40,), "gamma": (8,), "gamma_inf": (15,), "solubility": (8,), "tie": (4, 4, 4), "vle4": (25, 25, 25)}
+TESTS = ("j.fluid.2016.08.030 KCl", "acs.jced.8b00081", "souza2014")
+
+
+def is_test(s):
+    return s["source"] in TESTS or f"{s['source']} {s['salt']}" in TESTS
+
+
 """fits: which numbers change with temperature"""
 FITS = {
-    ("NaCl", "methanol"): ("t1", "t2", "tau_sca"), ("NaCl", "ethanol"): ("t1", "t2"), ("KCl", "ethanol"): ("t1", "t2"), ("CaCl2", "ethanol"): ("tau_sca", "tau_cas", "t1", "t2"),
-    ("KCH3COO", "ethanol"): (), ("K2SO4", "ethanol"): ("t1",), ("Na2SO4", "ethanol"): ("t1",), ("NH4Cl", "ethanol"): (), ("KCl", "methanol"): (),
+    ("NaCl", "methanol"): ("t1", "t2", "tau_sca"), ("NaCl", "ethanol"): ("t1", "t2"), ("KCl", "ethanol"): ("t1", "t2"), ("CaCl2", "ethanol"): ("tau_sca", "tau_cas", "t1"),
+    ("KCH3COO", "ethanol"): (), ("K2SO4", "ethanol"): ("t1",), ("Na2SO4", "ethanol"): ("t1",), ("KCl", "methanol"): (), ("NaOH", "ethanol"): (), ("Na2CO3", "ethanol"): (), ("(NH4)2SO4", "ethanol"): (),
+    ("CaCl2", "methanol"): ("tau_sca",),
 }
 
 
@@ -187,19 +202,24 @@ def split(s):
     return (rows[::2], rows[1::2]) if len(rows) > 3 else (rows, [])
 
 
-def report(name, salt, alcohol, numbers):
+def numbers_of(s, alcohol, numbers, others):
+    """the names of the alcohols in a set and their numbers"""
+    return (["methanol", "ethanol"], {alcohol: numbers, **others}) if s["kind"] == "vle4" else ([alcohol], {alcohol: numbers})
+
+
+def report(salt, alcohol, numbers, others=None, lnk=None):
     lines = []
     for s in SETS:
         if s["salt"] != salt or s["alcohol"] != alcohol or s["kind"] in ("split",):
             continue
-        if s["kind"] == "solubility" and salt not in CRYSTAL:
+        if s["kind"] == "solubility" and salt not in CRYSTAL and lnk is None or s["kind"] == "vle4" and not others:
             continue
-        test = s["source"] in TESTS
+        test = is_test(s)
         for label, rows in ((("test", usable(s)),) if test else zip(("fitted", "held back"), split(s))):
             if not rows:
                 continue
             q = {**s, "rows": rows}
-            d, base = deviations(q, model(salt, [alcohol], {alcohol: numbers})), pair_error(q)
+            d, base = deviations(q, model(salt, *numbers_of(s, alcohol, numbers, others)), lnk), pair_error(q)
             txt = " | ".join(f"{np.mean(np.abs(v)):.4f} {np.max(np.abs(v)):.4f}" for v in d)
             if base:
                 txt += "   the salt alone: " + " | ".join(f"{np.mean(np.abs(v - b)):.4f} {np.max(np.abs(v - b)):.4f}" for v, b in zip(d, base))
@@ -208,34 +228,85 @@ def report(name, salt, alcohol, numbers):
 
 
 def fit(job):
-    (salt, alcohol), slopes = job
-    data = []
+    (salt, alcohol), slopes, others = job
+    KEYS = ("tau_sca", "tau_cas", "t1", "t2") + (("u",) if salt in THIRD else ())
+    nk, data = len(KEYS), []
     for s in SETS:
-        if s["salt"] == salt and s["alcohol"] == alcohol and s["kind"] in WEIGHT and s["kind"] != "vle4" and s["source"] not in TESTS and not (s["kind"] == "solubility" and salt not in CRYSTAL):
+        if s["salt"] == salt and s["alcohol"] == alcohol and s["kind"] in WEIGHT  and (s["kind"] != "vle4" or others) and not is_test(s) and not (s["kind"] == "solubility" and salt not in CRYSTAL and salt != "NaBr"):
             q = {**s, "rows": split(s)[0]}
             data.append((q, pair_error(q)))
-    names = list(KEYS) + [f"{k}'" for k in slopes]
 
     def numbers(p):
         out = {k: [float(p[i])] for i, k in enumerate(KEYS)}
         for i, k in enumerate(slopes):
-            out[k].append(float(p[4 + i]) * SLOPE[k])
+            out[k].append(float(p[nk + i]) * SLOPE[k])
         return out
 
+    free = 2 if salt == "NaBr" else 0   # ln K of a crystal that CHEPTA does not have, and its change by 1/T
+
+    def constant(p):
+        return (p[-2], p[-1] * 1000) if free else None
+
     def off(p):
-        mod, out = model(salt, [alcohol], {alcohol: numbers(p)}), []
+        n, out = numbers(p), []
         for q, base in data:
-            for j, (v, w) in enumerate(zip(deviations(q, mod), WEIGHT[q["kind"]])):
+            for j, (v, w) in enumerate(zip(deviations(q, model(salt, *numbers_of(q, alcohol, n, others)), constant(p)), WEIGHT[q["kind"]])):
                 v = v - base[j] if base else v
                 out.append(np.nan_to_num(8 * np.tanh(v * w / 8), nan=8) / len(v)**0.25)
-        out.append([(p[i] - PRIOR[k][0]) / PRIOR[k][1] * 0.3 for i, k in enumerate(KEYS)] + [0.3 * v for v in p[4:]])
+        out.append([(p[i] - PRIOR[k][0]) / PRIOR[k][1] * 0.3 for i, k in enumerate(KEYS)] + [0.3 * v for v in p[nk:nk + len(slopes)]])
         return np.concatenate(out)
     best = None
-    for start in ([6, -3, 3, 3], [4.5, -2.5, 2, 4]):
-        r = least_squares(off, start + [0.0] * len(slopes), x_scale=[1, 0.5, 1, 1] + [1] * len(slopes), max_nfev=40)
+    for start in ([6, -3, 3, 3], [5, 3, -7, 6]):
+        r = least_squares(off, start + [0.0] * (nk - 4 + len(slopes)) + [5.0, 0.0][:free], x_scale=[1, 0.5, 1, 1] + [5] * (nk - 4) + [1] * ( len(slopes) + free), max_nfev=40)
         best = r if best is None or r.cost < best.cost else best
     n = {k: [float(f"{v:.6g}") for v in q] for k, q in numbers(best.x).items()}
-    return (salt, alcohol), n, [f"{salt} with {alcohol}: {best.cost:.2f}  " + "  ".join(f"{k} {v}" for k, v in n.items())] + report("", salt, alcohol, n), names
+    return (salt, alcohol), n, [f"{salt} with {alcohol}: {best.cost:.2f}  " + "  ".join(f"{k} {v}" for k, v in n.items())] + report(salt, alcohol, n, others, constant(best.x))
+
+
+# What else is known of a pair: highest ionic strength (mol per kg of water and alcohol) and the temperatures compared, tier
+ESTIMATE = {("KCl", "methanol"): "measured in methanol without water only: between it and water the numbers follow from the general shape"}
+LIKE = {("NaCH3COO", "ethanol"): ("KCH3COO", "compared with boiling points and vapour compositions of a dilute solution only (0.08 mol/kg)", 3.0, 0.95)}
+DEFAULT = {"ethanol": "KCl", "methanol": "NaCl"}   # any other pair of ions, to 5 mol % of alcohol
+
+
+def reach(salt, alcohol):
+    """largest share of alcohol and ionic strength compared, and the temperatures"""
+    c, nc, a, na = IONS[salt]
+    k = (nc * Z[c]**2 + na * Z[a]**2) / 2
+    x, m, T = [], [], []
+    for s in SETS:
+        if s["salt"] == salt and (s["alcohol"] == alcohol or s["kind"] == "vle4" and alcohol == "ethanol") and s["kind"] != "split":
+            for r in usable(s):
+                T.append(r[0])
+                x += [r[1], r[3]] if s["kind"] == "tie" else [r[1] + r[2]] if s["kind"] == "vle4" else [r[1]]
+                m += [r[2], r[4]] if s["kind"] == "tie" else [r[3] if s["kind"] == "vle4" else r[2]]
+    return round(max(x), 3), round(k * max(m), 1), [min(T), max(T)]
+
+
+def write(done):
+    pairs = []
+    for (salt, alcohol), n in sorted(done.items(), key=lambda q: (q[0][1], q[0][0])):
+        c, _, a, _ = IONS[salt]
+        x, I, T = reach(salt, alcohol)
+        ids = sorted({"mixed-solvent-" + s["source"] for s in SETS if s["salt"] == salt and s["alcohol"] == alcohol and s["kind"] != "split"})
+        note = ESTIMATE.get((salt, alcohol))
+        if note:   # what dissolves in dry methanol says nothing on how strong a solution in water may be
+            I = 4.8
+        pairs.append({"salt": salt, "alcohol": alcohol, "cation": c, "anion": a, **n, "tier": "estimate" if note else "fitted", **({"note": note} if note else {}), "x_max": x, "I_max": I, "T_K": T, "source_ids": ids})
+    for (salt, alcohol), (like, note, I, x) in LIKE.items():
+        q = next(p for p in pairs if p["salt"] == like and p["alcohol"] == alcohol)
+        c, _, a, _ = IONS[salt]
+        pairs.append({"salt": salt, "alcohol": alcohol, "cation": c, "anion": a, **{k: q[k] for k in KEYS}, "tier": "estimate", "like": like, "note": note, "x_max": x, "I_max": I, "T_K": [298.15, 353.95], "source_ids": q["source_ids"] + ["mixed-solvent-souza2014"]})
+    from enrtl_alcohol_model import KAPPA
+    doc = {"_about": "Electrolyte NRTL numbers of salts with methanol and ethanol, beside those with water in enrtl.json (proposal 0035, step E11, second part). Made by validation/python/enrtl_alcohol_fit.py; do not edit by hand. "
+                     "tau_sca: alcohol and salt, tau_cas: salt and alcohol; t1, t2, u: energy of moving the salt from water into the alcohol over R T, per mole of charge: w (t1 + t2 (1 - w) + u P/N), w the mass fraction of the alcohol in the free solvents. "
+                     "Each number is [p0, p1]: p0 + p1 (1/T - 1/T0), T0 = 298.15 K. x_max: largest mole fraction of the alcohol without the salt, I_max: largest ionic strength in mol per kg of water and alcohol, T_K: temperatures at which the pair was compared with measured values. "
+                     "eps: relative permittivity A + B (1/T - 1/T0); volume_cm3_mol: [p0, p1, p2] with p2 ln(T/T0); share: water's activity in the mixture without salt is near n_w/(n_w + share n_s); place: how well alcohol takes a place on the cation against water (1 where not named). default: the numbers any other pair takes, up to its x_max and I_max, as an estimate.",
+           "solvents": {s: {"eps": EPS_FIT[s], "volume_cm3_mol": VOLUME[s], "share": BETA[s], "eps_source_ids": ["mixed-solvent-permittivity", "mixed-solvent-permittivity-water"]} for s in ("methanol", "ethanol")},
+           "water_volume_cm3_mol": VOLUME["water"], "born_radius_A": BORN, "place": KAPPA,
+           "default": {s: {"like": d, "x_max": 0.05, "I_max": 4.0} for s, d in DEFAULT.items()}}
+    text = json.dumps(doc, ensure_ascii=False, indent=1)[:-2] + ',\n "pairs": [\n  ' + ",\n  ".join(json.dumps(p, ensure_ascii=False) for p in pairs) + "\n ]\n}\n"
+    (ROOT / "src/data/enrtl-alcohol.json").write_text(text)
 
 
 if __name__ == "__main__":
@@ -243,8 +314,17 @@ if __name__ == "__main__":
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
-    jobs = [(k, v) for k, v in FITS.items() if not a.only or ":".join(k) in a.only]
+    jobs = [(k, v, None) for k, v in FITS.items() if not a.only or ":".join(k) in a.only]
+    second = [j for j in jobs if j[0] == ("CaCl2", "methanol")]   # its boiling points hold ethanol too, so that comes first
     print("permittivity", EPS_FIT, "volume", VOLUME)
+    done = {}
     with Pool(4) as pool:
-        for key, n, lines, _ in pool.imap(fit, jobs):
+        for key, n, lines in pool.imap(fit, [j for j in jobs if j not in second]):
+            done[key] = n
             print("\n".join(lines), flush=True)
+    for key, slopes, _ in second:
+        _, n, lines = fit((key, slopes, {"ethanol": done["CaCl2", "ethanol"]}))
+        done[key] = n
+        print("\n".join(lines), flush=True)
+    if a.write:
+        write(done)

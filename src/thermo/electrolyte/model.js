@@ -14,6 +14,8 @@
  */
 import { pitzerModel } from "./pitzer.js";
 import { enrtlModel } from "./enrtl.js";
+import { enrtlAlcoholModel } from "./enrtl-alcohol.js";
+import { alcoholOf } from "./alcohols.js";
 import { ionsOf, isSpecies, species } from "./ions.js";
 import { M_WATER } from "./water.js";
 import { fail } from "../../util/errors.js";
@@ -31,6 +33,10 @@ export function ionModel(name, ids, opts = {}) {
   if (ids.includes("H2O")) throw fail("BAD_INPUT", "Water is the solvent of an ion model; leave H2O out of the list of species.");
   ids.forEach(species);
   if (new Set(ids).size !== ids.length) throw fail("BAD_INPUT", "A dissolved species is listed twice.");
+  if (ids.some(alcoholOf)) {
+    if (name !== "ENRTL") throw fail("NOT_AVAILABLE", `The ion model "${name}" knows water as the only solvent; methanol and ethanol need "ENRTL".`);
+    return enrtlAlcoholModel(ids);
+  }
   return MODELS[name](ids, opts.parameters);
 }
 

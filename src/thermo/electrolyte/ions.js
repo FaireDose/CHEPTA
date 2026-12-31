@@ -16,14 +16,17 @@ import { parseFormula, parseSpecies } from "../formula.js";
 const R = 8.314462618, T0 = 298.15, LN10 = Math.LN10;
 const norm = s => String(s).trim().toLowerCase().replace(/[\s_-]+/g, " ");
 
+/** An alcohol as a solvent beside water (alcohols.js), as the ion equilibrium carries it: a neutral species in no reaction. */
+const SOLVENTS = Object.fromEntries([["methanol", "CH4O", 32.04186], ["ethanol", "C2H6O", 46.06844]].map(([id, formula, MW]) => [`solvent ${id}`, { name: id, formula, charge: 0, MW, formation: null, component: id }]));
 /** Is this the id of a dissolved species (an ion or a neutral one)? */
-export const isSpecies = id => Object.hasOwn(ionData.species, id);
+export const isSpecies = id => Object.hasOwn(ionData.species, id) || Object.hasOwn(SOLVENTS, id);
 /** Is this the id of an ion? */
-export const isIon = id => isSpecies(id) && ionData.species[id].charge !== 0;
+export const isIon = id => Object.hasOwn(ionData.species, id) && ionData.species[id].charge !== 0;
 
 /** The record of a dissolved species, or of water ("H2O"). */
 export function species(id) {
   if (id === "H2O") return ionData.water;
+  if (Object.hasOwn(SOLVENTS, id)) return SOLVENTS[id];
   if (!isSpecies(id)) throw fail("BAD_INPUT", `Unknown ion or dissolved species "${id}". Available: ${Object.keys(ionData.species).join(", ")}.`);
   return ionData.species[id];
 }

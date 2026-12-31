@@ -456,7 +456,7 @@ export function createSystem(cfg) {
     ? { Tm_K: c.fusion.Tm_K, Hfus_J_mol: c.fusion.Hfus_J_mol, tier: c.fusion.tier, source: c.fusion.source } : null));
   // measured solubility curves of each component in named solvents (src/thermo/solubility-curve.js); null: none
   const solubility = comps.map(c => (c.solubility?.length ? c.solubility : null));
-  return { ids, names: comps.map(c => c.name), n, model, vapour: vapourModel, gammas, psat, equilibrium, lnKValues, ...(lnKAssociation ? { lnKAssociation } : {}), info, warnings, extrapolations, fusion, solubility,
+  return { ids, names: comps.map(c => c.name), n, model, vapour: vapourModel, ...(model === "NRTL" ? { nrtlNumbers: { a, b, alpha } } : {}), gammas, psat, equilibrium, lnKValues, ...(lnKAssociation ? { lnKAssociation } : {}), info, warnings, extrapolations, fusion, solubility,
     nonvolatile, henry: henryGas, ...(henryOn ? { henryRange_K: henryRange(ids.filter((_, i) => henryGas[i])) } : {}), MW: comps.map(c => c.MW), userData: ud, ...phaseMethods };
 }
 

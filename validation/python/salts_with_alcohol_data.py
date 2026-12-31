@@ -12,6 +12,7 @@ tables of the free Japanese articles (J-STAGE) were transcribed by hand from the
     gamma_inf   [T_K, 0, m, gamma]       activity coefficient of a trace of the alcohol in water with the salt (mole fraction, pure liquid = 1)
     solubility  [T_K, x, m]              saturated solution
     split       [T_K, x, m]              a solution that is just about to split into two liquids
+    tie         [T_K, x', m', x'', m'']  two liquids in equilibrium
 """
 import argparse
 import json
@@ -64,6 +65,14 @@ def binodal(salt, alc, T=None, salt_first=False):
     return f
 
 
+def tie(salt, salt_first=False):
+    """v1, p1: mass fractions of ethanol and salt in one liquid; p2, p3: of ethanol and salt in the other (salt_first: the other way round), as the record names them"""
+    def f(r):
+        e, w = (r["p3"], r["p2"]) if salt_first else (r["p2"], r["p3"])
+        return [298.15, x_of(r["v1"] / (1 - r["p1"]), "ethanol"), ms(r["p1"], salt), x_of(e / (1 - w), "ethanol"), ms(w, salt)]
+    return f
+
+
 THERMOML = [
     rows("10.1021/je049783k", (1, 2), "vle", "NaCl", "methanol", lambda r, q: [r["v1"], r["v2"], r["v3"], r["p1"], q["p1"]], "m: per kg of the mixed solvent, as the record says (solvent: molality)"),
     rows("10.1016/j.jct.2005.03.004", 1, "pressure", "NaCl", "methanol", lambda r: [298.15, 1, r["v1"], r["p1"]]),
@@ -97,6 +106,9 @@ THERMOML = [
     rows("10.1016/j.tca.2013.06.008", 1, "split", "NaOH", "ethanol", binodal("NaOH", "ethanol", salt_first=True)),
     rows("10.1016/j.jct.2012.07.021", 13, "split", "Na2CO3", "ethanol", binodal("Na2CO3", "ethanol", T=298.15, salt_first=True)),
     rows("10.1021/je400453b", 0, "split", "(NH4)2SO4", "ethanol", binodal("(NH4)2SO4", "ethanol", T=298.15)),
+    rows("10.1016/j.tca.2013.06.008", 2, "tie", "NaOH", "ethanol", tie("NaOH", salt_first=True)),
+    rows("10.1016/j.jct.2012.07.021", 14, "tie", "Na2CO3", "ethanol", tie("Na2CO3")),
+    rows("10.1021/je400453b", 1, "tie", "(NH4)2SO4", "ethanol", tie("(NH4)2SO4")),
     rows("10.1016/j.fluid.2005.07.002", 0, "pressure", "LiBr", "methanol", lambda r: [r["v1"], 1, r["v2"], r["p1"]]),
     rows("10.1016/j.fluid.2005.07.002", 1, "pressure", "LiCl", "methanol", lambda r: [r["v1"], 1, r["v2"], r["p1"]]),
     rows("10.1016/j.fluid.2006.02.012", 0, "pressure", "LiBr", "ethanol", lambda r: [r["v1"], 1, r["v2"], r["p1"]]),
