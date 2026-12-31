@@ -8,7 +8,8 @@ Step 1, 25 degC: tau(water, salt), tau(salt, water) and, for the strong ones, bo
 (strong_activity_25C.json, activity_25C.json, organic_activity_25C.json). Every second row is held back.
 Step 2, the change with temperature: the heats of dilution and heat capacities of heats_measured.json and strong_solutions.json; for HNO3 and
 NaOH also a few hot vapour pressures (strong_pressures.json, "fitted"). The numbers at 25 degC are not touched. A salt that takes the bound water of its
-cation takes its change with temperature too.
+cation takes its change with temperature too. Above the measured strength the apparent heat capacity of every salt is kept in the range of the strongest solutions
+measured (BAND): without it the free numbers gave mixtures of K+ with NO3- a heat capacity below zero.
 Step 3, sulfuric acid: H+ with HSO4- and with SO4-2 together, with the dissociation of HSO4-.
 Step 4, pairs without a table of measured activities: fitted to what the Pitzer model gives for them, tier "estimate" or that of the Pitzer pair, "from": "pitzer".
 Step 5, Na+ with HCO3- and with CO3-2 together: their tables and heats, and mixtures of the two. No table of measured activities of the mixtures was read: the Pitzer model, whose
@@ -114,6 +115,7 @@ def heats(salt):
 
 
 STEADY = ("HCl", "HNO3", "NaOH", "KOH", "LiCl")
+BEYOND = (6, 10, 15)   # mol/kg: the other salts, beside which a mixture may be this strong
 HOT_T = (283.15, 323.15, 348.15, 373.15, 398.15)
 
 
@@ -123,6 +125,25 @@ def steady(salt, C):
     if salt == "KOH":
         C = [(T, m, v - 50) for T, m, v in heats("NaOH")[1]]
     return [(T, m, v) for t, m, v in C if t == T0 and 4 <= m <= 30 for T in HOT_T] if salt in STEADY else []
+
+
+BAND = (-70, 131)   # J/(mol K): the lowest and highest apparent heat capacity of the strongest solutions measured, 25 degC (HBr of 5.55 mol/kg, Na2SO4 of 2.08)
+
+
+# heat capacity of the carbonates at infinite dilution at HOT_T, J/(mol K), from the engine (src/thermo/electrolyte/enthalpy.js: CO2 and its two dissociations); K+ in place of Na+ by ions
+CARBONATE_CP0 = {"CO3-2": (2, (-329, -233, -213, -215, -233)), "HCO3-": (1, (-83, 0, 23, 29, 24))}
+
+
+def carbonate_cp0(cation, anion, ions):
+    k, v = CARBONATE_CP0[anion]
+    return lambda T: float(np.interp(T, HOT_T, v)) + k * (ions[cation][0] - ions["Na+"][0])
+
+
+def in_band(M, nc, na, cp0):
+    """for every other salt: 0, or how far its apparent heat capacity is outside BAND at 6 to 15 mol/kg"""
+    T, m = (x.ravel() for x in np.meshgrid(HOT_T, BEYOND))
+    x = (M.heat(T + 1, [nc * m, na * m]) - M.heat(T - 1, [nc * m, na * m])) / (2 * m) + np.array([cp0(t) for t in T])
+    return (np.minimum(0, x - BAND[0]) + np.maximum(0, x - BAND[1])) / (400 / m + 10) / math.sqrt(len(T) / 5)
 
 
 def thermal(salt, pair, L, C, ions):
@@ -196,6 +217,9 @@ def fitT(salt, pair, ions, terms=None):
     m_top = max([r[1] for r in L] + [0])
     terms = terms or (["tau_wca-1", "tau_caw-1"] + (["lnK-1"] + (["lnK-2"] if V else []) if pair.get("N") and salt in OWN else []) + (["tau_wca-2", "tau_caw-2"] if len(C) > 4 else []))
     S = steady(salt, C)
+    low = salt not in STEADY   # nothing measured holds its strong solutions, which mixtures reach
+    if low and "tau_wca-2" not in terms:
+        terms = terms + (["lnK-2"] if salt in OWN else ["tau_wca-2", "tau_caw-2"])   # MgCl2: in its bound water; in the pair it moved the boiling points held back by 1.3 K
     if "lnK-1" in terms and "lnK-2" not in terms and S:
         terms = terms + ["lnK-2"]
     held = lambda r: salt in ("HCl", "NaOH") and r[0] != T0   # Parker's 15, 20 and 30 degC are held back   # noqa: E731
@@ -219,6 +243,8 @@ def fitT(salt, pair, ions, terms=None):
         if S:
             b = thermal(salt, build(p), [], S, ions)[1]
             r.append((b[3] - b[2]) / (170 / b[1] + 3) / math.sqrt(len(S) / (3 if salt == "KOH" else 20)))
+        if low:
+            r.append(in_band(*one(salt, build(p)), carbonate_cp0(*IONS[salt], ions) if IONS[salt][1] in CARBONATE_CP0 else lambda t: eh.cp0(salt, t, ions)))
         if V:
             w, a = ln_p(salt, build(p), vT, vm, ions)
             r.append((w - vw) / 0.02)
@@ -327,7 +353,7 @@ def from_pitzer(a):
         return np.array([-(nc + na) * x * MW * y[1] for x, y in zip(m, v)]), np.array([(nc * y[0][c] + na * y[0][an]) / (nc + na) for y in v])
 
     def model(p):
-        q = {"tau_wca": [p[0], p[2] * 1000], "tau_caw": [p[1], p[3] * 1000]}
+        q = {"tau_wca": [p[0], p[2] * 1000, p[4]], "tau_caw": [p[1], p[3] * 1000, p[5]]} if len(p) > 4 else {"tau_wca": [p[0], p[2] * 1000], "tau_caw": [p[1], p[3] * 1000]}
         if bound:
             q.update(N=bound[0], lnK=list(bound[1]))
         return Model([c, an], [zc, -za], {(c, an): q}), q
@@ -340,7 +366,11 @@ def from_pitzer(a):
             out += [(la - goal[T][0]) * 3, 0.3 * ((nc * lg[0] + na * lg[1]) / (nc + na) - goal[T][1])]
         return np.nan_to_num(np.concatenate(out), nan=9)
     p = least_squares(lambda p: off([*p, 0, 0], [T0]), [8, -4.2], max_nfev=60).x
-    q = least_squares(lambda q: off([*p, *q], [283.15, 333.15]), [0, 0], max_nfev=30).x
+    if an in CARBONATE_CP0 and c in ("Na+", "K+"):   # with the band of the heat capacity
+        cp0 = carbonate_cp0(c, an, ions)
+        q = least_squares(lambda q: np.concatenate([off([*p, *q], [283.15, 333.15]) / 0.01, in_band(model([*p, *q])[0], nc, na, cp0), 1e-3 * q]), [0, 0, 0, 0], max_nfev=60).x
+    else:
+        q = least_squares(lambda q: off([*p, *q], [283.15, 333.15]), [0, 0], max_nfev=30).x
     d = off([*p, *q], [T0])[:len(m)] / 3
     return (c, an), model([*p, *q])[1], float(top), float(np.abs(np.expm1(d)).max() * 100)
 
@@ -363,7 +393,7 @@ def fit_carbonates(bound, ions):
     data = {s: ([r for r in table(s) if r[0] >= 0.1], *heats(s)) for s in CARBONATES}
 
     def pairs(p):
-        return [{"tau_wca": [p[i], p[i + 1] * 1000], "tau_caw": [p[i + 2], p[i + 3] * 1000], "N": bound[0], "lnK": list(bound[1])} for i in (0, 4)]
+        return [{"tau_wca": [p[i], p[i + 1] * 1000, p[i + 2]], "tau_caw": [p[i + 3], p[i + 4] * 1000, p[i + 5]], "N": bound[0], "lnK": list(bound[1])} for i in (0, 6)]
 
     def mixed(p):
         """ln a_w; ln gamma of Na+ HCO3-, of 2 Na+ CO3-2, and of 2 HCO3- against CO3-2 (what the pressure of CO2 follows): model less Pitzer"""
@@ -381,9 +411,10 @@ def fit_carbonates(bound, ions):
             r.append(at25(s, q, rows)[1] / 0.0005)
             t = thermal(s, q, L, [], ions)[0]
             r.append((t[3] - t[2]) / (60 + 0.02 * np.abs(t[2])))
+            r.append(in_band(*one(s, q), carbonate_cp0("Na+", IONS[s][1], ions)))
         d = mixed(p)
         return np.nan_to_num(np.concatenate([*r, (d[:, 0] / 0.01).ravel(), (d[:, 1:] / 0.1).ravel(), 1e-3 * np.array(p)]), nan=99.0)
-    p = least_squares(off, [6.3, -0.4, -2.9, 0.6, 6.9, 0.7, -3.3, -0.1], max_nfev=80).x
+    p = least_squares(off, [6.3, -0.4, 0, -2.9, 0.6, 0, 6.9, 0.7, 0, -3.3, -0.1, 0], max_nfev=80).x
     d, done = np.abs(mixed(p)).max(axis=2).max(axis=0), {}
     note = f"Fitted with {{}}; mixtures to 3 mol/kg, 10 to 60 degC, follow the Pitzer model: ln gamma of the salts within {d[1:3].max():.2f}, of 2 HCO3- against CO3-2 {d[3]:.2f}, water activity {100 * d[0]:.1f} %"
     for s, q in zip(CARBONATES, pairs(p)):

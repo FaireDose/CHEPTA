@@ -42,7 +42,7 @@ No pressure of HCl was used in the fit: its pressures follow from the activities
 | HCl | 20.4 %, 108.5 °C | 20.2 %, 108.55 °C (between two rows of the Idaho report) |
 | HNO3 | 68.9 %, 121.5 °C | 67.7 %, 122 °C (between two rows of the 1928 table) |
 
-Other boiling points at 1 atm (1928; salts of 1 mol/kg to saturation): NaCl, KCl, KBr, NH4Cl (35 %), Na2SO4, K2SO4 within 0.3 K; Na2CO3 1.1; beyond the compared strength KCl of 37 % 0.3, KNO3 of 34 % 0.9, sodium acetate of 29 % 1.0; CaCl2 to 43 % 1; LiCl 2.5; NaBr of 51 % 4.5; NH4NO3 of 66 % 4.2.
+Other boiling points at 1 atm (1928; salts of 1 mol/kg to saturation): NaCl, KCl, KBr, NH4Cl (35 %), Na2SO4, K2SO4 within 0.3 K; Na2CO3 0.8; beyond the compared strength KCl of 37 % 0.3, KNO3 of 34 % 0.4, sodium acetate of 29 % 1.0; CaCl2 to 43 % 1; LiCl 2.5; NaBr of 51 % 4.5; NH4NO3 of 66 % 4.2.
 
 **Weaker solutions,** the same measured sets as for Pitzer:
 
@@ -51,8 +51,8 @@ Other boiling points at 1 atm (1928; salts of 1 mol/kg to saturation): NaCl, KCl
 | NaCl to 130 °C, vapour pressure, average % | 0.2 | 0.2 |
 | KOH, NaOH to 40 °C | 1.6, 1.2 | 1.6, 1.3 |
 | Heat of dilution, average kJ/mol: HCl, HNO3, H2SO4 | 0.01, 0.03, 0.15 | 0.06, 0.20, 0.38 |
-| Heat of neutralisation, 18 values near 59 kJ/mol | 0.09 | 0.11 |
-| Solubility of NaCl, Na2SO4, KCl, gypsum, average % | 0.9, 1.1, 1.0, 0.8 | 0.9, 1.3, 1.2, 0.8 |
+| Heat of neutralisation, 18 values near 59 kJ/mol | 0.09 | 0.10 |
+| Solubility of NaCl, Na2SO4, KCl, gypsum, average % | 0.9, 1.1, 1.0, 0.8 | 0.9, 1.2, 1.2, 0.8 |
 
 So Pitzer is the better one for weak and medium solutions, above all for heats. All tables: `node validation/enrtl_table.mjs`.
 
@@ -105,15 +105,29 @@ Not compared here: the calculated pressures of Gmitro and Vermeulen (UCRL-10886)
 
 | Found by the coordinator | Cause | Now |
 |---|---|---|
-| 5 of 40 hot mixtures of NaOH with CO2 refused as too strong, which Pitzer calculates | **wrong numbers, not only a tight limit.** NaHCO3 and Na2CO3 were each fitted alone. That left a little carbonate in strong bicarbonate open: its ln γ was 2 to 3 off Pitzer's | the two are fitted together, with mixtures to 3 mol/kg and 60 °C after Pitzer: at most 0.24 off, their own tables still within 0.1 %. The limit is also never below Pitzer's; measured boiling points in the part this opens (KCl, KNO3, NH4Cl, sodium acetate of 29 to 37 %) are met within 1 K |
+| 5 of 40 hot mixtures of NaOH with CO2 refused as too strong, which Pitzer calculates | **wrong numbers, not only a tight limit.** NaHCO3 and Na2CO3 were each fitted alone. That left a little carbonate in strong bicarbonate open: its ln γ was 2 to 3 off Pitzer's | the two are fitted together, with mixtures to 3 mol/kg and 60 °C after Pitzer: at most 0.33 off, their own tables still within 0.1 %. The limit is also never below Pitzer's; measured boiling points in the part this opens (KCl, KNO3, NH4Cl, sodium acetate of 29 to 37 %) are met within 1 K |
 | One such flash was not found again from its enthalpy | the same | found again |
 | 37 % HCl into 50 % NaOH took 2 to 3 s, with both methods | the search began with no HCl at all in the vapour and could not leave that point, so the slow way was taken | 0.01 to 0.04 s, the temperature the same to 1e-10 K |
 
-- **The price:** Na2CO3 of 23 % boils 1.1 K too high (before 1.0), and Na2CO3·10H2O dissolves 1.4 % off on average (before 1.2).
+- **Against measured values:** Na2CO3 to 30 % boils within 0.8 K (before 1.0); Na2CO3·10H2O dissolves 1.5 % off on average (before 1.2).
 - **Mixtures after Pitzer are not measured values.** Its mixing terms for carbonates come from the U.S. Geological Survey's file; no free table of the mixture was read here.
-- **The other mixtures:** every two salts with a common ion, 3,623 of them, at 25 and 75 °C and up to 0.7 of the compared strength: ln γ within 0.09 of Pitzer for half, 0.44 for 95 %. The largest differences (1 to 1.9) are traces of a second salt in acids, and ammonium phosphates; in strong acid Pitzer is no measure.
-- **Side by side:** 720 random mixtures (caustic or KOH with CO2, HCl with NaOH, three salts, two acids, ammonia with CO2). One is answered by Pitzer only: ammonium bicarbonate, for which neither method has numbers; it lies at the 0.1 mol/kg above which that is refused. All answers of both are found again from the enthalpy.
-- **60 mixers of acid with base:** both methods answer all, the slowest in 0.16 s (before: 5 s). Pitzer's temperatures and vapour are the same as before to 4e-9.
+- **The other mixtures:** every two salts with a common ion, 3,623 of them, at 25 and 75 °C and up to 0.7 of the compared strength: ln γ within 0.09 of Pitzer for half, 0.43 for 95 %. The largest differences (1 to 1.9) are traces of a second salt in acids, and ammonium phosphates; in strong acid Pitzer is no measure.
+- **Side by side:** 720 random mixtures (caustic or KOH with CO2, HCl with NaOH, three salts, two acids, ammonia with CO2): none is answered by Pitzer only, and every answer of both is found again from its enthalpy. In an earlier run one was: ammonium bicarbonate at the 0.1 mol/kg above which a pair without numbers is refused.
+- **60 mixers of acid with base:** electrolyte NRTL answers all, Pitzer 59, the slowest in 0.16 s (before: 5 s). Pitzer's temperatures and vapour are the same as before to 4e-9.
+
+## Repaired after the second check: heat capacities below zero
+
+| Point | |
+|---|---|
+| Found by the coordinator | strong mixtures with K+ and NO3- had a heat capacity below zero, down to -4.9 kJ/(kg K), so one enthalpy had two temperatures. 25 of 378 pairs of salts |
+| Cause | KNO3 has measured heat capacities at 25 °C only, to 3.7 mol/kg. Its four temperature numbers were free above that and grew without limit |
+| Condition now in the fit | the apparent heat capacity of every salt at 6 to 15 mol/kg, 10 to 125 °C, stays between -70 and 131 J/(mol K). These are the lowest and highest values of the strongest solutions measured at 25 °C (HBr, Na2SO4). Strong acids, caustic, KOH and LiCl keep the condition they had |
+| Now | **1.6 to 4.1 kJ/(kg K) in all 378 pairs** (water 4.2; Pitzer not below 0.9). In 2,369 random mixtures of three salts, 2 to 132 °C: lowest 1.4. 900 random mixtures of K+ with NO3-: each found again from its enthalpy |
+
+- **That the band also holds when hot is an assumption:** no free heat capacity of these strong salt solutions above 25 °C was found, except for a few salts.
+- **Better:** boiling points of KNO3 of 34 % (0.9 to 0.4 K), Na2CO3 (1.1 to 0.8); solubility of K2SO4 (1.7 to 1.3 %); heat of dilution of MgCl2 (0.29 to 0.21 kJ/mol).
+- **A little worse:** heat of dilution of KNO3 (0.18 to 0.28 kJ/mol); its solubility (3.7 to 4.2 %, now to 40 °C); MgCl2 of 28 % boils 0.4 K off (before 0.2).
+- **Not touched:** HCl, HNO3, H2SO4, NaOH and KOH, so all tables of strong acid and caustic above stay as they are.
 
 ## Checked
 

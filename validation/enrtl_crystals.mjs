@@ -12,6 +12,7 @@ import { quietly } from "../src/util/ranges.js";
 import { measured, molality } from "./salt_crystals_table.mjs";
 
 const T0 = 298.15, R = 8.314462618, W = 1 / 0.018015268, out = {};
+const REACH = { KNO3: 318.15 };   // K: Pitzer's model ends at 30 °C (4.7 mol/kg); this one answers to the next point (7.4 mol/kg)
 /** Least squares with one to three columns. */
 function least(A, y) {
   const k = A[0].length, M = Array.from({ length: k }, (_, i) => [...Array.from({ length: k }, (__, j) => A.reduce((s, r) => s + r[i] * r[j], 0)), A.reduce((s, r, q) => s + r[i] * y[q], 0)]);
@@ -22,7 +23,7 @@ for (const c of CRYSTALS) {
   if (c.tier === "estimate") continue;
   const liq = ionLiquid(["water", c.salt], null, "ENRTL"), bare = crystalFunctions({ ...c, activity_correction: undefined }, liq.heatOf);
   const rows = measured.tables.filter(t => t.solid === c.id.replace("·", " ") && t.use === "fit").flatMap(t => t.rows.map(r => [r[0] + 273.15, molality(t.salt, t.unit, r)]))
-    .concat(measured.archive.filter(a => a.solid === c.id.replace("·", " ") && a.use === "fit").flatMap(a => a.rows.map(r => [r[0] + 273.15, r[1]]))).filter(([T]) => T > c.T_K[0] - 0.6 && T < c.T_K[1] + 0.6);
+    .concat(measured.archive.filter(a => a.solid === c.id.replace("·", " ") && a.use === "fit").flatMap(a => a.rows.map(r => [r[0] + 273.15, r[1]]))).filter(([T]) => T > c.T_K[0] - 0.6 && T < (REACH[c.id] ?? c.T_K[1]) + 0.6);
   const nu = Object.values(c.ions).reduce((a, b) => a + b, 0);
   const need = rows.map(([T, m]) => quietly(() => liq.product(liq.evaluate(T, [W, m]), c.ions, c.water).value - bare.lnK(T)));
   const col = T => [1, -(1 / T - 1 / T0) / R, (T0 / T - 1 + Math.log(T / T0)) / R], span = Math.max(...rows.map(r => r[0])) - Math.min(...rows.map(r => r[0]));

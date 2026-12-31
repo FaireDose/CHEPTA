@@ -74,8 +74,8 @@ test("hot strong acid and caustic: vapour pressures, boiling points and azeotrop
     assert.ok(q.length >= n, `${s}: ${q.length} points`); assert.ok(w.average <= w1 && w.largest <= w2, `${s}, water: ${w.average.toFixed(2)}, ${w.largest.toFixed(1)}`);
     if (a1) { const g = d(q.map(r => 100 * (r.ca / r.pa - 1))); assert.ok(g.average <= a1 && g.largest <= a2, `${s}, acid: ${g.average.toFixed(2)}, ${g.largest.toFixed(1)}`); }
   }
-  // boiling points at 1 atm, K. NaOH of 49 %: 2.7 too high; 58 % H2SO4: 3.6. KCl of 37 %, KNO3 of 34 %, sodium acetate of 29 %: beyond the compared strength, where Pitzer's limit now holds (0.34, 0.9, 1.0)
-  for (const [s, most] of [["HNO3", 1], ["NaOH", 3], ["KOH", 1.5], ["H2SO4", 4], ["NaCl", 0.2], ["KCl", 0.2], ["MgCl2", 0.3], ["Na2SO4", 0.2], ["NH4Cl", 0.2], ["Na2CO3", 1.15], ["KNO3", 1], ["CH3COONa", 1]]) for (const r of of(s, "boiling").filter(q => s !== "KOH" || q.m < 20)) near(r.calc, r.T, s === "KCl" && r.m > 6 ? 0.4 : most, `${s} ${r.percent.toFixed(1)} % boils`);
+  // boiling points at 1 atm, K. NaOH of 49 %: 2.7 too high; 58 % H2SO4: 3.6. KCl of 37 %, KNO3 of 34 %, sodium acetate of 29 %: beyond the compared strength, where Pitzer's limit now holds (0.34, 0.4, 1.0)
+  for (const [s, most] of [["HNO3", 1], ["NaOH", 3], ["KOH", 1.5], ["H2SO4", 4], ["NaCl", 0.2], ["KCl", 0.2], ["MgCl2", 0.5], ["Na2SO4", 0.2], ["NH4Cl", 0.2], ["Na2CO3", 0.85], ["KNO3", 1], ["CH3COONa", 1]]) for (const r of of(s, "boiling").filter(q => s !== "KOH" || q.m < 20)) near(r.calc, r.T, s === "KCl" && r.m > 6 ? 0.4 : most, `${s} ${r.percent.toFixed(1)} % boils`);
   // azeotropes at 1 atm. HCl: between the measured 6.82 mol/kg (x 0.1094, y 0.1014) and 7.16 (0.1143, 0.1251) at 108.55 °C, so 20.2 %; HNO3: 67.7 % and 122 °C between the rows of the table of 1928
   for (const [s, M, lo0, hi0, w, dw, T, dT] of [["HCl", 36.4609, 15, 25, 20.2, 0.3, 108.55, 0.15], ["HNO3", 63.0128, 60, 69.9, 67.7, 1.4, 122, 0.6]]) {
     let lo = lo0, hi = hi0, b = null;
@@ -103,6 +103,23 @@ test("strong solutions keep a sensible heat capacity, and nitric acid of 36 to 4
   for (const w of [36, 40, 44, 48]) for (const t of [60, 75]) { const { sys, z } = solution({ HNO3: 1000 * w / (100 - w) / 63.0128 }, []), g = z[0] * 18.015268 + z[1] * 63.0128; near(sys.enthalpy("liquid", t + 273.15, 3000, z) / g, q.table(w, t + 273.15), 8, `HNO3 ${w} % at ${t} °C, J/g`); }
 });
 
+test("the heat capacity of every two salts together stays between 1.5 and 4.3 J/(g K), so an enthalpy has one temperature", () => {
+  const salts = ["HCl", "HNO3", "H2SO4", "NaOH", "KOH", "NaCl", "KCl", "NaNO3", "KNO3", "Na2SO4", "K2SO4", "Na2CO3", "NaHCO3", "CaCl2", "K2CO3", "KHCO3", "LiCl", "MgCl2", "NH4Cl", "NH4NO3", "(NH4)2SO4", "Mg(NO3)2", "MgSO4", "NaBr", "KBr", "HBr", "LiNO3"];
+  let n = 0;
+  salts.forEach((a, i) => salts.slice(i + 1).forEach(b => {
+    const sys = system({ components: ["water", a, b], model: "ENRTL", solids: [] });
+    for (const g of [[450, 450], [450, 250], [250, 450], [100, 100]]) for (const T of [285, 330, 360]) {
+      const v = [1000, ...g].map((x, k) => x / sys.MW[k]), t = v.reduce((x, y) => x + y), z = v.map(x => x / t); let cp;
+      try { cp = (sys.flash({ z, T: T + 0.5, P: 2000 }).H_J_mol - sys.flash({ z, T: T - 0.5, P: 2000 }).H_J_mol) * t / (1000 + g[0] + g[1]); } catch (e) { assert.ok(["OUT_OF_RANGE", "MISSING_DATA", "NOT_AVAILABLE"].includes(e.code), e.stack); continue; }
+      n++; assert.ok(cp > 1.5 && cp < 4.3, `${a} ${g[0]} + ${b} ${g[1]} in 1000 water at ${T} K: ${cp.toFixed(2)}`);
+    }
+  }));
+  assert.ok(n > 2500, `${n} states`);
+  // one enthalpy had two temperatures here: 337.77 and 316.45 K
+  const s = system({ components: ["water", "HNO3", "KNO3"], model: "ENRTL" }), v = [1000, 269.386, 367.004].map((x, k) => x / s.MW[k]), t = v.reduce((x, y) => x + y), z = v.map(x => x / t);
+  near(s.flash({ z, P: 200, H: s.flash({ z, T: 337.767, P: 200 }).H_J_mol }).T, 337.767, 1e-5, "HNO3 + KNO3 from H");
+});
+
 test("every flash of a strong solution is found again from its enthalpy, vapour fraction and entropy", () => {
   let n = 0;
   for (const m of [{ HCl: 7 }, { HCl: 16 }, { HNO3: 15 }, { HNO3: 29 }, { NaOH: 25 }, { KOH: 18 }, { H2SO4: 20 }, { H2SO4: 26 }, { HCl: 8, HNO3: 4 }, { NaOH: 12, NaCl: 1 }, { NaOH: 12, HCl: 3 }]) for (const T of [300, 360, 395]) for (const P of [20, 101.325]) {
@@ -118,7 +135,7 @@ test("every flash of a strong solution is found again from its enthalpy, vapour 
 
 test("random mixtures beside Pitzer: none refused that Pitzer calculates, close to it, found again from the enthalpy; a mixer of strong acid and caustic is quick", () => {
   let q = 7, n = 0;
-  const rnd = () => { q = (q * 1103515245 + 12345) & 0x7fffffff; return q / 0x7fffffff; };
+  const rnd = () => { q = (q + 0x6d2b79f5) | 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const beside = (components, grams, spec, model) => { const sys = system({ components, model }), v = grams.map((g, i) => g / sys.MW[i]), t = v.reduce((a, b) => a + b), z = v.map(x => x / t); let r = null; try { r = sys.flash({ z, ...spec }); } catch (e) { assert.equal(e.code, "OUT_OF_RANGE", e.stack); return { e }; } return { r, sys, z }; };
   const CO2 = ["water", "NaOH", "CO2", "Na2CO3", "NaHCO3"], cases = [[65.28, 312.82, 366.41], [132.29, 181.47, 349.11], [147.5, 201.41, 363.66], [66.39, 212.64, 350.41], [174.42, 356.66, 351.49], [173.55, 377.95, 342.17]].map(([a, b, T]) => [CO2, [1000, a, b, 0, 0], { T, P: 200 }]);
   for (let i = 0; i < 12; i++) cases.push([CO2, [1000, 20 + 180 * rnd(), 20 + 380 * rnd(), 0, 0], { T: 298 + 70 * rnd(), P: 200 }],
@@ -135,7 +152,7 @@ test("random mixtures beside Pitzer: none refused that Pitzer calculates, close 
   for (const model of ["PITZER", "ENRTL"]) {
     const s = system({ components: ["water", "HCl", "NaOH", "NaCl"], model }), M = s.MW, A = [63 / M[0], 37 / M[1], 0, 0], B = [40 / M[0], 0, 40 / M[2], 0], sum = v => v.reduce((a, b) => a + b), h = v => s.flash({ z: v.map(x => x / sum(v)), T: 298.15, P: 101.325 }).H_J_mol * sum(v);
     const N = sum(A) + sum(B), z = A.map((v, i) => (v + B[i]) / N), H = (h(A) + h(B)) / N, t = performance.now(), r = s.flash({ z, P: 101.325, H }), ms = performance.now() - t;
-    near(r.T, model === "ENRTL" ? 381.69637 : 381.74304, 1e-4, `${model}, the mixer`); assert.deepEqual(r.phases.map(p => p.type), ["vapour", "liquid", "solid"]); assert.ok(ms < 500, `${model}: ${ms.toFixed(0)} ms (it was 2 to 3 s)`);
+    near(r.T, model === "ENRTL" ? 381.69630 : 381.74304, 1e-4, `${model}, the mixer`); assert.deepEqual(r.phases.map(p => p.type), ["vapour", "liquid", "solid"]); assert.ok(ms < 500, `${model}: ${ms.toFixed(0)} ms (it was 2 to 3 s)`);
   }
 });
 

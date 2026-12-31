@@ -33,6 +33,7 @@ chepta run examples/hydrogen-chloride-from-acid.chepta.json          HCl gas boi
 | Pairs without a table of activities | follow the Pitzer numbers; the answer says so |
 | Too strong | warning above the compared strength, refused above 1.25 times that; for a pair that is known no further than with Pitzer, never below Pitzer's limit |
 | NaHCO3 with Na2CO3 | fitted together, with mixtures of the two after Pitzer: caustic with CO2 gives the same vapour within 0.4 mol % of the stream |
+| Heat capacity | the fit keeps every salt in the range of the strongest solutions measured, also hot and in mixtures: 1.6 to 4.1 kJ/(kg K) for any two salts |
 | Heat only | H2SO4 above 73 %, HNO3 above 70 % |
 | Dissolved gases beside salts | as with Pitzer, the same numbers |
 | My data | no ion pairs of your own yet, as with Pitzer (step E10) |
