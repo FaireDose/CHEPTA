@@ -525,19 +525,23 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     });
     return u;
   }
-  /** The start-up of the column in time: implicit steps, each a Newton solve, that grow until nothing is held back. */
+  /**
+   * The start-up of the column in time: implicit steps, each a Newton solve, that grow until nothing is held back. A front that climbs slowly (CO2 set free by an
+   * acid below and taken up again above) is nearly steady all the way, so late steps are solved sharply, and the end is tried again only once the column has moved.
+   */
   function startUp(u0, budget) {
-    let u = u0, S = attempt(() => states(u, false)), w = 3, steps = 0, failed = 0;
+    let u = u0, S = attempt(() => states(u, false)), w = 3, steps = 0, failed = 0, left = Infinity;
     if (!S) return { ok: false, why: "its start is outside the range of the ion model" };
     for (; steps < budget; steps++) {
       const hold = { w, l: S.map(s => s.l), H: S.map(s => s.HL) };
-      const before = iterations, r = newton(u, hold, { maxIt: 18, tol: 1e-2 }), took = iterations - before;
+      const before = iterations, r = newton(u, hold, { maxIt: 18, tol: w < 0.1 ? 1e-5 : 1e-2 }), took = iterations - before;
       if (!r.ok) { failed += 1; w *= 5; if (w > 1e6 || failed > 25) return { ok: false, u, S: r.S, r: r.r, steps, why: `it could not start (${r.why})` }; continue; }
       u = r.u; S = r.S;
-      if (w < 0.02) {
+      const now = w < 0.02 ? merit(S, residuals(S, null), null) : Infinity;
+      if (now < 0.5 * left || now < 1e-3 || w < 1e-5) {
+        left = now;
         const last = newton(u, null, { maxIt: 30, tol: TOL });
-        if (last.ok) return { ...last, steps: steps + 1 };
-        if (w < 1e-4) return { ...last, steps: steps + 1 };
+        if (last.ok || w < 1e-7) return { ...last, steps: steps + 1 };
       }
       w /= took <= 3 ? 8 : took <= 6 ? 4 : 2;
     }
