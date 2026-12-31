@@ -45,7 +45,7 @@ export function compare(model) {
   s = d.NaHSO3_25C.pressures;
   const bis = m => ({ water: W, NaOH: m, SO2: m });
   put("pressure of water, NaHSO3, 25 °C", s.rows.map(([m, p], k) => [`${m}`, pct(Math.exp(E.lnaw(298.15, bis(m))), p / s.water_alone_mmHg), used(s, k)]));
-  put("pressure of SO2, NaHSO3, 25 °C", s.rows.map(([m, , p], k) => [`${m}`, pct(E.pSO2(298.15, bis(m)), p * MMHG), used(s, k)]));
+  put("pressure of SO2, NaHSO3, 25 °C", s.rows.map(([m, , p], k) => [`${m}`, pct(E.pSO2(298.15, bis(m)), p * MMHG), s.use_SO2 === "fit" && used(s, k)]));
   s = d.NaHSO3_25C.pH;
   put("pH of NaHSO3, 25 °C, to 7 mol/kg", s.rows.map(([m, v]) => [`${m}`, E.pH(298.15, bis(m)) - v, false]), "pH");
   s = d.SO2_pressure.reason;

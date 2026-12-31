@@ -32,6 +32,10 @@ DATA = ROOT / "validation" / "data" / "electrolytes"
 OUT = DATA / "sulfite_fit.json"
 MEASURED = json.loads((DATA / "sulfite_measured.json").read_text())
 NA2SO3, NA2S2O5, NA2SO4, MMHG = 126.0418, 190.1046, 142.0412, 0.1333224
+SALTING = json.loads((DATA / "so2_salting.json").read_text())["lambda"]   # SO2 with Na+, K+, NH4+, H+, Cl-, from SO2 over salts (validation/so2_salts.mjs); not fitted here
+# HSO3- and SO3-2 act on SO2 as SO4-2 does (zero): fitted, the number of HSO3- followed five values over pure NaHSO3, where next to no SO2 is free, and went against
+# SO2 in excess over NaHSO3 (Kubelka 1959)
+LAMBDA = {"Na+": [SALTING["Na+"]]}
 PK = {"1": (1.857, -17800.0, -272.0), "2": (7.172, -3650.0, -262.0)}   # Goldberg et al. 2002: pK, J/mol, J/(mol K)
 HENRY = (510.0, 26970.0, -155.0)   # SO2, gas less dissolved: dG, dH, dCp (Goldberg and Parker 1985)
 IONS = ["Na+", "HSO3-", "SO3-2", "SO4-2", "OH-"]
@@ -203,7 +207,7 @@ def table():
     put("water over Na2SO3 + NaHSO3, 25 °C", "w", [(T0, r[1] / 4, r[1] / 4, 0, 0, 0, nacl(r[0]), f) for r, f in split(q[k]["rows"], q[k]["use"], 2)])
     q = d["NaHSO3_25C"]["pressures"]
     put("water over NaHSO3, 25 °C", "w", [(T0, r[0], 0, 0, 0, 0, math.log(r[1] / q["water_alone_mmHg"]), f) for r, f in split(q["rows"], "fit", 2)])
-    put("SO2 over NaHSO3, 25 °C", "p", [(T0, r[0], 0, 0, 0, 0, math.log(r[2] * MMHG), f) for r, f in split(q["rows"], "fit", 2)])
+    put("SO2 over NaHSO3, 25 °C", "p", [(T0, r[0], 0, 0, 0, 0, math.log(r[2] * MMHG), f) for r, f in split(q["rows"], q["use_SO2"], 2)])
     for salt, name in (("Na2SO3", "freezing of Na2SO3"), ("Na2S2O5", "freezing of NaHSO3")):
         for s in d["freezing"][salt]:
             rows = []
@@ -332,12 +336,12 @@ def pitzer_of(p):
     q = dict(zip(P_NAMES, p))
     of = lambda i: {k: [q[f"{i} {k}"], q[f"{i} {k} 1"], q.get(f"{i} {k} 2", 0)] for k in ("beta0", "beta1", "Cphi")}   # noqa: E731
     a, b = ("HSO3-", "SO3-2"), ("SO3-2", "OH-")
-    return Pitz({"HSO3-": of("HSO3-"), "SO3-2": of("SO3-2"), **known_pairs()}, {a: [q["theta"]], b: [q["theta OH"]]}, {a: [q["psi"]], b: [q["psi OH"]]}, {"HSO3-": [q["lambda"], q["lambda 1"]]})
+    return Pitz({"HSO3-": of("HSO3-"), "SO3-2": of("SO3-2"), **known_pairs()}, {a: [q["theta"]], b: [q["theta OH"]]}, {a: [q["psi"]], b: [q["psi OH"]]}, LAMBDA)
 
 
 P = {   # name: (start, size)
     "HSO3- beta0": (0.02, 0.1), "HSO3- beta1": (0.1, 0.5), "HSO3- Cphi": (0, 0.01), "SO3-2 beta0": (0.06, 0.1), "SO3-2 beta1": (1.2, 0.5), "SO3-2 Cphi": (0, 0.01),
-    "theta": (0, 0.05), "psi": (0, 0.01), "theta OH": (0, 0.05), "psi OH": (0, 0.01), "lambda": (0, 0.05), "lambda 1": (0, 30),
+    "theta": (0, 0.05), "psi": (0, 0.01), "theta OH": (0, 0.05), "psi OH": (0, 0.01),
     "HSO3- beta0 1": (0, 60), "HSO3- beta1 1": (0, 300), "HSO3- Cphi 1": (0, 6), "SO3-2 beta0 1": (0, 60), "SO3-2 beta1 1": (0, 300), "SO3-2 Cphi 1": (0, 6),
     "HSO3- beta0 2": (0, 0.3), "SO3-2 beta0 2": (0, 0.3),
     "ln K Na2SO3": (0.4, 1), "ln K 7H2O": (-1.5, 1), "ln K Na2S2O5": (4, 1)}
@@ -385,18 +389,18 @@ E_START = [6.4, 700, 0, -3.0, -100, 0, 6.8, 950, -4, -3.3, 500, 4, -0.3, -1.8, 4
 E_SCALE = [1, 1000, 3, 0.5, 500, 2, 1, 1000, 3, 0.5, 500, 2, 1, 1, 1]
 
 
-def enrtl_of(p, lam):
+def enrtl_of(p):
     q = dict(zip(E_NAMES, p))
     of = lambda i: {**{k: [q[f"{i} {k}"], q[f"{i} {k} 1"], q[f"{i} {k} 2"]] for k in ("tau_wca", "tau_caw")}, **BOUND}   # noqa: E731
-    return Enrtl({"HSO3-": of("HSO3-"), "SO3-2": of("SO3-2"), **E_KNOWN}, {"HSO3-": lam})
+    return Enrtl({"HSO3-": of("HSO3-"), "SO3-2": of("SO3-2"), **E_KNOWN}, LAMBDA)
 
 
-def fit_enrtl(lam):
+def fit_enrtl():
     size, start = np.array(E_SCALE, float), np.array(E_START, float)
 
     def off(q):
         p = start + q * size
-        m = enrtl_of(p, lam)
+        m = enrtl_of(p)
         return np.nan_to_num(np.concatenate([weighted(m, p[-3:], caustic=False), thermal(m), 0.1 * q[:-3]]), nan=99.0)
     r = least_squares(off, np.zeros(len(start)), loss="soft_l1", f_scale=2.0, max_nfev=40)
     return start + r.x * size, r
@@ -467,7 +471,7 @@ def write(p, e, tables):
     """sulfite_fit.json: records for pitzer.json, enrtl.json and the crystals, read by electrolyte_data.py, enrtl_fit.py, salt_solubility.py and enrtl_crystals.mjs"""
     q, w = dict(zip(P_NAMES, p)), dict(zip(E_NAMES, e))
     src = {"HSO3-": ["morgan-1960-sulfite", "reason-2001-wellman-lord", "iupac-sds-26-sulfites"], "SO3-2": ["morgan-1960-sulfite", "reason-2001-wellman-lord", "iupac-sds-26-sulfites", "nist-thermoml-archive"]}
-    note = {"HSO3-": "vapour pressures of water and of SO2 over NaHSO3 at 25 degC (0.57 to 7.0 mol/kg), freezing points, the solubility of Na2S2O5 to 97 degC, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC",
+    note = {"HSO3-": "vapour pressures of water over NaHSO3 at 25 degC (0.57 to 7.0 mol/kg), freezing points, the solubility of Na2S2O5 to 97 degC, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC",
             "SO3-2": "activities of water over Na2SO3 at 25 degC (0.2 to 2.1 mol/kg), freezing points, its solubility from 0 to 100 degC in water and with NaOH or Na2S2O5, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC"}
     top, salt = {"HSO3-": (7.0, 7.0), "SO3-2": (2.06, 6.18)}, {"HSO3-": "NaHSO3", "SO3-2": "Na2SO3"}
     water = {"HSO3-": "water over NaHSO3, 25 °C", "SO3-2": "water over Na2SO3, 25 °C"}
@@ -505,7 +509,7 @@ def write(p, e, tables):
                       "theta": [{"ions": ["HSO3-", "SO3-2"], "theta": tidy([q["theta"]]), **fitted(src["HSO3-"])}, {"ions": ["OH-", "SO3-2"], "theta": tidy([q["theta OH"]]), **fitted(["nist-thermoml-archive"])},
                                 *({"ions": ["SO4-2", i], "theta": [0.0], "tier": "estimate", "source": zero, "source_ids": ["reason-2001-wellman-lord"]} for i in ("HSO3-", "SO3-2"))],
                       "psi": [{"ions": ["Na+", "HSO3-", "SO3-2"], "psi": tidy([q["psi"]]), **fitted(src["HSO3-"])}, {"ions": ["Na+", "OH-", "SO3-2"], "psi": tidy([q["psi OH"]]), **fitted(["nist-thermoml-archive"])}],
-                      "lambda": [{"species": ["HSO3-", "SO2"], "lambda": tidy([q["lambda"], q["lambda 1"]]), **fitted(["morgan-1960-sulfite", "reason-2001-wellman-lord"])}]},
+                      "lambda": [*({"species": [i, "SO2"], "lambda": [v], **fitted(["iupac-sds-12-so2"])} for i, v in SALTING.items())]},
            "enrtl": {"pairs": [pair(i, en(i), tables[1], {"bound_water": BOUND}) for i in ("HSO3-", "SO3-2")]}, "crystals": crystals, "deviations": {"PITZER": tables[0], "ENRTL": tables[1]}}
     OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
     print(OUT.relative_to(ROOT))
@@ -514,16 +518,14 @@ def write(p, e, tables):
 def main():
     p, r = fit_pitzer()
     print("Pitzer", {k: float(f"{v:.4g}") for k, v in zip(P_NAMES, p)}, round(r.cost, 1), r.nfev)
-    q = dict(zip(P_NAMES, p))
     one = show(pitzer_of(p), p[-3:])
     heat_table(pitzer_of(p))
     if "--pitzer" in sys.argv:
         return
-    lam = [q["lambda"], q["lambda 1"]]
-    e, r = fit_enrtl(lam)
+    e, r = fit_enrtl()
     print("Electrolyte NRTL", {k: float(f"{v:.4g}") for k, v in zip(E_NAMES, e)}, round(r.cost, 1), r.nfev)
-    two = show(enrtl_of(e, lam), e[-3:])
-    heat_table(enrtl_of(e, lam))
+    two = show(enrtl_of(e), e[-3:])
+    heat_table(enrtl_of(e))
     if "--write" in sys.argv:
         write(p, e, (one, two))
 

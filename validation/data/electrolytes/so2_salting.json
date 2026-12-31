@@ -1,0 +1,10 @@
+{
+ "about": "Made by validation/so2_salts.mjs --write: lambda of SO2 with these ions, mol/kg based, SO4-2 taken as zero",
+ "lambda": {
+  "Na+": 0.09467,
+  "K+": 0.0355,
+  "NH4+": 0.03869,
+  "H+": 0.05725,
+  "Cl-": -0.09776
+ }
+}
