@@ -94,7 +94,7 @@ export const dissociationReactions = () => ionData.reactions;
  * The equilibrium constant of a dissociation reaction and its heat.
  * @param {string} id  an id of ions.json "reactions" ("water", "ammonia", "carbonate-1", "sulfate-2", ...)
  * @param {number} T  K
- * @param {{model?: string}} [opts]  model "PITZER": the equation the Pitzer numbers were made with, where there is one
+ * @param {{model?: string}} [opts]  model (of the ions, "PITZER" or "ENRTL"): the equation the numbers of the ion pairs were made with, where there is one
  * @returns {{id, stoichiometry, T_K, lnK, log10K, dH_J_mol, dlnK_dT}}
  */
 export function dissociation(id, T, opts = {}) {
@@ -104,7 +104,7 @@ export function dissociation(id, T, opts = {}) {
   if (T < r.T_K[0] - 1e-9 || T > r.T_K[1] + 1e-9) {
     noteExtrapolation({ component: null, property: `Dissociation constant "${id}"`, lo: r.T_K[0], hi: r.T_K[1], value: T, how: "its own equation" });
   }
-  const eq = r.log10K ?? (opts.model === "PITZER" ? r.with_pitzer?.log10K : null);
+  const eq = r.log10K ?? (opts.model ? r.with_pitzer?.log10K : null);
   let lnK, slope;
   if (eq) {
     const [a, b = 0, c = 0, d = 0, e = 0, f = 0] = eq;

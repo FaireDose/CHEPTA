@@ -45,7 +45,7 @@ export const LIMITS = Object.freeze({
 // ---------------------------------------------------------------------------------------------------------------
 
 /** P(T) and dP/dT of a term [a0 ... a5] of src/data/pitzer.json. */
-function term(a, T) {
+export function term(a, T) {
   if (!a) return [0, 0];
   const [a0 = 0, a1 = 0, a2 = 0, a3 = 0, a4 = 0, a5 = 0] = a;
   return [

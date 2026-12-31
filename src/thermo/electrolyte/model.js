@@ -1,5 +1,5 @@
 /**
- * One interface for every model of ions in water (proposal 0035: Pitzer now, electrolyte NRTL at step E11), so that the ion
+ * One interface for every model of ions in water (proposal 0035: Pitzer and electrolyte NRTL), so that the ion
  * equilibrium solver (E3), the flash (E4) and the enthalpy (E5) never ask which model it is. docs/models/electrolytes.md.
  *
  *   const model = ionModel("PITZER", ["Na+", "Cl-", "H+", "OH-"]);
@@ -13,19 +13,19 @@
  *   model.pairs(m)                          the pairs of ions that take part, each with the tier of its numbers (null: none)
  */
 import { pitzerModel } from "./pitzer.js";
+import { enrtlModel } from "./enrtl.js";
 import { ionsOf, isSpecies, species } from "./ions.js";
 import { M_WATER } from "./water.js";
 import { fail } from "../../util/errors.js";
 
-const MODELS = { PITZER: pitzerModel };
+const MODELS = { PITZER: pitzerModel, ENRTL: enrtlModel };
 
 /**
- * @param {string} name  "PITZER"
+ * @param {string} name  "PITZER" or "ENRTL"
  * @param {string[]} ids  dissolved species, without water
  * @param {{parameters?: object}} [opts]  other numbers than the shipped ones, in the form of the model's own data file
  */
 export function ionModel(name, ids, opts = {}) {
-  if (name === "ENRTL") throw fail("NOT_AVAILABLE", "The electrolyte NRTL model is not in CHEPTA yet (proposal 0035, step E11). Use \"PITZER\" for salts, acids and bases in water.");
   if (!Object.hasOwn(MODELS, name)) throw fail("BAD_INPUT", `Unknown ion model "${name}". Available: ${Object.keys(MODELS).join(", ")}.`);
   if (!Array.isArray(ids) || !ids.length) throw fail("BAD_INPUT", "An ion model needs a list of dissolved species, for example [\"Na+\", \"Cl-\"].");
   if (ids.includes("H2O")) throw fail("BAD_INPUT", "Water is the solvent of an ion model; leave H2O out of the list of species.");
