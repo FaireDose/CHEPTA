@@ -17,8 +17,8 @@ export const VAPOUR_CHOICES = [["ideal", "Ideal gas"], ["PR", "Peng–Robinson"]
 export const MHV1_CHOICES = [["PR|MHV1", "PR + gE (MHV1)"], ["SRK|MHV1", "SRK + gE (MHV1)"]];
 /** Salts, acids and bases in water (proposal 0035): for flowsheets and their units; the diagrams do not take it yet. */
 export const ION_CHOICES = [["PITZER", "Salts in water (Pitzer)"], ["ENRTL", "Salts in water (electrolyte NRTL)"]];
-/** The same two in the second list, with what each is for. */
-const ION_MODELS = [["PITZER", "Pitzer, to medium strength"], ["ENRTL", "Electrolyte NRTL, strong acid and caustic"]];
+/** The same two in the second list; the Method page says what each is for. */
+const ION_MODELS = [["PITZER", "Pitzer"], ["ENRTL", "Electrolyte NRTL"]];
 const isEos = m => EOS_CHOICES.some(([v]) => v === m), isIons = m => ION_CHOICES.some(([v]) => v === String(m).toUpperCase());
 const last = { activity: "NRTL", eos: "PR", mixing: null, ions: "PITZER" };
 

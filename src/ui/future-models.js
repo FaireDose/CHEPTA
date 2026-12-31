@@ -16,7 +16,7 @@ export const FUTURE_MODELS = {
   ],
   // mixtures with ions (salts, acids, bases in water)
   electrolyte: [
-    { id: "enrtl", label: "eNRTL", note: "Electrolyte NRTL (Chen et al., 1982): ions in water and mixed solvents, salt solubility, pH. Not available yet." },
+    { id: "enrtl-mixed", label: "Salts with a second solvent", note: "Electrolyte NRTL for water with ethanol or methanol and a salt: a shifted azeotrope, a second liquid. Not available yet (proposal 0035, step E11)." },
   ],
   // polymers (a chain length, not a boiling point)
   polymer: [

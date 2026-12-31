@@ -2583,7 +2583,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
       // the design specifications: each asked, reached, and its varied value (proposal 0022)
       ...(res.designSpecs?.length ? [h("div", { class: "fug-eyebrow", "data-fk": "fs-ds-results" }, "Design specifications"),
         ...res.designSpecs.map(d => h("p", { class: `fa-dof ${d.met === false ? "is-bad" : "is-ok"}` }, h("span", { style: "min-width:0; overflow-wrap:anywhere" }, h("strong", {}, d.id), ` ${targetText(d.target, nameOf)}: `, answerLine(d, u, nameOf))))] : []),
-      h("div", { class: "fug-foot" }, `Model: ${fs.thermo.model}${fs.thermo.mixing ? " + gE (MHV1)" : ""}${["PR", "SRK"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour} vapour`}${PAIR_MODELS.includes(fs.thermo.model) ? `; parameter sets (Library): ${setsLabel(state)}` : ""}. Model predictions, not measurements; the parameter sources are in Sources.`));
+      h("div", { class: "fug-foot" }, `Model: ${modelName(fs.thermo.model)}${fs.thermo.mixing ? " + gE (MHV1)" : ""}${["PR", "SRK"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour} vapour`}${PAIR_MODELS.includes(fs.thermo.model) ? `; parameter sets (Library): ${setsLabel(state)}` : ""}. Model predictions, not measurements; the parameter sources are in Sources.`));
     }
   }
   return out;

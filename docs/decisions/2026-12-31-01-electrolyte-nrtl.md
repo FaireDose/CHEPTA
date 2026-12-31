@@ -109,6 +109,8 @@ Not compared here: the calculated pressures of Gmitro and Vermeulen (UCRL-10886)
 - **A plant with a recycle:** `examples/hydrogen-chloride-from-acid.chepta.json`. 1,000 kg/h of 37 % acid give 156 kg/h of HCl gas and leave 843 kg/h of 25 % acid; two ways of solving agree.
 - **Speed:** 0.6 to 1.7 times the time of a Pitzer flash.
 
+**The screen** in light and dark, 1280 and 375 px: `docs/ui-review/2026-12-31-electrolyte-nrtl/` (`node scripts/check-ion-models-screen.mjs`). The release replay: 7 of 7 cases.
+
 ## Next step: a second solvent
 
 The model is written so that a solvent is one more molecule in it. To be added: CHEPTA's NRTL pairs, the electrical effect of the solvent (Born term, permittivity), and one or two numbers per salt and solvent.
