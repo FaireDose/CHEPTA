@@ -267,6 +267,9 @@ def fit(job):
 # What else is known of a pair: highest ionic strength (mol per kg of water and alcohol) and the temperatures compared, tier
 ESTIMATE = {("KCl", "methanol"): "measured in methanol without water only: between it and water the numbers follow from the general shape"}
 ONE_LIQUID = {("CaCl2", "ethanol")}   # boils as one liquid from water to ethanol (Hashitani 1968), so a split that the model finds is its error
+FAR_OFF = {("NaCl", "ethanol"): {"I_above": 0, "x_above": 0.35, "x_below": 0.8, "text": "from 35 to 80 mol % of ethanol the one measured set finds a third to two thirds of the NaCl dissolved that is calculated"},
+           ("KCl", "ethanol"): {"I_above": 0, "x_above": 0.35, "x_below": 0.8, "text": "from 35 to 80 mol % of ethanol the one measured set finds half to 0.9 of the KCl dissolved that is calculated"},
+           ("CaCl2", "ethanol"): {"I_above": 6, "x_below": 0.7, "text": "with much CaCl2 beside ethanol the vapour measured near 1 atm holds 5 to 10 mol % less ethanol than calculated (16 mol % at 10 mol % of ethanol), and the pressure is 10 to 30 % lower"}}   # where the method is worst, for a warning
 LIKE = {("NaCH3COO", "ethanol"): ("KCH3COO", "compared with boiling points and vapour compositions of a dilute solution only (0.08 mol/kg)", 3.0, 0.95)}
 DEFAULT = {"ethanol": "KCl", "methanol": "NaCl"}   # any other pair of ions, to 5 mol % of alcohol
 
@@ -294,7 +297,7 @@ def write(done):
         note = ESTIMATE.get((salt, alcohol))
         if note:   # what dissolves in dry methanol says nothing on how strong a solution in water may be
             I = 4.8
-        pairs.append({"salt": salt, "alcohol": alcohol, "cation": c, "anion": a, **n, "tier": "estimate" if note else "fitted", **({"note": note} if note else {}), **({"one_liquid": True} if (salt, alcohol) in ONE_LIQUID else {}), "x_max": x, "I_max": I, "T_K": T, "source_ids": ids})
+        pairs.append({"salt": salt, "alcohol": alcohol, "cation": c, "anion": a, **n, "tier": "estimate" if note else "fitted", **({"note": note} if note else {}), **({"one_liquid": True} if (salt, alcohol) in ONE_LIQUID else {}), **({"far_off": FAR_OFF[(salt, alcohol)]} if (salt, alcohol) in FAR_OFF else {}), "x_max": x, "I_max": I, "T_K": T, "source_ids": ids})
     for (salt, alcohol), (like, note, I, x) in LIKE.items():
         q = next(p for p in pairs if p["salt"] == like and p["alcohol"] == alcohol)
         c, _, a, _ = IONS[salt]
@@ -303,7 +306,7 @@ def write(done):
     doc = {"_about": "Electrolyte NRTL numbers of salts with methanol and ethanol, beside those with water in enrtl.json (proposal 0035, step E11, second part). Made by validation/python/enrtl_alcohol_fit.py; do not edit by hand. "
                      "tau_sca: alcohol and salt, tau_cas: salt and alcohol; t1, t2, u: energy of moving the salt from water into the alcohol over R T, per mole of charge: w (t1 + t2 (1 - w) + u P/N), w the mass fraction of the alcohol in the free solvents. "
                      "Each number is [p0, p1]: p0 + p1 (1/T - 1/T0), T0 = 298.15 K. x_max: largest mole fraction of the alcohol without the salt, I_max: largest ionic strength in mol per kg of water and alcohol, T_K: temperatures at which the pair was compared with measured values. "
-                     "eps: relative permittivity A + B (1/T - 1/T0); volume_cm3_mol: [p0, p1, p2] with p2 ln(T/T0); share: water's activity in the mixture without salt is near n_w/(n_w + share n_s); one_liquid: measured as one liquid at every composition; place: how well alcohol takes a place on the cation against water (1 where not named). default: the numbers any other pair takes, up to its x_max and I_max, as an estimate.",
+                     "eps: relative permittivity A + B (1/T - 1/T0); volume_cm3_mol: [p0, p1, p2] with p2 ln(T/T0); share: water's activity in the mixture without salt is near n_w/(n_w + share n_s); one_liquid: measured as one liquid at every composition; far_off: where the method is worst, for a warning; place: how well alcohol takes a place on the cation against water (1 where not named). default: the numbers any other pair takes, up to its x_max and I_max, as an estimate.",
            "solvents": {s: {"eps": EPS_FIT[s], "volume_cm3_mol": VOLUME[s], "share": BETA[s], "eps_source_ids": ["mixed-solvent-permittivity", "mixed-solvent-permittivity-water"]} for s in ("methanol", "ethanol")},
            "water_volume_cm3_mol": VOLUME["water"], "born_radius_A": BORN, "place": KAPPA,
            "default": {s: {"like": d, "x_max": 0.05, "I_max": 4.0} for s, d in DEFAULT.items()}}

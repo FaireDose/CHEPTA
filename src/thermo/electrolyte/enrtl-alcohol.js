@@ -43,6 +43,8 @@ const REACT = new Set(pitzerData.react.map(r => key(...r)));
 /** exp(-0.2 tau) of a number and its slope by T */
 const boltzmann = (p, T) => { const [t, d] = term(p, T), g = Math.exp(-AL * t); return [g, -AL * d * g]; };
 
+/** Two ions above this strength (mol per kg of water and alcohol) need their numbers with the alcohol: less than in water, because salts dissolve less there. */
+const MAIN_WITH_ALCOHOL = 0.02;
 /**
  * @param {string[]} ids  dissolved species, with one or two of "solvent methanol", "solvent ethanol"
  */
@@ -285,10 +287,11 @@ export function enrtlAlcoholModel(ids) {
         const q = mixed[k][ci][ai];
         if (!(x[k] > 0.01)) return;
         top = q.known ? q.I_max : Math.min(top, q.I_max);
-        if (!(main(c) && main(a))) return;
+        if (!(Math.min(m[c], m[a]) > MAIN_WITH_ALCOHOL * kg)) return;
         if (x[k] > q.x_max * (1 + 1e-9) + (q.known ? 0.02 : 0)) far.push({ s, k, q, name });
         if (!q.known) guess.set(name, labels[k]);
         else {
+          if (q.far_off && I > q.far_off.I_above && x[k] < q.far_off.x_below && x[k] > (q.far_off.x_above ?? 0)) noted.add(q.far_off.text);
           if (q.tier === "estimate") noted.add(`${q.salt} with ${labels[k]} is an estimate${q.like ? ` from ${q.like}` : ""}: ${q.note}`);
           const single = q.T_K[1] - q.T_K[0] < 1, lo = q.T_K[0] - 10, hi = q.T_K[1] + 10;
           if (T < lo || T > hi) hot.push(`${q.salt} with ${labels[k]} (${single ? `${(q.T_K[0] - 273.15).toFixed(0)} °C only` : `${(q.T_K[0] - 273.15).toFixed(0)} to ${(q.T_K[1] - 273.15).toFixed(0)} °C`})`);
@@ -322,6 +325,15 @@ export function enrtlAlcoholModel(ids) {
     }));
     return out;
   }
+  /** Has this crystal (its ions) no measured solubility beside so much of an alcohol? Then the words for it, else null. The ions that stay dissolved may be too few for `check`. */
+  function crystalBeyond(ions, m) {
+    const { x } = solventOf(m), c = cat.findIndex(i => ids[i] in ions), a = an.findIndex(i => ids[i] in ions);
+    for (let k = 0; c >= 0 && a >= 0 && k < names.length; k++) {
+      const q = mixed[k][c][a];
+      if (x[k] > 0.01 && x[k] > q.x_max * (1 + 1e-9) + (q.known ? 0.02 : 0)) return `beside ${+(100 * x[k]).toPrecision(3)} mol % of ${labels[k].toLowerCase()} is not in the data (${q.known ? "compared" : "an estimate"} up to ${+(100 * q.x_max).toPrecision(3)} mol %)`;
+    }
+    return null;
+  }
   /** The main salt here, in words, when it was measured as one liquid with these alcohols at every composition; else null. */
   function oneLiquid(m) {
     const main = i => m[i] > LIMITS.main_mol_kg, c = cat.filter(main), a = an.filter(main);
@@ -329,5 +341,5 @@ export function enrtlAlcoholModel(ids) {
     const q = mixed.map(k => k[cat.indexOf(c[0])][an.indexOf(a[0])]);
     return q.every(p => p.one_liquid) ? `${q[0].salt} with ${names.join(" and ")}` : null;
   }
-  return { name: "ENRTL", oneLiquid, species: ids.slice(), charge: z, evaluate, check, pairs: pairsUsed, solvents: sol, solventOf };
+  return { name: "ENRTL", oneLiquid, crystalBeyond, species: ids.slice(), charge: z, evaluate, check, pairs: pairsUsed, solvents: sol, solventOf };
 }

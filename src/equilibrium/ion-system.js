@@ -142,7 +142,8 @@ export function createIonSystem(cfg) {
     const out = [];
     c.list.forEach((k, q) => {
       if (!(c.c[q] > 0)) return;
-      const { rec } = k, [lo, hi] = rec.T_K;
+      const { rec } = k, [lo, hi] = rec.T_K, beyond = c.e?.solution && c.e.solver.sys.model.crystalBeyond?.(rec.ions, c.e.solution.molality);
+      if (beyond) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: how much ${rec.name.toLowerCase()} dissolves ${beyond}. What to do: less alcohol in this unit, or take the salt out before it.`);
       if (c.T < lo - 5 || c.T > hi + 5) {
         const text = `${ION_METHOD}: the solubility of ${rec.id} was compared with measured values from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C; at ${(c.T - 273.15).toFixed(1)} °C it is an extrapolation`;
         if (strictRanges()) throw failRange("OUT_OF_RANGE", `${text}, and the strict range mode refuses it.`);
@@ -159,7 +160,7 @@ export function createIonSystem(cfg) {
     if (!tools.crystals) return [`${NO_SOLIDS}.`];
     const r = e.solution, sp = e.solver.sys.species, { unlisted } = tools.crystals.kit(c.l);
     const out = crystalGaps(sp, s => r.molality[sp.indexOf(s)] ?? 0, !!c.list?.some((k, q) => c.c[q] > 0)).map(t => `${t}.`);
-    if (tooMuchAlcohol(liq, e.l)) for (const k of tools.crystals.outOfPlace(e, c.l)) out.push(`${ION_METHOD}: which crystal of ${k.rec.name.replace(/ with .*$/, "").toLowerCase()} would form above ${(k.rec.T_K[1] - 273.15).toFixed(0)} °C beside an alcohol is not in the data, so it stays dissolved.`);
+    if (tooMuchAlcohol(liq, e.l)) for (const k of tools.crystals.outOfPlace(e, c.l)) out.push(`${ION_METHOD}: which crystal of ${k.rec.name.replace(/ with .*$/, "").toLowerCase()} would form here beside an alcohol is not in the data, so it stays dissolved.`);
     // acids that are solids when pure: their molecules, set free from a salt by a stronger acid
     const solid = sp.filter((id, q) => r.molality[q] > 0.01 && isSolid(speciesRecord(id).component, c.T)).map(id => componentRecord(speciesRecord(id).component, ud));
     if (solid.length) out.push(`${ION_METHOD}: whether ${solid.map(q => q.name.toLowerCase()).join(", ")} falls out as a solid is not calculated: its measured solubility is that in pure water, not beside a salt. Compare the molality of its molecules with the solubility.`);

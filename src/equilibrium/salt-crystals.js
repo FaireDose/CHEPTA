@@ -22,7 +22,7 @@
  * (`settle`); the answer's `z` then differs from the feed's. A crystal whose salt is not among the components cannot leave: it is named in a warning.
  */
 import { brent } from "../util/solve.js";
-import { tooMuchAlcohol } from "../thermo/electrolyte/alcohols.js";
+import { LIMIT, tooMuchAlcohol } from "../thermo/electrolyte/alcohols.js";
 import { fail, failRange, isCheptaError } from "../util/errors.js";
 import { quietly } from "../util/ranges.js";
 import { CRYSTALS, crystalFor, crystalFunctions } from "../thermo/electrolyte/crystals.js";
@@ -46,8 +46,11 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
   // ---- the mixture written with other whole components: the same amounts of what no reaction changes (./whole-components.js)
   const { exchange, settle } = wholeComponents(liq);
 
-  /** Beside an alcohol: a hydrate above the temperatures of its data, where the salt has no other crystal here (CaCl2·6H2O melts near 30 °C; what follows it is not in the data). */
-  const outOfPlace = (rec, e) => rec.water > 0 && e.T > rec.T_K[1] + 5 && !CRYSTALS.some(c => c !== rec && c.salt === rec.salt) && tooMuchAlcohol(liq, e.l);
+  /**
+   * Beside an alcohol: a hydrate that is the salt's only crystal here (CaCl2·6H2O), above the temperatures of its data (it melts near 30 °C; what follows it is not in the data) or
+   * beside more than a little alcohol (solutions measured clear at 25 °C would drop it).
+   */
+  const outOfPlace = (rec, e) => rec.water > 0 && !CRYSTALS.some(c => c !== rec && c.salt === rec.salt) && tooMuchAlcohol(liq, e.l, e.T > rec.T_K[1] + 5 ? LIMIT.trace : LIMIT.weak);
 
   // ---- the crystals that a feed could form
   const kits = new Map();
@@ -158,6 +161,11 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     let st = left(T, b, list, c);
     if (!st) return null;
     act = act.slice();
+    if (list.some((k, q) => act[q] && outOfPlace(k.rec, st.e))) {   // a start from another temperature may hold one
+      c = c.slice(); list.forEach((k, q) => { if (outOfPlace(k.rec, st.e)) { act[q] = false; c[q] = 0; } });
+      st = left(T, b, list, c);
+      if (!st) return null;
+    }
     let last = st, rejoined = 0;
     const scale = Math.max(...b.map((v, i) => (i === iw ? 0 : v)), 1e-300), worst = s => Math.max(0, ...s.s.map((x, q) => (act[q] ? Math.abs(x.value) : 0)));
     for (let it = 0; it < 40; it++) {
