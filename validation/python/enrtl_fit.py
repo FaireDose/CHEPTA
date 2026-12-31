@@ -111,6 +111,18 @@ def heats(salt):
     return L, C
 
 
+STEADY = ("HCl", "HNO3", "NaOH", "KOH", "LiCl")
+HOT_T = (283.15, 323.15, 348.15, 373.15, 398.15)
+
+
+def steady(salt, C):
+    """Strong solutions, 10 to 125 degC: [(T, m, phi_Cp)], the apparent heat capacity as at 25 degC. No free measurement above 30 degC was found (KOH: to 6 mol/kg only); without
+    this the fitted numbers made it fall to zero in hot 65 % HNO3. The table of strong feeds (src/data/strong-solutions.json) rests on the same assumption, KOH: NaOH's less 50."""
+    if salt == "KOH":
+        C = [(T, m, v - 50) for T, m, v in heats("NaOH")[1]]
+    return [(T, m, v) for t, m, v in C if t == T0 and 4 <= m <= 30 for T in HOT_T] if salt in STEADY else []
+
+
 def thermal(salt, pair, L, C, ions):
     M, nc, na = one(salt, pair)
     out = []
@@ -181,6 +193,9 @@ def fitT(salt, pair, ions, terms=None):
         return pair, L, C
     m_top = max([r[1] for r in L] + [0])
     terms = terms or (["tau_wca-1", "tau_caw-1"] + (["lnK-1"] + (["lnK-2"] if V else []) if pair.get("N") and salt in OWN else []) + (["tau_wca-2", "tau_caw-2"] if len(C) > 4 else []))
+    S = steady(salt, C)
+    if "lnK-1" in terms and "lnK-2" not in terms and S:
+        terms = terms + ["lnK-2"]
     held = lambda r: salt in ("HCl", "NaOH") and r[0] != T0   # Parker's 15, 20 and 30 degC are held back   # noqa: E731
     Cf = [r for r in C if not held(r)]
 
@@ -199,6 +214,9 @@ def fitT(salt, pair, ions, terms=None):
             r.append((a[3] - a[2]) / (60 + 0.02 * np.abs(a[2])))
         if b:
             r.append((b[3] - b[2]) / (4 + 4 / b[1]) / math.sqrt(max(1, len(Cf) / 20)))
+        if S:
+            b = thermal(salt, build(p), [], S, ions)[1]
+            r.append((b[3] - b[2]) / (170 / b[1] + 3) / math.sqrt(len(S) / (3 if salt == "KOH" else 20)))
         if V:
             w, a = ln_p(salt, build(p), vT, vm, ions)
             r.append((w - vw) / 0.02)
@@ -258,6 +276,9 @@ def fit_acid(ions):
     C = [(1000 * w / (100 - w) / 98.0785, cw, ca) for w, _, cw, _, _, ca, _ in read("strong_solutions.json")["H2SO4"]["partial"]["rows"] if w <= 72]
     C = [(x, ((cw / MW + ca * x) * 4.184 - eh.cp_water(T0)) / x) for x, cw, ca in C] + [r for r in eh.acid_capacities() if r[0] < 7]
     cm, cv = map(np.array, zip(*C))
+    # hot: the measured change of the heat capacity with temperature (-20 to 25 degC, some to 80), as in the table of strong feeds
+    rows_ = [r for r in json.loads((ROOT / "src" / "data" / "strong-solutions.json").read_text())["sulfuric-acid"]["heat"] if 30 <= r[0] <= 72]
+    sm, sT, sv = map(np.array, zip(*[(1000 * r[0] / (100 - r[0]) / 98.0785, T, r[2] + r[3] * (T - T0)) for r in rows_[::3] for T in HOT_T[::2]]))
 
     def parts(p, m, phi, g):
         n, la, lg = acid_solve(model(p), T0, m)
@@ -270,12 +291,13 @@ def fit_acid(ions):
         h = acid_heat(M, hT, hm)
         c = (acid_heat(M, T0 + 2 + 0 * cm, cm) - acid_heat(M, T0 - 2 + 0 * cm, cm)) / 4 + eh.curve(ions["SO4-2"], T0)
         w = acid_solve(M, vT, vm)[1] + np.log([psat(t) for t in vT])
-        return h, c, w
+        k = (acid_heat(M, sT + 2, sm) - acid_heat(M, sT - 2, sm)) / 4 + np.array([eh.curve(ions["SO4-2"], t) for t in sT])
+        return h, c, w, (k - sv) / (170 / sm + 3)
     vT, vm, vw, _ = (np.array(x, float) for x in zip(*pressures("H2SO4", "fitted")))
-    q = least_squares(lambda q: np.concatenate([(x - y) / s for (x, y, s) in zip(hot(q), (hv, cv, vw), (200 + 0.01 * np.abs(hv), 12, 0.02))] + [0.01 * q]), np.zeros(10), max_nfev=25).x
+    q = least_squares(lambda q: np.concatenate([(x - y) / s for (x, y, s) in zip(hot(q), (hv, cv, vw, 0), (200 + 0.01 * np.abs(hv), 12, 0.02, math.sqrt(len(sm) / 20)))] + [0.01 * q]), np.zeros(10), max_nfev=25).x
     M, all_rows = model([*a, *q]), np.array(rows, float).T
     d, g = parts([*a, *q], *all_rows)
-    h, c, _ = hot(q)
+    h, c, *_ = hot(q)
     e, k = np.abs(h - hv) / 1000, np.abs(c - cv) * cm / eh.cp_water(T0) * 100
     out = {i: {k: (v if k == "N" else [float(f"{x:.6g}") for x in v]) for k, v in {("tau_wca"): r["tau_wca"], "tau_caw": r["tau_caw"], "N": float(f"{r['N']:.5g}"), "lnK": r["lnK"]}.items()}
            for i, r in ((ACID[0], M.p[0, 1]), (ACID[1], M.p[0, 2]))}
