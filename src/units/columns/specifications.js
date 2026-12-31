@@ -296,7 +296,7 @@ function checkAzeotrope({ design, feed, F, MW }, th, opts) {
   const wanted = design.filter(d => d.kind === "purity" && d.product !== "side_draw");
   if (!wanted.length) return;
   let az;
-  try { az = binaryAzeotropes(sys, P, 200, { gaps: true }); } catch { return; }
+  try { az = th.ions ? ionAzeotrope(th) : binaryAzeotropes(sys, P, 200, { gaps: true }); } catch { return; }
   if (!az?.length) return;
   const names = th.names;
   // every feed's fraction of the first component: the test needs them all on one side of the azeotrope
@@ -311,10 +311,27 @@ function checkAzeotrope({ design, feed, F, MW }, th, opts) {
       if (!between || !zs.every(z => (z - a.x) * (z0 - a.x) > 0)) continue;
       const azI = d.i === 0 ? a.x : 1 - a.x, zI = feed[d.i] / F;
       const limit = d.basis === "mass" ? (azI * MW[d.i]) / (azI * MW[d.i] + (1 - azI) * MW[1 - d.i]) : azI;
-      throw fail("OUT_OF_RANGE", `Column: ${d.label} is asked to be ${d.value}, beyond the azeotrope of ${names[0]} + ${names[1]}: by this method the mixture has a ${a.type} azeotrope at ${fmt(a.x)} ${names[0]} (mole fraction), ${fmt(a.T)} K, at ${fmt(P)} kPa. The feed holds ${fmt(zI)} of ${names[d.i]}, on the other side of it, and distillation does not cross an azeotrope at any reflux or number of stages. What would make it feasible: a ${d.basis} fraction on the feed's side of the azeotrope (${limit > zI ? "below" : "above"} ${fmt(limit)}); another pressure, if the azeotrope moves with it; or an entrainer and a decanter (phases "VLL", condenser "decanter").`,
+      throw fail("OUT_OF_RANGE", `Column: ${d.label} is asked to be ${d.value}, beyond the azeotrope of ${names[0]} + ${names[1]}: by this method the mixture has a ${a.type} azeotrope at ${fmt(a.x)} ${names[0]} (mole fraction), ${fmt(a.T)} K, at ${fmt(P)} kPa. The feed holds ${fmt(zI)} of ${names[d.i]}, on the other side of it, and distillation does not cross an azeotrope at any reflux or number of stages. What would make it feasible: a ${d.basis} fraction on the feed's side of the azeotrope (${limit > zI ? "below" : "above"} ${fmt(limit)}); another pressure, if the azeotrope moves with it; or ${th.ions ? "a feed on the other side of it (an extractive agent such as sulfuric acid is not built with ions)" : 'an entrainer and a decanter (phases "VLL", condenser "decanter")'}.`,
         { azeotrope: { x: [a.x, 1 - a.x], T_K: a.T, P_kPa: P, type: a.type }, asked: d.value, limit });
     }
   }
+}
+
+/** The azeotrope of water with a strong acid (HCl, HNO3) where the ion model reaches it: both components with the same K at the boiling point. */
+function ionAzeotrope(th) {
+  const at = x => { const T = th.bubbleT([1 - x, x]), k = th.lnK([1 - x, x], null, T); return { x, T, d: k[1] - k[0] }; };
+  let last = null;
+  for (let x = 0.02; x <= 0.5; x += 0.02) {
+    let q;
+    try { q = at(x); } catch { break; }   // too strong for the model
+    if (last && last.d * q.d < 0) {
+      let [a, b] = [last, q];
+      for (let k = 0; k < 30; k++) { const c = at((a.x + b.x) / 2); if (c.d * a.d > 0) a = c; else b = c; }
+      return [{ x: 1 - a.x, T: a.T, type: "maximum-boiling" }];
+    }
+    last = q;
+  }
+  return [];
 }
 
 /** Solve a column with design specifications; `solve` is the stage solver (solveCascade), `th` its adapter. */
@@ -456,7 +473,7 @@ function searchSpecified(opts, solve, th) {
     try {
       const { startEarly: _e, quick: _q, ...rest } = opts;
       const r = solve({ ...rest, specs: [...base, ...meshSpecs], ...(draws.length ? { draws: meshDraws } : {}) });
-      const a = design.map(d => achievedIn(r, d, feed, MW)), g = design.map((d, k) => scaledOf(d, a[k]));
+      const a = design.map(d => achievedIn(r, d, feed, MW)), g = design.map((d, k) => scaledOf(d, a[k], restOf(th, r, d, MW)));
       if (g.every(v => Math.abs(v) <= SPEC_TOLERANCE)) {
         return meshResult(r, a, g, { method: `among the MESH equations ${from}: ${design.map(d => d.label).join(" and ")} in place of the energy balance of the end${design.length > 1 ? "s" : ""} they free (The ChemSep Book, section 13.2.4; DWSIM's Naphtali-Sandholm solver; proposal 0028)`,
           column_solves: 1, column_iterations: r.iterations, tried: [`the specifications among the MESH equations ${from}: converged (${r.iterations} iterations, ${Date.now() - t0} ms)`] });
@@ -503,7 +520,7 @@ function searchSpecified(opts, solve, th) {
     if (cold) warm = null;   // a column from the bubble-point start and the continuation, not from a neighbour
     const values = vars.map((v, k) => v.to(p[k])), r = columnAt(values, full);
     let q = null;
-    if (r) { const a = design.map(d => achieved(r, d)), g = design.map((d, k) => scaled(d, a[k])); q = { p: p.slice(), values, r, a, g, norm: Math.hypot(...g) }; }
+    if (r) { const a = design.map(d => achieved(r, d)), g = design.map((d, k) => scaled(d, a[k], restOf(th, r, d, MW))); q = { p: p.slice(), values, r, a, g, norm: Math.hypot(...g) }; }
     seen.set(key, q);
     if (!q && (full || cold)) fullFailed.add(key);
     return q;
@@ -766,7 +783,7 @@ function searchSpecified(opts, solve, th) {
       if (!r) return;
       const D = freeValueOf(r, v.name, condenser);
       if (!(D > 0 && D < last.values[0])) return;
-      const a = design.map(d => achieved(r, d)), g = design.map((d, k) => scaled(d, a[k]));
+      const a = design.map(d => achieved(r, d)), g = design.map((d, k) => scaled(d, a[k], restOf(th, r, d, MW)));
       const q = { p: [v.from(D)], values: [D], r, a, g, norm: Math.hypot(...g) };
       covered.low = { complete: true, reboiler: true };
       take(keep(q));
@@ -952,7 +969,7 @@ function searchSpecified(opts, solve, th) {
         iterations += r.iterations ?? 0;
         prev = r; t = tn; dt = Math.min(WALK.max, 2 * dt);
         if (tn < 1) continue;
-        const a = design.map(d => achievedIn(r, d, feed, MW)), g = design.map((d, k) => scaledOf(d, a[k]));
+        const a = design.map(d => achievedIn(r, d, feed, MW)), g = design.map((d, k) => scaledOf(d, a[k], restOf(th, r, d, MW)));
         if (!g.every(v => Math.abs(v) <= SPEC_TOLERANCE)) { why = `, met only to ${fmt(Math.max(...g.map(Math.abs)))}`; break; }
         const note = `the values asked for, walked from the closest column's (${design.map((d, k) => `${d.label} ${fmt6(from[k])}`).join(", ")}) in ${steps} steps with the specifications among the MESH equations (${iterations} iterations, ${Date.now() - t0} ms)`;
         return meshResult(r, a, g, { method: `outer loop around the stage solver, then ${note}`, column_solves: solves + steps, column_iterations: innerIterations + iterations, tried: [...tried, note] });
@@ -1247,7 +1264,7 @@ function productFlows(opts, solve, th) {
   for (const [n, k] of designIdx.entries()) {
     if (!replaced.has(k)) { entries.push(rest[e++]); continue; }
     const d = prob.design[n];
-    const a = achievedIn(r, d, prob.feed, prob.MW), g = scaledOf(d, a);
+    const a = achievedIn(r, d, prob.feed, prob.MW), g = scaledOf(d, a, restOf(th, r, d, prob.MW));
     if (!(Math.abs(g) <= SPEC_TOLERANCE)) {
       throw fail("NO_CONVERGENCE", `Column: ${d.label} was asked to be ${fmt6(d.value)} and solved as that flow, ${fmt6(d.value * F)} mol/s of a feed of ${fmt6(F)} mol/s, but the solved column gives ${fmt6(a)} (a scaled residual of ${fmt(g)}, tolerance ${SPEC_TOLERANCE}).`,
         { asked: d.value, reached: a, scaled_residual: g });
@@ -1289,6 +1306,9 @@ function estimateDistillate({ design, feed, F }, th, Dmax) {
   else if (pur && pur.value >= 0.5) { of = 0.97 * feed[pur.i] / pur.value; product = pur.product; }
   else if (rec) { of = rec.value * feed[rec.i] + beyond(rec.i, rec.product !== "bottoms"); product = rec.product; }
   else if (flow) { of = flow.value + beyond(flow.i, flow.product !== "bottoms"); product = flow.product; }
+  // with ions the acid or the salt that hardly evaporates stays in the bottoms: its purity there gives that flow
+  const heavy = th.ions && design.find(d => d.kind === "purity" && d.product === "bottoms" && beyond(d.i, false) === 0 && d.basis === "mole");
+  if (heavy) { of = feed[heavy.i] / heavy.value; product = "bottoms"; }
   let D = of == null ? 0.5 * Dmax : product !== "bottoms" ? of : Dmax - of;
   if (!(D > 0)) D = 0.5 * Dmax;
   return Math.min(Math.max(D, 0.03 * Dmax), 0.97 * Dmax);
@@ -1320,8 +1340,15 @@ function achievedIn(r, d, feed, MW) {
   if (d.kind === "component_flow") return d.basis === "mass" ? f[d.i] * MW[d.i] / 1000 : f[d.i];
   return d.basis === "mass" ? f[d.i] * MW[d.i] / sum(f.map((v, k) => v * MW[k])) : f[d.i] / sum(f);
 }
-/** The scaled residual of a design specification (see the file header). */
-function scaledOf(d, a) {
+/** With ions a distillate can hold 1e-30 of the acid: 1 - purity is then lost in rounding, and the search needs the others' share itself. Else null. */
+function restOf(th, r, d, MW) {
+  if (!th.ions || d.kind !== "purity" || d.value < 0.5) return null;
+  const f = d.product === "side_draw" ? r.products.draws[d.draw - 1].flows : r.products[d.product].flows, w = f.map((v, k) => (d.basis === "mass" ? v * MW[k] : v));
+  return sum(w.filter((_, k) => k !== d.i)) / sum(w);
+}
+/** The scaled residual of a design specification (see the file header); rest: restOf. */
+function scaledOf(d, a, rest = null) {
+  if (rest !== null) return Math.log(a / Math.max(rest, 1e-300)) - logit(d.value);
   return d.kind === "stage_temperature" ? (a - d.value) / 10 : ["component_flow", "component_ratio", "flow_ratio"].includes(d.kind) ? Math.log(Math.max(a, 1e-300) / d.value) : logit(a) - logit(d.value);
 }
 /** A design specification as the result lists it. */

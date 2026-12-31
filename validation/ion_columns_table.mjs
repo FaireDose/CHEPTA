@@ -1,6 +1,6 @@
 /**
  * Columns with ions against published ones (validation/data/electrolytes/ion_columns_published.json; proposal 0035, step E9). Nothing here was used in a fit.
- *   node validation/ion_columns_table.mjs [hcl|nh3|hno3|design|co2]
+ *   node validation/ion_columns_table.mjs [hcl|nh3|hno3|co2]
  */
 import { readFileSync } from "node:fs";
 import "../src/index.js";
@@ -43,15 +43,6 @@ export function nitricAcid(row, n, m) {
   return { r, distillate: x(r.outlets.distillate), product: x(r.outlets.bottoms), boilup: r.profile.at(-1).V_kmol_h, T_C: r.outlets.bottoms.T_K - 273.15 };
 }
 
-/** The 1949 design: a stripping column under vacuum, N stages with the kettle; the acid lost overhead, %. */
-export function design1949(N) {
-  const d = data.nitric_acid_design_1949, sys = system({ components: ["water", "HNO3"], model: "ENRTL" }), a = d.feed_lb_day.HNO3 / 63.013, w = d.feed_lb_day.water / 18.0153;
-  const feed = stream(sys, { flow_kmol_h: { water: w, HNO3: a }, T_K: 273.15 + d.feed_C, P_kPa: d.P_kPa });
-  const r = column(sys, [feed], { configuration: "stripper", reboiler: "partial", stages: N, bottoms_kmol_h: d.product_lbmol_day, P_kPa: d.P_kPa });
-  const b = r.outlets.bottoms.flows;
-  return { r, recovery: 100 * b[1] / a, product: 100 * b[1] * 63.013 / (b[1] * 63.013 + b[0] * 18.0153), boilup: r.profile.at(-1).V_kmol_h };
-}
-
 /** Air over 0.1 mol/L caustic, one to a few equilibrium stages. */
 export function airOverCaustic(N) {
   const d = data.co2_packing_texas, sys = system({ components: ["water", "NaOH", "carbon-dioxide", "nitrogen"], model: "PITZER" }), T_K = 273.15 + d.T_C;
@@ -64,6 +55,5 @@ if (process.argv[1]?.endsWith("ion_columns_table.mjs")) {
   show("hcl", () => { for (const m of ["ENRTL", "PITZER"]) { const q = hclScrubber(m); console.log(`HCl scrubber, ${m}, kmol/h out with the gas: published`, q.published, "calculated", Object.fromEntries(Object.entries(q.calculated).map(([k, v]) => [k, sig(v, 6)]))); } });
   show("nh3", () => { for (const row of data.ammonia_epa.rows.filter(r => r[1] === "NaOH")) console.log("ammonia", row[0], `${row[2]} °C, ${row[4]} lb/gal: measured ${row[8]} %, calculated`, [3, 4, 5, 6, 8, 12].map(N => { try { return `${N}: ${sig(ammoniaStripper(row, N).removal, 5)}`; } catch (e) { return `${N}: ${e.message.slice(0, 160)}`; } }).join("; ")); });
   show("hno3", () => { for (const row of data.nitric_acid_y12.rows) console.log(`nitric acid run ${row[0]}: measured distillate ${row[4]} mol %, product ${row[5]} mol %, boil-up ${row[8]} mol/h;`, [[2, 3], [3, 3], [4, 4], [5, 5], [8, 8]].map(([n, m]) => { const q = nitricAcid(row, n, m); return `${n}+${m}: ${sig(q.distillate, 3)}, ${sig(q.product, 4)}, ${sig(q.boilup, 4)}, ${sig(q.T_C, 4)} °C`; }).join("; ")); });
-  show("design", () => { const d = data.nitric_acid_design_1949; console.log(`design of 1949: recovery ${d.recovery_percent} %, boil-up ${d.boilup_lbmol_day};`, [3, 4, 5, 6, 7, 8].map(N => { const q = design1949(N); return `${N} stages: ${sig(q.recovery, 4)} %, ${sig(q.product, 4)} % acid, boil-up ${sig(q.boilup, 4)}`; }).join("; ")); });
   show("co2", () => console.log("air over 0.1 mol/L caustic, ppm CO2 out: measured 250 (60 to 320) after 3 m of packing; calculated for 3 and 4 stages", airOverCaustic(3), airOverCaustic(4)));
 }

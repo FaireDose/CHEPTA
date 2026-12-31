@@ -21,11 +21,6 @@
     "columns": ["run", "feed_M", "feed_mol_h", "feed_mol_percent", "distillate_mol_percent", "product_mol_percent", "product_wt_percent", "product_mol_h", "boilup_calculated_mol_h", "T_reboiler_F"],
     "rows": [[8,1.5,1227.7,2.749,0.008297,31.5,61.6,106.85,263.1,null],[12,2.25,1216.9,4.16,0.0167,32.5,62.7,155.2,195.2,266],[13,3.20,1202.2,5.989,0.181,33.4,63.6,209.9,117.6,249]]
   },
-  "nitric_acid_design_1949": {
-    "source": {"citation": "H. Wallingford, Design of a Bubble-Cap Column to Replace Nitric Acid Concentrator, AECD-3987, U.S. Atomic Energy Commission (calculations of 1949)", "open_copy": "https://digital.library.unt.edu/ark:/67531/metadc173038/m2/1/high_res_d/metadc173038.pdf", "access": "U.S. government report", "tables": "pages 1 to 4", "kind": "calculated by hand (McCabe-Thiele)"},
-    "P_kPa": 26.7, "feed_C": 60, "feed_lb_day": {"HNO3": 9802, "water": 130227}, "product_wt_percent": 45, "recovery_percent": 95, "boilup_lbmol_day": 6696, "product_lbmol_day": 779.34,
-    "steps": "8.5 steps of 50 % efficiency for the trays; the kettle counted as the first two"
-  },
   "co2_packing_texas": {
     "source": {"citation": "Mass Transfer Area of Structured Packing, dissertation, University of Texas at Austin (Rochelle group)", "open_copy": "https://sites.utexas.edu/rochelle/files/2015/02/Mass_Transfer_Area_of_Structured_Packing.pdf", "access": "free to read", "tables": "Figure 4.6 (packed column: air in with 380 to 400 ppm CO2, out with 60 to 320 ppm, about 3 m of packing) and Appendix D (0.1 mol/L NaOH, 25 C, 400 ppm in, 250 ppm out)", "kind": "measured"},
     "NaOH_mol_L": 0.1, "T_C": 25, "packing_m": 3.048, "CO2_in_ppm": 400, "CO2_out_ppm": 250, "CO2_out_range_ppm": [60, 320]

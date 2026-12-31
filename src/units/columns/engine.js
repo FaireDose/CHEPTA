@@ -1432,7 +1432,8 @@ export function solveCascade(opts = {}) {
       // the temperature at which the liquid has the returned enthalpy (bisection in T; the liquid below its bubble point)
       if (!(h <= th.hL(s.x, Tb, q.from) + 1e-9 * Math.abs(h))) Tret = Infinity;
       else {
-        let lo = Math.max(20, Tb - 400), hi = Tb;
+        let lo = th.ions ? 273.15 : Math.max(20, Tb - 400), hi = Tb;
+        if (checked && th.ions && h < th.hL(s.x, lo, q.from)) throw fail("OUT_OF_RANGE", `Column: pumparound ${k + 1} (from stage ${q.from + 1} to stage ${q.to + 1}) would return its liquid below 0 °C, where the ion model ends. Remove less heat, or pump more liquid around.`, { pumparound: k + 1 });
         for (let it = 0; it < 100 && hi - lo > 1e-9; it++) { const mid = (lo + hi) / 2; if (th.hL(s.x, mid, q.from) > h) hi = mid; else lo = mid; }
         Tret = (lo + hi) / 2;
       }
