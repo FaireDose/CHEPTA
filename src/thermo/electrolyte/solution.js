@@ -70,21 +70,21 @@ function pairCurve(q, c, a) {
   const key = `${q} ${c}|${a}`;
   let r = made.get(key);
   if (r) return r;
-  const own = (x, y) => { const k = `${q}: ${alias(x, y)}`; if (!made.has(k)) { const rec = data.salts[alias(x, y)][q]; made.set(k, { f: curve(q, rec), w: rec.w, t: rec.t, how: null }); } return made.get(k); };
+  const own = (x, y) => { const k = `${q}: ${alias(x, y)}`; if (!made.has(k)) { const rec = data.salts[alias(x, y)][q]; made.set(k, { f: curve(q, rec), w: rec.w, t: rec.t, strong: rec.strong, how: null }); } return made.get(k); };
   const c1 = data.like[q][c] ?? c, a1 = data.like[q][a] ?? a, like = [[c, c1], [a, a1]].filter(([x, y]) => x !== y).map(([x, y]) => `${species(x).name} as ${species(y).name}`).join(", ");
   if (has(q, c, a)) r = own(c, a);
   else if (has(q, c1, a1)) r = { ...own(c1, a1), how: like };
   else {
     const R = REF_C.find(x => x !== c1 && has(q, x, a1) && REF_A.some(y => y !== a1 && has(q, c1, y) && has(q, x, y))), X = REF_A.find(y => y !== a1 && has(q, c1, y) && has(q, R, y));
     const parts = [[own(c1, X), perCharge(c1, X)], [own(R, a1), perCharge(R, a1)], [own(R, X), -perCharge(R, X)]], m = perCharge(c1, a1);
-    r = { f: (W, T) => parts.reduce((s, [p, k]) => s + k * p.f(W, T), 0) / m, w: Math.min(...parts.map(([p]) => p.w)), t: [Math.max(...parts.map(([p]) => p.t[0])), Math.min(...parts.map(([p]) => p.t[1]))],
+    r = { f: (W, T) => parts.reduce((s, [p, k]) => s + k * p.f(W, T), 0) / m, w: Math.min(...parts.map(([p]) => p.w)), strong: parts.find(([p]) => p.strong)?.[0].strong, t: [Math.max(...parts.map(([p]) => p.t[0])), Math.min(...parts.map(([p]) => p.t[1]))],
       how: `${species(c).name} with ${species(a).name} from other salts${like ? ` (${like})` : ""}` };
     if (r.t[0] > r.t[1]) r.t = [25, 25];
   }
   made.set(key, r);
   return r;
 }
-const moleculeCurve = (q, id) => { const k = `${q} ${id}`; if (!made.has(k)) { const rec = data.salts[id]?.[q]; made.set(k, rec ? { f: curve(q, rec), w: rec.w, t: rec.t, how: null } : null); } return made.get(k); };
+const moleculeCurve = (q, id) => { const k = `${q} ${id}`; if (!made.has(k)) { const rec = data.salts[id]?.[q]; made.set(k, rec ? { f: curve(q, rec), w: rec.w, t: rec.t, strong: rec.strong, how: null } : null); } return made.get(k); };
 /** The number a of k = k_water (1 - sum of a w), and whether it was measured. */
 const conductivityOf = key => ({ a: data.salts[key]?.k ?? data.k_mean, known: data.salts[key]?.k !== undefined });
 
@@ -129,6 +129,7 @@ function over(q, s, water_kg, T) {
     if (W > r.w * 1.1) strong.push([name, r.w]);
     const t = T - 273.15;
     if (t < r.t[0] - MARGIN_K || t > r.t[1] + MARGIN_K) hot.push([name, r.t]);
+    else if (r.strong && W > r.strong[0] * 1.1 && (t < r.strong[1] - MARGIN_K || t > r.strong[2] + MARGIN_K)) hot.push([`${name}, above ${+(100 * r.strong[0]).toPrecision(2)} %`, r.strong.slice(1)]);
   };
   for (const p of s.pairs) { const r = pairCurve(q, p.c, p.a); sum += p.kg / total * r.f(W, T); count(p, r, data.salts[alias(p.c, p.a)]?.name ?? `${species(p.c).name} with ${species(p.a).name}`); }
   for (const m of s.molecules) {
@@ -177,7 +178,7 @@ export function saltAlone(id, percent) {
   return { salts: dissolvedSalts(Object.entries(s.ions).map(([ion, nu]) => [ion, nu * n])), water_kg: 1 - percent / 100 };
 }
 /** How far measured values lie from the calculated ones: 9 of 10 within (validation/python/solution_properties.py). */
-const NINE_OF_TEN = { rho: "0.5 %, with several salts 3 %", mu: "6 %, with several salts 20 %" };
+const NINE_OF_TEN = { rho: "0.5 %, with several salts 1 %", mu: "6 %, with several salts 11 %" };
 export const HOW = Object.freeze({ density: `fitted to measured salt solutions (9 of 10 measured values within ${NINE_OF_TEN.rho})`, viscosity: `fitted to measured salt solutions (9 of 10 measured values within ${NINE_OF_TEN.mu})`,
   conductivity: "water's, less what each salt takes off (table of 1929; within about 3 % of newer measurements)" });
 /**

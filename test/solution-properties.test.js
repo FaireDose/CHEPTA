@@ -58,6 +58,7 @@ test("estimates and extrapolations are always named", () => {
   const at = (ids, w, T = 298.15) => { const sys = system({ components: ["water", ...ids], model: "PITZER", solids: [] }); return sys.solution(T, moles(["water", ...ids], w)).notes; };
   assert.deepEqual(at(["NaCl"], [80, 20]), { rho: [], mu: [], k: [] });
   assert.match(at(["disodium-terephthalate"], [85, 15]).rho.join(), /extrapolation.*disodium terephthalate/);
+  assert.match(at(["NaOH"], [50, 50], 333.15).mu.join(), /measured solutions go with 18 °C only \(NaOH, above 36 %\)/); assert.deepEqual(at(["NaOH"], [50, 50], 333.15).rho, []);
   assert.match(at(["ethanol", "NaCl"], [80, 10, 10]).mu.join(), /partly an estimate, not measured.*average organic molecule/);
   assert.equal(system({ components: ["water", "NaCl"], model: "PITZER" }).solution(298.15, [1, 0]), null, "without a salt the units calculate as always");
   const r = flashSolution({ molality: { NaCl: 3 }, T_K: 313.15, P_kPa: 101.325 });

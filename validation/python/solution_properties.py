@@ -168,7 +168,15 @@ class Curve:
         w, t, y, u = (np.array(a, float) for a in zip(*rows))
         self.w, self.t, self.shape, self.n = (w.min(), w.max()), (t.min(), t.max()), shape, len(rows)
         X = self.basis(w, t)
+        self.strong = self.strong_range(w, t) if q == "mu" else None   # the volume hardly changes its way with temperature
         self.c = np.linalg.lstsq(X * u[:, None], y * u, rcond=None)[0]
+
+    def strong_range(self, w, t):
+        """[w0, least, highest t]: the strongest tenth was measured in a narrower range of temperatures than the rest, up to w0; None where not"""
+        top = t[w > 0.9 * w.max()]
+        lo, hi = top.min(), top.max()
+        wider = w[(t < lo - 10) | (t > hi + 10)]
+        return [round(float(wider.max()), 3), round(float(lo), 1), round(float(hi), 1)] if len(wider) else None
 
     def basis(self, w, t):
         x = (t - 25) / 75
@@ -194,7 +202,7 @@ class Curve:
         for n in self.shape:
             c.append([float(f"{v:.8g}") for v in self.c[k:k + n]])
             k += n
-        return {"c": c, "w": round(float(self.w[1]), 4), "t": [round(float(self.t[0]), 1), round(float(self.t[1]), 1)], "n": self.n}
+        return {"c": c, "w": round(float(self.w[1]), 4), "t": [round(float(self.t[0]), 1), round(float(self.t[1]), 1)], **({"strong": self.strong} if self.strong else {}), "n": self.n}
 
 
 def shape_of(q, rows):
@@ -337,7 +345,7 @@ def write(curves):
     g = [math.log(r) / (w / 100) for _, w, _, r in rows]
     used = sorted({a for c in curves.values() for a in c.used if a.startswith("10.")})
     head = {"_about": "Density and viscosity of water with salts, acids and bases: the curves v = sum c[j][i] W^(i/2) x^j (cm3/g) and g = sum c[j][i] W^i x^j, x = (t - 25)/75, t in C, W the mass fraction of everything "
-            "dissolved; k: the heat conductivity is that of water times 1 - sum of k w; w: strongest solution fitted, t: least and highest temperature, n: number of values. Mixing rule and use: src/thermo/electrolyte/solution.js. Made by validation/python/solution_properties.py --write.",
+            "dissolved; k: the heat conductivity is that of water times 1 - sum of k w; w: strongest solution fitted, t: least and highest temperature, strong (viscosity): [w0, least, highest temperature measured above the strength w0], n: number of values. Mixing rule and use: src/thermo/electrolyte/solution.js. Made by validation/python/solution_properties.py --write.",
             "source_ids": ["ict-1928-vol3", "ict-1929-vol5", "erdahl-1972-caustic", "bousfield-lowry-1905-naoh", "thermoml-archive"], "articles": used,
             "molecule": {"g": round(sum(g) / len(g), 1), "g_range": [round(min(g), 1), round(max(g), 1)], "cm3_mol": GASES}, "k_mean": table_k(lambda *_: None), "like": LIKE}
     lines = ",\n  ".join(f"{json.dumps(k)}: {json.dumps(r)}" for k, r in salts.items())
