@@ -5,7 +5,7 @@
  */
 import { system } from "../system.js";
 import { ionLiquid } from "../thermo/electrolyte/liquid.js";
-import { crystalFunctions, crystalsOfSalt } from "../thermo/electrolyte/crystals.js";
+import { crystalFor, crystalFunctions, crystalsOfSalt } from "../thermo/electrolyte/crystals.js";
 import { findComponent, componentRecord } from "../thermo/components.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
 import { withPossibleSalts } from "./solution-flash.js";
@@ -25,7 +25,7 @@ export function saltSolubility(salt, T, { model = "PITZER" } = {}) {
   const liq = ionLiquid(["water", id], null, model), MW = componentRecord(id).MW;
   let best = null;
   for (const rec of found) quietly(() => {
-    const f = crystalFunctions(rec, liq.heatOf), at = m => { const e = liq.evaluate(T, [1 / M_WATER, m]); return liq.product(e, rec.ions, rec.water).value - f.lnK(T); };
+    const f = crystalFunctions(crystalFor(rec, model), liq.heatOf), at = m => { const e = liq.evaluate(T, [1 / M_WATER, m]); return liq.product(e, rec.ions, rec.water).value - f.lnK(T); };
     let lo = null, hi = null;
     for (let m = 1e-4; m < 40; m *= 1.25) { let v; try { v = at(m); } catch (e) { if (!isCheptaError(e)) throw e; return; } if (v >= 0) { hi = m; break; } lo = m; }
     if (hi === null || lo === null) return;

@@ -13,6 +13,7 @@
  * a salt is in no open data here (decision 2026-12-30-12). The answer names such an acid instead.
  */
 import data from "../../data/salt-crystals.json" with { type: "json" };
+import own from "../../data/enrtl-crystals.json" with { type: "json" };
 import { pieces } from "../../util/interpolate.js";
 import { quietly } from "../../util/ranges.js";
 import { findSalt, species } from "./ions.js";
@@ -24,6 +25,8 @@ export const NO_CRYSTAL = Object.freeze(data.not_calculated);
 export const CRYSTAL_MARGIN_K = 60;
 
 export const DOUBLE_SALTS = Object.freeze(data.double_salts);
+/** A crystal with the solubility constant that belongs to an ion model ("PITZER", "ENRTL"). */
+export const crystalFor = (c, model) => (model === "ENRTL" && own[c.id] ? { ...c, activity_correction: undefined, ...own[c.id] } : c);
 /** The crystals of one salt, by any name of it. */
 export const crystalsOfSalt = id => CRYSTALS.filter(c => c.salt === id || c.salt === `salt:${id}` || c.salt === findSalt(id)?.id);
 /**

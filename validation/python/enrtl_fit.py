@@ -408,8 +408,8 @@ def fit_acid_job(ions):
     return pairs, text, note
 
 
-STEPS = {"HNO3": 37, "H2SO4": 27.5}   # mol/kg: compared with measured pressures to there, beyond the table of activities
-HOT = {"HCl": 383.15, "HNO3": 393.15, "NaOH": 433.15, "KOH": 440.0, "H2SO4": 413.15, "LiCl": 418.15, "CaCl2": 407.15, "MgCl2": 399.15}
+STEPS = {"HCl": 16.8, "HNO3": 37, "H2SO4": 27.5}   # mol/kg: compared with measured pressures to there, beyond the table of activities
+HOT = {"HCl": 383.15, "HNO3": 398.15, "NaOH": 433.15, "KOH": 440.0, "H2SO4": 413.15, "LiCl": 418.15, "CaCl2": 407.15, "MgCl2": 399.15}
 
 
 def write(done, lent):
@@ -421,8 +421,7 @@ def write(done, lent):
             c, a = ions
             nc, na, zc, za = (1, 1, 1, 1) if s == "H2SO4" else ions_of(s)[2:]
             top = STEPS.get(s, note["m_max"])
-            boils = [m for u in ("fitted", "held back") for m, _ in boiling_rows(s, u) if m <= 1.02 * top] if s in HOT or not note["heat"] or s != "H2SO4" else []
-            T = [273.15, HOT.get(s, 378.15 if boils else 333.15 if note["heat"] else 298.15)]
+            T = [273.15, HOT.get(s, max([round(t, 1) for u in ("fitted", "held back") for m, t in boiling_rows(s, u) if m <= 1.02 * top] or [333.15 if note["heat"] else 298.15]))]
             t = TABLES[s]
             src = [t["source_id"]] + (["parker-1965"] if any(x["salt"] == s and x["source_id"] == "parker-1965" for x in eh.measured()) else []) + (["nbs-tables-1982"] if any(x["salt"] == s and x["source_id"] == "nbs-tables-1982" for x in eh.measured()) else [])
             src += (["ict-1928-vol3"] if any(x["salt"] == s and x["use"] == "fitted" for x in read("strong_pressures.json")["sets"]) else [])

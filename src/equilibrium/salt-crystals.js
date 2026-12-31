@@ -24,7 +24,7 @@
 import { brent } from "../util/solve.js";
 import { fail, failRange, isCheptaError } from "../util/errors.js";
 import { quietly } from "../util/ranges.js";
-import { CRYSTALS, crystalFunctions } from "../thermo/electrolyte/crystals.js";
+import { CRYSTALS, crystalFor, crystalFunctions } from "../thermo/electrolyte/crystals.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
 import { rachfordRice } from "./flash.js";
 
@@ -68,7 +68,7 @@ function* choices(n, size, from = 0, head = []) {
 export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null) {
   const { ids, n, iw, roles, volatile } = liq, zero = () => new Array(n).fill(0);
   const made = new Map();
-  const functions = c => { if (!made.has(c.id)) made.set(c.id, crystalFunctions(c, liq.heatOf)); return made.get(c.id); };
+  const functions = c => { if (!made.has(c.id)) made.set(c.id, crystalFunctions(crystalFor(c, liq.model), liq.heatOf)); return made.get(c.id); };
 
   // ---- the mixture written with other whole components: the same amounts of what no reaction changes
   let ways = null;
