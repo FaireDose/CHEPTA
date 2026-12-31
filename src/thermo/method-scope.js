@@ -24,7 +24,7 @@ import henryData from "../data/henry.json" with { type: "json" };
 const GASES = new Set([...henryData.pairs.map(p => p.gas), "ammonia", "sulfur-dioxide"]);
 const AMINES = new Set(["mea", "dea", "mdea"]);
 const LATER = Object.freeze({ column: "distillation, absorption and stripping with salts come later (proposal 0035, step E9)", extraction: "two liquids with salts come later (step E11)",
-  membrane: "a membrane does not know how salts are held back", pipe: "the density and viscosity of salt solutions are not in CHEPTA yet",
+  membrane: "a membrane does not know how salts are held back",
   "gibbs-reactor": ["the fast reactions of the ions reach their equilibrium by themselves in every stream, and a Gibbs reactor would count them twice", "use a mixer, or an equilibrium reactor with the slower reactions written one by one"] });
 
 const molecules = label => Object.freeze({ label, kind: "molecules", built: true });

@@ -77,7 +77,7 @@ EXTEND = {
             "Mg(NO3)2": {"10.1021/je060107n": 2}, "KNO3": {"10.1021/acs.jced.8b01052": 2}, "NaNO3": {"10.1021/acs.jced.8b00415": 1, "10.1021/acs.jced.8b00198": 1}, "Na2SO4": {"10.1021/acs.jced.8b01110": 1, "10.1021/acs.jced.8b00198": 1},
             "NaHCO3": {"10.1021/je301132p": 2}, "(CH3COO)2Ca": {"*": 2}, "Mg(CH3COO)2": {"10.1021/je060107n": 2}, "trisodium citrate": {"10.1021/je5006906": 2}, "tripotassium citrate": {"*": 2},
             "disodium hydrogen citrate": {"*": 2}, "sodium dihydrogen citrate": {"*": 2}, "potassium hydrogen succinate": {"*": 2}, "disodium succinate": {"*": 2}, "sodium benzoate": {"*": 2}, "LiOH": {"*": 2}, "HCOONa": {"*": 2}},
-    "mu": {"CaCl2": {"10.1016/j.fluid.2005.12.036": 2}, "Na2SO4": {"10.1016/j.fluid.2004.10.028": 2, "10.1016/j.jct.2019.02.017": 1}, "NaNO3": {"10.1021/acs.jced.8b00415": 1}, "Na2CO3": {"10.1016/j.jct.2019.02.017": 1}, "Mg(NO3)2": {"10.1021/je060107n": 2},
+    "mu": {"NaCl": {"10.1016/j.jct.2014.05.011": 1}, "CaCl2": {"10.1016/j.fluid.2005.12.036": 2}, "Na2SO4": {"10.1016/j.fluid.2004.10.028": 2, "10.1016/j.jct.2019.02.017": 1}, "NaNO3": {"10.1021/acs.jced.8b00415": 1}, "Na2CO3": {"10.1016/j.jct.2019.02.017": 1}, "Mg(NO3)2": {"10.1021/je060107n": 2},
            "Ca(NO3)2": {"10.1021/je049853n": 2}, "H3PO4": {"10.1021/je100938j": 2}, "LiNO3": {"10.1021/je301084m": 2}, "MgSO4": {"10.1021/je0604481": 2}, "NaH2PO4": {"10.1021/acs.jced.5b00845": 2, "10.1016/j.jct.2014.05.011": 1},
            "K3PO4": {"10.1021/acs.jced.5b00845": 2}, "K2HPO4": {"10.1016/j.jct.2015.10.017": 2}, "KNO3": {"10.1021/je800637t": 2}, "MgCl2": {"10.1021/acs.jced.7b00520": 2}, "(CH3COO)2Ca": {"*": 2}, "Mg(CH3COO)2": {"*": 2},
            "trisodium citrate": {"*": 2}, "tripotassium citrate": {"*": 2}, "K2CO3": {"10.1016/j.jct.2016.07.026": 2}, "NH3": {"10.1021/je300102d": 2}, "Na2HPO4": {"*": 2}, "K2SO4": {"10.1007/s10765-005-5567-5": 2}},
@@ -161,7 +161,7 @@ def archive():
 # ---- curves
 class Curve:
     """sum c[j][i] w^(i step) x^j. Beyond the strongest solution it goes on along its last slope, which fades out (REACH; soon for the viscosity). Beyond the temperatures: straight on (density), held (viscosity)."""
-    REACH = {"rho": 0.4, "mu": 0.03}
+    REACH = {"rho": 0.25, "mu": 0.03}
 
     def __init__(self, q, rows, shape):
         self.q, self.step = q, 0.5 if q == "rho" else 1.0
@@ -182,8 +182,8 @@ class Curve:
         tc, wm = min(max(t, lo), hi), self.w[1]
         v = self.at(min(w, wm), tc)
         if w > wm:
-            h = 0.1 * wm
-            v += (self.at(wm, tc) - self.at(wm - h, tc)) / h * self.REACH[self.q] * (1 - math.exp(-(w - wm) / self.REACH[self.q]))
+            h, r = 0.5 * wm, self.REACH[self.q]
+            v += (self.at(wm, tc) - self.at(wm - h, tc)) / h * r * (1 - math.exp(-(w - wm) / r))
         if self.q == "rho" and tc != t and hi > lo:
             h = 1.0 if t > hi else -1.0
             v += (self.at(min(w, wm), tc) - self.at(min(w, wm), tc - h)) / h * (t - tc)
@@ -207,6 +207,10 @@ def shape_of(q, rows):
         return [a]
     if n < 15 or len(ts) < 4 or span < 30:
         return [a, 1 if n < 9 or len(ws) < 4 else 2]
+    # the change with temperature may bend with the strength only where strong solutions were measured over temperatures, too
+    strong = [r[1] for r in rows if r[0] > 0.7 * reach]
+    if max(strong) - min(strong) < 50:
+        return [a, 2, 1 if q == "mu" else 2]
     return [a, max(1, a - 1), 2 if q == "mu" else 3]
 
 
@@ -273,6 +277,15 @@ def mixture(curves, q, W, t):
     if q == "rho":
         return 1000 / ((1 - tot) * 1000 / water(t)[0] + sum(w * curves[q, s](tot, t) for s, w in W.items()))
     return math.exp(sum(w * curves[q, s](tot, t) for s, w in W.items()))
+
+
+def write_tests(test):
+    """The values that no fit used, for validation/solution_properties_table.mjs and test/solution-properties.test.js."""
+    key = {n: k for n, (k, _) in SALTS.items()}
+    rows = [json.dumps([r["q"], " + ".join(key[s] for s in r["W"]), [round(w, 5) for w in r["W"].values()], round(r["t"], 2), float(f"{r['v']:.6g}")]) for r in test]
+    head = {"about": "Measured values that no fit of src/data/solution-properties.json used. Made by validation/python/solution_properties.py --write from the other solution_*.json files of this folder, which name the articles.",
+            "columns": ["rho (kg/m3) or mu (over water at the same temperature)", "salts", "mass fractions", "t, C", "value"], "names": {k: n for n, k in key.items()}}
+    (DATA / "solution_properties_tests.json").write_text(json.dumps(head, ensure_ascii=False, indent=1)[:-2] + ',\n "rows": [\n  ' + ",\n  ".join(rows) + "\n ]\n}\n")
 
 
 def conductivity():
@@ -358,7 +371,7 @@ def thermoml(tgz):
 def archive_sets(data):
     sys.path.insert(0, str(HERE))
     import thermoml_read
-    formula = {v[1]: k for k, v in SALTS.items() if k not in ("disodium isophthalate", "disodium phthalate", "disodium terephthalate", "disodium maleate", "disodium fumarate")}
+    formula = {v[1]: k for k, v in SALTS.items() if k not in ("disodium isophthalate", "disodium phthalate", "disodium terephthalate", "disodium maleate", "disodium fumarate", "aniline hydrochloride", "methylamine hydrochloride")}   # formulas that isomers share
     try:
         rec = thermoml_read.parse(data)
     except Exception:
@@ -473,6 +486,7 @@ if __name__ == "__main__":
     curves, test = fits(ict() + caustic() + archive())
     if a.write:
         write(curves)
+        write_tests(test)
         sys.exit()
     for q in ("rho", "mu"):
         if a.articles:

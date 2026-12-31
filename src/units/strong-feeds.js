@@ -1,12 +1,12 @@
 /**
  * Strong acid and caustic with their heat only (src/thermo/electrolyte/strong.js) at the units (layer 4; decision 2026-12-30-13): which units take such a
- * stream, the mixer's warning when dilution comes near boiling, and the pump's volume flow from a measured density.
+ * stream, the mixer's warning when dilution comes near boiling.
  */
 import { heatOnly, nearBoiling, refuseStrong, strongPart, NEAR_BOILING_K } from "../thermo/electrolyte/strong.js";
 import { isCheptaError } from "../util/errors.js";
 
 /** Units in which nothing evaporates, or that do not recalculate the stream. */
-const TAKES = new Set(["feed", "mixer", "splitter", "product", "pump", "valve", "heater", "hx"]);
+const TAKES = new Set(["feed", "mixer", "splitter", "product", "pump", "pipe", "valve", "heater", "hx"]);
 /** Units that mix their inlets first: they take a strong stream when the mixture is no longer one (37 % HCl and 50 % NaOH into a tank with water). */
 const MIXES = new Set(["cstr", "pfr", "conversion-reactor", "yield-reactor", "equilibrium-reactor"]);
 const flows = list => list.filter(s => s?.F_kmol_h > 0 && heatOnly(s));
@@ -29,10 +29,4 @@ export function dilutionWarnings(sys, inlets, out) {
   let boil;
   try { boil = sys.bubbleT(out.z, out.P_kPa).T; } catch (e) { if (!isCheptaError(e)) throw e; return []; }
   return out.T_K > boil - NEAR_BOILING_K ? [{ code: "NEAR_BOILING", message: nearBoiling("The mixed stream", out.T_K, boil, out.P_kPa) }] : [];
-}
-
-/** Volume flow of a strong stream in m3/s from its measured density, or null for every other stream. */
-export function strongVolume(s) {
-  const q = heatOnly(s);
-  return q ? { m3_s: s.mass_kg_h / q.density_kg_m3 / 3600, density: q.density_kg_m3 } : null;
 }

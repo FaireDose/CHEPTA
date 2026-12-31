@@ -15,6 +15,16 @@
    "doi": "10.1016/j.jct.2011.06.024",
    "property": "mu",
    "reason": "up to 14 % off at almost no salt: its water differs from the IAPWS value"
+  },
+  {
+   "doi": "10.1016/j.fluid.2012.05.007",
+   "property": "rho",
+   "reason": "4 to 10 % heavier than three other articles for tripotassium citrate at the same mass fraction"
+  },
+  {
+   "doi": "10.1016/j.fluid.2012.05.007",
+   "property": "mu",
+   "reason": "up to twice the other two articles for tripotassium citrate; its densities do not agree with the others either"
   }
  ]
 }

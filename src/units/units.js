@@ -79,12 +79,13 @@
 import { fail } from "../util/errors.js";
 import { stream, withMethod, componentFlows, scaleStream, phaseStream, phasesStream, solidPicks, hasCrystals } from "../stream/stream.js";
 import { twoLiquidStatements } from "../thermo/two-liquids.js";
-import { findComponent, componentRecord, isElectrolyte } from "../thermo/components.js";
+import { findComponent, componentRecord } from "../thermo/components.js";
 import { parseFormula } from "../thermo/formula.js";
 import { pure } from "../thermo/pure.js";
 import { unitMethod, enterMethod, leaveMethod, passedMethod, sameMethod, ownExtrapolations, methodReport } from "./own-method.js";
 import { exchangerArea, exchangerApproach, exchangerRating, ARRANGEMENTS } from "./heat-exchange.js";
-import { checkStrong, dilutionWarnings, strongVolume } from "./strong-feeds.js";   // strong acid and caustic, heat only
+import { solutionWarnings } from "./flow-properties.js";
+import { checkStrong, dilutionWarnings } from "./strong-feeds.js";   // strong acid and caustic, heat only
 import { usesTubes, wantsDrop, dropGiven, namedSides, tubeRoute, settleDrop } from "./exchanger-tubes.js";   // the tube side calculated (proposal 0031, step B2)
 
 const UNITS = new Map();
@@ -635,11 +636,10 @@ registerUnit({
     const solid = s.phases.some(p => p.type === "solid" && p.fraction > 1e-12);
     if (!(FL > 0)) throw fail("BAD_INPUT", "Pump: the inlet has no liquid (only solid); a pump needs a liquid to carry it.");
     let V = 0;
-    const left = [], strong = strongVolume(s);
-    if (strong) V = strong.m3_s; else s.components.forEach((id, i) => {
+    const left = [], x = nL.map(v => v / FL), salty = sys.solution?.(T, x);   // water with salts, acids or caustic: src/thermo/electrolyte/solution.js
+    if (salty) V = FL * x.reduce((a, v, i) => a + v * sys.MW[i], 0) / salty.rho / 3600; else s.components.forEach((id, i) => {
       const n = nL[i];
       if (!(n > 0)) return;
-      if (isElectrolyte(id)) { left.push({ name: componentRecord(id).name, x: n / FL, why: "the volume of salt solutions is not calculated yet, so the power is that of the water alone, somewhat too low", salt: true }); return; }
       const c = pure(id, { userData: sys.userData });
       let rho;
       try { rho = c.property("liquidDensity", T); } catch (e) {
@@ -652,12 +652,12 @@ registerUnit({
     });
     const W = V * (P - s.P_kPa) / spec.efficiency;   // m³/s × kPa = kW
     const out = stream(sys, { flow_kmol_h: s.flows, P_kPa: P, H_kW: s.H_kW + W });
-    const vol = `Volume flow ${+(V * 3600).toPrecision(5)} m³/h from ${strong ? `the measured density of the strong solution, ${strong.density.toFixed(0)} kg/m³` : "the liquid densities"}${solid ? " (the liquid only; the solid rides along)" : ""}.`;
+    const vol = `Volume flow ${+(V * 3600).toPrecision(5)} m³/h from ${salty ? `the density of the solution, ${salty.rho.toFixed(0)} kg/m³` : "the liquid densities"}${solid ? " (the liquid only; the solid rides along)" : ""}.`;
     const notes = [spec.typical ? `Efficiency ${spec.efficiency * 100} % (a typical value; give the pump's own). ${vol}` : vol];
-    const warnings = [];
+    const warnings = solutionWarnings(salty?.notes, ["rho"]);
     if (solid) warnings.push({ code: "SLURRY", message: "The inlet carries a solid: the power uses the liquid's density and volume flow only, and ignores the slurry's rheology (its viscosity and settling), which can raise the power of a real slurry pump.", remedy: "Check the power with the pump supplier's slurry data." });
-    for (const l of left) warnings.push({ code: "DENSITY_MISSING", message: `${l.name} (mole fraction ${+l.x.toPrecision(3)} in the liquid) has no liquid density here (${l.why}); it is left out of the liquid volume, an approximation of about its mole fraction in the power.`, remedy: l.salt ? "Set the pump's efficiency lower by the share of volume you expect of the salt." : `Give a liquid density of ${l.name} in My data.` });
-    return { outlets: { out }, duty_kW: W, notes, ...(warnings.length ? { warnings } : {}), state: { power_kW: W, efficiency: spec.efficiency, volume_m3_h: V * 3600, dP_kPa: P - s.P_kPa } };
+    for (const l of left) warnings.push({ code: "DENSITY_MISSING", message: `${l.name} (mole fraction ${+l.x.toPrecision(3)} in the liquid) has no liquid density here (${l.why}); it is left out of the liquid volume, an approximation of about its mole fraction in the power.`, remedy: `Give a liquid density of ${l.name} in My data.` });
+    return { outlets: { out }, duty_kW: W, notes, ...(warnings.length ? { warnings } : {}), state: { power_kW: W, efficiency: spec.efficiency, volume_m3_h: V * 3600, dP_kPa: P - s.P_kPa, ...(salty ? { density_kg_m3: salty.rho } : {}) } };
   },
 });
 
@@ -962,7 +962,7 @@ function withOwnMethod(u, sys, own, entered, r, passed) {
 
 /** The warning codes a block may return (proposal 0015, section 9, contract 2); a block adds its own code here. */
 export const WARNING_CODES = ["DRY_STAGE", "FLOODING", "WEEPING", "VOLATILITY_VARIES", "CONDENSATION", "SECOND_SOLID", "SLURRY", "DENSITY_MISSING", "METHOD_RANGE", "METHOD_SPLIT", "FLOW_TRANSITION", "FITTINGS_LAMINAR",
-  "TWO_PHASE_VISCOUS", "TWO_PHASE_ELEVATION", "FEED_VAPOUR", "WATER_MIXTURE_VISCOSITY",
+  "TWO_PHASE_VISCOUS", "TWO_PHASE_ELEVATION", "FEED_VAPOUR", "WATER_MIXTURE_VISCOSITY", "SOLUTION_PROPERTIES",
   // the inside of an exchanger's tubes (proposal 0031, step B2)
   "TRACE_LEFT_OUT", "LOW_PRESSURE_TRANSPORT", "VELOCITY_LOW", "VELOCITY_HIGH", "GAS_EXPANDS", "CONDENSES_AT_WALL", "BOILS_AT_WALL", "PASSES", "TUBE_LENGTH",
   // two liquids predicted only, or contradicted by one-liquid measurements (proposal 0019, section 3)
