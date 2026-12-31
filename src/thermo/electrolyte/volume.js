@@ -7,8 +7,8 @@
  * calc_dielectrics in src/utilities.cpp of version 3.8.6), in src/data/ion-volumes.json, made by validation/python/ion_volumes.py:
  *   V = 41.84 (0.1 a1 + 100 a2/(2600 + p) + a3/(T - 228) + 1e4 a4/((2600 + p)(T - 228)) - 1e5 W Q) + z^2/2 Av f(I) + (i1 + i2/(T - 228) + i3 (T - 228)) I^i4
  *   f = sqrt(I)/(1 + a0 B sqrt(I));  Q, Av, B from the permittivity of water (./water.js);  p in bar, I in mol/kg
- * Against 64 measured densities (International Critical Tables 1928): within 0.4 % for the salts; caustic and strong acids within 1 % to 10 % by mass, 2 % at 20 %,
- * 5 % too low at 30 % NaOH.
+ * Against 72 measured densities (International Critical Tables 1928): within 0.4 % for the salts; caustic and strong acids within 1 % to 10 % by mass, 2 % at 20 %,
+ * 5 % too low at 30 % NaOH; sodium acetate, whose ion has no number, 3 % too low at 16 %.
  * A species without numbers there (organic acids and their ions, SO2): the pure liquid of its molecule at 25 °C, or as much as its mass of water. So with any other molecule.
  * Units: K, mol, m3.
  */

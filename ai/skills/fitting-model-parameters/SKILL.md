@@ -277,3 +277,11 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **Two salts together are the hardest test** and need no fit: NaCl with KCl, or a salt in its own acid.
 - **Mark the measured solid.** Some tables go on with a crystal that is no longer the stable one; compare such points with their own crystal or leave them out.
 - **Old tables have misprints.** A row that breaks the curve while its neighbours fit is left out, with the reason in the file.
+
+### 9. Volumes, heats and rates of ions
+
+[Decision 2026-12-31-02](../../../docs/decisions/2026-12-31-02-ion-reactions.md); scripts `validation/python/ion_volumes.py`, `reference_ion_reactions.py`.
+
+- **Read the program, not only its data file.** A factor of 100,000 on one term of the ion volumes stands in PHREEQC's source code alone; without it densities were 4 to 9 % too low. Measured densities showed it at once.
+- **Check a zero with the numbers it does not use:** acetate from acetic acid against the NBS table, not only sodium against itself.
+- **Old free tables hold rate constants too** (International Critical Tables, volume VII). Read the page picture: in a book of 1908 the text layer had wrong digits.
