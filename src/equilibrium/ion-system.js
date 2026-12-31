@@ -23,7 +23,7 @@ import { reactingWater } from "./reacting-water.js";
 import { saltAlone, saltsOf, shownProperties, solutionProperties } from "../thermo/electrolyte/solution.js";
 import { crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
-import { alcoholOf, LIMIT } from "../thermo/electrolyte/alcohols.js";
+import { alcoholOf, LIMIT, NO_PH } from "../thermo/electrolyte/alcohols.js";
 import { splitsIn } from "./ion-split.js";
 import { fail, failRange } from "../util/errors.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
@@ -120,7 +120,7 @@ export function createIonSystem(cfg) {
     const bare = sys.model.pairs(r.molality).filter(p => p.main && p.tier && !p.heat).map(p => p.ions.join(" with "));
     if (bare.length) warnings.push(`${HEAT_NOT_COMPARED(bare)}.`);
     const p = x.some((v, i) => v > 0 && electrolyte[i]) ? solutionProperties(saltsOf(liq, e, ud), c.T) : null;
-    return { warnings, aqueous: { pH: y > LIMIT.trace ? null : r.pH, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw), ...(p ? shownProperties(p) : {}) } };
+    return { warnings, aqueous: { pH: y > LIMIT.trace ? null : r.pH, ...(y > LIMIT.trace ? { pH_note: NO_PH } : {}), ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw), ...(p ? shownProperties(p) : {}) } };
   };
   /** What an alcohol as a solvent beside the water changes: weak acids, bases and gases are only an estimate, there is no pH, and the liquid may split. */
   function withAlcohol(e, r, alcohols, y) {
@@ -128,7 +128,7 @@ export function createIonSystem(cfg) {
     const weak = sp.filter((s, q) => sys.charge[q] === 0 && !alcoholOf(s) && r.molality[q] / kg > 1e-3).map(s => speciesRecord(s).name);
     if (weak.length && y > LIMIT.weak) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who}: how weak acids, bases and gases dissolve and split there is not in the data; up to ${percent(LIMIT.weak)} they are taken as in water, as an estimate. What to do: take the ${who} or the ${weak[0]} out before this unit.`);
     if (r.ionicStrength > 1e-3 && splitsIn(sys, r)) throw fail("PHASE_SPLIT", `${ION_METHOD}: this liquid would split into two, one rich in salt and one rich in ${who}. Two liquids with salts are not calculated yet. What to do: less salt or less ${who} in this unit, or split it by hand with a measured composition.`);
-    return [...(weak.length ? [`${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who} is taken as in water without it: an estimate.`] : []), `${ION_METHOD}: no pH is given, because its scale is that of water and there is ${percent(y)} of ${who} here.`];
+    return [...(weak.length ? [`${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who} is taken as in water without it: an estimate.`] : [])];
   }
   /** The crystals of an answer: are they used outside the temperatures of their measured solubilities, or only an estimate? */
   check.crystals = c => {
@@ -261,7 +261,7 @@ export function createIonSystem(cfg) {
     if (!r) return { model: MODEL, T_K: T, pH: null, water_activity: Math.exp(e.lnaw), ionic_strength_mol_kg: 0, species: [], warnings: ["Nothing here gives ions in water."] };
     const { warnings } = check.liquid({ T, P: Infinity, l, e, type: "liquid" }, x), { sys } = e.solver, shown = v => (v < 1e-19 ? 0 : v);
     const own = check.liquid({ T, P: Infinity, l, e, type: "liquid" }, x).aqueous.pH;
-    return { model: MODEL, T_K: T, pH: own, pH_convention: own === null ? "no pH: its scale is that of water, and an alcohol is a second solvent here" : PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
+    return { model: MODEL, T_K: T, pH: own, pH_convention: own === null ? NO_PH : PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
       components_mol_kg: Object.fromEntries(ids.map((id, i) => [id, l[i] / e.kg]).filter(([id, v]) => id !== "water" && v > 0)),
       species: sys.species.map((id, i) => ({ id, name: speciesRecord(id).name, charge: sys.charge[i], molality: shown(r.molality[i]), activity: shown(Math.exp(r.lnActivity[i])) })),
       // how near each crystal is: 1 is saturated

@@ -14,6 +14,12 @@ export const LIMIT = Object.freeze({
   trace: 0.01,        // mole fraction of the alcohol without the salt: below this every salt and every acid is taken, as before alcohol was a solvent
   weak: 0.1,          // up to this share weak acids, bases and gases are taken as they are in water, as an estimate
 });
+/** Is the liquid l (moles of the components of an ionLiquid) more alcohol than a trace? Then there is no pH: its scale is that of water. */
+export function tooMuchAlcohol(liq, l) {
+  let a = 0; for (let i = 0; i < liq.n; i++) if (liq.roles[i].kind === "solvent") a += l[i];
+  return a > LIMIT.trace * (a + l[liq.iw]);
+}
+export const NO_PH = "no pH: its scale is that of water, and here an alcohol is a second solvent";
 const PAIRS = new Map(data.pairs.map(p => [`${p.alcohol}|${p.cation}|${p.anion}`, p]));
 const numbers = p => ({ tau_sca: p.tau_sca, tau_cas: p.tau_cas, t1: p.t1, t2: p.t2, u: p.u ?? [0] });
 /** The numbers of a pair of ions with an alcohol: { numbers, tier, x_max, I_max, T_K, like?, note?, known }; known false: the general estimate. */

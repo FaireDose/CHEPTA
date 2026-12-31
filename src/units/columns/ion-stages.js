@@ -28,6 +28,7 @@ import { T_MIN, T_MAX, M_WATER } from "../../thermo/electrolyte/water.js";
 import { dissociationReactions, species } from "../../thermo/electrolyte/ions.js";
 import { dissolved } from "../../equilibrium/speciation.js";
 import { wholeComponents } from "../../equilibrium/whole-components.js";
+import { tooMuchAlcohol } from "../../thermo/electrolyte/alcohols.js";
 import { componentRecord } from "../../thermo/components.js";
 import { fail, failRange, isCheptaError } from "../../util/errors.js";
 import { checkTime } from "../../util/progress.js";
@@ -628,7 +629,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   });
   function aqueousOf({ liquid: e }) {
     const q = e.solution, ids = e.solver.sys.species;
-    return { pH: q?.pH ?? null, ionic_strength_mol_kg: q?.ionicStrength ?? 0, water_activity: Math.exp(e.lnaw), ions: Object.fromEntries(ids.map((id, i) => [id, q?.molality[i] ?? 0]).filter(([, v]) => v > 1e-19)) };
+    return { pH: q && !tooMuchAlcohol(W, e.l) ? q.pH : null, ionic_strength_mol_kg: q?.ionicStrength ?? 0, water_activity: Math.exp(e.lnaw), ions: Object.fromEntries(ids.map((id, i) => [id, q?.molality[i] ?? 0]).filter(([, v]) => v > 1e-19)) };
   }
   const material = Math.max(...S.flatMap((s, j) => s.l.map((x, i) => (x > 0 ? Math.abs(outflow(i, s, null) - inflow(i, j, S, null)) : 0)))), relative = Math.max(...S.flatMap((s, j) => s.l.map((x, i) => (x > 0 ? Math.abs(r[j * m + i]) : 0))));
   const residual = { material, equilibrium: 0, summation: Math.max(...S.map(s => Math.abs(s.p - 1))), energy: Math.max(...S.map((s, j) => (ends[j] ? 0 : Math.abs(energy(j, S, null))))), specifications: Math.max(0, ...S.map((_, j) => Math.max(ends[j] ? Math.abs(r[j * m + nT]) : 0, extras[j] ? Math.abs(r[j * m + nX]) : 0))), material_relative: relative };

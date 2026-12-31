@@ -285,5 +285,7 @@ export function ionLiquid(ids, userData = null, model = "PITZER") {
   const enthalpy = e => { let h = 0; for (let i = 0; i < n; i++) if (e.l[i] > 0) h += e.l[i] * e.h[i]; return h; };
   /** The heat capacity it would have if every activity stayed as it is, J/K: the start of a search. */
   const idealCapacity = (T, l) => { let c = 0; for (let i = 0; i < n; i++) if (l[i] > 0) c += l[i] * (standard(i).h(T + 0.1) - standard(i).h(T - 0.1)) / 0.2; return c; };
-  return { model, ids, names, n, iw, roles, volatile, evaluate, product, heatOf, solverFor, conservedOf, saltLiquid, enthalpy, idealCapacity, standard, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: WATER.psat };
+  /** ln of the pressure over 1 mol/kg of an alcohol, very dilute in water: the scale of its activity in a reaction. */
+  const diluteK = (i, T) => (roles[i].dilute ??= roleOf(ids[i], userData, null)).lnK(T);
+  return { model, ids, names, n, iw, roles, diluteK, volatile, evaluate, product, heatOf, solverFor, conservedOf, saltLiquid, enthalpy, idealCapacity, standard, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: WATER.psat };
 }

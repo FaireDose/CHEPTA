@@ -11,6 +11,7 @@ import { saltsOf, volumeOf } from "../thermo/electrolyte/solution.js";
 import { isIon, isSpecies, listSalts, species as speciesRecord } from "../thermo/electrolyte/ions.js";
 import { inWater, waterName } from "../reactions/aqueous.js";
 import { choices, dot, linear, wholeComponents } from "./whole-components.js";
+import { solventSpecies, tooMuchAlcohol } from "../thermo/electrolyte/alcohols.js";
 import { fail } from "../util/errors.js";
 
 export function reactingWater(liq, ud = null) {
@@ -24,15 +25,18 @@ export function reactingWater(liq, ud = null) {
     if (r) e.solver.sys.species.forEach((s, i) => { const none = r.molality[i] < 1e-19; C[s] = none ? 0 : r.molality[i] * kg / v.m3; lna[s] = none ? -Infinity : r.lnActivity[i]; a[s] = none ? 0 : Math.exp(r.lnActivity[i]); });
     ids.forEach((id, i) => {
       if (roles[i].kind === "other") { const m = l[i] / kg; C[id] = l[i] / v.m3; a[id] = m; lna[id] = m > 0 ? Math.log(m) : -Infinity; }
+      else if (roles[i].kind === "solvent") {   // 1 mol/kg, very dilute in water, as for every other molecule
+        const m = l[i] / kg; C[id] = l[i] / v.m3; lna[id] = m > 0 ? e.lnp[i] - liq.diluteK(i, T) : -Infinity; a[id] = Math.exp(lna[id]);
+      }
       else for (const s of keyOf[i]) if (!(s in C)) { C[s] = 0; a[s] = 0; lna[s] = -Infinity; }   // a component of the stream that is not in this liquid
     });
     if (!r) for (const s of ["H+", "OH-"]) { C[s] = NaN; a[s] = NaN; lna[s] = NaN; }
-    return { C, a, lna, ...v, kg, pH: r?.pH ?? null, e };
+    return { C, a, lna, ...v, kg, pH: r && !tooMuchAlcohol(liq, l) ? r.pH : null, e };
   }
 
   /** The whole components that a net reaction changes, the fewest that will do. */
   function written(net, name) {
-    const { sys, rows } = exchange(), own = Object.entries(net).filter(([s]) => s !== "H2O");
+    const { sys, rows } = exchange(), own = Object.entries(net).filter(([s]) => s !== "H2O").map(([s, v]) => [roles[ids.indexOf(s)]?.kind === "solvent" ? solventSpecies(s) : s, v]);
     const lacking = own.map(([s]) => s).filter(s => (isSpecies(s) ? !sys?.species.includes(s) : !ids.includes(s)));
     const help = s => { const salt = isIon(s) && listSalts().find(q => q.ions[s]); return isIon(s) ? `a component that gives ${waterName(s, ud)} (${s})${salt ? `, for example ${salt.formula}` : ""}` : waterName(s, ud); };
     if (lacking.length) throw fail("BAD_INPUT", `${name}: ${lacking.map(help).join(" and ")} is not among the components of this simulation (${liq.names.join(", ")}). What to do: add it; its flow in the feed can be zero.`);
