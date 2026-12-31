@@ -125,7 +125,7 @@ test("salts as components: found by name, formula and CAS number, and refused wh
   near(componentRecord("salt:KNO3").MW, 101.103, 0.002, "KNO3");
   assert.equal(listComponents({ electrolytes: true }).length, listComponents().length + 13);
   refused(() => pure("NaCl"), "NOT_AVAILABLE", /falls apart into ions/);
-  refused(() => checkReaction({ id: "n", stoichiometry: { NaOH: -1, HCl: -1, NaCl: 1, water: 1 }, phase: "liquid" }), "NOT_AVAILABLE", /step E7/);
+  refused(() => checkReaction({ id: "n", stoichiometry: { NaOH: -1, HCl: -1, NaCl: 1, water: 1 }, phase: "liquid" }), "NOT_AVAILABLE", /in water/);   // reactors with salts since step E7: test/ion-reactions.test.js
   assert.throws(() => findComponent("unobtainium"), /Unknown component/);
 });
 
@@ -195,7 +195,7 @@ test("a salt where it cannot go is refused before the solve, naming the unit and
   const one = (model, type, spec, comps = ["water", "NaCl"], flows = { water: 90, NaCl: 5 }) => ({ components: comps, thermo: { model }, blocks: [B("F", "feed", { flow_kmol_h: flows, T_K: 320, P_kPa: 101.325 }), B("U", type, spec), B("P", "product")], streams: [S("s", "F", "U"), S("p", type === "column" ? "U.distillate" : "U", "P")] });
   assert.match(say(one("NRTL", "heater", { T_K: 330 })), /Heater \/ cooler U: .*Sodium chloride is a salt.*use the method for salts in water in this unit/s);
   assert.match(say(one("PITZER", "column", {})), /Column U: Pitzer \(salts in water\) does not work in this unit yet: distillation, absorption and stripping with salts come later/);
-  assert.match(say(one("PITZER", "cstr", {})), /CSTR U: .*reactions between ions come later/);
+  assert.match(say(one("PITZER", "gibbs-reactor", {})), /U: .*count them twice.*use a mixer, or an equilibrium reactor/s);   // the other reactors calculate since step E7: test/ion-reactions.test.js
   assert.match(say(one("PITZER", "heater", { T_K: 330 }, ["water", "NaCl", "ethanol"], { water: 90, NaCl: 5, ethanol: 5 })), /Ethanol is 5 mol % of the stream/);
 });
 

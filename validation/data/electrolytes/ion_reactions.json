@@ -1,0 +1,20 @@
+{
+ "about": "Measured values for reactions in water with ions (proposal 0035, step E7). None is used in a fit of the simulator, apart from the rate constants, from which the example takes its Arrhenius line. Values as printed.",
+ "rate_constant": {
+  "reaction": "ethyl acetate + NaOH = sodium acetate + ethanol, second order",
+  "source_id": "ict-1930-vol7", "where": "page 130 (picture n147 of the scan)", "unit": "L/(mol min)", "columns": ["T_C", "k"],
+  "rows": [[9.4, 2.307], [14.4, 3.204], [24.22, 6.151], [35.14, 12.096], [44.94, 21.648]]
+ },
+ "tube": {
+  "what": "Saponification of ethyl acetate with NaOH in a plug flow reactor, 0.1 mol/L of each in its own feed, 2.4 L/h of each feed, tube 16.5 m long, 5.8 mm inside; conversion measured by titration",
+  "source_id": "wijayarathne-2014-saponification", "where": "Table II and section II",
+  "L_m": 16.5, "D_m": 0.0058, "feed_L_h_each": 2.4, "feed_mol_L": 0.1, "columns": ["T_C", "conversion"],
+  "rows": [[30, 0.73], [35, 0.76], [40, 0.80], [45, 0.83]]
+ },
+ "neutralisation": {
+  "what": "Heat given off when 1 mol of acid in water meets the NaOH for its normal salt, each mol of NaOH in 200 mol of water, 18 to 20 degC; cal per mol of acid, mol of water per mol of acid",
+  "source_id": "thomsen-1908", "where": "Table 11, book pages 95 and 96 (picture n114 of the scan). Page 103 gives 27,490 cal for 2 NaOH + 2 HCl, 0.25 % less than the table",
+  "columns": ["acid", "mol_NaOH", "mol_water_with_acid", "cal"],
+  "rows": [["HCl", 1, 200, 13780], ["HNO3", 1, 200, 13680], ["acetic-acid", 1, 200, 13400], ["H2SO4", 2, 200, 31380]]
+ }
+}

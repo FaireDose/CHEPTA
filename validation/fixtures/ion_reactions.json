@@ -1,0 +1,138 @@
+{
+ "about": "Reactors with ions, made by validation/python/reference_ion_reactions.py. Feeds in mol/s, volumes in m3; pH: mol NaOH per kg of water; equilibrium: mol beside 1 kg of water.",
+ "arrhenius": {
+  "k0": 19729.55653865828,
+  "Ea_J_mol": 47145.72365840179
+ },
+ "reactors": [
+  {
+   "feed": {
+    "H2O": 54.95338731569244,
+    "NaOH": 0.05,
+    "ethyl-acetate": 0.05
+   },
+   "V_m3": 1.0,
+   "T_K": 298.15,
+   "density_kg_m3": 998.7954493456187,
+   "tank": 0.032677330690974254,
+   "tube": 0.0422418232105095
+  },
+  {
+   "feed": {
+    "H2O": 52.73304843425032,
+    "NaOH": 0.3,
+    "ethyl-acetate": 0.2
+   },
+   "V_m3": 0.02,
+   "T_K": 313.15,
+   "density_kg_m3": 1003.455772101605,
+   "tank": 0.10479529491390639,
+   "tube": 0.13891894094317242
+  },
+  {
+   "feed": {
+    "H2O": 52.73304843425032,
+    "NaOH": 0.1,
+    "ethyl-acetate": 0.25,
+    "NaCl": 1.5
+   },
+   "V_m3": 0.1,
+   "T_K": 303.15,
+   "density_kg_m3": 1055.2487940875349,
+   "tank": 0.07216466538997787,
+   "tube": 0.09294880001062383
+  }
+ ],
+ "pH": [
+  {
+   "acid": "HCl",
+   "mol_kg": 0.5,
+   "pH": 7,
+   "NaOH": 0.5000000264307994
+  },
+  {
+   "acid": "HCl",
+   "mol_kg": 0.5,
+   "pH": 2,
+   "NaOH": 0.48716175376065746
+  },
+  {
+   "acid": "acetic acid",
+   "mol_kg": 0.3,
+   "pH": 7,
+   "NaOH": 0.29872922077723596
+  },
+  {
+   "acid": "acetic acid",
+   "mol_kg": 0.3,
+   "pH": 4.75,
+   "NaOH": 0.1686804307391153
+  },
+  {
+   "acid": "H2SO4",
+   "mol_kg": 0.2,
+   "pH": 7,
+   "NaOH": 0.3999996000442801
+  },
+  {
+   "acid": "H2SO4",
+   "mol_kg": 0.2,
+   "pH": 1.5,
+   "NaOH": 0.2703347761592104
+  },
+  {
+   "acid": "CO2",
+   "mol_kg": 0.02,
+   "pH": 8,
+   "NaOH": 0.01977076732846003
+  },
+  {
+   "acid": "citric acid",
+   "mol_kg": 0.1,
+   "pH": 5,
+   "NaOH": 0.20177025218760564
+  }
+ ],
+ "equilibrium": [
+  {
+   "feed": {
+    "ethyl-acetate": 0.2,
+    "acetic-acid": 0,
+    "HCl": 0.1
+   },
+   "lnK": 1.0,
+   "T_K": 298.15,
+   "extent": 0.18696576693591815
+  },
+  {
+   "feed": {
+    "ethyl-acetate": 0.15,
+    "acetic-acid": 0.1,
+    "HCl": 1.0
+   },
+   "lnK": -1.5,
+   "T_K": 330.0,
+   "extent": 0.08114920126879022
+  }
+ ],
+ "soda_and_acid": [
+  {
+   "T_K": 298.15,
+   "P_kPa": 101.325,
+   "vapour": {
+    "H2O": 0.029401077718731017,
+    "CO2": 0.9429162567295528
+   },
+   "heat_kJ": -8.535317743926027
+  },
+  {
+   "T_K": 323.15,
+   "P_kPa": 101.325,
+   "vapour": {
+    "H2O": 0.12950183679961924,
+    "CO2": 0.969548010841968
+   },
+   "heat_kJ": 6.313891270179389
+  }
+ ]
+}
