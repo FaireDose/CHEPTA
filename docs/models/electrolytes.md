@@ -1,11 +1,12 @@
 # Ions in water: salts, acids and bases
 
-Steps E1 to E5 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
+Steps E1 to E5 and E8 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
-[2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md).
+[2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md),
+[2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md).
 
-**What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, and the units of a flowsheet that heat, press, split and boil.
-**What it does not do yet:** boiling, pH and fumes of commercial strengths (98 % H2SO4, 50 % NaOH, 37 % HCl; [their heat is known](#strong-feeds)), reactions between ions (E7), solids (E7, E8), columns (E9).
+**What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, crystals of salts, and the units of a flowsheet that heat, press, split and boil.
+**What it does not do yet:** boiling, pH and fumes of commercial strengths (98 % H2SO4, 50 % NaOH, 37 % HCl; [their heat is known](#strong-feeds)), reactions between ions in reactors (E7), columns (E9).
 
 ## Salts in streams, flashes and flowsheets
 
@@ -14,6 +15,8 @@ chepta flash NaCl=5 --p-kpa 101.325 --vf 0            boiling point: 105.88 °C,
 chepta flash NaOH=3 CO2=2 --t-c 90 --p-kpa 101.325    what is liquid, what is vapour
 chepta run examples/brine-evaporator.chepta.json      a plant
 chepta run examples/acid-dilution-neutralisation.chepta.json    acid diluted and neutralised: temperatures and the cooler's duty
+chepta crystals Na2SO4=2                              when it crystallises on cooling, which crystal, how much
+chepta run examples/salt-crystallizer-nacl.chepta.json    salt from brine; glauber-salt-cooling: by cooling
 chepta run examples/strong-acid-caustic-neutralisation.chepta.json    98 % acid and 50 % caustic into waste water
 ```
 
@@ -29,15 +32,15 @@ In a flowsheet: `"thermo": { "model": "PITZER" }`, or `"method": { "model": "PIT
 
 | Point | Rule |
 |---|---|
-| Components | whole salts: the 12 (NaCl, KCl, NaOH, KOH, HCl, H2SO4, HNO3, Na2SO4, Na2CO3, NaHCO3, CaCl2, (NH4)2SO4), or the formula of two known ions (KNO3) |
+| Components | whole salts: the 13 (disodium terephthalate, NaCl, KCl, NaOH, KOH, HCl, H2SO4, HNO3, Na2SO4, Na2CO3, NaHCO3, CaCl2, (NH4)2SO4), or the formula of two known ions (KNO3) |
 | One mixture written in two ways | the same answer (NaCl + KNO3, or KCl + NaNO3) |
 | What evaporates | water, HCl, HNO3, NH3, CO2, H2S, SO2, organic acids and small amounts of others. Never a salt, NaOH or H2SO4 |
 | CO2 in brine | less dissolves than in water (salting out), from the ion data |
-| Units | feed, product, mixer, splitter, heater, exchanger, valve, pump, compressor, expander, flash drum, component separator, evaporator |
-| Refused before the solve | columns, extraction, reactors, crystallizer, membrane, pipe |
+| Units | feed, product, mixer, splitter, heater, exchanger, valve, pump, compressor, expander, flash drum, component separator, evaporator, crystallizer |
+| Refused before the solve | columns, extraction, reactors, membrane, pipe |
 | Beside NRTL or Peng–Robinson | allowed. Those units calculate as if the salt did not exist, and refuse a stream that carries it |
 | Heat | dilution, neutralisation, dissociation and the heat capacity of the solution are calculated: a mixer gives the temperature. See [Heat](#heat) |
-| Solids | not looked for. Above the solubility the answer is that of a solution in which nothing falls out; every answer says so |
+| Solids | crystals of salts fall out by themselves, see [Crystals](#crystals). A dry salt that has a crystal can be a feed |
 | Vapour | ideal gas; a warning above 10 bar |
 | Temperature | 0 to 200 °C for a liquid |
 | A gas the feed does not name (CO2 over NaHCO3) | refused where it matters, with the way to write the feed: Na2CO3 + CO2 + H2O |
@@ -71,7 +74,7 @@ the heat that belongs to it, and a recycle closes its balance.
 | H+ at every temperature | a convention that cancels |
 
 Every other ion follows from its reaction: OH- from water, HSO4- from SO4-2, NH4+ from ammonia, HCO3- from CO2, the ion of an acid from the acid. Each ion has one value, whatever salt brought it: NaCl + KNO3 and
-KCl + NaNO3, or HCl + NaOH and NaCl + water, have the same enthalpy. So NaOH, Na2SO4 and the others are *not* zero as dry salts; their numbers for step E7 are in `validation/data/electrolytes/solids_nbs1982.json`.
+KCl + NaNO3, or HCl + NaOH and NaCl + water, have the same enthalpy. So NaOH, Na2SO4 and the others are *not* zero as dry salts; their numbers, used for the crystals, are in `validation/data/electrolytes/solids_nbs1982.json`.
 
 | Salt, acid or base | Heat of dilution at 25 °C: average and largest difference, kJ/mol (largest heat) | How |
 |---|---|---|
@@ -121,6 +124,35 @@ Decision: [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-fee
 **Not known:** the heat capacity of phosphoric acid and its ions (the answer says so), and heats of mixing of organic acids with water: a dissolved acid counts as its pure liquid. At the border to NRTL the enthalpy is
 kept; the temperature moves by less than 0.7 K for 1 mol % of an acid, because NRTL has a heat of mixing.
 
+### Crystals
+
+Decision, with all comparisons: [2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md). Code: `src/equilibrium/salt-crystals.js`, `src/thermo/electrolyte/crystals.js`; data: `src/data/salt-crystals.json`, fitted by `validation/python/salt_solubility.py`; test:
+`test/salt-crystals.test.js`.
+
+A crystal falls out when the product of the activities of its ions, and of the water in it, passes its solubility constant.
+
+| Point | Rule |
+|---|---|
+| Calculated | NaCl, KCl, NH4Cl, K2SO4, (NH4)2SO4, NaHCO3, KNO3, gypsum; Na2SO4 with 0 and 10 H2O; Na2CO3 with 1, 7 and 10 H2O; CaCl2 with 6 H2O. Solubility within 0.2 to 2 % on average, KNO3 4 % |
+| Estimate | disodium terephthalate |
+| Stay dissolved, named in the answer | NaOH, KOH, NaNO3, CaCO3 and all others; double salts such as glaserite |
+| Which crystal | the stable one, found by the flash; several at once are possible |
+| Every flash | T-P, P-H, P-S and vapour fraction give crystals, boiling included, down to dry salt |
+| Salts made by a reaction | NaOH + HCl gives crystals of NaCl if NaCl is among the components |
+| What is left in solution | must be writable with the components: H2SO4 + CaCl2 gives CaSO4 and leaves HCl. The answer says what to add |
+| Heat | that of the crystal: its ions minus the heat of dissolving (NBS tables), so crystallising, dissolving and evaporating fit together |
+| Switch off | "Crystals of salts: stay dissolved", in a file `"solids": []` beside `"model": "PITZER"` |
+| Temperature | warning more than 5 °C outside the compared solubilities, refused more than 60 °C outside |
+| Organic acids (terephthalic, benzoic, succinic) | stay dissolved; the answer says so. Their solubility beside a salt is not in the data |
+
+```js
+CHEPTA.saltSolubility("Na2SO4", 298.15)      // { crystal: "Na2SO4·10H2O", mol_kg, mass_percent, heat_kJ_mol, ... }
+CHEPTA.saltCrystallisation({ molality: { Na2SO4: 2 }, T_from_K: 323.15, T_to_K: 273.15 })     // the request salt_crystals
+```
+
+**How it is solved.** First the solution without crystals. If it is not saturated, that is the answer, the same digits as before. Otherwise the crystals, the ions and the vapour are found by Newton's method, and each answer is
+tested: no crystal that is missing may be oversaturated. Where two crystals change places the temperature stands still, and the shares follow from the heat.
+
 ### Other substances
 
 A molecule that the ion data do not know (ethanol, sugar) may be up to **1 mol %** of the liquid; the undissociated part of an organic acid counts too. It behaves as in pure water; the salt does not act on it.
@@ -163,7 +195,7 @@ CHEPTA.titrationCurve({ solution: { "acetic acid": 0.1 }, add: "NaOH", to: 0.2, 
 | pH | -log10 of the activity of H+ on the molality scale. In strong solutions a pH meter can differ by some tenths |
 | Steepest places | the equivalence points that show on the curve |
 | Curve too strong for the model | it stops there and says why |
-| Solids | not looked for yet (step E7): everything is taken as dissolved, also where calcium carbonate or a salt above its solubility would fall out. Every answer says so (`solids`) |
+| Solids | not looked for here: everything is taken as dissolved, also where calcium carbonate or a salt above its solubility would fall out. Every answer says so (`solids`). For salts: `chepta crystals` |
 
 ### How good the pH is
 
@@ -255,7 +287,7 @@ mixtures up to 100 °C, both with the Survey's original numbers: the same within
 |---|---|
 | Two main ions (above 0.1 mol/kg) without numbers for the pair, e.g. Ca+2 with NO3- | **refused**, the pair is named |
 | The same, but one ion is below 0.1 mol/kg | calculated, with a warning |
-| More concentrated than the tables the pairs were compared with | warning; **refused** above 1.5 times that, and above 1.1 times where the solution is also more than 15 K outside the temperatures of its pairs |
+| More concentrated than the tables the pairs were compared with, or than the saturated solutions whose solubility the model follows | warning; **refused** above 1.5 times that, and above 1.1 times where the solution is also more than 15 K outside the temperatures of its pairs |
 | Outside the temperatures of a pair (0 to 60 °C for the fitted ones, to 100 °C for NaCl, NaOH, KOH, CaCl2, Na2SO4; 25 °C only: used from 15 to 35 °C) | warning; refused in the strict range mode |
 | Below 0 or above 200 °C | **refused** |
 | A pair never compared with measured values (e.g. Na+ with HSO4-, K+ with CO3-2) | warning |

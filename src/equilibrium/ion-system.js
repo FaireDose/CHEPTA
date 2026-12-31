@@ -19,6 +19,7 @@ import { sourceEntry } from "../thermo/library.js";
 import { idealGasEntropy } from "../thermo/enthalpy.js";
 import { STRONG_IDS, HEAT_ONLY, DILUTE_FIRST, strongFlash, strongHeat, strongPart } from "../thermo/electrolyte/strong.js";
 import { ionFlash } from "./ion-flash.js";
+import { crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
 import { fail, failRange } from "../util/errors.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
@@ -28,6 +29,7 @@ const R = 8.314462618, P0 = 101.325;
 /** Has the ion data a number for how ions act on this neutral species (salting out)? */
 const actedOn = s => pitzerData.lambda.some(l => l.species.includes(s) && l.species.some(q => isIon(q)));
 export const ION_METHOD = "Pitzer (salts in water)";
+const CRYSTALS_LOOKED_FOR = "Crystals of the salts are looked for (saturation: 1 is saturated); those CHEPTA has no solubility for are named in a warning";
 const P_IDEAL_kPa = 1000;   // above this an ideal-gas vapour is named in a warning
 const percent = v => `${+(100 * v).toPrecision(3)} mol %`;
 const kPa = v => `${+v.toPrecision(3)} kPa`;
@@ -43,6 +45,11 @@ export function createIonSystem(cfg) {
   const electrolyte = comps.map(c => c.class === "electrolyte"), scope = METHOD_SCOPE.PITZER;
   const liq = ionLiquid(ids, ud), { iw, roles, volatile } = liq;
   const base = { ids, names, electrolyte };
+  // the salts that may crystallise: all, or those of the flowsheet's list of solids ([]: none)
+  const listed = cfg.solids == null ? null : (Array.isArray(cfg.solids) ? cfg.solids : [cfg.solids]).map(k => findComponent(k, ud));
+  // (a list with molecules only is meant for the activity models of the flowsheet: it does not switch the salts off)
+  const salts = listed?.filter(id => electrolyte[ids.indexOf(id)]), solids = listed?.length && !salts.length ? null : salts ?? null;
+  for (const id of listed ?? []) if (!ids.includes(id)) throw fail("BAD_INPUT", `solids: ${id} is not a component of this system (${ids.join(", ")}).`);
   const some = (z, i) => z[i] > 0;
 
   /** Before a flash: is there something this method has no model for? */
@@ -53,8 +60,8 @@ export function createIonSystem(cfg) {
   const pressure = P => (P > P_IDEAL_kPa ? [`The vapour is taken as an ideal gas; at ${kPa(P)} that is an estimate (carbon dioxide at 10 bar and 25 °C: about 5 % off).`] : []);
 
   /** Gases that ions could form, but that the stream does not name: ignored while they are little, else refused. */
-  function unnamedGases(e, P, two) {
-    const gases = liq.unnamed(e).filter(g => g.p > 1e-5 * P), named = e.lnp.reduce((a, v) => a + (v === null ? 0 : Math.exp(v)), 0);
+  function unnamedGases(e, P, two, v = []) {
+    const gases = liq.unnamed(e).filter(g => g.p > 1e-5 * P && !(v[ids.indexOf(g.id)] > 0)), named = e.lnp.reduce((a, v) => a + (v === null ? 0 : Math.exp(v)), 0);
     const all = gases.reduce((a, g) => a + g.p, 0);
     if (!gases.length || (!two && named + all <= P)) return [];
     const list = gases.map(g => `${g.name} (${kPa(g.p)})`).join(", "), how = { "carbon-dioxide": "2 NaHCO3 as Na2CO3 + CO2 + H2O", ammonia: "(NH4)2SO4 as 2 NH3 + H2SO4", "hydrogen-chloride": "NaCl + HNO3 as NaNO3 + HCl", "nitric-acid": "NaNO3 + HCl as NaCl + HNO3" };
@@ -98,15 +105,45 @@ export function createIonSystem(cfg) {
       if (salty && m > 1e-3 && !actedOn(sys.species[q])) salty.push(names[i]);
     });
     if (salty?.length) warnings.push(`${ION_METHOD}: how the salt drives ${salty.join(", ")} out of the water is not in the ion data, so ${salty.length > 1 ? "their pressures come" : "its pressure comes"} out too low. Measured for ammonia: 1.6 times the calculated one over 2.5 mol/kg NaOH, 2 to 3 times over 7 mol/kg.`);
-    warnings.push(...unnamedGases(e, c.P, c.type === null), ...(c.type === null ? pressure(c.P) : []));
+    warnings.push(...unnamedGases(e, c.P, c.type === null, c.v), ...(c.type === null ? pressure(c.P) : []));
     warnings.push(...collectExtrapolations(() => liq.notes(c.T, c.l)).extrapolations.map(q => q.message));
     if (!r) return { warnings, aqueous: null };
-    warnings.push(`${NO_SOLIDS}.`);
+    warnings.push(...crystalNotes(e, c));
     for (const id of new Set(ids.flatMap((_, i) => (some(x, i) ? liq.standard(i).unknown : [])))) warnings.push(`${NO_HEAT(id)}.`);
     const bare = sys.model.pairs(r.molality).filter(p => p.main && p.tier && !p.heat).map(p => p.ions.join(" with "));
     if (bare.length) warnings.push(`${HEAT_NOT_COMPARED(bare)}.`);
     return { warnings, aqueous: { pH: r.pH, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw) } };
   };
+  /** The crystals of an answer: are they used outside the temperatures of their measured solubilities, or only an estimate? */
+  check.crystals = c => {
+    const out = [];
+    c.list.forEach((k, q) => {
+      if (!(c.c[q] > 0)) return;
+      const { rec } = k, [lo, hi] = rec.T_K;
+      if (c.T < lo - 5 || c.T > hi + 5) {
+        const text = `${ION_METHOD}: the solubility of ${rec.id} was compared with measured values from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C; at ${(c.T - 273.15).toFixed(1)} °C it is an extrapolation`;
+        if (strictRanges()) throw failRange("OUT_OF_RANGE", `${text}, and the strict range mode refuses it.`);
+        if (c.T < lo - CRYSTAL_MARGIN_K || c.T > hi + CRYSTAL_MARGIN_K) throw failRange("OUT_OF_RANGE", `${text}; more than ${CRYSTAL_MARGIN_K} °C away it is refused.`);
+        out.push(`${text}.`);
+      }
+      if (rec.tier === "estimate") out.push(`${ION_METHOD}: the solubility of ${rec.name.toLowerCase()} is an estimate. ${rec.source}.`);
+    });
+    return out;
+  };
+  const isSolid = (id, T) => { if (!id) return false; const q = componentRecord(id, ud); return q.fusion?.Tm_K > T || (q.fusion?.available === false && q.class === "nonvolatile"); };
+  /** What to say about solids next to a solution. */
+  function crystalNotes(e, c) {
+    if (!tools.crystals) return [`${NO_SOLIDS}.`];
+    const r = e.solution, sp = e.solver.sys.species, { unlisted } = tools.crystals.kit(c.l);
+    const out = crystalGaps(sp, s => r.molality[sp.indexOf(s)] ?? 0, !!c.list?.some((k, q) => c.c[q] > 0)).map(t => `${t}.`);
+    // acids that are solids when pure: their molecules, set free from a salt by a stronger acid
+    const solid = sp.filter((id, q) => r.molality[q] > 0.01 && isSolid(speciesRecord(id).component, c.T)).map(id => componentRecord(speciesRecord(id).component, ud));
+    if (solid.length) out.push(`${ION_METHOD}: whether ${solid.map(q => q.name.toLowerCase()).join(", ")} falls out as a solid is not calculated: its measured solubility is that in pure water, not beside a salt. Compare the molality of its molecules with the solubility.`);
+    for (const { k, s } of tools.crystals.saturation(e, unlisted).map((x, i) => ({ k: unlisted[i], s: x.value }))) {
+      if (s > 1e-6) out.push(`${ION_METHOD}: ${k.rec.id} would fall out here (the solution holds ${Math.exp(s).toPrecision(3)} times its solubility product), but the salt is not a component, so it stays dissolved. What to do: add ${k.rec.salt.replace(/^salt:/, "")} to the components.`);
+    }
+    return out;
+  }
   check.vapour = c => {
     // without water nothing says when a gas condenses: compare with its own vapour pressure
     if (!(c.v[iw] > 0)) ids.forEach((id, i) => {
@@ -142,7 +179,7 @@ export function createIonSystem(cfg) {
     return (h - g) / T;
   }
 
-  const ionsOnly = ionFlash(liq, { check, phaseEntropy });
+  const tools = {}, ionsOnly = ionFlash(liq, { check, phaseEntropy, solids, tools });
   /** Strong acid or caustic alone in water, above the ion model's strength: its heat from a table (src/thermo/electrolyte/strong.js). Every other flash is the ion model's. */
   function flash(spec = {}, opts = {}) {
     const z = Array.isArray(spec?.z) && spec.z.length === n && spec.z.every(v => v >= 0 && Number.isFinite(v)) ? spec.z : null, s = z && strongPart(ids, z);
@@ -174,7 +211,7 @@ export function createIonSystem(cfg) {
     const r = flash({ z, [spec.given]: given, VF: spec.VF });
     return { [spec.find]: r[spec.find], ...incipient(r, checkComposition(z, n)) };
   };
-  const vapourOver = (r, z) => { const p = liq.evaluate(r.T, z).lnp.map(v => (v === null ? 0 : Math.exp(v))), s = p.reduce((a, b) => a + b, 0); return { y: p.map(v => v / s), warnings: r.warnings }; };
+  const vapourOver = (r, z) => { const p = liq.evaluate(r.T, r.phases.find(q => q.type === "liquid")?.composition ?? z).lnp.map(v => (v === null ? 0 : Math.exp(v))), s = p.reduce((a, b) => a + b, 0); return { y: p.map(v => v / s), warnings: r.warnings }; };
 
   /** One phase at T and P: the state of the other systems' phase(). */
   function phase(type, T0, Pin, z0, opts = {}) {
@@ -210,7 +247,15 @@ export function createIonSystem(cfg) {
     return { model: "PITZER", T_K: T, pH: r.pH, pH_convention: PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
       components_mol_kg: Object.fromEntries(ids.map((id, i) => [id, l[i] / e.kg]).filter(([id, v]) => id !== "water" && v > 0)),
       species: sys.species.map((id, i) => ({ id, name: speciesRecord(id).name, charge: sys.charge[i], molality: shown(r.molality[i]), activity: shown(Math.exp(r.lnActivity[i])) })),
-      ...pairOrigin(sys, r), solids: NO_SOLIDS, warnings: warnings.filter(w => !w.startsWith(NO_SOLIDS)) };
+      // how near each crystal is: 1 is saturated
+      saturation: saturation(e, l), ...pairOrigin(sys, r), solids: tools.crystals ? CRYSTALS_LOOKED_FOR : NO_SOLIDS, warnings: warnings.filter(w => !w.startsWith(NO_SOLIDS)) };
+  }
+
+  /** The crystals these ions could make, the nearest first: { crystal, name, ratio }, ratio = product of the activities over the solubility constant. */
+  function saturation(e, l) {
+    if (!tools.crystals) return [];
+    const { list, unlisted } = tools.crystals.kit(l), all = [...list, ...unlisted];
+    return tools.crystals.saturation(e, all).map((s, i) => ({ crystal: all[i].rec.id, name: all[i].rec.name, ratio: Math.exp(s.value) })).sort((a, b) => b.ratio - a.ratio);
   }
 
   const refuse = what => () => { throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${what} is not available with salts in water yet. Flashes, bubble and dew points, and the pH and ions of a stream are.`); };
@@ -220,7 +265,7 @@ export function createIonSystem(cfg) {
     electrolytes: { components: ids.filter((_, i) => electrolyte[i]), note: "Whole salts are typed and shown; the ions are found inside the liquid.", sources: cite(["usgs-phreeqc-pitzer", ...ids.flatMap(id => ION_GASES[id]?.source_ids ?? [])]) },
   };
   return {
-    ids, names, n, MW, model: "PITZER", kind: "ions", vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
+    ids, names, n, MW, model: "PITZER", kind: "ions", holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
     warnings: () => [], extrapolations: () => [], flash, phase, aqueous, strict: strictRanges,
     enthalpy: (ph, T, P, z) => phase(ph, T, P, z).h_J_mol, entropy: (ph, T, P, z) => phase(ph, T, P, z, { entropy: true }).s_J_molK,
     bubbleT: point({ given: "P", VF: 0, find: "T" }, vapourOver), bubbleP: point({ given: "T", VF: 0, find: "P" }, vapourOver),

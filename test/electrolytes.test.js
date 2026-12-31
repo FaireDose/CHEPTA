@@ -60,9 +60,9 @@ test("a reaction's charge is balanced like its elements; with ions it is refused
   throwsCode(() => checkReaction({ id: "n", stoichiometry: { "H+": -1, "OH-": -1, water: 1 }, phase: "liquid" }), "NOT_AVAILABLE", /reaction with ions \(H\+, OH-\)/);
 });
 
-test("the 12 salts, acids and bases: neutral, their ions add up to their formula, and they are listed as components only when asked for", () => {
+test("the 13 salts, acids and bases: neutral, their ions add up to their formula, and they are listed as components only when asked for", () => {
   const salts = listSalts();
-  assert.equal(salts.length, 12);
+  assert.equal(salts.length, 13);
   const known = new Set(listComponents().map(c => c.id));
   for (const s of salts) {
     const sum = {};
@@ -304,7 +304,8 @@ test("limits: a missing main pair is refused, a trace one is named; concentratio
   assert.deepEqual(codes(T25, { HNO3: 1, "Ca+2": 0.01, "Cl-": 0.02 }), ["missing_pair"]);
   // concentration: warned above the compared range, refused above 1.5 times it
   assert.deepEqual(codes(T25, { NaCl: 7 }), ["concentration"]);
-  throwsCode(() => ionActivities({ T_K: T25, molality: { NaCl: 9.1 } }), "OUT_OF_RANGE", /too concentrated.*9\.1 mol\/kg.*6\.0/);
+  // (NaCl: 6.7 mol/kg since step E8, the saturated solution at 100 degC, whose measured solubility the model follows)
+  throwsCode(() => ionActivities({ T_K: T25, molality: { NaCl: 10.1 } }), "OUT_OF_RANGE", /too concentrated.*10\.1 mol\/kg.*6\.7/);
   throwsCode(() => ionActivities({ T_K: T25, molality: { CaCl2: 8 } }), "OUT_OF_RANGE", /too concentrated/);
   withRangePolicy({ strictRanges: true }, () => throwsCode(() => codes(T25, { NaCl: 7 }), "OUT_OF_RANGE", /strict range mode/));
   // temperature: a pair known at 25 degC only is used from 15 to 35 degC

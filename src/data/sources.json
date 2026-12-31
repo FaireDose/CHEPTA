@@ -2060,7 +2060,7 @@
       "kind": "free copy",
       "url": "https://www.osti.gov/servlets/purl/876220",
       "access": "U.S. government report, free to read",
-      "note": "Vapour pressures: tests only. Table IV: partial heat capacities. Table III (Giauque and others 1960): the heat of 30 to 100 % sulfuric acid. Read by eye.",
+      "note": "Tests only, read by eye.",
       "files": [
         "src/data/pitzer.json",
         "src/data/strong-solutions.json",
@@ -2357,7 +2357,8 @@
       "access": "U.S. government report, free to read",
       "note": "Tests only.",
       "files": [
-        "validation/data/electrolytes/flash_measured.json"
+        "validation/data/electrolytes/flash_measured.json",
+        "validation/data/electrolytes/salt_crystals_checks.json"
       ]
     },
     "haghtalab2015-carbon-dioxide-water": {
@@ -2851,7 +2852,8 @@
       "note": "Eqn 13, the constant of HCl over its solution, is used; the measured values it quotes (Sako 1984 and 1985, Ellis and Thwaites 1957) are tests only.",
       "files": [
         "src/data/ion-gases.json",
-        "validation/data/electrolytes/flash_measured.json"
+        "validation/data/electrolytes/flash_measured.json",
+        "validation/data/electrolytes/solubility_measured.json"
       ]
     },
     "inomata1986-carbon-dioxide-n-decane": {
@@ -4730,8 +4732,10 @@
       "files": [
         "src/data/ion-gases.json",
         "src/data/ions.json",
+        "src/data/salt-crystals.json",
         "src/data/strong-solutions.json",
         "validation/data/electrolytes/nbs1982.json",
+        "validation/data/electrolytes/solids_nbs1982.json",
         "validation/data/electrolytes/strong_solutions.json"
       ]
     },
@@ -5348,6 +5352,20 @@
         "validation/data/vle/benzene_n-butyl-acetate_10-1021-je800915d_101.31kPa.json"
       ]
     },
+    "potter-clynne-1978": {
+      "title": "Solubility of highly soluble salts in aqueous media, Part 1, NaCl, KCl, CaCl2, Na2SO4, and K2SO4 solubilities to 100 degC",
+      "authors": "R. W. Potter II, M. A. Clynne",
+      "published": "J. Research U.S. Geol. Survey 6 (1978) 701-705",
+      "year": 1978,
+      "kind": "free copy",
+      "url": "https://pubs.usgs.gov/journal/1978/vol6issue6/report.pdf",
+      "access": "A work of the U.S. government, free to read",
+      "note": "Table 1, page 703 (PDF page 11).",
+      "files": [
+        "src/data/salt-crystals.json",
+        "validation/data/electrolytes/solubility_measured.json"
+      ]
+    },
     "prasad2004-1-butanol-tetrahydrofuran": {
       "title": "Bubble-Temperature Measurements on Some Binary Mixtures Formed by Tetrahydrofuran or Amyl Alcohol with Hydrocarbons, Chlorohydrocarbons, or Butanols at (94.6 or 95.8) kPa",
       "authors": "T. E. V. Prasad, E. D. A. Raj, G. Maheedhar, M. S. Reddy, V. Kumar, S. Garapati, V. Patanjali, D. H. L. Prasad",
@@ -5789,6 +5807,21 @@
         "validation/data/vle/ethyl-lactate_methanol_10-1021-je900481e_101.33kPa.json"
       ]
     },
+    "rezazadeh-2021": {
+      "title": "Solubility and freezing points of disodium terephthalate in water-ethylene glycol mixtures",
+      "authors": "A. Rezazadeh, K. Thomsen, H. N. Gavala, I. V. Skiadas, P. L. Fosbol",
+      "published": "J. Chem. Eng. Data (2021)",
+      "year": 2021,
+      "kind": "free copy",
+      "doi": "10.1021/acs.jced.1c00052",
+      "url": "https://orbit.dtu.dk/en/publications/02c3175d-1d2e-4764-8e95-078ea4af3d92",
+      "access": "Peer-reviewed manuscript, free to read at the Technical University of Denmark",
+      "note": "Solubility in water with caustic, Tables 5 and 6.",
+      "files": [
+        "src/data/salt-crystals.json",
+        "validation/data/electrolytes/organic_disodium_terephthalate.json"
+      ]
+    },
     "rodrigues2005-cyclohexane-n-heptane": {
       "title": "Experimental vapor-liquid equilibria data for binary mixtures of xylene isomers",
       "authors": "W. L. Rodrigues, S. Mattedi, J. C. N. Abreu",
@@ -6077,6 +6110,20 @@
       "access": "The original article is not open; its values are compiled in IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, Pergamon, 1981; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
       "files": [
         "validation/data/eos/sebastian1980_hydrogen_n-decane.json"
+      ]
+    },
+    "seidell-1919": {
+      "title": "Solubilities of inorganic and organic compounds, 2nd edition",
+      "authors": "A. Seidell",
+      "published": "D. Van Nostrand, New York (1919)",
+      "year": 1919,
+      "kind": "free book",
+      "url": "https://archive.org/details/solubilinorganic00seidrich",
+      "access": "Public domain (published 1919)",
+      "note": "Solubilities of salts, read by eye from the page pictures; the pages stand in the file.",
+      "files": [
+        "src/data/salt-crystals.json",
+        "validation/data/electrolytes/solubility_measured.json"
       ]
     },
     "senol2004-1-hexanol-water": {
@@ -6492,7 +6539,8 @@
       "note": "Heat capacities of salt solutions; each set names its record and article in the file.",
       "files": [
         "src/data/ions.json",
-        "validation/data/electrolytes/heats_measured.json"
+        "validation/data/electrolytes/heats_measured.json",
+        "validation/data/electrolytes/solubility_measured.json"
       ]
     },
     "thermoml-bulk-liquid-conductivity": {
@@ -6995,6 +7043,19 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/vle/dmso_ethyl-acetate_10-1016-j-jct-2019-03-036_101.3kPa_tx.json"
+      ]
+    },
+    "watertap-1.2.0": {
+      "title": "WaterTAP 1.2.0, example sim_simple_crystallizer.py",
+      "authors": "The Regents of the University of California and others",
+      "published": "Python package (2024)",
+      "year": 2024,
+      "kind": "open-source library",
+      "url": "https://pypi.org/project/watertap/1.2.0/",
+      "access": "BSD license",
+      "note": "An evaporating NaCl crystallizer: four results of its own test, for comparison only.",
+      "files": [
+        "validation/data/electrolytes/salt_crystals_checks.json"
       ]
     },
     "wen2007-2-butanone-ethanol": {

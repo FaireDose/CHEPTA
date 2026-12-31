@@ -185,6 +185,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
     const { block: bid } = portOf(s.from), b = blocks.get(bid);
     const ins = inletsOf(bid), sumIn = ins.length > 1 ? `(${ins.map(x => refOf(x, i)).join("+")})` : refOf(ins[0], i);
     if (b.type === "feed") { const fc = feedCell[bid][c]; return fc.mass ? `${at(fc.r, 2)}/${at(mwRow0 + i, 2)}` : at(fc.r, 2); }
+    if (res.blocks[bid]?.exchange) return drum(s, i);   // salts that formed from others (NaOH + HCl gives NaCl): the flows are values
     if (["mixer", "heater", "valve", "pump", "pipe", "compressor", "expander"].includes(b.type)) return ins.map(x => refOf(x, i)).join("+");
     // a heat exchanger: each side's outlet carries that side's inlet (proposal 0013)
     if (b.type === "hx") return inletsOf(bid, portOf(s.from).port).map(x => refOf(x, i)).join("+");
@@ -225,6 +226,12 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
     })];
   });
   if (streams.some(s => heatOnly(res.streams[s.id]))) S.push(["Strong solution, heat only (no boiling, pH, fumes)", "% by mass", ...streams.map(s => heatOnly(res.streams[s.id])?.percent ?? null)]);
+
+  // the crystals of salts in each stream, one row per crystal: from CHEPTA
+  const crystals = [...new Set(streams.flatMap(s => (res.streams[s.id].phases ?? []).filter(p => p.crystal && p.fraction > 0).map(p => p.crystal)))];
+  const massOf = comps.map(c => (crystals.length ? componentRecord(c, userData).MW : 0));
+  for (const id of crystals) S.push([`Crystals ${id}`, "kg/h", ...streams.map(s => val((res.streams[s.id].phases ?? []).filter(p => p.crystal === id)
+    .reduce((a, p) => a + p.fraction * res.streams[s.id].F_kmol_h * p.composition.reduce((q, x, i) => q + x * massOf[i], 0), 0)))]);
 
   // ---- Energy and balances
   const E = [[{ v: "Energy streams and balances", s: "head" }], [], [{ v: "Energy stream", s: "bold" }, { v: "Block", s: "bold" }, { v: "Duty, kW (+ heat in)", s: "bold" }, { v: "Formula", s: "bold" }]];

@@ -61,7 +61,7 @@ export function methodSystem(sys, m, { who = "Column", solids = false } = {}) {
   const eos = isEos(m.model);
   try {
     return system({ components: sys.ids, model: m.model, ...(eos || m.vapour == null ? {} : { vapour: m.vapour }), ...(m.mixing ? { mixing: m.mixing } : {}), ...(m.sets ? { sets: m.sets } : {}),
-      ...(m.prefer ? { prefer: m.prefer } : {}), ...(solids && !eos && !isIons(m.model) && sys.solids?.length ? { solids: sys.solids } : {}), ...(sys.userData ? { userData: sys.userData } : {}) });
+      ...(m.prefer ? { prefer: m.prefer } : {}), ...(solids && !eos && !isIons(m.model) && sys.solids?.length ? { solids: sys.solids } : {}), ...(isIons(m.model) && sys.saltSolids ? { solids: sys.saltSolids } : {}), ...(sys.userData ? { userData: sys.userData } : {}) });
   } catch (e) {
     throw fail(e.code ?? "BAD_INPUT", `${who}: its own property method (${m.model}): ${e.message}`, e.details);
   }
@@ -156,7 +156,7 @@ export function intoBlock(own, sys, st) {
   return at === own || signature(at) === signature(own) ? st : stream(own, { flow_kmol_h: st.flows, P_kPa: st.P_kPa, H_kW: st.H_kW });
 }
 
-const holds = (sys, st) => st.phases.filter(p => p.type === "solid" && p.equilibrium).every(p => p.composition.every((v, k) => !(v > 0) || sys.solids?.includes(sys.ids[k])));
+const holds = (sys, st) => st.phases.filter(p => p.type === "solid" && p.equilibrium).every(p => (p.crystal && sys.holdsCrystals) || p.composition.every((v, k) => !(v > 0) || sys.solids?.includes(sys.ids[k])));
 const inletName = (s, port, many, k) => (s.id ? `the inlet ${s.id}` : many ? `inlet ${k + 1} (${port})` : `the ${port === "in" ? "" : `${port} `}inlet`);
 
 /**

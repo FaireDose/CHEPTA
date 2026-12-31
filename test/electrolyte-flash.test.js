@@ -64,13 +64,13 @@ test("other substances: methanol in brine, the evidence behind the limit of 1 mo
 });
 
 test("the second calculation in Python: boiling points and flashes", () => {
-  const f = read("validation/fixtures/ion_flash.json");
+  const f = read("validation/fixtures/ion_flash.json");   // made before crystals: they are switched off here. With them: test/salt-crystals.test.js
   for (const c of f.boiling) {
     const { sys, z } = solution(c.molality), r = sys.flash({ z, P: c.P_kPa, VF: 0 }), what = JSON.stringify(c.molality);
     near(r.T, c.T_K, 0.004, what); near(r.phases[0].aqueous.pH, c.pH, 1e-4, `${what}, pH`);   // water's vapour pressure: CoolProp there, the record here
   }
   for (const c of f.flash) {
-    const { sys, z } = solution(c.molality), r = sys.flash({ z, T: c.T_K, P: c.P_kPa }), k = ["H2O", ...Object.keys(c.molality)], n = 1 / MW_WATER + Object.values(c.molality).reduce((a, b) => a + b), V = r.phases[0];
+    const { sys, z } = solution(c.molality, []), r = sys.flash({ z, T: c.T_K, P: c.P_kPa }), k = ["H2O", ...Object.keys(c.molality)], n = 1 / MW_WATER + Object.values(c.molality).reduce((a, b) => a + b), V = r.phases[0];
     k.forEach((q, i) => { if (c.vapour[q]) near(n * V.fraction * V.composition[i] / c.vapour[q], 1, 2.5e-3, `${JSON.stringify(c.molality)}, ${q} in the vapour`); });
   }
 });
@@ -85,7 +85,8 @@ test("every kind of flash gives the same state, over the range", () => {
       z.forEach((v, i) => near(r.phases.reduce((a, p) => a + p.fraction * p.composition[i], 0), v, 1e-14, "material"));
       const same = spec => { const q = sys.flash({ z, ...spec }); n++; near(q.T, T, 1e-5, `${JSON.stringify(m)} ${T} K ${P} kPa ${Object.keys(spec)}`); near(q.P / P, 1, 1e-7, "P"); near(q.VF, r.VF, 1e-6, "VF"); };
       same({ P, H: r.H_J_mol });
-      if (r.VF > 1e-3 && r.VF < 0.999) { same({ P, VF: r.VF }); same({ T, VF: r.VF }); if (n % 5 === 0) same({ P, S: r.S_J_molK }); }
+      // (beside dry salt the vapour fraction does not say the temperature)
+      if (r.VF > 1e-3 && r.VF < 0.999 && r.phases.some(p => p.type === "liquid")) { same({ P, VF: r.VF }); same({ T, VF: r.VF }); if (n % 5 === 0) same({ P, S: r.S_J_molK }); }
     }
   }
   assert.ok(n > 120, `${n} flashes`);
@@ -107,8 +108,8 @@ test("one mixture written with other salts is the same mixture; the ions on requ
   }
   const s = stream(a.sys, { flow_kmol_h: { water: 100, NaCl: 2, KNO3: 1 }, T_K: 330, P_kPa: 101.325 }), ions = streamIons(a.sys, s), m = Object.fromEntries(ions.species.map(q => [q.id, q.molality]));
   near(m["Na+"], 2 / (100 * MW_WATER), 1e-7, "Na+"); near(m["Cl-"], m["Na+"], 1e-7, "Cl-"); near(m["K+"] * 2, m["Na+"], 1e-7, "K+");
-  assert.equal(ions.pH, s.phases[0].aqueous.pH); assert.match(ions.solids, /not looked for/);
-  assert.ok(s.warnings.some(w => /not looked for yet/.test(w)) && !s.warnings.some(w => /[Hh]eats? /.test(w)), "the heats are calculated");
+  assert.equal(ions.pH, s.phases[0].aqueous.pH); assert.match(ions.solids, /Crystals of the salts are looked for/);
+  assert.ok(!s.warnings.some(w => /[Hh]eats? /.test(w)), "the heats are calculated");
   refused(() => streamIons(system({ components: ["water", "ethanol"], model: "NRTL" }), s), "NOT_AVAILABLE", /salts in water/);
 });
 
@@ -122,7 +123,7 @@ test("heat capacities against measured ones", () => {   // more: test/electrolyt
 test("salts as components: found by name, formula and CAS number, and refused where a molecule is needed", () => {
   assert.equal(findComponent("caustic soda"), "sodium-hydroxide"); assert.equal(findComponent("7647-14-5"), "sodium-chloride"); assert.equal(findComponent("KNO3"), "salt:KNO3"); assert.equal(findComponent("salt:KNO3"), "salt:KNO3");
   near(componentRecord("salt:KNO3").MW, 101.103, 0.002, "KNO3");
-  assert.equal(listComponents({ electrolytes: true }).length, listComponents().length + 12);
+  assert.equal(listComponents({ electrolytes: true }).length, listComponents().length + 13);
   refused(() => pure("NaCl"), "NOT_AVAILABLE", /falls apart into ions/);
   refused(() => checkReaction({ id: "n", stoichiometry: { NaOH: -1, HCl: -1, NaCl: 1, water: 1 }, phase: "liquid" }), "NOT_AVAILABLE", /step E7/);
   assert.throws(() => findComponent("unobtainium"), /Unknown component/);
@@ -130,9 +131,11 @@ test("salts as components: found by name, formula and CAS number, and refused wh
 
 test("what is refused, in everyday words", () => {
   const salt = system({ components: ["water", "NaCl", "ethanol", "nitrogen"], model: "PITZER" });
-  refused(() => salt.flash({ z: [0, 1, 0, 0], T: 300, P: 100 }), "NOT_AVAILABLE", /comes without water.*solution in water/);
+  assert.equal(salt.flash({ z: [0, 1, 0, 0], T: 300, P: 100 }).phases[0].crystal, "NaCl", "a dry salt, since step E8");
+  const caustic = system({ components: ["water", "NaOH"], model: "PITZER" }); refused(() => caustic.flash({ z: [0, 1], T: 300, P: 100 }), "OUT_OF_RANGE", /known up to 52\.6 %/);   // (a feed to 52.6 % since decision 2026-12-30-13)
   assert.equal(salt.flash({ z: [0, 0, 0, 1], T: 300, P: 100 }).VF, 1);
-  refused(() => salt.flash({ z: [0.9, 0.1, 0, 0], T: 400, P: 101.325 }), "OUT_OF_RANGE", /so much water would leave.*step E7/);
+  assert.deepEqual(salt.flash({ z: [0.9, 0.1, 0, 0], T: 400, P: 101.325 }).phases.map(p => p.type), ["vapour", "solid"], "boiled dry, since step E8");
+  const potash = solution({ KOH: 6 }); refused(() => potash.sys.flash({ z: potash.z, T: 460, P: 101.325 }), "OUT_OF_RANGE", /so much water would leave/);
   refused(() => salt.flash({ z: [0.95, 0.05, 0, 0], T: 260, P: 101.325 }), "OUT_OF_RANGE", /0 to 200 °C/);
   refused(() => salt.flash({ z: [0.95, 0.05, 0, 0], P: 101.325, VF: 0.96 }), "BAD_INPUT", /Sodium chloride stays in the liquid/);
   refused(() => salt.txy(101.325), "NOT_AVAILABLE", /T-x-y diagram is not available/);
@@ -193,7 +196,6 @@ test("a salt where it cannot go is refused before the solve, naming the unit and
   assert.match(say(one("NRTL", "heater", { T_K: 330 })), /Heater \/ cooler U: .*Sodium chloride is a salt.*use the method for salts in water in this unit/s);
   assert.match(say(one("PITZER", "column", {})), /Column U: Pitzer \(salts in water\) does not work in this unit yet: distillation, absorption and stripping with salts come later/);
   assert.match(say(one("PITZER", "cstr", {})), /CSTR U: .*reactions between ions come later/);
-  assert.match(say(one("PITZER", "crystallizer", {})), /Crystallizer U: .*crystals of salts come later/);
   assert.match(say(one("PITZER", "heater", { T_K: 330 }, ["water", "NaCl", "ethanol"], { water: 90, NaCl: 5, ethanol: 5 })), /Ethanol is 5 mol % of the stream/);
 });
 
@@ -214,5 +216,5 @@ test("a project with salts: format 15, saved and opened; the request, the text a
   const r = flashSolution({ molality: { NaCl: 5 }, P_kPa: 101.325, VF: 0 }); near(r.boiling_point_rise_K, 5.91, 0.02, "boiling-point rise of 5 mol/kg NaCl");
   assert.match(flashSolutionText(r), /boils 5\.9\d K above pure water[\s\S]*pH 5\.79[\s\S]*Na\+/);
   const q = run({ capability: "flash_solution", input: { molality: { NaOH: 3, CO2: 2 }, T_K: 363.15, P_kPa: 101.325 } }); assert.equal(q.outcome, "ok"); near(q.value.liquid.pH, 9.07, 0.01, "pH"); assert.ok(q.qualifications.warnings.length);
-  assert.equal(run({ capability: "flash_solution", input: { molality: { NaCl: 3 }, T_K: 400, P_kPa: 101.325 } }).outcome, "invalid_input"); assert.equal(run({ capability: "flash_solution", input: { molality: { NaCl: 3 }, T_K: 400 } }).outcome, "invalid_input");
+  assert.equal(run({ capability: "flash_solution", input: { molality: { NaCl: 3 }, T_K: 400, P_kPa: 101.325 } }).outcome, "ok"); assert.equal(run({ capability: "flash_solution", input: { molality: { NaCl: 3 }, T_K: 400 } }).outcome, "invalid_input");
 });

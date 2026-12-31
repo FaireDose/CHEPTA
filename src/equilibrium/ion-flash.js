@@ -13,13 +13,16 @@
  * Which phases there are: the feed is liquid when the sum of its partial pressures does not reach P. It is vapour only when nothing in it must
  * stay liquid and no drop of water with what dissolves from the vapour can exist (the dew point).
  *
- * Not looked for: solids (step E7) and a second liquid (step E11); a molecule that would form a liquid of its own is refused.
+ * Crystals of salts: src/equilibrium/salt-crystals.js, where the answer found here is oversaturated or too strong; otherwise that answer stands, digit for digit.
+ * Not looked for: ice, and a second liquid (step E11); a molecule that would form a liquid of its own is refused.
  */
 import { brent } from "../util/solve.js";
 import { fail, failRange, isCheptaError } from "../util/errors.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
 import { rachfordRice } from "./flash.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
+import { saltCrystals } from "./salt-crystals.js";
+import { listSalts } from "../thermo/electrolyte/ions.js";
 
 const TOL = 1e-10, MAX_IT = 60, H_SCALE = 1e4, DT = 0.02;
 const sum = v => v.reduce((a, b) => a + b, 0);
@@ -48,10 +51,11 @@ function linear(A, b) {
  * The flash of a liquid of src/thermo/electrolyte/liquid.js.
  * @param {object} liq
  * @param {object} words  { check(core, z) → warnings, or throws; entropy(core) } from the system
+ * solids: the ids of the salts that may crystallise; null: all that CHEPTA has as crystals; []: none
  * @returns {(spec: object, opts?: object) => object}  the same specification and result as src/equilibrium/flash.js
  */
-export function ionFlash(liq, { check, phaseEntropy }) {
-  const { n, iw, names, volatile } = liq;
+export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }) {
+  const { ids, n, iw, names, volatile } = liq;
   const totalP = e => { let s = 0; for (const v of e.lnp) if (v !== null) s += Math.exp(v); return s; };
   const inLiquid = T => {
     if (T < T_MIN - 1e-9 || T > T_MAX + 1e-9) throw failRange("OUT_OF_RANGE", `Salts in water: a liquid at ${C(T)} is outside the range of the ion model (0 to 200 °C).`);
@@ -239,11 +243,22 @@ export function ionFlash(liq, { check, phaseEntropy }) {
 
   const tooDry = z => {
     const kept = names.filter((_, i) => z[i] > 0 && !volatile[i]);
-    return failRange("OUT_OF_RANGE", `Salts in water: so much water would leave that the rest is too concentrated for the ion model (${kept.join(", ") || "the acid"} stays in the liquid). Boiling it further, and dry salt, need the solids of step E7 (proposal 0035). Give less heat, a lower temperature or a higher pressure.`);
+    return failRange("OUT_OF_RANGE", `Salts in water: so much water would leave that the rest is too concentrated for the ion model (${kept.join(", ") || "the acid"} stays in the liquid). CHEPTA has no crystal for all of it at these conditions${solids && !solids.length ? " (solids are switched off here)" : ""}. Give less heat, a lower temperature or a higher pressure.`);
   };
 
-  /** The state at T and P. */
-  function atTP(z, T, P) {
+  /** A crystal falls out, but the rest cannot be written with the components: which one to add; or null. */
+  const missingSalt = (z, T, core) => {
+    if (!crystals || !(z[iw] > 0)) return null;
+    let e = null;
+    try { e = core && sum(core.l) > 0 ? liquidOf(core) : liq.evaluate(T, z); } catch (x) { if (!isCheptaError(x)) throw x; }
+    const m = e?.solution && crystals.missing(e, z);
+    if (!m) return null;
+    const salt = listSalts().find(s => s.ions[m.cation] && s.ions[m.anion] && Object.keys(s.ions).length === 2), name = salt?.formula ?? `the salt of ${m.cation} and ${m.anion}`;
+    return fail("BAD_INPUT", `Salts in water: ${m.crystal} falls out here, and ${name} is left in the solution, but ${name} is not a component, so the solution cannot be written. What to do: add ${name} to the components (its flow in the feed can be zero).`, { crystal: m.crystal, missing: salt?.id ?? null });
+  };
+
+  /** The state at T and P. stop(e): asked once, with the feed as one liquid; true: give up here (null). */
+  function atTP(z, T, P, stop = null) {
     const dry = z.every((v, i) => !(v > 0) || volatile[i]);
     if (!(z[iw] > 0)) return one("vapour", z, T, P);   // checked by the system: gases without water
     if (T > T_MAX || T < T_MIN) {
@@ -252,6 +267,7 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     }
     let bubble = null;
     try { bubble = bubbleP(z, T); } catch (e) { if (!isCheptaError(e) || e.code !== "OUT_OF_RANGE") throw e; }
+    if (bubble && stop?.(bubble)) return null;
     if (bubble && totalP(bubble) <= P) return { ...one("liquid", z, T, P), e: bubble };
     if (dry) {
       let w = true;
@@ -292,8 +308,8 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     return null;
   }
 
-  /** The state at P with a property X (enthalpy, entropy) of the whole: `of(core)`. */
-  function atEnergy(z, P, H) {
+  /** The state at P with the enthalpy H. first: asked for an answer before the slow search. */
+  function atEnergy(z, P, H, first = () => null) {
     const dry = z.every((v, i) => !(v > 0) || volatile[i]);
     const vapourAt = () => {
       let T = 400;
@@ -319,11 +335,11 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     if (b.T !== null && !dry) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - Hb) / latent); if (tooStrong(l)) throw tooDry(z); }
     const r = two(z, { P, H }, { T: T0, P, V: guess });
     if (!r && stoppedDry && b.T !== null) throw tooDry(z);
-    return r ?? bySearch(z, P, core => heat(core) - H, T0);
+    return r ?? first() ?? bySearch(z, P, core => heat(core) - H, T0);
   }
   /** The evaluated liquid of an answer; kept in it. */
   const evaluated = c => (c.e?.l === c.l && c.e.T === c.T && c.e.h ? c.e : (c.e = liq.evaluate(c.T, c.l, { slopes: "T" })));
-  const heat = c => (sum(c.v) > 0 ? hVap(c.T, c.v) : 0) + (sum(c.l) > 0 ? hLiq(evaluated(c)) : 0);
+  const heat = c => (c.list ? crystals.heat(c.c, c.list, c.T) : 0) + (sum(c.v) > 0 ? hVap(c.T, c.v) : 0) + (sum(c.l) > 0 ? hLiq(evaluated(c)) : 0);
 
   /** The slow, safe way: the temperature at which a property of the T-P state has its value. */
   function bySearch(z, P, g, T0) {
@@ -382,6 +398,44 @@ export function ionFlash(liq, { check, phaseEntropy }) {
   }
   const share = (z, T, P) => { const c = atTP(z, T, P); return c.type === "vapour" ? 1 : sum(c.v); };
 
+  // ---- crystals of salts
+  const crystals = solids && !solids.length ? null : saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, solids);
+  tools.crystals = crystals;
+  const recoverable = e => isCheptaError(e) && ["OUT_OF_RANGE", "NO_CONVERGENCE"].includes(e.code);
+  /** The state for one specification: without crystals where nothing falls out, else with them. */
+  function state(kind, z, { T, P, X }, entropyOf) {
+    const plain = () => (kind === "TP" ? atTP(z, T, P) : kind === "PH" ? atEnergy(z, P, X, falls) : kind === "PS" ? bySearch(z, P, c => entropyOf(c) - X, 373.15) : atShare(z, kind === "PVF" ? { P } : { T }, X));
+    const dry = !(z[iw] > 0) && z.some((v, i) => v > 0 && !volatile[i]);
+    // the quick way without crystals found nothing: mostly because the salt falls out
+    const falls = () => { if (dry || !some) return null; const c = withCrystals(kind, z, { T, P, X }, entropyOf, null); return c?.c.some(v => v > 0) ? c : null; };
+    let core = null, error = null;
+    const some = crystals && crystals.kit(z).list.length > 0;
+    // crystals that already fall out of the feed as one liquid: they come first, for without them there may be no answer at all
+    if (some && kind === "TP" && !dry) {
+      try { core = atTP(z, T, P, e => crystals.oversaturated(e, z).length > 0); } catch (e) { if (!recoverable(e)) throw e; error = e; }
+      if (core && !(core.e && sum(core.l) > 0 && core.type === null && crystals.oversaturated(liquidOf(core), z).length)) return { core };
+      const with_ = withCrystals(kind, z, { T, P, X }, entropyOf, core);
+      if (with_) return { core: with_ };
+      // gases can leave the feed, and the solution without them holds its salts: the flash without crystals, if its liquid is not oversaturated
+      if (core || error) return { core: null, plain: core, error };
+      try { core = plain(); } catch (e) { if (!recoverable(e)) throw e; return { core: null, error: e }; }
+      if (!(sum(core.l) > 0 && crystals.oversaturated(liquidOf(core), z).length)) return { core };
+      return { core: withCrystals(kind, z, { T, P, X }, entropyOf, core), plain: core };   // a second start, from its vapour
+    }
+    if (!dry) try { core = plain(); } catch (e) { if (!crystals || !recoverable(e)) throw e; error = e; }
+    if (!crystals || core?.list || (core && !(sum(core.l) > 0 && some && crystals.oversaturated(liquidOf(core), z).length))) return { core };
+    return { core: withCrystals(kind, z, { T, P, X }, entropyOf, core), plain: core, error };
+  }
+  const liquidOf = c => (c.e?.l === c.l && c.e.T === c.T ? c.e : (c.e = liq.evaluate(c.T, c.l)));
+  function withCrystals(kind, z, { T, P, X }, entropyOf, first) {
+    if (!crystals || !crystals.kit(z).list.length) return null;
+    if (kind === "TP") { inLiquid(T); return crystals.atTP(z, T, P, first); }
+    const T0 = Math.min(T_MAX, Math.max(T_MIN, first?.T ?? T ?? 330));
+    if (kind === "PH") return crystals.atEnergy(z, P, X, T0);
+    if (kind === "PS") return crystals.byProperty(z, P, c => entropyOf(c) - X, T0);
+    return crystals.atShare(z, kind === "PVF" ? { P } : { T }, X, T0);
+  }
+
   return function flash(spec = {}, opts = {}) {
     if (!spec || typeof spec !== "object") throw fail("BAD_INPUT", "flash needs a specification such as { z, T, P }.");
     const z = checkComposition(spec.z, n, "Feed composition");
@@ -394,10 +448,25 @@ export function ionFlash(liq, { check, phaseEntropy }) {
     if (has("VF") && !(X >= 0 && X <= 1)) throw fail("BAD_INPUT", `flash: VF must be between 0 and 1 (got ${JSON.stringify(spec.VF)}).`);
     check(z);
     liq.reset();
-    const entropyOf = c => { const V = sum(c.v), L = sum(c.l); return (V > 0 ? V * phaseEntropy("vapour", c.T, c.P, c.v.map(x => x / V)) : 0) + (L > 0 ? L * phaseEntropy("liquid", c.T, c.P, c.l.map(x => x / L), c.e) : 0); };
-    const core = kind === "TP" ? atTP(z, T, P) : kind === "PH" ? atEnergy(z, P, X) : kind === "PS" ? bySearch(z, P, c => entropyOf(c) - X, 373.15)
-      : atShare(z, kind === "PVF" ? { P } : { T }, X);
-    return finish(kind, z, core, opts, entropyOf);
+    const entropyOf = c => { const V = sum(c.v), L = sum(c.l); return (c.list ? crystals.entropy(c.c, c.list, c.T) : 0) + (V > 0 ? V * phaseEntropy("vapour", c.T, c.P, c.v.map(x => x / V)) : 0) + (L > 0 ? L * phaseEntropy("liquid", c.T, c.P, c.l.map(x => x / L), c.e) : 0); };
+    const given = { T, P, X }, { core, plain, error } = state(kind, z, given, entropyOf);
+    if (core?.list) return finish(kind, z, core, opts, entropyOf);
+    if (core) {
+      try { return finish(kind, z, core, opts, entropyOf); } catch (e) {
+        // too strong for the ion model as a solution: with crystals it may be within its range
+        // a gas that the feed names, but less of it than leaves: with the mixture written another way it can (CO2 from NaHCO3)
+        const gas = e.details?.gases?.some(g => z[ids.indexOf(g.id)] > 0);
+        if (!crystals || !(recoverable(e) || gas) || !(sum(core.l) > 0)) throw e;
+        const c = withCrystals(kind, z, given, entropyOf, null);
+        if (!c || !(c.c.some(v => v > 0) || (gas && c.z))) throw e;
+        return finish(kind, z, c, opts, entropyOf);
+      }
+    }
+    const lacking = missingSalt(z, T ?? plain?.T ?? 298.15, plain);
+    if (lacking) throw lacking;
+    if (error) throw error;
+    if (plain) finish(kind, z, plain, opts, entropyOf);   // says why, where the solution without crystals is out of range
+    throw tooDry(z);
   };
 
   function finish(kind, z, c, opts, entropyOf) {
@@ -408,18 +477,33 @@ export function ionFlash(liq, { check, phaseEntropy }) {
       const x = c.l.map(v => v / L);
       ({ warnings, aqueous } = check.liquid(c, x));
       phases.push({ type: "liquid", name: "liquid", fraction: L, composition: x, h_J_mol: hLiq(evaluated(c)) / L, ...(aqueous ? { aqueous } : {}) });
-    } else warnings = check.vapour(c);
+    } else warnings = sum(c.v) > 0 || !c.list ? check.vapour(c) : [];
+    if (c.list) {
+      c.list.forEach((k, q) => {
+        const amount = c.c[q] * sum(k.N);
+        if (!(amount > 0)) return;
+        phases.push({ type: "solid", name: `crystals of ${k.rec.id}`, crystal: k.rec.id, equilibrium: true, fraction: amount, composition: k.N.map(x => x * c.c[q] / amount), h_J_mol: c.c[q] * k.f.h(c.T) / amount });
+      });
+      warnings = [...warnings, ...check.crystals(c)];
+      if (c.z) out.z = c.z;
+    }
     Object.assign(out, { H_J_mol: heat(c), phases, iterations: c.iterations, warnings: [...new Set(warnings)], sources: check.sources(c) });
     if (kind === "PS" || opts?.entropy) out.S_J_molK = entropyOf(c);
-    if (opts?.entropy) out.phases = phases.map(p => ({ ...p, s_J_molK: phaseEntropy(p.type, c.T, c.P, p.composition) }));
+    if (opts?.entropy) out.phases = phases.map(p => ({ ...p, s_J_molK: p.type === "solid" ? entropyOfCrystal(c, p) : phaseEntropy(p.type, c.T, c.P, p.composition) }));
     if (opts?.feed) {
       const f = flashFeed(z, opts.feed);
       out.feed = f; out.duty_J_mol = out.H_J_mol - f.H_J_mol;
     }
     return out;
   }
+  function entropyOfCrystal(c, p) {
+    const k = c.list.find(x => x.rec.id === p.crystal);
+    return (k.f.h(c.T) - k.f.g(c.T)) / c.T / sum(k.N);
+  }
   function flashFeed(z, { T, P }) {
     const Tf = checkTemperature(T, "Feed temperature"), Pf = checkPressure(P, "Feed pressure");
-    return { T: Tf, P: Pf, H_J_mol: heat(atTP(z, Tf, Pf)) };
+    const { core, error } = state("TP", z, { T: Tf, P: Pf, X: 0 }, null);
+    if (!core) throw missingSalt(z, Tf, null) ?? error ?? tooDry(z);
+    return { T: Tf, P: Pf, H_J_mol: heat(core) };
   }
 }

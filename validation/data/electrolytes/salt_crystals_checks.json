@@ -1,0 +1,16 @@
+{
+  "about": "Free published values that no constant and no fit of CHEPTA used, for the crystals of NaCl (proposal 0035, step E8; test/salt-crystals.test.js).",
+  "saturated_brine": {
+    "source": "haas-1976-brine",
+    "where": "Table 30, page A72 (PDF page 80): solutions saturated with halite",
+    "columns": ["degC", "mol NaCl/kg of water", "vapour pressure, bar"],
+    "rows": [[80, 6.481, 0.353], [90, 6.564, 0.522], [100, 6.654, 0.754], [110, 6.751, 1.063], [120, 6.857, 1.470], [130, 6.970, 1.994], [150, 7.223, 3.491]]
+  },
+  "evaporating_crystallizer": {
+    "source": "watertap-1.2.0",
+    "where": "watertap/flowsheets/crystallization/sim_simple_crystallizer.py, case 5 (55 000 kW of heat), and the results held by its test, tests/test_sim_simple_crystallizer.py",
+    "note": "A calculation, not a measurement. Its documentation says that the case follows Example 11.4 of N. S. Tavare (1995) without repeating it exactly.",
+    "feed_kg_s": {"NaCl": 10.5119, "water": 38.9326}, "feed_C": 20, "feed_kPa": 101.325, "crystallizer_C": 55, "heat_kW": 55000,
+    "results": {"pressure_kPa": 11.992, "vapour_kg_s": 21.505, "crystals_kg_s": 4.0815}
+  }
+}

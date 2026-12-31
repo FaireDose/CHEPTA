@@ -346,5 +346,8 @@ export function aqueousSystem(components, opts = {}) {
   }
 
   return { components: comps, species: ids, charge: model.charge, reactions: net.reactions.map(r => ({ id: r.id, stoichiometry: r.stoichiometry, tier: r.tier })),
+    // what no reaction changes, per mol of each component: one row for each master species, the last for water. Two mixtures with the same amounts are the same solution
+    conserved: [...Tc, Tcw],
+    conservedOf: ions => { const v = new Float64Array(n); for (const [s, k] of Object.entries(ions)) v[at.get(s)] = k; return [...C.map(c => dot(c, v)), dot(Cw, v)]; },
     model, solve: (T, amount, o) => quietly(() => solve(T, amount, o)), check };
 }

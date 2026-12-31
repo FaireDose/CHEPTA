@@ -1,0 +1,1166 @@
+{
+  "about": "Measured solubilities of salts in water (proposal 0035, step E8). use: 'fit' or 'held back' (test only). tables: typed by eye, in the unit of the source, degC first. archive: ThermoML, degC and mol of the salt without water per kg of water. mixtures: two salts, or a salt and an acid. Fits: validation/python/salt_solubility.py.",
+  "sources": {
+    "potter-clynne-1978": {"citation": "R. W. Potter II, M. A. Clynne, Solubility of highly soluble salts in aqueous media, Part 1, NaCl, KCl, CaCl2, Na2SO4, and K2SO4 solubilities to 100 degC, J. Research U.S. Geol. Survey 6 (1978) 701-705", "open_copy": "https://pubs.usgs.gov/journal/1978/vol6issue6/report.pdf", "access": "A work of the U.S. government, free to read", "tables": "Table 1, page 703 (PDF page 11)"},
+    "seidell-1919": {"citation": "A. Seidell, Solubilities of inorganic and organic compounds, 2nd edition, D. Van Nostrand, New York (1919)", "open_copy": "https://archive.org/details/solubilinorganic00seidrich", "access": "Public domain (published 1919); read by eye from the page pictures"},
+    "ineel-2003-pitzer-acids": {"citation": "T. T. Nichols, D. D. Taylor, report INEEL/EXT-03-01167 (2003), quoting Linke and Seidell 1965", "open_copy": "https://www.osti.gov/servlets/purl/819868", "access": "U.S. government report, free to read"},
+    "thermoml-archive": {"citation": "ThermoML/Data Archive, National Institute of Standards and Technology; each set names its article", "doi": "10.18434/mds2-2422", "open_copy": "https://data.nist.gov/od/ds/mds2-2422/ThermoML.v2020-09-30.tgz", "access": "NIST open license"}
+  },
+  "tables": [
+    {
+      "solid": "NaCl",
+      "salt": "NaCl",
+      "source": "potter-clynne-1978",
+      "where": "Table 1, page 703 (PDF page 11)",
+      "unit": "mass percent of the salt without water",
+      "use": "fit",
+      "rows": [[17.62, 26.18], [28.64, 26.34], [28.64, 26.36], [28.77, 26.4], [28.86, 26.4], [35.09, 26.48], [39.9, 26.59], [53.0, 26.79], [59.78, 27.01], [72.33, 27.24], [80.87, 27.49], [99.99, 28.0]]
+    },
+    {
+      "solid": "K2SO4",
+      "salt": "K2SO4",
+      "source": "potter-clynne-1978",
+      "where": "Table 1, page 703 (PDF page 11)",
+      "unit": "mass percent of the salt without water",
+      "use": "fit",
+      "rows": [[25.84, 10.76], [40.86, 12.88], [53.02, 14.44], [67.49, 16.1], [80.74, 17.52], [92.55, 18.57]]
+    },
+    {
+      "solid": "KCl",
+      "salt": "KCl",
+      "source": "potter-clynne-1978",
+      "where": "Table 1, page 703 (PDF page 11)",
+      "unit": "mass percent of the salt without water",
+      "use": "fit",
+      "rows": [[25.42, 26.4], [29.78, 26.96], [29.79, 26.96], [29.88, 26.99], [30.06, 27.03], [40.98, 28.61], [50.49, 30.0], [61.28, 31.4], [72.44, 32.71], [83.18, 33.91], [93.4, 34.99]],
+      "left_out": "39.94 degC: 25.50 is printed, 28.48 calculated in the same row; a misprint, probably of 28.50"
+    },
+    {
+      "solid": "CaCl2 6H2O",
+      "salt": "CaCl2",
+      "source": "potter-clynne-1978",
+      "where": "Table 1, page 703 (PDF page 11)",
+      "unit": "mass percent of the salt without water",
+      "use": "fit",
+      "rows": [[9.13, 38.96], [12.75, 39.87], [22.28, 43.12], [28.16, 47.15]]
+    },
+    {
+      "solid": "CaCl2 4H2O",
+      "salt": "CaCl2",
+      "source": "potter-clynne-1978",
+      "where": "Table 1, page 703 (PDF page 11)",
+      "unit": "mass percent of the salt without water",
+      "use": "fit",
+      "rows": [[33.54, 50.37], [35.15, 50.94], [38.64, 52.23], [42.62, 54.2], [44.81, 55.47]]
+    },
+    {
+      "solid": "CaCl2 2H2O",
+      "salt": "CaCl2",
+      "source": "potter-clynne-1978",
+      "where": "Table 1, page 703 (PDF page 11)",
+      "unit": "mass percent of the salt without water",
+      "use": "fit",
+      "rows": [[49.37, 56.03], [61.81, 56.85], [68.63, 57.28], [85.85, 58.69], [97.65, 59.75]]
+    },
+    {
+      "solid": "Na2SO4 10H2O",
+      "salt": "Na2SO4",
+      "source": "potter-clynne-1978",
+      "where": "Table 1, page 703 (PDF page 11)",
+      "unit": "mass percent of the salt without water",
+      "use": "fit",
+      "rows": [[19.93, 16.02], [22.56, 19.01], [24.76, 21.55], [25.77, 22.99], [27.2, 24.97], [28.62, 27.06], [31.08, 31.0], [31.69, 31.85], [32.16, 32.86], [32.27, 32.9], [32.3, 33.03]]
+    },
+    {
+      "solid": "Na2SO4",
+      "salt": "Na2SO4",
+      "source": "potter-clynne-1978",
+      "where": "Table 1, page 703 (PDF page 11)",
+      "unit": "mass percent of the salt without water",
+      "use": "fit",
+      "rows": [[32.48, 33.03], [34.26, 32.9], [39.48, 32.47], [42.85, 32.15], [45.34, 31.85], [48.81, 31.55], [57.48, 31.0], [57.55, 31.14], [63.62, 30.68], [76.95, 30.13], [93.3, 29.73]]
+    },
+    {
+      "solid": "Na2SO4 10H2O",
+      "salt": "Na2SO4",
+      "source": "seidell-1919",
+      "where": "page 667 (PDF page 695)",
+      "unit": "g of the salt without water per 100 g of water",
+      "use": "held back",
+      "rows": [[0, 5.0], [5, 6.4], [10, 9.0], [15, 13.4], [20, 19.4], [25, 28.0], [27.5, 34.0], [30, 40.8], [31, 44.0], [32, 47.8]]
+    },
+    {
+      "solid": "Na2SO4",
+      "salt": "Na2SO4",
+      "source": "seidell-1919",
+      "where": "page 667 (PDF page 695)",
+      "unit": "g of the salt without water per 100 g of water",
+      "use": "held back",
+      "rows": [[33, 50.6], [35, 50.2], [40, 48.8], [50, 46.7], [60, 45.3], [80, 43.7], [100, 42.5]]
+    },
+    {
+      "solid": "Na2CO3 10H2O",
+      "salt": "Na2CO3",
+      "source": "seidell-1919",
+      "where": "page 633 (PDF page 661), Wells and McAdam 1907, below 27 degC Mulder",
+      "unit": "g of the salt without water per 100 g of water",
+      "use": "fit",
+      "rows": [[0, 7], [5, 9.5], [10, 12.5], [15, 16.4], [20, 21.5], [27.84, 34.2], [29.33, 37.4], [30.35, 40.12], [31.45, 43.25], [32.06, 45.64]]
+    },
+    {
+      "solid": "Na2CO3 7H2O",
+      "salt": "Na2CO3",
+      "source": "seidell-1919",
+      "where": "page 633 (PDF page 661), Wells and McAdam 1907",
+      "unit": "g of the salt without water per 100 g of water",
+      "use": "fit",
+      "rows": [[30.35, 43.5], [32.86, 46.28], [34.76, 48.98], [35.62, 50.08]]
+    },
+    {
+      "solid": "Na2CO3 H2O",
+      "salt": "Na2CO3",
+      "source": "seidell-1919",
+      "where": "page 633 (PDF page 661), Wells and McAdam 1907, above 44 degC Mulder",
+      "unit": "g of the salt without water per 100 g of water",
+      "use": "fit",
+      "rows": [[29.86, 50.53], [31.8, 50.31], [35.17, 49.63], [36.45, 49.36], [37.91, 49.11], [41.94, 48.51], [43.94, 47.98], [60, 46.4], [80, 45.8], [100, 45.5]]
+    },
+    {
+      "solid": "NaHCO3",
+      "salt": "NaHCO3",
+      "source": "seidell-1919",
+      "where": "page 637 (PDF page 665), Dibbits 1874, Fedotieff 1904",
+      "unit": "g of the salt without water per 100 g of water",
+      "use": "fit",
+      "rows": [[0, 6.9], [10, 8.15], [20, 9.6], [25, 10.35], [30, 11.1], [40, 12.7], [50, 14.45], [60, 16.4]]
+    },
+    {
+      "solid": "(NH4)2SO4",
+      "salt": "(NH4)2SO4",
+      "source": "seidell-1919",
+      "where": "page 63 (PDF page 91), Mulder",
+      "unit": "g of the salt without water per 100 g of water",
+      "use": "fit",
+      "rows": [[0, 70.6], [10, 73.0], [20, 75.4], [25, 76.7], [30, 78.0], [40, 81.0], [60, 88.0], [80, 95.3], [100, 103.3]]
+    },
+    {
+      "solid": "KNO3",
+      "salt": "KNO3",
+      "source": "seidell-1919",
+      "where": "page 542 (PDF page 570), Berkeley 1904",
+      "unit": "g of the salt without water per 100 g of water",
+      "use": "fit",
+      "rows": [[0.4, 13.43], [14.9, 25.78], [30.8, 47.52], [44.75, 74.5], [60.05, 111.18], [76, 156.61], [91.65, 210.2]]
+    },
+    {
+      "solid": "NaNO3",
+      "salt": "NaNO3",
+      "source": "seidell-1919",
+      "where": "page 656 (PDF page 684); the middle of the two values printed (Mulder; Berkeley)",
+      "unit": "g of the salt without water per 100 g of water",
+      "use": "held back",
+      "rows": [[0, 72.95], [10, 80.65], [20, 87.75], [25, 91.5], [30, 95.55], [40, 103.45], [50, 113], [60, 123], [80, 148], [100, 177.9]]
+    },
+    {
+      "solid": "CaSO4 2H2O",
+      "salt": "CaSO4",
+      "source": "seidell-1919",
+      "where": "page 214 (PDF page 242), Hulett and Allen 1902",
+      "unit": "mmol per litre of solution, and its density in g/cm3",
+      "use": "fit",
+      "rows": [[0, 12.926, 1.00197], [10, 14.177, 1.00173], [18, 14.817, 1.00059], [25, 15.235, 0.99911], [30, 15.361, 0.99789], [35, 15.405, 0.99612], [40, 15.413, 0.99439], [55, 14.765, 0.98796], [65.3, 14.2, 0.98256], [75, 13.575, 0.97772]]
+    }
+  ],
+  "mixtures": [
+    {
+      "solids": ["NaCl"],
+      "salts": ["HCl", "NaCl"],
+      "T_C": 25,
+      "source": "ineel-2003-pitzer-acids",
+      "where": "Table 7, page 90 (PDF page 97)",
+      "unit": "mol per kg of water",
+      "use": "held back",
+      "rows": [[0, 6.14], [0, 6.17], [0, 6.18], [0.25, 5.89], [0.5, 5.94], [0.57, 5.53], [1.0, 5.07], [1.0, 5.1], [2.56, 3.56], [3.6, 2.61], [3.95, 2.35], [4.33, 2.03], [5.01, 1.53], [5.13, 1.52], [6.03, 1.04], [7.08, 0.63], [8.36, 0.35]]
+    },
+    {
+      "salts": ["NaCl", "KCl"],
+      "source": "seidell-1919",
+      "where": "page 521 (PDF page 549), Precht and Wittgen 1881; at 25 and 80 degC Soch 1898. Not taken: Etard 1897 in the same table, which its note calls the less likely one",
+      "unit": "degC, g of each salt per 100 g of water, both crystals present",
+      "use": "held back",
+      "rows": [[0, 30, 11.2], [10, 29.7, 12.5], [20, 29.2, 14.7], [25, 29, 17.1], [30, 28.7, 17.2], [40, 28.2, 19.5], [50, 27.7, 22], [60, 27.2, 24.6], [70, 26.8, 27.3], [80, 26.4, 31], [90, 26.1, 32.9], [100, 25.8, 34.7]]
+    },
+    {
+      "salts": ["NaCl", "Na2SO4"],
+      "doi": "10.1016/j.fluid.2017.04.011",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[100.0, 0.96361, 2.40152, "Na2SO4 + NaCl"], [100.0, 1.18495, 2.22324, "Na2SO4"], [100.0, 2.32798, 1.58047, "Na2SO4"], [100.0, 3.4567, 1.0193, "Na2SO4"], [100.0, 4.65914, 0.62783, "Na2SO4"], [100.0, 5.83667, 0.39648, "Na2SO4 + NaCl"]]
+    },
+    {
+      "salts": ["KCl", "NaCl"],
+      "doi": "10.1021/acs.jced.5b00992",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[40.0, 2.71312, 4.93249, "KCl + NaCl"]]
+    },
+    {
+      "salts": ["NaCl", "Na2SO4"],
+      "doi": "10.1021/acs.jced.5b00992",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[40.0, 5.70036, 0.50231, "Na2SO4 + NaCl"]]
+    },
+    {
+      "salts": ["KCl", "NaCl"],
+      "doi": "10.1021/acs.jced.7b00413",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[25.05, 2.22382, 5.11216, "KCl + NaCl"]]
+    },
+    {
+      "salts": ["NaCl", "Na2SO4"],
+      "doi": "10.1021/acs.jced.8b00198",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[80.0, 0.0, 3.07215, "Na2SO4"], [80.0, 0.4043, 2.6953, "Na2SO4"], [80.0, 0.76978, 2.54075, "Na2SO4"], [80.0, 1.436, 2.15111, "Na2SO4"], [80.0, 2.11943, 1.76636, "Na2SO4"], [80.0, 2.88994, 1.38325, "Na2SO4"], [80.0, 3.74529, 0.9843, "Na2SO4"], [80.0, 4.36261, 0.87275, "Na2SO4"], [80.0, 5.04769, 0.68413, "Na2SO4"], [80.0, 5.70437, 0.55372, "Na2SO4"], [80.0, 6.25923, 0.45626, "Na2SO4 + NaCl"], [80.0, 6.51384, 0.29134, "NaCl"], [80.0, 6.54373, 0.1442, "NaCl"], [80.0, 6.57193, 0.0, "NaCl"]]
+    },
+    {
+      "salts": ["KCl", "NaCl"],
+      "doi": "10.1021/acs.jced.8b00510",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[15.0, 1.7993, 5.22088, "KCl + NaCl"]]
+    },
+    {
+      "salts": ["NaCl", "Na2SO4"],
+      "doi": "10.1021/acs.jced.8b01110",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[40.0, 5.76184, 0.57945, "Na2SO4 + NaCl"]]
+    },
+    {
+      "salts": ["NaCl", "Na2SO4"],
+      "doi": "10.1021/acs.jced.9b00345",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[60.0, 0.0, 3.18525, "Na2SO4"], [60.0, 1.22997, 2.41583, "Na2SO4"], [60.0, 2.6038, 1.63675, "Na2SO4"], [60.0, 3.81336, 1.07604, "Na2SO4"], [60.0, 5.09559, 0.66033, "Na2SO4"], [60.0, 5.65525, 0.57253, "Na2SO4"], [60.0, 5.97987, 0.50109, "Na2SO4 + NaCl"], [60.0, 6.22207, 0.20093, "NaCl"], [60.0, 6.4221, 0.0, "NaCl"]]
+    },
+    {
+      "salts": ["NaCl", "Na2SO4"],
+      "doi": "10.1021/acs.jced.9b00349",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[60.0, 0.0, 3.13941, "Na2SO4"], [60.0, 0.69708, 2.5291, "Na2SO4"], [60.0, 1.56789, 1.97205, "Na2SO4"], [60.0, 2.81303, 1.36788, "Na2SO4"], [60.0, 3.77102, 1.0037, "Na2SO4"], [60.0, 5.46824, 0.69175, "Na2SO4"], [60.0, 5.9352, 0.24314, "NaCl"], [60.0, 6.0363, 0.66754, "Na2SO4 + NaCl"], [60.0, 6.45775, 0.0, "NaCl"]]
+    },
+    {
+      "salts": ["KCl", "NaCl"],
+      "doi": "10.1021/acs.jced.9b00367",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[25.0, 1.92602, 5.40062, "KCl + NaCl"]]
+    },
+    {
+      "salts": ["NaCl", "Na2SO4"],
+      "doi": "10.1021/je500854m",
+      "unit": "degC, mol per kg of water of each salt, the crystals named in the archive (? a hydrate or another crystal it does not name)",
+      "use": "held back",
+      "rows": [[40.0, 0.0, 3.50379, "Na2SO4"], [40.0, 0.34018, 3.26526, "Na2SO4"], [40.0, 0.54418, 2.55626, "Na2SO4"], [40.0, 0.79431, 1.99746, "Na2SO4"], [40.0, 1.56339, 1.69349, "Na2SO4"], [40.0, 2.45657, 1.18816, "Na2SO4"], [40.0, 4.20267, 0.87473, "Na2SO4"], [40.0, 5.32059, 0.15007, "NaCl"], [40.0, 5.33604, 0.33498, "NaCl"], [40.0, 5.49049, 0.51423, "Na2SO4"], [40.0, 5.65856, 0.04613, "NaCl"], [40.0, 6.26457, 0.0, "NaCl"]]
+    }
+  ],
+  "archive": [
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.fluid.2011.09.027",
+      "use": "held back",
+      "rows": [[30.0, 6.19498], [40.0, 6.25677], [50.0, 6.31869], [60.0, 6.37383]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.fluid.2013.11.045",
+      "use": "held back",
+      "rows": [[20.0, 6.15385], [30.0, 6.19498], [40.0, 6.2499], [50.0, 6.32557]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.fluid.2017.04.011",
+      "use": "held back",
+      "rows": [[100.0, 6.73696], [100.0, 6.85386]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.jct.2012.06.005",
+      "use": "held back",
+      "rows": [[20.0, 6.1607], [30.0, 6.19498], [40.0, 6.25677], [50.0, 6.31869]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.jct.2013.02.015",
+      "use": "held back",
+      "rows": [[25.0, 6.33]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.jct.2014.04.014",
+      "use": "held back",
+      "rows": [[0.0, 6.09025]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.jct.2014.05.011",
+      "use": "held back",
+      "rows": [[25.0, 6.09339], [40.0, 6.26457]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.jct.2016.12.007",
+      "use": "held back",
+      "rows": [[15.0, 6.08081], [25.0, 6.09025], [35.0, 6.21995]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.jct.2018.06.026",
+      "use": "held back",
+      "rows": [[20.0, 6.16916], [40.0, 6.38332]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.jct.2019.02.017",
+      "use": "held back",
+      "rows": [[40.0, 6.29014]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.jct.2019.04.015",
+      "use": "held back",
+      "rows": [[50.0, 6.27415]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.jct.2019.06.009",
+      "use": "held back",
+      "rows": [[25.0, 6.16378], [25.0, 6.16378], [30.0, 6.18501], [40.0, 6.233], [50.0, 6.29302], [60.0, 6.3627], [70.0, 6.43764], [75.0, 6.4831], [80.0, 6.52351]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1016/j.tca.2014.11.008",
+      "use": "held back",
+      "rows": [[20.0, 6.15385], [30.0, 6.19498], [40.0, 6.2499], [50.0, 6.32557]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.5b00053",
+      "use": "held back",
+      "rows": [[4.85, 6.115], [24.85, 6.164], [39.85, 6.212], [49.85, 6.236], [79.85, 6.46]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.5b00094",
+      "use": "held back",
+      "rows": [[74.85, 6.474]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.5b00926",
+      "use": "held back",
+      "rows": [[25.0, 6.18818]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.5b00988",
+      "use": "held back",
+      "rows": [[25.0, 6.14385]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.5b01043",
+      "use": "held back",
+      "rows": [[15.0, 6.10914], [15.0, 6.10914], [25.0, 6.16916], [25.0, 6.16916], [35.0, 6.21995], [35.0, 6.21995]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.6b00879",
+      "use": "held back",
+      "rows": [[0.0, 6.11229], [25.0, 6.1755]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.7b00023",
+      "use": "held back",
+      "rows": [[25.0, 6.10599], [35.0, 6.21995], [45.0, 6.2295]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.7b00413",
+      "use": "held back",
+      "rows": [[25.05, 6.13753]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.7b00699",
+      "use": "held back",
+      "rows": [[20.0, 6.15385], [30.0, 6.19498], [40.0, 6.26364], [50.0, 6.33246]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.8b00198",
+      "use": "held back",
+      "rows": [[80.0, 6.57193]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.8b00415",
+      "use": "held back",
+      "rows": [[0.0, 6.10599], [40.0, 6.29014]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.8b00715",
+      "use": "held back",
+      "rows": [[25.0, 6.15333]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.8b01205",
+      "use": "held back",
+      "rows": [[25.0, 6.16219], [25.0, 6.16219], [30.0, 6.18754], [40.0, 6.23586], [50.0, 6.28854], [60.0, 6.36076], [70.0, 6.43862], [75.0, 6.48636], [80.0, 6.52874]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.9b00175",
+      "use": "held back",
+      "rows": [[10.0, 6.1126], [25.0, 6.1537], [40.0, 6.2234], [60.0, 6.3386], [80.0, 6.4906]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.9b00345",
+      "use": "held back",
+      "rows": [[50.0, 6.32219], [60.0, 6.4221]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.9b00349",
+      "use": "held back",
+      "rows": [[60.0, 6.33182], [60.0, 6.45775]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.9b00422",
+      "use": "held back",
+      "rows": [[49.85, 6.39946]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/acs.jced.9b00561",
+      "use": "held back",
+      "rows": [[50.0, 6.27415]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/je020173z",
+      "use": "held back",
+      "rows": [[25.0, 6.09969], [40.0, 6.30616]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/je049922y",
+      "use": "held back",
+      "rows": [[25.0, 6.16378], [30.0, 6.18501], [40.0, 6.233], [50.0, 6.29302], [60.0, 6.3627], [70.0, 6.43764], [75.0, 6.4831], [80.0, 6.52351]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/je200443t",
+      "use": "held back",
+      "rows": [[25.0, 6.11859], [35.0, 6.17867]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/je400959n",
+      "use": "held back",
+      "rows": [[25.0, 6.26776], [35.0, 6.2295], [45.0, 6.20088]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/je500768w",
+      "use": "held back",
+      "rows": [[30.0, 6.16916], [50.0, 6.32861], [70.0, 6.45775]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/je900040n",
+      "use": "held back",
+      "rows": [[20.0, 6.17441], [40.0, 6.2774], [60.0, 6.38073], [80.0, 6.58843]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/je900543q",
+      "use": "held back",
+      "rows": [[20.0, 6.17441], [40.0, 6.2774], [60.0, 6.38073], [80.0, 6.58843]]
+    },
+    {
+      "solid": "NaCl",
+      "doi": "10.1021/je900629v",
+      "use": "held back",
+      "rows": [[20.0, 6.1607], [30.0, 6.19498], [40.0, 6.24303], [50.0, 6.3118]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1016/j.fluid.2016.05.029",
+      "use": "held back",
+      "rows": [[25.0, 4.79904], [30.0, 4.98137], [35.0, 5.17511], [40.0, 5.37823], [45.0, 5.58854]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1016/j.fluid.2017.02.015",
+      "use": "held back",
+      "rows": [[0.0, 3.80541], [10.0, 4.20575], [20.0, 4.59366], [30.0, 5.04719], [40.0, 5.44428], [50.0, 5.77886], [60.0, 6.06877], [70.0, 6.38217], [80.0, 6.88238], [90.0, 7.22908], [100.0, 6.65464]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1016/j.jct.2013.02.015",
+      "use": "held back",
+      "rows": [[25.0, 4.51]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1016/j.jct.2015.06.011",
+      "use": "held back",
+      "rows": [[40.0, 5.42309]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1016/j.jct.2016.12.003",
+      "use": "held back",
+      "rows": [[35.0, 5.186], [50.0, 5.7755]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1016/j.jct.2019.03.003",
+      "use": "held back",
+      "rows": [[0.0, 3.70214]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1016/j.tca.2006.08.010",
+      "use": "held back",
+      "rows": [[2.0, 3.79436], [4.0, 3.87421], [6.0, 3.96604], [10.0, 4.15038], [15.0, 4.37397], [20.0, 4.59366], [25.0, 4.87104], [30.0, 4.97632], [40.0, 5.37297]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.5b00094",
+      "use": "held back",
+      "rows": [[74.85, 6.66666]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.5b00141",
+      "use": "held back",
+      "rows": [[15.0, 4.43314], [30.0, 5.01169]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.5b01043",
+      "use": "held back",
+      "rows": [[15.0, 4.43076], [15.0, 4.43076], [25.0, 4.88101], [25.0, 4.88101], [35.0, 5.13398], [35.0, 5.13398]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.5b01111",
+      "use": "held back",
+      "rows": [[15.0, 4.40469]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.7b00413",
+      "use": "held back",
+      "rows": [[25.05, 4.75464], [25.05, 4.78668]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.7b00492",
+      "use": "held back",
+      "rows": [[50.0, 5.77612]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.7b00554",
+      "use": "held back",
+      "rows": [[25.0, 4.8238], [35.0, 5.17511]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.7b00840",
+      "use": "held back",
+      "rows": [[5.0, 3.96698], [15.2, 4.40996], [19.8, 4.66327], [30.0, 5.0638], [40.0, 5.51663], [50.0, 5.79971]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.7b00978",
+      "use": "held back",
+      "rows": [[10.0, 4.19086], [20.0, 4.61114], [25.0, 4.78746], [30.0, 5.00437], [40.0, 5.37606], [60.0, 6.0786]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.8b00081",
+      "use": "held back",
+      "rows": [[25.0, 4.891], [40.0, 5.47881]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.8b00510",
+      "use": "held back",
+      "rows": [[15.0, 4.4189]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.8b00590",
+      "use": "held back",
+      "rows": [[19.94, 4.5721], [25.0, 4.80711], [39.5, 5.36271], [60.0, 6.0786]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.9b00271",
+      "use": "held back",
+      "rows": [[15.0, 4.41416]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/acs.jced.9b00490",
+      "use": "held back",
+      "rows": [[10.0, 4.26157], [20.0, 4.68285], [25.0, 4.87929], [30.0, 5.11011], [40.0, 5.41616], [50.0, 5.79294]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/je020173z",
+      "use": "held back",
+      "rows": [[25.0, 4.87852], [40.0, 5.32311]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/je049922y",
+      "use": "held back",
+      "rows": [[25.0, 4.83025], [30.0, 5.02613], [40.0, 5.40671], [50.0, 5.77447], [60.0, 6.13008], [70.0, 6.48259], [75.0, 6.65044], [80.0, 6.82084]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/je050242k",
+      "use": "held back",
+      "rows": [[10.0, 4.19418], [20.0, 4.60334], [25.0, 4.78668], [30.0, 5.01169], [40.0, 5.3835], [60.0, 6.08293]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/je200238s",
+      "use": "held back",
+      "rows": [[19.81, 4.59226], [23.58, 4.77436], [28.35, 4.95889], [33.57, 5.13328], [37.15, 5.2714], [40.69, 5.41281], [44.51, 5.55623], [48.44, 5.69966], [52.53, 5.83969], [57.56, 5.97763], [59.87, 6.1292], [63.76, 6.28427], [67.62, 6.44981], [72.31, 6.61623]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/je200443t",
+      "use": "held back",
+      "rows": [[25.0, 4.72516], [35.0, 5.38087]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/je400959n",
+      "use": "held back",
+      "rows": [[25.0, 4.78175], [35.0, 5.18542], [45.0, 5.52683]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/je501175q",
+      "use": "held back",
+      "rows": [[30.0, 4.95115]]
+    },
+    {
+      "solid": "KCl",
+      "doi": "10.1021/je700017b",
+      "use": "held back",
+      "rows": [[20.0, 4.61617], [25.0, 4.80522], [30.0, 5.01068], [35.0, 5.20529], [40.0, 5.40856], [45.0, 5.58531], [50.0, 5.78958]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1016/j.fluid.2015.11.016",
+      "use": "held back",
+      "rows": [[60.0, 3.19268]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1016/j.fluid.2017.04.011",
+      "use": "held back",
+      "rows": [[100.0, 2.97434]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1016/j.jct.2018.05.014",
+      "use": "held back",
+      "rows": [[60.0, 3.18822], [80.0, 3.04463]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1016/j.jct.2019.02.017",
+      "use": "held back",
+      "rows": [[40.0, 3.45976]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1021/acs.jced.5b00531",
+      "use": "held back",
+      "rows": [[50.0, 3.27968], [70.0, 3.09837]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1021/acs.jced.5b00992",
+      "use": "held back",
+      "rows": [[40.0, 3.36971]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1021/acs.jced.7b00847",
+      "use": "held back",
+      "rows": [[40.0, 3.39285]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1021/acs.jced.8b00198",
+      "use": "held back",
+      "rows": [[80.0, 3.07215]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1021/acs.jced.8b01110",
+      "use": "held back",
+      "rows": [[40.0, 3.45037]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1021/acs.jced.9b00177",
+      "use": "held back",
+      "rows": [[35.0, 3.3085]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1021/acs.jced.9b00345",
+      "use": "held back",
+      "rows": [[50.0, 3.26005], [60.0, 3.18525]]
+    },
+    {
+      "solid": "Na2SO4",
+      "doi": "10.1021/acs.jced.9b00349",
+      "use": "held back",
+      "rows": [[60.0, 3.13941], [60.0, 3.17042]]
+    },
+    {
+      "solid": "Na2SO4 10H2O",
+      "doi": "10.1016/j.jct.2018.05.014",
+      "use": "held back",
+      "rows": [[5.0, 0.44699], [10.0, 0.61802], [18.0, 1.15371]]
+    },
+    {
+      "solid": "Na2SO4 10H2O",
+      "doi": "10.1021/acs.jced.5b00926",
+      "use": "held back",
+      "rows": [[25.0, 1.97416]]
+    },
+    {
+      "solid": "Na2SO4 10H2O",
+      "doi": "10.1021/acs.jced.7b00847",
+      "use": "held back",
+      "rows": [[30.0, 2.91486]]
+    },
+    {
+      "solid": "Na2SO4 10H2O",
+      "doi": "10.1021/acs.jced.8b00693",
+      "use": "held back",
+      "rows": [[25.05, 1.96263]]
+    },
+    {
+      "solid": "Na2SO4 10H2O",
+      "doi": "10.1021/acs.jced.8b00715",
+      "use": "held back",
+      "rows": [[25.0, 1.97416]]
+    },
+    {
+      "solid": "Na2SO4 10H2O",
+      "doi": "10.1021/acs.jced.9b00177",
+      "use": "held back",
+      "rows": [[15.0, 0.93647]]
+    },
+    {
+      "solid": "Na2SO4 10H2O",
+      "doi": "10.1021/je100979d",
+      "use": "held back",
+      "rows": [[5.0, 0.45], [15.0, 0.932], [25.0, 1.954]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1016/j.fluid.2009.12.008",
+      "use": "held back",
+      "rows": [[24.85, 0.6797], [39.85, 0.8618]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1016/j.fluid.2015.08.019",
+      "use": "held back",
+      "rows": [[25.0, 0.688], [25.0, 0.693]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1016/j.fluid.2018.07.016",
+      "use": "held back",
+      "rows": [[30.05, 0.76111]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1016/j.jct.2015.06.011",
+      "use": "held back",
+      "rows": [[40.0, 0.8484]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1016/j.jct.2019.03.003",
+      "use": "held back",
+      "rows": [[0.0, 0.42531]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1016/j.tca.2015.01.003",
+      "use": "held back",
+      "rows": [[15.0, 0.58422]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1021/acs.jced.5b00992",
+      "use": "held back",
+      "rows": [[40.0, 0.84991]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1021/acs.jced.5b01111",
+      "use": "held back",
+      "rows": [[15.0, 0.57588]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1021/je100979d",
+      "use": "held back",
+      "rows": [[5.0, 0.49], [15.0, 0.597], [25.0, 0.705], [35.0, 0.8], [45.0, 0.908]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1021/je200238s",
+      "use": "held back",
+      "rows": [[17.42, 0.60603], [20.86, 0.6452], [24.35, 0.68329], [27.4, 0.71459], [30.0, 0.74251], [34.47, 0.79671], [37.63, 0.82871], [40.75, 0.86018], [44.4, 0.89569], [47.9, 0.9301], [51.55, 0.96398], [55.01, 0.99847], [58.7, 1.03012], [62.74, 1.0647], [66.7, 1.09989], [71.0, 1.13628], [73.2, 1.15363]]
+    },
+    {
+      "solid": "K2SO4",
+      "doi": "10.1021/je501175q",
+      "use": "held back",
+      "rows": [[30.0, 0.74569]]
+    },
+    {
+      "solid": "Na2CO3 H2O",
+      "doi": "10.1016/j.jct.2017.01.001",
+      "use": "held back",
+      "rows": [[50.0, 4.5015], [70.0, 4.32066], [90.0, 4.1817]]
+    },
+    {
+      "solid": "Na2CO3 H2O",
+      "doi": "10.1016/j.jct.2018.10.029",
+      "use": "held back",
+      "rows": [[50.0, 4.58829]]
+    },
+    {
+      "solid": "Na2CO3 H2O",
+      "doi": "10.1016/j.jct.2019.02.017",
+      "use": "held back",
+      "rows": [[40.0, 4.60937]]
+    },
+    {
+      "solid": "Na2CO3 H2O",
+      "doi": "10.1021/acs.jced.8b00415",
+      "use": "held back",
+      "rows": [[40.0, 4.60937]]
+    },
+    {
+      "solid": "Na2CO3 10H2O",
+      "doi": "10.1021/acs.jced.5b00926",
+      "use": "held back",
+      "rows": [[25.0, 2.81826]]
+    },
+    {
+      "solid": "Na2CO3 10H2O",
+      "doi": "10.1021/acs.jced.8b00415",
+      "use": "held back",
+      "rows": [[15.0, 1.54871], [20.0, 2.08515], [25.0, 2.78335]]
+    },
+    {
+      "solid": "NaHCO3",
+      "doi": "10.1021/acs.jced.7b00790",
+      "use": "held back",
+      "rows": [[15.0, 1.0493], [25.0, 1.2207]]
+    },
+    {
+      "solid": "NaHCO3",
+      "doi": "10.1021/je301265w",
+      "use": "held back",
+      "rows": [[27.05, 1.27768], [30.55, 1.34165], [35.55, 1.42912], [37.25, 1.47588], [42.45, 1.56377]]
+    },
+    {
+      "solid": "NaHCO3",
+      "doi": "10.1021/je8005419",
+      "use": "held back",
+      "rows": [[20.0, 1.13717], [25.0, 1.21912], [30.0, 1.30943], [35.0, 1.40843], [45.0, 1.62017]]
+    },
+    {
+      "solid": "CaCl2 2H2O",
+      "doi": "10.1016/j.jct.2015.09.006",
+      "use": "held back",
+      "rows": [[50.0, 11.75119]]
+    },
+    {
+      "solid": "CaCl2 2H2O",
+      "doi": "10.1021/acs.jced.5b00603",
+      "use": "held back",
+      "rows": [[50.0, 11.908], [60.0, 12.327], [70.0, 12.768], [80.0, 13.246], [90.0, 13.759]]
+    },
+    {
+      "solid": "CaCl2 2H2O",
+      "doi": "10.1021/acs.jced.8b00003",
+      "use": "held back",
+      "rows": [[50.0, 11.87632]]
+    },
+    {
+      "solid": "CaCl2 2H2O",
+      "doi": "10.1021/acs.jced.8b00087",
+      "use": "held back",
+      "rows": [[99.85, 14.32693]]
+    },
+    {
+      "solid": "CaCl2 2H2O",
+      "doi": "10.1021/acs.jced.9b00175",
+      "use": "held back",
+      "rows": [[60.0, 12.327], [80.0, 13.246]]
+    },
+    {
+      "solid": "CaCl2 2H2O",
+      "doi": "10.1021/acs.jced.9b00422",
+      "use": "held back",
+      "rows": [[49.85, 11.84731]]
+    },
+    {
+      "solid": "CaCl2 4H2O",
+      "doi": "10.1021/acs.jced.5b00603",
+      "use": "held back",
+      "rows": [[35.0, 9.568], [40.0, 10.326], [45.0, 11.751]]
+    },
+    {
+      "solid": "CaCl2 4H2O",
+      "doi": "10.1021/acs.jced.9b00175",
+      "use": "held back",
+      "rows": [[40.0, 10.326]]
+    },
+    {
+      "solid": "CaCl2 6H2O",
+      "doi": "10.1021/acs.jced.5b00603",
+      "use": "fit",
+      "rows": [[5.0, 5.611], [25.0, 7.462], [30.0, 8.699]]
+    },
+    {
+      "solid": "CaCl2 6H2O",
+      "doi": "10.1021/acs.jced.5b00932",
+      "use": "held back",
+      "rows": [[25.0, 7.82223]]
+    },
+    {
+      "solid": "CaCl2 6H2O",
+      "doi": "10.1021/acs.jced.6b00813",
+      "use": "held back",
+      "rows": [[0.0, 5.36039]]
+    },
+    {
+      "solid": "CaCl2 6H2O",
+      "doi": "10.1021/acs.jced.6b00855",
+      "use": "held back",
+      "rows": [[15.0, 6.19719]]
+    },
+    {
+      "solid": "CaCl2 6H2O",
+      "doi": "10.1021/acs.jced.8b00777",
+      "use": "held back",
+      "rows": [[0.0, 5.39255]]
+    },
+    {
+      "solid": "CaCl2 6H2O",
+      "doi": "10.1021/acs.jced.9b00154",
+      "use": "held back",
+      "rows": [[15.0, 6.25904]]
+    },
+    {
+      "solid": "CaCl2 6H2O",
+      "doi": "10.1021/acs.jced.9b00175",
+      "use": "held back",
+      "rows": [[10.0, 5.9112], [25.0, 7.462]]
+    },
+    {
+      "solid": "(NH4)2SO4",
+      "doi": "10.1016/j.fluid.2015.08.019",
+      "use": "held back",
+      "rows": [[25.0, 5.772], [25.0, 5.803]]
+    },
+    {
+      "solid": "(NH4)2SO4",
+      "doi": "10.1016/j.jct.2017.04.010",
+      "use": "held back",
+      "rows": [[40.0, 6.13448]]
+    },
+    {
+      "solid": "(NH4)2SO4",
+      "doi": "10.1016/j.jct.2019.03.003",
+      "use": "held back",
+      "rows": [[0.0, 5.34649]]
+    },
+    {
+      "solid": "(NH4)2SO4",
+      "doi": "10.1021/acs.jced.6b00819",
+      "use": "held back",
+      "rows": [[40.0, 6.09243], [80.0, 7.01364]]
+    },
+    {
+      "solid": "(NH4)2SO4",
+      "doi": "10.1021/acs.jced.7b00847",
+      "use": "held back",
+      "rows": [[30.0, 5.90278], [40.0, 6.12952]]
+    },
+    {
+      "solid": "(NH4)2SO4",
+      "doi": "10.1021/acs.jced.7b01113",
+      "use": "held back",
+      "rows": [[25.0, 5.85499], [55.0, 6.50653], [80.0, 7.12689]]
+    },
+    {
+      "solid": "(NH4)2SO4",
+      "doi": "10.1021/acs.jced.8b00740",
+      "use": "held back",
+      "rows": [[25.0, 5.64409], [55.0, 6.50653], [80.0, 7.12689]]
+    },
+    {
+      "solid": "NH4Cl",
+      "doi": "10.1016/j.fluid.2016.05.029",
+      "use": "held back",
+      "rows": [[25.0, 7.281], [30.0, 7.72892], [35.0, 8.15009], [40.0, 8.56104], [45.0, 9.00117]]
+    },
+    {
+      "solid": "NH4Cl",
+      "doi": "10.1016/j.fluid.2017.02.015",
+      "use": "fit",
+      "rows": [[0.0, 5.4993], [10.0, 6.22493], [20.0, 6.93556], [30.0, 7.74387], [40.0, 8.59685], [50.0, 9.4812], [60.0, 10.38402], [70.0, 11.39982], [80.0, 12.26706], [90.0, 13.32776], [100.0, 14.45196]]
+    },
+    {
+      "solid": "NH4Cl",
+      "doi": "10.1016/j.jct.2017.04.010",
+      "use": "held back",
+      "rows": [[40.0, 8.56899]]
+    },
+    {
+      "solid": "NH4Cl",
+      "doi": "10.1016/j.jct.2019.03.003",
+      "use": "held back",
+      "rows": [[0.0, 5.49617]]
+    },
+    {
+      "solid": "NH4Cl",
+      "doi": "10.1021/acs.jced.5b00053",
+      "use": "held back",
+      "rows": [[4.85, 5.835], [14.85, 6.708], [24.85, 7.526], [39.85, 8.61], [59.85, 9.987], [79.85, 11.906]]
+    },
+    {
+      "solid": "NH4Cl",
+      "doi": "10.1021/acs.jced.9b00175",
+      "use": "held back",
+      "rows": [[10.0, 6.2716], [25.0, 7.3935], [40.0, 8.5811], [60.0, 10.285], [80.0, 12.1549]]
+    },
+    {
+      "solid": "NaNO3",
+      "doi": "10.1016/j.fluid.2017.04.011",
+      "use": "held back",
+      "rows": [[100.0, 20.64617], [100.0, 20.7357]]
+    },
+    {
+      "solid": "NaNO3",
+      "doi": "10.1021/acs.jced.8b00198",
+      "use": "held back",
+      "rows": [[80.0, 17.47994]]
+    },
+    {
+      "solid": "NaNO3",
+      "doi": "10.1021/acs.jced.8b00415",
+      "use": "held back",
+      "rows": [[40.0, 12.5483]]
+    },
+    {
+      "solid": "NaNO3",
+      "doi": "10.1021/acs.jced.8b01110",
+      "use": "held back",
+      "rows": [[40.0, 12.15774]]
+    },
+    {
+      "solid": "NaNO3",
+      "doi": "10.1021/acs.jced.8b01193",
+      "use": "held back",
+      "rows": [[0.0, 8.589], [10.0, 9.41364], [20.0, 10.33779], [30.0, 11.28863], [40.0, 12.18468], [60.0, 14.57786], [80.0, 17.43287], [100.0, 21.16051]]
+    },
+    {
+      "solid": "NaNO3",
+      "doi": "10.1021/acs.jced.9b00349",
+      "use": "held back",
+      "rows": [[60.0, 14.70939]]
+    },
+    {
+      "solid": "KNO3",
+      "doi": "10.1016/j.jct.2013.02.015",
+      "use": "held back",
+      "rows": [[25.0, 3.56]]
+    },
+    {
+      "solid": "KNO3",
+      "doi": "10.1021/acs.jced.7b00507",
+      "use": "held back",
+      "rows": [[20.0, 3.129], [30.0, 4.532], [40.0, 6.615], [50.0, 8.465]]
+    },
+    {
+      "solid": "KNO3",
+      "doi": "10.1021/acs.jced.8b00632",
+      "use": "held back",
+      "rows": [[10.0, 2.01742], [20.0, 3.13134], [30.0, 4.53245], [40.0, 6.46364]]
+    },
+    {
+      "solid": "KNO3",
+      "doi": "10.1021/acs.jced.8b01052",
+      "use": "held back",
+      "rows": [[20.0, 3.333], [30.0, 5.189], [40.0, 6.615], [50.0, 8.465]]
+    },
+    {
+      "solid": "CaSO4 2H2O",
+      "doi": "10.1021/acs.jced.5b00005",
+      "use": "held back",
+      "rows": [[5.0, 0.01338], [10.0, 0.01407], [15.0, 0.01456], [20.0, 0.01499], [25.0, 0.01518], [30.0, 0.0153], [35.0, 0.01541]]
+    },
+    {
+      "solid": "CaSO4 2H2O",
+      "doi": "10.1021/acs.jced.8b00385",
+      "use": "held back",
+      "rows": [[25.0, 0.01496]]
+    },
+    {
+      "solid": "CaSO4 2H2O",
+      "doi": "10.1021/acs.jced.9b00354",
+      "use": "held back",
+      "rows": [[35.0, 0.0148]]
+    }
+  ],
+  "archive_left_out": {
+    "10.1016/j.fluid.2017.10.034": "its NaCl of 0.6 to 3.9 mol/kg is not saturated",
+    "10.1021/je500854m": "NaCl with Na2SO4 at 40 degC: a trace of Na2SO4 (0.05 mol/kg) lowers its NaCl by 7 %, and its Na2SO4 falls and rises again along the curve; two other laboratories at 40 degC contradict it",
+    "10.1016/j.fluid.2015.10.038": "gypsum 0.1157 mol/kg at 25 degC, eight times what every other source has"
+  }
+}

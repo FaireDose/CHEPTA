@@ -22,6 +22,7 @@ import { HENRY_GASES } from "../thermo/henry.js";
 import { mhv1Status } from "./mhv1-status.js";
 import { methodAdvice } from "../thermo/method-advice.js";
 import { componentRecord } from "../thermo/components.js";
+import { crystalsOfSalt } from "../thermo/electrolyte/crystals.js";
 import { heatOnly } from "../thermo/electrolyte/strong.js";
 import { componentPicker } from "./component-picker.js";
 import { unitType } from "../units/units.js";
@@ -69,7 +70,7 @@ const SEPARATOR_LINE = { flash: "vapour and liquid (and a second liquid) at equi
   membrane: "gas permeation: the permeate and retentate, or the area for a stage cut or a recovery",
   extraction: "liquid-liquid extraction: countercurrent equilibrium stages, the extract and the raffinate",
   evaporator: "one effect or several in series: the steam, its economy and each effect's boiling-point rise",
-  crystallizer: "a pure solid from its solution by cooling or evaporation: the yield, the crystals and the mother liquor" };
+  crystallizer: "a pure solid, or the crystals of salts, from a solution by cooling or evaporation: the yield, the crystals and the mother liquor" };
 /** One line per reactor type in the Reactor menu of the toolbar. */
 const REACTOR_LINE = { "conversion-reactor": "a given conversion of a key reactant", "yield-reactor": "products per kg of a key reactant",
   "equilibrium-reactor": "the listed reactions at equilibrium", "gibbs-reactor": "every reaction among the species, at equilibrium (minimum Gibbs energy)", cstr: "stirred tank, with kinetics", pfr: "tube, with kinetics; profiles along it" };
@@ -93,7 +94,7 @@ const HINT = {
   pfr: "A tube (or a bundle of tubes) in plug flow: the reactions with their kinetics, the length and diameter; isothermal, a duty or a coolant; a pressure drop. Its profiles show under the drawing (double-click it).",
   column: "Distillation. Shortcut (Fenske, Underwood, Gilliland): a light and a heavy key, the recovery of each, and the reflux ratio (or a multiple of the minimum); it gives the minimum and the number of stages, the feed stage and the duties, assuming a constant relative volatility. Rigorous: the stages, the feed stage and two specifications (reflux, boil-up, a product flow or a duty); every stage's balances are solved, and the profile shows under the drawing. Options: look for two liquids on the stages (activity models), a decanter on the condenser, and the column's own property method. Absorber and stripper: no condenser; a liquid fed to the top stage meets a gas fed to the bottom one (a stripper may have a reboiler instead of the gas), with heat added to chosen stages if needed; every stage is solved.",
   extraction: "Countercurrent liquid-liquid extraction: equilibrium stages at one temperature, the feed entering the first stage and the solvent the last. Give the number of stages; the temperature and the outlets' pressure default to the feed's. The equilibrium uses the activity model's liquid only (the vapour model does not enter); for a ternary with sets fitted jointly to its tie lines (water + acetic acid + ethyl acetate) those are the default.",
-  crystallizer: "A pure solid formed from its solution, in equilibrium with its mother liquor (the solubility of the solid-liquid model: melting data and the activity model). Cooling: give the temperature. Evaporative: give the solvent evaporated and the temperature or the pressure. It gives the yield, the crystals, the mother liquor, the vapour and the duty. The crystals' enthalpy is the liquid's minus the enthalpy of fusion; they go to a Product (no other block holds a solid in equilibrium yet).",
+  crystallizer: "A pure solid formed from its solution, in equilibrium with its mother liquor (the solubility of the solid-liquid model: melting data and the activity model). Cooling: give the temperature. Evaporative: give the solvent evaporated and the temperature or the pressure. It gives the yield, the crystals, the mother liquor, the vapour and the duty. The crystals' enthalpy is the liquid's minus the enthalpy of fusion; they go to a Product (no other block holds a solid in equilibrium yet). Salts in water (Pitzer): the crystals, with or without water in them, follow from the solubility of each salt and the ions; several salts can fall out together, and the crystals may go to any unit of that method.",
   evaporator: "A solution concentrated by boiling off its solvent, in one effect or several in series (forward feed): each effect is a heater and a flash at its pressure, and each after the first is heated by the vapour of the one before. Give the effects' pressures (falling), the heating steam, and the steam flow or the product's concentration; it gives the steam, the steam economy, each effect's duty and boiling-point rise, and with U each effect's area. Outlets: the product, the last effect's vapour, and the condensate of the vapours that heated the effects.",
   membrane: "Gas permeation (solution-diffusion): each component passes in proportion to its permeance times its partial-pressure difference, over well-mixed cells in counter- or co-current flow. Give the permeances (your values, with their source), the permeate pressure, and the area or a target: the stage cut or the recovery of one component; with a target it finds the area. Isothermal; a gas feed only.",
   "yield-reactor": "Turns a given fraction of a key reactant into the products you give per kg (or mol) of it, for a reaction known by its products (a fermentation, a pyrolysis). The mass must close; the elements are reported.",
@@ -795,17 +796,18 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
     // proposal 0015, M3, step 10: the solute, cooling (T) or evaporative (the solvent evaporated and T or P)
     const evap = Number(spec.evaporated_kg_h) > 0;
     const by = spec.P_kPa != null && evap && spec.T_K == null ? "P" : "T";
-    const withFusion = fs.components.filter(c => { try { return !!componentRecord(c, userOverlay(state))?.fusion?.Tm_K; } catch { return false; } });
+    const salts = isIonMethod(fs, b), saltList = fs.components.filter(c => crystalsOfSalt(c).length);
+    const withFusion = salts ? saltList : fs.components.filter(c => { try { return !!componentRecord(c, userOverlay(state))?.fusion?.Tm_K; } catch { return false; } });
     secs.push(inputsSection("Crystallizer",
-      selectField("Solute (crystallizes)", [["", "Choose"], ...(withFusion.length ? withFusion : fs.components).map(c => [c, nameOf(c)])], spec.solute ?? "", v => setS({ solute: v || null }), `fs-crsol-${b.id}`, uid),
+      selectField(salts ? "Salt that crystallizes" : "Solute (crystallizes)", [["", "Choose"], ...(withFusion.length ? withFusion : fs.components).map(c => [c, nameOf(c)])], spec.solute ?? "", v => setS({ solute: v || null }), `fs-crsol-${b.id}`, uid),
       segRow("Mode", [["cooling", "Cooling"], ["evaporative", "Evaporative"]], evap ? "evaporative" : "cooling", v => setS(v === "cooling" ? { evaporated_kg_h: null, T_K: spec.T_K ?? 298.15 }
         : { evaporated_kg_h: spec.evaporated_kg_h ?? 100 }), `fs-crmode-${b.id}`),
-      ...(evap ? [plain("evaporated_kg_h", "Solvent evaporated", "kg/h", "100"),
+      ...(evap ? [plain("evaporated_kg_h", salts ? "Water evaporated" : "Solvent evaporated", "kg/h", "100"),
         segRow("Give", [["T", "Temperature"], ["P", "Pressure"]], by, v => setS(v === "T" ? { P_kPa: null, T_K: spec.T_K ?? done?.state?.T_K ?? 330 } : { T_K: null, P_kPa: spec.P_kPa ?? done?.state?.P_kPa ?? 20 }), `fs-crtp-${b.id}`),
         by === "T" ? T("T_K", "Temperature") : P("P_kPa", "Pressure")]
         : [T("T_K", "Temperature"), P("P_kPa", "Outlet pressure")]),
       h("p", { class: "fa-in-hint" }, evap ? "The vapour is the mother liquor's equilibrium vapour at its bubble point; connect the vapour outlet." : "Pressure empty: the feed's."),
-      h("p", { class: "fa-in-hint" }, "The solubility needs the solute's melting data or a measured solubility curve, and an activity model (the flowsheet's). The crystals' enthalpy is the liquid's minus the enthalpy of fusion (or of solution, with a curve)."),
+      h("p", { class: "fa-in-hint" }, salts ? "Which crystals form (with or without water in them, one salt or several) is calculated, not chosen; the yield is counted for this salt. The duty holds the heat of crystallizing." : "The solubility needs the solute's melting data or a measured solubility curve, and an activity model (the flowsheet's). The crystals' enthalpy is the liquid's minus the enthalpy of fusion (or of solution, with a curve)."),
       // the slurry outlet: how much mother liquor leaves with the crystals
       (() => {
         const mode = spec.slurry_solids_fraction != null ? "w" : spec.slurry_liquid_kg_per_kg != null ? "r" : "dry";
@@ -1358,6 +1360,8 @@ function mhv1Note(fs, userData) {
     h("ul", {}, ...st.pairs.map(p => h("li", {}, `${p.pair}: ${p.source}`))),
     ...st.warnings.map(w => warning(w, { attrs: { role: "note", "data-fk": "fs-mhv1-warning" } })));
 }
+/** Does a unit calculate with the method for salts in water: its own, or the flowsheet's? */
+const isIonMethod = (fs, b) => String(b?.spec?.method?.model ?? fs.thermo.model).toUpperCase() === "PITZER";
 const strongOf = s => { const q = heatOnly(s); return q ? `${q.name} ${q.percent.toFixed(1)} %, heat only` : null; };
 const pHOf = s => s.phases?.find(p => p.aqueous)?.aqueous.pH ?? null;
 function methodProblem(ids, thermo, blocks = []) {
@@ -1573,6 +1577,10 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
           ? `${nameOf(cur)} crystallizes where the liquid is saturated in it and dissolves where the liquid can take it, in every stream: heating or adding solvent dissolves it, cooling or a pressure letdown crystallizes it. Its solubility: the measured curve in its solvent where there is one, else its melting data. The crystals leave with the liquid (a slurry); the Crystallizer separates them.`
           : "None: no component forms a solid in the streams (the Crystallizer still makes crystals)."));
     })() : null,
+    // crystals of salts: on unless switched off
+    fs.thermo.model === "PITZER" ? h("div", {}, segRow("Crystals of salts", [["yes", "Fall out"], ["no", "Stay dissolved"]], fs.thermo.solids && !fs.thermo.solids.length ? "no" : "yes", v => setThermo({ solids: v === "no" ? [] : undefined }), `fs-salt-solids-${uid}`),
+      h("p", { class: "fa-in-hint", "data-fk": "fs-salt-solids-hint" }, fs.thermo.solids && !fs.thermo.solids.length ? "Every salt is taken as dissolved, also above its solubility: an oversaturated solution."
+        : (() => { const has = [...new Set(fs.components.flatMap(c => crystalsOfSalt(c).map(k => k.id)))]; return `Where a solution is saturated the salt falls out, in every stream, and dissolves again where it can. Looked for here: ${has.join(", ") || "none, for no salt of this flowsheet has a known solubility"}.`; })())) : null,
     // on the roadmap, for other kinds of mixture: locked, with what each is for (other models: in the lists above)
     h("div", { class: "fa-fs-later", role: "note" },
       h("div", { class: "fa-in-hint" }, "Not available yet:"),
@@ -2486,8 +2494,11 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ...(b.type === "crystallizer" && r.state ? [
           ["Yield", `${fmtShort(100 * r.state.yield, 4)} % of the ${nameOf(r.state.solute)} fed`],
           ["Crystals", `${fmtShort(r.state.crystals_kg_h, 5)} kg/h (${fmtShort(r.state.crystals_kmol_h, 5)} kmol/h)`],
-          ["Solubility (mole fraction)", `${fmtShort(r.state.solubility_x, 5)}, γ ${fmtShort(r.state.gamma, 4)}`],
-          ...(r.state.mode === "evaporative" ? [["Solvent evaporated", `${fmtShort(r.state.evaporated_kg_h, 5)} kg/h`]] : []),
+          ...(r.state.crystals ? [...r.state.crystals.map(c => [`of these ${c.crystal}`, `${fmtShort(c.kg_h, 5)} kg/h${c.water_kg_h > 0 ? `, ${fmtShort(c.kg_h - c.water_kg_h, 5)} kg/h without its water` : ""}`]),
+            ...(r.state.solubility_mol_kg != null ? [["Solution left holds", `${fmtShort(100 * r.state.solubility_mass_fraction, 4)} % by mass, ${fmtShort(r.state.solubility_mol_kg, 4)} mol per kg of water`]] : []),
+            ["Temperature, pressure", `${fmtTemp(r.state.T_K, u, 2)}, ${fmtP(r.state.P_kPa, u)}`]]
+            : [["Solubility (mole fraction)", `${fmtShort(r.state.solubility_x, 5)}, γ ${fmtShort(r.state.gamma, 4)}`]]),
+          ...(r.state.mode === "evaporative" ? [[r.state.crystals ? "Water evaporated" : "Solvent evaporated", `${fmtShort(r.state.evaporated_kg_h, 5)} kg/h`]] : []),
           ...(r.state.slurry_liquid_kg_h > 0 ? [["Mother liquor with the crystals", `${fmtShort(r.state.slurry_liquid_kg_h, 5)} kg/h`]] : []),
         ] : []),
         ...(b.type === "evaporator" && r.state ? [
@@ -2496,7 +2507,8 @@ export function resultsPanel({ state, f, sol, u, set }) {
           ["Steam economy", `${fmtShort(r.state.steam_economy, 4)} kg evaporated per kg of steam`],
           ...(r.profile ?? []).flatMap(p => [[`Effect ${p.effect}`, `${fmtTemp(p.T_K, u, 2)}, ${fmtP(p.P_kPa, u)}`],
             [`Effect ${p.effect}: heat, ΔT`, `${kWText(p.duty_kW, u, 5)}, ${fmtShort(p.dT_K, 4)} K`],
-            [`Effect ${p.effect}: BPR${p.A_m2 != null ? ", area" : ""}`, `${p.BPR_K == null ? "–" : `${fmtShort(p.BPR_K, 3)} K`}${p.A_m2 != null ? `, ${fmtShort(p.A_m2, 4)} m²` : ""}`]]),
+            [`Effect ${p.effect}: BPR${p.A_m2 != null ? ", area" : ""}`, `${p.BPR_K == null ? "–" : `${fmtShort(p.BPR_K, 3)} K`}${p.A_m2 != null ? `, ${fmtShort(p.A_m2, 4)} m²` : ""}`],
+            ...Object.entries(p.crystals_kg_h ?? {}).map(([c, v]) => [`Effect ${p.effect}: crystals ${c}`, `${fmtShort(v, 5)} kg/h`])]),
         ] : []),
         ...(b.type === "membrane" && r.state ? [
           [r.state.target ? "Area (for the target)" : "Area (given)", `${fmtShort(r.state.A_m2, 5)} m²`],
@@ -2537,6 +2549,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ...(pHOf(s) != null ? [["pH of the liquid", pHOf(s).toFixed(2)]] : []),
         ...(strongOf(s) ? [["Strong solution", strongOf(s)], ["Density", `${heatOnly(s).density_kg_m3.toFixed(0)} kg/m³`], ["Boiling, pH, fumes", "not calculated"]] : []),
         ...(s.phases?.some(p => p.type === "solid") ? [["Solid", `${fmtShort(massFlowToDisplay(solidMass(fs, s), u), 5)} ${u.massFlow ?? "kg/h"}${s.phases.some(p => p.type === "solid" && p.equilibrium) ? " (crystals in equilibrium)" : " (inert)"}`]] : []),
+        ...crystalRows(fs, [s]).map(([id, [v]]) => [`Crystals ${id}`, `${fmtShort(massFlowToDisplay(v, u), 5)} ${u.massFlow ?? "kg/h"}`]),
         ["Molar flow", `${fmtShort(flowToDisplay(s.F_kmol_h, u), 5)} ${u.flow ?? "kmol/h"}`],
         ["Mass flow", `${fmtShort(massFlowToDisplay(s.mass_kg_h, u), 5)} ${u.massFlow ?? "kg/h"}`], ["Enthalpy flow", kWText(s.H_kW, u, 5)],
         ...fs.components.map(c => [nameOf(c), `${fmtShort(flowToDisplay(s.flow_kmol_h[c], u), 5)} ${u.flow ?? "kmol/h"}`]),
@@ -2592,6 +2605,8 @@ function streamRows(fs, res, u, state) {
     ...(S.some(heatOnly) ? [["Strong solution, heat only", "% by mass", S.map(x => heatOnly(x)?.percent ?? null)]] : []),
     // crystals in equilibrium (proposal 0015, section 5) or an inert solid: their mass flow, where a stream has any
     ...(S.some(s => s.phases?.some(p => p.type === "solid")) ? [["Solid", u.massFlow ?? "kg/h", S.map(s => massFlowToDisplay(solidMass(fs, s), u))]] : []),
+    // salts in water: each kind of crystal by its name (proposal 0035, step E8)
+    ...crystalRows(fs, S).map(([id, v]) => [`Crystals ${id}`, u.massFlow ?? "kg/h", v.map(x => massFlowToDisplay(x, u))]),
     ["Molar flow", u.flow ?? "kmol/h", S.map(s => flowToDisplay(s.F_kmol_h, u))],
     ["Mass flow", u.massFlow ?? "kg/h", S.map(s => massFlowToDisplay(s.mass_kg_h, u))],
     ["Enthalpy flow", u.duty ?? "kW", S.map(s => (s.H_kW == null ? null : dutyToDisplay(s.H_kW, u)))],
@@ -2604,6 +2619,11 @@ function streamRows(fs, res, u, state) {
 // the component list carries no molar masses: the component's record does (found 2026-11-05: the mass-fraction rows were
 // empty on the mass basis)
 const molarMassOf = c => { try { return byId().get(c)?.MW ?? componentRecord(c, drawing)?.MW ?? NaN; } catch { return NaN; } };
+/** The crystals of salts in a list of streams: [[the crystal, its mass flow in each stream, kg/h], ...]. */
+function crystalRows(fs, list) {
+  const of = (s, id) => (s.phases ?? []).filter(p => p.crystal === id).reduce((a, p) => a + p.fraction * s.F_kmol_h * p.composition.reduce((b, x, i) => b + x * molarMassOf(fs.components[i]), 0), 0);
+  return [...new Set(list.flatMap(s => (s.phases ?? []).filter(p => p.crystal && p.fraction > 0).map(p => p.crystal)))].map(id => [id, list.map(s => of(s, id))]);
+}
 /** The mass flow (kg/h) of a stream's solid phases: crystals in equilibrium or an inert solid. */
 const solidMass = (fs, s) => (s.phases ?? []).filter(p => p.type === "solid")
   .reduce((a, p) => a + p.fraction * s.F_kmol_h * p.composition.reduce((b, x, i) => b + x * molarMassOf(fs.components[i]), 0), 0);

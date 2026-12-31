@@ -266,3 +266,14 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **Check a table read by eye with thermodynamics:** the partial heats of water and acid must be the tangents of one curve (Gibbs-Duhem). A wrong digit shows at once.
 - **Old books are free now:** the International Critical Tables (1926 to 1930) are in the public domain in the USA and hold densities, heat capacities and vapour pressures of acids and bases.
 - **Report texts can be free where the PDF refuses programs:** CORE's interface holds the text of old laboratory reports.
+
+### 8. Solubility constants of salts
+
+[Decision 2026-12-30-12](../../../docs/decisions/2026-12-30-12-salt-crystals.md); script `validation/python/salt_solubility.py`.
+
+- **Fit one number first,** the constant at 25 °C, and take its change with temperature from the measured heat of dissolving. If the solubility from 0 to 100 °C then comes out, the ion model is good up to saturation.
+  If it does not, the model is off there: correct the constant only, and leave the heat alone.
+- **Hold back other laboratories, not every second point** of one table: they differ by 1 to 2 %, one table differs from itself by 0.2 %.
+- **Two salts together are the hardest test** and need no fit: NaCl with KCl, or a salt in its own acid.
+- **Mark the measured solid.** Some tables go on with a crystal that is no longer the stable one; compare such points with their own crystal or leave them out.
+- **Old tables have misprints.** A row that breaks the curve while its neighbours fit is left out, with the reason in the file.

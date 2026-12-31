@@ -291,9 +291,10 @@ don't fill it in.
   https://github.com/FaireDose/CHEPTA/blob/main/CONTRIBUTING.md; do not invent parameters.
 - Salts, strong acids and caustic (NaCl, NaOH, HCl, H2SO4, KNO3 ...) are components too (`CHEPTA.listComponents({ electrolytes: true })`), with water and
   model `"PITZER"` only: for the whole flowsheet, or as `method: { model: "PITZER" }` in the units the salt passes. Type whole salts, never ions. Boiling point or
-  flash of one solution: `CHEPTA.flashSolution`; pH and ions of a stream: `CHEPTA.streamIons`. Columns, reactors and crystallizers refuse salts. Heats of dilution and
-  neutralisation are calculated (a mixer gives the temperature); solids are not looked for, and commercial strengths (98 % H2SO4, 50 % NaOH, 37 % HCl,
-  65 % HNO3, 45 % KOH) may be a feed alone in water, with their heat only: dilute them in a mixer before a drum or an evaporator, and look for a "near boiling" warning. Pass those notes on (docs/models/electrolytes.md).
+  flash of one solution: `CHEPTA.flashSolution`; pH and ions of a stream: `CHEPTA.streamIons`. When a solution crystallises: `CHEPTA.saltCrystallisation`. Columns and reactors refuse salts. Heats of dilution and
+  neutralisation are calculated (a mixer gives the temperature); crystals of 14 salts fall out by themselves (NaOH and NaNO3 do not: the answer says so), and commercial
+  strengths (98 % H2SO4, 50 % NaOH, 37 % HCl, 65 % HNO3, 45 % KOH) may be a feed alone in water, with their heat only: dilute them in a mixer before a drum or an evaporator,
+  and look for a "near boiling" warning. Pass those notes on (docs/models/electrolytes.md).
 - A missing NRTL, UNIQUAC or Wilson pair is estimated by the engine from Modified UNIFAC 2.0 (tier "predicted", set
   `estimated-mod-unifac-2`) and every result says so: pass that warning on to the user, and say the pair is a
   prediction, not data. The strict range mode (`strictRanges`) or `missingPairs: "refuse"` refuses instead, naming the

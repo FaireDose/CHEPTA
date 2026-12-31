@@ -1,7 +1,7 @@
 # Crystallizer: a pure solid in equilibrium with its mother liquor
 
 The Crystallizer block ([proposal 0015](../../proposals/0015-separation-units.md), Part I section 4; milestone M3,
-step 10; workstream W3). Code: `src/units/crystallizer.js`; the solid in equilibrium: `crystalStream` in
+step 10; workstream W3). Salts in water: [below](#salts). Code: `src/units/crystallizer.js`; the solid in equilibrium: `crystalStream` in
 `src/stream/stream.js` (contract 1, stream v2). Written against **contracts v1**.
 
 ```js
@@ -48,9 +48,29 @@ not saturated).
   model; an evaporation larger than the solvent; an evaporative crystallizer without its vapour outlet; a cooled
   mother liquor that would boil at the given pressure.
 
-**Not modelled:** hydrates and solvates (the solid is the pure solute), several solids at once, crystal size, growth
+**Not modelled (organic solids):** hydrates and solvates (the solid is the pure solute), several solids at once, crystal size, growth
 and nucleation, the liquid the crystals carry. The solid-liquid separator and the dryer are postponed (the maintainer,
 2026-10-29).
+
+## Salts
+
+With the method for salts in water (`PITZER`) the block gives crystals of salts (`src/units/salt-crystallizer.js`; decision [2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md)).
+
+```js
+spec: { solute: "sodium-sulfate", T_K: 283.15 }                              // cooling
+spec: { solute: "sodium-chloride", P_kPa: 20, evaporated_kg_h: 7000 }        // evaporating; or T_K in place of P_kPa
+```
+
+| Point | Rule |
+|---|---|
+| Which crystal | the flash finds it, with or without water in it. `solute` only names the salt whose yield is given |
+| A second salt that falls out | leaves with the crystals; a warning says so |
+| Yield | dry salt in the crystals over the salt fed. Where the salt forms from others (NaOH + HCl): over the most the ions allow |
+| Heat | contains the heat of crystallising |
+| Slurry, size, price | as for other solids. The tank needs a residence time and stainless steel to have a price; under vacuum it has a size but no price, because CHEPTA has no price rule for that |
+
+Beside published values: Glauber's salt at 10 °C leaves 8.34 % Na2SO4 in the solution (Seidell 1919: 8.3 %). An evaporating NaCl crystallizer gives 0.7 % more salt than WaterTAP's example, for 3 % more heat.
+Which salts and how good: [electrolytes.md](electrolytes.md#crystals).
 
 ## The case: succinic acid from water
 

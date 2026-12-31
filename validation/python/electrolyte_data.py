@@ -259,6 +259,12 @@ def limits(doc, tables):
     return doc
 
 
+# a salt whose formula alone could mean three isomers, so it needs a name of its own (step E8); no formation data
+def more_salts():
+    return {"disodium-terephthalate": {"name": "Disodium terephthalate", "formula": "Na2C8H4O4", "cas": None, "aliases": ["sodium terephthalate", "Na2TP"], "MW": round(molecular_weight(atoms("Na2C8H4O4")), 4),
+                                       "ions": {"Na+": 2, "p-C6H4(COO)2-2": 1}, "formation": None}}
+
+
 def ions_json():
     nbs = json.loads((DATA / "nbs1982.json").read_text())
     rows = {(r[0], r[1]): r for r in nbs["rows"]}
@@ -321,13 +327,14 @@ def ions_json():
     for i, (name, formula, cas, ions, st) in SALTS.items():
         salts[i] = {"name": name, "formula": formula, "cas": cas, "aliases": ALIASES.get(i, []), "MW": round(molecular_weight(atoms(formula)), 4), "ions": ions,
                     "formation": formation(rows[(formula, st)], STATE[st])}
+    salts.update(more_salts())
     species.update(organic_ions.species_records(atoms, charge, molecular_weight))
     reactions += organic_ions.dissociation_records()
     return {
         "_about": "Ions and other species dissolved in water, their dissociation, and the salts, acids and bases that give them (proposal 0035, step E1). Made by validation/python/electrolyte_data.py; do not edit by hand. "
                   "Standard state of a dissolved species: 1 mol/kg water, ideal (infinite dilution); of water: the pure liquid; H+ is zero by convention. Formation data at 298.15 K and 0.1 MPa. A species id is its formula with the charge last (SO4-2). "
                   "reactions: K(T) from pK, dH and a constant dCp, or log10K = A + B T + C/T + D log10 T + E/T^2 + F T^2 (T in K). component: the component of components.json that dissolves as this species. with_pitzer: the equation to use together with src/data/pitzer.json. "
-                  "salts: the 12 apparent components accepted on 2026-12-26; they are not in components.json until a flash can use them (step E4).",
+                  "salts: the 12 apparent components accepted on 2026-12-26, and disodium terephthalate (step E8).",
         "water": {"formula": "H2O", "charge": 0, "MW": 18.015268, "formation": formation(w, "liquid")},
         "species": species, "reactions": reactions, "salts": salts,
         "organic": "Acids and bases among CHEPTA's components, added by validation/python/organic_ions.py. Isomers have the same formula, so their id carries the usual prefix: o-, m-, p- (phthalic, isophthalic, terephthalic acid) and trans- (fumaric acid). "

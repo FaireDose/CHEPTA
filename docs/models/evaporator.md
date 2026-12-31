@@ -46,6 +46,9 @@ mixing and the boiling-point rise are the method's.
 - **Refused, with the reason:** pressures that do not fall; an effect whose heating medium condenses at or below its
   boiling temperature; a product concentration the feed already has, or that boiling cannot reach.
 
+- **Salts** (method `PITZER`): when the solution is saturated, crystals leave with the product as a slurry; each effect's row gives their amount (`crystals_kg_h`). A salt that
+  dissolves less in hot water (gypsum) shows in the hot effect: in a real evaporator it scales the tubes. The scale itself is not calculated.
+
 **Not modelled:** backward and mixed feed, feed preheating by the condensates, vapour recompression, heat losses,
 entrainment, the condensate flashed from chest to chest, and areas designed for equal duties or equal areas (the
 pressures are given, as the proposal says; the areas follow). The solid-liquid separator and the dryer of proposal 0015
