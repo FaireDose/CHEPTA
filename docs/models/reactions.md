@@ -45,6 +45,11 @@ follows from the components' data.
 
 `checkReactions(list)` also checks that the ids differ.
 
+### In water, with ions
+
+`"phase": "aqueous"` (screen: "In water"), for units with a method for ions. The coefficients name whole substances, ions (`"OH-"`, `"H+"`, `"CH3COO-"`, "acetate ion") or both; CHEPTA works out what really reacts (`species`).
+Only slow reactions: a neutralisation, a dissociation or a crystal is refused as a reaction because it happens by itself. Rates, K, heat and reactors: [electrolytes.md](electrolytes.md#reactors).
+
 ## Heat of reaction and K(T)
 
 `reactionProperties(reaction, T_K)` gives ΔrH°, ΔrG°, ln K and K at T. The standard state is:

@@ -35,7 +35,7 @@ export function varyText(d, nameOf = c => c) {
 /** "the mass fraction of Ethyl acetate in S4", "the duty of H1", with "over ..." for a ratio */
 export function targetText(t, nameOf = c => c) {
   if (!t) return "";
-  const one = q => `${(QUANTITY_WORDS[q.quantity]?.[0] ?? q.quantity).replace(" of a component", "").toLowerCase()}${q.component ? ` of ${nameOf(q.component)}` : ""} ${q.stream != null ? "in" : "of"} ${q.stream ?? q.block}`;
+  const one = q => `${(QUANTITY_WORDS[q.quantity]?.[0] ?? q.quantity).replace(" of a component", "").replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())}${q.component ? ` of ${nameOf(q.component)}` : ""} ${q.stream != null ? "in" : "of"} ${q.stream ?? q.block}`;
   return t.ratio_of ? `${one(t)} over ${one(t.ratio_of)}` : one(t);
 }
 
@@ -129,7 +129,7 @@ function specCard({ d, k, fs, put, uid, u, result, kit, nameOf }) {
         numberField("Tolerance", d.tolerance == null ? "" : String(d.tolerance), t2 => {
           if (t2 === "") return upd({ tolerance: null });
           const x = Number(t2.replace(",", ".")); if (!(x > 0 && x < 0.1)) return false; upd({ tolerance: x });
-        }, { id: `${id}-tol`, uid, unit: ["mole_fraction", "mass_fraction", "VF"].includes(t.quantity) && !ratio ? "absolute" : "relative", placeholder: "default" }))),
+        }, { id: `${id}-tol`, uid, unit: ["mole_fraction", "mass_fraction", "VF", "pH"].includes(t.quantity) && !ratio ? "absolute" : "relative", placeholder: "default" }))),
     r ? h("p", { class: `fa-dof ${r.met === false ? "is-bad" : "is-ok"}`, role: "status", "data-fk": `fs-ds-answer-${k}` }, answerLine(r, u, nameOf)) : null);
 }
 

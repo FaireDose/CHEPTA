@@ -1,14 +1,14 @@
 # Ions in water: salts, acids and bases
 
-Steps E1 to E5, E8 and E11 (for water) of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
+Steps E1 to E5, E7, E8 and E11 (for water) of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
 [2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md),
-[2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md).
+[2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md), [2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md).
 
-**What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, crystals of salts, and the units of a flowsheet that heat, press, split and boil.
-**What it does not do yet:** a second solvent (ethanol) with salts, the vapour of 98 % H2SO4 ([its heat is known](#strong-feeds)), reactions between ions in reactors (E7), columns (E9).
+**What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, crystals of salts, the units of a flowsheet that heat, press, split and boil, and [reactors](#reactors).
+**What it does not do yet:** a second solvent (ethanol) with salts, the vapour of 98 % H2SO4 ([its heat is known](#strong-feeds)), columns (E9).
 
-**Two ion models,** chosen by you: Pitzer (`"PITZER"`) and [electrolyte NRTL](#enrtl) (`"ENRTL"`) for strong acid and caustic. Where nothing else is said, this page describes Pitzer; the solver, the heats, the crystals and the rules of the flowsheet are the same for both.
+**Two ion models,** chosen by you: Pitzer (`"PITZER"`) and [electrolyte NRTL](#enrtl) (`"ENRTL"`) for strong acid and caustic. Where nothing else is said, this page describes Pitzer; the solver, the heats, the crystals, the reactors and the rules of the flowsheet are the same for both.
 
 <a id="enrtl"></a>
 ## Electrolyte NRTL: strong acid and caustic
@@ -66,8 +66,8 @@ In a flowsheet: `"thermo": { "model": "PITZER" }`, or `"method": { "model": "PIT
 | One mixture written in two ways | the same answer (NaCl + KNO3, or KCl + NaNO3) |
 | What evaporates | water, HCl, HNO3, NH3, CO2, H2S, SO2, organic acids and small amounts of others. Never a salt, NaOH or H2SO4 |
 | CO2 in brine | less dissolves than in water (salting out), from the ion data |
-| Units | feed, product, mixer, splitter, heater, exchanger, valve, pump, compressor, expander, flash drum, component separator, evaporator, crystallizer |
-| Refused before the solve | columns, extraction, reactors, membrane, pipe |
+| Units | feed, product, mixer, splitter, heater, exchanger, valve, pump, compressor, expander, flash drum, component separator, evaporator, crystallizer, reactors except the Gibbs reactor |
+| Refused before the solve | columns, extraction, Gibbs reactor, membrane, pipe |
 | Beside NRTL or Peng–Robinson | allowed. Those units calculate as if the salt did not exist, and refuse a stream that carries it |
 | Heat | dilution, neutralisation, dissociation and the heat capacity of the solution are calculated: a mixer gives the temperature. See [Heat](#heat) |
 | Solids | crystals of salts fall out by themselves, see [Crystals](#crystals). A dry salt that has a crystal can be a feed |
@@ -182,6 +182,29 @@ CHEPTA.saltCrystallisation({ molality: { Na2SO4: 2 }, T_from_K: 323.15, T_to_K: 
 
 **How it is solved.** First the solution without crystals. If it is not saturated, that is the answer, the same digits as before. Otherwise the crystals, the ions and the vapour are found by Newton's method, and each answer is
 tested: no crystal that is missing may be oversaturated. Where two crystals change places the temperature stands still, and the shares follow from the heat.
+
+### Reactors
+
+Code: `src/units/ion-reactors.js`, `src/reactions/aqueous.js`, `src/equilibrium/reacting-water.js`, `src/thermo/electrolyte/volume.js`. Tests: `test/ion-reactions.test.js`; second calculation: `validation/python/reference_ion_reactions.py`.
+
+```
+chepta run examples/neutralisation-ph-co2-glauber.chepta.json    acid and soda ash to pH 7, CO2 leaves, Glauber's salt falls out
+chepta run examples/saponification-tank-tube.chepta.json         a slow reaction in a tank and a tube, then acid to pH 7
+```
+
+| Reaction | What to write |
+|---|---|
+| neutralisation, dissociation, CO2 into caustic or out of carbonate, crystals | nothing: in every unit, with their heat. A neutralisation tank: `"type": "cstr", "spec": { "reactions": [], "V_m3": 5, "duty_kW": 0 }` |
+| slow | `"phase": "aqueous"`, with whole substances or ions: `{ "ethyl-acetate": -1, "OH-": -1, "CH3COO-": 1, "ethanol": 1 }` |
+| a pH as target | a design specification with `"quantity": "pH"` of a stream; tolerance 0.001 |
+
+- **What a rate reads:** concentrations C (mol per m³ of solution) or activities a (1 at 1 mol/kg, very dilute) of what is really there. NaOH in a rate stands for OH-, HCl for H+, an acid for its molecule. A salt is refused: name the ion.
+- **Orders** left empty: the coefficients of the net reaction, without water where the rate is in concentrations.
+- **K** from the formation data with temperature, or your own; standard state 1 mol/kg.
+- **Heat:** H_out = H_in + duty - extent times heat of reaction, on one zero for molecules and ions. The result also gives the heat in dilute water, to compare with a book.
+- **Volume:** water at its density plus the volume of each ion (PHREEQC, U.S. Geological Survey). Organic molecules and their ions: the volume of the pure liquid, named in the result.
+- **Results:** `reaction.water` = { pH, density_kg_m3, liquid_kg_h, gas_kg_h, gas, crystals, volume_assumed }; the profile of a tube has the pH at each point.
+- **How good:** a measured tube within 0.025 in conversion, heats of neutralisation within 1.5 % of Thomsen's calorimeter: [decision 2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md).
 
 ### Other substances
 

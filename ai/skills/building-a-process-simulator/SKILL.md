@@ -440,6 +440,13 @@ records.
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
 "The state of an item"). Source: section 5 of [decision 2026-12-09-01](../../../docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md).
 
+### Reactors with ions (step E7)
+
+- **Lesson:** a mixture of salts can be written in many ways. Follow what is conserved (ions, atoms), and write it back with the components at the end; a search over the flows of whole salts stops at a wall that is not there.
+- **Lesson:** a search that ends because a state could not be calculated must say so. Taken as "the reactant is used up", it hid an unfinished answer.
+- **Lesson:** random feeds find what examples do not: traces beside a buffer, slurries, a crystal that appears half way. Compare with a mixer: what it calculates, the reactor must calculate.
+- **Records:** [decision 2026-12-31-02](../../../docs/decisions/2026-12-31-02-ion-reactions.md). **Test:** [test/ion-reactions.test.js](../../../test/ion-reactions.test.js).
+
 | Lesson | Rule or test on `main` | Merged | Released | Lab-observed (0.6.4) |
 |---|---|---|---|---|
 | M7: look for an out-of-range start first | [test](../../../test/mhv1-flash-m7-m8.test.js) | yes | 0.6.4 | 6 of 6 single units pass |

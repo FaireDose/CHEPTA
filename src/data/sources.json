@@ -2841,6 +2841,7 @@
       "files": [
         "src/data/enrtl.json",
         "src/data/strong-solutions.json",
+        "validation/data/electrolytes/densities_measured.json",
         "validation/data/electrolytes/strong_pressures.json",
         "validation/data/electrolytes/strong_solutions.json"
       ]
@@ -2856,6 +2857,20 @@
       "note": "Heat capacities (page 115): the assumption for KOH, and a check.",
       "files": [
         "validation/data/electrolytes/strong_solutions.json"
+      ]
+    },
+    "ict-1930-vol7": {
+      "title": "International Critical Tables of Numerical Data, Physics, Chemistry and Technology, volume VII",
+      "authors": "National Research Council (E. W. Washburn, ed.)",
+      "published": "McGraw-Hill (1930)",
+      "year": 1930,
+      "kind": "free book",
+      "url": "https://archive.org/details/international-critical-tables_1930_7",
+      "access": "Published in the USA in 1930: public domain there since 2026; full text on the Internet Archive",
+      "note": "Rate constants of ethyl acetate with NaOH in water, page 130, read by eye; for the example and the tests.",
+      "files": [
+        "examples/saponification-tank-tube.chepta.json",
+        "validation/data/electrolytes/ion_reactions.json"
       ]
     },
     "in-drift-salts-2003": {
@@ -6665,6 +6680,7 @@
       "access": "Public domain; full text on the Internet Archive",
       "note": "Heats of dilution at 18 degC; tests only, read by eye.",
       "files": [
+        "validation/data/electrolytes/ion_reactions.json",
         "validation/data/electrolytes/strong_solutions.json",
         "validation/fixtures/strong_feeds.json"
       ]
@@ -6789,6 +6805,7 @@
       "license": "USGS User Rights Notice",
       "note": "Changed by CHEPTA: only the terms between CHEPTA's ions, as JSON; two terms replaced by those of WRI 88-4153, five pairs refitted at 25 degC; the original numbers are kept beside them. The Chebyshev coefficients and the constants of water's permittivity are from the program's source code.",
       "files": [
+        "src/data/ion-volumes.json",
         "src/data/ions.json",
         "src/data/pitzer.json",
         "src/thermo/electrolyte/pitzer.js",
@@ -7124,6 +7141,20 @@
       "files": [
         "validation/data/vle/2-butanone_ethanol_10-1016-j-fluid-2007-06-005_101.3kPa.json",
         "validation/data/vle/2-butanone_isooctane_10-1016-j-fluid-2007-06-005_101.3kPa_tx.json"
+      ]
+    },
+    "wijayarathne-2014-saponification": {
+      "title": "Aspen Plus Simulation of Saponification of Ethyl Acetate in the Presence of Sodium Hydroxide in a Plug Flow Reactor",
+      "authors": "U. P. L. Wijayarathne, K. C. Wasalathilake",
+      "published": "World Academy of Science, Engineering and Technology, International Journal of Chemical and Molecular Engineering 8(10) (2014) 1090-1093",
+      "year": 2014,
+      "kind": "open-access article",
+      "doi": "10.5281/zenodo.1096288",
+      "url": "https://doi.org/10.5281/zenodo.1096288",
+      "access": "Open access, CC BY 4.0 (Zenodo)",
+      "note": "Measured conversion in a tube at 30 to 45 degC (Table II); a test only.",
+      "files": [
+        "validation/data/electrolytes/ion_reactions.json"
       ]
     },
     "wikipedia-azeotrope-tables": {

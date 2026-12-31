@@ -22,8 +22,9 @@ import { HENRY_GASES } from "../thermo/henry.js";
 import { mhv1Status } from "./mhv1-status.js";
 import { methodAdvice } from "../thermo/method-advice.js";
 import { componentRecord } from "../thermo/components.js";
+import { isSpecies, listSpecies } from "../thermo/electrolyte/ions.js";
+import { knowsIons } from "../thermo/method-scope.js";
 import { crystalsOfSalt } from "../thermo/electrolyte/crystals.js";
-import { isIonMethod as knowsIons } from "../thermo/method-scope.js";
 import { heatOnly } from "../thermo/electrolyte/strong.js";
 import { componentPicker } from "./component-picker.js";
 import { unitType } from "../units/units.js";
@@ -60,7 +61,7 @@ import { designSpecPage, failureBox, answerLine, targetText } from "./design-spe
 let drawing = null;
 const enter = state => { drawing = userOverlay(state); };
 const byId = () => new Map(listComponents({ userData: drawing, electrolytes: true }).map(c => [c.id, c]));
-const nameOf = id => byId().get(id)?.name ?? id;
+const nameOf = id => byId().get(id)?.name ?? (String(id).startsWith("salt:") ? String(id).slice(5) : id);
 // the models with parameters per pair (Modified UNIFAC 2.0 and the ideal solution have none)
 const PAIR_MODELS = ["NRTL", "UNIQUAC", "WILSON", "PR", "SRK"];
 const LABEL = { feed: "Feed", mixer: "Mixer", splitter: "Splitter", separator: "Separator", flash: "Flash drum", heater: "Heater/Cooler",
@@ -958,11 +959,11 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
     } else if (b.type === "equilibrium-reactor" || b.type === "gibbs-reactor" || KINETIC.includes(b.type)) {
       // proposal 0010, step 4: each reaction checked reaches equilibrium, or an approach to it; as a Gibbs reactor
       // (step 6) the species ticked, every reaction among them; the CSTR and PFR (step 5) use their reactions' kinetics
-      const kinetic = KINETIC.includes(b.type), gibbs = b.type === "gibbs-reactor";
+      const kinetic = KINETIC.includes(b.type), gibbs = b.type === "gibbs-reactor", ionic = isIonMethod(fs, b);
       const phasesRow = segRow("Phases", [["1", "One phase"], ["2", "Vapour + liquid"]], String(spec.phases ?? 1), v => setS({ phases: v === "2" ? 2 : null }), `fs-phases-${b.id}`);
       const phasesHint = h("p", { class: "fa-in-hint" }, Number(spec.phases) === 2
         ? (kinetic ? "The mixture is flashed at each point; each reaction runs in its own phase." : "Chemical and phase equilibrium together: the outlet may boil or condense as it reacts.")
-        : "The whole mixture in the reactions' phase (the outlet is flashed afterwards).");
+        : ionic ? "Gas and crystals may form as it reacts; gas takes no room in the reactor. Vapour + liquid: gas takes its share of the volume." : "The whole mixture in the reactions' phase (the outlet is flashed afterwards).");
       if (!kinetic) secs.push(inputsSection("Phases", phasesRow, phasesHint));
       if (gibbs) {
         const species = spec.species ?? fs.components;
@@ -982,7 +983,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         const a = e?.approach ?? {}, mode = a.dT_K != null ? "dT" : a.fraction != null ? "fraction" : "none";
         const setApproach = ap => setList(used.map((x, j) => (j === k ? (ap ? { reaction: x.reaction, approach: ap } : { reaction: x.reaction }) : x)));
         return h("div", { class: "fa-rx-use" },
-          h("label", { class: "fa-rx-use-head" }, on, h("span", {}, h("b", {}, r.name || r.id), " ", h("span", { class: "fa-in-hint" }, `${equation(r)} (${r.phase === "liquid" ? "liquid" : "vapour"})`))),
+          h("label", { class: "fa-rx-use-head" }, on, h("span", {}, h("b", {}, r.name || r.id), " ", h("span", { class: "fa-in-hint" }, `${equation(r)} (${PHASE_WORDS[phaseOf(r)]})`))),
           !chk.ok && Object.keys(r.stoichiometry ?? {}).length ? warning(chk.message, { attrs: { role: "note" } }) : null,
           kinetic ? (r.rate ? h("p", { class: "fa-in-hint" }, `Kinetics: ${FORM_LABEL[r.rate.form] ?? r.rate.form}${r.rate.per === "catalyst-mass" ? ", per kg of catalyst" : ""}.`)
             : e ? warning("No kinetics yet: give them on the Reactions page.", { attrs: { role: "note" } }) : null) : null,
@@ -998,6 +999,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         list.length ? h("div", {}, ...rows) : h("p", { class: "fa-in-hint" }, "No reaction written yet."),
         h("button", { type: "button", class: "fa-mini", "data-fk": `fs-go-reactions-${b.id}`, on: { click: () => { f.sel = null; f.setup = "reactions"; set({}); } } },
           icon("spark", 14), list.length ? "Write or change reactions" : "Write a reaction"),
+        ionic ? h("p", { class: "fa-in-hint", "data-fk": `fs-rx-self-${b.id}` }, b.type === "cstr" ? `${BY_THEMSELVES} A neutralisation tank: tick none.` : `${BY_THEMSELVES} For a neutralisation alone take a mixer or a CSTR.`) : null,
         kinetic ? phasesRow : null, kinetic ? phasesHint : null));
       if (kinetic) {
         const rates = used.map(e => list.find(r => r.id === e.reaction)?.rate).filter(Boolean);
@@ -1005,7 +1007,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         if (b.type === "cstr") {
           secs.push(inputsSection("Size", vol ? plain("V_m3", "Volume", "m³", "1") : null, cat ? plain("W_kg", "Catalyst mass", "kg") : null,
             Number(spec.phases) === 2 && vol ? plain("liquidFraction", "Liquid share of the volume", "0 to 1") : null,
-            h("p", { class: "fa-in-hint" }, "The volume the reacting mixture fills; the residence time is the volume over the outlet's volume flow.")));
+            h("p", { class: "fa-in-hint" }, ionic ? "The volume of the solution, without gas; the residence time is this over its volume flow. Its density comes from the ions." : "The volume the reacting mixture fills; the residence time is the volume over the outlet's volume flow.")));
         } else {
           const d = spec.pressureDrop ?? null, dm = d?.particle_m != null ? "ergun" : d?.dP_kPa != null ? "dP" : "none";
           const setD = patch => setS({ pressureDrop: patch == null ? null : { ...(d ?? {}), ...patch } });
@@ -1049,7 +1051,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
           numberField("ΔrH at 298.15 K", heatGiven.dH_J_mol == null ? "" : String(heatGiven.dH_J_mol / 1000), t => {
             const v = num(t); if (v === undefined) return false; setHeat({ dH_J_mol: v == null ? null : v * 1000 });
           }, { id: `${b.id}-ydh`, uid, unit: "kJ/mol", placeholder: "– exothermic" }),
-          segRow("Standard state", [["vapour", "Ideal gases"], ["liquid", "Pure liquids"]], heatGiven.phase === "liquid" ? "liquid" : "vapour", v => setHeat({ phase: v }), `fs-yphase-${b.id}`),
+          segRow("Standard state", [["vapour", "Ideal gases"], ["liquid", "Pure liquids"], ...(isIonMethod(fs, b) ? [["aqueous", "In water"]] : [])], phaseOf(heatGiven), v => setHeat({ phase: v }), `fs-yphase-${b.id}`),
           h("label", { class: "fa-field fa-field-stack" }, h("span", {}, "Its source"),
             h("input", { type: "text", value: heatGiven.source ?? "", placeholder: "article, table, page", "data-fk": `fs-ysrc-${b.id}`,
               on: { change: ev => setHeat({ source: ev.target.value.trim() || null }) } }))));
@@ -1363,6 +1365,21 @@ function mhv1Note(fs, userData) {
 }
 /** Does a unit calculate with the method for salts in water: its own, or the flowsheet's? */
 const isIonMethod = (fs, b) => knowsIons(b?.spec?.method?.model ?? fs.thermo.model);
+const PHASE_WORDS = { vapour: "vapour", liquid: "liquid", aqueous: "in water, with ions" };
+const phaseOf = r => (r.phase in PHASE_WORDS ? r.phase : "vapour");
+/** What a reactor with a method for ions says: which reactions need writing. */
+const BY_THEMSELVES = "Neutralisation, gas and crystals happen by themselves, with their heat. Write only slow reactions.";
+/** A reactor with ions in its result: pH, density, gas, crystals, and the heat of the slow reactions in dilute water. */
+function waterRows(q, u) {
+  const w = q?.water, slow = Object.entries(q?.heats ?? {});
+  if (!w) return [];
+  const gas = Object.entries(w.gas).filter(([, v]) => v > 1e-9 * (w.gas_kg_h || 1)).map(([c, v]) => `${nameOf(c)} ${fmtShort(v, 4)} kmol/h`);
+  return [w.pH != null ? ["pH", fmtShort(w.pH, 4)] : null,
+    w.density_kg_m3 != null ? ["Density of the solution", `${fmtShort(w.density_kg_m3, 5)} kg/m³${w.volume_assumed ? ` (assumed volume: ${w.volume_assumed.join(", ")})` : ""}`] : null,
+    w.gas_kg_h > 0 ? ["Gas", `${fmtShort(w.gas_kg_h, 5)} kg/h: ${gas.join(", ")}`] : null,
+    ...w.crystals.map(c => [`Crystals of ${c.crystal}`, `${fmtShort(c.kg_h, 5)} kg/h`]),
+    slow.length && slow.every(([, v]) => v.dH_water_J_mol != null) ? ["Heat of the slow reactions (− released)", kWText(slow.reduce((a, [id, v]) => a + v.dH_water_J_mol * q.extents_kmol_h[id] / 3600, 0), u, 4)] : null];
+}
 const strongOf = s => { const q = heatOnly(s); return q ? `${q.name} ${q.percent.toFixed(1)} %, heat only` : null; };
 const pHOf = s => s.phases?.find(p => p.aqueous)?.aqueous.pH ?? null;
 function methodProblem(ids, thermo, blocks = []) {
@@ -1492,6 +1509,14 @@ function reactionSections({ state, fs, f, set, uid, inputsSection }) {
           on: { click: () => { try { const r = importReactions(fs, [g]); put(r.fs, r.note); } catch (e) { f.note = e.message; set({}); } } } }, icon("plus", 14), "Add here"),
       h("button", { type: "button", class: "fa-mini", "data-fk": `fs-rx-dropglobal-${k}`, title: "Remove it from the global list (the reactions already added stay)",
         on: { click: () => set({ sharedReactions: shared.filter((_, j) => j !== k) }) } }, icon("trash", 14))))));
+  const ions = fs.blocks.some(b => isIonMethod(fs, b)) || isIonMethod(fs);
+  /** The ions of a reaction in water: the coefficients of those it has, and a list to add one. */
+  const ionFields = (r, coef, change) => {
+    const has = Object.keys(coef).filter(c => isSpecies(c) && !fs.components.includes(c));
+    return [...has.map(c => numberField(c, String(coef[c]), t => { const v = num(t); if (v === undefined) return false; change({ [c]: v }); }, { id: `rx-${r.id}-ion-${c}`, uid, placeholder: "–" })),
+      selectField("Add an ion", [["", "choose"], ...listSpecies().filter(s => s.charge && !has.includes(s.id)).map(s => [s.id, `${s.id}  ${s.name}`])], "", v => { if (v) change({ [v]: -1 }); }, `fs-rx-ion-${r.id}`, uid)];
+  };
+  if (ions && !list.length) intro.append(h("p", { class: "fa-in-hint", "data-fk": "fs-rx-ions" }, BY_THEMSELVES));
   for (const r of list) {
     const chk = reactionCheck(r), coef = r.stoichiometry ?? {};
     const users = fs.blocks.filter(b => REACTION_USERS.includes(b.type) && (b.spec?.reactions ?? []).some(e => (typeof e === "string" ? e : e.reaction) === r.id)).map(blockName);
@@ -1505,7 +1530,7 @@ function reactionSections({ state, fs, f, set, uid, inputsSection }) {
     const p = chk.props;
     const heat = !chk.ok ? null : p ? h("div", { class: "fa-rx-props", "data-fk": `fs-rx-props-${r.id}` },
       h("div", {}, h("b", {}, `ΔrH° = ${fmtShort(p.dH_J_mol / 1000, 5)} kJ/mol`), `, ${p.dH_J_mol < 0 ? "exothermic" : "endothermic"}`),
-      h("div", {}, `ΔrG° = ${fmtShort(p.dG_J_mol / 1000, 5)} kJ/mol, K = ${fmtShort(p.K, 4)}`),
+      p.dG_J_mol != null ? h("div", {}, `ΔrG° = ${fmtShort(p.dG_J_mol / 1000, 5)} kJ/mol, K = ${fmtShort(p.K, 4)}`) : null,
       h("div", { class: "fa-in-hint" }, `At 298.15 K; standard state: ${p.standardState}; from the components' formation data.`))
       : warning(`No heat of reaction from formation data: ${chk.missing} Give it below, with its source, to use this reaction in a reactor.`, { attrs: { role: "note" } });
     const given = r.heatOfReaction ?? {};
@@ -1518,14 +1543,17 @@ function reactionSections({ state, fs, f, set, uid, inputsSection }) {
       h("label", { class: "fa-field fa-field-stack" }, h("span", {}, "Name"), nameInp),
       h("div", { class: "fa-rx-eq", "aria-label": `Equation: ${equation(r)}` }, ...chips(-1), h("span", { class: "fa-rx-arrow" }, "→"), ...chips(1)),
       status,
-      segRow("Phase", [["vapour", "Vapour"], ["liquid", "Liquid"]], r.phase === "liquid" ? "liquid" : "vapour", v => put(setReaction(fs, r.id, { phase: v })), `fs-rx-phase-${r.id}`),
-      h("p", { class: "fa-in-hint" }, r.phase === "liquid" ? "Standard state: each pure liquid; K = Π (γ x)^ν." : "Standard state: each ideal gas at 100 kPa; K = Π (f / P°)^ν."),
+      segRow("Phase", [["vapour", "Vapour"], ["liquid", "Liquid"], ...(ions || r.phase === "aqueous" ? [["aqueous", "In water"]] : [])], phaseOf(r), v => put(setReaction(fs, r.id, { phase: v })), `fs-rx-phase-${r.id}`),
+      h("p", { class: "fa-in-hint" }, r.phase === "aqueous" ? "In water, with ions. Standard state: 1 mol per kg of water, very dilute; K = Π a^ν." : r.phase === "liquid" ? "Standard state: each pure liquid; K = Π (γ x)^ν." : "Standard state: each ideal gas at 100 kPa; K = Π (f / P°)^ν."),
+      r.phase === "aqueous" ? h("p", { class: "fa-in-hint", "data-fk": `fs-rx-self-${r.id}` }, "Only slow reactions. Neutralisation, dissociation, dissolved gas and crystals happen by themselves in every stream.") : null,
       h("div", { class: "fa-rx-coefs", role: "group", "aria-label": "Coefficients" },
         h("div", { class: "fa-in-hint" }, "Coefficients (− reactant, + product, empty: not in the reaction)"),
         ...fs.components.map(c => numberField(nameOf(c), coef[c] == null ? "" : String(coef[c]), t => {
           const v = num(t); if (v === undefined) return false;
           put(setReaction(fs, r.id, { stoichiometry: { [c]: v } }));
-        }, { id: `rx-${r.id}-${c}`, uid, placeholder: "–" }))),
+        }, { id: `rx-${r.id}-${c}`, uid, placeholder: "–" })),
+        ...(r.phase === "aqueous" ? ionFields(r, coef, v => put(setReaction(fs, r.id, { stoichiometry: v }))) : [])),
+      chk.ok && chk.checked.species ? h("p", { class: "fa-in-hint", "data-fk": `fs-rx-net-${r.id}` }, `In the water: ${equation({ stoichiometry: chk.checked.species })}`) : null,
       heat,
       h("details", { class: "fa-rx-given", ...(given.dH_J_mol != null || (chk.ok && !p) ? { open: true } : {}) },
         h("summary", {}, "Heat of reaction you give (used only where a component has no open enthalpy of formation)"),
@@ -1537,7 +1565,7 @@ function reactionSections({ state, fs, f, set, uid, inputsSection }) {
             on: { change: ev => setGiven({ source: ev.target.value.trim() || null }) } }))),
       h("details", { class: "fa-rx-given", ...(r.rate ? { open: true } : {}) },
         h("summary", {}, r.rate ? `Kinetics: ${FORM_LABEL[r.rate.form] ?? r.rate.form}` : "Kinetics (for the CSTR and the plug-flow reactor)"),
-        kineticsEditor({ r, uid, numberField, segRow, nameOf, selectField: (label, options, current, onPick, fk) => selectField(label, options, current, onPick, fk, uid),
+        kineticsEditor({ r, species: chk.checked?.species ?? null, uid, numberField, segRow, nameOf, selectField: (label, options, current, onPick, fk) => selectField(label, options, current, onPick, fk, uid),
           setRate: (rate, extra) => put(setReaction(fs, r.id, { rate, ...(extra ?? {}) })) })),
       h("p", { class: "fa-in-hint" }, users.length ? `Used by ${users.join(", ")}.` : "Not used by a reactor yet: choose it in a reactor."),
       h("div", { class: "fa-in-actions" },
@@ -2333,17 +2361,17 @@ function reactionList(fs, rx) {
   const byId = new Map([...(fs.reactions ?? []), ...(rx.generated ?? [])].map(r => [r.id, r]));
   if (rx.kinetic) {
     return h("ul", { class: "fa-rx-list" }, ...Object.entries(rx.extents_kmol_h).map(([id, xi]) => h("li", {}, h("b", {}, byId.get(id)?.name || id),
-      `: extent ${fmtShort(xi, 5)} kmol/h, rate at the outlet ${fmtShort(rx.rates[id].r, 4)} ${rx.rates[id].units}, ΔrH ${fmtShort(rx.heats[id].dH_J_mol / 1000, 5)} kJ/mol`)));
+      `: extent ${fmtShort(xi, 5)} kmol/h, rate at the outlet ${fmtShort(rx.rates[id].r, 4)} ${rx.rates[id].units}, ΔrH ${fmtShort((rx.heats[id].dH_water_J_mol ?? rx.heats[id].dH_J_mol) / 1000, 5)} kJ/mol`)));
   }
   if (rx.equilibrium) {
     return h("ul", { class: "fa-rx-list" }, ...Object.entries(rx.extents_kmol_h).map(([id, xi]) => {
       const q = rx.equilibrium.reactions[id];
       return h("li", {}, h("b", {}, byId.get(id)?.name || id),
-        `: extent ${fmtShort(xi, 5)} kmol/h (${approachText(q.approach)}), K = ${fmtShort(q.K, 5)} at ${fmtShort(q.T_K, 6)} K (${q.from}), ΔrH ${fmtShort(rx.heats[id].dH_J_mol / 1000, 5)} kJ/mol`);
+        `: extent ${fmtShort(xi, 5)} kmol/h (${approachText(q.approach)}), K = ${fmtShort(q.K, 5)} at ${fmtShort(q.T_K, 6)} K (${q.from}), ΔrH ${fmtShort((rx.heats[id].dH_water_J_mol ?? rx.heats[id].dH_J_mol) / 1000, 5)} kJ/mol`);
     }));
   }
   return h("ul", { class: "fa-rx-list" }, ...Object.entries(rx.extents_kmol_h).map(([id, xi]) => h("li", {},
-    h("b", {}, byId.get(id)?.name || id), `: ${fmtShort(rx.conversions[id]?.conversion, 4)} of ${nameOf(rx.conversions[id]?.key)}, extent ${fmtShort(xi, 5)} kmol/h, ΔrH ${fmtShort(rx.heats[id].dH_J_mol / 1000, 5)} kJ/mol`)));
+    h("b", {}, byId.get(id)?.name || id), `: ${fmtShort(rx.conversions[id]?.conversion, 4)} of ${nameOf(rx.conversions[id]?.key)}, extent ${fmtShort(xi, 5)} kmol/h, ΔrH ${fmtShort((rx.heats[id].dH_water_J_mol ?? rx.heats[id].dH_J_mol) / 1000, 5)} kJ/mol`)));
 }
 
 /** A duty or heat flow (kW in the engine) in the unit of Settings. */
@@ -2421,12 +2449,13 @@ export function resultsPanel({ state, f, sol, u, set }) {
         z?.dT_min_K != null ? ["Smallest ΔT", `${fmtShort(z.dT_min_K, 4)} K`] : null,
         z?.utility?.flow_kg_h != null ? ["Utility", `${fmtShort(z.utility.flow_kg_h, 5)} kg/h`] : null,
         ...(drum?.rows ?? []),
-        r.reaction ? ["Heat of the reactions at 298.15 K (− released)", kWText(r.reaction.heat_kW, u, 5)] : null,
+        r.reaction && !r.reaction.water ? ["Heat of the reactions at 298.15 K (− released)", kWText(r.reaction.heat_kW, u, 5)] : null,
         r.reaction?.kinetic?.V_m3 != null ? ["Reactor volume", `${fmtShort(r.reaction.kinetic.V_m3, 5)} m³`] : null,
         r.reaction?.kinetic?.residence_s != null ? ["Residence time (V / outlet volume flow)", `${fmtShort(r.reaction.kinetic.residence_s, 5)} s`] : null,
         r.reaction?.kinetic?.profile ? ["Outlet temperature, pressure", `${fmtTemp(r.reaction.kinetic.profile.at(-1).T_K, u, 2)}, ${fmtP(r.reaction.kinetic.profile.at(-1).P_kPa, u)}`] : null,
         r.reaction?.equilibrium?.phases === 2 ? ["Phases", "vapour and liquid at chemical and phase equilibrium"] : null,
         ...(r.reaction ? Object.entries(r.reaction.keyConversion ?? {}).map(([c, x]) => [`Conversion of ${nameOf(c)}`, fmtShort(x, 5)]) : []),
+        ...waterRows(r.reaction, u),
         r.reaction?.heat ? ["ΔrH at 298.15 K, per mol of key", `${fmtShort(r.reaction.heat.dH_J_mol / 1000, 5)} kJ/mol`] : null,
         r.reaction ? ["Element balance", r.balance.elements ? (Object.values(r.balance.elements).every(d => d < 1e-9) ? "closed" : "check")
           : Object.keys(r.reaction.elementImbalance ?? {}).length ? "not closed (see the note)" : "closed"] : null,
@@ -2526,7 +2555,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
           : ["Mass balance", r.balance.mass < 1e-9 ? "closed" : r.balance.mass.toExponential(1)],
       ]), ...(r.reaction?.extents_kmol_h ? [reactionList(fs, r.reaction)] : []),
       ...(r.reaction?.kinetic?.profile ? [h("button", { type: "button", class: "fa-mini", "data-fk": "fs-show-profile", on: { click: () => { f.below = "profile"; set({}); } } }, icon("curves", 14), "Profiles along the tube (under the drawing)")] : []),
-      ...(r.reaction ? [h("div", { class: "fug-foot" }, "The duty is the enthalpy out minus in plus the heat of the reactions at 298.15 K (the enthalpies are against each ideal gas at 298.15 K), so at another temperature it differs from that heat.")] : []),
+      ...(r.reaction ? [h("div", { class: "fug-foot" }, r.reaction.water ? "The heat of neutralisation, gas and crystals is in the duty too." : "The duty is the enthalpy out minus in plus the heat of the reactions at 298.15 K (the enthalpies are against each ideal gas at 298.15 K), so at another temperature it differs from that heat.")] : []),
       ...(r.reaction?.heat ? [h("div", { class: "fug-foot" }, `Heat of reaction: ${r.reaction.heat.from}.`)] : []),
       ...(z?.utility?.describe ? [h("div", { class: "fug-foot" }, `Utility: ${z.utility.describe}.`)] : []), ...(z?.note ? [h("div", { class: "fug-foot" }, z.note)] : []),
       ...(z?.rating ? [h("div", { class: "fug-foot" }, z.rating.summary)] : []), ...(z?.notes ?? []).filter(n => !z.tubes?.notes.includes(n)).map(n => h("div", { class: "fug-foot" }, n)),
@@ -2575,7 +2604,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ["Heating", kWText(heat.heating_kW, u, 5)], ["Cooling", kWText(heat.cooling_kW, u, 5)],
         wk ? ["Work (pumps and compressors in, expanders out)", `${wk >= 0 ? "+" : "−"}${kWText(Math.abs(wk), u)}`] : null,
         inner ? ["Heat recovered (energy streams)", kWText(inner, u, 5)] : null,
-        res.balance.reaction_kW != null ? ["Heat of the reactions", kWText(res.balance.reaction_kW, u, 5)] : null,
+        res.balance.reaction_kW != null ? [Object.values(res.blocks).some(b => b.reaction?.water) ? "Change of the zeros of the enthalpies by the slow reactions" : "Heat of the reactions", kWText(res.balance.reaction_kW, u, 5)] : null,
         materialBalanceRow(res.balance, nameOf),
         ["Energy balance", kWText(res.balance.energy_kW, u, 3)],
       ]),
@@ -2701,12 +2730,13 @@ function reactorRows(fs, res) {
   const byId = new Map((fs.reactions ?? []).map(r => [r.id, r]));
   const rows = rx.flatMap(b => {
     const r = res.blocks[b.id].reaction;
+    const dH = (q, id) => q.heats[id].dH_water_J_mol ?? q.heats[id].dH_J_mol;   // with ions: in dilute water
     const name = id => byId.get(id)?.name || r.generated?.find(g => g.id === id)?.name || id;
-    if (r.kinetic) return Object.entries(r.extents_kmol_h).map(([id, xi]) => [blockName(b), name(id), "kinetics", "–", xi, r.heats[id].dH_J_mol / 1000, xi * r.heats[id].dH_J_mol / 3600]);
+    if (r.kinetic) return Object.entries(r.extents_kmol_h).map(([id, xi]) => [blockName(b), name(id), "kinetics", "–", xi, dH(r, id) / 1000, xi * dH(r, id) / 3600]);
     // an equilibrium reactor has no key: its "key" column says the approach, the conversion column stays empty
-    if (r.equilibrium && r.generated) return Object.entries(r.extents_kmol_h).map(([id, xi]) => [blockName(b), name(id), "Gibbs", "–", xi, r.heats[id].dH_J_mol / 1000, xi * r.heats[id].dH_J_mol / 3600]);
-    if (r.equilibrium) return Object.entries(r.extents_kmol_h).map(([id, xi]) => [blockName(b), byId.get(id)?.name || id, approachText(r.equilibrium.reactions[id].approach), "–", xi, r.heats[id].dH_J_mol / 1000, xi * r.heats[id].dH_J_mol / 3600]);
-    if (r.extents_kmol_h) return Object.entries(r.extents_kmol_h).map(([id, xi]) => [blockName(b), byId.get(id)?.name || id, nameOf(r.conversions[id].key), r.conversions[id].conversion, xi, r.heats[id].dH_J_mol / 1000, xi * r.heats[id].dH_J_mol / 3600]);
+    if (r.equilibrium && r.generated) return Object.entries(r.extents_kmol_h).map(([id, xi]) => [blockName(b), name(id), "Gibbs", "–", xi, dH(r, id) / 1000, xi * dH(r, id) / 3600]);
+    if (r.equilibrium) return Object.entries(r.extents_kmol_h).map(([id, xi]) => [blockName(b), byId.get(id)?.name || id, approachText(r.equilibrium.reactions[id].approach), "–", xi, dH(r, id) / 1000, xi * dH(r, id) / 3600]);
+    if (r.extents_kmol_h) return Object.entries(r.extents_kmol_h).map(([id, xi]) => [blockName(b), byId.get(id)?.name || id, nameOf(r.conversions[id].key), r.conversions[id].conversion, xi, dH(r, id) / 1000, xi * dH(r, id) / 3600]);
     const [key, X] = Object.entries(r.keyConversion)[0];
     return [[blockName(b), "yields", nameOf(key), X, r.converted_kmol_h[key], r.heat.dH_J_mol / 1000, r.heat_kW]];
   });

@@ -22,6 +22,7 @@ import { checkComposition, checkPressure, checkTemperature } from "../util/input
 import { rachfordRice } from "./flash.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
 import { saltCrystals } from "./salt-crystals.js";
+import { wholeComponents } from "./whole-components.js";
 import { listSalts } from "../thermo/electrolyte/ions.js";
 
 const TOL = 1e-10, MAX_IT = 60, H_SCALE = 1e4, DT = 0.02;
@@ -162,8 +163,11 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
    * Two phases. want: { T, P } (nothing more), { P, H }, { P, VF } or { T, VF }; from: { T, P, V } a first guess.
    */
   let stoppedDry = false;   // the last two() ended because its liquid became too strong
+  let short = null;         // and because the ions make more of these gases than the components list: all of it has left, and the liquid still gives off more
+  const shortOf = (t, z) => { const w = z.map((_, i) => i).filter(i => i !== iw && volatile[i] && z[i] > 0 && liq.roles[i].dissolves && !liq.roles[i].strong && t.a.l[i] < 1e-3 * z[i] && t.e.lnp[i] - Math.log(t.a.v[i] / t.a.V) - Math.log(t.P) > 0.01); return w.length ? w : null; };
+  const tooLittle = (w, z, searched = false) => fail("BAD_INPUT", `Salts in water: the ions make more ${w.map(i => names[i]).join(" and ")} here than the stream lists, and it would leave as a gas; what stays in the water then cannot be written with the components (${names.filter((_, i) => z[i] > 0).join(", ")}). What to do: add the salt that is left to the components, for example sodium acetate where acetic acid meets NaHCO3; its flow in the feed can be zero.`, { short: w.map(i => ids[i]), searched });
   function two(z, want, from) {
-    stoppedDry = false;
+    stoppedDry = false; short = null;
     const list = z.map((_, i) => i).filter(i => volatile[i] && z[i] > 0), k = list.length;
     const more = want.H !== undefined || want.VF !== undefined, freeT = want.T === undefined, m = k + (more ? 1 : 0);
     let T = want.T ?? from.T, lnP = Math.log(want.P ?? from.P);
@@ -188,6 +192,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
       }
     }
     if (!u) u = Float64Array.from(list, () => 0);
+    if (from.v) u = Float64Array.from(list, i => Math.max(-60, Math.min(60, Math.log(from.v[i] / (z[i] - from.v[i])))));   // from a state that is nearly it
 
     const equations = (uu, TT, lp) => {
       const a = amounts(uu), e = liq.evaluate(TT, a.l, { slopes: true }), r = new Float64Array(m);
@@ -238,6 +243,8 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
       ({ t: s, uu: u, TT: T, lp: lnP } = next);
       if (done) return { type: null, V: s.a.V, l: s.a.l, v: s.a.v, T, P: want.P ?? Math.exp(lnP), e: s.e, iterations: it };
     }
+    short = shortOf({ ...s, P: want.P ?? Math.exp(lnP) }, z);
+    if (short && moreGas(z, short)) throw tooLittle(short, z, true);   // flash() writes the mixture again
     return null;
   }
 
@@ -277,7 +284,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     const share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
     let r = two(z, { T, P }, { T, P, V: null });
     for (const V of [0.5, 0.05]) r ??= two(z, { T, P }, { T, P, V: V * share });
-    if (!r) throw tooDry(z);
+    if (!r) throw short ? tooLittle(short, z) : tooDry(z);
     return r;
   }
 
@@ -285,12 +292,12 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
    * The feed as one liquid with the enthalpy H, or null when it boils on the way there or no such liquid can be calculated. Newton's method on T, with the slope
    * of the last two points from the third on. Usually four liquids, no more than the boiling point alone would take.
    */
-  function asLiquid(z, P, H) {
+  function asLiquid(z, P, H, anyway = false) {
     let T = 320, last = null, C = 0;
     for (let k = 0; k < 40; k++) {
       let e;
       try { e = liq.evaluate(T, z, { slopes: "T" }); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
-      const f = hLiq(e) - H, boils = totalP(e) > P;
+      const f = hLiq(e) - H, boils = !anyway && totalP(e) > P;
       if (f <= 0 && boils) return null;
       if (Math.abs(f) < 1e-7) return boils ? null : { ...one("liquid", z, T, P), e };
       if (f > 0 && T === T_MIN) {
@@ -334,9 +341,17 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     const guess = b.T !== null ? Math.max(1e-6, Math.min(0.98 * share, (H - Hb) / latent)) : null;
     // more heat than evaporates all but a last strong drop: nothing to search for
     if (b.T !== null && !dry) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - Hb) / latent); if (tooStrong(l)) throw tooDry(z); }
-    const r = two(z, { P, H }, { T: T0, P, V: guess });
+    let r = two(z, { P, H }, { T: T0, P, V: guess });
+    if (!r && !stoppedDry && !short) try {   // a little gas over much liquid: from the state at the temperature that the liquid alone would have
+      const l = asLiquid(z, P, H, true), c = l && atTP(z, l.T, P);
+      if (c && c.type === null) r = two(z, { P, H }, { T: c.T, P, V: null, v: c.v.map((x, i) => Math.min(x, (1 - 1e-12) * z[i])) });
+    } catch (e) { if (!isCheptaError(e) || e.details?.searched) throw e; }
     if (!r && stoppedDry && b.T !== null) throw tooDry(z);
-    return r ?? first() ?? bySearch(z, P, core => heat(core) - H, T0);
+    if (r) return r;
+    const lack = short;
+    if (lack && !withCrystals("TP", z, { T: T0, P }, null, null)?.c.some(v => v > 0)) throw tooLittle(lack, z, true);   // instead of the slow search for crystals
+    const with_ = first();
+    return with_ ?? bySearch(z, P, core => heat(core) - H, T0);
   }
   /** The evaluated liquid of an answer; kept in it. */
   const evaluated = c => (c.e?.l === c.l && c.e.T === c.T && c.e.h ? c.e : (c.e = liq.evaluate(c.T, c.l, { slopes: "T" })));
@@ -402,7 +417,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
   // ---- crystals of salts
   const crystals = solids && !solids.length ? null : saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, solids);
   tools.crystals = crystals;
-  const recoverable = e => isCheptaError(e) && ["OUT_OF_RANGE", "NO_CONVERGENCE"].includes(e.code);
+  const recoverable = e => isCheptaError(e) && (["OUT_OF_RANGE", "NO_CONVERGENCE"].includes(e.code) || (e.details?.short && !e.details.searched));
   /** The state for one specification: without crystals where nothing falls out, else with them. */
   function state(kind, z, { T, P, X }, entropyOf) {
     const plain = () => (kind === "TP" ? atTP(z, T, P) : kind === "PH" ? atEnergy(z, P, X, falls) : kind === "PS" ? bySearch(z, P, c => entropyOf(c) - X, 373.15) : atShare(z, kind === "PVF" ? { P } : { T }, X));
@@ -437,7 +452,70 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     return crystals.atShare(z, kind === "PVF" ? { P } : { T }, X, T0);
   }
 
+  /**
+   * Traces of a weak acid, a base or CO2 of which the ions would give off more than the stream lists: acetic acid over an acetate buffer, at the start of a
+   * reaction that makes it. With whole components no such state exists. The flash is then that without the trace, and the trace goes with the vapour, as a gas
+   * that is not listed is left out while it is little (ion-system.js, unnamedGases). null: there is no such trace, and the flash goes on as always.
+   */
+  function withoutTraces(kind, z, given, entropyOf, limit, only = null) {
+    const who = z.map((_, i) => i).filter(i => i !== iw && z[i] > 0 && z[i] < limit && volatile[i] && liq.roles[i].dissolves && !liq.roles[i].strong && (!only || only.includes(ids[i])));
+    if (!who.length || !(z[iw] > 0)) return null;
+    const rest = z.map((v, i) => (who.includes(i) ? 0 : v));
+    const solve = X => { try { return state(kind, rest, { ...given, X }, entropyOf).core; } catch (e) { if (!recoverable(e) && !e.details?.short) throw e; return null; } };
+    let c = solve(given.X);
+    if (!c || !(sum(c.l) > 0) || !(sum(c.v) > 0)) return null;
+    const e = liquidOf(c), sp = e.solver.sys.species, V = sum(c.v);
+    const over = [];   // of the vapour in equilibrium with these ions
+    for (const i of who) {
+      const terms = Object.entries(liq.roles[i].species).map(([s, nu]) => [sp.indexOf(s), nu]);
+      if (!e.solution || terms.some(([q]) => q < 0 || !(e.solution.molality[q] > 1e-15))) return null;
+      const p = Math.exp(liq.lnK(i, c.T) + terms.reduce((v, [q, nu]) => v + nu * e.solution.lnActivity[q], 0));
+      if (p > 1e-3 * c.P) return null;
+      over.push(p * V / c.P);
+    }
+    if (!who.every((i, q) => over[q] > z[i])) {
+      // the usual flash can fail where the ions hold the pressure of a trace (a buffer): its equation is flat, and it needs this state as a start
+      if (limit < 1e-6 || c.list || !who.every((i, q) => over[q] < z[i])) return null;
+      const v = c.v.map((x, i) => { const q = who.indexOf(i); return q >= 0 ? over[q] : Math.min(x, (1 - 1e-12) * z[i]); });
+      return two(z, kind === "TP" ? { T: given.T, P: given.P } : kind === "PH" ? { P: given.P, H: given.X } : kind === "PVF" ? { P: given.P, VF: given.X } : kind === "TVF" ? { T: given.T, VF: given.X } : { T: c.T, P: given.P }, { T: c.T, P: c.P, V: null, v });
+    }
+    if (kind === "PH") c = solve(given.X - who.reduce((a, i) => a + z[i] * liq.hGas(i, c.T), 0)) ?? c;
+    const add = v => v.map((x, i) => (who.includes(i) ? z[i] : x));
+    return { ...c, v: add(c.v), ...(c.z ? { z: add(c.z) } : {}) };
+  }
+
+  /**
+   * The same mixture written with as much as possible of the gases `who` (places) that its ions can make: Na2CO3 + 2 HCl as 2 NaCl + CO2 + H2O. Only so can the
+   * gas leave with whole components. null: the components do not allow more of it than there is.
+   */
+  function moreGas(z, who) {
+    const { exchange, settle, polish } = wholeComponents(liq);
+    if (!exchange().free.length) return null;
+    let out = z;
+    for (const g of who) {
+      const with_ = x => settle(out, out.map((_, i) => (i === g ? x : who.includes(i) && i < g ? out[i] : 0)));
+      let lo = out[g], hi = Math.max(1e-3, 2 * out[g]), best = null;
+      while (hi < 2 && with_(hi)) hi *= 2;
+      for (let k = 0; k < 50 && hi - lo > 1e-13; k++) { const m = (lo + hi) / 2, l = with_(m); if (l) { lo = m; best = l; } else hi = m; }
+      if (best && lo > out[g] * (1 + 1e-9) + 1e-12) out = best;
+    }
+    return out === z ? null : polish(out, z).map(v => (v < 1e-14 ? 0 : v));
+  }
+
   return function flash(spec = {}, opts = {}) {
+    try { return once(spec, opts); } catch (e) {
+      const gases = e.details?.short ?? e.details?.gases?.map(g => g.id);
+      if (!gases || !Array.isArray(spec?.z)) throw e;
+      const z = checkComposition(spec.z, n, "Feed composition"), z1 = moreGas(z, gases.map(id => ids.indexOf(id)).filter(i => i >= 0 && volatile[i]));
+      if (!z1) throw e;
+      const moles = sum(z1), r = once({ ...spec, z: z1.map(v => v / moles), ...(spec.H !== undefined && spec.H !== null ? { H: spec.H / moles } : {}), ...(spec.S !== undefined && spec.S !== null ? { S: spec.S / moles } : {}) }, opts);
+      // per mole of the feed, as with crystals: `z` is the mixture as it is written now
+      const own = r.z ?? z1.map(v => v / moles), up = o => ({ ...o, H_J_mol: o.H_J_mol * moles, ...(o.S_J_molK !== undefined ? { S_J_molK: o.S_J_molK * moles } : {}) });
+      return { ...up(r), z: own.map(v => v * moles), VF: r.VF * moles, phases: r.phases.map(q => ({ ...q, fraction: q.fraction * moles })), ...(r.feed ? { feed: up(r.feed), duty_J_mol: r.duty_J_mol * moles } : {}) };
+    }
+  };
+
+  function once(spec = {}, opts = {}) {
     if (!spec || typeof spec !== "object") throw fail("BAD_INPUT", "flash needs a specification such as { z, T, P }.");
     const z = checkComposition(spec.z, n, "Feed composition");
     const has = k => spec[k] !== undefined && spec[k] !== null, keys = ["T", "P", "H", "S", "VF"].filter(has);
@@ -450,7 +528,12 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     check(z);
     liq.reset();
     const entropyOf = c => { const V = sum(c.v), L = sum(c.l); return (c.list ? crystals.entropy(c.c, c.list, c.T) : 0) + (V > 0 ? V * phaseEntropy("vapour", c.T, c.P, c.v.map(x => x / V)) : 0) + (L > 0 ? L * phaseEntropy("liquid", c.T, c.P, c.l.map(x => x / L), c.e) : 0); };
-    const given = { T, P, X }, { core, plain, error } = state(kind, z, given, entropyOf);
+    const given = { T, P, X }, small = withoutTraces(kind, z, given, entropyOf, 1e-7);
+    if (small) return finish(kind, z, small, opts, entropyOf);
+    let found;
+    try { found = state(kind, z, given, entropyOf); } catch (e) { if (!e.details?.short) throw e; found = { core: null, error: e }; }
+    const { core, plain, error } = found;
+    if (!core) { const less = withoutTraces(kind, z, given, entropyOf, 1e-3, error?.details?.short); if (less) return finish(kind, z, less, opts, entropyOf); }
     if (core?.list) return finish(kind, z, core, opts, entropyOf);
     if (core) {
       try { return finish(kind, z, core, opts, entropyOf); } catch (e) {
@@ -463,12 +546,13 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
         return finish(kind, z, c, opts, entropyOf);
       }
     }
+    if (error?.details?.searched) throw error;
     const lacking = missingSalt(z, T ?? plain?.T ?? 298.15, plain);
     if (lacking) throw lacking;
     if (error) throw error;
     if (plain) finish(kind, z, plain, opts, entropyOf);   // says why, where the solution without crystals is out of range
     throw tooDry(z);
-  };
+  }
 
   function finish(kind, z, c, opts, entropyOf) {
     const V = sum(c.v), L = sum(c.l), phases = [], out = { spec: kind, T: c.T, P: c.P, VF: c.type === "vapour" ? 1 : c.type === "liquid" ? 0 : V };

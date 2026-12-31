@@ -31,6 +31,7 @@ import { isIonMethod } from "../thermo/method-scope.js";
 import { checkUserData } from "../thermo/user-data.js";
 import { solveFlowsheet, flowsheetStatus } from "./flowsheet.js";
 import { checkReactions } from "../reactions/reaction.js";
+import { isSpecies } from "../thermo/electrolyte/ions.js";
 import { designSpecsShape } from "./design-specs.js";
 import { checkHeatSettings } from "./heat-settings.js";
 
@@ -149,7 +150,7 @@ function withReactions(d, userData) {
   let reactions;
   try { reactions = checkReactions(d.reactions, { userData }); } catch (e) { throw fail(e.code ?? "BAD_INPUT", `flowsheet.reactions: ${e.message}`); }
   for (const r of reactions) {
-    const out = Object.keys(r.stoichiometry).filter(id => !d.components.includes(id));
+    const out = Object.keys(r.stoichiometry).filter(id => !d.components.includes(id) && !(r.phase === "aqueous" && isSpecies(id)));   // an ion is no component
     if (out.length) throw fail("BAD_INPUT", `flowsheet.reactions: ${r.name} uses ${out.join(", ")}, which ${out.length > 1 ? "are" : "is"} not among the components of the flowsheet. Add ${out.length > 1 ? "them" : "it"} in the setup.`);
   }
   return { ...d, reactions };

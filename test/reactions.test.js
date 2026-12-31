@@ -36,7 +36,7 @@ test("element balance: a balanced reaction passes, an unbalanced one is refused 
 test("the reaction's checks: names, coefficients, phase, reactants and products, ids", () => {
   const base = { id: "e", stoichiometry: { ethanol: -1, ethylene: 1, water: 1 }, phase: "vapour" };
   throwsCode(() => checkReaction({ ...base, stoichiometry: { ethanol: -1, ethene2: 1, water: 1 } }), "BAD_INPUT", /Unknown component "ethene2"/);
-  throwsCode(() => checkReaction({ ...base, phase: "solid" }), "BAD_INPUT", /"phase" must be "vapour" or "liquid"/);
+  throwsCode(() => checkReaction({ ...base, phase: "solid" }), "BAD_INPUT", /"phase" must be "vapour", "liquid" or "aqueous"/);
   throwsCode(() => checkReaction({ ...base, id: "" }), "BAD_INPUT", /give the reaction an "id"/);
   throwsCode(() => checkReaction({ ...base, stoichiometry: { ethanol: 1, ethylene: 1, water: 1 } }), "BAD_INPUT", /at least one reactant/);
   throwsCode(() => checkReaction({ ...base, stoichiometry: { ethanol: -1, "64-17-5": -1, ethylene: 2, water: 2 } }), "BAD_INPUT", /listed twice/);

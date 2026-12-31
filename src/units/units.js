@@ -932,8 +932,10 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   }
   let elements = null;
   if (u.reactive) {
-    elements = generationBalance(sys, gen, sumFlows(sys, inList));
-    const bad = u.reactive === "elements" ? Object.entries(elements.relative).filter(([, d]) => d > 1e-9) : elements.mass > 1e-9 ? [["mass", elements.mass]] : [];
+    // with ions a mixture may be written again with other salts: what rounding leaves of a component that is not there is no generation
+    const all = sumFlows(sys, inList), trace = usys.kind === "ions" ? 1e-13 * all.reduce((a, v) => a + v, 0) : 0;
+    elements = generationBalance(sys, trace ? gen.map(v => (Math.abs(v) > trace ? v : 0)) : gen, all);
+    const bad = u.reactive === "elements" ? Object.entries(elements.relative).filter(([, d]) => d > 1e-9) : elements.mass > (trace ? 1e-6 : 1e-9) ? [["mass", elements.mass]] : [];   // (the molar masses of salts are rounded, and the mixture may be written with others)
     if (bad.length) throw new Error(`Internal: ${u.label} does not close its ${u.reactive === "elements" ? "element" : "mass"} balance (${bad.map(([k, d]) => `${k} ${d.toExponential(2)}`).join(", ")}). Please report this.`);
   }
   const energy_kW = type === "feed" || type === "product" ? 0 : sumH(inList) + r.duty_kW - sumH(outs) - (u.reactive ? r.reaction.heat_kW : 0);

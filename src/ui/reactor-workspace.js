@@ -25,6 +25,9 @@ import { calculatedFlowsheet, userOverlay } from "./app-logic.js";
 import { listComponents } from "../thermo/system.js";
 import { blockSystem } from "../units/own-method.js";
 import { unitType } from "../units/units.js";
+import { hasIons } from "../units/ion-reactors.js";
+import { stream } from "../stream/stream.js";
+import { knowsIons } from "../thermo/method-scope.js";
 import { tLabel, tToDisplay, fmtShort } from "./properties-logic.js";
 import { warning } from "./warning.js";
 
@@ -134,13 +137,13 @@ function drawChart(chart, { fs, sol, res, rui, set, u, ud }) {
   }
   if (chart === "reaction") {
     if (!rxs.length) return h("div", { class: "fa-empty" }, "Write a reaction on the Reactions page (Setup).");
-    const Ts = linspace(250, 1000, 61);
+    const water = rxs.every(r => r.phase === "aqueous"), [Ta, Tb] = water ? [273.15, 473.15] : [250, 1000], Ts = linspace(Ta, Tb, 61);
     const props = rxs.map(r => Ts.map(T => { try { return reactionProperties(r, T, { userData: ud }); } catch { return null; } }));
     const line = (k, pick) => ({ name: rxs[k].name, color: `var(--fug-s${(k % 6) + 1})`, segments: [{ points: Ts.map((T, i) => ({ x: tToDisplay(T, u), y: props[k][i] ? pick(props[k][i]) : NaN })).filter(p => Number.isFinite(p.y)) }] });
     return h("div", { class: "fa-rx-pair" },
-      chartBox({ series: rxs.map((_, k) => line(k, p => p.dH_J_mol / 1000)), xLabel: `T, ${tU}`, yLabel: "ΔrH, kJ/mol", x0: tToDisplay(250, u), x1: tToDisplay(1000, u), aria: "Heat of reaction against temperature", fk: "rx-dh" }),
-      chartBox({ series: rxs.map((_, k) => line(k, p => p.lnK ?? NaN)), xLabel: `T, ${tU}`, yLabel: "ln K", x0: tToDisplay(250, u), x1: tToDisplay(1000, u), aria: "ln K against temperature", fk: "rx-lnk" }),
-      h("p", { class: "fug-foot" }, "In each reaction's standard state (ideal gases at 100 kPa, or pure liquids), from the components' formation data and heat capacities; a curve stops where a record's range ends."));
+      chartBox({ series: rxs.map((_, k) => line(k, p => p.dH_J_mol / 1000)), xLabel: `T, ${tU}`, yLabel: "ΔrH, kJ/mol", x0: tToDisplay(Ta, u), x1: tToDisplay(Tb, u), aria: "Heat of reaction against temperature", fk: "rx-dh" }),
+      chartBox({ series: rxs.map((_, k) => line(k, p => p.lnK ?? NaN)), xLabel: `T, ${tU}`, yLabel: "ln K", x0: tToDisplay(Ta, u), x1: tToDisplay(Tb, u), aria: "ln K against temperature", fk: "rx-lnk" }),
+      h("p", { class: "fug-foot" }, "In each reaction's standard state (ideal gases at 100 kPa, pure liquids, or 1 mol per kg of water), from the components' formation data and heat capacities; a curve stops where a record's range ends."));
   }
   if (chart === "rate") {
     const sys = blockSystem(unitType(b.type), flowsheetSystem(fs, ud), b.spec);   // the reactor's own property method, where it has one
@@ -149,8 +152,9 @@ function drawChart(chart, { fs, sol, res, rui, set, u, ud }) {
     const n = fs.components.map(c => feed.flow_kmol_h[c]), P = feed.P_kPa;
     const kin = rxs.filter(r => r.rate);
     if (!kin.length) return h("div", { class: "fa-empty" }, "Give the reactions' kinetics on the Reactions page.");
-    const Ts = linspace(Math.max(200, T0 - 150), T0 + 150, 41);
+    const Ts = hasIons(sys) ? linspace(Math.max(273.15, T0 - 40), T0 + 40, 21) : linspace(Math.max(200, T0 - 150), T0 + 150, 41);
     const series = kin.map((r, k) => ({ name: r.name, color: `var(--fug-s${(k % 6) + 1})`, segments: [{ points: Ts.map(T => {
+      if (hasIons(sys)) try { const s = stream(sys, { flow_kmol_h: n, T_K: T, P_kPa: P }), l = sys.water.read(T, s.phases.find(p => p.type === "liquid").composition); return { x: tToDisplay(T, u), y: reactionRate(r, { T_K: T, P_kPa: P, bases: { C: l.C, a: l.a } }, { userData: ud }).r }; } catch { return { x: 0, y: NaN }; }
       try { const st = phaseStates(sys, n, T, P, [r.phase], false); const ph = st.phases[r.phase]; return { x: tToDisplay(T, u), y: reactionRate(r, { T_K: T, P_kPa: P, bases: ph.bases }, { userData: ud }).r }; }
       catch { return { x: 0, y: NaN }; }
     }).filter(p => Number.isFinite(p.y)) }] }));
@@ -159,7 +163,8 @@ function drawChart(chart, { fs, sol, res, rui, set, u, ud }) {
   }
   // sweeps: the reactor recalculated at each temperature (isothermal) or volume
   const vary = chart === "temperature" ? "T" : "V";
-  const xs = vary === "T" ? linspace(Math.max(200, T0 - 150), T0 + 150, 13) : linspace((b.spec.V_m3 ?? 1) / 12, (b.spec.V_m3 ?? 1) * 3, 13);
+  const ionic = knowsIons(b.spec.method?.model ?? fs.thermo.model);
+  const xs = vary === "T" ? (ionic ? linspace(Math.max(273.15, T0 - 40), T0 + 40, 13) : linspace(Math.max(200, T0 - 150), T0 + 150, 13)) : linspace((b.spec.V_m3 ?? 1) / 12, (b.spec.V_m3 ?? 1) * 3, 13);
   const key = JSON.stringify([fs, vary]);
   if (rui.sweep?.key !== key) {
     if (!rui.sweepRun) {
