@@ -9,6 +9,59 @@
   "t, °C",
   "viscosity / viscosity of water"
  ],
+ "molecules": {
+  "about": "Organic molecules in water, pages 20 and 21: name, % by mass, t in °C, viscosity over that of water (acetic, propionic and formic acid: printed in millipoise, divided by water's 8.90 at 25 °C and 10.02 at 20 °C). Their ln(ratio) / mass fraction gives one number for every molecule never measured.",
+  "rows": [
+   [
+    "lactic acid",
+    10,
+    25,
+    1.27
+   ],
+   [
+    "mandelic acid",
+    10,
+    25,
+    1.315
+   ],
+   [
+    "isobutyric acid",
+    10,
+    25,
+    1.32
+   ],
+   [
+    "phenol",
+    10,
+    50,
+    1.195
+   ],
+   [
+    "acetic acid",
+    10,
+    25,
+    1.197
+   ],
+   [
+    "propionic acid",
+    10,
+    20,
+    1.292
+   ],
+   [
+    "tartaric acid",
+    13.04,
+    25,
+    1.401
+   ],
+   [
+    "formic acid",
+    20,
+    25,
+    1.135
+   ]
+  ]
+ },
  "salts": {
   "HCl": {"page": [12], "rows": [["mol_kg", 1.0, 0, 1.02], ["mol_kg", 1.0, 15, 1.041], ["mol_kg", 2.0, 0, 1.04], ["mol_kg", 2.0, 15, 1.083], ["mol_kg", 3.0, 0, 1.058], ["mol_kg", 3.0, 15, 1.125], ["mol_kg", 0.1, 25, 1.007], ["mol_kg", 0.25, 25, 1.017], ["mol_kg", 0.5, 25, 1.032], ["mol_kg", 1.0, 25, 1.06], ["mol_kg", 2.0, 25, 1.116], ["mol_kg", 3.0, 25, 1.175], ["mol_kg", 4.0, 25, 1.233], ["mol_kg", 5.0, 25, 1.294], ["mol_kg", 6.0, 25, 1.355], ["mol_kg", 7.0, 25, 1.418], ["mol_kg", 8.0, 25, 1.485], ["mol_kg", 9.0, 25, 1.56], ["mol_kg", 11.0, 25, 1.71], ["mol_kg", 13.0, 25, 1.86], ["mol_kg", 16.0, 25, 2.12]]},
   "HBr": {"page": [12], "rows": [["mol_kg", 1.0, 0, 0.987], ["mol_kg", 1.0, 15, 1.014], ["mol_kg", 2.0, 0, 0.974], ["mol_kg", 2.0, 15, 1.029], ["mol_kg", 3.0, 0, 0.964], ["mol_kg", 3.0, 15, 1.045], ["mol_kg", 0.25, 25, 1.008], ["mol_kg", 0.5, 25, 1.016], ["mol_kg", 1.0, 25, 1.031], ["mol_kg", 2.0, 25, 1.058], ["mol_kg", 3.0, 25, 1.081]]},
@@ -72,6 +125,8 @@
   "KHCO3": {"page": [18], "rows": [["mol_kg", 0.25, 18, 1.029], ["mol_kg", 0.5, 18, 1.059], ["mol_kg", 1.0, 18, 1.123], ["mol_kg", 2.0, 18, 1.261]]},
   "HCOOK": {"page": [18], "rows": [["mol_kg", 0.5, 15, 1.039]]},
   "CH3COOK": {"page": [18], "rows": [["mol_kg", 0.1, 18, 1.028], ["mol_kg", 0.25, 18, 1.064], ["mol_kg", 0.5, 18, 1.125], ["mol_kg", 1.0, 18, 1.248], ["mol_kg", 2.0, 18, 1.515], ["mol_kg", 3.0, 18, 1.817], ["mol_kg", 4.0, 18, 2.172]]},
-  "potassium propionate": {"page": [18], "rows": [["mol_kg", 0.5, 15, 1.164]]}
+  "potassium propionate": {"page": [18], "rows": [["mol_kg", 0.5, 15, 1.164]]},
+  "aniline hydrochloride": {"page": [13], "rows": [["mol_kg", 0.1, 25, 1.04], ["mol_kg", 0.25, 25, 1.082], ["mol_kg", 0.5, 25, 1.15], ["mol_kg", 1, 25, 1.292], ["mol_kg", 2, 25, 1.568], ["mol_kg", 3, 25, 1.855], ["mol_kg", 4, 25, 2.183], ["mol_kg", 5, 25, 2.56], ["mol_kg", 6, 25, 2.99], ["mol_kg", 7, 25, 3.445]]},
+  "methylamine hydrochloride": {"page": [13], "rows": [["mol_kg", 0.1, 25, 1.005], ["mol_kg", 0.25, 25, 1.014], ["mol_kg", 0.5, 25, 1.028], ["mol_kg", 1, 25, 1.057]]}
  }
 }
