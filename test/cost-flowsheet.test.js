@@ -186,7 +186,7 @@ test("format 15: written only with a cost section, read back the same, refused w
   assert.equal(PROJECT_FORMAT, COST_FORMAT);
   for (const f of Object.keys(EXAMPLES)) {
     const p = example(f), plain = save(p), q = saveCost(p, SECTION), withCost = save(q);
-    assert.ok(!("cost" in plain) && (plain.fugacity_project < 15 || ["own-method-co2-compression", "acid-dilution-neutralisation", "brine-evaporator", "exchanger-tubes-ethanol", "salt-crystallizer-nacl", "hydrogen-chloride-from-acid", "glauber-salt-cooling", "strong-acid-caustic-neutralisation", "neutralisation-ph-co2-glauber", "saponification-tank-tube"].includes(f)), f);   // (these are format 15 for their own methods, their salts and calculated tubes)
+    assert.ok(!("cost" in plain) && (plain.fugacity_project < 15 || ["ammonia-stripper", "hcl-gas-scrubber", "own-method-co2-compression", "acid-dilution-neutralisation", "brine-evaporator", "exchanger-tubes-ethanol", "salt-crystallizer-nacl", "hydrogen-chloride-from-acid", "glauber-salt-cooling", "strong-acid-caustic-neutralisation", "neutralisation-ph-co2-glauber", "saponification-tank-tube"].includes(f)), f);   // (these are format 15 for their own methods, their salts and calculated tubes)
     assert.deepEqual(save({ ...p, cost: { items: [] } }), plain, `${f}: an empty section is none`);
     assert.equal(withCost.fugacity_project, 15); assert.deepEqual(withCost.cost, SECTION); assert.deepEqual(save(projectText(withCost)), withCost);
     const { cost: _, ...rest } = withCost; assert.deepEqual({ ...rest, fugacity_project: plain.fugacity_project }, plain);
