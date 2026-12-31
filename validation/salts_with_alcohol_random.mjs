@@ -12,6 +12,7 @@ let seed = 20261231;
 const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const pick = a => a[Math.floor(random() * a.length)];
 const SALTS = ["NaCl", "KCl", "CaCl2", "CH3COOK", "CH3COONa", "NaOH", "Na2SO4", "K2SO4", "Na2CO3", "(NH4)2SO4", "KNO3", "NH4Cl", "MgCl2", "KOH", "LiCl"];
+const PURE = Object.fromEntries(["ethanol", "methanol"].map(id => [id, system({ components: [id], model: "ideal" })]));
 const why = new Map(), bad = [], cps = [];
 let done = 0, tried = 0;
 for (let k = 0; k < +count; k++) {
@@ -25,6 +26,8 @@ for (let k = 0; k < +count; k++) {
     done++;
     const liquid = a.phases.find(p => p.type === "liquid"), vapour = a.phases.find(p => p.type === "vapour");
     if (vapour && liquid) { const p = sys.bubbleP(liquid.composition, a.T); if (Math.abs(p.P / P - 1) > 1e-6) bad.push(`${text}: pressures differ by ${(p.P / P - 1).toExponential(1)}`); }
+    const y = vapour?.composition[1] ?? 0, own = y ? PURE[alcohol].psat(a.T)[0] : 0;
+    if (y * P > own * (1 + 1e-6)) bad.push(`${text}: ${(y * P).toFixed(1)} kPa of ${alcohol} over a liquid, its pure liquid has ${own.toFixed(1)}`);
     const again = sys.flash({ z, P, H: a.H_J_mol }); if (Math.abs(again.T - a.T) > 1e-4) bad.push(`${text}: from its enthalpy ${again.T.toFixed(3)} K, not ${a.T.toFixed(3)}`);
     if (liquid) {
       const M = liquid.composition.reduce((s, v, i) => s + v * sys.MW[i], 0), h = t => sys.enthalpy("liquid", t, P, liquid.composition), cp = (h(a.T + 0.5) - h(a.T - 0.5)) / M; cps.push(cp);

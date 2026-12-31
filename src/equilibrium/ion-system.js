@@ -92,6 +92,14 @@ export function createIonSystem(cfg) {
         throw fail("PHASE_SPLIT", `${ION_METHOD}: more ${names[i]} than the water can hold: a second liquid would form. Two liquids with salts are not calculated yet (proposal 0035, step E11). Take ${names[i]} out before this unit.`);
       }
     });
+    // an alcohol above the pressure of its own pure liquid would be a liquid of its own: also where it all went into the vapour and little is left here
+    const out = ids.findIndex((_, i) => roles[i].kind === "solvent" && c.l[i] > 0 && e.lnp[i] !== null && Math.exp(e.lnp[i]) > roles[i].psat(c.T) * (1 + 1e-9));
+    const beyond = (salt, who) => failRange("OUT_OF_RANGE", `${ION_METHOD}: the method would split this liquid into two, but ${salt} is known as one liquid at every composition: so much salt beside so little ${who} is beyond its numbers. What to do: less salt in this unit, or take the ${who} out before it.`);
+    if (out >= 0) {
+      const who = names[out].toLowerCase(), salt = r && sys.model.oneLiquid?.(r.molality);
+      if (salt) throw beyond(salt, who);
+      throw fail("PHASE_SPLIT", `${ION_METHOD}: so much salt drives the ${who} out as a liquid of its own. Two liquids with salts are not calculated yet. What to do: less salt in this unit, or take the ${who} out before it.`);
+    }
     const alcohols = ids.map((_, i) => i).filter(i => roles[i].kind === "solvent" && some(x, i)), spirit = alcohols.reduce((a, i) => a + x[i], 0), y = spirit / (spirit + x[iw]);   // y: mole fraction of the alcohols beside the water
     const share = organic / (organic + 1 / M_WATER + (spirit ? spirit * c.l.reduce((a, b) => a + b, 0) / kg : 0));
     if (share > scope.other_max * (1 + 1e-9)) {
@@ -100,7 +108,7 @@ export function createIonSystem(cfg) {
     if (who.some(i => roles[i].kind === "other") && r) warnings.push(`${ION_METHOD}: ${who.filter(i => roles[i].kind === "other").map(i => names[i]).join(", ")}: taken as in pure water. That the salt drives it out is not calculated: ${scope.other_error}.`);
     for (const i of who) warnings.push(...(roles[i].notes?.() ?? []));
     if (r) warnings.push(...sys.check(r).map(w => w.message));
-    if (r && y > LIMIT.trace) warnings.push(...withAlcohol(e, r, alcohols, y));
+    if (r && y > LIMIT.trace) warnings.push(...withAlcohol(e, r, alcohols, y, beyond));
     // gases: too strong for "infinitely dilute", or no numbers for how the ions act on them
     const salty = r && r.ionicStrength > 0.5 ? [] : null;
     ids.forEach((id, i) => {
@@ -125,13 +133,13 @@ export function createIonSystem(cfg) {
     return { warnings, aqueous: { pH: y > LIMIT.trace ? null : r.pH, ...(y > LIMIT.trace ? { pH_note: NO_PH } : {}), ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw), ...(p ? shownProperties(p) : {}) } };
   };
   /** What an alcohol as a solvent beside the water changes: weak acids, bases and gases are only an estimate, there is no pH, and the liquid may split. */
-  function withAlcohol(e, r, alcohols, y) {
+  function withAlcohol(e, r, alcohols, y, beyond) {
     const who = alcohols.map(i => names[i].toLowerCase()).join(" and "), { sys } = e.solver, sp = sys.species, kg = 1 + sp.reduce((a, s, q) => a + (alcoholOf(s) ? r.molality[q] * speciesRecord(s).MW / 1000 : 0), 0);
     const weak = sp.filter((s, q) => sys.charge[q] === 0 && !alcoholOf(s) && r.molality[q] / kg > 1e-3).map(s => speciesRecord(s).name);
     if (weak.length && y > LIMIT.weak) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who}: how weak acids, bases and gases dissolve and split there is not in the data; up to ${percent(LIMIT.weak)} they are taken as in water, as an estimate. What to do: take the ${who} or the ${weak[0]} out before this unit.`);
     const split = r.ionicStrength > 1e-3 ? splitsIn(sys, r) : 1, wrong = split > 1 ? sys.model.oneLiquid(r.molality) : null;
     if (split > (wrong ? 1.1 : 1)) {   // a salt measured as one liquid stays one when the trial is less than 10 % better: near dry ethanol with little CaCl2
-      if (wrong) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: the method would split this liquid into two, but ${wrong} is known as one liquid at every composition: so much salt beside so little ${who} is beyond its numbers. What to do: less salt in this unit, or take the ${who} out before it.`);
+      if (wrong) throw beyond(wrong, who);
       throw fail("PHASE_SPLIT", `${ION_METHOD}: this liquid would split into two, one rich in salt and one rich in ${who}. Two liquids with salts are not calculated yet. What to do: less salt or less ${who} in this unit, or split it by hand with a measured composition.`);
     }
     const cold = y > 0.03 && y < 0.97 && r.T_K < 333.15 ? [`${ION_METHOD}: the heat of mixing water with ${who} comes from CHEPTA's NRTL pair, which was fitted to boiling points: at 25 to 50 °C it is 0.7 kJ/mol too high on average, so a mixer of cold water and ${who} comes out up to 15 °C too cold.`] : [];

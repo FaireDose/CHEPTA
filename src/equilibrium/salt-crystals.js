@@ -50,7 +50,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
    * Beside an alcohol: a hydrate that is the salt's only crystal here (CaCl2·6H2O), above the temperatures of its data (it melts near 30 °C; what follows it is not in the data) or
    * beside more than a little alcohol (solutions measured clear at 25 °C would drop it).
    */
-  const outOfPlace = (rec, e) => rec.water > 0 && !CRYSTALS.some(c => c !== rec && c.salt === rec.salt) && tooMuchAlcohol(liq, e.l, e.T > rec.T_K[1] + 5 ? LIMIT.trace : LIMIT.weak);
+  const outOfPlace = (rec, T, l) => rec.water > 0 && !CRYSTALS.some(c => c !== rec && c.salt === rec.salt) && tooMuchAlcohol(liq, l, T > rec.T_K[1] + 5 ? LIMIT.trace : LIMIT.weak);
 
   // ---- the crystals that a feed could form
   const kits = new Map();
@@ -88,15 +88,15 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     return null;
   }
   /** ln(IAP/K) of each crystal of the kit over an evaluated liquid; -Infinity where it cannot be. */
-  const saturation = (e, list, slopes = false) => list.map(k => {
-    if (outOfPlace(k.rec, e)) return { value: -Infinity };
+  const saturation = (e, list, slopes = false, of = e.l) => list.map(k => {   // of: the mixture before its crystals: a crystal that takes water must not change which ones are looked at
+    if (outOfPlace(k.rec, e.T, of)) return { value: -Infinity };
     const p = e.solution ? liq.product(e, k.rec.ions, k.rec.water, slopes) : null;
     return p ? { ...p, value: p.value - k.f.lnK(e.T), ...(p.dT !== undefined ? { dT: p.dT - k.f.dlnK_dT(e.T) } : {}) } : { value: -Infinity };
   });
 
   /** Is this liquid (evaluated) free to stay as it is? The crystals that would fall out, strongest first. */
   function oversaturated(e, z) {
-    const { list } = kit(z), s = saturation(e, list);
+    const { list } = kit(z), s = saturation(e, list, false, z);
     return list.map((k, i) => ({ k, s: s[i].value })).filter(x => x.s > 1e-9).sort((a, b) => b.s - a.s);
   }
 
@@ -142,7 +142,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     try { e = liq.evaluate(T, l, { slopes }); } catch (err) { if (!isCheptaError(err)) throw err; misses++; return null; }
     // far above its data the ion model lets water's pressure rise when water leaves: such a liquid is not stable, and what it says of crystals is false
     if (slopes === true && !(e.dlnp[iw][iw] > -1e-9)) return null;
-    const s = saturation(e, list, slopes === true);
+    const s = saturation(e, list, slopes === true, b);
     return s.every(x => !Number.isNaN(x.value)) ? { l, e, s, c } : null;
   }
   /** Does every crystal of an answer take the oversaturation down when more of it forms? Far above its data the ion model has false answers where it does not. */
@@ -161,8 +161,8 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     let st = left(T, b, list, c);
     if (!st) return null;
     act = act.slice();
-    if (list.some((k, q) => act[q] && outOfPlace(k.rec, st.e))) {   // a start from another temperature may hold one
-      c = c.slice(); list.forEach((k, q) => { if (outOfPlace(k.rec, st.e)) { act[q] = false; c[q] = 0; } });
+    if (list.some((k, q) => act[q] && outOfPlace(k.rec, T, b))) {   // a start from another temperature may hold one
+      c = c.slice(); list.forEach((k, q) => { if (outOfPlace(k.rec, T, b)) { act[q] = false; c[q] = 0; } });
       st = left(T, b, list, c);
       if (!st) return null;
     }
@@ -254,7 +254,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
         const l0 = given.slice();
         list.forEach((k, q) => { if (r.c[q]) for (let i = 0; i < n; i++) l0[i] -= r.c[q] * k.N[i]; });
         const l = settle(l0, given.map((x, i) => (volatile[i] && x > 0 && i !== iw ? 1e-6 * x : 0))) ?? settle(l0), e = l && quiet(() => liq.evaluate(T, l, { slopes: true }));
-        if (e) r = { ...r, l, e, s: saturation(e, list, true) };
+        if (e) r = { ...r, l, e, s: saturation(e, list, true, given) };
       }
       warm = { l: r.l, act: r.c.map(v => v > 0), list };
       return { ...r, list };
@@ -407,6 +407,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       if (all && !all.dry && totalP(all.e) <= P * (1 + 1e-12)) return answer(T, P, all.l, zero(), all.c, all.list, all.e, z);
       if (all?.dry) return dryChecked(z, T, P);
     }
+    if (alcohols.some(i => z[i] > 0)) { const d = dryChecked(z, T, P); if (d) return d; }   // cheaper than looking for a liquid that is not there
     if (watery) {
       if (!all) return null;
       // water leaves until its pressure is P: it only falls while it leaves
@@ -492,7 +493,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       if (!a || tooStrong(a.l) || (before && strength(a.l) > 1.5 * strength(before.l))) return null;
       const e = quiet(() => liq.evaluate(TT, a.l, { slopes: true }));
       if (!e || !(e.dlnp[iw][iw] > -1e-9)) return null;
-      const s = saturation(e, list, true), on = list.map((_, q) => q).filter(q => act[q]), r = [];
+      const s = saturation(e, list, true, z.map((x, i) => x - a.v[i])), on = list.map((_, q) => q).filter(q => act[q]), r = [];
       vol.forEach(i => r.push(e.lnp[i] - Math.log(a.v[i] / a.V) - lp));
       on.forEach(q => r.push(s[q].value));
       if (want.H !== undefined) r.push((hVap(TT, a.v) + hLiq(e) + crystalHeat(cc, list, TT) - want.H) / H_SCALE);
@@ -705,7 +706,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       let lo = 0, hi = size;
       for (let j = 0; j < 50; j++) { const x = (lo + hi) / 2; if (at(x)) lo = x; else hi = x; }
       const l = lo > 0 ? at(lo) : e.l, e1 = quiet(() => quietly(() => liq.evaluate(e.T, l)));
-      if (!e1 || !(saturation(e1, [k])[0].value > 1e-6)) continue;   // it stops because the crystal has formed, not because of the writing
+      if (!e1 || !(saturation(e1, [k], false, z)[0].value > 1e-6)) continue;   // it stops because the crystal has formed, not because of the writing
       const sp = e1.solver.sys, of = sign => sp.species.map((id, i) => ({ id, m: e1.solution.molality[i], q: sp.charge[i] })).filter(x => Math.sign(x.q) === sign && !k.rec.ions[x.id] && !(k.rec.ions["SO4-2"] && x.id === "HSO4-")).sort((a, b) => b.m - a.m)[0];
       const c = of(1), a = of(-1);
       if (c?.m > 1e-3 && a?.m > 1e-3) return { crystal: k.rec.id, cation: c.id, anion: a.id };
@@ -721,6 +722,6 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     }
     return ready(r);
   };
-  return { kit, outOfPlace: (e, z) => kit(z).list.filter(k => outOfPlace(k.rec, e)), missing: (e, z) => quietly(() => missing(e, z)), oversaturated, saturation, condensed: (T, b) => { warm = null; misses = 0; return condensed(T, b); }, heat: crystalHeat, entropy: crystalEntropy,
+  return { kit, outOfPlace: (e, z) => kit(z).list.filter(k => outOfPlace(k.rec, e.T, e.l) && liq.product(e, k.rec.ions, k.rec.water, false)?.value > k.f.lnK(e.T)), missing: (e, z) => quietly(() => missing(e, z)), oversaturated, saturation, condensed: (T, b) => { warm = null; misses = 0; return condensed(T, b); }, heat: crystalHeat, entropy: crystalEntropy,
     atTP: wrap(atTP), atEnergy: wrap(atEnergy), atShare: wrap(atShare), byProperty: wrap(byTemperature) };
 }
