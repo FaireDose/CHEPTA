@@ -228,6 +228,19 @@
         "src/units/tube-side.js"
       ]
     },
+    "arvidsson-2021-flue-gas": {
+      "title": "Modelling and Evaluation of a Waste Incineration Flue Gas Treatment Process",
+      "authors": "S. Arvidsson",
+      "published": "Thesis, Department of Chemical Engineering, Lund University, with Sysav Industri AB (2021)",
+      "year": 2021,
+      "kind": "open thesis",
+      "url": "https://lup.lub.lu.se/student-papers/record/9073569/file/9073570.pdf",
+      "access": "Free to read (Lund University student papers)",
+      "note": "Printed report of an HCl scrubber simulated with another program (electrolyte NRTL, 10 stages): a check of columns with ions, in no fit.",
+      "files": [
+        "validation/data/electrolytes/ion_columns_published.json"
+      ]
+    },
     "ashour2005-1-hexanol-water": {
       "title": "Liquid-Liquid Equilibrium of MTBE + Ethanol + Water and MTBE + 1-Hexanol + Water over the Temperature Range of 288.15 to 308.15 K",
       "authors": "I. Ashour",
@@ -3334,6 +3347,19 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/vle/dioxane_water_10-1021-je700512a_tpx.json"
+      ]
+    },
+    "laggis-1974-nitric-acid": {
+      "title": "Pilot Plant Nitric Acid Recovery by Distillation of Condensate Waste",
+      "authors": "E. G. Laggis",
+      "published": "Oak Ridge Y-12 Plant, Union Carbide, for the U.S. Atomic Energy Commission (1974), OSTI 4274301",
+      "year": 1974,
+      "kind": "standard",
+      "url": "https://www.osti.gov/servlets/purl/4274301",
+      "access": "A report for the U.S. government, free to read (OSTI)",
+      "note": "Measured nitric acid distillation: a check of columns with ions, in no fit.",
+      "files": [
+        "validation/data/electrolytes/ion_columns_published.json"
       ]
     },
     "lai2014-1-3-propanediol-ethanol": {
@@ -6741,6 +6767,19 @@
         "validation/data/eos/thermoml_carbon-dioxide_water_10-1021-je400396s.json"
       ]
     },
+    "tsai-2010-structured-packing": {
+      "title": "Mass Transfer Area of Structured Packing",
+      "authors": "R. E. Tsai",
+      "published": "Dissertation, University of Texas at Austin (2010)",
+      "year": 2010,
+      "kind": "open thesis",
+      "url": "https://sites.utexas.edu/rochelle/files/2015/02/Mass_Transfer_Area_of_Structured_Packing.pdf",
+      "access": "Free to read (University of Texas)",
+      "note": "Measured CO2 uptake of 0.1 mol/L caustic in a packed column: why equilibrium stages take up too much CO2.",
+      "files": [
+        "validation/data/electrolytes/ion_columns_published.json"
+      ]
+    },
     "tsuji2005-hydrogen-benzene": {
       "title": "Hydrogen solubility in a chemical hydrogen storage medium, aromatic hydrocarbon, cyclic hydrocarbon, and their mixture for fuel cell systems",
       "authors": "T. Tsuji, Y. Shinya, T. Hiaki, N. Itoh",
@@ -7141,6 +7180,19 @@
       "files": [
         "validation/data/vle/2-butanone_ethanol_10-1016-j-fluid-2007-06-005_101.3kPa.json",
         "validation/data/vle/2-butanone_isooctane_10-1016-j-fluid-2007-06-005_101.3kPa_tx.json"
+      ]
+    },
+    "wickramanayake-1992-ammonia-stripping": {
+      "title": "Water Quality and Scale Evaluation of Ammonia Removal from Wastewater by Steam Stripping",
+      "authors": "G. B. Wickramanayake and others",
+      "published": "Project summary EPA/600/S2-91/046, U.S. Environmental Protection Agency (1992)",
+      "year": 1992,
+      "kind": "standard",
+      "url": "https://nepis.epa.gov/Exe/ZyPDF.cgi/30003U4A.PDF?Dockey=30003U4A.PDF",
+      "access": "A work of the U.S. government, free to read",
+      "note": "Measured removal of ammonia in a packed column: a check of columns with ions, in no fit.",
+      "files": [
+        "validation/data/electrolytes/ion_columns_published.json"
       ]
     },
     "wijayarathne-2014-saponification": {

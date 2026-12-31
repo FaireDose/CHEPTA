@@ -546,6 +546,38 @@ within 1e-6 relative, temperatures within 1e-5 K, mole fractions within 1e-8):
 The reference first reached the trivial solution (vapour equal to liquid on every stage) on H6; it now refuses such a
 solution and starts the equation of state's K-values from Wilson's estimate. The engine had found the physical one.
 
+## Columns with ions
+
+Step E9 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md); decision and all comparisons:
+[2026-12-31-03](../decisions/2026-12-31-03-ion-columns.md). Code: `src/units/columns/ion-stages.js` (the stages), `ion-results.js` (what the column says); tests:
+`test/ion-columns.test.js`.
+
+With the method `"PITZER"` or `"ENRTL"` an absorber, a stripper and a stage-by-stage distillation take salts, acids, caustic and the gases that react with them
+(HCl, SO2, CO2, ammonia, nitric acid). Components stay whole; every stage finds its ions itself. All specifications of the rigorous column work.
+
+| What | How |
+|---|---|
+| Unknowns | ln of the amounts in the liquid, T and ln V of every stage, all stages together (Newton, exact slopes). The vapour follows from the pressures over the liquid |
+| Why not the engine's own | with caustic the pressure of an acid gas falls by 10 and more decades on one stage |
+| Second way | the start-up of the column in time: filled with its liquid, a holdup, implicit steps that grow until nothing is held back (relaxation: Komatsu, [J. Chem. Eng. Japan 10 (1977) 200](https://doi.org/10.1252/jcej.10.200)) |
+| Salts of a volatile acid or base | solved as gas and caustic (NaHCO3 = NaOH + CO2; NH4Cl = NH3 + HCl), so no amount can fall below zero. The result is in the components of the flowsheet, and given flows and ratios are meant in their moles |
+| Not solved | the error says why: all steam condenses in the cold feed, the gas is all taken up, a stage at 0 or 200 °C, far too strong |
+
+| Result | Where |
+|---|---|
+| pH, ionic strength, water activity, crystals above saturation | `profile[].aqueous`; with `stage_ions: true` also `ions_mol_kg` |
+| gas taken out | `state.gas_removed` |
+| driven out of the liquid, ammonia held as a salt included | `state.stripped` |
+| what the caustic became | `state.base_in_liquid`: the share of its charge beside each ion; OH- is what was not used |
+
+**Carbon dioxide.** It reacts slowly in water, also with caustic. On an equilibrium stage it is taken up at once. Measured: 3 m of packing with 0.1 mol/L caustic bring air from 400 to 250 ppm (Tsai 2010); three equilibrium stages
+leave nothing. So the CO2 of such a column is the best that is possible, not a design. HCl, SO2 and ammonia react at once.
+
+**Refused:** the shortcut, a decanter, two liquids on the stages, a stage outside the range of the ion model (named by its number). **Warned:** a stage near the edge of the range (`METHOD_RANGE`), a salt above its solubility
+(`SATURATED`; crystals inside a column are not calculated), CO2 (`SLOW_REACTION`).
+
+**Diameter:** the density of the liquid from its ions, the surface tension of water (assumed; the notes say it).
+
 ## Design specifications and side draws (milestone M4)
 
 Code: `src/units/columns/specifications.js` (the specifications), `src/units/columns/engine.js` (the side draws).

@@ -1,12 +1,12 @@
 # Ions in water: salts, acids and bases
 
-Steps E1 to E5, E7, E8 and E11 (for water) of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
+Steps E1 to E5, E7 to E9 and E11 (for water) of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
 [2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md),
-[2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md), [2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md).
+[2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md), [2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md), [2026-12-31-03](../decisions/2026-12-31-03-ion-columns.md).
 
-**What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, crystals of salts, the units of a flowsheet that heat, press, split and boil, and [reactors](#reactors).
-**What it does not do yet:** a second solvent (ethanol) with salts, the vapour of 98 % H2SO4 ([its heat is known](#strong-feeds)), columns (E9).
+**What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, crystals of salts, the units of a flowsheet that heat, press, split and boil, [reactors](#reactors), and [columns](columns.md#columns-with-ions).
+**What it does not do yet:** a second solvent (ethanol) with salts, the vapour of 98 % H2SO4 ([its heat is known](#strong-feeds)), crystals inside a column.
 
 **Two ion models,** chosen by you: Pitzer (`"PITZER"`) and [electrolyte NRTL](#enrtl) (`"ENRTL"`) for strong acid and caustic. Where nothing else is said, this page describes Pitzer; the solver, the heats, the crystals, the reactors and the rules of the flowsheet are the same for both.
 
