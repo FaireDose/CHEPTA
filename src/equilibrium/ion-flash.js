@@ -185,7 +185,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
    */
   let stoppedDry = false;   // the last two() ended because its liquid became too strong
   let short = null;         // and because the ions make more of these gases than the components list: all of it has left, and the liquid still gives off more
-  const shortOf = (t, z) => { const w = z.map((_, i) => i).filter(i => i !== iw && volatile[i] && z[i] > 0 && liq.roles[i].dissolves && !liq.roles[i].strong && t.a.l[i] < 1e-3 * z[i] && t.e.lnp[i] - Math.log(t.a.v[i] / t.a.V) - Math.log(t.P) > 0.01); return w.length ? w : null; };
+  const shortOf = (t, z) => { const w = z.map((_, i) => i).filter(i => i !== iw && volatile[i] && z[i] > 0 && liq.roles[i].dissolves && !liq.roles[i].strong && liq.roles[i].kind !== "solvent" && t.a.l[i] < 1e-3 * z[i] && t.e.lnp[i] - Math.log(t.a.v[i] / t.a.V) - Math.log(t.P) > 0.01); return w.length ? w : null; };
   const tooLittle = (w, z, searched = false) => fail("BAD_INPUT", `Salts in water: the ions make more ${w.map(i => names[i]).join(" and ")} here than the stream lists, and it would leave as a gas; what stays in the water then cannot be written with the components (${names.filter((_, i) => z[i] > 0).join(", ")}). What to do: add the salt that is left to the components, for example sodium acetate where acetic acid meets NaHCO3; its flow in the feed can be zero.`, { short: w.map(i => ids[i]), searched });
   function two(z, want, from) {
     stoppedDry = false; short = null;
@@ -480,7 +480,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
    * that is not listed is left out while it is little (ion-system.js, unnamedGases). null: there is no such trace, and the flash goes on as always.
    */
   function withoutTraces(kind, z, given, entropyOf, limit, only = null) {
-    const who = z.map((_, i) => i).filter(i => i !== iw && z[i] > 0 && z[i] < limit && volatile[i] && liq.roles[i].dissolves && !liq.roles[i].strong && (!only || only.includes(ids[i])));
+    const who = z.map((_, i) => i).filter(i => i !== iw && z[i] > 0 && z[i] < limit && volatile[i] && liq.roles[i].dissolves && !liq.roles[i].strong && liq.roles[i].kind !== "solvent" && (!only || only.includes(ids[i])));
     if (!who.length || !(z[iw] > 0)) return null;
     const rest = z.map((v, i) => (who.includes(i) ? 0 : v));
     const solve = X => { try { return state(kind, rest, { ...given, X }, entropyOf).core; } catch (e) { if (!recoverable(e) && !e.details?.short) throw e; return null; } };
