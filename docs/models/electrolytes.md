@@ -1,12 +1,12 @@
 # Ions in water: salts, acids and bases
 
-Steps E1 to E5, E7 to E9 and E11 (for water) of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
+Steps E1 to E5, E7 to E9 and E11 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
 [2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md),
-[2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md), [2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md), [2026-12-31-03](../decisions/2026-12-31-03-ion-columns.md).
+[2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md), [2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md), [2026-12-31-03](../decisions/2026-12-31-03-ion-columns.md), [2026-12-31-05](../decisions/2026-12-31-05-salts-with-alcohol.md).
 
 **What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, crystals of salts, the units of a flowsheet that heat, press, split and boil, [reactors](#reactors), and [columns](columns.md#columns-with-ions).
-**What it does not do yet:** a second solvent (ethanol) with salts, the vapour of 98 % H2SO4 ([its heat is known](#strong-feeds)), crystals inside a column.
+**What it does not do yet:** two liquids with salts, solvents other than [methanol and ethanol](#alcohols) beside water, the vapour of 98 % H2SO4 ([its heat is known](#strong-feeds)), crystals inside a column.
 
 **Two ion models,** chosen by you: Pitzer (`"PITZER"`) and [electrolyte NRTL](#enrtl) (`"ENRTL"`) for strong acid and caustic. Where nothing else is said, this page describes Pitzer; the solver, the heats, the crystals, the reactors and the rules of the flowsheet are the same for both.
 
@@ -226,9 +226,34 @@ Code: `src/thermo/electrolyte/solution.js`, numbers `src/data/solution-propertie
 
 ### Other substances
 
-A molecule that the ion data do not know (ethanol, sugar) may be up to **1 mol %** of the liquid; the undissociated part of an organic acid counts too. It behaves as in pure water; the salt does not act on it.
+(Methanol and ethanol with electrolyte NRTL: [the next section](#alcohols).)
+
+A molecule that the ion data do not know (sugar; ethanol with Pitzer) may be up to **1 mol %** of the liquid; the undissociated part of an organic acid counts too. It behaves as in pure water; the salt does not act on it.
 Evidence: methanol at 3 to 4 mol % in brine of 0 to 5 mol/kg NaCl, 40 to 124 °C (doi 10.1021/je049783k). The pressure of water is right within 2 % on average; that of methanol is up to half too low, so the total is up to
 15 % too low. At 1 mol % this is about 5 %. Ethanol over 1.2 mol/kg Na2SO4: the measured salt effect is a factor 2.4 (doi 10.1021/je0600956). Gases with a Henry's law constant (nitrogen, oxygen ...) have no such limit.
+
+<a id="alcohols"></a>
+### Methanol and ethanol as solvents (electrolyte NRTL only)
+
+- **What it does:** water with methanol, ethanol or both and salts: flashes, heats, crystals, reactors, columns. Without salt it is CHEPTA's NRTL pair; without alcohol the model for water.
+- **How far, per salt and alcohol:** `src/data/enrtl-alcohol.json`, the one place with the limits; the table and the errors are in [decision 2026-12-31-05](../decisions/2026-12-31-05-salts-with-alcohol.md).
+- **Any other salt:** an estimate up to 5 mol % alcohol; refused above. Weak acids, bases and gases: as in water up to 10 mol %, then refused. No pH above 1 mol %.
+- **Two liquids:** every answer is tested (tangent plane); a mixture that would split is refused.
+
+One excess Gibbs energy gives everything; the activities are its exact derivatives (`src/util/jets.js`). Code: `src/thermo/electrolyte/enrtl-alcohol.js` (all equations and sources at its top). Its parts:
+
+| Part | Form | From |
+|---|---|---|
+| Short range | the NRTL sums of electrolyte NRTL with several molecules; between molecules CHEPTA's NRTL pairs | Song and Chen 2009, as written in IDAES 2.14.0 |
+| Long range | Pitzer-Debye-Hückel with A = A_w (V_w/V)^½ (ε_w/ε)^1.5; volumes added, permittivity averaged by mass | IDAES, equations 77 and 78 |
+| Moving an ion | Born: L z²/(2 r) (1/ε − 1/ε_w), r = 3 Å for every ion | as in the published model |
+| What Born leaves | P w_s (t1 + t2 w_w + u P/N) per salt and alcohol | CHEPTA's own, fitted |
+| Bound water | as in water; the alcohol competes for the places in proportion to b/(W + b), b = 0.7 n(methanol) + 0.3 n(ethanol); on Ca2+ it counts 0.2 | extends the model for water; the two shares follow the activity of water without salt |
+
+- **Scales:** ions in mol per kg of all water, reference infinite dilution in pure water; an alcohol's activity is 1 for its pure liquid. In the solver an alcohol is the neutral species `solvent ethanol`.
+- **Fitting:** `validation/python/enrtl_alcohol_fit.py`; data `validation/data/electrolytes/salts_with_alcohol.json`; second calculation `validation/python/enrtl_alcohol_model.py`.
+- **A new salt:** add its rows to `salts_with_alcohol_data.py`, its line to `FITS`, and to `STABLE` if it was seen as one liquid; run the fit with `--only SALT:alcohol --write`, then the reference script and the table script.
+- **Known weak spots:** cold mixing of water and ethanol is up to 15 °C too cold (the NRTL pair, not the salt); 14 % in the boiling pressure of strong CaCl2; NaCl from 35 to 80 mol % ethanol dissolves two to three times less than calculated.
 
 ### How it is solved
 
@@ -491,7 +516,7 @@ s.model.pairs(r.molality)                                          // [{ ions, t
 - **New weak acids and bases:** a line in the reaction list of `ions.json` (through `electrolyte_data.py`) and its species; `component` links the neutral one to
   CHEPTA's component, whose names then work. No code. A reaction with two reactants of its own (a carbamate) is also only data; none is there yet, so it is not tested.
 - **Estimated ion pairs:** a pair in `pitzer.json` with `"tier": "estimate"` and `"like": "Na+ with NO3-"` is used, named in a warning and listed in `estimated_pairs`.
-- **E11, electrolyte NRTL:** built for water. A second solvent can be one more neutral species in it (infinitely dilute in water as its reference), which the solver and the flash already carry; it needs its NRTL pair, the permittivity of the mixture and numbers for salt and solvent.
+- **E11, electrolyte NRTL:** built for water, and with [methanol and ethanol](#alcohols). A further solvent: `solvents` in `enrtl-alcohol.json` (permittivity, volume, share), its NRTL pair with water, and numbers per salt. Two liquids: the test in `src/equilibrium/ion-split.js` finds the split; the flash with both liquids is not built.
 - **Electrochemical cell:** each side of the membrane is its own call with its own ions. Only neutral combinations (Na+ with OH-) are free of a convention; a single
   ion's activity follows Pitzer's own, unscaled. The test repeats the proposal's Na2SO4 example (118.9, 152.2 and 164.4 kJ/mol).
 

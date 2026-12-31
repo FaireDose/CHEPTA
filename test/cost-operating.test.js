@@ -170,7 +170,7 @@ test("amounts: steam by its heat of condensation, water by its warming, fuel by 
 });
 
 test("all example projects run; every heated or cooled machine of the list has its utility, and nothing is left out in silence", () => {
-  assert.equal(EXAMPLES.length, 21);
+  assert.equal(EXAMPLES.length, 22);
   for (const f of EXAMPLES) {
     const { project, result } = solve(f), c = costFlowsheet(project, result, { operating: true }), o = c.operating, u = o.utilities;
     assert.ok(o.missing.length > 0 && o.year_total.at_least, f); assert.equal(o.profit, null);

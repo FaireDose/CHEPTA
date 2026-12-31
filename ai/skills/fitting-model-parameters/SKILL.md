@@ -304,3 +304,12 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **A range has corners.** "Measured to 50 % and to 75 °C" may mean 50 % at 18 °C only. Keep the range of the strongest solutions apart and warn there.
 - **An impossible number may be another quantity.** Densities of 20 kg/m³ in ThermoML were differences from water, not errors.
 - **One article against four:** look at each article's own error before you blame the model; leave it out only with the reason written down.
+
+### 12. Salts with a second solvent
+
+[Decision 2026-12-31-05](../../../docs/decisions/2026-12-31-05-salts-with-alcohol.md); script `validation/python/enrtl_alcohol_fit.py`.
+
+- **A small average error can hide a model that bends the wrong way.** The best fit of NaCl with ethanol met its data and split warm brine into two liquids that nobody has seen. Look at the curvature of the Gibbs energy over the whole range, not only at the measured rows.
+- **What was seen as one liquid is data too.** Put it into the fit as a condition; it cost little and made the vapour over CaCl2 better.
+- **Take the error of the pair without salt off first,** where the same laboratory measured it: else the salt's numbers repair the solvent's.
+- **The same column under a wrong unit agrees with itself.** One archive record called a mass fraction a mole fraction; only a second laboratory showed it.

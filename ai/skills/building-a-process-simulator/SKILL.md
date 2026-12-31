@@ -440,6 +440,13 @@ records.
 Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
 "The state of an item"). Source: section 5 of [decision 2026-12-09-01](../../../docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md).
 
+### A second solvent (step E11)
+
+- **Lesson:** where water was the only solvent, code says "strength per kg of water" and "the vapour is water" without saying so. Alcohol-rich mixtures were refused by such a shortcut although another specification of the same state calculated.
+- **Lesson:** go round in circles: flash at T, at a vapour fraction and at the enthalpy of the answer. Every specification has its own start and its own faults.
+- **Lesson:** test each answer against a plain bound: no component above the pressure of its own pure liquid. It found ethanol boiling off at 42 °C.
+- **Records:** [decision 2026-12-31-05](../../../docs/decisions/2026-12-31-05-salts-with-alcohol.md). **Test:** [test/salts-with-alcohol.test.js](../../../test/salts-with-alcohol.test.js).
+
 ### Reactors with ions (step E7)
 
 - **Lesson:** a mixture of salts can be written in many ways. Follow what is conserved (ions, atoms), and write it back with the components at the end; a search over the flows of whole salts stops at a wall that is not there.
