@@ -67,10 +67,9 @@ export function workingComponents(user, userData) {
     const owner = ions.map(([s]) => (s === "H+" || s === "OH-" ? null : parentOf(s, userData)));
     if (ions.length === 2 && owner.some(o => gases.has(o)) && owner.every(Boolean)) {
       // both ions as their own acid or base; what is too much of H+ and OH- is water
-      let water = 0;
       ions.forEach(([s, nu], q) => { add(owner[q], nu / (dissolved(owner[q]).species[s] ?? 1)); });
-      const rowsOf = whole(user, id, [...parts], userData);
-      if (rowsOf) { water = rowsOf; add("water", water); same = false; } else { parts.clear(); add(id, 1); }
+      const water = whole(user, id, [...parts], userData);
+      if (water !== null) { if (water) add("water", water); same = false; } else { parts.clear(); add(id, 1); }
     } else add(id, 1);
     rows[i] = parts;
   });
@@ -84,7 +83,7 @@ function whole(user, id, parts, ud) {
   const names = [...new Set([id, ...parts.map(p => p[0])])], one = ionLiquid(["water", ...names], ud, user.model), { sys } = one.solverFor(names.map((_, k) => k + 1));
   const of = k => sys.conserved.map(r => r[k]), left = of(0), last = left.length - 1;
   for (const [p, v] of parts) of(names.indexOf(p)).forEach((x, r) => { left[r] -= v * x; });
-  return left.every((v, r) => r === last || Math.abs(v) < 1e-9) ? left[last] || -0 : null;
+  return left.every((v, r) => r === last || Math.abs(v) < 1e-9) ? left[last] : null;
 }
 
 // ---- the solver
@@ -124,7 +123,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   });
 
   // ---- one stage
-  const memory = Array.from({ length: N }, () => ({ last: null })), memoryT = Array.from({ length: N }, () => ({ last: null })), memoryP = Array.from({ length: N }, () => ({ last: null }));
+  const memory = Array.from({ length: N }, () => ({ last: null })), memoryT = Array.from({ length: N }, () => ({ last: null })), heat = new Array(N).fill(null), memoryP = Array.from({ length: N }, () => ({ last: null }));
   /** The stage at its unknowns: flows, enthalpies and their slopes by the stage's own unknowns. */
   function stage(j, u, slopes = true) {
     const o = j * m, T = u[o + nT], V = Math.exp(u[o + nV]), l = new Array(n).fill(0), le = new Array(n).fill(0);
@@ -150,9 +149,14 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     if (!Number.isFinite(HL + s.HV + s.p)) throw failRange("OUT_OF_RANGE", "A property is not finite at a trial point.");
     if (!slopes) return s;
     // slopes: dl, dv, dL, dHL, dHV, dT, dV, dp by each unknown
-    const back = T + DT > T_MAX ? -DT : DT, e2 = W.evaluate(T + back, le, { slopes: "T", memory: memoryT[j] });
-    let H2 = 0;
-    for (let i = 0; i < n; i++) if (l[i] > 0) H2 += l[i] * e2.h[i];
+    // the heat capacity: what the ions add to it changes slowly, so it is calculated again only where the liquid has changed
+    const own = W.idealCapacity(T, l), kept = heat[j], strength = e.solution?.ionicStrength ?? 0;
+    if (!kept || Math.abs(T - kept.T) > 4 || Math.abs(strength - kept.strength) > 0.05 * (0.2 + kept.strength)) {
+      const back = T + DT > T_MAX ? -DT : DT, e2 = W.evaluate(T + back, le, { slopes: "T", memory: memoryT[j] });
+      let H2 = 0;
+      for (let i = 0; i < n; i++) if (l[i] > 0) H2 += l[i] * e2.h[i];
+      heat[j] = { T, strength, C: ((H2 - HL) / back - own) / kg };
+    }
     const blank = () => ({ l: null, v: new Float64Array(n), L: 0, V: 0, T: 0, HL: 0, HV: 0, p: 0, r: 0 });
     for (let k = 0; k < n; k++) {
       if (!(l[k] > 0)) continue;
@@ -166,7 +170,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
       if (j === 0 && total) for (let i = 0; i < n; i++) d.v[i] = v[i] * ((i === k ? 1 : 0) - l[k] / L);
     }
     const t = (c[nT] = blank()), b = (c[nV] = blank()), x = (c[nX] = blank());
-    t.T = 1; t.HL = (H2 - HL) / back; b.V = V; x.r = 1;
+    t.T = 1; t.HL = own + heat[j].C * kg; b.V = V; x.r = 1;
     for (let i = 0; i < n; i++) {
       if (lnp[i] !== null) {
         const y = Math.exp(lnp[i] - lnP), g = e.dlnp_dT[i];
@@ -339,6 +343,47 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     }
   }
 
+  /**
+   * Traces that do not fit their neighbours yet (after a large step elsewhere): their balances alone, with K = v / l of now. That system is a chain with one
+   * positive answer over any number of decades. Newton's step alone can fail there: the pressure of a strong acid rises with the square of its amount, and a
+   * balance between two stages then has a slope of the wrong sign.
+   */
+  function settleTraces(u, S, r, hold) {
+    for (let pass = 0; pass < 5; pass++) {
+      let moved = 0;
+      for (const i of reacts) {
+        const on = S.map((s, j) => s.l[i] > 0 && s.l[i] < 1e-6 * s.l[iw] * M_WATER);
+        if (!S.some((s, j) => on[j] && Math.abs(r[j * m + i]) > 1)) continue;
+        if (!moved) u = Float64Array.from(u);
+        const a = new Array(N).fill(0), b = new Array(N).fill(1), c = new Array(N).fill(0), d = S.map(s => s.l[i]);   // of the ratio to the amounts of now: no number is out of range
+        S.forEach((s, j) => {
+          if (!on[j]) { d[j] = 1; return; }
+          const scale = outflow(i, s, hold), up = j > 0 ? S[j - 1].l[i] : 0, low = j < N - 1 ? S[j + 1].v[i] : 0, rest = inflow(i, j, S, hold) - up - low;
+          a[j] = -up / scale; c[j] = -low / scale; d[j] = Math.max(0, rest) / scale;
+        });
+        const x = chain(a, b, c, d);
+        x.forEach((v, j) => {
+          if (!on[j] || !(v > 0)) return;
+          const to = Math.min(u[j * m + i] + Math.log(v), Math.log(2e-6 * S[j].l[iw] * M_WATER));
+          moved = Math.max(moved, Math.abs(to - u[j * m + i])); u[j * m + i] = to;
+        });
+      }
+      if (!moved) break;
+      const next = attempt(() => states(u, true));
+      if (!next) break;
+      S = next; r = residuals(S, hold);
+      if (moved < 0.5) break;
+    }
+    return { u, S, r };
+  }
+  /** A chain a_j x_j-1 + x_j + c_j x_j+1 = d_j with a, c <= 0 and d >= 0, without subtraction of like numbers (elimination from the top; every term is positive). */
+  function chain(a, b, c, d) {
+    const q = new Array(N), e = new Array(N), x = new Array(N);
+    for (let j = 0; j < N; j++) { const t = b[j] + (j ? a[j] * q[j - 1] : 0); q[j] = -c[j] / (t > 1e-14 ? t : 1e-14); e[j] = (d[j] - (j ? a[j] * e[j - 1] : 0)) / (t > 1e-14 ? t : 1e-14); }
+    for (let j = N - 1; j >= 0; j--) x[j] = e[j] + (j < N - 1 ? q[j] * x[j + 1] : 0);
+    return x;
+  }
+
   // ---- Newton's method
   let iterations = 0;
   // far from the answer the logarithm of a trace can be off by a hundred: it must not hide the rest
@@ -347,23 +392,27 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   const merit = (S, r, hold) => { let s = 0; for (let j = 0; j < N; j++) { const o = j * m; for (let i = 0; i < n; i++) if (S[j].l[i] > 0) { const a = outflow(i, S[j], hold), c = inflow(i, j, S, hold), x = 2 * (a - c) / (a + c + 0.2 * feedAll[i]); s += x * x; } for (let c = n; c < m; c++) { const a = Math.abs(r[o + c]), x = Math.min(a, 1 + Math.log(1 + a)); s += x * x; } } return Math.sqrt(s); };
   const attempt = (g, no = null) => { try { return g(); } catch (e) { if (!isCheptaError(e) || e.code === "OUT_OF_TIME") throw e; return no; } };
   /** From u; → { ok, u, S, r, why }. tol: the size of the residuals that is enough. */
-  function newton(u0, hold, { maxIt, tol }) {
+  function newton(u0, hold, { maxIt, tol, patience = Infinity }) {
     let u = Float64Array.from(u0), why = null, stalls = 0;
     let S = attempt(() => states(u, true));
     if (!S) return { ok: false, u, S: null, why: "its start is outside the range of the ion model" };
-    let r = residuals(S, hold), f0 = size(r), g0 = merit(S, r, hold);
+    let r = residuals(S, hold);
+    ({ u, S, r } = settleTraces(u, S, r, hold));
+    let f0 = size(r), g0 = merit(S, r, hold);
     const seen = [g0];
     const dbg = globalThis.DBG;
     for (let it = 0; ; it++) {
       checkTime();
-      if (dbg) { const big = [...r].map((x, k) => [Math.abs(x), k]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([x, k]) => `${x.toExponential(1)}@${Math.floor(k / m) + 1}.${k % m === nT ? 'E' : k % m === nV ? 'S' : W.ids[k % m]}`); console.log('   it', it, 'w', hold?.w, 'f', f0.toExponential(2), 'lam', globalThis.LAM?.toExponential(1), big.join(' '), 'T', S.map(s => s.T.toFixed(1)).join(' ')); }
+      if (dbg) { const big = [...r].map((x, k) => [Math.abs(x), k]).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([x, k]) => `${x.toExponential(1)}@${Math.floor(k / m) + 1}.${k % m === nT ? 'E' : k % m === nV ? 'S' : W.ids[k % m]}`); console.log('   it', it, 'w', hold?.w, 'f', f0.toExponential(2), 'lam', globalThis.LAM?.toExponential(1), big.join(' '), 'T', S.map(s => s.T.toFixed(1) + (dbg > 3 ? '/' + s.V.toFixed(2) + '/' + s.L.toFixed(2) : '')).join(' ')); }
       if (!Number.isFinite(f0)) return { ok: false, u, S, r, why: "a flow became zero" };
       if (f0 < tol) return { ok: true, u, S, r };
       if (it >= maxIt) return { ok: false, u, S, r, why: why ?? `${maxIt} iterations were not enough` };
+      if (it > patience + 6 && g0 > 0.5 * seen[it - patience]) return { ok: false, u, S, r, why: `the residual fell too slowly (${seen[it - patience].toPrecision(2)} to ${g0.toPrecision(2)} in ${patience} iterations)` };
       iterations += 1;
       const du = band.bandSolve(matrix(S, hold), rightHand(S, hold, r));
       if (!du) return { ok: false, u, S, r, why: "the matrix is singular" };
       let lam = 1;
+      if (dbg > 3) console.log('   du', [...du].map((x, k) => [Math.abs(x), k, x]).sort((a, b) => b[0] - a[0]).slice(0, 6).map(([, k, x]) => `${x.toExponential(1)}@${Math.floor(k / m) + 1}.${k % m === nT ? 'T' : k % m === nV ? 'V' : W.ids[k % m]}`).join(' '));
       for (let j = 0; j < N; j++) {
         const o = j * m;
         lam = Math.min(lam, 25 / Math.abs(du[o + nT]), 1.5 / Math.abs(du[o + nV]));
@@ -371,14 +420,14 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
         lam = Math.min(lam, d > 0 ? 2 / d : 0.7 / Math.abs(d));
       }
       let best = null;
-      for (let half = 0; half < 9; half++, lam /= 2) {
+      for (let half = 0, valid = 0; half < 9 && valid < 3; half++, lam /= 2) {   // three real trials, then the best of them: a front may have to pass a hill
         const w = u.map((v, k) => {
-          const c = k % m, j = (k - c) / m, x = c < n ? v + Math.log(Math.max(1 + lam * du[k], 1e-10)) : v + lam * du[k];
+          const c = k % m, j = (k - c) / m, x = c < n ? v + Math.log(Math.max(1 + lam * du[k], 0.05 * Math.exp(-2 * Math.max(0, r[k])))) : v + lam * du[k];
           if (c === nT) return Math.min(T_MAX - 1e-6, Math.max(T_MIN + 1e-6, x));
           if (c === nX) return extra(j) ? Math.max(x, 0.1 * v) : v;
           if (c >= n || c === iw) return x;
-          // the other amounts one by one: what the balance asks for, not below a twentieth of a real amount, not above what the liquid could be
-          return Math.min(Math.max(x, v > u[j * m + iw] - 17 ? v - 3 : -Infinity), Math.max(v + 1, u[j * m + iw] - 0.8));
+          // the other amounts one by one: what the balance asks for, not above what the liquid could be
+          return Math.min(x, Math.max(v + 1, u[j * m + iw] - 0.8));
         });
         if (globalThis.DBG > 8) console.log('lam', lam, [...w].map((x, k) => (k % m < n ? Math.exp(x).toExponential(2) : x.toFixed(2))).join(' '), '\n du', [...du].map(x => x.toExponential(1)).join(' '));
         const Sw = attempt(() => { tame(u, w, S); return states(w, true); });
@@ -386,15 +435,19 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
         const rw = residuals(Sw, hold), fw = size(rw), gw = merit(Sw, rw, hold);
         if (dbg > 2) console.log('      try', lam.toExponential(1), fw.toExponential(2), [...rw].map((x, k) => [Math.abs(x), k]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([x, k]) => `${x.toExponential(1)}@${Math.floor(k / m) + 1}.${k % m === nT ? 'E' : k % m === nV ? 'S' : W.ids[k % m]}`).join(' '), 'CO2/K', Sw.slice(-5).map((s, q) => (s.l[2] / s.l[1]).toFixed(3) + '<' + (S.slice(-5)[q].l[2] / S.slice(-5)[q].l[1]).toFixed(3) + ' p' + Math.exp(s.lnp[2]).toExponential(1)).join(' '));
         if (!Number.isFinite(fw)) continue;
+        valid += 1;
         if (!best || gw < best.gw) best = { w, Sw, rw, fw, gw };
         if (g0 < 1e-3 && fw < f0) { best = { w, Sw, rw, fw, gw }; break; }   // only traces are left
-        if (gw < Math.max(...seen.slice(-4)) * (1 - 1e-3 * lam)) { best = { w, Sw, rw, fw, gw }; break; }
+        if (gw < Math.max(...seen.slice(-10)) * (1 - 1e-3 * lam)) { best = { w, Sw, rw, fw, gw }; break; }
         // near the answer rounding is all that is left
         if (f0 < 1e-7) break;
       }
       if (!best) return { ok: false, u, S, r, why: "every trial step left the range of the ion model" };
       if (!(best.fw < f0) && !(best.gw < g0)) { if (f0 < 1e2 * tol && f0 < 1e-7) return { ok: true, u, S, r }; if (++stalls > 5) return { ok: false, u, S, r, why: "the residual stopped falling" }; } else stalls = 0;
-      globalThis.LAM = lam; u = best.w; S = best.Sw; r = best.rw; f0 = best.fw; g0 = best.gw; seen.push(g0);
+      globalThis.LAM = lam; u = best.w; S = best.Sw; r = best.rw; f0 = best.fw; g0 = best.gw;
+      const q = settleTraces(u, S, r, hold);
+      if (q.S !== S) { ({ u, S, r } = q); f0 = size(r); g0 = merit(S, r, hold); }
+      seen.push(g0);
     }
   }
 
@@ -483,7 +536,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     if (!S) return { ok: false, why: "its start is outside the range of the ion model" };
     for (; steps < budget; steps++) {
       const hold = { w, l: S.map(s => s.l), H: S.map(s => s.HL) };
-      const before = iterations, r = newton(u, hold, { maxIt: 12, tol: 1e-2 }), took = iterations - before;
+      const before = iterations, r = newton(u, hold, { maxIt: 18, tol: 1e-2 }), took = iterations - before;
       if (!r.ok) { failed += 1; w *= 5; if (w > 1e6 || failed > 25) return { ok: false, u, S: r.S, r: r.r, steps, why: `it could not start (${r.why})` }; continue; }
       u = r.u; S = r.S;
       if (w < 0.02) {
@@ -501,7 +554,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   if (start) { const u = from(start); run("Newton's method from the previous answer", () => newton(u, null, { maxIt: quick ? Math.min(15, limit) : limit, tol: TOL })); if (!answer && !quick) run("the start-up of the column in time, from the previous answer", () => startUp(u, 40)); }
   if (!answer && !startOnly) {
     const u = filled();
-    run("Newton's method from the column filled with its feeds", () => newton(u, null, { maxIt: Math.min(limit, 18), tol: TOL }));
+    run("Newton's method from the column filled with its feeds", () => newton(u, null, { maxIt: limit, tol: TOL, patience: 8 }));
     if (cap === Infinity) run("the start-up of the column in time", () => startUp(u, 120));
   }
   if (!answer) return { answer: null, tried, iterations, last: last?.S ?? null, residual: last?.r ? size(last.r) : null };
