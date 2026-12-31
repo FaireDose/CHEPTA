@@ -11,6 +11,10 @@
     ["HSO4-", "CO3-2"],
     ["HSO4-", "HCO3-"],
     ["H+", "NH3"],
+    ["H+", "SO3-2"],
+    ["HSO3-", "OH-"],
+    ["HSO3-", "CO3-2"],
+    ["HSO4-", "SO3-2"],
     ["H+", "H2PO4-"],
     ["H+", "HPO4-2"],
     ["H+", "PO4-3"],
@@ -246,7 +250,10 @@
     {"cation": "C5H13NO2H+", "anion": "Cl-", "beta0": [0.045861], "beta1": [0.2244], "Cphi": [-0.001375], "tier": "estimate", "like": "ammonium chloride; error up to 5 %, in activity coefficients 9 %", "uncertainty": {"osmotic_percent": 5, "activity_percent": 9, "to_mol_kg": 2.0, "rule": "organic cation"}, "source_ids": ["hamer-wu-1972", "nist-thermoml-archive"], "source": "Not measured: ammonium chloride. The error is the largest that the same loan makes for salts that were measured (validation/python/organic_ions.py)", "T_K": [298.15, 298.15], "I_max": 2.0},
     {"cation": "CH5NH+", "anion": "Cl-", "beta0": [0.045861], "beta1": [0.2244], "Cphi": [-0.001375], "tier": "estimate", "like": "ammonium chloride; error up to 5 %, in activity coefficients 9 %", "uncertainty": {"osmotic_percent": 5, "activity_percent": 9, "to_mol_kg": 2.0, "rule": "organic cation"}, "source_ids": ["hamer-wu-1972", "nist-thermoml-archive"], "source": "Not measured: ammonium chloride. The error is the largest that the same loan makes for salts that were measured (validation/python/organic_ions.py)", "T_K": [298.15, 298.15], "I_max": 2.0},
     {"cation": "C5H5NH+", "anion": "Cl-", "beta0": [0.045861], "beta1": [0.2244], "Cphi": [-0.001375], "tier": "estimate", "like": "ammonium chloride (not tested for an ion with a ring); error up to 5 %, in activity coefficients 9 %", "uncertainty": {"osmotic_percent": 5, "activity_percent": 9, "to_mol_kg": 2.0, "rule": "organic cation"}, "source_ids": ["hamer-wu-1972", "nist-thermoml-archive"], "source": "Not measured: ammonium chloride (not tested for an ion with a ring). The error is the largest that the same loan makes for salts that were measured (validation/python/organic_ions.py)", "T_K": [298.15, 298.15], "I_max": 2.0},
-    {"cation": "C6H5NH3+", "anion": "Cl-", "beta0": [0.045861], "beta1": [0.2244], "Cphi": [-0.001375], "tier": "estimate", "like": "ammonium chloride (not tested for an ion with a ring); error up to 5 %, in activity coefficients 9 %", "uncertainty": {"osmotic_percent": 5, "activity_percent": 9, "to_mol_kg": 2.0, "rule": "organic cation"}, "source_ids": ["hamer-wu-1972", "nist-thermoml-archive"], "source": "Not measured: ammonium chloride (not tested for an ion with a ring). The error is the largest that the same loan makes for salts that were measured (validation/python/organic_ions.py)", "T_K": [298.15, 298.15], "I_max": 2.0}
+    {"cation": "C6H5NH3+", "anion": "Cl-", "beta0": [0.045861], "beta1": [0.2244], "Cphi": [-0.001375], "tier": "estimate", "like": "ammonium chloride (not tested for an ion with a ring); error up to 5 %, in activity coefficients 9 %", "uncertainty": {"osmotic_percent": 5, "activity_percent": 9, "to_mol_kg": 2.0, "rule": "organic cation"}, "source_ids": ["hamer-wu-1972", "nist-thermoml-archive"], "source": "Not measured: ammonium chloride (not tested for an ion with a ring). The error is the largest that the same loan makes for salts that were measured (validation/python/organic_ions.py)", "T_K": [298.15, 298.15], "I_max": 2.0},
+    {"cation": "H+", "anion": "HSO3-", "beta0": [-0.00767489], "beta1": [0.617913], "tier": "databank", "source_ids": ["goldberg-parker-1985-so2"], "source": "The activity coefficients of Goldberg and Parker 1985, eqn 4 with B = 2.0, for SO2 in water at 25 degC; these numbers give them within 0.1 %", "T_K": [273.15, 333.15], "checked": {"salt": "SO2 in water", "m_max": 2.5, "largest_deviation_percent": 0.1, "source_id": "goldberg-parker-1985-so2"}, "I_max": 0.25},
+    {"cation": "Na+", "anion": "HSO3-", "beta0": [-0.00475713, -264.424, -0.826825], "beta1": [0.136207, -417.925], "Cphi": [0.00188653, -1.63943], "tier": "fitted", "source_ids": ["morgan-1960-sulfite", "reason-2001-wellman-lord", "iupac-sds-26-sulfites"], "source": "Fitted for CHEPTA (validation/python/sulfites.py), HSO3- and SO3-2 together, to vapour pressures of water and of SO2 over NaHSO3 at 25 degC (0.57 to 7.0 mol/kg), freezing points, the solubility of Na2S2O5 to 97 degC, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC. Osmotic coefficient off by up to 10.2 %. S2O5-2 is counted as HSO3-", "T_K": [273.15, 370.35], "checked": {"salt": "NaHSO3", "m_max": 7.0, "largest_deviation_percent": 10.2, "source_id": "morgan-1960-sulfite"}, "I_max": 7.0},
+    {"cation": "Na+", "anion": "SO3-2", "beta0": [0.0699676, -210.735, -0.857732], "beta1": [0.564799, -1435.8], "Cphi": [0.00327705, -29.1314], "tier": "fitted", "source_ids": ["morgan-1960-sulfite", "reason-2001-wellman-lord", "iupac-sds-26-sulfites", "nist-thermoml-archive"], "source": "Fitted for CHEPTA (validation/python/sulfites.py), HSO3- and SO3-2 together, to activities of water over Na2SO3 at 25 degC (0.2 to 2.1 mol/kg), freezing points, its solubility from 0 to 100 degC in water and with NaOH or Na2S2O5, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC. Osmotic coefficient off by up to 5.1 %. S2O5-2 is counted as HSO3-", "T_K": [273.15, 373.15], "checked": {"salt": "Na2SO3", "m_max": 2.06, "largest_deviation_percent": 5.1, "source_id": "morgan-1960-sulfite"}, "I_max": 6.18, "heat": "One heat of dilution at 25 degC (0.28 to 0.07 mol/kg) and the heat of dissolving Na2SO3 were used; the rest follows from solubilities and pressures, 0 to 100 degC"}
   ],
   "theta": [
     {"ions": ["H+", "Na+"], "theta": [0.036], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
@@ -268,7 +275,11 @@
     {"ions": ["Cl-", "CO3-2"], "theta": [-0.02], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
     {"ions": ["SO4-2", "HCO3-"], "theta": [0.01], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
     {"ions": ["SO4-2", "CO3-2"], "theta": [0.02], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
-    {"ions": ["HCO3-", "CO3-2"], "theta": [-0.04], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]}
+    {"ions": ["HCO3-", "CO3-2"], "theta": [-0.04], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
+    {"ions": ["HSO3-", "SO3-2"], "theta": [0.0359787], "tier": "fitted", "source_ids": ["morgan-1960-sulfite", "reason-2001-wellman-lord", "iupac-sds-26-sulfites"]},
+    {"ions": ["OH-", "SO3-2"], "theta": [0.0685078], "tier": "fitted", "source_ids": ["nist-thermoml-archive"]},
+    {"ions": ["SO4-2", "HSO3-"], "theta": [0.0], "tier": "estimate", "source": "Taken as zero and tested: the pressures of SO2 over Na2SO3 + NaHSO3 with 6 % of Na2SO4 (Reason 2001) come out as well as without it", "source_ids": ["reason-2001-wellman-lord"]},
+    {"ions": ["SO4-2", "SO3-2"], "theta": [0.0], "tier": "estimate", "source": "Taken as zero and tested: the pressures of SO2 over Na2SO3 + NaHSO3 with 6 % of Na2SO4 (Reason 2001) come out as well as without it", "source_ids": ["reason-2001-wellman-lord"]}
   ],
   "psi": [
     {"ions": ["H+", "Na+", "Cl-"], "psi": [-0.004], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
@@ -324,7 +335,9 @@
     {"ions": ["Mg+2", "HSO4-", "SO4-2"], "psi": [-0.0425], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
     {"ions": ["Mg+2", "SO4-2", "HCO3-"], "psi": [-0.161], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
     {"ions": ["Ca+2", "OH-", "Cl-"], "psi": [-0.025], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
-    {"ions": ["Ca+2", "Cl-", "SO4-2"], "psi": [-0.122, 0.0, 0.0, -0.00121], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]}
+    {"ions": ["Ca+2", "Cl-", "SO4-2"], "psi": [-0.122, 0.0, 0.0, -0.00121], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
+    {"ions": ["Na+", "HSO3-", "SO3-2"], "psi": [0.00397512], "tier": "fitted", "source_ids": ["morgan-1960-sulfite", "reason-2001-wellman-lord", "iupac-sds-26-sulfites"]},
+    {"ions": ["Na+", "OH-", "SO3-2"], "psi": [-0.0208776], "tier": "fitted", "source_ids": ["nist-thermoml-archive"]}
   ],
   "lambda": [
     {"species": ["Na+", "CO2"], "lambda": [0.085], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
@@ -334,7 +347,8 @@
     {"species": ["Cl-", "CO2"], "lambda": [-0.005], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
     {"species": ["HSO4-", "CO2"], "lambda": [-0.003], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
     {"species": ["SO4-2", "CO2"], "lambda": [0.075], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
-    {"species": ["CO2", "CO2"], "lambda": [-0.0134, 348.0, 0.803], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]}
+    {"species": ["CO2", "CO2"], "lambda": [-0.0134, 348.0, 0.803], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]},
+    {"species": ["HSO3-", "SO2"], "lambda": [-0.0508593, 106.174], "tier": "fitted", "source_ids": ["morgan-1960-sulfite", "reason-2001-wellman-lord"]}
   ],
   "zeta": [
     {"species": ["Na+", "SO4-2", "CO2"], "zeta": [-0.015], "tier": "databank", "source_ids": ["usgs-phreeqc-pitzer"]}

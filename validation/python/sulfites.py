@@ -15,7 +15,6 @@ import json
 import math
 import sys
 from functools import lru_cache
-from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
@@ -237,10 +236,12 @@ def table():
 # ---- crystals ----------------------------------------------------------------------------------------------------------------------------
 HEATS = {(r[0], r[1]): r[2] * 1000 for r in MEASURED["heats"]["rows"]}
 DRY = MEASURED["heats"]["Vanderzee"]["value"] * 1000
+NA_ION = 1000 * next(r[2] for r in json.loads((DATA / "nbs1982.json").read_text())["rows"] if r[0] == "Na+")
+SO2_GAS_TO_HSO3 = 296810 + 285830 + 26970 + 17800   # HSO3- from SO2 gas and water: CODATA -296.81 (as in Goldberg and Parker 1985), -285.83, and their heats of dissolving and of the first step
 CRYSTAL = {   # ions, water, heat of dissolving in very much water at 25 degC (J/mol), heat capacity of the crystal (J/(mol K))
     "Na2SO3": ((2, 0, 1), 0, DRY, 120.25),
     "Na2SO3 7H2O": ((2, 0, 1), 7, round(DRY + HEATS["Na2SO3 (crystal)", None] + 7 * -285830 - HEATS["Na2SO3 7H2O (crystal)", None]), round(120.25 + 7 * 43.8, 1)),
-    "Na2S2O5": ((2, 2, 0), -1, round(2 * (-240340 - 296810 - 26970 - 17800 - 285830) + 285830 - HEATS["Na2S2O5 (crystal)", None]), 165.0)}
+    "Na2S2O5": ((2, 2, 0), -1, round(2 * (NA_ION - SO2_GAS_TO_HSO3) + 285830 - HEATS["Na2S2O5 (crystal)", None]), 164.8)}   # 9 atoms with 128.20/7 J/(mol K) each, as in Na2SO4 (NBS tables 1982)
 
 
 @lru_cache(None)
@@ -439,19 +440,92 @@ def heat_table(model):
             print(f"  {salt} {t:3} °C, 0.07 0.5 1 2 4 7 mol/kg: heat of dilution kJ/mol", np.round(H(T, m) / m / 1000, 2), " apparent heat capacity J/(mol K)", np.round(cp))
 
 
+def acid_pair():
+    """H+ with HSO3-: the activity coefficients that Goldberg and Parker (1985) used and checked for SO2 in water, ln gamma = -A sqrt(I) / (1 + 2.0 sqrt(I)) (their
+    eqn 4, page 342; Table 1, page 344), as numbers of Pitzer's equations up to an ionic strength of 0.25 mol/kg (about 2.5 mol of SO2 per kg)"""
+    I = np.linspace(0.005, 0.25, 40)
+    A, r = 3 * A_OF(T0), np.sqrt(I)
+    goal = -A * r / (1 + 2.0 * r)
+    f = -A / 3 * (r / (1 + 1.2 * r) + 2 / 1.2 * np.log(1 + 1.2 * r))
+    g, gp = 2 * (1 - (1 + 2 * r) * np.exp(-2 * r)) / (4 * I), -2 * (1 - (1 + 2 * r + 2 * I) * np.exp(-2 * r)) / (4 * I)
+    X = np.array([2 * I, 2 * I * g + I * gp]).T   # a 1-1 salt of molality I: d ln gamma by beta0 and beta1
+    b = np.linalg.lstsq(X, goal - f, rcond=None)[0]
+    off = float(100 * np.abs(np.expm1(X @ b + f - goal)).max())
+    return {"cation": "H+", "anion": "HSO3-", "beta0": tidy([b[0]]), "beta1": tidy([b[1]]), "tier": "databank", "source_ids": ["goldberg-parker-1985-so2"],
+            "source": f"The activity coefficients of Goldberg and Parker 1985, eqn 4 with B = 2.0, for SO2 in water at 25 degC; these numbers give them within {off:.1f} %", "T_K": [273.15, 333.15],
+            "checked": {"salt": "SO2 in water", "m_max": 2.5, "largest_deviation_percent": round(off, 1), "source_id": "goldberg-parker-1985-so2"}, "I_max": 0.25}
+
+
+def tidy(v):
+    v = [float(f"{x:.6g}") for x in v]
+    while len(v) > 1 and v[-1] == 0:
+        v.pop()
+    return v
+
+
+def write(p, e, tables):
+    """sulfite_fit.json: records for pitzer.json, enrtl.json and the crystals, read by electrolyte_data.py, enrtl_fit.py, salt_solubility.py and enrtl_crystals.mjs"""
+    q, w = dict(zip(P_NAMES, p)), dict(zip(E_NAMES, e))
+    src = {"HSO3-": ["morgan-1960-sulfite", "reason-2001-wellman-lord", "iupac-sds-26-sulfites"], "SO3-2": ["morgan-1960-sulfite", "reason-2001-wellman-lord", "iupac-sds-26-sulfites", "nist-thermoml-archive"]}
+    note = {"HSO3-": "vapour pressures of water and of SO2 over NaHSO3 at 25 degC (0.57 to 7.0 mol/kg), freezing points, the solubility of Na2S2O5 to 97 degC, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC",
+            "SO3-2": "activities of water over Na2SO3 at 25 degC (0.2 to 2.1 mol/kg), freezing points, its solubility from 0 to 100 degC in water and with NaOH or Na2S2O5, and pressures of SO2 over Na2SO3 with NaHSO3 from 35 to 90 degC"}
+    top, salt = {"HSO3-": (7.0, 7.0), "SO3-2": (2.06, 6.18)}, {"HSO3-": "NaHSO3", "SO3-2": "Na2SO3"}
+    water = {"HSO3-": "water over NaHSO3, 25 °C", "SO3-2": "water over Na2SO3, 25 °C"}
+    span = {"HSO3-": [273.15, 370.35], "SO3-2": [273.15, 373.15]}
+
+    def pair(i, numbers, t, extra):
+        worst = max(v[2] for v in t[water[i]].values())
+        r = {"cation": "Na+", "anion": i, **numbers, "tier": "fitted", "source_ids": src[i],
+             "source": f"Fitted for CHEPTA (validation/python/sulfites.py), HSO3- and SO3-2 together, to {note[i]}. Osmotic coefficient off by up to {worst} %. S2O5-2 is counted as HSO3-",
+             "T_K": span[i], "checked": {"salt": salt[i], "m_max": top[i][0], "largest_deviation_percent": worst, "source_id": src[i][0]}, "I_max": top[i][1], **extra}
+        if i == "SO3-2":
+            r["heat"] = "One heat of dilution at 25 degC (0.28 to 0.07 mol/kg) and the heat of dissolving Na2SO3 were used; the rest follows from solubilities and pressures, 0 to 100 degC"
+        return r
+    of = lambda i: {k: tidy([q[f"{i} {k}"], q[f"{i} {k} 1"], q.get(f"{i} {k} 2", 0)]) for k in ("beta0", "beta1", "Cphi")}   # noqa: E731
+    en = lambda i: {k: tidy([w[f"{i} {k}"], w[f"{i} {k} 1"], w[f"{i} {k} 2"]]) for k in ("tau_wca", "tau_caw")}   # noqa: E731
+    fitted = lambda ids: {"tier": "fitted", "source_ids": ids}   # noqa: E731
+    zero = "Taken as zero and tested: the pressures of SO2 over Na2SO3 + NaHSO3 with 6 % of Na2SO4 (Reason 2001) come out as well as without it"
+    # the crystals: one formula holds one Na2SO3, or one NaHSO3 (half of a Na2S2O5: NaHSO3 less half a water)
+    crystals, half = [], 0.5
+    for name, id_, words, salt_, ions, water_, factor in (("Na2SO3", "Na2SO3", "Sodium sulfite without water", "sodium-sulfite", {"Na+": 2, "SO3-2": 1}, 0, 1), ("Na2SO3 7H2O", "Na2SO3·7H2O", "Sodium sulfite with 7 H2O", "sodium-sulfite", {"Na+": 2, "SO3-2": 1}, 7, 1),
+                                                                                    ("Na2S2O5", "Na2S2O5", "Sodium metabisulfite, Na2S2O5 (one mole here is half of it: NaHSO3 less half a water)", "sodium-bisulfite", {"Na+": 1, "HSO3-": 1}, -half, half)):
+        rows = {n: d for n, d in TABLE.items() if d["what"] == "c" and d["solid"] == name}
+        alone = [d for n, d in rows.items() if "beside" not in n and "caustic" not in n]
+        T = [d["T"][k] for d in alone for k in range(len(d["T"]))]
+        strength = max(float(np.max(d["h"] + 3 * d["s3"])) for d in alone if d["fitted"].any())
+        total = lambda t, k: (lambda v: [sum(x[0] for x in v), round(sum(x[0] * x[1] for x in v) / sum(x[0] for x in v), 2), max(x[2] for x in v)])([t[n][k] for n in rows if k in t[n]])   # noqa: E731, B023
+        crystals.append({"id": id_, "name": words, "salt": salt_, "ions": ions, "water": water_, "lnK0": round(q["ln K " + name.replace("Na2SO3 7H2O", "7H2O")] * factor, 5), "dH0_J_mol": round(CRYSTAL[name][2] * factor), "Cp_J_molK": CRYSTAL[name][3] * factor,
+                         "T_K": [round(max(min(T), 273.15), 2), round(max(T), 2)], "tier": "fitted", "I_saturated": round(strength, 2), "checked": {"used": total(tables[0], "fitted"), "held_back": total(tables[0], "test")},
+                         "source": f"ln K0 fitted with the ion pairs (validation/python/sulfites.py); heat of dissolving: " + {"Na2SO3": "-13.26 kJ/mol (Vanderzee, in Goldberg and Parker 1985, page 352)", "Na2SO3 7H2O": "the same with the NBS tables 1982, page 2-306 (PDF page 314)",
+                                                                                                               "Na2S2O5": "from the crystal (NBS tables 1982, page 2-308, PDF page 316) and HSO3- (Goldberg and Parker 1985); the heat measured in 700 H2O, 8.6 kJ/mol, does not agree with it (28.5) or with the solubilities"}[name]
+                         + {"Na2SO3": "", "Na2SO3 7H2O": "; heat capacity estimated: that of Na2SO3 plus 43.8 J/(mol K) for each water, as in Na2CO3 10H2O", "Na2S2O5": "; heat capacity estimated: for each atom that of Na2SO4, so 164.8 J/(mol K) for Na2S2O5"}[name],
+                         "source_ids": ["iupac-sds-26-sulfites", "nbs-tables-1982", "goldberg-parker-1985-so2"], "lnK0_enrtl": round(w["ln K " + name.replace("Na2SO3 7H2O", "7H2O")] * factor, 5)})
+    doc = {"about": "Made by validation/python/sulfites.py --write from sulfite_measured.json; read by electrolyte_data.py, enrtl_fit.py, salt_solubility.py and enrtl_crystals.mjs. deviations: number of values, average and largest difference in % (water: of ln a_w; SO2: of the pressure; crystals: of the solubility)",
+           "pitzer": {"pairs": [acid_pair()] + [pair(i, of(i), tables[0], {}) for i in ("HSO3-", "SO3-2")],
+                      "theta": [{"ions": ["HSO3-", "SO3-2"], "theta": tidy([q["theta"]]), **fitted(src["HSO3-"])}, {"ions": ["OH-", "SO3-2"], "theta": tidy([q["theta OH"]]), **fitted(["nist-thermoml-archive"])},
+                                *({"ions": ["SO4-2", i], "theta": [0.0], "tier": "estimate", "source": zero, "source_ids": ["reason-2001-wellman-lord"]} for i in ("HSO3-", "SO3-2"))],
+                      "psi": [{"ions": ["Na+", "HSO3-", "SO3-2"], "psi": tidy([q["psi"]]), **fitted(src["HSO3-"])}, {"ions": ["Na+", "OH-", "SO3-2"], "psi": tidy([q["psi OH"]]), **fitted(["nist-thermoml-archive"])}],
+                      "lambda": [{"species": ["HSO3-", "SO2"], "lambda": tidy([q["lambda"], q["lambda 1"]]), **fitted(["morgan-1960-sulfite", "reason-2001-wellman-lord"])}]},
+           "enrtl": {"pairs": [pair(i, en(i), tables[1], {"bound_water": BOUND}) for i in ("HSO3-", "SO3-2")]}, "crystals": crystals, "deviations": {"PITZER": tables[0], "ENRTL": tables[1]}}
+    OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    print(OUT.relative_to(ROOT))
+
+
 def main():
     p, r = fit_pitzer()
     print("Pitzer", {k: float(f"{v:.4g}") for k, v in zip(P_NAMES, p)}, round(r.cost, 1), r.nfev)
     q = dict(zip(P_NAMES, p))
-    if "--enrtl" not in sys.argv:
-        show(pitzer_of(p), p[-3:])
-        heat_table(pitzer_of(p))
-    if "--pitzer" not in sys.argv:
-        lam = [q["lambda"], q["lambda 1"]]
-        e, r = fit_enrtl(lam)
-        print("Electrolyte NRTL", {k: float(f"{v:.4g}") for k, v in zip(E_NAMES, e)}, round(r.cost, 1), r.nfev)
-        show(enrtl_of(e, lam), e[-3:])
-        heat_table(enrtl_of(e, lam))
+    one = show(pitzer_of(p), p[-3:])
+    heat_table(pitzer_of(p))
+    if "--pitzer" in sys.argv:
+        return
+    lam = [q["lambda"], q["lambda 1"]]
+    e, r = fit_enrtl(lam)
+    print("Electrolyte NRTL", {k: float(f"{v:.4g}") for k, v in zip(E_NAMES, e)}, round(r.cost, 1), r.nfev)
+    two = show(enrtl_of(e, lam), e[-3:])
+    heat_table(enrtl_of(e, lam))
+    if "--write" in sys.argv:
+        write(p, e, (one, two))
 
 
 if __name__ == "__main__":
