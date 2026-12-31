@@ -191,8 +191,11 @@ export function trayHydraulics(trays, options = {}) {
   };
 }
 
+/** What the size of a column with ions rests on. */
+export const IONS_ASSUMED = "Salt solution on the trays: its density is fitted to measured salt solutions; its surface tension is taken as that of water. The flooding velocity changes only with the power 0.2 of the surface tension.";
 /** The liquid's density (kg/m³) and surface tension (N/m) at T from the pure liquids' records (see the header). */
 function liquidOf(sys, x, T, stage) {
+  if (sys.kind === "ions") { const p = sys.solution(T, x, { always: true }); return { rho: p.rho, mu: p.mu, notes: p.notes.rho, sigma: pure("water").property("surfaceTension", T) }; }   // IONS_ASSUMED
   let v = 0, mass = 0;
   const parts = [];
   x.forEach((xi, i) => {
@@ -224,8 +227,8 @@ export function profileTrays(sys, profile) {
     const Mx = x.reduce((a, v, i) => a + v * sys.MW[i], 0), My = y.reduce((a, v, i) => a + v * sys.MW[i], 0);
     const Z = sys.phase("vapour", T, P, y).Z ?? 1;
     const rhoV = My / 1000 * P * 1000 / (Z * R * T);
-    const { rho, sigma } = liquidOf(sys, x, T, s.stage);
-    return { stage: s.stage, T_K: T, WL_kg_s: s.L_kmol_h / 3.6 * Mx / 1000, WV_kg_s: s.V_kmol_h / 3.6 * My / 1000, rhoL: rho, rhoV, sigma_N_m: sigma, Z };
+    const { rho, sigma, mu, notes } = liquidOf(sys, x, T, s.stage);
+    return { stage: s.stage, T_K: T, WL_kg_s: s.L_kmol_h / 3.6 * Mx / 1000, WV_kg_s: s.V_kmol_h / 3.6 * My / 1000, rhoL: rho, rhoV, sigma_N_m: sigma, Z, ...(mu ? { mu, notes } : {}) };
   });
 }
 
@@ -233,6 +236,7 @@ export function profileTrays(sys, profile) {
 export function columnHydraulics(sys, profile, options = {}) {
   const trays = profileTrays(sys, profile);
   const out = trayHydraulics(trays, options);
-  out.stages = out.stages.map((r, k) => ({ ...r, T_K: trays[k].T_K, Z: trays[k].Z }));
+  out.stages = out.stages.map((r, k) => ({ ...r, T_K: trays[k].T_K, Z: trays[k].Z, ...(trays[k].mu ? { muL_Pa_s: trays[k].mu } : {}) }));
+  if (sys.kind === "ions") out.notes.push(IONS_ASSUMED, ...new Map(trays.flatMap(t => t.notes).map(q => [q.replace(/\d+(\.\d+)?/g, "#"), q])).values());   // what of the density was estimated or lies beyond measured solutions
   return out;
 }

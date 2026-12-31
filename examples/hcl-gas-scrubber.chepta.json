@@ -1,0 +1,258 @@
+{
+  "fugacity_project": 15,
+  "saved_with": "chepta 0.7.0",
+  "saved_at": "2026-12-31T12:00:00.000Z",
+  "workbench": {
+    "view": "flowsheet",
+    "diagram": "txy",
+    "model": "NRTL",
+    "eos": "PR",
+    "vapour": "ideal",
+    "P_kPa": 101.325,
+    "T_K": null,
+    "units": {
+      "T": "C",
+      "P": "kPa",
+      "basis": "mass",
+      "viscosity": "mPa s",
+      "flow": "kmol/h",
+      "massFlow": "kg/h",
+      "duty": "kW"
+    },
+    "basis": "mole",
+    "inputs": {
+      "txy": [
+        null,
+        null
+      ],
+      "ternary": [
+        null,
+        null,
+        null
+      ],
+      "azeotropes": [],
+      "pxy": [
+        null,
+        null
+      ],
+      "envelope": [],
+      "flash": [],
+      "henry": {
+        "gas": "oxygen",
+        "solvent": "water"
+      },
+      "solid": [
+        "benzoic-acid",
+        "ethanol"
+      ],
+      "sle": [
+        "benzene",
+        "naphthalene"
+      ],
+      "properties": [
+        "water"
+      ],
+      "flowsheet": [],
+      "reactor": [],
+      "column": []
+    },
+    "z": {
+      "pxy": null,
+      "envelope": null
+    },
+    "flash": {
+      "spec": "PVF",
+      "T_K": 350,
+      "P_kPa": 101.325,
+      "VF": 0.5,
+      "Q_J_mol": 0,
+      "feedT_K": 298.15,
+      "feedP_kPa": 101.325,
+      "duty": false,
+      "z": null,
+      "flow": 100,
+      "flowUnit": "kmol/h"
+    },
+    "sets": {},
+    "prefer": null,
+    "henryT_K": 298.15,
+    "henryP_kPa": 101.325,
+    "compareGases": false,
+    "sleT_K": 298.15,
+    "solidUnit": "mole",
+    "property": "density",
+    "steamP_kPa": [
+      10,
+      100,
+      1000,
+      10000
+    ],
+    "background": true,
+    "residueCurves": true,
+    "isotherms": true,
+    "grid": 40,
+    "panels": {
+      "left": true,
+      "right": true
+    },
+    "ribbon": true
+  },
+  "flowsheet": {
+    "components": [
+      "water",
+      "hydrogen-chloride",
+      "nitrogen",
+      "oxygen"
+    ],
+    "thermo": {
+      "model": "ENRTL",
+      "vapour": "ideal"
+    },
+    "blocks": [
+      {
+        "id": "GAS",
+        "type": "feed",
+        "spec": {
+          "flow_kmol_h": {
+            "nitrogen": 79,
+            "oxygen": 21,
+            "hydrogen-chloride": 8,
+            "water": 2
+          },
+          "T_K": 333.15,
+          "P_kPa": 103
+        },
+        "x": 60,
+        "y": 400,
+        "label": "Waste gas"
+      },
+      {
+        "id": "WATER",
+        "type": "feed",
+        "spec": {
+          "flow_kmol_h": {
+            "water": 60
+          },
+          "T_K": 293.15,
+          "P_kPa": 103
+        },
+        "x": 60,
+        "y": 100,
+        "label": "Fresh water"
+      },
+      {
+        "id": "ABS",
+        "type": "column",
+        "spec": {
+          "configuration": "absorber",
+          "stages": 6,
+          "feed_stage": [
+            1,
+            4,
+            6
+          ],
+          "P_kPa": 103
+        },
+        "x": 340,
+        "y": 220,
+        "label": "Absorber"
+      },
+      {
+        "id": "SPL",
+        "type": "splitter",
+        "spec": {
+          "fractions": [
+            0.8,
+            "rest"
+          ]
+        },
+        "x": 520,
+        "y": 400,
+        "label": "Acid divided"
+      },
+      {
+        "id": "COOL",
+        "type": "heater",
+        "spec": {
+          "T_K": 303.15,
+          "dP_kPa": 0
+        },
+        "x": 340,
+        "y": 460,
+        "label": "Acid cooler"
+      },
+      {
+        "id": "ACID",
+        "type": "product",
+        "x": 700,
+        "y": 400,
+        "label": "Acid"
+      },
+      {
+        "id": "CLEAN",
+        "type": "product",
+        "x": 700,
+        "y": 100,
+        "label": "Clean gas"
+      }
+    ],
+    "streams": [
+      {
+        "id": "FRESH",
+        "from": "WATER.out",
+        "to": "ABS.in"
+      },
+      {
+        "id": "BACK",
+        "from": "COOL.out",
+        "to": "ABS.in",
+        "label": "Cooled acid"
+      },
+      {
+        "id": "WASTE",
+        "from": "GAS.out",
+        "to": "ABS.in"
+      },
+      {
+        "id": "GASOUT",
+        "from": "ABS.distillate",
+        "to": "CLEAN.in"
+      },
+      {
+        "id": "BOTTOM",
+        "from": "ABS.bottoms",
+        "to": "SPL.in"
+      },
+      {
+        "id": "ROUND",
+        "from": "SPL.out",
+        "to": "COOL.in"
+      },
+      {
+        "id": "PRODUCT",
+        "from": "SPL.out",
+        "to": "ACID.in"
+      }
+    ],
+    "designSpecs": [
+      {
+        "id": "LIMIT",
+        "label": "Leave 0.001 kmol/h of HCl in the gas by the flow of fresh water",
+        "vary": {
+          "block": "WATER",
+          "key": "flow_kmol_h",
+          "component": "water",
+          "min": 30,
+          "max": 120
+        },
+        "target": {
+          "stream": "GASOUT",
+          "quantity": "component_flow_kmol_h",
+          "component": "hydrogen-chloride",
+          "value": 0.001
+        }
+      }
+    ]
+  },
+  "title": "Hydrogen chloride taken out of a gas: fresh water at the top, cooled acid pumped around"
+}

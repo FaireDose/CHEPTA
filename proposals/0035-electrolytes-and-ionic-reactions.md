@@ -4,6 +4,7 @@
   Pitzer **and** electrolyte NRTL (step E11) are both in 0.8, on one shared ion solver; salts, acids and caustic first,
   amines (E6, E9) last and dropped first if time runs short; no paper downloads now
   **Step E11 is built for water** (2026-12-31, docs/decisions/2026-12-31-01-electrolyte-nrtl.md); a second solvent is still to do.
+  **Step E9 is built for salts, acids and caustic** (2026-12-31, docs/decisions/2026-12-31-03-ion-columns.md); amine columns come with E6.
 - **Author(s):** a coding agent working for the maintainer
 - **Discussion:** the pull request that adds this file; docs/decisions/2026-12-26-07-electrolytes-proposal.md
 - **Roadmap item:** M5 (electrolytes), with A13 (reactions) and D8 (reaction data); moved from phase P7 (0.9) to 0.8 by
@@ -219,7 +220,7 @@ non-ideal liquid, not ions.
 | Enthalpy | sum over the true species; an apparent salt's zero is its crystal at 25 °C |
 | Columns | unchanged equations; the refusals of amines are lifted for `"AMINE"` only; sour water stays refused |
 | Saved projects | a new format number; old projects open unchanged; a project without electrolytes gives the same numbers |
-| Speed | every liquid call solves a small system of equations (about 4 to 10 unknowns), restarted from the last answer, with derivatives from the same solution. **Not measured yet.** E4 measures it, E9 sets the limit for columns |
+| Speed | every liquid call solves a small system of equations (about 4 to 10 unknowns), restarted from the last answer, with derivatives from the same solution. Measured in E4; limit for columns, set in E9: 1 second for 10 stages (measured 0.05 to 0.45 s) |
 
 **What stays exactly as it is:** every present model, record and result. A test compares the release replay before and
 after, digit for digit.

@@ -722,7 +722,10 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
     }
     // a tear's value: a material stream's component flows, an energy stream's duty
     const tearValue = e => (e.energy ? { duty_kW: qvals.get(e.id) } : values.get(e.id));
-    const vec = (s, e) => (e?.energy ? [s.duty_kW] : s.flows.slice());
+    // with ions the temperature of a tear is iterated with its flows: a scrubber that sends nine tenths of its liquid round warms up slowly, and the
+    // acceleration did not see it (proposal 0035, step E9). Other methods keep the steps they always took
+    const withT = sys.kind === "ions";
+    const vec = (s, e) => (e?.energy ? [s.duty_kW] : withT ? [...s.flows, s.T_K ?? 298.15] : s.flows.slice());
     let x = tears.map(e => vec(tearValue(e), e));
     let xPrev = null, gPrev = null, it = 0, err = Infinity;
     const history = [];
@@ -747,13 +750,14 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
       `The loop through ${seq.join(", ")} did not converge${why}.${sp.text} What usually helps: a purge or a smaller recycle fraction (a recycle with no way out keeps growing), a guess for the tear stream${tears.length > 1 ? "s" : ""} (${tears.map(e => e.id).join(", ")}) close to the answer, another tear stream, another convergence method, or more iterations.`,
       { loop: comp, tears: tears.map(e => e.id), history, ...(safeguards.length ? { safeguards } : {}), ...(negligible.passes ? { negligibleNegative: { ...negligible } } : {}), ...sp.details, ...extra });
     const sizes = x.map(v => v.length);   // material tears: n flows each; energy tears: one duty
-    const isFlow = tears.flatMap((e, k) => new Array(sizes[k]).fill(!e.energy));
+    const isFlow = tears.flatMap((e, k) => new Array(sizes[k]).fill(!e.energy).map((v, i) => v && i < sys.n));
     const unflat = f => { let at = 0; return sizes.map(n => { const part = f.slice(at, at + n); at += n; return part; }); };
     const total = v => v.reduce((a, b) => a + b, 0);
     /** The size of each tear variable, as the convergence test measures it: the tear's total flow (a flow), or its
      *  duty (at least 1e-6 kW), the larger of two points. */
     const sizeOf = (xa, xb) => tears.flatMap((e, k) => (e.energy ? [Math.max(Math.abs(xa[k][0]), Math.abs(xb[k][0]), 1e-6)]
-      : new Array(sizes[k]).fill(Math.max(total(xa[k]), total(xb[k])) || Math.max(feedTotal(), 1e-12))));
+      : withT ? [...new Array(sys.n).fill(Math.max(total(xa[k].slice(0, sys.n)), total(xb[k].slice(0, sys.n))) || Math.max(feedTotal(), 1e-12)), Math.max(xa[k][sys.n], xb[k][sys.n])]
+        : new Array(sizes[k]).fill(Math.max(total(xa[k]), total(xb[k])) || Math.max(feedTotal(), 1e-12))));
     /**
      * Broyden's "good" method on F(x) = g(x) - x over all tear flows at once: x+ = x - H F, with the
      * inverse-Jacobian update H+ = H + (dx - H df) (dx' H) / (dx' H df), H started at -I so the first
@@ -857,7 +861,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
     };
     /** Rule 6: the guess xf (flat) moved back toward gf, the flat result of the pass it extrapolates from, so that no
      *  component flow is negative; recorded in `safeguards` when it acts. */
-    const tearVar = tears.flatMap((e, k) => new Array(sizes[k]).fill(0).map((_, i) => ({ tear: e.id, component: e.energy ? null : sys.ids[i] })));
+    const tearVar = tears.flatMap((e, k) => new Array(sizes[k]).fill(0).map((_, i) => ({ tear: e.id, component: e.energy ? null : sys.ids[i] ?? null })));
     const toBoundary = (xf, gf, how) => {
       const neg = [], trace = new Set();
       const sz = sizeOf(unflat(gf), unflat(gf));
@@ -901,7 +905,7 @@ function solveCore(sys, fs, ctx = newRunContext("previous", null)) {
           // step of direct substitution, and the guess vector follows it
           const at = streamSystem(sys, s), spec = { flow_kmol_h: flows, P_kPa: s.P_kPa };
           try {
-            next = stream(at, { ...spec, T_K: s.T_K });
+            next = stream(at, { ...spec, T_K: withT ? Math.min(473, Math.max(273.16, xs[k][sys.n])) : s.T_K });
             // a tear at its boiling or dew point: T and P do not say whether it is liquid or vapour, and its heat of evaporation would be lost or
             // made without a word (a column's distillate returned: 900 of 9,400 kW; decision 2026-12-30-01). Where the enthalpy jumps by more than
             // the guess's other composition can explain, the tear keeps the vapour fraction of the pass. (Not whenever the vapour fraction differs: a

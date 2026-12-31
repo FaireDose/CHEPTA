@@ -462,6 +462,8 @@ Before building, check this list: the lesson may already be in the engine. State
 | Shortcut column: partial condenser at the dew point; feed gases left out of the reference state | [test](../../../test/columns-shortcut-feed-gases.test.js) | yes | not yet | — |
 | Rigorous column: a start stuck too cold by gases is replaced | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
 | Design specifications walked from a solved column | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
+| Columns with ions: solve in ln of the amounts; judge a step by the balances against the feed, not by traces; a front that climbs slowly looks converged, so solve late time steps sharply | [test](../../../test/ion-columns.test.js) | not yet | not yet | — |
+| Check every solved stage again with another algorithm (a flash), and shuffle the order of the components: both found real faults | [script](../../../validation/ion_columns_random.mjs) | not yet | not yet | — |
 | **L1:** the three-phase flash fails at scattered points of a grid | none | — | — | **open** |
 | **W1:** browser solves stopped at 60 s: no limit now but the typed one | [test](../../../test/solve-time.test.js) | not yet | not yet | — |
 

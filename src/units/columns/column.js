@@ -126,10 +126,11 @@ import { anyBubbleT, anyBubbleP } from "../../equilibrium/bubble-any.js";
 import { refuseNotUsableLiquid, kijText } from "../../thermo/eos/system.js";
 import { registerUnit } from "../units.js";
 import { checkMethod, methodSystem, methodName, crossBoundary, refuseUndescribed, sameMethod } from "../own-method.js";
-import { solveCascade, belowFreezing, fusionOf } from "./engine.js";
+import { ionKit, solveCascade, belowFreezing, fusionOf } from "./engine.js";
 import { TWO_LIQUID_STAGES } from "./two-liquids.js";
 import { fug, boilup, wholeStages, shareInReferenceLiquid, GAS_K, GAS_SHARE_LIMIT, VOLATILITY_TOLERANCE } from "./shortcut.js";
 import { hydraulicsOptions, columnHydraulics } from "./hydraulics.js";
+import { CO2_IS_SLOW, CO2_REMEDY, ionBalance, ionStages, refuseWithIons } from "./ion-results.js";
 
 /** The column's modes: built, and planned. */
 /** The column's configurations (proposal 0015, Part I, section 1); extraction comes later. */
@@ -152,7 +153,9 @@ const SPEC_KEYS = ["mode", "light_key", "heavy_key", "recovery_light_key_in_dist
   // subcooling, pumparounds
   "reflux_kmol_h", "distillate_to_feed", "reboiler_T_K", "subcooling_K", "pumparounds",
   // T3-3: the shortcut's pressure drop, or its bottom pressure
-  "dP_kPa", "P_bottom_kPa"];
+  "dP_kPa", "P_bottom_kPa",
+  // columns with ions (proposal 0035, step E9): true: the ions of every stage in the profile, besides the pH
+  "stage_ions"];
 /** The shortcut's pressure-profile keys (T3-3, decision 2026-12-09-11): the stage-by-stage column has none yet. */
 const PRESSURE_PROFILE_KEYS = ["dP_kPa", "P_bottom_kPa"];
 /** The vapour + liquid condenser's own specification (proposal 0026; exactly one), and the engine's names for them. */
@@ -319,6 +322,8 @@ function sideDraws(spec, N) {
 }
 
 function checkSpec(spec, { sys }) {
+  refuseWithIons(spec.method?.model ?? sys?.model, spec);
+  if (has(spec, "stage_ions") && typeof spec.stage_ions !== "boolean") throw fail("BAD_INPUT", `Column: stage_ions is true (show the ions of every stage) or false (got ${JSON.stringify(spec.stage_ions)}).`);
   // an unknown key is refused by runUnit and specStatus (specKeys)
   const configuration = spec.configuration ?? "distillation";
   if (!COLUMN_CONFIGURATIONS.some(c => c.configuration === configuration)) throw fail("BAD_INPUT", `Column: configuration "${configuration}" is not one of ${COLUMN_CONFIGURATIONS.map(c => c.configuration).join(", ")}.`);
@@ -461,7 +466,7 @@ function checkRigorous(spec, sys) {
     if (k === "distillate_to_feed" && !(v < 1)) throw fail("BAD_INPUT", `Column: distillate_to_feed is the distillate's share of the feed, between 0 and 1, both excluded (got ${JSON.stringify(spec[k])}).`);
     return { key: k, kind: RIGOROUS_SPECS[k], value: k.endsWith("_kmol_h") ? v * KMOL_H : k.endsWith("_kW") ? v * 1000 : v };
   });
-  const out = { mode: "rigorous", N, feedStages, condenser, ...(condenserSpec ? { condenserSpec } : {}), phases, refluxLiquid, specs, design, draws, method: has(spec, "method") ? checkMethod(spec.method) : null,
+  const out = { mode: "rigorous", N, feedStages, condenser, ...(condenserSpec ? { condenserSpec } : {}), phases, refluxLiquid, specs, design, draws, method: has(spec, "method") ? checkMethod(spec.method) : null, stageIons: spec.stage_ions === true,
     ...twoLiquidOptions(spec, phases), duties: stageDuties(spec, 2, N - 1, "the condenser's and the reboiler's duties follow from the specifications"),
     pumparounds: pumparoundsOf(spec, N), subcooling: has(spec, "subcooling_K") ? Number(spec.subcooling_K) : 0 };
   if (has(spec, "sizing")) out.sizing = hydraulicsOptions(spec.sizing);
@@ -556,7 +561,7 @@ function checkSeparator(spec, configuration, sys) {
   for (const k of ["pumparounds", "subcooling_K", "reflux_kmol_h"]) if (has(spec, k)) throw fail("BAD_INPUT", `Column: ${k} needs a condenser and a reboiler (configuration "distillation"); ${what.toLowerCase()} has ${reboiler === "partial" ? "no condenser" : "neither"}.`);
   const duties = stageDuties(spec, 1, reboiler === "partial" ? N - 1 : N, reboiler === "partial" ? "the reboiler's duty follows from its specification" : null);
   const out = { mode: "rigorous", configuration, N, feedStages, condenser: "none", reboiler, phases, specs, duties, design, draws: [],
-    method: has(spec, "method") ? checkMethod(spec.method) : null, ...twoLiquidOptions(spec, phases) };
+    method: has(spec, "method") ? checkMethod(spec.method) : null, stageIons: spec.stage_ions === true, ...twoLiquidOptions(spec, phases) };
   if (has(spec, "sizing")) out.sizing = hydraulicsOptions(spec.sizing);
   if (has(spec, "max_iterations")) {
     out.maxIterations = Number(spec.max_iterations);
@@ -1045,8 +1050,8 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
       boundary.push({ stream: name, into: "column", P_kPa: f.P_kPa, H_kW: f.H_kW, T_before_K: f.T_K, T_after_K: c.T_K, dT_K: c.T_K - f.T_K, VF_before: f.VF, VF_after: c.VF });
     });
   }
-  const what = s.configuration === "absorber" ? "the absorber" : "the stripper";
-  const methodWarnings = separator ? gasSolubilityCheck(csys, Math.max(...feeds.map(f => f.T_K)), `${what}'s feeds`) : [];
+  const what = s.configuration === "absorber" ? "the absorber" : "the stripper", ions = csys.kind === "ions";
+  const methodWarnings = separator && !ions ? gasSolubilityCheck(csys, Math.max(...feeds.map(f => f.T_K)), `${what}'s feeds`) : [];
   // proposal 0024, (a) and (b): a feed that holds two liquids (its own flash, in the column's method), and a small second
   // liquid sent around the stages to the top or the bottom
   const fsl = feedSecondLiquid(csys, colFeeds, s, separator);
@@ -1061,7 +1066,7 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     ...(s.pumparounds?.length ? { pumparounds: s.pumparounds } : {}),
     feeds: engineFeeds.map((f, k) => ({ stage: s.feedStages[k], flows: f.flows.map(v => v * KMOL_H), H_W: f.H_kW * 1000,
       // an absorber's start takes each feed's liquid fraction and temperature
-      ...(separator ? { q: 1 - (Number.isFinite(f.VF) ? f.VF : 0), T_K: f.T_K } : {}) })),
+      ...(separator || ions ? { q: 1 - (Number.isFinite(f.VF) ? f.VF : 0), T_K: f.T_K } : {}) })),
     ...(s.duties?.length ? { duties: s.duties } : {}), ...(nDraws ? { draws: s.draws } : {}),
     specs: [...s.specs.map(({ kind, value }) => ({ kind, value })), ...(s.design ?? []).map(d => d.engine)], maxIterations: s.maxIterations,
     // the block's last answer in a flowsheet (proposal 0027, (a)): its profile as the start, Newton from it stopped early,
@@ -1075,21 +1080,27 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     if (e?.code === "NO_CONVERGENCE" && s.condenser === "total" && supercriticalInFeed(csys, colFeeds)) throw totalCondenserCheck(csys, P, cascadeArgs, e) ?? e;
     throw e;
   }
-  if (separator) gasSolubilityCheck(csys, Math.max(...r.stages.map(st => st.T_K)), `${what}'s stages`);   // warnings given once, above
+  if (separator && !ions) gasSolubilityCheck(csys, Math.max(...r.stages.map(st => st.T_K)), `${what}'s stages`);   // warnings given once, above
   const vl = s.condenser === "vapour_liquid";
   const total = s.condenser === "total" || s.condenser === "decanter" || vl, N = s.N;   // (vl: the port "distillate" is its liquid)
+  // first: a stage outside the range of the ion model is named by its number, before a product of it is refused without one
+  const ionPart = ions ? ionStages(csys, r.stages, { total: s.condenser === "total", withIons: s.stageIons }) : null;
   const kmol = v => v / KMOL_H;
-  const d = r.products.distillate.flows.map(kmol), b = r.products.bottoms.flows.map(kmol);
+  // with ions a gas can be used up to 1e-60 of what came in: below 1e-20 of its product such a flow is nothing, and a flash could not hold it
+  const some = f => { const t = 1e-20 * sum(f); return ions ? f.map(v => (v < t ? 0 : v)) : f; };
+  const d = some(r.products.distillate.flows.map(kmol)), b = some(r.products.bottoms.flows.map(kmol));
   let distillate, bottoms, vapourDistillate = null;
-  const dv = vl ? r.products.vapour_distillate.flows.map(kmol) : null;
+  const dv = vl ? some(r.products.vapour_distillate.flows.map(kmol)) : null;
   // the side draws leave as the stage's liquid at its bubble point, or its vapour at its dew point; every product in the
   // column's method (its own, or the flowsheet's), at the temperature it has in the column (the maintainer, 2026-12-30)
-  const side = r.products.draws.map(q => stream(csys, { flow_kmol_h: q.flows.map(kmol), P_kPa: P, VF: q.phase === "liquid" ? 0 : 1 }));
-  if (separator) {
+  const side = r.products.draws.map(q => ions ? byEnthalpy(csys, some(q.flows.map(kmol)), P, q) : stream(csys, { flow_kmol_h: q.flows.map(kmol), P_kPa: P, VF: q.phase === "liquid" ? 0 : 1 }));
+  if (separator || ions) {
+    // (with ions too: a product that holds crystals keeps its heat)
     // an absorber's or stripper's products by their enthalpy flows (a P-H flash lands on the stage's temperature):
     // the top gas may have no bubble point at all (a gas of nitrogen and carbon dioxide), so not by VF
     distillate = byEnthalpy(csys, d, P, r.products.distillate);
     bottoms = byEnthalpy(csys, b, P, r.products.bottoms);
+    if (vl) vapourDistillate = byEnthalpy(csys, dv, P, r.products.vapour_distillate);
   } else {
     // the vapour + liquid condenser's two distillates by their enthalpy flows (a P-H flash lands on the condenser's
     // temperature, as for an absorber's products): its vapour of light gases may have no dew point to search for
@@ -1122,6 +1133,13 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     V_kmol_h: kmol(st.V_mol_s), duty_kW: st.duty_W / 1000, x: byId(st.x), y: st.y ? byId(st.y) : null,
     ...(st.U_mol_s ? { side_liquid_kmol_h: kmol(st.U_mol_s) } : {}), ...(st.W_mol_s ? { side_vapour_kmol_h: kmol(st.W_mol_s) } : {}),
     ...(s.phases === "VLL" ? { liquids: st.liquids ? { light: liquid(st.liquids.light), heavy: liquid(st.liquids.heavy), named_by: st.liquids.named, ...(st.liquids.reflux ? { reflux: st.liquids.reflux } : {}) } : null } : {}) }));
+  // a liquid with ions: the pH of each stage, what was taken out, what became of the caustic, and its warnings (./ion-results.js)
+  const ionState = {};
+  if (ions) {
+    profile.forEach((st, k) => { st.aqueous = ionPart.aqueous[k]; });
+    if (colFeeds.some(f => f.flows[csys.ids.indexOf("carbon-dioxide")] > 0)) ionPart.warnings.unshift({ code: "SLOW_REACTION", message: `${CO2_IS_SLOW}.`, remedy: `${CO2_REMEDY}.` });
+    Object.assign(ionState, ionBalance(csys, { work: ionKit(csys).work, feeds: colFeeds, gasOut: distillate, gasFlows: r.products.distillate.flows.map(kmol), liquidOut: bottoms, bottom: r.stages[N - 1].aqueous, separator }));
+  }
   // the design specifications as given (kmol/h, kg/h), with the value reached; the variables found for them
   const designRows = (r.specifications ?? []).map((q, k) => { const d = s.design[k]; return { ...d.shown, asked: q.asked * d.scale, achieved: q.achieved * d.scale, error: q.error * d.scale, unit: d.unit, scaled_residual: q.scaled_residual, met: q.met,
     label: q.label }; });
@@ -1130,6 +1148,7 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     ...(r.specifications ? { design_specifications: designRows, adjusted } : {}),
     // proposal 0029: the pumparounds (each returned liquid's temperature and duty) and a total condenser's subcooling
     ...(r.pumparounds ? { pumparounds: r.pumparounds.map(q => ({ from_stage: q.from, to_stage: q.to, flow_kmol_h: kmol(q.rate), T_drawn_K: q.T_from_K, return_T_K: q.return_T_K, duty_kW: q.duty_W / 1000 })) } : {}),
+    ...ionState,
     ...(s.subcooling ? { subcooling_K: s.subcooling, distillate_T_K: r.products.distillate.T_K, bubble_T_K: r.stages[0].T_K } : {}) };
   const R = r.stages[0].L_mol_s / sum(r.products.distillate.flows), boil = r.stages[N - 1].V_mol_s / sum(r.products.bottoms.flows);
   // (the stage duties, and the pumparounds' coolers: proposal 0029)
@@ -1178,7 +1197,7 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
     ...(own ? { method: { ...s.method }, boundary } : {}),
     converged: r.converged, iterations: r.iterations, residuals: r.residuals, tolerances: r.tolerances, solver: r.solver,
   };
-  const warnings = [...methodWarnings, ...r.warnings];
+  const warnings = [...methodWarnings, ...(ionPart?.warnings ?? []), ...r.warnings];
   let sizing;
   if (s.sizing) {
     sizing = columnHydraulics(csys, profile, s.sizing);   // the column's densities, in its own method when it has one

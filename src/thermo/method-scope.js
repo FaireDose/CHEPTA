@@ -23,7 +23,7 @@ import henryData from "../data/henry.json" with { type: "json" };
 
 const GASES = new Set([...henryData.pairs.map(p => p.gas), "ammonia", "sulfur-dioxide"]);
 const AMINES = new Set(["mea", "dea", "mdea"]);
-const LATER = Object.freeze({ column: "distillation, absorption and stripping with salts come later (proposal 0035, step E9)", extraction: "two liquids with salts come later (step E11)",
+const LATER = Object.freeze({ extraction: "two liquids with salts come later (step E11)",
   membrane: "a membrane does not know how salts are held back",
   "gibbs-reactor": ["the fast reactions of the ions reach their equilibrium by themselves in every stream, and a Gibbs reactor would count them twice", "use a mixer, or an equilibrium reactor with the slower reactions written one by one"] });
 
@@ -73,7 +73,9 @@ export function cannotDescribe(model, sys, amounts, { amountsKnown = true } = {}
   const water = sys.ids.indexOf("water"), dry = !(amounts[water] > 0);
   if (dry && here.length === 1 && sys.ids[here[0]] === "sulfuric-acid") return null;   // 100 % acid is a liquid: its heat is known (src/thermo/electrolyte/strong.js)
   if (dry) {
-    const salt = here.find(i => isSalt(i) && !crystalsOfSalt(sys.ids[i]).length), liquid = here.find(i => !isSalt(i) && !GASES.has(sys.ids[i]));
+    // dry hydrogen chloride is a gas (dry nitric acid would condense, so it stays refused)
+    const gas = i => sys.ids[i] === "hydrogen-chloride" && here.every(k => k === i || !isSalt(k));
+    const salt = here.find(i => isSalt(i) && !gas(i) && !crystalsOfSalt(sys.ids[i]).length), liquid = here.find(i => !isSalt(i) && !GASES.has(sys.ids[i]));
     if (salt !== undefined) return say(salt, `${sys.names[salt]} comes without water, and CHEPTA has no crystal for it`, "give it as a solution in water, for example 25 % by mass");
     return liquid === undefined || here.every(i => isSalt(i)) ? null : say(liquid, `${scope.label} describes salts dissolved in water, and there is no water here`, "use NRTL, UNIQUAC, Peng–Robinson or SRK in this unit");
   }

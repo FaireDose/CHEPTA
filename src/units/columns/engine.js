@@ -146,6 +146,8 @@ import { twoLiquidThermo, SMOOTH_EPS, TWO_LIQUID_STAGES } from "./two-liquids.js
 import { solveLiquidCascade } from "./extraction.js";
 import { GAS_K } from "./shortcut.js";
 import { DESIGN_SPECS, hasDesign, solveSpecified } from "./specifications.js";
+import { solveIonStages, workingComponents } from "./ion-stages.js";
+import { ionLiquid } from "../../thermo/electrolyte/liquid.js";
 
 export const CASCADE_PHASES = Object.freeze(["VL", "LL", "VLL"]);
 /** The column's top: a total or partial condenser, a decanter, a condenser with a vapour and a liquid distillate
@@ -241,6 +243,7 @@ const fmt = v => +Number(v).toPrecision(4);
  */
 export function cascadeThermo(sys, P) {
   if (Array.isArray(sys.solid) && sys.solid.some(Boolean)) throw fail("NOT_AVAILABLE", "Column: a flowsheet with inert solids cannot be distilled by the rigorous column yet.");
+  if (sys.kind === "ions") return ionThermo(sys, P);
   const eos = sys.kind === "eos";
   // a dimerizing acid (the chemical theory, src/thermo/vapour.js): the K-values with the vapour's true species
   // (sys.lnKAssociation), which depend on the vapour's apparent composition as an equation of state's do
@@ -268,6 +271,29 @@ export function cascadeThermo(sys, P) {
       return { stable: s.stable, trial: s.trial };
     },
     warnings: T => (sys.warnings ? sys.warnings(T, P) : []),
+  };
+}
+
+/**
+ * The adapter of a system with ions (methods "PITZER" and "ENRTL"; proposal 0035, step E9). The stages are solved by ./ion-stages.js with the liquid of
+ * `ions`; the functions here serve the specifications' first guesses and the checks after the solve.
+ */
+const ION_KIT = new WeakMap();
+export function ionKit(sys) {
+  let ions = ION_KIT.get(sys);
+  if (!ions) {
+    const liquid = ionLiquid(sys.ids, sys.userData, sys.model), work = workingComponents(liquid, sys.userData);
+    work.liquid = work.same ? ionLiquid(sys.ids, sys.userData, sys.model) : ionLiquid(work.ids, sys.userData, sys.model);
+    ION_KIT.set(sys, (ions = { liquid, work, userData: sys.userData, model: sys.model }));
+  }
+  return ions;
+}
+function ionThermo(sys, P) {
+  const ions = ionKit(sys), { liquid } = ions;
+  return {
+    n: sys.n, names: sys.names, P_kPa: P, ions, nonvolatile: sys.nonvolatile.slice(),
+    lnK: (x, y, T) => { liquid.reset(); return liquid.evaluate(T, x).lnp.map((v, i) => (v === null || !(x[i] > 0) ? -700 : v - Math.log(x[i] * P))); },
+    hL: (x, T) => sys.enthalpy("liquid", T, P, x), hV: (y, T) => sys.enthalpy("vapour", T, P, y), bubbleT: x => sys.bubbleT(x, P).T, warnings: () => [],
   };
 }
 
@@ -1040,7 +1066,14 @@ export function solveCascade(opts = {}) {
       ...(auxOn ? [j === 0 && vl ? (s.U_mol_s ?? 0.5 * s.L_mol_s) / s.L_mol_s
         // a found draw's rate: the start's draw from that stage, else the guess given with the draw
         : freeAt[j] ? Math.max((freeAt[j].phase === "liquid" ? s.U_mol_s : s.W_mol_s) ?? freeAt[j].rate ?? 0.05 * F, 1e-9 * F) / F : 1] : [])])) : null;
-  if (startU) {
+  // a liquid with ions: its own unknowns and starts (./ion-stages.js); the answer comes back in this engine's form
+  let ionResiduals = null;
+  if (th.ions) {
+    const r = solveIonStages({ ions: th.ions, P: th.P_kPa, inp, fJ, HF, start: startU ? opts.start.stages : null, startOnly: general, quick: !!opts.quick || !!opts.startEarly && general, cap, paScale, band: { bandMatrix, bandAt, bandSolve } });
+    tried.push(...r.tried);
+    if (r.answer) { result = { P: r.answer, u: null, iterations: r.iterations, start: r.start }; ionResiduals = r.residuals; }
+    else if (!general) throw ionsNotConverged(r, th, inp);
+  } else if (startU) {
     // a trial column of the specifications' outer loop (quick), or a restart from the block's last answer in a flowsheet
     // (startEarly; proposal 0027): Newton gives up early, then the cold starts below run as without a start
     const quick = !!opts.quick || !!opts.startEarly;
@@ -1080,7 +1113,7 @@ export function solveCascade(opts = {}) {
     if (r.converged) result = { ...r, start: startName };
     else if (r.P) { cold = { last: r }; if (r.iterations < LONG_NEWTON) slow.push({ r, startName }); }
   };   // the cold starts' Newton attempts that stopped early, for the last attempts
-  if (!result && !(opts.homotopy && startU)) {
+  if (!result && !th.ions && !(opts.homotopy && startU)) {
     // a decanter fixes no reflux ratio for the start: a few start values are tried in turn (only the start: the
     // reflux is the whole refluxed liquid at the solution)
     // without a condenser: the sum-rates start, its temperatures from the energy balances (wide-boiling absorbers),
@@ -1316,7 +1349,7 @@ export function solveCascade(opts = {}) {
 
   // ---- the solution
   const P = result.P;
-  const { g, stageRes } = groups(P);
+  const { g, stageRes } = th.ions ? { g: ionResiduals, stageRes: P.map(() => null) } : groups(P);
   // the checks of the solution below are those of the column's answer: not of a step of a continuation
   const checked = opts.homotopy !== "step" && opts.epsStep !== "intermediate";
   const Qc = hasCondenser ? energyIn(0, null, P[0], P[1], P) : 0;              // heat removed by the condenser, W
@@ -1402,7 +1435,8 @@ export function solveCascade(opts = {}) {
       // the temperature at which the liquid has the returned enthalpy (bisection in T; the liquid below its bubble point)
       if (!(h <= th.hL(s.x, Tb, q.from) + 1e-9 * Math.abs(h))) Tret = Infinity;
       else {
-        let lo = Math.max(20, Tb - 400), hi = Tb;
+        let lo = th.ions ? 273.15 : Math.max(20, Tb - 400), hi = Tb;
+        if (checked && th.ions && h < th.hL(s.x, lo, q.from)) throw fail("OUT_OF_RANGE", `Column: pumparound ${k + 1} (from stage ${q.from + 1} to stage ${q.to + 1}) would return its liquid below 0 °C, where the ion model ends. Remove less heat, or pump more liquid around.`, { pumparound: k + 1 });
         for (let it = 0; it < 100 && hi - lo > 1e-9; it++) { const mid = (lo + hi) / 2; if (th.hL(s.x, mid, q.from) > h) hi = mid; else lo = mid; }
         Tret = (lo + hi) / 2;
       }
@@ -1448,7 +1482,7 @@ export function solveCascade(opts = {}) {
   const stages = P.map((p, j) => ({
     stage: j + 1, name: j === 0 && hasCondenser ? "condenser" : j === N - 1 && hasReboiler ? "reboiler" : j === 0 ? "top" : j === N - 1 ? "bottom" : feeds.some(f => f.stage === j) ? "feed" : "stage",
     T_K: p.T, P_kPa: th.P_kPa, L_mol_s: p.L, V_mol_s: j === 0 && total ? 0 : p.V, x: p.x, y: j === 0 && total ? null : p.y,
-    K: j === 0 && total ? null : p.K, duty_W: endOf(j) === 0 ? -Qc : endOf(j) === 1 ? Qr : QJ[j], l: p.l, v: p.v, residuals: stageRes[j],
+    K: j === 0 && total ? null : p.K, duty_W: endOf(j) === 0 ? -Qc : endOf(j) === 1 ? Qr : QJ[j], l: p.l, v: p.v, residuals: stageRes[j], ...(p.aqueous ? { aqueous: p.aqueous } : {}),
     ...(p.U ? { U_mol_s: p.U } : {}), ...(p.W ? { W_mol_s: p.W } : {}),
     ...(j === 0 && subcool ? { subcooled_T_K: p.T - subcool, subcooling_K: subcool } : {}),
     ...(th.liquids ? { liquids: j === 0 && decanter ? decanterLiquids : th.liquids(p.x, p.T, p.L, j) } : {}),
@@ -1480,7 +1514,7 @@ export function solveCascade(opts = {}) {
     });
   };
   return {
-    converged: true, iterations: result.iterations, stages, ...(opts.sensitivity ? { sensitivities } : {}),
+    converged: true, iterations: result.iterations, stages, ...(opts.sensitivity && !th.ions ? { sensitivities } : {}),
     residuals: g, tolerances: { ...limits, units: { material: "mol/s", energy: "W", equilibrium: "mole fraction", summation: "mole fraction", specifications: "relative" } },
     warnings, notes, phases,
     products: { distillate: vl
@@ -1494,8 +1528,25 @@ export function solveCascade(opts = {}) {
         return { stage: d.stage + 1, phase: d.phase, rate, ...(d.share != null ? { share: d.share } : {}), ...(d.free ? { found: true } : {}), flows: (liq ? p.x : p.y).map(a => a * rate), T_K: p.T, H_W: rate * (liq ? p.hL : p.hV) }; }) },
     duties: { condenser_W: Qc, reboiler_W: Qr },
     ...(PA.length ? { pumparounds: pumparoundsOut } : {}),
-    solver: { method: "Naphtali-Sandholm (Newton on all MESH equations)", start: result.start, tried, ...(twoLiquidCheck ? { two_liquid_check: twoLiquidCheck } : {}) },
+    solver: { method: th.ions ? "Newton on all MESH equations, ions in every stage's liquid" : "Naphtali-Sandholm (Newton on all MESH equations)", start: result.start, tried, ...(twoLiquidCheck ? { two_liquid_check: twoLiquidCheck } : {}) },
   };
+}
+
+const tooCold = (th, dT) => { try { return th.bubbleT(th.ions.liquid.ids.map(id => (id === "water" ? 1 : 0))) - dT < 273.15; } catch { return false; } };
+/** A column with ions that did not converge: what was tried, where it stood, and what to change. */
+function ionsNotConverged({ tried, last }, th, inp) {
+  const C = T => `${(T - 273.15).toFixed(0)} °C`, has = f => { for (const S of last) { const s = S.find(f); if (s) return s; } return null; };
+  const dry = has(s => s.V < 5e-3 * inp.F && !(s.j === 0 && inp.hasCondenser)), cold = has(s => s.T < 274), hot = has(s => s.T > 470), strong = has(s => s.liquid.solution?.ionicStrength > 30);
+  const boils = () => { try { const f = inp.feeds.find(q => !(q.q < 0.5)); return ` (this feed boils at ${C(th.bubbleT(f.flows.map(v => v / sum(f.flows))))}, and it comes in at ${C(f.T_K)})`; } catch { return ""; } };
+  const [why, remedy] = inp.subcool && (has(s => s.j === 0 && s.T - inp.subcool < 273.15) || tooCold(th, inp.subcool)) ? ["The condenser would cool its liquid below 0 °C, where the ion model ends", "give less subcooling"] : dry && inp.hasReboiler && !inp.hasCondenser ? ["The vapour from the reboiler condenses in the colder feed before it reaches the top, so no gas leaves there", `preheat the feed${boils()}, or raise the boil-up or the duty of the reboiler`]
+    : dry && inp.hasReboiler ? ["These specifications leave next to nothing for the reboiler to do: the feed brings in as much vapour as the top takes", "raise the reflux ratio or the distillate flow, or feed the column colder"]
+      : dry ? ["The liquid takes up nearly all of the gas, so no gas leaves the top", "use more gas or less liquid, or a mixer: where no gas is left, no column is needed"]
+        : cold ? [`Stage ${cold.j + 1} went down to 0 °C, where the ion model ends`, "use warmer feeds, or heat on that stage"]
+          : hot ? [`Stage ${hot.j + 1} went up to 200 °C, where the ion model ends`, "use colder feeds, more liquid, or a cooler on that stage"]
+            : /iterations were not enough/.test(tried[0]) && tried.length === 1 ? ["The largest number of iterations was reached", "leave max_iterations out, or give 40 or more"]
+            : strong ? [`Stage ${strong.j + 1} became far too strong for the ion model (${fmt(strong.liquid.solution.ionicStrength)} mol/kg of ions)`, "use more water, or boil off less"]
+              : ["No cause was found", inp.hasReboiler ? "try another boil-up, reflux or product flow, fewer stages, or another feed stage" : "try more liquid or less gas, fewer stages, or another feed stage"];
+  return fail("NO_CONVERGENCE", `Column: the column with ions did not converge. ${why}. What to do: ${remedy}. Tried: ${tried.join("; ")}.`, { tried, cause: why });
 }
 
 /**

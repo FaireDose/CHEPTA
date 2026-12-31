@@ -194,8 +194,7 @@ test("a salt where it cannot go is refused before the solve, naming the unit and
   const say = f => { let e; try { runFlowsheet(f); } catch (x) { e = x; } assert.ok(e, "refused"); return e.message; };
   const one = (model, type, spec, comps = ["water", "NaCl"], flows = { water: 90, NaCl: 5 }) => ({ components: comps, thermo: { model }, blocks: [B("F", "feed", { flow_kmol_h: flows, T_K: 320, P_kPa: 101.325 }), B("U", type, spec), B("P", "product")], streams: [S("s", "F", "U"), S("p", type === "column" ? "U.distillate" : "U", "P")] });
   assert.match(say(one("NRTL", "heater", { T_K: 330 })), /Heater \/ cooler U: .*Sodium chloride is a salt.*use the method for salts in water in this unit/s);
-  assert.match(say(one("PITZER", "column", {})), /Column U: Pitzer \(salts in water\) does not work in this unit yet: distillation, absorption and stripping with salts come later/);
-  assert.match(say(one("PITZER", "gibbs-reactor", {})), /U: .*count them twice.*use a mixer, or an equilibrium reactor/s);   // the other reactors calculate since step E7: test/ion-reactions.test.js
+  assert.match(say(one("PITZER", "gibbs-reactor", {})), /U: .*count them twice.*use a mixer, or an equilibrium reactor/s);   // the other reactors calculate since step E7 (test/ion-reactions.test.js), columns since step E9 (test/ion-columns.test.js)
   assert.match(say(one("PITZER", "heater", { T_K: 330 }, ["water", "NaCl", "ethanol"], { water: 90, NaCl: 5, ethanol: 5 })), /Ethanol is 5 mol % of the stream/);
 });
 
