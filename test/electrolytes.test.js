@@ -60,9 +60,9 @@ test("a reaction's charge is balanced like its elements; with ions it needs the 
   throwsCode(() => checkReaction({ id: "n", stoichiometry: { "H+": -1, "OH-": -1, water: 1 }, phase: "liquid" }), "BAD_INPUT", /H\+, OH- are ions.*give the reaction the phase "aqueous"/);
 });
 
-test("the 13 salts, acids and bases: neutral, their ions add up to their formula, and they are listed as components only when asked for", () => {
+test("the 15 salts, acids and bases: neutral, their ions add up to their formula, and they are listed as components only when asked for", () => {
   const salts = listSalts();
-  assert.equal(salts.length, 13);
+  assert.equal(salts.length, 15);
   const known = new Set(listComponents().map(c => c.id));
   for (const s of salts) {
     const sum = {};

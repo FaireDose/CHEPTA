@@ -2171,6 +2171,23 @@
         "validation/data/electrolytes/activity_25C.json"
       ]
     },
+    "goldberg-parker-1985-so2": {
+      "title": "Thermodynamics of Solution of SO2(g) in Water and of Aqueous Sulfur Dioxide Solutions",
+      "authors": "R. N. Goldberg, V. B. Parker",
+      "published": "J. Res. Natl. Bur. Stand. 90 (1985) 341-358",
+      "year": 1985,
+      "kind": "standard",
+      "doi": "10.6028/jres.090.024",
+      "url": "https://nvlpubs.nist.gov/nistpubs/jres/090/jresv90n5p341_A1b.pdf",
+      "access": "U.S. government work, free to read",
+      "note": "Constant and heat of SO2 between gas and water, activity coefficients of H+ with HSO3-, heat of dissolving Na2SO3 (measured by Vanderzee).",
+      "files": [
+        "src/data/enrtl.json",
+        "src/data/ion-gases.json",
+        "src/data/pitzer.json",
+        "src/data/salt-crystals.json"
+      ]
+    },
     "golikova2023-acetic-acid-1-butanol": {
       "title": "Excess Enthalpies for Binary Mixtures of the Reactive System Acetic Acid + n-Butanol + n-Butyl Acetate + Water: Brief Data Review and Results at 313.15 K and Atmospheric Pressure",
       "authors": "A. Golikova, A. Shasherina, Y. Anufrikov, G. Misikov, M. Toikka, I. Zvereva, A. Toikka",
@@ -2963,6 +2980,36 @@
       "access": "Open access to read on J-STAGE (marked Free access); copyright The Society of Chemical Engineers, Japan",
       "files": [
         "validation/data/eos/inomata1986_carbon-dioxide_n-decane.json"
+      ]
+    },
+    "iupac-sds-12-so2": {
+      "title": "Sulfur Dioxide, Chlorine, Fluorine and Chlorine Oxides (Solubility Data Series, volume 12)",
+      "authors": "C. L. Young (ed.)",
+      "published": "IUPAC, Pergamon Press (1983)",
+      "year": 1983,
+      "kind": "free copy",
+      "url": "https://srdata.nist.gov/solubility/IUPAC/SDS-12/SDS-12.pdf",
+      "access": "Free to read: the copy of the National Institute of Standards and Technology",
+      "note": "SO2 in solutions of Na2SO4, KCl, NaCl, (NH4)2SO4 and HCl: every second value is fitted; in NaHSO3: tests only.",
+      "files": [
+        "src/data/pitzer.json",
+        "validation/data/electrolytes/sulfite_measured.json"
+      ]
+    },
+    "iupac-sds-26-sulfites": {
+      "title": "Sulfites, Selenites and Tellurites (Solubility Data Series, volume 26)",
+      "authors": "M. R. Masson, H. D. Lutz, B. Engelen (eds.)",
+      "published": "IUPAC, Pergamon Press (1986)",
+      "year": 1986,
+      "kind": "free copy",
+      "url": "https://srdata.nist.gov/solubility/IUPAC/SDS-26/SDS-26.pdf",
+      "access": "Free to read: the copy of the National Institute of Standards and Technology",
+      "note": "Freezing points and solubilities of Na2SO3 and Na2S2O5, alone and together; one laboratory for each is fitted, the others are tests.",
+      "files": [
+        "src/data/enrtl.json",
+        "src/data/pitzer.json",
+        "src/data/salt-crystals.json",
+        "validation/data/electrolytes/sulfite_measured.json"
       ]
     },
     "jalili2015-carbon-dioxide-methanol": {
@@ -4670,6 +4717,22 @@
         "validation/data/vle/1-pentanol_n-hexane_10-1016-j-fluid-2016-05-031_313.15K.json"
       ]
     },
+    "morgan-1960-sulfite": {
+      "title": "A thermodynamic study of the system sodium sulfite - sodium bisulfite - water at 25 degC",
+      "authors": "R. S. Morgan",
+      "published": "doctoral dissertation, The Institute of Paper Chemistry, Appleton, Wisconsin (1960)",
+      "year": 1960,
+      "kind": "open thesis",
+      "url": "https://hdl.handle.net/1853/5736",
+      "access": "Free to read in the repository of the Georgia Institute of Technology",
+      "note": "Tables I, III, IV and XI, read by eye: activity of water over Na2SO3 and NaHSO3 and densities of NaHSO3 are fitted; pH and pressures of SO2 are tests. Table II (the 1 to 1 mixture) contradicts the other sets and is left out.",
+      "files": [
+        "src/data/enrtl.json",
+        "src/data/pitzer.json",
+        "src/data/solution-properties.json",
+        "validation/data/electrolytes/sulfite_measured.json"
+      ]
+    },
     "mostafazadeh2009-water-triethylene-glycol": {
       "title": "Vapor-Liquid Equilibria of Water + Triethylene Glycol (TEG) and Water + TEG + Toluene at 85 kPa",
       "authors": "A. K. Mostafazadeh, M. R. Rahimpour, A. Shariati",
@@ -5715,6 +5778,21 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/vle/n-pentane_water_10-1021-je100073y_tpx.json"
+      ]
+    },
+    "reason-2001-wellman-lord": {
+      "title": "Re-evaluation of the background to the Wellman-Lord process",
+      "authors": "A. J. Reason",
+      "published": "MSc thesis, University of Durham (2001)",
+      "year": 2001,
+      "kind": "open thesis",
+      "url": "https://etheses.durham.ac.uk/id/eprint/3804/",
+      "access": "Free to read, for study and research",
+      "note": "Pressures of SO2 over sodium sulfite with bisulfite, 38 to 66 degC; Table 13 prints the values measured by Johnstone, Read and Blankmeyer (Ind. Eng. Chem. 30 (1938) 101), 35 to 90 degC. About half of each is fitted, the rest are tests.",
+      "files": [
+        "src/data/enrtl.json",
+        "src/data/pitzer.json",
+        "validation/data/electrolytes/sulfite_measured.json"
       ]
     },
     "reddy2005-isooctane-mtbe": {

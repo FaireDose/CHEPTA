@@ -53,12 +53,11 @@ SALTS = {  # id: (name, formula, CAS, ions, standard state of its own formation 
     "calcium-chloride": ("Calcium chloride", "CaCl2", "10043-52-4", {"Ca+2": 1, "Cl-": 2}, "cr"),
     "ammonium-sulfate": ("Ammonium sulfate", "(NH4)2SO4", "7783-20-2", {"NH4+": 2, "SO4-2": 1}, "cr"),
     "sodium-sulfite": ("Sodium sulfite", "Na2SO3", "7757-83-7", {"Na+": 2, "SO3-2": 1}, "cr"),
-    "sodium-bisulfite": ("Sodium bisulfite", "NaHSO3", "7631-90-5", {"Na+": 1, "HSO3-": 1}, "ai"),
 }
 ALIASES = {"hydrogen-chloride": ["hydrochloric acid"], "sodium-hydroxide": ["caustic soda", "caustic"], "potassium-hydroxide": ["caustic potash"],
            "sodium-chloride": ["salt", "halite"], "sodium-bicarbonate": ["sodium hydrogen carbonate"], "sodium-carbonate": ["soda ash"],
-           "sodium-bisulfite": ["sodium hydrogen sulfite"], "sodium-sulfite": ["sodium sulphite"]}
-STATE = {"ai": "dissolved in very much water, as ions", "cr": "solid", "l": "liquid", "g": "ideal gas"}
+           "sodium-sulfite": ["sodium sulphite"]}
+STATE = {"cr": "solid", "l": "liquid", "g": "ideal gas"}
 SALT_IONS = {"HCl": ("H+", "Cl-"), "HBr": ("H+", "Br-"), "HNO3": ("H+", "NO3-"), "LiCl": ("Li+", "Cl-"), "LiBr": ("Li+", "Br-"),
              "LiOH": ("Li+", "OH-"), "LiNO3": ("Li+", "NO3-"), "NaCl": ("Na+", "Cl-"), "NaBr": ("Na+", "Br-"), "NaOH": ("Na+", "OH-"),
              "NaNO3": ("Na+", "NO3-"), "KCl": ("K+", "Cl-"), "KBr": ("K+", "Br-"), "KOH": ("K+", "OH-"), "KNO3": ("K+", "NO3-"),
@@ -162,7 +161,9 @@ def survey(p):
 def with_survey(doc):
     """pitzer.json with the original numbers of pitzer.dat, to compare the equations with PHREEQC: without the pairs of organic ions, which PHREEQC does not have"""
     back = lambda p: p if "survey" not in p else {**{k: v for k, v in p.items() if k not in ("beta0", "beta1", "beta2", "Cphi", "psi", "survey")}, **p["survey"]}
-    return {**doc, "pairs": [back(p) for p in doc["pairs"] if not organic_ions.is_organic(p)], "psi": [back(p) for p in doc["psi"]]}
+    s4 = lambda ions: any(s in ("SO2", "HSO3-", "SO3-2") for s in ions)   # sulfites: PHREEQC's file has none   # noqa: E731
+    return {**doc, "pairs": [back(p) for p in doc["pairs"] if not organic_ions.is_organic(p) and not s4((p["anion"],))], "psi": [back(p) for p in doc["psi"] if not s4(p["ions"])],
+            "theta": [p for p in doc["theta"] if not s4(p["ions"])], "lambda": [p for p in doc["lambda"] if not s4(p["species"])]}
 
 
 def refit(doc, salt, table, top):
@@ -267,7 +268,9 @@ def limits(doc, tables):
 
 # a salt whose formula alone could mean three isomers, so it needs a name of its own (step E8); no formation data
 def more_salts():
-    return {"disodium-terephthalate": {"name": "Disodium terephthalate", "formula": "Na2C8H4O4", "cas": None, "aliases": ["sodium terephthalate", "Na2TP"], "MW": round(molecular_weight(atoms("Na2C8H4O4")), 4),
+    return {"sodium-bisulfite": {"name": "Sodium bisulfite", "formula": "NaHSO3", "cas": "7631-90-5", "aliases": ["sodium hydrogen sulfite"], "MW": round(molecular_weight(atoms("NaHSO3")), 4),
+                                 "ions": {"Na+": 1, "HSO3-": 1}, "formation": None},   # there is no dry NaHSO3: Na2S2O5 falls out
+            "disodium-terephthalate": {"name": "Disodium terephthalate", "formula": "Na2C8H4O4", "cas": None, "aliases": ["sodium terephthalate", "Na2TP"], "MW": round(molecular_weight(atoms("Na2C8H4O4")), 4),
                                        "ions": {"Na+": 2, "p-C6H4(COO)2-2": 1}, "formation": None}}
 
 

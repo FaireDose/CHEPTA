@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GASES = json.loads((ROOT / "src/data/ion-gases.json").read_text())["gases"]
 HENRY = json.loads((ROOT / "src/data/henry.json").read_text())
 MODEL = Pitzer(PITZER, Z)
-NAMES = {"HCl": "hydrogen-chloride", "HNO3": "nitric-acid", "ammonia": "ammonia", "CO2": "carbon-dioxide", "nitrogen": "nitrogen"}
+NAMES = {"HCl": "hydrogen-chloride", "HNO3": "nitric-acid", "ammonia": "ammonia", "CO2": "carbon-dioxide", "SO2": "sulfur-dioxide", "nitrogen": "nitrogen"}
 SPECIES = {"CO2": {"CO2": 1}}
 
 
@@ -101,9 +101,12 @@ def flash_tp(n, T, P):
 
 
 BOIL = [({"NaCl": 1}, 101.325), ({"NaCl": 6}, 101.325), ({"NaCl": 3}, 20), ({"CaCl2": 3}, 101.325), ({"NaOH": 6}, 101.325), ({"KOH": 5}, 50), ({"H2SO4": 3}, 101.325),
-        ({"Na2SO4": 2}, 101.325), ({"HCl": 5}, 101.325), ({"HNO3": 4}, 101.325), ({"ammonia": 2}, 101.325), ({"NaCl": 1, "KNO3": 1}, 101.325), ({"KCl": 1, "NaNO3": 1}, 101.325)]
+        ({"Na2SO4": 2}, 101.325), ({"HCl": 5}, 101.325), ({"HNO3": 4}, 101.325), ({"ammonia": 2}, 101.325), ({"NaCl": 1, "KNO3": 1}, 101.325), ({"KCl": 1, "NaNO3": 1}, 101.325),
+        ({"Na2SO3": 2}, 101.325), ({"NaOH": 4, "SO2": 3}, 101.325)]
 FLASH = [({"NaCl": 3}, 378.15, 101.325), ({"NaOH": 3, "CO2": 3.5}, 340.0, 101.325), ({"NaCl": 2, "CO2": 1}, 320.0, 500.0), ({"HCl": 4}, 380.0, 101.325),
-         ({"ammonia": 3, "NaCl": 1}, 365.0, 101.325), ({"NaCl": 1, "CO2": 0.5, "nitrogen": 2}, 330.0, 101.325)]
+         ({"ammonia": 3, "NaCl": 1}, 365.0, 101.325), ({"NaCl": 1, "CO2": 0.5, "nitrogen": 2}, 330.0, 101.325),
+         ({"NaOH": 4, "SO2": 3, "nitrogen": 20}, 330.0, 101.325), ({"NaOH": 3, "SO2": 3.2, "nitrogen": 5}, 345.0, 101.325), ({"Na2SO4": 1, "SO2": 0.8, "nitrogen": 3}, 315.0, 101.325),
+         ({"Na2SO3": 1, "SO2": 0.8, "NaCl": 1, "nitrogen": 10}, 325.0, 101.325)]
 
 
 def main():
