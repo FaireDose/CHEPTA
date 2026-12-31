@@ -31,7 +31,8 @@ chepta run examples/hydrogen-chloride-from-acid.chepta.json          HCl gas boi
 | Numbers | two for each pair of ions, and the bound water: N places on the positive ion, filled in the share K a_w / (1 + K a_w). Each changes with temperature, from measured heats |
 | Bound water of its own | HCl, HNO3, H2SO4, NaOH, KOH, LiCl, CaCl2, MgCl2; every other salt takes that of its positive ion; NH4+ salts have none |
 | Pairs without a table of activities | follow the Pitzer numbers; the answer says so |
-| Too strong | warning above the compared strength, refused above 1.25 times that |
+| Too strong | warning above the compared strength, refused above 1.25 times that; for a pair that is known no further than with Pitzer, never below Pitzer's limit |
+| NaHCO3 with Na2CO3 | fitted together, with mixtures of the two after Pitzer: caustic with CO2 gives the same vapour within 0.4 mol % of the stream |
 | Heat only | H2SO4 above 73 %, HNO3 above 70 % |
 | Dissolved gases beside salts | as with Pitzer, the same numbers |
 | My data | no ion pairs of your own yet, as with Pitzer (step E10) |

@@ -74,8 +74,8 @@ test("hot strong acid and caustic: vapour pressures, boiling points and azeotrop
     assert.ok(q.length >= n, `${s}: ${q.length} points`); assert.ok(w.average <= w1 && w.largest <= w2, `${s}, water: ${w.average.toFixed(2)}, ${w.largest.toFixed(1)}`);
     if (a1) { const g = d(q.map(r => 100 * (r.ca / r.pa - 1))); assert.ok(g.average <= a1 && g.largest <= a2, `${s}, acid: ${g.average.toFixed(2)}, ${g.largest.toFixed(1)}`); }
   }
-  // boiling points at 1 atm, K. NaOH of 49 %: 2.7 too high; 58 % H2SO4: 3.6
-  for (const [s, most] of [["HNO3", 1], ["NaOH", 3], ["KOH", 1.5], ["H2SO4", 4], ["NaCl", 0.2], ["KCl", 0.2], ["MgCl2", 0.3], ["Na2SO4", 0.2], ["NH4Cl", 0.2], ["Na2CO3", 1.1]]) for (const r of of(s, "boiling").filter(q => s !== "KOH" || q.m < 20)) near(r.calc, r.T, most, `${s} ${r.percent.toFixed(1)} % boils`);
+  // boiling points at 1 atm, K. NaOH of 49 %: 2.7 too high; 58 % H2SO4: 3.6. KCl of 37 %, KNO3 of 34 %, sodium acetate of 29 %: beyond the compared strength, where Pitzer's limit now holds (0.34, 0.9, 1.0)
+  for (const [s, most] of [["HNO3", 1], ["NaOH", 3], ["KOH", 1.5], ["H2SO4", 4], ["NaCl", 0.2], ["KCl", 0.2], ["MgCl2", 0.3], ["Na2SO4", 0.2], ["NH4Cl", 0.2], ["Na2CO3", 1.15], ["KNO3", 1], ["CH3COONa", 1]]) for (const r of of(s, "boiling").filter(q => s !== "KOH" || q.m < 20)) near(r.calc, r.T, s === "KCl" && r.m > 6 ? 0.4 : most, `${s} ${r.percent.toFixed(1)} % boils`);
   // azeotropes at 1 atm. HCl: between the measured 6.82 mol/kg (x 0.1094, y 0.1014) and 7.16 (0.1143, 0.1251) at 108.55 °C, so 20.2 %; HNO3: 67.7 % and 122 °C between the rows of the table of 1928
   for (const [s, M, lo0, hi0, w, dw, T, dT] of [["HCl", 36.4609, 15, 25, 20.2, 0.3, 108.55, 0.15], ["HNO3", 63.0128, 60, 69.9, 67.7, 1.4, 122, 0.6]]) {
     let lo = lo0, hi = hi0, b = null;
@@ -114,6 +114,29 @@ test("every flash of a strong solution is found again from its enthalpy, vapour 
     if (r.VF > 1e-3 && r.VF < 0.999) { same({ P, VF: r.VF }); same({ T, VF: r.VF }); }
   }
   assert.ok(n > 60, `${n} flashes`);
+});
+
+test("random mixtures beside Pitzer: none refused that Pitzer calculates, close to it, found again from the enthalpy; a mixer of strong acid and caustic is quick", () => {
+  let q = 7, n = 0;
+  const rnd = () => { q = (q * 1103515245 + 12345) & 0x7fffffff; return q / 0x7fffffff; };
+  const beside = (components, grams, spec, model) => { const sys = system({ components, model }), v = grams.map((g, i) => g / sys.MW[i]), t = v.reduce((a, b) => a + b), z = v.map(x => x / t); let r = null; try { r = sys.flash({ z, ...spec }); } catch (e) { assert.equal(e.code, "OUT_OF_RANGE", e.stack); return { e }; } return { r, sys, z }; };
+  const CO2 = ["water", "NaOH", "CO2", "Na2CO3", "NaHCO3"], cases = [[65.28, 312.82, 366.41], [132.29, 181.47, 349.11], [147.5, 201.41, 363.66], [66.39, 212.64, 350.41], [174.42, 356.66, 351.49], [173.55, 377.95, 342.17]].map(([a, b, T]) => [CO2, [1000, a, b, 0, 0], { T, P: 200 }]);
+  for (let i = 0; i < 12; i++) cases.push([CO2, [1000, 20 + 180 * rnd(), 20 + 380 * rnd(), 0, 0], { T: 298 + 70 * rnd(), P: 200 }],
+    [["water", "HCl", "NaOH", "NaCl"], [1000, 300 * rnd(), 300 * rnd(), 200 * rnd()], { T: 290 + 110 * rnd(), P: 101.325 }], [["water", "NaCl", "KCl", "Na2SO4"], [1000, 300 * rnd(), 200 * rnd(), 200 * rnd()], { T: 290 + 100 * rnd(), P: 101.325 }],
+    [["water", "H2SO4", "HCl", "NaCl"], [1000, 250 * rnd(), 150 * rnd(), 150 * rnd()], { T: 290 + 90 * rnd(), P: 101.325 }], [["water", "KOH", "CO2", "K2CO3", "KHCO3"], [1000, 20 + 150 * rnd(), 20 + 300 * rnd(), 0, 0], { T: 298 + 70 * rnd(), P: 200 }]);
+  for (const [ids, g, spec] of cases) {
+    const what = `${ids.join()} ${g.map(v => v.toFixed(1))} ${spec.T.toFixed(2)} K`, p = beside(ids, g, spec, "PITZER"), e = beside(ids, g, spec, "ENRTL");
+    if (p.r) assert.ok(e.r, `${what}: only Pitzer answers. ${e.e?.message}`);
+    if (p.r && ids === CO2) near(e.r.VF, p.r.VF, 0.004, `${what}, vapour`);
+    for (const x of [p, e]) if (x.r) { n++; near(x.sys.flash({ z: x.z, P: spec.P, H: x.r.H_J_mol }).T, spec.T, 1e-3, `${what}, from H, ${x.sys.model}`); }
+  }
+  assert.ok(n > 115, `${n} flashes`);
+  // 37 % HCl and 50 % NaOH
+  for (const model of ["PITZER", "ENRTL"]) {
+    const s = system({ components: ["water", "HCl", "NaOH", "NaCl"], model }), M = s.MW, A = [63 / M[0], 37 / M[1], 0, 0], B = [40 / M[0], 0, 40 / M[2], 0], sum = v => v.reduce((a, b) => a + b), h = v => s.flash({ z: v.map(x => x / sum(v)), T: 298.15, P: 101.325 }).H_J_mol * sum(v);
+    const N = sum(A) + sum(B), z = A.map((v, i) => (v + B[i]) / N), H = (h(A) + h(B)) / N, t = performance.now(), r = s.flash({ z, P: 101.325, H }), ms = performance.now() - t;
+    near(r.T, model === "ENRTL" ? 381.69637 : 381.74304, 1e-4, `${model}, the mixer`); assert.deepEqual(r.phases.map(p => p.type), ["vapour", "liquid", "solid"]); assert.ok(ms < 500, `${model}: ${ms.toFixed(0)} ms (it was 2 to 3 s)`);
+  }
 });
 
 test("one mixture written with other salts, crystals, and where the heat-only table takes over", () => {

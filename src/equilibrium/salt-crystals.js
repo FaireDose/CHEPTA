@@ -638,6 +638,9 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
         const latent = liq.hGas(iw, start.T) - liq.hLiquid(iw, start.T);
         for (const f of [1, 0.6]) {
           const v = start.v.slice(); v[iw] = Math.min(0.98 * z[iw], v[iw] + f * (H - start.H) / latent);
+          // HCl, HNO3 and NH3 leave with the water at their pressures over the boiling liquid: from none at all Newton's method never got there
+          const { lnp } = start.s.e;
+          for (let i = 0; i < n; i++) if (volatile[i] && z[i] > 0 && !(v[i] > 0)) v[i] = Math.min(0.5 * z[i], lnp[i] === null ? 0 : v[iw] * Math.exp(lnp[i] - lnp[iw]));
           const r = quiet(() => together(z, { P, H }, { T: start.T, P, v }));
           if (r) return r;
         }

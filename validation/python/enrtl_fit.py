@@ -11,6 +11,8 @@ NaOH also a few hot vapour pressures (strong_pressures.json, "fitted"). The numb
 cation takes its change with temperature too.
 Step 3, sulfuric acid: H+ with HSO4- and with SO4-2 together, with the dissociation of HSO4-.
 Step 4, pairs without a table of measured activities: fitted to what the Pitzer model gives for them, tier "estimate" or that of the Pitzer pair, "from": "pitzer".
+Step 5, Na+ with HCO3- and with CO3-2 together: their tables and heats, and mixtures of the two. No table of measured activities of the mixtures was read: the Pitzer model, whose
+mixing terms were fitted to measured ones, stands in for it. Each salt alone leaves the little carbonate in a strong bicarbonate solution open: ln gamma was 2 to 3 off.
 Then the comparison with every pressure and boiling point that was held back.
 """
 import argparse
@@ -343,6 +345,57 @@ def from_pitzer(a):
     return (c, an), model([*p, *q])[1], float(top), float(np.abs(np.expm1(d)).max() * 100)
 
 
+# ---- sodium bicarbonate with carbonate --------------------------------------------------------------------------------------------------
+CARBONATES = ("NaHCO3", "Na2CO3")
+MIXED = np.array([(.1, .1), (.5, .05), (.5, .5), (1, .02), (1, 1), (2, .05), (2, .5), (1.5, 2), (.3, 2), (3, .1), (3, .5)]).T   # mol/kg of HCO3- and CO3-2
+MIXED_T = (T0, 283.15, 313.15, 333.15)   # where the Pitzer numbers are known
+
+
+def fit_carbonates(bound, ions):
+    h, c = MIXED
+    names = ("Na+", "HCO3-", "CO3-2")
+    P = Pitzer(json.loads((ROOT / "src" / "data" / "pitzer.json").read_text()), dict(zip(names, (1, -1, -2))))
+    goal = {}
+    for T in MIXED_T:
+        v = [P.solve(dict(zip(names, (x + 2 * y, x, y))), T) for x, y in zip(h, c)]
+        g = {i: np.array([q[0][i] for q in v]) for i in names}
+        goal[T] = (-(2 * h + 3 * c) * MW * np.array([q[1] for q in v]), g["Na+"] + g["HCO3-"], 2 * g["Na+"] + g["CO3-2"], 2 * g["HCO3-"] - g["CO3-2"])
+    data = {s: ([r for r in table(s) if r[0] >= 0.1], *heats(s)) for s in CARBONATES}
+
+    def pairs(p):
+        return [{"tau_wca": [p[i], p[i + 1] * 1000], "tau_caw": [p[i + 2], p[i + 3] * 1000], "N": bound[0], "lnK": list(bound[1])} for i in (0, 4)]
+
+    def mixed(p):
+        """ln a_w; ln gamma of Na+ HCO3-, of 2 Na+ CO3-2, and of 2 HCO3- against CO3-2 (what the pressure of CO2 follows): model less Pitzer"""
+        a, b = pairs(p)
+        M, out = Model(list(names), [1, -1, -2], {names[:2]: a, (names[0], names[2]): b}), []
+        for T in MIXED_T:
+            la, lg = M.activities(T, [h + 2 * c, h, c])
+            out.append([x - y for x, y in zip((la, lg[0] + lg[1], 2 * lg[0] + lg[2], 2 * lg[1] - lg[2]), goal[T])])
+        return np.array(out)
+
+    def off(p):
+        r = []
+        for s, q in zip(CARBONATES, pairs(p)):
+            rows, L, C = data[s]
+            r.append(at25(s, q, rows)[1] / 0.0005)
+            t = thermal(s, q, L, [], ions)[0]
+            r.append((t[3] - t[2]) / (60 + 0.02 * np.abs(t[2])))
+        d = mixed(p)
+        return np.nan_to_num(np.concatenate([*r, (d[:, 0] / 0.01).ravel(), (d[:, 1:] / 0.1).ravel(), 1e-3 * np.array(p)]), nan=99.0)
+    p = least_squares(off, [6.3, -0.4, -2.9, 0.6, 6.9, 0.7, -3.3, -0.1], max_nfev=80).x
+    d, done = np.abs(mixed(p)).max(axis=2).max(axis=0), {}
+    note = f"Fitted with {{}}; mixtures to 3 mol/kg, 10 to 60 degC, follow the Pitzer model: ln gamma of the salts within {d[1:3].max():.2f}, of 2 HCO3- against CO3-2 {d[3]:.2f}, water activity {100 * d[0]:.1f} %"
+    for s, q in zip(CARBONATES, pairs(p)):
+        q = tidy(q)
+        t, dw = thermal(s, q, data[s][1], [], ions)[0], np.expm1(at25(s, q, table(s))[1])
+        e = np.abs(t[3] - t[2]) / 1000
+        heat = f"{e.mean():.2f} kJ/mol on average, {e.max():.2f} at most, where the heat reaches {np.abs(t[2]).max() / 1000:.1f}, to {t[1].max():.3g} mol/kg"
+        text = f"{s:9} with the other, to {table(s)[-1][0]:g} mol/kg: water activity {pct(dw)}; heat of dilution {heat}\n   {note.format('the other')}"
+        done[s] = [q, text, {"m_max": float(table(s)[-1][0]), "aw": float(100 * np.abs(dw).max()), "heat": heat, "mixture": note.format(CARBONATES[s == CARBONATES[0]])}]
+    return done
+
+
 def tidy(pair):
     return {k: (float(f"{v:.5g}") if k == "N" else [float(f"{x:.6g}") for x in v]) for k, v in pair.items()}
 
@@ -449,6 +502,8 @@ def write(done, lent):
             src = [t["source_id"]] + (["parker-1965"] if any(x["salt"] == s and x["source_id"] == "parker-1965" for x in eh.measured()) else []) + (["nbs-tables-1982"] if any(x["salt"] == s and x["source_id"] == "nbs-tables-1982" for x in eh.measured()) else [])
             src += (["ict-1928-vol3"] if any(x["salt"] == s and x["use"] == "fitted" for x in read("strong_pressures.json")["sets"]) else [])
             out.append(record(c, a, q, "fitted", src, T, (I_ACID if s == "H2SO4" else top * (nc * zc**2 + na * za**2) / 2), {"salt": s, "m_max": top, "largest_deviation_water_activity_percent": round(note["aw"], 2)}, note["heat"]))
+            if note.get("mixture"):
+                out[-1]["mixture"] = note["mixture"]
     for (c, a), q, top, d in lent:
         r = P[c, a]
         e = record(c, a, tidy(q), "estimate" if r["tier"] == "estimate" else r["tier"], r["source_ids"], r["T_K"], r.get("I_max") and min(r["I_max"], 6), r.get("checked"), r.get("heat"))
@@ -493,6 +548,8 @@ if __name__ == "__main__":
         water = {c: (done[s][0]["N"], done[s][0]["lnK"]) for c, s in {**LIKE, "H+": "HCl"}.items() if s in done}
         rest = [s for s in salts if s not in done and s != "H2SO4"]
         done.update({s: x for s, *x in pool.map(job, [(s, water.get("H+" if s == "HBr" else IONS[s][0]), False, ions) for s in rest], chunksize=1)})
+        if set(CARBONATES) <= set(salts):
+            done.update(fit_carbonates(water["Na+"], ions))
         if acid:
             done["H2SO4"] = acid.get()
         seen = dict(pool.map(compare, [(s, done[s][0], ions, args.rows) for s in done], chunksize=1))

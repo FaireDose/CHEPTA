@@ -24,12 +24,12 @@ import pitzerData from "../../data/pitzer.json" with { type: "json" };
 import crystalData from "../../data/salt-crystals.json" with { type: "json" };
 import { species as speciesRecord } from "./ions.js";
 import { debyeHueckel, M_WATER } from "./water.js";
-import { LIMITS, term } from "./pitzer.js";
+import { LIMITS, pitzerRefuses, term } from "./pitzer.js";
 import { fail, failRange } from "../../util/errors.js";
 import { strictRanges } from "../../util/ranges.js";
 
 const AL = enrtlData.alpha, RHO = enrtlData.rho, NW = 1 / M_WATER, TINY = 1e-30;
-export const ENRTL_REFUSE = 1.25;   // refused above this many times the strength the pairs were compared at
+export const ENRTL_REFUSE = 1.25;   // refused above this many times the strength the pairs were compared at, but never below the limit of Pitzer's model for the pair
 const key = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const PAIRS = new Map(enrtlData.pairs.map(p => [key(p.cation, p.anion), p]));
 const REACT = new Set(pitzerData.react.map(r => key(...r)));
@@ -320,7 +320,7 @@ export function enrtlModel(ids, data) {
     const warnings = [], main = i => m[i] > LIMITS.main_mol_kg, warn = (code, message) => warnings.push({ code, message });
     const net = m.reduce((a, v, i) => a + v * z[i], 0), eq = m.reduce((a, v, i) => a + v * az[i], 0);
     if (Math.abs(net) > 1e-6 * Math.max(eq, 1e-6)) throw fail("BAD_INPUT", `Ions in water: the solution is not electrically neutral: ${net > 0 ? "+" : ""}${+net.toPrecision(4)} mol of charge per kg of water. Check the molalities.`, { net_charge_mol_kg: net });
-    let I = 0, share = 0, reach = 0, met = 0;
+    let I = 0, share = 0, reach = 0, met = 0, ends = 0;
     for (let i = 0; i < n; i++) I += m[i] * z[i] ** 2 / 2;
     const missing = [], small = [], lent = [], estimated = [], hot = [];
     cat.forEach((c, ci) => an.forEach((a, ai) => {
@@ -329,7 +329,7 @@ export function enrtlModel(ids, data) {
       if (!r) { if (main(c) && main(a)) missing.push(name); else if ((main(c) || main(a)) && low > LIMITS.trace_mol_kg) small.push(name); return; }
       const w = m[c] * az[c] * m[a] * az[a];
       share += w; const own = r.I_max ?? LIMITS.I_unchecked, s = SATURATED.get(key(ids[c], ids[a]));
-      reach += w * own; met += w * Math.max(own, s && T <= s.T + LIMITS.both_K ? s.I : 0);
+      reach += w * own; ends += w * Math.max(ENRTL_REFUSE * own, pitzerRefuses(ids[c], ids[a])); met += w * Math.max(own, s && T <= s.T + LIMITS.both_K ? s.I : 0);
       if (r.tier === "estimate" && low > LIMITS.trace_mol_kg) estimated.push(`${name}${r.like ? ` (taken from ${r.like})` : ""}`);
       if (!(main(c) && main(a))) return;
       if (r.from && r.tier !== "estimate" && !r.checked) lent.push(name);
@@ -339,7 +339,7 @@ export function enrtlModel(ids, data) {
     if (missing.length) throw fail("MISSING_DATA", `Electrolyte NRTL: no numbers for ${missing.join("; ")}, and both ions are main ones (above ${LIMITS.main_mol_kg} mol/kg). Taking them as zero would give a wrong answer without notice, so this solution is refused.`, { missing });
     const limit = share > 0 ? reach / share : Infinity, details = { ionic_strength_mol_kg: I, compared_up_to_mol_kg: limit };
     // a solution no stronger than a saturated one whose strength was measured is not refused, as with pitzer.js
-    if (I > ENRTL_REFUSE * limit && I > LIMITS.saturated_factor * met / share) throw failRange("OUT_OF_RANGE", `Electrolyte NRTL: too concentrated. The ionic strength is ${I.toFixed(1)} mol/kg; the ion pairs here were compared with measured values up to ${limit.toFixed(1)} mol/kg (refused above ${ENRTL_REFUSE} times that).`, details);
+    if (I * share > ends && I > LIMITS.saturated_factor * met / share) throw failRange("OUT_OF_RANGE", `Electrolyte NRTL: too concentrated. The ionic strength is ${I.toFixed(1)} mol/kg; the ion pairs here were compared with measured values up to ${limit.toFixed(1)} mol/kg (refused above ${(ends / share).toFixed(1)}).`, details);
     const range = (code, text, d) => { if (strictRanges()) throw failRange("OUT_OF_RANGE", `${text} The strict range mode refuses it.`, d); warn(code, text); };
     if (I > limit * (1 + 1e-9)) range("concentration", `Electrolyte NRTL: the ionic strength, ${I.toFixed(1)} mol/kg, is above ${limit.toFixed(1)} mol/kg, up to which these ion pairs were compared with measured values. This is an extrapolation, not data.`, details);
     if (hot.length) range("temperature", `Electrolyte NRTL: ${(T - 273.15).toFixed(1)} °C is outside the temperatures of ${hot.join("; ")}. This is an extrapolation, not data.`, { T_K: T });

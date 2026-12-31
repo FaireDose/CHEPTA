@@ -42,7 +42,7 @@ No pressure of HCl was used in the fit: its pressures follow from the activities
 | HCl | 20.4 %, 108.5 °C | 20.2 %, 108.55 °C (between two rows of the Idaho report) |
 | HNO3 | 68.9 %, 121.5 °C | 67.7 %, 122 °C (between two rows of the 1928 table) |
 
-Other boiling points at 1 atm (1928; salts of 1 mol/kg to saturation): NaCl, KCl, KBr, NH4Cl, Na2SO4, K2SO4 within 0.3 K; Na2CO3 1.0; CaCl2 to 43 % 1; LiCl 2.5; NaBr of 51 % 4.5; NH4NO3 of 66 % 4.2.
+Other boiling points at 1 atm (1928; salts of 1 mol/kg to saturation): NaCl, KCl, KBr, NH4Cl (35 %), Na2SO4, K2SO4 within 0.3 K; Na2CO3 1.1; beyond the compared strength KCl of 37 % 0.3, KNO3 of 34 % 0.9, sodium acetate of 29 % 1.0; CaCl2 to 43 % 1; LiCl 2.5; NaBr of 51 % 4.5; NH4NO3 of 66 % 4.2.
 
 **Weaker solutions,** the same measured sets as for Pitzer:
 
@@ -78,7 +78,7 @@ So Pitzer is the better one for weak and medium solutions, above all for heats. 
 | Heat capacity of hot strong solutions | held near its value at 25 °C in the fit, as in the table of strong feeds | no free measurement above 30 °C was found. Without it, hot 65 % HNO3 came out with none at all |
 | Hot pressures used in the fit | 6 values each for HNO3 and NaOH, 4 for H2SO4, one boiling point each for LiCl, CaCl2 and MgCl2 | the heats alone left 50 % caustic 8 K off |
 | H2SO4 above 73 %, HNO3 above 70 % | heat only, as before, now joined to electrolyte NRTL | the ions H+, HSO4- and SO4-2 are not enough there |
-| Limit | refused above 1.25 times the compared strength (Pitzer: 1.5) | errors grow fast at these strengths |
+| Limit | refused above 1.25 times the compared strength (Pitzer: 1.5), but for no pair below Pitzer's limit | errors grow fast at strengths that only this method reaches; elsewhere both know the same |
 | Crystals | the same 14, with solubility constants of their own | the activities at saturation differ a little |
 
 ## Sulfuric acid and caustic: is a table of vapour pressures needed?
@@ -101,13 +101,27 @@ Not compared here: the calculated pressures of Gmitro and Vermeulen (UCRL-10886)
 - **The table is measured at 25 °C only.** Its hot values assume a constant heat capacity, and the fit uses the same assumption; so this agreement is not an independent proof. The boiling points within 1 K are.
 - The Pitzer numbers are not changed: every result with Pitzer stays as it was. For hot nitric acid choose electrolyte NRTL.
 
+## Repaired after the first check: CO2 in caustic, and a slow mixer
+
+| Found by the coordinator | Cause | Now |
+|---|---|---|
+| 5 of 40 hot mixtures of NaOH with CO2 refused as too strong, which Pitzer calculates | **wrong numbers, not only a tight limit.** NaHCO3 and Na2CO3 were each fitted alone. That left a little carbonate in strong bicarbonate open: its ln γ was 2 to 3 off Pitzer's | the two are fitted together, with mixtures to 3 mol/kg and 60 °C after Pitzer: at most 0.24 off, their own tables still within 0.1 %. The limit is also never below Pitzer's; measured boiling points in the part this opens (KCl, KNO3, NH4Cl, sodium acetate of 29 to 37 %) are met within 1 K |
+| One such flash was not found again from its enthalpy | the same | found again |
+| 37 % HCl into 50 % NaOH took 2 to 3 s, with both methods | the search began with no HCl at all in the vapour and could not leave that point, so the slow way was taken | 0.01 to 0.04 s, the temperature the same to 1e-10 K |
+
+- **The price:** Na2CO3 of 23 % boils 1.1 K too high (before 1.0), and Na2CO3·10H2O dissolves 1.4 % off on average (before 1.2).
+- **Mixtures after Pitzer are not measured values.** Its mixing terms for carbonates come from the U.S. Geological Survey's file; no free table of the mixture was read here.
+- **The other mixtures:** every two salts with a common ion, 3,623 of them, at 25 and 75 °C and up to 0.7 of the compared strength: ln γ within 0.09 of Pitzer for half, 0.44 for 95 %. The largest differences (1 to 1.9) are traces of a second salt in acids, and ammonium phosphates; in strong acid Pitzer is no measure.
+- **Side by side:** 720 random mixtures (caustic or KOH with CO2, HCl with NaOH, three salts, two acids, ammonia with CO2). One is answered by Pitzer only: ammonium bicarbonate, for which neither method has numbers; it lies at the 0.1 mol/kg above which that is refused. All answers of both are found again from the enthalpy.
+- **60 mixers of acid with base:** both methods answer all, the slowest in 0.16 s (before: 5 s). Pitzer's temperatures and vapour are the same as before to 4e-9.
+
 ## Checked
 
-- **A second program in Python** (`validation/python/reference_enrtl.py`), another road (published equations, bound water by minimising, differences): 14 solutions, ln of activities within 0.00006, boiling points within 0.002 K.
+- **A second program in Python** (`validation/python/reference_enrtl.py`), another road (published equations, bound water by minimising, differences): 15 solutions, ln of activities within 0.00006, boiling points within 0.002 K.
 - **Derivatives** against differences; **Gibbs-Duhem** to 1e-9.
 - **694 of 696 flashes** at full strength are found again from enthalpy, entropy or vapour fraction. The two others are acid mixtures boiled almost dry, refused with a message (Pitzer: 3 of 245).
 - **A plant with a recycle:** `examples/hydrogen-chloride-from-acid.chepta.json`. 1,000 kg/h of 37 % acid give 156 kg/h of HCl gas and leave 843 kg/h of 25 % acid; two ways of solving agree.
-- **Pitzer is unchanged:** 700 random mixtures, before and after: the same digits, warnings and refusals.
+- **Pitzer is unchanged:** 700 random mixtures, before and after: the same digits, warnings and refusals. Only flashes that used to take the slow way (above) differ, from the ninth digit on.
 - **Speed:** 0.6 to 1.7 times the time of a Pitzer flash.
 
 **The screen** in light and dark, 1280 and 375 px: `docs/ui-review/2026-12-31-electrolyte-nrtl/` (`node scripts/check-ion-models-screen.mjs`). The release replay: 7 of 7 cases.
