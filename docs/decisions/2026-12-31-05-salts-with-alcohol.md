@@ -77,9 +77,9 @@ One place holds these limits: `src/data/enrtl-alcohol.json`.
 | Test | Calculated | Measured |
 |---|---|---|
 | Azeotrope of ethanol and water without salt, 1 atm | 88.1 mol % | CHEPTA's pair, unchanged |
-| Vapour over 90 mol % ethanol with 5, 10, 15 % potassium acetate, 25 °C | 92.2, 93.1, 93.5 % | 92.2, 93.3, 94.7 % (Matsuyama 1995): no azeotrope any more |
+| Vapour over 90 mol % ethanol with 5, 10, 15 % potassium acetate, 25 °C | 92.2, 93.2, 93.5 % | 92.2, 93.3, 94.7 % (Matsuyama 1995): no azeotrope any more |
 | Column with 20 to 25 % CaCl2 in the reflux | 97.6 mol % (example, 8 % CaCl2) | 96.5 to 97.2 mol % at total reflux (Hashitani 1968, Table 4) |
-| Azeotrope with NaCl | shifts up, gone only near saturation | no open data found |
+| Azeotrope with NaCl, 1 atm | 89.8 mol %, when saturated (0.2 % NaCl): so little dissolves there | no open data found (ThermoML, J-STAGE, OpenAlex and CORE searched) |
 
 ## The example
 
