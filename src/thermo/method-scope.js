@@ -77,7 +77,7 @@ export function cannotDescribe(model, sys, amounts, { amountsKnown = true } = {}
   if (dry) {
     // dry hydrogen chloride is a gas (dry nitric acid would condense, so it stays refused)
     const gas = i => sys.ids[i] === "hydrogen-chloride" && here.every(k => k === i || !isSalt(k));
-    const salt = here.find(i => isSalt(i) && !gas(i) && !crystalsOfSalt(sys.ids[i]).length), liquid = here.find(i => !isSalt(i) && !GASES.has(sys.ids[i]));
+    const salt = here.find(i => isSalt(i) && !gas(i) && !crystalsOfSalt(sys.ids[i]).length), liquid = here.find(i => !isSalt(i) && !GASES.has(sys.ids[i]) && !(isSolvent(model, sys.ids[i]) && !here.some(isSalt)));   // methanol and ethanol without water and salt: src/equilibrium/ion-system.js
     if (salt !== undefined) return say(salt, `${sys.names[salt]} comes without water, and CHEPTA has no crystal for it`, "give it as a solution in water, for example 25 % by mass");
     return liquid === undefined || here.every(i => isSalt(i)) ? null : say(liquid, `${scope.label} describes salts dissolved in water, and there is no water here`, "use NRTL, UNIQUAC, Peng–Robinson or SRK in this unit");
   }

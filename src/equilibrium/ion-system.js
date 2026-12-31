@@ -18,6 +18,8 @@ import { checkUserData, userDataUsed } from "../thermo/user-data.js";
 import { sourceEntry } from "../thermo/library.js";
 import { idealGasEntropy } from "../thermo/enthalpy.js";
 import { STRONG_IDS, HEAT_ONLY, DILUTE_FIRST, strongFlash, strongHeat, strongPart } from "../thermo/electrolyte/strong.js";
+import { createSystem } from "../thermo/system.js";
+import { flash as moleculeFlash } from "./flash.js";
 import { ionFlash } from "./ion-flash.js";
 import { reactingWater } from "./reacting-water.js";
 import { saltAlone, saltsOf, shownProperties, solutionProperties } from "../thermo/electrolyte/solution.js";
@@ -132,7 +134,8 @@ export function createIonSystem(cfg) {
       if (wrong) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: the method would split this liquid into two, but ${wrong} is known as one liquid at every composition: so much salt beside so little ${who} is beyond its numbers. What to do: less salt in this unit, or take the ${who} out before it.`);
       throw fail("PHASE_SPLIT", `${ION_METHOD}: this liquid would split into two, one rich in salt and one rich in ${who}. Two liquids with salts are not calculated yet. What to do: less salt or less ${who} in this unit, or split it by hand with a measured composition.`);
     }
-    return [...(weak.length ? [`${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who} is taken as in water without it: an estimate.`] : [])];
+    const cold = y > 0.03 && y < 0.97 && r.T_K < 333.15 ? [`${ION_METHOD}: the heat of mixing water with ${who} comes from CHEPTA's NRTL pair, which was fitted to boiling points: at 25 to 50 °C it is 0.7 kJ/mol too high on average, so a mixer of cold water and ${who} comes out up to 15 °C too cold.`] : [];
+    return [...cold, ...(weak.length ? [`${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who} is taken as in water without it: an estimate.`] : [])];
   }
   /** The crystals of an answer: are they used outside the temperatures of their measured solubilities, or only an estimate? */
   check.crystals = c => {
@@ -200,8 +203,17 @@ export function createIonSystem(cfg) {
   }
 
   const tools = {}, ionsOnly = ionFlash(liq, { check, phaseEntropy, solids, tools });
+  /** Methanol and ethanol without any water or salt: there are no ions, and the NRTL pair of the two is the method itself. */
+  let spirits = null;
+  const dryAlcohol = z => Array.isArray(z) && z.length === n && !(z[iw] > 0) && z.some(v => v > 0) && z.every((v, i) => v === 0 || (v > 0 && roles[i].kind === "solvent"));
+  const spiritOf = z => { const at = ids.map((_, i) => i).filter(i => roles[i].kind === "solvent"); spirits ??= createSystem({ components: at.map(i => ids[i]), model: "NRTL", userData: ud }); return { at, sys: spirits, z: at.map(i => z[i]), wide: x => ids.map((_, i) => (at.includes(i) ? x[at.indexOf(i)] : 0)) }; };
+  function dryFlash(spec, opts) {
+    const { sys, z, wide } = spiritOf(checkComposition(spec.z, n, "Feed composition")), r = moleculeFlash(sys, { ...spec, z }, opts);
+    return { ...r, phases: r.phases.map(p => ({ ...p, composition: wide(p.composition) })), sources: [] };
+  }
   /** Strong acid or caustic alone in water, above the ion model's strength: its heat from a table (src/thermo/electrolyte/strong.js). Every other flash is the ion model's. */
   function flash(spec = {}, opts = {}) {
+    if (dryAlcohol(spec?.z)) return dryFlash(spec, opts);
     const z = Array.isArray(spec?.z) && spec.z.length === n && spec.z.every(v => v >= 0 && Number.isFinite(v)) ? spec.z : null, s = z && strongPart(ids, z, MODEL);
     if (!s) try { return ionsOnly(spec, opts); } catch (e) {
       const m = z && e.code === "OUT_OF_RANGE" ? strengthWith(z) : 0;
@@ -238,6 +250,7 @@ export function createIonSystem(cfg) {
     const T = checkTemperature(T0), P = checkPressure(Pin), z = checkComposition(z0, n), kind = type === "vapor" ? "vapour" : type;
     if (kind !== "vapour" && kind !== "liquid") throw fail("BAD_INPUT", `Phase must be "liquid" or "vapour" (got ${JSON.stringify(type)}).`);
     check(z);
+    if (kind === "liquid" && dryAlcohol(z)) { const q = spiritOf(z), p = q.sys.phase("liquid", T, P, q.z, opts), lnf = p.lnFugacity ? ids.map((_, i) => (q.at.includes(i) ? p.lnFugacity[q.at.indexOf(i)] : -Infinity)) : null; return { ...p, composition: z, lnFugacity: lnf }; }
     const s = kind === "liquid" ? strongPart(ids, z, MODEL) : null;
     if (s && s.percent > strongHeat(s.id, MODEL).ion_to_percent) {
       if (opts.entropy) throw fail("NOT_AVAILABLE", `${HEAT_ONLY}, and no entropy. ${DILUTE_FIRST}.`);
@@ -293,7 +306,7 @@ export function createIonSystem(cfg) {
    * the units add the pure liquids up as with every other method (always: also then, for the trays of a column whose liquid holds gases that react).
    */
   function solution(T, x, { always = false } = {}) {
-    if (!always && !x.some((v, i) => v > 0 && electrolyte[i])) return null;
+    if (dryAlcohol(x) || (!always && !x.some((v, i) => v > 0 && electrolyte[i]))) return null;
     const s = strongPart(ids, x, MODEL);
     if (s) return solutionProperties(saltAlone(s.id, s.percent), T);
     liq.reset();

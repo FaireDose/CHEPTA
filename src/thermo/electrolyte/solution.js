@@ -137,11 +137,10 @@ function over(q, s, water_kg, T) {
   };
   for (const p of s.pairs) { const r = pairCurve(q, p.c, p.a); sum += p.kg / total * r.f(W, T); count(p, r, data.salts[alias(p.c, p.a)]?.name ?? `${species(p.c).name} with ${species(p.a).name}`); }
   for (const m of s.molecules) {
-    if (m.solvent && q === "mu") continue;   // in the viscosity of the solvent mixture
     const r = moleculeCurve(q, m.id);
     if (r) { sum += m.kg / total * r.f(W, T); count(m, r, m.name); continue; }
     sum += q === "rho" ? m.n * m.cm3 / (1000 * total) : m.kg / total * data.molecule.g;
-    if (!m.gas && !m.solvent && m.kg / total > MATTERS) assumed.push(q === "rho" ? `${m.name} as its pure liquid` : `${m.name} as an average organic molecule`);
+    if (!m.gas && m.kg / total > MATTERS) assumed.push(q === "rho" ? `${m.name} as its pure liquid` : `${m.name} as an average organic molecule`);
   }
   const say = [];
   if (strong.length) say.push(`it holds ${+(100 * W).toPrecision(3)} % by mass, and measured solutions end at ${strong.map(([n, w]) => `${+(100 * w).toPrecision(2)} % (${n})`).join(", ")}`);
@@ -149,8 +148,15 @@ function over(q, s, water_kg, T) {
   return { sum, W, assumed, beyond: say.length ? `The ${WORD[q]} of the solution is an extrapolation: ${say.join("; ")}.` : null };
 }
 
+/** Without the methanol and ethanol, which count as solvent beside the water. */
+const withoutSpirit = s => { const a = s.molecules.filter(m => m.solvent); if (!a.length) return s; return { pairs: s.pairs, molecules: s.molecules.filter(m => !m.solvent), kg: s.kg - a.reduce((q, m) => q + m.kg, 0) }; };
 /** Volume of the solution: { m3, kg_m3, assumed, beyond? }. */
 export function volumeOf(s, water_kg, T) {
+  const spirit = s.molecules.filter(m => m.solvent);
+  if (spirit.length) {   // the volume of the salt in its water and that of the pure alcohol
+    const v = volumeOf(withoutSpirit(s), water_kg, T), kg = water_kg + s.kg, m3 = v.m3 + spirit.reduce((q, m) => q + m.kg / quietly(() => pure(m.id).property("liquidDensity", T)), 0);
+    return { ...v, m3, kg_m3: kg / m3 };
+  }
   const r = over("rho", s, water_kg, T), kg = water_kg + s.kg, m3 = kg * ((1 - r.W) / waterDensity(T) + r.sum / 1000);
   return { m3, kg_m3: kg / m3, assumed: r.assumed, ...(r.beyond ? { beyond: r.beyond } : {}) };
 }
@@ -160,11 +166,11 @@ function solventMixture(s, water_kg, T) {
   if (!a.length) return null;
   const ids = ["water", ...a.map(m => m.id)], n = [water_kg / 0.01801528, ...a.map(m => m.n)], of = ids.map(id => pure(id)), get = (i, name) => quietly(() => of[i].property(name, T));
   const V = i => of[i].MW / get(i, "liquidDensity");
-  return { mu: quietly(() => liquidMixtureViscosity(ids, n, T, { mu: i => get(i, "liquidViscosity"), V })).mu, k: liLiquidConductivity(n.map((v, i) => v * V(i)), ids.map((_, i) => get(i, "liquidThermalConductivity"))) };
+  return { kg: a.reduce((q, m) => q + m.kg, 0), mu: quietly(() => liquidMixtureViscosity(ids, n, T, { mu: i => get(i, "liquidViscosity"), V })).mu, k: liLiquidConductivity(n.map((v, i) => v * V(i)), ids.map((_, i) => get(i, "liquidThermalConductivity"))) };
 }
 /** Viscosity, Pa s: { mu, assumed, beyond? }. */
 export function viscosityOf(s, water_kg, T) {
-  const r = over("mu", s, water_kg, T), w = solventMixture(s, water_kg, T);
+  const w = solventMixture(s, water_kg, T), r = over("mu", w ? withoutSpirit(s) : s, w ? water_kg + w.kg : water_kg, T);
   return { mu: w ? w.mu * Math.exp(r.sum) : Math.exp(lnMuWater(T) + r.sum), assumed: r.assumed, ...(r.beyond ? { beyond: r.beyond } : {}) };
 }
 /** Heat conductivity, W/(m K): { k, assumed }. */
