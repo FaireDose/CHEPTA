@@ -41,6 +41,7 @@
  * written as fixed split fractions per component. Temperatures of other streams, enthalpies and
  * duties stay values from CHEPTA.
  */
+import { isIonMethod, methodScope } from "../thermo/method-scope.js";
 import { heatOnly } from "../thermo/electrolyte/strong.js";
 import { tubeTables } from "./exchanger-tubes-view.js";
 import { xlsx, ref, colName } from "./xlsx.js";
@@ -78,7 +79,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
   const mwRow0 = I.length;
   comps.forEach(c => I.push([nameOf(c), c, val((isElectrolyte(c) ? componentRecord(c) : pure(c, own)).MW)]));
   const mwRange = `Inputs!$C$${mwRow0 + 1}:$C$${mwRow0 + n}`;
-  const methodText = `${fs.thermo.model}${["PR", "SRK", "PITZER"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour ?? "ideal"} vapour`}`;
+  const methodText = `${isIonMethod(fs.thermo.model) ? methodScope(fs.thermo.model).label : fs.thermo.model}${["PR", "SRK"].includes(fs.thermo.model) || isIonMethod(fs.thermo.model) ? "" : `, ${fs.thermo.vapour ?? "ideal"} vapour`}`;
   I.push([], [{ v: "Method", s: "bold" }, methodText], []);
   const feedCell = {}, fracCell = {}, sepCell = {}, convCell = {};
   const reactionsById = new Map((fs.reactions ?? []).map(r => [r.id, r]));

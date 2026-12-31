@@ -16,9 +16,11 @@ export const VAPOUR_CHOICES = [["ideal", "Ideal gas"], ["PR", "Peng–Robinson"]
 /** The equations with the MHV1 mixing rule, named as in the engine's info.method: "PR + gE (MHV1)", "SRK + gE (MHV1)". Never "PSRK". */
 export const MHV1_CHOICES = [["PR|MHV1", "PR + gE (MHV1)"], ["SRK|MHV1", "SRK + gE (MHV1)"]];
 /** Salts, acids and bases in water (proposal 0035): for flowsheets and their units; the diagrams do not take it yet. */
-export const ION_CHOICE = ["PITZER", "Salts in water (Pitzer)"];
-const isEos = m => EOS_CHOICES.some(([v]) => v === m), isIons = m => m === ION_CHOICE[0];
-const last = { activity: "NRTL", eos: "PR", mixing: null };
+export const ION_CHOICES = [["PITZER", "Salts in water (Pitzer)"], ["ENRTL", "Salts in water (electrolyte NRTL)"]];
+/** The same two in the second list, with what each is for. */
+const ION_MODELS = [["PITZER", "Pitzer, to medium strength"], ["ENRTL", "Electrolyte NRTL, strong acid and caustic"]];
+const isEos = m => EOS_CHOICES.some(([v]) => v === m), isIons = m => ION_CHOICES.some(([v]) => v === String(m).toUpperCase());
+const last = { activity: "NRTL", eos: "PR", mixing: null, ions: "PITZER" };
 
 /** The equations a view offers: with `withMixing`, the MHV1 ones too. */
 export const equationChoices = withMixing => (withMixing ? [...EOS_CHOICES, ...MHV1_CHOICES] : EOS_CHOICES);
@@ -30,7 +32,7 @@ export function parseEquation(value) {
   return { model, mixing };
 }
 /** The method a picker reports for a pick of the kind: the model last used of that kind, with its mixing rule. */
-export const kindChoice = (kind, vapour) => (kind === "ions" ? { model: ION_CHOICE[0], vapour: "ideal", mixing: null } : kind === "eos" ? { model: last.eos, vapour, mixing: last.mixing } : { model: last.activity, vapour, mixing: null });
+export const kindChoice = (kind, vapour) => (kind === "ions" ? { model: last.ions, vapour: "ideal", mixing: null } : kind === "eos" ? { model: last.eos, vapour, mixing: last.mixing } : { model: last.activity, vapour, mixing: null });
 
 /** The workbench patch (app-logic.js applyPatch) for a pick: the model only when it changed, the vapour and the mixing rule always. */
 export const workbenchPatch = (p, state) => ({ ...(p.model === state.model ? {} : { model: p.model }), vapour: p.vapour, mixing: p.mixing ?? null });
@@ -67,12 +69,12 @@ export function modelPicker({ model, vapour = "ideal", mixing, onChange, id, fk 
   const eos = isEos(model), salts = isIons(model);
   const withMixing = mixing !== undefined;
   const mix = eos && withMixing ? mixing ?? null : null;
-  if (!salts) last[eos ? "eos" : "activity"] = model;
+  last[salts ? "ions" : eos ? "eos" : "activity"] = model;
   if (eos && withMixing) last.mixing = mix;
   const kind = dropdown({ id: `${id}-kind`, label: "Method", fk: `${fk}-kind`, value: salts ? "ions" : eos ? "eos" : "activity",
-    choices: [["activity", "Activity model"], ["eos", "Equation of state"], ...(ions || salts ? [["ions", ION_CHOICE[1]]] : [])],
+    choices: [["activity", "Activity model"], ["eos", "Equation of state"], ...(ions || salts ? [["ions", "Salts in water"]] : [])],
     onPick: k => onChange(kindChoice(k, vapour)) });
-  if (salts) return h("div", { class: "fa-model-picker" }, kind);
+  if (salts) return h("div", { class: "fa-model-picker" }, kind, dropdown({ id: `${id}-model`, label: "Ion model", fk: `${fk}-model`, value: model, choices: ION_MODELS, onPick: m => onChange({ model: m, vapour: "ideal", mixing: null }) }));
   const which = dropdown({ id: `${id}-model`, label: eos ? "Equation" : "Liquid", fk: `${fk}-model`, value: eos ? equationValue(model, mix) : model,
     choices: eos ? equationChoices(withMixing) : ACTIVITY_CHOICES, later: eos ? FUTURE_MODELS.eos : FUTURE_MODELS.activity,
     onPick: m => { const p = parseEquation(m); onChange({ model: p.model, vapour, mixing: eos ? p.mixing : null }); } });

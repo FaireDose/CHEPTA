@@ -23,6 +23,7 @@ import { mhv1Status } from "./mhv1-status.js";
 import { methodAdvice } from "../thermo/method-advice.js";
 import { componentRecord } from "../thermo/components.js";
 import { crystalsOfSalt } from "../thermo/electrolyte/crystals.js";
+import { isIonMethod as knowsIons } from "../thermo/method-scope.js";
 import { heatOnly } from "../thermo/electrolyte/strong.js";
 import { componentPicker } from "./component-picker.js";
 import { unitType } from "../units/units.js";
@@ -1361,7 +1362,7 @@ function mhv1Note(fs, userData) {
     ...st.warnings.map(w => warning(w, { attrs: { role: "note", "data-fk": "fs-mhv1-warning" } })));
 }
 /** Does a unit calculate with the method for salts in water: its own, or the flowsheet's? */
-const isIonMethod = (fs, b) => String(b?.spec?.method?.model ?? fs.thermo.model).toUpperCase() === "PITZER";
+const isIonMethod = (fs, b) => knowsIons(b?.spec?.method?.model ?? fs.thermo.model);
 const strongOf = s => { const q = heatOnly(s); return q ? `${q.name} ${q.percent.toFixed(1)} %, heat only` : null; };
 const pHOf = s => s.phases?.find(p => p.aqueous)?.aqueous.pH ?? null;
 function methodProblem(ids, thermo, blocks = []) {
@@ -1370,9 +1371,9 @@ function methodProblem(ids, thermo, blocks = []) {
   const them = xs => (xs.length === 1 ? "it" : "them");
   // an inert solid passes every method (src/equilibrium/inert-solids.js): it takes no part in the phase equilibrium
   const salts = ids.filter(c => byId().get(c)?.electrolyte || String(c).startsWith("salt:"));
-  if (thermo.model === "PITZER") return ids.includes("water") ? "" : "Salts in water: add water to the components.";
-  if (salts.length && !blocks.some(b => methodParts(b.spec?.method).some(p => String(p.method?.model).toUpperCase() === "PITZER"))) {
-    return `${salts.map(nameOf).join(", ")}: a salt, acid or base falls apart into ions, which ${modelName(thermo.model)} does not know. Choose the method "Salts in water (Pitzer)", here or in the form of every unit that it passes.`;
+  if (knowsIons(thermo.model)) return ids.includes("water") ? "" : "Salts in water: add water to the components.";
+  if (salts.length && !blocks.some(b => methodParts(b.spec?.method).some(p => knowsIons(p.method?.model)))) {
+    return `${salts.map(nameOf).join(", ")}: a salt, acid or base falls apart into ions, which ${modelName(thermo.model)} does not know. Choose the method "Salts in water", here or in the form of every unit that it passes.`;
   }
   const fluid = ids.filter(c => !byId().get(c)?.solid && !salts.includes(c));
   // gases with water as the only liquid dissolve by Henry's law (proposal 0017), as the engine calculates them (src/thermo/system.js)
@@ -1390,7 +1391,7 @@ function methodProblem(ids, thermo, blocks = []) {
 function setupSections({ state, set, ui, uid, inputsSection, st }) {
   const f = ensureUi(ui), fs = state.flowsheet;
   const all = listComponents({ userData: drawing, electrolytes: true });
-  const eos = ["PR", "SRK"].includes(fs.thermo.model), ions = fs.thermo.model === "PITZER";
+  const eos = ["PR", "SRK"].includes(fs.thermo.model), ions = knowsIons(fs.thermo.model);
   const changeComps = ids => { const r = setComponents(fs, ids); f.note = r.note; set({ flowsheet: r.fs }); };
   // type a name, formula or CAS number (component-picker.js); every component can be chosen, and the Components and
   // Method pages say when the property method cannot use one (methodProblem)
@@ -1568,7 +1569,7 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
     PAIR_MODELS.includes(fs.thermo.model) ? h("p", { class: "fa-in-hint", "data-fk": "fs-sets" },
       `Pair parameter sets: ${setsLabel(state)}. The rule for every pair is in the Library; a pair's own set is chosen in the Inputs panel of the phase-equilibrium diagrams. The flowsheet uses the same choice.`) : null,
     // a component that may form a solid in equilibrium in every stream (proposal 0015, section 5): one for now
-    !eos && fs.thermo.model !== "PITZER" ? (() => {
+    !eos && !knowsIons(fs.thermo.model) ? (() => {
       const can = fs.components.filter(c => { try { const r = componentRecord(c, userOverlay(state)); return !!(r?.solubility?.length || (r?.fusion && r.fusion.available !== false)); } catch { return false; } });
       if (!can.length) return null;
       const cur = fs.thermo.solids?.[0] ?? "";
@@ -1578,7 +1579,9 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
           : "None: no component forms a solid in the streams (the Crystallizer still makes crystals)."));
     })() : null,
     // crystals of salts: on unless switched off
-    fs.thermo.model === "PITZER" ? h("div", {}, segRow("Crystals of salts", [["yes", "Fall out"], ["no", "Stay dissolved"]], fs.thermo.solids && !fs.thermo.solids.length ? "no" : "yes", v => setThermo({ solids: v === "no" ? [] : undefined }), `fs-salt-solids-${uid}`),
+    knowsIons(fs.thermo.model) ? h("p", { class: "fa-in-hint", "data-fk": "fs-ion-model-hint" }, fs.thermo.model === "PITZER" ? "The more accurate choice for salts in water up to medium strength. For stronger acid or caustic, to 37 % HCl, 70 % HNO3, 73 % H2SO4 or 53 % NaOH and KOH, take electrolyte NRTL."
+      : "For strong acid and caustic: boiling, flashing and evaporating up to 38 % HCl, 70 % HNO3, 73 % H2SO4 and 53 % NaOH and KOH. For weaker salt solutions Pitzer is the more accurate choice.") : null,
+    knowsIons(fs.thermo.model) ? h("div", {}, segRow("Crystals of salts", [["yes", "Fall out"], ["no", "Stay dissolved"]], fs.thermo.solids && !fs.thermo.solids.length ? "no" : "yes", v => setThermo({ solids: v === "no" ? [] : undefined }), `fs-salt-solids-${uid}`),
       h("p", { class: "fa-in-hint", "data-fk": "fs-salt-solids-hint" }, fs.thermo.solids && !fs.thermo.solids.length ? "Every salt is taken as dissolved, also above its solubility: an oversaturated solution."
         : (() => { const has = [...new Set(fs.components.flatMap(c => crystalsOfSalt(c).map(k => k.id)))]; return `Where a solution is saturated the salt falls out, in every stream, and dissolves again where it can. Looked for here: ${has.join(", ") || "none, for no salt of this flowsheet has a known solubility"}.`; })())) : null,
     // on the roadmap, for other kinds of mixture: locked, with what each is for (other models: in the lists above)
