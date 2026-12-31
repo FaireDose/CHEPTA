@@ -7,7 +7,7 @@
  *   w.change(rx)            mol of each whole component per mol of the reaction: as it is written, or found where it names ions
  *   w.amounts(n0, nus, x)   n0 + sum of x_r nu_r, written again where a component would become negative (whole-components.js); null where there is not enough
  */
-import { solutionVolume } from "../thermo/electrolyte/volume.js";
+import { saltsOf, volumeOf } from "../thermo/electrolyte/solution.js";
 import { isIon, isSpecies, listSalts, species as speciesRecord } from "../thermo/electrolyte/ions.js";
 import { inWater, waterName } from "../reactions/aqueous.js";
 import { choices, dot, linear, wholeComponents } from "./whole-components.js";
@@ -19,7 +19,7 @@ export function reactingWater(liq, ud = null) {
 
   /** The species of an evaluated liquid. A substance that is not there has C = 0 and ln a = -Infinity: it is left out, and reads as 0. */
   function read(T, l) {
-    const e = liq.evaluate(T, l), r = e.solution, kg = e.kg * (r?.water_kg ?? 1), v = solutionVolume(liq, e, ud);
+    const e = liq.evaluate(T, l), r = e.solution, kg = e.kg * (r?.water_kg ?? 1), v = volumeOf(saltsOf(liq, e, ud).salts, kg, T);
     const C = { H2O: kg / 0.018015268 / v.m3 }, lna = { H2O: e.lnaw }, a = { H2O: Math.exp(e.lnaw) };
     if (r) e.solver.sys.species.forEach((s, i) => { const none = r.molality[i] < 1e-19; C[s] = none ? 0 : r.molality[i] * kg / v.m3; lna[s] = none ? -Infinity : r.lnActivity[i]; a[s] = none ? 0 : Math.exp(r.lnActivity[i]); });
     ids.forEach((id, i) => {

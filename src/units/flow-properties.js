@@ -6,6 +6,7 @@
 import { fail } from "../util/errors.js";
 import { pure, R } from "../thermo/pure.js";
 import { liquidViscosityOf } from "../thermo/liquid-viscosity.js";
+import { HOW } from "../thermo/electrolyte/solution.js";
 
 /** DOE-HDBK-1012/3-92, module HT-03, Table 1 "Typical Values of Leq/D" (p. 34): key → [label, Leq/D]. */
 export const FITTINGS = Object.freeze({
@@ -62,6 +63,8 @@ export function phaseProps(sys, type, x, T, P_kPa, viscosity, who = "Pipe") {
     const M = x.reduce((a, xi, i) => a + xi * sys.MW[i], 0);
     return { rho: M / 1000 * P_kPa * 1000 / (Z * R * T), mu: viscosity ?? gasViscosity(sys, x, T, who), Z };
   }
+  const salty = sys.solution?.(T, x);   // water with salts, acids or caustic: src/thermo/electrolyte/solution.js
+  if (salty) return { rho: salty.rho, mu: viscosity ?? salty.mu, ...(viscosity == null ? { viscosity: saltyViscosity(salty) } : {}), k: salty.k, solution: salty.notes };
   let v = 0, mass = 0;
   x.forEach((xi, i) => {
     if (!(xi > 1e-12)) return;
@@ -75,7 +78,11 @@ export function phaseProps(sys, type, x, T, P_kPa, viscosity, who = "Pipe") {
   return { rho: mass / v, mu: m.mu, viscosity: m };
 }
 
-/** The fluid phases of a stream (fraction above 1e-12). */
+/** The viscosity of a salt solution in the form of src/thermo/liquid-viscosity.js. */
+export const saltyViscosity = p => ({ mu: p.mu, kind: "solution", how: HOW.viscosity, range: [0.8, 1.2], unsure: false, pairs: [] });
+/** Warnings on a salt solution's properties: only of those that were used (keys of notes: "rho", "mu", "k"). */
+export const solutionWarnings = (notes, used) => used.flatMap(u => notes?.[u] ?? []).map(message => ({ code: "SOLUTION_PROPERTIES", message }));
+
 /** A gas mixture's viscosity (Pa s) at low pressure: Wilke's rule on the pure vapours' records. */
 export function gasViscosity(sys, y, T, who = "Ergun") {
   const mu = sys.ids.map((id, i) => {

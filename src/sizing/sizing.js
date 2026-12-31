@@ -67,6 +67,7 @@ import { fail, failRange } from "../util/errors.js";
 import { strictRanges, noteExtrapolation, collectExtrapolations } from "../util/ranges.js";
 import { pure, R } from "../thermo/pure.js";
 import { liquidViscosityOf } from "../thermo/liquid-viscosity.js";
+import { saltyViscosity, solutionWarnings } from "../units/flow-properties.js";
 import { columnHydraulics } from "../units/columns/hydraulics.js";
 import { fibreCount } from "../units/membrane.js";
 import { blockSystem, intoBlock } from "../units/own-method.js";
@@ -238,6 +239,8 @@ export function decanterGeometry({ light, heavy }, o = {}) {
 
 /** A liquid's molar volume (m³/mol) and viscosity (Pa s) at T from the pure liquids' records; viscosity only if asked. */
 function liquidProps(sys, x, T, who, viscosity) {
+  const salty = sys.solution?.(T, x);
+  if (salty) return { rho: salty.rho, mu: viscosity ? salty.mu : null, viscosity: viscosity ? saltyViscosity(salty) : null, solution: solutionWarnings(salty.notes, viscosity ? ["rho", "mu"] : ["rho"]).map(w => w.message) };
   let v = 0, mass = 0;
   x.forEach((xi, i) => {
     if (!(xi > 1e-12)) return;
@@ -309,8 +312,10 @@ export function sizeDrum(unitResult, options = {}) {
   const rhoV = v.MW / 1000 * P * 1000 / (Z * R * T);
   const liq = liquidPhases(unitResult, who);
   let WL = 0, QL = 0;
+  const said = [];
   for (const p of liq) {
-    const { rho } = liquidProps(sys, p.x, T, who, false);
+    const { rho, solution } = liquidProps(sys, p.x, T, who, false);
+    said.push(...(solution ?? []));
     const W = p.F_kmol_h / 3.6 * p.x.reduce((a, xi, i) => a + xi * sys.MW[i], 0) / 1000;   // kg/s
     WL += W; QL += W / rho;
   }
@@ -321,6 +326,7 @@ export function sizeDrum(unitResult, options = {}) {
   const { sys: _s, ...o } = options;
   const out = drumGeometry({ WL_kg_s: WL, WV_kg_s: WV, rhoL, rhoV }, o);
   out.basis = { ...out.basis, T_K: T, P_kPa: P, Z, liquids: liq.length };
+  out.notes.push(...said);
   if (liq.length > 1) out.notes.push("The drum holds two liquids; their pool is sized together here, and their split by sizeDecanter.");
   return out;
 }

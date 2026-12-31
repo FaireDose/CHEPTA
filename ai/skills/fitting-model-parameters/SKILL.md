@@ -289,8 +289,18 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 
 ### 9. Volumes, heats and rates of ions
 
-[Decision 2026-12-31-02](../../../docs/decisions/2026-12-31-02-ion-reactions.md); scripts `validation/python/ion_volumes.py`, `reference_ion_reactions.py`.
+[Decision 2026-12-31-02](../../../docs/decisions/2026-12-31-02-ion-reactions.md); script `validation/python/reference_ion_reactions.py` (the ion volumes were replaced by section 10).
 
 - **Read the program, not only its data file.** A factor of 100,000 on one term of the ion volumes stands in PHREEQC's source code alone; without it densities were 4 to 9 % too low. Measured densities showed it at once.
 - **Check a zero with the numbers it does not use:** acetate from acetic acid against the NBS table, not only sodium against itself.
 - **Old free tables hold rate constants too** (International Critical Tables, volume VII). Read the page picture: in a book of 1908 the text layer had wrong digits.
+
+### 10. Density and viscosity of solutions
+
+[Decision 2026-12-31-04](../../../docs/decisions/2026-12-31-04-salt-solution-properties.md); script `validation/python/solution_properties.py`.
+
+- **A good fit says nothing about the outside.** Every curve fitted within 0.1 %, and hot 50 % KOH still got heavier when heated. Scan all pairs, strengths and temperatures for nonsense before you believe a fit.
+- **Give a curve only the terms its data can hold.** Temperature may bend with strength only where strong solutions were measured hot.
+- **A range has corners.** "Measured to 50 % and to 75 °C" may mean 50 % at 18 °C only. Keep the range of the strongest solutions apart and warn there.
+- **An impossible number may be another quantity.** Densities of 20 kg/m³ in ThermoML were differences from water, not errors.
+- **One article against four:** look at each article's own error before you blame the model; leave it out only with the reason written down.

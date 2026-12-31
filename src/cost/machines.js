@@ -107,8 +107,10 @@ export function listMachines(project, result, options = {}) {
   const massShare = (z, id) => { const i = sys().ids.indexOf(id), M = sum(z.map((v, j) => v * sys().MW[j])); return i < 0 ? 0 : z[i] * sys().MW[i] / M; };
   const vapourRho = (T, P, z, own = sys()) => sum(z.map((v, i) => v * own.MW[i])) * P / ((own.phase("vapour", T, P, z).Z ?? 1) * R * T);
   /** kg/m³ and kg/kmol of a liquid from the pure liquids' records, volumes adding up; dissolved gases left out. */
-  function liquid(x, T) {
+  function liquid(x, T, own = sys()) {
     let v = 0, m = 0, out = 0; const names = [];
+    const salty = x.some((v_, i) => v_ > 0 && own.electrolyte?.[i]) ? own.solution?.(T, x) : null;   // water with salts, acids or caustic
+    if (salty) return { rho: salty.rho, M: sum(x.map((xi, i) => xi * sys().MW[i])), left: [] };
     x.forEach((xi, i) => {
       if (!(xi > 1e-12)) return;
       const M = sys().MW[i];
@@ -126,8 +128,7 @@ export function listMachines(project, result, options = {}) {
       const F = p.F_kmol_h ?? s.F_kmol_h * p.fraction;
       if (p.type === "solid" && F > 1e-12) r.solid = true;
       if (p.type !== "liquid" || !(F > 0)) continue;
-      const x = compOf(p.composition), strong = p.aqueous?.heat_only;   // strong acid or caustic: its measured density comes with the stream
-      const d = strong ? { rho: strong.density_kg_m3, M: sum(x.map((xi, i) => xi * sys().MW[i])), left: [] } : liquid(x, s.T_K), kg = F * d.M;
+      const d = liquid(compOf(p.composition), s.T_K, s.own), kg = F * d.M;
       r.kg_h += kg; r.m3_h += kg / d.rho; r.left.push(...d.left.filter(n => !r.left.includes(n)));
     }
     return r;

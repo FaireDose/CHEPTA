@@ -1,0 +1,142 @@
+{
+ "about": "Heat conductivity of water with one salt, acid or base: K = K_water (1 - 1e-5 alpha p), p in % by mass; in mixtures the products add up. Read by eye from the page picture. The book's own judgement of these values: grade C of A to D (NH3: B; NaBr, KBr, sodium acetate: D).",
+ "source_id": "ict-1929-vol5",
+ "open_copy": "https://archive.org/details/international-critical-tables_1929_5",
+ "page": 229,
+ "table": "11",
+ "columns": ["% by mass", "t, °C", "conductivity, 1e-5 W/(cm K)"],
+ "water": {
+  "17.5": 583,
+  "20": 587,
+  "32": 606.8
+ },
+ "salts": {
+  "HCl": {
+   "alpha": null,
+   "rows": [
+    [12.5, 32, 528.0],
+    [25.0, 32, 482.0],
+    [38.0, 32, 441.0]
+   ]
+  },
+  "H2SO4": {
+   "alpha": 464,
+   "rows": [
+    [30.0, 32, 521.0],
+    [60.0, 32, 438.0],
+    [90.0, 32, 354.0]
+   ]
+  },
+  "NH3": {
+   "alpha": 885,
+   "rows": [
+    [26.0, 20, 452.0]
+   ]
+  },
+  "MgCl2": {
+   "alpha": 488,
+   "rows": [
+    [11.0, 32, 576.0],
+    [22.0, 32, 540.0]
+   ]
+  },
+  "MgSO4": {
+   "alpha": 144,
+   "rows": [
+    [22.0, 32, 592.0]
+   ]
+  },
+  "CaCl2": {
+   "alpha": 309,
+   "rows": [
+    [15.0, 32, 579.0],
+    [30.0, 32, 550.0]
+   ]
+  },
+  "NaCl": {
+   "alpha": 248,
+   "rows": [
+    [12.5, 32, 587.0],
+    [25.0, 32, 570.0]
+   ]
+  },
+  "NaBr": {
+   "alpha": 302,
+   "rows": [
+    [20.0, 32, 564.0],
+    [40.0, 32, 539.0]
+   ]
+  },
+  "Na2SO4": {
+   "alpha": 20,
+   "rows": [
+    [10.0, 32, 606.0]
+   ]
+  },
+  "NaNO3": {
+   "alpha": 235,
+   "rows": [
+    [22.0, 32, 571.0],
+    [44.0, 32, 549.0]
+   ]
+  },
+  "Na2CO3": {
+   "alpha": 320,
+   "rows": [
+    [10.0, 32, 587.0]
+   ]
+  },
+  "CH3COONa": {
+   "alpha": 210,
+   "rows": [
+    [13.0, 32, 589.0],
+    [23.1, 32, 578.0]
+   ]
+  },
+  "KOH": {
+   "alpha": 221,
+   "rows": [
+    [21.0, 32, 579.0],
+    [42.0, 32, 550.0]
+   ]
+  },
+  "KCl": {
+   "alpha": 400,
+   "rows": [
+    [20.0, 32, 558.0]
+   ]
+  },
+  "KBr": {
+   "alpha": 473,
+   "rows": [
+    [40.0, 32, 492.0]
+   ]
+  },
+  "K2SO4": {
+   "alpha": 70,
+   "rows": [
+    [10.0, 32, 603.0]
+   ]
+  },
+  "KNO3": {
+   "alpha": 347,
+   "rows": [
+    [10.0, 32, 591.0],
+    [20.0, 32, 559.0]
+   ]
+  },
+  "K2CO3": {
+   "alpha": 265,
+   "rows": [
+    [20.0, 32, 575.0]
+   ]
+  }
+ },
+ "two_solutes": {
+  "columns": ["first salt", "second salt", "% by mass", "% by mass", "measured at 32 °C"],
+  "rows": [
+   ["NaCl", "KCl", 10, 10, 575],
+   ["NaNO3", "KNO3", 20, 10, 563]
+  ]
+ }
+}

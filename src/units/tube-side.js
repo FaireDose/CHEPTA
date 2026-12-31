@@ -32,7 +32,8 @@ import { pure } from "../thermo/pure.js";
 import { stream as makeStream } from "../stream/stream.js";
 import { liLiquidConductivity, LIQUID_CONDUCTIVITY_ERROR, LI_SOURCE } from "../thermo/liquid-conductivity.js";
 import { liquidViscosityOf } from "../thermo/liquid-viscosity.js";
-import { frictionFactor, phaseProps, mixtureConductivity, FITTINGS, RE_LAMINAR, RE_TURBULENT } from "./flow-properties.js";
+import { HOW } from "../thermo/electrolyte/solution.js";
+import { frictionFactor, phaseProps, saltyViscosity, solutionWarnings, mixtureConductivity, FITTINGS, RE_LAMINAR, RE_TURBULENT } from "./flow-properties.js";
 
 /** Where the heat transfer changes from the laminar equation to Gnielinski's (its stated range, eqn. 7.41). */
 export const RE_GNIELINSKI = 2300;
@@ -146,18 +147,26 @@ function liquidParts(sys, x, T, needed) {
 }
 const NAME_OF = { liquidDensity: "rho_kg_m3", liquidViscosity: "mu_Pa_s", liquidThermalConductivity: "k_W_mK" };
 
+/** The same for water with salts, acids or caustic (src/thermo/electrolyte/solution.js); your own values win. */
+function saltSolution(sys, s, x, own, salty, warnings, M) {
+  const how = {}, pick = (key, v, words) => { how[key] = own[key] != null ? "your own value" : words; return own[key] ?? v; };
+  const h = t => sys.phase("liquid", t, s.P_kPa, x).h_J_mol;
+  const rho = pick("rho_kg_m3", salty.rho, HOW.density), mu = pick("mu_Pa_s", salty.mu, HOW.viscosity), k = pick("k_W_mK", salty.k, HOW.conductivity);
+  const cp = pick("cp_J_kgK", own.cp_J_kgK ?? (h(s.T_K + 0.5) - h(s.T_K - 0.5)) / M, "the property method: the change of the enthalpy with temperature");
+  warnings.push(...solutionWarnings(salty.notes, [["rho", "rho_kg_m3"], ["mu", "mu_Pa_s"], ["k", "k_W_mK"]].filter(([, key]) => own[key] == null).map(([u]) => u)));
+  return { gas: false, rho, mu, cp, k, x, n: x.filter(v => v > 0).length, how, found: own.mu_Pa_s == null ? saltyViscosity(salty) : null };
+}
+
 /** Density, viscosity, heat capacity and conductivity of the phase at the stream's state, each with how it was found. */
 export function fluidProperties(sys, s, ph, own, warnings) {
   const gas = ph.type === "vapour", T = s.T_K, P = s.P_kPa, how = {};
   let x = ph.composition;
   const M = x.reduce((a, xi, i) => a + xi * sys.MW[i], 0) / 1000;   // kg/mol
   if (!gas) {
+    const salty = [own.rho_kg_m3, own.mu_Pa_s, own.k_W_mK].some(v => v == null) ? sys.solution?.(T, x) : null;
+    if (salty) return saltSolution(sys, s, x, own, salty, warnings, M);
     const needed = [...(own.rho_kg_m3 == null ? ["liquidDensity"] : []), ...(own.mu_Pa_s == null ? ["liquidViscosity"] : []), ...(own.k_W_mK == null ? ["liquidThermalConductivity"] : [])];
     if (own.k_W_mK == null && x.filter(v => v > 0).length > 1 && !needed.includes("liquidDensity")) needed.push("liquidDensity");
-    if (needed.length && x.some((xi, i) => xi > 0 && sys.electrolyte?.[i])) {
-      const words = { liquidDensity: "density (rho_kg_m3)", liquidViscosity: "viscosity (mu_Pa_s)", liquidThermalConductivity: "heat conductivity (k_W_mK)" };
-      throw fail("NOT_AVAILABLE", `Tube side: a salt solution is in the tubes, and CHEPTA has no density, viscosity and heat conductivity of salt solutions yet. Give your own ${[...new Set(needed.map(n => words[n]))].join(", ")} of the solution, or type U for the exchanger.`);
-    }
     const r = needed.length ? liquidParts(sys, x, T, needed) : { x, left: [] };
     if (r.left.length) warnings.push({ code: "TRACE_LEFT_OUT", message: `${r.left.join(", ")}: no value of a property needed here, and at most ${100 * TRACE} % of the mass each. Left out of the liquid's properties.` });
     x = r.x;

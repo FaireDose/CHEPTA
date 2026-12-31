@@ -20,7 +20,7 @@ import { idealGasEntropy } from "../thermo/enthalpy.js";
 import { STRONG_IDS, HEAT_ONLY, DILUTE_FIRST, strongFlash, strongHeat, strongPart } from "../thermo/electrolyte/strong.js";
 import { ionFlash } from "./ion-flash.js";
 import { reactingWater } from "./reacting-water.js";
-import { solutionVolume } from "../thermo/electrolyte/volume.js";
+import { saltAlone, saltsOf, shownProperties, solutionProperties } from "../thermo/electrolyte/solution.js";
 import { crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
 import { fail, failRange } from "../util/errors.js";
@@ -115,7 +115,8 @@ export function createIonSystem(cfg) {
     for (const id of new Set(ids.flatMap((_, i) => (some(x, i) ? liq.standard(i).unknown : [])))) warnings.push(`${NO_HEAT(id)}.`);
     const bare = sys.model.pairs(r.molality).filter(p => p.main && p.tier && !p.heat).map(p => p.ions.join(" with "));
     if (bare.length) warnings.push(`${HEAT_NOT_COMPARED(bare)}.`);
-    return { warnings, aqueous: { pH: r.pH, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw) } };
+    const p = x.some((v, i) => v > 0 && electrolyte[i]) ? solutionProperties(saltsOf(liq, e, ud), c.T) : null;
+    return { warnings, aqueous: { pH: r.pH, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw), ...(p ? shownProperties(p) : {}) } };
   };
   /** The crystals of an answer: are they used outside the temperatures of their measured solubilities, or only an estimate? */
   check.crystals = c => {
@@ -270,6 +271,18 @@ export function createIonSystem(cfg) {
     return { warnings: warnings.filter(w => !/ would fall out here /.test(w) && !w.startsWith(NO_SOLIDS)), saturated };
   }
 
+  /**
+   * Density (kg/m3), viscosity (Pa s) and heat conductivity (W/(m K)) of the liquid x at T: { rho, mu, k, notes }; null without a salt, a strong acid or a base in it, where
+   * the units add the pure liquids up as with every other method (always: also then, for the trays of a column whose liquid holds gases that react).
+   */
+  function solution(T, x, { always = false } = {}) {
+    if (!always && !x.some((v, i) => v > 0 && electrolyte[i])) return null;
+    const s = strongPart(ids, x, MODEL);
+    if (s) return solutionProperties(saltAlone(s.id, s.percent), T);
+    liq.reset();
+    return solutionProperties(saltsOf(liq, liq.evaluate(T, x.map(v => Math.max(v, 0))), ud), T);
+  }
+
   let water = null;
   const refuse = what => () => { throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${what} is not available with salts in water yet. Flashes, bubble and dew points, and the pH and ions of a stream are.`); };
   const info = {
@@ -278,8 +291,8 @@ export function createIonSystem(cfg) {
     electrolytes: { components: ids.filter((_, i) => electrolyte[i]), note: "Whole salts are typed and shown; the ions are found inside the liquid.", sources: cite([...(MODEL === "ENRTL" ? ["akula-2022-enrtl", "hamer-wu-1972", "staples-1981-sulfuric", "ict-1928-vol3"] : ["usgs-phreeqc-pitzer"]), ...ids.flatMap(id => ION_GASES[id]?.source_ids ?? [])]) },
   };
   return {
-    ids, names, n, MW, model: MODEL, kind: "ions", stageLiquid, liquidDensity: (T, x) => { liq.reset(); return solutionVolume(liq, liq.evaluate(T, x), ud); }, holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
-    warnings: () => [], extrapolations: () => [], flash, phase, aqueous, strict: strictRanges,
+    ids, names, n, MW, model: MODEL, kind: "ions", stageLiquid, holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
+    warnings: () => [], extrapolations: () => [], flash, phase, aqueous, solution, strict: strictRanges,
     get water() { return (water ??= reactingWater(liq, ud)); },   // reactions in water with ions (step E7)
     enthalpy: (ph, T, P, z) => phase(ph, T, P, z).h_J_mol, entropy: (ph, T, P, z) => phase(ph, T, P, z, { entropy: true }).s_J_molK,
     bubbleT: point({ given: "P", VF: 0, find: "T" }, vapourOver), bubbleP: point({ given: "T", VF: 0, find: "P" }, vapourOver),

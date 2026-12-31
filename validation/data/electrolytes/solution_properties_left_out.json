@@ -1,0 +1,30 @@
+{
+ "about": "Articles of solution_properties_thermoml.json that neither the fits nor the tests use, with the reason. Everything else that disagrees stays in the tests.",
+ "articles": [
+  {
+   "doi": "10.1021/je500700d",
+   "property": "rho",
+   "reason": "8 to 9 % off for KCl, LiCl and MgCl2 alone, where all other articles and the tables of 1928 agree within 1 %"
+  },
+  {
+   "doi": "10.1021/je700730j",
+   "property": "mu",
+   "reason": "22 % off on average, up to 40 % for 12 % (NH4)2SO4 at 15 °C, where four others agree within 2 %"
+  },
+  {
+   "doi": "10.1016/j.jct.2011.06.024",
+   "property": "mu",
+   "reason": "up to 14 % off at almost no salt: its water differs from the IAPWS value"
+  },
+  {
+   "doi": "10.1016/j.fluid.2012.05.007",
+   "property": "rho",
+   "reason": "4 to 10 % heavier than three other articles for tripotassium citrate at the same mass fraction"
+  },
+  {
+   "doi": "10.1016/j.fluid.2012.05.007",
+   "property": "mu",
+   "reason": "up to twice the other two articles for tripotassium citrate; its densities do not agree with the others either"
+  }
+ ]
+}

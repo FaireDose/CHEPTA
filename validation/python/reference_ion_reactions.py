@@ -5,7 +5,7 @@ proposal 0035, step E7.
     python validation/python/reference_ion_reactions.py --write    # and write validation/fixtures/ion_reactions.json (test/ion-reactions.test.js)
 
 Method: amounts of ions followed directly (the JavaScript follows whole substances); the ions from reference_ph.py and reference_pitzer.py; densities from
-ion_volumes.py with water from CoolProp; the tube with scipy's Radau method, the tank and the equilibrium with Brent's method; gas from reference_flash.py;
+the curves of src/data/solution-properties.json, read again here, with water from CoolProp; the tube with scipy's Radau method, the tank and the equilibrium with Brent's method; gas from reference_flash.py;
 heats from reference_electrolyte_heats.py. Units: K, kPa, mol, m3, s.
 """
 import json
@@ -19,7 +19,6 @@ from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ion_volumes                                                      # noqa: E402
 from reference_electrolyte_heats import enthalpy, standard              # noqa: E402
 from reference_flash import MODEL, flash_tp                             # noqa: E402
 from reference_ph import Z, solve, species_of                           # noqa: E402
@@ -27,7 +26,7 @@ from reference_pitzer import MW, R                                      # noqa: 
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = json.loads((ROOT / "validation/data/electrolytes/ion_reactions.json").read_text())
-VM = {k: v["Vm"] for k, v in json.loads((ROOT / "src/data/ion-volumes.json").read_text())["species"].items()}
+CURVES = json.loads((ROOT / "src/data/solution-properties.json").read_text())["salts"]
 COMP = json.loads((ROOT / "src/data/components.json").read_text())["components"]
 
 
@@ -37,13 +36,19 @@ def liquid_volume(c, T=298.15):
     return 1000 * COMP[c]["MW"] / (k["A"] / k["B"] ** (1 + (1 - T / k["C"]) ** k["D"]))
 
 
-OTHER = {"ethyl-acetate": liquid_volume("ethyl-acetate"), "ethanol": liquid_volume("ethanol"), "CH3COO-": liquid_volume("acetic-acid", 298.15), "CH3COOH": liquid_volume("acetic-acid", 298.15)}
+MASS = {"Na+": 22.98977, "Cl-": 35.453, "OH-": 17.00734, "CH3COO-": 59.04402, "ethyl-acetate": COMP["ethyl-acetate"]["MW"], "ethanol": COMP["ethanol"]["MW"]}
+OTHER = {s: liquid_volume(s) for s in ("ethyl-acetate", "ethanol")}
 
 
 def volume(kg, n, T):
-    """m3 of a solution of n mol of each species in kg of water"""
-    I = sum(Z.get(s, 0) ** 2 * v for s, v in n.items()) / kg / 2
-    return 1e-6 * (1e6 * kg / ion_volumes.water(T)[0] + sum(v * (OTHER[s] if s in OTHER else ion_volumes.volume(list(VM[s]), Z[s], T, I)) for s, v in n.items()))
+    """m3 of a solution of n mol of each species in kg of water: water and each dissolved salt (Na+ is the only positive ion) take a volume that hangs on the strength;
+    ethyl acetate and ethanol that of their liquids at 25 C"""
+    salts = {a: v * (MASS["Na+"] + MASS[a]) / 1000 for a, v in n.items() if a in ("Cl-", "OH-", "CH3COO-") and v > 0}
+    total = kg + sum(salts.values()) + sum(n.get(s, 0) * MASS[s] / 1000 for s in OTHER)
+    root, x, litres = math.sqrt(1 - kg / total), (T - 298.15) / 75, 0
+    for a, m in salts.items():
+        litres += m * sum(c * root ** i * x ** j for j, row in enumerate(CURVES["Na+|" + a]["rho"]["c"]) for i, c in enumerate(row))
+    return kg / PropsSI("D", "T", T, "P", max(101325, PropsSI("P", "T", T, "Q", 0, "Water")), "Water") + litres / 1000 + 1e-6 * sum(n.get(s, 0) * v for s, v in OTHER.items())
 
 
 def rate_constant():

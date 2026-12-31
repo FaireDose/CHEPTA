@@ -25,7 +25,7 @@
  */
 import { ionLiquid } from "../../thermo/electrolyte/liquid.js";
 import { T_MIN, T_MAX, M_WATER } from "../../thermo/electrolyte/water.js";
-import { parentMolecule } from "../../thermo/electrolyte/volume.js";
+import { dissociationReactions, species } from "../../thermo/electrolyte/ions.js";
 import { dissolved } from "../../equilibrium/speciation.js";
 import { wholeComponents } from "../../equilibrium/whole-components.js";
 import { componentRecord } from "../../thermo/components.js";
@@ -43,6 +43,18 @@ const DT = 0.05;
 
 const ACID_OF = { "Cl-": "hydrogen-chloride", "NO3-": "nitric-acid", "SO4-2": "sulfuric-acid", "HSO4-": "sulfuric-acid" }, BASE_OF = { "Na+": "sodium-hydroxide", "K+": "potassium-hydroxide" };
 const exists = (id, ud) => { try { componentRecord(id, ud); return true; } catch (e) { if (!isCheptaError(e)) throw e; return false; } };
+/** The molecule that an ion comes from (acetic acid for acetate), or null. */
+function parentMolecule(id) {
+  for (let s = id, k = 0; k < 4; k++) {
+    const c = species(s).component;
+    if (c) return c;
+    const r = dissociationReactions().find(q => q.stoichiometry[s] > 0 && Object.keys(q.stoichiometry).some(x => q.stoichiometry[x] < 0 && x !== "H2O" && x !== s))
+      ?? dissociationReactions().find(q => q.stoichiometry[s] < 0);
+    s = r && Object.keys(r.stoichiometry).find(x => x !== s && x !== "H+" && x !== "H2O");
+    if (!s) return null;
+  }
+  return null;
+}
 /** The acid, base or molecule that an ion belongs to, as a component id, or null. */
 function parentOf(ion, ud) {
   if (ACID_OF[ion]) return ACID_OF[ion];

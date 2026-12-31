@@ -1,5 +1,5 @@
 {
-  "about": "Measured densities of salt solutions, g/cm3, to test the ion volumes of src/data/ion-volumes.json (made by validation/python/ion_volumes.py). None is used in a fit. Weight % of the salt without water.",
+  "about": "Measured densities of salt solutions, g/cm3, to test src/thermo/electrolyte/solution.js. None is used in a fit. Weight % of the salt without water.",
   "source": {
     "source_id": "ict-1928-vol3",
     "citation": "International Critical Tables, volume III, McGraw-Hill 1928, table of aqueous inorganic solutions, pages 54 to 87",
