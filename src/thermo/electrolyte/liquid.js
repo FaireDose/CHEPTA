@@ -253,6 +253,8 @@ export function ionLiquid(ids, userData = null, model = "PITZER") {
   const single = new Map();
   /** Water with one salt alone. */
   const saltLiquid = salt => { if (!single.has(salt)) single.set(salt, ionLiquid(["water", salt], userData, model)); return single.get(salt); };
+  /** Water with some alcohols and one salt. */
+  const withSalt = (alcohols, salt) => { const k = [...alcohols, salt].join("|"); if (!single.has(k)) single.set(k, ionLiquid(["water", ...alcohols, salt], userData, model)); return single.get(k); };
   /** Forget the earlier answers: a flash then gives the same digits whatever was calculated before it. */
   const reset = () => { for (const s of solvers.values()) s.last = null; };
 
@@ -287,5 +289,5 @@ export function ionLiquid(ids, userData = null, model = "PITZER") {
   const idealCapacity = (T, l) => { let c = 0; for (let i = 0; i < n; i++) if (l[i] > 0) c += l[i] * (standard(i).h(T + 0.1) - standard(i).h(T - 0.1)) / 0.2; return c; };
   /** ln of the pressure over 1 mol/kg of an alcohol, very dilute in water: the scale of its activity in a reaction. */
   const diluteK = (i, T) => (roles[i].dilute ??= roleOf(ids[i], userData, null)).lnK(T);
-  return { model, ids, names, n, iw, roles, diluteK, volatile, evaluate, product, heatOf, solverFor, conservedOf, saltLiquid, enthalpy, idealCapacity, standard, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: WATER.psat };
+  return { model, ids, names, n, iw, roles, diluteK, volatile, evaluate, product, heatOf, solverFor, conservedOf, saltLiquid, withSalt, enthalpy, idealCapacity, standard, reset, unnamed, notes, lnK: (i, T) => lnK(i, T).lnK[i], hGas, hLiquid, psatWater: WATER.psat };
 }

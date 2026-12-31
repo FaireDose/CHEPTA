@@ -295,7 +295,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     }
     let bubble = null;
     try { bubble = bubbleP(z, T); } catch (e) { if (!isCheptaError(e) || e.code !== "OUT_OF_RANGE") throw e; }
-    if (bubble && stop?.(bubble)) return null;
+    if (bubble ? stop?.(bubble) : stop && solvents.some(i => z[i] > 0)) return null;   // beside an alcohol a feed too strong to calculate mostly loses its salt as crystals
     if (bubble && totalP(bubble) <= P) return { ...one("liquid", z, T, P), e: bubble };
     if (dry) {
       let w = true;

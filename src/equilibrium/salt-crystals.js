@@ -96,8 +96,11 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
   let misses = 0;    // liquids of this flash for which the ion model had no answer: each takes long, so their number has an end
   let warm = null;   // the last answer of this flash: { l, act }
   const alone = new Map();
-  /** Solubility of a crystal alone in water, mol of its salt per kg of water, for a start; at steps of 5 K. */
-  function solubility(k, T) {
+  const alcohols = roles.map((_, i) => i).filter(i => roles[i].kind === "solvent");
+  /** Solubility of a crystal alone in water, or in the water and alcohol of b, mol of its salt per kg of water, for a start; at steps of 5 K. */
+  function solubility(k, T, b = null) {
+    const spirit = b ? alcohols.filter(i => b[i] > 1e-3 * b[iw]) : [];
+    if (spirit.length) return solubilityIn(k, T, spirit, spirit.map(i => 1.25 ** Math.round(Math.log(b[i] / b[iw]) / Math.log(1.25))));
     const t = Math.min(T_MAX, Math.max(T_MIN, Math.round(T / 5) * 5)), key = `${k.rec.id}|${t}`;
     if (alone.has(key)) return alone.get(key);
     // from the dilute side: the first strength at which IAP = K
@@ -107,6 +110,17 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     const m = hi === null ? lo ?? 1 : lo === null ? hi : brent(at, lo, hi, { xtol: 1e-3 });
     alone.set(key, m);
     return m;
+  }
+  /** The same beside r[q] mol of the alcohol who[q] for each mol of water. */
+  function solubilityIn(k, T, who, r) {
+    const t = Math.min(T_MAX, Math.max(T_MIN, Math.round(T / 5) * 5)), key = `${k.rec.id}|${t}|${who.map((i, q) => `${i} ${r[q].toPrecision(4)}`)}`;
+    if (alone.has(key)) return alone.get(key);
+    const probe = liq.withSalt(who.map(i => ids[i]), k.rec.salt), at = m => probe.product(probe.evaluate(t, [1 / M_WATER, ...r.map(v => v / M_WATER), m]), k.rec.ions, k.rec.water).value - k.f.lnK(t);
+    let lo = 1e-6, hi = null;
+    for (let m = 1e-5; m < 60; m *= 3) { let v; try { v = at(m); } catch (e) { if (!isCheptaError(e)) throw e; break; } if (v >= 0) { hi = m; break; } lo = m; }
+    for (let q = 0; hi !== null && q < 6; q++) { const m = Math.sqrt(lo * hi); let v; try { v = at(m); } catch (e) { if (!isCheptaError(e)) throw e; break; } if (v >= 0) hi = m; else lo = m; }
+    alone.set(key, lo);
+    return lo;
   }
   /** The liquid left when c of the crystals has formed; null where it cannot be calculated. */
   function left(T, b, list, c, slopes = true) {
@@ -240,7 +254,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     }
     // from the solubility of each salt alone: the crystal of each salt that dissolves least at T
     const pick = new Map();
-    list.forEach((k, q) => { if (!k.N.every((v, i) => !(v > 0) || b[i] > 0)) return; const m = solubility(k, T), was = pick.get(k.rec.salt); if (!was || m < was.m) pick.set(k.rec.salt, { q, m, k }); });
+    list.forEach((k, q) => { if (!k.N.every((v, i) => !(v > 0) || b[i] > 0)) return; const m = solubility(k, T, b), was = pick.get(k.rec.salt); if (!was || m < was.m) pick.set(k.rec.salt, { q, m, k }); });
     for (let part = 1; part > 0.05 && pick.size; part *= 0.5) {
       const c = none();
       let water = b[iw];
@@ -345,18 +359,40 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     v[iw] = s.water;
     return answer(T, P, zero(), v, s.c, list, null, z);
   }
+  /**
+   * The same where an alcohol could condense beside the water: only when a drop of the two, saturated with the salts, would boil. The drop is found by successive substitution
+   * (the tangent plane test, with the crystals in balance at every step).
+   */
+  function dryChecked(z, T, P) {
+    const d = dryAt(z, T, P);
+    if (!d || !(d.V > 0) || !(z[iw] > 0) || !alcohols.some(i => z[i] > 0)) return d;
+    const who = [iw, ...alcohols.filter(i => z[i] > 0)], salt = sum(z.map((x, i) => (volatile[i] ? 0 : x)));
+    let w = who.map(i => d.v[i] * P / d.V / Math.exp(liq.lnK(i, T)));
+    if (!(d.v[iw] > 0)) return null;
+    for (let k = 0; k < 40; k++) {
+      const S = sum(w); w = w.map(x => x / S);
+      const b = z.map((x, i) => (volatile[i] ? 0 : x)); who.forEach((i, q) => { b[i] = 1e-2 * salt * w[q]; });
+      const c = quiet(() => condensed(T, b)), e = c?.dry ? c.last?.e : c?.e;
+      if (!e) return null;   // nothing to compare with: no answer rather than a wrong one
+      const next = who.map((i, q) => w[q] * d.v[i] * P / d.V / Math.exp(e.lnp[i])), move = Math.max(...next.map((x, q) => Math.abs(x / sum(next) - w[q])));
+      if (move < 1e-6) return sum(next) > 1 + 1e-7 ? null : d;
+      w = next;
+    }
+    return null;
+  }
   const lnTotal = e => Math.log(totalP(e));
 
   /** The state at T and P, or null where nothing was found. first: the flash without crystals, if it gave an answer. */
   function atTP(z, T, P, first = null) {
     const vol = ids.map((_, i) => i).filter(i => volatile[i] && z[i] > 0), wet = z[iw] > 0;
-    if (!wet) return dryAt(z, T, P);
+    if (!wet) return dryChecked(z, T, P);
     const watery = vol.length === 1;
     let all = null;
-    if (!first || first.type === "liquid" || watery) {
+    // (beside an alcohol a salt drives it out of the liquid, so a feed taken without its crystals can boil where the real one does not)
+    if (!first || first.type === "liquid" || watery || alcohols.some(i => z[i] > 0)) {
       all = condensed(T, z);
       if (all && !all.dry && totalP(all.e) <= P * (1 + 1e-12)) return answer(T, P, all.l, zero(), all.c, all.list, all.e, z);
-      if (all?.dry) return dryAt(z, T, P);
+      if (all?.dry) return dryChecked(z, T, P);
     }
     if (watery) {
       if (!all) return null;
@@ -365,12 +401,12 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
       const g = x => { const r = at(x); if (!r) throw failRange("OUT_OF_RANGE", "too strong"); return r.dry ? (r.last ? lnTotal(r.last.e) : 0) - Math.log(P) : lnTotal(r.e) - Math.log(P); };
       let lo = 1, glo = lnTotal(all.e) - Math.log(P), hi = null, ghi = null;
       for (let x = 0.5; x > 1e-4; x *= x > 0.02 ? 0.5 : 0.1) { let v; try { v = g(x); } catch (e) { if (!isCheptaError(e)) throw e; v = NaN; } if (Number.isNaN(v)) { hi = x; break; } if (v <= 0) { hi = x; ghi = v; break; } lo = x; glo = v; }
-      if (hi === null) return dryAt(z, T, P);
+      if (hi === null) return dryChecked(z, T, P);
       for (let k = 0; ghi === null && k < 60; k++) { const x = (lo + hi) / 2; let v; try { v = g(x); } catch (e) { if (!isCheptaError(e)) throw e; hi = x; continue; } if (v <= 0) { hi = x; ghi = v; } else { lo = x; glo = v; } if (hi - lo < 1e-9) return null; }
       if (ghi === null) return null;
       const x = brent(g, hi, lo, { xtol: 1e-13 }), r = at(x);
       if (!r) return null;
-      if (r.dry) return dryAt(z, T, P);
+      if (r.dry) return dryChecked(z, T, P);
       const v = zero(); v[iw] = z[iw] * (1 - x);
       return answer(T, P, r.l, v, r.c, r.list, r.e, z);
     }
@@ -389,7 +425,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     }
     for (const f of [0.02, 0.3, 0.7, 0.95, 0.995]) if ((r = from(z.map((x, i) => (!volatile[i] ? 0 : i === iw ? f * x : roles[i].strong ? 0.01 * x : roles[i].light ? 0.999 * x : 0.5 * x))))) return r;
     // dry: also the last drop of the saturated solution would boil
-    const d = dryAt(z, T, P), salt = Math.max(...z.map((x, i) => (volatile[i] ? 0 : x)));
+    const d = dryChecked(z, T, P), salt = Math.max(...z.map((x, i) => (volatile[i] ? 0 : x)));
     if (d) {
       const b = z.map((x, i) => (volatile[i] && i !== iw ? 1e-9 * x : x));
       const q = quiet(() => { b[iw] = 1e-3 * salt; return condensed(T, b); }), e = q?.dry ? q.last?.e : q?.e;

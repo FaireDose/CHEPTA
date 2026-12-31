@@ -11,9 +11,9 @@ export function jets(n, room = 400) {
   const at = (i, j) => (i >= j ? 1 + n + (i * (i + 1)) / 2 + j : 1 + n + (j * (j + 1)) / 2 + i);
   const take = () => {
     if ((used + 1) * size > mem.length) { const more = new Float64Array(mem.length * 2); more.set(mem); mem = more; }
-    mem.fill(0, used * size, (used + 1) * size);
     return used++ * size;
   };
+  const zero = () => { const r = take(); mem.fill(0, r, r + size); return r; };
   /** f(a) from the value and the first and second derivative of f at a. */
   const chain = (a, f0, f1, f2) => {
     const r = take();
@@ -25,13 +25,13 @@ export function jets(n, room = 400) {
   const J = {
     n, reset() { used = 0; },
     value: a => mem[a], d: (a, i) => mem[a + 1 + i], dd: (a, i, j) => mem[a + at(i, j)],
-    constant(v) { const r = take(); mem[r] = v; return r; },
+    constant(v) { const r = zero(); mem[r] = v; return r; },
     /** place i among the variables; i < 0: a constant */
-    variable(v, i) { const r = take(); mem[r] = v; if (i >= 0) mem[r + 1 + i] = 1; return r; },
+    variable(v, i) { const r = zero(); mem[r] = v; if (i >= 0) mem[r + 1 + i] = 1; return r; },
     /** a function of the variable i alone: value, slope, second derivative */
-    of(v, d, dd, i) { const r = take(); mem[r] = v; if (i >= 0) { mem[r + 1 + i] = d; mem[r + at(i, i)] = dd; } return r; },
+    of(v, d, dd, i) { const r = zero(); mem[r] = v; if (i >= 0) { mem[r + 1 + i] = d; mem[r + at(i, i)] = dd; } return r; },
     /** sum of c_k a_k: J.sum(a1, c1, a2, c2, ...) */
-    sum(...q) { const r = take(); for (let k = 0; k < q.length; k += 2) { const a = q[k], c = q[k + 1]; for (let i = 0; i < size; i++) mem[r + i] += c * mem[a + i]; } return r; },
+    sum(...q) { const r = zero(); for (let k = 0; k < q.length; k += 2) { const a = q[k], c = q[k + 1]; for (let i = 0; i < size; i++) mem[r + i] += c * mem[a + i]; } return r; },
     add(a, b) { const r = take(); for (let i = 0; i < size; i++) mem[r + i] = mem[a + i] + mem[b + i]; return r; },
     /** a += c b, in place */
     into(a, b, c = 1) { for (let i = 0; i < size; i++) mem[a + i] += c * mem[b + i]; return a; },

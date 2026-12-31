@@ -167,10 +167,11 @@ test("one mixture written with other salts, crystals, and where the heat-only ta
   refused(() => h(98) && solution({ H2SO4: 200 }).sys.flash({ z: solution({ H2SO4: 200 }).z, P: 101.325, VF: 0 }), "NOT_AVAILABLE", /heat only/);
 });
 
-test("refused: too strong, a pair without numbers, a second solvent, a second liquid, columns; and no method takes the place of another", () => {
+test("refused: too strong, a pair without numbers, a third substance, a second liquid, columns; and no method takes the place of another", () => {
   refused(() => solution({ LiCl: 27 }).sys.flash({ z: solution({ LiCl: 27 }).z, T: 298.15, P: 101.325 }), "OUT_OF_RANGE", /Electrolyte NRTL: too concentrated.*compared with measured values up to 19/);
   refused(() => solution({ CaCl2: 1, HNO3: 2 }).sys.flash({ z: solution({ CaCl2: 1, HNO3: 2 }).z, T: 298.15, P: 101.325 }), "MISSING_DATA", /Electrolyte NRTL: no numbers for Ca\+2 with NO3-/);
-  const e = solution({ NaCl: 1, ethanol: 5 }); refused(() => e.sys.flash({ z: e.z, T: 320, P: 101.325 }), "NOT_AVAILABLE", /Ethanol is 8\.\d+ mol % of the stream, and Electrolyte NRTL \(salts in water\) describes water with salts/);
+  // methanol and ethanol are solvents of this method since decision 2026-12-31-05 (test/salts-with-alcohol.test.js); every other molecule keeps its 1 mol %
+  const e = solution({ NaCl: 1, acetone: 5 }); refused(() => e.sys.flash({ z: e.z, T: 320, P: 101.325 }), "NOT_AVAILABLE", /Acetone is 8\.\d+ mol % of the stream, and Electrolyte NRTL \(salts in water\) describes water with salts/);
   assert.match(cannotDescribe("ENRTL", e.sys, e.z).reason, /at most 1 mol % of another substance/);
   assert.match(cannotDescribe("NRTL", e.sys, e.z).reason, /Sodium chloride is a salt/);
   const pitzer = system({ components: ["water", "HCl"], model: "PITZER" }), hcl = solution({ HCl: 16 });

@@ -30,10 +30,13 @@ import { LIMITS, term } from "./pitzer.js";
 import { enrtlPair, ENRTL_REFUSE } from "./enrtl.js";
 import { alcoholData as data, alcoholOf, alcoholPair, saltsWith } from "./alcohols.js";
 import { fail, failRange } from "../../util/errors.js";
+import { pieces } from "../../util/interpolate.js";
 import { jets } from "../../util/jets.js";
 import { quietly, strictRanges } from "../../util/ranges.js";
 
 const AL = enrtlData.alpha, RHO = enrtlData.rho, NW = 1 / M_WATER, TINY = 1e-30, T0 = 298.15;
+/** Water's permittivity at 1 atm or its vapour pressure, kept as polynomials: it is asked at every new temperature. */
+const eps = pieces(T => permittivity(T, Math.max(101.325, psat(T))), { from: 273.15, to: 473.15, width: 10 });
 const BJERRUM = 1.671008e5;   // e^2/k in Angstrom K, the constant of water.js
 const key = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const REACT = new Set(pitzerData.react.map(r => key(...r)));
@@ -65,10 +68,9 @@ export function enrtlAlcoholModel(ids) {
 
   // ---- everything that depends on the temperature only: [value, slope]
   let atT = null;
-  const eps = T => permittivity(T, Math.max(101.325, psat(T)));
   function terms(T) {
     if (atT?.T === T) return atT;
-    const dh = debyeHueckel(T), f = 1 / Math.sqrt(M_WATER), h = 0.05, lo = Math.max(T - h, 273.15), e = eps(T);
+    const dh = debyeHueckel(T), f = 1 / Math.sqrt(M_WATER), h = 0.05, lo = Math.max(T - h, 273.15), up = Math.min(T + h, 473.15), e = eps(T);
     const cube = pick => Array.from({ length: nm }, (_, m) => cat.map((_c, c) => an.map((_a, a) => pick(m, c, a))));
     const g = (k, k2) => cube((m, c, a) => boltzmann(m ? mixed[m - 1][c][a].numbers[k2] : water[c][a]?.[k] ?? [enrtlData.trace[k]], T));
     const turn = q => q.map(t => an.map((_, a) => cat.map((__, c) => t[c][a])));
@@ -76,7 +78,7 @@ export function enrtlAlcoholModel(ids) {
     return (atT = {
       T, A: [dh.A * f, dh.dA_dT * f], w: [w, turn(w)], s: [s, turn(s)],
       tau: between(T),
-      eps: [[e, (eps(T + h) - eps(lo)) / (T + h - lo)], ...names.map(x => { const [a, b] = data.solvents[x].eps; return [a + b * (1 / T - 1 / T0), -b / (T * T)]; })],
+      eps: [[e, (eps(up) - eps(lo)) / (up - lo)], ...names.map(x => { const [a, b] = data.solvents[x].eps; return [a + b * (1 / T - 1 / T0), -b / (T * T)]; })],
       vol: [term(data.water_volume_cm3_mol, T), ...names.map(x => term(data.solvents[x].volume_cm3_mol, T))],
       move: names.map((_, k) => cat.map((_c, c) => an.map((_a, a) => { const q = mixed[k][c][a].numbers; return [term(q.t1, T), term(q.t2, T), term(q.u, T)]; }))),
       bound: bound.map(b => term(b.lnK, T)),
@@ -154,17 +156,54 @@ export function enrtlAlcoholModel(ids) {
     });
     return out;
   }
-  const only = Array.from({ length: K }, (_, k) => (k === 0 ? 0 : -1)), every = Array.from({ length: K }, (_, k) => k);
+  const every = Array.from({ length: K }, (_, k) => k);
 
   const y = new Float64Array(K);
+  /** What the free water f alone changes in G at the amounts y: f → [ln a_w of the free liquid, its slope]. The same terms as gibbs(), the sums that do not change with f made once. */
+  function overWater(t) {
+    const J = one, D0 = [], S0 = [], own = [];
+    for (let m = 0; m < nm; m++) { let d = 0, s = 0; for (let i = 1; i < nm; i++) { if (i === m) d += y[i]; else { d += y[i] * t.tau[i][m].G[0]; s += y[i] * t.tau[i][m].tG[0]; } } D0.push(d); S0.push(s); }
+    if (nc && an.length) sides.forEach(({ own: mine, other }, side) => {
+      let e = 0; for (const j of other) e += y[j];
+      mine.forEach((i, p) => {
+        let V = e, U = 0, a = 0, h = 0;
+        for (let m = 0; m < nm; m++) {
+          let gw = 0, gs = 0; other.forEach((j, q) => { gw += y[j] * t.w[side][m][p][q][0]; gs += y[j] * t.s[side][m][p][q][0]; }); gw /= e; gs /= e;
+          const hw = -gw * Math.log(gw) / AL; D0[m] += y[i] * gs; S0[m] -= y[i] * gs * Math.log(gs) / AL;
+          if (m) { V += y[m] * gw; U += y[m] * hw; } else { a = gw; h = hw; }
+        }
+        own.push([y[i], V, U, a, h]);
+      });
+    });
+    let n0 = 0, I = 1e-20, Z2 = 0, sol0 = 0, mass0 = 0, vol0 = 0, polar0 = 0, E = 0;
+    for (let m = 1; m < nm; m++) { sol0 += y[m]; mass0 += y[m] * MW[m]; vol0 += y[m] * t.vol[m][0]; polar0 += y[m] * MW[m] * t.eps[m][0]; }
+    ions.forEach((_, k) => { const v = y[nm + k]; n0 += v / zi[k]; I += v * zi[k] / 2; Z2 += v * zi[k]; if (k >= nc) E += v; });
+    let t1 = 0, t2 = 0, u0 = 0;   // sum of P w_s-weights: linear in the mass of the alcohols, which f does not change
+    for (let k = 0; k < ns; k++) cat.forEach((_, c) => an.forEach((__, a) => { const P = y[nm + c] * y[nm + nc + a] / E, q = t.move[k][c][a], w = P * y[1 + k] * MW[1 + k]; t1 += w * q[0][0]; t2 += w * q[1][0]; u0 += w * P * q[2][0]; }));
+    const eps0 = t.eps[0][0], vol00 = t.vol[0][0], born = Z2 * BJERRUM / t.T / (2 * data.born_radius_A);
+    return f => {
+      J.reset();
+      const line = (c, a) => J.of(c + a * f, a, 0, 0), out = J.constant(0);
+      for (let m = 0; m < nm; m++) { const g = m ? t.tau[0][m].G[0] : 1, h = m ? t.tau[0][m].tG[0] : 0, q = J.div(line(S0[m], h), line(D0[m], g)); if (m) J.into(out, q, y[m]); else J.into(out, J.mul(line(0, 1), q)); }
+      for (const [x, V, U, a, h] of own) J.into(out, J.div(line(U, h), line(V, a)), x);
+      const N = line(sol0 + n0, 1), inv = J.inverse(line(mass0, MW[0])), polar = line(polar0, MW[0] * eps0), ratio = J.scale(J.mul(J.inverse(polar), line(mass0, MW[0])), eps0);
+      const A = J.mul(J.power(J.div(line(sol0, 1), line(vol0, vol00)), 0.5), J.power(ratio, 1.5));
+      J.into(out, J.mul(A, J.log(J.sum(J.constant(1), 1, J.power(N, -0.5), RHO * Math.sqrt(I)))), -4 / RHO * I * t.A[0] * Math.sqrt(vol00));
+      J.into(out, ratio, born / eps0);
+      const move = J.sum(J.constant(1), t1, J.mul(line(0, MW[0]), inv), t2, J.inverse(N), u0);
+      J.into(out, J.mul(inv, move));
+      const total = sol0 + n0 + f;
+      return [J.d(out, 0) + Math.log(f / total), J.dd(out, 0, 0) + 1 / f - 1 / total];
+    };
+  }
   let kept = null;
   /** The free water, mol per kg of all water; y[0] is set to it. Returns ln a_w of the free liquid. */
   function free(t) {
-    const at = f => { y[0] = f; const g = gibbs(one, t, y, only, -1), N = one.value(g.N); return [one.d(g.out, 0) + Math.log(f / N), one.dd(g.out, 0, 0) + 1 / f - 1 / N]; };
+    const at = overWater(t);
     let E = 0; for (let k = nm + nc; k < K; k++) E += y[k];
     const b = share.reduce((s, v, k) => s + v * y[1 + k], 0), q = b / (NW + b);
     const P = bound.map((r, i) => ({ v: y[r.c] * y[r.a] / E * r.N / r.zc, K: Math.exp(t.bound[i][0]), k: r.place })), most = P.reduce((s, p) => s + p.v, 0);
-    if (!(most > 1e-15 * NW)) return at(NW)[0];
+    if (!(most > 1e-15 * NW)) { y[0] = NW; return at(NW)[0]; }
     let lo = Math.max(NW - most, NW * 1e-9), hi = NW, f = kept && kept * NW > lo ? kept * NW : Math.max(lo + 1e-6, NW - 0.8 * most, 0.1 * NW);
     for (let it = 0; it < 100; it++) {
       const [la, slope] = at(f), a = Math.exp(la);
@@ -173,7 +212,7 @@ export function enrtlAlcoholModel(ids) {
       if (r > 0) hi = f; else lo = f;
       let next = f - r / d;
       if (!(d > 0) || !(next > lo && next < hi)) next = (lo + hi) / 2;
-      if (Math.abs(next - f) < 1e-14 * NW || hi - lo < 1e-14 * NW) { kept = f / NW; y[0] = f; return la; }
+      if (Math.abs(next - f) < 1e-14 * NW || hi - lo < 1e-14 * NW) { kept = f / NW; y[0] = f; return at(f)[0]; }
       f = next;
     }
     throw fail("NO_CONVERGENCE", "Electrolyte NRTL: the bound water was not found.");
