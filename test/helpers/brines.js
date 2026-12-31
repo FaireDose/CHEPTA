@@ -8,10 +8,14 @@ export const MW_WATER = 0.018015268;
 const MMHG = 101.325 / 760, PSI = 6.894757293, ATM = 101.325;
 export const measuredBrines = () => JSON.parse(readFileSync(new URL("../../validation/data/electrolytes/flash_measured.json", import.meta.url)));
 const systems = new Map();
+let MODEL = "PITZER";
+/** The ion model of the calculations that follow: "PITZER" (the default) or "ENRTL". */
+export const useModel = m => { MODEL = m; };
+export const usedModel = () => MODEL;
 /** { sys, z } of a solution given in mol per kg of water. solids: [] switches the crystals of salts off. */
 export function solution(m, solids) {
-  const ids = ["water", ...Object.keys(m)], k = ids.join() + (solids ? " dissolved" : "");
-  if (!systems.has(k)) systems.set(k, system({ components: ids, model: "PITZER", solids }));
+  const ids = ["water", ...Object.keys(m)], k = MODEL + ids.join() + (solids ? " dissolved" : "");
+  if (!systems.has(k)) systems.set(k, system({ components: ids, model: MODEL, solids }));
   const n = [1 / MW_WATER, ...Object.values(m)], s = n.reduce((a, b) => a + b, 0);
   return { sys: systems.get(k), z: n.map(v => v / s) };
 }
@@ -35,7 +39,7 @@ function read(set, row) {
 
 /** Methanol in brine, on the method's liquid itself (the flash stops at 1 mol %): pressures of water and of methanol. */
 function other(set) {
-  const liq = ionLiquid(["water", "sodium-chloride", "methanol"]);
+  const liq = ionLiquid(["water", "sodium-chloride", "methanol"], null, MODEL);
   return set.rows.map(([T, x, m, P, y]) => {
     const kg = (1 - x) * MW_WATER + x * componentRecord("methanol").MW / 1000, e = liq.evaluate(T, [1 - x, Math.max(m * kg, 1e-12), x]);
     const water = Math.exp(e.lnp[0]), own = Math.exp(e.lnp[2]);

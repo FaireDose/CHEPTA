@@ -76,8 +76,9 @@ function roleOf(id, ud) {
  * The liquid of a list of components.
  * @param {string[]} ids  component ids, water among them
  * @param {object|null} userData  a checked overlay
+ * @param {string} model  the ion model (model.js)
  */
-export function ionLiquid(ids, userData = null) {
+export function ionLiquid(ids, userData = null, model = "PITZER") {
   const n = ids.length, iw = ids.indexOf("water"), roles = ids.map(id => roleOf(id, userData));
   const names = ids.map(id => componentRecord(id, userData).name);
   const volatile = roles.map(r => r.kind === "water" || !!r.lnK);
@@ -140,7 +141,7 @@ export function ionLiquid(ids, userData = null) {
     let s = solvers.get(k);
     if (!s) {
       const list = ids.map((_, i) => i).filter(i => roles[i].dissolves && l[i] > 0);
-      const sys = aqueousSystem(list.map(i => ids[i]));
+      const sys = aqueousSystem(list.map(i => ids[i]), { model });
       const index = list.map(i => (roles[i].species ? Object.entries(roles[i].species).map(([id, nu]) => [sys.species.indexOf(id), nu]) : null));
       s = { sys, list, index, gives: sys.components.map(c => Object.entries(c.species).map(([id, nu]) => [sys.species.indexOf(id), nu])), last: null };
       solvers.set(k, s);
@@ -239,7 +240,7 @@ export function ionLiquid(ids, userData = null) {
   }
   const single = new Map();
   /** Water with one salt alone. */
-  const saltLiquid = salt => { if (!single.has(salt)) single.set(salt, ionLiquid(["water", salt], userData)); return single.get(salt); };
+  const saltLiquid = salt => { if (!single.has(salt)) single.set(salt, ionLiquid(["water", salt], userData, model)); return single.get(salt); };
   /** Forget the earlier answers: a flash then gives the same digits whatever was calculated before it. */
   const reset = () => { for (const s of solvers.values()) s.last = null; };
 

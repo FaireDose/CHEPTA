@@ -42,6 +42,7 @@ import { flashSolution } from "../equilibrium/solution-flash.js";
 import { saltCrystallisation } from "../equilibrium/salt-solubility.js";
 import ionData from "../data/ions.json" with { type: "json" };
 import pitzerData from "../data/pitzer.json" with { type: "json" };
+import enrtlData from "../data/enrtl.json" with { type: "json" };
 import crystalData from "../data/salt-crystals.json" with { type: "json" };
 import strongData from "../data/strong-solutions.json" with { type: "json" };
 import { flowsheetRun, flowsheetDocStatus, flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
@@ -221,14 +222,16 @@ registerCapability({
 });
 
 // Ions at equilibrium (proposal 0035, step E3): the pH of a solution and a titration curve
+const ION_MODEL = { type: "string", enum: ["PITZER", "ENRTL"], description: "the ion model: \"PITZER\" (the default; the more accurate one for salts to medium strength) or \"ENRTL\" (electrolyte NRTL, for strong acid and caustic)" };
 const AQUEOUS = {
   T_K: { type: "number", description: "temperature in K; 298.15 unless given" },
+  model: ION_MODEL,
   without: { type: "array", items: { type: "string" }, description: "dissociations to switch off, by id (\"sulfate-2\", \"carbonate-1\" ...); the answer says so" },
 };
 const AMOUNTS = "mol per kg of the water put in, by name: salts, acids and bases (NaOH, KH2PO4, \"acetic acid\"), dissolved gases (CO2, NH3, SO2) or ions with the charge last (HCO3-, SO4-2)";
 let ionHash = null;
 const aqueous = r => ({ value: r, qualifications: { tiers: r.tiers, estimated_pairs: r.estimated_pairs, pairs_without_numbers: r.pairs_without_numbers, warnings: r.warnings },
-  reproduction: { method: { model: r.model }, databank_hash: (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData, crystals: crystalData })) } });
+  reproduction: { method: { model: r.model }, databank_hash: (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData, enrtl: enrtlData, crystals: crystalData })) } });
 
 registerCapability({
   name: "solution_ph", summary: "The pH of a solution of salts, acids, bases and dissolved gases in water, and the ions that are really there", status: "available",
@@ -238,24 +241,24 @@ registerCapability({
 });
 
 registerCapability({
-  name: "flash_solution", summary: "Boiling point, vapour pressure or flash of a solution of salts, acids, bases and dissolved gases in water, with its pH, its ions and the crystals that fall out; strong acid or caustic alone in water at a temperature and a pressure: its heat and density only", status: "available",
+  name: "flash_solution", summary: "Boiling point, vapour pressure or flash of a solution of salts, acids, bases and dissolved gases in water, with its pH, its ions and the crystals that fall out; strong acid or caustic: with model \"ENRTL\" (to 38 % HCl, 70 % HNO3, 73 % H2SO4, 53 % NaOH and KOH); above, and with \"PITZER\", its heat and density only", status: "available",
   input: { type: "object", additionalProperties: false, required: ["molality"], properties: { molality: { type: "object", description: AMOUNTS.replace(/ or ions with.*$/, "") },
     T_K: { type: "number", description: "temperature, K" }, P_kPa: { type: "number", description: "pressure, kPa" }, VF: { type: "number", description: "vapour fraction, 0 to 1, in moles; 0 is the boiling point" },
-    H_J_mol: { type: "number", description: "enthalpy, J per mol of everything" }, S_J_molK: { type: "number", description: "entropy, J/(mol K)" } } },
+    H_J_mol: { type: "number", description: "enthalpy, J per mol of everything" }, S_J_molK: { type: "number", description: "entropy, J/(mol K)" }, model: ION_MODEL } },
   run: input => {
     const { value: r, extrapolations } = collectExtrapolations(() => flashSolution(input));
     return { value: r, qualifications: { tiers: r.liquid?.tiers ?? [], estimated_pairs: r.liquid?.estimated_pairs ?? [], pairs_without_numbers: r.liquid?.pairs_without_numbers ?? [], extrapolations, warnings: r.warnings },
-      reproduction: { method: { model: r.model }, databank_hash: r.liquid?.heat_only ? hash64({ ions: ionData, pitzer: pitzerData, strong: strongData }) : (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData, crystals: crystalData })) } };
+      reproduction: { method: { model: r.model }, databank_hash: r.liquid?.heat_only ? hash64({ ions: ionData, pitzer: pitzerData, enrtl: enrtlData, strong: strongData }) : (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData, enrtl: enrtlData, crystals: crystalData })) } };
   },
 });
 
 registerCapability({
   name: "salt_crystals", summary: "When a salt crystallises from water: its solubility with temperature, the temperature of the first crystals of a solution, which crystals (with or without water in them) and how much", status: "available",
   input: { type: "object", additionalProperties: false, required: ["molality"], properties: { molality: { type: "object", description: `${AMOUNTS.replace(/ or ions with.*$/, "")}. One salt alone: its solubility is given at every temperature, whatever its amount` },
-    T_from_K: { type: "number", description: "first temperature, K; 373.15 unless given" }, T_to_K: { type: "number", description: "last temperature, K; 273.15 unless given" }, steps: { type: "integer", description: "number of steps between them, 1 to 200; 10 unless given" } } },
+    T_from_K: { type: "number", description: "first temperature, K; 373.15 unless given" }, T_to_K: { type: "number", description: "last temperature, K; 273.15 unless given" }, steps: { type: "integer", description: "number of steps between them, 1 to 200; 10 unless given" }, model: ION_MODEL } },
   run: input => {
     const { value: r, extrapolations } = collectExtrapolations(() => saltCrystallisation(input));
-    return { value: r, qualifications: { extrapolations, warnings: r.warnings }, reproduction: { method: { model: r.model }, databank_hash: (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData, crystals: crystalData })) } };
+    return { value: r, qualifications: { extrapolations, warnings: r.warnings }, reproduction: { method: { model: r.model }, databank_hash: (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData, enrtl: enrtlData, crystals: crystalData })) } };
   },
 });
 
@@ -673,7 +676,7 @@ registerCapability({
   input: { type: "object", additionalProperties: false, required: ["components", "feed", "crystallizer"],
     properties: {
       components: { type: "array", items: { type: "string", minLength: 1 }, description: "component ids or names" },
-      thermo: { type: "object", description: "the property method, as a flowsheet's thermo: { model, vapour, sets, mixing }; default NRTL (with the sets fitted to measured solubilities where they exist); an activity model is needed, or { model: \"PITZER\" } for salts in water" },
+      thermo: { type: "object", description: "the property method, as a flowsheet's thermo: { model, vapour, sets, mixing }; default NRTL (with the sets fitted to measured solubilities where they exist); an activity model is needed, or { model: \"PITZER\" } or { model: \"ENRTL\" } for salts in water" },
       feed: { type: "object", description: "the feed, as a Feed block's specification: flow_kmol_h (or flow_kg_h) and two of T_K, P_kPa, VF, or P_kPa with H_kW (total enthalpy flow, kW) or S_kW_K (total entropy flow, kW/K) or h_J_mol / s_J_molK (per mole); a liquid solution" },
       crystallizer: { type: "object", description: "the Crystallizer block's specification: solute (the component that crystallizes; it needs melting data, or a crystal of a salt), and T_K (cooling; P_kPa optional, default the feed's) or evaporated_kg_h (the vapour's mass flow) with one of T_K or P_kPa (evaporative)" },
       user_data: USER_DATA,

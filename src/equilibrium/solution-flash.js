@@ -25,27 +25,27 @@ export function withPossibleSalts(names) {
 
 /**
  * A solution at two of temperature, pressure, vapour fraction, enthalpy and entropy (J per mol of everything).
- * @param {{molality: Object<string, number>, T_K?, P_kPa?, VF?, H_J_mol?, S_J_molK?}} spec  molality: mol per kg of the water put in, by name
+ * @param {{molality: Object<string, number>, T_K?, P_kPa?, VF?, H_J_mol?, S_J_molK?, model?}} spec  molality: mol per kg of the water put in, by name; model "PITZER" (the default) or "ENRTL"
  * @returns {object} T_K, P_kPa, VF, boiling_point_rise_K (boiling points at one pressure only), vapour { mole fractions }, liquid { mol/kg, ions, pH }, crystals [{ crystal, mol, kg }] per kg of water put in, warnings
  */
 export function flashSolution(spec = {}) {
-  const { molality } = spec;
+  const { molality, model = "PITZER" } = spec;
   if (!molality || typeof molality !== "object" || Array.isArray(molality)) throw fail("BAD_INPUT", "Give the solution as names with mol per kg of water, for example { \"NaCl\": 5 }.");
   const given = KEYS.filter(k => spec[k] != null);
   if (given.length !== 2) throw fail("BAD_INPUT", `Give two of ${KEYS.join(", ")} (got ${given.join(", ") || "none"}). A boiling point: P_kPa and VF = 0.`);
   const amounts = Object.values(molality).map(Number);
   if (amounts.some(v => !(v >= 0 && Number.isFinite(v)))) throw fail("BAD_INPUT", "Every amount must be zero or more mol per kg of water.");
-  const names = withPossibleSalts(Object.keys(molality)), sys = system({ components: ["water", ...names], model: "PITZER" }), n = [1 / M_WATER, ...names.map((_, i) => amounts[i] ?? 0)], total = n.reduce((a, b) => a + b, 0);
+  const names = withPossibleSalts(Object.keys(molality)), sys = system({ components: ["water", ...names], model }), n = [1 / M_WATER, ...names.map((_, i) => amounts[i] ?? 0)], total = n.reduce((a, b) => a + b, 0);
   const r = sys.flash({ z: n.map(v => v / total), ...Object.fromEntries(given.map(k => [SHORT[k], spec[k]])) });
   const of = type => r.phases.find(p => p.type === type) ?? null, V = of("vapour"), L = of("liquid");
   const by = list => Object.fromEntries(sys.ids.map((id, i) => [id, list[i]]).filter(([, v], i) => i <= amounts.length || v > 0));
   // crystals: mol of the salt and kg, for the solution as it was given (one kg of water)
   const crystals = r.phases.filter(p => p.crystal).map(p => ({ crystal: p.crystal, mol: total * p.fraction * p.composition.reduce((a, x, i) => a + (i ? x : 0), 0), kg: total * p.fraction * p.composition.reduce((a, x, i) => a + x * sys.MW[i], 0) / 1000 }));
   let rise = null;
-  if (spec.P_kPa != null && L) try { rise = r.T - system({ components: ["water"], model: "PITZER" }).bubbleT([1], r.P).T; } catch { /* the pressure is outside the range of water */ }
+  if (spec.P_kPa != null && L) try { rise = r.T - system({ components: ["water"], model }).bubbleT([1], r.P).T; } catch { /* the pressure is outside the range of water */ }
   const boils = V || r.VF === 0 && given.includes("VF");
   return {
-    model: "PITZER", spec: r.spec, molality: { ...molality }, T_K: r.T, P_kPa: r.P, VF: r.VF, H_J_mol: r.H_J_mol, ...(r.S_J_molK !== undefined ? { S_J_molK: r.S_J_molK } : {}),
+    model: sys.model, spec: r.spec, molality: { ...molality }, T_K: r.T, P_kPa: r.P, VF: r.VF, H_J_mol: r.H_J_mol, ...(r.S_J_molK !== undefined ? { S_J_molK: r.S_J_molK } : {}),
     boiling_point_rise_K: boils ? rise : null,
     vapour: V ? { fraction: V.fraction, y: by(V.composition) } : null,
     liquid: L?.aqueous?.heat_only ? { fraction: 1, x: by(L.composition), pH: null, species: [], heat_only: L.aqueous.heat_only, components_mol_kg: Object.fromEntries(Object.entries(molality).map(([k, v]) => [k, Number(v)])) }
@@ -56,7 +56,7 @@ export function flashSolution(spec = {}) {
 
 /** The ions, pH and activities of the liquid of a stream (or of a flash result), in the system it is written in; null when it has no liquid. */
 export function streamIons(sys, st) {
-  if (typeof sys?.aqueous !== "function") throw fail("NOT_AVAILABLE", `Ions are calculated by the method for salts in water (model "PITZER"); this system is ${sys?.info?.method ?? sys?.model}.`);
+  if (typeof sys?.aqueous !== "function") throw fail("NOT_AVAILABLE", `Ions are calculated by the method for salts in water (model "PITZER" or "ENRTL"); this system is ${sys?.info?.method ?? sys?.model}.`);
   const L = st?.phases?.find(p => p.type === "liquid");
   return L ? sys.aqueous(st.T_K ?? st.T, L.composition) : null;
 }

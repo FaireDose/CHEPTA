@@ -113,6 +113,7 @@ Usage:
                                      boiling point, vapour pressure or flash of a salt
                                      solution, with its pH and ions; the boiling point:
                                      chepta flash NaCl=5 --p-kpa 101.325 --vf 0
+                                     Strong acid or caustic: add --model ENRTL (electrolyte NRTL), also for ph and crystals
   chepta crystals NAME=MOLALITY [NAME=MOLALITY ...] [--from C --to C --steps N] [--format csv]
                                      when a salt crystallises on cooling (100 to 0 C unless
                                      given): solubility, first crystals, which and how much
@@ -343,11 +344,13 @@ async function heat(argv) {
   process.exit();
 }
 
+/** --model PITZER or ENRTL of the commands for solutions. */
+function ionModel(a) { if (a.model == null) return {}; const model = String(a.model).toUpperCase(); if (!["PITZER", "ENRTL"].includes(model)) usage(`--model is PITZER or ENRTL (got ${a.model}).`); return { model }; }
 /** chepta ph (src/equilibrium/ph.js): the capability solution_ph, or titration_curve with --add. Exit code: the outcome's. */
 async function ph(argv) {
   let a, given;
   try {
-    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { "t-c": { type: "string" }, without: { type: "string" }, add: { type: "string" }, to: { type: "string" }, steps: { type: "string" }, strength: { type: "string" },
+    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { model: { type: "string" }, "t-c": { type: "string" }, without: { type: "string" }, add: { type: "string" }, to: { type: "string" }, steps: { type: "string" }, strength: { type: "string" },
       format: { type: "string", default: "text" }, out: { type: "string" }, "time-ms": { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`ph: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
@@ -367,7 +370,7 @@ async function ph(argv) {
   if (a.add != null && a.to == null) usage("--add needs --to: the largest amount added, mol per kg of water at the start.");
   const time = a["time-ms"] == null ? null : number(a["time-ms"], "--time-ms");
   if (time != null && !(time > 0)) usage("--time-ms needs a positive number of milliseconds.");
-  const common = { ...(a["t-c"] != null ? { T_K: number(a["t-c"], "--t-c") + 273.15 } : {}), ...(a.without ? { without: a.without.split(",").map(s => s.trim()).filter(Boolean) } : {}) };
+  const common = { ...ionModel(a), ...(a["t-c"] != null ? { T_K: number(a["t-c"], "--t-c") + 273.15 } : {}), ...(a.without ? { without: a.without.split(",").map(s => s.trim()).filter(Boolean) } : {}) };
   const request = a.add == null ? { capability: "solution_ph", input: { molality: solution, ...common } }
     : { capability: "titration_curve", input: { solution, add: a.add, to: number(a.to, "--to"), ...(a.steps != null ? { steps: number(a.steps, "--steps") } : {}), ...(a.strength != null ? { strength_mol_kg: number(a.strength, "--strength") } : {}), ...common } };
   const h = startNodeRun({ ...request, ...(time ? { limits: { time_ms: time } } : {}) });
@@ -386,7 +389,7 @@ async function ph(argv) {
 async function crystals(argv) {
   let a, given;
   try {
-    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { from: { type: "string" }, to: { type: "string" }, steps: { type: "string" },
+    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { model: { type: "string" }, from: { type: "string" }, to: { type: "string" }, steps: { type: "string" },
       format: { type: "string", default: "text" }, out: { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`crystals: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
@@ -399,7 +402,7 @@ async function crystals(argv) {
   }
   if (!given.length) usage("crystals needs a solution: chepta crystals Na2SO4=2");
   if (!["text", "json", "csv"].includes(a.format)) usage(`--format is text, json or csv (got ${a.format}).`);
-  const input = { molality, ...(a.from != null ? { T_from_K: number(a.from, "--from") + 273.15 } : {}), ...(a.to != null ? { T_to_K: number(a.to, "--to") + 273.15 } : {}), ...(a.steps != null ? { steps: number(a.steps, "--steps") } : {}) };
+  const input = { molality, ...ionModel(a), ...(a.from != null ? { T_from_K: number(a.from, "--from") + 273.15 } : {}), ...(a.to != null ? { T_to_K: number(a.to, "--to") + 273.15 } : {}), ...(a.steps != null ? { steps: number(a.steps, "--steps") } : {}) };
   const h = startNodeRun({ capability: "salt_crystals", input }), r = await h.result, engine = engineCommit();
   closeNodeWorkers();
   const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome !== "ok" ? "" : a.format === "csv" ? crystallisationCsv(r.value) : crystallisationText(r.value);
@@ -413,7 +416,7 @@ async function crystals(argv) {
 async function flashText(argv) {
   let a, given;
   try {
-    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { "t-c": { type: "string" }, "p-kpa": { type: "string" }, vf: { type: "string" },
+    ({ values: a, positionals: given } = parseArgs({ args: argv, allowPositionals: true, options: { model: { type: "string" }, "t-c": { type: "string" }, "p-kpa": { type: "string" }, vf: { type: "string" },
       format: { type: "string", default: "text" }, out: { type: "string" }, compact: { type: "boolean", default: false }, help: { type: "boolean", short: "h" } } }));
   } catch (e) { usage(`flash: ${e.message}`); }
   if (a.help) { process.stdout.write(HELP); process.exit(0); }
@@ -427,7 +430,7 @@ async function flashText(argv) {
     molality[name] = number(g.slice(k + 1), name);
   }
   if (!["text", "json"].includes(a.format)) usage(`--format is text or json (got ${a.format}).`);
-  const input = { molality, ...(a["t-c"] != null ? { T_K: number(a["t-c"], "--t-c") + 273.15 } : {}), ...(a["p-kpa"] != null ? { P_kPa: number(a["p-kpa"], "--p-kpa") } : {}), ...(a.vf != null ? { VF: number(a.vf, "--vf") } : {}) };
+  const input = { molality, ...ionModel(a), ...(a["t-c"] != null ? { T_K: number(a["t-c"], "--t-c") + 273.15 } : {}), ...(a["p-kpa"] != null ? { P_kPa: number(a["p-kpa"], "--p-kpa") } : {}), ...(a.vf != null ? { VF: number(a.vf, "--vf") } : {}) };
   const h = startNodeRun({ capability: "flash_solution", input }), r = await h.result, engine = engineCommit();
   closeNodeWorkers();
   const text = a.format === "json" ? `${JSON.stringify({ ...r, reproduction: { ...r.reproduction, engine_commit: engine.commit, engine_local_changes: engine.dirty } }, null, a.compact ? 0 : 2)}\n` : r.outcome === "ok" ? flashSolutionText(r.value) : "";
