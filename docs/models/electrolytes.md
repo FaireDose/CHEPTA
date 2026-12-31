@@ -203,7 +203,9 @@ chepta run examples/saponification-tank-tube.chepta.json         a slow reaction
 - **K** from the formation data with temperature, or your own; standard state 1 mol/kg.
 - **Heat:** H_out = H_in + duty - extent times heat of reaction, on one zero for molecules and ions. The result also gives the heat in dilute water, to compare with a book.
 - **Volume:** water at its density plus the volume of each ion (PHREEQC, U.S. Geological Survey). Organic molecules and their ions: the volume of the pure liquid, named in the result.
-- **Results:** `reaction.water` = { pH, density_kg_m3, liquid_kg_h, gas_kg_h, gas, crystals, volume_assumed }; the profile of a tube has the pH at each point.
+- **Results:** `reaction.water` = { pH, density_kg_m3, liquid_kg_h, gas_kg_h, gas, crystals, volume_assumed, density_warning }; the profile of a tube has the pH at each point.
+- **Both methods:** Pitzer or electrolyte NRTL; at medium strength they agree (conversion within 0.002, pH within 0.07). Several feeds are mixed first, so 37 % HCl, 50 % NaOH and water may go straight into a tank, with both.
+- **Density of strong solutions,** 20 °C: HCl of 36 % 0.1 % too light, H2SO4 of 70 % 2.5 % too heavy, HNO3 of 65 % 3.5 % too light, **NaOH of 30 % 5 %, 40 % 13 %, 50 % 27 % too light, KOH of 50 % 20 %**. Above the strength that was compared the result says so (`density_warning`).
 - **How good:** a measured tube within 0.025 in conversion, heats of neutralisation within 1.5 % of Thomsen's calorimeter: [decision 2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md).
 
 ### Other substances

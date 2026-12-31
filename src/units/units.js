@@ -911,7 +911,7 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   if (!u.crystals && Object.entries(entered.inlets).some(([p, l]) => l.some(s => hasCrystals(s) && !held(s, own ? own.of(p).sys : usys)))) {
     throw fail("NOT_AVAILABLE", `${u.label}: an inlet carries crystals from a crystallizer; this block would recalculate the stream as a fluid and melt them (the property methods have no solid phase yet). Send the crystals to a Product, or name the component in the flowsheet's solids (Method: solids in equilibrium), so that every block keeps it as a solid.`);
   }
-  checkStrong(u, entered.inlets);
+  checkStrong(u, entered.inlets, usys);
   const s = u.checkSpec ? u.checkSpec(given, { sys: usys, outletCount: n, reactions }) : given;
   let r = u.solve({ sys: usys, inlets: entered.inlets, spec: s, outletCount: n, reactions, iterating, ...(own?.sides ? { sides: { hot: own.of("hot").sys, cold: own.of("cold").sys } } : {}), ...(restart ? { restart } : {}) });
   if (u.ownMethod !== "self") r = withOwnMethod(u, sys, own, entered, passed ? { ...r, outlets: Object.fromEntries(Object.entries(r.outlets).map(([p, v]) => [p, asList(v).map(st => withMethod(st, passed.method))])) } : r, passed);
@@ -940,7 +940,7 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   }
   const energy_kW = type === "feed" || type === "product" ? 0 : sumH(inList) + r.duty_kW - sumH(outs) - (u.reactive ? r.reaction.heat_kW : 0);
   const out = { type, outlets: r.outlets, duty_kW: r.duty_kW, balance: { material, energy_kW, ...(elements ? { elements: elements.relative, mass: elements.mass } : {}) },
-    notes: r.notes ?? [], ...(r.state ? { state: r.state } : {}), ...(r.sizing ? { sizing: r.sizing } : {}), ...(u.reactive ? { reaction: r.reaction } : {}),
+    notes: [...(r.notes ?? []), ...(r.reaction?.water?.density_warning ? [r.reaction.water.density_warning] : [])], ...(r.state ? { state: r.state } : {}), ...(r.sizing ? { sizing: r.sizing } : {}), ...(u.reactive ? { reaction: r.reaction } : {}),
     ...(r.profile ? { profile: r.profile } : {}), ...(r.warnings?.length ? { warnings: checkWarnings(u, r.warnings) } : {}), ...(r.method ? { method: r.method } : {}),
     // records used outside their range in the block's own method (src/util/ranges.js; a column with its own method)
     ...(r.extrapolations?.length ? { extrapolations: r.extrapolations } : {}), ...(exchange ? { exchange } : {}) };

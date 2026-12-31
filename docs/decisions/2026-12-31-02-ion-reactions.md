@@ -55,6 +55,14 @@ Each ion has a volume (U.S. Geological Survey, unchanged). Compared with 72 meas
 |---|---|---|---|---|---|---|---|
 | within 0.2 % | within 0.4 % | up to -0.6 % | up to -1.9 % | -1.8 to -2.9 % | -0.1 to -0.5 % | -1.3 to -2.2 % | -5.2 % |
 
+**Added when both steps were joined (branch `claude/electrolyte-nrtl-e11`):** the reactors work with electrolyte NRTL too, so far stronger solutions reach these volumes. Against measured densities at 20 °C (International Critical Tables 1928, `src/data/strong-solutions.json`):
+
+| HCl 36 % | H2SO4 70 % | HNO3 65 % | NaOH 40 % | NaOH 50 % | KOH 50 % |
+|---|---|---|---|---|---|
+| -0.1 % | +2.5 % | -3.5 % | -13 % | **-27 %** | **-20 %** |
+
+Above the strength that was compared, the reactor's notes say so, with these numbers for caustic. H2SO4 of 29 % is 1.9 % too heavy with electrolyte NRTL (0.4 % with Pitzer): the two split HSO4- differently. A better volume of strong caustic is left for a later step: the measured table is there.
+
 **Assumed:** organic molecules and their ions take the volume of the pure liquid; crystals take no room; gas takes room only with "Vapour + liquid". The result names what was assumed.
 
 ## Two examples
@@ -82,6 +90,7 @@ Each ion has a volume (U.S. Geological Survey, unchanged). Compared with 72 meas
 | A reaction with phase liquid or vapour in a unit with salts, and the other way round | the phase "In water", or another method for the unit |
 | A salt or acid that forms and is no component | add it (the message names it) |
 | More than 1 mol % of ester, alcohol or acid as molecules | dilute: the method does not know them stronger (as before) |
+| 98 % H2SO4, or with Pitzer 37 % HCl or 50 % NaOH, as the only feed | several feeds are mixed first; the mixture must be within the method (with electrolyte NRTL the acid and caustic alone work too) |
 | Ergun pressure drop | give the pressure drop: here a liquid flows |
 
 ## Repaired on the way

@@ -129,6 +129,14 @@ Not compared here: the calculated pressures of Gmitro and Vermeulen (UCRL-10886)
 - **A little worse:** heat of dilution of KNO3 (0.18 to 0.28 kJ/mol); its solubility (3.7 to 4.2 %, now to 40 °C); MgCl2 of 28 % boils 0.4 K off (before 0.2).
 - **Not touched:** HCl, HNO3, H2SO4, NaOH and KOH, so all tables of strong acid and caustic above stay as they are.
 
+## Joined with the reactors (step E7, [2026-12-31-02](2026-12-31-02-ion-reactions.md))
+
+- **Tank, tube, conversion, yield and equilibrium reactor take electrolyte NRTL as they take Pitzer;** a pH as target too. At medium strength both agree: conversion within 0.002, pH within 0.07, temperature within 0.25 K.
+- **37 % HCl, 50 % NaOH and water straight into a tank:** 78.3 °C, as in a mixer (Pitzer 78.9). Pitzer refused this before; now a reactor mixes its feeds first, with both methods.
+- **120 random sets of strong acid, strong caustic and an ester in water:** every mixture that a mixer calculates, the tank and the tube calculate too, and the tank without a reaction gives the mixer's temperature.
+- **Density of strong caustic is poor:** 50 % NaOH comes out 27 % too light, 50 % KOH 20 %; 37 % HCl 0.1 %. The reactor says so. A better volume from the measured table is a small step of its own.
+- **All 19 examples:** the same digits as in the branch they came from.
+
 ## Checked
 
 - **A second program in Python** (`validation/python/reference_enrtl.py`), another road (published equations, bound water by minimising, differences): 15 solutions, ln of activities within 0.00006, boiling points within 0.002 K.

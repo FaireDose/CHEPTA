@@ -49,7 +49,7 @@ export function waterReport(sys, out) {
   return { pH: L?.aqueous?.pH ?? null, liquid_kg_h: L ? mass(L) : 0, density_kg_m3: v?.kg_m3 ?? L?.aqueous?.heat_only?.density_kg_m3 ?? null, gas_kg_h: V ? mass(V) : 0,
     gas: V ? Object.fromEntries(sys.ids.map((id, i) => [id, V.composition[i] * V.fraction * out.F_kmol_h]).filter(([, x]) => x > 0)) : {},
     crystals: out.phases.filter(p => p.type === "solid" && p.crystal).map(p => ({ crystal: p.crystal, kg_h: mass(p) })),
-    ...(v?.assumed.length ? { volume_assumed: v.assumed } : {}) };
+    ...(v?.assumed.length ? { volume_assumed: v.assumed } : {}), ...(v?.beyond ? { density_warning: v.beyond } : {}) };
 }
 
 /** Everything the three solvers share: the state at given extents. */
@@ -250,6 +250,7 @@ export function ionPfr({ sys, inlet, spec }) {
     profile: profile.map(({ speed: _s, ...p }) => p) } });
   const notes = c.notes();
   for (const k of stopped) notes.push(stoppedBy(sys, rx[k], start, s, null));
+  if (start.liquid.beyond && !s.liquid.beyond) notes.push(`At the inlet of the tube: ${start.liquid.beyond}`);
   if (spec.phases === 2) notes.push("Vapour and liquid flow together without slip: each phase's share of the tube is its share of the volume flow.");
   else if (profile.some((p, i) => p.VF > 0 && i > 0)) notes.push("Gas forms in the tube, and with one phase it takes no room there: the time in the tube is too long. Choose vapour and liquid (phases: 2).");
   return { outlets: { out: out.out }, duty_kW: spec.duty_kW ?? out.out.H_kW - inlet.H_kW + out.reaction.heat_kW, notes, reaction: out.reaction };

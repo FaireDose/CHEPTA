@@ -193,7 +193,7 @@ test("the example: hydrogen chloride boiled out of 37 % acid, with its recycle; 
     B("E", "flash", { T_K: 412, P_kPa: 101.325, method: { model: "ENRTL" } }), B("V", "product"), B("L", "product")], streams: [S("feed", "F.out", "E.in"), S("steam", "E.vapour", "V.in"), S("strong", "E.liquid", "L.in")] });
   const s = f.streams.strong, w = 100 * 150 / s.mass_kg_h; assert.ok(w > 45 && w < 49, `${w.toFixed(1)} % NaOH`); assert.equal(s.method.model, "ENRTL");
   near(f.streams.feed.H_kW + f.blocks.E.duty_kW - f.streams.steam.H_kW - s.H_kW, 0, 1e-6, "energy at the border, kW");
-  for (const unit of ["column", "cstr", "extraction"]) assert.match(unitNotYet("ENRTL", unit).reason, /^Electrolyte NRTL \(salts in water\) does not work in this unit yet/);
+  for (const unit of ["column", "extraction"]) assert.match(unitNotYet("ENRTL", unit).reason, /^Electrolyte NRTL \(salts in water\) does not work in this unit yet/);
 });
 
 test("projects, requests and the screen's lists", () => {
