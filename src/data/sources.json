@@ -430,6 +430,20 @@
         "validation/data/pure/measured/article_levoglucosenone_ijt2019.json"
       ]
     },
+    "barton-2007-caustic": {
+      "title": "Heat of Dilution Calculation for 19 Molar Sodium Hydroxide with Water for Use in 241-S-112",
+      "authors": "W. B. Barton",
+      "published": "report RPP-CALC-32668, CH2M HILL Hanford Group (2007)",
+      "year": 2007,
+      "kind": "free copy",
+      "url": "https://www.osti.gov/servlets/purl/899902",
+      "access": "U.S. government contractor report, approved for public release",
+      "note": "50 % caustic diluted to 20 %, quoted there from a producer's chart; a test only.",
+      "files": [
+        "validation/data/electrolytes/strong_solutions.json",
+        "validation/fixtures/strong_feeds.json"
+      ]
+    },
     "bates-1942-ph": {
       "title": "Provisional pH values for certain standard buffer solutions",
       "authors": "R. G. Bates, W. J. Hamer, G. G. Manov, S. F. Acree",
@@ -2046,11 +2060,13 @@
       "kind": "free copy",
       "url": "https://www.osti.gov/servlets/purl/876220",
       "access": "U.S. government report, free to read",
-      "note": "Tests only, read by eye.",
+      "note": "Vapour pressures: tests only. Table IV: partial heat capacities. Table III (Giauque and others 1960): the heat of 30 to 100 % sulfuric acid. Read by eye.",
       "files": [
         "src/data/pitzer.json",
+        "src/data/strong-solutions.json",
         "validation/data/electrolytes/flash_measured.json",
-        "validation/data/electrolytes/heats_measured.json"
+        "validation/data/electrolytes/heats_measured.json",
+        "validation/data/electrolytes/strong_solutions.json"
       ]
     },
     "goldberg-1981-uni-bivalent": {
@@ -2779,6 +2795,33 @@
       "files": [
         "src/thermo/iapws/if97.js",
         "src/thermo/iapws/steam.js"
+      ]
+    },
+    "ict-1928-vol3": {
+      "title": "International Critical Tables of Numerical Data, Physics, Chemistry and Technology, volume III",
+      "authors": "National Research Council (E. W. Washburn, ed.)",
+      "published": "McGraw-Hill (1928)",
+      "year": 1928,
+      "kind": "free book",
+      "url": "https://archive.org/details/international-critical-tables_1928_3",
+      "access": "Published in the USA in 1928: public domain there since 2024; full text on the Internet Archive",
+      "note": "Densities and vapour pressures of H2SO4, HCl, HNO3, NaOH and KOH, read by eye. The vapour pressures only refuse or warn near boiling.",
+      "files": [
+        "src/data/strong-solutions.json",
+        "validation/data/electrolytes/strong_solutions.json"
+      ]
+    },
+    "ict-1929-vol5": {
+      "title": "International Critical Tables of Numerical Data, Physics, Chemistry and Technology, volume V",
+      "authors": "National Research Council (E. W. Washburn, ed.)",
+      "published": "McGraw-Hill (1929)",
+      "year": 1929,
+      "kind": "free book",
+      "url": "https://archive.org/details/international-critical-tables_1929_5",
+      "access": "Published in the USA in 1929: public domain there since 2025; full text on the Internet Archive",
+      "note": "Heat capacities (page 115): the assumption for KOH, and a check.",
+      "files": [
+        "validation/data/electrolytes/strong_solutions.json"
       ]
     },
     "in-drift-salts-2003": {
@@ -4687,7 +4730,9 @@
       "files": [
         "src/data/ion-gases.json",
         "src/data/ions.json",
-        "validation/data/electrolytes/nbs1982.json"
+        "src/data/strong-solutions.json",
+        "validation/data/electrolytes/nbs1982.json",
+        "validation/data/electrolytes/strong_solutions.json"
       ]
     },
     "ncsu-ag-452-6": {
@@ -5080,7 +5125,9 @@
       "files": [
         "src/data/ions.json",
         "src/data/pitzer.json",
-        "validation/data/electrolytes/heats_measured.json"
+        "src/data/strong-solutions.json",
+        "validation/data/electrolytes/heats_measured.json",
+        "validation/data/electrolytes/strong_solutions.json"
       ]
     },
     "pavlicek2012-1-propanol-ethanol": {
@@ -6519,6 +6566,20 @@
       "access": "The original article is not open; its values are compiled in IUPAC Solubility Data Series Vol. 5/6, Hydrogen and Deuterium (C. L. Young, ed., Pergamon, 1981; copyright IUPAC), which IUPAC publishes as open access at iupac.github.io",
       "files": [
         "validation/data/eos/sds56_hydrogen_benzene_thompson1965.json"
+      ]
+    },
+    "thomsen-1908": {
+      "title": "Thermochemistry",
+      "authors": "J. Thomsen",
+      "published": "Longmans, Green and Co., London (1908)",
+      "year": 1908,
+      "kind": "free book",
+      "url": "https://archive.org/details/b2805135x",
+      "access": "Public domain; full text on the Internet Archive",
+      "note": "Heats of dilution at 18 degC; tests only, read by eye.",
+      "files": [
+        "validation/data/electrolytes/strong_solutions.json",
+        "validation/fixtures/strong_feeds.json"
       ]
     },
     "toikka2014-water-acetic-acid-ethyl-acetate": {

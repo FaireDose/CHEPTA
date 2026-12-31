@@ -1,0 +1,201 @@
+{
+ "about": "Temperatures after mixing strong acid and caustic with water, made by validation/python/reference_strong_feeds.py. parts: substance, % by mass, g, K. published: by hand from values that the tables do not use, degC.",
+ "cases": [
+  {
+   "name": "98 % H2SO4 to 10 %",
+   "parts": [
+    [
+     "H2SO4",
+     98,
+     100,
+     298.15
+    ],
+    [
+     "H2O",
+     0,
+     880.0,
+     298.15
+    ]
+   ],
+   "T_K": 316.3858832337075,
+   "published": [
+    {
+     "source": "NBS tables 1982; 98 % acid: Thomsen",
+     "T_C": 43.28
+    },
+    {
+     "source": "Thomsen 1908",
+     "T_C": 42.49
+    }
+   ]
+  },
+  {
+   "name": "98 % H2SO4 to 30 %",
+   "parts": [
+    [
+     "H2SO4",
+     98,
+     100,
+     298.15
+    ],
+    [
+     "H2O",
+     0,
+     226.66666666666669,
+     298.15
+    ]
+   ],
+   "T_K": 360.203286591991,
+   "published": [
+    {
+     "source": "NBS tables 1982; 98 % acid: Thomsen",
+     "T_C": 85.98
+    },
+    {
+     "source": "Thomsen 1908",
+     "T_C": 83.1
+    }
+   ]
+  },
+  {
+   "name": "98 % H2SO4 to 45 %, water at 5 degC",
+   "parts": [
+    [
+     "H2SO4",
+     98,
+     100,
+     298.15
+    ],
+    [
+     "H2O",
+     0,
+     117.77777777777777,
+     278.15
+    ]
+   ],
+   "T_K": 378.3155429665698,
+   "published": [
+    {
+     "source": "NBS tables 1982, ICT 1929",
+     "T_C": 106.69
+    }
+   ]
+  },
+  {
+   "name": "50 % NaOH to 20 %",
+   "parts": [
+    [
+     "NaOH",
+     50,
+     100,
+     298.15
+    ],
+    [
+     "H2O",
+     0,
+     150,
+     298.15
+    ]
+   ],
+   "T_K": 324.30072618041453,
+   "published": []
+  },
+  {
+   "name": "50 % NaOH at 48.9 degC to 20 %, water at 26.7 degC",
+   "parts": [
+    [
+     "NaOH",
+     50,
+     100,
+     322.0388888888889
+    ],
+    [
+     "H2O",
+     0,
+     150,
+     299.81666666666666
+    ]
+   ],
+   "T_K": 333.3114118186112,
+   "published": [
+    {
+     "source": "Barton 2007, 142 degF",
+     "T_C": 61.11
+    }
+   ]
+  },
+  {
+   "name": "37 % HCl to 10 %",
+   "parts": [
+    [
+     "HCl",
+     37,
+     100,
+     298.15
+    ],
+    [
+     "H2O",
+     0,
+     270,
+     298.15
+    ]
+   ],
+   "T_K": 308.1510405256017,
+   "published": [
+    {
+     "source": "Thomsen 1908",
+     "T_C": 34.18
+    }
+   ]
+  },
+  {
+   "name": "65 % HNO3 to 20 %",
+   "parts": [
+    [
+     "HNO3",
+     65,
+     100,
+     298.15
+    ],
+    [
+     "H2O",
+     0,
+     225,
+     298.15
+    ]
+   ],
+   "T_K": 310.01042739286197,
+   "published": [
+    {
+     "source": "Thomsen 1908",
+     "T_C": 35.63
+    }
+   ]
+  },
+  {
+   "name": "98 % H2SO4 and 50 % NaOH in water",
+   "parts": [
+    [
+     "H2SO4",
+     98,
+     100,
+     298.15
+    ],
+    [
+     "NaOH",
+     50,
+     159.86034859831665,
+     298.15
+    ],
+    [
+     "H2O",
+     0,
+     1500,
+     298.15
+    ]
+   ],
+   "T_K": 334.288100198732,
+   "published": []
+  }
+ ]
+}

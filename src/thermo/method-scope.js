@@ -64,6 +64,7 @@ export function cannotDescribe(model, sys, amounts, { amountsKnown = true } = {}
     return i === undefined ? null : say(i, `${sys.names[i]} is a salt, a strong acid or a base: in water it falls apart into ions, and ${scope.label} knows whole molecules only`, "use the method for salts in water in this unit, or take the salt out before it");
   }
   const water = sys.ids.indexOf("water"), dry = !(amounts[water] > 0);
+  if (dry && here.length === 1 && sys.ids[here[0]] === "sulfuric-acid") return null;   // 100 % acid is a liquid: its heat is known (src/thermo/electrolyte/strong.js)
   if (dry) {
     const salt = here.find(isSalt), liquid = here.find(i => !isSalt(i) && !GASES.has(sys.ids[i]));
     if (salt !== undefined) return say(salt, `${sys.names[salt]} comes without water, and dry salts, acids and bases are not calculated yet (proposal 0035, step E7)`, "give it as a solution in water, for example 25 % by mass");

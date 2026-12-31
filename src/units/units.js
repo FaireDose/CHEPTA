@@ -84,6 +84,7 @@ import { parseFormula } from "../thermo/formula.js";
 import { pure } from "../thermo/pure.js";
 import { unitMethod, enterMethod, leaveMethod, passedMethod, sameMethod, ownExtrapolations, methodReport } from "./own-method.js";
 import { exchangerArea, exchangerApproach, exchangerRating, ARRANGEMENTS } from "./heat-exchange.js";
+import { checkStrong, dilutionWarnings, strongVolume } from "./strong-feeds.js";   // strong acid and caustic, heat only
 import { usesTubes, wantsDrop, dropGiven, namedSides, tubeRoute, settleDrop } from "./exchanger-tubes.js";   // the tube side calculated (proposal 0031, step B2)
 
 const UNITS = new Map();
@@ -250,8 +251,8 @@ registerUnit({
     return spec.P_kPa == null ? {} : { P_kPa: num(spec.P_kPa, "Mixer: P_kPa", { positive: true }) };
   },
   solve({ sys, inlets, spec }) {
-    const { stream: out, notes } = mixed(sys, inlets.in, spec.P_kPa);
-    return { outlets: { out }, duty_kW: 0, notes };
+    const { stream: out, notes } = mixed(sys, inlets.in, spec.P_kPa), warnings = dilutionWarnings(sys, inlets.in, out);
+    return { outlets: { out }, duty_kW: 0, notes, ...(warnings.length ? { warnings } : {}) };
   },
 });
 
@@ -634,8 +635,8 @@ registerUnit({
     const solid = s.phases.some(p => p.type === "solid" && p.fraction > 1e-12);
     if (!(FL > 0)) throw fail("BAD_INPUT", "Pump: the inlet has no liquid (only solid); a pump needs a liquid to carry it.");
     let V = 0;
-    const left = [];
-    s.components.forEach((id, i) => {
+    const left = [], strong = strongVolume(s);
+    if (strong) V = strong.m3_s; else s.components.forEach((id, i) => {
       const n = nL[i];
       if (!(n > 0)) return;
       if (isElectrolyte(id)) { left.push({ name: componentRecord(id).name, x: n / FL, why: "the volume of salt solutions is not calculated yet, so the power is that of the water alone, somewhat too low", salt: true }); return; }
@@ -651,7 +652,7 @@ registerUnit({
     });
     const W = V * (P - s.P_kPa) / spec.efficiency;   // m³/s × kPa = kW
     const out = stream(sys, { flow_kmol_h: s.flows, P_kPa: P, H_kW: s.H_kW + W });
-    const vol = `Volume flow ${+(V * 3600).toPrecision(5)} m³/h from the liquid densities${solid ? " (the liquid only; the solid rides along)" : ""}.`;
+    const vol = `Volume flow ${+(V * 3600).toPrecision(5)} m³/h from ${strong ? `the measured density of the strong solution, ${strong.density.toFixed(0)} kg/m³` : "the liquid densities"}${solid ? " (the liquid only; the solid rides along)" : ""}.`;
     const notes = [spec.typical ? `Efficiency ${spec.efficiency * 100} % (a typical value; give the pump's own). ${vol}` : vol];
     const warnings = [];
     if (solid) warnings.push({ code: "SLURRY", message: "The inlet carries a solid: the power uses the liquid's density and volume flow only, and ignores the slurry's rheology (its viscosity and settling), which can raise the power of a real slurry pump.", remedy: "Check the power with the pump supplier's slurry data." });
@@ -910,6 +911,7 @@ export function runUnit(type, { sys, inlets = {}, spec = {}, outletCount, reacti
   if (!u.crystals && Object.entries(entered.inlets).some(([p, l]) => l.some(s => hasCrystals(s) && !held(s, own ? own.of(p).sys : usys)))) {
     throw fail("NOT_AVAILABLE", `${u.label}: an inlet carries crystals from a crystallizer; this block would recalculate the stream as a fluid and melt them (the property methods have no solid phase yet). Send the crystals to a Product, or name the component in the flowsheet's solids (Method: solids in equilibrium), so that every block keeps it as a solid.`);
   }
+  checkStrong(u, entered.inlets);
   const s = u.checkSpec ? u.checkSpec(given, { sys: usys, outletCount: n, reactions }) : given;
   let r = u.solve({ sys: usys, inlets: entered.inlets, spec: s, outletCount: n, reactions, iterating, ...(own?.sides ? { sides: { hot: own.of("hot").sys, cold: own.of("cold").sys } } : {}), ...(restart ? { restart } : {}) });
   if (u.ownMethod !== "self") r = withOwnMethod(u, sys, own, entered, passed ? { ...r, outlets: Object.fromEntries(Object.entries(r.outlets).map(([p, v]) => [p, asList(v).map(st => withMethod(st, passed.method))])) } : r, passed);
@@ -962,7 +964,9 @@ export const WARNING_CODES = ["DRY_STAGE", "FLOODING", "WEEPING", "VOLATILITY_VA
   // two liquids predicted only, or contradicted by one-liquid measurements (proposal 0019, section 3)
   "TWO_LIQUIDS",
   // a column feed that holds a second liquid above the column's limit: a decanter first (proposal 0024, (a))
-  "FEED_TWO_LIQUIDS"];
+  "FEED_TWO_LIQUIDS",
+  // diluting strong acid or caustic boils the water, or nearly (./strong-feeds.js)
+  "NEAR_BOILING"];
 
 /** A block's warnings: each { code, message, stage?, remedy? }, its code one of WARNING_CODES (a bug otherwise). */
 function checkWarnings(u, list) {

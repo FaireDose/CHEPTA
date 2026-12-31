@@ -31,7 +31,8 @@ export function flashSolution(spec = {}) {
     model: "PITZER", spec: r.spec, molality: { ...molality }, T_K: r.T, P_kPa: r.P, VF: r.VF, H_J_mol: r.H_J_mol, ...(r.S_J_molK !== undefined ? { S_J_molK: r.S_J_molK } : {}),
     boiling_point_rise_K: boils ? rise : null,
     vapour: V ? { fraction: V.fraction, y: by(V.composition) } : null,
-    liquid: L ? { fraction: L.fraction, x: by(L.composition), ...sys.aqueous(r.T, L.composition) } : null,
+    liquid: L?.aqueous?.heat_only ? { fraction: 1, x: by(L.composition), pH: null, species: [], heat_only: L.aqueous.heat_only, components_mol_kg: Object.fromEntries(Object.entries(molality).map(([k, v]) => [k, Number(v)])) }
+      : L ? { fraction: L.fraction, x: by(L.composition), ...sys.aqueous(r.T, L.composition) } : null,
     warnings: r.warnings, sources: r.sources,
   };
 }
@@ -51,7 +52,7 @@ export function flashSolutionText(r) {
     `${Object.entries(r.molality).map(([k, v]) => `${v} mol/kg ${k}`).join(", ") || "pure water"}`,
     `${(r.T_K - 273.15).toFixed(2)} °C, ${num(r.P_kPa, 5)} kPa, vapour ${num(100 * r.VF)} mol %${r.boiling_point_rise_K !== null ? `; boils ${r.boiling_point_rise_K.toFixed(2)} K above pure water` : ""}`, "",
     ...(V ? ["Vapour, mol %:", ...Object.entries(V.y).filter(([, y]) => y > 0).map(([k, y]) => `  ${k.padEnd(wide)}${num(100 * y).padStart(11)}`), ""] : []),
-    ...(L ? [`Liquid, mol per kg of water:`, ...Object.entries(L.components_mol_kg ?? {}).map(([k, v]) => `  ${k.padEnd(wide)}${num(v).padStart(11)}`),
+    ...(L?.heat_only ? [`Heat only: density ${L.heat_only.density_kg_m3.toFixed(0)} kg/m3; no boiling point, pH or vapour`, ""] : L ? [`Liquid, mol per kg of water:`, ...Object.entries(L.components_mol_kg ?? {}).map(([k, v]) => `  ${k.padEnd(wide)}${num(v).padStart(11)}`),
       ...(L.pH != null ? [`  pH ${L.pH.toFixed(2)}, activity of water ${L.water_activity.toFixed(4)}`, "  as ions:", ...L.species.filter(s => s.molality > 1e-12).sort((a, b) => b.molality - a.molality).map(s => `    ${s.id.padEnd(wide - 2)}${num(s.molality).padStart(11)}`)] : []), ""] : []),
     ...r.warnings.map(w => `Note: ${w}`), ""].join("\n");
 }
