@@ -323,7 +323,8 @@ test("limits: a missing main pair is refused, a trace one is named; concentratio
   throwsCode(() => ionActivities({ T_K: T25, molality: { "Na+": 1 } }), "BAD_INPUT", /not electrically neutral: \+1 mol/);
   throwsCode(() => ionActivities({ T_K: 260, molality: { NaCl: 1 } }), "OUT_OF_RANGE", /range of the ion model/);
   throwsCode(() => ionActivities({ T_K: T25, molality: { "Na+": -1, "Cl-": -1 } }), "BAD_INPUT", /zero or more/);
-  throwsCode(() => ionModel("ENRTL", ["Na+", "Cl-"]), "NOT_AVAILABLE", /step E11/);
+  assert.equal(ionModel("ENRTL", ["Na+", "Cl-"]).name, "ENRTL");   // built at step E11: test/enrtl.test.js
+  throwsCode(() => ionModel("NRTL", ["Na+", "Cl-"]), "BAD_INPUT", /Unknown ion model/);
   throwsCode(() => ionModel("PITZER", ["Na+", "Xx+"]), "BAD_INPUT", /Unknown ion/);
   throwsCode(() => ionModel("PITZER", ["H2O", "Na+"]), "BAD_INPUT", /solvent/);
   assert.equal(LIMITS.main_mol_kg, 0.1);

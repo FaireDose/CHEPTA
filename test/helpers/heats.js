@@ -1,6 +1,6 @@
 /** Measured heats of validation/data/electrolytes/heats_measured.json, calculated with the property method: used by test/electrolyte-heats.test.js and validation/ion_heats_table.mjs. */
 import { readFileSync } from "node:fs";
-import { solution, MW_WATER } from "./brines.js";
+import { solution, usedModel, MW_WATER } from "./brines.js";
 import { ionLiquid } from "../../src/thermo/electrolyte/liquid.js";
 import { componentRecord, findComponent } from "../../src/thermo/components.js";
 
@@ -14,8 +14,8 @@ export function heat(m, T) {
 const liquids = new Map();
 /** Heat content of a salt at m mol/kg above that at infinite dilution (fully split, no H+ taken from water), J/mol. */
 export function phiL(salt, m, T) {
-  const l = liquids.get(salt) ?? ionLiquid(["water", findComponent(salt)]);
-  liquids.set(salt, l);
+  const k = usedModel() + salt, l = liquids.get(k) ?? ionLiquid(["water", findComponent(salt)], null, usedModel());
+  liquids.set(k, l);
   return (heat({ [salt]: m }, T) - W * l.standard(0).h(T)) / m - l.standard(1).h(T);
 }
 export const cp = (m, T) => (heat(m, T + 0.5) - heat(m, T - 0.5));   // J/K with 1 kg of water

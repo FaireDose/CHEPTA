@@ -45,7 +45,7 @@ export const LIMITS = Object.freeze({
 // ---------------------------------------------------------------------------------------------------------------
 
 /** P(T) and dP/dT of a term [a0 ... a5] of src/data/pitzer.json. */
-function term(a, T) {
+export function term(a, T) {
   if (!a) return [0, 0];
   const [a0 = 0, a1 = 0, a2 = 0, a3 = 0, a4 = 0, a5 = 0] = a;
   return [
@@ -135,6 +135,8 @@ const REACT = new Set(pitzerData.react.map(r => key(...r)));
 
 /** The record of a pair of ions in src/data/pitzer.json, or null. */
 export const pitzerPair = (a, b) => SHIPPED.PAIRS.get(key(a, b)) ?? null;
+/** The ionic strength above which a solution of this pair alone is refused at every temperature, mol/kg; 0 for a pair without numbers. */
+export const pitzerRefuses = (a, b) => { const r = pitzerPair(a, b), s = saturated().get(key(a, b)); return r ? LIMITS.refuse_factor * Math.max(r.I_max ?? LIMITS.I_unchecked, s?.follows ? s.I : 0) : 0; };
 
 /**
  * Pitzer's model for a list of species. The interface is that of src/thermo/electrolyte/model.js.

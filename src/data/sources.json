@@ -43,6 +43,21 @@
         "validation/data/eos/thermoml_carbon-dioxide_water_10-1016-j-fluid-2018-02-002.json"
       ]
     },
+    "akula-2022-enrtl": {
+      "title": "A modified electrolyte non-random two-liquid model with analytical expression for excess enthalpy: Application to the MEA-H2O-CO2 system",
+      "authors": "P. T. Akula, A. Lee, J. C. Eslick, D. Bhattacharyya, D. C. Miller",
+      "published": "AIChE J. (2022), accepted manuscript",
+      "year": 2022,
+      "kind": "free copy",
+      "doi": "10.1002/aic.17935",
+      "url": "https://www.osti.gov/servlets/purl/1963954",
+      "access": "Accepted manuscript, free by the U.S. public-access rule (OSTI 1963954)",
+      "note": "The equations of the symmetric electrolyte NRTL model (appendices), and 8 and -4 for a pair without numbers.",
+      "files": [
+        "src/data/enrtl.json",
+        "src/thermo/electrolyte/enrtl.js"
+      ]
+    },
     "albayati-decanters": {
       "title": "Liquid-liquid separators (lecture notes)",
       "authors": "S. D. Al-Bayati, Biochemical Engineering Department, Al-Khwarizmi College of Engineering, University of Baghdad",
@@ -2079,6 +2094,7 @@
       "url": "https://srd.nist.gov/jpcrdreprint/1.555646.pdf",
       "access": "Free to read: the NIST reprint of the journal",
       "files": [
+        "src/data/enrtl.json",
         "src/data/pitzer.json",
         "validation/data/electrolytes/activity_25C.json",
         "validation/data/electrolytes/organic_activity_25C.json"
@@ -2109,6 +2125,7 @@
       "url": "https://srd.nist.gov/jpcrdreprint/1.555569.pdf",
       "access": "Free to read: the NIST reprint of the journal",
       "files": [
+        "src/data/enrtl.json",
         "validation/data/electrolytes/activity_25C.json"
       ]
     },
@@ -2224,6 +2241,18 @@
       "files": [
         "validation/data/two_liquids/lle/n-butyl-acetate_water.json",
         "validation/data/water_ethyl-acetate_lle_grande2005.json"
+      ]
+    },
+    "greenspan-1977": {
+      "title": "Humidity Fixed Points of Binary Saturated Aqueous Solutions",
+      "authors": "L. Greenspan",
+      "published": "J. Res. Nat. Bur. Stand. 81A (1977) 89-96",
+      "year": 1977,
+      "kind": "standard",
+      "url": "https://nvlpubs.nist.gov/nistpubs/jres/81A/jresv81An1p89_A1b.pdf",
+      "access": "A work of the U.S. government, free to read",
+      "files": [
+        "validation/data/electrolytes/strong_pressures.json"
       ]
     },
     "grenner2006-aniline-n-octane": {
@@ -2399,9 +2428,11 @@
       "url": "https://srd.nist.gov/jpcrdreprint/1.3253108.pdf",
       "access": "Free to read: the NIST reprint of the journal",
       "files": [
+        "src/data/enrtl.json",
         "src/data/pitzer.json",
         "validation/data/electrolytes/activity_25C.json",
-        "validation/data/electrolytes/organic_activity_25C.json"
+        "validation/data/electrolytes/organic_activity_25C.json",
+        "validation/data/electrolytes/strong_activity_25C.json"
       ]
     },
     "han2011-carbon-dioxide-water": {
@@ -2808,8 +2839,10 @@
       "access": "Published in the USA in 1928: public domain there since 2024; full text on the Internet Archive",
       "note": "Densities and vapour pressures of H2SO4, HCl, HNO3, NaOH and KOH, read by eye. The vapour pressures only refuse or warn near boiling.",
       "files": [
+        "src/data/enrtl.json",
         "src/data/strong-solutions.json",
         "validation/data/electrolytes/densities_measured.json",
+        "validation/data/electrolytes/strong_pressures.json",
         "validation/data/electrolytes/strong_solutions.json"
       ]
     },
@@ -2851,6 +2884,7 @@
       "access": "U.S. government report, free to read (OSTI)",
       "note": "Osmotic coefficients of (NH4)2SO4, Na2CO3, NaHCO3 and MgSO4 it quotes from named articles (Tables I-15, I-22, I-24, I-25).",
       "files": [
+        "src/data/enrtl.json",
         "src/data/pitzer.json",
         "validation/data/electrolytes/activity_25C.json"
       ]
@@ -5590,6 +5624,7 @@
       "url": "https://digital.library.unt.edu/ark:/67531/metadc1412956/m2/1/high_res_d/15014071.pdf",
       "access": "Preprint of a U.S. national laboratory (UCRL-JRNL-203290), free to read (UNT Digital Library)",
       "files": [
+        "src/data/enrtl.json",
         "src/data/pitzer.json",
         "validation/data/electrolytes/activity_25C.json"
       ]
@@ -6362,7 +6397,9 @@
       "url": "https://srd.nist.gov/jpcrdreprint/1.555648.pdf",
       "access": "Free to read: the NIST reprint of the journal",
       "files": [
-        "validation/data/electrolytes/activity_25C.json"
+        "src/data/enrtl.json",
+        "validation/data/electrolytes/activity_25C.json",
+        "validation/data/electrolytes/strong_activity_25C.json"
       ]
     },
     "staples-nuttall-1977": {
@@ -6375,7 +6412,9 @@
       "url": "https://srd.nist.gov/jpcrdreprint/1.555551.pdf",
       "access": "Free to read: the NIST reprint of the journal",
       "files": [
-        "validation/data/electrolytes/activity_25C.json"
+        "src/data/enrtl.json",
+        "validation/data/electrolytes/activity_25C.json",
+        "validation/data/electrolytes/strong_activity_25C.json"
       ]
     },
     "submuth2010-ethylene-oxide-n-dodecane": {
@@ -6901,6 +6940,20 @@
         "validation/data/vle/mtbe_toluene_10-1021-je049867t_323.15K.json"
       ]
     },
+    "wang-2022-hydration": {
+      "title": "Bridging atomistic simulations and thermodynamic hydration models of aqueous electrolyte solutions",
+      "authors": "X. Wang, S. L. Clegg, D. Di Tommaso",
+      "published": "J. Chem. Phys. 156 (2022) 024502; free copy arXiv:2111.04848",
+      "year": 2022,
+      "kind": "free copy",
+      "doi": "10.1063/5.0074970",
+      "url": "https://arxiv.org/pdf/2111.04848",
+      "access": "Free copy on arXiv",
+      "note": "Hydration with identical places (Schoenert's model), eqns 9 and 10.",
+      "files": [
+        "src/thermo/electrolyte/enrtl.js"
+      ]
+    },
     "wang2007-n-butyl-acetate-water": {
       "title": "Liquid-Liquid Equilibria for the Ternary Systems Acetic Acid + Water + Butyl Acetate and Acetic Acid + Water + 2-Methyl Propyl Acetate at 304.15 K, 332.15 K, and 366.15 K",
       "authors": "L. Wang, Y. Cheng, X. Xiao, X. Li",
@@ -7091,9 +7144,9 @@
       ]
     },
     "wijayarathne-2014-saponification": {
-      "title": "Saponification of ethyl acetate in a plug flow reactor",
+      "title": "Aspen Plus Simulation of Saponification of Ethyl Acetate in the Presence of Sodium Hydroxide in a Plug Flow Reactor",
       "authors": "U. P. L. Wijayarathne, K. C. Wasalathilake",
-      "published": "World Academy of Science, Engineering and Technology 8(10) (2014) 1090-1093",
+      "published": "World Academy of Science, Engineering and Technology, International Journal of Chemical and Molecular Engineering 8(10) (2014) 1090-1093",
       "year": 2014,
       "kind": "open-access article",
       "doi": "10.5281/zenodo.1096288",

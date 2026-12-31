@@ -305,7 +305,8 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
         throw failRange("OUT_OF_RANGE", `Salts in water: at this enthalpy (${H.toFixed(1)} J/mol) the liquid is colder than 0 °C, where the ion model ends; ice is not calculated.`);
       }
       if (f < 0 && T === T_MAX) return null;
-      if (k === 0) C = liq.idealCapacity(T, z);
+      // the heat capacity to start with: without the ions' share it is below zero in strong sulfuric acid, which only this model allows
+      if (k === 0) C = liq.idealCapacity(T, z) + (liq.model === "ENRTL" ? ionCapacity(e) * e.kg : 0);
       else if (Math.abs(T - last.T) > 1e-9) { const s = (f - last.f) / (T - last.T); if (s > 0.5 * C && s < 2 * C) C = s; }
       last = { T, f };
       const next = Math.min(T_MAX, Math.max(T_MIN, T - f / C));

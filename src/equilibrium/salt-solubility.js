@@ -5,7 +5,7 @@
  */
 import { system } from "../system.js";
 import { ionLiquid } from "../thermo/electrolyte/liquid.js";
-import { crystalFunctions, crystalsOfSalt } from "../thermo/electrolyte/crystals.js";
+import { crystalFor, crystalFunctions, crystalsOfSalt } from "../thermo/electrolyte/crystals.js";
 import { findComponent, componentRecord } from "../thermo/components.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
 import { withPossibleSalts } from "./solution-flash.js";
@@ -19,13 +19,13 @@ const P_kPa = 1000;
  * The solubility of one salt in water at T (K): its stable crystal, how much dissolves, and the heat; null where the ion model or the data end.
  * @returns {{T_K, crystal, name, mol_kg, g_per_100g_water, mass_percent, heat_kJ_mol, tier}|null}  heat: given off when one mole crystallises from the saturated solution
  */
-export function saltSolubility(salt, T) {
+export function saltSolubility(salt, T, { model = "PITZER" } = {}) {
   const id = findComponent(salt), found = crystalsOfSalt(id);
   if (!found.length) throw fail("MISSING_DATA", `CHEPTA has no crystal of ${componentRecord(id).name} with a solubility.`);
-  const liq = ionLiquid(["water", id]), MW = componentRecord(id).MW;
+  const liq = ionLiquid(["water", id], null, model), MW = componentRecord(id).MW;
   let best = null;
   for (const rec of found) quietly(() => {
-    const f = crystalFunctions(rec, liq.heatOf), at = m => { const e = liq.evaluate(T, [1 / M_WATER, m]); return liq.product(e, rec.ions, rec.water).value - f.lnK(T); };
+    const f = crystalFunctions(crystalFor(rec, model), liq.heatOf), at = m => { const e = liq.evaluate(T, [1 / M_WATER, m]); return liq.product(e, rec.ions, rec.water).value - f.lnK(T); };
     let lo = null, hi = null;
     for (let m = 1e-4; m < 40; m *= 1.25) { let v; try { v = at(m); } catch (e) { if (!isCheptaError(e)) throw e; return; } if (v >= 0) { hi = m; break; } lo = m; }
     if (hi === null || lo === null) return;
@@ -36,7 +36,7 @@ export function saltSolubility(salt, T) {
   const { m, rec, f } = best;
   // may the ion model be used there? the flash says so, and what it warns of
   let warnings;
-  try { warnings = system({ components: ["water", id], model: "PITZER" }).flash({ z: [1 / M_WATER / (1 / M_WATER + m), m / (1 / M_WATER + m)], T, P: P_kPa }).warnings; } catch (e) { if (!isCheptaError(e)) throw e; return null; }
+  try { warnings = system({ components: ["water", id], model }).flash({ z: [1 / M_WATER / (1 / M_WATER + m), m / (1 / M_WATER + m)], T, P: P_kPa }).warnings; } catch (e) { if (!isCheptaError(e)) throw e; return null; }
   const e = quietly(() => liq.evaluate(T, [1 / M_WATER, m], { slopes: "T" }));
   return { T_K: T, crystal: rec.id, name: rec.name, mol_kg: m, g_per_100g_water: m * MW / 10, mass_percent: 100 * m * MW / (1000 + m * MW), heat_kJ_mol: (e.h[1] + rec.water * e.h[0] - f.h(T)) / 1000, tier: rec.tier, warnings };
 }
@@ -45,13 +45,13 @@ export function saltSolubility(salt, T) {
  * @param {{molality: Object<string, number>, T_from_K?: number, T_to_K?: number, steps?: number}} spec  molality: mol per kg of the water put in; from hot to cold unless given
  * @returns {object} rows [{ T_K, solubility (one salt alone), crystals [{ crystal, mol, kg }], solution { mol/kg }, refused }], starts { T_K, crystal, on: "cooling"|"heating" }|null, warnings
  */
-export function saltCrystallisation({ molality, T_from_K = 373.15, T_to_K = 273.15, steps = 10 } = {}) {
+export function saltCrystallisation({ molality, T_from_K = 373.15, T_to_K = 273.15, steps = 10, model = "PITZER" } = {}) {
   if (!molality || typeof molality !== "object" || Array.isArray(molality) || !Object.keys(molality).length) throw fail("BAD_INPUT", "Give the solution as names with mol per kg of water, for example { \"Na2SO4\": 2 }.");
   if (!(Number.isInteger(steps) && steps >= 1 && steps <= 200)) throw fail("BAD_INPUT", `The number of steps must be a whole number from 1 to 200, found ${steps}.`);
   for (const [k, T] of [["T_from_K", T_from_K], ["T_to_K", T_to_K]]) if (!(T >= T_MIN - 1e-9 && T <= T_MAX + 1e-9)) throw fail("BAD_INPUT", `${k} must be between ${T_MIN} and ${T_MAX} K (0 to 200 °C), found ${T}.`);
   const amounts = Object.values(molality).map(Number);
   if (amounts.some(v => !(v >= 0 && Number.isFinite(v))) || !amounts.some(v => v > 0)) throw fail("BAD_INPUT", "Every amount must be zero or more mol per kg of water, and one of them above zero.");
-  const names = withPossibleSalts(Object.keys(molality)), sys = system({ components: ["water", ...names], model: "PITZER" }), n = [1 / M_WATER, ...names.map((_, i) => amounts[i] ?? 0)], total = n.reduce((a, b) => a + b, 0), z = n.map(v => v / total);
+  const names = withPossibleSalts(Object.keys(molality)), sys = system({ components: ["water", ...names], model }), n = [1 / M_WATER, ...names.map((_, i) => amounts[i] ?? 0)], total = n.reduce((a, b) => a + b, 0), z = n.map(v => v / total);
   const only = amounts.filter(v => v > 0).length === 1 ? sys.ids[1 + amounts.findIndex(v => v > 0)] : null, alone = only && crystalsOfSalt(only).length ? only : null;
   const warnings = new Set(), at = T => {
     const r = sys.flash({ z, T, P: P_kPa }), L = r.phases.find(p => p.type === "liquid"), w = L ? L.composition[0] * M_WATER : 0;
@@ -61,7 +61,7 @@ export function saltCrystallisation({ molality, T_from_K = 373.15, T_to_K = 273.
   };
   const rows = [], safe = T => { try { return at(T); } catch (e) { if (!isCheptaError(e)) throw e; return { refused: e.message }; } };
   for (let k = 0; k <= steps; k++) {
-    const T = T_from_K + (T_to_K - T_from_K) * k / steps, s = alone ? saltSolubility(alone, T) : null;
+    const T = T_from_K + (T_to_K - T_from_K) * k / steps, s = alone ? saltSolubility(alone, T, { model }) : null;
     if (s) s.warnings.forEach(t => warnings.add(t));
     rows.push({ T_K: T, ...(alone ? { solubility: s && (({ warnings: _, T_K: __, ...rest }) => rest)(s) } : {}), ...safe(T) });
   }
@@ -75,7 +75,7 @@ export function saltCrystallisation({ molality, T_from_K = 373.15, T_to_K = 273.
   }
   // one note of each kind: that of the last temperature it was made at
   const notes = new Map([...warnings].filter(t => !/^The heat of dilution/.test(t)).map(t => [t.replace(/\d+(\.\d+)?/g, "#"), t]));
-  return { model: "PITZER", molality: { ...molality }, starts, rows, warnings: [...notes.values()] };
+  return { model, molality: { ...molality }, starts, rows, warnings: [...notes.values()] };
 }
 
 const num = (v, d = 4) => (v === 0 ? "0" : Math.abs(v) < 1e-3 || Math.abs(v) >= 1e5 ? v.toExponential(d - 2) : String(+v.toPrecision(d)));

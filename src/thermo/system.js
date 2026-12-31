@@ -22,7 +22,7 @@ import { henry, henryInfo, HENRY_GASES } from "./henry.js";
 
 export const MODELS = ["NRTL", "UNIQUAC", "WILSON", "MOD-UNIFAC-2", "ideal"];
 /** Display names of the model keys that are not names themselves. */
-const MODEL_NAMES = { "MOD-UNIFAC-2": "Mod. UNIFAC 2.0", WILSON: "Wilson" };
+const MODEL_NAMES = { "MOD-UNIFAC-2": "Mod. UNIFAC 2.0", WILSON: "Wilson", PITZER: "Pitzer", ENRTL: "Electrolyte NRTL" };
 /** The activity models that can describe two liquids (Wilson cannot: proposal 0016). */
 export const TWO_LIQUID_MODELS = ["NRTL", "UNIQUAC", "MOD-UNIFAC-2"];
 /** A model key as people read it: "Mod. UNIFAC 2.0" for "MOD-UNIFAC-2"; other keys unchanged. */

@@ -1,5 +1,5 @@
 /**
- * The property method "PITZER" of a system (proposal 0035, step E4): water with salts, strong acids and bases, dissolved gases and organic
+ * The property methods "PITZER" and "ENRTL" of a system (proposal 0035, steps E4 and E11): water with salts, strong acids and bases, dissolved gases and organic
  * acids, in streams, flashes and flowsheets. It has the same methods as every other system, for whole components; the ions are found inside
  * the liquid (src/thermo/electrolyte/liquid.js), the phases by src/equilibrium/ion-flash.js. The ion model itself is chosen in
  * src/thermo/electrolyte/model.js; nothing here depends on Pitzer's equations.
@@ -29,7 +29,6 @@ import { collectExtrapolations, strictRanges } from "../util/ranges.js";
 const R = 8.314462618, P0 = 101.325;
 /** Has the ion data a number for how ions act on this neutral species (salting out)? */
 const actedOn = s => pitzerData.lambda.some(l => l.species.includes(s) && l.species.some(q => isIon(q)));
-export const ION_METHOD = "Pitzer (salts in water)";
 const CRYSTALS_LOOKED_FOR = "Crystals of the salts are looked for (saturation: 1 is saturated); those CHEPTA has no solubility for are named in a warning";
 const P_IDEAL_kPa = 1000;   // above this an ideal-gas vapour is named in a warning
 const percent = v => `${+(100 * v).toPrecision(3)} mol %`;
@@ -39,12 +38,13 @@ export function createIonSystem(cfg) {
   if (!Array.isArray(cfg.components) || cfg.components.length < 1) throw fail("BAD_INPUT", "Give at least one component.");
   if (cfg.vapour != null && String(cfg.vapour).toLowerCase() !== "ideal") throw fail("NOT_AVAILABLE", `The method for salts in water has an ideal-gas vapour for now; use vapour: "ideal" (got "${cfg.vapour}").`);
   if (cfg.mixing != null) throw fail("BAD_INPUT", "mixing is a rule of the equations of state (PR, SRK); the method for salts in water has none.");
+  const MODEL = String(cfg.model ?? "PITZER").toUpperCase(), scope = METHOD_SCOPE[MODEL], ION_METHOD = scope.label;
   const ud = checkUserData(cfg.userData), ids = cfg.components.map(k => findComponent(k, ud)), n = ids.length;
   if (new Set(ids).size !== n) throw fail("BAD_INPUT", "A component appears twice.");
-  if (!ids.includes("water")) throw fail("BAD_INPUT", "The method for salts in water (model \"PITZER\") needs water among the components.");
+  if (!ids.includes("water")) throw fail("BAD_INPUT", "The method for salts in water (model \"PITZER\" or \"ENRTL\") needs water among the components.");
   const comps = ids.map(id => componentRecord(id, ud)), names = comps.map(c => c.name), MW = comps.map(c => c.MW);
-  const electrolyte = comps.map(c => c.class === "electrolyte"), scope = METHOD_SCOPE.PITZER;
-  const liq = ionLiquid(ids, ud), { iw, roles, volatile } = liq;
+  const electrolyte = comps.map(c => c.class === "electrolyte");
+  const liq = ionLiquid(ids, ud, MODEL), { iw, roles, volatile } = liq;
   const base = { ids, names, electrolyte };
   // the salts that may crystallise: all, or those of the flowsheet's list of solids ([]: none)
   const listed = cfg.solids == null ? null : (Array.isArray(cfg.solids) ? cfg.solids : [cfg.solids]).map(k => findComponent(k, ud));
@@ -55,7 +55,7 @@ export function createIonSystem(cfg) {
 
   /** Before a flash: is there something this method has no model for? */
   function check(z) {
-    const no = cannotDescribe("PITZER", base, z);
+    const no = cannotDescribe(MODEL, base, z);
     if (no) throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${no.reason}. What to do: ${no.remedy}.`, { component: no.id });
   }
   const pressure = P => (P > P_IDEAL_kPa ? [`The vapour is taken as an ideal gas; at ${kPa(P)} that is an estimate (carbon dioxide at 10 bar and 25 °C: about 5 % off).`] : []);
@@ -102,7 +102,8 @@ export function createIonSystem(cfg) {
       const q = roles[i].strong ? -1 : sys.species.findIndex(s => speciesRecord(s).component === id), m = q < 0 ? 0 : r.molality[q];
       if (g?.max_mol_kg && m > g.max_mol_kg) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: ${m.toFixed(1)} mol/kg of dissolved ${names[i]}; at most ${g.max_mol_kg} mol/kg is allowed (${g.strong}). Use Peng–Robinson with the MHV1 rule or NRTL for strong ${names[i].toLowerCase()} in water without salts.`);
       if (g?.warn_mol_kg && m > g.warn_mol_kg) warnings.push(`${ION_METHOD}: ${m.toFixed(1)} mol/kg of dissolved ${names[i]}: ${g.strong}.`);
-      if (g?.hot && r.ionicStrength > 4 && c.T > (id === "nitric-acid" ? 308.15 : 333.15)) warnings.push(`${ION_METHOD}: ${g.hot}.`);
+      if (MODEL === "ENRTL" && id === "nitric-acid" && r.ionicStrength > 4) warnings.push(`${ION_METHOD}: the pressure of HNO3 over strong acid is 15 % off measured values on average, up to 30 % at 35 to 50 % by mass and boiling heat; the pressure of water 8 %.`);
+      if (MODEL === "PITZER" && g?.hot && r.ionicStrength > 4 && c.T > (id === "nitric-acid" ? 308.15 : 333.15)) warnings.push(`${ION_METHOD}: ${g.hot}.`);
       if (salty && m > 1e-3 && !actedOn(sys.species[q])) salty.push(names[i]);
     });
     if (salty?.length) warnings.push(`${ION_METHOD}: how the salt drives ${salty.join(", ")} out of the water is not in the ion data, so ${salty.length > 1 ? "their pressures come" : "its pressure comes"} out too low. Measured for ammonia: 1.6 times the calculated one over 2.5 mol/kg NaOH, 2 to 3 times over 7 mol/kg.`);
@@ -156,7 +157,7 @@ export function createIonSystem(cfg) {
   const cite = list => [...new Set(list)].map(id => sourceEntry(id)).filter(Boolean);
   check.sources = c => {
     if (!(c.l[iw] > 0) || !c.e?.solution) return [];
-    const out = c.e.solver.sys.model.pairs(c.e.solution.molality).filter(p => p.tier).map(p => ({ pair: p.ions, set: "pitzer", tier: p.tier, source: "src/data/pitzer.json", source_ids: p.source_ids ?? [] }));
+    const out = c.e.solver.sys.model.pairs(c.e.solution.molality).filter(p => p.tier).map(p => ({ pair: p.ions, set: MODEL.toLowerCase(), tier: p.tier, source: `src/data/${MODEL.toLowerCase()}.json`, source_ids: p.source_ids ?? [] }));
     ids.forEach((id, i) => { const g = ION_GASES[id]; if (g && some(c.l, i)) out.push({ pair: [names[i], "Water"], set: "gas constant", tier: g.tier, source: g.source, source_ids: g.source_ids }); });
     return out;
   };
@@ -183,17 +184,17 @@ export function createIonSystem(cfg) {
   const tools = {}, ionsOnly = ionFlash(liq, { check, phaseEntropy, solids, tools });
   /** Strong acid or caustic alone in water, above the ion model's strength: its heat from a table (src/thermo/electrolyte/strong.js). Every other flash is the ion model's. */
   function flash(spec = {}, opts = {}) {
-    const z = Array.isArray(spec?.z) && spec.z.length === n && spec.z.every(v => v >= 0 && Number.isFinite(v)) ? spec.z : null, s = z && strongPart(ids, z);
+    const z = Array.isArray(spec?.z) && spec.z.length === n && spec.z.every(v => v >= 0 && Number.isFinite(v)) ? spec.z : null, s = z && strongPart(ids, z, MODEL);
     if (!s) try { return ionsOnly(spec, opts); } catch (e) {
       const m = z && e.code === "OUT_OF_RANGE" ? strengthWith(z) : 0;
       if (m > 9) e.message = `Salts in water: this mixture is too strong for the ion model (${names.filter((_, i) => z[i] > 0 && electrolyte[i]).join(", ")}, together ${m === Infinity ? "without water" : `${m.toFixed(0)} mol per kg of water`}). ${STRONG_ALONE}`;
       else if (m > 6) e.message += ` ${STRONG_ALONE}`;
       throw e;
     }
-    const has = k => spec[k] !== undefined && spec[k] !== null, given = ["T", "P", "H", "S", "VF"].filter(has).join(","), beyond = s.percent > strongHeat(s.id).ion_to_percent;
+    const has = k => spec[k] !== undefined && spec[k] !== null, given = ["T", "P", "H", "S", "VF"].filter(has).join(","), beyond = s.percent > strongHeat(s.id, MODEL).ion_to_percent;
     const heat = () => {
-      const x = checkComposition(z, n), P = checkPressure(spec.P), at = (t, p) => strongFlash(ids, names, x, { T: checkTemperature(t), P: checkPressure(p) });
-      const r = strongFlash(ids, names, x, given === "T,P" ? { T: checkTemperature(spec.T), P } : { H: Number(spec.H), P });
+      const x = checkComposition(z, n), P = checkPressure(spec.P), at = (t, p) => strongFlash(ids, names, x, { T: checkTemperature(t), P: checkPressure(p) }, MODEL);
+      const r = strongFlash(ids, names, x, given === "T,P" ? { T: checkTemperature(spec.T), P } : { H: Number(spec.H), P }, MODEL);
       if (opts?.feed) { const f = at(opts.feed.T, opts.feed.P); r.feed = { T: f.T, P: f.P, H_J_mol: f.H_J_mol }; r.duty_J_mol = r.H_J_mol - f.H_J_mol; }
       return r;
     };
@@ -219,10 +220,10 @@ export function createIonSystem(cfg) {
     const T = checkTemperature(T0), P = checkPressure(Pin), z = checkComposition(z0, n), kind = type === "vapor" ? "vapour" : type;
     if (kind !== "vapour" && kind !== "liquid") throw fail("BAD_INPUT", `Phase must be "liquid" or "vapour" (got ${JSON.stringify(type)}).`);
     check(z);
-    const s = kind === "liquid" ? strongPart(ids, z) : null;
-    if (s && s.percent > strongHeat(s.id).ion_to_percent) {
+    const s = kind === "liquid" ? strongPart(ids, z, MODEL) : null;
+    if (s && s.percent > strongHeat(s.id, MODEL).ion_to_percent) {
       if (opts.entropy) throw fail("NOT_AVAILABLE", `${HEAT_ONLY}, and no entropy. ${DILUTE_FIRST}.`);
-      return { phase: kind, T, P, composition: z, h_J_mol: strongFlash(ids, names, z, { T, P }).H_J_mol, lnFugacity: null, warnings: [HEAT_ONLY] };
+      return { phase: kind, T, P, composition: z, h_J_mol: strongFlash(ids, names, z, { T, P }, MODEL).H_J_mol, lnFugacity: null, warnings: [HEAT_ONLY] };
     }
     let h = 0, e = null;
     if (kind === "vapour") z.forEach((y, i) => {
@@ -238,14 +239,14 @@ export function createIonSystem(cfg) {
   function aqueous(T0, x0) {
     const T = checkTemperature(T0), x = checkComposition(x0, n);
     check(x);
-    const s = strongPart(ids, x);
-    if (s && s.percent > strongHeat(s.id).ion_to_percent) throw fail("NOT_AVAILABLE", `${HEAT_ONLY} (${names[s.i]}, ${s.percent.toFixed(1)} % by mass). ${DILUTE_FIRST}.`);
+    const s = strongPart(ids, x, MODEL);
+    if (s && s.percent > strongHeat(s.id, MODEL).ion_to_percent) throw fail("NOT_AVAILABLE", `${HEAT_ONLY} (${names[s.i]}, ${s.percent.toFixed(1)} % by mass). ${DILUTE_FIRST}.`);
     if (!(x[iw] > 0)) throw fail("BAD_INPUT", "There is no water in this stream, so it has no ions and no pH.");
     liq.reset();
     const l = x.slice(), e = liq.evaluate(T, l), r = e.solution;
-    if (!r) return { model: "PITZER", T_K: T, pH: null, water_activity: Math.exp(e.lnaw), ionic_strength_mol_kg: 0, species: [], warnings: ["Nothing here gives ions in water."] };
+    if (!r) return { model: MODEL, T_K: T, pH: null, water_activity: Math.exp(e.lnaw), ionic_strength_mol_kg: 0, species: [], warnings: ["Nothing here gives ions in water."] };
     const { warnings } = check.liquid({ T, P: Infinity, l, e, type: "liquid" }, x), { sys } = e.solver, shown = v => (v < 1e-19 ? 0 : v);
-    return { model: "PITZER", T_K: T, pH: r.pH, pH_convention: PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
+    return { model: MODEL, T_K: T, pH: r.pH, pH_convention: PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
       components_mol_kg: Object.fromEntries(ids.map((id, i) => [id, l[i] / e.kg]).filter(([id, v]) => id !== "water" && v > 0)),
       species: sys.species.map((id, i) => ({ id, name: speciesRecord(id).name, charge: sys.charge[i], molality: shown(r.molality[i]), activity: shown(Math.exp(r.lnActivity[i])) })),
       // how near each crystal is: 1 is saturated
@@ -262,12 +263,12 @@ export function createIonSystem(cfg) {
   let water = null;
   const refuse = what => () => { throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${what} is not available with salts in water yet. Flashes, bubble and dew points, and the pH and ions of a stream are.`); };
   const info = {
-    components: comps.map((c, i) => ({ id: ids[i], name: c.name, formula: c.formula, Tb_K: c.Tb_K })), model: "PITZER", method: ION_METHOD, pairs: [], missingPairs: [], estimatedPairs: [],
+    components: comps.map((c, i) => ({ id: ids[i], name: c.name, formula: c.formula, Tb_K: c.Tb_K })), model: MODEL, method: ION_METHOD, pairs: [], missingPairs: [], estimatedPairs: [],
     vapour: "ideal gas", vapourModel: "ideal", advice: null, userData: userDataUsed(ids, ud, []),
-    electrolytes: { components: ids.filter((_, i) => electrolyte[i]), note: "Whole salts are typed and shown; the ions are found inside the liquid.", sources: cite(["usgs-phreeqc-pitzer", ...ids.flatMap(id => ION_GASES[id]?.source_ids ?? [])]) },
+    electrolytes: { components: ids.filter((_, i) => electrolyte[i]), note: "Whole salts are typed and shown; the ions are found inside the liquid.", sources: cite([...(MODEL === "ENRTL" ? ["akula-2022-enrtl", "hamer-wu-1972", "staples-1981-sulfuric", "ict-1928-vol3"] : ["usgs-phreeqc-pitzer"]), ...ids.flatMap(id => ION_GASES[id]?.source_ids ?? [])]) },
   };
   return {
-    ids, names, n, MW, model: "PITZER", kind: "ions", holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
+    ids, names, n, MW, model: MODEL, kind: "ions", holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
     warnings: () => [], extrapolations: () => [], flash, phase, aqueous, strict: strictRanges,
     get water() { return (water ??= reactingWater(liq, ud)); },   // reactions in water with ions (step E7)
     enthalpy: (ph, T, P, z) => phase(ph, T, P, z).h_J_mol, entropy: (ph, T, P, z) => phase(ph, T, P, z, { entropy: true }).s_J_molK,

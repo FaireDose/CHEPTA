@@ -1,0 +1,250 @@
+{
+ "about": "Electrolyte NRTL with bound water by another road (validation/python/reference_enrtl.py): ln of the activity of water, ln of the activities of neutral pairs of ions (molality scale), heat in J per kg of water without that at infinite dilution; boiling points at 101.325 kPa and the mole fraction of the acid in the vapour.",
+ "solutions": [
+  {
+   "molality": {
+    "H+": 16,
+    "Cl-": 16
+   },
+   "T_K": 298.15,
+   "ln_water": -1.7437984,
+   "ln_pairs": {
+    "H+ Cl-": 13.024697
+   },
+   "heat_J_kg": 259466.46
+  },
+  {
+   "molality": {
+    "H+": 7,
+    "Cl-": 7
+   },
+   "T_K": 381.0,
+   "ln_water": -0.4150273,
+   "ln_pairs": {
+    "H+ Cl-": 5.211919
+   },
+   "heat_J_kg": 98055.91
+  },
+  {
+   "molality": {
+    "Na+": 25,
+    "OH-": 25
+   },
+   "T_K": 298.15,
+   "ln_water": -2.4815747,
+   "ln_pairs": {
+    "Na+ OH-": 13.127176
+   },
+   "heat_J_kg": 505649.58
+  },
+  {
+   "molality": {
+    "Na+": 20,
+    "OH-": 20
+   },
+   "T_K": 400.0,
+   "ln_water": -1.2288273,
+   "ln_pairs": {
+    "Na+ OH-": 7.360091
+   },
+   "heat_J_kg": 668594.93
+  },
+  {
+   "molality": {
+    "H+": 29,
+    "NO3-": 29
+   },
+   "T_K": 393.0,
+   "ln_water": -1.0417168,
+   "ln_pairs": {
+    "H+ NO3-": 5.87888
+   },
+   "heat_J_kg": 878664.66
+  },
+  {
+   "molality": {
+    "K+": 14,
+    "OH-": 14
+   },
+   "T_K": 350.0,
+   "ln_water": -1.1666377,
+   "ln_pairs": {
+    "K+ OH-": 9.302278
+   },
+   "heat_J_kg": 227223.96
+  },
+  {
+   "molality": {
+    "Ca+2": 4,
+    "Cl-": 8
+   },
+   "T_K": 320.0,
+   "ln_water": -0.4449932,
+   "ln_pairs": {
+    "Ca+2 Cl-": 8.034597
+   },
+   "heat_J_kg": 58717.55
+  },
+  {
+   "molality": {
+    "Na+": 5,
+    "Cl-": 5
+   },
+   "T_K": 298.15,
+   "ln_water": -0.2149168,
+   "ln_pairs": {
+    "Na+ Cl-": 2.951729
+   },
+   "heat_J_kg": -9437.39
+  },
+  {
+   "molality": {
+    "Na+": 4,
+    "SO4-2": 2
+   },
+   "T_K": 310.0,
+   "ln_water": -0.0692329,
+   "ln_pairs": {
+    "Na+ SO4-2": -2.009035
+   },
+   "heat_J_kg": -6748.12
+  },
+  {
+   "molality": {
+    "Na+": 2,
+    "K+": 3,
+    "Cl-": 3,
+    "SO4-2": 1
+   },
+   "T_K": 320.0,
+   "ln_water": -0.1777234,
+   "ln_pairs": {
+    "Na+ Cl-": 1.167776,
+    "Na+ SO4-2": -1.830587,
+    "K+ Cl-": 1.556759,
+    "K+ SO4-2": -1.052621
+   },
+   "heat_J_kg": 4254.87
+  },
+  {
+   "molality": {
+    "H+": 14,
+    "HSO4-": 8,
+    "SO4-2": 3
+   },
+   "T_K": 330.0,
+   "ln_water": -1.0283757,
+   "ln_pairs": {
+    "H+ HSO4-": 10.584197,
+    "H+ SO4-2": 4.454896
+   },
+   "heat_J_kg": 310484.44
+  },
+  {
+   "molality": {
+    "H+": 3,
+    "Na+": 4,
+    "Cl-": 7
+   },
+   "T_K": 298.15,
+   "ln_water": -0.414177,
+   "ln_pairs": {
+    "H+ Cl-": 5.273239,
+    "Na+ Cl-": 4.138018
+   },
+   "heat_J_kg": 12735.86
+  },
+  {
+   "molality": {
+    "H+": 6,
+    "Cl-": 3,
+    "NO3-": 3
+   },
+   "T_K": 340.0,
+   "ln_water": -0.3219404,
+   "ln_pairs": {
+    "H+ Cl-": 4.256414,
+    "H+ NO3-": 3.41847
+   },
+   "heat_J_kg": 52717.61
+  },
+  {
+   "molality": {
+    "Na+": 3,
+    "HCO3-": 2,
+    "CO3-2": 0.5
+   },
+   "T_K": 340.0,
+   "ln_water": -0.0850769,
+   "ln_pairs": {
+    "Na+ HCO3-": 0.408123,
+    "Na+ CO3-2": -2.871745
+   },
+   "heat_J_kg": -3565.79
+  },
+  {
+   "molality": {
+    "Na+": 8,
+    "Cl-": 2,
+    "OH-": 6
+   },
+   "T_K": 360.0,
+   "ln_water": -0.4104373,
+   "ln_pairs": {
+    "Na+ Cl-": 3.113491,
+    "Na+ OH-": 4.243933
+   },
+   "heat_J_kg": 83702.76
+  }
+ ],
+ "boiling": [
+  {
+   "salt": "HCl",
+   "molality": 3,
+   "T_K": 376.7322,
+   "y_acid": 0.003159
+  },
+  {
+   "salt": "HCl",
+   "molality": 7,
+   "T_K": 381.6556,
+   "y_acid": 0.110958
+  },
+  {
+   "salt": "HCl",
+   "molality": 12,
+   "T_K": 360.7283,
+   "y_acid": 0.756934
+  },
+  {
+   "salt": "HNO3",
+   "molality": 10,
+   "T_K": 383.8624,
+   "y_acid": 0.022526
+  },
+  {
+   "salt": "HNO3",
+   "molality": 24,
+   "T_K": 392.9644,
+   "y_acid": 0.190551
+  },
+  {
+   "salt": "HNO3",
+   "molality": 33,
+   "T_K": 394.6373,
+   "y_acid": 0.351119
+  },
+  {
+   "salt": "NaOH",
+   "molality": 12,
+   "T_K": 392.713,
+   "y_acid": 0.0
+  },
+  {
+   "salt": "NaOH",
+   "molality": 25,
+   "T_K": 418.7013,
+   "y_acid": 0.0
+  }
+ ]
+}

@@ -1390,7 +1390,7 @@ function methodProblem(ids, thermo, blocks = []) {
   const salts = ids.filter(c => byId().get(c)?.electrolyte || String(c).startsWith("salt:"));
   if (knowsIons(thermo.model)) return ids.includes("water") ? "" : "Salts in water: add water to the components.";
   if (salts.length && !blocks.some(b => methodParts(b.spec?.method).some(p => knowsIons(p.method?.model)))) {
-    return `${salts.map(nameOf).join(", ")}: a salt, acid or base falls apart into ions, which ${modelName(thermo.model)} does not know. Choose the method "Salts in water (Pitzer)", here or in the form of every unit that it passes.`;
+    return `${salts.map(nameOf).join(", ")}: a salt, acid or base falls apart into ions, which ${modelName(thermo.model)} does not know. Choose the method "Salts in water", here or in the form of every unit that it passes.`;
   }
   const fluid = ids.filter(c => !byId().get(c)?.solid && !salts.includes(c));
   // gases with water as the only liquid dissolve by Henry's law (proposal 0017), as the engine calculates them (src/thermo/system.js)
@@ -1607,6 +1607,8 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
           : "None: no component forms a solid in the streams (the Crystallizer still makes crystals)."));
     })() : null,
     // crystals of salts: on unless switched off
+    knowsIons(fs.thermo.model) ? h("p", { class: "fa-in-hint", "data-fk": "fs-ion-model-hint" }, fs.thermo.model === "PITZER" ? "The more accurate choice for salts in water up to medium strength. For stronger acid or caustic, to 37 % HCl, 70 % HNO3, 73 % H2SO4 or 53 % NaOH and KOH, take electrolyte NRTL."
+      : "For strong acid and caustic: boiling, flashing and evaporating up to 38 % HCl, 70 % HNO3, 73 % H2SO4 and 53 % NaOH and KOH. For weaker salt solutions Pitzer is the more accurate choice.") : null,
     knowsIons(fs.thermo.model) ? h("div", {}, segRow("Crystals of salts", [["yes", "Fall out"], ["no", "Stay dissolved"]], fs.thermo.solids && !fs.thermo.solids.length ? "no" : "yes", v => setThermo({ solids: v === "no" ? [] : undefined }), `fs-salt-solids-${uid}`),
       h("p", { class: "fa-in-hint", "data-fk": "fs-salt-solids-hint" }, fs.thermo.solids && !fs.thermo.solids.length ? "Every salt is taken as dissolved, also above its solubility: an oversaturated solution."
         : (() => { const has = [...new Set(fs.components.flatMap(c => crystalsOfSalt(c).map(k => k.id)))]; return `Where a solution is saturated the salt falls out, in every stream, and dissolves again where it can. Looked for here: ${has.join(", ") || "none, for no salt of this flowsheet has a known solubility"}.`; })())) : null,
@@ -2610,7 +2612,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
       // the design specifications: each asked, reached, and its varied value (proposal 0022)
       ...(res.designSpecs?.length ? [h("div", { class: "fug-eyebrow", "data-fk": "fs-ds-results" }, "Design specifications"),
         ...res.designSpecs.map(d => h("p", { class: `fa-dof ${d.met === false ? "is-bad" : "is-ok"}` }, h("span", { style: "min-width:0; overflow-wrap:anywhere" }, h("strong", {}, d.id), ` ${targetText(d.target, nameOf)}: `, answerLine(d, u, nameOf))))] : []),
-      h("div", { class: "fug-foot" }, `Model: ${fs.thermo.model}${fs.thermo.mixing ? " + gE (MHV1)" : ""}${["PR", "SRK"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour} vapour`}${PAIR_MODELS.includes(fs.thermo.model) ? `; parameter sets (Library): ${setsLabel(state)}` : ""}. Model predictions, not measurements; the parameter sources are in Sources.`));
+      h("div", { class: "fug-foot" }, `Model: ${modelName(fs.thermo.model)}${fs.thermo.mixing ? " + gE (MHV1)" : ""}${["PR", "SRK"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour} vapour`}${PAIR_MODELS.includes(fs.thermo.model) ? `; parameter sets (Library): ${setsLabel(state)}` : ""}. Model predictions, not measurements; the parameter sources are in Sources.`));
     }
   }
   return out;

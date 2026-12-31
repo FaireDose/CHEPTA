@@ -327,6 +327,13 @@ records.
 - **Lesson 7, doubt the measurement too.** One set of CO2 in brine was up to 6 times off; Henry's law of pure water showed it.
 - **Record:** [decision 2026-12-30-05](../../../docs/decisions/2026-12-30-05-electrolyte-flash.md). **Test:** [test/electrolyte-flash.test.js](../../../test/electrolyte-flash.test.js).
 
+### A second ion model behind the same interface (electrolyte NRTL; kind 2 or 3)
+
+- **Published activity coefficients can disagree with their own Gibbs energy** in mixtures, because the mixing of the parameters is left out. Write one Gibbs energy and derive all from it; test Gibbs-Duhem in a mixture, not only with one salt.
+- **An unknown inside the model** (bound water) needs a cheap inner search: only the part that depends on it. This made it five times faster.
+- **A start value of the wrong sign:** the heat capacity without the ions' share is below zero in strong sulfuric acid, and the search for the temperature ran away.
+- **Record and test:** [decision 2026-12-31-01](../../../docs/decisions/2026-12-31-01-electrolyte-nrtl.md), [test/enrtl.test.js](../../../test/enrtl.test.js).
+
 ### Crystals of salts in the flash (kind 3, once kind 2)
 
 - **Lesson 1:** a phase set that solves its own equations can still be wrong. Test every answer against the crystals and the liquid that are *not* there; far too strong solutions gave false roots, false dryness and the wrong hydrate.

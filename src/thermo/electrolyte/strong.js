@@ -22,6 +22,16 @@ import { fail, failRange } from "../../util/errors.js";
 
 const T0 = 298.15, W = componentRecord("water").MW, TRACE = 1e-9, HOT_RAMP = 2;
 export const NEAR_BOILING_K = 10;
+/**
+ * Where the table takes over from each ion model. Electrolyte NRTL goes on by itself to the end of the tables of HCl, NaOH and KOH, so only two are left; it needs no
+ * lower limit when hot.
+ */
+const HANDOVER = { "sulfuric-acid": 73, "nitric-acid": 70 };
+const limitsOf = (id, model) => {
+  if (model !== "ENRTL") return data[id];
+  const w = HANDOVER[id];
+  return w ? { ...data[id], ion_to_percent: w, hot_from_percent: w, ramp_from_percent: w, hot_K: data.T_K[1] } : null;
+};
 const [T_LOW, T_HIGH] = data.T_K, C = T => `${(T - 273.15).toFixed(1)} °C`;
 export const STRONG_IDS = Object.keys(data).filter(k => data[k].heat);
 
@@ -53,9 +63,9 @@ const smooth = x => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 -
 
 const made = new Map();
 /** The heat of one acid or base: { h(w, T), pressure(w, T), boiling(w, P), density(w, T) }, w in % by mass, h in J/g, kPa, K, kg/m3. */
-export function strongHeat(id) {
-  if (made.has(id)) return made.get(id);
-  const d = data[id], liq = ionLiquid(["water", id]), at = cubic(d.heat);
+export function strongHeat(id, model = "PITZER") {
+  if (made.has(id + model)) return made.get(id + model);
+  const d = limitsOf(id, model), liq = ionLiquid(["water", id], null, model), at = cubic(d.heat);
   const H0 = d.from_pure_liquid ? 0 : liq.standard(1).h(T0), mol = w => [(100 - w) / 100 / W, w / 100 / d.MW];   // mol in 1 g
   const table = (w, T) => { const [nw, ns] = mol(w), [L, Cp, S] = at(w), x = T - T0; return (nw > 0 ? nw * liq.standard(0).h(T) : 0) + ns * (H0 + L + Cp * x + S * x * x / 2); };
   const ion = (w, T) => { liq.reset(); return liq.enthalpy(liq.evaluate(T, mol(w), { slopes: "T" })); };
@@ -70,17 +80,19 @@ export function strongHeat(id) {
     const r = smooth((w - d.ramp_from_percent) / HOT_RAMP), a = ion(w, d.hot_K);
     return a + (r < 1 ? (1 - r) * (ion(w, T) - a) : 0) + (r > 0 ? r * (table(w, T) - table(w, d.hot_K)) : 0);
   }
-  const out = { ...d, id, h, pressure: (w, T) => { const [A, B] = line(d.boiling, w); return 10 ** (A - B / T); }, boiling: (w, P) => { const [A, B] = line(d.boiling, w); return B / (A - Math.log10(P)); },
+  const out = { ...d, id, h, table, pressure: (w, T) => { const [A, B] = line(d.boiling, w); return 10 ** (A - B / T); }, boiling: (w, P) => { const [A, B] = line(d.boiling, w); return B / (A - Math.log10(P)); },
     density: (w, T) => { const [r, s] = line(d.density, w); return r + s * (T - 293.15); } };
-  made.set(id, out);
+  made.set(id + model, out);
   return out;
 }
 
 /** The strong acid or base of a composition { i, id, percent }, or null: water with one of the five and nothing else, above what the ion model allows when hot. */
-export function strongPart(ids, z) {
+export function strongPart(ids, z, model = "PITZER") {
   const iw = ids.indexOf("water"), here = z.map((v, i) => i).filter(i => i !== iw && z[i] > TRACE);
   if (here.length !== 1 || !STRONG_IDS.includes(ids[here[0]])) return null;
-  const i = here[0], d = data[ids[i]], a = z[i] * d.MW, percent = 100 * a / (a + (z[iw] ?? 0) * W);
+  const i = here[0], d = limitsOf(ids[i], model);
+  if (!d) return null;
+  const a = z[i] * d.MW, percent = 100 * a / (a + (z[iw] ?? 0) * W);
   return percent > d.hot_from_percent ? { i, id: ids[i], percent } : null;
 }
 /** What a stream with its heat only cannot do, with the way out. */
@@ -93,8 +105,8 @@ export const refuseStrong = what => fail("NOT_AVAILABLE", `${what} cannot take s
  * The flash of such a stream: a liquid at T, or at the enthalpy H (J/mol), P in kPa. Refused: outside the table, and where it would boil.
  * @returns the result of src/equilibrium/flash.js; its liquid carries aqueous.heat_only
  */
-export function strongFlash(ids, names, z, { T, P, H }) {
-  const s = strongPart(ids, z), q = strongHeat(s.id), w = s.percent, name = names[s.i], iw = ids.indexOf("water");
+export function strongFlash(ids, names, z, { T, P, H }, model = "PITZER") {
+  const s = strongPart(ids, z, model), q = strongHeat(s.id, model), w = s.percent, name = names[s.i], iw = ids.indexOf("water");
   if (w > q.max_percent * (1 + 1e-9)) throw failRange("OUT_OF_RANGE", `${name}, ${w.toFixed(1)} % by mass: its heat is known up to ${q.max_percent} %. What to do: give a weaker feed.`);
   const grams = z[s.i] * q.MW + (z[iw] ?? 0) * W, h = t => q.h(w, t) * grams;
   const where = `${name}, ${w.toFixed(1)} % by mass`, boil = q.boiling(w, P);

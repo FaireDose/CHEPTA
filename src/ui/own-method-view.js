@@ -4,11 +4,12 @@
  * No thermodynamics here: the numbers are those the solve reported at the border (state.boundary).
  */
 import { h, s as svgEl } from "./dom.js";
-import { ACTIVITY_CHOICES, EOS_CHOICES, ION_CHOICE, MHV1_CHOICES, VAPOUR_CHOICES, columnMethod, equationValue } from "./model-picker.js";
+import { isIonMethod } from "../thermo/method-scope.js";
+import { ACTIVITY_CHOICES, EOS_CHOICES, ION_CHOICES, MHV1_CHOICES, VAPOUR_CHOICES, columnMethod, equationValue } from "./model-picker.js";
 import { methodParts } from "../units/own-method.js";
 import { unitType } from "../units/units.js";
 
-const NAMES = new Map([...ACTIVITY_CHOICES, ...EOS_CHOICES, ...MHV1_CHOICES, ION_CHOICE].map(([v, t]) => [v.toLowerCase(), t]));
+const NAMES = new Map([...ACTIVITY_CHOICES, ...EOS_CHOICES, ...MHV1_CHOICES, ...ION_CHOICES].map(([v, t]) => [v.toLowerCase(), t]));
 const isEos = m => EOS_CHOICES.some(([v]) => v === String(m).toUpperCase());
 /** A method in the words of the list: "Peng–Robinson", "NRTL with an SRK vapour". */
 export function methodWords(m) {
@@ -29,8 +30,8 @@ export function ownMethodSection({ b, fs, setS, open, uid }) {
   const list = (label, value, choices, onPick, fk) => { const id = `fa-fs-${fk}-${uid}`;
     return h("label", { class: "fa-field fa-field-stack", for: id }, h("span", {}, label), h("select", { id, "data-fk": fk, on: { change: ev => onPick(ev.target.value) } }, ...choices.map(([v, t]) => h("option", { value: v, selected: v === value }, t)))); };
   const picker = (label, m, put, tag) => [
-    list(label, m ? equationValue(m.model, m.mixing) : "", [["", `As the flowsheet (${flowsheet})`], ...ACTIVITY_CHOICES, ...EOS_CHOICES, ...MHV1_CHOICES, ION_CHOICE], v => put(columnMethod(v, m)), `fs-method${tag}-${b.id}`),
-    m && !isEos(m.model) && String(m.model).toUpperCase() !== ION_CHOICE[0] ? list(label === "Method" ? "Vapour" : `${label}, vapour`, m.vapour ?? "ideal", VAPOUR_CHOICES, v => put({ ...m, vapour: v }), `fs-vapour${tag}-${b.id}`) : null];
+    list(label, m ? equationValue(m.model, m.mixing) : "", [["", `As the flowsheet (${flowsheet})`], ...ACTIVITY_CHOICES, ...EOS_CHOICES, ...MHV1_CHOICES, ...ION_CHOICES], v => put(columnMethod(v, m)), `fs-method${tag}-${b.id}`),
+    m && !isEos(m.model) && !isIonMethod(m.model) ? list(label === "Method" ? "Vapour" : `${label}, vapour`, m.vapour ?? "ideal", VAPOUR_CHOICES, v => put({ ...m, vapour: v }), `fs-vapour${tag}-${b.id}`) : null];
   const side = k => (method && ("hot" in method || "cold" in method) ? method[k] ?? null : method);
   const setSide = (k, m) => { const next = { hot: side("hot"), cold: side("cold"), [k]: m }; for (const s of ["hot", "cold"]) if (!next[s]) delete next[s]; setS({ method: Object.keys(next).length ? next : null }); };
   const d = h("details", { class: "fa-cost-fold", open: open.has(key) },

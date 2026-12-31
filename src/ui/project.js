@@ -15,7 +15,7 @@
  * targets (proposal 0031, step A3; src/flowsheet/heat-settings.js), written only when one differs from the defaults: an older version
  * refuses the key as unknown. And it holds a property method of its own for a unit other than the column and the extraction (`method` in the
  * block's spec; the maintainer, 2026-12-29; src/units/own-method.js), which an older version refuses as an unknown key. And it holds salts, acids and bases as components
- * and the method for them, "PITZER" (proposal 0035, step E4), which an older version does not know. The content of the user's own price file is never in it.
+ * and the methods for them, "PITZER" and "ENRTL" (proposal 0035, steps E4 and E11), which an older version does not know. The content of the user's own price file is never in it.
  * Format 14 is the lowest format that holds a shortcut column with a pressure drop (finding T3-3 of CHEPTA-Lab, decision
  * 2026-12-09-11): a column block with dP_kPa or P_bottom_kPa. A format-13 reader refuses such a key as unknown without
  * saying why, so the format is raised and the older version says "format 14". It is written only when a column uses one.
@@ -92,6 +92,7 @@ import { normalizeFlowsheet, flowsheetDocStatus } from "../flowsheet/document.js
 import { checkUserData } from "../thermo/user-data.js";
 import { methodParts } from "../units/own-method.js";
 import { findComponent, isElectrolyte } from "../thermo/components.js";
+import { isIonMethod } from "../thermo/method-scope.js";
 import { checkCostSection, hasCost } from "../cost/section.js";
 
 /** The newest format this library writes; it reads this one and every older one. Format 3 adds the user's own data
@@ -152,7 +153,7 @@ const hasHeatSettings = fs => fs?.heatIntegration != null;
 const hasOwnMethod = fs => !!fs?.blocks?.some(b => !["column", "extraction"].includes(b?.type) && b?.spec?.method != null);
 
 /** Does a flowsheet document hold a salt or the method for salts in water (proposal 0035, step E4)? An older version knows neither: format 15. */
-const hasIons = fs => String(fs?.thermo?.model ?? "").toUpperCase() === "PITZER" || !!fs?.components?.some(c => { try { return isElectrolyte(findComponent(c)); } catch { return false; } });
+const hasIons = fs => isIonMethod(fs?.thermo?.model) || !!fs?.components?.some(c => { try { return isElectrolyte(findComponent(c)); } catch { return false; } });
 /** Does an exchanger or a heater have calculated tubes (proposal 0031, step B2), also in the design it was rated from? Such a project needs format 15. */
 const hasTubes = fs => !!fs?.blocks?.some(b => [b?.spec, b?.spec?.design].some(q => usesTubes(q?.U) || usesTubes(q?.sizing?.U)));
 
@@ -271,7 +272,7 @@ export function readProject(input) {
   if ((hasEnergyFeed(doc.flowsheet) || hasEnergyFeed(doc.reactor) || hasEnergyFeed(doc.column)) && f < 13) throw new Error(`A feed given by pressure and enthalpy or entropy (H_kW, h_J_mol, S_kW_K, s_J_molK) needs format 13 (this file says format ${f}).`);
   if ((hasColumnPressureDrop(doc.flowsheet) || hasColumnPressureDrop(doc.reactor) || hasColumnPressureDrop(doc.column)) && f < 14) throw new Error(`A column with a pressure drop (dP_kPa or P_bottom_kPa) needs format 14 (this file says format ${f}).`);
   if ([doc.flowsheet, doc.reactor, doc.column].some(hasHeatSettings) && f < 15) throw new Error(`The settings of the Energy page (flowsheet.heatIntegration) need format 15 (this file says format ${f}).`);
-  if ([doc.flowsheet, doc.reactor, doc.column].some(hasIons) && f < 15) throw new Error(`Salts, acids and bases, and the method for them ("PITZER"), need format 15 (this file says format ${f}).`);
+  if ([doc.flowsheet, doc.reactor, doc.column].some(hasIons) && f < 15) throw new Error(`Salts, acids and bases, and the method for them ("PITZER", "ENRTL"), need format 15 (this file says format ${f}).`);
   if ([doc.flowsheet, doc.reactor, doc.column].some(hasOwnMethod) && f < 15) throw new Error(`A property method of its own for a unit (method) needs format 15 (this file says format ${f}).`);
   if (w.chart != null && f < 5) throw new Error(`workbench.chart needs format 5 (this file says format ${f}).`);
   if ((hasBlock(doc.flowsheet, FORMAT_6_BLOCKS) || hasBlock(doc.reactor, FORMAT_6_BLOCKS)) && f < 6) throw new Error(`The flowsheet's column, crystallizer, evaporator, extraction and membrane blocks need format 6 (this file says format ${f}).`);

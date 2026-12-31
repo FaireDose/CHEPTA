@@ -150,6 +150,34 @@ test("what is refused, and what to do instead", () => {
   refused(() => go("cstr", nrtl, feedOf(nrtl, { water: 100, "ethyl-acetate": 1 }), { reactions: ["h"], V_m3: 1, T_K: T0 }, checkReactions([rx("h", { "ethyl-acetate": -1, water: -1, "acetic-acid": 1, ethanol: 1 }, { rate: law({ k: { k0: 1, Ea_J_mol: 0 } }) })])), "BAD_INPUT", /in water with ions/);
 });
 
+test("electrolyte NRTL in the reactors: beside Pitzer at medium strength; strong feeds straight into a tank, with both; the density says where it is only an extrapolation", () => {
+  const sets = ["PITZER", "ENRTL"].map(model => system({ components: sapComps, model })), rs = checkReactions([rx("sap", sapSt, { rate: law({ k: { k0: fixture.arrhenius.k0, Ea_J_mol: fixture.arrhenius.Ea_J_mol } }), equilibrium: { lnK: { A: 3 } } })]);
+  for (const NaOH of [1.2, 36]) for (const [type, spec] of [["cstr", { reactions: ["sap"], V_m3: 5, duty_kW: 0 }], ["pfr", { reactions: ["sap"], L_m: 50, D_m: 0.3, T_K: 303 }], ["conversion-reactor", { reactions: [{ reaction: "sap", key: "ethyl-acetate", conversion: 0.6 }], T_K: 303 }], ["equilibrium-reactor", { reactions: ["sap"], T_K: 303 }],
+    ["yield-reactor", { key: "ethyl-acetate", conversion: 0.5, basis: "mole", yields: { NaOH: -1, CH3COONa: 1, ethanol: 1 }, T_K: 303 }]]) {
+    const [p, e] = sets.map(sys => go(type, sys, feedOf(sys, { water: 1000, "ethyl-acetate": 1.5, NaOH }, 303), spec, rs)); for (const r of [p, e]) if (type === "yield-reactor") assert.ok(r.balance.material < 1e-9 && r.balance.mass < 1e-9 && Math.abs(r.balance.energy_kW) < 1e-5); else closed(r);
+    near(e.reaction.keyConversion["ethyl-acetate"], p.reaction.keyConversion["ethyl-acetate"], 0.002, `${type}, conversion`); near(e.reaction.water.pH, p.reaction.water.pH, 0.07, `${type}, pH`); near(e.outlets.out.T_K, p.outlets.out.T_K, 0.25, `${type}, T`); near(e.reaction.water.density_kg_m3, p.reaction.water.density_kg_m3, 0.3, `${type}, density`);
+  }
+  // 37 % HCl, 50 % NaOH and water: the tank finds what a mixer finds
+  const kg = (sys, o) => feedOf(sys, Object.fromEntries(Object.entries(o).map(([id, m]) => [id, m / componentRecord(sys.ids[["water", "HCl", "NaOH"].indexOf(id)]).MW])));
+  for (const model of ["PITZER", "ENRTL"]) {
+    const sys = system({ components: ["water", "HCl", "NaOH", "NaCl"], model }), ins = [kg(sys, { water: 630, HCl: 370 }), kg(sys, { water: 405, NaOH: 405 }), kg(sys, { water: 3000 })];
+    const m = go("mixer", sys, ins, {}).outlets.out, t = go("cstr", sys, ins, { reactions: [], V_m3: 2, duty_kW: 0 }); closed(t);
+    near(t.outlets.out.T_K, m.T_K, 1e-6, `${model}, tank and mixer`); near(m.T_K, model === "ENRTL" ? 351.49 : 352.06, 0.02, model); assert.ok(!t.notes.some(n => /density/.test(n)), "a density that was compared");
+    const one = () => go("cstr", sys, ins[1], { reactions: [], V_m3: 2, T_K: 333 });
+    if (model === "PITZER") refused(one, "NOT_AVAILABLE", /CSTR cannot take strong acid or caustic/); else assert.ok(one().notes.some(n => /The density of the solution is an extrapolation: its ionic strength is 25\.0 .* 50 % by 27 %/.test(n)));
+  }
+  // a pH as target
+  const [p, e] = ["PITZER", "ENRTL"].map(model => runFlowsheet({ components: ["water", "HCl", "NaOH"], thermo: { model }, blocks: [{ id: "A", type: "feed", spec: { flow_kmol_h: { water: 55, HCl: 2 }, T_K: T0, P_kPa: P } }, { id: "B", type: "feed", spec: { flow_kmol_h: { water: 25, NaOH: 1 }, T_K: T0, P_kPa: P } },
+    { id: "T", type: "cstr", spec: { reactions: [], V_m3: 2, duty_kW: 0 } }, { id: "O", type: "product" }], streams: [{ id: "1", from: "A.out", to: "T.in" }, { id: "2", from: "B.out", to: "T.in" }, { id: "3", from: "T.out", to: "O.in" }],
+    designSpecs: [{ id: "pH", vary: { block: "B", key: "flow_kmol_h", component: "NaOH", min: 0, max: 4 }, target: { stream: "3", quantity: "pH", value: 2 } }] }));
+  near(e.designSpecs[0].target.reached, 2, 1e-3, "pH"); near(e.designSpecs[0].varied.value, p.designSpecs[0].varied.value, 0.01, "caustic to pH 2");
+});
+
+test("the densities of commercial acid and caustic: how far off", () => {
+  const d = read("src/data/strong-solutions.json"), off = (id, w) => { const sys = system({ components: ["water", id], model: "ENRTL", solids: [] }), rho = d[id].density.find(r => r[0] === w)[1], s = feedOf(sys, { water: (100 - w) / 18.015268, [id]: w / componentRecord(id).MW }, 293.15, 200); return 100 * (sys.water.read(293.15, s.phases[0].composition).kg_m3 / rho - 1); };
+  for (const [id, w, v] of [["hydrogen-chloride", 36, -0.1], ["nitric-acid", 65, -3.5], ["sulfuric-acid", 70, 2.5], ["sodium-hydroxide", 40, -13.3], ["sodium-hydroxide", 50, -26.8], ["potassium-hydroxide", 50, -19.8]]) near(off(id, w), v, 0.15, `${id} ${w} %`);
+});
+
 test("density of salt solutions against measured ones", () => {
   const allowed = { NaCl: 0.2, KCl: 0.1, Na2SO4: 0.2, Na2CO3: 0.3, CaCl2: 0.4 }, d = read("validation/data/electrolytes/densities_measured.json").salts;
   for (const [salt, most] of Object.entries(allowed)) for (const [w, t, rho] of d[salt]) {

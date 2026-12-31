@@ -20,7 +20,10 @@ export function molality(salt, unit, row) {
   return v;
 }
 const systems = new Map();
-const system = salts => { const k = salts.join(); if (!systems.has(k)) systems.set(k, CHEPTA.system({ components: ["water", ...salts], model: "PITZER" })); return systems.get(k); };
+let MODEL = "PITZER";
+/** The ion model of the calculations that follow: "PITZER" (the default) or "ENRTL". */
+export const useModel = m => { MODEL = m; systems.clear(); };
+const system = salts => { const k = salts.join(); if (!systems.has(k)) systems.set(k, CHEPTA.system({ components: ["water", ...salts], model: MODEL })); return systems.get(k); };
 /** The solution left (mol per kg of water, by salt) and the crystals of a mixture stirred at t °C. */
 export function stirred(amounts, t_C) {
   const salts = Object.keys(amounts), sys = system(salts), n = [NW, ...Object.values(amounts)], total = n.reduce((a, b) => a + b, 0);

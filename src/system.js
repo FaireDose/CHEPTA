@@ -19,6 +19,7 @@ import { withInertSolids } from "./equilibrium/inert-solids.js";
 import { solidFlash } from "./equilibrium/solid-flash.js";
 import { findComponent, componentRecord, isElectrolyte } from "./thermo/components.js";
 import { checkUserData } from "./thermo/user-data.js";
+import { isIonMethod } from "./thermo/method-scope.js";
 import { createIonSystem } from "./equilibrium/ion-system.js";
 import { besideSalts } from "./equilibrium/beside-salts.js";
 
@@ -30,7 +31,7 @@ import { besideSalts } from "./equilibrium/beside-salts.js";
  * s.bubbleT([0.5, 0.5], 101.325)   // { T: 377.2, y: [...], gamma: [...] }
  */
 export function system(cfg) {
-  const ions = String(cfg?.model ?? "").toUpperCase() === "PITZER";
+  const ions = isIonMethod(cfg?.model);
   // a method for molecules in a flowsheet that has salts elsewhere: built without them (src/equilibrium/beside-salts.js)
   if (!ions && Array.isArray(cfg?.components)) {
     const ud = checkUserData(cfg.userData);

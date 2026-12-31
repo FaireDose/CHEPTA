@@ -144,7 +144,7 @@ export const ALL_MODELS = [...MODELS, ...EOS_MODELS];
 export function modelLabel(state) {
   const m = state.model;
   if (isEosModel(m)) return state.mixing === "MHV1" ? `${m} + gE (MHV1)` : m === "PR" ? "Peng–Robinson" : "SRK";
-  const liquid = m === "ideal" ? "Ideal solution" : m === "MOD-UNIFAC-2" ? "Mod. UNIFAC 2.0 (predicted)" : m === "WILSON" ? "Wilson" : m;
+  const liquid = m === "ideal" ? "Ideal solution" : m === "MOD-UNIFAC-2" ? "Mod. UNIFAC 2.0 (predicted)" : m === "WILSON" ? "Wilson" : m === "PITZER" ? "Pitzer" : m === "ENRTL" ? "Electrolyte NRTL" : m;
   return state.vapour && state.vapour !== "ideal" ? `${liquid} with a ${state.vapour} vapour` : liquid;
 }
 

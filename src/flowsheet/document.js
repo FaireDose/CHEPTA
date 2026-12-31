@@ -27,6 +27,7 @@ import { withRangePolicy } from "../util/ranges.js";
 import { setsInput } from "../thermo/library.js";
 import { system } from "../system.js";
 import { findComponent } from "../thermo/components.js";
+import { isIonMethod } from "../thermo/method-scope.js";
 import { checkUserData } from "../thermo/user-data.js";
 import { solveFlowsheet, flowsheetStatus } from "./flowsheet.js";
 import { checkReactions } from "../reactions/reaction.js";
@@ -34,7 +35,7 @@ import { isSpecies } from "../thermo/electrolyte/ions.js";
 import { designSpecsShape } from "./design-specs.js";
 import { checkHeatSettings } from "./heat-settings.js";
 
-const MODELS = ["NRTL", "UNIQUAC", "WILSON", "MOD-UNIFAC-2", "ideal", "PR", "SRK", "PITZER"];
+const MODELS = ["NRTL", "UNIQUAC", "WILSON", "MOD-UNIFAC-2", "ideal", "PR", "SRK", "PITZER", "ENRTL"];
 const BLOCK_KEYS = ["id", "type", "x", "y", "spec", "energy", "label"];
 // a flowsheet's property method: an unknown key is refused (proposal 0015, W8, the authoring contract)
 // missingPairs: what a pair with no stored set becomes ("estimate", "ideal", "refuse"; decision 2026-11-13-05, accepted in
@@ -88,7 +89,7 @@ export function normalizeFlowsheet(doc, userData = null) {
     throw fail("BAD_INPUT", `flowsheet.thermo.missingPairs ${JSON.stringify(t.missingPairs)} is not one of ${MISSING_PAIRS.map(m => `"${m}"`).join(", ")}: "estimate" fits a pair with no stored set to Modified UNIFAC 2.0 (with a warning), "ideal" takes it as ideal, "refuse" stops with the pair named.`,
       { where: [{ field: "flowsheet.thermo.missingPairs" }] });
   }
-  const thermo = { model, vapour, ...(mixing ? { mixing } : {}), ...(tsets ? { sets: { ...tsets } } : {}), ...(t.prefer ? { prefer: t.prefer } : {}), ...(t.solids?.length || (t.solids && String(model).toUpperCase() === "PITZER") ? { solids: t.solids.slice() } : {}),
+  const thermo = { model, vapour, ...(mixing ? { mixing } : {}), ...(tsets ? { sets: { ...tsets } } : {}), ...(t.prefer ? { prefer: t.prefer } : {}), ...(t.solids?.length || (t.solids && isIonMethod(model)) ? { solids: t.solids.slice() } : {}),
     ...(t.missingPairs != null ? { missingPairs: t.missingPairs } : {}) };
   const objList = (list, keys, what) => {
     if (list == null) return [];

@@ -10,7 +10,7 @@
  *
  * Two kinds of method:
  *  - "molecules": the activity models and the equations of state. They know whole molecules and no ions, so a salt is refused;
- *  - "ions in water": Pitzer's model (proposal 0035). It needs water, and besides the salts it takes the acids, bases and gases that the
+ *  - "ions in water": Pitzer's model and electrolyte NRTL (proposal 0035). They need water, and besides the salts they take the acids, bases and gases that the
  *    ion data know (src/data/ions.json) and every gas with a Henry's law constant. Any other molecule is refused above `other_max`, a mole
  *    fraction, because the model does not know how the salt acts on it (docs/models/electrolytes.md, "Other substances", has the evidence).
  *
@@ -32,6 +32,7 @@ const molecules = label => Object.freeze({ label, kind: "molecules", built: true
 export const METHOD_SCOPE = Object.freeze({
   NRTL: molecules("NRTL"), UNIQUAC: molecules("UNIQUAC"), WILSON: molecules("Wilson"), "MOD-UNIFAC-2": molecules("Mod. UNIFAC 2.0"),
   ideal: molecules("the ideal solution"), PR: molecules("Peng–Robinson"), SRK: molecules("SRK"),
+  ENRTL: Object.freeze({ label: "Electrolyte NRTL (salts in water)", kind: "ions in water", built: true, other_max: 0.01, other_error: "its own pressure over the salt solution comes out too low", not_yet: LATER }),
   PITZER: Object.freeze({ label: "Pitzer (salts in water)", kind: "ions in water", built: true, other_max: 0.01, other_error: "its own pressure over the salt solution comes out too low, by up to half at 5 mol/kg NaCl (measured with methanol); the pressure of water stays within some 2 %", not_yet: LATER }),
 });
 
@@ -46,8 +47,9 @@ export function unitNotYet(model, type) {
   return why ? { reason: `${scope.label} does not work in this unit yet: ${why}`, remedy: "if no salt reaches this unit, give it a property method of its own, for example NRTL; otherwise leave it out for now" } : null;
 }
 
-/** Does a method describe ions in water? */
-export const knowsIons = model => methodScope(model)?.kind === "ions in water";
+/** Is this a method for ions in water ("PITZER", "ENRTL")? */
+export const isIonMethod = model => methodScope(model)?.kind === "ions in water";
+export const knowsIons = isIonMethod;
 
 /** The row of a method (its name in any case), or null for a name that is not a method. */
 export const methodScope = model => METHOD_SCOPE[Object.keys(METHOD_SCOPE).find(k => k.toLowerCase() === String(model ?? "").toLowerCase())] ?? null;

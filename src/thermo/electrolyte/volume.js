@@ -9,6 +9,8 @@
  *   f = sqrt(I)/(1 + a0 B sqrt(I));  Q, Av, B from the permittivity of water (./water.js);  p in bar, I in mol/kg
  * Against 72 measured densities (International Critical Tables 1928): within 0.4 % for the salts; caustic and strong acids within 1 % to 10 % by mass, 2 % at 20 %,
  * 5 % too low at 30 % NaOH; sodium acetate, whose ion has no number, 3 % too low at 16 %.
+ * Caustic is the bad one: the volume of OH- grows with the ionic strength without end, so 50 % NaOH comes out 27 % too light, 50 % KOH 20 %. HCl stays within 0.2 % to 38 %, H2SO4 within
+ * 2.6 % to 70 %, HNO3 3 % to 60 %. Above the strengths of COMPARED the answer carries a warning (`beyond`).
  * A species without numbers there (organic acids and their ions, SO2): the pure liquid of its molecule at 25 °C, or as much as its mass of water. So with any other molecule.
  * Units: K, mol, m3.
  */
@@ -69,9 +71,21 @@ function parent(id) {
   return null;
 }
 
+/** Ionic strength, mol/kg, up to which the density was compared with measured ones and is within 3 %; a pair that is not listed: 6. */
+const COMPARED = new Map(Object.entries({ "H+|Cl-": 16.8, "H+|NO3-": 23.8, "H+|HSO4-": 36.5, "H+|SO4-2": 36.5, "Na+|OH-": 6.3, "K+|OH-": 6.3, "Ca+2|Cl-": 11.6, "NH4+|SO4-2": 9.7 })), OTHERWISE = 6;
+/** What to say about a density beyond the comparison, or null. */
+function beyondCompared(ids, m, I) {
+  let share = 0, reach = 0, caustic = 0;
+  ids.forEach((c, i) => { const zc = species(c).charge; if (zc > 0) ids.forEach((a, j) => { const za = species(a).charge; if (za < 0) { const w = m[i] * zc * m[j] * -za; share += w; reach += w * (COMPARED.get(`${c}|${a}`) ?? OTHERWISE); if (a === "OH-") caustic += w; } }); });
+  const limit = share > 0 ? reach / share : Infinity;
+  if (!(I > limit * 1.02)) return null;
+  return `The density of the solution is an extrapolation: its ionic strength is ${I.toFixed(1)} mol/kg, and the volumes of these ions were compared with measured densities up to ${limit.toFixed(1)} mol/kg. ` +
+    `${caustic > 0.2 * share ? "Strong caustic comes out too light: 30 % NaOH by 5 %, 40 % by 13 %, 50 % by 27 %, 50 % KOH by 20 %. Volumes, concentrations and the time in a reactor are off by as much." : "How far off it is, is not known; volumes, concentrations and the time in a reactor follow from it."}`;
+}
+
 /**
  * The volume of an evaluated liquid of src/thermo/electrolyte/liquid.js.
- * @returns {{ m3: number, kg_m3: number, assumed: string[] }}  assumed: names of what has no measured volume in water
+ * @returns {{ m3: number, kg_m3: number, assumed: string[], beyond?: string }}  assumed: names of what has no measured volume in water; beyond: a warning, stronger than what was compared
  */
 export function solutionVolume(liq, e, ud = null) {
   const r = e.solution, kg = e.kg * (r?.water_kg ?? 1), assumed = [];
@@ -90,6 +104,7 @@ export function solutionVolume(liq, e, ud = null) {
     cm3 += e.l[i] * guess(`~~${liq.ids[i]}${liq.ids[i].startsWith("user:") ? JSON.stringify(componentRecord(liq.ids[i], ud).properties?.liquidDensity ?? null) : ""}`, liq.ids[i]).v;
     if (e.l[i] / kg > 1e-3) assumed.push(liq.names[i]);
   }
-  return { m3: cm3 * 1e-6, kg_m3: mass / (cm3 * 1e-6), assumed };
+  const beyond = r && r.ionicStrength > 5 ? beyondCompared(e.solver.sys.species, r.molality, r.ionicStrength) : null;
+  return { m3: cm3 * 1e-6, kg_m3: mass / (cm3 * 1e-6), assumed, ...(beyond ? { beyond } : {}) };
 }
 export { M_WATER };

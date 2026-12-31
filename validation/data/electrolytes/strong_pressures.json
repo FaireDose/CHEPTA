@@ -1,0 +1,748 @@
+{
+ "about": "Vapour pressures and boiling points of strong acids, caustic and salts in water (proposal 0035, step E11), a selection of the printed values, as printed, read from the page pictures. use: 'fitted' in validation/python/enrtl_fit.py, or 'held back' for the comparison. The boiling point is water's plus x times dt_over_x, x the mole fraction of the whole salt.",
+ "sources": {
+  "ict-1928-vol3": {
+   "citation": "E. W. Washburn (editor), International Critical Tables of Numerical Data, Physics, Chemistry and Technology, volume III, McGraw-Hill, New York (1928)",
+   "open_copy": "https://archive.org/details/international-critical-tables_1928_3",
+   "access": "Public domain in the USA; PDF page = page + 22"
+  },
+  "greenspan-1977": {
+   "citation": "L. Greenspan, Humidity Fixed Points of Binary Saturated Aqueous Solutions, J. Res. Nat. Bur. Stand. 81A (1977) 89-96, Table 2",
+   "open_copy": "https://nvlpubs.nist.gov/nistpubs/jres/81A/jresv81An1p89_A1b.pdf",
+   "access": "U.S. government work, free"
+  },
+  "thermoml-archive": {
+   "citation": "ThermoML/Data Archive, National Institute of Standards and Technology",
+   "doi": "10.18434/mds2-2422",
+   "open_copy": "https://data.nist.gov/od/ds/mds2-2422/ThermoML.v2020-09-30.tgz",
+   "access": "NIST open license"
+  }
+ },
+ "humidity_over_saturated_NaOH": {
+  "about": "relative humidity over saturated NaOH, %, with its uncertainty: at 25 to 60 degC the 1928 table gives less already for weaker solutions (100 g per 100 g of water: 5 to 6 % at 25 degC), so it is too low there",
+  "source_id": "greenspan-1977",
+  "columns": [
+   "t_C",
+   "percent",
+   "uncertainty"
+  ],
+  "rows": [
+   [25, 8.24, 2.1],
+   [40, 6.26, 1.2],
+   [60, 3.61, 0.65]
+  ]
+ },
+ "sets": [
+  {
+   "salt": "HCl",
+   "what": "partial pressures",
+   "unit": "mm Hg",
+   "columns": [
+    "weight_percent",
+    "t_C",
+    "p_water",
+    "p_acid"
+   ],
+   "page": 301,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [10.0, 80.0, 310.0, 0.73],
+    [10.0, 100.0, 677.0, 2.9],
+    [10.0, 110.0, 960.0, 5.4],
+    [18.0, 100.0, 550.0, 28.0],
+    [18.0, 110.0, 783.0, 48.0],
+    [20.0, 80.0, 230.0, 15.6],
+    [20.0, 100.0, 510.0, 49.0],
+    [20.0, 110.0, 729.0, 83.0],
+    [22.0, 100.0, 467.0, 90.0],
+    [22.0, 110.0, 670.0, 146.0],
+    [24.0, 80.0, 194.0, 54.5],
+    [24.0, 100.0, 426.0, 157.0],
+    [24.0, 110.0, 611.0, 253.0],
+    [28.0, 80.0, 154.0, 188.0],
+    [28.0, 100.0, 349.0, 493.0],
+    [28.0, 110.0, 499.0, 760.0],
+    [30.0, 80.0, 136.0, 340.0],
+    [30.0, 100.0, 310.0, 845.0],
+    [32.0, 70.0, 76.5, 390.0],
+    [32.0, 80.0, 120.0, 623.0],
+    [34.0, 70.0, 66.5, 720.0],
+    [36.0, 25.0, 4.41, 142.0],
+    [36.0, 50.0, 20.4, 535.0],
+    [36.0, 60.0, 34.8, 860.0],
+    [38.0, 25.0, 3.6, 277.0],
+    [38.0, 50.0, 17.4, 955.0]
+   ]
+  },
+  {
+   "salt": "HNO3",
+   "what": "partial pressures",
+   "unit": "mm Hg",
+   "columns": [
+    "weight_percent",
+    "t_C",
+    "p_water",
+    "p_acid"
+   ],
+   "page": "304 and 305",
+   "use": "fitted",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [40.0, 60, 90.0, 1.48],
+    [40.0, 100, 480.0, 15.5],
+    [60.0, 60, 51.0, 9.9],
+    [60.0, 100, 285.0, 69.5],
+    [70.0, 60, 35.3, 27.1],
+    [70.0, 100, 192.0, 152.0]
+   ]
+  },
+  {
+   "salt": "HNO3",
+   "what": "partial pressures",
+   "unit": "mm Hg",
+   "columns": [
+    "weight_percent",
+    "t_C",
+    "p_water",
+    "p_acid"
+   ],
+   "page": "304 and 305",
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [30.0, 60, 113.0, 0.51],
+    [30.0, 100, 580.0, 6.05],
+    [40.0, 25, 14.6, 0.12],
+    [45.0, 25, 12.7, 0.23],
+    [45.0, 60, 80.0, 2.54],
+    [45.0, 100, 430.0, 23.0],
+    [50.0, 25, 10.7, 0.39],
+    [50.0, 60, 70.0, 4.05],
+    [50.0, 100, 383.0, 34.2],
+    [50.0, 120, 785.0, 84.0],
+    [55.0, 25, 9.1, 0.66],
+    [55.0, 60, 60.0, 6.15],
+    [55.0, 100, 331.0, 47.0],
+    [55.0, 120, 685.0, 110.0],
+    [60.0, 25, 7.7, 1.21],
+    [60.0, 120, 590.0, 156.0],
+    [65.0, 25, 6.6, 2.32],
+    [65.0, 60, 43.0, 16.8],
+    [65.0, 100, 238.0, 103.0],
+    [65.0, 120, 490.0, 218.0],
+    [70.0, 25, 5.5, 4.1],
+    [70.0, 120, 393.0, 312.0],
+    [80.0, 25, 3.2, 10.5],
+    [80.0, 60, 20.0, 67.0],
+    [80.0, 100, 108.0, 330.0],
+    [80.0, 120, 219.0, 640.0]
+   ]
+  },
+  {
+   "salt": "NaOH",
+   "what": "pressure of water",
+   "unit": "mm Hg",
+   "columns": [
+    "g_per_100g_water",
+    "t_C",
+    "p_water"
+   ],
+   "page": 370,
+   "use": "fitted",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [50.0, 120, 770.0],
+    [50.0, 160, 2690.0],
+    [80.0, 120, 415.0],
+    [80.0, 160, 1740.0],
+    [100.0, 120, 262.0],
+    [100.0, 160, 1300.0]
+   ]
+  },
+  {
+   "salt": "NaOH",
+   "what": "pressure of water",
+   "unit": "mm Hg",
+   "columns": [
+    "g_per_100g_water",
+    "t_C",
+    "p_water"
+   ],
+   "page": 370,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [20.0, 60, 120.5],
+    [20.0, 80, 288.5],
+    [20.0, 100, 621.0],
+    [20.0, 120, 1225.0],
+    [20.0, 160, 3860.0],
+    [40.0, 60, 81.0],
+    [40.0, 80, 202.0],
+    [40.0, 100, 450.0],
+    [40.0, 120, 920.0],
+    [40.0, 160, 3090.0],
+    [50.0, 60, 62.5],
+    [50.0, 80, 160.5],
+    [50.0, 100, 368.0],
+    [60.0, 60, 47.0],
+    [60.0, 80, 124.0],
+    [60.0, 100, 294.0],
+    [60.0, 120, 635.0],
+    [60.0, 160, 2340.0],
+    [80.0, 60, 24.5],
+    [80.0, 80, 70.5],
+    [80.0, 100, 179.0],
+    [100.0, 60, 12.5],
+    [100.0, 80, 38.5],
+    [100.0, 100, 105.0],
+    [120.0, 60, 6.3],
+    [120.0, 80, 20.5],
+    [120.0, 100, 61.0],
+    [120.0, 120, 164.0],
+    [120.0, 160, 915.0]
+   ]
+  },
+  {
+   "salt": "KOH",
+   "what": "pressure of water",
+   "unit": "mm Hg",
+   "columns": [
+    "g_per_100g_water",
+    "t_C",
+    "p_water"
+   ],
+   "page": 373,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [50.0, 60, 78.6],
+    [50.0, 80, 190.0],
+    [50.0, 100, 413.0],
+    [60.0, 60, 64.6],
+    [60.0, 80, 158.0],
+    [60.0, 100, 348.0],
+    [80.0, 60, 42.6],
+    [80.0, 80, 108.0],
+    [80.0, 100, 246.0],
+    [100.0, 60, 26.5],
+    [100.0, 80, 70.5],
+    [100.0, 100, 172.0],
+    [120.0, 60, 16.2],
+    [120.0, 80, 45.5],
+    [120.0, 100, 118.0]
+   ]
+  },
+  {
+   "salt": "H2SO4",
+   "what": "pressure of water",
+   "unit": "mm Hg",
+   "columns": [
+    "weight_percent",
+    "t_C",
+    "p_water"
+   ],
+   "page": 303,
+   "use": "fitted",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [50.0, 100, 326.0],
+    [60.0, 140, 760.0],
+    [70.0, 100, 67.0],
+    [70.0, 140, 332.0]
+   ]
+  },
+  {
+   "salt": "H2SO4",
+   "what": "pressure of water",
+   "unit": "mm Hg",
+   "columns": [
+    "weight_percent",
+    "t_C",
+    "p_water"
+   ],
+   "page": 303,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [20.0, 25, 20.8],
+    [20.0, 60, 133.0],
+    [20.0, 100, 678.0],
+    [30.0, 25, 17.8],
+    [30.0, 60, 116.0],
+    [30.0, 100, 590.0],
+    [40.0, 25, 13.5],
+    [40.0, 60, 87.3],
+    [40.0, 100, 474.0],
+    [50.0, 25, 8.45],
+    [50.0, 60, 58.0],
+    [60.0, 25, 3.97],
+    [60.0, 60, 29.3],
+    [60.0, 100, 178.0],
+    [65.0, 25, 2.24],
+    [65.0, 60, 18.6],
+    [65.0, 100, 114.0],
+    [65.0, 140, 525.0],
+    [70.0, 25, 1.03],
+    [70.0, 60, 9.12],
+    [75.0, 25, 0.408],
+    [75.0, 60, 3.98],
+    [75.0, 100, 32.0],
+    [75.0, 140, 173.0]
+   ]
+  },
+  {
+   "salt": "NaOH",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "x",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [0.1, 79.0],
+    [0.2, 112.0],
+    [0.3, 136.0],
+    [0.4, 148.0]
+   ]
+  },
+  {
+   "salt": "KOH",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "x",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [0.1, 100.0],
+    [0.2, 154.0],
+    [0.3, 225.0]
+   ]
+  },
+  {
+   "salt": "H2SO4",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "x",
+    "dt_over_x"
+   ],
+   "page": 325,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [0.06, 87.7],
+    [0.1, 108.4],
+    [0.2, 160.5],
+    [0.3, 212.7]
+   ]
+  },
+  {
+   "salt": "NaCl",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 54.7],
+    [2.0, 58.7],
+    [3.0, 63.0],
+    [4.0, 67.0],
+    [5.0, 72.0],
+    [6.78, 79.6]
+   ]
+  },
+  {
+   "salt": "KCl",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 54.1],
+    [2.0, 55.0],
+    [5.0, 63.0],
+    [7.82, 69.6]
+   ]
+  },
+  {
+   "salt": "LiCl",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "fitted",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [15.0, 150.0]
+   ]
+  },
+  {
+   "salt": "LiCl",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 56.2],
+    [2.0, 56.0],
+    [5.0, 80.0],
+    [10.0, 120.0],
+    [20.0, 170.0]
+   ]
+  },
+  {
+   "salt": "CaCl2",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 325,
+   "use": "fitted",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [7.0, 208.0]
+   ]
+  },
+  {
+   "salt": "CaCl2",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 325,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 87.8],
+    [5.0, 183.0],
+    [10.0, 220.0]
+   ]
+  },
+  {
+   "salt": "MgCl2",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 325,
+   "use": "fitted",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [6.0, 262.0]
+   ]
+  },
+  {
+   "salt": "MgCl2",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 325,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 90.4],
+    [2.0, 125.0],
+    [4.0, 193.0]
+   ]
+  },
+  {
+   "salt": "NaNO3",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 50.1],
+    [5.0, 54.0],
+    [10.0, 57.0]
+   ]
+  },
+  {
+   "salt": "KNO3",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 48.5],
+    [2.0, 47.1],
+    [5.0, 44.2]
+   ]
+  },
+  {
+   "salt": "NH4Cl",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 325,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 51.7],
+    [2.0, 53.2],
+    [5.0, 56.0],
+    [10.0, 62.0]
+   ]
+  },
+  {
+   "salt": "NH4NO3",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "x",
+    "dt_over_x"
+   ],
+   "page": 325,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [0.1, 48.0],
+    [0.2, 51.0],
+    [0.3, 54.0]
+   ]
+  },
+  {
+   "salt": "(NH4)2SO4",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 325,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 48.0],
+    [2.0, 49.0],
+    [4.0, 54.0],
+    [6.0, 58.0]
+   ]
+  },
+  {
+   "salt": "Na2SO4",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 60.3],
+    [2.0, 59.8],
+    [2.96, 56.8]
+   ]
+  },
+  {
+   "salt": "K2SO4",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [0.5, 59.4],
+    [1.0, 57.4],
+    [1.39, 56.9]
+   ]
+  },
+  {
+   "salt": "Na2CO3",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 53.4],
+    [2.0, 50.1],
+    [3.0, 48.0],
+    [4.0, 55.0]
+   ]
+  },
+  {
+   "salt": "CH3COONa",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 53.1],
+    [2.0, 57.5],
+    [5.0, 70.0],
+    [10.0, 82.0]
+   ]
+  },
+  {
+   "salt": "CH3COOK",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "x",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [0.05, 60.0],
+    [0.1, 78.0],
+    [0.2, 100.0]
+   ]
+  },
+  {
+   "salt": "NaBr",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 56.5],
+    [2.0, 57.5],
+    [10.0, 76.0]
+   ]
+  },
+  {
+   "salt": "KBr",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 54.1],
+    [3.0, 61.6],
+    [4.3, 66.7]
+   ]
+  },
+  {
+   "salt": "LiBr",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 59.1],
+    [2.0, 65.3],
+    [5.0, 95.0],
+    [10.0, 158.0]
+   ]
+  },
+  {
+   "salt": "LiNO3",
+   "what": "boiling point elevation at 1 atm",
+   "unit": "K per unit of mole fraction of the whole salt",
+   "columns": [
+    "mol_kg",
+    "dt_over_x"
+   ],
+   "page": 326,
+   "use": "held back",
+   "source_id": "ict-1928-vol3",
+   "rows": [
+    [1.0, 40.6],
+    [2.0, 42.6],
+    [5.0, 49.8],
+    [9.0, 58.0]
+   ]
+  },
+  {
+   "salt": "HNO3",
+   "what": "boiling point at 101.3 kPa",
+   "unit": "K",
+   "columns": [
+    "x",
+    "T_K"
+   ],
+   "use": "held back",
+   "source_id": "thermoml-archive",
+   "doi": "10.1007/s10765-010-0904-8",
+   "rows": [
+    [0.109, 380.6],
+    [0.16, 385.2],
+    [0.22, 388.5],
+    [0.258, 390.8],
+    [0.304, 392.6]
+   ]
+  }
+ ]
+}

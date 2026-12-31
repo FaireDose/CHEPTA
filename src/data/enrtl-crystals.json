@@ -1,0 +1,17 @@
+{
+  "_about": "The solubility constants of the crystals of salt-crystals.json for the electrolyte NRTL model, made by validation/enrtl_crystals.mjs from the same measured solubilities; everything else of a crystal stands there. lnK0 at 25 degC; activity_correction as there.",
+  "NaCl": {"lnK0":3.61399,"activity_correction":[486.235,-33.785]},
+  "KCl": {"lnK0":2.06243,"activity_correction":[502.609,-52.108]},
+  "NH4Cl": {"lnK0":2.85875,"activity_correction":[1060.905]},
+  "Na2SO4·10H2O": {"lnK0":-2.84932},
+  "Na2SO4": {"lnK0":-0.7684,"activity_correction":[-5212.078,184.835]},
+  "K2SO4": {"lnK0":-4.18429,"activity_correction":[2641.029]},
+  "(NH4)2SO4": {"lnK0":0.10155,"activity_correction":[-1615.228]},
+  "CaSO4·2H2O": {"lnK0":-10.15585,"activity_correction":[1683.035,4.375]},
+  "Na2CO3·10H2O": {"lnK0":-1.939,"activity_correction":[-1767.275]},
+  "Na2CO3·7H2O": {"lnK0":-1.19136},
+  "Na2CO3·H2O": {"lnK0":0.84527,"activity_correction":[-4083.413,293.042]},
+  "NaHCO3": {"lnK0":-0.90221,"activity_correction":[1036.487,202.218]},
+  "KNO3": {"lnK0":-0.17732,"activity_correction":[2942.221]},
+  "CaCl2·6H2O": {"lnK0":9.02841,"activity_correction":[-825.447]}
+}

@@ -2,16 +2,24 @@
  * Strong acid and caustic with their heat only (src/thermo/electrolyte/strong.js) at the units (layer 4; decision 2026-12-30-13): which units take such a
  * stream, the mixer's warning when dilution comes near boiling, and the pump's volume flow from a measured density.
  */
-import { heatOnly, nearBoiling, refuseStrong, NEAR_BOILING_K } from "../thermo/electrolyte/strong.js";
+import { heatOnly, nearBoiling, refuseStrong, strongPart, NEAR_BOILING_K } from "../thermo/electrolyte/strong.js";
 import { isCheptaError } from "../util/errors.js";
 
 /** Units in which nothing evaporates, or that do not recalculate the stream. */
 const TAKES = new Set(["feed", "mixer", "splitter", "product", "pump", "valve", "heater", "hx"]);
+/** Units that mix their inlets first: they take a strong stream when the mixture is no longer one (37 % HCl and 50 % NaOH into a tank with water). */
+const MIXES = new Set(["cstr", "pfr", "conversion-reactor", "yield-reactor", "equilibrium-reactor"]);
 const flows = list => list.filter(s => s?.F_kmol_h > 0 && heatOnly(s));
 
 /** Before a unit is calculated: refuses a strong stream where a vapour could form. */
-export function checkStrong(u, inlets) {
-  if (!TAKES.has(u.type) && flows(Object.values(inlets).flat()).length) throw refuseStrong(u.label);
+export function checkStrong(u, inlets, sys) {
+  const all = Object.values(inlets).flat();
+  if (TAKES.has(u.type) || !flows(all).length) return;
+  if (MIXES.has(u.type)) {
+    const n = sys.ids.map((_, i) => all.reduce((a, s) => a + s.flows[i], 0)), F = n.reduce((a, v) => a + v, 0);
+    if (!strongPart(sys.ids, n.map(v => v / F), sys.model)) return;
+  }
+  throw refuseStrong(u.label);
 }
 
 /** The mixer with a strong inlet: a warning when the outlet boils or nearly does. [] for every other mixer. */
