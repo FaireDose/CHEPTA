@@ -61,16 +61,17 @@ export function ionStages(sys, stages, { total = false, withIons = false } = {})
 /**
  * What was taken out of the gas or out of the liquid, and what became of the caustic.
  * @param {object} sys
- * @param {{ feeds: object[], gasOut: object, gasFlows: number[], liquidOut: object, bottom: object, separator: boolean }} o  streams; gasFlows: the top gas with its smallest traces; bottom: `aqueous` of the last stage, with ions
+ * @param {{ work: object, feeds: object[], gasOut: object, gasFlows: number[], liquidOut: object, bottom: object, separator: boolean }} o  streams; gasFlows: the top gas with its smallest traces; bottom: `aqueous` of the last stage, with ions;
+ *   work: the components of the stages (./ion-stages.js), in which ammonia held as NH4Cl is ammonia
  */
-export function ionBalance(sys, { feeds, gasOut, gasFlows = gasOut.flows, liquidOut, bottom, separator }) {
+export function ionBalance(sys, { work, feeds, gasOut, gasFlows = gasOut.flows, liquidOut, bottom, separator }) {
   const iw = sys.ids.indexOf("water"), gases = feeds.filter(f => f.VF >= 0.5), liquids = feeds.filter(f => !(f.VF >= 0.5)), flows = list => sys.ids.map((_, i) => sum(list.map(f => f.flows[i])));
   const out = {}, gasIn = flows(gases), liquidIn = flows(liquids), dry = sum(gasOut.flows) - gasOut.flows[iw];
   if (separator) {
     const taken = sys.ids.map((_, i) => i).filter(i => i !== iw && !sys.nonvolatile[i] && gasIn[i] > 0 && !(gasOut.flows[i] > 0.999 * (gasIn[i] + liquidIn[i])));
     if (taken.length) out.gas_removed = taken.map(i => ({ component: sys.ids[i], name: sys.names[i], gas_in_kmol_h: gasIn[i], gas_out_kmol_h: gasFlows[i], removed_percent: 100 * (1 - gasFlows[i] / gasIn[i]), gas_out_ppm_dry: dry > 0 ? 1e6 * gasFlows[i] / dry : null }));
-    const left = sys.ids.map((_, i) => i).filter(i => i !== iw && !sys.nonvolatile[i] && liquidIn[i] > 0 && !(gasIn[i] > 0) && gasOut.flows[i] > 1e-6 * liquidIn[i]);
-    if (left.length) out.stripped = left.map(i => ({ component: sys.ids[i], name: sys.names[i], liquid_in_kmol_h: liquidIn[i], liquid_out_kmol_h: liquidOut.flows[i], stripped_percent: 100 * gasOut.flows[i] / liquidIn[i], liquid_out_mg_kg: 1e6 * liquidOut.flows[i] * sys.MW[i] / liquidOut.mass_kg_h }));
+    const came = work.to(liquidIn), stays = work.to(liquidOut.flows), left = work.ids.map((id, k) => ({ k, i: sys.ids.indexOf(id) })).filter(({ k, i }) => i >= 0 && i !== iw && !sys.nonvolatile[i] && came[k] > 0 && !(gasIn[i] > 0) && gasOut.flows[i] > 1e-6 * came[k]);
+    if (left.length) out.stripped = left.map(({ k, i }) => ({ component: sys.ids[i], name: sys.names[i], liquid_in_kmol_h: came[k], liquid_out_kmol_h: stays[k], stripped_percent: 100 * gasOut.flows[i] / came[k], liquid_out_mg_kg: 1e6 * stays[k] * sys.MW[i] / liquidOut.mass_kg_h }));
   }
   // the charge of Na+, K+ ... and the ions that balance it now
   const ions = Object.entries(bottom.ions ?? {}).map(([id, m]) => ({ id, m, z: species(id).charge })), alkali = ions.filter(q => q.z > 0 && !["H+", "NH4+"].includes(q.id)), plus = sum(alkali.map(q => q.m * q.z));

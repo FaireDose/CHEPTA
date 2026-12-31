@@ -123,7 +123,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   });
 
   // ---- one stage
-  const memory = Array.from({ length: N }, () => ({ last: null })), memoryT = Array.from({ length: N }, () => ({ last: null })), heat = new Array(N).fill(null), memoryP = Array.from({ length: N }, () => ({ last: null }));
+  const memory = Array.from({ length: N }, () => ({ last: null })), memoryT = Array.from({ length: N }, () => ({ last: null })), heat = new Array(N).fill(null), memoryP = Array.from({ length: N }, () => ({ last: null })), memoryC = { last: null };
   /** The stage at its unknowns: flows, enthalpies and their slopes by the stage's own unknowns. */
   function stage(j, u, slopes = true) {
     const o = j * m, T = u[o + nT], V = Math.exp(u[o + nV]), l = new Array(n).fill(0), le = new Array(n).fill(0);
@@ -136,7 +136,9 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     if (2 * strong > 90 * kg) throw failRange("OUT_OF_RANGE", "A trial liquid is far too strong for the ion model.");
     const e = W.evaluate(T, le, { slopes: slopes ? true : "T", memory: memory[j] });
     const c = Array.from({ length: m }, () => null), L = sum(l), v = new Array(n).fill(0), hG = new Array(n).fill(0);
-    const HL = l.reduce((a, x, i) => a + (x > 0 ? x * e.h[i] : 0), 0);
+    // a total condenser that cools below the boiling point: its liquid leaves with the heat of the lower temperature
+    const h = j === 0 && inp.subcool ? W.evaluate(T - inp.subcool, le, { slopes: "T", memory: memoryC }).h : e.h;
+    const HL = l.reduce((a, x, i) => a + (x > 0 ? x * h[i] : 0), 0);
     const s = { j, T, V, L, l, v, HL, HV: 0, p: 0, r: extra(j) ? u[o + nX] : 1, d: c, liquid: e };
     const lnp = e.lnp.map((x, i) => (x === null || !vol[i] ? null : x + (le[i] !== l[i] ? Math.log(l[i] / le[i]) : 0)));
     s.lnp = lnp;
@@ -152,7 +154,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     // the heat capacity: what the ions add to it changes slowly, so it is calculated again only where the liquid has changed
     const own = W.idealCapacity(T, l), kept = heat[j], strength = e.solution?.ionicStrength ?? 0;
     if (!kept || Math.abs(T - kept.T) > 4 || Math.abs(strength - kept.strength) > 0.05 * (0.2 + kept.strength)) {
-      const back = T + DT > T_MAX ? -DT : DT, e2 = W.evaluate(T + back, le, { slopes: "T", memory: memoryT[j] });
+      const back = T + DT > T_MAX ? -DT : DT, HL = l.reduce((a, x, i) => a + (x > 0 ? x * e.h[i] : 0), 0), e2 = W.evaluate(T + back, le, { slopes: "T", memory: memoryT[j] });
       let H2 = 0;
       for (let i = 0; i < n; i++) if (l[i] > 0) H2 += l[i] * e2.h[i];
       heat[j] = { T, strength, C: ((H2 - HL) / back - own) / kg };
@@ -161,7 +163,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     for (let k = 0; k < n; k++) {
       if (!(l[k] > 0)) continue;
       const d = (c[k] = blank());
-      d.l = k; d.L = l[k]; d.HL = l[k] * e.h[k];
+      d.l = k; d.L = l[k]; d.HL = l[k] * h[k];
       for (let i = 0; i < n; i++) if (lnp[i] !== null) {
         const g = e.dlnp[i][k] * le[k], x = Math.exp(lnp[i] - lnP) * g;
         d.p += x;

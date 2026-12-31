@@ -279,14 +279,17 @@ export function cascadeThermo(sys, P) {
  * `ions`; the functions here serve the specifications' first guesses and the checks after the solve.
  */
 const ION_KIT = new WeakMap();
-function ionThermo(sys, P) {
+export function ionKit(sys) {
   let ions = ION_KIT.get(sys);
   if (!ions) {
     const liquid = ionLiquid(sys.ids, sys.userData, sys.model), work = workingComponents(liquid, sys.userData);
     work.liquid = work.same ? ionLiquid(sys.ids, sys.userData, sys.model) : ionLiquid(work.ids, sys.userData, sys.model);
     ION_KIT.set(sys, (ions = { liquid, work, userData: sys.userData, model: sys.model }));
   }
-  const { liquid } = ions;
+  return ions;
+}
+function ionThermo(sys, P) {
+  const ions = ionKit(sys), { liquid } = ions;
   return {
     n: sys.n, names: sys.names, P_kPa: P, ions, nonvolatile: sys.nonvolatile.slice(),
     lnK: (x, y, T) => { liquid.reset(); return liquid.evaluate(T, x).lnp.map((v, i) => (v === null || !(x[i] > 0) ? -700 : v - Math.log(x[i] * P))); },
@@ -1529,16 +1532,18 @@ export function solveCascade(opts = {}) {
   };
 }
 
+const tooCold = (th, dT) => { try { return th.bubbleT(th.ions.liquid.ids.map(id => (id === "water" ? 1 : 0))) - dT < 273.15; } catch { return false; } };
 /** A column with ions that did not converge: what was tried, where it stood, and what to change. */
 function ionsNotConverged({ tried, last }, th, inp) {
   const C = T => `${(T - 273.15).toFixed(0)} °C`, has = f => { for (const S of last) { const s = S.find(f); if (s) return s; } return null; };
   const dry = has(s => s.V < 5e-3 * inp.F && !(s.j === 0 && inp.hasCondenser)), cold = has(s => s.T < 274), hot = has(s => s.T > 470), strong = has(s => s.liquid.solution?.ionicStrength > 30);
   const boils = () => { try { const f = inp.feeds.find(q => !(q.q < 0.5)); return ` (this feed boils at ${C(th.bubbleT(f.flows.map(v => v / sum(f.flows))))}, and it comes in at ${C(f.T_K)})`; } catch { return ""; } };
-  const [why, remedy] = dry && inp.hasReboiler && !inp.hasCondenser ? ["The vapour from the reboiler condenses in the colder feed before it reaches the top, so no gas leaves there", `preheat the feed${boils()}, or raise the boil-up or the duty of the reboiler`]
+  const [why, remedy] = inp.subcool && (has(s => s.j === 0 && s.T - inp.subcool < 273.15) || tooCold(th, inp.subcool)) ? ["The condenser would cool its liquid below 0 °C, where the ion model ends", "give less subcooling"] : dry && inp.hasReboiler && !inp.hasCondenser ? ["The vapour from the reboiler condenses in the colder feed before it reaches the top, so no gas leaves there", `preheat the feed${boils()}, or raise the boil-up or the duty of the reboiler`]
     : dry && inp.hasReboiler ? ["These specifications leave next to nothing for the reboiler to do: the feed brings in as much vapour as the top takes", "raise the reflux ratio or the distillate flow, or feed the column colder"]
       : dry ? ["The liquid takes up nearly all of the gas, so no gas leaves the top", "use more gas or less liquid, or a mixer: where no gas is left, no column is needed"]
         : cold ? [`Stage ${cold.j + 1} went down to 0 °C, where the ion model ends`, "use warmer feeds, or heat on that stage"]
           : hot ? [`Stage ${hot.j + 1} went up to 200 °C, where the ion model ends`, "use colder feeds, more liquid, or a cooler on that stage"]
+            : /iterations were not enough/.test(tried[0]) && tried.length === 1 ? ["The largest number of iterations was reached", "leave max_iterations out, or give 40 or more"]
             : strong ? [`Stage ${strong.j + 1} became far too strong for the ion model (${fmt(strong.liquid.solution.ionicStrength)} mol/kg of ions)`, "use more water, or boil off less"]
               : ["No cause was found", inp.hasReboiler ? "try another boil-up, reflux or product flow, fewer stages, or another feed stage" : "try more liquid or less gas, fewer stages, or another feed stage"];
   return fail("NO_CONVERGENCE", `Column: the column with ions did not converge. ${why}. What to do: ${remedy}. Tried: ${tried.join("; ")}.`, { tried, cause: why });

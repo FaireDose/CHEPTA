@@ -126,7 +126,7 @@ import { anyBubbleT, anyBubbleP } from "../../equilibrium/bubble-any.js";
 import { refuseNotUsableLiquid, kijText } from "../../thermo/eos/system.js";
 import { registerUnit } from "../units.js";
 import { checkMethod, methodSystem, methodName, crossBoundary, refuseUndescribed, sameMethod } from "../own-method.js";
-import { solveCascade, belowFreezing, fusionOf } from "./engine.js";
+import { ionKit, solveCascade, belowFreezing, fusionOf } from "./engine.js";
 import { TWO_LIQUID_STAGES } from "./two-liquids.js";
 import { fug, boilup, wholeStages, shareInReferenceLiquid, GAS_K, GAS_SHARE_LIMIT, VOLATILITY_TOLERANCE } from "./shortcut.js";
 import { hydraulicsOptions, columnHydraulics } from "./hydraulics.js";
@@ -1136,7 +1136,7 @@ function solveRigorous(sys, feeds, s, sideOutlets = 0, restart = null) {
   if (ions) {
     profile.forEach((st, k) => { st.aqueous = ionPart.aqueous[k]; });
     if (colFeeds.some(f => f.flows[csys.ids.indexOf("carbon-dioxide")] > 0)) ionPart.warnings.unshift({ code: "SLOW_REACTION", message: `${CO2_IS_SLOW}.`, remedy: `${CO2_REMEDY}.` });
-    Object.assign(ionState, ionBalance(csys, { feeds: colFeeds, gasOut: distillate, gasFlows: r.products.distillate.flows.map(kmol), liquidOut: bottoms, bottom: r.stages[N - 1].aqueous, separator }));
+    Object.assign(ionState, ionBalance(csys, { work: ionKit(csys).work, feeds: colFeeds, gasOut: distillate, gasFlows: r.products.distillate.flows.map(kmol), liquidOut: bottoms, bottom: r.stages[N - 1].aqueous, separator }));
   }
   // the design specifications as given (kmol/h, kg/h), with the value reached; the variables found for them
   const designRows = (r.specifications ?? []).map((q, k) => { const d = s.design[k]; return { ...d.shown, asked: q.asked * d.scale, achieved: q.achieved * d.scale, error: q.error * d.scale, unit: d.unit, scaled_residual: q.scaled_residual, met: q.met,

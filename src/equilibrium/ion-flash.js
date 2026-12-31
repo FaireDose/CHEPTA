@@ -331,11 +331,11 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     try { b = bubbleT(z, P); } catch (e) { if (!isCheptaError(e) || e.code !== "OUT_OF_RANGE") throw e; b = { T: null, below: true }; }
     const Hb = b.e ? hLiq(b.e) : null;
     if (b.T === null && !b.below) throw failRange("OUT_OF_RANGE", `Salts in water: at this enthalpy the liquid is hotter than 200 °C, where the ion model ends.`);
+    let atDew = null;
     if (dry) {
-      const g = vapourAt();
-      let w = true;
-      try { w = wet(z, g.T, P); } catch (e) { if (!isCheptaError(e)) throw e; }
-      if (!w) return g;
+      const g = vapourAt(), wetAt = T => { try { return wet(z, T, P); } catch (e) { if (!isCheptaError(e)) throw e; return true; } };
+      if (!wetAt(g.T)) return g;
+      if (!wetAt(g.T + 0.002)) atDew = g;   // a gas as it leaves a column: at its dew point but for rounding, where a last drop can be acid too strong for the model
     }
     const T0 = b.T ?? 298.15, latent = liq.hGas(iw, T0) - (b.e?.h[iw] ?? liq.hLiquid(iw, T0)), share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
     const guess = b.T !== null ? Math.max(1e-6, Math.min(0.98 * share, (H - Hb) / latent)) : null;
@@ -346,6 +346,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
       const l = asLiquid(z, P, H, true), c = l && atTP(z, l.T, P);
       if (c && c.type === null) r = two(z, { P, H }, { T: c.T, P, V: null, v: c.v.map((x, i) => Math.min(x, (1 - 1e-12) * z[i])) });
     } catch (e) { if (!isCheptaError(e) || e.details?.searched) throw e; }
+    if (!r && atDew) return atDew;
     if (!r && stoppedDry && b.T !== null) throw tooDry(z);
     if (r) return r;
     const lack = short;
