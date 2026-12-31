@@ -127,7 +127,11 @@ export function createIonSystem(cfg) {
     const who = alcohols.map(i => names[i].toLowerCase()).join(" and "), { sys } = e.solver, sp = sys.species, kg = 1 + sp.reduce((a, s, q) => a + (alcoholOf(s) ? r.molality[q] * speciesRecord(s).MW / 1000 : 0), 0);
     const weak = sp.filter((s, q) => sys.charge[q] === 0 && !alcoholOf(s) && r.molality[q] / kg > 1e-3).map(s => speciesRecord(s).name);
     if (weak.length && y > LIMIT.weak) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who}: how weak acids, bases and gases dissolve and split there is not in the data; up to ${percent(LIMIT.weak)} they are taken as in water, as an estimate. What to do: take the ${who} or the ${weak[0]} out before this unit.`);
-    if (r.ionicStrength > 1e-3 && splitsIn(sys, r)) throw fail("PHASE_SPLIT", `${ION_METHOD}: this liquid would split into two, one rich in salt and one rich in ${who}. Two liquids with salts are not calculated yet. What to do: less salt or less ${who} in this unit, or split it by hand with a measured composition.`);
+    if (r.ionicStrength > 1e-3 && splitsIn(sys, r)) {
+      const wrong = sys.model.oneLiquid(r.molality);
+      if (wrong) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: the method would split this liquid into two, but ${wrong} is known as one liquid at every composition: so much salt beside so little ${who} is beyond its numbers. What to do: less salt in this unit, or take the ${who} out before it.`);
+      throw fail("PHASE_SPLIT", `${ION_METHOD}: this liquid would split into two, one rich in salt and one rich in ${who}. Two liquids with salts are not calculated yet. What to do: less salt or less ${who} in this unit, or split it by hand with a measured composition.`);
+    }
     return [...(weak.length ? [`${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who} is taken as in water without it: an estimate.`] : [])];
   }
   /** The crystals of an answer: are they used outside the temperatures of their measured solubilities, or only an estimate? */

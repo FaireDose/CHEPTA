@@ -245,7 +245,7 @@ export function enrtlAlcoholModel(ids) {
       names.forEach((s, k) => {
         const q = mixed[k][ci][ai];
         if (!(x[k] > 0.01)) return;
-        top = Math.min(top, q.I_max);
+        top = q.known ? q.I_max : Math.min(top, q.I_max);
         if (!(main(c) && main(a))) return;
         if (x[k] > q.x_max * (1 + 1e-9) + (q.known ? 0.02 : 0)) far.push({ s, k, q, name });
         if (!q.known) guess.set(name, labels[k]);
@@ -283,5 +283,12 @@ export function enrtlAlcoholModel(ids) {
     }));
     return out;
   }
-  return { name: "ENRTL", species: ids.slice(), charge: z, evaluate, check, pairs: pairsUsed, solvents: sol, solventOf };
+  /** The main salt here, in words, when it was measured as one liquid with these alcohols at every composition; else null. */
+  function oneLiquid(m) {
+    const main = i => m[i] > LIMITS.main_mol_kg, c = cat.filter(main), a = an.filter(main);
+    if (c.length !== 1 || a.length !== 1) return null;
+    const q = mixed.map(k => k[cat.indexOf(c[0])][an.indexOf(a[0])]);
+    return q.every(p => p.one_liquid) ? `${q[0].salt} with ${names.join(" and ")}` : null;
+  }
+  return { name: "ENRTL", oneLiquid, species: ids.slice(), charge: z, evaluate, check, pairs: pairsUsed, solvents: sol, solventOf };
 }

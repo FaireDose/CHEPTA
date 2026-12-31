@@ -5,13 +5,17 @@
  */
 import { alcoholOf } from "../thermo/electrolyte/alcohols.js";
 import { M_WATER } from "../thermo/electrolyte/water.js";
+import { species as speciesRecord } from "../thermo/electrolyte/ions.js";
 import { isCheptaError } from "../util/errors.js";
 
+/** Ionic strength, mol per kg of water and alcohol, above which a trial liquid is not looked at. */
+const STRONGEST = 40;
 /** @param {object} sys  aqueousSystem  @param {object} r  its answer */
 export function splitsIn(sys, r) {
   const { model, species, charge: z } = sys, n = species.length, NW = 1 / M_WATER, keep = species.map((_, i) => i).filter(i => r.molality[i] > 1e-9);
   const sol = keep.filter(i => alcoholOf(species[i]));
   const total = NW + keep.reduce((s, i) => s + r.molality[i], 0), xw = NW / total;
+  const strength = m => { let I = 0, kg = 1; for (const i of keep) { I += m[i] * z[i] * z[i] / 2; if (sol.includes(i)) kg += m[i] * speciesRecord(species[i]).MW / 1000; } return I / kg; };
   const goalW = r.lnWater, goal = species.map((_, i) => r.lnActivity[i]);   // ions: mol per kg of water, the same shift in both liquids
   const alcohol = sol.reduce((s, i) => s + r.molality[i], 0) / total;
   /** trial: mole fractions of water and of every species */
@@ -27,7 +31,9 @@ export function splitsIn(sys, r) {
     let t = from(Math.min(a, 0.95), s);
     try {
       for (let it = 0; it < 60; it++) {
-        const m = Array.from(t.x, v => v / t.w * NW), g = model.evaluate(r.T_K, m);
+        const m = Array.from(t.x, v => v / t.w * NW);
+        if (strength(m) > STRONGEST) break;   // the ion model has no meaning there
+        const g = model.evaluate(r.T_K, m);
         const lw = goalW - (g.lnWater - Math.log(t.w)), ln = keep.map(i => goal[i] - g.lnGamma[i] - Math.log(m[i] / t.x[i]));   // ln W = ln of the potential less ln of the trial's coefficient
         // the electrical potential that makes the trial neutral
         let p = 0;
