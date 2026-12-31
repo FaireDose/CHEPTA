@@ -109,14 +109,15 @@
     },
     "blocks": [
       {
-        "id": "BRINE",
+        "id": "SALT",
         "type": "feed",
         "spec": {
           "flow_kmol_h": {
-            "water": 24,
-            "calcium-chloride": 4
+            "water": 3,
+            "ethanol": 24,
+            "calcium-chloride": 3
           },
-          "T_K": 380,
+          "T_K": 340,
           "P_kPa": 101.325
         },
         "x": 80,
@@ -147,8 +148,8 @@
             2,
             9
           ],
-          "reflux_ratio": 1.5,
-          "distillate_kmol_h": 29.5
+          "reflux_ratio": 1,
+          "distillate_kmol_h": 53
         },
         "x": 300,
         "y": 160
@@ -185,7 +186,7 @@
     "streams": [
       {
         "id": "S1",
-        "from": "BRINE.out",
+        "from": "SALT.out",
         "to": "C1.in"
       },
       {
@@ -215,5 +216,5 @@
       }
     ]
   },
-  "title": "Ethanol beyond the azeotrope with dissolved calcium chloride"
+  "title": "Ethanol beyond the azeotrope with calcium chloride dissolved in the reflux"
 }

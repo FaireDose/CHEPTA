@@ -228,6 +228,31 @@ def report(salt, alcohol, numbers, others=None, lnk=None):
     return lines
 
 
+# Salts whose solutions were seen as one liquid at every share of ethanol: the numbers may not split them, 25 to 85 degC, up to a strength (mol of salt per kg of solvent) at each
+# share of alcohol: for CaCl2 and potassium acetate the strongest solutions measured, for NaCl and KCl about twice what dissolves (je049782s, je020173z; KCl dissolves more in the heat)
+SHARES = [0.03, 0.08, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95]
+STABLE = {("NaCl", "ethanol"): [10, 8.2, 6.8, 4.4, 2.4, 1.1, 0.5, 0.25, 0.18, 0.1, 0.05], ("KCl", "ethanol"): [9, 7.5, 6, 4.4, 2.7, 1.5, 0.8, 0.35, 0.15, 0.08, 0.05],
+          ("KCH3COO", "ethanol"): [3] * 11, ("CaCl2", "ethanol"): [2.5, 3, 3.5, 4.5, 5, 5, 5, 5, 5, 5, 5]}
+CURVED = 0.015
+
+
+def curvature(mod, alcohol, top):
+    """the smaller eigenvalue of the second derivatives of G/RT by the amounts of alcohol and salt, each times the square root of the two amounts: a liquid is stable above 0"""
+    nc, na = mod[1:]
+    T, x, m = (v.ravel() for v in np.meshgrid([298.15, 325, 358], SHARES, [0.08, 0.2, 0.4, 0.7, 1.0]))
+    m = m * np.interp(x, SHARES, top)
+    w, n, s = 1 - x, x, m * ((1 - x) * MW + x * M[alcohol])
+    h = 1e-4
+
+    def at(n, s):
+        _, (la,), i = activities(mod, alcohol, T, n / (n + w), s / (w * MW + n * M[alcohol]))
+        return la, nc * i[0] + na * i[1] - (nc + na) * np.log(w * MW)
+    p, q, r, t = at(n * (1 + h), s), at(n * (1 - h), s), at(n, s * (1 + h)), at(n, s * (1 - h))
+    aa, ss, sa = (p[0] - q[0]) / (2 * h) * n, (r[1] - t[1]) / (2 * h) * s, (r[0] - t[0]) / (2 * h) * n
+    a, b, c = aa / n, ss / s / (nc + na), sa / np.sqrt(n * s * (nc + na))
+    return (a + b) / 2 - np.sqrt((a - b)**2 / 4 + c**2)
+
+
 def fit(job):
     (salt, alcohol), slopes, others = job
     KEYS = ("tau_sca", "tau_cas", "t1", "t2") + (("u",) if salt in THIRD else ())
@@ -254,6 +279,8 @@ def fit(job):
             for j, (v, w) in enumerate(zip(deviations(q, model(salt, *numbers_of(q, alcohol, n, others)), constant(p)), {**WEIGHT, **(CALCIUM if salt == "CaCl2" else {})}[q["kind"]])):
                 v = v - base[j] if base else v
                 out.append(np.nan_to_num(8 * np.tanh(v * w / 8), nan=8) / len(v)**0.25)
+        if (salt, alcohol) in STABLE:
+            out.append(3 * np.minimum(0, np.nan_to_num(curvature(model(salt, [alcohol], {alcohol: n}), alcohol, STABLE[salt, alcohol]), nan=-2) - CURVED))
         out.append([(p[i] - PRIOR[k][0]) / PRIOR[k][1] * 0.3 for i, k in enumerate(KEYS)] + [0.3 * v for v in p[nk:nk + len(slopes)]])
         return np.concatenate(out)
     best = None
@@ -269,7 +296,7 @@ ESTIMATE = {("KCl", "methanol"): "measured in methanol without water only: betwe
 ONE_LIQUID = {("CaCl2", "ethanol")}   # boils as one liquid from water to ethanol (Hashitani 1968), so a split that the model finds is its error
 FAR_OFF = {("NaCl", "ethanol"): {"I_above": 0, "x_above": 0.35, "x_below": 0.8, "text": "from 35 to 80 mol % of ethanol the one measured set finds a third to two thirds of the NaCl dissolved that is calculated"},
            ("KCl", "ethanol"): {"I_above": 0, "x_above": 0.35, "x_below": 0.8, "text": "from 35 to 80 mol % of ethanol the one measured set finds half to 0.9 of the KCl dissolved that is calculated"},
-           ("CaCl2", "ethanol"): {"I_above": 6, "x_below": 0.7, "text": "with much CaCl2 beside ethanol the vapour measured near 1 atm holds 5 to 10 mol % less ethanol than calculated (16 mol % at 10 mol % of ethanol), and the pressure is 10 to 30 % lower"}}   # where the method is worst, for a warning
+           ("CaCl2", "ethanol"): {"I_above": 6, "x_below": 2, "text": "with much CaCl2 beside ethanol the pressure is 14 % off on average near 1 atm, up to 25 % (the boiling point up to 6 °C); the share of ethanol in the vapour 2 mol %, up to 4"}}   # where the method is worst, for a warning
 LIKE = {("NaCH3COO", "ethanol"): ("KCH3COO", "compared with boiling points and vapour compositions of a dilute solution only (0.08 mol/kg)", 3.0, 0.95)}
 DEFAULT = {"ethanol": "KCl", "methanol": "NaCl"}   # any other pair of ions, to 5 mol % of alcohol
 
@@ -322,7 +349,8 @@ if __name__ == "__main__":
     jobs = [(k, v, None) for k, v in FITS.items() if not a.only or ":".join(k) in a.only]
     second = [j for j in jobs if j[0] == ("CaCl2", "methanol")]   # its boiling points hold ethanol too, so that comes first
     print("permittivity", EPS_FIT, "volume", VOLUME)
-    done = {}
+    # with --only, the other pairs keep the numbers of the file
+    done = {(p["salt"], p["alcohol"]): {k: p[k] for k in KEYS + ("u",) if k in p} for p in json.loads((ROOT / "src/data/enrtl-alcohol.json").read_text())["pairs"] if a.only and (p["salt"], p["alcohol"]) in FITS}
     with Pool(4) as pool:
         for key, n, lines in pool.imap(fit, [j for j in jobs if j not in second]):
             done[key] = n

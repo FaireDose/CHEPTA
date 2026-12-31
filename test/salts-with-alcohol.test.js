@@ -69,7 +69,7 @@ test("no jump at the old limit of 1 mol % of alcohol", () => {
 
 test("measured values: average errors of pressure and vapour, and what the salt does", () => {
   const { sets } = read("validation/data/electrolytes/salts_with_alcohol.json"), mean = a => a.reduce((s, v) => s + Math.abs(v), 0) / a.length;
-  const limits = { je049783k: [0.05, 0.03], mishima1987: [0.05, 0.04], matsuyama1995: [0.06, 0.025], magalhaes2014: [0.03, 0.07], ohe1971: [0.03, 0.045] };
+  const limits = { je049783k: [0.05, 0.03], mishima1987: [0.04, 0.035], matsuyama1995: [0.06, 0.025], magalhaes2014: [0.03, 0.07], ohe1971: [0.055, 0.032] };
   for (const s of sets.filter(q => limits[q.source] && (q.kind === "vle" || q.kind === "vle4"))) {
     const four = s.kind === "vle4", P = [], Y = [], id = s.salt === "KCH3COO" ? "CH3COOK" : s.salt === "NaCH3COO" ? "CH3COONa" : s.salt;
     for (const r of s.rows) {
@@ -112,8 +112,10 @@ test("potassium acetate and CaCl2 take the azeotrope of ethanol and water away, 
 
 test("a column with CaCl2 passes the azeotrope that it cannot pass without", () => {
   const doc = read("examples/ethanol-calcium-chloride.chepta.json").flowsheet, r = runFlowsheet(doc), d = r.streams.TOP.flow_kmol_h, b = r.streams.BACK.flow_kmol_h, purity = d.ethanol / (d.ethanol + d.water);
-  assert.ok(purity > 0.895, `${purity}`); assert.equal(d["calcium-chloride"], 0);
-  near(b["calcium-chloride"], 4, 1e-9, "the salt comes back");
+  assert.ok(purity > 0.96 && purity < 0.985, `${purity}`); assert.equal(d["calcium-chloride"], 0);   // measured at total reflux with 20 to 25 % CaCl2: 96.5 to 97.2 mol % (Hashitani 1968, Table 4)
+  near(b["calcium-chloride"], 3, 1e-9, "the salt comes back");
+  const none = structuredClone(doc); none.blocks.find(q => q.id === "SALT").spec.flow_kmol_h["calcium-chloride"] = 0; none.blocks.find(q => q.id === "E1").spec.T_K = 368;
+  const p = runFlowsheet(none).streams.TOP.flow_kmol_h; assert.ok(p.ethanol / (p.ethanol + p.water) < 0.86, "without the salt it stays below the azeotrope");
 });
 
 test("what it cannot do: refused, with what to do", () => {

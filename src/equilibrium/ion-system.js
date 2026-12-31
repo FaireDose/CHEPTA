@@ -138,7 +138,7 @@ export function createIonSystem(cfg) {
     const weak = sp.filter((s, q) => sys.charge[q] === 0 && !alcoholOf(s) && r.molality[q] / kg > 1e-3).map(s => speciesRecord(s).name);
     if (weak.length && y > LIMIT.weak) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who}: how weak acids, bases and gases dissolve and split there is not in the data; up to ${percent(LIMIT.weak)} they are taken as in water, as an estimate. What to do: take the ${who} or the ${weak[0]} out before this unit.`);
     const split = r.ionicStrength > 1e-3 ? splitsIn(sys, r) : 1, wrong = split > 1 ? sys.model.oneLiquid(r.molality) : null;
-    if (split > (wrong ? 1.1 : 1)) {   // a salt measured as one liquid stays one when the trial is less than 10 % better: near dry ethanol with little CaCl2
+    if (split > (wrong ? 1.02 : 1)) {   // a salt measured as one liquid stays one when the trial is less than 10 % better: near dry ethanol with little CaCl2
       if (wrong) throw beyond(wrong, who);
       throw fail("PHASE_SPLIT", `${ION_METHOD}: this liquid would split into two, one rich in salt and one rich in ${who}. Two liquids with salts are not calculated yet. What to do: less salt or less ${who} in this unit, or split it by hand with a measured composition.`);
     }

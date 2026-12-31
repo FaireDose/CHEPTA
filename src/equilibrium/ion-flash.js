@@ -370,6 +370,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
       const l = asLiquid(z, P, H, true), c = l && atTP(z, l.T, P);
       if (c && c.type === null) r = two(z, { P, H }, { T: c.T, P, V: null, v: c.v.map((x, i) => Math.min(x, (1 - 1e-12) * z[i])) });
     } catch (e) { if (!isCheptaError(e) || e.details?.searched) throw e; }
+    if (!r && spirit && b.e && Math.abs(H - Hb) < 1e-3) return { ...one("liquid", z, b.T, P), e: b.e };   // at its boiling point but for rounding
     if (!r && atDew) return atDew;
     if (!r && stoppedDry && b.T !== null && !spirit) throw tooDry(z);
     if (r) return r;

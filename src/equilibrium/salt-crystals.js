@@ -626,12 +626,18 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     if (z[iw] > 0) {
       // the saturated solution boils: its temperature, then the vapour that the heat makes
       const start = quiet(() => boilingStart(z, P, T0, share));
-      if (start && start.H < H && alcohols.some(i => z[i] > 0)) {
+      if (start && start.H >= H - 1e-4 && share === 0 && alcohols.some(i => z[i] > 0)) {
+        // liquid and crystals below the boiling point
+        const f = T => { const c = condensed(T, z); if (!c || c.dry) throw failRange("OUT_OF_RANGE", "no state"); return hLiq(c.e) + crystalHeat(c.c, c.list, T) - H; };
+        const T = quiet(() => { if (f(start.T) <= 0) return start.T; let hi = start.T, lo = hi; do { hi = lo; lo = Math.max(T_MIN, lo - 10); } while (f(lo) > 0 && lo > T_MIN); return f(lo) > 0 ? null : brent(f, lo, hi, { xtol: 1e-11 }); });
+        const c = T === null ? null : quiet(() => condensed(T, z));
+        if (c && !c.dry) return answer(T, P, c.l, zero(), c.c, c.list, c.e, z);
+      } else if (start && start.H < H && alcohols.some(i => z[i] > 0)) {
         // the alcohol leaves with the water: the state with about that much vapour, then the one with the enthalpy
         const all = sum(z.map((x, i) => (volatile[i] ? x : 0))), latent = liq.hGas(iw, start.T) - liq.hLiquid(iw, start.T);
         let VF = Math.min(0.9 * all, (H - start.H) / latent);
         for (let k = 0; k < 4 && VF > 1e-9; k++) {
-          const c = quiet(() => atShare(z, { P }, VF, start.T, true)), r = c && quiet(() => together(z, { P, H }, { T: c.T, P, v: c.v }));
+          const c = quiet(() => atShare(z, { P }, VF, start.T)), r = c && quiet(() => together(z, { P, H }, { T: c.T, P, v: c.v }));
           if (r) return r;
           VF = c ? Math.min(0.5 * (VF + all), Math.max(0.3 * VF, VF + (H - heat(c)) / latent)) : 0.6 * VF;
         }
@@ -667,7 +673,7 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
     return { T, v, H: hVap(T, v) + hLiq(s.e) + crystalHeat(s.c, s.list, T), s };
   }
   /** At P or T with the share VF of all moles in the vapour. */
-  function atShare(z, given, VF, T0, quick = false) {
+  function atShare(z, given, VF, T0) {
     const vol = ids.map((_, i) => i).filter(i => volatile[i] && z[i] > 0), watery = vol.length === 1;
     if (watery || VF === 0) {
       const v = zero(); v[iw] = VF;
@@ -695,8 +701,8 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
         v = v.map((x, i) => (K[i] ? 0.4 * x + 0.6 * z[i] * lo * K[i] / (1 + lo * K[i]) : 0));
         if (k % 4 === 0) { const r = quiet(() => together(z, given.T !== undefined ? { T, VF } : { P, VF }, { T, P, v })); if (r) return r; }
       }
+      return null;   // a search over states at T and P would take a minute and found nothing either
     }
-    if (quick) return null;
     const prop = s => sum(s.v) - VF;
     if (given.T !== undefined) {
       const p0 = quiet(() => totalP(condensed(given.T, z).e)) ?? liq.psatWater(given.T);

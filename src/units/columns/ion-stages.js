@@ -533,6 +533,37 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     for (let k = 0; k < 24; k++) { const mid = (lo + hi) / 2; if (pressure(mid, l) > P) hi = mid; else lo = mid; }
     return { l, T: (lo + hi) / 2 };
   }
+  /**
+   * Beside an alcohol the column is no longer water with traces: its profile from constant molar flows, the balances of each component solved for all stages together and the
+   * boiling points and pressures of the new liquids, in turn (J. C. Wang, G. E. Henke's method; as the engine's own start). u: the filled column.
+   */
+  function overflow(u) {
+    const V = j => Math.exp(u[Math.max(1, j) * m + nV]), D = Math.exp(u[nV]), Ls = [];
+    let x = Array.from({ length: N }, (_, j) => Array.from({ length: n }, (__, i) => (here[i][j] ? Math.exp(u[j * m + i]) : 0)));
+    x.forEach((l, j) => { Ls.push(j === N - 1 ? inp.Fnet - D : sum(l)); for (let i = 0; i < n; i++) if (vol[i] && here[i][j] && W.roles[i].kind === "solvent") l[i] = Math.max(l[i], sum(l) * feedAll[i] / sum(feedAll)); });
+    const T = new Array(N).fill(360);
+    for (let k = 0; k < 14; k++) {
+      const K = [];
+      for (let j = 0; j < N; j++) {
+        T[j] = boiling(x[j], T[j], []).T;
+        const e = attempt(() => W.evaluate(T[j], x[j])), L = sum(x[j]);
+        if (!e) return null;
+        K.push(e.lnp.map((v, i) => (v === null || !vol[i] || !(x[j][i] > 0) ? 0 : Math.exp(v) / P / (x[j][i] / L))));
+      }
+      const next = x.map(() => new Array(n).fill(0));
+      for (let i = 0; i < n; i++) {
+        // l_(j-1) + v_(j+1) + f_j = l_j (1 + S_j): from the top down, then back up
+        const S = Array.from({ length: N }, (_, j) => (j === 0 ? D / Ls[0] : K[j][i] * V(j) / Ls[j])), c = [], d = [];
+        if (!vol[i]) S.fill(0);
+        for (let j = 0; j < N; j++) { const b = 1 + S[j] - (j ? c[j - 1] : 0); c.push(j < N - 1 ? S[j + 1] / b : 0); d.push((f[j][i] + (j ? d[j - 1] : 0)) / b); }
+        for (let j = N - 1; j >= 0; j--) next[j][i] = Math.max(0, d[j] + (j < N - 1 ? c[j] * next[j + 1][i] : 0));
+      }
+      x = x.map((l, j) => { const L = sum(next[j]), w = k ? 0.6 : 1; return l.map((v, i) => (here[i][j] ? Math.max(1e-30 * F, (1 - w) * v + w * next[j][i] * (vol[i] ? Ls[j] / L : 1)) : 0)); });
+    }
+    const out = u.slice();
+    x.forEach((l, j) => { for (let i = 0; i < n; i++) if (here[i][j]) out[j * m + i] = Math.log(l[i]); out[j * m + nT] = clampT(boiling(l, T[j], []).T); });
+    return out;
+  }
   /** An earlier answer, in the working components. */
   function from(prev) {
     const u = new Float64Array(nv), tiny = 1e-30 * F;
@@ -574,6 +605,10 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   if (start) { const u = from(start); run("Newton's method from the previous answer", () => newton(u, null, { maxIt: quick ? Math.min(15, limit) : limit, tol: TOL })); if (!answer && !quick) run("the start-up of the column in time, from the previous answer", () => startUp(u, 40)); }
   if (!answer && !startOnly) {
     const u = filled();
+    if (total && hasReboiler && feedAll.some((v, i) => v > 0 && W.roles[i].kind === "solvent")) {
+      const guess = overflow(u);
+      if (guess) { run("Newton's method from a profile with constant molar flows", () => newton(guess, null, { maxIt: limit, tol: TOL, patience: 8 })); if (cap === Infinity) run("the start-up of the column in time from that profile", () => startUp(guess, 60)); }
+    }
     run("Newton's method from the column filled with its feeds", () => newton(u, null, { maxIt: limit, tol: TOL, patience: 8 }));
     if (cap === Infinity) run("the start-up of the column in time", () => startUp(u, 120));
   }
