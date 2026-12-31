@@ -14,7 +14,7 @@ import { unitNotYet } from "../src/thermo/method-scope.js";
 import { columnSheet } from "../src/ui/column-excel.js";
 import { ionColumns, ionTables, ionText, percentText } from "../src/ui/column-ions.js";
 import { species } from "../src/thermo/electrolyte/ions.js";
-import { airOverCaustic, ammoniaStripper, hclScrubber, nitricAcid } from "../validation/ion_columns_table.mjs";
+import { airOverCaustic, ammoniaStripper, causticScrubber, hclScrubber, nitricAcid } from "../validation/ion_columns_table.mjs";
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} against ${b}`);
@@ -40,6 +40,15 @@ test("four columns against an independent solution, stage by stage: temperature,
       else rel(p.x[NAME[k]] * p.L_kmol_h, v, 0.05, `${at}, ${k} in the liquid`);
     });
     if (dist) rel(r.outlets.distillate.flows[1], c.distillate_acid_mol, 2e-3, "acid in the distillate");
+  }
+});
+
+test("two published caustic scrubbers for SO2, simulated by others with rates; three equilibrium stages take up a little more", () => {
+  const d = read("validation/data/electrolytes/ion_columns_published.json").so2_caustic_norsund;
+  for (const model of ["PITZER", "ENRTL"]) {
+    near(causticScrubber("odense", 6.5, model).taken_up, d.odense.rows[0][1], 0.3, `Odense, pH 6.5, ${model}`);
+    let last = 0;
+    for (const [pH, up] of d.gothenburg.rows.slice(0, 3)) { const q = causticScrubber("gothenburg", pH, model).taken_up; assert.ok(q > up && q < up + 4, `Gothenburg, pH ${pH}, ${model}: ${q}, published ${up}`); assert.ok(q > last); last = q; }
   }
 });
 

@@ -5071,6 +5071,19 @@
         "validation/data/eos/noda1975_ammonia_benzene.json"
       ]
     },
+    "norsund-2023-sulfite-scrubbers": {
+      "title": "Sulfite Oxidation in Wet Flue Gas Scrubbers",
+      "authors": "D. Norsund",
+      "published": "Master's thesis, Department of Space, Earth and Environment, Chalmers University of Technology (2023)",
+      "year": 2023,
+      "kind": "open thesis",
+      "url": "https://odr.chalmers.se/bitstreams/386e18ab-9c02-42c6-846a-99820e4f3153/download",
+      "access": "Free to read (Chalmers Open Digital Repository)",
+      "note": "Two caustic scrubbers for SO2 simulated with another program: a check of columns with ions, in no fit.",
+      "files": [
+        "validation/data/electrolytes/ion_columns_published.json"
+      ]
+    },
     "nourozieh2012-methane-methanol": {
       "title": "Phase equilibrium measurements and thermodynamic modeling of methane alcohol systems at ambient temperature",
       "authors": "H. Nourozieh, M. Kariznovi, J. Abedi",
