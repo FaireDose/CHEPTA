@@ -1069,7 +1069,7 @@ export function solveCascade(opts = {}) {
     const r = solveIonStages({ ions: th.ions, P: th.P_kPa, inp, fJ, HF, start: startU ? opts.start.stages : null, startOnly: general, quick: !!opts.quick || !!opts.startEarly && general, cap, paScale, band: { bandMatrix, bandAt, bandSolve } });
     tried.push(...r.tried);
     if (r.answer) { result = { P: r.answer, u: null, iterations: r.iterations, start: r.start }; ionResiduals = r.residuals; }
-    else if (!general) throw ionsNotConverged(r, th, inp, opts);
+    else if (!general) throw ionsNotConverged(r, th, inp);
   } else if (startU) {
     // a trial column of the specifications' outer loop (quick), or a restart from the block's last answer in a flowsheet
     // (startEarly; proposal 0027): Newton gives up early, then the cold starts below run as without a start
@@ -1528,11 +1528,19 @@ export function solveCascade(opts = {}) {
   };
 }
 
-/** A column with ions that did not converge: what was tried, where it stood, and what usually helps. */
-function ionsNotConverged(r, th, inp, opts) {
-  const S = r.last, hot = S?.filter(s => s.T > 470), cold = S?.filter(s => s.T < 274);
-  const where = !S ? "" : cold.length ? ` Stage ${cold[0].j + 1} went down to 0 °C, where the ion model ends: warmer feeds, or a duty on that stage.` : hot.length ? ` Stage ${hot[0].j + 1} went up to 200 °C, where the ion model ends.` : "";
-  return fail("NO_CONVERGENCE", `Column: the column with ions did not converge. Tried: ${r.tried.join("; ")}.${where} This does not show that the column has no solution: try ${inp.hasReboiler ? "another boil-up, reflux or product flow" : "more liquid or less gas"}, fewer stages, or another feed stage. A stage that would be stronger than the ion model allows is the usual cause.`, { tried: r.tried });
+/** A column with ions that did not converge: what was tried, where it stood, and what to change. */
+function ionsNotConverged({ tried, last }, th, inp) {
+  const C = T => `${(T - 273.15).toFixed(0)} °C`, has = f => { for (const S of last) { const s = S.find(f); if (s) return s; } return null; };
+  const dry = has(s => s.V < 5e-3 * inp.F && !(s.j === 0 && inp.hasCondenser)), cold = has(s => s.T < 274), hot = has(s => s.T > 470), strong = has(s => s.liquid.solution?.ionicStrength > 30);
+  const boils = () => { try { const f = inp.feeds.find(q => !(q.q < 0.5)); return ` (this feed boils at ${C(th.bubbleT(f.flows.map(v => v / sum(f.flows))))}, and it comes in at ${C(f.T_K)})`; } catch { return ""; } };
+  const [why, remedy] = dry && inp.hasReboiler && !inp.hasCondenser ? ["The vapour from the reboiler condenses in the colder feed before it reaches the top, so no gas leaves there", `preheat the feed${boils()}, or raise the boil-up or the duty of the reboiler`]
+    : dry && inp.hasReboiler ? ["These specifications leave next to nothing for the reboiler to do: the feed brings in as much vapour as the top takes", "raise the reflux ratio or the distillate flow, or feed the column colder"]
+      : dry ? ["The liquid takes up nearly all of the gas, so no gas leaves the top", "use more gas or less liquid, or a mixer: where no gas is left, no column is needed"]
+        : cold ? [`Stage ${cold.j + 1} went down to 0 °C, where the ion model ends`, "use warmer feeds, or heat on that stage"]
+          : hot ? [`Stage ${hot.j + 1} went up to 200 °C, where the ion model ends`, "use colder feeds, more liquid, or a cooler on that stage"]
+            : strong ? [`Stage ${strong.j + 1} became far too strong for the ion model (${fmt(strong.liquid.solution.ionicStrength)} mol/kg of ions)`, "use more water, or boil off less"]
+              : ["No cause was found", inp.hasReboiler ? "try another boil-up, reflux or product flow, fewer stages, or another feed stage" : "try more liquid or less gas, fewer stages, or another feed stage"];
+  return fail("NO_CONVERGENCE", `Column: the column with ions did not converge. ${why}. What to do: ${remedy}. Tried: ${tried.join("; ")}.`, { tried, cause: why });
 }
 
 /**

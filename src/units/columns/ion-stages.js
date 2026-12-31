@@ -549,15 +549,16 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     return { ok: false, u, S, steps, why: `${budget} steps were not enough${failed ? `, ${failed} of them repeated` : ""}` };
   }
 
-  let answer = null, name = null, last = null;
-  const run = (label, g) => { if (answer) return; const before = iterations, r = g(); tried.push(`${label} (${iterations - before} iterations${r.ok ? "" : `: ${r.why}`})`); if (r.ok) { answer = r; name = label; } else if (r.S) last = r; };
+  const failed = [];   // the last states of the attempts, for the message
+  let answer = null, name = null;
+  const run = (label, g) => { if (answer) return; const before = iterations, r = g(); tried.push(`${label} (${iterations - before} iterations${r.ok ? "" : `: ${r.why}`})`); if (r.ok) { answer = r; name = label; } else if (r.S) failed.push(r.S); };
   if (start) { const u = from(start); run("Newton's method from the previous answer", () => newton(u, null, { maxIt: quick ? Math.min(15, limit) : limit, tol: TOL })); if (!answer && !quick) run("the start-up of the column in time, from the previous answer", () => startUp(u, 40)); }
   if (!answer && !startOnly) {
     const u = filled();
     run("Newton's method from the column filled with its feeds", () => newton(u, null, { maxIt: limit, tol: TOL, patience: 8 }));
     if (cap === Infinity) run("the start-up of the column in time", () => startUp(u, 120));
   }
-  if (!answer) return { answer: null, tried, iterations, last: last?.S ?? null, residual: last?.r ? size(last.r) : null };
+  if (!answer) return { answer: null, tried, iterations, last: failed };
 
   // ---- the answer, with the components of the flowsheet
   const S = answer.S, r = answer.r, nu = user.n, list = user.ids.map(id => W.ids.indexOf(id));
@@ -571,21 +572,24 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     else {
       // what the balance around the stages above says, or the feed's own writing; then nothing below zero
       const guess = natural && !(total && !hasReboiler) ? sofar.map((v, i) => v + (j < N - 1 ? gasOf(S[j + 1])[i] : 0) - top[i]) : sofar.map(v => v * s.L / Math.max(sum(sofar), 1e-300));
-      l = written(guess, s.l);
+      l = written(guess, s.l, j === N - 1 || (j === 0 && total) || vl || inp.draws.some(d => d.stage === j));
     }
     return { s, l };
   });
-  /** Amounts of the flowsheet's components nearest to `guess` that are the liquid `t` of the working ones. */
-  function written(guess, t) {
+  /**
+   * Amounts of the flowsheet's components nearest to `guess` that are the liquid `t` of the working ones. A product must be written exactly; on a stage between, what
+   * cannot be written (a little NaOH in a soda solution that has lost CO2) is left out of the list, while its pH and pressures are those of the real liquid.
+   */
+  function written(guess, t, exact) {
     const scale = sum(t), have = work.to(guess), miss = t.map((v, k) => (v - have[k]) / scale), B = work.B;
     // the smallest change that gives what is missing: B' (B B')^-1 miss, for the working components the flowsheet can write
     const rows = B.map((_, k) => k).filter(k => B[k].some(Boolean));
     const A = rows.map(a => rows.map(b => { let q = a === b ? 1e-14 : 0; for (let i = 0; i < nu; i++) q += B[a][i] * B[b][i]; return q; })), y = solveSmall(A, rows.map(k => miss[k]));
     const g = guess.map((v, i) => v / scale + (y ? rows.reduce((a, k, q) => a + B[k][i] * y[q], 0) : 0)).map(v => (Math.abs(v) < 1e-15 ? 0 : v));
-    const l = settle(g);
+    const l = settle(g) ?? (exact ? null : g.map(v => Math.max(v, 0)));
     if (!l) {
-      const short = user.ids.filter((_, i) => g[i] < -1e-12).map(id => componentRecord(id, ions.userData).name);
-      throw fail("BAD_INPUT", `Column: the liquid on a stage cannot be written with the components of the flowsheet (${user.names.join(", ")}): too little ${short.join(" and ") || "of one of them"} is left. What to do: add the salt or the caustic that is left to the components, for example Na2CO3 or NaOH where CO2 leaves a solution of NaHCO3; its flow in the feed can be zero.`);
+      const extra = W.ids.filter(id => !user.ids.includes(id)).map(id => componentRecord(id, ions.userData).name), short = user.names.filter((_, i) => g[i] < -1e-12);
+      throw fail("BAD_INPUT", `Column: the liquid that leaves cannot be written with the components of the flowsheet: the gas took more ${short.join(" and ") || "gas"} with it than these salts can give. What to do: add ${extra.join(" and ") || "the salt that is left"} to the components; the flow in the feed can be zero.`);
     }
     return polish(l, g).map(v => v * scale);
   }
