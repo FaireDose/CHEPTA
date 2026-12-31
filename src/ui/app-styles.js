@@ -271,6 +271,7 @@ export const APP_CSS = `
 .fa-split-part.is-next{border-left-width:3px}
 .fa-split-part span{font-size:12px; color:var(--fug-fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .fug-app .fa-stream th,.fug-app .fa-stream td{padding:4px 12px 4px 0; white-space:nowrap}
+.fug-app [data-fk="fs-column-table"] td.fug-num{white-space:nowrap}
 .fug-app .fa-stream td.fug-num,.fug-app .fa-stream th.fug-num{text-align:right}
 .fa-stream tbody th{font-weight:500; color:var(--fug-fg2)}
 .fa-csv-text{width:100%; font:12px/1.4 ui-monospace,monospace}

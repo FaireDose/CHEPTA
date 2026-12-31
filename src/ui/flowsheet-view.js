@@ -12,7 +12,8 @@ import { warning, summaryOf, problemsWarning } from "./warning.js";
 import { h, s as svgEl } from "./dom.js";
 import { icon } from "./icons.js";
 import { FUTURE_MODELS } from "./future-models.js";
-import { modelPicker, thermoPatch, columnMethod, MHV1_CHOICES, equationValue } from "./model-picker.js";
+import { ionColumns, ionTables, percentText } from "./column-ions.js";
+import { modelPicker, thermoPatch, columnMethod, ION_CHOICES, MHV1_CHOICES, equationValue } from "./model-picker.js";
 import { methodParts } from "../units/own-method.js";
 import { tubeFields, tubeRows, tubePanel, newTubesU, dirtOf, dropUsed, tubesOuterArea } from "./exchanger-tubes-view.js";   // an exchanger with calculated tubes (proposal 0031, step B2)
 import { usesTubes } from "../units/exchanger-tubes.js";
@@ -531,7 +532,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
   } else if (b.type === "column" && ["absorber", "stripper"].includes(spec.configuration)) {
     // the absorber and the stripper (proposal 0015, M3, step 7): the rigorous engine without a condenser; a stripper may
     // have a reboiler, with one specification; heat added to chosen stages (intercoolers)
-    const stripper = spec.configuration === "stripper", reb = stripper && spec.reboiler === "partial";
+    const ions = isIonMethod(fs, b), stripper = spec.configuration === "stripper", reb = stripper && spec.reboiler === "partial";
     const SSPEC = [["boilup_ratio", "Boil-up ratio", "V / B"], ["bottoms_kmol_h", "Bottom liquid flow", "kmol/h"], ["distillate_kmol_h", "Top gas flow", "kmol/h"], ["reboiler_duty_kW", "Reboiler duty", u.duty ?? "kW"]];
     const key = SSPEC.map(r => r[0]).find(k => spec[k] != null) ?? "boilup_ratio", row = SSPEC.find(r => r[0] === key), duty = key.endsWith("_kW");
     const nIn = (streamsOf(fs, b.id).in ?? []).length;
@@ -559,8 +560,9 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         if (!list.every(p => p.length === 2 && Number.isInteger(p[0]) && p[0] >= 1 && Number.isFinite(p[1]))) return false;
         setS({ stage_duties_kW: list.map(([st, q]) => ({ stage: st, duty_kW: dutyFromDisplay(q, u) })) });
       }, { id: `${b.id}-stage_duties`, uid, unit: `stage: ${u.duty ?? "kW"}, …`, placeholder: "4: -100" }),
+      ...(ions ? [ionsRow(b, spec, setS)] : []),
       P("P_kPa", "Column pressure"),
-      selectField("Property method of the column", [["", "The flowsheet's"], ["NRTL", "NRTL"], ["UNIQUAC", "UNIQUAC"], ["MOD-UNIFAC-2", "Modified UNIFAC 2.0"], ["ideal", "Ideal solution"], ["PR", "Peng–Robinson"], ["SRK", "SRK"], ...MHV1_CHOICES],
+      selectField("Property method of the column", [["", "The flowsheet's"], ["NRTL", "NRTL"], ["UNIQUAC", "UNIQUAC"], ["MOD-UNIFAC-2", "Modified UNIFAC 2.0"], ["ideal", "Ideal solution"], ["PR", "Peng–Robinson"], ["SRK", "SRK"], ...MHV1_CHOICES, ...ION_CHOICES],
         equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid)),
       restartSection({ state, ui, set, inputsSection, b }));
   } else if (b.type === "column" && spec.mode === "rigorous") {
@@ -724,9 +726,11 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
           : numberField("Vapour share of the distillate", spec.vapour_share == null ? "" : String(spec.vapour_share),
             t => { const v = num(t); if (v === undefined || (v != null && !(v > 0 && v < 1))) return false; setS({ vapour_share: v }); }, { id: `${b.id}-vapour_share`, uid, unit: "V / (V + liquid distillate), 0 to 1", placeholder: "0.1" }),
     ];
+    const ions = isIonMethod(fs, b);
     secs.push(inputsSection("Rigorous column (stage by stage)",
       columnConfigurationRow(b, spec, setSc, done),
-      segRow("Method", [["shortcut", "Shortcut"], ["rigorous", "Rigorous"]], "rigorous", m => setSc({ mode: m, ...(m === "shortcut" ? { specifications: null, distillate_purity: null, bottoms_purity: null, ...(vl ? { condenser: null } : {}) } : {}) }), `fs-cmode-${b.id}`),
+      // with ions only stage by stage: there is no shortcut, second liquid or decanter (src/units/columns/ion-results.js)
+      ions ? null : segRow("Method", [["shortcut", "Shortcut"], ["rigorous", "Rigorous"]], "rigorous", m => setSc({ mode: m, ...(m === "shortcut" ? { specifications: null, distillate_purity: null, bottoms_purity: null, ...(vl ? { condenser: null } : {}) } : {}) }), `fs-cmode-${b.id}`),
       numberField("Stages", spec.stages == null ? "" : String(spec.stages), t => { const v = num(t); if (v === undefined || (v != null && !(Number.isInteger(v) && v >= 3))) return false; setS({ stages: v }); },
         { id: `${b.id}-stages`, uid, unit: "1 the condenser", placeholder: "20" }),
       numberField(nIn > 1 ? "Feed stages" : "Feed stage", fsVal, t => {
@@ -738,13 +742,13 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       ...pick.flatMap((_, k) => specField(k)), ...design.flatMap((_, k) => designField(k)),
       ...sideDrawRows,
       h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": `fs-addside-${b.id}`, on: { click: () => put(addSideDraw(fs, b.id)) } }, icon("plus", 14), "Side draw")),
-      segRow("Liquids on the stages", [["VL", "One liquid"], ["VLL", "Look for two liquids"]], vll ? "VLL" : "VL",
+      ions && !vll ? null : segRow("Liquids on the stages", [["VL", "One liquid"], ["VLL", "Look for two liquids"]], vll ? "VLL" : "VL",
         v => setS(v === "VLL" ? phasesPatch(spec, "VLL") : { ...phasesPatch(spec, "VL"), ...(spec.condenser === "decanter" ? { condenser: null, reflux_liquid: null, reflux_ratio: spec.reflux_ratio ?? 2 } : {}) }), `fs-phases-${b.id}`),
       // proposal 0024, (c): the formulation of a stage with two liquids (two_liquid_stage; docs/models/columns.md)
       ...(vll ? [segRow("Two-liquid stage model", [["split", "Split"], ["smooth", "Smooth"]], spec.two_liquid_stage ?? "split",
         v => setS({ two_liquid_stage: v === "split" ? null : v }), `fs-tls-${b.id}`)] : []),
       // proposal 0024, (b): where a feed's small second liquid goes (feed_second_liquid; decision 2026-11-17-01)
-      segRow("A feed's second liquid goes", [["stages", "Onto the stages"], ["top", "To the top"], ["bottom", "To the bottom"]], spec.feed_second_liquid ?? "stages",
+      ions ? null : segRow("A feed's second liquid goes", [["stages", "Onto the stages"], ["top", "To the top"], ["bottom", "To the bottom"]], spec.feed_second_liquid ?? "stages",
         v => setS(feedSecondLiquidPatch(v)), `fs-fsl-${b.id}`),
       ...((spec.feed_second_liquid ?? "stages") !== "stages" ? [numberField("Largest second liquid that may go around", spec.feed_second_liquid_limit == null ? "" : String(spec.feed_second_liquid_limit),
         t => { const v = num(t); if (v === undefined || (v != null && !(v >= 0 && v < 1))) return false; setS({ feed_second_liquid_limit: v }); },
@@ -764,10 +768,16 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         { id: `${b.id}-subcooling_K`, uid, unit: "K below the bubble point; empty: none", placeholder: "0" })] : []),
       ...heatRows,
       ...(decanter ? [segRow("Refluxed liquid", [["light", "Light refluxed"], ["heavy", "Heavy refluxed"]], spec.reflux_liquid ?? "light", v => setS({ reflux_liquid: v === "light" ? null : v }), `fs-reflux-${b.id}`)] : []),
+      ...(ions ? [ionsRow(b, spec, setS)] : []),
       P("P_kPa", "Column pressure"),
-      selectField("Property method of the column", [["", "The flowsheet's"], ["NRTL", "NRTL"], ["UNIQUAC", "UNIQUAC"], ["WILSON", "Wilson"], ["MOD-UNIFAC-2", "Modified UNIFAC 2.0"], ["ideal", "Ideal solution"], ["PR", "Peng–Robinson"], ["SRK", "SRK"], ...MHV1_CHOICES],
+      selectField("Property method of the column", [["", "The flowsheet's"], ["NRTL", "NRTL"], ["UNIQUAC", "UNIQUAC"], ["WILSON", "Wilson"], ["MOD-UNIFAC-2", "Modified UNIFAC 2.0"], ["ideal", "Ideal solution"], ["PR", "Peng–Robinson"], ["SRK", "SRK"], ...MHV1_CHOICES, ...ION_CHOICES],
         equationValue(spec.method?.model ?? "", spec.method?.mixing) , v => setS({ method: columnMethod(v, spec.method) }), `fs-cmethod-${b.id}`, uid)),
       restartSection({ state, ui, set, inputsSection, b }));
+  } else if (b.type === "column" && isIonMethod(fs, b)) {
+    secs.push(inputsSection("Column",
+      columnConfigurationRow(b, spec, setS, done),
+      h("p", { class: "fa-in-hint" }, "With ions a column is calculated stage by stage. The shortcut takes one relative volatility for the whole column, and with acids, caustic and salts it changes by decades."),
+      h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": `fs-crig-${b.id}`, on: { click: () => setS({ mode: "rigorous", stages: spec.stages ?? 12, feed_stage: spec.feed_stage ?? 6, reflux_ratio: spec.reflux_ratio ?? 1, light_key: null, heavy_key: null, recovery_light_key_in_distillate: null, recovery_heavy_key_in_bottoms: null, reflux_over_minimum: null }) } }, "Calculate stage by stage"))));
   } else if (b.type === "column") {
     const comps = fs.components.map(c => [c, nameOf(c)]);
     const R = spec.reflux_over_minimum != null ? "m" : "R";
@@ -1206,6 +1216,9 @@ export function outletName(block, port) {
   if (!["absorber", "stripper"].includes(block.spec?.configuration)) return null;
   return { distillate: "gas out", bottoms: "liquid out" }[port] ?? null;
 }
+
+/** What to show of the ions on the stages (proposal 0035, step E9): nothing that changes the answer. */
+const ionsRow = (b, spec, setS) => segRow("Show on every stage", [["pH", "Show pH"], ["ions", "Show pH and ions"]], spec.stage_ions ? "ions" : "pH", v => setS({ stage_ions: v === "ions" ? true : null }), `fs-cions-${b.id}`);
 
 /** "Restart from the beginning" (the maintainer, 2026-12-02: "for each independent column"): solves the flowsheet again
  *  now, once, with this column started from its own first estimate (solver.coldColumns); the other columns keep their
@@ -2472,6 +2485,8 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ] : []),
         ...(b.type === "column" && r.state?.configuration ? [
           ["Stages, feeds", `${r.state.stages}, on ${r.state.feed_stages.join(", ")}`],
+          ...ionTables(r.state).filter(t => t.key !== "base").flatMap(t => t.rows.map(q => [`${q[0]} ${t.key === "gas" ? "taken out of the gas" : "driven out"}`, `${percentText(q[3])} %`])),
+          ...(r.state.base_in_liquid ? [["Caustic not used", `${percentText(r.state.base_in_liquid.free_hydroxide_percent)} %`]] : []),
           ["Top gas", `${fmtShort(r.state.top_gas_kmol_h, 5)} kmol/h, ${fmtTemp(r.state.T_top_K, u, 2)}`],
           ["Bottom liquid", `${fmtShort(r.state.bottom_liquid_kmol_h, 5)} kmol/h, ${fmtTemp(r.state.T_bottom_K, u, 2)}`],
           ...(r.state.reboiler === "partial" ? [["Boil-up ratio", fmtShort(r.state.boilup_ratio, 4)], ["Reboiler duty", kWText(r.state.reboiler_kW, u, 5)]] : []),
@@ -2679,16 +2694,21 @@ export function columnTable({ fs, b, r, u }) {
         : `${r.state.condenser} condenser`;
     // the fraction of flooding of every tray, when the column is sized (the condenser and the reboiler are not trays)
     const flood = r.sizing?.stages ? Object.fromEntries(r.sizing.stages.map(t => [t.stage, t.fraction_of_flooding])) : null;
-    return h("div", { class: "fs-tables", "data-fk": "fs-column-table" }, h("h3", {}, `${blockName(b)}: the profile, stage by stage`),
+    // a liquid with ions: the pH, on request the ions, and small tables of what the column did (./column-ions.js)
+    const ion = ionColumns(p), some = v => (v == null ? "–" : typeof v === "string" ? v : v === 0 ? "0" : v < 9.99e-4 ? v.toExponential(1) : fmtShort(v, 5));
+    const small = ionTables(r.state).map(t => h("div", { "data-fk": `fs-column-${t.key}` }, h("h3", {}, t.title), h("div", { class: "fug-scroll" }, h("table", { class: "fug-table" },
+      h("thead", {}, h("tr", {}, ...t.head.map(x => h("th", { scope: "col" }, x)))),
+      h("tbody", {}, ...t.rows.map(q => h("tr", {}, h("th", { scope: "row" }, q[0]), ...q.slice(1).map((v, k) => cell(t.head[k + 1].endsWith("%") ? percentText(v) : some(v)))))))))) ;
+    return h("div", { class: "fs-tables", "data-fk": "fs-column-table" }, ...small, h("h3", {}, `${blockName(b)}: the profile, stage by stage`),
       h("div", { class: "fug-scroll" }, h("table", { class: "fug-table" },
         h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Stage"), h("th", { scope: "col" }, `T, ${tLabel(u)}`), h("th", { scope: "col" }, "Liquid, kmol/h"),
           h("th", { scope: "col" }, "Vapour, kmol/h"), h("th", { scope: "col" }, `Duty, ${u.duty ?? "kW"}`),
-          ...(flood ? [h("th", { scope: "col" }, "Flooding, %")] : []),
+          ...(flood ? [h("th", { scope: "col" }, "Flooding, %")] : []), ...ion.heads.map(x => h("th", { scope: "col" }, x)),
           ...fs.components.map(c => h("th", { scope: "col" }, `x ${nameOf(c)}`)), ...fs.components.map(c => h("th", { scope: "col" }, `y ${nameOf(c)}`)), ...liquidHeads)),
         h("tbody", {}, ...p.map(s => h("tr", {}, h("th", { scope: "row" }, `${s.stage}${s.name === "stage" ? "" : ` ${s.name}`}`),
           cell(tToDisplay(s.T_K, u).toFixed(2)), cell(s.L_kmol_h.toFixed(3)), cell(s.V_kmol_h.toFixed(3)),
           cell(s.duty_kW === 0 ? "0" : dutyToDisplay(s.duty_kW, u).toFixed(1)),
-          ...(flood ? [cell(flood[s.stage] == null ? "–" : (100 * flood[s.stage]).toFixed(1))] : []),
+          ...(flood ? [cell(flood[s.stage] == null ? "–" : (100 * flood[s.stage]).toFixed(1))] : []), ...ion.cells(s).map((v, k) => cell(k === 0 && v != null ? v.toFixed(2) : some(v))),
           ...fs.components.map(c => cell(frac(s.x[c]))), ...fs.components.map(c => cell(s.y ? frac(s.y[c]) : "–")), ...liquidCells(s)))))),
       h("p", { class: "fa-in-hint" }, r.state.configuration ? `Liquid and vapour leaving each stage, counted from the top; every stage is an equilibrium stage${r.state.reboiler === "partial" ? `, stage ${r.state.stages} the reboiler` : ""}. The vapour of stage 1 is the top gas, the liquid of stage ${r.state.stages} the bottom liquid. Duty: heat added (negative: removed).${flood ? " Flooding: the vapour's velocity over Fair's flooding velocity on each tray." : ""}` : `Liquid and vapour leaving each stage; stage 1 is the ${cond}${r.state.condenser === "total" ? " (its liquid is the reflux; the distillate leaves as liquid too, so it has no vapour)" : ""}, stage ${r.state.stages} the reboiler. Duty: heat added (the condenser's is negative).${two ? ` x is the whole liquid; where a stage holds two liquids, the light (x′) and the heavy (x″) one are given, named by density; both leave the stage together${r.state.condenser === "decanter" ? "; in the decanter they are separated: its liquid and x are the reflux's, the other liquid is the distillate" : ""}.` : ""}${r.state.boundary?.length ? ` The column's own method: ${r.state.boundary.map(q => `${q.stream} ${q.dT_K >= 0 ? "+" : ""}${q.dT_K.toFixed(2)} K`).join(", ")} across the boundary.` : ""}${flood ? " Flooding: the vapour's velocity over Fair's flooding velocity on each tray (the condenser and the reboiler are not trays)." : ""}`));
   }

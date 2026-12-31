@@ -15,7 +15,8 @@
  * targets (proposal 0031, step A3; src/flowsheet/heat-settings.js), written only when one differs from the defaults: an older version
  * refuses the key as unknown. And it holds a property method of its own for a unit other than the column and the extraction (`method` in the
  * block's spec; the maintainer, 2026-12-29; src/units/own-method.js), which an older version refuses as an unknown key. And it holds salts, acids and bases as components
- * and the methods for them, "PITZER" and "ENRTL" (proposal 0035, steps E4 and E11), which an older version does not know. The content of the user's own price file is never in it.
+ * and the methods for them, "PITZER" and "ENRTL" (proposal 0035, steps E4 and E11), which an older version does not know, a column that shows the ions of its
+ * stages (`stage_ions`, step E9) among them. The content of the user's own price file is never in it.
  * Format 14 is the lowest format that holds a shortcut column with a pressure drop (finding T3-3 of CHEPTA-Lab, decision
  * 2026-12-09-11): a column block with dP_kPa or P_bottom_kPa. A format-13 reader refuses such a key as unknown without
  * saying why, so the format is raised and the older version says "format 14". It is written only when a column uses one.

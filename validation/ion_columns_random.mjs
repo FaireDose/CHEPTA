@@ -43,7 +43,7 @@ function check(sys, P, r, feeds, c, kind) {
     for (const f of feeds) if (f.stage === s.stage) add(f.flows, f.H_W);
     const F = sum(z); worst.stages += 1;
     let q;
-    try { q = sys.flash({ z: z.map(v => (v < 1e-20 * F ? 0 : v / F)), P, H: H / F }); } catch (e) { if (!e.code) throw e; worst.refused += 1; if (only !== null) console.log(s.stage, e.message.slice(0, 200)); return; }
+    try { q = sys.flash({ z: z.map(v => (v < 1e-20 * F ? 0 : v / F)), P, H: H / F }); } catch (e) { if (!e.code) throw e; worst.refused += 1; if (only !== null || process.env.WHY) console.log(c, kind, s.stage, e.message.slice(0, 200)); return; }
     larger("T", Math.abs(q.T - s.T_K), c, kind, `stage ${s.stage}`); larger("flow", Math.abs(q.VF * F - s.V_mol_s) / F, c, kind, `stage ${s.stage}`);
   });
 }

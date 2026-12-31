@@ -73,10 +73,10 @@ export function workingComponents(user, userData) {
     } else add(id, 1);
     rows[i] = parts;
   });
-  for (const p of rows) for (const k of p.keys()) at(k);
+  if (same) out.splice(0, 1, ...ids); else for (const p of rows) for (const k of p.keys()) at(k);   // nothing rewritten: the flowsheet's own list, in its order
   const B = out.map(k => rows.map(p => p.get(k) ?? 0));
   const volatile = out.map(id => { const i = ids.indexOf(id); return i >= 0 && user.volatile[i]; });
-  return { ids: out, volatile, same: same && out.length === ids.length, B, to: u => B.map(r => { let s = 0; for (let i = 0; i < u.length; i++) if (r[i]) s += r[i] * u[i]; return s; }) };
+  return { ids: out, volatile, same, B, to: u => B.map(r => { let s = 0; for (let i = 0; i < u.length; i++) if (r[i]) s += r[i] * u[i]; return s; }) };
 }
 /** The water that makes `parts` the same solution as 1 mol of `id` (below zero: they make water), or null where they are not. */
 function whole(user, id, parts, ud) {
@@ -113,7 +113,11 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     const liq = d.phase === "liquid";
     if (d.free) free[d.stage] = d; else if (d.share != null) (liq ? sU : sW)[d.stage] += d.share / (1 - d.share); else (liq ? UJ : WJ)[d.stage] += d.rate;
   }
-  for (const q of inp.pumparounds) Upa[q.from] += q.rate * paScale;
+  // Moles of the stages' components for one mole of the flowsheet's (NaHCO3 is two: NaOH and CO2). What the user gives in mol, a flow or a ratio, is meant in the
+  // flowsheet's own; the numbers are found from the answer, and the column is solved again with them until they stay (below)
+  const cL = new Array(N).fill(1), rateOf = q => q.rate * paScale * cL[q.from];
+  const setPumparounds = () => { Upa.fill(0); for (const q of inp.pumparounds) Upa[q.from] += rateOf(q); };
+  setPumparounds();
   const extra = j => (j === 0 && vl) || !!free[j], m = n + 3, nT = n, nV = n + 1, nX = n + 2, nv = N * m;
   // where a component that never evaporates can be: below its feed, and where a pumparound brings it
   const here = Array.from({ length: n }, (_, i) => {
@@ -186,17 +190,17 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   const states = (u, slopes) => Array.from({ length: N }, (_, j) => stage(j, u, slopes));
 
   // ---- flows out of a stage besides those to its neighbours, as shares of its liquid and vapour
-  const liquidDraw = s => (s.j === 0 && vl ? s.r * s.L : UJ[s.j] + sU[s.j] * s.L + (free[s.j]?.phase === "liquid" ? s.r * F : 0));
+  const liquidDraw = s => (s.j === 0 && vl ? s.r * s.L : UJ[s.j] * cL[s.j] + sU[s.j] * s.L + (free[s.j]?.phase === "liquid" ? s.r * F : 0));
   const vapourDraw = s => WJ[s.j] + sW[s.j] * s.V + (free[s.j]?.phase === "vapour" ? s.r * F : 0);
   const sent = s => 1 + (liquidDraw(s) + Upa[s.j]) / s.L, sentV = s => 1 + vapourDraw(s) / s.V;
   /** What pumparound q brings to its stage from the state s of the stage it leaves: { R, H }. */
-  const brought = (q, s) => { const R = q.rate * paScale; return { R, H: q.return_T_K != null ? R / s.L * enthalpyAt(s, q.return_T_K) : R * s.HL / s.L + q.Q_W * paScale }; };
+  const brought = (q, s) => { const R = rateOf(q); return { R, H: q.return_T_K != null ? R / s.L * enthalpyAt(s, q.return_T_K) : R * s.HL / s.L + q.Q_W * paScale }; };
   const enthalpyAt = (s, T) => { const e = W.evaluate(T, s.l.map((x, i) => (x > 0 && i !== iw && W.roles[i].dissolves && vol[i] ? Math.max(x, DILUTE * s.l[iw] * M_WATER) : x)), { slopes: "T" }); return s.l.reduce((a, x, i) => a + (x > 0 ? x * e.h[i] : 0), 0); };
 
   // ---- specifications, as functions of the stages they read: { stages, of(S) }
   const Dof = s => (vl ? s.V + liquidDraw(s) : s.V), drawOf = (d, s) => (d.phase === "liquid" ? liquidDraw(s) : vapourDraw(s)), dyn = inp.draws.filter(d => d.free || d.share != null);
   const leaves = S => inp.Fnet - sum(dyn.map(d => drawOf(d, S[d.stage])));
-  const flowOf = (t, S) => ({ reflux: () => S[0].L, distillate: () => Dof(S[0]), vapour_distillate: () => S[0].V, bottoms: () => S[N - 1].L, boilup: () => S[N - 1].V, feed: () => F, side_draw: () => drawOf(inp.draws[t.draw], S[inp.draws[t.draw].stage]) })[t.flow]();
+  const flowOf = (t, S) => ({ reflux: () => S[0].L / cL[0], distillate: () => Dof(S[0]), vapour_distillate: () => S[0].V, bottoms: () => S[N - 1].L / cL[N - 1], boilup: () => S[N - 1].V, feed: () => F, side_draw: () => drawOf(inp.draws[t.draw], S[inp.draws[t.draw].stage]) / (inp.draws[t.draw].phase === "liquid" ? cL[inp.draws[t.draw].stage] : 1) })[t.flow]();
   /** A product's flows with the components of the flowsheet, for a purity or a recovery. Only the volatile ones and those written the same way can be asked for. */
   function productFlows(s, S) {
     const q = S[s.src], of = s.product === "bottoms" ? q.l : s.product === "vapour_distillate" ? q.v : s.product === "distillate" ? (vl ? q.l.map(a => a * q.r) : q.v) : null;
@@ -212,18 +216,21 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     if (s.target === "component_ratio") return Math.log(at / (Math.max(a[placeOf(s.k)], tiny) * (mw ? mw[s.k] : 1)) / s.value);
     if (s.target === "recovery") return Math.log(a[i] / (s.value * sum(fJ.map(r => r[s.i]))));
     if (s.target === "component_flow") return Math.log((mw ? at / 1000 : at) / s.value);
-    return Math.log(at / (mw ? W.ids.reduce((t, id, k) => t + a[k] * componentRecord(id, ions.userData).MW, 0) : sum(a)) / s.value);
+    return Math.log(at / (mw ? W.ids.reduce((t, id, k) => t + a[k] * componentRecord(id, ions.userData).MW, 0) : sum(a) / (liquidProduct(s) ? cL[s.src] : 1)) / s.value);
   }
+  const liquidProduct = s => s.product === "bottoms" || (s.product === "distillate" && vl) || (s.product === "side_draw" && inp.draws[s.draw].phase === "liquid");
   const readers = s => (s.kind === "product_spec" ? s.srcs : null);
   /** The row of an end's specification: { read: [stages], of(S) }; null for a duty (its energy balance stays). */
   function endRow(e) {
     const s = slot[e], j = e === 0 ? 0 : N - 1, own = [j];
     switch (s.kind) {
       case "product_spec": return { read: readers(s).length ? readers(s) : own, of: S => productValue(s, S) };
-      case "reflux_rate": return { read: own, of: S => Math.log(S[j].L / s.value) };
-      case "reflux_ratio": return { read: own, of: S => Math.log(S[j].L / (s.value * (vl ? liquidDraw(S[j]) : S[j].V))) };
-      case "boilup_ratio": return { read: own, of: S => Math.log(S[j].V / (s.value * S[j].L)) };
+      case "reflux_rate": return { read: own, of: S => Math.log(S[j].L / cL[j] / s.value) };
+      case "reflux_ratio": return { read: own, of: S => Math.log(S[j].L / cL[j] / (s.value * (vl ? liquidDraw(S[j]) / cL[j] : S[j].V))) };
+      case "boilup_ratio": return { read: own, of: S => Math.log(S[j].V / (s.value * S[j].L / cL[j])) };
       case "distillate_rate": case "bottoms_rate": {
+        // written in other components the moles that leave are not those that came in: each product by its own flow
+        if (!work.same) return s.kind === "distillate_rate" ? { read: [0], of: S => (Dof(S[0]) - s.value) / F } : { read: [N - 1], of: S => (S[N - 1].L / cL[N - 1] - s.value) / F };
         const top = (s.kind === "distillate_rate") === (e === 0), read = [...new Set([j, ...(top ? [] : dyn.map(d => d.stage))])];
         return { read, of: S => ((e === 0 ? Dof(S[j]) : S[j].L) - (top ? s.value : leaves(S) - s.value)) / F };
       }
@@ -247,7 +254,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
     return e;
   }
   const scaleOf = (j, S) => H_SCALE * Math.max(S[j].V, S[j + 1]?.V ?? 0, 1e-2 * F);
-  const inflow = (i, j, S, hold) => FLOOR + f[j][i] + (j > 0 ? S[j - 1].l[i] : 0) + (j < N - 1 ? S[j + 1].v[i] : 0) + (hold ? hold.w * hold.l[j][i] : 0) + sum(inp.pumparounds.filter(q => q.to === j).map(q => q.rate * paScale * S[q.from].l[i] / S[q.from].L));
+  const inflow = (i, j, S, hold) => FLOOR + f[j][i] + (j > 0 ? S[j - 1].l[i] : 0) + (j < N - 1 ? S[j + 1].v[i] : 0) + (hold ? hold.w * hold.l[j][i] : 0) + sum(inp.pumparounds.filter(q => q.to === j).map(q => rateOf(q) * S[q.from].l[i] / S[q.from].L));
   const outflow = (i, s, hold) => s.l[i] * (sent(s) + (hold ? hold.w : 0)) + s.v[i] * sentV(s);
   function residuals(S, hold) {
     const r = new Float64Array(nv);
@@ -304,7 +311,7 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
       }
       // a pumparound's stage
       for (const q of pas) {
-        const t = S[q.from], R = q.rate * paScale;
+        const t = S[q.from], R = rateOf(q);
         for (let c = 0; c < m; c++) {
           const d = t.d[c];
           if (!d) continue;
@@ -560,21 +567,31 @@ export function solveIonStages({ ions, P, inp, fJ, HF, start = null, startOnly =
   if (!answer) return { answer: null, tried, iterations, last: failed };
 
   // ---- the answer, with the components of the flowsheet
-  const S = answer.S, r = answer.r, nu = user.n, list = user.ids.map(id => W.ids.indexOf(id));
+  let S = answer.S, r = answer.r;
+  const nu = user.n, list = user.ids.map(id => W.ids.indexOf(id)), { settle, polish } = wholeComponents(user);
   const gasOf = s => list.map((k, i) => (k >= 0 && (user.volatile[i] || (s.j === 0 && total)) ? s.v[k] : 0));
-  const natural = !inp.pumparounds.length && !inp.draws.length && !vl, { settle, polish } = wholeComponents(user);
-  const top = gasOf(S[0]), sofar = new Array(nu).fill(0);
-  const P1 = S.map((s, j) => {
-    let l;
-    for (let i = 0; i < nu; i++) sofar[i] += fJ[j][i];
-    if (work.same) l = list.map(k => s.l[k]);
-    else {
+  const natural = !inp.pumparounds.length && !inp.draws.length && !vl;
+  function inFlowsheet() {
+    const top = gasOf(S[0]), sofar = new Array(nu).fill(0);
+    return S.map((s, j) => {
+      for (let i = 0; i < nu; i++) sofar[i] += fJ[j][i];
+      if (work.same) return { s, l: list.map(k => s.l[k]) };
       // what the balance around the stages above says, or the feed's own writing; then nothing below zero
       const guess = natural && !(total && !hasReboiler) ? sofar.map((v, i) => v + (j < N - 1 ? gasOf(S[j + 1])[i] : 0) - top[i]) : sofar.map(v => v * s.L / Math.max(sum(sofar), 1e-300));
-      l = written(guess, s.l, j === N - 1 || (j === 0 && total) || vl || inp.draws.some(d => d.stage === j));
-    }
-    return { s, l };
-  });
+      return { s, l: written(guess, s.l, j === N - 1 || (j === 0 && total) || vl || inp.draws.some(d => d.stage === j)) };
+    });
+  }
+  let P1 = inFlowsheet();
+  const inMoles = inp.draws.map(d => d.stage).concat(inp.pumparounds.map(q => q.from), hasReboiler ? [N - 1] : [], hasCondenser ? [0] : []);
+  for (let k = 0; !work.same && k < 12; k++) {
+    const now = P1.map(({ s, l }) => s.L / sum(l));
+    if (inMoles.every(j => Math.abs(now[j] / cL[j] - 1) < 1e-11)) break;
+    now.forEach((c, j) => { cL[j] = c; });
+    setPumparounds();
+    const again = newton(from(P1.map(({ s, l }) => ({ l, T_K: s.T, V_mol_s: s.V, U_mol_s: liquidDraw(s), W_mol_s: vapourDraw(s), L_mol_s: s.L }))), null, { maxIt: 30, tol: TOL });
+    if (!again.ok) throw fail("NO_CONVERGENCE", `Column: the column was solved, but not with its flows in moles of the flowsheet's components (${again.why}). What to do: give the duty of the reboiler, or the flow of the gas.`);
+    S = again.S; r = again.r; P1 = inFlowsheet();
+  }
   /**
    * Amounts of the flowsheet's components nearest to `guess` that are the liquid `t` of the working ones. A product must be written exactly; on a stage between, what
    * cannot be written (a little NaOH in a soda solution that has lost CO2) is left out of the list, while its pH and pressures are those of the real liquid.

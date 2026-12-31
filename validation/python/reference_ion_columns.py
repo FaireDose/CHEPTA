@@ -39,9 +39,9 @@ ideal = lru_cache(None)(lambda fluid, T: PropsSI("HMOLAR", "T", T, "D", 1e-6, fl
 
 @lru_cache(None)
 def h_gas(k, T):
-    """J/mol of the ideal gas, on the zeros of reference_electrolyte_heats.py"""
+    """J/mol of the ideal gas, on the zeros of reference_electrolyte_heats.py; steam as the steam tables have it at saturation, 0.5 % less than the ideal gas at 100 degC"""
     if k == "H2O":
-        return (PropsSI("HMOLAR", "T", T, "D", 1e-6, "Water") - PropsSI("H", "T", T0, "P", 101325, "Water") * MW)
+        return (PropsSI("HMOLAR", "T", T, "Q", 1, "Water") - PropsSI("H", "T", T0, "P", 101325, "Water") * MW)
     if k in FLUID:
         return ideal(FLUID[k], T)
     g, q = GASES[{"HCl": "hydrogen-chloride", "HNO3": "nitric-acid"}[k]], IONS["heat"]["ions"][ION[k]]   # dH: from the solution to the gas, as in ln_k

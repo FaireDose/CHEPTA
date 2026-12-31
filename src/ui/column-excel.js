@@ -4,6 +4,8 @@
  * needs phase equilibrium), so every number is a value from CHEPTA (grey italics), as the flash drums' outlets of the
  * ordinary export are; its inputs are listed as given in CHEPTA. DOM-free (test/column-workspace.test.js).
  */
+import { ionColumns, ionTables } from "./column-ions.js";
+
 const val = v => (v == null || (typeof v === "number" && !Number.isFinite(v)) ? null : { v, s: "value" });
 const bold = v => ({ v, s: "bold" });
 
@@ -112,22 +114,24 @@ export function columnSheet(b, r, { comps, nameOf, model }) {
   } else if (st.residuals) {
     for (const [g, v] of Object.entries(st.residuals)) rows.push([`Largest residual: ${g}`, val(v), "", `within the tolerance ${st.tolerances?.[g] ?? ""}`]);
   }
+  // a liquid with ions: what was taken out, driven out, and what became of the caustic
+  for (const t of ionTables(st)) rows.push([], [bold(t.title)], t.head.map(bold), ...t.rows.map(q => [q[0], ...q.slice(1).map(val)]));
   rows.push([]);
-  const p = r.profile ?? [];
+  const p = r.profile ?? [], ion = ionColumns(p);
   const hasY = p.some(s => s.y);
   rows.push([bold(mode === "rigorous"
     ? `Profile: the liquid and vapour leaving each stage. Source: the MESH equations of every stage solved together (Naphtali-Sandholm, Newton's method) with ${model}; converged is not validated against data.`
     : "Profile: the condenser, the feed stage and the reboiler. Source: the shortcut, with the flows by constant molar overflow; the feed stage's composition is not calculated.")]);
   rows.push([bold("Stage"), bold("Name"), bold("T, K"), bold("P, kPa"), bold("Liquid, kmol/h"), bold("Vapour, kmol/h"), bold("Duty, kW (+ heat in)"),
-    ...(mode === "shortcut" ? [bold("Relative volatility of the keys")] : []),
+    ...(mode === "shortcut" ? [bold("Relative volatility of the keys")] : []), ...ion.heads.map(bold),
     ...comps.map(c => bold(`x ${nameOf(c)}`)), ...(hasY ? comps.map(c => bold(`y ${nameOf(c)}`)) : [])]);
   for (const s of p) {
     rows.push([s.stage, s.name, val(s.T_K), val(s.P_kPa), val(s.L_kmol_h), val(s.V_kmol_h), val(s.duty_kW),
-      ...(mode === "shortcut" ? [val(s.alpha_keys)] : []),
+      ...(mode === "shortcut" ? [val(s.alpha_keys)] : []), ...ion.cells(s).map(v => (typeof v === "string" ? v : val(v))),
       ...comps.map(c => (s.x ? val(s.x[c]) : null)), ...(hasY ? comps.map(c => (s.y ? val(s.y[c]) : null)) : [])]);
   }
   for (const w of r.warnings ?? []) rows.push([], [bold(`Warning ${w.code ?? ""}`.trim()), w.message]);
   // Excel's sheet names: at most 31 characters, none of []:*?/\
   const name = `Column ${b.label || b.id}`.replace(/[[\]:*?/\\]/g, " ").slice(0, 31);
-  return { name, rows, cols: [44, 14, 12, 40, 13, 13, 16, ...comps.flatMap(() => [12, 12])] };
+  return { name, rows, cols: [44, 14, 12, 40, 13, 13, 16, ...ion.heads.map(() => 14), ...comps.flatMap(() => [12, 12])] };
 }
