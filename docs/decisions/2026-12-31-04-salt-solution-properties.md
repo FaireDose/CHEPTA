@@ -102,6 +102,15 @@ All: `node validation/solution_properties_table.mjs`.
 | Strong acid and caustic: acid pump | 0.5461 m³/h | 0.5462 m³/h |
 | Other 16 examples | | the same to the last digit |
 
+**Costs** (the price of machines; every example without salts is the same to the last digit):
+
+| Example | Before | Now |
+|---|---|---|
+| Brine evaporator: drum | 2.09 m³, 19,318 | 1.90 m³, 18,533 |
+| Neutralisation: tank | 1.80 m³, 48,949 | 1.60 m³, 46,766 |
+| Hydrogen chloride from acid: two drums | no size, so no price | 0.094 and 0.025 m³ |
+| Salt crystallizer: pump | no size, so no price | 5.8 m³/h, 7 m |
+
 - A tank with strong caustic now comes out smaller by up to 27 %, because the liquid is heavier.
 - Changed on purpose in the tests: the list of old errors for strong acid and caustic is now a limit of 0.3 %; the calculation of the reactors in Python uses the new densities; two texts.
 

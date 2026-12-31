@@ -221,7 +221,7 @@ test("the project file, the assistant's text, Excel and the cost list of the sap
   const project = read("examples/saponification-tank-tube.chepta.json"), doc = readProject(project).flowsheet, r = runFlowsheet(doc);
   const check = checkProject(project); assert.ok(check.ok, JSON.stringify(check.problems)); assert.equal(project.fugacity_project, 15);
   const text = resultSummary(request({ capability: "solve_flowsheet", input: { project } }));
-  assert.match(text, /Reactor R1: pH 12\.11, solution 998\.7 kg\/m³, 1797 s in it, 76\.8\d % of ethyl-acetate converted/); assert.match(text, /Stream PRODUCT: .*, pH 7\./);
+  assert.match(text, /Reactor R1: pH 12\.11, solution 998\.7 kg\/m³, 0\.9014 mPa s, 1797 s in it, 76\.8\d % of ethyl-acetate converted/); assert.match(text, /Stream PRODUCT: .*, pH 7, liquid 993\.9 kg/);
   const sheets = JSON.stringify(flowsheetSheets(doc, r, {})); assert.ok(sheets.includes("pH of the liquid") && sheets.includes("Density of the solution, kg/m3"));
   const cost = request({ capability: "cost_flowsheet", input: { project } }).value.machines, tank = cost.find(m => m.id === "R1"), tube = cost.find(m => m.id === "R2");
   assert.equal(tank.kind, "stirred tank"); near(tank.size.liquid_m3 ?? tank.size.volume_m3 * 0.8, 5, 1.3, "the tank's volume"); assert.equal(tube.kind, "tubular reactor");
