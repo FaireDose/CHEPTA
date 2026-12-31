@@ -9,7 +9,7 @@ Branch `claude/ion-reactions-e7`. Step E7 of [proposal 0035](../../proposals/003
 - **A neutralisation needs no reaction.** It happens by itself in every unit. A neutralisation tank is a CSTR with a volume and no reaction. Who types one gets that answer.
 - **Slow reactions** are written with whole substances or with ions, phase "In water": orders, acid or base catalysis, reversible, K with temperature.
 - **A pH can be a target:** how much caustic for pH 7.
-- **All results without salts stay the same,** to the last digit (43 cases compared, among them 25 reactors; 13 titration curves too).
+- **All results without salts stay the same,** to the last digit (16 examples and 28 reactors without salts compared with `main`; 13 titration curves too).
 
 ## Checks
 
