@@ -6,6 +6,7 @@
  */
 import { h } from "./dom.js";
 import { RATE_BASES } from "../reactions/kinetics.js";
+import { readId } from "../reactions/aqueous.js";
 import { INDEXED, SCALARS } from "../reactions/expression.js";
 
 export const FORM_LABEL = { "power-law": "Power law (orders, optional reverse)", LHHW: "LHHW (adsorption)", "michaelis-menten": "Michaelis–Menten",
@@ -24,12 +25,15 @@ function constantFields(label, c, onC, { id, uid, numberField, unit = "" }) {
 
 /**
  * The kinetics editor of reaction r.
- * @param {{r:object, setRate:(rate:object|null, extra?:object)=>void, uid:string, numberField:Function, selectField:Function, segRow:Function, nameOf:Function}} env
+ * @param {{r:object, species?:object, setRate:(rate:object|null, extra?:object)=>void, uid:string, numberField:Function, selectField:Function, segRow:Function, nameOf:Function}} env
  */
-export function kineticsEditor({ r, setRate, uid, numberField, selectField, segRow, nameOf }) {
+export function kineticsEditor({ r, species: net = null, setRate, uid, numberField, selectField, segRow, nameOf }) {
   const rate = r.rate ?? null, form = rate?.form ?? "";
-  const species = Object.keys(r.stoichiometry ?? {});
-  const reactants = species.filter(c => r.stoichiometry[c] < 0);
+  const water = r.phase === "aqueous", st = (water && net) || r.stoichiometry || {};   // in water: what is really there, with its ions
+  const species = [...Object.keys(st), ...(water ? ["H+", "OH-"].filter(s => !(s in st)) : [])];
+  /** The key of the orders that stands for species c: NaOH stands for OH-. */
+  const keyIn = (orders, c) => Object.keys(orders ?? {}).find(k => { if (k === c) return true; if (!water) return false; try { return readId(k, "") === c; } catch { return false; } }) ?? c;
+  const reactants = species.filter(c => st[c] < 0);
   const id = `rx-${r.id}`;
   const patch = p => {
     const next = { ...(rate ?? {}), ...p };
@@ -53,16 +57,16 @@ export function kineticsEditor({ r, setRate, uid, numberField, selectField, segR
     parts.push(segRow("Rate per", [["volume", "m³ of reactor"], ["catalyst-mass", "kg of catalyst"]], rate.per ?? "volume", v => patch({ per: v === "volume" ? null : v }), `fs-rx-per-${r.id}`));
   }
   if (form === "power-law" || form === "LHHW") {
-    parts.push(selectField("Written in", Object.keys(RATE_BASES).map(k => [k, BASIS_LABEL[k]]), rate.basis ?? "concentration", v => patch({ basis: v === "concentration" ? null : v }), `fs-rx-basis-${r.id}`, uid));
+    parts.push(selectField("Written in", Object.keys(RATE_BASES).filter(k => !water || ["concentration", "activity"].includes(k)).map(k => [k, BASIS_LABEL[k]]), rate.basis ?? "concentration", v => patch({ basis: v === "concentration" ? null : v }), `fs-rx-basis-${r.id}`, uid));
     const fw = rate.forward ?? {};
     parts.push(constantFields("k (forward)", fw.k, k => patch({ forward: { ...fw, k } }), { id: `${id}-kf`, ...ctx }),
       h("div", { class: "fa-in-hint" }, "Orders (empty: the reactant's coefficient, as for an elementary reaction)"),
-      ...species.map(c => numberField(`Order of ${nameOf(c)}`, fw.orders?.[c] == null ? "" : String(fw.orders[c]), t => {
+      ...species.map(c => numberField(`Order of ${nameOf(c)}`, fw.orders?.[keyIn(fw.orders, c)] == null ? "" : String(fw.orders[keyIn(fw.orders, c)]), t => {
         const v = num(t); if (v === undefined) return false;
-        const o = { ...(fw.orders ?? Object.fromEntries(reactants.map(x => [x, -r.stoichiometry[x]]))) };
-        if (v == null) delete o[c]; else o[c] = v;
+        const o = { ...(fw.orders ?? Object.fromEntries(reactants.filter(x => x !== "H2O").map(x => [x, -st[x]]))) };
+        delete o[keyIn(o, c)]; if (v != null) o[c] = v;
         patch({ forward: { ...fw, orders: o } });
-      }, { id: `${id}-o-${c}`, uid, placeholder: r.stoichiometry[c] < 0 ? String(-r.stoichiometry[c]) : "0" })));
+      }, { id: `${id}-o-${c}`, uid, placeholder: st[c] < 0 && !(c === "H2O" && (rate.basis ?? "concentration") === "concentration") ? String(-st[c]) : "0" })));
     const rv = rate.reverse == null ? "none" : rate.reverse === "from-equilibrium" ? "K" : "given";
     parts.push(segRow("Reverse", [["none", "None"], ["K", "From K"], ["given", "Given"]], rv,
       v => setRate({ ...rate, reverse: v === "none" ? undefined : v === "K" ? "from-equilibrium" : { k: null } }, v === "none" ? undefined : { reversible: true }), `fs-rx-rev-${r.id}`));

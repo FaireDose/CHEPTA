@@ -31,7 +31,7 @@ export function balanceLines(fs, res) {
   const H = (side, t) => fs.streams.filter(s => type.get(s[side].split(".")[0]) === t).reduce((a, s) => a + (res.streams[s.id]?.H_kW ?? 0), 0);
   const work = Object.values(res.energy).filter(q => q.kind === "work").reduce((a, q) => a + q.duty_kW, 0), more = H("to", "product") - H("from", "feed");
   return [["Heating", heating_kW], ["Cooling", -cooling_kW], ...(work ? [["Work (pumps and compressors in, expanders out)", work]] : []),
-    ...(res.balance.reaction_kW != null ? [[`${res.balance.reaction_kW > 0 ? "Taken up" : "Released"} by the reactions`, -res.balance.reaction_kW]] : []),
+    ...(res.balance.reaction_kW != null ? [[Object.values(res.blocks ?? {}).some(b => b.reaction?.water) ? "Change of the zeros of the enthalpies by the slow reactions" : `${res.balance.reaction_kW > 0 ? "Taken up" : "Released"} by the reactions`, -res.balance.reaction_kW]] : []),
     [`Carried out by the streams (products ${more < 0 ? "less" : "more"} than feeds)`, -more], ["Left over: the energy balance", res.balance.energy_kW]];
 }
 

@@ -1,0 +1,280 @@
+{
+  "fugacity_project": 15,
+  "saved_with": "chepta 0.7.1",
+  "saved_at": "2026-12-31T12:00:00.000Z",
+  "workbench": {
+    "view": "flowsheet",
+    "diagram": "txy",
+    "model": "NRTL",
+    "eos": "PR",
+    "vapour": "ideal",
+    "P_kPa": 101.325,
+    "T_K": null,
+    "units": {
+      "T": "C",
+      "P": "kPa",
+      "basis": "mass",
+      "viscosity": "mPa s",
+      "flow": "kmol/h",
+      "massFlow": "kg/h",
+      "duty": "kW"
+    },
+    "basis": "mole",
+    "inputs": {
+      "txy": [
+        null,
+        null
+      ],
+      "ternary": [
+        null,
+        null,
+        null
+      ],
+      "azeotropes": [],
+      "pxy": [
+        null,
+        null
+      ],
+      "envelope": [],
+      "flash": [],
+      "henry": {
+        "gas": "oxygen",
+        "solvent": "water"
+      },
+      "solid": [
+        "benzoic-acid",
+        "ethanol"
+      ],
+      "sle": [
+        "benzene",
+        "naphthalene"
+      ],
+      "properties": [
+        "water"
+      ],
+      "flowsheet": [],
+      "reactor": [],
+      "column": []
+    },
+    "z": {
+      "pxy": null,
+      "envelope": null
+    },
+    "flash": {
+      "spec": "PVF",
+      "T_K": 350,
+      "P_kPa": 101.325,
+      "VF": 0.5,
+      "Q_J_mol": 0,
+      "feedT_K": 298.15,
+      "feedP_kPa": 101.325,
+      "duty": false,
+      "z": null,
+      "flow": 100,
+      "flowUnit": "kmol/h"
+    },
+    "sets": {},
+    "prefer": null,
+    "henryT_K": 298.15,
+    "henryP_kPa": 101.325,
+    "compareGases": false,
+    "sleT_K": 298.15,
+    "solidUnit": "mole",
+    "property": "density",
+    "steamP_kPa": [
+      10,
+      100,
+      1000,
+      10000
+    ],
+    "background": true,
+    "residueCurves": true,
+    "isotherms": true,
+    "grid": 40,
+    "panels": {
+      "left": true,
+      "right": true
+    },
+    "ribbon": true
+  },
+  "flowsheet": {
+    "components": [
+      "water",
+      "ethyl-acetate",
+      "sodium-hydroxide",
+      "salt:CH3COONa",
+      "ethanol",
+      "acetic-acid",
+      "hydrogen-chloride",
+      "sodium-chloride"
+    ],
+    "thermo": {
+      "model": "PITZER",
+      "vapour": "ideal"
+    },
+    "reactions": [
+      {
+        "id": "SAP",
+        "name": "Ethyl acetate + NaOH → sodium acetate + ethanol",
+        "stoichiometry": {
+          "ethyl-acetate": -1,
+          "sodium-hydroxide": -1,
+          "salt:CH3COONa": 1,
+          "ethanol": 1
+        },
+        "phase": "aqueous",
+        "rate": {
+          "form": "power-law",
+          "basis": "concentration",
+          "forward": {
+            "k": {
+              "k0": 19730,
+              "Ea_J_mol": 47146
+            }
+          },
+          "T_K": [
+            282.55,
+            318.09
+          ],
+          "source": "International Critical Tables VII (1930), page 130: 2.307, 3.204, 6.151, 12.096 and 21.648 L/(mol min) at 9.4, 14.4, 24.22, 35.14 and 44.94 °C, fitted"
+        }
+      }
+    ],
+    "blocks": [
+      {
+        "id": "F1",
+        "type": "feed",
+        "spec": {
+          "flow_kg_h": {
+            "water": 4955,
+            "ethyl-acetate": 44.05
+          },
+          "T_K": 298.15,
+          "P_kPa": 101.325
+        },
+        "x": 60,
+        "y": 100
+      },
+      {
+        "id": "F2",
+        "type": "feed",
+        "spec": {
+          "flow_kg_h": {
+            "water": 4980,
+            "sodium-hydroxide": 22
+          },
+          "T_K": 298.15,
+          "P_kPa": 101.325
+        },
+        "x": 60,
+        "y": 240
+      },
+      {
+        "id": "R1",
+        "type": "cstr",
+        "spec": {
+          "reactions": [
+            {
+              "reaction": "SAP"
+            }
+          ],
+          "V_m3": 5,
+          "duty_kW": 0
+        },
+        "x": 230,
+        "y": 170
+      },
+      {
+        "id": "R2",
+        "type": "pfr",
+        "spec": {
+          "reactions": [
+            {
+              "reaction": "SAP"
+            }
+          ],
+          "L_m": 100,
+          "D_m": 0.2,
+          "T_K": 313.15
+        },
+        "x": 400,
+        "y": 170
+      },
+      {
+        "id": "F3",
+        "type": "feed",
+        "spec": {
+          "flow_kg_h": {
+            "water": 90,
+            "hydrogen-chloride": 4
+          },
+          "T_K": 298.15,
+          "P_kPa": 101.325
+        },
+        "x": 400,
+        "y": 300
+      },
+      {
+        "id": "M1",
+        "type": "mixer",
+        "x": 570,
+        "y": 220
+      },
+      {
+        "id": "P1",
+        "type": "product",
+        "x": 720,
+        "y": 220
+      }
+    ],
+    "streams": [
+      {
+        "id": "ESTER",
+        "from": "F1.out",
+        "to": "R1.in"
+      },
+      {
+        "id": "CAUSTIC",
+        "from": "F2.out",
+        "to": "R1.in"
+      },
+      {
+        "id": "S1",
+        "from": "R1.out",
+        "to": "R2.in"
+      },
+      {
+        "id": "S2",
+        "from": "R2.out",
+        "to": "M1.in"
+      },
+      {
+        "id": "ACID",
+        "from": "F3.out",
+        "to": "M1.in"
+      },
+      {
+        "id": "PRODUCT",
+        "from": "M1.out",
+        "to": "P1.in"
+      }
+    ],
+    "designSpecs": [
+      {
+        "id": "pH",
+        "vary": {
+          "block": "F3",
+          "key": "flow_kg_h",
+          "min": 1,
+          "max": 1000
+        },
+        "target": {
+          "stream": "PRODUCT",
+          "quantity": "pH",
+          "value": 7
+        }
+      }
+    ]
+  },
+  "title": "Ethyl acetate with caustic: a stirred tank, a tube, then hydrochloric acid to pH 7"
+}

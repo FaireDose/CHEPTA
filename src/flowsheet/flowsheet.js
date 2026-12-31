@@ -84,6 +84,7 @@ import "../units/pipe.js";   // the Pipe block (proposal 0020)
 import "../units/evaporator.js";   // the Evaporator block (proposal 0015, M3, step 10)
 import "../units/crystallizer.js";   // the Crystallizer block (proposal 0015, M3, step 10)
 import { checkReactions } from "../reactions/reaction.js";
+import { isSpecies } from "../thermo/electrolyte/ions.js";
 import { undescribed } from "./method-check.js";
 import { solveDesignSpecs, checkDesignSpecs, withStartValues } from "./design-specs.js";
 
@@ -242,7 +243,7 @@ function reactionsOf(sys, fs) {
   if (!list.length) return [];
   const checked = list.every(r => r && r.balance) ? list : checkReactions(list, { userData: sys.userData });
   for (const r of checked) {
-    const out = Object.keys(r.stoichiometry).filter(id => !sys.ids.includes(id));
+    const out = Object.keys(r.stoichiometry).filter(id => !sys.ids.includes(id) && !(r.phase === "aqueous" && isSpecies(id)));
     if (out.length) throw fail("BAD_INPUT", `Reaction ${r.name}: ${out.join(", ")} ${out.length > 1 ? "are" : "is"} not among the components of the flowsheet (${sys.names.join(", ")}).`);
   }
   return checked;

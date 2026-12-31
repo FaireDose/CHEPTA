@@ -176,11 +176,15 @@ function evaporativeAt(sys, F, i, T, E, MW) {
 
 const normalize = v => { const s = v.reduce((a, b) => a + b, 0); return v.map(x => x / s); };
 
-function solve({ sys, inlets, spec, outletCount }) {
+function solve({ sys, inlets, spec, outletCount, iterating }) {
   const ins = inlets.in;
   const flows = ins.reduce((a, s) => a.map((v, k) => v + s.flows[k]), new Array(sys.n).fill(0));
   const Hin = ins.reduce((a, s) => a + (s.H_kW ?? 0), 0);
   const F = flows.reduce((a, v) => a + v, 0);
+  if (!(F > 0) && iterating && sys.kind === "ions") {   // the first pass of a recycle: nothing comes in yet
+    const none = () => stream(sys, { flow_kmol_h: flows, T_K: spec.T_K ?? ins[0].T_K ?? 298.15, P_kPa: spec.P_kPa ?? ins[0].P_kPa ?? 101.325 });
+    return { outlets: { crystals: none(), liquor: none(), vapour: none() }, duty_kW: 0, notes: [], state: { solute: sys.ids[spec.i], crystals_kg_h: 0 } };
+  }
   if (!(F > 0)) throw fail("BAD_INPUT", "Crystallizer: the feed has no flow.");
   if (sys.kind === "ions") return solveSalts({ sys, ins, flows, Hin, spec, outletCount });
   const i = spec.i, name = sys.names[i], MW = molarMasses(sys);

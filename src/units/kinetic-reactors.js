@@ -47,6 +47,7 @@ import { integrateStiff } from "../util/ode.js";
 import { registerUnit } from "./units.js";
 import { has, num, inletOf, bracket } from "./reactors.js";
 import { gasViscosity, wilke, mixtureConductivity } from "./flow-properties.js";
+import { checkPhases, hasIons, ionCstr, ionPfr } from "./ion-reactors.js";   // salts, acids and caustic (proposal 0035, step E7)
 export { gasViscosity, wilke, mixtureConductivity };
 
 const R = 8.314462618;
@@ -117,6 +118,7 @@ function rates(sys, reactions, st, T, P, warnings) {
 
 function checkReactions(spec, reactions, sys, who) {
   const list = spec.reactions;
+  if (who === "CSTR" && hasIons(sys) && (list == null || (Array.isArray(list) && !list.length))) return [];   // a neutralisation tank: the ions react by themselves
   if (!Array.isArray(list) || !list.length) throw fail("BAD_INPUT", `${who}: give its reactions: { reactions: [{ reaction: "R1" }] }; each needs a rate law (its kinetics, on the Reactions page).`);
   const byId = new Map(reactions.map(r => [r.id, r]));
   const seen = new Set();
@@ -127,6 +129,7 @@ function checkReactions(spec, reactions, sys, who) {
     if (seen.has(id)) throw fail("BAD_INPUT", `${who}: ${r.name} is listed twice.`);
     seen.add(id);
     if (!r.rate) throw fail("MISSING_DATA", `${who}: ${r.name} has no rate law. Give its kinetics on the Reactions page (a form and its constants, or your own formula).`);
+    if (hasIons(sys)) return r;   // what the reaction holds is checked by the solver (src/equilibrium/reacting-water.js)
     for (const c of Object.keys(r.stoichiometry)) if (!sys.ids.includes(c)) throw fail("BAD_INPUT", `${who} (${r.name}): ${c} is in the reaction but not a component of this simulation (${sys.names.join(", ")}).`);
     return r;
   });
@@ -134,12 +137,13 @@ function checkReactions(spec, reactions, sys, who) {
 
 function checkCommon(spec, reactions, sys, who) {
   const rx = checkReactions(spec, reactions, sys, who);
+  checkPhases(sys, rx, who);
   const phases = spec.phases == null ? 1 : Number(spec.phases);
   if (phases !== 1 && phases !== 2) throw fail("BAD_INPUT", `${who}: "phases" is 1 (the whole mixture in the reactions' phase) or 2 (vapour and liquid, each reaction in its own).`);
   const used = [...new Set(rx.map(r => r.phase))];
   if (used.length > 1 && phases === 1) throw fail("BAD_INPUT", `${who}: its reactions are in the vapour and in the liquid (${rx.map(r => `${r.name}: ${r.phase}`).join(", ")}); choose vapour and liquid (phases: 2).`);
   if (has(spec, "P_kPa") && has(spec, "dP_kPa")) throw fail("BAD_INPUT", `${who}: give the pressure P_kPa or the pressure drop dP_kPa, not both.`);
-  return { reactions: rx, used, phases, catalyst: rx.some(r => r.rate.per === "catalyst-mass"), volume: rx.some(r => r.rate.per !== "catalyst-mass") };
+  return { reactions: rx, used, phases, catalyst: rx.some(r => r.rate.per === "catalyst-mass"), volume: !rx.length || rx.some(r => r.rate.per !== "catalyst-mass") };
 }
 
 function checkCstr(spec, { sys, reactions = [] }) {
@@ -262,16 +266,17 @@ registerUnit({
   specKeys: ["reactions", "phases", "T_K", "duty_kW", "VF", "P_kPa", "dP_kPa", "V_m3", "W_kg", "liquidFraction"],
   inlets: [{ port: "in", min: 1, max: Infinity }], outlets: [{ port: "out" }],
   checkSpec: checkCstr,
-  dof(spec) {
+  dof(spec, { sys } = {}) {
     const missing = [], extra = [];
     const list = Array.isArray(spec?.reactions) ? spec.reactions : [];
-    if (!list.length) missing.push("the reactions (with their kinetics)");
+    const alone = !list.length && hasIons(sys);   // a neutralisation tank
+    if (!list.length && !alone) missing.push("the reactions (with their kinetics)");
     if (!has(spec, "V_m3") && !has(spec, "W_kg")) missing.push("the volume V_m3 (or the catalyst mass W_kg)");
     const thermal = ["T_K", "duty_kW"].filter(k => has(spec, k));
     if (!thermal.length) missing.push("the temperature T_K or the duty duty_kW");
     if (thermal.length > 1) extra.push("give T_K or duty_kW, not both");
     if (Number(spec?.phases) === 2 && has(spec, "V_m3") && !has(spec, "liquidFraction")) missing.push("the liquid's share of the volume, liquidFraction");
-    return { needed: 3, given: (list.length ? 1 : 0) + (has(spec, "V_m3") || has(spec, "W_kg") ? 1 : 0) + thermal.length, missing, extra };
+    return { needed: 3, given: (list.length || alone ? 1 : 0) + (has(spec, "V_m3") || has(spec, "W_kg") ? 1 : 0) + thermal.length, missing, extra };
   },
   solve({ sys, inlets, spec }) {
     const who = "CSTR";
@@ -281,6 +286,7 @@ registerUnit({
     const rx = spec.reactions, heats = rx.map(r => reactionHeat(r, { userData: sys.userData }));
     const F0 = fin.reduce((a, v) => a + v, 0);
     if (!(F0 > 0)) return noFlow(sys, inlet, spec, rx, heats, P);
+    if (hasIons(sys)) return ionCstr({ sys, inlet, spec, newton });
     const nu = rx.map(r => sys.ids.map(id => r.stoichiometry[id] ?? 0));
     const amounts = x => fin.map((v, j) => v + nu.reduce((s, row, r) => s + row[j] * x[r], 0));
     const warnings = [];
@@ -353,6 +359,7 @@ registerUnit({
     const rx = spec.reactions, heats = rx.map(r => reactionHeat(r, { userData: sys.userData }));
     const F0 = fin.reduce((a, v) => a + v, 0);
     if (!(F0 > 0)) return noFlow(sys, inlet, spec, rx, heats, P0);
+    if (hasIons(sys)) return ionPfr({ sys, inlet, spec });
     const nR = rx.length, nu = rx.map(r => sys.ids.map(id => r.stoichiometry[id] ?? 0));
     const amounts = x => fin.map((v, j) => v + nu.reduce((s, row, r) => s + row[j] * x[r], 0));
     const A = spec.tubes * Math.PI * spec.D_m ** 2 / 4, perim = spec.tubes * Math.PI * spec.D_m, L = spec.L_m;

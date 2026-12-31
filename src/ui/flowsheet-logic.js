@@ -12,6 +12,8 @@
 import { usesTubes } from "../units/exchanger-tubes.js";
 import { withLength } from "./exchanger-tubes-view.js";
 import { unitType } from "../units/units.js";
+import { knowsIons } from "../thermo/method-scope.js";
+import { isSpecies } from "../thermo/electrolyte/ions.js";
 import "../units/reactors.js";   // the reactor blocks, registered
 import "../units/columns/column.js";   // the Column block, registered
 import "../units/membrane.js";   // the Membrane block, registered
@@ -682,10 +684,10 @@ export function setEnergyDuty(fs, qid, duty_kW) {
 
 const nextReactionId = fs => { const taken = new Set((fs.reactions ?? []).map(r => r.id)); let i = 1; while (taken.has(`r${i}`)) i++; return `r${i}`; };
 
-/** A new reaction, empty: its name, the vapour phase, no coefficients yet. */
+/** A new reaction, empty: its name, the vapour phase (in water, with a method for ions), no coefficients yet. */
 export function addReaction(fs) {
   const out = clone(fs), id = nextReactionId(out);
-  out.reactions = [...(out.reactions ?? []), { id, name: `Reaction ${id.slice(1)}`, phase: "vapour", stoichiometry: {} }];
+  out.reactions = [...(out.reactions ?? []), { id, name: `Reaction ${id.slice(1)}`, phase: knowsIons(out.thermo?.model) ? "aqueous" : "vapour", stoichiometry: {} }];
   return { fs: out, id };
 }
 
@@ -754,7 +756,7 @@ export function importReactions(fs, file) {
     out.reactions = [...(out.reactions ?? []), { ...JSON.parse(JSON.stringify(r)), id }];
     added.push(r.name ?? id);
   }
-  const missing = [...new Set(list.flatMap(r => Object.keys(r.stoichiometry)))].filter(c => !out.components.includes(c));
+  const missing = [...new Set(list.flatMap(r => Object.keys(r.stoichiometry)))].filter(c => !out.components.includes(c) && !isSpecies(c));
   const note = [`Added ${added.length} reaction${added.length === 1 ? "" : "s"}${renamed.length ? ` (new ids: ${renamed.join(", ")})` : ""}.`,
     missing.length ? `They use ${missing.join(", ")}, not among the components: add ${missing.length === 1 ? "it" : "them"} in Components.` : ""].filter(Boolean).join(" ");
   return { fs: out, note };

@@ -25,7 +25,7 @@ const GASES = new Set([...henryData.pairs.map(p => p.gas), "ammonia", "sulfur-di
 const AMINES = new Set(["mea", "dea", "mdea"]);
 const LATER = Object.freeze({ column: "distillation, absorption and stripping with salts come later (proposal 0035, step E9)", extraction: "two liquids with salts come later (step E11)",
   membrane: "a membrane does not know how salts are held back", pipe: "the density and viscosity of salt solutions are not in CHEPTA yet",
-  ...Object.fromEntries(["conversion-reactor", "equilibrium-reactor", "gibbs-reactor", "yield-reactor", "cstr", "pfr"].map(k => [k, "reactions between ions come later (step E7)"])) });
+  "gibbs-reactor": ["the fast reactions of the ions reach their equilibrium by themselves in every stream, and a Gibbs reactor would count them twice", "use a mixer, or an equilibrium reactor with the slower reactions written one by one"] });
 
 const molecules = label => Object.freeze({ label, kind: "molecules", built: true });
 /** Each method: its name in words, what it describes, and whether a system can be built with it today. */
@@ -42,8 +42,12 @@ export const METHOD_SCOPE = Object.freeze({
  */
 export function unitNotYet(model, type) {
   const scope = methodScope(model), why = scope?.not_yet?.[type];
+  if (Array.isArray(why)) return { reason: `${scope.label} does not work in this unit: ${why[0]}`, remedy: why[1] };
   return why ? { reason: `${scope.label} does not work in this unit yet: ${why}`, remedy: "if no salt reaches this unit, give it a property method of its own, for example NRTL; otherwise leave it out for now" } : null;
 }
+
+/** Does a method describe ions in water? */
+export const knowsIons = model => methodScope(model)?.kind === "ions in water";
 
 /** The row of a method (its name in any case), or null for a name that is not a method. */
 export const methodScope = model => METHOD_SCOPE[Object.keys(METHOD_SCOPE).find(k => k.toLowerCase() === String(model ?? "").toLowerCase())] ?? null;

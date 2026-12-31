@@ -42,7 +42,7 @@ const KEY_WORDS = {
 export const QUANTITY_WORDS = {
   flow_kmol_h: ["Molar flow", "kmol/h"], flow_kg_h: ["Mass flow", "kg/h"], component_flow_kmol_h: ["Molar flow of a component", "kmol/h"],
   component_flow_kg_h: ["Mass flow of a component", "kg/h"], mole_fraction: ["Mole fraction", "0 to 1"], mass_fraction: ["Mass fraction", "0 to 1"],
-  T_K: ["Temperature", "T"], VF: ["Vapour fraction", "0 to 1"], duty_kW: ["Duty", "duty"],
+  T_K: ["Temperature", "T"], VF: ["Vapour fraction", "0 to 1"], duty_kW: ["Duty", "duty"], pH: ["pH", ""],
 };
 /** The quantities that name a component. */
 export const WITH_COMPONENT = new Set(["component_flow_kmol_h", "component_flow_kg_h", "mole_fraction", "mass_fraction"]);
@@ -169,6 +169,7 @@ export function targetValue(result, t) {
     case "mole_fraction": return s.F_kmol_h > 0 ? (s.flow_kmol_h?.[t.component] ?? 0) / s.F_kmol_h : NaN;
     case "T_K": return s.T_K ?? NaN;
     case "VF": return s.VF ?? NaN;
+    case "pH": return s.phases?.find(p => p.type === "liquid")?.aqueous?.pH ?? NaN;
     default: return NaN;
   }
 }

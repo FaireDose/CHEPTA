@@ -28,6 +28,10 @@
  *   expression        the user's own formula (src/reactions/expression.js; proposal 0010, section 4 and step 9):
  *                     { "form": "expression", "rate": "k1 * C['ethanol'] - ...", "constants": { "k1": { k0, Ea_J_mol } } }
  *
+ * Reactions in water with ions (phase "aqueous"; ./aqueous.js): a rate reads the concentration (mol/m3 of the solution) or the activity (1 at 1 mol/kg,
+ * infinitely dilute) of what is really there: OH-, H+, an acid's molecule, its ion, ethyl acetate. NaOH and KOH in a rate mean OH-, HCl, HNO3 and H2SO4 mean H+.
+ * The default orders are the coefficients of the net reaction, water left out where the rate is in concentrations.
+ *
  * Eley-Rideal and Mars-van Krevelen forms are not in the book; no open source with their forms was found in step 2
  * (docs/decisions/2026-10-22-05-reactions.md). Until one is, they can be written as an expression (step 9).
  */
@@ -35,6 +39,7 @@ import { componentRecord, findComponent } from "../thermo/components.js";
 import { fail } from "../util/errors.js";
 import { equilibriumConstant, R, P_STANDARD_KPA } from "./reaction.js";
 import { parseExpression, expressionSpecies, evaluate } from "./expression.js";
+import { readId, waterName } from "./aqueous.js";
 
 export const RATE_FORMS = Object.freeze({
   "power-law": "r = k Π c_j^α_j, optionally minus a reverse term (Rawlings and Ekerdt, eqn 5.38)",
@@ -52,6 +57,10 @@ export const RATE_BASES = Object.freeze({
 });
 const PER = { volume: "mol/(m3 s)", "catalyst-mass": "mol/(kg s)" };
 const GROWTH_LAWS = ["blackman", "tessier", "moser", "contois"];
+
+/** How the names in a rate are read: a component, or in water also an ion. */
+const finder = (rx, ud) => (rx.phase === "aqueous" ? (key, what) => readId(key, what, ud) : key => findComponent(key, ud));
+const namer = (rx, ud) => (rx.phase === "aqueous" ? id => waterName(id, ud) : id => componentRecord(id, ud).name);
 
 /** A rate constant: a number, or { k0, Ea_J_mol, B } for k = k0 T^B exp(-Ea/RT). */
 function checkConstant(v, what) {
@@ -74,13 +83,13 @@ function checkConstant(v, what) {
 /** The value of a constant at T: k0 T^B exp(-Ea/RT). */
 export const constantAt = (c, T) => c.k0 * (c.B ? T ** c.B : 1) * (c.Ea_J_mol ? Math.exp(-c.Ea_J_mol / (R * T)) : 1);
 
-function orders(o, what, ud, fallback) {
+function orders(o, what, find, fallback) {
   if (o === undefined) return fallback;
   if (!o || typeof o !== "object" || Array.isArray(o)) throw fail("BAD_INPUT", `${what} must be { component: order }.`);
   const out = {};
   for (const [key, a] of Object.entries(o)) {
     if (typeof a !== "number" || !Number.isFinite(a)) throw fail("BAD_INPUT", `${what}: the order of ${key} must be a number.`);
-    const id = findComponent(key, ud);
+    const id = find(key, what);
     if (id in out) throw fail("BAD_INPUT", `${what}: ${key} is listed twice.`);
     if (a !== 0) out[id] = a;
   }
@@ -91,9 +100,11 @@ const fromStoich = (st, sign) => Object.fromEntries(Object.entries(st).filter(([
 
 /** The power-law part (forward, and the reverse term) of power-law and LHHW rates. */
 function checkDriving(rate, rx, label, ud) {
-  const fw = rate.forward;
+  const fw = rate.forward, find = finder(rx, ud), water = rx.phase === "aqueous", st = water ? rx.species : rx.stoichiometry;
+  const reactants = fromStoich(st, -1);
+  if (water && rate.basis === "concentration") delete reactants.H2O;   // the solvent: its concentration hardly changes and stands in the constant
   if (!fw || typeof fw !== "object") throw fail("BAD_INPUT", `${label}: "forward" must give the rate constant "k" and the "orders" (default: the reactants' coefficients, as for an elementary reaction).`);
-  const forward = { k: checkConstant(fw.k, `${label}: forward "k"`), orders: orders(fw.orders, `${label}: forward "orders"`, ud, fromStoich(rx.stoichiometry, -1)) };
+  const forward = { k: checkConstant(fw.k, `${label}: forward "k"`), orders: orders(fw.orders, `${label}: forward "orders"`, find, reactants) };
   let reverse = null;
   if (rate.reverse != null) {
     if (!rx.reversible) throw fail("BAD_INPUT", `${label}: the rate has a reverse term, but the reaction is not "reversible": true.`);
@@ -101,8 +112,9 @@ function checkDriving(rate, rx, label, ud) {
     if (!back || typeof back !== "object") throw fail("BAD_INPUT", `${label}: "reverse" must be "from-equilibrium" or { "k", "orders" }.`);
     // default reverse orders: β = α + ν, the only orders consistent with K
     const consistent = {};
-    for (const id of new Set([...Object.keys(forward.orders), ...Object.keys(rx.stoichiometry)])) {
-      const b = (forward.orders[id] ?? 0) + (rx.stoichiometry[id] ?? 0);
+    for (const id of new Set([...Object.keys(forward.orders), ...Object.keys(st)])) {
+      if (water && rate.basis === "concentration" && id === "H2O") continue;
+      const b = (forward.orders[id] ?? 0) + (st[id] ?? 0);
       if (Math.abs(b) > 1e-12) consistent[id] = b;
     }
     if (rate.reverse === "from-equilibrium") {
@@ -114,7 +126,7 @@ function checkDriving(rate, rx, label, ud) {
       }
       reverse = { fromEquilibrium: true, orders: consistent };
     } else {
-      reverse = { fromEquilibrium: false, k: checkConstant(back.k, `${label}: reverse "k"`), orders: orders(back.orders, `${label}: reverse "orders"`, ud, consistent) };
+      reverse = { fromEquilibrium: false, k: checkConstant(back.k, `${label}: reverse "k"`), orders: orders(back.orders, `${label}: reverse "orders"`, find, consistent) };
     }
   } else if (rx.reversible) {
     throw fail("BAD_INPUT", `${label}: the reaction is reversible, so the rate needs a "reverse" term: "from-equilibrium" (k_r = k/K) or { "k", "orders" }.`);
@@ -122,9 +134,9 @@ function checkDriving(rate, rx, label, ud) {
   return { forward, reverse };
 }
 
-function speciesId(key, what, ud) {
+function speciesId(key, what, rx, ud) {
   if (typeof key !== "string") throw fail("BAD_INPUT", `${what} must name a component.`);
-  return findComponent(key, ud);
+  return finder(rx, ud)(key, what);
 }
 
 /**
@@ -145,6 +157,7 @@ export function checkRate(rate, rx, opts = {}) {
   const bio = form === "monod" || form === "growth" || form === "michaelis-menten";
   const basis = rate.basis ?? "concentration";
   if (!RATE_BASES[basis]) throw fail("BAD_INPUT", `${label}: unknown basis ${JSON.stringify(basis)}; known: ${Object.keys(RATE_BASES).join(", ")}.`);
+  if (rx.phase === "aqueous" && !["concentration", "activity"].includes(basis)) throw fail("BAD_INPUT", `${label}: a rate in water with ions is written in concentrations (mol/m3) or activities ("basis": "concentration" or "activity"), found ${JSON.stringify(basis)}.`);
   if (bio && basis !== "concentration") throw fail("BAD_INPUT", `${label}: the ${form} form is written in concentrations ("basis": "concentration").`);
   const per = rate.per ?? "volume";
   if (!PER[per]) throw fail("BAD_INPUT", `${label}: "per" must be "volume" or "catalyst-mass", found ${JSON.stringify(per)}.`);
@@ -157,8 +170,8 @@ export function checkRate(rate, rx, opts = {}) {
   }
   const out = { form, basis, per, units: PER[per], basisUnits: RATE_BASES[basis], T_K: range, source: rate.source ?? null };
   const reactant = (key, what) => {
-    const id = speciesId(key, what, ud);
-    if (!(rx.stoichiometry[id] < 0)) throw fail("BAD_INPUT", `${what}: ${componentRecord(id, ud).name} is not a reactant of ${rx.name}.`);
+    const id = speciesId(key, what, rx, ud);
+    if (!((rx.species ?? rx.stoichiometry)[id] < 0)) throw fail("BAD_INPUT", `${what}: ${namer(rx, ud)(id)} is not a reactant of ${rx.name}.`);
     return id;
   };
   if (form === "power-law" || form === "LHHW") Object.assign(out, checkDriving({ ...rate, basis }, rx, label, ud));
@@ -167,7 +180,7 @@ export function checkRate(rate, rx, opts = {}) {
     if (!Array.isArray(ads) || !ads.length) throw fail("BAD_INPUT", `${label}: LHHW needs "adsorption": [{ "species", "K", "dissociative": false }, ...], the terms of the denominator 1 + Σ (K_j c_j)^m_j.`);
     out.adsorption = ads.map((a, i) => {
       const what = `${label}: adsorption term ${i + 1}`;
-      const id = speciesId(a?.species, `${what} "species"`, ud);
+      const id = speciesId(a?.species, `${what} "species"`, rx, ud);
       if (a.dissociative !== undefined && typeof a.dissociative !== "boolean") throw fail("BAD_INPUT", `${what}: "dissociative" must be true or false.`);
       return { species: id, K: checkConstant(a.K, `${what} "K"`), exponent: a.dissociative ? 0.5 : 1 };
     });
@@ -184,7 +197,7 @@ export function checkRate(rate, rx, opts = {}) {
   if (form === "monod" || form === "growth") {
     if (rx.reversible) throw fail("BAD_INPUT", `${label}: growth kinetics are irreversible ("reversible": false).`);
     out.substrate = reactant(rate.substrate, `${label}: "substrate"`);
-    out.biomass = speciesId(rate.biomass, `${label}: "biomass" (the component whose concentration X multiplies μ)`, ud);
+    out.biomass = speciesId(rate.biomass, `${label}: "biomass" (the component whose concentration X multiplies μ)`, rx, ud);
     out.mu_max = checkConstant(rate.mu_max, `${label}: "mu_max"`);
   }
   if (form === "monod") {
@@ -192,7 +205,7 @@ export function checkRate(rate, rx, opts = {}) {
     if (rate.K1 !== undefined && rate.Kp !== undefined) throw fail("BAD_INPUT", `${label}: give substrate inhibition ("K1") or product inhibition ("product", "Kp"), not both: the book's forms have one at a time.`);
     if (rate.K1 !== undefined) out.K1 = checkConstant(rate.K1, `${label}: "K1"`);
     if (rate.Kp !== undefined || rate.product !== undefined) {
-      out.product = speciesId(rate.product, `${label}: "product" (the inhibiting product)`, ud);
+      out.product = speciesId(rate.product, `${label}: "product" (the inhibiting product)`, rx, ud);
       out.Kp = checkConstant(rate.Kp, `${label}: "Kp"`);
     }
   }
@@ -233,9 +246,10 @@ function checkExpression(rate, rx, label, ud) {
   let tree;
   try {
     tree = parseExpression(rate.rate, { constants: Object.keys(constants), species: (key, at) => {
-      try { return speciesId(key, "", ud); } catch { throw fail("BAD_INPUT", `unknown component '${key}' at character ${at}.`); }
+      try { return speciesId(key, "", rx, ud); } catch (e) { throw fail("BAD_INPUT", / is there as ions /.test(e.message) ? e.message.replace(/^: /, "") : `unknown component '${key}' at character ${at}.`); }
     } });
   } catch (e) { e.message = `${label}: ${e.message}`; throw e; }
+  if (rx.phase === "aqueous") for (const r of expressionSpecies(tree)) if (!["C", "a"].includes(r.basis)) throw fail("BAD_INPUT", `${label}: a formula for a rate in water with ions reads C['...'] (mol/m3) and a['...'] (activity), not ${r.basis}['${r.id}'].`);
   return { form: "expression", text: rate.rate, tree, constants, per, units: PER[per], basis: "expression", basisUnits: "", T_K: range, source: rate.source ?? null,
     reads: expressionSpecies(tree) };
 }
@@ -267,10 +281,11 @@ export function reactionRate(rx, state, opts = {}) {
   if (rate.T_K && (T < rate.T_K[0] || T > rate.T_K[1])) warnings.push(`${rx.name}: ${T.toFixed(2)} K is outside the range of its rate law (${rate.T_K[0]}-${rate.T_K[1]} K)`);
   if (rate.form === "expression") return expressionRate(rx, rate, state, T, warnings, ud);
   const vals = {};
-  for (const [key, v] of Object.entries(state.values ?? state.bases?.[BASIS_KEY[rate.basis]] ?? {})) vals[findComponent(key, ud)] = v;
+  for (const [key, v] of Object.entries(state.values ?? state.bases?.[BASIS_KEY[rate.basis]] ?? {})) vals[rx.phase === "aqueous" && !state.values ? key : finder(rx, ud)(key, rx.name)] = v;
+  const nameOf = namer(rx, ud);
   const val = id => {
     const v = vals[id];
-    const name = componentRecord(id, ud).name;
+    const name = nameOf(id);
     if (v === undefined) throw fail("BAD_INPUT", `${rx.name}: the rate needs the ${rate.basis} of ${name}.`);
     if (!(Number.isFinite(v) && v >= 0)) throw fail("BAD_INPUT", `${rx.name}: the ${rate.basis} of ${name} is ${v}; it must be zero or positive.`);
     return v;
@@ -279,7 +294,7 @@ export function reactionRate(rx, state, opts = {}) {
     let p = 1;
     for (const [id, a] of Object.entries(o)) {
       const v = val(id);
-      if (v === 0 && a < 0) throw fail("BAD_INPUT", `${rx.name}: ${componentRecord(id, ud).name} has a negative order (${a}) and a ${rate.basis} of 0: the rate is infinite.`);
+      if (v === 0 && a < 0) throw fail("BAD_INPUT", `${rx.name}: ${nameOf(id)} has a negative order (${a}) and a ${rate.basis} of 0: the rate is infinite.`);
       p *= v ** a;
     }
     return p;

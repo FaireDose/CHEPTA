@@ -47,7 +47,7 @@ test("a formula may carry a charge; one that can be read in two ways is refused 
   assert.throws(() => parseFormula("Na+"), /cannot read/);   // a component's formula never carries a charge
 });
 
-test("a reaction's charge is balanced like its elements; with ions it is refused until reactors can use them", () => {
+test("a reaction's charge is balanced like its elements; with ions it needs the phase aqueous (test/ion-reactions.test.js)", () => {
   assert.equal(reactionBalance({ "HSO4-": -1, "H+": 1, "SO4-2": 1 }).text, "balanced: H O S and charge");
   const b = reactionBalance({ "HCO3-": -1, "OH-": 1, "carbon-dioxide": 1 });
   assert.ok(b.ok);
@@ -57,7 +57,7 @@ test("a reaction's charge is balanced like its elements; with ions it is refused
   assert.equal(onlyCharge.charge, -2);
   assert.match(reactionBalance({ "H+": -2, hydrogen: 1 }).text, /not balanced: charge -2 \(the products are more negative\)/);
   throwsCode(() => checkReaction({ id: "x", stoichiometry: { "H+": -2, hydrogen: 1 }, phase: "liquid" }), "BAD_INPUT", /charge -2/);
-  throwsCode(() => checkReaction({ id: "n", stoichiometry: { "H+": -1, "OH-": -1, water: 1 }, phase: "liquid" }), "NOT_AVAILABLE", /reaction with ions \(H\+, OH-\)/);
+  throwsCode(() => checkReaction({ id: "n", stoichiometry: { "H+": -1, "OH-": -1, water: 1 }, phase: "liquid" }), "BAD_INPUT", /H\+, OH- are ions.*give the reaction the phase "aqueous"/);
 });
 
 test("the 13 salts, acids and bases: neutral, their ions add up to their formula, and they are listed as components only when asked for", () => {

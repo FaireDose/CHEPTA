@@ -5,10 +5,9 @@
  * CHEPTA ships no reactions: the user writes them in the project or flowsheet file (proposal 0010, section 1).
  * checkReaction() checks one and returns it with the component ids resolved:
  *   - the element balance against the components' formulas (C, H, O, N, ...) and the balance of charge, refused with the
- *     imbalance named. Ions (src/data/ions.json) are read here; a reaction with ions is then refused, because no reactor can
- *     solve it before the aqueous phase exists (proposal 0035, step E7);
+ *     imbalance named. Ions (src/data/ions.json) belong to a reaction in water (phase "aqueous", ./aqueous.js);
  *   - the phase, and with it the standard state of every species: the ideal gas at P° = 100 kPa for a vapour
- *     reaction, the pure liquid at T for a liquid reaction;
+ *     reaction, the pure liquid at T for a liquid reaction, 1 mol/kg infinitely dilute for a reaction in water;
  *   - the equilibrium constant: from the formation data (`{ "from": "formation" }`) or a correlation the user cites,
  *     ln K = A + B/T + C ln T (`{ "lnK": { "A", "B", "C" }, "T_K": [lo, hi], "source" }`);
  *   - the rate law, if any (kinetics.js).
@@ -57,15 +56,17 @@ import { dimerEnthalpy } from "../thermo/vapour.js";
 import { createSystem } from "../thermo/system.js";
 import { fail } from "../util/errors.js";
 import { checkRate } from "./kinetics.js";
+import { AQUEOUS_STATE, BY_ITSELF, aqueousHeat, aqueousProperties, happensByItself, netReaction, reactantId, setFormation, streamEnthalpyInWater, waterName } from "./aqueous.js";
 
 export const R = 8.314462618;      // J/(mol K)
 export const T0 = 298.15;          // K
 export const P_STANDARD_KPA = 100; // the standard pressure of the formation data (CODATA: 1 bar)
 
-const PHASES = { vapour: "vapour", gas: "vapour", vapor: "vapour", liquid: "liquid" };
+const PHASES = { vapour: "vapour", gas: "vapour", vapor: "vapour", liquid: "liquid", aqueous: "aqueous", water: "aqueous", "in water": "aqueous" };
 const STANDARD_STATE = {
   vapour: "ideal gas at 100 kPa",
   liquid: "pure liquid at T (pressure effect neglected)",
+  aqueous: AQUEOUS_STATE,
 };
 
 const num = (v, what) => {
@@ -108,7 +109,7 @@ export function reactionBalance(stoichiometry, opts = {}) {
 /**
  * Check a reaction and return it with its component ids resolved and its defaults filled in. Throws BAD_INPUT
  * (or MISSING_DATA) with the reason.
- * @param {object} r  { id, name, stoichiometry: {component: ν}, phase: "vapour"|"liquid", reversible, equilibrium, rate, source }
+ * @param {object} r  { id, name, stoichiometry: {component: ν}, phase: "vapour"|"liquid"|"aqueous", reversible, equilibrium, rate, source }
  * @param {object} [opts]  { userData }
  */
 export function checkReaction(r, opts = {}) {
@@ -120,10 +121,11 @@ export function checkReaction(r, opts = {}) {
   if (!st || typeof st !== "object" || Array.isArray(st) || !Object.keys(st).length) {
     throw fail("BAD_INPUT", `${label}: "stoichiometry" must list the components with their coefficients, negative for reactants and positive for products, e.g. { "acetic-acid": -1, "ethanol": -1, "ethyl-acetate": 1, "water": 1 }.`);
   }
+  const water = PHASES[String(r.phase ?? "").toLowerCase()] === "aqueous";
   const stoichiometry = {};
   for (const [key, nu] of Object.entries(st)) {
-    const id = isIon(key) ? key : findComponent(key, ud);
-    refuseElectrolyte(id, "a reaction with it is one between ions, which the reactors cannot calculate yet (proposal 0035, step E7)");
+    const id = water ? reactantId(key, ud) : isIon(key) ? key : findComponent(key, ud);
+    if (!water) refuseElectrolyte(id, `${label} takes place in water, between ions. What to do: give it the phase "aqueous" (in water, with ions)`);
     num(nu, `${label}: the coefficient of ${key}`);
     if (nu === 0) throw fail("BAD_INPUT", `${label}: the coefficient of ${key} is 0; leave the component out instead.`);
     if (id in stoichiometry) throw fail("BAD_INPUT", `${label}: ${key} is listed twice (both are ${isIon(id) ? id : componentRecord(id, ud).name}).`);
@@ -136,11 +138,13 @@ export function checkReaction(r, opts = {}) {
     throw fail("BAD_INPUT", `${label}: the reaction is ${balance.text}. Check the coefficients and the components' formulas. A schematic reaction that does not balance (cell growth, a lumped product) belongs in a yield reactor.`);
   }
   const ions = Object.keys(stoichiometry).filter(isIon);
-  if (ions.length) {
-    throw fail("NOT_AVAILABLE", `${label}: a reaction with ions (${ions.join(", ")}) cannot be used in a reactor yet. Its elements and charge are balanced; what is missing is the liquid with ions (proposal 0035, steps E3 to E7).`);
+  if (ions.length && !water) {
+    throw fail("BAD_INPUT", `${label}: ${ions.join(", ")} ${ions.length > 1 ? "are ions" : "is an ion"}, and ions are there only in water. What to do: give the reaction the phase "aqueous" (in water, with ions).`);
   }
   const phase = PHASES[String(r.phase ?? "").toLowerCase()];
-  if (!phase) throw fail("BAD_INPUT", `${label}: "phase" must be "vapour" or "liquid", found ${JSON.stringify(r.phase)}.`);
+  if (!phase) throw fail("BAD_INPUT", `${label}: "phase" must be "vapour", "liquid" or "aqueous" (in water, with ions), found ${JSON.stringify(r.phase)}.`);
+  const species = water ? netReaction(stoichiometry, ud) : null;
+  if (water && happensByItself(species)) throw fail("BAD_INPUT", `${label}: ${BY_ITSELF}.`, { by_itself: true });
   const reversible = r.reversible ?? false;
   if (typeof reversible !== "boolean") throw fail("BAD_INPUT", `${label}: "reversible" must be true or false.`);
 
@@ -169,7 +173,7 @@ export function checkReaction(r, opts = {}) {
     heatOfReaction = { dH_J_mol: h.dH_J_mol, T_K: T0, source: h.source };
   }
   const out = {
-    id: r.id, name: r.name ?? r.id, stoichiometry, phase, standardState: STANDARD_STATE[phase],
+    id: r.id, name: r.name ?? r.id, stoichiometry, ...(water ? { species } : {}), phase, standardState: STANDARD_STATE[phase],
     reversible, equilibrium, rate: null, source: r.source ?? null, balance, heatOfReaction,
   };
   if (r.rate != null) out.rate = checkRate(r.rate, out, { userData: ud });
@@ -311,7 +315,10 @@ export function reactionProperties(reaction, T_K, opts = {}) {
   const notes = [], warnings = [], species = [];
   let dH = 0, dG = 0, haveG = true, formationError = null;
   try {
-    for (const [id, nu] of Object.entries(r.stoichiometry)) {
+    if (state === "aqueous") {
+      const a = aqueousProperties(r.species, T_K, ud);
+      dH = a.dH_J_mol; dG = a.dG_J_mol; haveG = dG !== null; notes.push(...a.notes); species.push(...a.species);
+    } else for (const [id, nu] of Object.entries(r.stoichiometry)) {
       const s = withContext(speciesState(id, state, ud), componentRecord(id, ud).name, state);
       const H = s.H(T_K), G = s.G ? s.G(T_K) : null;
       dH += nu * H;
@@ -339,7 +346,7 @@ export function reactionProperties(reaction, T_K, opts = {}) {
     out.from = "formation data";
   } else {
     out.from = "formation data (no Gibbs energy of formation for every species: no K)";
-    const none = species.filter(s => s.G_J_mol === null).map(s => componentRecord(s.id, ud).name);
+    const none = species.filter(s => s.G_J_mol === null).map(s => (state === "aqueous" ? waterName(s.id, ud) : componentRecord(s.id, ud).name));
     notes.push(`no open Gibbs energy of formation for ${none.join(", ")}: ΔrH° only`);
   }
   if (out.lnK !== null) {
@@ -359,7 +366,7 @@ export function speciesProperties(key, phase, T_K, opts = {}) {
   const ud = checkUserData(opts.userData);
   const id = findComponent(key, ud);
   const state = PHASES[String(phase ?? "").toLowerCase()];
-  if (!state) throw fail("BAD_INPUT", `The phase must be "vapour" or "liquid", found ${JSON.stringify(phase)}.`);
+  if (state !== "vapour" && state !== "liquid") throw fail("BAD_INPUT", `The phase must be "vapour" or "liquid", found ${JSON.stringify(phase)}.`);
   const s = withContext(speciesState(id, state, ud), componentRecord(id, ud).name, state);
   return { id, phase: state, standardState: STANDARD_STATE[state], T_K, record: s.record, H_J_mol: s.H(T_K), G_J_mol: s.G ? s.G(T_K) : null,
     notes: s.notes, warnings: rangeWarnings(id, state, T_K, ud) };
@@ -393,6 +400,13 @@ export function formationReference(key, opts = {}) {
   return { id, Hf_J_mol: s.H(T0), state: state === "liquid" ? "liquid at 298.15 K" : "ideal gas at 298.15 K", record: s.record, notes: s.notes };
 }
 
+// the formation records for reactions in water (./aqueous.js): the enthalpy in the reference state of the streams, and the Gibbs energy there at 298.15 K
+setFormation((id, ud) => {
+  const f = formationReference(id, { userData: ud });
+  const s = speciesState(id, nonvolatile(id, ud) ? "liquid" : "vapour", ud);
+  return { H: f.Hf_J_mol, G: s.G ? s.G(T0) : null, notes: f.notes };
+});
+
 /** The enthalpy of a species in a reaction's standard state at 298.15 K minus its enthalpy in the reference state of
  *  the stream enthalpies (J/mol): 0 for the ideal gas of a volatile component and the liquid of a nonvolatile one, the
  *  pure liquid's enthalpy at 298.15 K (h_L, negative: about -ΔHvap) for the liquid of a volatile component. */
@@ -418,6 +432,7 @@ export function reactionHeat(reaction, opts = {}) {
   const r = reaction?.balance ? reaction : checkReaction(reaction, { userData: ud });
   const notes = [];
   try {
+    if (r.phase === "aqueous") { const a = aqueousHeat(r.species, ud); return { dH_J_mol: a.dH_J_mol, from: "formation data", notes: a.notes }; }
     let dH = 0;
     for (const [id, nu] of Object.entries(r.stoichiometry)) {
       const f = formationReference(id, { userData: ud });
@@ -431,7 +446,8 @@ export function reactionHeat(reaction, opts = {}) {
       throw e;
     }
     let shift = 0;
-    for (const [id, nu] of Object.entries(r.stoichiometry)) shift += nu * standardStateShift(id, r.phase, ud);
+    if (r.phase === "aqueous") for (const [s, nu] of Object.entries(r.species)) shift += nu * streamEnthalpyInWater(s, ud);
+    else for (const [id, nu] of Object.entries(r.stoichiometry)) shift += nu * standardStateShift(id, r.phase, ud);
     return { dH_J_mol: r.heatOfReaction.dH_J_mol - shift, from: `the heat of reaction given (${r.heatOfReaction.dH_J_mol} J/mol at 298.15 K, ${r.standardState}; ${r.heatOfReaction.source})`,
       notes: [`${r.name}: no heat of reaction from formation data (${e.message}); the given heat of reaction is used`] };
   }

@@ -83,10 +83,12 @@ const COLUMN_LABEL = { reflux_ratio: "reflux ratio", boilup_ratio: "boil-up rati
 /** Column numbers between 0 and 1 (a share or a recovery). */
 const COLUMN_FRACTIONS = new Set(["vapour_share", "recovery_light_key_in_distillate", "recovery_heavy_key_in_bottoms"]);
 /** The quantities a target may name. */
-export const STREAM_QUANTITIES = ["flow_kmol_h", "flow_kg_h", "component_flow_kmol_h", "component_flow_kg_h", "mole_fraction", "mass_fraction", "T_K", "VF"];
+export const STREAM_QUANTITIES = ["flow_kmol_h", "flow_kg_h", "component_flow_kmol_h", "component_flow_kg_h", "mole_fraction", "mass_fraction", "T_K", "VF", "pH"];
 export const BLOCK_QUANTITIES = ["duty_kW"];
 const WITH_COMPONENT = new Set(["component_flow_kmol_h", "component_flow_kg_h", "mole_fraction", "mass_fraction"]);
-const ABSOLUTE = new Set(["mole_fraction", "mass_fraction", "VF"]);
+const ABSOLUTE = new Set(["mole_fraction", "mass_fraction", "VF", "pH"]);
+/** The tolerance of a pH: a pH meter reads 0.01. */
+const PH_TOLERANCE = 1e-3;
 const SPEC_KEYS = ["id", "vary", "target", "tolerance", "label"];
 const VARY_KEYS = ["block", "key", "component", "index", "min", "max", "guess"];
 const TARGET_KEYS = ["stream", "block", "quantity", "component", "value", "ratio_of"];
@@ -183,6 +185,7 @@ function describeQuantity(sys, t) {
     case "mass_fraction": return `the mass fraction of ${comp} in ${where}`;
     case "T_K": return `the temperature of ${where}`;
     case "VF": return `the vapour fraction of ${where}`;
+    case "pH": return `the pH of ${where}`;
     case "duty_kW": return `the duty of ${where}`;
     default: return `${t.quantity} of ${where}`;
   }
@@ -315,14 +318,14 @@ export function checkDesignSpecs(sys, fs, inspected, defaultRecycleTolerance = 1
     // given, and one tighter than 100 times the recycle tolerance carries a warning (the target may not be met more
     // tightly than the recycles are converged), not a refusal
     const floor = DESIGN_SPEC_TOLERANCE_RATIO * recycleTol;
-    const tol = d.tolerance ?? Math.max(DESIGN_SPEC_DEFAULTS.tolerance, floor);
+    const tol = d.tolerance ?? Math.max(tg.quantity === "pH" && !tg.ratio_of ? PH_TOLERANCE : DESIGN_SPEC_DEFAULTS.tolerance, floor);
     if (!(isNum(tol) && tol > 0 && tol < 0.1)) throw fail("BAD_INPUT", `${name}: tolerance must be between 0 and 0.1 (got ${JSON.stringify(d.tolerance)}).`, { where: [{ field: `${at}.tolerance` }] });
     const warnings = [];
     const absolute = (ABSOLUTE.has(tg.quantity) && !tg.ratio_of) || t.value === 0;
     // the recycles' convergence noise in the target: the recycle tolerance is relative, so for a fraction (an absolute
     // tolerance) it scales with the target's value (proposal 0028, item 4: a mass fraction of 0.0004 converged to 1e-5
     // relative moves by about 4e-9, not 1e-5; before, the advice was 0.001 for that target, larger than the target)
-    const scale = absolute && t.value !== 0 ? Math.abs(t.value) : 1;
+    const scale = absolute && t.value !== 0 && tg.quantity !== "pH" ? Math.abs(t.value) : 1;
     const noiseFloor = floor * scale;
     if (tol < noiseFloor * (1 - 1e-12)) {
       const what = scale === 1 ? `${DESIGN_SPEC_TOLERANCE_RATIO} times the recycle tolerance (solver.tolerance ${recycleTol})` : `${DESIGN_SPEC_TOLERANCE_RATIO} times the recycle tolerance (solver.tolerance ${recycleTol}) times the target ${t.value}, ${+noiseFloor.toPrecision(6)}`;
@@ -374,6 +377,7 @@ function quantityOf(t, result, MW) {
     case "mass_fraction": return s.mass_kg_h > 0 ? s.flows[t.i] * MW[t.i] / s.mass_kg_h : NaN;
     case "T_K": return Number.isFinite(s.T_K) ? s.T_K : NaN;
     case "VF": return s.F_kmol_h > 0 && Number.isFinite(s.VF) ? s.VF : NaN;
+    case "pH": return s.phases?.find(p => p.type === "liquid")?.aqueous?.pH ?? NaN;
     default: return NaN;
   }
 }

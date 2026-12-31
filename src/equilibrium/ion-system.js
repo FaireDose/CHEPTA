@@ -19,6 +19,7 @@ import { sourceEntry } from "../thermo/library.js";
 import { idealGasEntropy } from "../thermo/enthalpy.js";
 import { STRONG_IDS, HEAT_ONLY, DILUTE_FIRST, strongFlash, strongHeat, strongPart } from "../thermo/electrolyte/strong.js";
 import { ionFlash } from "./ion-flash.js";
+import { reactingWater } from "./reacting-water.js";
 import { crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
 import { fail, failRange } from "../util/errors.js";
@@ -258,6 +259,7 @@ export function createIonSystem(cfg) {
     return tools.crystals.saturation(e, all).map((s, i) => ({ crystal: all[i].rec.id, name: all[i].rec.name, ratio: Math.exp(s.value) })).sort((a, b) => b.ratio - a.ratio);
   }
 
+  let water = null;
   const refuse = what => () => { throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${what} is not available with salts in water yet. Flashes, bubble and dew points, and the pH and ions of a stream are.`); };
   const info = {
     components: comps.map((c, i) => ({ id: ids[i], name: c.name, formula: c.formula, Tb_K: c.Tb_K })), model: "PITZER", method: ION_METHOD, pairs: [], missingPairs: [], estimatedPairs: [],
@@ -267,6 +269,7 @@ export function createIonSystem(cfg) {
   return {
     ids, names, n, MW, model: "PITZER", kind: "ions", holdsCrystals: !!tools.crystals, ...(solids ? { saltSolids: solids } : {}), vapour: "ideal", electrolyte, nonvolatile: volatile.map(v => !v), userData: ud, info,
     warnings: () => [], extrapolations: () => [], flash, phase, aqueous, strict: strictRanges,
+    get water() { return (water ??= reactingWater(liq, ud)); },   // reactions in water with ions (step E7)
     enthalpy: (ph, T, P, z) => phase(ph, T, P, z).h_J_mol, entropy: (ph, T, P, z) => phase(ph, T, P, z, { entropy: true }).s_J_molK,
     bubbleT: point({ given: "P", VF: 0, find: "T" }, vapourOver), bubbleP: point({ given: "T", VF: 0, find: "P" }, vapourOver),
     dewT: point({ given: "P", VF: 1, find: "T" }, r => ({ warnings: r.warnings })), dewP: point({ given: "T", VF: 1, find: "P" }, r => ({ warnings: r.warnings })),
