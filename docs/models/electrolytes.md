@@ -1,12 +1,40 @@
 # Ions in water: salts, acids and bases
 
-Steps E1 to E5 and E8 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
+Steps E1 to E5, E8 and E11 (for water) of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
 [2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md),
 [2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md).
 
 **What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, crystals of salts, and the units of a flowsheet that heat, press, split and boil.
-**What it does not do yet:** boiling, pH and fumes of commercial strengths (98 % H2SO4, 50 % NaOH, 37 % HCl; [their heat is known](#strong-feeds)), reactions between ions in reactors (E7), columns (E9).
+**What it does not do yet:** a second solvent (ethanol) with salts, the vapour of 98 % H2SO4 ([its heat is known](#strong-feeds)), reactions between ions in reactors (E7), columns (E9).
+
+**Two ion models,** chosen by you: Pitzer (`"PITZER"`) and [electrolyte NRTL](#enrtl) (`"ENRTL"`) for strong acid and caustic. Where nothing else is said, this page describes Pitzer; the solver, the heats, the crystals and the rules of the flowsheet are the same for both.
+
+<a id="enrtl"></a>
+## Electrolyte NRTL: strong acid and caustic
+
+Decision, with all comparisons: [2026-12-31-01](../decisions/2026-12-31-01-electrolyte-nrtl.md). Code: `src/thermo/electrolyte/enrtl.js`; data: `src/data/enrtl.json` (made by `validation/python/enrtl_fit.py --write`), `src/data/enrtl-crystals.json` (`node validation/enrtl_crystals.mjs --write`);
+test: `test/enrtl.test.js`; second calculation: `validation/python/reference_enrtl.py`; tables: `node validation/enrtl_table.mjs`.
+
+```
+chepta flash HCl=16 --t-c 25 --vf 0 --model ENRTL                    the pressures over 37 % acid
+chepta run examples/hydrogen-chloride-from-acid.chepta.json          HCl gas boiled out of 37 % acid
+```
+
+| Up to, % by mass | HCl | HNO3 | H2SO4 | NaOH | KOH | CaCl2 | other salts |
+|---|---|---|---|---|---|---|---|
+| calculated | 38 | 70 | 73 | 54 | 53 | 53 | as measured, to saturation where its solubility is known |
+| boiling point at 1 atm, largest error, K | 0.1 (azeotrope) | 0.8 | 3.7 | 2.8 | 0.8 (to 44 %) | 5 | 0.1 to 4.5 |
+
+| Point | Rule |
+|---|---|
+| Numbers | two for each pair of ions, and the bound water: N places on the positive ion, filled in the share K a_w / (1 + K a_w). Each changes with temperature, from measured heats |
+| Bound water of its own | HCl, HNO3, H2SO4, NaOH, KOH, LiCl, CaCl2, MgCl2; every other salt takes that of its positive ion; NH4+ salts have none |
+| Pairs without a table of activities | follow the Pitzer numbers; the answer says so |
+| Too strong | warning above the compared strength, refused above 1.25 times that |
+| Heat only | H2SO4 above 73 %, HNO3 above 70 % |
+| Dissolved gases beside salts | as with Pitzer, the same numbers |
+| My data | no ion pairs of your own yet, as with Pitzer (step E10) |
 
 ## Salts in streams, flashes and flowsheets
 
@@ -420,8 +448,7 @@ s.model.pairs(r.molality)                                          // [{ ions, t
 - **New weak acids and bases:** a line in the reaction list of `ions.json` (through `electrolyte_data.py`) and its species; `component` links the neutral one to
   CHEPTA's component, whose names then work. No code. A reaction with two reactants of its own (a carbamate) is also only data; none is there yet, so it is not tested.
 - **Estimated ion pairs:** a pair in `pitzer.json` with `"tier": "estimate"` and `"like": "Na+ with NO3-"` is used, named in a warning and listed in `estimated_pairs`.
-- **E11, electrolyte NRTL:** a first fit needs bound water as a third number ([2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md#for-step-e11)). It must also give `pairs(m)`; it must return the same quantities on the same scale (molality, infinite dilution in water). A mixed solvent needs one more argument, the
-  solvent's composition; Pitzer will refuse it.
+- **E11, electrolyte NRTL:** built for water. A second solvent can be one more neutral species in it (infinitely dilute in water as its reference), which the solver and the flash already carry; it needs its NRTL pair, the permittivity of the mixture and numbers for salt and solvent.
 - **Electrochemical cell:** each side of the membrane is its own call with its own ions. Only neutral combinations (Na+ with OH-) are free of a convention; a single
   ion's activity follows Pitzer's own, unscaled. The test repeats the proposal's Na2SO4 example (118.9, 152.2 and 164.4 kJ/mol).
 

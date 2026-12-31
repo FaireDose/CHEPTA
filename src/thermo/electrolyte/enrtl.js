@@ -11,8 +11,8 @@
  *   V_i = sum_m n_m g_mi + E                     U_i = sum_m n_m g_mi tau_mi        E: the charge of the opposite ions;  tau = -ln(g)/alpha
  *   J = 1/2 sum n_i z_i^2,  N = all moles,  A: the Debye-Hueckel slope per mole fraction (water.js), rho = 14.9, alpha = 0.2
  *
- * Bound water (R. H. Stokes and R. A. Robinson, J. Solution Chem. 2 (1973) 173, hydration in equilibrium with the water around it; here with equal places): the cation c of
- * a pair with the anion a holds N_ca places, each filled in the share K a_w / (1 + K a_w). Only the water that is not bound counts in G:
+ * Bound water: the hydration model of Schoenert with identical places, as printed in X. Wang, S. L. Clegg, D. Di Tommaso (2022), free copy arXiv:2111.04848, eqns 9 and 10,
+ * with the activity of water in place of its mole fraction. The cation c of a pair with the anion a holds N_ca places, each filled in the share K a_w / (1 + K a_w). Only the water that is not bound counts in G:
  *   G_total(n_water, n) = G(n_water - bound, n) - sum_ca n_c Y_a N_ca ln((1 + K a_w)/(1 + K))        stationary in the bound water, Y_a = X_a / E
  * so one unknown, the free water, is solved inside, and all derivatives stay exact.
  *

@@ -431,6 +431,7 @@ def fit_acid_job(ions):
 
 
 STEPS = {"HCl": 16.8, "HNO3": 37, "H2SO4": 27.5}   # mol/kg: compared with measured pressures to there, beyond the table of activities
+I_ACID = 35.0   # mol/kg, the ionic strength of 27.5 mol/kg of sulfuric acid at 25 degC (HSO4- is split to about 14 %)
 HOT = {"HCl": 383.15, "HNO3": 398.15, "NaOH": 433.15, "KOH": 440.0, "H2SO4": 413.15, "LiCl": 418.15, "CaCl2": 407.15, "MgCl2": 399.15}
 
 
@@ -447,7 +448,7 @@ def write(done, lent):
             t = TABLES[s]
             src = [t["source_id"]] + (["parker-1965"] if any(x["salt"] == s and x["source_id"] == "parker-1965" for x in eh.measured()) else []) + (["nbs-tables-1982"] if any(x["salt"] == s and x["source_id"] == "nbs-tables-1982" for x in eh.measured()) else [])
             src += (["ict-1928-vol3"] if any(x["salt"] == s and x["use"] == "fitted" for x in read("strong_pressures.json")["sets"]) else [])
-            out.append(record(c, a, q, "fitted", src, T, top * (nc * zc**2 + na * za**2) / 2, {"salt": s, "m_max": top, "largest_deviation_water_activity_percent": round(note["aw"], 2)}, note["heat"]))
+            out.append(record(c, a, q, "fitted", src, T, (I_ACID if s == "H2SO4" else top * (nc * zc**2 + na * za**2) / 2), {"salt": s, "m_max": top, "largest_deviation_water_activity_percent": round(note["aw"], 2)}, note["heat"]))
     for (c, a), q, top, d in lent:
         r = P[c, a]
         e = record(c, a, tidy(q), "estimate" if r["tier"] == "estimate" else r["tier"], r["source_ids"], r["T_K"], r.get("I_max") and min(r["I_max"], 6), r.get("checked"), r.get("heat"))

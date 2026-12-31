@@ -31,8 +31,8 @@ const bad = (f, re) => assert.throws(f, e => e.code === "BAD_INPUT" && re.test(e
 
 // ---------------------------------------------------------------- 1. end to end
 
-const EXAMPLES = { "acid-dilution-neutralisation": [], "brine-evaporator": [], "crystallizer-succinic-acid": ["CR1"], "design-spec-ethyl-acetate": [], "evaporator-citric-acid": [], "exchanger-tubes-ethanol": [], "extraction-acetic-acid": [], "flowsheet-recycle": [], "glauber-salt-cooling": ["CR1"], "heat-targets-benzene-toluene": [], "heater-flash": [], "membrane-co2": ["MB1"], "own-method-co2-compression": ["D1"], "salt-crystallizer-nacl": ["CR1", "PU1"], "strong-acid-caustic-neutralisation": [], "tpa-recrystallization": ["D1", "D2", "D3", "CR1"] };
-test("the sixteen examples: every machine has a price or a clear reason with what to give", () => {
+const EXAMPLES = { "acid-dilution-neutralisation": [], "brine-evaporator": [], "crystallizer-succinic-acid": ["CR1"], "design-spec-ethyl-acetate": [], "evaporator-citric-acid": [], "exchanger-tubes-ethanol": [], "extraction-acetic-acid": [], "flowsheet-recycle": [], "glauber-salt-cooling": ["CR1"], "hydrogen-chloride-from-acid": ["B1", "D1"], "heat-targets-benzene-toluene": [], "heater-flash": [], "membrane-co2": ["MB1"], "own-method-co2-compression": ["D1"], "salt-crystallizer-nacl": ["CR1", "PU1"], "strong-acid-caustic-neutralisation": [], "tpa-recrystallization": ["D1", "D2", "D3", "CR1"] };
+test("the seventeen examples: every machine has a price or a clear reason with what to give", () => {
   assert.deepEqual(readdirSync(new URL("examples/", root)).filter(f => /\.chepta\.json$/.test(f)).map(f => f.replace(".chepta.json", "")).sort(), Object.keys(EXAMPLES).sort());
   for (const [f, missing] of Object.entries(EXAMPLES)) {
     const c = cost(f);
@@ -186,7 +186,7 @@ test("format 15: written only with a cost section, read back the same, refused w
   assert.equal(PROJECT_FORMAT, COST_FORMAT);
   for (const f of Object.keys(EXAMPLES)) {
     const p = example(f), plain = save(p), q = saveCost(p, SECTION), withCost = save(q);
-    assert.ok(!("cost" in plain) && (plain.fugacity_project < 15 || ["own-method-co2-compression", "acid-dilution-neutralisation", "brine-evaporator", "exchanger-tubes-ethanol", "salt-crystallizer-nacl", "glauber-salt-cooling", "strong-acid-caustic-neutralisation"].includes(f)), f);   // (these are format 15 for their own methods, their salts and calculated tubes)
+    assert.ok(!("cost" in plain) && (plain.fugacity_project < 15 || ["own-method-co2-compression", "acid-dilution-neutralisation", "brine-evaporator", "exchanger-tubes-ethanol", "salt-crystallizer-nacl", "hydrogen-chloride-from-acid", "glauber-salt-cooling", "strong-acid-caustic-neutralisation"].includes(f)), f);   // (these are format 15 for their own methods, their salts and calculated tubes)
     assert.deepEqual(save({ ...p, cost: { items: [] } }), plain, `${f}: an empty section is none`);
     assert.equal(withCost.fugacity_project, 15); assert.deepEqual(withCost.cost, SECTION); assert.deepEqual(save(projectText(withCost)), withCost);
     const { cost: _, ...rest } = withCost; assert.deepEqual({ ...rest, fugacity_project: plain.fugacity_project }, plain);

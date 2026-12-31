@@ -5,7 +5,8 @@ One function, the Gibbs energy of the solution over R T, and every other quantit
 
     G = G_lc - G_inf - 4 A_x J / rho ln(1 + rho sqrt(J / N)) + N ln(n_w / N)          n_w: water that is not bound; J = 1/2 sum n z^2; N: all moles
     G_lc: the local composition term of Song and Chen (2009), X = n |z|, mixing by the charge fractions of the ions; G_inf: its limit in much water
-Bound water: the cation of a pair (c, a) has N_ca places for water, each filled in the share K a_w / (1 + K a_w) (Stokes and Robinson 1973, equal places):
+Bound water: the cation of a pair (c, a) has N_ca places for water, each filled in the share K a_w / (1 + K a_w) (Schoenert's model with identical
+places, as printed in Wang, Clegg and Di Tommaso 2022, arXiv:2111.04848, eqns 9 and 10):
     G_total(n_water, n) = G(n_water - bound, n) - sum n_c Y_a N_ca ln((1 + K a_w) / (1 + K))         stationary in the bound water
 A number changes with temperature as p = p0 + p1 (1/T - 1/T0) + p2 ln(T/T0).
 """

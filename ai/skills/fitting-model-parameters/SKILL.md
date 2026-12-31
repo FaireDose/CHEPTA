@@ -267,6 +267,15 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **Old books are free now:** the International Critical Tables (1926 to 1930) are in the public domain in the USA and hold densities, heat capacities and vapour pressures of acids and bases.
 - **Report texts can be free where the PDF refuses programs:** CORE's interface holds the text of old laboratory reports.
 
+### 7b. Strong acid and caustic: electrolyte NRTL with bound water
+
+[Decision 2026-12-31-01](../../../docs/decisions/2026-12-31-01-electrolyte-nrtl.md); script `validation/python/enrtl_fit.py`.
+
+- **When a model misses by 30 %, look for the missing physics before adding numbers.** Water bound to the ions took caustic from 26 to 2 %; a fixed amount of it only to 14 %.
+- **Activities at one temperature and heats predict the rest.** HCl pressures to 110 °C came out within 6 % with no pressure in the fit.
+- **Look at the heat capacity after a fit of heats and pressures.** The first fit met both, and hot 65 % nitric acid had none left; the flash then found two answers.
+- **When an old table contradicts a new one, find a third source** (here the humidity over saturated caustic) before following either.
+
 ### 8. Solubility constants of salts
 
 [Decision 2026-12-30-12](../../../docs/decisions/2026-12-30-12-salt-crystals.md); script `validation/python/salt_solubility.py`.

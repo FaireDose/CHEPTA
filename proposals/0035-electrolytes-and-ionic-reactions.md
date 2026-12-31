@@ -3,6 +3,7 @@
 - **Status:** Accepted for 0.8 (the maintainer, 2026-12-26 and 2026-12-27) with changes that go before the text below:
   Pitzer **and** electrolyte NRTL (step E11) are both in 0.8, on one shared ion solver; salts, acids and caustic first,
   amines (E6, E9) last and dropped first if time runs short; no paper downloads now
+  **Step E11 is built for water** (2026-12-31, docs/decisions/2026-12-31-01-electrolyte-nrtl.md); a second solvent is still to do.
 - **Author(s):** a coding agent working for the maintainer
 - **Discussion:** the pull request that adds this file; docs/decisions/2026-12-26-07-electrolytes-proposal.md
 - **Roadmap item:** M5 (electrolytes), with A13 (reactions) and D8 (reaction data); moved from phase P7 (0.9) to 0.8 by

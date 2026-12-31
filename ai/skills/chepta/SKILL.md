@@ -290,7 +290,7 @@ don't fill it in.
   they are not in the databank yet and point to
   https://github.com/FaireDose/CHEPTA/blob/main/CONTRIBUTING.md; do not invent parameters.
 - Salts, strong acids and caustic (NaCl, NaOH, HCl, H2SO4, KNO3 ...) are components too (`CHEPTA.listComponents({ electrolytes: true })`), with water and
-  model `"PITZER"` only: for the whole flowsheet, or as `method: { model: "PITZER" }` in the units the salt passes. Type whole salts, never ions. Boiling point or
+  model `"PITZER"` (to medium strength) or `"ENRTL"` (electrolyte NRTL, for strong acid and caustic: 37 % HCl, 65 % HNO3, 70 % H2SO4, 50 % NaOH): for the whole flowsheet, or as `method: { model: "PITZER" }` in the units the salt passes. Type whole salts, never ions. Boiling point or
   flash of one solution: `CHEPTA.flashSolution`; pH and ions of a stream: `CHEPTA.streamIons`. When a solution crystallises: `CHEPTA.saltCrystallisation`. Columns and reactors refuse salts. Heats of dilution and
   neutralisation are calculated (a mixer gives the temperature); crystals of 14 salts fall out by themselves (NaOH and NaNO3 do not: the answer says so), and commercial
   strengths (98 % H2SO4, 50 % NaOH, 37 % HCl, 65 % HNO3, 45 % KOH) may be a feed alone in water, with their heat only: dilute them in a mixer before a drum or an evaporator,
