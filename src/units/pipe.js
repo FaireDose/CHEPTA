@@ -39,6 +39,7 @@
  * viscosity by src/thermo/liquid-viscosity.js, which says how sure it is; viscosity_Pa_s, the person's own value,
  * replaces the records. Over each segment the properties are the mean of its two ends (as DWSIM, "a arithmetic mean of
  * inlet and outlet conditions"), and the outlet pressure of the segment is iterated until the balance closes.
+ * Water with salts, acids or caustic has both from src/thermo/electrolyte/solution.js (decision 2026-12-31-04).
  * Kinetic and potential energy are left out of the energy balance (100 m of elevation is 0.98 kJ/kg), so the enthalpy
  * flows close the balance with the heat alone.
  *
@@ -87,7 +88,8 @@ import { brent } from "../util/solve.js";
 import { stream } from "../stream/stream.js";
 import { pure, R } from "../thermo/pure.js";
 import { registerUnit } from "./units.js";
-import { FITTINGS, FITTINGS_SOURCE, RE_LAMINAR, RE_TURBULENT, colebrook, churchill, frictionFactor, phaseProps } from "./flow-properties.js";
+import { HOW } from "../thermo/electrolyte/solution.js";
+import { FITTINGS, FITTINGS_SOURCE, RE_LAMINAR, RE_TURBULENT, colebrook, churchill, frictionFactor, phaseProps, solutionWarnings } from "./flow-properties.js";
 export { FITTINGS, FITTINGS_SOURCE, RE_LAMINAR, RE_TURBULENT, colebrook, churchill, frictionFactor, phaseProps };
 
 export const G_STANDARD = 9.80665;
@@ -343,7 +345,7 @@ function nodeProps(sys, s, kind, viscosity) {
   const x = mV / (mV + mL);
   const gas = phaseProps(sys, "vapour", V.composition, T, P, null), liq = phaseProps(sys, "liquid", L.composition, T, P, null);
   const hm = homogeneous(x, liq.rho, gas.rho);
-  return { rho: hm.rho, mu: null, viscosity: liq.viscosity, tp: { x, rhoL: liq.rho, rhoG: gas.rho, muL: liq.mu, muG: gas.mu, holdup_L: hm.holdup_L } };
+  return { rho: hm.rho, mu: null, viscosity: liq.viscosity, solution: liq.solution, tp: { x, rhoL: liq.rho, rhoG: gas.rho, muL: liq.mu, muG: gas.mu, holdup_L: hm.holdup_L } };
 }
 
 function solve({ sys, inlets, spec: c }) {
@@ -402,7 +404,12 @@ function solve({ sys, inlets, spec: c }) {
     const Re = first.Re, f = r => frictionFactor(Re / r, c.roughness / c.D).f / first.friction_factor;
     warnings.push({ code: "WATER_MIXTURE_VISCOSITY", message: `The liquid's viscosity is uncertain${mix.pairs.length ? `: ${mix.pairs.join(", ")} has no open measurement in CHEPTA` : " this far from the measured temperatures"}. The true one may be ${+mix.range[0].toFixed(2)} to ${+mix.range[1].toFixed(2)} times the calculated one${Re && c.friction_factor == null ? `, and the friction ${+f(mix.range[0]).toFixed(2)} to ${+f(mix.range[1]).toFixed(2)} times` : ""}. Give the measured viscosity if you have it.` });
   }
-  if (single.includes("liquid") || tp) notes.push("The liquid's density is from the pure liquids' records (their volumes add up), without the effect of pressure.");
+  const salty = start.solution ?? p.last.solution;   // water with salts, acids or caustic
+  if (salty) {
+    notes.push(`The liquid's density: ${HOW.density}, without the effect of pressure.`);
+    warnings.push(...solutionWarnings(salty, c.viscosity == null ? ["rho", "mu"] : ["rho"]));
+  }
+  if ((single.includes("liquid") || tp) && !salty) notes.push("The liquid's density is from the pure liquids' records (their volumes add up), without the effect of pressure.");
   if (tp) {
     const where = type === "vapour-liquid" ? (kinds.size > 1 ? "from the inlet, then one phase" : "along the whole pipe")
       : `from ${+(p.nodes.find(n => n.two_phase)?.x_m ?? 0).toPrecision(4)} m (the ${type} ${type === "liquid" ? "boils" : "condenses"} in the pipe)`;

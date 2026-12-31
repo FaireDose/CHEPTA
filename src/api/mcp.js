@@ -72,7 +72,7 @@ const fmt = v => (typeof v === "number" ? Number(v.toPrecision(4)).toString() : 
 /** A reactor with ions in one line. */
 function reactorInWater(id, b) {
   const q = b.reaction, w = q.water, X = Object.entries(q.keyConversion ?? {}).filter(([, x]) => x > 0);
-  return `Reactor ${id}: ${[w.pH != null ? `pH ${fmt(w.pH)}` : "", w.density_kg_m3 ? `solution ${fmt(w.density_kg_m3)} kg/m³` : "", q.kinetic?.residence_s ? `${fmt(q.kinetic.residence_s)} s in it` : "",
+  return `Reactor ${id}: ${[w.pH != null ? `pH ${fmt(w.pH)}` : "", w.density_kg_m3 ? `solution ${fmt(w.density_kg_m3)} kg/m³` : "", w.viscosity_Pa_s ? `${fmt(1000 * w.viscosity_Pa_s)} mPa s` : "", q.kinetic?.residence_s ? `${fmt(q.kinetic.residence_s)} s in it` : "",
     ...X.map(([c, x]) => `${fmt(100 * x)} % of ${c} converted`), w.gas_kg_h > 0 ? `gas ${fmt(w.gas_kg_h)} kg/h` : "", ...w.crystals.map(c => `crystals of ${c.crystal} ${fmt(c.kg_h)} kg/h`), b.duty_kW != null ? `duty ${fmt(b.duty_kW)} kW` : ""].filter(Boolean).join(", ")}.`;
 }
 
@@ -87,7 +87,7 @@ export function resultSummary(r) {
     const lines = [`solve_flowsheet: ok. ${Object.keys(v.streams ?? {}).length} streams, ${Object.keys(v.blocks ?? {}).length} blocks; method ${m.model ?? "?"}${m.vapour ? ` (vapour ${m.vapour})` : ""}.`,
       `Balances: material ${fmt(r.checks?.material_kmol_h)} kmol/h, energy ${fmt(r.checks?.energy_kW)} kW${r.checks?.loops?.length ? `; ${r.checks.loops.length} recycle loop(s)` : ""}.`];
     const streams = Object.values(v.streams ?? {});
-    for (const st of streams.slice(0, 12)) lines.push(`Stream ${st.name ?? st.id}: ${fmt(st.F_kmol_h)} kmol/h, ${fmt(st.T_K)} K, ${fmt(st.P_kPa)} kPa, vapour fraction ${fmt(st.VF)}${(p => (p == null ? "" : `, pH ${fmt(p)}`))(st.phases?.find(x => x.aqueous)?.aqueous.pH)}.`);
+    for (const st of streams.slice(0, 12)) lines.push(`Stream ${st.name ?? st.id}: ${fmt(st.F_kmol_h)} kmol/h, ${fmt(st.T_K)} K, ${fmt(st.P_kPa)} kPa, vapour fraction ${fmt(st.VF)}${(q => `${q?.pH == null ? "" : `, pH ${fmt(q.pH)}`}${q?.density_kg_m3 == null ? "" : `, liquid ${fmt(q.density_kg_m3)} kg/m³ and ${fmt(1000 * q.viscosity_Pa_s)} mPa s${q.property_notes ? " (partly an estimate)" : ""}`}`)(st.phases?.find(x => x.aqueous)?.aqueous)}.`);
     for (const [id, b] of Object.entries(v.blocks ?? {})) if (b.reaction?.water) lines.push(reactorInWater(id, b));
     for (const p of q.pairs ?? []) lines.push(`Pair ${[].concat(p.pair).join(" + ")}: set ${p.set ?? "?"}, tier ${p.tier ?? "?"}.`);
     if (q.missing_pairs?.length) lines.push(`Pairs without parameters: ${q.missing_pairs.map(p => [].concat(p).join(" + ")).join(", ")}.`);

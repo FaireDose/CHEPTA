@@ -16,6 +16,7 @@
  */
 import data from "../../data/strong-solutions.json" with { type: "json" };
 import { ionLiquid } from "./liquid.js";
+import { densityAlone, saltAlone, shownProperties, solutionProperties } from "./solution.js";
 import { componentRecord } from "../components.js";
 import { pieces } from "../../util/interpolate.js";
 import { fail, failRange } from "../../util/errors.js";
@@ -81,7 +82,7 @@ export function strongHeat(id, model = "PITZER") {
     return a + (r < 1 ? (1 - r) * (ion(w, T) - a) : 0) + (r > 0 ? r * (table(w, T) - table(w, d.hot_K)) : 0);
   }
   const out = { ...d, id, h, table, pressure: (w, T) => { const [A, B] = line(d.boiling, w); return 10 ** (A - B / T); }, boiling: (w, P) => { const [A, B] = line(d.boiling, w); return B / (A - Math.log10(P)); },
-    density: (w, T) => { const [r, s] = line(d.density, w); return r + s * (T - 293.15); } };
+    density: (w, T) => densityAlone(id, w, T) };
   made.set(id + model, out);
   return out;
 }
@@ -131,7 +132,7 @@ export function strongFlash(ids, names, z, { T, P, H }, model = "PITZER") {
   if (q.heat_capacity_assumed) warnings.push(`${name}: ${q.heat_capacity}, an estimate, likely within ${q.heat_capacity_error_percent} %.`);
   else if (Math.abs(T - T0) > 15) warnings.push(`${where}: ${q.heat_capacity}; at ${C(T)} it is an extrapolation, likely within ${q.heat_capacity_error_percent} %.`);
   return { spec: H !== undefined ? "PH" : "TP", T, P, VF: 0, H_J_mol: Hm, iterations: 0, warnings, sources: [{ pair: [name, "Water"], set: "strong solution, heat only", tier: "databank", source: "src/data/strong-solutions.json", source_ids: q.source_ids }],
-    phases: [{ type: "liquid", name: "liquid", fraction: 1, composition: z.slice(), h_J_mol: Hm, aqueous: { pH: null, ionic_strength_mol_kg: null, water_activity: null, heat_only: { component: s.id, name, percent: w, density_kg_m3: q.density(w, T) } } }] };
+    phases: [{ type: "liquid", name: "liquid", fraction: 1, composition: z.slice(), h_J_mol: Hm, aqueous: { pH: null, ionic_strength_mol_kg: null, water_activity: null, ...shownProperties(solutionProperties(saltAlone(s.id, w), T)), heat_only: { component: s.id, name, percent: w, density_kg_m3: q.density(w, T) } } }] };
 }
 export const nearBoiling = (where, T, boil, P) => `${where}: ${C(T)} is close to its boiling point (about ${(boil - 273.15).toFixed(0)} °C at ${+P.toPrecision(4)} kPa). Diluting strong acid or caustic can boil the water: use colder feeds, more water or a cooler.`;
 

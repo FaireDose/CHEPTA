@@ -126,7 +126,7 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
       const q = res.blocks[b.id].reaction, w = q.water;
       I.push([{ v: `${unitType(b.type).label} ${b.label || b.id}`, s: "bold" }, "(solved in CHEPTA with its ions: its outlet flows are values; change it there)"]);
       for (const [id, xi] of Object.entries(q.extents_kmol_h ?? {})) I.push([`${reactionsById.get(id)?.name || id}: extent, kmol/h`, null, val(xi)]);
-      for (const [text, v] of [["Reactor volume, m3", q.kinetic?.V_m3], ["Residence time, s", q.kinetic?.residence_s], ["pH", w.pH], ["Density of the solution, kg/m3", w.density_kg_m3], ["Gas, kg/h", w.gas_kg_h || null],
+      for (const [text, v] of [["Reactor volume, m3", q.kinetic?.V_m3], ["Residence time, s", q.kinetic?.residence_s], ["pH", w.pH], ["Density of the solution, kg/m3", w.density_kg_m3], ["Viscosity of the solution, mPa s", w.viscosity_Pa_s == null ? null : 1000 * w.viscosity_Pa_s], ["Gas, kg/h", w.gas_kg_h || null],
         ...w.crystals.map(c => [`Crystals of ${c.crystal}, kg/h`, c.kg_h])]) if (v != null) I.push([text, null, val(v)]);
       I.push([]);
     } else if (b.type === "conversion-reactor") {
@@ -235,6 +235,10 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
     })];
   });
   if (streams.some(s => res.streams[s.id].phases?.some(p => p.aqueous?.pH != null))) S.push(["pH of the liquid", null, ...streams.map(s => { const v = res.streams[s.id].phases?.find(p => p.aqueous)?.aqueous.pH; return v == null ? null : val(v); })]);
+  const salty = streams.map(s => (q => (q?.density_kg_m3 != null ? q : null))(res.streams[s.id].phases?.find(p => p.aqueous)?.aqueous));
+  if (salty.some(Boolean)) S.push(["Density of the liquid", "kg/m3", ...salty.map(q => (q ? val(q.density_kg_m3) : null))], ["Viscosity of the liquid", "mPa s", ...salty.map(q => (q ? val(1000 * q.viscosity_Pa_s) : null))], ["Heat conductivity of the liquid", "W/(m K)", ...salty.map(q => (q ? val(q.conductivity_W_mK) : null))]);
+  const unsure = salty.map(q => [...(q?.property_notes ?? []), q?.conductivity_note].filter(Boolean).join(" ") || null);
+  if (unsure.some(Boolean)) S.push(["What of these is an estimate", null, ...unsure]);
   if (streams.some(s => heatOnly(res.streams[s.id]))) S.push(["Strong solution, heat only (no boiling, pH, fumes)", "% by mass", ...streams.map(s => heatOnly(res.streams[s.id])?.percent ?? null)]);
 
   // the crystals of salts in each stream, one row per crystal: from CHEPTA

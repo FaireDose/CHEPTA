@@ -1375,12 +1375,16 @@ function waterRows(q, u) {
   if (!w) return [];
   const gas = Object.entries(w.gas).filter(([, v]) => v > 1e-9 * (w.gas_kg_h || 1)).map(([c, v]) => `${nameOf(c)} ${fmtShort(v, 4)} kmol/h`);
   return [w.pH != null ? ["pH", fmtShort(w.pH, 4)] : null,
-    w.density_kg_m3 != null ? ["Density of the solution", `${fmtShort(w.density_kg_m3, 5)} kg/m³${w.volume_assumed ? ` (assumed volume: ${w.volume_assumed.join(", ")})` : ""}`] : null,
+    w.density_kg_m3 != null ? ["Density of the solution", `${fmtShort(w.density_kg_m3, 5)} kg/m³${w.volume_assumed ? ` (partly an estimate: ${w.volume_assumed.join(", ")})` : ""}`] : null,
+    w.viscosity_Pa_s != null ? ["Viscosity of the solution", viscosityText(w.viscosity_Pa_s, u)] : null,
     w.gas_kg_h > 0 ? ["Gas", `${fmtShort(w.gas_kg_h, 5)} kg/h: ${gas.join(", ")}`] : null,
     ...w.crystals.map(c => [`Crystals of ${c.crystal}`, `${fmtShort(c.kg_h, 5)} kg/h`]),
     slow.length && slow.every(([, v]) => v.dH_water_J_mol != null) ? ["Heat of the slow reactions (− released)", kWText(slow.reduce((a, [id, v]) => a + v.dH_water_J_mol * q.extents_kmol_h[id] / 3600, 0), u, 4)] : null];
 }
 const strongOf = s => { const q = heatOnly(s); return q ? `${q.name} ${q.percent.toFixed(1)} %, heat only` : null; };
+/** Water with salts, acids or caustic: density, viscosity and heat conductivity of its liquid (src/thermo/electrolyte/solution.js). */
+const solutionOf = s => { const q = s?.phases?.find(p => p.aqueous)?.aqueous; return q?.density_kg_m3 != null ? q : null; };
+const thick = (mu, u) => (u.viscosity === "Pa s" ? mu : 1000 * mu), thickUnit = u => (u.viscosity === "Pa s" ? "Pa s" : "mPa s"), viscosityText = (mu, u) => `${fmtShort(thick(mu, u), 3)} ${thickUnit(u)}`;
 const pHOf = s => s.phases?.find(p => p.aqueous)?.aqueous.pH ?? null;
 function methodProblem(ids, thermo, blocks = []) {
   const eos = ["PR", "SRK"].includes(thermo.model);
@@ -2441,6 +2445,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ...(b.type === "pipe" ? pipeBlockRows(r.state, { u, fmtP, fmtTemp }) : []),
         r.state?.efficiency != null ? ["Efficiency", `${fmtShort(100 * r.state.efficiency, 4)} %`] : null,
         r.state?.volume_m3_h != null ? ["Volume flow", `${fmtShort(r.state.volume_m3_h, 5)} m³/h`] : null,
+        r.state?.density_kg_m3 != null ? ["Density of the solution", `${fmtShort(r.state.density_kg_m3, 4)} kg/m³`] : null,
         b.type === "hx" && r.state?.duty_kW != null ? ["Heat exchanged", kWText(r.state.duty_kW, u, 5)] : null,
         z?.area_m2 != null ? [z.rating ? "Area (given)" : "Area", `${fmtShort(z.rating?.area_m2 ?? z.area_m2, 4)} m²`] : null,
         z?.rating ? ["Effectiveness", fmtShort(z.rating.effectiveness, 4)] : null,
@@ -2579,13 +2584,16 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ["Pressure", s.P_kPa == null ? "–" : fmtP(s.P_kPa, u)],
         ["Vapour fraction", s.VF == null ? "–" : fmtShort(s.VF, 4)],
         ...(pHOf(s) != null ? [["pH of the liquid", pHOf(s).toFixed(2)]] : []),
-        ...(strongOf(s) ? [["Strong solution", strongOf(s)], ["Density", `${heatOnly(s).density_kg_m3.toFixed(0)} kg/m³`], ["Boiling, pH, fumes", "not calculated"]] : []),
+        ...(strongOf(s) ? [["Strong solution", strongOf(s)], ["Boiling, pH, fumes", "not calculated"]] : []),
+        ...(q => (q ? [["Density of the liquid", `${fmtShort(q.density_kg_m3, 4)} kg/m³`], ["Viscosity of the liquid", viscosityText(q.viscosity_Pa_s, u)], ["Heat conductivity of the liquid", `${fmtShort(q.conductivity_W_mK, 3)} W/(m K)${q.conductivity_note ? ", an estimate" : ""}`]] : []))(solutionOf(s)),
         ...(s.phases?.some(p => p.type === "solid") ? [["Solid", `${fmtShort(massFlowToDisplay(solidMass(fs, s), u), 5)} ${u.massFlow ?? "kg/h"}${s.phases.some(p => p.type === "solid" && p.equilibrium) ? " (crystals in equilibrium)" : " (inert)"}`]] : []),
         ...crystalRows(fs, [s]).map(([id, [v]]) => [`Crystals ${id}`, `${fmtShort(massFlowToDisplay(v, u), 5)} ${u.massFlow ?? "kg/h"}`]),
         ["Molar flow", `${fmtShort(flowToDisplay(s.F_kmol_h, u), 5)} ${u.flow ?? "kmol/h"}`],
         ["Mass flow", `${fmtShort(massFlowToDisplay(s.mass_kg_h, u), 5)} ${u.massFlow ?? "kg/h"}`], ["Enthalpy flow", kWText(s.H_kW, u, 5)],
         ...fs.components.map(c => [nameOf(c), `${fmtShort(flowToDisplay(s.flow_kmol_h[c], u), 5)} ${u.flow ?? "kmol/h"}`]),
       ]));
+      const unsure = solutionOf(s)?.property_notes;
+      if (unsure) out.push(warning(unsure.join(" "), { title: "Density and viscosity: partly an estimate", attrs: { role: "note", "data-fk": "fs-solution-notes" } }));
     } else out.push(h("div", { class: "fa-empty" }, "Not calculated yet."));
   } else {
     out.push(h("div", { class: "fug-eyebrow" }, "Flowsheet"),
@@ -2635,6 +2643,9 @@ function streamRows(fs, res, u, state) {
     ...(S.some(s => pHOf(s) != null) ? [["pH of the liquid", "", S.map(pHOf)]] : []),
     // strong acid or caustic: its heat only, no boiling, pH or fumes (src/thermo/electrolyte/strong.js)
     ...(S.some(heatOnly) ? [["Strong solution, heat only", "% by mass", S.map(x => heatOnly(x)?.percent ?? null)]] : []),
+    // water with salts, acids or caustic (decision 2026-12-31-04)
+    ...(S.some(solutionOf) ? [["Density of the liquid", "kg/m³", S.map(s => solutionOf(s)?.density_kg_m3 ?? null)], ["Viscosity of the liquid", thickUnit(u), S.map(s => (q => (q ? thick(q.viscosity_Pa_s, u) : null))(solutionOf(s)))]] : []),
+    ...(S.some(s => solutionOf(s)?.property_notes) ? [["Density, viscosity from", "", S.map(s => (q => (q ? q.property_notes ? "partly estimated" : "measured data" : "–"))(solutionOf(s))), "text"]] : []),
     // crystals in equilibrium (proposal 0015, section 5) or an inert solid: their mass flow, where a stream has any
     ...(S.some(s => s.phases?.some(p => p.type === "solid")) ? [["Solid", u.massFlow ?? "kg/h", S.map(s => massFlowToDisplay(solidMass(fs, s), u))]] : []),
     // salts in water: each kind of crystal by its name (proposal 0035, step E8)

@@ -683,6 +683,21 @@
         "validation/data/eos/thermoml_methane_water_10-1016-j-fluid-2015-03-041.json"
       ]
     },
+    "bousfield-lowry-1905-naoh": {
+      "title": "The Electrical Conductivity and other Properties of Sodium Hydroxide in Aqueous Solution, as Elucidating the Mechanism of Conduction",
+      "authors": "W. R. Bousfield, T. M. Lowry",
+      "published": "Phil. Trans. R. Soc. A 204 (1905) 253-322",
+      "year": 1905,
+      "kind": "free book",
+      "doi": "10.1098/rsta.1905.0007",
+      "url": "https://archive.org/details/philtrans09883480",
+      "access": "Public domain (published 1905)",
+      "note": "Viscosity of NaOH to 50 % at 18 degC, Table XIV, page 292, read by eye.",
+      "files": [
+        "src/data/solution-properties.json",
+        "validation/data/electrolytes/solution_properties_caustic.json"
+      ]
+    },
     "boyer1960-nitrogen-methanol": {
       "title": "The solubility of nitrogen, argon, methane, ethylene and ethane in normal primary alcohols",
       "authors": "F. L. Boyer, L. J. Bircher",
@@ -1668,6 +1683,20 @@
       "note": "The forms of the Fenske, Underwood and Gilliland (Eduljee) equations and of the feed-stage rule, read in the code; CHEPTA's reference is written anew from the equations. No numbers taken.",
       "files": [
         "validation/python/reference_fug.py"
+      ]
+    },
+    "erdahl-1972-caustic": {
+      "title": "Density, Viscosity, and Electrical Conductance of Sodium and Potassium Hydroxide in Concentrated Aqueous Solution",
+      "authors": "W. L. Erdahl",
+      "published": "South Dakota State University (1972)",
+      "year": 1972,
+      "kind": "open thesis",
+      "url": "https://openprairie.sdstate.edu/etd/4686",
+      "access": "Free to read in the university's repository; its text also at CORE (record 345017643)",
+      "note": "Densities and viscosities of NaOH, KOH and both together, 25 to 75 degC (Tables 1 to 20).",
+      "files": [
+        "src/data/solution-properties.json",
+        "validation/data/electrolytes/solution_properties_caustic.json"
       ]
     },
     "fang2005-dimethyl-carbonate-ethylene-carbonate": {
@@ -2840,8 +2869,10 @@
       "note": "Densities and vapour pressures of H2SO4, HCl, HNO3, NaOH and KOH, read by eye. The vapour pressures only refuse or warn near boiling.",
       "files": [
         "src/data/enrtl.json",
+        "src/data/solution-properties.json",
         "src/data/strong-solutions.json",
         "validation/data/electrolytes/densities_measured.json",
+        "validation/data/electrolytes/solution_densities_ict.json",
         "validation/data/electrolytes/strong_pressures.json",
         "validation/data/electrolytes/strong_solutions.json"
       ]
@@ -2856,6 +2887,9 @@
       "access": "Published in the USA in 1929: public domain there since 2025; full text on the Internet Archive",
       "note": "Heat capacities (page 115): the assumption for KOH, and a check.",
       "files": [
+        "src/data/solution-properties.json",
+        "validation/data/electrolytes/solution_conductivities_ict.json",
+        "validation/data/electrolytes/solution_viscosities_ict.json",
         "validation/data/electrolytes/strong_solutions.json"
       ]
     },
@@ -6593,8 +6627,12 @@
       "note": "Heat capacities of salt solutions; each set names its record and article in the file.",
       "files": [
         "src/data/ions.json",
+        "src/data/solution-properties.json",
         "validation/data/electrolytes/heats_measured.json",
-        "validation/data/electrolytes/solubility_measured.json"
+        "validation/data/electrolytes/solubility_measured.json",
+        "validation/data/electrolytes/solution_properties_left_out.json",
+        "validation/data/electrolytes/solution_properties_tests.json",
+        "validation/data/electrolytes/solution_properties_thermoml.json"
       ]
     },
     "thermoml-bulk-liquid-conductivity": {
@@ -6805,9 +6843,9 @@
       "license": "USGS User Rights Notice",
       "note": "Changed by CHEPTA: only the terms between CHEPTA's ions, as JSON; two terms replaced by those of WRI 88-4153, five pairs refitted at 25 degC; the original numbers are kept beside them. The Chebyshev coefficients and the constants of water's permittivity are from the program's source code.",
       "files": [
-        "src/data/ion-volumes.json",
         "src/data/ions.json",
         "src/data/pitzer.json",
+        "src/data/solution-properties.json",
         "src/thermo/electrolyte/pitzer.js",
         "src/thermo/electrolyte/water.js"
       ]

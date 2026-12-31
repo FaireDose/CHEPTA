@@ -66,8 +66,8 @@ In a flowsheet: `"thermo": { "model": "PITZER" }`, or `"method": { "model": "PIT
 | One mixture written in two ways | the same answer (NaCl + KNO3, or KCl + NaNO3) |
 | What evaporates | water, HCl, HNO3, NH3, CO2, H2S, SO2, organic acids and small amounts of others. Never a salt, NaOH or H2SO4 |
 | CO2 in brine | less dissolves than in water (salting out), from the ion data |
-| Units | feed, product, mixer, splitter, heater, exchanger, valve, pump, compressor, expander, flash drum, component separator, evaporator, crystallizer, reactors except the Gibbs reactor |
-| Refused before the solve | columns, extraction, Gibbs reactor, membrane, pipe |
+| Units | feed, product, mixer, splitter, heater, exchanger, valve, pump, pipe, compressor, expander, flash drum, component separator, evaporator, crystallizer, reactors except the Gibbs reactor |
+| Refused before the solve | columns, extraction, Gibbs reactor, membrane |
 | Beside NRTL or Peng–Robinson | allowed. Those units calculate as if the salt did not exist, and refuse a stream that carries it |
 | Heat | dilution, neutralisation, dissociation and the heat capacity of the solution are calculated: a mixer gives the temperature. See [Heat](#heat) |
 | Solids | crystals of salts fall out by themselves, see [Crystals](#crystals). A dry salt that has a crystal can be a feed |
@@ -142,13 +142,14 @@ Decision: [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-fee
 | Heat of the solution, 25 °C | measured | measured | measured | measured | measured |
 | Heat capacity | measured, -20 to 25 °C, some to 80 °C | measured, 15 to 30 °C | measured, 25 °C | measured, 15 to 30 °C | **assumed** (NaOH's, less 50 J/(mol K)) |
 | Its likely error when hot | 5 % | 3 % | 3 % | 3 % | 6 % |
-| Density | 0 to 60 °C | 20 °C | 20 to 30 °C, to 63 % also hot | 0 to 100 °C | 15 °C |
+| Density | 0 to 100 °C | 0 to 100 °C | 0 to 100 °C | 0 to 100 °C | 15 to 150 °C |
+| Viscosity | 0 to 80 °C | 0 to 25 °C, strong at 25 °C | 4 to 40 °C | 18 to 75 °C, above 36 % at 18 °C | 18 to 60 °C, above 11 % at 25 °C |
 
 - **Temperature:** 0 to 120 °C, and below the boiling point. Outside it is refused.
 - **Zero:** that of the ion model, so such a stream mixes with every other one and balances close.
 - **Handover:** above its data the ion model is up to 12 J/g off the measured heats. Its value is kept at the handover and the difference fades out over 5 % by mass. No step: 0.1 J/g at most.
 - **Hot, between "warning" and "refused":** where the ion model refuses a liquid above 75 °C that is also rather strong, the heat goes on the same way.
-- **In the code:** the liquid of the answer has `aqueous.heat_only` `{ component, percent, density_kg_m3 }`; its pH is null. `heatOnly(stream)` reads it.
+- **In the code:** the liquid of the answer has `aqueous.heat_only` `{ component, percent, density_kg_m3 }` beside the density and viscosity every salt solution has; its pH is null. `heatOnly(stream)` reads it.
 - **Boiling:** old measured vapour pressures (1928) decide when to refuse and when to warn (within 10 K). They are shown nowhere as a result.
 
 **Not known:** the heat capacity of phosphoric acid and its ions (the answer says so), and heats of mixing of organic acids with water: a dissolved acid counts as its pure liquid. At the border to NRTL the enthalpy is
@@ -185,7 +186,7 @@ tested: no crystal that is missing may be oversaturated. Where two crystals chan
 
 ### Reactors
 
-Code: `src/units/ion-reactors.js`, `src/reactions/aqueous.js`, `src/equilibrium/reacting-water.js`, `src/thermo/electrolyte/volume.js`. Tests: `test/ion-reactions.test.js`; second calculation: `validation/python/reference_ion_reactions.py`.
+Code: `src/units/ion-reactors.js`, `src/reactions/aqueous.js`, `src/equilibrium/reacting-water.js`, `src/thermo/electrolyte/solution.js`. Tests: `test/ion-reactions.test.js`; second calculation: `validation/python/reference_ion_reactions.py`.
 
 ```
 chepta run examples/neutralisation-ph-co2-glauber.chepta.json    acid and soda ash to pH 7, CO2 leaves, Glauber's salt falls out
@@ -202,11 +203,26 @@ chepta run examples/saponification-tank-tube.chepta.json         a slow reaction
 - **Orders** left empty: the coefficients of the net reaction, without water where the rate is in concentrations.
 - **K** from the formation data with temperature, or your own; standard state 1 mol/kg.
 - **Heat:** H_out = H_in + duty - extent times heat of reaction, on one zero for molecules and ions. The result also gives the heat in dilute water, to compare with a book.
-- **Volume:** water at its density plus the volume of each ion (PHREEQC, U.S. Geological Survey). Organic molecules and their ions: the volume of the pure liquid, named in the result.
-- **Results:** `reaction.water` = { pH, density_kg_m3, liquid_kg_h, gas_kg_h, gas, crystals, volume_assumed, density_warning }; the profile of a tube has the pH at each point.
+- **Volume:** from the density of the solution, see [Density and viscosity](#density-and-viscosity).
+- **Results:** `reaction.water` = { pH, density_kg_m3, viscosity_Pa_s, liquid_kg_h, gas_kg_h, gas, crystals, volume_assumed, density_warning }; the profile of a tube has the pH at each point.
 - **Both methods:** Pitzer or electrolyte NRTL; at medium strength they agree (conversion within 0.002, pH within 0.07). Several feeds are mixed first, so 37 % HCl, 50 % NaOH and water may go straight into a tank, with both.
-- **Density of strong solutions,** 20 °C: HCl of 36 % 0.1 % too light, H2SO4 of 70 % 2.5 % too heavy, HNO3 of 65 % 3.5 % too light, **NaOH of 30 % 5 %, 40 % 13 %, 50 % 27 % too light, KOH of 50 % 20 %**. Above the strength that was compared the result says so (`density_warning`).
 - **How good:** a measured tube within 0.025 in conversion, heats of neutralisation within 1.5 % of Thomsen's calorimeter: [decision 2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md).
+
+### Density and viscosity
+
+Code: `src/thermo/electrolyte/solution.js`, numbers `src/data/solution-properties.json`. Fit: `validation/python/solution_properties.py`; comparison: `node validation/solution_properties_table.mjs`; tests: `test/solution-properties.test.js`.
+
+| | Rule (W everything dissolved, w each salt, mass fractions) | One salt, 9 of 10 within | Mixtures |
+|---|---|---|---|
+| Density | 1/ρ = (1 − W)/ρ(water) + Σ w v(W, T) (Laliberté and Cooper 2004) | 0.4 % | 0.7 % |
+| Viscosity | ln(μ/μ(water)) = Σ w g(W, T) (Laliberté 2007) | 5 % | 11 % |
+| Heat conductivity | k/k(water) = 1 − Σ a w (table of 1929) | about 3 % | |
+
+- **Where:** `phases[].aqueous` of every liquid with a salt has `density_kg_m3`, `viscosity_Pa_s`, `conductivity_W_mK`; `property_notes` says what is an estimate or beyond the measured solutions. In the engine: `sys.solution(T, x)`, null without a salt.
+- **Used by:** pipe, pump, tubes of exchangers, reactors, sizes of drums and tanks, cost. They warn with the code `SOLUTION_PROPERTIES`.
+- **Which salts?** Only the ions count: NaCl + KNO3 is KCl + NaNO3.
+- **Weak spot:** 50 % caustic was measured for viscosity at 18 °C only; hot it is an extrapolation and says so.
+- **Details, errors per salt, estimates:** [decision 2026-12-31-04](../decisions/2026-12-31-04-salt-solution-properties.md).
 
 ### Other substances
 

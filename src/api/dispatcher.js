@@ -44,6 +44,7 @@ import ionData from "../data/ions.json" with { type: "json" };
 import pitzerData from "../data/pitzer.json" with { type: "json" };
 import enrtlData from "../data/enrtl.json" with { type: "json" };
 import crystalData from "../data/salt-crystals.json" with { type: "json" };
+import solutionData from "../data/solution-properties.json" with { type: "json" };
 import strongData from "../data/strong-solutions.json" with { type: "json" };
 import { flowsheetRun, flowsheetDocStatus, flowsheetSystem, normalizeFlowsheet } from "../flowsheet/document.js";
 import { stream } from "../stream/stream.js";
@@ -229,7 +230,7 @@ const AQUEOUS = {
   without: { type: "array", items: { type: "string" }, description: "dissociations to switch off, by id (\"sulfate-2\", \"carbonate-1\" ...); the answer says so" },
 };
 const AMOUNTS = "mol per kg of the water put in, by name: salts, acids and bases (NaOH, KH2PO4, \"acetic acid\"), dissolved gases (CO2, NH3, SO2) or ions with the charge last (HCO3-, SO4-2)";
-let ionHash = null;
+let ionHash = null, flashHash = null;
 const aqueous = r => ({ value: r, qualifications: { tiers: r.tiers, estimated_pairs: r.estimated_pairs, pairs_without_numbers: r.pairs_without_numbers, warnings: r.warnings },
   reproduction: { method: { model: r.model }, databank_hash: (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData, enrtl: enrtlData, crystals: crystalData })) } });
 
@@ -241,14 +242,14 @@ registerCapability({
 });
 
 registerCapability({
-  name: "flash_solution", summary: "Boiling point, vapour pressure or flash of a solution of salts, acids, bases and dissolved gases in water, with its pH, its ions and the crystals that fall out; strong acid or caustic: with model \"ENRTL\" (to 38 % HCl, 70 % HNO3, 73 % H2SO4, 53 % NaOH and KOH); above, and with \"PITZER\", its heat and density only", status: "available",
+  name: "flash_solution", summary: "Boiling point, vapour pressure or flash of a solution of salts, acids, bases and dissolved gases in water, with its pH, its ions, its density, viscosity and heat conductivity, and the crystals that fall out; strong acid or caustic: with model \"ENRTL\" (to 38 % HCl, 70 % HNO3, 73 % H2SO4, 53 % NaOH and KOH); above, and with \"PITZER\", its heat, density and viscosity only", status: "available",
   input: { type: "object", additionalProperties: false, required: ["molality"], properties: { molality: { type: "object", description: AMOUNTS.replace(/ or ions with.*$/, "") },
     T_K: { type: "number", description: "temperature, K" }, P_kPa: { type: "number", description: "pressure, kPa" }, VF: { type: "number", description: "vapour fraction, 0 to 1, in moles; 0 is the boiling point" },
     H_J_mol: { type: "number", description: "enthalpy, J per mol of everything" }, S_J_molK: { type: "number", description: "entropy, J/(mol K)" }, model: ION_MODEL } },
   run: input => {
     const { value: r, extrapolations } = collectExtrapolations(() => flashSolution(input));
     return { value: r, qualifications: { tiers: r.liquid?.tiers ?? [], estimated_pairs: r.liquid?.estimated_pairs ?? [], pairs_without_numbers: r.liquid?.pairs_without_numbers ?? [], extrapolations, warnings: r.warnings },
-      reproduction: { method: { model: r.model }, databank_hash: r.liquid?.heat_only ? hash64({ ions: ionData, pitzer: pitzerData, enrtl: enrtlData, strong: strongData }) : (ionHash ??= hash64({ ions: ionData, pitzer: pitzerData, enrtl: enrtlData, crystals: crystalData })) } };
+      reproduction: { method: { model: r.model }, databank_hash: r.liquid?.heat_only ? hash64({ ions: ionData, pitzer: pitzerData, enrtl: enrtlData, strong: strongData, solution: solutionData }) : (flashHash ??= hash64({ ions: ionData, pitzer: pitzerData, enrtl: enrtlData, crystals: crystalData, solution: solutionData })) } };
   },
 });
 

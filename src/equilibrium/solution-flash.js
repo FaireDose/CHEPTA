@@ -48,11 +48,14 @@ export function flashSolution(spec = {}) {
     model: sys.model, spec: r.spec, molality: { ...molality }, T_K: r.T, P_kPa: r.P, VF: r.VF, H_J_mol: r.H_J_mol, ...(r.S_J_molK !== undefined ? { S_J_molK: r.S_J_molK } : {}),
     boiling_point_rise_K: boils ? rise : null,
     vapour: V ? { fraction: V.fraction, y: by(V.composition) } : null,
-    liquid: L?.aqueous?.heat_only ? { fraction: 1, x: by(L.composition), pH: null, species: [], heat_only: L.aqueous.heat_only, components_mol_kg: Object.fromEntries(Object.entries(molality).map(([k, v]) => [k, Number(v)])) }
-      : L ? { fraction: L.fraction, x: by(L.composition), ...sys.aqueous(r.T, L.composition) } : null,
+    liquid: L?.aqueous?.heat_only ? { fraction: 1, x: by(L.composition), pH: null, species: [], heat_only: L.aqueous.heat_only, ...properties(L.aqueous), components_mol_kg: Object.fromEntries(Object.entries(molality).map(([k, v]) => [k, Number(v)])) }
+      : L ? { fraction: L.fraction, x: by(L.composition), ...sys.aqueous(r.T, L.composition), ...properties(L.aqueous) } : null,
     crystals, warnings: r.warnings, sources: r.sources,
   };
 }
+
+/** Density, viscosity and heat conductivity of the liquid, with what is an estimate, from what the flash shows (src/thermo/electrolyte/solution.js). */
+const properties = q => Object.fromEntries(["density_kg_m3", "viscosity_Pa_s", "conductivity_W_mK", "property_notes", "conductivity_note"].filter(k => q?.[k] != null).map(k => [k, q[k]]));
 
 /** The ions, pH and activities of the liquid of a stream (or of a flash result), in the system it is written in; null when it has no liquid. */
 export function streamIons(sys, st) {
@@ -69,8 +72,8 @@ export function flashSolutionText(r) {
     `${Object.entries(r.molality).map(([k, v]) => `${v} mol/kg ${k}`).join(", ") || "pure water"}`,
     `${(r.T_K - 273.15).toFixed(2)} °C, ${num(r.P_kPa, 5)} kPa, vapour ${num(100 * r.VF)} mol %${r.boiling_point_rise_K !== null ? `; boils ${r.boiling_point_rise_K.toFixed(2)} K above pure water` : ""}`, "",
     ...(V ? ["Vapour, mol %:", ...Object.entries(V.y).filter(([, y]) => y > 0).map(([k, y]) => `  ${k.padEnd(wide)}${num(100 * y).padStart(11)}`), ""] : []),
-    ...(L?.heat_only ? [`Heat only: density ${L.heat_only.density_kg_m3.toFixed(0)} kg/m3; no boiling point, pH or vapour`, ""] : L ? [`Liquid, mol per kg of water:`, ...Object.entries(L.components_mol_kg ?? {}).map(([k, v]) => `  ${k.padEnd(wide)}${num(v).padStart(11)}`),
-      ...(L.pH != null ? [`  pH ${L.pH.toFixed(2)}, activity of water ${L.water_activity.toFixed(4)}`, "  as ions:", ...L.species.filter(s => s.molality > 1e-12).sort((a, b) => b.molality - a.molality).map(s => `    ${s.id.padEnd(wide - 2)}${num(s.molality).padStart(11)}`)] : []), ""] : []),
+    ...(L?.heat_only ? [`Heat only: density ${L.heat_only.density_kg_m3.toFixed(0)} kg/m3, viscosity ${num(1000 * L.viscosity_Pa_s, 3)} mPa s; no boiling point, pH or vapour`, ""] : L ? [`Liquid, mol per kg of water:`, ...Object.entries(L.components_mol_kg ?? {}).map(([k, v]) => `  ${k.padEnd(wide)}${num(v).padStart(11)}`),
+      ...(L.pH != null ? [`  pH ${L.pH.toFixed(2)}, activity of water ${L.water_activity.toFixed(4)}`, ...(L.density_kg_m3 ? [`  density ${L.density_kg_m3.toFixed(1)} kg/m3, viscosity ${num(1000 * L.viscosity_Pa_s, 3)} mPa s, heat conductivity ${num(L.conductivity_W_mK, 3)} W/(m K)`] : []), "  as ions:", ...L.species.filter(s => s.molality > 1e-12).sort((a, b) => b.molality - a.molality).map(s => `    ${s.id.padEnd(wide - 2)}${num(s.molality).padStart(11)}`)] : []), ""] : []),
     ...(r.crystals.length ? ["Crystals, per kg of the water put in:", ...r.crystals.map(c => `  ${c.crystal.padEnd(wide)}${num(c.kg).padStart(11)} kg (${num(c.mol)} mol of the salt)`), ""] : L?.saturation?.length ? [`No crystals; nearest: ${L.saturation[0].crystal} at ${num(100 * L.saturation[0].ratio, 3)} % of its solubility product`, ""] : []),
-    ...r.warnings.map(w => `Note: ${w}`), ""].join("\n");
+    ...r.warnings.map(w => `Note: ${w}`), ...[...(L?.property_notes ?? []), L?.conductivity_note].filter(Boolean).map(w => `Note: ${w}`), ""].join("\n");
 }

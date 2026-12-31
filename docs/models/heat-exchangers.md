@@ -143,7 +143,7 @@ One rule for the Pipe, the inside of the tubes and the decanter (`src/thermo/liq
 | Without water, measured and far from the logarithms (210 pairs) | fitted, with temperature | 2 / 5 | 6 / 19 |
 | Without water, the rest | none, as before | 5 / 13 (measured ones); 9 of 10 between 0.7 and 1.18 times for one never measured | |
 
-`WATER_MIXTURE_VISCOSITY` warns where the real value may be below 0.7 or above 1.4 times the result, and gives the effect. Your own viscosity always wins. Not for salts in water. Sugars and other solids are refused: CHEPTA has no viscosity of the pure liquid.
+`WATER_MIXTURE_VISCOSITY` warns where the real value may be below 0.7 or above 1.4 times the result, and gives the effect. Your own viscosity always wins. Salts, acids and caustic in water have a rule of their own ([electrolytes](electrolytes.md#density-and-viscosity)). Sugars and other solids are refused: CHEPTA has no viscosity of the pure liquid.
 Before 2026-12-30 mixtures with water came out at about half their viscosity. Data, tests and the rules not taken: [the decision](../decisions/2026-12-30-04-liquid-mixture-viscosity.md).
 
 ## An exchanger with calculated tubes

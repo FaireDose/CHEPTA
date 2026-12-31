@@ -74,34 +74,20 @@ def boiling(s):
     return [[w, *(lambda f: (f[1], -f[0]))(np.polyfit(*zip(*v), 1))] for w, v in by.items()]
 
 
-def density(s):
-    """kg/m3 at 20 degC and its change per K"""
-    q = D[s]["density"]
-    if s == "KOH":   # measured at 15 degC only; the change with temperature of NaOH at the same strength
-        na = density("NaOH")
-        slope = lambda w: float(np.interp(w, [r[0] for r in na], [r[2] for r in na]))
-        return [[w, 1000 * d + 5 * slope(w), slope(w)] for w, d in q["rows"]]
-    out, last = [], None
-    for w, a, b in q["rows"]:
-        last = (b - a) * 1000 / 40 if b else last
-        out.append([w, 1000 * a, last])
-    return out + [[w, 1000 * a, (b - a) * 100] for w, a, b in q.get("rows_20_30", [])]
-
-
 def rounded(rows, digits):
     return [[float(f"{v:.{d}g}") for v, d in zip(r, digits)] for r in rows]
 
 
 def main():
-    out = {"_about": "Heat, density and boiling limit of strong acids and caustic in water, made by validation/python/strong_solutions.py from validation/data/electrolytes/strong_solutions.json. heat: % by mass, L (J/mol), C (J/(mol K)), S (J/(mol K2)), apparent, 25 degC; H2SO4 from the pure liquid, the others from infinite dilution. boiling: % by mass, A, B of log10 p(kPa) = A - B/T, used only to refuse or warn. density: % by mass, kg/m3 at 20 degC, change per K.", "T_K": [273.15, 393.15], "fade_percent": 5}
+    out = {"_about": "Heat and boiling limit of strong acids and caustic in water, made by validation/python/strong_solutions.py from validation/data/electrolytes/strong_solutions.json. heat: % by mass, L (J/mol), C (J/(mol K)), S (J/(mol K2)), apparent, 25 degC; H2SO4 from the pure liquid, the others from infinite dilution. boiling: % by mass, A, B of log10 p(kPa) = A - B/T, used only to refuse or warn.", "T_K": [273.15, 393.15], "fade_percent": 5}
     notes = {"H2SO4": ("change of the heat capacity measured from -20 to 25 °C, for a few strengths to 80 °C", 5), "HCl": ("heat capacity measured from 15 to 30 °C", 3), "HNO3": ("heat capacity measured at 25 °C", 3),
              "NaOH": ("heat capacity measured from 15 to 30 °C", 3), "KOH": ("heat capacity above 25 % KOH not measured in a free source: taken from NaOH", 6)}
     for s, i in ID.items():
         L = LIMITS[s]
         ids = {"H2SO4": ["gmitro-1963-sulfuric"], "NaOH": ["parker-1965", "nbs-tables-1982"]}.get(s, ["parker-1965"])
         out[i] = {"formula": s, "MW": M[s], "ion_to_percent": L.get("ion_to_percent") or float(f"{percent(s, L['ion_to_m']) + 0.005:.6g}"), "hot_from_percent": L.get("hot_from_percent") or float(f"{percent(s, L['hot_from_m']) - 0.02:.6g}"), "ramp_from_percent": L.get("ramp_from_percent") or float(f"{percent(s, L['hot_from_m']):.6g}"), "hot_K": L["hot_K"], "max_percent": L["max_percent"],
-                  "from_pure_liquid": s == "H2SO4", "heat_capacity": notes[s][0], "heat_capacity_error_percent": notes[s][1], **({"heat_capacity_assumed": True} if s == "KOH" else {}), "heat": rounded(table(s), (7, 7, 6, 5)), "boiling": rounded(boiling(s), (6, 6, 6)), "density": rounded(density(s), (6, 6, 4)), "source_ids": ids + ["ict-1928-vol3"]}
-    text = json.dumps(out, ensure_ascii=False, separators=(", ", ": ")).replace('"heat": [[', '\n  "heat": [[').replace('"boiling"', '\n  "boiling"').replace('"density": [[', '\n  "density": [[').replace(', "source_ids"', ',\n  "source_ids"')
+                  "from_pure_liquid": s == "H2SO4", "heat_capacity": notes[s][0], "heat_capacity_error_percent": notes[s][1], **({"heat_capacity_assumed": True} if s == "KOH" else {}), "heat": rounded(table(s), (7, 7, 6, 5)), "boiling": rounded(boiling(s), (6, 6, 6)), "source_ids": ids + ["ict-1928-vol3"]}
+    text = json.dumps(out, ensure_ascii=False, separators=(", ", ": ")).replace('"heat": [[', '\n  "heat": [[').replace('"boiling"', '\n  "boiling"').replace(', "source_ids"', ',\n  "source_ids"')
     for i in ID.values():
         text = text.replace(f'"{i}": {{', f'\n"{i}": {{')
     if "--write" in sys.argv:

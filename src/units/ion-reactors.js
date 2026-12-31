@@ -6,7 +6,7 @@
  *  - fast reactions (neutralisation, dissociation, crystals, gas that leaves) are no reactions here: the flash of the stream has them at every point. The
  *    listed reactions are the slow ones, written "in water" (src/reactions/aqueous.js). Their rates read the ions and molecules that are really there;
  *  - the state at every point is the flash of the whole mixture, so CO2 can leave and a salt can fall out inside the reactor. The reaction is in the liquid;
- *  - volume: V_m3 (or the tube) holds the solution, whose density comes from the ions (src/thermo/electrolyte/volume.js). With `phases: 1` gas and crystals take
+ *  - volume: V_m3 (or the tube) holds the solution, whose density comes from the ions (src/thermo/electrolyte/solution.js). With `phases: 1` gas and crystals take
  *    no room; with `phases: 2` the gas has its share (liquidFraction in the tank; its share of the volume flow in the tube). Crystals never have a volume;
  *  - energy: H_out = H_in + duty - sum of x_r dH_r, with dH_r on the zeros of the stream enthalpies. The heat of neutralisation is in H already. The state at a
  *    given duty is a pressure-enthalpy flash, so no search for a temperature is needed.
@@ -46,7 +46,7 @@ export function waterReport(sys, out) {
   const V = out.phases.find(p => p.type === "vapour" && p.fraction > 1e-12);
   let v = null;
   if (L && !L.aqueous?.heat_only) try { v = quietly(() => sys.water.read(out.T_K, L.composition)); } catch (e) { if (!isCheptaError(e)) throw e; }
-  return { pH: L?.aqueous?.pH ?? null, liquid_kg_h: L ? mass(L) : 0, density_kg_m3: v?.kg_m3 ?? L?.aqueous?.heat_only?.density_kg_m3 ?? null, gas_kg_h: V ? mass(V) : 0,
+  return { pH: L?.aqueous?.pH ?? null, liquid_kg_h: L ? mass(L) : 0, density_kg_m3: v?.kg_m3 ?? L?.aqueous?.heat_only?.density_kg_m3 ?? null, viscosity_Pa_s: L?.aqueous?.viscosity_Pa_s ?? null, gas_kg_h: V ? mass(V) : 0,
     gas: V ? Object.fromEntries(sys.ids.map((id, i) => [id, V.composition[i] * V.fraction * out.F_kmol_h]).filter(([, x]) => x > 0)) : {},
     crystals: out.phases.filter(p => p.type === "solid" && p.crystal).map(p => ({ crystal: p.crystal, kg_h: mass(p) })),
     ...(v?.assumed.length ? { volume_assumed: v.assumed } : {}), ...(v?.beyond ? { density_warning: v.beyond } : {}) };
