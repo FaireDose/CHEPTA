@@ -90,7 +90,13 @@ Each ion has a volume (U.S. Geological Survey, unchanged). Compared with 72 meas
 - A trace of weak acid beside its salt could stop a flash. Now it is calculated.
 - On the Flowsheet screen the buttons for the curves along a tube changed nothing until something else was redrawn.
 
-**About 460 random feeds** (acids, bases, salts, ester; 10 to 87 °C): the tank and the tube calculated every one that a mixer can. Material closes to 1e-12, energy to 1e-11.
+**500 random feeds** (acids, bases, salts, ester; 10 to 87 °C). The mixer calculated 464 and refused 36.
+
+| Of these 464 | Tank | Tube | Conversion | Yield | Equilibrium |
+|---|---|---|---|---|---|
+| Refused | 0 | 0 | 7 | 2 | 17 |
+
+These refusals have one of two reasons, and the message says what to add: the acid that forms drives CO2 out and CO2 is no component, or the salt it forms is none. Material closes to 1e-11, energy to 2e-11 of the flow.
 
 ## Found, not changed
 
