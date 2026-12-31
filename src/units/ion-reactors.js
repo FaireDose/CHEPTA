@@ -22,6 +22,8 @@ import { reactionHeat, reactionProperties, equilibriumConstant } from "../reacti
 import { reactionRate } from "../reactions/kinetics.js";
 import { integrateStiff } from "../util/ode.js";
 import { quietly } from "../util/ranges.js";
+import { waterName } from "../reactions/aqueous.js";
+import { isIon } from "../thermo/electrolyte/ions.js";
 
 const R = 8.314462618;
 const sum = v => v.reduce((a, b) => a + b, 0);
@@ -74,40 +76,38 @@ function reacting(sys, inlet, spec, rx, who, P) {
     for (const t of q.warnings) if (!warnings.includes(t)) warnings.push(t);
     return q.r;
   });
-  /** The largest extent of reaction k in the direction `sign` from x at which there is a state. */
-  function farthest(x, k, sign, can) {
-    const big = 2 * F0 / Math.min(...nus[k].filter(v => v).map(Math.abs)), to = t => x.map((v, i) => (i === k ? v + sign * t : v));
-    // the amounts first (cheap), then the states
-    let lo = 0, hi = big;
-    for (let i = 0; i < 80 && hi - lo > 1e-15 * F0; i++) { const m = (lo + hi) / 2; if (amounts(to(m))) lo = m; else hi = m; }
-    let state = can(to(lo));
-    if (state) return { t: lo, state, by: null };
-    const why = refusal;
-    let a = 0, b = lo, s = null;
-    for (let i = 0; i < 40 && b - a > 1e-9 * F0; i++) { const m = (a + b) / 2, q = can(to(m)); if (q) { a = m; s = q; } else b = m; }
-    return { t: a, state: s ?? can(x), by: refusal ?? why };
+  /** The largest extent of reaction k in the direction `sign` from x at which the mixture can be written. */
+  function room(x, k, sign) {
+    let lo = 0, hi = 2 * F0 / Math.min(...nus[k].filter(v => v).map(Math.abs));
+    for (let i = 0; i < 80 && hi - lo > 1e-15 * F0; i++) { const m = (lo + hi) / 2; if (amounts(x.map((v, q) => (q === k ? v + sign * m : v)))) lo = m; else hi = m; }
+    return lo;
   }
   const notes = () => {
     const out = [...warnings];
     for (const h of heats) for (const n of h.notes) if (!out.includes(n)) out.push(n);
     return out;
   };
-  return { w, fin, F0, nus, heats, dH, at, rates, amounts, farthest, notes, why: () => refusal };
+  return { w, fin, F0, nus, heats, dH, at, rates, amounts, room, notes, why: () => refusal };
 }
 
-/** Where a rising function of t passes zero between a (below) and b (above): false position kept inside a bracket, bisection where a value is infinite. */
-function rootBetween(f, a, fa, b, fb, tiny) {
-  let side = 0, t = b, last = null;
-  for (let k = 0; k < 200 && b - a > tiny; k++) {
-    t = Number.isFinite(fa) && Number.isFinite(fb) && k % 3 !== 2 ? (a * fb - b * fa) / (fb - fa) : (a + b) / 2;
-    if (!(t > a && t < b)) t = (a + b) / 2;
-    const v = f(t);
-    if (v === null) return null;
-    last = t;
-    if (v === 0) return t;
-    if (v < 0) { a = t; fa = v; if (side === -1 && Number.isFinite(fb)) fb /= 2; side = -1; } else { b = t; fb = v; if (side === 1 && Number.isFinite(fa)) fa /= 2; side = 1; }
+/**
+ * Where a rising function f of t passes zero in [a, b], a <= 0 <= b, from the first trial t: false position kept inside the bracket, bisection where a value
+ * is infinite. f gives { v, s }, or null where there is no state: such a t is a wall, and the search goes on between it and 0, where there is one.
+ * @returns {{ s: object, stop: boolean, wall: boolean }}  stop: no zero, the end of the bracket is the answer; wall: the search ended at a place without a state
+ */
+function rootOf(f, { a, fa = -Infinity, b, fb = Infinity, t, tiny }) {
+  let side = 0, walls = 0, best = null, wallA = false, wallB = false, endA = !Number.isFinite(fa), endB = true;
+  for (let k = 0; k < 220 && b - a > tiny; k++) {
+    if (k) { t = Number.isFinite(fa) && Number.isFinite(fb) && k % 3 !== 2 ? (a * fb - b * fa) / (fb - fa) : (a + b) / 2; if (!(t > a && t < b)) t = (a + b) / 2; }
+    const q = f(t);
+    // each refusal of the flash can take long: a dozen is enough to know that the search ends there
+    if (!q) { if (++walls > 12) return { s: best, stop: false, wall: true }; if (t > 0) { b = t; fb = Infinity; wallB = true; endB = false; } else { a = t; fa = -Infinity; wallA = true; endA = false; } continue; }
+    best = q.s;
+    if (q.v === 0) return { s: best, stop: false, wall: false };
+    if (q.v < 0) { if (t >= b) return { s: best, stop: true, wall: false }; a = t; fa = q.v; endA = wallA = false; if (side === -1 && Number.isFinite(fb)) fb /= 2; side = -1; }
+    else { if (t <= a) return { s: best, stop: true, wall: false }; b = t; fb = q.v; endB = wallB = false; if (side === 1 && Number.isFinite(fa)) fa /= 2; side = 1; }
   }
-  return last ?? t;
+  return { s: best, stop: endA || endB, wall: wallA || wallB };
 }
 
 const conversions = (sys, fin, flows) => Object.fromEntries(sys.ids.map((id, i) => [id, fin[i] > 0 && flows[i] < fin[i] * (1 - 1e-12) ? (fin[i] - flows[i]) / fin[i] : null]).filter(([, v]) => v != null));
@@ -123,7 +123,17 @@ export function inWaterHeat(sys, r, T) {
   try { return { dH_water_J_mol: quietly(() => reactionProperties(r, T, { userData: sys.userData })).dH_J_mol }; } catch (e) { if (!isCheptaError(e)) throw e; return {}; }
 }
 const dutyOf = (spec, inlet, res) => spec.duty_kW ?? res.out.H_kW - inlet.H_kW + res.reaction.heat_kW;
-const usedUp = (r, why) => `${r.name} stops where ${why ? `the solution can no longer be calculated (${why.message})` : "a substance is used up, or where what is left cannot be written with the components (an ester in excess of caustic goes on to the free acid: add the acid to the components)"}.`;
+/**
+ * A reaction that ends before its rate or its equilibrium says so: right when a reactant is used up (a note); otherwise what it makes has no name among the
+ * components, or the solution cannot be calculated there: an error, not an answer.
+ */
+function stoppedBy(sys, r, start, end, by) {
+  if (by) throw by;
+  const gone = Object.keys(r.species).find(q => r.species[q] < 0 && q !== "H2O" && !(end.liquid.C[q] > 1e-3 * start.liquid.C[q]));
+  if (gone) return `${r.name}: ${waterName(gone, sys.userData)} is used up.`;
+  const makes = Object.keys(r.species).filter(q => r.species[q] > 0 && isIon(q)).map(q => waterName(q, sys.userData)), acid = makes.length ? `the acid or the salt that ${makes.join(" and ")} forms here` : "the salt or the acid that forms here";
+  throw fail("BAD_INPUT", `${r.name} goes on further than this simulation can write: what it makes needs a substance that is not a component (${sys.names.join(", ")}). What to do: add ${acid}, for example acetic acid beside sodium acetate; its flow in the feed can be zero.`);
+}
 const nothing = (c, who) => c.why() ?? fail("NO_CONVERGENCE", `${who}: the feed itself cannot be calculated.`);
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -134,20 +144,20 @@ export function ionCstr({ sys, inlet, spec, newton }) {
   const given = spec.T_K != null ? { T: spec.T_K } : { H: inlet.H_kW + spec.duty_kW };
   const size = rx.map(r => (r.rate.per === "catalyst-mass" ? spec.W_kg : spec.V_m3 * (spec.phases === 2 ? spec.liquidFraction : 1)));
   const at = x => c.at(x, given), G = (s, k, part = 1) => s.x[k] - 3.6 * part * size[k] * c.rates(s)[k], stops = new Map();
-  /** Reaction k alone, the others held. */
+  /** Reaction k alone, the others held. The rate at the start bounds the extent as long as it falls with the extent. */
   function solveOne(x, k) {
     const zero = x.map((v, i) => (i === k ? 0 : v)), s0 = at(zero);
     if (!s0) return null;
     const g0 = G(s0, k);
     stops.delete(k);
     if (g0 === 0) return s0;
-    const sign = g0 < 0 ? 1 : -1, end = c.farthest(zero, k, sign, at), to = t => zero.map((v, i) => (i === k ? sign * t : v));
-    if (!end.state) return null;
-    const gEnd = sign * G(end.state, k);
-    if (gEnd <= 0) { stops.set(k, end.by); return end.state; }
-    let best = null;
-    const t = rootBetween(q => { const s = at(to(q)); if (!s) return null; best = s; return sign * G(s, k); }, 0, sign * g0, end.t, gEnd, 1e-14 * c.F0);
-    return t === null ? null : best;
+    const sign = g0 < 0 ? 1 : -1, end = c.room(zero, k, sign);
+    let by = null;
+    const r = rootOf(t => { const q = at(zero.map((v, i) => (i === k ? sign * t : v))); if (!q) { by = c.why(); return null; } return { v: sign * G(q, k), s: q }; },
+      { a: 0, fa: sign * g0, b: end, t: Math.min(end, Math.abs(g0)), tiny: 1e-14 * c.F0 });
+    if (r.wall && by) throw by;
+    if (r.stop) stops.set(k, null);
+    return r.s ?? s0;
   }
   let s = null;
   if (rx.length === 1) s = solveOne([0], 0);
@@ -170,7 +180,7 @@ export function ionCstr({ sys, inlet, spec, newton }) {
   const r = c.rates(s), res = answer(sys, rx, c, s, r, inlet, { kinetic: { kind: "cstr", T_K: s.st.T_K, P_kPa: P, V_m3: spec.V_m3 ?? null, W_kg: spec.W_kg ?? null,
     residence_s: spec.V_m3 ? spec.V_m3 * (spec.phases === 2 ? spec.liquidFraction : 1) / s.QL : null, Q_m3_h: s.QL * 3600, phases: spec.phases } });
   const notes = c.notes();
-  for (const [k, by] of stops) notes.push(usedUp(rx[k], by));
+  for (const [k, by] of stops) notes.push(stoppedBy(sys, rx[k], at(rx.map(() => 0)), s, by));
   if (spec.phases !== 2 && s.QV > 1e-6 * s.QL) notes.push("Gas forms in the tank: the volume given is that of the solution, and the gas takes no part of it. For a volume shared with gas choose vapour and liquid (phases: 2).");
   if (spec.duty_kW != null) notes.push("A CSTR with a given duty can have more than one steady state; this is the one with the smallest conversion that was met.");
   return { outlets: { out: res.out }, duty_kW: dutyOf(spec, inlet, res), notes, reaction: res.reaction };
@@ -187,11 +197,13 @@ export function ionPfr({ sys, inlet, spec }) {
   const iP = nR + (iso ? 0 : 1), y0 = [...rx.map(() => 0), ...(iso ? [] : [inlet.H_kW]), ...(drop ? [P0] : [])];
   let last = rx.map(() => 0);
   const stopped = new Set();
+  let refused = null, times = 0;   // the last state that could not be calculated; after so many the tube ends there (each takes long)
   const state = y => {
+    if (times > 25) throw refused;
     const x = y.slice(0, nR), given = { ...(iso ? { T: spec.T_K } : { H: y[nR] }), P: drop ? y[iP] : P0 };
     let s = c.at(x, given);
     if (s) return { s, over: false };
-    if (c.why()) throw c.why();
+    if (c.why()) { times++; throw (refused = c.why()); }
     // beyond the end of a reactant: the nearest mixture there is, on the way from the last point
     let lo = 0, hi = 1;
     const to = t => x.map((v, k) => last[k] + t * (v - last[k]));
@@ -223,18 +235,20 @@ export function ionPfr({ sys, inlet, spec }) {
     profile.push({ z_m: z, V_m3: z * A, T_K: s.st.T_K, P_kPa: s.st.P_kPa, VF: s.st.VF, pH: s.liquid.pH, flows_kmol_h: s.st.flows, rates: rates(q), Q_m3_h: (s.QL + s.QV) * 3600, speed });
     end = s;
   };
-  if (!c.at(rx.map(() => 0), { ...(iso ? { T: spec.T_K } : { H: inlet.H_kW }), P: P0 })) throw nothing(c, who);
-  // the smallest amount that matters: a millionth of what can react
-  const scale = Math.max(1e-12 * c.F0, Math.min(1e-6 * c.F0, 1e-2 * Math.min(...rx.map((_, k) => Math.max(...[1, -1].map(q => c.farthest(rx.map(() => 0), k, q, x => ({ x })).t))))));
+  const start = c.at(rx.map(() => 0), { ...(iso ? { T: spec.T_K } : { H: inlet.H_kW }), P: P0 });
+  if (!start) throw nothing(c, who);
+  // the amounts that matter: a ten-millionth of what each reaction can turn over
+  const zero = rx.map(() => 0), room = rx.map((_, k) => Math.max(1e-9 * c.F0, Math.min(1e-2 * c.F0, Math.max(c.room(zero, k, 1), c.room(zero, k, -1)))));
   let res;
-  try { res = integrateStiff(F, y0, 0, L, { rtol: 1e-6, atol: [...rx.map(() => 1e-5 * scale), ...(iso ? [] : [1e-6 * Math.max(1, Math.abs(inlet.H_kW) * 1e-3)]), ...(drop ? [1e-6 * P0] : [])], h0: L / 200, maxSteps: 4000, onStep: keep }); } catch (e) {
+  try { res = integrateStiff(F, y0, 0, L, { rtol: 1e-6, atol: [...room.map(v => 1e-7 * v), ...(iso ? [] : [1e-6 * Math.max(1, Math.abs(inlet.H_kW) * 1e-3)]), ...(drop ? [1e-6 * P0] : [])], h0: L / 200, maxSteps: 4000, onStep: keep }); } catch (e) {
     const p = profile.at(-1);
+    if (refused && isCheptaError(e)) throw fail(refused.code, `${who}, at ${p ? p.z_m.toPrecision(3) : 0} m of ${L} m: ${refused.message}`, refused.details);
     throw fail(e.code === "OUT_OF_RANGE" ? e.code : "NO_CONVERGENCE", `${who}: the integration along the tube stopped${p ? ` at z = ${p.z_m.toPrecision(4)} m (${(p.T_K - 273.15).toFixed(2)} °C)` : ""}: ${e.message} Check the rate constants and their units, and the feed.`);
   }
   const s = end, r = profile.at(-1).rates, out = answer(sys, rx, c, s, r, inlet, { kinetic: { kind: "pfr", L_m: L, D_m: spec.D_m, tubes: spec.tubes, V_m3: A * L, phases: spec.phases, residence_s: time, steps: res.steps,
     profile: profile.map(({ speed: _s, ...p }) => p) } });
   const notes = c.notes();
-  for (const k of stopped) notes.push(usedUp(rx[k], null));
+  for (const k of stopped) notes.push(stoppedBy(sys, rx[k], start, s, null));
   if (spec.phases === 2) notes.push("Vapour and liquid flow together without slip: each phase's share of the tube is its share of the volume flow.");
   else if (profile.some((p, i) => p.VF > 0 && i > 0)) notes.push("Gas forms in the tube, and with one phase it takes no room there: the time in the tube is too long. Choose vapour and liquid (phases: 2).");
   return { outlets: { out: out.out }, duty_kW: spec.duty_kW ?? out.out.H_kW - inlet.H_kW + out.reaction.heat_kW, notes, reaction: out.reaction };
@@ -255,19 +269,22 @@ export function ionEquilibrium({ sys, inlet, spec }) {
   };
   const stops = new Map();
   function solveOne(x, k) {
-    const lo = c.farthest(x, k, -1, at), hi = c.farthest(x, k, 1, at), to = t => x.map((v, i) => (i === k ? v + t : v));
-    if (!lo.state || !hi.state) return null;
+    const a = -c.room(x, k, -1), b = c.room(x, k, 1), here = at(x);
     stops.delete(k);
-    let a = -lo.t, b = hi.t, fa = g(lo.state, k), fb = g(hi.state, k), best = null;
-    if (!(b - a > 1e-14 * c.F0)) return at(x);
-    if (Number.isNaN(fa)) fa = -Infinity;
-    if (Number.isNaN(fb)) fb = Infinity;
-    if (fb <= 0) { stops.set(k, hi.by); return hi.state; }
-    if (fa >= 0) { stops.set(k, lo.by); return lo.state; }
-    rootBetween(q => { const s = at(to(q)); if (!s) return null; best = s; return g(s, k); }, a, fa, b, fb, 1e-14 * c.F0);
-    return best;
+    if (!here || !(b - a > 1e-14 * c.F0)) return here;
+    const v0 = g(here, k);
+    if (v0 === 0) return here;
+    let by = null;
+    // NaN: a reactant and a product are both missing, so nothing can be made
+    if (Number.isNaN(v0)) return here;
+    const r = rootOf(t => { const s = at(x.map((v, i) => (i === k ? v + t : v))); if (!s) { by = c.why(); return null; } const v = g(s, k); return { v: Number.isNaN(v) ? t : v, s }; },
+      { ...(v0 < 0 ? { a: 0, fa: v0, b, t: b / 2 } : { a, b: 0, fb: v0, t: a / 2 }), tiny: 1e-14 * c.F0 });
+    if (r.wall && by) throw by;
+    if (r.stop) stops.set(k, null);
+    return r.s ?? here;
   }
-  let s = at(rx.map(() => 0)), x = rx.map(() => 0), rounds = 0;
+  const first = at(rx.map(() => 0));
+  let s = first, x = rx.map(() => 0), rounds = 0;
   if (!s) throw nothing(c, who);
   for (let moved = Infinity; moved > 1e-11 * c.F0;) {
     if (++rounds > 400) throw fail("NO_CONVERGENCE", `${who}: the reactions ${rx.map(r => r.name).join(", ")} did not reach equilibrium together in ${rounds} rounds.`);
@@ -280,6 +297,6 @@ export function ionEquilibrium({ sys, inlet, spec }) {
   const res = answer(sys, rx, c, s, null, inlet, { equilibrium: { T_K: T, P_kPa: P, phase: "aqueous", phases: spec.phases, mode: spec.mode, residual, iterations: rounds,
     reactions: Object.fromEntries(rx.map((r, k) => [r.id, { lnK: K[k].lnK, K: Math.exp(K[k].lnK), T_K: T + (approach[k]?.dT_K ?? 0), from: K[k].from, approach: approach[k], equilibriumExtent: full[k] }])) } });
   const notes = [...new Set([...K.flatMap(k => [...k.warnings, ...k.notes]), ...c.notes()])];
-  for (const [k, by] of stops) if (approach[k]?.fraction == null) notes.push(usedUp(rx[k], by));
+  for (const [k, by] of stops) notes.push(stoppedBy(sys, rx[k], first, approach[k]?.fraction == null ? s : at(full), by));
   return { outlets: { out: res.out }, duty_kW: dutyOf(spec, inlet, res), notes, reaction: res.reaction };
 }

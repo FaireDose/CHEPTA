@@ -33,6 +33,36 @@ export function* choices(n, size, from = 0, head = []) {
   for (let i = from; i < n; i++) yield* choices(n, size, i + 1, [...head, i]);
 }
 
+/**
+ * The shortest t with G t >= h (G: rows), or null when there is none: least distance programming by nonnegative least squares (C. L. Lawson and
+ * R. J. Hanson, Solving Least Squares Problems, SIAM 1995, chapter 23, algorithms NNLS and LDP).
+ */
+export function leastDistance(G, h) {
+  const m = G.length, d = G[0].length, big = Math.max(...h.map(Math.abs), 1e-300), E = G.map((g, i) => [...g, h[i] / big]);   // E: the columns
+  const on = new Array(m).fill(false), u = new Array(m).fill(0);
+  const residual = () => { const r = new Array(d + 1).fill(0); r[d] = 1; for (let i = 0; i < m; i++) if (u[i]) for (let k = 0; k <= d; k++) r[k] -= u[i] * E[i][k]; return r; };
+  for (let round = 0; round < 6 * m + 20; round++) {
+    const r = residual(), w = E.map(e => dot(e, r));
+    let q = -1;
+    for (let i = 0; i < m; i++) if (!on[i] && w[i] > 1e-12 && (q < 0 || w[i] > w[q])) q = i;
+    if (q < 0) break;
+    on[q] = true;
+    for (let inner = 0; inner <= m; inner++) {
+      const P = E.map((_, i) => i).filter(i => on[i]), z = linear(P.map(i => P.map(j => dot(E[i], E[j]))), P.map(i => E[i][d]), 1e-14);
+      if (!z) { on[q] = false; u[q] = 0; w[q] = 0; break; }
+      if (z.every(v => v > 0)) { P.forEach((i, k) => { u[i] = z[k]; }); break; }
+      let a = 1;
+      P.forEach((i, k) => { if (z[k] <= 0) a = Math.min(a, u[i] / (u[i] - z[k] || 1e-300)); });
+      P.forEach((i, k) => { u[i] += a * (z[k] - u[i]); if (u[i] <= 1e-14) { u[i] = 0; on[i] = false; } });
+    }
+  }
+  const r = residual(), size = dot(r, r);   // r = f - E u
+  if (!(size > 1e-20) || !(r[d] > 1e-10)) return null;
+  // the same answer without the rounding of the search: the rows that hold it, met exactly
+  const P = E.map((_, i) => i).filter(i => u[i] > 0), y = linear(P.map(i => P.map(j => dot(G[i], G[j]))), P.map(i => h[i]), 1e-14);
+  return y ? G[0].map((_, k) => P.reduce((a, i, q) => a + G[i][k] * y[q], 0)) : r.slice(0, d).map(v => -v / r[d] * big);
+}
+
 const known = new WeakMap();
 /** @param {object} liq  a liquid of src/thermo/electrolyte/liquid.js */
 export function wholeComponents(liq) {
@@ -59,6 +89,10 @@ export function wholeComponents(liq) {
     let best = null, size = Infinity;
     const rows = l0.map((_, i) => Z.map(z => z[i])), at = l0.map((_, i) => i).filter(i => dot(rows[i], rows[i]) > 1e-20);
     if (l0.some((v, i) => v < low(i) - 1e-15 && !at.includes(i))) return null;
+    if (d > 4) {   // too many choices to try them all
+      const t = leastDistance(at.map(i => rows[i]), at.map(i => low(i) - l0[i])), l = t && l0.map((v, i) => v + dot(rows[i], t));
+      return l && l.every((v, i) => v >= low(i) - 1e-11 * (1 + Math.abs(l0[i]))) ? polish(l, l0, low) : null;
+    }
     for (let k = 1; k <= d; k++) for (const pick of choices(at.length, k)) {
       const S = pick.map(q => at[q]), y = linear(S.map(i => S.map(j => dot(rows[i], rows[j]))), S.map(i => low(i) - l0[i]), 1e-14);
       if (!y) continue;
@@ -69,7 +103,18 @@ export function wholeComponents(liq) {
     }
     return best;
   }
-  const out = { exchange, settle };
+  /** l with nothing below its floor and, to the last digits, the same atoms and charges as l0: what clamping took is given back where there is room. */
+  function polish(l, l0, low = () => 0) {
+    const Z = exchange().free;
+    l = l.map((v, i) => Math.max(v, low(i)));
+    for (let pass = 0; pass < 4; pass++) {
+      const d = l0.map((v, i) => v - l[i]);
+      for (const z of Z) { const a = dot(z, d); for (let i = 0; i < n; i++) d[i] -= a * z[i]; }   // only what the exchange cannot explain
+      l = l.map((v, i) => Math.max(v + d[i], low(i)));
+    }
+    return l;
+  }
+  const out = { exchange, settle, polish };
   known.set(liq, out);
   return out;
 }

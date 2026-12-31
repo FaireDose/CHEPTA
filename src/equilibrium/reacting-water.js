@@ -49,7 +49,9 @@ export function reactingWater(liq, ud = null) {
     const ion = own.find(([s, v]) => v > 0 && isIon(s))?.[0];
     throw fail("BAD_INPUT", `${name}: what it makes cannot be written with the components of this simulation (${liq.names.join(", ")}). What to do: add the salt that ${ion ? `${waterName(ion, ud)} (${ion})` : "the new ions"} forms here; its flow in the feed can be zero.`);
   }
-  function change(rx) {
+  const found = new WeakMap();
+  function change(rx) { if (!found.has(rx)) found.set(rx, changeOf(rx)); return found.get(rx); }
+  function changeOf(rx) {
     const keys = Object.keys(rx.stoichiometry);
     if (!keys.some(k => isIon(k) || (isSpecies(k) && !speciesRecord(k).component))) {
       const missing = keys.filter(k => !ids.includes(k));
