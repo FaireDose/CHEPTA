@@ -193,6 +193,6 @@ export function solutionProperties({ salts, water_kg }, T) {
     k: k.assumed.length ? [`The heat conductivity of ${k.assumed.join(", ")} in water was not found measured: the average of the other salts is used, likely within 5 %.`] : [] } };
 }
 /** The same as a stream shows them (phases[].aqueous). */
-export const shownProperties = p => { const notes = [...p.notes.rho, ...p.notes.mu, ...p.notes.k]; return { density_kg_m3: p.rho, viscosity_Pa_s: p.mu, conductivity_W_mK: p.k, ...(notes.length ? { property_notes: notes } : {}) }; };
+export const shownProperties = p => { const notes = [...p.notes.rho, ...p.notes.mu]; return { density_kg_m3: p.rho, viscosity_Pa_s: p.mu, conductivity_W_mK: p.k, ...(notes.length ? { property_notes: notes } : {}), ...(p.notes.k.length ? { conductivity_note: p.notes.k[0] } : {}) }; };
 /** Density of one acid or base alone in water, kg/m3. */
 export function densityAlone(id, percent, T) { const { salts, water_kg } = saltAlone(id, percent); return volumeOf(salts, water_kg, T).kg_m3; }

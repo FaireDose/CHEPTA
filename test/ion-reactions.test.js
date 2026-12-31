@@ -163,8 +163,8 @@ test("electrolyte NRTL in the reactors: beside Pitzer at medium strength; strong
     const sys = system({ components: ["water", "HCl", "NaOH", "NaCl"], model }), ins = [kg(sys, { water: 630, HCl: 370 }), kg(sys, { water: 405, NaOH: 405 }), kg(sys, { water: 3000 })];
     const m = go("mixer", sys, ins, {}).outlets.out, t = go("cstr", sys, ins, { reactions: [], V_m3: 2, duty_kW: 0 }); closed(t);
     near(t.outlets.out.T_K, m.T_K, 1e-6, `${model}, tank and mixer`); near(m.T_K, model === "ENRTL" ? 351.49 : 352.06, 0.02, model); assert.ok(!t.notes.some(n => /density/.test(n)), "a density that was compared");
-    const one = () => go("cstr", sys, ins[1], { reactions: [], V_m3: 2, T_K: 333 });
-    if (model === "PITZER") refused(one, "NOT_AVAILABLE", /CSTR cannot take strong acid or caustic/); else assert.ok(one().notes.some(n => /The density of the solution is an extrapolation: its ionic strength is 25\.0 .* 50 % by 27 %/.test(n)));
+    const one = () => go("cstr", sys, ins[1], { reactions: [], V_m3: 2, T_K: 333 }), hot = () => go("cstr", sys, ins[1], { reactions: [], V_m3: 2, T_K: 393 });
+    if (model === "PITZER") refused(one, "NOT_AVAILABLE", /CSTR cannot take strong acid or caustic/); else { assert.ok(!one().notes.some(n => /density/.test(n)), "50 % caustic was measured there"); assert.ok(hot().notes.some(n => /The density of the solution is an extrapolation: it is at 120 °C, and measured solutions go from 0 to 100 °C \(NaOH\)/.test(n)), JSON.stringify(hot().notes)); }
   }
   // a pH as target
   const [p, e] = ["PITZER", "ENRTL"].map(model => runFlowsheet({ components: ["water", "HCl", "NaOH"], thermo: { model }, blocks: [{ id: "A", type: "feed", spec: { flow_kmol_h: { water: 55, HCl: 2 }, T_K: T0, P_kPa: P } }, { id: "B", type: "feed", spec: { flow_kmol_h: { water: 25, NaOH: 1 }, T_K: T0, P_kPa: P } },
@@ -173,9 +173,12 @@ test("electrolyte NRTL in the reactors: beside Pitzer at medium strength; strong
   near(e.designSpecs[0].target.reached, 2, 1e-3, "pH"); near(e.designSpecs[0].varied.value, p.designSpecs[0].varied.value, 0.01, "caustic to pH 2");
 });
 
-test("the densities of commercial acid and caustic: how far off", () => {
-  const d = read("src/data/strong-solutions.json"), off = (id, w) => { const sys = system({ components: ["water", id], model: "ENRTL", solids: [] }), rho = d[id].density.find(r => r[0] === w)[1], s = feedOf(sys, { water: (100 - w) / 18.015268, [id]: w / componentRecord(id).MW }, 293.15, 200); return 100 * (sys.water.read(293.15, s.phases[0].composition).kg_m3 / rho - 1); };
-  for (const [id, w, v] of [["hydrogen-chloride", 36, -0.1], ["nitric-acid", 65, -3.5], ["sulfuric-acid", 70, 2.5], ["sodium-hydroxide", 40, -13.3], ["sodium-hydroxide", 50, -26.8], ["potassium-hydroxide", 50, -19.8]]) near(off(id, w), v, 0.15, `${id} ${w} %`);
+test("the densities of commercial acid and caustic", () => {
+  // percent, kg/m3 at 20 °C: International Critical Tables 3 (1928), pages 54 to 59, 79 and 87 (the same six as before decision 2026-12-31-04, when NaOH was up to 27 % too light)
+  for (const [id, w, rho] of [["hydrogen-chloride", 36, 1178.9], ["nitric-acid", 65, 1391.3], ["sulfuric-acid", 70, 1610.5], ["sodium-hydroxide", 40, 1430.0], ["sodium-hydroxide", 50, 1525.3], ["potassium-hydroxide", 50, 1510.72]]) {
+    const sys = system({ components: ["water", id], model: "ENRTL", solids: [] }), s = feedOf(sys, { water: (100 - w) / 18.015268, [id]: w / componentRecord(id).MW }, 293.15, 200);
+    near(100 * (sys.water.read(293.15, s.phases[0].composition).kg_m3 / rho - 1), 0, 0.3, `${id} ${w} %`);
+  }
 });
 
 test("density of salt solutions against measured ones", () => {
@@ -218,7 +221,7 @@ test("the project file, the assistant's text, Excel and the cost list of the sap
   const project = read("examples/saponification-tank-tube.chepta.json"), doc = readProject(project).flowsheet, r = runFlowsheet(doc);
   const check = checkProject(project); assert.ok(check.ok, JSON.stringify(check.problems)); assert.equal(project.fugacity_project, 15);
   const text = resultSummary(request({ capability: "solve_flowsheet", input: { project } }));
-  assert.match(text, /Reactor R1: pH 12\.11, solution 998\.1 kg\/m³, 1796 s in it, 76\.8\d % of ethyl-acetate converted/); assert.match(text, /Stream PRODUCT: .*, pH 7\./);
+  assert.match(text, /Reactor R1: pH 12\.11, solution 998\.7 kg\/m³, 1797 s in it, 76\.8\d % of ethyl-acetate converted/); assert.match(text, /Stream PRODUCT: .*, pH 7\./);
   const sheets = JSON.stringify(flowsheetSheets(doc, r, {})); assert.ok(sheets.includes("pH of the liquid") && sheets.includes("Density of the solution, kg/m3"));
   const cost = request({ capability: "cost_flowsheet", input: { project } }).value.machines, tank = cost.find(m => m.id === "R1"), tube = cost.find(m => m.id === "R2");
   assert.equal(tank.kind, "stirred tank"); near(tank.size.liquid_m3 ?? tank.size.volume_m3 * 0.8, 5, 1.3, "the tank's volume"); assert.equal(tube.kind, "tubular reactor");

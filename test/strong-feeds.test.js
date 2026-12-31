@@ -91,12 +91,12 @@ test("refused: a vapour, a drum, an evaporator, too strong, a second salt, two s
   assert.equal(mix(s, acid, st(s, { water: 880 })).warnings, undefined);
 });
 
-test("pump, valve, splitter, heater and exchanger take a strong stream; the pump uses its measured density", () => {
+test("pump, valve, splitter, heater and exchanger take a strong stream; the pump uses its density", () => {
   const c = ["water", "H2SO4"], r = runFlowsheet({ components: c, thermo: { model: "PITZER" }, blocks: [B("F", "feed", { flow_kg_h: { water: 20, H2SO4: 980 }, T_K: 298.15, P_kPa: 101.325 }), B("P", "pump", { P_kPa: 400 }), B("H", "heater", { T_K: 323.15 }),
     B("V", "valve", { P_kPa: 110 }), B("X", "splitter", { fractions: [0.5, "rest"] }), B("W", "feed", { flow_kg_h: { water: 1000 }, T_K: 293.15, P_kPa: 200 }), B("E", "hx", { T_hot_out_K: 308.15 }), B("A", "product"), B("D", "product"), B("K", "product")],
   streams: [S("1", "F", "P"), S("2", "P", "H"), S("3", "H", "V"), S("4", "V", "X"), S("5", "X", "E.hot"), S("6", "E.hot", "A"), S("7", "X", "D"), S("8", "W", "E.cold"), S("9", "E.cold", "K")] });
   const rho = 1831.0;   // International Critical Tables 3, page 57: 1.8310 at 98 %, 25 °C
-  near(r.blocks.P.state.volume_m3_h, 1000 / rho, 1e-3, "volume flow"); assert.match(r.blocks.P.notes[0], /measured density/); assert.equal(r.blocks.P.warnings, undefined);
+  near(r.blocks.P.state.volume_m3_h, 1000 / rho, 1e-3, "volume flow"); assert.match(r.blocks.P.notes[0], /density of the solution, 1831 kg/); assert.equal(r.blocks.P.warnings, undefined);
   near(r.blocks.H.duty_kW, 1000 / 3600 * 1.44 * 25, 0.4, "heating 98 % acid by 25 K, 1.44 J/(g K)");
   near(r.balance.energy_kW, 0, 1e-6, "balance"); assert.ok(r.extrapolations.some(e => /heat only/.test(e.short)));
 });
