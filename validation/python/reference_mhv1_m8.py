@@ -39,11 +39,11 @@ U = 1.1
 
 
 def nrtl_matrices(model, ids):
-    """tau = A + B / T and alpha of every pair, as the engine selects them (gEMatrices in src/thermo/eos/system.js)."""
+    """tau = A + B / T + D ln T and alpha of every pair, as the engine selects them (gEMatrices in src/thermo/eos/system.js)."""
     mhv1 = json.load(open(os.path.join(DATA, "mhv1.json")))["pairs"]
     binaries = json.load(open(os.path.join(DATA, "binaries.json")))["pairs"]
     n = len(ids)
-    A, B, C = np.zeros((n, n)), np.zeros((n, n)), np.full((n, n), 0.3)
+    A, B, C, D = np.zeros((n, n)), np.zeros((n, n)), np.full((n, n), 0.3), np.zeros((n, n))
     used = []
     for i in range(n):
         for j in range(i + 1, n):
@@ -59,11 +59,12 @@ def nrtl_matrices(model, ids):
                     continue
                 flip = db["i"] != ids[i]
                 aij, aji, bij, bji = (db["a_ji"], db["a_ij"], db["b_ji"], db["b_ij"]) if flip else (db["a_ij"], db["a_ji"], db["b_ij"], db["b_ji"])
+                D[i, j], D[j, i] = (db.get("c_ji", 0), db.get("c_ij", 0)) if flip else (db.get("c_ij", 0), db.get("c_ji", 0))
                 alpha, where = db.get("alpha", 0.3), f"binaries.json, set {db['set']}"
             A[i, j], A[j, i], B[i, j], B[j, i] = aij, aji, bij, bji
             C[i, j] = C[j, i] = alpha
             used.append([ids[i], ids[j], where])
-    return A, B, C, used
+    return A, B, C, D, used
 
 
 class MHV1CubicN(Cubic):
@@ -72,11 +73,11 @@ class MHV1CubicN(Cubic):
     def __init__(self, model, ids):
         super().__init__(model, ids)
         self.A_mhv1 = -math.log((U + self.d1) / (U + self.d2)) / (self.d1 - self.d2)
-        self.tA, self.tB, self.al, self.pairs = nrtl_matrices(model, ids)
+        self.tA, self.tB, self.al, self.tD, self.pairs = nrtl_matrices(model, ids)
 
     def gE_RT(self, T, x):
         from thermo.nrtl import NRTL
-        return NRTL(T=T, xs=list(x), tau_as=self.tA.tolist(), tau_bs=self.tB.tolist(), alpha_cs=self.al.tolist()).GE() / (R * T)
+        return NRTL(T=T, xs=list(x), tau_as=self.tA.tolist(), tau_bs=self.tB.tolist(), tau_es=self.tD.tolist(), alpha_cs=self.al.tolist()).GE() / (R * T)
 
     def ab(self, T, n):
         n = np.asarray(n, dtype=float)

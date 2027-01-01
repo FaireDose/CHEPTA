@@ -1,4 +1,4 @@
-import { temperatureTerm } from "./nrtl.js";
+import { withLnT } from "./nrtl.js";
 
 /**
  * Wilson activity coefficients (proposal 0016).
@@ -23,10 +23,10 @@ import { temperatureTerm } from "./nrtl.js";
  * @returns {(x:number[], T:number)=>number[]}  activity coefficients gamma_i
  */
 export function wilson(p) {
-  const n = p.a.length, c = temperatureTerm(p.c);
+  const n = p.a.length, more = withLnT(p);
   const lambdas = T => {
-    const lnT = c && Math.log(T);
-    return p.a.map((row, i) => row.map((aij, j) => (i === j ? 1 : Math.exp(c && c[i][j] ? aij + p.b[i][j] / T + c[i][j] * lnT : aij + p.b[i][j] / T))));
+    const exponent = more?.(T);
+    return p.a.map((row, i) => row.map((aij, j) => (i === j ? 1 : Math.exp(exponent ? exponent(i, j) : aij + p.b[i][j] / T))));
   };
   function gammas(x, T) {
     const L = lambdas(T);

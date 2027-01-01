@@ -33,12 +33,12 @@ def number(p, T):
 
 
 def between(i, j):
-    """(a, b, alpha) of tau_ij = a + b/T"""
+    """(a, b, c, alpha) of tau_ij = a + b/T + c ln T"""
     if (i, j) in NRTL:
         p = NRTL[i, j]
-        return p["a_ij"], p["b_ij"], p["alpha"]
+        return p["a_ij"], p["b_ij"], p.get("c_ij", 0), p["alpha"]
     p = NRTL[j, i]
-    return p["a_ji"], p["b_ji"], p["alpha"]
+    return p["a_ji"], p["b_ji"], p.get("c_ji", 0), p["alpha"]
 
 
 def eps_water(T):
@@ -69,8 +69,8 @@ def G(T, free, W, spirit, ion, Z):
     for m in mol:
         top = low = 0
         for k in mol:
-            a, b, al = (0, 0, 0) if k == m else between(k, m)
-            t = a + b / T
+            a, b, c, al = (0, 0, 0, 0) if k == m else between(k, m)
+            t = a + b / T + c * math.log(T)
             top, low = top + mol[k] * math.exp(-al * t) * t, low + mol[k] * math.exp(-al * t)
         for i in ion:
             top, low = top + charge[i] * g[m, i, "i"] * tau(g[m, i, "i"]), low + charge[i] * g[m, i, "i"]

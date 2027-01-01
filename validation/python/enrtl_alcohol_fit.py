@@ -7,7 +7,8 @@
 Model: enrtl_alcohol_model.py. The numbers in water (src/data/enrtl.json) and CHEPTA's NRTL pairs are not touched. For each salt and alcohol four numbers at 25 degC, with a
 change by temperature where the data show one:  tau_sca, tau_cas (alcohol and salt), t1, t2 (energy of moving the salt from water to the alcohol, on top of the Born term).
 Data: validation/data/electrolytes/salts_with_alcohol.json. Every second row of each set is held back; the sets of TESTS are held back as a whole.
-CHEPTA's NRTL pairs were fitted at 1 atm: at 25 degC they are off themselves. Where a set has rows without salt, the deviation of the pair there is taken off, so the fit follows
+CHEPTA's NRTL pairs are not exact themselves (water + ethanol since 2027-01-01 with heats and dilute data, before at 1 atm only: the activity coefficients at
+infinite dilution with KCl, 0.24 too high in ln with the old pair, are now 0.03 off without a correction). Where a set has rows without salt, the deviation of the pair there is taken off, so the fit follows
 what the salt does. The solubility constants of the crystals are those of the solutions in water (src/data/enrtl-crystals.json, read through node).
 A number that the data leave open is held near that of the well-known salts (PRIOR), so that no number runs away.
 """
@@ -140,15 +141,12 @@ def deviations(s, mod, lnk=None):
     raise ValueError(k)
 
 
-GAMMA_INF_OFF = 0.24
 NEUTRAL = {"tau_sca": [6], "tau_cas": [-3], "t1": [3], "t2": [3]}
 
 
 def pair_error(s):
     """how far CHEPTA's NRTL pair is off without salt, from the rows of the same laboratory; None without such rows"""
     source = {"je049783k": "je049783k", "mishima1987": "mishima1987", "matsuyama1995": "mishima1987"}.get(s["source"])
-    if s["kind"] == "gamma_inf":   # KCl, whose effect is known from its solubility, comes out 0.24 too high in the same article at 50 to 80 degC: the pair, not the salt
-        return [np.full(len(s["rows"]), GAMMA_INF_OFF)]
     if s["kind"] != "vle" or not source:
         return None
     bare = next(q for q in SETS if q["source"] == source and q["kind"] == "vle")

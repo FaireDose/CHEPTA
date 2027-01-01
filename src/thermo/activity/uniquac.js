@@ -1,4 +1,4 @@
-import { temperatureTerm } from "./nrtl.js";
+import { withLnT } from "./nrtl.js";
 
 /**
  * UNIQUAC activity coefficients.
@@ -10,7 +10,7 @@ import { temperatureTerm } from "./nrtl.js";
  * @returns {(x:number[], T:number)=>number[]}
  */
 export function uniquac(p) {
-  const n = p.r.length, z = 10, c = temperatureTerm(p.c);
+  const n = p.r.length, z = 10, more = withLnT(p);
   const { r, q } = p;
   const qr = p.qp || q;
   const l = r.map((ri, i) => z / 2 * (ri - q[i]) - (ri - 1));
@@ -19,10 +19,10 @@ export function uniquac(p) {
     let x = xIn.map(v => Math.max(v, 1e-12));
     const sx = x.reduce((a, b) => a + b, 0);
     x = x.map(v => v / sx);
-    const tau = [], lnT = c && Math.log(T);
+    const tau = [], exponent = more?.(T);
     for (let i = 0; i < n; i++) {
       tau.push([]);
-      for (let j = 0; j < n; j++) tau[i].push(Math.exp(c && c[i][j] ? p.a[i][j] + p.b[i][j] / T + c[i][j] * lnT : p.a[i][j] + p.b[i][j] / T));
+      for (let j = 0; j < n; j++) tau[i].push(Math.exp(exponent ? exponent(i, j) : p.a[i][j] + p.b[i][j] / T));
     }
     let rx = 0, qx = 0, lx = 0;
     for (let i = 0; i < n; i++) { rx += r[i] * x[i]; qx += q[i] * x[i]; lx += l[i] * x[i]; }

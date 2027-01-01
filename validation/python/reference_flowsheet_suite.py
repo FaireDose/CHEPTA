@@ -37,7 +37,7 @@ from scipy.optimize import root
 
 from reference_model import COMPONENTS
 from reference_flowsheet import flasher
-from reference_flash import solve
+from reference_flash_molecules import solve
 
 OUT = Path(__file__).resolve().parents[1] / "fixtures" / "flowsheet-suite.json"
 DOC = Path(__file__).resolve().parents[2] / "docs" / "FLOWSHEET_TESTS.md"

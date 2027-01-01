@@ -162,8 +162,8 @@ def thermo_flasher(s, same_phi_sat=True):
     consts = ChemicalConstantsPackage(Tcs=Tcs, Pcs=Pcs, omegas=ws, MWs=[c["MW"] for c in s.c], names=s.ids, CASs=[""] * n)
     corr = PropertyCorrelationsPackage(constants=consts, VaporPressures=VPs, HeatCapacityGases=HCs, VolumeLiquids=VLs, skip_missing=True)
     xs = [1 / n] * n
-    GE = (NRTL(T=300.0, xs=xs, tau_as=s.a.tolist(), tau_bs=s.b.tolist(), alpha_cs=s.alpha.tolist()) if s.model == "NRTL"
-          else UNIQUAC(T=300.0, xs=xs, rs=s.r.tolist(), qs=s.q.tolist(), tau_as=s.a.tolist(), tau_bs=s.b.tolist()))
+    GE = (NRTL(T=300.0, xs=xs, tau_as=s.a.tolist(), tau_bs=s.b.tolist(), tau_es=s.k.tolist(), alpha_cs=s.alpha.tolist()) if s.model == "NRTL"
+          else UNIQUAC(T=300.0, xs=xs, rs=s.r.tolist(), qs=s.q.tolist(), tau_as=s.a.tolist(), tau_bs=s.b.tolist(), tau_cs=s.k.tolist()))
     pure_cls, mix_cls = (PR, PRMIX) if s.vapour == "PR" else (SRK, SRKMIX)
     pures = [pure_cls(Tc=Tc, Pc=Pc, omega=w, T=300.0, P=1e5) for Tc, Pc, w in zip(Tcs, Pcs, ws)]
     if same_phi_sat:

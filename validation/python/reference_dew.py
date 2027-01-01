@@ -120,9 +120,9 @@ def thermo_flasher(s):
                                        skip_missing=True)
     xs = [1 / n] * n
     if s.model == "NRTL":
-        GE = NRTL(T=300.0, xs=xs, tau_as=s.a.tolist(), tau_bs=s.b.tolist(), alpha_cs=s.alpha.tolist())
+        GE = NRTL(T=300.0, xs=xs, tau_as=s.a.tolist(), tau_bs=s.b.tolist(), tau_es=s.k.tolist(), alpha_cs=s.alpha.tolist())
     else:
-        GE = UNIQUAC(T=300.0, xs=xs, rs=s.r.tolist(), qs=s.q.tolist(), tau_as=s.a.tolist(), tau_bs=s.b.tolist())
+        GE = UNIQUAC(T=300.0, xs=xs, rs=s.r.tolist(), qs=s.q.tolist(), tau_as=s.a.tolist(), tau_bs=s.b.tolist(), tau_cs=s.k.tolist())
     liq = GibbsExcessLiquid(VaporPressures=VPs, HeatCapacityGases=HCs, VolumeLiquids=VLs, GibbsExcessModel=GE,
                             equilibrium_basis="Psat", caloric_basis="Psat", T=300.0, P=1e5, zs=xs)
     gas = IdealGas(HeatCapacityGases=HCs, T=300.0, P=1e5, zs=xs)

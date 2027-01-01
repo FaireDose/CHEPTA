@@ -667,7 +667,7 @@
      "solver": "Newton",
      "newton_steps": 5,
      "scaled_residual": 7.66053886991358e-15,
-     "seconds": 1.1
+     "seconds": 1.7
     },
     "overall_component_balance_mol_s": 5.995204332975845e-15
    }
@@ -848,7 +848,7 @@
      "solver": "Newton",
      "newton_steps": 5,
      "scaled_residual": 1.1546319456101628e-14,
-     "seconds": 1.0
+     "seconds": 1.8
     },
     "overall_component_balance_mol_s": 9.947598300641403e-14
    }
@@ -1012,7 +1012,7 @@
      "solver": "Newton",
      "newton_steps": 4,
      "scaled_residual": 2.220446049250313e-15,
-     "seconds": 0.4
+     "seconds": 0.9
     },
     "overall_component_balance_mol_s": 2.0339285811132868e-13
    }
@@ -1265,7 +1265,7 @@
      "solver": "Newton",
      "newton_steps": 3,
      "scaled_residual": 3.842481888227667e-13,
-     "seconds": 0.4
+     "seconds": 0.7
     }
    }
   },
@@ -1385,7 +1385,7 @@
      "solver": "Newton",
      "newton_steps": 10,
      "scaled_residual": 8.171241461241152e-15,
-     "seconds": 0.9
+     "seconds": 1.5
     },
     "overall_component_balance_mol_s": 8.18789480661053e-15
    }
@@ -1555,7 +1555,7 @@
      "solver": "Newton",
      "newton_steps": 3,
      "scaled_residual": 2.9181440671284994e-14,
-     "seconds": 4.2
+     "seconds": 6.7
     },
     "overall_component_balance_mol_s": 7.623762732222872e-14
    }

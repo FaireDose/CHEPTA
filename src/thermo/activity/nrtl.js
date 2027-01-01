@@ -1,8 +1,14 @@
+const T_REF = 350;   // K
 /**
- * The matrix c_ij of the ln T terms of NRTL, UNIQUAC and Wilson, or null where no pair has one.
- * @param {number[][]} [c]
+ * a_ij + b_ij / T + c_ij ln T of NRTL (tau), UNIQUAC and Wilson (the exponent): null where no pair has a c, else T => (i, j) => value.
+ * A pair with a c is evaluated from 350 K, a' + b (1/T - 1/350) + c ln(T/350): the same number without the cancelling of large terms, whose
+ * rounding would show in the heat of mixing (a difference over 0.02 K). The pairs without c stay a + b / T.
  */
-export const temperatureTerm = c => (c?.some(row => row.some(v => v !== 0)) ? c : null);
+export function withLnT({ a, b, c }) {
+  if (!c?.some(row => row.some(v => v !== 0))) return null;
+  const at = a.map((row, i) => row.map((v, j) => v + b[i][j] / T_REF + c[i][j] * Math.log(T_REF)));
+  return T => { const u = 1 / T - 1 / T_REF, w = Math.log(T / T_REF); return (i, j) => (c[i][j] ? at[i][j] + b[i][j] * u + c[i][j] * w : a[i][j] + b[i][j] / T); };
+}
 
 /**
  * NRTL activity coefficients.
@@ -14,15 +20,14 @@ export const temperatureTerm = c => (c?.some(row => row.some(v => v !== 0)) ? c 
  * @returns {(x:number[], T:number)=>number[]}  returns activity coefficients gamma_i
  */
 export function nrtl(p) {
-  const n = p.a.length, c = temperatureTerm(p.c);
+  const n = p.a.length, more = withLnT(p);
   return function gammas(x, T) {
-    const lnT = c && Math.log(T);
+    const exponent = more?.(T);
     const tau = [], G = [];
     for (let i = 0; i < n; i++) {
       tau.push([]); G.push([]);
       for (let j = 0; j < n; j++) {
-        let t = p.a[i][j] + p.b[i][j] / T;
-        if (c && c[i][j]) t += c[i][j] * lnT;
+        const t = exponent ? exponent(i, j) : p.a[i][j] + p.b[i][j] / T;
         tau[i].push(t);
         G[i].push(Math.exp(-p.alpha[i][j] * t));
       }
