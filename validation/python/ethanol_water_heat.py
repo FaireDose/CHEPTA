@@ -183,9 +183,11 @@ def source(out):
     h = lambda s: max(v[0] for k, v in out.items() if k.startswith("heat") and ("held back" in k) == s)   # noqa: E731
     return ("Fitted to the 21 T-x-y points at 101.3 kPa of Kamihama et al., J. Chem. Eng. Data 57 (2012) 339, the excess enthalpies at 298.15 and 323.15 K of Nagamachi, Francesconi, J. Chem. Thermodyn. 38 (2006) 461, "
             "at 423.2 K, 5 MPa of Fang et al., J. Chem. Thermodyn. 78 (2014) 204 and at 273.15 K of Bose (1907, International Critical Tables V, 1929, p. 159), and the activity coefficients of ethanol at infinite dilution in water at 273-372 K of "
-            "Vrbka et al., Fluid Phase Equilib. 237 (2005) 123, with the term c ln T (validation/python/ethanol_water_heat.py). "
-            f"AAD {f('T, K, 1 atm', 2)} K in T, {f('y, 1 atm', 4)} in y (max {out['T, K, 1 atm'][1]:.2f} K, {out['y, 1 atm'][1]:.4f}); excess enthalpy at 273-423 K: AAD at most {h(False):.0f} J/mol at any temperature (data -1110 to 910 J/mol). "
-            f"Not fitted: excess enthalpies at 290-383 K (Brandt et al. 2014; Bose 1907) AAD at most {h(True):.0f} J/mol; T-x-y at 13-33 kPa (Voutsas et al. 2011) {np.mean([out[f'T, K, {k} kPa, Voutsas (held back)'][0] for k in (13, 20, 33)]):.2f} K. "
+            "Vrbka et al., Fluid Phase Equilib. 237 (2005) 123, with the term c ln T (validation/python/ethanol_water_heat.py; validation/data/ethanol_water_101kPa.json, ethanol_water_HE_nagamachi2006.json, water_ethanol_HE_fang2014.json, ethanol_water_HE_bose1907.json, ethanol_water_gamma_inf_vrbka2005.json). "
+            f"AAD {f('T, K, 1 atm', 2)} K in T, {f('y, 1 atm', 4)} in y (max {out['T, K, 1 atm'][1]:.2f} K, {out['y, 1 atm'][1]:.4f}), excess enthalpy within {h(False):.0f} J/mol on average at every temperature of 273-423 K (data -1110 to 910 J/mol). "
+            + "".join(f"Check against ethanol_water_{k}kPa_voutsas2011.json: AAD {f(f'T, K, {k} kPa, Voutsas (held back)', 2)} K in T, {f(f'y, {k} kPa, Voutsas (held back)', 4)} in y. " for k in (13, 20, 33))
+            + "".join(f"Check against ethanol_water_pxy_{k}.json: AAD {f(f'P, %, {k} (held back)', 1)} % in P, {f(f'y, {k} (held back)', 4)} in y. " for k in ("313K_vu2006", "393K_matsuda2019"))
+            + f"Check against ethanol_water_HE_brandt2014.json and Bose (1907) at 290 and 315 K: excess enthalpy AAD at most {h(True):.0f} J/mol. "
             "Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.003 (passes, < 0.01). Temperature range of the data: 273.15-423.2 K; outside it the parameters are extrapolated.")
 
 

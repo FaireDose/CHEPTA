@@ -42,7 +42,8 @@ test("every row of every shipped set is a row of its data file, unchanged", () =
 test("the measured points of a pair equal the data file's rows, with its source and table", () => {
   const d = file("ethanol_water_101kPa.json");
   const [set, ...more] = measuredVle("ethanol", "water");
-  assert.equal(more.length, 0);
+  // further sets since 2027-01-01: three pressures of Voutsas 2011, two temperatures (Vu 2006, Matsuda 2019)
+  assert.equal(more.length, 5);
   assert.equal(set.file, "ethanol_water_101kPa.json");
   assert.equal(set.kind, "isobaric-txy");
   const ix = d.columns.indexOf("x_1"), iT = d.columns.indexOf("T_K"), iy = d.columns.indexOf("y_1");

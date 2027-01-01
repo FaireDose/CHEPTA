@@ -100,10 +100,10 @@ test("the model's ternary heterogeneous azeotrope at 101.3 kPa against the measu
   assert.ok(Math.max(...f.incipient.composition.map((a, i) => Math.abs(a - z[i]))) < 1e-10, "an azeotrope: y = x");
   const meas = c.components.map(k => gomis.azeotrope.x[k]);
   const dT = T - gomis.azeotrope.T_K, dy = z.map((v, i) => v - meas[i]);
-  // the model, from binary pairs only (docs/decisions/2026-11-17-01-two-liquid-columns.md): 335.43 K against 335.6 K,
-  // water 0.157 against 0.188, ethanol 0.324 against 0.292, cyclohexane 0.520 against 0.520
-  assert.ok(Math.abs(dT + 0.17) < 0.02, `T: ${T}`);
-  assert.ok(Math.abs(dy[0] + 0.031) < 0.003 && Math.abs(dy[1] - 0.032) < 0.003 && Math.abs(dy[2]) < 0.003, `y: ${z}`);
+  // the model, from binary pairs only (docs/decisions/2026-11-17-01-two-liquid-columns.md): 335.48 K against 335.6 K, water 0.151 against 0.188,
+  // ethanol 0.329 against 0.292, cyclohexane 0.520 against 0.520. Until 2027-01-01, with the water + ethanol set without heats: 335.43 K, 0.157, 0.324, 0.520
+  assert.ok(Math.abs(dT + 0.12) < 0.02, `T: ${T}`);
+  assert.ok(Math.abs(dy[0] + 0.037) < 0.003 && Math.abs(dy[1] - 0.037) < 0.003 && Math.abs(dy[2]) < 0.003, `y: ${z}`);
 });
 
 test("F4: the decanter's two liquids lie on the model's tie line at the decanter's temperature", () => {
@@ -144,8 +144,9 @@ test("F4's model against the measured VLLE of Gomis et al. (2005) at 101.3 kPa: 
   // that day (docs/decisions/2026-11-18-01-vll-columns-rigorous.md; the liquid-liquid split minimizes the Gibbs energy
   // where substitution fails): all 11 lines now give a bubble point, the two nearest the azeotrope within 0.11 K and
   // 0.024 in the vapour (test/three-phase-gomis.test.js checks them against the independent reference)
-  assert.ok(dTmax < 0.52, `dT ${dTmax}`);
-  assert.ok(dymax9 < 0.021, `dy ${dymax9}`);
-  assert.ok(dymax < 0.024, `dy ${dymax}`);
+  // Since 2027-01-01 (decision 2027-01-01-01, water + ethanol fitted with its heats of mixing): 0.80 K on the line richest in water, where three pairs meet; 0.0275 in the vapour (0.024 before)
+  assert.ok(dTmax < 0.81, `dT ${dTmax}`);
+  assert.ok(dymax9 < 0.0246, `dy ${dymax9}`);
+  assert.ok(dymax < 0.0276, `dy ${dymax}`);
   assert.deepEqual(failed, []);
 });

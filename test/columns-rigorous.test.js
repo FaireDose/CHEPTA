@@ -137,7 +137,8 @@ test("rigorous B1 (ethanol + water, NRTL) through solve_column: the reference's 
     assert.ok(chk.residuals[k] <= chk.tolerances[k], `${k}: ${chk.residuals[k]}`);
   }
   assert.ok(chk.iterations >= 0 && chk.converged === true);
-  assert.ok(r.checks.material_kmol_h < 1e-9 && Math.abs(r.checks.energy_kW) < 1e-3, JSON.stringify(r.checks));
+  // (the column's own tolerance of the material balance: 1e-8 mol/s, 3.6e-8 kmol/h)
+  assert.ok(r.checks.material_kmol_h < 3.6e-8 && Math.abs(r.checks.energy_kW) < 1e-3, JSON.stringify(r.checks));
   // the products: a saturated liquid distillate below the azeotrope, the bottoms at the reboiler's temperature
   assert.ok(r.value.distillate.z[0] < fixture.cases["B1-ethanol-water-nrtl"].checks.azeotrope.model_x_ethanol);
   assert.ok(Math.abs(r.value.bottoms.T_K - col.T_bottoms_K) < 1e-3 && r.value.distillate.VF === 0);

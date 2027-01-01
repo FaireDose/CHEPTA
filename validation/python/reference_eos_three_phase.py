@@ -269,7 +269,19 @@ def first_bubble(e, P, z, T_lo, T_hi, two):
     def f(T):
         L = liquids(T)
         return math.log(incipient_vapour(e, T, P, L[0][1])[0])
-    T = brentq(f, T_lo, T_hi, xtol=1e-11)
+    # one kelvin at a time until it boils, each split started from the one below: over the whole range at once the split could jump to another branch (decision 2027-01-01-01)
+    lo, below = T_lo, liquids(T_lo)
+    while f(lo + 1) < 0:
+        lo, below = lo + 1, state["two"]
+        if lo > T_hi:
+            raise RuntimeError("no bubble")
+
+    def g(T):
+        state["two"] = below
+        return f(T)
+    T = brentq(g, lo, lo + 1, xtol=1e-11)
+    if abs(g(T)) > 1e-8:
+        raise RuntimeError("a jump, not a bubble point")
     L = sorted(liquids(T), key=lambda q: -lnphi_min_g(e, T, P, q[1])[1])
     y = incipient_vapour(e, T, P, L[0][1])[1]
     return {"T_K": float(T), "liquids": [{"fraction": float(b), "composition": x.tolist()} for b, x in L], "y": y.tolist()}

@@ -127,7 +127,7 @@ test("water + ethanol + cyclohexane at 101.325 kPa on PR + MHV1: T-P flashes and
   for (const R of lines) {
     const r = s.flash({ z: R.z, P: R.P_kPa, VF: 0 });
     close(r.T, R.T_K, 1e-5, `line ${R.line}: the first bubble`);
-    assert.deepEqual(r.phases.map(p => p.name), ["liquid 1", "liquid 2"]);
+    assert.deepEqual(r.phases.filter(p => p.fraction > 1e-6).map(p => p.name), ["liquid 1", "liquid 2"]);   // at the first bubble: a vapour of 0 within the search's tolerance
     r.incipient.composition.forEach((v, i) => close(v, R.y[i], 1e-5, `line ${R.line}: the first bubble's vapour x[${i}]`));
     // against the measured three-phase temperature: recorded, not tuned (the NRTL pairs inside the rule were fitted to
     // two-liquid data, not to these vapours)

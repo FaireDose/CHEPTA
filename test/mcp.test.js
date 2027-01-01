@@ -84,7 +84,7 @@ test("MCP (2025-11-25): initialize, tools/list, tools/call — the library's num
   assert.deepEqual(same(r.structuredContent), same(lib));
   assert.deepEqual(JSON.parse(r.content[1].text), r.structuredContent);
   assert.match(r.content[0].text, /^solve_flowsheet: ok\. 4 streams, 5 blocks; method NRTL/);
-  assert.match(r.content[0].text, /Pair Ethanol \+ Water: set fitted-kamihama2012, tier fitted/);
+  assert.match(r.content[0].text, /Pair Ethanol \+ Water: set fitted-vle-heat, tier fitted/);
   // the command line, on the same saved file
   const c = spawnSync(process.execPath, [join(ROOT, "bin", "chepta.mjs"), "run", EXAMPLE], { cwd: ROOT, encoding: "utf8" });
   assert.deepEqual(same(JSON.parse(c.stdout)), same(r.structuredContent));

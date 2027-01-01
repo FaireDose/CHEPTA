@@ -38,7 +38,7 @@ for (const id of ENTRAINER_CASES.slice(0, 2)) {
   test(`${id}: converges from the entrainer start, every bubble-point start refused for one liquid in the condensate`, () => {
     const r = solve(id);
     assert.equal(r.converged, true);
-    assert.match(r.solver.start, /^entrainer start \(the top vapour at the heterogeneous azeotrope 0\.1566, 0\.3235, 0\.5199 at 335\.4 K/);
+    assert.match(r.solver.start, /^entrainer start \(the top vapour at the heterogeneous azeotrope 0\.1513, 0\.3288, 0\.5199 at 335\.5 K/);
     const bp = r.solver.tried.filter(t => /bubble-point start/.test(t));
     assert.equal(bp.length, 5);
     bp.forEach(t => assert.match(t, /its condensate holds one liquid, so it was not used/));
@@ -49,7 +49,7 @@ for (const id of ENTRAINER_CASES.slice(0, 2)) {
 test("F8 (F4's column with 10 % cyclohexane): the entrainer start as the very last attempt, after the bubble-point starts, the continuations and the resumed Newton failed (decision 2026-11-18-04)", () => {
   const r = solve(ENTRAINER_CASES[2]), t = r.solver.tried;
   assert.equal(r.converged, true);
-  assert.match(r.solver.start, /^entrainer start \(the top vapour at the heterogeneous azeotrope 0\.1566, 0\.3235, 0\.5199 at 335\.4 K/);
+  assert.match(r.solver.start, /^entrainer start \(the top vapour at the heterogeneous azeotrope 0\.1513, 0\.3288, 0\.5199 at 335\.5 K/);
   // every earlier attempt was made and failed, so a column that converged before this decision keeps its path
   const bp = t.filter(s => /^Newton from the bubble-point start/.test(s));
   assert.equal(bp.length, 5);
@@ -91,16 +91,17 @@ test("F6 and F7: what the columns are (stated, not designed): the reflux the dec
   const f6 = solve(ENTRAINER_CASES[0]), f7 = solve(ENTRAINER_CASES[1]);
   const R = r => r.stages[0].L_mol_s / sum(r.products.distillate.flows);
   const xB = r => { const b = r.products.bottoms.flows; return b.map(v => v / sum(b)); };
-  // the reflux ratio is the decanter's lever rule, about 1.39 to 1.40 as on every converged column of decision
-  // 2026-11-18-01; the start's 1.316 is that of the condensate of the model's azeotrope
-  assert.ok(Math.abs(R(f6) - 1.392) < 0.002, `F6 R ${R(f6)}`);
-  assert.ok(Math.abs(R(f7) - 1.399) < 0.002, `F7 R ${R(f7)}`);
-  // F6: the steady state with two liquids on stages 5 to 10 (bottoms 3.1 % water, 0.41 % cyclohexane), the one decision
+  // (the numbers since 2027-01-01: water + ethanol with its heats of mixing, decision 2027-01-01-01; the same steady states, one more stage with two liquids)
+  // the reflux ratio is the decanter's lever rule, about 1.40 to 1.41 (1.39 to 1.40 on the columns of decision
+  // 2026-11-18-01); the start's 1.329 is that of the condensate of the model's azeotrope
+  assert.ok(Math.abs(R(f6) - 1.403) < 0.002, `F6 R ${R(f6)}`);
+  assert.ok(Math.abs(R(f7) - 1.408) < 0.002, `F7 R ${R(f7)}`);
+  // F6: the steady state with two liquids on stages 5 to 11 (bottoms 3.1 % water, 0.44 % cyclohexane), the one decision
   // 2026-11-18-01 reached by continuation (point 4); F7: one liquid on every stage, 4.9 % water in the bottoms
-  assert.deepEqual(f6.stages.map((s, j) => j > 0 && !!s.liquids).map((v, j) => (v ? j + 1 : 0)).filter(Boolean), [5, 6, 7, 8, 9, 10]);
-  assert.ok(Math.abs(xB(f6)[0] - 0.0312) < 0.0002 && Math.abs(xB(f6)[2] - 0.0041) < 0.0002, `F6 bottoms ${xB(f6)}`);
+  assert.deepEqual(f6.stages.map((s, j) => j > 0 && !!s.liquids).map((v, j) => (v ? j + 1 : 0)).filter(Boolean), [5, 6, 7, 8, 9, 10, 11]);
+  assert.ok(Math.abs(xB(f6)[0] - 0.0313) < 0.0002 && Math.abs(xB(f6)[2] - 0.0044) < 0.0002, `F6 bottoms ${xB(f6)}`);
   assert.equal(f7.stages.filter((s, j) => j > 0 && s.liquids).length, 0);
-  assert.ok(Math.abs(xB(f7)[0] - 0.0494) < 0.0002 && Math.abs(xB(f7)[2] - 0.0087) < 0.0002, `F7 bottoms ${xB(f7)}`);
+  assert.ok(Math.abs(xB(f7)[0] - 0.0489) < 0.0002 && Math.abs(xB(f7)[2] - 0.0092) < 0.0002, `F7 bottoms ${xB(f7)}`);
 });
 
 test("F6: the decanter's two liquids lie on the model's tie line at the decanter's temperature", () => {
