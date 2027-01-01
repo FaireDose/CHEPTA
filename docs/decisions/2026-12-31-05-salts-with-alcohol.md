@@ -6,7 +6,7 @@ Branch `claude/salts-with-alcohol`. The second part of step E11 of [proposal 003
 
 - **Electrolyte NRTL now takes methanol and ethanol as solvents beside water,** from pure water to 95 mol % ethanol and more, as far as free measured data go.
 - **Salt in the reflux breaks the azeotrope of ethanol and water, as measured.** The new example column gives 97.6 mol % ethanol with CaCl2 and 83.5 without it.
-- **NaCl and KCl fall out when alcohol is added,** within 2 to 6 % of most measured solubilities; from 35 to 80 mol % ethanol up to three times too much NaCl stays dissolved, and the result says so.
+- **NaCl and KCl fall out when alcohol is added,** within 1 to 7 % of most measured solubilities; from 35 to 80 mol % ethanol up to three times too much NaCl stays dissolved, and the result says so.
 - **Without alcohol nothing changed:** 1,560 random flashes and 22 example plants are the same to the last digit. Without salt it is CHEPTA's NRTL pair.
 - **What is not known is refused, with what to do:** other salts above 5 mol % alcohol, two liquids, other solvents.
 
@@ -51,8 +51,8 @@ One place holds these limits: `src/data/enrtl-alcohol.json`.
 | Dissolved salt, % | NaCl, ethanol to 9 mol %, 25 to 50 °C (all 47 rows) | 23 of 47 | 1.4 / 3 | doi 10.1021/je049782s |
 | | NaCl, ethanol above 92 mol %, 50 °C (all rows) | 3 of 5 | 9 / 16 | doi 10.1016/j.fluid.2004.07.017 |
 | | **NaCl, ethanol 5 to 78 mol %** | 5 | 9 / 46 below 35 mol %; **above, 1.6 to 3.5 times too much** | doi 10.1021/je020173z |
-| | KCl, ethanol, a set that no fit used | 3 | 3 / 4 | doi 10.1021/acs.jced.8b00081 |
-| | KCl, ethanol above 78 mol % (all rows) | 13 of 27 | 5 / 16 | doi 10.1021/je049922y |
+| | KCl, ethanol, a set that no fit used | 3 | 3 / 5 | doi 10.1021/acs.jced.8b00081 |
+| | KCl, ethanol above 78 mol % (all rows) | 13 of 27 | 7 / 21 | doi 10.1021/je049922y |
 | | K2SO4, ethanol to 11 mol % (all rows) | 25 of 56 | 3 / 14 | doi 10.1021/je100979d |
 | | Na2SO4, ethanol, two sets (all rows) | 23 of 50 | 6 / 21 and 8 to 21 / 34 | je100979d; doi 10.1016/j.fluid.2014.10.025 |
 | Activity of NaCl, % | ethanol, 15 to 45 °C | 58 | 6 / 23 | doi 10.1016/j.fluid.2015.12.012 |
