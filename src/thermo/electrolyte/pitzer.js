@@ -130,7 +130,7 @@ const tables = data => ({
   LAMBDA: index(data.lambda, r => r.species, r => r.lambda),
   ZETA: index(data.zeta, r => r.species, r => r.zeta),
 });
-const SHIPPED = tables(pitzerData);
+const SHIPPED = tables(pitzerData), OTHER = new WeakMap();   // OTHER: numbers of one's own, indexed once
 const REACT = new Set(pitzerData.react.map(r => key(...r)));
 
 /** The record of a pair of ions in src/data/pitzer.json, or null. */
@@ -144,7 +144,7 @@ export const pitzerRefuses = (a, b) => { const r = pitzerPair(a, b), s = saturat
  * @param {object} [data]  other numbers in the form of src/data/pitzer.json (a test, or numbers of one's own)
  */
 export function pitzerModel(ids, data) {
-  const { PAIRS, THETA, PSI, LAMBDA, ZETA } = data ? tables(data) : SHIPPED;
+  const { PAIRS, THETA, PSI, LAMBDA, ZETA } = data ? OTHER.get(data) ?? (OTHER.set(data, tables(data)), OTHER.get(data)) : SHIPPED;
   const n = ids.length;
   const z = ids.map(id => speciesRecord(id).charge);
   const az = z.map(Math.abs), half = z.map(v => v * v / 2);
@@ -304,7 +304,7 @@ export function pitzerModel(ids, data) {
     }
     let I = 0;
     for (let i = 0; i < n; i++) I += m[i] * half[i];
-    const missing = [], small = [], unchecked = [], poor = [], cold = [], estimated = [];
+    const missing = [], small = [], unchecked = [], poor = [], cold = [], estimated = [], mine = [];
     let far = 0;   // K beyond the temperatures of the pairs
     let share = 0, reach = 0, met = 0;
     for (const c of cat) for (const a of an) {
@@ -315,11 +315,12 @@ export function pitzerModel(ids, data) {
         else if ((main(c) || main(a)) && Math.min(m[c], m[a]) > LIMITS.trace_mol_kg) small.push(name);
         continue;
       }
-      const w = m[c] * az[c] * m[a] * az[a], s = known.get(key(ids[c], ids[a])), good = s?.follows ? s : null, own = Math.max(r.I_max ?? LIMITS.I_unchecked, good?.I ?? 0);
+      const w = m[c] * az[c] * m[a] * az[a], s = r.tier === "user" ? null : known.get(key(ids[c], ids[a])), good = s?.follows ? s : null, own = Math.max(r.I_max ?? LIMITS.I_unchecked, good?.I ?? 0);
       share += w; reach += w * own; met += w * Math.max(own, s && T <= s.T + LIMITS.both_K ? s.I : 0);
       if (r.tier === "estimate" && Math.min(m[c], m[a]) > LIMITS.trace_mol_kg) estimated.push(`${name}${r.like ? ` (taken from ${r.like})` : ""}`);
+      if (r.tier === "user" && Math.min(m[c], m[a]) > LIMITS.trace_mol_kg) mine.push(`${name}${r.I_max ? "" : ` (no strength given: ${LIMITS.I_unchecked} mol/kg is taken as their limit)`}`);
       if (!(main(c) && main(a))) continue;
-      if (r.tier === "estimate") { /* named above */ } else if (!r.checked) unchecked.push(name);
+      if (r.tier === "estimate" || r.tier === "user") { /* named above */ } else if (!r.checked) unchecked.push(name);
       else if (!r.I_max) poor.push(`${name} (${r.checked.salt} is off by up to ${r.checked.largest_deviation_percent} %)`);
       const single = r.T_K[0] === r.T_K[1], lo = r.T_K[0] - (single ? LIMITS.T_margin_K : 0), hi = Math.max(r.T_K[1] + (single ? LIMITS.T_margin_K : 0), good?.T ?? 0);
       if (T < lo - 1e-9 || T > hi + 1e-9) far = Math.max(far, lo - T, T - hi), cold.push(`${name} (${single ? "known at 25 °C only" : `known from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C`})`);
@@ -352,6 +353,7 @@ export function pitzerModel(ids, data) {
     if (poor.length) warnings.push({ code: "poor_pair", message: `Pitzer model: the numbers for ${poor.join("; ")} do not follow the measured values well.` });
     if (unchecked.length) warnings.push({ code: "unchecked_pair", message: `Pitzer model: the numbers for ${unchecked.join("; ")} were not compared with measured values in CHEPTA.` });
     if (estimated.length) warnings.push({ code: "estimated_pair", message: `Pitzer model: the numbers for ${estimated.join("; ")} are an estimate from a similar salt, not data.` });
+    if (mine.length) warnings.push({ code: "own_pair", message: `Pitzer model: your own numbers are used for ${mine.join("; ")}.` });
     const noMix = [];
     for (const g of [cat, an]) for (let p = 0; p < g.length; p++) for (let q = p + 1; q < g.length; q++) {
       if (main(g[p]) && main(g[q]) && !REACT.has(key(ids[g[p]], ids[g[q]])) && !THETA.has(key(ids[g[p]], ids[g[q]]))) noMix.push(`${ids[g[p]]} with ${ids[g[q]]}`);

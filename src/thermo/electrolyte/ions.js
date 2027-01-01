@@ -84,6 +84,36 @@ export function saltFromFormula(formula) {
   return found[0] ?? null;
 }
 
+let MADE = null;
+const ionName = s => s.toLowerCase().replace(/ ions?$/, "");
+/**
+ * Salts that are not in the list of ions.json but can be written with two of its ions, by formula ("KNO3") or by name ("potassium nitrate", "sodium acetate"):
+ * [{ id: "salt:KNO3", name, formula, ions }], best first. A formula that could mean two salts is left out.
+ * @param {string} query  at least two characters
+ */
+export function saltsNamed(query, most = 8) {
+  const q = norm(query);
+  if (q.length < 2) return [];
+  if (!MADE) {
+    MADE = [];
+    const ions = Object.entries(ionData.species).filter(([, s]) => s.charge), body = id => id.replace(/[+-]\d*$/, ""), group = (id, k) => (k > 1 ? `${/^[A-Z][a-z]?$/.test(body(id)) ? body(id) : `(${body(id)})`}${k}` : body(id));
+    const known = new Set(Object.values(ionData.salts).map(s => Object.entries(s.ions).map(e => e.join()).sort().join("|")));
+    for (const [c, cs] of ions.filter(([id, s]) => s.charge > 0 && id !== "H+")) for (const [a, as] of ions.filter(([, s]) => s.charge < 0)) {
+      const lcm = [1, 2, 3, 6].find(k => k % cs.charge === 0 && k % as.charge === 0), nc = lcm / cs.charge, na = -lcm / as.charge, made = { [c]: nc, [a]: na };
+      if (known.has(Object.entries(made).map(e => e.join()).sort().join("|"))) continue;
+      const formula = /COO$|COO\)$/.test(body(a)) ? `${group(a, na)}${group(c, nc)}` : `${group(c, nc)}${group(a, na)}`;
+      let back = null;
+      try { back = saltFromFormula(formula); } catch { /* two salts share this formula */ }
+      if (back && back[c] === nc && back[a] === na) { const name = `${ionName(cs.name)} ${ionName(as.name)}`; MADE.push({ id: `salt:${formula}`, name: name[0].toUpperCase() + name.slice(1), formula, ions: made }); }
+    }
+  }
+  let asFormula = null;
+  try { asFormula = /[A-Z]/.test(query) ? saltFromFormula(String(query).trim()) : null; } catch { /* two readings */ }
+  const same = s => asFormula && Object.entries(asFormula).every(([k, v]) => s.ions[k] === v) && Object.keys(s.ions).every(k => asFormula[k]);
+  const score = s => (same(s) || norm(s.name) === q || s.formula.toLowerCase() === q ? 0 : q.length > 3 && norm(s.name).startsWith(q) ? 1 : q.length > 3 && norm(s.name).includes(q) ? 2 : 9);
+  return MADE.map(s => [score(s), s]).filter(([k]) => k < 9).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).slice(0, most).map(([, s]) => s);
+}
+
 /** The dissolved species of a component of components.json (the "component" of ions.json), or null. */
 export const speciesOfComponent = id => Object.keys(ionData.species).find(s => ionData.species[s].component === id) ?? null;
 /** The dissolved species with this name ("phosphoric acid", "acetate ion"), or null. */

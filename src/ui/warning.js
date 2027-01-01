@@ -9,11 +9,13 @@ import { h } from "./dom.js";
 import { icon } from "./icons.js";
 
 const MAX = 64;
+const NAME_ONLY = /^(?:(?:Column|Crystallizer|Evaporator|Mixer|Flash drum|Heater\/Cooler|Pump|CSTR|Plug-flow reactor|Absorber) \S+|Pitzer model|Electrolyte NRTL|[^.:;]*\((?:salts in water|electrolyte NRTL)\)): /;
 
-/** The first sentence of a message (a full stop, colon or semicolon followed by a space), at most 64 characters (one line in the Inputs panel, two at most). */
+/** The first sentence of a message (a full stop, colon or semicolon followed by a space), at most 64 characters (one line in the Inputs panel, two at most). What stands
+ *  before a colon and is a name only ("Column C1:", "Pitzer model:") says nothing alone: the line goes on after it. */
 export function summaryOf(text) {
   const t = String(text ?? "").replace(/\s+/g, " ").trim();
-  const m = t.match(/^(.+?)[.:;](\s|$)/);
+  const m = t.match(NAME_ONLY.test(t) ? /^(.+?: .+?)[.;](\s|$)/ : /^(.+?)[.:;](\s|$)/);
   let s = m ? m[1] : t;
   if (s.length > MAX) s = `${s.slice(0, MAX - 1).replace(/\s+\S*$/, "")}…`;
   return s;

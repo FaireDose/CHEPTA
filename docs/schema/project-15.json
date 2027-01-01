@@ -40,6 +40,10 @@
       "type": "object",
       "description": "Settings and inputs of every workspace (see src/ui/project.js); {} gives the defaults.",
       "properties": {
+        "solution": {
+          "type": "object",
+          "description": "Format 15: the workspace \"pH and ions\" (src/ui/solution-logic.js). items [{ id (a component, \"salt:KNO3\" or a dissolved substance), amount }]; basis \"molality\" (mol per kg of water) or \"mass_percent\"; T_K; model \"PITZER\" or \"ENRTL\"."
+        },
         "pipe": {
           "type": "object",
           "description": "Format 8: the Pipe workspace (src/ui/pipe-logic.js PIPE_DEFAULTS). feed { flow, basis (\"kmol/h\" or \"kg/h\"), z (mole fractions or null), T_K, P_kPa }; length_m, diameter_m (inner), roughness_m, elevation_m (outlet minus inlet height); fittings [{ fitting (a key of DOE-HDBK-1012/3-92 Table 1) or K or L_D, count }]; heat (\"adiabatic\", \"isothermal\" or \"U\") with U_W_m2K and T_ambient_K; segments (1 to 1000); friction_factor (Darcy) and viscosity_Pa_s (null: from the records); components: the ids of the fluid.",
@@ -70,7 +74,7 @@
     },
     "user_data": {
       "type": "object",
-      "description": "The user's own data (format 3 and later; src/thermo/user-data.js)."
+      "description": "The user's own data (format 3 and later; src/thermo/user-data.js). Format 15: ion_pairs, numbers of a pair of ions for Pitzer or electrolyte NRTL (src/thermo/electrolyte/own-pairs.js)."
     },
     "cost": {
       "type": "object",

@@ -101,6 +101,8 @@ function defaultSpec(type, fs) {
   // a column starts in shortcut mode with the first two components as its keys, 99 % recoveries and 1.3 times the
   // minimum reflux: starting values for the person to change
   if (type === "column") {
+    // with salts, acids or caustic there is no shortcut: stage by stage from the start, the distillate left to fill in
+    if (knowsIons(fs.thermo?.model)) return { mode: "rigorous", stages: 12, feed_stage: 6, reflux_ratio: 1, condenser: "total" };
     const [lk, hk] = fs.components;
     return { mode: "shortcut", ...(lk ? { light_key: lk } : {}), ...(hk ? { heavy_key: hk } : {}), recovery_light_key_in_distillate: 0.99,
       recovery_heavy_key_in_bottoms: 0.99, reflux_over_minimum: 1.3, condenser: "total" };
@@ -390,6 +392,18 @@ export function setCondenser(fs, id, condenser, patch = {}) {
   for (const k of Object.keys(spec)) if (spec[k] == null || spec[k] === "") delete spec[k];
   b.spec = spec;
   return out;
+}
+
+/** A crystallizer that cools or evaporates: evaporating, its vapour needs an outlet (a product until it is sent elsewhere); cooling, that outlet goes, unless a unit takes it. */
+export function setCrystallizerMode(fs, id, mode, patch = {}) {
+  const out = clone(fs), port = `${id}.vapour`, vs = out.streams.filter(s => s.from === port);
+  if (mode === "evaporative" && !vs.length) addProductStream(out, port);
+  if (mode === "cooling") for (const st of vs) {
+    if (!isProduct(out, portOf(st.to).block)) throw new Error(`The vapour of ${id} (${st.id}) goes to a unit; send it out of the flowsheet first.`);
+    out.streams = out.streams.filter(s => s.id !== st.id);
+    out.blocks = out.blocks.filter(x => x.id !== portOf(st.to).block);
+  }
+  return setSpec(out, id, patch);
 }
 
 /** Change a block's specification (merged; a key set to null or "" is removed). */

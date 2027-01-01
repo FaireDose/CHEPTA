@@ -19,6 +19,7 @@
  * as the Inputs panel's list of pairs), and no DOM. A view (layer 6), DOM-free part.
  */
 import { system } from "../system.js";
+import { SOLUTION_DEFAULTS } from "./solution-logic.js";
 import { methodParts } from "../units/own-method.js";
 import { library } from "../thermo/library.js";
 import { listComponents } from "../thermo/system.js";
@@ -71,6 +72,7 @@ export function methodOf(state) {
     return { label: `Hot: ${one(s.hot)}; cold: ${one(s.cold)}`, choice: "streams", model: null, vapour: null, mixing: null,
       note: "A process exchanger: each stream has its own method, chosen with the stream in the Inputs panel." };
   }
+  if (v === "solution") return { label: modelLabel({ model: (state.solution ?? SOLUTION_DEFAULTS).model }), choice: "streams", model: null, vapour: null, mixing: null, note: "The ion model of this solution, chosen in the Inputs panel." };
   const base = { model: state.model, vapour: state.vapour ?? "ideal", mixing: state.mixing ?? null };
   if (LIQUID_ONLY.includes(v)) {
     return { ...base, label: isEosModel(state.model) ? "Choose an activity model" : modelLabel(state), choice: "liquid",

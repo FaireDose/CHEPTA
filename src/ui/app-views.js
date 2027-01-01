@@ -43,6 +43,7 @@ import { reactorView } from "./reactor-workspace.js";
 import { columnView } from "./column-workspace.js";
 import { runFlash, flashTable, flashCsv, phaseName, FLASH_SPECS, dutyKW, molarFlow } from "./flash-logic.js";
 import { HX_DEFAULTS, hxCalc, hxTables } from "./hx-logic.js";
+import { solutionView } from "./solution-view.js";
 import { PIPE_DEFAULTS, pipeCalc, pipeTables, pressureSplit, regimeText } from "./pipe-logic.js";
 import { phaseEnvelope } from "../equilibrium/envelope.js";
 import { waterChart, fluidChart, drawChart, chartTables, CHART_TITLE, fluidPoint, waterPoint, statePoints, pointsSection, linesSection, MAX_POINTS } from "./charts-view.js";
@@ -76,6 +77,7 @@ export function renderView(view, ctx) {
     case "flash": return flashView(ctx);
     case "hx": return hxView(ctx);
     case "pipe": return pipeView(ctx);
+    case "solution": return solutionView(ctx);
     case "henry": return henryView(ctx);
     case "solid": return solidView(ctx);
     case "sle": return sleView(ctx);

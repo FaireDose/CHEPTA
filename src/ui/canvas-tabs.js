@@ -37,6 +37,7 @@ export function tabsOf(view) {
 /** The label of a tab in a view: "Drawing" for the flowsheet's Plot. */
 export function tabLabel(id, view) {
   if (id === "plot" && DRAWINGS.includes(view)) return "Drawing";
+  if (id === "plot" && view === "solution") return "Result";
   return tabsOf(view).find(t => t.id === id)?.label ?? CANVAS_TABS.find(t => t.id === id)?.label ?? id;
 }
 

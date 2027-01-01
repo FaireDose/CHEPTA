@@ -27,7 +27,7 @@ import { psat } from "../iapws/if97.js";
 import { componentRecord } from "../components.js";
 import { createSystem } from "../system.js";
 import { LIMITS, term } from "./pitzer.js";
-import { enrtlPair, ENRTL_REFUSE } from "./enrtl.js";
+import { pairsOf, ENRTL_REFUSE } from "./enrtl.js";
 import { alcoholData as data, alcoholOf, alcoholPair, saltsWith } from "./alcohols.js";
 import { fail, failRange } from "../../util/errors.js";
 import { pieces } from "../../util/interpolate.js";
@@ -48,7 +48,7 @@ const MAIN_WITH_ALCOHOL = 0.02;
 /**
  * @param {string[]} ids  dissolved species, with one or two of "solvent methanol", "solvent ethanol"
  */
-export function enrtlAlcoholModel(ids) {
+export function enrtlAlcoholModel(ids, parameters = null) {
   const n = ids.length, z = ids.map(id => speciesRecord(id).charge), az = z.map(Math.abs);
   const sol = [], cat = [], an = [], neu = [];
   ids.forEach((id, i) => (alcoholOf(id) ? sol : z[i] > 0 ? cat : z[i] < 0 ? an : neu).push(i));
@@ -56,7 +56,7 @@ export function enrtlAlcoholModel(ids) {
   const labels = names.map(s => componentRecord(s).name), MW = [M_WATER, ...names.map(s => componentRecord(s).MW / 1000)];
   const share = names.map(s => data.solvents[s].share), zi = ions.map(i => az[i]);
   const sides = [{ own: cat.map((_, k) => nm + k), other: an.map((_, k) => nm + nc + k) }, { own: an.map((_, k) => nm + nc + k), other: cat.map((_, k) => nm + k) }];
-  const water = cat.map(c => an.map(a => enrtlPair(ids[c], ids[a])));
+  const water = cat.map(c => an.map(a => pairsOf(parameters)(ids[c], ids[a])));
   const mixed = names.map(s => cat.map(c => an.map(a => alcoholPair(s, ids[c], ids[a]))));
   const bound = [];
   water.forEach((r, c) => r.forEach((p, a) => { if (p?.bound_water) bound.push({ c: nm + c, a: nm + nc + a, zc: zi[c], N: p.bound_water.N, lnK: p.bound_water.lnK, place: data.place[ids[cat[c]]] ?? 1 }); }));
@@ -312,6 +312,8 @@ export function enrtlAlcoholModel(ids) {
     if (hot.length) range("temperature", `Electrolyte NRTL: ${(T - 273.15).toFixed(1)} °C is outside the temperatures of the measured values of ${hot.join("; ")}. This is an extrapolation, not data.`, { T_K: T });
     if (guess.size && all_ > 0.01) warn("estimated_pair", `Electrolyte NRTL: ${[...guess.keys()].join("; ")} with ${[...new Set(guess.values())].join(" and ").toLowerCase()} is an estimate from a similar salt, not data: the pressure of the alcohol can be 30 % off for each mol/kg of ionic strength, that of water 3 %.`);
     for (const t of noted) warn("estimated_pair", `Electrolyte NRTL: ${t}.`);
+    const mine = cat.flatMap((c, ci) => an.filter((a, ai) => water[ci][ai]?.tier === "user" && Math.min(m[c], m[a]) > LIMITS.trace_mol_kg * kg).map(a => `${ids[c]} with ${ids[a]}`));
+    if (mine.length) warn("own_pair", `Electrolyte NRTL: your own numbers are used for ${mine.join("; ")}. Those for the effect of the salt on ${labels.join(" and ").toLowerCase()} are CHEPTA's, fitted beside its own numbers for water.`);
     return warnings;
   }
 

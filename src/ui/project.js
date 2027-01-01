@@ -75,7 +75,7 @@
  *     "flowsheet": { "components", "thermo", "blocks", "streams", "solver" },   // optional; src/flowsheet/document.js
  *     "column": { ...the same },   // optional, format 6: the Column workspace (column-workspace.js)
  *     "results": { "flash": { "columns", "rows", "summary", "model", "spec", "sources" } },  // optional
- *     "user_data": { "properties", "components", "pairs", "groups" },   // optional; format 3 (src/thermo/user-data.js)
+ *     "user_data": { "properties", "components", "pairs", "groups", "ion_pairs" },   // optional; format 3 (src/thermo/user-data.js)
  *     "cost": { "items", "site", "phase", "machines", ... }   // optional, format 15: what was set for the cost estimate (src/cost/section.js);
  *                                  // the flowsheet does not see it, a project without it is unchanged
  *   }
@@ -155,12 +155,14 @@ const hasOwnMethod = fs => !!fs?.blocks?.some(b => !["column", "extraction"].inc
 
 /** Does a flowsheet document hold a salt or the method for salts in water (proposal 0035, step E4)? An older version knows neither: format 15. */
 const hasIons = fs => isIonMethod(fs?.thermo?.model) || !!fs?.components?.some(c => { try { return isElectrolyte(findComponent(c)); } catch { return false; } });
+/** Do the person's own data hold numbers for a pair of ions (proposal 0035, step E10)? An older version refuses the key: format 15. */
+const hasOwnIonPairs = ud => Object.keys(ud?.ion_pairs ?? {}).length > 0;
 /** Does an exchanger or a heater have calculated tubes (proposal 0031, step B2), also in the design it was rated from? Such a project needs format 15. */
 const hasTubes = fs => !!fs?.blocks?.some(b => [b?.spec, b?.spec?.design].some(q => usesTubes(q?.U) || usesTubes(q?.sizing?.U)));
 
 /** The keys of `workbench`, in the order they are written. */
 const KEYS = ["view", "diagram", "model", "eos", "mixing", "vapour", "P_kPa", "T_K", "units", "basis", "inputs", "z", "flash", "sets", "prefer",
-  "henryT_K", "henryP_kPa", "compareGases", "sleT_K", "solidUnit", "property", "steamP_kPa", "background", "residueCurves", "isotherms", "grid", "panels", "ribbon", "hx", "chart", "pipe"];
+  "henryT_K", "henryP_kPa", "compareGases", "sleT_K", "solidUnit", "property", "steamP_kPa", "background", "residueCurves", "isotherms", "grid", "panels", "ribbon", "hx", "chart", "pipe", "solution"];
 
 const copy = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
 
@@ -185,7 +187,9 @@ export function projectOf(state, { version = "", results, now = new Date() } = {
   const pipeUsed = state.pipe != null || state.view === "pipe";
   if (pipeUsed) w.pipe = { ...copy(state.pipe ?? PIPE_DEFAULTS), components: copy(state.inputs.pipe ?? []) }; else delete w.pipe;
   // steam takes no inputs (always water); the exchanger and the pipe keep their own
-  const { steam, hx, charts, pipe, ...inputs } = w.inputs;
+  const { steam, hx, charts, pipe, solution, ...inputs } = w.inputs;
+  // the workspace "pH and ions" (format 15): kept only when something was typed
+  if (w.solution == null) delete w.solution;
   w.inputs = inputs;
   // the fluid charts (format 5): kept only when they were used, with their components and feed (so the inputs and the
   // compositions of format 4 stay as they were)
@@ -207,7 +211,7 @@ export function projectOf(state, { version = "", results, now = new Date() } = {
   const needs12 = usesColumnSpecs0029(flowsheet) || usesColumnSpecs0029(state.reactor) || usesColumnSpecs0029(state.column);
   const needs13 = hasEnergyFeed(flowsheet) || hasEnergyFeed(state.reactor) || hasEnergyFeed(state.column);
   const needs14 = hasColumnPressureDrop(flowsheet) || hasColumnPressureDrop(state.reactor) || hasColumnPressureDrop(state.column);
-  const needs15 = hasCost(state.cost) || [flowsheet, state.reactor, state.column].some(f => hasHeatSettings(f) || hasOwnMethod(f) || hasTubes(f) || hasIons(f)) || w.hx?.U?.tubes != null;
+  const needs15 = hasCost(state.cost) || hasOwnIonPairs(state.userData) || [flowsheet, state.reactor, state.column].some(f => hasHeatSettings(f) || hasOwnMethod(f) || hasTubes(f) || hasIons(f)) || w.hx?.U?.tubes != null || w.solution != null || state.view === "solution";
   const doc = { fugacity_project: needs15 ? 15 : needs14 ? 14 : needs13 ? 13 : needs12 ? 12 : needs11 ? 11 : needs10 ? 10 : needs9 ? 9 : needs8 ? 8 : needs7 ? 7 : needs6 ? 6 : w.chart ? 5 : needs4 ? 4 : state.userData ? 3 : 2, saved_with: `chepta ${version}`.trim(), saved_at: now.toISOString() };
   if (state.title) doc.title = String(state.title);
   doc.workbench = w;
@@ -275,12 +279,14 @@ export function readProject(input) {
   if ([doc.flowsheet, doc.reactor, doc.column].some(hasHeatSettings) && f < 15) throw new Error(`The settings of the Energy page (flowsheet.heatIntegration) need format 15 (this file says format ${f}).`);
   if ([doc.flowsheet, doc.reactor, doc.column].some(hasIons) && f < 15) throw new Error(`Salts, acids and bases, and the method for them ("PITZER", "ENRTL"), need format 15 (this file says format ${f}).`);
   if ([doc.flowsheet, doc.reactor, doc.column].some(hasOwnMethod) && f < 15) throw new Error(`A property method of its own for a unit (method) needs format 15 (this file says format ${f}).`);
+  if ((w.solution != null || w.view === "solution") && f < 15) throw new Error(`The workspace "pH and ions" (workbench.solution) needs format 15 (this file says format ${f}).`);
   if (w.chart != null && f < 5) throw new Error(`workbench.chart needs format 5 (this file says format ${f}).`);
   if ((hasBlock(doc.flowsheet, FORMAT_6_BLOCKS) || hasBlock(doc.reactor, FORMAT_6_BLOCKS)) && f < 6) throw new Error(`The flowsheet's column, crystallizer, evaporator, extraction and membrane blocks need format 6 (this file says format ${f}).`);
   if (doc.column != null && f < 6) throw new Error(`The Column workspace needs format 6 (this file says format ${f}).`);
   if (doc.flowsheet?.energyStreams != null && f < 4) throw new Error(`flowsheet.energyStreams needs format 4 (this file says format ${f}).`);
   if (doc.user_data != null) {
     if (f < 3) throw new Error(`user_data needs format 3 (this file says format ${f}).`);
+    if (hasOwnIonPairs(doc.user_data) && f < 15) throw new Error(`Numbers of your own for a pair of ions (user_data.ion_pairs) need format 15 (this file says format ${f}).`);
     checkUserData(doc.user_data);   // throws "user data: ..." naming the problem
   }
   if (hasCost(doc.cost) && f < 15) throw new Error(`The cost section ("cost": equipment that is not simulated, changes to machines) needs format 15 (this file says format ${f}).`);
@@ -317,6 +323,7 @@ export function stateFromProject(input) {
     const { components, ...rest } = w.pipe;
     cfg.pipe = rest;   // checked by normalizePipe, which throws naming the wrong value
   }
+  if (w.solution != null) cfg.solution = w.solution;   // checked by normalizeSolution
   if (w.chart != null) {
     if (typeof w.chart !== "object" || Array.isArray(w.chart)) throw new Error("workbench.chart must be an object.");
     const { components, z, ...rest } = w.chart;
@@ -332,7 +339,7 @@ export function stateFromProject(input) {
   if (doc.cost != null) s.cost = copy(doc.cost);   // the Cost view changes it (cost-view.js); readProject has checked it
   if (w.inputs != null) {
     if (typeof w.inputs !== "object" || Array.isArray(w.inputs)) throw new Error("workbench.inputs must be an object such as { txy: [\"ethanol\", \"water\"] }.");
-    const { steam, ...inputs } = w.inputs;
+    const { steam, solution, ...inputs } = w.inputs;
     s = applyPatch(s, { inputs });
   }
   // the Heat exchanger's components: saved with the workspace (format 4); else seeded as a new workbench seeds them,

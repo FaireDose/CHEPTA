@@ -28,9 +28,9 @@ export function displayUnit(kind, u) {
 }
 
 /** "F2 molar flow (Ethanol)", "COL reflux ratio", "SP1 fraction to an outlet, outlet 2" */
-export function varyText(d, nameOf = c => c) {
+export function varyText(d, nameOf = c => c, blockName = b => b) {
   const v = d.vary ?? {};
-  return `${v.block} ${keyWords(v.key).toLowerCase()}${v.component ? ` (${nameOf(v.component)})` : ""}${v.index != null ? `, ${v.key === "side_draws" ? "draw" : v.key === "pumparounds" ? "pumparound" : v.key === "stage_duties_kW" ? "entry" : "outlet"} ${v.index + 1}` : ""}`;
+  return `${blockName(v.block)} ${keyWords(v.key).toLowerCase()}${v.component ? ` (${nameOf(v.component)})` : ""}${v.index != null ? `, ${v.key === "side_draws" ? "draw" : v.key === "pumparounds" ? "pumparound" : v.key === "stage_duties_kW" ? "entry" : "outlet"} ${v.index + 1}` : ""}`;
 }
 /** "the mass fraction of Ethyl acetate in S4", "the duty of H1", with "over ..." for a ratio */
 export function targetText(t, nameOf = c => c) {
@@ -40,11 +40,11 @@ export function targetText(t, nameOf = c => c) {
 }
 
 /** One line of a solved specification's answer. */
-export function answerLine(r, u, nameOf = c => c) {
+export function answerLine(r, u, nameOf = c => c, blockName = b => b) {
   if (!r) return null;
   const vt = displayUnit(unitKind(r.varied.key), u), tt = displayUnit(r.target.ratio_of ? "" : unitKind(r.target.quantity), u);
   const val = (x, du) => `${fmtShort(du.to(x), 6)}${du.label && !/ to |\//.test(du.label) ? ` ${du.label}` : ""}`;
-  return `${r.met === false ? "Not met" : "Met"}: ${val(r.target.reached, tt)} (asked ${val(r.target.asked, tt)}), with ${varyText({ vary: r.varied }, nameOf)} = ${val(r.varied.value, vt)}; ${r.solves} solve${r.solves === 1 ? "" : "s"}.`;
+  return `${r.met === false ? "Not met" : "Met"}: ${val(r.target.reached, tt)} (asked ${val(r.target.asked, tt)}), with ${varyText({ vary: r.varied }, nameOf, blockName)} = ${val(r.varied.value, vt)}; ${r.solves} solve${r.solves === 1 ? "" : "s"}.`;
 }
 
 /** The manual's section on design specifications (the page's one link to it). */
@@ -55,7 +55,7 @@ export const MANUAL_URL = "https://github.com/FaireDose/CHEPTA/blob/main/docs/mo
  * specification with Vary and Until side by side, and its answer. env: { fs, put, f, set, uid, u, result, failure,
  * kit: { numberField, selectField, segRow }, nameOf }. `failure` is explainFailure(...) of the last solve, or null.
  */
-export function designSpecPage({ fs, put, f, set, uid, u, result, failure, kit, nameOf }) {
+export function designSpecPage({ fs, put, f, set, uid, u, result, failure, kit, nameOf, blockName = b => b }) {
   const list = fs.designSpecs ?? [];
   const can = varyBlocks(fs).length > 0;
   const add = h("button", { type: "button", class: "fa-mini fa-ds-add", "data-fk": "fs-ds-add", title: can ? "Add a design specification" : "Give a block an input first",
@@ -67,12 +67,12 @@ export function designSpecPage({ fs, put, f, set, uid, u, result, failure, kit, 
       add,
       h("a", { class: "fa-ds-manual", href: MANUAL_URL, target: "_blank", rel: "noopener", "data-fk": "fs-ds-manual" }, "Manual")),
     failure ? failureBox(failure, { fs, put, f, set }) : null,
-    list.length ? h("div", { class: "fa-ds-list" }, ...list.map((d, k) => specCard({ d, k, fs, put, uid, u, result, kit, nameOf })))
+    list.length ? h("div", { class: "fa-ds-list" }, ...list.map((d, k) => specCard({ d, k, fs, put, uid, u, result, kit, nameOf, blockName })))
       : h("div", { class: "fa-empty", "data-fk": "fs-ds-empty" }, can ? "No design specification yet." : "No design specification yet. Place a block with an input first."));
 }
 
 /** One specification's card: name, status and remove; Vary and Until; its answer. */
-function specCard({ d, k, fs, put, uid, u, result, kit, nameOf }) {
+function specCard({ d, k, fs, put, uid, u, result, kit, nameOf, blockName }) {
   const { numberField, selectField, segRow } = kit;
   const comps = fs.components.map(c => [c, nameOf(c)]);
   const id = `ds${k}`, v = d.vary ?? {}, t = d.target ?? {};
@@ -103,7 +103,7 @@ function specCard({ d, k, fs, put, uid, u, result, kit, nameOf }) {
     ...problems.map(p => warning(p, { attrs: { role: "alert", "data-fk": `fs-ds-problem-${k}` } })),
     h("div", { class: "fa-ds-cols" },
       h("fieldset", { class: "fa-ds-col" }, h("legend", {}, "Vary"),
-        selectField("Block", varyBlocks(fs).map(b => [b.id, b.label ? `${b.label} (${b.id})` : b.id]).concat(fs.blocks.some(b => b.id === v.block) && !varyBlocks(fs).some(b => b.id === v.block) ? [[v.block, v.block]] : []),
+        selectField("Block", varyBlocks(fs).map(b => [b.id, b.type === "feed" && blockName(b.id) !== b.id ? `${blockName(b.id)} (feed)` : b.label ? `${b.label} (${b.id})` : b.id]).concat(fs.blocks.some(b => b.id === v.block) && !varyBlocks(fs).some(b => b.id === v.block) ? [[v.block, v.block]] : []),
           v.block, x => put(setVaried(fs, k, x)), `fs-ds-block-${k}`, uid),
         choices.length ? selectField("Input", choices.map(x => [x.key, x.label]).concat(c ? [] : [[v.key, keyWords(v.key)]]), v.key, x => put(setVaried(fs, k, v.block, x)), `fs-ds-key-${k}`, uid) : null,
         c?.component ? selectField("Component", [["", "Total flow"], ...comps], v.component ?? "", x => upd({ vary: { component: x || null } }), `fs-ds-vcomp-${k}`, uid) : null,
@@ -125,12 +125,12 @@ function specCard({ d, k, fs, put, uid, u, result, kit, nameOf }) {
           WITH_COMPONENT.has(ro.quantity) ? selectField("Its component", comps, ro.component ?? fs.components[0], x => upd({ target: { ratio_of: { ...ro, component: x } } }), `fs-ds-rcomp-${k}`, uid) : null,
         ] : []),
         numberField(ratio ? "Ratio" : "Value", t.value == null ? "" : String(tu.to(t.value)), t2 => { const x = tu.from(t2); if (x == null) return false; upd({ target: { value: x } }); },
-          { id: `${id}-value`, uid, unit: tu.label || "ratio" }),
+          { id: `${id}-value`, uid, unit: tu.label || (ratio ? "ratio" : undefined) }),
         numberField("Tolerance", d.tolerance == null ? "" : String(d.tolerance), t2 => {
           if (t2 === "") return upd({ tolerance: null });
           const x = Number(t2.replace(",", ".")); if (!(x > 0 && x < 0.1)) return false; upd({ tolerance: x });
         }, { id: `${id}-tol`, uid, unit: ["mole_fraction", "mass_fraction", "VF", "pH"].includes(t.quantity) && !ratio ? "absolute" : "relative", placeholder: "default" }))),
-    r ? h("p", { class: `fa-dof ${r.met === false ? "is-bad" : "is-ok"}`, role: "status", "data-fk": `fs-ds-answer-${k}` }, answerLine(r, u, nameOf)) : null);
+    r ? h("p", { class: `fa-dof ${r.met === false ? "is-bad" : "is-ok"}`, role: "status", "data-fk": `fs-ds-answer-${k}` }, answerLine(r, u, nameOf, blockName)) : null);
 }
 
 /** The engine's refusal of a design specification, or the time limit, in plain words, with "Use as start" where the

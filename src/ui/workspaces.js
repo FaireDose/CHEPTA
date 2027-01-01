@@ -20,6 +20,8 @@ export const WORKSPACES = [
   { id: "steam", label: "Charts", short: "Charts", icon: "dome", views: ["steam", "charts"], view: "steam" },
   { id: "solubility", label: "Solubility", short: "Solubility", icon: "henry", views: ["henry", "solid", "sle"], view: "henry" },
   { id: "properties", label: "Properties", short: "Properties", icon: "curves", views: ["properties"], view: "properties" },
+  // proposal 0035, step E10: one solution of salts, acids, bases and gases in water, without a flowsheet
+  { id: "solution", label: "pH and ions", short: "pH, ions", icon: "flask", views: ["solution"], view: "solution" },
   { id: "flash", label: "Flash", short: "Flash", icon: "drum", views: ["flash"], view: "flash" },
   // proposal 0013: pre-sizing a heat exchanger (step 2) and rating one of a given area (step 8)
   { id: "hx", label: "Heat exchanger", short: "Exchanger", icon: "hx", views: ["hx"], view: "hx" },
@@ -36,7 +38,7 @@ export const WORKSPACES = [
  * more than one). `locked`: models on the roadmap, shown but not available yet.
  */
 export const SECTIONS = [
-  { id: "thermo", label: "Properties & Equilibria", short: "Prop. & eq.", icon: "ternary", workspaces: ["equilibrium", "steam", "solubility", "properties"] },
+  { id: "thermo", label: "Properties & Equilibria", short: "Prop. & eq.", icon: "ternary", workspaces: ["equilibrium", "steam", "solubility", "properties", "solution"] },
   { id: "units", label: "Unit models", short: "Units", icon: "drum", workspaces: ["flash", "hx", "pipe", "reactor", "column"] },
   { id: "flowsheet", label: "Flowsheet", short: "Flowsheet", icon: "flowsheet", workspaces: ["flowsheet"] },
 ];
@@ -108,6 +110,7 @@ export const INPUTS = {
   sle: { kind: "slots", n: 2, liquid: true, solid: [0, 1], activityOnly: true, what: "a solid-liquid diagram", roles: ["x axis", "1 − x"] },
   properties: { kind: "slots", n: 1, liquid: false, what: "the property curves", roles: ["pure component"] },
   steam: { kind: "none", what: "the steam tables" },
+  solution: { kind: "none", what: "a solution" },   // what is in the water: state.solution (solution-logic.js)
   // a pure fluid or a mixture with an equation of state (proposal 0013, step 7)
   charts: { kind: "list", min: 1, max: 6, liquid: false, eosOnly: true, what: "a fluid chart" },
   flowsheet: { kind: "none", what: "the flowsheet" },
@@ -257,6 +260,7 @@ export function seedInputs(components = [], { gas, solvent, propComponent, model
     sle: normalizeInputs("sle", ["benzene", "naphthalene"]),
     properties: [pickId(propComponent, ud) ?? ids[0] ?? "water"],
     steam: [],
+    solution: [],
     charts: normalizeInputs("charts", ids.slice(0, 6), ud),
     flowsheet: [],
     reactor: [],

@@ -36,6 +36,14 @@ const REACT = new Set(pitzerData.react.map(r => key(...r)));
 /** The record of a pair of ions in src/data/enrtl.json, or null. */
 export const enrtlPair = (a, b) => PAIRS.get(key(a, b)) ?? null;
 
+const OTHER = new WeakMap();   // numbers of one's own, indexed once
+/** The lookup of a pair's record: in `data` (the form of src/data/enrtl.json), or in the shipped numbers. */
+export function pairsOf(data) {
+  if (data && !OTHER.has(data)) OTHER.set(data, new Map(data.pairs.map(p => [key(p.cation, p.anion), p])));
+  const m = data ? OTHER.get(data) : PAIRS;
+  return (a, b) => m.get(key(a, b)) ?? null;
+}
+
 /** The strongest saturated solutions whose solubility was compared, and the hottest: pair of ions → { I, T } (src/data/salt-crystals.json, enrtl-crystals.json). */
 const SATURATED = new Map();
 for (const c of crystalData.crystals) if (c.I_saturated) {
@@ -51,7 +59,7 @@ const boltzmann = (p, T) => { const [t, d] = term(p, T), g = Math.exp(-AL * t); 
  * @param {{pairs: object[]}} [data]  other numbers, in the form of src/data/enrtl.json
  */
 export function enrtlModel(ids, data) {
-  const pairOf = data ? (m => (a, b) => m.get(key(a, b)))(new Map(data.pairs.map(p => [key(p.cation, p.anion), p]))) : (a, b) => PAIRS.get(key(a, b));
+  const pairOf = pairsOf(data);
   const n = ids.length, z = ids.map(id => speciesRecord(id).charge), az = z.map(Math.abs);
   const cat = [], an = [], neu = [];
   z.forEach((v, i) => (v > 0 ? cat : v < 0 ? an : neu).push(i));
@@ -322,15 +330,16 @@ export function enrtlModel(ids, data) {
     if (Math.abs(net) > 1e-6 * Math.max(eq, 1e-6)) throw fail("BAD_INPUT", `Ions in water: the solution is not electrically neutral: ${net > 0 ? "+" : ""}${+net.toPrecision(4)} mol of charge per kg of water. Check the molalities.`, { net_charge_mol_kg: net });
     let I = 0, share = 0, reach = 0, met = 0, ends = 0;
     for (let i = 0; i < n; i++) I += m[i] * z[i] ** 2 / 2;
-    const missing = [], small = [], lent = [], estimated = [], hot = [];
+    const missing = [], small = [], lent = [], estimated = [], hot = [], mine = [];
     cat.forEach((c, ci) => an.forEach((a, ai) => {
       if (!(m[c] > 0 && m[a] > 0) || REACT.has(key(ids[c], ids[a]))) return;
       const name = `${ids[c]} with ${ids[a]}`, r = table[ci][ai], low = Math.min(m[c], m[a]);
       if (!r) { if (main(c) && main(a)) missing.push(name); else if ((main(c) || main(a)) && low > LIMITS.trace_mol_kg) small.push(name); return; }
       const w = m[c] * az[c] * m[a] * az[a];
-      share += w; const own = r.I_max ?? LIMITS.I_unchecked, s = SATURATED.get(key(ids[c], ids[a]));
-      reach += w * own; ends += w * Math.max(ENRTL_REFUSE * own, pitzerRefuses(ids[c], ids[a])); met += w * Math.max(own, s && T <= s.T + LIMITS.both_K ? s.I : 0);
+      share += w; const own = r.I_max ?? LIMITS.I_unchecked, user = r.tier === "user", s = user ? null : SATURATED.get(key(ids[c], ids[a]));
+      reach += w * own; ends += w * Math.max(ENRTL_REFUSE * own, user ? 0 : pitzerRefuses(ids[c], ids[a])); met += w * Math.max(own, s && T <= s.T + LIMITS.both_K ? s.I : 0);
       if (r.tier === "estimate" && low > LIMITS.trace_mol_kg) estimated.push(`${name}${r.like ? ` (taken from ${r.like})` : ""}`);
+      if (user && low > LIMITS.trace_mol_kg) mine.push(`${name}${r.I_max ? "" : ` (no strength given: ${LIMITS.I_unchecked} mol/kg is taken as their limit)`}`);
       if (!(main(c) && main(a))) return;
       if (r.from && r.tier !== "estimate" && !r.checked) lent.push(name);
       const single = r.T_K[0] === r.T_K[1] || r.T_K[1] === 298.15, lo = single ? 288.15 : r.T_K[0], hi = Math.max(single ? 308.15 : r.T_K[1], s?.T ?? 0);
@@ -346,6 +355,7 @@ export function enrtlModel(ids, data) {
     if (small.length) warn("missing_pair", `Electrolyte NRTL: no numbers for ${small.join("; ")}; the usual ones for an unknown pair are taken, because one of the two ions is below ${LIMITS.main_mol_kg} mol/kg.`);
     if (lent.length) warn("unchecked_pair", `Electrolyte NRTL: the numbers for ${lent.join("; ")} follow the Pitzer model and were not compared with measured values in CHEPTA.`);
     if (estimated.length) warn("estimated_pair", `Electrolyte NRTL: the numbers for ${estimated.join("; ")} are an estimate from a similar salt, not data.`);
+    if (mine.length) warn("own_pair", `Electrolyte NRTL: your own numbers are used for ${mine.join("; ")}.`);
     return warnings;
   }
 

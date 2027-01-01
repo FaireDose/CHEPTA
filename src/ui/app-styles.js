@@ -776,6 +776,7 @@ a.fa-mini{text-decoration:none}
 .fa-window-bar{margin:0}
 .fa-mydata select,.fa-mydata textarea,.fa-mydata input{max-width:100%; min-width:0}
 .fa-mydata .fa-field{flex-direction:column; align-items:stretch; justify-content:flex-start; gap:3px}
+.fa-mydata>*,.fa-mydata .fa-field{min-width:0; max-width:100%}
 .fa-mydata .fa-field select,.fa-mydata .fa-field textarea{max-width:100%}
 .fa-in-row{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:flex-end; margin:6px 0}
 .fa-mydata-list{list-style:none; margin:0; padding:0; display:grid; gap:8px}
@@ -815,6 +816,9 @@ a.fa-mini{text-decoration:none}
 .fa-rx-props{display:grid; gap:2px; margin:6px 0; font-size:12.5px}
 .fa-rx-list{margin:6px 0; padding-left:16px; font-size:12.5px; display:grid; gap:3px}
 .fa-chip-x{background:none; border:0; cursor:pointer; font-size:14px; line-height:1; padding:0 2px; color:inherit}
+.fa-field-name{margin:8px 0 3px; font-size:12px; color:var(--fug-fg2)}
+.fa-sol-row{display:flex; align-items:center; gap:4px} .fa-sol-row>.fa-field{flex:1; min-width:0}
+.fa-sol{display:grid; gap:16px; min-width:0} .fa-sol .fa-table td,.fa-sol .fa-table th{text-align:left} .fa-sol .fa-table .fug-num{text-align:right}
 .fa-need-start{max-width:520px; margin:32px auto}
 .fa-need{max-width:520px; margin:32px auto; border:1px dashed var(--fug-rule); border-radius:10px; padding:18px 20px; background:var(--fa-panel); font-size:13px}
 .fa-need h3{margin:0 0 8px; font-size:14px; font-weight:600}
@@ -937,7 +941,7 @@ a.fa-mini{text-decoration:none}
 .fug-app[data-size="narrow"] .fa-hide-narrow,.fug-app[data-size="narrow"] .fa-grow{display:none}
 .fug-app[data-size="narrow"] .fa-units{grid-template-columns:auto auto}
 .fug-app[data-size="narrow"] .fa-field{justify-content:flex-start}
-.fug-app[data-size="narrow"] .fa-drawer{width:100%; border-left:0; height:auto; min-height:100%}
+.fug-app[data-size="narrow"] .fa-drawer{width:100%; border-left:0}
 .fug-app[data-size="narrow"] .fa-status>.fa-cell:last-child{display:none}
 /* the chart box keeps its desktop height basis (420 px) in the stacked canvas: let it be as tall as the chart */
 .fug-app[data-size="narrow"] .fa-canvas>.fa-plot{flex:none}

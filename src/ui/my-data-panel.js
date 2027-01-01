@@ -26,6 +26,7 @@ import { FIT_EQUATION, INPUT_UNITS, T_UNITS, parseTable, toRecordUnits, fitPoint
 import { userDataDoc, userDataText, userDataFileName, readUserDataFile, mergeUserData, userDataPackage, removeUserDataEntry, putUserData, userDataList, setEntryUse } from "./user-data-file.js";
 import { tLabel, fmtShort } from "./properties-logic.js";
 import pkg from "../../package.json" with { type: "json" };
+import { ionPairSection } from "./my-data-ions.js";
 import { pairSection, groupsSection } from "./my-data-pairs-groups.js";
 
 /** Property labels, the vapour pressure included. */
@@ -99,6 +100,7 @@ function sections(env, m, draw) {
     section("Add a property", ...propertyForm(env, m, draw)),
     section("Add a component of your own", ...componentForm(env, m, draw)),
     section("Pair parameters", ...pairSection(env, m, draw)),
+    section("Ion pairs in water", ...ionPairSection(env, m, draw)),
     section("Modified UNIFAC 2.0 groups", ...groupsSection(env, m, draw)),
     section("My data as a file", ...filesSection(env, m, draw)),
     section("What your data is",

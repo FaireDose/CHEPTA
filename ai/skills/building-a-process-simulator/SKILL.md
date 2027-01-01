@@ -448,6 +448,15 @@ Before building, check this list: the lesson may already be in the engine. State
 - **Lesson:** a slow refusal is a search without progress. Count the steps that came no closer and stop; a time limit only hides the cause.
 - **Records:** [decision 2026-12-31-05](../../../docs/decisions/2026-12-31-05-salts-with-alcohol.md). **Test:** [test/salts-with-alcohol.test.js](../../../test/salts-with-alcohol.test.js).
 
+### Screens for a calculation that is already built (step E10)
+
+- **Lesson:** build the tasks from an empty project, with the screen only. Every earlier check opened a finished example, so nobody saw that an evaporating crystallizer had no vapour outlet to connect, or that half of My data could not be reached on a phone.
+- **Lesson:** a default that depends on the order of connecting needs to be shown. An absorber took the first stream at the top; with the gas connected first it did not converge, and the message named another cause.
+- **Lesson:** an input that is ignored must say so. A tank placed before its reaction was written ran without it, in silence.
+- **Lesson:** a refusal that names a way out gets a button for it, and its first line must say something: a line cut at a colon showed only "Pitzer model".
+- **Lesson:** own numbers go through the same door as the shipped ones. Test: the shipped numbers typed again give the same digits.
+- **Records:** [decision 2027-01-01-02](../../../docs/decisions/2027-01-01-02-ion-screens.md). **Test:** [test/ion-screens.test.js](../../../test/ion-screens.test.js); in a browser: `scripts/check-ion-tasks-screen.mjs`.
+
 ### Reactors with ions (step E7)
 
 - **Lesson:** a mixture of salts can be written in many ways. Follow what is conserved (ions, atoms), and write it back with the components at the end; a search over the flows of whole salts stops at a wall that is not there.
