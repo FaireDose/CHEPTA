@@ -273,6 +273,11 @@ Never change a rule to repair kind 1, 2 or 5.
 - **Steam pressure alone saves no money.** From one boiler a kWh of steam costs the same at every pressure, so two levels cost as much as one. The saving comes from a cheaper low-pressure steam (behind a turbine) or from less heat:
   ask for the user's price before you praise a level ([decision 2026-12-30-08](../../../docs/decisions/2026-12-30-08-several-utilities.md), `test/heat-utilities.test.js`).
 
+- **Heat recovery changes the price on both sides.** Less steam, more exchanger area. Judge a network by the cost per kg with the exchangers in it, not by the steam it saves; the Energy page's areas are rough until the exchangers are drawn
+  ([decision 2026-12-29-09](../../../docs/decisions/2026-12-29-09-heat-network.md)).
+- **Salt, acid and caustic ask for another material.** A stream that carries chloride, strong acid or hot caustic is a reason to ask the user about the material before any price; CHEPTA's material is a proposal.
+- **A limit in a rule makes a jump in the price.** Known and not repaired yet: motors at 37 kW, exchangers at 70 bar. Before you compare two designs on both sides of such a limit, calculate one of them on each side.
+
 ## Before you report
 
 - [ ] Size, pressure, material and number checked before the price.

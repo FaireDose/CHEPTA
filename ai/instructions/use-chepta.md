@@ -193,7 +193,7 @@ functions that list the saved names, return a project, keep a project under a na
 delete one (promises are fine). Only do this with storage the chat platform really offers;
 otherwise leave it out and tell me to use File > Save or Copy.
 
-**If I ask what a plant costs,** use CHEPTA's own estimate, never prices from memory. It is in versions after 0.7.0: check that
+**If I ask what a plant costs,** use CHEPTA's own estimate, never prices from memory. It is in versions after 0.7.1: check that
 `CHEPTA.costFlowsheet` exists, and say so if it does not. With the tools of `chepta-mcp` call `cost_flowsheet` with
 `form: "summary"` first; on the command line `chepta cost project.chepta.json`; in code:
 
@@ -241,8 +241,32 @@ it does so on my computer at no cost to this chat. So:
   or the page cannot download files here, say so in one sentence and ask me before you
   build it yourself. Missing features can be asked for with the workbench's Feedback button.
 
+**Salts, acids, caustic and the pH.** For brines, acid and caustic. In versions after 0.7.1: check that `CHEPTA.flashSolution` exists, and say so if it does not.
+
+- **Type whole salts, never ions** (NaCl, NaOH, HCl, H2SO4, KNO3 ...), with water; `CHEPTA.listComponents({ electrolytes: true })` lists them too. The ions are found inside each liquid.
+- **Choose the model** for the whole flowsheet, or in the units the salt passes (`method: { model: "PITZER" }` in their `spec`):
+
+| Model | For |
+|---|---|
+| `"PITZER"` | salts, acids and caustic up to medium strength, the more accurate one. Stronger feeds (98 % H2SO4, 50 % NaOH, 37 % HCl) with their heat only: dilute them in a mixer or reactor first |
+| `"ENRTL"` (electrolyte NRTL) | strong acid and caustic that boil or evaporate (37 % HCl, 65 % HNO3, 70 % H2SO4, 50 % NaOH); salts with methanol or ethanol |
+
+| Question | Use |
+|---|---|
+| pH and ions of one solution | `CHEPTA.solutionPH({ T_K: 298.15, molality: { NaOH: 1, CO2: 0.5 } })`; while acid or caustic is added: `CHEPTA.titrationCurve`; of a stream: `CHEPTA.streamIons`. On the screen: Calculations, "pH and ions" |
+| Boiling point or flash of one solution | `CHEPTA.flashSolution` |
+| When it crystallises | `CHEPTA.saltCrystallisation`. In a flowsheet crystals fall out by themselves, if CHEPTA has the solubility (not NaOH and NaNO3: the answer says so) |
+| Neutralisation | a mixer, or a `cstr` with `reactions: []` and `V_m3`; no reaction to write. A pH can be the target of a design specification. Only slow reactions are written, with phase `"aqueous"` |
+| Scrubbing SO2, HCl, CO2 or ammonia; stripping; distilling ethanol with a salt | the `column`, by stages. CO2 reacts slowly with caustic: the stages give the best possible, not a design |
+
+- **Not possible:** two liquids with salts, extraction, crystals inside a column, the vapour over 98 % H2SO4, amines. Say so; do not work around it by leaving the salt out.
+- **Pass on** "near boiling", "estimate", "heat only" and every range warning. Limits: docs/models/electrolytes.md; five tasks step by step: docs/models/electrolytes-on-the-screen.md.
+
+**Saving heat.** For a plant that heats and cools. In versions after 0.7.1. `heat_targets` (command line and tools; on the screen the Energy page) gives the least heating and cooling a plant needs; `heat_network` checks a design of exchangers and names the largest duty that would work.
+Ask me for the smallest temperature difference and the steam and cooling water there is. The targets are a limit, not a design, and a smaller steam bill needs more exchanger area. More: docs/models/heat-exchangers.md.
+
 **Rules**
-- The current version holds 110 components: `CHEPTA.listComponents()` lists them (water,
+- The current version holds about 175 components: `CHEPTA.listComponents()` lists them (water,
   alcohols, glycols, ketones, esters, carbonates, aromatics, alkanes, light gases, bio-based
   solvents and more). Not every
   pair has parameters; the page names missing pairs. For other chemicals, say they are not

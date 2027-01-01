@@ -40,3 +40,14 @@ block); the refusal or warning text, if any.
 | Liquid properties at 298.15 K | supported for density; no enthalpy (`h_J_mol` is null) | `pure(...).props(298.15, 101.325)` |
 | Solid-liquid equilibrium | needs no vapour pressure (shown for lactide + water, another component of the same list) | `s.solidSolubility("lactide", 330)` |
 | Remedy | the person's own vapour pressure in My data fills the gap; the databank stays unchanged | the engine overlay of [PR #131](https://github.com/FaireDose/CHEPTA/pull/131); the test's made-up record gives a finite `bubbleT` |
+
+**Salts and ions: the same question, other words.** A salt's numbers are kept per pair of ions, for one ion model and one range.
+
+| Gap | What happens | Smallest remedy |
+|---|---|---|
+| Pair of ions without numbers | refused when both are main ions (above 0.1 mol/kg), with the pair named; an estimate borrowed from a similar salt is marked as one | own numbers under My data, "Ion pairs in water", with the source |
+| Too strong for the model | Pitzer: heat only, or refused; the message names the limit | electrolyte NRTL in that unit, or dilute first |
+| Salt with an alcohol that was not fitted | an estimate up to 5 mol % alcohol, refused above | another salt from `src/data/enrtl-alcohol.json`, or data to fit |
+| Crystal without a solubility (NaOH, NaNO3) | it stays dissolved and the answer says so | take the solid out with a component separator, by your own number |
+
+Limits and sources: [docs/models/electrolytes.md](../../../../docs/models/electrolytes.md).
