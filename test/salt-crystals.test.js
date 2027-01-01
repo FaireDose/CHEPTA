@@ -27,7 +27,8 @@ test("solubility in water against measured values", () => {
   // average and largest difference allowed, %: the points of the fits, and those held back (rounded up from what came out on 2026-12-30)
   const rows = pure(), allowed = { "NaCl": [0.2, 0.3, 1, 3.6], "KCl": [0.5, 0.6, 1.1, 11.5], "NH4Cl": [0.5, 1, 0.9, 4], "Na2SO4·10H2O": [1.7, 2.5, 1.9, 11.5], "Na2SO4": [0.5, 1.3, 1.6, 4.1], "K2SO4": [0.2, 0.4, 1.5, 4.6], "(NH4)2SO4": [0.4, 1, 0.8, 2.9],
     "CaSO4·2H2O": [0.6, 1.2, 1.2, 4.7], "Na2CO3·10H2O": [0.9, 1.7, 2.2, 3.9], "Na2CO3·7H2O": [0.5, 0.5, 0, 0], "Na2CO3·H2O": [0.5, 1.2, 0.9, 2.3], "NaHCO3": [0.3, 0.4, 0.7, 1.1], "KNO3": [0.8, 1.1, 4.5, 11.5], "CaCl2·6H2O": [1.7, 2.2, 2.7, 6.5] };
-  assert.deepEqual(Object.keys(allowed).sort(), CRYSTALS.filter(c => c.tier === "fitted").map(c => c.id).sort());
+  // (the crystals of the sulfites: test/sulfites.test.js)
+  assert.deepEqual(Object.keys(allowed).sort(), CRYSTALS.filter(c => c.tier === "fitted" && !/^Na2S(2O5|O3)/.test(c.id)).map(c => c.id).sort());
   for (const [id, limits] of Object.entries(allowed)) for (const [k, use] of [[0, "fit"], [2, "held back"]]) {
     const d = rows.filter(r => r.solid.replace(" ", "·") === id && r.crystal === id && r.use === use && r.d !== null).map(r => Math.abs(r.d)); if (!d.length) { assert.equal(limits[k + 1], 0, id); continue; }
     const average = d.reduce((a, b) => a + b, 0) / d.length, largest = Math.max(...d);

@@ -1,0 +1,277 @@
+{
+  "fugacity_project": 15,
+  "saved_with": "chepta 0.7.0",
+  "saved_at": "2026-12-31T12:00:00.000Z",
+  "workbench": {
+    "view": "flowsheet",
+    "diagram": "txy",
+    "model": "NRTL",
+    "eos": "PR",
+    "vapour": "ideal",
+    "P_kPa": 101.325,
+    "T_K": null,
+    "units": {
+      "T": "C",
+      "P": "kPa",
+      "basis": "mass",
+      "viscosity": "mPa s",
+      "flow": "kmol/h",
+      "massFlow": "kg/h",
+      "duty": "kW"
+    },
+    "basis": "mole",
+    "inputs": {
+      "txy": [
+        null,
+        null
+      ],
+      "ternary": [
+        null,
+        null,
+        null
+      ],
+      "azeotropes": [],
+      "pxy": [
+        null,
+        null
+      ],
+      "envelope": [],
+      "flash": [],
+      "henry": {
+        "gas": "oxygen",
+        "solvent": "water"
+      },
+      "solid": [
+        "benzoic-acid",
+        "ethanol"
+      ],
+      "sle": [
+        "benzene",
+        "naphthalene"
+      ],
+      "properties": [
+        "water"
+      ],
+      "flowsheet": [],
+      "reactor": [],
+      "column": []
+    },
+    "z": {
+      "pxy": null,
+      "envelope": null
+    },
+    "flash": {
+      "spec": "PVF",
+      "T_K": 350,
+      "P_kPa": 101.325,
+      "VF": 0.5,
+      "Q_J_mol": 0,
+      "feedT_K": 298.15,
+      "feedP_kPa": 101.325,
+      "duty": false,
+      "z": null,
+      "flow": 100,
+      "flowUnit": "kmol/h"
+    },
+    "sets": {},
+    "prefer": null,
+    "henryT_K": 298.15,
+    "henryP_kPa": 101.325,
+    "compareGases": false,
+    "sleT_K": 298.15,
+    "solidUnit": "mole",
+    "property": "density",
+    "steamP_kPa": [
+      10,
+      100,
+      1000,
+      10000
+    ],
+    "background": true,
+    "residueCurves": true,
+    "isotherms": true,
+    "grid": 40,
+    "panels": {
+      "left": true,
+      "right": true
+    },
+    "ribbon": true
+  },
+  "flowsheet": {
+    "components": [
+      "water",
+      "sulfur-dioxide",
+      "sodium-hydroxide",
+      "carbon-dioxide",
+      "nitrogen",
+      "oxygen"
+    ],
+    "thermo": {
+      "model": "PITZER",
+      "vapour": "ideal"
+    },
+    "blocks": [
+      {
+        "id": "GAS",
+        "type": "feed",
+        "spec": {
+          "flow_kmol_h": {
+            "nitrogen": 718,
+            "carbon-dioxide": 80,
+            "oxygen": 45,
+            "water": 155,
+            "sulfur-dioxide": 2
+          },
+          "T_K": 328.15,
+          "P_kPa": 103
+        },
+        "x": 60,
+        "y": 400,
+        "label": "Flue gas"
+      },
+      {
+        "id": "NAOH",
+        "type": "feed",
+        "spec": {
+          "flow_kg_h": {
+            "sodium-hydroxide": 115,
+            "water": 115
+          },
+          "T_K": 298.15,
+          "P_kPa": 103
+        },
+        "x": 60,
+        "y": 60,
+        "label": "50 % caustic"
+      },
+      {
+        "id": "WATER",
+        "type": "feed",
+        "spec": {
+          "flow_kg_h": {
+            "water": 1200
+          },
+          "T_K": 298.15,
+          "P_kPa": 103
+        },
+        "x": 60,
+        "y": 160,
+        "label": "Fresh water"
+      },
+      {
+        "id": "ABS",
+        "type": "column",
+        "spec": {
+          "configuration": "absorber",
+          "stages": 3,
+          "feed_stage": [
+            1,
+            3
+          ],
+          "P_kPa": 103
+        },
+        "x": 400,
+        "y": 220,
+        "label": "Absorber"
+      },
+      {
+        "id": "MIX",
+        "type": "mixer",
+        "spec": {
+          "P_kPa": 103
+        },
+        "x": 240,
+        "y": 100,
+        "label": "Caustic and water added"
+      },
+      {
+        "id": "SPL",
+        "type": "splitter",
+        "spec": {
+          "fractions": [
+            "rest",
+            0.02
+          ]
+        },
+        "x": 560,
+        "y": 400,
+        "label": "Liquid divided"
+      },
+      {
+        "id": "BLEED",
+        "type": "product",
+        "x": 740,
+        "y": 440,
+        "label": "Sulfite solution"
+      },
+      {
+        "id": "CLEAN",
+        "type": "product",
+        "x": 740,
+        "y": 100,
+        "label": "Clean gas"
+      }
+    ],
+    "streams": [
+      {
+        "id": "CAUSTIC",
+        "from": "NAOH.out",
+        "to": "MIX.in"
+      },
+      {
+        "id": "FRESH",
+        "from": "WATER.out",
+        "to": "MIX.in"
+      },
+      {
+        "id": "ROUND",
+        "from": "SPL.out",
+        "to": "MIX.in",
+        "label": "Liquid sent round"
+      },
+      {
+        "id": "LEAN",
+        "from": "MIX.out",
+        "to": "ABS.in"
+      },
+      {
+        "id": "FLUE",
+        "from": "GAS.out",
+        "to": "ABS.in"
+      },
+      {
+        "id": "GASOUT",
+        "from": "ABS.distillate",
+        "to": "CLEAN.in"
+      },
+      {
+        "id": "RICH",
+        "from": "ABS.bottoms",
+        "to": "SPL.in"
+      },
+      {
+        "id": "PURGE",
+        "from": "SPL.out",
+        "to": "BLEED.in"
+      }
+    ],
+    "designSpecs": [
+      {
+        "id": "PH",
+        "label": "pH 6.5 in the liquid that leaves, by the flow of caustic",
+        "vary": {
+          "block": "NAOH",
+          "key": "flow_kg_h",
+          "min": 150,
+          "max": 350
+        },
+        "target": {
+          "stream": "PURGE",
+          "quantity": "pH",
+          "value": 6.5
+        }
+      }
+    ]
+  },
+  "title": "Sulfur dioxide taken out of flue gas with caustic: the liquid goes round, a little caustic keeps the pH"
+}

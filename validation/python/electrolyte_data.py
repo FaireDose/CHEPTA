@@ -52,9 +52,11 @@ SALTS = {  # id: (name, formula, CAS, ions, standard state of its own formation 
     "sodium-bicarbonate": ("Sodium bicarbonate", "NaHCO3", "144-55-8", {"Na+": 1, "HCO3-": 1}, "cr"),
     "calcium-chloride": ("Calcium chloride", "CaCl2", "10043-52-4", {"Ca+2": 1, "Cl-": 2}, "cr"),
     "ammonium-sulfate": ("Ammonium sulfate", "(NH4)2SO4", "7783-20-2", {"NH4+": 2, "SO4-2": 1}, "cr"),
+    "sodium-sulfite": ("Sodium sulfite", "Na2SO3", "7757-83-7", {"Na+": 2, "SO3-2": 1}, "cr"),
 }
 ALIASES = {"hydrogen-chloride": ["hydrochloric acid"], "sodium-hydroxide": ["caustic soda", "caustic"], "potassium-hydroxide": ["caustic potash"],
-           "sodium-chloride": ["salt", "halite"], "sodium-bicarbonate": ["sodium hydrogen carbonate"], "sodium-carbonate": ["soda ash"]}
+           "sodium-chloride": ["salt", "halite"], "sodium-bicarbonate": ["sodium hydrogen carbonate"], "sodium-carbonate": ["soda ash"],
+           "sodium-sulfite": ["sodium sulphite"]}
 STATE = {"cr": "solid", "l": "liquid", "g": "ideal gas"}
 SALT_IONS = {"HCl": ("H+", "Cl-"), "HBr": ("H+", "Br-"), "HNO3": ("H+", "NO3-"), "LiCl": ("Li+", "Cl-"), "LiBr": ("Li+", "Br-"),
              "LiOH": ("Li+", "OH-"), "LiNO3": ("Li+", "NO3-"), "NaCl": ("Na+", "Cl-"), "NaBr": ("Na+", "Br-"), "NaOH": ("Na+", "OH-"),
@@ -73,7 +75,10 @@ REFIT = {"NaOH": 8, "KOH": 8, "LiOH": 3.5, "MgCl2": 5.925, "HBr": 6}
 WRI88 = {"pair": {"cation": "Na+", "anion": "HCO3-", "beta0": [0.0277, 0, 0, 1.00e-3], "beta1": [0.0411, 0, 0, 1.10e-3]},
          "psi": (("Na+", "Cl-", "HCO3-"), [-0.015])}   # USGS WRI 88-4153, Attachment B, pages 150 to 153 (PDF pages 156 to 159)
 # ions that react with each other almost completely: a missing pair between them says nothing
-REACT = [["H+", "OH-"], ["H+", "CO3-2"], ["H+", "HCO3-"], ["NH4+", "OH-"], ["HSO4-", "OH-"], ["HSO4-", "CO3-2"], ["HSO4-", "HCO3-"], ["H+", "NH3"]]
+REACT = [["H+", "OH-"], ["H+", "CO3-2"], ["H+", "HCO3-"], ["NH4+", "OH-"], ["HSO4-", "OH-"], ["HSO4-", "CO3-2"], ["HSO4-", "HCO3-"], ["H+", "NH3"],
+         ["H+", "SO3-2"], ["HSO3-", "OH-"], ["HSO3-", "CO3-2"], ["HSO4-", "SO3-2"]]
+SULFITES = json.loads((DATA / "sulfite_fit.json").read_text())["pitzer"]   # Na+ with HSO3- and SO3-2, SO2: validation/python/sulfites.py
+HOTTER = {"sulfite-1": 363.15, "sulfite-2": 363.15}   # K: pressures of SO2 over sulfite with bisulfite were compared to there
 
 
 def nu(salt):
@@ -156,7 +161,9 @@ def survey(p):
 def with_survey(doc):
     """pitzer.json with the original numbers of pitzer.dat, to compare the equations with PHREEQC: without the pairs of organic ions, which PHREEQC does not have"""
     back = lambda p: p if "survey" not in p else {**{k: v for k, v in p.items() if k not in ("beta0", "beta1", "beta2", "Cphi", "psi", "survey")}, **p["survey"]}
-    return {**doc, "pairs": [back(p) for p in doc["pairs"] if not organic_ions.is_organic(p)], "psi": [back(p) for p in doc["psi"]]}
+    s4 = lambda ions: any(s in ("SO2", "HSO3-", "SO3-2") for s in ions)   # sulfites: PHREEQC's file has none   # noqa: E731
+    return {**doc, "pairs": [back(p) for p in doc["pairs"] if not organic_ions.is_organic(p) and not s4((p["anion"],))], "psi": [back(p) for p in doc["psi"] if not s4(p["ions"])],
+            "theta": [p for p in doc["theta"] if not s4(p["ions"])], "lambda": [p for p in doc["lambda"] if not s4(p["species"])]}
 
 
 def refit(doc, salt, table, top):
@@ -261,7 +268,9 @@ def limits(doc, tables):
 
 # a salt whose formula alone could mean three isomers, so it needs a name of its own (step E8); no formation data
 def more_salts():
-    return {"disodium-terephthalate": {"name": "Disodium terephthalate", "formula": "Na2C8H4O4", "cas": None, "aliases": ["sodium terephthalate", "Na2TP"], "MW": round(molecular_weight(atoms("Na2C8H4O4")), 4),
+    return {"sodium-bisulfite": {"name": "Sodium bisulfite", "formula": "NaHSO3", "cas": "7631-90-5", "aliases": ["sodium hydrogen sulfite"], "MW": round(molecular_weight(atoms("NaHSO3")), 4),
+                                 "ions": {"Na+": 1, "HSO3-": 1}, "formation": None},   # there is no dry NaHSO3: Na2S2O5 falls out
+            "disodium-terephthalate": {"name": "Disodium terephthalate", "formula": "Na2C8H4O4", "cas": None, "aliases": ["sodium terephthalate", "Na2TP"], "MW": round(molecular_weight(atoms("Na2C8H4O4")), 4),
                                        "ions": {"Na+": 2, "p-C6H4(COO)2-2": 1}, "formation": None}}
 
 
@@ -292,7 +301,7 @@ def ions_json():
     with_water = {"CO2": 1, "SO2": 1}
     for i, acid, base, pk, dh, dcp, approx, pg in diss["rows"]:
         st = {acid: -1, **({"H2O": -1} if acid in with_water else {}), "H+": 1, base: 1}
-        rec = {"id": i, "stoichiometry": st, "pK": pk, "dH_J_mol": round(dh * 1000, 3), "dCp_J_molK": dcp, "T_K": [273.15, 333.15], "tier": "databank",
+        rec = {"id": i, "stoichiometry": st, "pK": pk, "dH_J_mol": round(dh * 1000, 3), "dCp_J_molK": dcp, "T_K": [273.15, HOTTER.get(i, 333.15)], "tier": "databank",
                "source": f"Goldberg, Kishore and Lennen 2002, section 8, page {pg}", "source_ids": ["goldberg-2002-ionization"]}
         if approx:
             rec["approximate"] = [f"{a}_J_molK" for a in approx]
@@ -334,7 +343,7 @@ def ions_json():
         "_about": "Ions and other species dissolved in water, their dissociation, and the salts, acids and bases that give them (proposal 0035, step E1). Made by validation/python/electrolyte_data.py; do not edit by hand. "
                   "Standard state of a dissolved species: 1 mol/kg water, ideal (infinite dilution); of water: the pure liquid; H+ is zero by convention. Formation data at 298.15 K and 0.1 MPa. A species id is its formula with the charge last (SO4-2). "
                   "reactions: K(T) from pK, dH and a constant dCp, or log10K = A + B T + C/T + D log10 T + E/T^2 + F T^2 (T in K). component: the component of components.json that dissolves as this species. with_pitzer: the equation to use together with src/data/pitzer.json. "
-                  "salts: the 12 apparent components accepted on 2026-12-26, and disodium terephthalate (step E8).",
+                  "salts: the 12 apparent components accepted on 2026-12-26, sodium sulfite and bisulfite (2026-12-31), and disodium terephthalate (step E8).",
         "water": {"formula": "H2O", "charge": 0, "MW": 18.015268, "formation": formation(w, "liquid")},
         "species": species, "reactions": reactions, "salts": salts,
         "organic": "Acids and bases among CHEPTA's components, added by validation/python/organic_ions.py. Isomers have the same formula, so their id carries the usual prefix: o-, m-, p- (phthalic, isophthalic, terephthalic acid) and trans- (fumaric acid). "
@@ -471,6 +480,8 @@ def main():
     doc = limits(doc, tables)
     doc["pairs"] += organic_ions.pair_records()
     doc = electrolyte_heats.temperature_terms(doc)
+    for k, records in SULFITES.items():
+        doc[k] += records
     for p in doc["pairs"]:
         print(p["cation"], p["anion"], p["tier"], p.get("like") or p.get("checked", "not compared"))
     out = {

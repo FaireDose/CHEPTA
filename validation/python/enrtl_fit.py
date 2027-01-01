@@ -539,6 +539,7 @@ def write(done, lent):
         r = P[c, a]
         e = record(c, a, tidy(q), "estimate" if r["tier"] == "estimate" else r["tier"], r["source_ids"], r["T_K"], r.get("I_max") and min(r["I_max"], 6), r.get("checked"), r.get("heat"))
         out.append({**e, "from": "pitzer", **({"like": r["like"]} if r.get("like") else {}), "largest_deviation_from_pitzer_percent": round(d, 2)})
+    out += read("sulfite_fit.json")["enrtl"]["pairs"]   # Na+ with HSO3- and SO3-2: sulfites.py
     order = {i: k for k, i in enumerate(SPECIES)}
     out.sort(key=lambda r: (order[r["cation"]], order[r["anion"]]))
     doc = {"_about": "Electrolyte NRTL numbers for pairs of ions of src/data/ions.json in water (proposal 0035, step E11). Made by validation/python/enrtl_fit.py; do not edit by hand. tau_wca: water and the salt, tau_caw: the salt and water; "
@@ -591,7 +592,7 @@ if __name__ == "__main__":
             print("   ", done[s][0], flush=True)
         if not args.only:
             have = {IONS[s] for s in done if s != "H2SO4"} | set(ACID)
-            lent = pool.map(from_pitzer, [(k, water.get(k[0]) if k[0] != "H+" else None, ions) for k in eh.shipped() if k not in have], chunksize=4)
+            lent = pool.map(from_pitzer, [(k, water.get(k[0]) if k[0] != "H+" else None, ions) for k in eh.shipped() if k not in have and not (k[0] == "Na+" and k[1] in ("HSO3-", "SO3-2"))], chunksize=4)
             print(f"{len(lent)} pairs from the Pitzer numbers: water activity off by at most", sorted((round(x[3], 2), "/".join(x[0])) for x in lent)[-5:])
             if args.write:
                 write(done, lent)

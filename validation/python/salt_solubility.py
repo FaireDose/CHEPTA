@@ -281,6 +281,8 @@ def main():
     out.append({"id": "disodium terephthalate", "name": "Disodium terephthalate", "salt": "disodium-terephthalate", "ions": IONS["Na2TP"], "water": 0, "lnK0": round(a, 5), "dH0_J_mol": round(b), "Cp_J_molK": 220.0,
                 "T_K": [298.15, 343.15], "tier": "estimate", "source": "ln K0 and heat of dissolving fitted to 8 measured solubilities in water with NaOH (Rezazadeh et al. 2021, Tables 5 and 6), with the estimated ion pair; taken as the salt without water, as in the paper; "
                 "heat capacity: a round number for a crystal of this size, not measured", "source_ids": ["rezazadeh-2021"]})
+    # sodium sulfite and metabisulfite: fitted together with their ion pairs (sulfites.py)
+    out[-1:-1] = [{k: v for k, v in c.items() if k != "lnK0_enrtl"} for c in json.loads((DATA / "sulfite_fit.json").read_text())["crystals"]]
     if "--write" in sys.argv:
         about = ("Crystals of salts in equilibrium with their solution (proposal 0035, step E8). Made by validation/python/salt_solubility.py; do not edit by hand. K = product of the activities of the ions and of water (water: molecules in the crystal). "
                  "lnK0 at 298.15 K; dH0: heat of dissolving in very much water at 298.15 K, positive when it cools; Cp: heat capacity of the crystal. ln K(T) follows from them and from the ions' heat capacities (src/data/ions.json, heat). "

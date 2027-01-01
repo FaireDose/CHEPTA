@@ -3,7 +3,7 @@
 Steps E1 to E5, E7 to E9 and E11 (for water) of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
 [2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md),
-[2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md), [2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md), [2026-12-31-03](../decisions/2026-12-31-03-ion-columns.md).
+[2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md), [2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md), [2026-12-31-03](../decisions/2026-12-31-03-ion-columns.md), [2026-12-31-06](../decisions/2026-12-31-06-so2-in-caustic.md).
 
 **What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, crystals of salts, the units of a flowsheet that heat, press, split and boil, [reactors](#reactors), and [columns](columns.md#columns-with-ions).
 **What it does not do yet:** a second solvent (ethanol) with salts, the vapour of 98 % H2SO4 ([its heat is known](#strong-feeds)), crystals inside a column.
@@ -62,7 +62,7 @@ In a flowsheet: `"thermo": { "model": "PITZER" }`, or `"method": { "model": "PIT
 
 | Point | Rule |
 |---|---|
-| Components | whole salts: the 13 (disodium terephthalate, NaCl, KCl, NaOH, KOH, HCl, H2SO4, HNO3, Na2SO4, Na2CO3, NaHCO3, CaCl2, (NH4)2SO4), or the formula of two known ions (KNO3) |
+| Components | whole salts: the 15 (disodium terephthalate, NaCl, KCl, NaOH, KOH, HCl, H2SO4, HNO3, Na2SO4, Na2CO3, NaHCO3, CaCl2, (NH4)2SO4, Na2SO3, NaHSO3), or the formula of two known ions (KNO3) |
 | One mixture written in two ways | the same answer (NaCl + KNO3, or KCl + NaNO3) |
 | What evaporates | water, HCl, HNO3, NH3, CO2, H2S, SO2, organic acids and small amounts of others. Never a salt, NaOH or H2SO4 |
 | CO2 in brine | less dissolves than in water (salting out), from the ion data |
@@ -164,7 +164,7 @@ A crystal falls out when the product of the activities of its ions, and of the w
 
 | Point | Rule |
 |---|---|
-| Calculated | NaCl, KCl, NH4Cl, K2SO4, (NH4)2SO4, NaHCO3, KNO3, gypsum; Na2SO4 with 0 and 10 H2O; Na2CO3 with 1, 7 and 10 H2O; CaCl2 with 6 H2O. Solubility within 0.2 to 2 % on average, KNO3 4 % |
+| Calculated | NaCl, KCl, NH4Cl, K2SO4, (NH4)2SO4, NaHCO3, KNO3, gypsum; Na2SO4 with 0 and 10 H2O; Na2CO3 with 1, 7 and 10 H2O; CaCl2 with 6 H2O; Na2SO3 with 0 and 7 H2O, Na2S2O5 (see [SO2 in caustic](#so2)). Solubility within 0.2 to 2 % on average, KNO3 4 % |
 | Estimate | disodium terephthalate |
 | Stay dissolved, named in the answer | NaOH, KOH, NaNO3, CaCO3 and all others; double salts such as glaserite |
 | Which crystal | the stable one, found by the flash; several at once are possible |
@@ -183,6 +183,27 @@ CHEPTA.saltCrystallisation({ molality: { Na2SO4: 2 }, T_from_K: 323.15, T_to_K: 
 
 **How it is solved.** First the solution without crystals. If it is not saturated, that is the answer, the same digits as before. Otherwise the crystals, the ions and the vapour are found by Newton's method, and each answer is
 tested: no crystal that is missing may be oversaturated. Where two crystals change places the temperature stands still, and the shares follow from the heat.
+
+<a id="so2"></a>
+### Sulfur dioxide in caustic
+
+Decision, with all comparisons: [2026-12-31-06](../decisions/2026-12-31-06-so2-in-caustic.md). Measured values: `validation/data/electrolytes/sulfite_measured.json`; fit: `validation/python/sulfites.py`; comparison: `node validation/sulfites_table.mjs`; test: `test/sulfites.test.js`.
+
+```
+chepta flash NaOH=2 SO2=1.5 --t-c 55 --p-kpa 101.325       pH, sulfite and bisulfite
+chepta run examples/sulfur-dioxide-scrubber.chepta.json               flue gas, caustic for pH 6.5, liquid sent round
+```
+
+| Point | Rule |
+|---|---|
+| In the liquid | SO2, HSO3-, SO3-2. Metabisulfite S2O5-2 is counted as HSO3- |
+| Components | Na2SO3 and NaHSO3, or NaOH with SO2: the same answer |
+| Pressure of SO2 over sulfite with bisulfite | 4 to 6 % off on average, 22 % at most, 38 to 66 °C, about 30 % salts (values no fit has seen) |
+| Exactly neutral NaHSO3 | the pressure of SO2 may be twice too high |
+| Crystals | Na2SO3·7H2O below about 33 °C, Na2SO3 above; Na2S2O5 out of strong bisulfite. In strong caustic use Pitzer: electrolyte NRTL dissolves too little, by 14 % in 3 to 15 % NaOH and by half in 20 to 30 % (the answer says so) |
+| **Oxidation** | **sulfite does not become sulfate here.** With oxygen a part of it does, in minutes or hours. A column warns; feed the part you expect as Na2SO4 |
+| Density, viscosity | density measured at 25 °C (NaHSO3) and 19 °C (Na2SO3); viscosity an estimate from Na2SO4 and NaHSO4 |
+| K+, NH4+, Ca+2, Mg+2 with sulfite | no numbers: refused above 0.1 mol/kg |
 
 ### Reactors
 
@@ -261,7 +282,7 @@ CHEPTA.titrationCurve({ solution: { "acetic acid": 0.1 }, add: "NaOH", to: 0.2, 
 | Point | Rule |
 |---|---|
 | Amounts | mol per kg of the water you put in. The water made or used by the reactions is counted (`water_left_kg`) |
-| What can be typed | the 12 salts, acids and bases; CO2, NH3, SO2, phosphoric acid; the organic acids and bases of the table [below](#organic-acids-and-bases); a salt of two known ions by its formula (`KH2PO4`); single ions (`HCO3-`), if their charges cancel |
+| What can be typed | the 14 salts, acids and bases; CO2, NH3, SO2, phosphoric acid; the organic acids and bases of the table [below](#organic-acids-and-bases); a salt of two known ions by its formula (`KH2PO4`); single ions (`HCO3-`), if their charges cancel |
 | Reactions | found by the program. One can be switched off (`without: ["sulfate-2"]`, `--without`); the answer carries a warning |
 | pH | -log10 of the activity of H+ on the molality scale. In strong solutions a pH meter can differ by some tenths |
 | Steepest places | the equivalence points that show on the curve |
@@ -281,7 +302,7 @@ CHEPTA.titrationCurve({ solution: { "acetic acid": 0.1 }, add: "NaOH", to: 0.2, 
 
 Before 2026-12-29 the phosphate buffers were 0.06 off: there were no Pitzer numbers for sodium and potassium with the phosphate ions. Now H2PO4- and HPO4-2 have measured ones
 (within 1.2 % of their tables; Na2HPO4 to 2, K2HPO4 to 0.8 mol/kg), and PO4-3 takes those of trisodium citrate, as an estimate. The buffers were not used for it. Salts without numbers,
-sulfite for example, are named in a warning, and above 0.1 mol/kg of both ions the solution is refused.
+potassium sulfite for example, are named in a warning, and above 0.1 mol/kg of both ions the solution is refused.
 
 **CHEPTA and PHREEQC as shipped differ for caustic with CO2,** because CHEPTA uses other numbers for NaHCO3 and NaOH, and PHREEQC another convention for a single ion:
 
@@ -375,7 +396,7 @@ The limit in a mixture is the average of the pairs' limits, weighted by the char
 - **Pitzer numbers:** U.S. Geological Survey, `pitzer.dat` (notice and changes: [LICENSES.md](../../src/data/LICENSES.md)). Fitted here, at 25 °C: NH4+ with Cl-, NO3-,
   SO4-2; NO3- with H+, Na+, K+, Li+, Mg+2. Refitted at 25 °C, with the Survey's temperature terms: OH- with Na+, K+, Li+; Mg+2 with Cl-; H+ with Br-. The original numbers stay
   beside the new ones (`survey`).
-- **Missing pairs that can matter:** Ca+2 with NO3- or CO3-2; NH4+ with HSO4-, CO3-2, HCO3-; Mg+2 with CO3-2 or OH-.
+- **Missing pairs that can matter:** Ca+2 with NO3- or CO3-2; NH4+ with HSO4-, CO3-2, HCO3-, HSO3-, SO3-2; K+, Ca+2 and Mg+2 with HSO3- or SO3-2; Mg+2 with CO3-2 or OH-.
 
 Rebuild: `python validation/python/electrolyte_data.py --pitzer pitzer.dat --write`. Independent check: `python validation/python/reference_pitzer.py`; the refits, taken or
 not: the same with `--refits`.

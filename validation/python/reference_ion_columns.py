@@ -31,8 +31,8 @@ from reference_ph import IONS   # noqa: E402
 from reference_pitzer import MW, R, T0   # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-VOLATILE = ["H2O", "HCl", "HNO3", "ammonia", "CO2", "nitrogen"]
-FLUID = {"ammonia": "Ammonia", "CO2": "CO2", "nitrogen": "Nitrogen"}
+VOLATILE = ["H2O", "HCl", "HNO3", "ammonia", "CO2", "SO2", "nitrogen"]
+FLUID = {"SO2": "SulfurDioxide", "ammonia": "Ammonia", "CO2": "CO2", "nitrogen": "Nitrogen"}
 ION = {"HCl": "Cl-", "HNO3": "NO3-"}
 ideal = lru_cache(None)(lambda fluid, T: PropsSI("HMOLAR", "T", T, "D", 1e-6, fluid) - PropsSI("HMOLAR", "T", T0, "D", 1e-6, fluid))
 
@@ -235,6 +235,7 @@ W = 1 / MW   # 1 kg of water
 CASES = {
     "HCl absorber": {"N": 4, "P": 110.0, "liquid": ({"H2O": W}, 298.15), "gas": ({"nitrogen": 30.0, "HCl": 4.0}, 313.15), "start": {"T": 325.0, "x": {"H2O": -1.5, "HCl": -8.0, "nitrogen": 10.0}}},
     "CO2 in caustic": {"N": 3, "P": 120.0, "liquid": ({"H2O": W, "NaOH": 1.0}, 303.15), "gas": ({"nitrogen": 8.0, "CO2": 0.8, "H2O": 0.2}, 308.15), "start": {"T": 308.0, "x": {"H2O": -4.0, "CO2": -8.0, "nitrogen": 9.0}}},
+    "SO2 in strong caustic": {"N": 3, "P": 110.0, "liquid": ({"H2O": W, "NaOH": 3.0, "SO2": 1.5}, 318.15), "gas": ({"nitrogen": 30.0, "SO2": 0.9, "H2O": 3.0}, 328.15), "start": {"T": 325.0, "x": {"H2O": -2.8, "SO2": -4.0, "nitrogen": 10.0}}},
     "ammonia stripper": {"N": 5, "P": 101.325, "liquid": ({"H2O": W, "ammonia": 0.5, "NaCl": 0.5, "NaOH": 0.1}, 363.15), "gas": None, "duty": 3.0e5, "start": {"T": 373.0, "x": {"H2O": -2.5, "ammonia": 0.0}}},
     "nitric acid distillation": {"N": 5, "f": 3, "P": 90.0, "feed": (W, 1.0), "T_feed": 370.0, "D": 0.75 * W, "R": 0.5, "search": (1e-7, 1e-6)},
 }

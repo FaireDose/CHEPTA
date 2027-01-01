@@ -123,7 +123,7 @@ test("heat capacities against measured ones", () => {   // more: test/electrolyt
 test("salts as components: found by name, formula and CAS number, and refused where a molecule is needed", () => {
   assert.equal(findComponent("caustic soda"), "sodium-hydroxide"); assert.equal(findComponent("7647-14-5"), "sodium-chloride"); assert.equal(findComponent("KNO3"), "salt:KNO3"); assert.equal(findComponent("salt:KNO3"), "salt:KNO3");
   near(componentRecord("salt:KNO3").MW, 101.103, 0.002, "KNO3");
-  assert.equal(listComponents({ electrolytes: true }).length, listComponents().length + 13);
+  assert.equal(listComponents({ electrolytes: true }).length, listComponents().length + 15);
   refused(() => pure("NaCl"), "NOT_AVAILABLE", /falls apart into ions/);
   refused(() => checkReaction({ id: "n", stoichiometry: { NaOH: -1, HCl: -1, NaCl: 1, water: 1 }, phase: "liquid" }), "NOT_AVAILABLE", /in water/);   // reactors with salts since step E7: test/ion-reactions.test.js
   assert.throws(() => findComponent("unobtainium"), /Unknown component/);

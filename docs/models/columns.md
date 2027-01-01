@@ -573,8 +573,11 @@ With the method `"PITZER"` or `"ENRTL"` an absorber, a stripper and a stage-by-s
 **Carbon dioxide.** It reacts slowly in water, also with caustic. On an equilibrium stage it is taken up at once. Measured: 3 m of packing with 0.1 mol/L caustic bring air from 400 to 250 ppm (Tsai 2010); three equilibrium stages
 leave nothing. So the CO2 of such a column is the best that is possible, not a design. HCl, SO2 and ammonia react at once.
 
+**Sulfur dioxide into caustic or soda** ([decision 2026-12-31-06](../decisions/2026-12-31-06-so2-in-caustic.md); example `sulfur-dioxide-scrubber`): at any strength of sodium. Oxygen in the gas turns a part of the sulfite into sulfate; that is
+not calculated, and the column warns (`SLOW_REACTION`). Two published scrubbers: 99.35 % taken up against 99.4 to 99.5 % here (pH 6.5), 91 against 93 to 94 % (pH 6.0).
+
 **Refused:** the shortcut, a decanter, two liquids on the stages, a stage outside the range of the ion model (named by its number). **Warned:** a stage near the edge of the range (`METHOD_RANGE`), a salt above its solubility
-(`SATURATED`; crystals inside a column are not calculated), CO2 (`SLOW_REACTION`).
+(`SATURATED`; crystals inside a column are not calculated), CO2, and SO2 with oxygen (`SLOW_REACTION`).
 
 **Diameter:** the density of the measured salt solutions (`sys.solution`), the surface tension of water (assumed; the notes say it). The viscosity of each stage is shown; Fair's rule does not use it.
 

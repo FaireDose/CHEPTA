@@ -50,10 +50,21 @@ export function airOverCaustic(N) {
   return r.state.gas_removed.find(q => q.component === "carbon-dioxide").gas_out_ppm_dry;
 }
 
+/** A caustic scrubber for SO2 of the Chalmers thesis: N equilibrium stages, once through, with the sulfate and sulfite of its liquid; the caustic is that which gives the pH of the liquid out. */
+export function causticScrubber(plant, pH, model = "PITZER", N = 3) {
+  const d = data.so2_caustic_norsund[plant], sys = system({ components: ["water", "NaOH", "sulfur-dioxide", "Na2SO4", "carbon-dioxide", "oxygen", "nitrogen"], model }), T_K = 273.15 + d.T_C, m3 = d.liquid_m3_h;
+  const gas = stream(sys, { flow_kmol_h: Object.fromEntries(Object.entries(d.gas_mol_s).map(([k, v]) => [k, 3.6 * v])), T_K, P_kPa: d.P_kPa }), so3 = m3 * d.SO3_mg_L / 80063;
+  const run = NaOH => column(sys, [stream(sys, { flow_kmol_h: { water: m3 * 955 / 18.015, NaOH, "sulfur-dioxide": so3, Na2SO4: m3 * d.SO4_g_L / 96.06, "carbon-dioxide": 1 }, T_K: T_K - 1, P_kPa: d.P_kPa }), gas], { configuration: "absorber", stages: N, P_kPa: d.P_kPa });
+  let lo = so3, hi = 5 * so3, r;
+  for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2; r = run(mid); if (r.profile.at(-1).aqueous.pH > pH) hi = mid; else lo = mid; }
+  return { r, pH: r.profile.at(-1).aqueous.pH, taken_up: 100 * (1 - r.outlets.distillate.flows[2] / (3.6 * d.gas_mol_s["sulfur-dioxide"])) };
+}
+
 const show = (what, f) => { const only = process.argv[2]; if (!only || only === what) f(); };
 if (process.argv[1]?.endsWith("ion_columns_table.mjs")) {
   show("hcl", () => { for (const m of ["ENRTL", "PITZER"]) { const q = hclScrubber(m); console.log(`HCl scrubber, ${m}, kmol/h out with the gas: published`, q.published, "calculated", Object.fromEntries(Object.entries(q.calculated).map(([k, v]) => [k, sig(v, 6)]))); } });
   show("nh3", () => { for (const row of data.ammonia_epa.rows.filter(r => r[1] === "NaOH")) console.log("ammonia", row[0], `${row[2]} °C, ${row[4]} lb/gal: measured ${row[8]} %, calculated`, [3, 4, 5, 6, 8, 12].map(N => { try { return `${N}: ${sig(ammoniaStripper(row, N).removal, 5)}`; } catch (e) { return `${N}: ${e.message.slice(0, 160)}`; } }).join("; ")); });
   show("hno3", () => { for (const row of data.nitric_acid_y12.rows) console.log(`nitric acid run ${row[0]}: measured distillate ${row[4]} mol %, product ${row[5]} mol %, boil-up ${row[8]} mol/h;`, [[2, 3], [3, 3], [4, 4], [5, 5], [8, 8]].map(([n, m]) => { const q = nitricAcid(row, n, m); return `${n}+${m}: ${sig(q.distillate, 3)}, ${sig(q.product, 4)}, ${sig(q.boilup, 4)}, ${sig(q.T_C, 4)} °C`; }).join("; ")); });
+  show("so2", () => { for (const [plant, d] of Object.entries(data.so2_caustic_norsund).filter(([, v]) => v.rows)) for (const [pH, up] of d.rows) console.log(`SO2 into caustic, ${plant}, pH ${pH}: published ${up} % taken up; calculated with 3 stages`, ["PITZER", "ENRTL"].map(m => { const q = causticScrubber(plant, pH, m); return `${m} ${sig(q.taken_up)} (pH ${sig(q.pH)})`; }).join(", ")); });
   show("co2", () => console.log("air over 0.1 mol/L caustic, ppm CO2 out: measured 250 (60 to 320) after 3 m of packing; calculated for 3 and 4 stages", airOverCaustic(3), airOverCaustic(4)));
 }

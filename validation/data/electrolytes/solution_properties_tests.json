@@ -83,6 +83,7 @@
   "NH3": "NH3",
   "H3PO4": "H3PO4",
   "Na+|HSO4-": "NaHSO4",
+  "Na+|HSO3-": "NaHSO3",
   "K+|HSO4-": "KHSO4",
   "K+|HS-": "KHS",
   "C6H5NH3+|Cl-": "aniline hydrochloride",
