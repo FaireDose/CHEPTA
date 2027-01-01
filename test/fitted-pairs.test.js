@@ -124,7 +124,7 @@ test("water + ethyl acetate: parameters carry their data range and calculations 
     assert.match(s.bubbleP([0.5, 0.5], hi + 30).warnings.join(" "), /outside that range/);
   }
   // pairs fitted without temperature dependence carry no range and never warn
-  const e = system({ components: ["ethanol", "water"], model: "NRTL" });
+  const e = system({ components: ["ethanol", "ethylene glycol"], model: "NRTL" });
   assert.equal(e.info.pairs[0].T_range_K, null);
   assert.deepEqual(e.bubbleT([0.5, 0.5], 101.325).warnings, []);
 });

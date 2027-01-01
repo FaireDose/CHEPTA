@@ -52,7 +52,7 @@ test("the derivatives, Gibbs-Duhem, and no jump where the alcohol disappears", (
 test("without salt it is CHEPTA's NRTL pair: the same flash, enthalpy and azeotrope", () => {
   for (const al of ["ethanol", "methanol"]) {
     const a = system({ components: ["water", al, "NaCl"], model: "ENRTL" }), b = system({ components: ["water", al], model: "NRTL" });
-    for (const x of [0.02, 0.3, 0.8805, 0.97]) for (const given of [{ P: 101.325, VF: 0 }, { P: 101.325, VF: 0.4 }, { P: 101.325, VF: 1 }, { P: 101.325, T: 300 }]) {
+    for (const x of [0.02, 0.3, 0.883, 0.97]) for (const given of [{ P: 101.325, VF: 0 }, { P: 101.325, VF: 0.4 }, { P: 101.325, VF: 1 }, { P: 101.325, T: 300 }]) {
       const p = a.flash({ z: [1 - x, x, 0], ...given }), q = b.flash({ z: [1 - x, x], ...given });
       near(p.T, q.T, 1e-5, `${al} ${x}, T`); near(p.VF, q.VF, 1e-6, `${al} ${x}, vapour`); near(p.H_J_mol, q.H_J_mol, 0.05, `${al} ${x}, enthalpy`);
     }
@@ -86,13 +86,15 @@ test("NaCl and KCl fall out when ethanol is added, near the measured solubility"
     const { sys, z } = mix({ ethanol: x }, { [salt]: 1.5 * m }), l = liquidOf(sys.flash({ z, T, P: 101.325 })).composition;
     near(Math.log(l[2] / (l[0] * W + l[1] * MW.ethanol) / m), 0, 0.06, `${salt} beside ${x} ethanol at ${T} K`);
   }
-  // 100 mol of water with 10 of NaCl and 60 of ethanol in a mixer: more than half of the salt falls out
+  // 100 mol of water with 10 of NaCl and 60 of ethanol in a mixer: nearly half of the salt falls out (the mixer is 14 °C warmer than before 2027-01-01, when the pair had no heats)
   const r = runFlowsheet({ components: ["water", "ethanol", "NaCl"], thermo: { model: "ENRTL" }, blocks: [{ id: "B", type: "feed", spec: { flow_kmol_h: { water: 100, NaCl: 10 }, T_K: 298.15, P_kPa: 101.325 } },
     { id: "E", type: "feed", spec: { flow_kmol_h: { ethanol: 60 }, T_K: 298.15, P_kPa: 101.325 } }, { id: "M", type: "mixer" }, { id: "P", type: "product" }],
   streams: [{ id: "1", from: "B.out", to: "M.in" }, { id: "2", from: "E.out", to: "M.in" }, { id: "3", from: "M.out", to: "P.in" }] });
   const s = system({ components: ["water", "ethanol", "NaCl"], model: "ENRTL" }).flash({ z: share([100, 60, 10]), T: r.streams["3"].T_K, P: 101.325 }), solid = s.phases.find(p => p.type === "solid");
-  assert.ok(solid.fraction * 170 / 10 > 0.3 && solid.fraction * 170 / 10 < 0.8, `${solid.fraction * 17} of the salt`);
-  assert.ok(s.warnings.some(w => /one measured set finds/.test(w)) && s.warnings.some(w => /heat of mixing/.test(w)));
+  assert.ok(solid.fraction * 170 / 10 > 0.25 && solid.fraction * 170 / 10 < 0.8, `${solid.fraction * 17} of the salt`);
+  assert.ok(s.warnings.some(w => /one measured set finds/.test(w)) && !s.warnings.some(w => /heat of mixing/.test(w)));
+  const cold = system({ components: ["water", "methanol", "NaCl"], model: "ENRTL" }).flash({ z: share([100, 60, 1]), T: 298.15, P: 101.325 });
+  assert.ok(cold.warnings.some(w => /heat of mixing water with methanol/.test(w)), "the methanol pair still has no heats");
 });
 
 test("found again from its enthalpy, and the heat capacity stays physical", () => {

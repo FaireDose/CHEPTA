@@ -154,11 +154,12 @@ test("a dry gas in a system with Henry's law has a P-H flash (it had none: the s
 const line = (blocks, { model = "NRTL", components = WET.components, vapour = "ideal", ...more } = {}) => ({ components, thermo: { model, vapour, ...(more.solids ? { solids: more.solids } : {}) }, blocks, ...(({ solids: _, ...m }) => m)(more) });
 
 test("a stream that boils in one method at the border: the pump says where it comes from, and the same method helps", () => {
-  const plant = pump => line([{ id: "F", type: "feed", spec: { flow_kmol_h: { ethanol: 40, water: 60 }, T_K: 350, P_kPa: 101.325 } }, { id: "V", type: "flash", spec: { P_kPa: 101.325, VF: 0.3, method: OTHER } },
+  // Modified UNIFAC 2.0 boils this pair higher than UNIQUAC, so what boils in V is part vapour in P (until 2027-01-01 it was the other way round)
+  const plant = pump => line([{ id: "F", type: "feed", spec: { flow_kmol_h: { ethanol: 40, water: 60 }, T_K: 350, P_kPa: 101.325 } }, { id: "V", type: "flash", spec: { P_kPa: 101.325, VF: 0.3, method: { model: "MOD-UNIFAC-2" } } },
     { id: "P", type: "pump", spec: { P_kPa: 500, ...pump } }, { id: "A", type: "product" }, { id: "B", type: "product" }],
-  { model: "MOD-UNIFAC-2", streams: [{ id: "S1", from: "F.out", to: "V.in" }, { id: "S2", from: "V.vapour", to: "A.in" }, { id: "S3", from: "V.liquid", to: "P.in" }, { id: "S4", from: "P.out", to: "B.in" }] });
+  { model: "UNIQUAC", streams: [{ id: "S1", from: "F.out", to: "V.in" }, { id: "S2", from: "V.vapour", to: "A.in" }, { id: "S3", from: "V.liquid", to: "P.in" }, { id: "S4", from: "P.out", to: "B.in" }] });
   assert.throws(() => runFlowsheet(plant({})), e => /Pump P: a pump needs a liquid/.test(e.message) && /S3 comes from V in another property method: there its vapour fraction is 0, in the method of P 0\.\d+\. Give P the same property method as V\./.test(e.message));
-  const r = runFlowsheet(plant({ method: OTHER })); assert.ok(r.blocks.P.duty_kW > 0); near(r.balance.energy_kW, 0, 1e-6);
+  const r = runFlowsheet(plant({ method: { model: "MOD-UNIFAC-2" } })); assert.ok(r.blocks.P.duty_kW > 0); near(r.balance.energy_kW, 0, 1e-6);
   near(r.blocks.V.state.VF, 0.3, 1e-9); assert.equal(r.streams.S3.VF, 0, "a boiling liquid stays one on its way");
 });
 

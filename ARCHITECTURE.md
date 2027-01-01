@@ -45,7 +45,7 @@ energy in J or kW. The interface converts for display (°C, for example).
   range, UNIQUAC r and q; later ideal-gas heat capacity, heat of vaporization, liquid
   density and UNIFAC groups.
 - **Binary pair** (`binaries.json`): model, the two components, parameters
-  (`tau_ij = a_ij + b_ij/T` for NRTL, `tau_ij = exp(a_ij + b_ij/T)` for UNIQUAC), `source`
+  (`tau_ij = a_ij + b_ij/T + c_ij ln T` for NRTL, `tau_ij = exp(a_ij + b_ij/T + c_ij ln T)` for UNIQUAC; c is optional), `source`
   and `tier`.
 
 ### Quality tiers

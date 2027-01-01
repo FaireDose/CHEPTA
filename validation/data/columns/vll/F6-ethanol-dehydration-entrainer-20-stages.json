@@ -16,7 +16,7 @@
   "title": "Water + ethanol + cyclohexane, NRTL, 20 stages and a decanter: ethanol with 12 mol % water and 3 mol % cyclohexane, the organic liquid refluxed",
   "purpose": "Proposal 0025, step 1 (the maintainer, 2026-11-18): the entrainer start. With 3 mol % of cyclohexane in the feed every bubble-point start's condensate holds one liquid, so before step 1 every start was refused. The specification of the decision 2026-11-18-01, point 4 (12 % water, 3 % cyclohexane, B = 61 mol/s, 20 stages, feed on stage 5), where two steady states had been found by hand. Not dry ethanol.",
   "proposal": "proposals/0025-heteroazeotropic-columns.md, step 1",
-  "method_choice": "docs/METHOD_SELECTION.md rules 3 and 7: polar, below 10 bar, two liquids: NRTL with the default sets, each fitted to open measured data (ethanol + water fitted-kamihama2012; water + cyclohexane fitted-marche2006-etal, mutual solubilities; ethanol + cyclohexane fitted-reddy2013; src/data/binaries.json), ideal-gas vapour. None was fitted to ternary data.",
+  "method_choice": "docs/METHOD_SELECTION.md rules 3 and 7: polar, below 10 bar, two liquids: NRTL with the default sets, each fitted to open measured data (ethanol + water fitted-vle-heat (until 2027-01-01 fitted-kamihama2012); water + cyclohexane fitted-marche2006-etal, mutual solubilities; ethanol + cyclohexane fitted-reddy2013; src/data/binaries.json), ideal-gas vapour. None was fitted to ternary data.",
   "phases": "VLL",
   "column": {
     "configuration": "distillation",

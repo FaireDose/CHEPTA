@@ -44,9 +44,10 @@ test("a cooler's heat into a heater: Q = -duty of the cooler = duty of the heate
   };
   const r = solveFlowsheet(sys, fs);
   assert.ok(r.blocks.E1.duty_kW < 0);
-  assert.ok(Math.abs(r.blocks.E2.duty_kW + r.blocks.E1.duty_kW) < 1e-9);
+  // the heater's outlet comes from a P-H flash, whose search ends within 1e-9 K
+  assert.ok(Math.abs(r.blocks.E2.duty_kW + r.blocks.E1.duty_kW) < 1e-7);
   assert.equal(r.energy.Q1.internal, true);
-  assert.ok(Math.abs(r.energy.Q1.duty_kW + r.blocks.E1.duty_kW) < 1e-9);
+  assert.ok(Math.abs(r.energy.Q1.duty_kW + r.blocks.E1.duty_kW) < 1e-7);
   assert.ok(r.streams.S4.T_K > 290);
   // the order follows the energy stream: E1 before E2
   const flat = r.order.flat();

@@ -323,3 +323,16 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **What was seen as one liquid is data too.** Put it into the fit as a condition; it cost little and made the vapour over CaCl2 better.
 - **Take the error of the pair without salt off first,** where the same laboratory measured it: else the salt's numbers repair the solvent's.
 - **The same column under a wrong unit agrees with itself.** One archive record called a mass fraction a mole fraction; only a second laboratory showed it.
+- **Take a correction out again when its cause is mended.** An error of 0.24 blamed on the pair without salt was 0.03 after the pair was refitted.
+
+### 13. One set for boiling and for the heat of mixing
+
+[Decision 2027-01-01-01](../../../docs/decisions/2027-01-01-01-ethanol-water-heat.md); script `validation/python/ethanol_water_heat.py`.
+
+- **Mix the two cold liquids on paper before you trust a boiling fit.** Water and ethanol came out 6 K colder and are 7 K warmer. Boiling points at one pressure say nothing about heat.
+- **Count what the form can do.** With a + b/T the heat hardly changes with the temperature; where the measured heat changes its sign, one more term (c ln T) is needed. A second more (d T) did not help: what was left was the shape over the composition.
+- **Give the boiling data the small error they have** (0.05 K, 0.001 in y). Ten times looser, the heats moved the azeotrope to pure ethanol with an average error that still looked fine.
+- **Start from several points.** UNIQUAC had four minima; the best one depended on the weights.
+- **Activities at infinite dilution hold the end** that neither boiling points nor heats fix.
+- **Other laboratories' heats at temperatures between the fitted ones are the best test:** 40 to 60 J/mol away here.
+- **Old tables reach where new data stop:** the heats at 0 °C are from 1907, and agree with those of 2006 where both measured.

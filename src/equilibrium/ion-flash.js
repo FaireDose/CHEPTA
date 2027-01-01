@@ -328,6 +328,8 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     const share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
     let r = two(z, { T, P }, { T, P, V: null });
     for (const V of [0.5, 0.05]) r ??= two(z, { T, P }, { T, P, V: V * share });
+    // strong brine with a trace of alcohol (caustic beside ethanol): started with nearly all of the alcohol and a part of the water as vapour
+    if (!r && solvents.some(i => z[i] > 0)) for (const w of [0.5, 0.2, 0.8]) r ??= two(z, { T, P }, { T, P, V: null, v: z.map((v, i) => (solvents.includes(i) ? 0.995 * v : i === iw ? w * v : volatile[i] ? 0.99 * v : 0)) });
     // Beside an alcohol a strong salt can leave more than one liquid that meets all equations, one of them with hardly any alcohol: the right one has the
     // least Gibbs energy, or the most alcohol where the salt was measured as one liquid at every composition (the other is then an error of the method)
     if (r && solvents.some(i => z[i] > 0) && z.some((v, i) => v > 0 && !volatile[i])) {

@@ -148,7 +148,7 @@ export function createIonSystem(cfg) {
       if (wrong) throw beyond(wrong, who);
       throw fail("PHASE_SPLIT", `${ION_METHOD}: this liquid would split into two, one rich in salt and one rich in ${who}. Two liquids with salts are not calculated yet. What to do: less salt or less ${who} in this unit, or split it by hand with a measured composition.`);
     }
-    const cold = y > 0.03 && y < 0.97 && r.T_K < 333.15 ? [`${ION_METHOD}: the heat of mixing water with ${who} comes from CHEPTA's NRTL pair, which was fitted to boiling points: at 25 to 50 °C it is 0.7 kJ/mol too high on average, so a mixer of cold water and ${who} comes out up to 15 °C too cold.`] : [];
+    const cold = y > 0.03 && y < 0.97 && r.T_K < 333.15 && alcohols.some(i => ids[i] === "methanol") ? [`${ION_METHOD}: the heat of mixing water with methanol comes from CHEPTA's NRTL pair, which was fitted to boiling points: at 0 to 42 °C it is 0.8 to 1.0 kJ/mol too high on average, so a mixer of cold water and methanol comes out up to 15 °C too cold.`] : [];
     return [...cold, ...(weak.length ? [`${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who} is taken as in water without it: an estimate.`] : [])];
   }
   /** The crystals of an answer: are they used outside the temperatures of their measured solubilities, or only an estimate? */

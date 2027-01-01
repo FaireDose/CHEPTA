@@ -131,7 +131,7 @@ test("sets: any pair order and component name; clear errors for unknown sets, pa
     assert.deepEqual(s.gammas([0.3, 0.7], 330), ref.gammas([0.7, 0.3], 330).reverse(), f);
   }
   // a choice for a pair not in the system is ignored (one settings object serves several systems)
-  assert.equal(system({ components: ["ethanol", "water"], sets: CHEMSEP }).info.pairs[0].set, "fitted-kamihama2012");
+  assert.equal(system({ components: ["ethanol", "water"], sets: CHEMSEP }).info.pairs[0].set, "fitted-vle-heat");
   assert.throws(() => system({ components: MAC, sets: { "acetone+chloroform": "dechema" } }), /No NRTL parameter set "dechema" for Acetone \+ Chloroform\. Sets: "fitted-gao2018" \(fitted, default\), "chemsep" \(databank\)/);
   assert.throws(() => system({ components: MAC, sets: { acetone: "chemsep" } }), /not a pair/);
   assert.throws(() => system({ components: MAC, sets: { "acetone+unobtainium": "chemsep" } }), /Unknown component "unobtainium"/);

@@ -80,7 +80,8 @@ test("heat duty: Q = H_out - H_feed, and a heater with that duty gives back the 
   const hot = s.flash({ z, T: 400, P: 500 });
   assert.equal(hot.phases.length, 1);
   const valve = s.flash({ z, P: 101.325, H: hot.H_J_mol }, { feed: { T: 400, P: 500 } });
-  assert.ok(Math.abs(valve.duty_J_mol) < 1e-6 && valve.VF > 0 && valve.VF < 1 && valve.T < 400);
+  // the P-H flash ends its search within 1e-9 K, worth up to 5e-6 J/mol where the mixture boils
+  assert.ok(Math.abs(valve.duty_J_mol) < 1e-5 && valve.VF > 0 && valve.VF < 1 && valve.T < 400);
 });
 
 test("Rachford-Rice", () => {

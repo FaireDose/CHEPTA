@@ -1,5 +1,5 @@
 {
-  "_about": "Binary interaction parameters. NRTL: tau_ij = a_ij + b_ij/T, G_ij = exp(-alpha tau_ij). UNIQUAC: tau_ij = exp(a_ij + b_ij/T). T in K.",
+  "_about": "Binary interaction parameters. NRTL: tau_ij = a_ij + b_ij/T, G_ij = exp(-alpha tau_ij). UNIQUAC: tau_ij = exp(a_ij + b_ij/T). T in K. A set with c_ij, c_ji has the further term + c_ij ln T beside b_ij/T.",
   "pairs": [
     {
       "model": "NRTL",
@@ -241,8 +241,41 @@
       "model": "NRTL",
       "i": "water",
       "j": "ethanol",
-      "set": "fitted-kamihama2012",
+      "set": "fitted-vle-heat",
       "default": true,
+      "a_ij": 51.77560685,
+      "a_ji": 5.047390861,
+      "b_ij": -3094.276733,
+      "b_ji": 60.4214127,
+      "c_ij": -7.009986685,
+      "c_ji": -0.9104537472,
+      "alpha": 0.3,
+      "source": "Fitted to the 21 T-x-y points at 101.3 kPa of Kamihama et al., J. Chem. Eng. Data 57 (2012) 339, the excess enthalpies at 298.15 and 323.15 K of Nagamachi, Francesconi, J. Chem. Thermodyn. 38 (2006) 461, at 423.2 K, 5 MPa of Fang et al., J. Chem. Thermodyn. 78 (2014) 204 and at 273.15 K of Bose (1907, International Critical Tables V, 1929, p. 159), and the activity coefficients of ethanol at infinite dilution in water at 273-372 K of Vrbka et al., Fluid Phase Equilib. 237 (2005) 123, with the term c ln T (validation/python/ethanol_water_heat.py; validation/data/ethanol_water_101kPa.json, ethanol_water_HE_nagamachi2006.json, water_ethanol_HE_fang2014.json, ethanol_water_HE_bose1907.json, ethanol_water_gamma_inf_vrbka2005.json). AAD 0.09 K in T, 0.0028 in y (max 0.23 K, 0.0081), excess enthalpy within 246 J/mol on average at every temperature of 273-423 K (data -1110 to 910 J/mol). Check against ethanol_water_13kPa_voutsas2011.json: AAD 0.22 K in T, 0.0052 in y. Check against ethanol_water_20kPa_voutsas2011.json: AAD 0.17 K in T, 0.0029 in y. Check against ethanol_water_33kPa_voutsas2011.json: AAD 0.20 K in T, 0.0078 in y. Check against ethanol_water_pxy_313K_vu2006.json: AAD 0.8 % in P, 0.0081 in y. Check against ethanol_water_pxy_393K_matsuda2019.json: AAD 1.2 % in P, 0.0159 in y. Check against ethanol_water_HE_brandt2014.json and Bose (1907) at 290 and 315 K: excess enthalpy AAD at most 118 J/mol. Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.003 (passes, < 0.01). Temperature range of the data: 273.15-423.2 K; outside it the parameters are extrapolated.",
+      "source_ids": [
+        "kamihama2012-ethanol-water",
+        "nagamachi2006-ethanol-water",
+        "fang2014-water-ethanol",
+        "ict-1929-vol5",
+        "vrbka2005-ethanol-water"
+      ],
+      "tier": "fitted",
+      "T_range_K": [
+        273.15,
+        423.2
+      ],
+      "valid": {
+        "T_K": [
+          273.15,
+          423.2
+        ]
+      }
+    },
+    {
+      "model": "NRTL",
+      "i": "water",
+      "j": "ethanol",
+      "set": "fitted-kamihama2012",
+      "default": false,
       "a_ij": 0.0,
       "a_ji": 0.0,
       "b_ij": 686.2956326903964,
@@ -1063,8 +1096,40 @@
       "model": "UNIQUAC",
       "i": "water",
       "j": "ethanol",
-      "set": "fitted-kamihama2012",
+      "set": "fitted-vle-heat",
       "default": true,
+      "a_ij": -19.16642092,
+      "a_ji": -2.632917331,
+      "b_ij": 1239.869537,
+      "b_ji": -139.7413365,
+      "c_ij": 2.611381266,
+      "c_ji": 0.5006768869,
+      "source": "Fitted to the 21 T-x-y points at 101.3 kPa of Kamihama et al., J. Chem. Eng. Data 57 (2012) 339, the excess enthalpies at 298.15 and 323.15 K of Nagamachi, Francesconi, J. Chem. Thermodyn. 38 (2006) 461, at 423.2 K, 5 MPa of Fang et al., J. Chem. Thermodyn. 78 (2014) 204 and at 273.15 K of Bose (1907, International Critical Tables V, 1929, p. 159), and the activity coefficients of ethanol at infinite dilution in water at 273-372 K of Vrbka et al., Fluid Phase Equilib. 237 (2005) 123, with the term c ln T (validation/python/ethanol_water_heat.py; validation/data/ethanol_water_101kPa.json, ethanol_water_HE_nagamachi2006.json, water_ethanol_HE_fang2014.json, ethanol_water_HE_bose1907.json, ethanol_water_gamma_inf_vrbka2005.json). AAD 0.08 K in T, 0.0029 in y (max 0.25 K, 0.0068), excess enthalpy within 288 J/mol on average at every temperature of 273-423 K (data -1110 to 910 J/mol). Check against ethanol_water_13kPa_voutsas2011.json: AAD 0.19 K in T, 0.0040 in y. Check against ethanol_water_20kPa_voutsas2011.json: AAD 0.16 K in T, 0.0029 in y. Check against ethanol_water_33kPa_voutsas2011.json: AAD 0.21 K in T, 0.0079 in y. Check against ethanol_water_pxy_313K_vu2006.json: AAD 0.8 % in P, 0.0112 in y. Check against ethanol_water_pxy_393K_matsuda2019.json: AAD 1.1 % in P, 0.0146 in y. Check against ethanol_water_HE_brandt2014.json and Bose (1907) at 290 and 315 K: excess enthalpy AAD at most 192 J/mol. Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.003 (passes, < 0.01). Temperature range of the data: 273.15-423.2 K; outside it the parameters are extrapolated.",
+      "source_ids": [
+        "kamihama2012-ethanol-water",
+        "nagamachi2006-ethanol-water",
+        "fang2014-water-ethanol",
+        "ict-1929-vol5",
+        "vrbka2005-ethanol-water"
+      ],
+      "tier": "fitted",
+      "T_range_K": [
+        273.15,
+        423.2
+      ],
+      "valid": {
+        "T_K": [
+          273.15,
+          423.2
+        ]
+      }
+    },
+    {
+      "model": "UNIQUAC",
+      "i": "water",
+      "j": "ethanol",
+      "set": "fitted-kamihama2012",
+      "default": false,
       "a_ij": 0.0,
       "a_ji": 0.0,
       "b_ij": -146.09248760592394,
@@ -28997,8 +29062,40 @@
       "model": "WILSON",
       "i": "water",
       "j": "ethanol",
-      "set": "fitted-kamihama2012",
+      "set": "fitted-vle-heat",
       "default": true,
+      "a_ij": -12.70256617,
+      "a_ji": -37.62501696,
+      "b_ij": 279.6467335,
+      "b_ji": 2532.446122,
+      "c_ij": 1.997629081,
+      "c_ji": 4.900230233,
+      "source": "Fitted to the 21 T-x-y points at 101.3 kPa of Kamihama et al., J. Chem. Eng. Data 57 (2012) 339, the excess enthalpies at 298.15 and 323.15 K of Nagamachi, Francesconi, J. Chem. Thermodyn. 38 (2006) 461, at 423.2 K, 5 MPa of Fang et al., J. Chem. Thermodyn. 78 (2014) 204 and at 273.15 K of Bose (1907, International Critical Tables V, 1929, p. 159), and the activity coefficients of ethanol at infinite dilution in water at 273-372 K of Vrbka et al., Fluid Phase Equilib. 237 (2005) 123, with the term c ln T (validation/python/ethanol_water_heat.py; validation/data/ethanol_water_101kPa.json, ethanol_water_HE_nagamachi2006.json, water_ethanol_HE_fang2014.json, ethanol_water_HE_bose1907.json, ethanol_water_gamma_inf_vrbka2005.json). AAD 0.07 K in T, 0.0045 in y (max 0.42 K, 0.0153), excess enthalpy within 245 J/mol on average at every temperature of 273-423 K (data -1110 to 910 J/mol). Check against ethanol_water_13kPa_voutsas2011.json: AAD 0.30 K in T, 0.0074 in y. Check against ethanol_water_20kPa_voutsas2011.json: AAD 0.24 K in T, 0.0046 in y. Check against ethanol_water_33kPa_voutsas2011.json: AAD 0.20 K in T, 0.0088 in y. Check against ethanol_water_pxy_313K_vu2006.json: AAD 1.1 % in P, 0.0090 in y. Check against ethanol_water_pxy_393K_matsuda2019.json: AAD 1.4 % in P, 0.0189 in y. Check against ethanol_water_HE_brandt2014.json and Bose (1907) at 290 and 315 K: excess enthalpy AAD at most 95 J/mol. Data consistency point test (Redlich-Kister fit to T-x): mean |dy| 0.003 (passes, < 0.01). Temperature range of the data: 273.15-423.2 K; outside it the parameters are extrapolated.",
+      "source_ids": [
+        "kamihama2012-ethanol-water",
+        "nagamachi2006-ethanol-water",
+        "fang2014-water-ethanol",
+        "ict-1929-vol5",
+        "vrbka2005-ethanol-water"
+      ],
+      "tier": "fitted",
+      "T_range_K": [
+        273.15,
+        423.2
+      ],
+      "valid": {
+        "T_K": [
+          273.15,
+          423.2
+        ]
+      }
+    },
+    {
+      "model": "WILSON",
+      "i": "water",
+      "j": "ethanol",
+      "set": "fitted-kamihama2012",
+      "default": false,
       "a_ij": 1.1757885222337212,
       "a_ji": -1.1757885222337212,
       "b_ij": -483.6797927217231,

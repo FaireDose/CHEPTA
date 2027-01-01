@@ -11,7 +11,7 @@ import { methodAdvice, mhv1Advice, gasPolarPairs, RULE_GASES, isPolar } from "..
 import { componentRecord } from "../components.js";
 import { userDataUsed } from "../user-data.js";
 import { cubicEos, CUBICS, KIJ_BRIDGE_K } from "./cubic.js";
-import { RANGE_MARGIN_K, selection, choosePair, describePair, pairWarnings } from "../library.js";
+import { RANGE_MARGIN_K, selection, choosePair, describePair, pairWarnings, lnTerms } from "../library.js";
 import { fail } from "../../util/errors.js";
 import { withRangePolicy, collectExtrapolations, noteExtrapolation, extrapolationMessage } from "../../util/ranges.js";
 import { evaluate } from "../correlations.js";
@@ -121,7 +121,7 @@ export function gEMatrices(ids, comps, model, mixing, sel, userData) {
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs.push({ pair: [comps[i].name, comps[j].name], tier: "user", source: "given in the system's setup", gE: "NRTL" });
     return { params: { a, b, alpha }, pairs, missing: [] };
   }
-  const a = z(), b = z(), alpha = z();
+  const a = z(), b = z(), c = z(), alpha = z();   // c: the optional ln T term of a databank set
   const pairs = [], missing = [];
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     const names = [comps[i].name, comps[j].name];
@@ -139,6 +139,7 @@ export function gEMatrices(ids, comps, model, mixing, sel, userData) {
       const p = choice.chosen.params;
       const [aij, aji, bij, bji] = choice.flipped ? [p.a_ji, p.a_ij, p.b_ji, p.b_ij] : [p.a_ij, p.a_ji, p.b_ij, p.b_ji];
       a[i][j] = aij; a[j][i] = aji; b[i][j] = bij; b[j][i] = bji; alpha[i][j] = alpha[j][i] = p.alpha ?? 0.3;
+      [c[i][j], c[j][i]] = lnTerms(p, choice.flipped);
       pairs.push({ ...describePair(choice, names), gE: "NRTL", note: `${names.join(" + ")}: an NRTL set of the databank (fitted at low pressure), used inside the MHV1 rule` });
       continue;
     }
@@ -150,7 +151,7 @@ export function gEMatrices(ids, comps, model, mixing, sel, userData) {
     missing.push(names);
     pairs.push({ pair: names, gE: "NRTL", tier: "none", source: "no NRTL parameters for MHV1 or in the databank; g^E = 0 for this pair (ideal solution in the rule)" });
   }
-  return { params: { a, b, alpha }, pairs, missing };
+  return { params: { a, b, c, alpha }, pairs, missing };
 }
 
 /**

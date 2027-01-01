@@ -16,7 +16,7 @@
   "title": "Water + ethanol + cyclohexane, NRTL, F4's column with 10 mol % cyclohexane in the feed: the entrainer start as the last attempt",
   "purpose": "Decision 2026-11-18-04 (the maintainer, 2026-11-18): the entrainer start of proposal 0025 also as the very last attempt. F4's column (20 stages, feed on 5, B = 80 mol/s) with 10 % water and 10 % cyclohexane: the bubble-point starts hold two liquids in the condensate and run, but Newton fails from them and the continuations fail; the entrainer start, tried last, converges.",
   "proposal": "proposals/0025-heteroazeotropic-columns.md, step 1; docs/decisions/2026-11-18-04-entrainer-start-last.md",
-  "method_choice": "docs/METHOD_SELECTION.md rules 3 and 7: polar, below 10 bar, two liquids: NRTL with the default sets, each fitted to open measured data (ethanol + water fitted-kamihama2012; water + cyclohexane fitted-marche2006-etal, mutual solubilities; ethanol + cyclohexane fitted-reddy2013; src/data/binaries.json), ideal-gas vapour. None was fitted to ternary data.",
+  "method_choice": "docs/METHOD_SELECTION.md rules 3 and 7: polar, below 10 bar, two liquids: NRTL with the default sets, each fitted to open measured data (ethanol + water fitted-vle-heat (until 2027-01-01 fitted-kamihama2012); water + cyclohexane fitted-marche2006-etal, mutual solubilities; ethanol + cyclohexane fitted-reddy2013; src/data/binaries.json), ideal-gas vapour. None was fitted to ternary data.",
   "phases": "VLL",
   "column": {
     "configuration": "distillation",

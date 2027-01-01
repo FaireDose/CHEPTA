@@ -35,10 +35,10 @@ components, or an activity model above 1000 kPa
 
 ## Activity models
 
-- **NRTL**: τ_ij = a_ij + b_ij / T, G_ij = exp(−α_ij τ_ij).
-- **UNIQUAC**: τ_ij = exp(a_ij + b_ij / T), coordination number z = 10. An optional q′
+- **NRTL**: τ_ij = a_ij + b_ij / T + c_ij ln T, G_ij = exp(−α_ij τ_ij).
+- **UNIQUAC**: τ_ij = exp(a_ij + b_ij / T + c_ij ln T), coordination number z = 10. An optional q′
   replaces q in the residual term (Anderson–Prausnitz modification).
-- **Wilson** (`WILSON`, proposal 0016): Λ_ij = exp(a_ij + b_ij / T), Λ_ii = 1,
+- **Wilson** (`WILSON`, proposal 0016): Λ_ij = exp(a_ij + b_ij / T + c_ij ln T), Λ_ii = 1,
   ln γ_i = 1 − ln Σ_j x_j Λ_ij − Σ_k x_k Λ_ki / Σ_j x_j Λ_kj (The ChemSep Book, 2nd ed., eqs. 10.13-10.15; thermo's
   `Wilson`). In ChemSep's volume form Λ_ij = (V_j / V_i) exp(−A_ij / RT): a_ij = ln(V_j / V_i), b_ij = −A_ij / R.
   - Parameters: ChemSep's Wilson set (165 pairs, tier "databank", set "chemsep"), imported by
@@ -55,6 +55,9 @@ components, or an activity model above 1000 kPa
     with ChemSep's set read from thermo, to 1e-10; bubble points equal to the Python reference; against six open
     isobaric sets at 101.3 kPa, the fitted defaults 0.07-0.17 K and 0.001-0.008 in y; ChemSep's set 0.08-0.47 K on five
     of them and 5.3 K on ethanol + ethylene glycol (ChemSep's NRTL set: 6.2 K; a known-issue note says so).
+- **The term c ln T** (T in K; [decision 2027-01-01-01](../decisions/2027-01-01-01-ethanol-water-heat.md)): optional, in `c_ij` and `c_ji` of a set, of My data and of `library.add`. A set without it
+  gives a + b / T to the last digit. So far only water + ethanol has it (set `fitted-vle-heat`), because its heat of mixing goes from -1100 J/mol at 0 °C to +900 at 150 °C, which a + b / T cannot
+  follow together with the boiling data. The heat is the temperature slope of the activities, as for every set.
 - **Modified UNIFAC 2.0** (`MOD-UNIFAC-2`): the modified UNIFAC (Dortmund) equations (Weidlich and Gmehling 1987;
   Gmehling, Li and Schiller 1993) with the parameters of Hayer, Hasse and Jirasek, Ind. Eng. Chem. Res. 64 (2025)
   10304 (arXiv:2412.12962, CC BY 4.0): R and Q of 125 subgroups and complete a and b tables of 63 main groups,

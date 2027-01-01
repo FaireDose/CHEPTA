@@ -18,7 +18,7 @@ const SPEC_OF = { reflux_ratio: "reflux_ratio", distillate_flow_mol_s: "distilla
 const feedsOf = c => c.column.feeds ?? [c.column.feed];
 
 /** A case on the engine: the model system's closed forms, or CHEPTA's system; a feed with q = 1 at its bubble point. */
-function engineRun(c, extra = {}) {
+function engineRun(c, { sets, ...extra } = {}) {
   const P = c.pressure_kPa;
   let thermo = null, sys = null, H;
   if (c.thermo.kind === "constant-alpha") {
@@ -27,7 +27,7 @@ function engineRun(c, extra = {}) {
       hL: () => 0, hV: () => lam, bubbleT: x => rp.B_K / (rp.A - Math.log(P / sum(alpha.map((a, i) => a * x[i])))) };
     H = f => (1 - f.q) * lam * f.flow_mol_s;
   } else {
-    sys = system({ components: c.components, model: c.thermo.model });
+    sys = system({ components: c.components, model: c.thermo.model, ...(sets ? { sets } : {}) });
     H = f => sys.enthalpy("liquid", f.q === 1 ? sys.bubbleT(f.z, P).T : f.T_K, P, f.z) * f.flow_mol_s;
   }
   return solveCascade({ sys, thermo, P_kPa: P, stages: c.column.stages, ends: { condenser: c.column.condenser },
@@ -106,7 +106,8 @@ test("rigorous B3: acetone + methanol near the azeotrope: the reference's profil
 test("rigorous E4: an iteration limit of 1 from a cold start: not converged, the residuals and tolerances reported, the limit named; no profile", () => {
   const c = caseOf("E4-iteration-limit");
   assert.equal(c.solver.start, "cold");
-  assert.throws(() => engineRun(c, { maxIterations: c.solver.max_iterations }), e => {
+  // with the pair's set of before 2027-01-01, on purpose: with the new default this column needs one iteration only, and the message could not be seen
+  assert.throws(() => engineRun(c, { maxIterations: c.solver.max_iterations, sets: { "water+ethanol": "fitted-kamihama2012" } }), e => {
     assert.equal(e.code, c.expected.code);
     assert.match(e.message, /iteration limit/);
     assert.match(e.message, /does not show that the column has no solution/);
@@ -115,7 +116,7 @@ test("rigorous E4: an iteration limit of 1 from a cold start: not converged, the
   });
   // through the request path: the block's max_iterations, and the outcome
   const f = c.column.feed;
-  const input = { components: c.components, thermo: { model: c.thermo.model },
+  const input = { components: c.components, thermo: { model: c.thermo.model, sets: { "water+ethanol": "fitted-kamihama2012" } },
     feed: { flow_kmol_h: Object.fromEntries(c.components.map((id, i) => [id, f.z[i] * f.flow_mol_s * KMOL_H])), T_K: f.T_K, P_kPa: c.pressure_kPa },
     column: { mode: "rigorous", stages: c.column.stages, feed_stage: f.stage, reflux_ratio: c.specs[0].value, bottoms_kmol_h: c.specs[1].value * KMOL_H, max_iterations: 1 } };
   const r = run({ capability: "solve_column", input });

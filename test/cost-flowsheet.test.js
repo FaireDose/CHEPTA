@@ -207,7 +207,7 @@ test("the schema of format 15 names every field of the section", () => {
 
 // ---------------------------------------------------------------- 5. the user's own price file
 
-// sizes 13 and 77 m² enclose E1 (17.9 m²); the other rows serve no machine. The numbers are secrets of the user.
+// sizes 13 and 77 m² enclose E1 (18 m²); the other rows serve no machine. The numbers are secrets of the user.
 const FILE = "equipment,size,unit,material,max. pressure in bar,price,currency,year,includes\nheat exchanger,13,m2,carbon steel,25,71113,USD,2025,secret maker\nheat exchanger,77,m2,carbon steel,25,171117,USD,2025,secret maker\npump,31.3,m3/h,carbon steel,25,99119,USD,2025,\ndrum,soup,m3,carbon steel,10,55117,USD,2025,\n";
 const SECRETS = /71113|71,113|171117|171,117|99119|99,119|31\.3|55117|55,117|soup/;
 
@@ -248,7 +248,7 @@ test("chepta cost: a table, JSON, CSV, a saved project; wrong arguments", () => 
     const p = fileURLToPath(new URL("examples/heater-flash.chepta.json", root)), prices = join(dir, "prices.csv"), kept = join(dir, "kept.chepta.json"), csv = join(dir, "t.csv");
     writeFileSync(prices, FILE);
     const text = cli(p, "--prices", prices, "--use-prices", "E1", "--phase", "mixed", "--save", kept);
-    assert.equal(text.status, 0, text.stderr); assert.match(text.stdout, /E1 +heat exchanger +17.9 m²/); assert.match(text.stdout, /whole plant \(mixed\)/); assert.match(text.stdout, / user\n/); assert.doesNotMatch(text.stdout, SECRETS);
+    assert.equal(text.status, 0, text.stderr); assert.match(text.stdout, /E1 +heat exchanger +18 m²/); assert.match(text.stdout, /whole plant \(mixed\)/); assert.match(text.stdout, / user\n/); assert.doesNotMatch(text.stdout, SECRETS);
     assert.match(text.stderr, /prices.csv: Row 5, column "size"/);      // the full message only on the screen
     const doc = readProject(readFileSync(kept, "utf8")); assert.deepEqual([doc.fugacity_project, doc.cost], [15, { phase: "mixed", own_price_file: { used: true, machines: ["E1"] } }]); assert.doesNotMatch(readFileSync(kept, "utf8"), /secret|71113/);
     const json = JSON.parse(cli(p, "--format", "json", "--compact").stdout); assert.equal(json.capability, "cost_flowsheet"); assert.equal(json.value.total.price, cost("heater-flash").total.price); assert.ok("engine_commit" in json.reproduction);

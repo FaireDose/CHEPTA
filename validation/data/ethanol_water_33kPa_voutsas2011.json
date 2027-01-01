@@ -1,0 +1,38 @@
+{
+ "_about": "Ethanol(1) + water(2): isobaric T-x-y at 32.86 kPa. Not fitted: an independent check of low pressures and the azeotrope. Values as in the ThermoML Archive record.",
+ "source": {
+  "citation": "E. C. Voutsas, C. Pamouktsis, D. Argyris, G. D. Pappa, Measurements and thermodynamic modeling of the ethanol-water system with emphasis to the azeotropic region, Fluid Phase Equilib. 308 (2011) 135-141",
+  "doi": "10.1016/j.fluid.2011.06.009",
+  "open_copy": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2011.06.009.html",
+  "access": "Journal article is subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license).",
+  "tables": "ThermoML record, PureOrMixtureData 1 and 2. The table number in the article was not checked (article not open)."
+ },
+ "components": [
+  "ethanol",
+  "water"
+ ],
+ "kind": "isobaric-txy",
+ "P_kPa": 32.86,
+ "columns": [
+  "x_1",
+  "T_K",
+  "y_1"
+ ],
+ "notes": "Extracted from the record by program, nothing converted or rounded. To be checked by a person against the record (AGENTS.md rule 4).",
+ "rows": [
+  [0.063, 335.16, 0.356],
+  [0.104, 332.54, 0.463],
+  [0.15, 330.96, 0.494],
+  [0.248, 329.26, 0.556],
+  [0.454, 326.77, 0.662],
+  [0.581, 326.1, 0.696],
+  [0.657, 325.89, 0.732],
+  [0.76, 325.67, 0.792],
+  [0.839, 325.53, 0.85],
+  [0.854, 325.51, 0.868],
+  [0.913, 325.46, 0.913],
+  [0.931, 325.43, 0.931],
+  [0.932, 325.42, 0.934],
+  [0.965, 325.45, 0.963]
+ ]
+}

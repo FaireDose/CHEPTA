@@ -274,7 +274,7 @@ One excess Gibbs energy gives everything; the activities are its exact derivativ
 - **Scales:** ions in mol per kg of all water, reference infinite dilution in pure water; an alcohol's activity is 1 for its pure liquid. In the solver an alcohol is the neutral species `solvent ethanol`.
 - **Fitting:** `validation/python/enrtl_alcohol_fit.py`; data `validation/data/electrolytes/salts_with_alcohol.json`; second calculation `validation/python/enrtl_alcohol_model.py`.
 - **A new salt:** add its rows to `salts_with_alcohol_data.py`, its line to `FITS`, and to `STABLE` if it was seen as one liquid; run the fit with `--only SALT:alcohol --write`, then the reference script and the table script.
-- **Known weak spots:** cold mixing of water and ethanol is up to 15 °C too cold (the NRTL pair, not the salt); 14 % in the boiling pressure of strong CaCl2; NaCl from 35 to 80 mol % ethanol dissolves two to three times less than calculated.
+- **Known weak spots:** cold mixing of water and methanol is up to 15 °C too cold (the NRTL pair, not the salt; water and ethanol are right since [2027-01-01](../decisions/2027-01-01-01-ethanol-water-heat.md)); 14 % in the boiling pressure of strong CaCl2; NaCl from 35 to 80 mol % ethanol dissolves two to three times less than calculated.
 
 ### How it is solved
 

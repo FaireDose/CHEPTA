@@ -53,7 +53,8 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   **E5 built, 2026-12-30** (docs/decisions/2026-12-30-11-electrolyte-heats.md): heats of dilution, neutralisation and evaporation, heat capacities.
   **Strong acid and caustic as feeds, 2026-12-30** (docs/decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md): **decided by the maintainer, 2026-12-30:** yes, with their heat only; built. Nothing to decide. For stronger solutions that boil: E11.
   **E11 built for water, 2026-12-31** (docs/decisions/2026-12-31-01-electrolyte-nrtl.md): electrolyte NRTL with bound water beside Pitzer; strong HCl, HNO3, H2SO4 to 73 %, NaOH and KOH can be boiled and flashed.
-  **E11 with methanol and ethanol, 2026-12-31** (docs/decisions/2026-12-31-05-salts-with-alcohol.md): built; salt in the reflux breaks the ethanol azeotrope. **Waits for the maintainer:** the hand-typed tables to check; refit the NRTL pair of ethanol and water with its heats of mixing, as its own step (recommended: yes: cold mixing comes out up to 15 °C too cold).
+  **E11 with methanol and ethanol, 2026-12-31** (docs/decisions/2026-12-31-05-salts-with-alcohol.md): built; salt in the reflux breaks the ethanol azeotrope. **Waits for the maintainer:** the hand-typed tables to check. The refit of ethanol and water with its heats: **decided by the maintainer, 2027-01-01: yes;** built, the next line.
+  **Water and ethanol with the heat of mixing, 2027-01-01** (docs/decisions/2027-01-01-01-ethanol-water-heat.md): built: 50/50 at 25 °C warms by 6.7 K, boiling as good as before; the old sets stay by name. **Waits for the maintainer:** Bose's tables to check; refit methanol, 2-propanol and 1-propanol with water too (recommended: yes, methanol first); water + ethanol + cyclohexane up to 0.3 K worse (recommended: accept).
   **Waits for the maintainer:** the values to check; a vapour pressure table for H2SO4 of 73 to 98 % (recommended: only when needed).
   **E8 built, 2026-12-30** (docs/decisions/2026-12-30-12-salt-crystals.md): crystals of 14 salts with and without water, in every flash, the evaporator and the crystallizer. Not calculated: NaOH, NaNO3, double salts, organic acids that fall out beside a salt.
   **E7 built, 2026-12-31** (docs/decisions/2026-12-31-02-ion-reactions.md): reactors with salts, acids and caustic, slow reactions of ions, a pH as target. Nothing to decide; values to check. Later: the heat of dissolving of alcohols and esters; a given pressure drop in a tube without salts is ignored (an older gap).
@@ -819,7 +820,7 @@ Pull requests are in `FaireDose/CHEPTA` (formerly `FaireDose/Fugacity`; the old 
   pressure and density from Baird et al. 2019 (open access); compare the transcribed values. Supplier pages to
   download: glycerol carbonate and 5-(ethoxymethyl)furfural liquid densities.
 - **The Library rule "Best available"** (2026-10-17): it is each pair's default set, which is not the best for every
-  use (ethanol + water: the default follows the 1 atm T-x-y data, the "-etal" set the excess enthalpies). Rename it,
+  use (until 2027-01-01 ethanol + water: the default followed the 1 atm T-x-y data, the "-etal" set the excess enthalpies). Rename it,
   for example "Default sets (fitted to data where there are any)"? One model for the whole project (diagrams and
   flowsheet) was discussed as a proposal, not asked for now.
 - **Proposal 0011:** merged in [#83](https://github.com/FaireDose/Fugacity/pull/83) with status **Draft**. Accept

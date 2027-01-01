@@ -251,7 +251,7 @@ def thermo_phases(r):
 def ternary_cases():
     cases = []
     for model, z, specs in [
-        ("NRTL", [0.1, 0.4, 0.5], [{"T": 300.0}, {"T": 343.1402}, {"T": 343.3}, {"VF": 0.0}, {"VF": 0.3}]),
+        ("NRTL", [0.1, 0.4, 0.5], [{"T": 300.0}, {"T": 343.15}, {"T": 343.3}, {"VF": 0.0}, {"VF": 0.3}]),
         ("UNIQUAC", [0.05, 0.5, 0.45], [{"T": 300.0}, {"VF": 0.1}, {"VF": 0.3}, {"VF": 0.35}]),
         # feeds from the review of pull request #36, where the first version failed
         ("NRTL", [0.2, 0.4, 0.4], [{"T": 343.5}, {"VF": 0.0}, {"VF": 0.5}]),

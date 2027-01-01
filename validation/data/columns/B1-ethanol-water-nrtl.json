@@ -3,7 +3,7 @@
   "id": "B1-ethanol-water-nrtl",
   "title": "Ethanol + water, NRTL, 20 stages, subcooled feed",
   "purpose": "(b) A non-ideal column with energy balances. No open worked example with stage results was found (searched 2026-10-29: the DWSIM tutorial 'Distillation column' gives this setup but no converged values; Unisim and Aspen results in articles use other parameters); the independent Python MESH solution is the reference. The setup follows the DWSIM tutorial (https://dwsim.org/tutorials/en/intermediate/01-distillation-column.html, read 2026-10-29): 100 mol/s, 50/50 mol, 350 K, 1 atm, 20 stages, feed on stage 10, total condenser, reflux ratio 2, bottoms 75 mol/s.",
-  "method_choice": "docs/METHOD_SELECTION.md rule 3: polar, no electrolytes, below 10 bar, with fitted pairs: NRTL (the default set of the pair, fitted-kamihama2012) with an ideal-gas vapour.",
+  "method_choice": "docs/METHOD_SELECTION.md rule 3: polar, no electrolytes, below 10 bar, with fitted pairs: NRTL (the default set of the pair, fitted-vle-heat; until 2027-01-01 fitted-kamihama2012) with an ideal-gas vapour.",
   "thermo": {
     "kind": "chepta",
     "model": "NRTL",

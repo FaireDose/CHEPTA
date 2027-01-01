@@ -1,0 +1,36 @@
+{
+ "_about": "Ethylene glycol(1) + water(2): excess enthalpy at 298.15 K. Values as in the ThermoML Archive record.",
+ "source": {
+  "citation": "R. Zehioua, C. Coquelet, C. B. Soo, D. Richon, A. H. Meniai, Experimental and predicted excess molar enthalpies of some working pairs for absorption cycles, Thermochim. Acta 495 (2009) 72-80",
+  "doi": "10.1016/j.tca.2009.06.004",
+  "open_copy": "https://trc.nist.gov/ThermoML/10.1016/j.tca.2009.06.004.html",
+  "access": "Journal article is subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license).",
+  "tables": "ThermoML record, PureOrMixtureData 1. The table number in the article was not checked (article not open)."
+ },
+ "components": [
+  "ethylene-glycol",
+  "water"
+ ],
+ "kind": "excess-enthalpy",
+ "columns": [
+  "T_K",
+  "x_1",
+  "HE_kJ_mol"
+ ],
+ "notes": "Extracted from the record by program, nothing converted or rounded except the mole fraction where the record gives the other component's (1 - x). To be checked by a person against the record (AGENTS.md rule 4).",
+ "rows": [
+  [298.15, 0.8986, -0.174],
+  [298.15, 0.8006, -0.337],
+  [298.15, 0.7909, -0.347],
+  [298.15, 0.6949, -0.48],
+  [298.15, 0.6326, -0.559],
+  [298.15, 0.6005, -0.59],
+  [298.15, 0.5193, -0.64],
+  [298.15, 0.4545, -0.666],
+  [298.15, 0.3856, -0.698],
+  [298.15, 0.331, -0.715],
+  [298.15, 0.2051, -0.681],
+  [298.15, 0.1344, -0.57],
+  [298.15, 0.085, -0.423]
+ ]
+}

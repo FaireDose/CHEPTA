@@ -11,7 +11,7 @@ import { dimerK, monomerPressure, dimerSplit } from "./vapour.js";
 import { createEosSystem, EOS_MODELS, mhv1Availability } from "./eos/system.js";
 import { listComponents, findComponent, componentRecord } from "./components.js";
 import { checkUserData, userDataUsed } from "./user-data.js";
-import { selection, choosePair, describePair, pairWarnings, sourceEntry } from "./library.js";
+import { selection, choosePair, describePair, pairWarnings, sourceEntry, lnTerms } from "./library.js";
 import { createCubicVapour } from "./gamma-phi-vapour.js";
 import { activityPhaseMethods } from "./enthalpy.js";
 import { fail, failRange } from "../util/errors.js";
@@ -148,7 +148,7 @@ export function createSystem(cfg) {
   // refused in the strict range mode or on request, as before 2026-11-13
   const missingMode = missingPairsMode(cfg);
   const zeros = () => Array.from({ length: n }, () => new Array(n).fill(0));
-  const a = zeros(), b = zeros(), alpha = zeros();
+  const a = zeros(), b = zeros(), c = zeros(), alpha = zeros();   // c: the optional ln T term
   const pairs = [], missing = [], missingIds = [], estimated = [], idealPairs = [];
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     if (model === "ideal" || henryGas[i] || henryGas[j]) continue;
@@ -163,6 +163,7 @@ export function createSystem(cfg) {
     const p = choice.chosen.params;
     const [aij, aji, bij, bji] = choice.flipped ? [p.a_ji, p.a_ij, p.b_ji, p.b_ij] : [p.a_ij, p.a_ji, p.b_ij, p.b_ji];
     a[i][j] = aij; a[j][i] = aji; b[i][j] = bij; b[j][i] = bji;
+    [c[i][j], c[j][i]] = lnTerms(p, choice.flipped);
     alpha[i][j] = alpha[j][i] = p.alpha ?? 0.3;
     pairs.push(describePair(choice, [comps[i].name, comps[j].name]));
   }
@@ -221,10 +222,10 @@ export function createSystem(cfg) {
   // missing pairs: NRTL with zero tau is ideal; UNIQUAC with tau = 1 keeps only the combinatorial term; Wilson with
   // Lambda = 1 is ideal
   let gammas;
-  if (model === "NRTL") { for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j && !alpha[i][j]) alpha[i][j] = 0.3; gammas = nrtl({ a, b, alpha }); }
+  if (model === "NRTL") { for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j && !alpha[i][j]) alpha[i][j] = 0.3; gammas = nrtl({ a, b, c, alpha }); }
   else if (model === "MOD-UNIFAC-2") gammas = modUnifac({ groups: comps.map(c => c.modUnifac.groups), tables: modUnifacTables });
-  else if (model === "WILSON") gammas = wilson({ a, b });
-  else if (model === "UNIQUAC") gammas = uniquac({ a, b, r: comps.map(c => c.uniquac.r), q: comps.map(c => c.uniquac.q), qp: comps.map(c => c.uniquac.qp ?? c.uniquac.q) });
+  else if (model === "WILSON") gammas = wilson({ a, b, c });
+  else if (model === "UNIQUAC") gammas = uniquac({ a, b, c, r: comps.map(c => c.uniquac.r), q: comps.map(c => c.uniquac.q), qp: comps.map(c => c.uniquac.qp ?? c.uniquac.q) });
   else gammas = () => new Array(n).fill(1);
   // with Henry components water is the only solvent: its activity coefficient is 1 (Raoult's law, the solvent's
   // convention), and each gas's is 1 at infinite dilution (the dilute solution of Henry's law)
@@ -456,7 +457,7 @@ export function createSystem(cfg) {
     ? { Tm_K: c.fusion.Tm_K, Hfus_J_mol: c.fusion.Hfus_J_mol, tier: c.fusion.tier, source: c.fusion.source } : null));
   // measured solubility curves of each component in named solvents (src/thermo/solubility-curve.js); null: none
   const solubility = comps.map(c => (c.solubility?.length ? c.solubility : null));
-  return { ids, names: comps.map(c => c.name), n, model, vapour: vapourModel, ...(model === "NRTL" ? { nrtlNumbers: { a, b, alpha } } : {}), gammas, psat, equilibrium, lnKValues, ...(lnKAssociation ? { lnKAssociation } : {}), info, warnings, extrapolations, fusion, solubility,
+  return { ids, names: comps.map(c => c.name), n, model, vapour: vapourModel, ...(model === "NRTL" ? { nrtlNumbers: { a, b, c, alpha } } : {}), gammas, psat, equilibrium, lnKValues, ...(lnKAssociation ? { lnKAssociation } : {}), info, warnings, extrapolations, fusion, solubility,
     nonvolatile, henry: henryGas, ...(henryOn ? { henryRange_K: henryRange(ids.filter((_, i) => henryGas[i])) } : {}), MW: comps.map(c => c.MW), userData: ud, ...phaseMethods };
 }
 
@@ -474,9 +475,9 @@ function wilsonSplits(ids, comps, sel, ud, T) {
       if (!choice) continue;
       const p = choice.chosen.params;
       const [aij, aji, bij, bji] = choice.flipped ? [p.a_ji, p.a_ij, p.b_ji, p.b_ij] : [p.a_ij, p.a_ji, p.b_ij, p.b_ji];
-      const A = [[0, aij], [aji, 0]], B = [[0, bij], [bji, 0]];
-      const g = m === "NRTL" ? nrtl({ a: A, b: B, alpha: [[0, p.alpha ?? 0.3], [p.alpha ?? 0.3, 0]] })
-        : uniquac({ a: A, b: B, r: [comps[i].uniquac.r, comps[j].uniquac.r], q: [comps[i].uniquac.q, comps[j].uniquac.q],
+      const A = [[0, aij], [aji, 0]], B = [[0, bij], [bji, 0]], [cij, cji] = lnTerms(p, choice.flipped), C = [[0, cij], [cji, 0]];
+      const g = m === "NRTL" ? nrtl({ a: A, b: B, c: C, alpha: [[0, p.alpha ?? 0.3], [p.alpha ?? 0.3, 0]] })
+        : uniquac({ a: A, b: B, c: C, r: [comps[i].uniquac.r, comps[j].uniquac.r], q: [comps[i].uniquac.q, comps[j].uniquac.q],
           qp: [comps[i].uniquac.qp ?? comps[i].uniquac.q, comps[j].uniquac.qp ?? comps[j].uniquac.q] });
       const gm = x => { const gg = g([x, 1 - x], T); return x * Math.log(x * gg[0]) + (1 - x) * Math.log((1 - x) * gg[1]); };
       const h = 0.005, bad = [];

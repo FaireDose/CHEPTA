@@ -27,7 +27,7 @@ from scipy.optimize import root
 
 from reference_model import System
 import reference_dew
-from reference_flash import eos_flasher, solve
+from reference_flash_molecules import eos_flasher, solve
 
 OUT = Path(__file__).resolve().parents[1] / "fixtures" / "flowsheet.json"
 

@@ -150,8 +150,9 @@ test("the existing exchanger cases of test/: the predictor against the search, i
   assert.equal(r2.n.approach.predictor, "accepted");
   sameAnswer(r2, "two systems");
   // the strict range mode: the same outcome on both paths
-  const strictOutcome = p => withRangePolicy({ strictRanges: true }, () => { try { return exchangerApproach(sys, { hot: { stream: hot }, cold: { stream: cold }, dTmin_K: 15, predictor: p }).duty_kW.toFixed(3); } catch (e) { return e.code; } });
-  assert.equal(strictOutcome(undefined), strictOutcome(false));
+  const strictOutcome = p => withRangePolicy({ strictRanges: true }, () => { try { return exchangerApproach(sys, { hot: { stream: hot }, cold: { stream: cold }, dTmin_K: 15, predictor: p }).duty_kW; } catch (e) { return e.code; } });
+  const [a, b] = [undefined, false].map(strictOutcome);   // the same refusal, or the same duty within the search's own tolerance, 1e-4 (as sameAnswer)
+  assert.ok(a === b || Math.abs(a / b - 1) <= 1e-4, `${a} vs ${b}`);
 });
 
 test("CHEPTA-Lab M4 (HE5, the plant's streams 20 and 28, 2 K inside): the plant's answer is the predictor's, and the search alone (predictor: false) gives the same", () => {

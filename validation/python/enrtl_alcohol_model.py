@@ -33,7 +33,7 @@ class Solvents:
     """what the solvents bring: permittivity, volume, the NRTL pairs"""
 
     def __init__(self, eps, volume, nrtl):
-        self.eps, self.volume, self.nrtl = eps, volume, nrtl   # eps[name](T), volume[name](T) m3/mol, nrtl[(i, j)] = (a, b, alpha): tau = a + b/T
+        self.eps, self.volume, self.nrtl = eps, volume, nrtl   # eps[name](T), volume[name](T) m3/mol, nrtl[(i, j)] = (a, b, c, alpha): tau = a + b/T + c ln T
 
 
 class Mixed:
@@ -66,8 +66,8 @@ class Mixed:
                 if i == j:
                     tau[i, j], g[i, j] = 0, 1
                 else:
-                    a, b, al = self.s.nrtl[name[i], name[j]]
-                    tau[i, j] = a + b / T
+                    a, b, c, al = self.s.nrtl[name[i], name[j]]
+                    tau[i, j] = a + b / T + c * np.log(T)
                     g[i, j] = np.exp(-al * tau[i, j])
         gw = {}
         for k, v in self.p.items():
@@ -182,6 +182,6 @@ def nrtl_pairs():
     out = {}
     for p in b:
         if p["model"] == "NRTL" and p["default"] and {p["i"], p["j"]} <= {"water", "methanol", "ethanol"}:
-            out[p["i"], p["j"]] = (p["a_ij"], p["b_ij"], p["alpha"])
-            out[p["j"], p["i"]] = (p["a_ji"], p["b_ji"], p["alpha"])
+            out[p["i"], p["j"]] = (p["a_ij"], p["b_ij"], p.get("c_ij", 0), p["alpha"])
+            out[p["j"], p["i"]] = (p["a_ji"], p["b_ji"], p.get("c_ji", 0), p["alpha"])
     return out

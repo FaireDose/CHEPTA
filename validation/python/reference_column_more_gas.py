@@ -66,7 +66,7 @@ class EosMHV1(RM.Eos):
         c = self.cub
         ai = c.Oa * R_GAS ** 2 * c.Tc ** 2 / c.Pc * (1 + c.m * (1 - np.sqrt(T / c.Tc))) ** 2 / (c.b_i * R_GAS * T)
         b = x @ c.b_i
-        g = NRTL(T=T, xs=list(x), tau_as=c.tA.tolist(), tau_bs=c.tB.tolist(), alpha_cs=c.al.tolist())
+        g = NRTL(T=T, xs=list(x), tau_as=c.tA.tolist(), tau_bs=c.tB.tolist(), tau_es=c.tD.tolist(), alpha_cs=c.al.tolist())
         if partial:
             return ai + (np.log(np.array(g.gammas())) + np.log(b / c.b_i) + c.b_i / b - 1) / c.A_mhv1, b
         return x @ ai + (g.GE() / (NRTL_R * T) + x @ np.log(b / c.b_i)) / c.A_mhv1, b

@@ -42,11 +42,12 @@ class MHV1Cubic(Cubic):
         self.A = -math.log((U + self.d1) / (U + self.d2)) / (self.d1 - self.d2)
         self.tau_a = [[0.0, nrtl["a_ij"]], [nrtl["a_ji"], 0.0]]
         self.tau_b = [[0.0, nrtl["b_ij"]], [nrtl["b_ji"], 0.0]]
+        self.tau_c = [[0.0, nrtl.get("c_ij", 0.0)], [nrtl.get("c_ji", 0.0), 0.0]]   # the optional term c ln T
         self.alpha_c = [[0.0, nrtl["alpha"]], [nrtl["alpha"], 0.0]]
 
     def gE_RT(self, T, x):
         from thermo.nrtl import NRTL
-        return NRTL(T=T, xs=list(x), tau_as=self.tau_a, tau_bs=self.tau_b, alpha_cs=self.alpha_c).GE() / (R * T)
+        return NRTL(T=T, xs=list(x), tau_as=self.tau_a, tau_bs=self.tau_b, tau_es=self.tau_c, alpha_cs=self.alpha_c).GE() / (R * T)
 
     def ab(self, T, n):
         n = np.asarray(n, dtype=float)
@@ -83,7 +84,7 @@ def psat_water(e, T):
 def thermo_psrk(e, T, P_Pa, x):
     from thermo.eos_mix import PSRK
     from thermo.nrtl import NRTL
-    ge = NRTL(T=T, xs=list(x), tau_as=e.tau_a, tau_bs=e.tau_b, alpha_cs=e.alpha_c)
+    ge = NRTL(T=T, xs=list(x), tau_as=e.tau_a, tau_bs=e.tau_b, tau_es=e.tau_c, alpha_cs=e.alpha_c)
     eos = PSRK(Tcs=list(e.Tc), Pcs=list(e.Pc), omegas=list(e.w), zs=list(x), alpha_coeffs=[[0.0, 0.0, float(m), 1.0] for m in e.m],
                ge_model=ge, T=T, P=P_Pa)
     a, da, d2a = eos.a_alpha_and_derivatives(T)

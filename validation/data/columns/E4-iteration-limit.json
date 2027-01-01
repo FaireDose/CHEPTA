@@ -3,7 +3,7 @@
   "id": "E4-iteration-limit",
   "title": "Ethanol + water (the B1 column) with an iteration limit of one: not converged",
   "purpose": "(e) A solver that stops before it converges. The B1 column, which has a solution, with the engine's iteration limit set to 1 from a cold start: the result must be not_converged with the residuals by group at the last iterate, never a profile presented as a solution, and the message must say that the column is not shown to be impossible (raise the limit, or start from a previous solution). No open case is known whose reflux-ratio and flow specifications pass the input checks and still have no solution (E1 to E3 are the infeasible ones), so the limit makes the failure certain.",
-  "method_choice": "docs/METHOD_SELECTION.md rule 3: polar, no electrolytes, below 10 bar, with fitted pairs: NRTL (the default set of the pair, fitted-kamihama2012) with an ideal-gas vapour.",
+  "method_choice": "docs/METHOD_SELECTION.md rule 3: polar, no electrolytes, below 10 bar, with fitted pairs: NRTL (the default set of the pair, fitted-vle-heat; until 2027-01-01 fitted-kamihama2012) with an ideal-gas vapour.",
   "thermo": {
     "kind": "chepta",
     "model": "NRTL",

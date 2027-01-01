@@ -252,7 +252,8 @@ class ActivityVLL(Activity):
         sol = root(F, np.r_[np.log(xa), beta], method="hybr", options={"xtol": 1e-15})
         a = np.exp(sol.x[:-1]); a = a / a.sum(); beta = sol.x[-1]
         b = (x - (1 - beta) * a) / beta
-        if np.max(np.abs(F(sol.x))) > 1e-11 or not 0 < beta < 1:
+        # the second liquid follows from the first by a difference divided by beta, so next to the phase boundary its rounding grows with 1/beta
+        if not 0 < beta < 1 or np.max(np.abs(F(sol.x))) > max(1e-11, 1e-14 / min(beta, 1 - beta)):
             raise RuntimeError(f"the liquid-liquid split did not converge at T = {T} K, x = {x}")
         if a[0] < b[0]:
             a, b, beta = b, a, 1 - beta

@@ -13,15 +13,18 @@ import { readFileSync } from "node:fs";
 import { system } from "../src/index.js";
 import { run } from "../src/api/dispatcher.js";
 
-const sys = system({ components: ["ethanol", "water", "ethyl-acetate", "acetic-acid"], model: "UNIQUAC", vapour: "ideal" });
+// the pair's set of before 2027-01-01 on purpose: the failure sat at exact temperatures of that set; the default set is tested beside it
+const components = ["ethanol", "water", "ethyl-acetate", "acetic-acid"], model = "UNIQUAC", vapour = "ideal";
+const old = system({ components, model, vapour, sets: { "ethanol+water": "fitted-kamihama2012" } }), now = system({ components, model, vapour });
 // the product of CHEPTA-Lab's column 5 (iso-scds5-paper-reflux70000, smooth stage) where the flash failed
 const z = [0.09766367818585975, 0.7721703432366184, 0.07521818099926172, 0.05494779757826014];
 const P = 100;
 
 test("a three-phase flash at the bubble point of two liquids (vapour fraction zero) returns the state, not NO_CONVERGENCE", () => {
-  const Tb = sys.flash({ z, P, VF: 0 }).T;
-  assert.ok(Math.abs(Tb - 346.0143046) < 1e-5, `bubble ${Tb}`);
-  for (const T of [346.0143046187345, 346.01430462596204, 346.01430462635375]) {
+  const cases = [[old, 346.0143046, [346.0143046187345, 346.01430462596204, 346.01430462635375]], [now, 345.9268281, [-1e-8, 0, 1e-9, 1e-8].map(d => now.flash({ z, P, VF: 0 }).T + d)]];
+  for (const [sys, expected, at] of cases) for (const T of at) {
+    const Tb = sys.flash({ z, P, VF: 0 }).T;
+    assert.ok(Math.abs(Tb - expected) < 1e-5, `bubble ${Tb}`);
     const f = sys.flash({ z, T, P });
     const liq = f.phases.filter(p => p.type === "liquid" && p.fraction > 0);
     assert.equal(liq.length, 2, `${T}: two liquids`);

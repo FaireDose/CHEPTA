@@ -54,12 +54,12 @@ export function pairSection(env, m, draw) {
   out.push(h("p", { class: "fa-in-hint" }, `i = ${names.get(p.a)}, j = ${names.get(p.b)}. ${PAIR_MODELS[p.model].equation}.`));
   // the table: one column per databank set, then mine
   const input = k => h("input", { type: "text", inputmode: "decimal", value: p.typed[k] ?? "", "aria-label": `Your ${k}`, "data-fk": `mydata-pair-v-${k}`, style: "width:8em",
-    placeholder: k === "alpha" ? "0.3" : k.startsWith("a_") ? "0" : "", on: { input: ev => { p.typed[k] = ev.target.value; } } });
+    placeholder: k === "alpha" ? "0.3" : /^[ac]_/.test(k) ? "0" : "", on: { input: ev => { p.typed[k] = ev.target.value; } } });
   const head = h("tr", {}, h("th", { scope: "col" }, "Parameter"),
     ...cols.databank.map(d => h("th", { scope: "col" }, d.set, h("br", {}), h("span", { class: `fa-tier fa-tier-${d.tier}` }, d.tier), d.default ? h("small", {}, " default") : null)),
     h("th", { scope: "col", class: "fa-mine-col" }, "Mine", h("br", {}), h("span", { class: "fa-tier fa-tier-user" }, "user")));
   const rows = cols.params.map(([k, u]) => h("tr", {}, h("th", { scope: "row" }, k, u !== "-" ? h("small", {}, ` ${u}`) : null),
-    ...cols.databank.map(d => h("td", { class: "fug-num" }, num(d.values[k]))), h("td", { class: "fa-mine-col" }, input(k))));
+    ...cols.databank.map(d => h("td", { class: "fug-num" }, num(d.values[k] ?? (k.startsWith("c_") ? 0 : undefined)))), h("td", { class: "fa-mine-col" }, input(k))));
   const copyRow = cols.databank.length ? h("tr", {}, h("td", {}),
     ...cols.databank.map(d => h("td", {}, h("button", { type: "button", class: "fa-mini", "data-fk": `mydata-pair-copy-${d.set}`, title: "Start your column from this set",
       on: { click: () => { p.typed = Object.fromEntries(Object.entries(d.values).map(([k, v]) => [k, String(v)])); draw(); } } }, icon("copy", 13), "Copy"))), h("td", {})) : null;

@@ -163,7 +163,7 @@ test("a recycle across Reynolds number 2300: it converges, because the crossing 
 test("the example: solved, saved as format 15 and opened, Excel, cost with the area found, a section of the plant, the assistant's words", async () => {
   const file = load("../examples/exchanger-tubes-ethanol.chepta.json"), r = run({ capability: "solve_flowsheet", input: { project: file } });
   assert.equal(r.outcome, "ok"); const z = r.value.blocks.E1.sizing;
-  assert.equal(z.tubes.largest, "shell"); assert.equal(z.tubes.tubes, 168); assert.match(resultSummary(r), /Exchanger E1: 67\.9\d? m²/);
+  assert.equal(z.tubes.largest, "shell"); assert.equal(z.tubes.tubes, 168); assert.match(resultSummary(r), /Exchanger E1: 68\.1\d? m²/);
   const saved = projectOf(stateFromProject(readProject(file))); assert.equal(saved.fugacity_project, 15);
   assert.deepEqual(saved.flowsheet.blocks.find(b => b.id === "E1").spec.U, file.flowsheet.blocks.find(b => b.id === "E1").spec.U);
   const sheet = flowsheetSheets(file.flowsheet, r.value).sheets.find(s => s.name === "Exchanger tubes"); assert.ok(sheet.rows.some(row => row[0] === "Length" && Math.abs(row[1] - z.tubes.length_m) < 1e-12));

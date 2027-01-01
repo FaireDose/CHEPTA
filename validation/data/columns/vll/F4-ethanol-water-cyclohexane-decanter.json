@@ -15,7 +15,7 @@
   "id": "F4-ethanol-water-cyclohexane-decanter",
   "title": "Water + ethanol + cyclohexane, NRTL, 20 stages and a decanter: heterogeneous azeotropic distillation with an entrainer",
   "purpose": "Proposal 0024's validated case (the maintainer, 2026-11-14): heterogeneous azeotropic distillation with an entrainer and a decanter on the condenser. The cyclohexane-rich (light) liquid of the decanter is refluxed, the water-rich one is the distillate. At this bottoms flow the stages below the feed hold two liquids and their vapour is the model's ternary heterogeneous azeotrope, which is compared with the measured one of Gomis et al. (2005), validation/data/lle/water_ethanol_cyclohexane_vlle_gomis2005.json. Not a design: the feed carries its own entrainer, and the bottoms are not dry ethanol.",
-  "method_choice": "docs/METHOD_SELECTION.md rules 3 and 7: polar, below 10 bar, two liquids: NRTL with the default sets, each fitted to open measured data (ethanol + water fitted-kamihama2012; water + cyclohexane fitted-marche2006-etal, mutual solubilities; ethanol + cyclohexane fitted-reddy2013; src/data/binaries.json), ideal-gas vapour. None was fitted to ternary data.",
+  "method_choice": "docs/METHOD_SELECTION.md rules 3 and 7: polar, below 10 bar, two liquids: NRTL with the default sets, each fitted to open measured data (ethanol + water fitted-vle-heat (until 2027-01-01 fitted-kamihama2012); water + cyclohexane fitted-marche2006-etal, mutual solubilities; ethanol + cyclohexane fitted-reddy2013; src/data/binaries.json), ideal-gas vapour. None was fitted to ternary data.",
   "phases": "VLL",
   "column": {
     "configuration": "distillation",

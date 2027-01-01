@@ -125,9 +125,9 @@ def h_excess(s, x, T):
     from thermo.uniquac import UNIQUAC
     x = list(np.asarray(x, float) / np.sum(x))
     if s.model == "NRTL":
-        GE = NRTL(T=T, xs=x, tau_as=s.a.tolist(), tau_bs=s.b.tolist(), alpha_cs=s.alpha.tolist())
+        GE = NRTL(T=T, xs=x, tau_as=s.a.tolist(), tau_bs=s.b.tolist(), tau_es=s.k.tolist(), alpha_cs=s.alpha.tolist())
     else:
-        GE = UNIQUAC(T=T, xs=x, rs=s.r.tolist(), qs=s.q.tolist(), tau_as=s.a.tolist(), tau_bs=s.b.tolist())
+        GE = UNIQUAC(T=T, xs=x, rs=s.r.tolist(), qs=s.q.tolist(), tau_as=s.a.tolist(), tau_bs=s.b.tolist(), tau_cs=s.k.tolist())
     return GE.HE()
 
 

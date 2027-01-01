@@ -1,0 +1,35 @@
+{
+ "_about": "Activity coefficient of ethanol(1) at infinite dilution in water(2), 273-372 K. Values as in the ThermoML Archive record.",
+ "source": {
+  "citation": "P. Vrbka, D. Fenclova, V. Lastovka, V. Dohnal, Measurement of infinite dilution activity coefficients of 1-alkanols (C1 C5) in water as a function of temperature (273 373 K), Fluid Phase Equilib. 237 (2005) 123-129",
+  "doi": "10.1016/j.fluid.2005.08.018",
+  "open_copy": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2005.08.018.html",
+  "access": "Journal article is subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license).",
+  "tables": "ThermoML record, PureOrMixtureData 4, 5 and 6. The table number in the article was not checked (article not open)."
+ },
+ "components": [
+  "ethanol",
+  "water"
+ ],
+ "kind": "gamma-infinite-dilution",
+ "columns": [
+  "T_K",
+  "gamma_1"
+ ],
+ "notes": "Extracted from the record by program, nothing converted or rounded. To be checked by a person against the record (AGENTS.md rule 4).",
+ "rows": [
+  [273.35, 2.54],
+  [283.15, 3.13],
+  [303.15, 4.14],
+  [308.15, 4.43],
+  [313.15, 4.66],
+  [318.15, 4.85],
+  [323.15, 5.03],
+  [328.15, 5.2],
+  [333.15, 5.3],
+  [358.15, 5.9],
+  [363.15, 6.0],
+  [368.15, 6.1],
+  [372.15, 6.2]
+ ]
+}

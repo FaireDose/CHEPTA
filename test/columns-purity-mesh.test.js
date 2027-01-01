@@ -83,37 +83,38 @@ for (const id of PURITY_CASES) {
 test("F9 and F10: what the columns are (stated, not designed): the same steady states as F6 and F7, now reached from a purity", () => {
   const f9 = solve(PURITY_CASES[0]), f10 = solve(PURITY_CASES[1]);
   const B = r => sum(r.products.bottoms.flows), xB = r => r.products.bottoms.flows.map(v => v / B(r));
-  // F9: two liquids on stages 5 to 10, as F6 (B = 61 there, 3.12 % water); F10: one liquid on every stage, as F7 (B = 66
-  // there, 4.94 % water, which is 1.98 mass %)
-  assert.deepEqual(f9.stages.map((s, j) => j > 0 && !!s.liquids).map((v, j) => (v ? j + 1 : 0)).filter(Boolean), [5, 6, 7, 8, 9, 10]);
-  assert.ok(Math.abs(B(f9) - 60.69) < 0.01 && Math.abs(xB(f9)[2] - 0.00376) < 0.00002, `F9 B ${B(f9)}, bottoms ${xB(f9)}`);
+  // (the numbers since 2027-01-01: water + ethanol with its heats of mixing, decision 2027-01-01-01; the same steady states, one more stage with two liquids)
+  // F9: two liquids on stages 5 to 11, as F6 (B = 61 there, 3.13 % water); F10: one liquid on every stage, as F7 (B = 66
+  // there, 4.89 % water)
+  assert.deepEqual(f9.stages.map((s, j) => j > 0 && !!s.liquids).map((v, j) => (v ? j + 1 : 0)).filter(Boolean), [5, 6, 7, 8, 9, 10, 11]);
+  assert.ok(Math.abs(B(f9) - 60.67) < 0.01 && Math.abs(xB(f9)[2] - 0.00403) < 0.00002, `F9 B ${B(f9)}, bottoms ${xB(f9)}`);
   assert.equal(f10.stages.filter((s, j) => j > 0 && s.liquids).length, 0);
-  assert.ok(Math.abs(B(f10) - 66.14) < 0.01 && Math.abs(xB(f10)[0] - 0.04996) < 0.00002, `F10 B ${B(f10)}, bottoms ${xB(f10)}`);
+  assert.ok(Math.abs(B(f10) - 66.24) < 0.01 && Math.abs(xB(f10)[0] - 0.04998) < 0.00002, `F10 B ${B(f10)}, bottoms ${xB(f10)}`);
 });
 
-test("F11 and F12: near-dry ethanol (stated, not designed): 0.1 mol % water, about 0.14 mol % cyclohexane in the bottoms", () => {
+test("F11 and F12: near-dry ethanol (stated, not designed): 0.1 mol % water, about 0.17 mol % cyclohexane in the bottoms", () => {
   const B = r => sum(r.products.bottoms.flows), xB = r => r.products.bottoms.flows.map(v => v / B(r));
-  for (const [id, b, c, two] of [[PURITY_CASES[2], 54.001, 0.00137, [10, 11]], [PURITY_CASES[3], 54.020, 0.00144, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]]]) {
+  for (const [id, b, c, two] of [[PURITY_CASES[2], 53.977, 0.00172, [10, 11, 12]], [PURITY_CASES[3], 53.981, 0.00173, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]]]) {
     const r = solve(id);
     assert.ok(Math.abs(B(r) - b) < 0.002, `${id} B ${B(r)}`);
-    assert.ok(Math.abs(xB(r)[0] - 0.001) < 1e-12 && Math.abs(xB(r)[2] - c) < 0.00002 && xB(r)[1] > 0.9975, `${id} bottoms ${xB(r)}`);
+    assert.ok(Math.abs(xB(r)[0] - 0.001) < 1e-12 && Math.abs(xB(r)[2] - c) < 0.00002 && xB(r)[1] > 0.997, `${id} bottoms ${xB(r)}`);
     assert.deepEqual(r.stages.map((s, j) => j > 0 && !!s.liquids).map((v, j) => (v ? j + 1 : 0)).filter(Boolean), two);
   }
 });
 
-test("the branch the engine reaches with 3 % cyclohexane ends where the bottoms' cyclohexane runs out (about 1.6 mol % water), not at a turning point", () => {
+test("the branch the engine reaches with 3 % cyclohexane ends where the bottoms' cyclohexane runs out (about 1.5 mol % water), not at a turning point", () => {
   // F10's column (30 stages, feed on 10, 12 % water, 3 % cyclohexane), the mole fraction of water in the bottoms
   // lowered step by step, each column started from the last. The decanter's distillate liquid stays within 0.003 of one
   // composition, so the water and the cyclohexane leave in the distillate in one ratio (about 0.27, the feed's is 0.25):
   // the cyclohexane runs out first. Its flow in the bottoms falls in a straight line with the water asked for and
-  // reaches zero near 1.6 %; the purity keeps falling to the end (no turning point), so continuation in the purity, or
+  // reaches zero near 1.5 % (1.6 % before 2027-01-01); the purity keeps falling to the end (no turning point), so continuation in the purity, or
   // pseudo-arc-length, cannot carry this branch to drier bottoms (docs/decisions/2026-11-18-07-purity-in-mesh.md)
   const c = caseOf(PURITY_CASES[1]), f = c.column.feed;
   const sys = system({ components: c.components, model: c.thermo.model, vapour: c.thermo.vapour });
   const H = ref[PURITY_CASES[1]].three_phase.feed_enthalpy_J_mol[0];
   let prev = null;
   const pts = [];
-  for (const xw of [0.03, 0.02, 0.018, 0.016]) {
+  for (const xw of [0.03, 0.02, 0.018, 0.0151]) {
     const r = solveCascade({ sys, P_kPa: c.pressure_kPa, stages: c.column.stages, phases: "VLL", start: prev,
       ends: { condenser: "decanter", reflux_liquid: "light" }, feeds: [{ stage: f.stage, flows: f.z.map(z => z * f.flow_mol_s), H_W: f.flow_mol_s * H }],
       specs: [{ kind: "bottoms_purity", component: "water", value: xw }] });
@@ -124,6 +125,6 @@ test("the branch the engine reaches with 3 % cyclohexane ends where the bottoms'
   for (let k = 1; k < pts.length; k++) assert.ok(pts[k].cB < pts[k - 1].cB, "the bottoms' cyclohexane falls");
   const slope = (pts[1].cB - pts[2].cB) / (pts[1].xw - pts[2].xw);
   const end = pts[2].xw - pts[2].cB / slope;
-  assert.ok(end > 0.0155 && end < 0.0162, `the line reaches zero cyclohexane at ${end}`);
-  assert.ok(pts[3].cB < 0.002, `${pts[3].cB} mol/s of cyclohexane left in the bottoms at 1.6 % water`);
+  assert.ok(end > 0.0148 && end < 0.0153, `the line reaches zero cyclohexane at ${end}`);
+  assert.ok(pts[3].cB < 0.002, `${pts[3].cB} mol/s of cyclohexane left in the bottoms at 1.51 % water`);
 });

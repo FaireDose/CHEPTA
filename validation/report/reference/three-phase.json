@@ -109,31 +109,31 @@
   },
   "flash3/ethanol+water+ethyl-acetate/NRTL/TP": {
    "VF": {
-    "value": 0.2892494,
+    "value": 0.701248,
     "source": "three-phase-ref",
-    "detail": "spec {'P': 101.325, 'T': 343.1402}, z = [0.1, 0.4, 0.5]"
+    "detail": "spec {'P': 101.325, 'T': 343.15}, z = [0.1, 0.4, 0.5]"
    },
    "xA1": {
-    "value": 0.1132013,
+    "value": 0.1087095,
     "source": "three-phase-ref",
-    "detail": "spec {'P': 101.325, 'T': 343.1402}, z = [0.1, 0.4, 0.5]"
+    "detail": "spec {'P': 101.325, 'T': 343.15}, z = [0.1, 0.4, 0.5]"
    }
   },
   "flash3/ethanol+water+ethyl-acetate/NRTL/PVF0": {
    "T_C": {
-    "value": 69.98722,
+    "value": 69.99068,
     "source": "three-phase-ref",
     "detail": "spec {'P': 101.325, 'VF': 0.0}, z = [0.1, 0.4, 0.5]"
    }
   },
   "flash3/ethanol+water+ethyl-acetate/UNIQUAC/PVF": {
    "T_C": {
-    "value": 70.26131,
+    "value": 70.25754,
     "source": "three-phase-ref",
     "detail": "spec {'P': 101.325, 'VF': 0.1}, z = [0.05, 0.5, 0.45]"
    },
    "xA1": {
-    "value": 0.0648296,
+    "value": 0.06408519,
     "source": "three-phase-ref",
     "detail": "spec {'P': 101.325, 'VF': 0.1}, z = [0.05, 0.5, 0.45]"
    }

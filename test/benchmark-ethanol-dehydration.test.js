@@ -97,7 +97,7 @@ test("water + ethylene glycol: the older compilation, to which the pair was fitt
   }
 });
 
-test("ethanol + water: the default set stays the T-x-y fit; the vapour-liquid + excess-enthalpy set is an alternative", () => {
+test("ethanol + water: the default set follows the T-x-y data and the heats; the two sets of before 2027-01-01 keep their names and numbers", () => {
   const he = [];
   for (const f of ["ethanol_water_HE_nagamachi2006.json", "water_ethanol_HE_fang2014.json"]) {
     const d = load(f), c = col(d);
@@ -110,15 +110,20 @@ test("ethanol + water: the default set stays the T-x-y fit; the vapour-liquid + 
   const tx = load("ethanol_water_101kPa.json");
   for (const [model, aadHE] of [["NRTL", 141], ["UNIQUAC", 65]]) {
     const def = system({ components: ["water", "ethanol"], model });
-    assert.equal(def.info.pairs[0].set, "fitted-kamihama2012");
+    assert.equal(def.info.pairs[0].set, "fitted-vle-heat");
+    const old = system({ components: ["water", "ethanol"], model, sets: { "water+ethanol": "fitted-kamihama2012" } });
     const alt = system({ components: ["water", "ethanol"], model, sets: { "water+ethanol": "fitted-kamihama2012-etal" } });
     assert.equal(alt.info.pairs[0].tier, "fitted");
     const devAlt = he.map(p => Math.abs(alt.excessEnthalpy([p.x, 1 - p.x], p.T) - p.h));
-    const devDef = he.map(p => Math.abs(def.excessEnthalpy([p.x, 1 - p.x], p.T) - p.h));
+    const devOld = he.map(p => Math.abs(old.excessEnthalpy([p.x, 1 - p.x], p.T) - p.h));
     assert.ok(Math.abs(mean(devAlt) - aadHE) < 5, `${model}: excess enthalpy AAD ${mean(devAlt).toFixed(0)} J/mol, fit reported ${aadHE}`);
-    assert.ok(mean(devDef) > 3 * mean(devAlt), `${model}: the default set misses the excess enthalpy (${mean(devDef).toFixed(0)} J/mol)`);
+    assert.ok(mean(devOld) > 3 * mean(devAlt), `${model}: the old default set misses the excess enthalpy (${mean(devOld).toFixed(0)} J/mol)`);
+    const devDef = he.map(p => Math.abs(def.excessEnthalpy([p.x, 1 - p.x], p.T) - p.h));
+    assert.ok(mean(devDef) < 120, `${model}: the default set ${mean(devDef).toFixed(0)} J/mol`);
     // ... and the alternative pays for it in the T-x-y data (fit reports AAD 0.8-0.9 K)
     const dT = tx.rows.map(([x1, T]) => Math.abs(alt.bubbleT([1 - x1, x1], tx.P_kPa).T - T));
+    const dTdef = tx.rows.map(([x1, T]) => Math.abs(def.bubbleT([1 - x1, x1], tx.P_kPa).T - T));
+    assert.ok(mean(dTdef) < 0.11, `${model}: the default set ${mean(dTdef).toFixed(3)} K`);
     assert.ok(mean(dT) > 0.5 && mean(dT) < 1.0, `${model}: T-x-y AAD ${mean(dT).toFixed(2)} K`);
   }
 });

@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import brentq, root
 
-from reference_flash import eos_flasher, split
+from reference_flash_molecules import eos_flasher, split
 from reference_model import COMPONENTS
 
 OUT = Path(__file__).resolve().parents[1] / "fixtures" / "flash-hard.json"

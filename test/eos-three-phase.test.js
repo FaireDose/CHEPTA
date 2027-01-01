@@ -119,7 +119,7 @@ test("water + cyclohexane at 101.325 kPa on PR + MHV1: the three-phase temperatu
   close(R.T_K, R.measured_T_K, 0.5, "against the measured heteroazeotrope");
 });
 
-test("water + ethanol + cyclohexane at 101.325 kPa on PR + MHV1: T-P flashes and the first bubble of Gomis et al. (2005)'s two liquids, as the reference's; 1.5-4.3 K above the measured", () => {
+test("water + ethanol + cyclohexane at 101.325 kPa on PR + MHV1: T-P flashes and the first bubble of Gomis et al. (2005)'s two liquids, as the reference's; 1.7-4.5 K above the measured", () => {
   const s = system({ components: ["water", "ethanol", "cyclohexane"], model: "PR", mixing: "MHV1" });
   for (const R of ref.filter(p => p.case === "water + ethanol + cyclohexane")) samePhases(s.flash({ z: R.z, T: R.T_K, P: R.P_kPa }), R.phases, 1e-6, `${R.T_K} K`);
   const lines = ref.filter(p => p.case === "Gomis 2005 first bubble");
@@ -127,7 +127,7 @@ test("water + ethanol + cyclohexane at 101.325 kPa on PR + MHV1: T-P flashes and
   for (const R of lines) {
     const r = s.flash({ z: R.z, P: R.P_kPa, VF: 0 });
     close(r.T, R.T_K, 1e-5, `line ${R.line}: the first bubble`);
-    assert.deepEqual(r.phases.map(p => p.name), ["liquid 1", "liquid 2"]);
+    assert.deepEqual(r.phases.filter(p => p.fraction > 1e-6).map(p => p.name), ["liquid 1", "liquid 2"]);   // at the first bubble: a vapour of 0 within the search's tolerance
     r.incipient.composition.forEach((v, i) => close(v, R.y[i], 1e-5, `line ${R.line}: the first bubble's vapour x[${i}]`));
     // against the measured three-phase temperature: recorded, not tuned (the NRTL pairs inside the rule were fitted to
     // two-liquid data, not to these vapours)
