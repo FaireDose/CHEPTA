@@ -35,7 +35,7 @@ export function ionModel(name, ids, opts = {}) {
   if (new Set(ids).size !== ids.length) throw fail("BAD_INPUT", "A dissolved species is listed twice.");
   if (ids.some(alcoholOf)) {
     if (name !== "ENRTL") throw fail("NOT_AVAILABLE", `The ion model "${name}" knows water as the only solvent; methanol and ethanol need "ENRTL".`);
-    return enrtlAlcoholModel(ids);
+    return enrtlAlcoholModel(ids, opts.parameters);
   }
   return MODELS[name](ids, opts.parameters);
 }

@@ -331,11 +331,15 @@ export function createIonSystem(cfg) {
     return solutionProperties(saltsOf(liq, liq.evaluate(T, x.map(v => Math.max(v, 0))), ud), T);
   }
 
+  // the person's own ion pairs that can take part here
+  const ownPairs = (list => { if (!list.length) return []; const has = liq.solverFor(ids.map((_, i) => i).filter(i => i !== iw && roles[i].dissolves)).sys.species;
+    return list.filter(p => has.includes(p.pair.cation) && has.includes(p.pair.anion)).map(p => ({ pair: [p.pair.cation, p.pair.anion], what: "ion pair", source: p.source.name })); })((ud?.ionPairs ?? []).filter(p => p.model === MODEL));
+
   let water = null;
   const refuse = what => () => { throw fail("NOT_AVAILABLE", `${ION_METHOD}: ${what} is not available with salts in water yet. Flashes, bubble and dew points, and the pH and ions of a stream are.`); };
   const info = {
     components: comps.map((c, i) => ({ id: ids[i], name: c.name, formula: c.formula, Tb_K: c.Tb_K })), model: MODEL, method: ION_METHOD, pairs: [], missingPairs: [], estimatedPairs: [],
-    vapour: "ideal gas", vapourModel: "ideal", advice: null, userData: userDataUsed(ids, ud, []),
+    vapour: "ideal gas", vapourModel: "ideal", advice: null, userData: [...userDataUsed(ids, ud, []), ...ownPairs],
     electrolytes: { components: ids.filter((_, i) => electrolyte[i]), note: "Whole salts are typed and shown; the ions are found inside the liquid.", sources: cite([...(MODEL === "ENRTL" ? ["akula-2022-enrtl", "hamer-wu-1972", "staples-1981-sulfuric", "ict-1928-vol3"] : ["usgs-phreeqc-pitzer"]), ...ids.flatMap(id => ION_GASES[id]?.source_ids ?? [])]) },
   };
   return {

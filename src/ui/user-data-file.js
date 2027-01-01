@@ -3,7 +3,7 @@
  * can be saved, opened into another project, and merged with what a project already holds; and the draft of a
  * contribution package (AGENTS.md) made from one of its entries, for the Data form.
  *
- * File format 1:
+ * File format 1 (2 with "ion_pairs" in the user_data):
  *
  *   {
  *     "chepta_user_data": 1,
@@ -20,14 +20,17 @@
  *
  * A view helper (layer 6): no thermodynamics here.
  */
+import { ionPairOf } from "../thermo/electrolyte/own-pairs.js";
 import { checkUserData } from "../thermo/user-data.js";
 import { findComponent, componentRecord, USER_PREFIX } from "../thermo/components.js";
 import { checkPackage } from "../contrib/package-check.js";
 import componentData from "../data/components.json" with { type: "json" };
 
 /** The format version of a My data file this library writes and reads. */
-export const USER_DATA_FORMAT = 1;
-const PARTS = ["properties", "components", "pairs", "groups"];
+export const USER_DATA_FORMAT = 2;
+const PARTS = ["properties", "components", "pairs", "groups", "ion_pairs"];
+/** The lowest format that holds these data: 2 with ion pairs (an older version refuses the key), else 1. */
+const formatOf = ud => (Object.keys(ud?.ion_pairs ?? {}).length ? 2 : 1);
 
 const copy = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v);
@@ -41,7 +44,7 @@ const canonical = v => JSON.stringify(v, (k, x) => (isObj(x) ? Object.fromEntrie
  */
 export function userDataDoc(userData, { title, version = "", now = new Date() } = {}) {
   checkUserData(userData ?? {});
-  const doc = { chepta_user_data: USER_DATA_FORMAT, saved_with: `chepta ${version}`.trim(), saved_at: now.toISOString() };
+  const doc = { chepta_user_data: formatOf(userData), saved_with: `chepta ${version}`.trim(), saved_at: now.toISOString() };
   if (title) doc.title = String(title);
   doc.user_data = copy(userData ?? {});
   return doc;
@@ -81,7 +84,7 @@ export function readUserDataFile(input) {
   }
   const f = doc.chepta_user_data;
   if (!Number.isInteger(f) || f < 1) throw new Error(`chepta_user_data must be a format number such as ${USER_DATA_FORMAT} (got ${JSON.stringify(f)}).`);
-  if (f > USER_DATA_FORMAT) throw new Error(`This data file uses format ${f}, saved with ${doc.saved_with || "a newer CHEPTA"}; this library reads format ${USER_DATA_FORMAT}. Open it with a newer version of CHEPTA.`);
+  if (f > USER_DATA_FORMAT) throw new Error(`This data file uses format ${f}, saved with ${doc.saved_with || "a newer CHEPTA"}; this library reads formats 1 to ${USER_DATA_FORMAT}. Open it with a newer version of CHEPTA.`);
   if (!isObj(doc.user_data)) throw new Error('The data file has no "user_data" object.');
   checkUserData(doc.user_data);
   return { title: doc.title ?? null, user_data: copy(doc.user_data) };
@@ -112,6 +115,7 @@ function entries(raw, context = null) {
     const c = id(k, `groups["${k}"]`);
     out.set(`groups.${c}`, { part: "groups", path: [c], value: g });
   }
+  for (const [k, p] of Object.entries(raw?.ion_pairs ?? {})) { const q = ionPairOf(k).key; out.set(`ion_pairs.${q}`, { part: "ion_pairs", path: [q], value: p }); }
   return out;
 }
 
@@ -124,6 +128,7 @@ function describe(key, merged) {
   };
   if (part === "properties") return `${name(rest[0])}, ${rest.slice(1).join(".")}`;
   if (part === "pairs") return `${rest.join(".").split("+").map(name).join(" + ")}, pair parameters`;
+  if (part === "ion_pairs") return `${rest.join(".")}, ion pair`;
   if (part === "groups") return `${name(rest[0])}, Modified UNIFAC 2.0 groups`;
   return `${name(rest.join("."))} (your own component)`;
 }
@@ -217,7 +222,7 @@ export function userDataList(userData) {
   for (const [key, e] of entries(ud)) {
     const value = e.value;
     const src = typeof value.source === "string" ? value.source : value.source?.name ?? "";
-    out.push({ key, part: e.part, component: e.part === "pairs" ? null : e.path[0], what: describe(key, ud), source: src, fit: value.source?.fit ?? null,
+    out.push({ key, part: e.part, component: ["pairs", "ion_pairs"].includes(e.part) ? null : e.path[0], what: describe(key, ud), source: src, fit: value.source?.fit ?? null,
       used: value.use !== false, value: copy(value) });
   }
   return out;
@@ -301,6 +306,12 @@ export function userDataPackage(userData, key, { prepared_with = "CHEPTA (My dat
     pkg.components = [compOf(id)];
     pkg.source = sourceOf(e.value.source);
     pkg.component_entry = { id, name: c.name, cas: c.cas, modUnifac: { groups: ud.groups[id].groups } };
+  } else if (e.part === "ion_pairs") {
+    pkg.type = "pair-data";
+    pkg.summary = `${e.path[0]}: ion pair`;
+    pkg.source = sourceOf(e.value.source);
+    pkg.user_parameters = copy(e.value);
+    problems.push("Numbers of an ion pair are not contributed as such: the repository fits its own to cited measured data (AGENTS.md rule 5). Give the measured activities, vapour pressures or heats they were fitted to, with the salt as a component.");
   } else {
     const ids = e.path[0].split("+");
     pkg.type = "pair-data";

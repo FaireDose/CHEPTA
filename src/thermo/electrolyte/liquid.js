@@ -18,6 +18,7 @@ import gasData from "../../data/ion-gases.json" with { type: "json" };
 import { aqueousSystem, dissolved } from "../../equilibrium/speciation.js";
 import { M_WATER } from "./water.js";
 import { capacityIntegrals, ionHeat, speciesOfComponent } from "./ions.js";
+import { ionParameters } from "./own-pairs.js";
 import { speciesHeats } from "./enthalpy.js";
 import { idealGasEntropy } from "../enthalpy.js";
 import { componentRecord } from "../components.js";
@@ -152,7 +153,7 @@ export function ionLiquid(ids, userData = null, model = "PITZER") {
     let s = solvers.get(k);
     if (!s) {
       const list = ids.map((_, i) => i).filter(i => roles[i].dissolves && l[i] > 0);
-      const sys = aqueousSystem(list.map(i => (roles[i].kind === "solvent" ? solventSpecies(ids[i]) : ids[i])), { model });
+      const sys = aqueousSystem(list.map(i => (roles[i].kind === "solvent" ? solventSpecies(ids[i]) : ids[i])), { model, parameters: ionParameters(model, userData) });
       const index = list.map(i => (roles[i].species ? Object.entries(roles[i].species).map(([id, nu]) => [sys.species.indexOf(id), nu]) : null));
       s = { sys, list, index, gives: sys.components.map(c => Object.entries(c.species).map(([id, nu]) => [sys.species.indexOf(id), nu])), last: null };
       solvers.set(k, s);

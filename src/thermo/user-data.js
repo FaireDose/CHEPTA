@@ -15,7 +15,9 @@
  *     "pairs":      { "<component>+<component>": { NRTL?: { a_ij?, a_ji?, b_ij, b_ji, c_ij?, c_ji?, alpha? }, UNIQUAC?: { ... },
  *                                                   WILSON?: { a_ij?, a_ji?, b_ij, b_ji, c_ij?, c_ji? } (Lambda_ij = exp(a_ij + b_ij / T + c_ij ln T)),
  *                                                   PR?: { kij, kij_b_K? }, SRK?: { kij, kij_b_K? } (k_ij = kij + kij_b_K / T), valid?: { T_K, P_kPa }, source } },
- *     "groups":     { "<component>": { subgroups: { "<subgroup id>": count }, source } }
+ *     "groups":     { "<component>": { subgroups: { "<subgroup id>": count }, source } },
+ *     "ion_pairs":  { "Na+ with Cl-": { PITZER?: { beta0, beta1, beta2?, Cphi? }, ENRTL?: { tau_wca, tau_caw, N?, lnK? },
+ *                                       valid?: { T_K, I_mol_kg }, source } }                 // project format 15; electrolyte/own-pairs.js
  *   }
  *
  * A property record, a pair or a component's groups may carry use: false: it is checked and kept in the data (and in
@@ -36,6 +38,7 @@ import modUnifacData from "../data/mod-unifac-2.json" with { type: "json" };
 import { CORRELATION_EQUATIONS } from "./correlations.js";
 import { vapourPressure } from "./psat.js";
 import { findComponent, isElectrolyte, refuseElectrolyte, USER_PREFIX } from "./components.js";
+import { checkIonPairs } from "./electrolyte/own-pairs.js";
 import { brent } from "../util/solve.js";
 import { atomBalance } from "./formula.js";
 import { fail } from "../util/errors.js";
@@ -304,13 +307,13 @@ function pairSets(key, p, ud) {
 export function checkUserData(userData) {
   if (userData == null) return null;
   if (userData[CHECKED]) return userData;
-  if (!isObj(userData)) throw bad("must be an object { properties, components, pairs, groups }.");
-  const known = ["properties", "components", "pairs", "groups"];
+  if (!isObj(userData)) throw bad("must be an object { properties, components, pairs, groups, ion_pairs }.");
+  const known = ["properties", "components", "pairs", "groups", "ion_pairs"];
   for (const k of Object.keys(userData)) if (!known.includes(k)) throw bad(`unknown key "${k}". Known: ${known.join(", ")}.`);
   for (const k of known) if (userData[k] != null && !isObj(userData[k])) throw bad(`${k} must be an object.`);
 
   // the user's own components first: the other parts may name them
-  const ud = { components: {}, properties: {}, pairs: [], groups: {} };
+  const ud = { components: {}, properties: {}, pairs: [], groups: {}, ionPairs: [] };
   const given = new Set();
   const names = new Map();
   for (const [id, c] of Object.entries(userData.components ?? {})) {
@@ -361,6 +364,7 @@ export function checkUserData(userData) {
       if (!switchedOff(p, `pairs["${key}"]`)) ud.pairs.push(s);
     }
   }
+  ud.ionPairs = checkIonPairs(userData.ion_pairs, { bad, sourceOf, off: switchedOff });
   Object.defineProperty(ud, CHECKED, { value: true });
   return Object.freeze(ud);
 }
