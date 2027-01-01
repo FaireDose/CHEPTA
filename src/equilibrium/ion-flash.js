@@ -21,9 +21,13 @@ import { fail, failRange, isCheptaError } from "../util/errors.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
 import { rachfordRice } from "./flash.js";
 import { M_WATER, T_MIN, T_MAX } from "../thermo/electrolyte/water.js";
+import { dissolved } from "./speciation.js";
 import { saltCrystals } from "./salt-crystals.js";
 import { wholeComponents } from "./whole-components.js";
-import { listSalts } from "../thermo/electrolyte/ions.js";
+import { listSalts, species as speciesRecord } from "../thermo/electrolyte/ions.js";
+import { alcoholPair } from "../thermo/electrolyte/alcohols.js";
+import { ENRTL_REFUSE } from "../thermo/electrolyte/enrtl.js";
+import { componentRecord } from "../thermo/components.js";
 
 const TOL = 1e-10, MAX_IT = 60, H_SCALE = 1e4, DT = 0.02;
 const sum = v => v.reduce((a, b) => a + b, 0);
@@ -78,7 +82,22 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
   // Far stronger than any solution the ion model allows (its limit is near 22 mol/kg of ionic strength): such a trial is not calculated, it would
   // only fail slowly. Counted: mol of what stays in the liquid, twice (two ions at least), per kg of water
   const STRONG = 80;
-  const tooStrong = l => { let s = 0; for (let i = 0; i < n; i++) if (!volatile[i]) s += l[i]; return 2 * s > STRONG * l[iw] * M_WATER; };
+  const tooStrong = l => { let s = 0; for (let i = 0; i < n; i++) if (!volatile[i]) s += l[i]; return 2 * s > STRONG * l[iw] * M_WATER || farBeyond(l); };
+  // Beside an alcohol: more than 1.5 times the ionic strength at which the answer would be refused (enrtl-alcohol.js). There the ions often have no solution at all, and finding that out
+  // costs a thousand evaluations each time; a salt solution on the way to an answer never needs it.
+  const spirits = ids.map((id, i) => ({ id, i, kg: componentRecord(id, liq.userData).MW / 1000 })).filter(q => liq.roles[q.i].kind === "solvent");
+  const ionic = spirits.length ? ids.flatMap((id, i) => {
+    const q = volatile[i] || !liq.roles[i].dissolves ? {} : dissolved(id).species, ions = Object.keys(q).filter(k => speciesRecord(k).charge), c = ions.find(k => speciesRecord(k).charge > 0), a = ions.find(k => speciesRecord(k).charge < 0);
+    return volatile[i] || !c || !a ? [] : [{ i, I: ions.reduce((x, k) => x + q[k] * speciesRecord(k).charge ** 2 / 2, 0), most: Object.fromEntries(spirits.map(p => [p.id, alcoholPair(p.id, c, a).I_max])) }];
+  }) : [];
+  function farBeyond(l) {
+    let kg = l[iw] * M_WATER, all = l[iw], I = 0, most = 0;
+    for (const p of spirits) { kg += l[p.i] * p.kg; all += l[p.i]; }
+    const here = spirits.filter(p => l[p.i] > 0.01 * all);
+    if (!here.length) return false;
+    for (const q of ionic) if (l[q.i] > 0) { I += q.I * l[q.i]; for (const p of here) most = Math.max(most, q.most[p.id]); }
+    return I > 1.5 * ENRTL_REFUSE * most * kg;
+  }
 
   /** The temperature where g rises through zero, by Newton's method inside a bracket. g(T) → [value, slope]; null when it stays on one side. */
   function rising(g, lo, hi, T) {
@@ -228,6 +247,8 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     let s, dry = false;
     try { s = equations(u, T, lnP); } catch (err) { if (!isCheptaError(err)) throw err; return null; }
     if (!stable(s)) return null;
+    // beside an alcohol a search that gets nowhere ends early: a trial liquid without a solution costs a hundred ordinary ones
+    const spirit = solvents.some(i => z[i] > 0); let stuck = 0, lost = 0;
     let capacity = null;
     for (let it = 1; it <= MAX_IT; it++) {
       const { a, e, r } = s, J = Array.from({ length: m }, () => new Float64Array(m));
@@ -255,11 +276,11 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
         dry = tooStrong(amounts(uu).l);
         if (dry) continue;
         let t;
-        try { t = equations(uu, TT, lp); } catch (err) { if (!isCheptaError(err)) throw err; continue; }
+        try { t = equations(uu, TT, lp); } catch (err) { if (!isCheptaError(err)) throw err; lost++; if (spirit && lost > 6) break; continue; }
         if (!Number.isFinite(t.norm) || !stable(t)) continue;
-        if (t.norm <= s.norm * (1 - 1e-4 * step) || t.norm < TOL || half === 7) { next = { t, uu, TT, lp }; break; }
+        if (t.norm <= s.norm * (1 - 1e-4 * step) || t.norm < TOL || half === 7) { if (half === 7) stuck++; next = { t, uu, TT, lp }; break; }
       }
-      if (!next) { stoppedDry = dry; break; }
+      if (!next || (spirit && stuck > 3)) { stoppedDry = dry; break; }
       const done = next.t.norm < TOL || (step === 1 && Math.max(...x.map(Math.abs)) < 1e-9);
       ({ t: s, uu: u, TT: T, lp: lnP } = next);
       if (done) return { type: null, V: s.a.V, l: s.a.l, v: s.a.v, T, P: want.P ?? Math.exp(lnP), e: s.e, iterations: it };
@@ -285,6 +306,8 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     return fail("BAD_INPUT", `Salts in water: ${m.crystal} falls out here, and ${name} is left in the solution, but ${name} is not a component, so the solution cannot be written. What to do: add ${name} to the components (its flow in the feed can be zero).`, { crystal: m.crystal, missing: salt?.id ?? null });
   };
 
+  /** Gibbs energy over R T of an answer with vapour and liquid, less what is the same in all answers for this feed. */
+  const gibbs = c => { const { sys } = c.e.solver, s = c.e.solution, kg = c.l[iw] * M_WATER * (s.water_kg ?? 1); return s.molality.reduce((a, m, q) => a + (m > 0 ? m * kg * s.lnActivity[q] : 0), kg / M_WATER * s.lnWater) + c.v.reduce((a, v, i) => a + (v > 0 ? v * (c.e.lnp[i] - liq.lnK(i, c.T)) : 0), 0); };
   /** The state at T and P. stop(e): asked once, with the feed as one liquid; true: give up here (null). */
   function atTP(z, T, P, stop = null) {
     const dry = z.every((v, i) => !(v > 0) || volatile[i]);
@@ -305,6 +328,12 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     const share = sum(z.map((v, i) => (volatile[i] ? v : 0)));
     let r = two(z, { T, P }, { T, P, V: null });
     for (const V of [0.5, 0.05]) r ??= two(z, { T, P }, { T, P, V: V * share });
+    // Beside an alcohol a strong salt can leave more than one liquid that meets all equations, one of them with hardly any alcohol: the right one has the
+    // least Gibbs energy, or the most alcohol where the salt was measured as one liquid at every composition (the other is then an error of the method)
+    if (r && solvents.some(i => z[i] > 0) && z.some((v, i) => v > 0 && !volatile[i])) {
+      const spiritOf = c => solvents.reduce((a, i) => a + c.l[i], 0), few = solvents.reduce((a, i) => a + z[i], 0), rich = z.map((v, i) => (i === iw ? 0.9 * v : solvents.includes(i) ? v - Math.min(0.9 * v, 0.25 * 0.1 * z[iw] * v / few) : volatile[i] ? 0.99 * v : 0));
+      for (const start of [{ V: 0.5 * share }, { V: null, v: rich }]) { const q = two(z, { T, P }, { T, P, ...start }); if (q && (r.e.solver.sys.model.oneLiquid?.(r.e.solution.molality) || q.e.solver.sys.model.oneLiquid?.(q.e.solution.molality) ? spiritOf(q) > spiritOf(r) : gibbs(q) < gibbs(r) - 1e-10)) r = q; }
+    }
     if (!r) throw short ? tooLittle(short, z) : tooDry(z);
     return r;
   }
@@ -364,7 +393,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     const spirit = liq.roles.some((q, i) => q.kind === "solvent" && z[i] > 0);   // an alcohol leaves with the water: more heat than would boil the water alone away
     if (b.T !== null && !dry && !spirit) { const l = z.slice(); l[iw] = Math.max(0, z[iw] - 0.9 * (H - Hb) / latent); if (tooStrong(l)) throw tooDry(z); }
     let r = null;
-    if (spirit && b.T !== null && !dry) try { const c = atShare(z, { P }, Math.min(guess, 0.95 * share)); r = two(z, { P, H }, { T: c.T, P, V: null, v: c.v }); } catch (e) { if (!isCheptaError(e)) throw e; }
+    if (spirit && b.T !== null && !dry) try { const c = atShare(z, { P }, Math.min(guess, 0.95 * share), true); r = two(z, { P, H }, { T: c.T, P, V: null, v: c.v }); } catch (e) { if (!isCheptaError(e)) throw e; }
     r ??= two(z, { P, H }, { T: T0, P, V: guess });
     if (!r && !stoppedDry && !short) try {   // a little gas over much liquid: from the state at the temperature that the liquid alone would have
       const l = asLiquid(z, P, H, true), c = l && atTP(z, l.T, P);
@@ -388,11 +417,29 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     const f = T => g(atTP(z, T, P));
     // start where there is an answer: a strong solution is boiled dry above its boiling point, so go down from there
     let a = Math.max(T_MIN, Math.min(T_MAX, T0)), fa = null;
-    for (let first = null; fa === null; a = Math.max(T_MIN, a - 12)) {
+    // beside an alcohol a liquid at the boiling point may split into two while the hotter one, with less alcohol, does not: look above it first
+    if (solvents.some(i => z[i] > 0)) for (const d of [0, 3, 6, 10, 15, 22]) {
+      const T = Math.min(T_MAX, a + d);
+      try { fa = f(T); a = T; break; } catch (e) { if (!isCheptaError(e)) throw e; }
+    }
+    if (fa === null) for (let first = null; fa === null; a = Math.max(T_MIN, a - 12)) {
       try { fa = f(a); break; } catch (e) { if (!isCheptaError(e)) throw e; first ??= e; if (a === T_MIN) throw first; }
     }
-    let step = 1, b = a, fb = fa;
+    let step = 1, b = a, fb = fa, jumped = false;
     for (let k = 0; k < 200 && fa * fb > 0; k++) {
+      // beside an alcohol: a range of temperatures where the liquid would split, with answers again above it
+      if (fa < 0 && step < 0.3 && !jumped && solvents.some(i => z[i] > 0)) {
+        jumped = true;
+        const from = a;
+        for (const d of [3, 8, 16]) { let v; try { v = f(Math.min(T_MAX, a + d)); } catch (e) { if (!isCheptaError(e)) throw e; continue; } if (v <= 0) { a = Math.min(T_MAX, a + d); fa = fb = v; step = 1; break; }
+          // past it: the lowest answer above the gap lies between here and there
+          let c = Math.min(T_MAX, a + d);
+          for (let down = 0.5; c - down > a && down > 0.01; down *= 1.5) { let w; try { w = f(c - down); } catch (e) { if (!isCheptaError(e)) throw e; down /= 4; continue; } if (w <= 0) return atTP(z, w === 0 ? c - down : brent(f, c - down, c, { xtol: 1e-11 }), P); c -= down; }
+          break;
+        }
+        if (fa === 0) return atTP(z, a, P);
+        if (a === from) throw tooDry(z);   // nothing above either
+      }
       b = fa < 0 ? a + step : a - step;
       if (b < T_MIN - 1e-9 && a > T_MIN + 1e-9) b = T_MIN;
       try { fb = f(b); } catch (e) { if (!isCheptaError(e) || step < 1e-7 || b === T_MIN) throw e; step *= fa < 0 ? 0.25 : 1.6; fb = fa; continue; }   // up: closer; down: past it
@@ -402,7 +449,7 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
     return atTP(z, fb === 0 ? b : brent(f, Math.min(a, b), Math.max(a, b), { xtol: 1e-11 }), P);
   }
 
-  function atShare(z, given, VF) {
+  function atShare(z, given, VF, quick = false) {
     const stay = sum(z.map((v, i) => (volatile[i] ? 0 : v)));
     if (!(z[iw] > 0)) throw fail("BAD_INPUT", "flash: this feed has no water, so with the method for salts in water it has no liquid; a vapour fraction cannot be specified.");
     if (VF >= 1 - stay - 1e-9 && stay > 0) {
@@ -433,10 +480,14 @@ export function ionFlash(liq, { check, phaseEntropy, solids = null, tools = {} }
       return { ...one("liquid", z, b.T, P), e: b.e };
     }
     if (VF === 1) { const T = dewT(z, P); if (T === null) throw failRange("OUT_OF_RANGE", "Salts in water: the dew point is below 0 °C, where the ion model ends."); return one("vapour", z, T, P); }
-    const r = two(z, { P, VF }, { T: b.T ?? 298.15, P, V: VF });
+    let r = two(z, { P, VF }, { T: b.T ?? 298.15, P, V: VF });
+    if (!r && solvents.some(i => z[i] > 0)) for (const part of [0.5, 0.8, 0.92, 0.97, 1]) {   // beside an alcohol: in steps, each from the last
+      r = two(z, { P, VF: part * VF }, r ? { T: r.T, P, v: r.v } : { T: b.T ?? 298.15, P, V: part * VF });
+      if (!r) break;
+    }
     if (r) return r;
-    if (b.T !== null) throw tooDry(z);
-    return bySearch(z, P, c => (c.type === "vapour" ? 1 : sum(c.v)) - VF, 320);
+    if (b.T !== null && (quick || !solvents.some(i => z[i] > 0) || crystals?.kit(z).list.length)) throw tooDry(z);   // with a crystal the salt falls out: that way comes next
+    return bySearch(z, P, c => (c.type === "vapour" ? 1 : sum(c.v)) - VF, b.T ?? 320);
   }
   const share = (z, T, P) => { const c = atTP(z, T, P); return c.type === "vapour" ? 1 : sum(c.v); };
 

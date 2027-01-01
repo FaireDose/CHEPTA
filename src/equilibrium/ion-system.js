@@ -108,6 +108,12 @@ export function createIonSystem(cfg) {
     if (who.some(i => roles[i].kind === "other") && r) warnings.push(`${ION_METHOD}: ${who.filter(i => roles[i].kind === "other").map(i => names[i]).join(", ")}: taken as in pure water. That the salt drives it out is not calculated: ${scope.other_error}.`);
     for (const i of who) warnings.push(...(roles[i].notes?.() ?? []));
     if (r) warnings.push(...sys.check(r).map(w => w.message));
+    // hardly any alcohol in the liquid, but much of it over it: a state of the strong salt alone
+    const over = Math.max(0, ...ids.map((_, i) => (roles[i].kind === "solvent" && c.l[i] > 0 && e.lnp[i] !== null ? Math.exp(e.lnp[i]) / roles[i].psat(c.T) : 0)));
+    if (r && over > 0.05 && y <= LIMIT.trace && r.ionicStrength > 1e-3) {
+      const salt = sys.model.oneLiquid?.(r.molality);
+      if (salt && r.ionicStrength > 9) throw beyond(salt, names[ids.findIndex((_, i) => roles[i].kind === "solvent" && c.l[i] > 0)].toLowerCase());
+    }
     if (r && y > LIMIT.trace) warnings.push(...withAlcohol(e, r, alcohols, y, beyond));
     // gases: too strong for "infinitely dilute", or no numbers for how the ions act on them
     const salty = r && r.ionicStrength > 0.5 ? [] : null;
