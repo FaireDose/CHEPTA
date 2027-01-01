@@ -64,9 +64,9 @@ export function enrtlAlcoholModel(ids) {
   for (const r of pitzerData.lambda) { const [i, j] = r.species.map(s => ids.indexOf(s)); if (i >= 0 && j >= 0) lam.push({ i, j, a: r.lambda }); }
   for (const r of pitzerData.zeta) { const q = r.species.map(s => ids.indexOf(s)); if (q.every(i => i >= 0)) zet.push({ q, a: r.zeta }); }
   let nrtl = null;
-  /** tau_ij = a + b/T and exp(-alpha tau) of two molecules, each with its slope */
-  const between = T => { const { a, b, alpha } = nrtl ??= quietly(() => createSystem({ components: ["water", ...names], model: "NRTL" }).nrtlNumbers);
-    return a.map((r, i) => r.map((_, j) => { const t = a[i][j] + b[i][j] / T, d = -b[i][j] / (T * T), al = alpha[i][j], G = Math.exp(-al * t); return { G: [G, -al * d * G], tG: [t * G, d * G * (1 - al * t)] }; })); };
+  /** tau_ij = a + b/T + c ln T and exp(-alpha tau) of two molecules, each with its slope */
+  const between = T => { const { a, b, c, alpha } = nrtl ??= quietly(() => createSystem({ components: ["water", ...names], model: "NRTL" }).nrtlNumbers);
+    return a.map((r, i) => r.map((_, j) => { const t = a[i][j] + b[i][j] / T + c[i][j] * Math.log(T), d = -b[i][j] / (T * T) + c[i][j] / T, al = alpha[i][j], G = Math.exp(-al * t); return { G: [G, -al * d * G], tG: [t * G, d * G * (1 - al * t)] }; })); };
 
   // ---- everything that depends on the temperature only: [value, slope]
   let atT = null;

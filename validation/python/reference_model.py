@@ -3,7 +3,7 @@ Independent Python implementation of the CHEPTA VLE model, used to check the
 JavaScript engine. It reads the same data files (src/data/*.json) but shares no
 code with it. Requires numpy and scipy.
 
-Liquid: NRTL, UNIQUAC or Wilson (Lambda_ij = exp(a_ij + b_ij / T)). Vapour: ideal gas, plus chemical theory (dimerization)
+Liquid: NRTL, UNIQUAC or Wilson (Lambda_ij = exp(a_ij + b_ij / T + c_ij ln T); c, as in NRTL and UNIQUAC, is optional). Vapour: ideal gas, plus chemical theory (dimerization)
 for components with an "association" record.
 """
 import json
@@ -36,12 +36,13 @@ class System:
         self.ids, self.model, self.psat_fixed = ids, model, psat
         self.c = [COMPONENTS[i] for i in ids]
         n = self.n = len(ids)
-        self.a = np.zeros((n, n)); self.b = np.zeros((n, n)); self.alpha = np.full((n, n), 0.3)
+        self.a = np.zeros((n, n)); self.b = np.zeros((n, n)); self.k = np.zeros((n, n)); self.alpha = np.full((n, n), 0.3)
         for p in (params if params is not None else BINARIES):
             if p["model"] != model or p["i"] not in ids or p["j"] not in ids:
                 continue
             i, j = ids.index(p["i"]), ids.index(p["j"])
             self.a[i, j], self.a[j, i], self.b[i, j], self.b[j, i] = p["a_ij"], p["a_ji"], p["b_ij"], p["b_ji"]
+            self.k[i, j], self.k[j, i] = p.get("c_ij", 0), p.get("c_ji", 0)   # the optional term + c ln T
             if "alpha" in p:
                 self.alpha[i, j] = self.alpha[j, i] = p["alpha"]
         if model == "UNIQUAC":   # r and q only where they are used (not every component has them)
@@ -51,16 +52,16 @@ class System:
     def gamma(self, x, T):
         x = np.clip(np.asarray(x, float), 1e-12, None); x = x / x.sum()
         if self.model == "NRTL":
-            tau = self.a + self.b / T
+            tau = self.a + self.b / T + self.k * np.log(T)
             G = np.exp(-self.alpha * tau)
             S = x @ G; C = x @ (tau * G)
             ln = C / S + (G * (tau - C / S)) @ (x / S)
             return np.exp(ln)
         if self.model == "WILSON":
-            L = np.exp(self.a + self.b / T); np.fill_diagonal(L, 1.0)
+            L = np.exp(self.a + self.b / T + self.k * np.log(T)); np.fill_diagonal(L, 1.0)
             S = L @ x                              # S_i = sum_j x_j Lambda_ij
             return np.exp(1 - np.log(S) - L.T @ (x / S))
-        tau = np.exp(self.a + self.b / T)
+        tau = np.exp(self.a + self.b / T + self.k * np.log(T))
         r, q, z = self.r, self.q, 10.0
         phi = r * x / (r @ x); th = q * x / (q @ x)
         l = z / 2 * (r - q) - (r - 1)

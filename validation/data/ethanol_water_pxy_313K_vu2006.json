@@ -1,0 +1,52 @@
+{
+ "_about": "Ethanol(1) + water(2): P-x-y at 313.15 K. Not fitted: an independent check. Values as in the ThermoML Archive record.",
+ "source": {
+  "citation": "D. T. Vu, C. T. Lira, N. S. Asthana, A. K. Kolah, D. J. Miller, Vapor-Liquid Equilibria in the Systems Ethyl Lactate + Ethanol and Ethyl Lactate + Water, J. Chem. Eng. Data 51 (2006) 1220-1225",
+  "doi": "10.1021/je050537y",
+  "open_copy": "https://trc.nist.gov/ThermoML/10.1021/je050537y.html",
+  "access": "Journal article is subscription-only; the same data is public in the NIST TRC ThermoML Archive (NIST open license).",
+  "tables": "ThermoML record, PureOrMixtureData 1 and 2. The table number in the article was not checked (article not open)."
+ },
+ "components": [
+  "ethanol",
+  "water"
+ ],
+ "kind": "isothermal-pxy",
+ "columns": [
+  "T_K",
+  "x_1",
+  "P_kPa",
+  "y_1"
+ ],
+ "notes": "Extracted from the record by program, nothing converted or rounded. To be checked by a person against the record (AGENTS.md rule 4).",
+ "rows": [
+  [313.15, 0.0, 7.41, 0.0],
+  [313.15, 0.005, 7.83, 0.036],
+  [313.15, 0.007, 8.08, 0.069],
+  [313.15, 0.01, 8.27, 0.096],
+  [313.15, 0.014, 8.55, 0.133],
+  [313.15, 0.02, 8.97, 0.181],
+  [313.15, 0.026, 9.32, 0.221],
+  [313.15, 0.035, 9.85, 0.269],
+  [313.15, 0.05, 10.64, 0.332],
+  [313.15, 0.075, 11.72, 0.407],
+  [313.15, 0.085, 12.17, 0.421],
+  [313.15, 0.108, 13.01, 0.478],
+  [313.15, 0.111, 13.12, 0.474],
+  [313.15, 0.136, 13.77, 0.519],
+  [313.15, 0.158, 14.25, 0.541],
+  [313.15, 0.201, 14.93, 0.573],
+  [313.15, 0.256, 15.51, 0.598],
+  [313.15, 0.319, 15.79, 0.612],
+  [313.15, 0.418, 16.37, 0.655],
+  [313.15, 0.448, 16.57, 0.66],
+  [313.15, 0.518, 16.96, 0.697],
+  [313.15, 0.583, 17.21, 0.73],
+  [313.15, 0.682, 17.51, 0.767],
+  [313.15, 0.748, 17.71, 0.805],
+  [313.15, 0.828, 17.81, 0.841],
+  [313.15, 0.892, 17.95, 0.893],
+  [313.15, 0.943, 18.0, 0.96],
+  [313.15, 1.0, 18.0, 1.0]
+ ]
+}

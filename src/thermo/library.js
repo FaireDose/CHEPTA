@@ -44,7 +44,10 @@ export const RANGE_MARGIN_K = 10;
 
 const ACTIVITY_MODELS = ["NRTL", "UNIQUAC", "WILSON"];
 const EOS_MODELS = ["PR", "SRK"];
-const PARAM_KEYS = { NRTL: ["a_ij", "a_ji", "b_ij", "b_ji", "alpha"], UNIQUAC: ["a_ij", "a_ji", "b_ij", "b_ji"], WILSON: ["a_ij", "a_ji", "b_ij", "b_ji"], PR: ["kij", "kij_b_K"], SRK: ["kij", "kij_b_K"] };
+const PARAM_KEYS = { NRTL: ["a_ij", "a_ji", "b_ij", "b_ji", "c_ij", "c_ji", "alpha"], UNIQUAC: ["a_ij", "a_ji", "b_ij", "b_ji", "c_ij", "c_ji"], WILSON: ["a_ij", "a_ji", "b_ij", "b_ji", "c_ij", "c_ji"], PR: ["kij", "kij_b_K"], SRK: ["kij", "kij_b_K"] };
+
+/** c_ij and c_ji of a set's optional term c ln T in tau (NRTL) or its exponent (UNIQUAC, Wilson), seen from the order asked for; 0 without it. */
+export const lnTerms = (p, flipped) => (flipped ? [p.c_ji ?? 0, p.c_ij ?? 0] : [p.c_ij ?? 0, p.c_ji ?? 0]);
 
 const userSources = new Map();
 const userSets = [];
@@ -70,6 +73,7 @@ function kijText(p) {
 
 function fromBinary(p) {
   const params = { a_ij: p.a_ij, a_ji: p.a_ji, b_ij: p.b_ij, b_ji: p.b_ji };
+  if (p.c_ij || p.c_ji) Object.assign(params, { c_ij: p.c_ij ?? 0, c_ji: p.c_ji ?? 0 });
   if (p.alpha != null) params.alpha = p.alpha;
   return {
     model: p.model, i: p.i, j: p.j, set: p.set ?? "default", default: p.default !== false, tier: p.tier || "databank",
@@ -380,7 +384,8 @@ function range(v, what) {
  * @param {string} spec.set          a name, unique for the pair and model
  * @param {object} spec.params       NRTL: b_ij, b_ji (K), optional a_ij, a_ji (default 0), alpha (default 0.3);
  *                                   UNIQUAC: b_ij, b_ji (K), optional a_ij, a_ji; WILSON: b_ij, b_ji (K), optional
- *                                   a_ij, a_ji (Lambda_ij = exp(a_ij + b_ij / T)); PR, SRK: kij
+ *                                   a_ij, a_ji (Lambda_ij = exp(a_ij + b_ij / T)); these three also optional c_ij, c_ji (a term
+ *                                   + c_ij ln T, T in K, beside b_ij / T); PR, SRK: kij
  * @param {object} [spec.source]     { title, url or doi, authors, year, access }, or
  * @param {string[]} [spec.source_ids]  ids of sources already in the library
  * @param {{T_K?:number[], P_kPa?:number[]}} [spec.valid]  range of the data; outside it results warn
@@ -413,6 +418,7 @@ function add(spec) {
   } else {
     if (given.b_ij == null || given.b_ji == null) throw fail("BAD_INPUT", "library.add: params needs b_ij and b_ji (K); a_ij and a_ji are optional (default 0).");
     params = { a_ij: finite(given.a_ij ?? 0, "params.a_ij"), a_ji: finite(given.a_ji ?? 0, "params.a_ji"), b_ij: finite(given.b_ij, "params.b_ij"), b_ji: finite(given.b_ji, "params.b_ji") };
+    if (given.c_ij || given.c_ji) Object.assign(params, { c_ij: finite(given.c_ij ?? 0, "params.c_ij"), c_ji: finite(given.c_ji ?? 0, "params.c_ji") });
     if (model === "NRTL") {
       params.alpha = finite(given.alpha ?? 0.3, "params.alpha");
       if (!(params.alpha > 0 && params.alpha < 1)) throw fail("BAD_INPUT", `library.add: NRTL alpha must be between 0 and 1 (got ${params.alpha}).`);

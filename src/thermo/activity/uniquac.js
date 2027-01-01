@@ -1,14 +1,16 @@
+import { temperatureTerm } from "./nrtl.js";
+
 /**
  * UNIQUAC activity coefficients.
- * tau_ij = exp(a_ij + b_ij / T), coordination number z = 10.
+ * tau_ij = exp(a_ij + b_ij / T + c_ij ln T), coordination number z = 10; the c term is optional (nrtl.js).
  * Optional qp (q') replaces q in the residual term (Anderson-Prausnitz modification,
  * used for water and alcohols in some parameter sets).
  *
- * @param {{a:number[][], b:number[][], r:number[], q:number[], qp?:number[]}} p
+ * @param {{a:number[][], b:number[][], c?:number[][], r:number[], q:number[], qp?:number[]}} p
  * @returns {(x:number[], T:number)=>number[]}
  */
 export function uniquac(p) {
-  const n = p.r.length, z = 10;
+  const n = p.r.length, z = 10, c = temperatureTerm(p.c);
   const { r, q } = p;
   const qr = p.qp || q;
   const l = r.map((ri, i) => z / 2 * (ri - q[i]) - (ri - 1));
@@ -17,10 +19,10 @@ export function uniquac(p) {
     let x = xIn.map(v => Math.max(v, 1e-12));
     const sx = x.reduce((a, b) => a + b, 0);
     x = x.map(v => v / sx);
-    const tau = [];
+    const tau = [], lnT = c && Math.log(T);
     for (let i = 0; i < n; i++) {
       tau.push([]);
-      for (let j = 0; j < n; j++) tau[i].push(Math.exp(p.a[i][j] + p.b[i][j] / T));
+      for (let j = 0; j < n; j++) tau[i].push(Math.exp(c && c[i][j] ? p.a[i][j] + p.b[i][j] / T + c[i][j] * lnT : p.a[i][j] + p.b[i][j] / T));
     }
     let rx = 0, qx = 0, lx = 0;
     for (let i = 0; i < n; i++) { rx += r[i] * x[i]; qx += q[i] * x[i]; lx += l[i] * x[i]; }

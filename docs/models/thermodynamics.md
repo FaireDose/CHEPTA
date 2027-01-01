@@ -35,10 +35,10 @@ components, or an activity model above 1000 kPa
 
 ## Activity models
 
-- **NRTL**: τ_ij = a_ij + b_ij / T, G_ij = exp(−α_ij τ_ij).
-- **UNIQUAC**: τ_ij = exp(a_ij + b_ij / T), coordination number z = 10. An optional q′
+- **NRTL**: τ_ij = a_ij + b_ij / T + c_ij ln T, G_ij = exp(−α_ij τ_ij).
+- **UNIQUAC**: τ_ij = exp(a_ij + b_ij / T + c_ij ln T), coordination number z = 10. An optional q′
   replaces q in the residual term (Anderson–Prausnitz modification).
-- **Wilson** (`WILSON`, proposal 0016): Λ_ij = exp(a_ij + b_ij / T), Λ_ii = 1,
+- **Wilson** (`WILSON`, proposal 0016): Λ_ij = exp(a_ij + b_ij / T + c_ij ln T), Λ_ii = 1,
   ln γ_i = 1 − ln Σ_j x_j Λ_ij − Σ_k x_k Λ_ki / Σ_j x_j Λ_kj (The ChemSep Book, 2nd ed., eqs. 10.13-10.15; thermo's
   `Wilson`). In ChemSep's volume form Λ_ij = (V_j / V_i) exp(−A_ij / RT): a_ij = ln(V_j / V_i), b_ij = −A_ij / R.
   - Parameters: ChemSep's Wilson set (165 pairs, tier "databank", set "chemsep"), imported by

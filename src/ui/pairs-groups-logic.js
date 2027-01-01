@@ -5,7 +5,7 @@
  *
  * DOM-free: what the My data panel shows (src/ui/my-data-panel.js). The parameters are those of the library
  * (src/thermo/library.js, data/binaries.json) and of Modified UNIFAC 2.0 (src/data/mod-unifac-2.json), shown as they are
- * used: NRTL tau_ij = a_ij + b_ij / T and G_ij = exp(-alpha tau_ij) (src/thermo/activity/nrtl.js); UNIQUAC
+ * used: NRTL tau_ij = a_ij + b_ij / T + c_ij ln T and G_ij = exp(-alpha tau_ij) (src/thermo/activity/nrtl.js); UNIQUAC
  * tau_ij = exp(a_ij + b_ij / T) (src/thermo/activity/uniquac.js); Wilson Lambda_ij = exp(a_ij + b_ij / T)
  * (src/thermo/activity/wilson.js); k_ij of Peng-Robinson and SRK; Modified UNIFAC 2.0
  * Psi_nm = exp(-(a_nm + b_nm T) / T) between main groups n and m (src/thermo/activity/mod-unifac.js).
@@ -19,19 +19,20 @@ export { parseFormula, atomBalance };
 
 /** The parameters of each pair model, in the order shown, with their units and meaning. */
 export const PAIR_MODELS = {
-  NRTL: { label: "NRTL", params: [["a_ij", "-"], ["a_ji", "-"], ["b_ij", "K"], ["b_ji", "K"], ["alpha", "-"]],
-    equation: "τij = aij + bij/T, Gij = exp(−α τij)" },
-  UNIQUAC: { label: "UNIQUAC", params: [["a_ij", "-"], ["a_ji", "-"], ["b_ij", "K"], ["b_ji", "K"]],
-    equation: "τij = exp(aij + bij/T)" },
-  WILSON: { label: "Wilson", params: [["a_ij", "-"], ["a_ji", "-"], ["b_ij", "K"], ["b_ji", "K"]],
-    equation: "Λij = exp(aij + bij/T); aij = ln(Vj/Vi) in the volume form" },
+  NRTL: { label: "NRTL", params: [["a_ij", "-"], ["a_ji", "-"], ["b_ij", "K"], ["b_ji", "K"], ["c_ij", "-"], ["c_ji", "-"], ["alpha", "-"]],
+    equation: "τij = aij + bij/T + cij ln T, Gij = exp(−α τij)" },
+  UNIQUAC: { label: "UNIQUAC", params: [["a_ij", "-"], ["a_ji", "-"], ["b_ij", "K"], ["b_ji", "K"], ["c_ij", "-"], ["c_ji", "-"]],
+    equation: "τij = exp(aij + bij/T + cij ln T)" },
+  WILSON: { label: "Wilson", params: [["a_ij", "-"], ["a_ji", "-"], ["b_ij", "K"], ["b_ji", "K"], ["c_ij", "-"], ["c_ji", "-"]],
+    equation: "Λij = exp(aij + bij/T + cij ln T); aij = ln(Vj/Vi) in the volume form" },
   PR: { label: "Peng–Robinson k_ij", params: [["kij", "-"]], equation: "binary interaction parameter of the mixing rule" },
   SRK: { label: "SRK k_ij", params: [["kij", "-"]], equation: "binary interaction parameter of the mixing rule" },
 };
 
 // a set's parameters seen from the order (a, b): i = a, j = b
 const oriented = (params, flip) => (flip
-  ? { ...params, a_ij: params.a_ji, a_ji: params.a_ij, b_ij: params.b_ji, b_ji: params.b_ij }
+  ? { ...params, a_ij: params.a_ji, a_ji: params.a_ij, b_ij: params.b_ji, b_ji: params.b_ij,
+    ...(params.c_ij != null || params.c_ji != null ? { c_ij: params.c_ji ?? 0, c_ji: params.c_ij ?? 0 } : {}) }
   : { ...params });
 
 /**
@@ -59,7 +60,7 @@ export function pairColumns(a, b, model, userData = null) {
     entryKey = key; entryFirst = x;   // the person's entry of this pair, whatever models it holds
     if (!p?.[model]) continue;
     const given = p[model];
-    const values = model === "PR" || model === "SRK" ? { kij: given.kij, ...(given.kij_b_K != null ? { kij_b_K: given.kij_b_K } : {}) } : oriented({ a_ij: given.a_ij ?? 0, a_ji: given.a_ji ?? 0, b_ij: given.b_ij, b_ji: given.b_ji, ...(model === "NRTL" ? { alpha: given.alpha ?? 0.3 } : {}) }, x !== a);
+    const values = model === "PR" || model === "SRK" ? { kij: given.kij, ...(given.kij_b_K != null ? { kij_b_K: given.kij_b_K } : {}) } : oriented({ a_ij: given.a_ij ?? 0, a_ji: given.a_ji ?? 0, b_ij: given.b_ij, b_ji: given.b_ji, ...(given.c_ij || given.c_ji ? { c_ij: given.c_ij ?? 0, c_ji: given.c_ji ?? 0 } : {}), ...(model === "NRTL" ? { alpha: given.alpha ?? 0.3 } : {}) }, x !== a);
     mine = { values, source: typeof p.source === "string" ? p.source : p.source?.name ?? "", valid: p.valid ?? null, use: p.use !== false };
     mineKey = key;
   }
@@ -96,6 +97,7 @@ export function pairEntry(a, b, model, typed, source, valid = null) {
   for (const [k] of spec.params) {
     const t = String(typed[k] ?? "").trim().replace(",", ".");
     if (t === "" && (k === "a_ij" || k === "a_ji")) { values[k] = 0; continue; }
+    if (t === "" && (k === "c_ij" || k === "c_ji")) continue;   // the optional term: left out when empty
     if (t === "" && k === "alpha") { values[k] = 0.3; continue; }
     const v = Number(t);
     if (t === "" || !Number.isFinite(v)) throw new Error(`${k}: give a number${t ? ` (got "${t}")` : ""}.`);

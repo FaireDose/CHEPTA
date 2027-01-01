@@ -12,8 +12,8 @@
  *     "components": { "user:<name>": { name, MW, formula?, cas?, class?: "nonvolatile" | "solid", why?, Tc_K?, Pc_Pa?, omega?,
  *                                      aliases?, vapourPressure?: record, properties?: { ... }, fusion?, groups?,
  *                                      source } },
- *     "pairs":      { "<component>+<component>": { NRTL?: { a_ij?, a_ji?, b_ij, b_ji, alpha? }, UNIQUAC?: { ... },
- *                                                   WILSON?: { a_ij?, a_ji?, b_ij, b_ji } (Lambda_ij = exp(a_ij + b_ij / T)),
+ *     "pairs":      { "<component>+<component>": { NRTL?: { a_ij?, a_ji?, b_ij, b_ji, c_ij?, c_ji?, alpha? }, UNIQUAC?: { ... },
+ *                                                   WILSON?: { a_ij?, a_ji?, b_ij, b_ji, c_ij?, c_ji? } (Lambda_ij = exp(a_ij + b_ij / T + c_ij ln T)),
  *                                                   PR?: { kij, kij_b_K? }, SRK?: { kij, kij_b_K? } (k_ij = kij + kij_b_K / T), valid?: { T_K, P_kPa }, source } },
  *     "groups":     { "<component>": { subgroups: { "<subgroup id>": count }, source } }
  *   }
@@ -49,7 +49,7 @@ export const RECORD_UNITS = {
   // an inert solid of the user's own (class "solid"); the databank has no solids in its streams yet
   solidHeatCapacity: "J/mol/K",
 };
-const PAIR_PARAMS = { NRTL: ["a_ij", "a_ji", "b_ij", "b_ji", "alpha"], UNIQUAC: ["a_ij", "a_ji", "b_ij", "b_ji"], WILSON: ["a_ij", "a_ji", "b_ij", "b_ji"], PR: ["kij", "kij_b_K"], SRK: ["kij", "kij_b_K"] };
+const PAIR_PARAMS = { NRTL: ["a_ij", "a_ji", "b_ij", "b_ji", "c_ij", "c_ji", "alpha"], UNIQUAC: ["a_ij", "a_ji", "b_ij", "b_ji", "c_ij", "c_ji"], WILSON: ["a_ij", "a_ji", "b_ij", "b_ji", "c_ij", "c_ji"], PR: ["kij", "kij_b_K"], SRK: ["kij", "kij_b_K"] };
 const CHECKED = Symbol("checked user data");
 
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v);
@@ -281,6 +281,8 @@ function pairSets(key, p, ud) {
       if (given.b_ij == null || given.b_ji == null) throw bad(`${what}.${model} needs b_ij and b_ji (K); a_ij and a_ji are optional (0).`);
       params = { a_ij: num(given.a_ij ?? 0, `${what}.${model}.a_ij`), a_ji: num(given.a_ji ?? 0, `${what}.${model}.a_ji`),
         b_ij: num(given.b_ij, `${what}.${model}.b_ij`), b_ji: num(given.b_ji, `${what}.${model}.b_ji`) };
+      // the optional term + c ln T (T in K); a set without it stays as it was
+      if (given.c_ij || given.c_ji) Object.assign(params, { c_ij: num(given.c_ij ?? 0, `${what}.${model}.c_ij`), c_ji: num(given.c_ji ?? 0, `${what}.${model}.c_ji`) });
       if (model === "NRTL") {
         params.alpha = num(given.alpha ?? 0.3, `${what}.NRTL.alpha`);
         if (!(params.alpha > 0 && params.alpha < 1)) throw bad(`${what}.NRTL: alpha must be between 0 and 1 (got ${params.alpha}).`);
