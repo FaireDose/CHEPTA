@@ -1389,6 +1389,8 @@ function usePR(state, set) {
     on: { click: () => set({ flowsheet: { ...state.flowsheet, thermo: { ...state.flowsheet.thermo, model: "PR", vapour: "ideal" } } }) } }, icon("cubic", 15), "Use Peng–Robinson");
 }
 
+/** The line of the warning about salts under another method; undefined: the message's own first words. */
+const saltTitle = problem => (/falls apart into ions/.test(problem) ? "Salts, acids and caustic need another method" : undefined);
 /** The button under a method problem: salts need the method for ions, light gases an equation of state. */
 const methodFix = (problem, state, set) => (/add water to the components/.test(problem) ? [] : [/Salts in water/.test(problem) ? useIonsButton(state, set) : usePR(state, set)]);
 
@@ -1487,7 +1489,7 @@ function setupSections({ state, set, ui, uid, inputsSection, st }) {
   // anything, people would know. only if there are errors"): the method is in the toolbar, the blocks in the palette
   secs.push(inputsSection("1. Components",
     chips.length ? h("ol", { class: "fa-chips", "aria-label": "Components of the flowsheet" }, ...chips) : null,
-    methodProblem(fs.components, fs.thermo, fs.blocks) ? warning(methodProblem(fs.components, fs.thermo, fs.blocks), { attrs: { role: "alert", "data-fk": "fs-comp-problem" }, open: /Salts in water/.test(methodProblem(fs.components, fs.thermo, fs.blocks)), details: methodFix(methodProblem(fs.components, fs.thermo, fs.blocks), state, set) }) : null,
+    methodProblem(fs.components, fs.thermo, fs.blocks) ? warning(methodProblem(fs.components, fs.thermo, fs.blocks), { attrs: { role: "alert", "data-fk": "fs-comp-problem" }, open: /Salts in water/.test(methodProblem(fs.components, fs.thermo, fs.blocks)), title: saltTitle(methodProblem(fs.components, fs.thermo, fs.blocks)), details: methodFix(methodProblem(fs.components, fs.thermo, fs.blocks), state, set) }) : null,
     h("div", { class: "fa-add" }, add)));
   const units = fs.blocks.filter(b => b.type !== "product");
   if (fs.components.length && units.length) secs.push(inputsSection("Flowsheet status",
@@ -1633,7 +1635,7 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
     // the same drop-down lists as the workbench's Model group (model-picker.js)
     modelPicker({ model: fs.thermo.model, vapour: fs.thermo.vapour ?? "ideal", mixing: fs.thermo.mixing ?? null, id: `fs-model-${uid}`, fk: "fs-model", ions: true,
       onChange: p => setThermo(thermoPatch(p, fs.thermo)) }),
-    problem ? warning(problem, { attrs: { role: "alert", "data-fk": "fs-method-problem" }, details: methodFix(problem, state, set) }) : null,
+    problem ? warning(problem, { attrs: { role: "alert", "data-fk": "fs-method-problem" }, title: saltTitle(problem), details: methodFix(problem, state, set) }) : null,
     // the MHV1 mixing rule: what the engine does for these components, its refusal included (proposal 0018)
     eos && fs.thermo.mixing === "MHV1" && fs.components.length > 1 ? mhv1Note(fs, userOverlay(state)) : null,
     // the pair parameter sets: the same choice as the diagrams and the flash
@@ -2011,7 +2013,7 @@ export function flowsheetView(ctx) {
   const res = sol.result;
   if (tabs) ui.cost.sol = ui.energy.sol = sol;
   if (sol.pending) notes.append(f.pending.watch.line("fs", () => f.pending?.cancel("Stopped from the workbench.")));
-  if (sol.method) notes.append(warning(sol.error, { title: summaryOf(sol.error), attrs: { role: "alert", "data-fk": "fs-canvas-method" }, open: true,
+  if (sol.method) notes.append(warning(sol.error, { title: saltTitle(sol.error) ?? summaryOf(sol.error), attrs: { role: "alert", "data-fk": "fs-canvas-method" }, open: true,
     details: methodFix(sol.error, state, set) }));
   else if (sol.error && sol.failure && explainFailure(sol.failure, fs)) {
     // a design specification's refusal or the time limit: in plain words, with "Use as start" where there is a best

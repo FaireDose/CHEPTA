@@ -80,7 +80,7 @@ test("pH and ions: what can be typed, the tables, the saved settings", () => {
   for (const q of ["potassium", "calcium", "ammonium"]) for (const s of saltsNamed(q)) assert.equal(CHEPTA.findComponent(s.id), s.id);
   for (const c of solutionChoices()) normalizeSolution({ items: [{ id: c.id, amount: 1 }] });
   const s = normalizeSolution({ items: [{ id: "sodium-chloride", amount: 7 }] }), t = solutionTables(calculateSolution(s)); assert.equal(calculateSolution(normalizeSolution({})), null);
-  assert.deepEqual(t.map(x => x.name), ["Ions and molecules", "Crystals"]); assert.equal(t[1].rows[0][3], "falls out");
+  assert.deepEqual(t.map(x => x.name), ["Ions and molecules", "Crystals"]); assert.equal(t[1].rows[0][3], "falls out"); assert.match(calculateSolution(s).warnings[0].message, /^NaCl would fall out/);
   const state = applyPatch(initialState({ components: [] }), { view: "solution", solution: s }), doc = projectOf(state), back = stateFromProject(projectText(doc));
   assert.equal(doc.fugacity_project, 15); assert.deepEqual(back.solution, s); assert.equal(back.view, "solution"); assert.equal("solution" in doc.workbench.inputs, false);
   assert.throws(() => normalizeSolution({ items: [{ id: "sugar", amount: 1 }] })); assert.throws(() => normalizeSolution({ T: 1 }), /unknown key/);

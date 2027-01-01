@@ -43,6 +43,6 @@ export function solutionSheet({ T_K = 298.15, molality, mass_percent, model = "P
   if (r.species.some(s => heavy(s.id) && s.molality > 0)) try { properties = shownProperties(solutionProperties({ salts: dissolvedSalts(r.species.map(s => [s.id, s.molality * r.water_left_kg])), water_kg: r.water_left_kg }, T_K)); } catch (e) { if (!isCheptaError(e)) throw e; }
   const warnings = r.warnings.slice();
   for (const s of saturation.filter(q => q.times > 1 + 1e-6).slice(0, 1)) warnings.unshift({ code: "saturated", message: `${s.crystal} would fall out: the solution holds ${+s.times.toPrecision(3)} times its solubility product. The pH and the ions below are those with everything dissolved. A flowsheet stream gives how much falls out.` });
-  return { ...r, ...(mass_percent ? { mass_percent: { ...mass_percent } } : {}), saturation, ...properties,
+  return { ...r, ...(mass_percent ? { mass_percent: { ...mass_percent } } : {}), saturation, ...properties, warnings,
     own_pairs: (ud?.ionPairs ?? []).filter(p => p.model === model && at.get(p.pair.cation)?.molality > 1e-6 && at.get(p.pair.anion)?.molality > 1e-6).map(p => ({ pair: p.key, source: p.source.name })) };
 }

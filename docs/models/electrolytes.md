@@ -1,10 +1,11 @@
 # Ions in water: salts, acids and bases
 
-Steps E1 to E5, E7 to E9 and E11 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
+Steps E1 to E5 and E7 to E11 of [proposal 0035](../../proposals/0035-electrolytes-and-ionic-reactions.md). Code: `src/thermo/electrolyte/`, `src/equilibrium/speciation.js`
 and `ph.js`; data: `src/data/ions.json`, `src/data/pitzer.json`; tests: `test/electrolytes.test.js`, `test/speciation.test.js`; decisions:
 [2026-12-29-03](../decisions/2026-12-29-03-ions-and-pitzer.md), [2026-12-29-06](../decisions/2026-12-29-06-ions-at-equilibrium-and-ph.md), [2026-12-30-05](../decisions/2026-12-30-05-electrolyte-flash.md), [2026-12-30-11](../decisions/2026-12-30-11-electrolyte-heats.md),
 [2026-12-30-12](../decisions/2026-12-30-12-salt-crystals.md), [2026-12-30-13](../decisions/2026-12-30-13-strong-acid-and-caustic-feeds.md), [2026-12-31-02](../decisions/2026-12-31-02-ion-reactions.md), [2026-12-31-03](../decisions/2026-12-31-03-ion-columns.md), [2026-12-31-05](../decisions/2026-12-31-05-salts-with-alcohol.md), [2026-12-31-06](../decisions/2026-12-31-06-so2-in-caustic.md).
 
+**On the screen, in steps:** [electrolytes-on-the-screen.md](electrolytes-on-the-screen.md).
 **What it does today:** salts, strong acids, caustic, dissolved gases and organic acids in water: the pH, boiling points, flashes, heats of dilution and neutralisation, crystals of salts, the units of a flowsheet that heat, press, split and boil, [reactors](#reactors), and [columns](columns.md#columns-with-ions).
 **What it does not do yet:** two liquids with salts, solvents other than [methanol and ethanol](#alcohols) beside water, the vapour of 98 % H2SO4 ([its heat is known](#strong-feeds)), crystals inside a column.
 
@@ -36,7 +37,7 @@ chepta run examples/hydrogen-chloride-from-acid.chepta.json          HCl gas boi
 | Heat capacity | the fit keeps every salt in the range of the strongest solutions measured, also hot and in mixtures: 1.6 to 4.1 kJ/(kg K) for any two salts |
 | Heat only | H2SO4 above 73 %, HNO3 above 70 % |
 | Dissolved gases beside salts | as with Pitzer, the same numbers |
-| My data | no ion pairs of your own yet, as with Pitzer (step E10) |
+| My data | your own numbers for a pair of ions, for each ion model ([on the screen](electrolytes-on-the-screen.md#your-own-numbers-for-a-pair-of-ions)); in code `userData.ion_pairs`, `src/thermo/electrolyte/own-pairs.js` |
 
 ## Salts in streams, flashes and flowsheets
 
