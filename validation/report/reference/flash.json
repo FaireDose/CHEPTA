@@ -11,24 +11,24 @@
  "values": {
   "flash/ethanol+water/NRTL/TP": {
    "VF": {
-    "value": 0.4790384,
+    "value": 0.4637537,
     "source": "thermo-flash",
     "detail": "spec {'T': 355.0, 'P': 101.325}, z = [0.4, 0.6]"
    },
    "y1": {
-    "value": 0.5642428,
+    "value": 0.5666839,
     "source": "thermo-flash",
     "detail": "spec {'T': 355.0, 'P': 101.325}, z = [0.4, 0.6]"
    }
   },
   "flash/ethanol+water/NRTL/PH": {
    "T_C": {
-    "value": 81.62932,
+    "value": 81.75544,
     "source": "thermo-flash",
     "detail": "spec {'P': 101.325, 'H': -20000.0}, z = [0.4, 0.6]"
    },
    "VF": {
-    "value": 0.4378819,
+    "value": 0.4460863,
     "source": "thermo-flash",
     "detail": "spec {'P': 101.325, 'H': -20000.0}, z = [0.4, 0.6]"
    }

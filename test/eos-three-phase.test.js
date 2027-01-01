@@ -119,7 +119,7 @@ test("water + cyclohexane at 101.325 kPa on PR + MHV1: the three-phase temperatu
   close(R.T_K, R.measured_T_K, 0.5, "against the measured heteroazeotrope");
 });
 
-test("water + ethanol + cyclohexane at 101.325 kPa on PR + MHV1: T-P flashes and the first bubble of Gomis et al. (2005)'s two liquids, as the reference's; 1.5-4.3 K above the measured", () => {
+test("water + ethanol + cyclohexane at 101.325 kPa on PR + MHV1: T-P flashes and the first bubble of Gomis et al. (2005)'s two liquids, as the reference's; 1.7-4.5 K above the measured", () => {
   const s = system({ components: ["water", "ethanol", "cyclohexane"], model: "PR", mixing: "MHV1" });
   for (const R of ref.filter(p => p.case === "water + ethanol + cyclohexane")) samePhases(s.flash({ z: R.z, T: R.T_K, P: R.P_kPa }), R.phases, 1e-6, `${R.T_K} K`);
   const lines = ref.filter(p => p.case === "Gomis 2005 first bubble");

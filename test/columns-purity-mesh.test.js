@@ -97,7 +97,7 @@ test("F11 and F12: near-dry ethanol (stated, not designed): 0.1 mol % water, abo
   for (const [id, b, c, two] of [[PURITY_CASES[2], 53.977, 0.00172, [10, 11, 12]], [PURITY_CASES[3], 53.981, 0.00173, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]]]) {
     const r = solve(id);
     assert.ok(Math.abs(B(r) - b) < 0.002, `${id} B ${B(r)}`);
-    assert.ok(Math.abs(xB(r)[0] - 0.001) < 1e-12 && Math.abs(xB(r)[2] - c) < 0.00002 && xB(r)[1] > 0.9975, `${id} bottoms ${xB(r)}`);
+    assert.ok(Math.abs(xB(r)[0] - 0.001) < 1e-12 && Math.abs(xB(r)[2] - c) < 0.00002 && xB(r)[1] > 0.997, `${id} bottoms ${xB(r)}`);
     assert.deepEqual(r.stages.map((s, j) => j > 0 && !!s.liquids).map((v, j) => (v ? j + 1 : 0)).filter(Boolean), two);
   }
 });
@@ -114,7 +114,7 @@ test("the branch the engine reaches with 3 % cyclohexane ends where the bottoms'
   const H = ref[PURITY_CASES[1]].three_phase.feed_enthalpy_J_mol[0];
   let prev = null;
   const pts = [];
-  for (const xw of [0.03, 0.02, 0.018, 0.0152]) {
+  for (const xw of [0.03, 0.02, 0.018, 0.0151]) {
     const r = solveCascade({ sys, P_kPa: c.pressure_kPa, stages: c.column.stages, phases: "VLL", start: prev,
       ends: { condenser: "decanter", reflux_liquid: "light" }, feeds: [{ stage: f.stage, flows: f.z.map(z => z * f.flow_mol_s), H_W: f.flow_mol_s * H }],
       specs: [{ kind: "bottoms_purity", component: "water", value: xw }] });
@@ -126,5 +126,5 @@ test("the branch the engine reaches with 3 % cyclohexane ends where the bottoms'
   const slope = (pts[1].cB - pts[2].cB) / (pts[1].xw - pts[2].xw);
   const end = pts[2].xw - pts[2].cB / slope;
   assert.ok(end > 0.0148 && end < 0.0153, `the line reaches zero cyclohexane at ${end}`);
-  assert.ok(pts[3].cB < 0.002, `${pts[3].cB} mol/s of cyclohexane left in the bottoms at 1.52 % water`);
+  assert.ok(pts[3].cB < 0.002, `${pts[3].cB} mol/s of cyclohexane left in the bottoms at 1.51 % water`);
 });

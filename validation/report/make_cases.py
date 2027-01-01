@@ -194,7 +194,7 @@ cases = [
      "quantities": XA},
     {"id": "flash3/water+ethyl-acetate/NRTL/xu2017-318", "spec": {"T": 318.15, "P": 101.325}, "z": [0.6, 0.4], "data": "xu2017",
      "quantities": XA},
-    {"id": "flash3/ethanol+water+ethyl-acetate/NRTL/TP", "spec": {"P": 101.325, "T": 343.1402}, "z": [0.1, 0.4, 0.5],
+    {"id": "flash3/ethanol+water+ethyl-acetate/NRTL/TP", "spec": {"P": 101.325, "T": 343.15}, "z": [0.1, 0.4, 0.5],
      "quantities": [{"key": "VF", "tol": "threePhaseX"}] + X3},
     {"id": "flash3/ethanol+water+ethyl-acetate/NRTL/PVF0", "spec": {"P": 101.325, "VF": 0.0}, "z": [0.1, 0.4, 0.5],
      "quantities": [{"key": "T_C", "tol": "flashT"}]},

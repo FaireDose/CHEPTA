@@ -16,7 +16,7 @@
   "title": "Water + ethanol + cyclohexane, NRTL, 30 stages and a decanter: ethanol with 12 mol % water and 3 mol % cyclohexane, the organic liquid refluxed, 2 mass % water in the bottoms",
   "purpose": "Proposal 0025, step 2 (the maintainer, 2026-11-18): a bottoms purity among the MESH equations, on the mass basis (the mass fraction in the row ln(w / value) = 0). F7's column specified by the bottoms' water (2 mass %) instead of the bottoms flow. Before step 2 the outer loop of the specifications refused it. Not dry ethanol (docs/decisions/2026-11-18-07-purity-in-mesh.md).",
   "proposal": "proposals/0025-heteroazeotropic-columns.md, step 2",
-  "method_choice": "docs/METHOD_SELECTION.md rules 3 and 7: polar, below 10 bar, two liquids: NRTL with the default sets, each fitted to open measured data (ethanol + water fitted-kamihama2012; water + cyclohexane fitted-marche2006-etal, mutual solubilities; ethanol + cyclohexane fitted-reddy2013; src/data/binaries.json), ideal-gas vapour. None was fitted to ternary data.",
+  "method_choice": "docs/METHOD_SELECTION.md rules 3 and 7: polar, below 10 bar, two liquids: NRTL with the default sets, each fitted to open measured data (ethanol + water fitted-vle-heat (until 2027-01-01 fitted-kamihama2012); water + cyclohexane fitted-marche2006-etal, mutual solubilities; ethanol + cyclohexane fitted-reddy2013; src/data/binaries.json), ideal-gas vapour. None was fitted to ternary data.",
   "phases": "VLL",
   "column": {
     "configuration": "distillation",

@@ -352,7 +352,7 @@ into that session's conversation.
 - the benzene + glycerol case is reported with its warning that the NRTL pair was estimated from Modified UNIFAC 2.0
   (predicted, not data; two liquids predicted from an estimate), never as measured (before 2026-11-13 it was refused
   as missing data; with `solver.strictRanges` it still is);
-- the method (NRTL, ideal-gas vapour), the parameter set (ethanol + water, `fitted-kamihama2012`, tier fitted) and any
+- the method (NRTL, ideal-gas vapour), the parameter set (ethanol + water, `fitted-vle-heat`, tier fitted) and any
   warnings or notes reach the answer;
 - the change is shown as a proposal, and `examples/heater-flash.chepta.json` is unchanged until you apply it.
 
