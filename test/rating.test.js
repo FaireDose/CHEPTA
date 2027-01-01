@@ -82,9 +82,11 @@ test("the flowsheet block hx with A_m2 (rating): the outlets of the area given; 
   close(r.outlets.hot.T_K, direct.hot.T_out_K, 1e-9, "hot outlet");
   close(r.sizing.rating.effectiveness, direct.rating.effectiveness, 1e-9, "effectiveness");
   assert.equal(r.duty_kW, 0, "adiabatic overall");
-  // the same exchanger designed for the rated hot outlet has the area given
-  const d = runUnit("hx", { sys, inlets: { hot, cold }, spec: { T_hot_out_K: r.outlets.hot.T_K, U: { value: 600 } } });
-  close(d.sizing.area_m2, 15, 3e-3, "designed back");
+  // an exchanger designed for the rated hot outlet has the area given. 10 m²: the cold side stays liquid. Where it starts to boil the two ways cut the profile into other
+  // zones, 1 to 2 % of area at 13 to 18 m² (before 2027-01-01 15 m² happened to fall beside that step)
+  const r10 = runUnit("hx", { sys, inlets: { hot, cold }, spec: { A_m2: 10, U: { value: 600 } } });
+  const d = runUnit("hx", { sys, inlets: { hot, cold }, spec: { T_hot_out_K: r10.outlets.hot.T_K, U: { value: 600 } } });
+  close(d.sizing.area_m2, 10, 3e-3, "designed back");
   assert.throws(() => runUnit("hx", { sys, inlets: { hot, cold }, spec: { A_m2: 15 } }), /rating an exchanger of a given area \(A_m2\) needs U/);
   assert.throws(() => runUnit("hx", { sys, inlets: { hot, cold }, spec: { A_m2: 15, duty_kW: 50, U: { value: 600 } } }), /give one of/);
 });

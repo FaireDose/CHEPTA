@@ -108,7 +108,8 @@ All salts with ethanol, and CaCl2 with methanol, were fitted again (`src/data/en
 - **Wider tolerances, each down to what the search itself promises:** heat of a valve 1e-6 → 1e-5 J/mol and heat between two blocks 1e-9 → 1e-7 kW (the flash stops within 1e-9 K); the material balance of column B1
   1e-9 → 3.6e-8 kmol/h (the column's own tolerance); two searches of one exchanger compared to 1e-4, as elsewhere in that file.
 - **Salt falling out of a mixer:** at least 25 % instead of 30 %, because the mixer is warmer.
-- **The old set by name** in the test of the iteration limit (E4): with the new set that column needs only one iteration.
+- **Another case for the same check:** an exchanger designed back from its rating at 10 m² instead of 15 (beside the step where the cold side starts to boil); a stream that boils in one method only, with the two methods exchanged.
+- **The old set by name** in the test of a flash that failed at three exact temperatures (the new set is tested beside it), and in the test of the iteration limit (E4): with the new set that column needs only one iteration.
 - New: `test/ethanol-water-heat.test.js`.
 
 ## Found on the way
