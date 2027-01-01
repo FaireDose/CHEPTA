@@ -7,7 +7,7 @@ Branch `claude/salts-with-alcohol`. The second part of step E11 of [proposal 003
 - **Electrolyte NRTL now takes methanol and ethanol as solvents beside water,** from pure water to 95 mol % ethanol and more, as far as free measured data go.
 - **Salt in the reflux breaks the azeotrope of ethanol and water, as measured.** The new example column gives 97.6 mol % ethanol with CaCl2 and 83.5 without it.
 - **NaCl and KCl fall out when alcohol is added,** within 2 to 6 % of most measured solubilities; from 35 to 80 mol % ethanol up to three times too much NaCl stays dissolved, and the result says so.
-- **Without alcohol nothing changed:** 780 random flashes and 21 example plants are the same to the last digit. Without salt it is CHEPTA's NRTL pair.
+- **Without alcohol nothing changed:** 1,560 random flashes and 22 example plants are the same to the last digit. Without salt it is CHEPTA's NRTL pair.
 - **What is not known is refused, with what to do:** other salts above 5 mol % alcohol, two liquids, other solvents.
 
 ## Which salts, how far
@@ -60,7 +60,7 @@ One place holds these limits: `src/data/enrtl-alcohol.json`.
 
 - **Compared with a second calculation in Python** (own code, other method for the slopes): the same to 0.01 %, boiling points within 0.01 °C.
 - **Consistent:** Gibbs-Duhem to 1e-9; heat is the exact temperature slope of the activities; every flash is found again from its own enthalpy.
-- **500 random mixtures** (15 salts, methanol or ethanol, 0 to 95 mol %, 5 to 95 °C): 262 calculate, none wrong; heat capacities 1.8 to 4.2 kJ/(kg K). 1,500 with the first set of numbers: 789, none wrong.
+- **500 random mixtures** (15 salts, methanol or ethanol, 0 to 95 mol %, 5 to 95 °C): 262 calculate; of 1,500, 796. None wrong: each is found again from its enthalpy and its vapour fraction; heat capacities 1.8 to 4.2 kJ/(kg K). Every flash and every refusal takes less than a second.
 
 | Why the other 238 do not | |
 |---|---|
@@ -106,7 +106,8 @@ Details: [docs/models/electrolytes.md](../models/electrolytes.md#alcohols).
 - **Cold mixing of water with ethanol comes out too cold,** by up to 15 °C. This is CHEPTA's own NRTL pair, fitted to boiling points: its heat of mixing is 0.7 kJ/mol too high at 25 to 50 °C (compared with Nagamachi 2006). It was so before; the result now warns below 60 °C.
 - **Strong caustic with ethanol** is refused as two liquids too early: at 11 mol % ethanol one liquid was measured to 7 mol/kg.
 - **CaCl2 crystals beside more than 10 mol % alcohol** are not known (CaCl2·6H2O would fall out where the solution was measured clear): the salt stays dissolved, with a warning.
-- **Some hot, strong mixtures take up to 20 s** before they are refused.
+- **Strong CaCl2 had a false second answer:** at a given temperature a flash could jump to a brine without any ethanol (360 to 368 K in one case). Found by asking for the same state by temperature, enthalpy and vapour fraction; now the answer with ethanol is taken, or the mixture refused.
+- **Refusals once took up to 90 s:** searches that came no closer went on, and were started again from every side. They stop now, and below the boiling point no vapour is looked for.
 
 ## Data left out, and why
 

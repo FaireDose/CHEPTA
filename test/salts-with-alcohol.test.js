@@ -104,6 +104,27 @@ test("found again from its enthalpy, and the heat capacity stays physical", () =
   }
 });
 
+test("no flash and no refusal takes long, and vapour with strong salt is found again", () => {
+  // once 3 to 90 s: searches that got nowhere went on (kmol of salt per 1000 kg of water and alcohol). 0.1 to 0.8 s now; 6 s leaves room for a loaded machine
+  const cases = [["Na2SO4", 4.63, { ethanol: 0.071 }, 297.2], ["Na2CO3", 2.49, { ethanol: 0.463 }, 359.3], ["Na2CO3", 1.18, { methanol: 0.829 }, 349], ["Na2SO4", 3.29, { ethanol: 0.221 }, 310.7], ["Na2CO3", 2.99, { ethanol: 0.096 }, 282],
+    ["NaOH", 2.53, { ethanol: 0.478 }, 359.7], ["MgCl2", 1.34, { ethanol: 0.2 }, 363.15], ["CaCl2", 0.39, { ethanol: 0.917 }, 357.15]];
+  let found = 0;
+  for (const [salt, m, x, T] of cases) {
+    const { sys, z } = mix(x, { [salt]: m }), what = `${salt} ${m}, ${JSON.stringify(x)}, ${T} K`;
+    const timed = given => { const t = performance.now(); try { return sys.flash({ z, P: 101.325, ...given }); } catch (e) { assert.ok(e.code, e.stack); return null; } finally { const s = (performance.now() - t) / 1000; assert.ok(s < 6, `${what}, ${Object.keys(given)}: ${s.toFixed(1)} s`); } };
+    const a = timed({ T }); if (!a) continue;
+    found++;
+    const b = timed({ H: a.H_J_mol }); assert.ok(b, `${what}: from its enthalpy`); near(b.T, T, 1e-3, what); near(b.VF, a.VF, 1e-4, `${what}, vapour`);
+    if (a.VF > 0 && liquidOf(a)) { const c = timed({ VF: a.VF }); assert.ok(c, `${what}: from its vapour fraction`); near(c.T, T, 1e-3, `${what}, by VF`); }
+  }
+  assert.ok(found >= 6, `${found} calculate`);
+});
+
+test("one answer where the equations of strong CaCl2 have two: more heat is always hotter and drier", () => {
+  const { sys, z } = mix({ ethanol: 0.625 }, { CaCl2: 0.36 }); let last = null;
+  for (let T = 354; T <= 366; T++) { const r = sys.flash({ z, T, P: 101.325 }), x = liquidOf(r).composition; if (last) assert.ok(r.VF > last.VF && r.VF - last.VF < 0.1 && r.H_J_mol > last.H_J_mol, `${T} K`); assert.ok(x[1] / (x[0] + x[1]) > 0.2, "ethanol stays in the liquid"); last = r; }
+});
+
 test("potassium acetate and CaCl2 take the azeotrope of ethanol and water away, as measured", () => {
   // Matsuyama 1995, Table 1: at 298.15 K and 90 mol % ethanol the vapour stays richer than the liquid from 5 % by mass on
   for (const ws of [0.05, 0.1, 0.15]) { const { sys, z } = mix({ ethanol: 0.9 }, { CH3COOK: ws / (1 - ws) / 0.098142 }); assert.ok(sys.bubbleP(z, 298.15).y[1] > 0.915, `${ws}`); }

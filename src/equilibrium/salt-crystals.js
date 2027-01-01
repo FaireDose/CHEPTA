@@ -206,10 +206,10 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
         if (!t) { none++; continue; }
         // the Gibbs energy falls along the step as long as the oversaturation keeps its sign on the way (its slope is -s)
         const now = on.reduce((a, q, k) => a + t.s[q].value * dc[k], 0);
-        if (now >= -0.5 * Math.abs(slope) || worst(t) < 0.7 * before || half === (spirit ? 11 : 23)) { if (half > 9) stuck++; next = { t, c1 }; break; }
+        if (now >= -0.5 * Math.abs(slope) || worst(t) < 0.7 * before || half === (spirit ? 7 : 23)) { if (half > 5) stuck++; next = { t, c1 }; break; }
       }
       // no step makes the crystals and the liquid agree better: more rounds would not either (beside an alcohol they took a thousand evaluations each time)
-      if (!next || (spirit && stuck > 2)) return null;
+      if (!next || (spirit && stuck > 1)) return null;
       st = next.t; c = next.c1; last = st;
       for (const q of on) if (c[q] <= 1e-14 * scale && st.s[q].value <= 0) { act[q] = false; c[q] = 0; }
       if (st.l[iw] < 1e-8 * (b[iw] + scale)) return { dry: true, last };
@@ -568,9 +568,9 @@ export function saltCrystals(liq, { totalP, hVap, hLiq, tooStrong }, only = null
         on.forEach((q, r) => { cc[q] = c[q] + step * x[k + r]; });
         if (TT < T_MIN || TT > T_MAX) continue;
         const t = equations(uu, cc, TT, lp, a);
-        if (t && (t.norm <= st.norm * (1 - 1e-4 * step) || t.norm < TOL || half === 8)) { if (half === 8) stuck++; next = { t, uu, cc, TT, lp }; break; }
+        if (t && (t.norm <= st.norm * (1 - 1e-4 * step) || t.norm < TOL || half === (spirit ? 5 : 8))) { if (half >= 5) stuck++; next = { t, uu, cc, TT, lp }; break; }
       }
-      if (!next || (stuck > 2 && alcohols.some(i => z[i] > 0))) return null;   // no step comes closer
+      if (!next || (stuck > 1 && spirit)) return null;   // no step comes closer
       ({ t: st, uu: u, cc: c, TT: T, lp: lnP } = next);
       const scale = Math.max(...z.map((y, i) => (i === iw ? 0 : y)), 1e-300);
       // a crystal that dissolves, one that is missing

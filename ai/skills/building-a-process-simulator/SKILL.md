@@ -443,8 +443,9 @@ Before building, check this list: the lesson may already be in the engine. State
 ### A second solvent (step E11)
 
 - **Lesson:** where water was the only solvent, code says "strength per kg of water" and "the vapour is water" without saying so. Alcohol-rich mixtures were refused by such a shortcut although another specification of the same state calculated.
-- **Lesson:** go round in circles: flash at T, at a vapour fraction and at the enthalpy of the answer. Every specification has its own start and its own faults.
+- **Lesson:** go round in circles: flash at T, at a vapour fraction and at the enthalpy of the answer. Every specification has its own start and its own faults: the vapour fraction showed a false second solution that temperature and enthalpy alone had hidden. Let a check script count a failed way back as wrong, not as one more refusal.
 - **Lesson:** test each answer against a plain bound: no component above the pressure of its own pure liquid. It found ethanol boiling off at 42 °C.
+- **Lesson:** a slow refusal is a search without progress. Count the steps that came no closer and stop; a time limit only hides the cause.
 - **Records:** [decision 2026-12-31-05](../../../docs/decisions/2026-12-31-05-salts-with-alcohol.md). **Test:** [test/salts-with-alcohol.test.js](../../../test/salts-with-alcohol.test.js).
 
 ### Reactors with ions (step E7)
