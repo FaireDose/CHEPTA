@@ -1371,7 +1371,7 @@ export function app(target, cfg = {}) {
       v === "hx" ? state.hx : null,
       v === "pipe" ? state.pipe : null,
       v === "solution" ? state.solution : null,
-      v === "flowsheet" ? [{ ...state.flowsheet, heatIntegration: undefined }, state.userData, ensureUi(ui).sel, ui.fs.auto, ui.fs.solveKey, ui.fs.zoom, ui.fs.below, ui.fs.profileVar, tabbed ? null : ui.fs.setup === "design"] : null,
+      v === "flowsheet" ? [{ ...state.flowsheet, heatIntegration: undefined }, state.userData, ensureUi(ui).sel, ui.fs.auto, ui.fs.solveKey, ui.fs.zoom, ui.fs.below, ui.fs.showIons, ui.fs.profileVar, tabbed ? null : ui.fs.setup === "design"] : null,
       v === "reactor" ? reactorKey(state, ui) : null,
       v === "column" ? columnKey(state, ui) : null]);
   };

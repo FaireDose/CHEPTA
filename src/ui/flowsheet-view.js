@@ -37,7 +37,7 @@ import { startRun, runOnPage, workerStatus } from "../runtime/browser-worker.js"
 import { resultGate, LIMIT_DEFAULTS, savedLimit_ms, SAVED_LIMIT_MARGIN_MS } from "../runtime/envelope.js";
 import { solveWatch, stoppedFailure } from "./solve-progress.js";
 import {
-  PALETTE, addBlock, addFeedTo, connect, removeBlock, addOutlet, removeOutlet, splitKey, addSideDraw, removeSideDraw, setSpec, setCondenser, CONDENSER_SPEC_KEYS, moveBlock, setTear,
+  PALETTE, addBlock, addFeedTo, connect, removeBlock, addOutlet, removeOutlet, splitKey, addSideDraw, removeSideDraw, setSpec, setCondenser, setCrystallizerMode, CONDENSER_SPEC_KEYS, moveBlock, setTear,
   setComponents, streamsOf, endOf, openInlets, deleteStream, setStreamLabel, streamName, setBlockLabel, blockName, feedOf, feedStreamOf,
   materialBalanceRow, energyOf, energyTargets, addEnergyFeed, connectEnergy, removeEnergy, setEnergyDuty, ENERGY_TARGETS, ENERGY_SOURCES,
   placeEnergyFeed, connectEnergyFeed, disconnectEnergy, moveEnergy, showEnergy, ratingPatch, designPatch,
@@ -825,8 +825,9 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
     const withFusion = salts ? saltList : fs.components.filter(c => { try { return !!componentRecord(c, userOverlay(state))?.fusion?.Tm_K; } catch { return false; } });
     secs.push(inputsSection("Crystallizer",
       selectField(salts ? "Salt that crystallizes" : "Solute (crystallizes)", [["", "Choose"], ...(withFusion.length ? withFusion : fs.components).map(c => [c, nameOf(c)])], spec.solute ?? "", v => setS({ solute: v || null }), `fs-crsol-${b.id}`, uid),
-      segRow("Mode", [["cooling", "Cooling"], ["evaporative", "Evaporative"]], evap ? "evaporative" : "cooling", v => setS(v === "cooling" ? { evaporated_kg_h: null, T_K: spec.T_K ?? 298.15 }
-        : { evaporated_kg_h: spec.evaporated_kg_h ?? 100 }), `fs-crmode-${b.id}`),
+      segRow("Mode", [["cooling", "Cooling"], ["evaporative", "Evaporative"]], evap ? "evaporative" : "cooling", v => {
+        try { put(setCrystallizerMode(fs, b.id, v, v === "cooling" ? { evaporated_kg_h: null, T_K: spec.T_K ?? 298.15 } : { evaporated_kg_h: spec.evaporated_kg_h ?? 100 })); } catch (e) { f.note = e.message; set({}); }
+      }, `fs-crmode-${b.id}`),
       ...(evap ? [plain("evaporated_kg_h", salts ? "Water evaporated" : "Solvent evaporated", "kg/h", "100"),
         segRow("Give", [["T", "Temperature"], ["P", "Pressure"]], by, v => setS(v === "T" ? { P_kPa: null, T_K: spec.T_K ?? done?.state?.T_K ?? 330 } : { T_K: null, P_kPa: spec.P_kPa ?? done?.state?.P_kPa ?? 20 }), `fs-crtp-${b.id}`),
         by === "T" ? T("T_K", "Temperature") : P("P_kPa", "Pressure")]
@@ -1020,6 +1021,8 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
       });
       if (!gibbs) secs.push(inputsSection("Reactions",
         list.length ? h("div", {}, ...rows) : h("p", { class: "fa-in-hint" }, "No reaction written yet."),
+        // reactions are written and none is ticked: the tank then only mixes, and nothing else would say so
+        ionic && list.some(r => Object.keys(r.stoichiometry ?? {}).length) && !list.some(r => used.some(e => e.reaction === r.id)) ? warning("No slow reaction is ticked: this reactor only mixes and neutralises.", { title: "No slow reaction is ticked", attrs: { role: "note", "data-fk": `fs-rx-none-${b.id}` } }) : null,
         h("button", { type: "button", class: "fa-mini", "data-fk": `fs-go-reactions-${b.id}`, on: { click: () => { f.sel = null; f.setup = "reactions"; set({}); } } },
           icon("spark", 14), list.length ? "Write or change reactions" : "Write a reaction"),
         ionic ? h("p", { class: "fa-in-hint", "data-fk": `fs-rx-self-${b.id}` }, b.type === "cstr" ? `${BY_THEMSELVES} A neutralisation tank: tick none.` : `${BY_THEMSELVES} For a neutralisation alone take a mixer or a CSTR.`) : null,
@@ -1604,7 +1607,7 @@ function reactionSections({ state, fs, f, set, uid, inputsSection }) {
           h("input", { type: "text", value: given.source ?? "", placeholder: "article, table, page", "data-fk": `fs-rx-src-${r.id}`,
             on: { change: ev => setGiven({ source: ev.target.value.trim() || null }) } }))),
       h("details", { class: "fa-rx-given", ...(r.rate ? { open: true } : {}) },
-        h("summary", {}, r.rate ? `Kinetics: ${FORM_LABEL[r.rate.form] ?? r.rate.form}` : "Kinetics (for the CSTR and the plug-flow reactor)"),
+        h("summary", { "data-fk": `fs-rx-kinetics-${r.id}` }, r.rate ? `Kinetics: ${FORM_LABEL[r.rate.form] ?? r.rate.form}` : "Kinetics (for the CSTR and the plug-flow reactor)"),
         kineticsEditor({ r, species: chk.checked?.species ?? null, uid, numberField, segRow, nameOf, selectField: (label, options, current, onPick, fk) => selectField(label, options, current, onPick, fk, uid),
           setRate: (rate, extra) => put(setReaction(fs, r.id, { rate, ...(extra ?? {}) })) })),
       h("p", { class: "fa-in-hint" }, users.length ? `Used by ${users.join(", ")}.` : "Not used by a reactor yet: choose it in a reactor."),

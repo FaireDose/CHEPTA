@@ -776,6 +776,7 @@ a.fa-mini{text-decoration:none}
 .fa-window-bar{margin:0}
 .fa-mydata select,.fa-mydata textarea,.fa-mydata input{max-width:100%; min-width:0}
 .fa-mydata .fa-field{flex-direction:column; align-items:stretch; justify-content:flex-start; gap:3px}
+.fa-mydata>*,.fa-mydata .fa-field{min-width:0; max-width:100%}
 .fa-mydata .fa-field select,.fa-mydata .fa-field textarea{max-width:100%}
 .fa-in-row{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:flex-end; margin:6px 0}
 .fa-mydata-list{list-style:none; margin:0; padding:0; display:grid; gap:8px}
@@ -940,7 +941,7 @@ a.fa-mini{text-decoration:none}
 .fug-app[data-size="narrow"] .fa-hide-narrow,.fug-app[data-size="narrow"] .fa-grow{display:none}
 .fug-app[data-size="narrow"] .fa-units{grid-template-columns:auto auto}
 .fug-app[data-size="narrow"] .fa-field{justify-content:flex-start}
-.fug-app[data-size="narrow"] .fa-drawer{width:100%; border-left:0; height:auto; min-height:100%}
+.fug-app[data-size="narrow"] .fa-drawer{width:100%; border-left:0}
 .fug-app[data-size="narrow"] .fa-status>.fa-cell:last-child{display:none}
 /* the chart box keeps its desktop height basis (420 px) in the stacked canvas: let it be as tall as the chart */
 .fug-app[data-size="narrow"] .fa-canvas>.fa-plot{flex:none}

@@ -106,9 +106,12 @@ export function inletStages(ids, spec, { ends = false } = {}) {
 }
 
 // ---- messages without the keys of the file
-const KEY = /^(?:[A-Za-z]+_)+(?:K|kPa|kW|m|m2|m3|kg|kg_h|kmol_h|h|s|Pa|W_m2K)$|^(?:T_K|P_kPa|VF|V_m3|W_kg|kmol_h|liquidFraction)$/;
-/** An engine message as the screen shows it: "the volume V_m3 (or the catalyst mass W_kg)" → "the volume (or the catalyst mass)". A key that stands alone is left. */
-export const withoutKeys = text => String(text ?? "").replace(/\s*\(mode "rigorous"\)/g, "").replace(/([a-zà-ÿ]),? ([A-Za-z]\w*)(?=$|[\s,;.:)])/g, (all, before, word) => (KEY.test(word) ? before : all));
+const WORDS = { T_K: "temperature", P_kPa: "pressure", VF: "vapour fraction", duty_kW: "duty", V_m3: "volume", W_kg: "mass", dP_kPa: "pressure drop", A_m2: "area", dTmin_K: "approach", D_m: "diameter", L_m: "length", U_W_m2K: "heat transfer coefficient",
+  evaporated_kg_h: "evaporated", liquidFraction: "share of the volume", steam_kg_h: "steam flow", steam_P_kPa: "steam pressure", feed_stage: "feed stage", reflux_ratio: "reflux ratio", distillate_kmol_h: "distillate flow", permeate_P_kPa: "permeate pressure" };
+const ANY = before => new RegExp(`${before.source}\\b(${Object.keys(WORDS).join("|")})\\b`, "g");
+/** An engine message as the screen shows it: "the volume V_m3 (or the catalyst mass W_kg)" → "the volume (or the catalyst mass)", "two of T_K, P_kPa" → "two of temperature, pressure". */
+export const withoutKeys = text => String(text ?? "").replace(/\s*\(mode "rigorous"\)/g, "")
+  .replace(ANY(/([A-Za-z]+),? /), (all, word, key) => (WORDS[key].split(" ").includes(word.toLowerCase()) || (key === "dP_kPa" && word === "rise") ? word : all)).replace(ANY(/()/), (all, none, key) => WORDS[key]);
 
 /** The button that gives a flowsheet with salts the method it needs. */
 export const useIonsButton = (state, set) => { const model = ionModelFor(state.flowsheet.components);

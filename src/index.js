@@ -77,6 +77,7 @@ import { aqueousSystem } from "./equilibrium/speciation.js";   // ions at equili
 import { flashSolution, flashSolutionText, streamIons } from "./equilibrium/solution-flash.js";   // salts in the flash (step E4)
 import { saltCrystallisation, saltSolubility, crystallisationText, crystallisationCsv } from "./equilibrium/salt-solubility.js";   // when a salt crystallises (step E8)
 import { solutionPH, titrationCurve, phText, titrationText } from "./equilibrium/ph.js";
+import { solutionSheet } from "./equilibrium/solution-sheet.js";
 import { listSpecies as listIons, listSalts, ionsOf, dissociation, formationReaction } from "./thermo/electrolyte/ions.js";
 import pkg from "../package.json" with { type: "json" };
 
@@ -117,7 +118,7 @@ export {
   userDataDoc, readUserDataFile, mergeUserData, userDataPackage, userDataKeys, USER_DATA_FORMAT,
   checkReaction, checkReactions, reactionBalance, reactionProperties, speciesProperties, formationReference, reactionHeat, reactionRate, rateSpecies, RATE_FORMS, RATE_BASES,
   ionModel, ionActivities, listIons, listSalts, ionsOf, dissociation, formationReaction,
-  aqueousSystem, solutionPH, titrationCurve, phText, titrationText, flashSolution, flashSolutionText, streamIons, saltCrystallisation, saltSolubility, crystallisationText, crystallisationCsv,
+  aqueousSystem, solutionPH, solutionSheet, titrationCurve, phText, titrationText, flashSolution, flashSolutionText, streamIons, saltCrystallisation, saltSolubility, crystallisationText, crystallisationCsv,
   CheptaError, ERROR_CODES, isCheptaError,
   // records outside their range: continued with a warning, or refused in the strict mode (the maintainer, 2026-11-13)
   setStrictRanges, strictRanges, withRangePolicy, collectExtrapolations,

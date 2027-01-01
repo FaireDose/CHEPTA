@@ -394,6 +394,18 @@ export function setCondenser(fs, id, condenser, patch = {}) {
   return out;
 }
 
+/** A crystallizer that cools or evaporates: evaporating, its vapour needs an outlet (a product until it is sent elsewhere); cooling, that outlet goes, unless a unit takes it. */
+export function setCrystallizerMode(fs, id, mode, patch = {}) {
+  const out = clone(fs), port = `${id}.vapour`, vs = out.streams.filter(s => s.from === port);
+  if (mode === "evaporative" && !vs.length) addProductStream(out, port);
+  if (mode === "cooling") for (const st of vs) {
+    if (!isProduct(out, portOf(st.to).block)) throw new Error(`The vapour of ${id} (${st.id}) goes to a unit; send it out of the flowsheet first.`);
+    out.streams = out.streams.filter(s => s.id !== st.id);
+    out.blocks = out.blocks.filter(x => x.id !== portOf(st.to).block);
+  }
+  return setSpec(out, id, patch);
+}
+
 /** Change a block's specification (merged; a key set to null or "" is removed). */
 export function setSpec(fs, id, patch) {
   const out = clone(fs);
