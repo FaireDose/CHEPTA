@@ -440,7 +440,7 @@ Needs E1–E4, E6, G1–G4, E5, M5. Order (the maintainer, 2026-12-27): cost; el
 - [x] Operating cost and cost of production of a flowsheet; cost view with both (2026-12-27)
       ([proposal 0032](proposals/0032-cost-estimation.md), accepted 2026-12-23)
 - [ ] Electrolytes and the reactions of ions (M5, [proposal 0035](proposals/0035-electrolytes-and-ionic-reactions.md), accepted
-      2026-12-27): Pitzer and electrolyte NRTL; amines last, dropped first if time runs short. E1 to E5 (ions, Pitzer, pH, flash and flowsheets, heats), E7 (reactors and slow reactions), E8 (crystals of salts), E9 (columns with salts, acids and caustic), strong acid and caustic as feeds (heat only) and E11 for water (electrolyte NRTL: strong acid and caustic that boil), density and viscosity of salt solutions, SO2 in caustic (sodium sulfite and bisulfite) built; next: E11 with a second solvent, E6 (amines, also in columns)
+      2026-12-27): Pitzer and electrolyte NRTL; amines last, dropped first if time runs short. E1 to E5 (ions, Pitzer, pH, flash and flowsheets, heats), E7 (reactors and slow reactions), E8 (crystals of salts), E9 (columns with salts, acids and caustic), strong acid and caustic as feeds (heat only) and E11 (electrolyte NRTL: strong acid and caustic that boil, salts in water with methanol or ethanol), density and viscosity of salt solutions, SO2 in caustic (sodium sulfite and bisulfite) built; next: E6 (amines, also in columns)
 - [ ] Electrochemical cell, after the electrolytes: proposal 0036 is not accepted yet, it waits for the maintainer (pull request 350)
 - [ ] P&ID trial ([proposal 0034](proposals/0034-pid-draft.md), step P1)
 

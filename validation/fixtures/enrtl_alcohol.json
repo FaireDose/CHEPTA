@@ -1,0 +1,178 @@
+{
+ "_about": "Made by validation/python/reference_enrtl_alcohol.py. x: mole fractions of the alcohols without the salt, m: mol of salt per kg of water and alcohol; ln_salt: sum of nu ln(m gamma), mol per kg of all water; heat: excess enthalpy, J per mol of water and alcohol, from the pure liquids and the ions at infinite dilution in water.",
+ "cases": [
+  {
+   "salt": "NaCl",
+   "ions": {
+    "Na+": 1,
+    "Cl-": 1
+   },
+   "x": {
+    "ethanol": 0.1
+   },
+   "m": 2.0,
+   "T_K": 298.15,
+   "ln_water": -0.1882849,
+   "ln_alcohol": {
+    "ethanol": -0.6561944
+   },
+   "ln_salt": 1.9841617,
+   "heat": 383.848
+  },
+  {
+   "salt": "NaCl",
+   "ions": {
+    "Na+": 1,
+    "Cl-": 1
+   },
+   "x": {
+    "ethanol": 0.6
+   },
+   "m": 0.1,
+   "T_K": 320.0,
+   "ln_water": -0.383252,
+   "ln_alcohol": {
+    "ethanol": -0.3806372
+   },
+   "ln_salt": 1.4974458,
+   "heat": 381.257
+  },
+  {
+   "salt": "NaCl",
+   "ions": {
+    "Na+": 1,
+    "Cl-": 1
+   },
+   "x": {
+    "methanol": 0.3
+   },
+   "m": 1.5,
+   "T_K": 350.0,
+   "ln_water": -0.4195621,
+   "ln_alcohol": {
+    "methanol": -0.8476085
+   },
+   "ln_salt": 2.1809119,
+   "heat": 439.935
+  },
+  {
+   "salt": "CaCl2",
+   "ions": {
+    "Ca+2": 1,
+    "Cl-": 2
+   },
+   "x": {
+    "ethanol": 0.5
+   },
+   "m": 1.5,
+   "T_K": 355.0,
+   "ln_water": -1.0856523,
+   "ln_alcohol": {
+    "ethanol": -0.3597768
+   },
+   "ln_salt": 12.784266,
+   "heat": 2995.008
+  },
+  {
+   "salt": "CaCl2",
+   "ions": {
+    "Ca+2": 1,
+    "Cl-": 2
+   },
+   "x": {
+    "ethanol": 0.3,
+    "methanol": 0.3
+   },
+   "m": 1.8,
+   "T_K": 348.0,
+   "ln_water": -1.4713434,
+   "ln_alcohol": {
+    "ethanol": -0.7935151,
+    "methanol": -1.3300303
+   },
+   "ln_salt": 13.9673781,
+   "heat": 1780.522
+  },
+  {
+   "salt": "KCH3COO",
+   "ions": {
+    "K+": 1,
+    "CH3COO-": 1
+   },
+   "x": {
+    "ethanol": 0.8
+   },
+   "m": 1.6,
+   "T_K": 298.15,
+   "ln_water": -1.3494134,
+   "ln_alcohol": {
+    "ethanol": -0.2129585
+   },
+   "ln_salt": 9.1364753,
+   "heat": -416.488
+  },
+  {
+   "salt": "Na2SO4",
+   "ions": {
+    "Na+": 2,
+    "SO4-2": 1
+   },
+   "x": {
+    "ethanol": 0.05
+   },
+   "m": 0.5,
+   "T_K": 303.15,
+   "ln_water": -0.0761811,
+   "ln_alcohol": {
+    "ethanol": -1.0118148
+   },
+   "ln_salt": -2.759163,
+   "heat": 302.644
+  },
+  {
+   "salt": "NaOH",
+   "ions": {
+    "Na+": 1,
+    "OH-": 1
+   },
+   "x": {
+    "ethanol": 0.03
+   },
+   "m": 1.5,
+   "T_K": 313.15,
+   "ln_water": -0.0977565,
+   "ln_alcohol": {
+    "ethanol": -1.2540316
+   },
+   "ln_salt": 0.6456075,
+   "heat": 158.846
+  }
+ ],
+ "boiling_101kPa": [
+  {
+   "salt": "CaCl2",
+   "x": {
+    "ethanol": 0.426
+   },
+   "m": 3.511,
+   "T_K": 363.2802
+  },
+  {
+   "salt": "NaCl",
+   "x": {
+    "methanol": 0.25
+   },
+   "m": 2.0,
+   "T_K": 353.3392
+  },
+  {
+   "salt": "CaCl2",
+   "x": {
+    "methanol": 0.4,
+    "ethanol": 0.2
+   },
+   "m": 1.8,
+   "T_K": 349.6885
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 - **Status:** Accepted for 0.8 (the maintainer, 2026-12-26 and 2026-12-27) with changes that go before the text below:
   Pitzer **and** electrolyte NRTL (step E11) are both in 0.8, on one shared ion solver; salts, acids and caustic first,
   amines (E6, E9) last and dropped first if time runs short; no paper downloads now
-  **Step E11 is built for water** (2026-12-31, docs/decisions/2026-12-31-01-electrolyte-nrtl.md); a second solvent is still to do.
+  **Step E11 is built** for water (2026-12-31, docs/decisions/2026-12-31-01-electrolyte-nrtl.md) and for methanol and ethanol beside it (docs/decisions/2026-12-31-05-salts-with-alcohol.md); two liquids with salts are still to do.
   **Step E9 is built for salts, acids and caustic** (2026-12-31, docs/decisions/2026-12-31-03-ion-columns.md); amine columns come with E6.
 - **Author(s):** a coding agent working for the maintainer
 - **Discussion:** the pull request that adds this file; docs/decisions/2026-12-26-07-electrolytes-proposal.md
@@ -57,7 +57,7 @@ Most useful first.
 | **Strong acids as products** (HCl, HNO3, H2SO4) | vapour pressure of the acid, heat of dilution | nothing | the acids | HCl and HNO3 to about 6 mol/kg; concentrated acids later |
 | **Sour water strippers** (NH3, H2S, CO2) | NH3 and H2S in the stripped water | the three gases, stripper | measured data and NH3 parameters | no (E12) |
 | **Salting out** of gases | less CO2 dissolved in brine | Henry's law in water | nothing for CO2 and H2S in NaCl | yes (E4) |
-| **Salting out** of organics (ethanol and salt) | second liquid, shifted azeotrope | NRTL pairs | an electrolyte NRTL model | no (E11) |
+| **Salting out** of organics (ethanol and salt) | second liquid, shifted azeotrope | NRTL pairs | an electrolyte NRTL model | the shifted azeotrope: yes (E11); the second liquid: refused |
 
 Examples in the repository that would gain: the succinic acid crystallizer, the citric acid evaporator and the acetic
 acid extraction (all treat the acid as one molecule today).
@@ -379,7 +379,7 @@ data, but the fit is still to do; if it misses its goal, amines are not released
 | Temperature: many pairs are known at 25 °C only | warn beyond 15 to 35 °C for those; strict mode refuses |
 | A second solvent (ethanol, glycol) with Pitzer | **refuse** above 1 mol% on a salt-free basis (a proposal); offer electrolyte NRTL when it exists |
 | Amine strength, loading or temperature outside the fit | warn; **refuse** any amine or blend that was not fitted |
-| Two liquids with salts | **refuse** until E11 |
+| Two liquids with salts | **refuse** (found by a stability test beside methanol and ethanol) |
 | CO2 with MDEA on equilibrium stages: far too much CO2 absorbed | a warning on every such column, with the reason |
 | pH taken as a meter reading | the convention stands next to the number; no pH without water as the main solvent |
 | Feed not electrically neutral | cannot be typed with apparent components; My data and reactions are checked |

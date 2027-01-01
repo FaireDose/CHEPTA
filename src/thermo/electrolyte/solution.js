@@ -15,6 +15,7 @@
  * What was never measured, always named in `assumed`:
  *  - an ion without any measured salt takes, gram for gram, the numbers of a similar ion ("like" in the data file);
  *  - a pair without its own table: ions exchanged, (Ca, Br) = (Ca, Cl) + (Na, Br) - (Na, Cl) per mol of charge;
+ *  - water with methanol or ethanol as solvents (electrolyte NRTL): volumes added; the salts change the viscosity and conductivity of the solvent mixture as those of water;
  *  - an organic molecule: the volume of its pure liquid, and for the viscosity one number for all, the mean of eight measured ones.
  * Beyond the strongest solution of a salt its curve goes on along its last slope, which fades out; beyond the temperatures v goes straight on and g is held. `beyond` says so.
  * Units: K, mol, kg, m3, Pa s, W/(m K).
@@ -26,6 +27,9 @@ import { stateTP, saturationT, psat } from "../iapws/if97.js";
 import { componentRecord } from "../components.js";
 import { pure } from "../pure.js";
 import { pieces } from "../../util/interpolate.js";
+import { alcoholOf } from "./alcohols.js";
+import { liquidMixtureViscosity } from "../liquid-viscosity.js";
+import { liLiquidConductivity } from "../liquid-conductivity.js";
 import { quietly } from "../../util/ranges.js";
 import { isCheptaError } from "../../util/errors.js";
 
@@ -114,7 +118,7 @@ export function dissolvedSalts(dissolved, others = []) {
   }
   const M = minus.reduce((s, [, e]) => s + e, 0);
   for (const [c, ec] of plus) for (const [a, ea] of minus) { const m = ec * (ea / M) * perCharge(c, a) / 1000; if (m > 1e-15 * E) pairs.push({ c, a, kg: m }); }
-  for (const o of others) if (o.n > 0) molecules.push({ id: o.id, name: o.name, kg: o.n * o.MW / 1000, n: o.n, known: false, cm3: kept(`~~${o.id}${o.id.startsWith("user:") ? JSON.stringify(componentRecord(o.id, o.ud).properties?.liquidDensity ?? null) : ""}`, () => moleculeVolume(o.id, o.ud)) });
+  for (const o of others) if (o.n > 0) molecules.push({ ...(o.solvent ? { solvent: true } : {}), id: o.id, name: o.name, kg: o.n * o.MW / 1000, n: o.n, known: false, cm3: kept(`~~${o.id}${o.id.startsWith("user:") ? JSON.stringify(componentRecord(o.id, o.ud).properties?.liquidDensity ?? null) : ""}`, () => moleculeVolume(o.id, o.ud)) });
   for (const p of [...pairs, ...molecules]) kg += p.kg;
   return { pairs, molecules, kg };
 }
@@ -144,33 +148,48 @@ function over(q, s, water_kg, T) {
   return { sum, W, assumed, beyond: say.length ? `The ${WORD[q]} of the solution is an extrapolation: ${say.join("; ")}.` : null };
 }
 
+/** Without the methanol and ethanol, which count as solvent beside the water. */
+const withoutSpirit = s => { const a = s.molecules.filter(m => m.solvent); if (!a.length) return s; return { pairs: s.pairs, molecules: s.molecules.filter(m => !m.solvent), kg: s.kg - a.reduce((q, m) => q + m.kg, 0) }; };
 /** Volume of the solution: { m3, kg_m3, assumed, beyond? }. */
 export function volumeOf(s, water_kg, T) {
+  const spirit = s.molecules.filter(m => m.solvent);
+  if (spirit.length) {   // the volume of the salt in its water and that of the pure alcohol
+    const v = volumeOf(withoutSpirit(s), water_kg, T), kg = water_kg + s.kg, m3 = v.m3 + spirit.reduce((q, m) => q + m.kg / quietly(() => pure(m.id).property("liquidDensity", T)), 0);
+    return { ...v, m3, kg_m3: kg / m3 };
+  }
   const r = over("rho", s, water_kg, T), kg = water_kg + s.kg, m3 = kg * ((1 - r.W) / waterDensity(T) + r.sum / 1000);
   return { m3, kg_m3: kg / m3, assumed: r.assumed, ...(r.beyond ? { beyond: r.beyond } : {}) };
 }
+/** Water with methanol or ethanol: the pure mixture's viscosity (../liquid-viscosity.js) and conductivity (../liquid-conductivity.js), to which the salts are added as to water; null without an alcohol. */
+function solventMixture(s, water_kg, T) {
+  const a = s.molecules.filter(m => m.solvent);
+  if (!a.length) return null;
+  const ids = ["water", ...a.map(m => m.id)], n = [water_kg / 0.01801528, ...a.map(m => m.n)], of = ids.map(id => pure(id)), get = (i, name) => quietly(() => of[i].property(name, T));
+  const V = i => of[i].MW / get(i, "liquidDensity");
+  return { kg: a.reduce((q, m) => q + m.kg, 0), mu: quietly(() => liquidMixtureViscosity(ids, n, T, { mu: i => get(i, "liquidViscosity"), V })).mu, k: liLiquidConductivity(n.map((v, i) => v * V(i)), ids.map((_, i) => get(i, "liquidThermalConductivity"))) };
+}
 /** Viscosity, Pa s: { mu, assumed, beyond? }. */
 export function viscosityOf(s, water_kg, T) {
-  const r = over("mu", s, water_kg, T);
-  return { mu: Math.exp(lnMuWater(T) + r.sum), assumed: r.assumed, ...(r.beyond ? { beyond: r.beyond } : {}) };
+  const w = solventMixture(s, water_kg, T), r = over("mu", w ? withoutSpirit(s) : s, w ? water_kg + w.kg : water_kg, T);
+  return { mu: w ? w.mu * Math.exp(r.sum) : Math.exp(lnMuWater(T) + r.sum), assumed: r.assumed, ...(r.beyond ? { beyond: r.beyond } : {}) };
 }
 /** Heat conductivity, W/(m K): { k, assumed }. */
 export function conductivityOfSolution(s, water_kg, T) {
-  const total = water_kg + s.kg, assumed = [];
+  const total = water_kg + s.kg, assumed = [], w = solventMixture(s, water_kg, T);
   let f = 1;
-  for (const p of [...s.pairs.map(x => ({ kg: x.kg, key: alias(x.c, x.a), name: data.salts[alias(x.c, x.a)]?.name ?? `${species(x.c).name} with ${species(x.a).name}` })), ...s.molecules.map(m => ({ kg: m.kg, key: m.id, name: m.name }))]) {
+  for (const p of [...s.pairs.map(x => ({ kg: x.kg, key: alias(x.c, x.a), name: data.salts[alias(x.c, x.a)]?.name ?? `${species(x.c).name} with ${species(x.a).name}` })), ...s.molecules.filter(m => !m.solvent).map(m => ({ kg: m.kg, key: m.id, name: m.name }))]) {
     const { a, known } = conductivityOf(p.key);
     f -= a * p.kg / total;
     if (!known && p.kg / total > 0.02 && p.kg > COUNTS * s.kg) assumed.push(p.name);
   }
-  return { k: kWater(T) * f, assumed };
+  return { k: (w ? w.k : kWater(T)) * f, assumed };
 }
 
 /** The dissolved salts of an evaluated liquid (./liquid.js) and the water left in it, kg. */
 export function saltsOf(liq, e, ud = null) {
   const r = e.solution, water_kg = e.kg * (r?.water_kg ?? 1), others = [];
-  liq.roles.forEach((role, i) => { if (role.kind === "other" && e.l[i] > 0) others.push({ id: liq.ids[i], name: liq.names[i], n: e.l[i], MW: componentRecord(liq.ids[i], ud).MW, ud }); });
-  return { salts: dissolvedSalts(r ? e.solver.sys.species.map((id, i) => [id, r.molality[i] > 1e-19 ? r.molality[i] * water_kg : 0]) : [], others), water_kg };
+  liq.roles.forEach((role, i) => { if ((role.kind === "other" || role.kind === "solvent") && e.l[i] > 0) others.push({ ...(role.kind === "solvent" ? { solvent: true } : {}), id: liq.ids[i], name: liq.names[i], n: e.l[i], MW: componentRecord(liq.ids[i], ud).MW, ud }); });
+  return { salts: dissolvedSalts(r ? e.solver.sys.species.map((id, i) => [id, alcoholOf(id) ? 0 : r.molality[i] > 1e-19 ? r.molality[i] * water_kg : 0]) : [], others), water_kg };
 }
 /** One salt, acid or base alone in water, percent by mass: the same, for strong feeds and for tables. */
 export function saltAlone(id, percent) {
@@ -188,9 +207,10 @@ export const HOW = Object.freeze({ density: `fitted to measured salt solutions (
 export function solutionProperties({ salts, water_kg }, T) {
   const v = volumeOf(salts, water_kg, T), m = viscosityOf(salts, water_kg, T), k = conductivityOfSolution(salts, water_kg, T);
   const say = (what, r, off) => [...(r.assumed.length ? [`The ${what} of the solution is partly an estimate, not measured: ${r.assumed.join("; ")}. ${off}`] : []), ...(r.beyond ? [r.beyond] : [])];
+  const spirit = salts.molecules.filter(q => q.solvent && q.kg / (water_kg + salts.kg) > 0.02).map(q => q.name.toLowerCase()).join(" and "), mixed = (what, how) => (spirit ? [`The ${what} is an estimate: ${how}${what === "density" ? "; six measured solutions with NaCl and KCl are 1 to 3 % denser" : `; no measured value with salt and ${spirit} was compared`}.`] : []);
   return { rho: v.kg_m3, mu: m.mu, k: k.k, notes: {
-    rho: say("density", v, "Likely within 0.5 % at 10 % by mass and 3 % at 25 %."),
-    mu: say("viscosity", m, "Likely within 10 % at 10 % by mass and 30 % at 25 %."),
+    rho: [...say("density", v, "Likely within 0.5 % at 10 % by mass and 3 % at 25 %."), ...mixed("density", `the volumes of the salt solution and of pure ${spirit} added`)],
+    mu: [...say("viscosity", m, "Likely within 10 % at 10 % by mass and 30 % at 25 %."), ...mixed("viscosity", `that of water with ${spirit}, raised by the salts as they raise water's`)],
     k: k.assumed.length ? [`The heat conductivity of ${k.assumed.join(", ")} in water was not found measured: the average of the other salts is used, likely within 5 %.`] : [] } };
 }
 /** The same as a stream shows them (phases[].aqueous). */

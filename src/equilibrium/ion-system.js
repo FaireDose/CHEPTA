@@ -18,11 +18,15 @@ import { checkUserData, userDataUsed } from "../thermo/user-data.js";
 import { sourceEntry } from "../thermo/library.js";
 import { idealGasEntropy } from "../thermo/enthalpy.js";
 import { STRONG_IDS, HEAT_ONLY, DILUTE_FIRST, strongFlash, strongHeat, strongPart } from "../thermo/electrolyte/strong.js";
+import { createSystem } from "../thermo/system.js";
+import { flash as moleculeFlash } from "./flash.js";
 import { ionFlash } from "./ion-flash.js";
 import { reactingWater } from "./reacting-water.js";
 import { saltAlone, saltsOf, shownProperties, solutionProperties } from "../thermo/electrolyte/solution.js";
 import { crystalFor, crystalGaps, CRYSTAL_MARGIN_K } from "../thermo/electrolyte/crystals.js";
 import { pairOrigin, PH_CONVENTION, NO_SOLIDS } from "./ph.js";
+import { alcoholOf, LIMIT, NO_PH, tooMuchAlcohol } from "../thermo/electrolyte/alcohols.js";
+import { splitsIn } from "./ion-split.js";
 import { fail, failRange } from "../util/errors.js";
 import { checkComposition, checkPressure, checkTemperature } from "../util/inputs.js";
 import { collectExtrapolations, strictRanges } from "../util/ranges.js";
@@ -81,20 +85,36 @@ export function createIonSystem(cfg) {
     const kg = e.kg * (r?.water_kg ?? 1);
     let organic = 0; const who = [];
     ids.forEach((id, i) => {
-      if (!some(x, i) || i === iw || roles[i].light) return;
+      if (!some(x, i) || i === iw || roles[i].light || roles[i].kind === "solvent") return;
       const m = roles[i].kind === "other" ? c.l[i] / kg : roles[i].organic ? r.molality[sys.species.findIndex(s => speciesRecord(s).component === id)] : 0;
       if (m > 1e-6) { organic += m; who.push(i); }
       if (roles[i].psat && e.lnp[i] !== null && m > 0 && Math.exp(e.lnp[i]) > roles[i].psat(c.T)) {
         throw fail("PHASE_SPLIT", `${ION_METHOD}: more ${names[i]} than the water can hold: a second liquid would form. Two liquids with salts are not calculated yet (proposal 0035, step E11). Take ${names[i]} out before this unit.`);
       }
     });
-    const share = organic / (organic + 1 / M_WATER);
+    // an alcohol above the pressure of its own pure liquid would be a liquid of its own: also where it all went into the vapour and little is left here
+    const out = ids.findIndex((_, i) => roles[i].kind === "solvent" && c.l[i] > 0 && e.lnp[i] !== null && Math.exp(e.lnp[i]) > roles[i].psat(c.T) * (1 + 1e-9));
+    const beyond = (salt, who) => failRange("OUT_OF_RANGE", `${ION_METHOD}: the method would split this liquid into two, but ${salt} is known as one liquid at every composition: so much salt beside so little ${who} is beyond its numbers. What to do: less salt in this unit, or take the ${who} out before it.`);
+    if (out >= 0) {
+      const who = names[out].toLowerCase(), salt = r && sys.model.oneLiquid?.(r.molality);
+      if (salt) throw beyond(salt, who);
+      throw fail("PHASE_SPLIT", `${ION_METHOD}: so much salt drives the ${who} out as a liquid of its own. Two liquids with salts are not calculated yet. What to do: less salt in this unit, or take the ${who} out before it.`);
+    }
+    const alcohols = ids.map((_, i) => i).filter(i => roles[i].kind === "solvent" && some(x, i)), spirit = alcohols.reduce((a, i) => a + x[i], 0), y = spirit / (spirit + x[iw]);   // y: mole fraction of the alcohols beside the water
+    const share = organic / (organic + 1 / M_WATER + (spirit ? spirit * c.l.reduce((a, b) => a + b, 0) / kg : 0));
     if (share > scope.other_max * (1 + 1e-9)) {
       throw failRange("OUT_OF_RANGE", `${ION_METHOD}: the liquid holds ${percent(share)} of ${who.map(i => names[i]).join(", ")} as molecules (counted against the water); at most ${percent(scope.other_max)} is allowed, because the method does not know how salts act on ${who.length > 1 ? "them" : "it"}.`);
     }
     if (who.some(i => roles[i].kind === "other") && r) warnings.push(`${ION_METHOD}: ${who.filter(i => roles[i].kind === "other").map(i => names[i]).join(", ")}: taken as in pure water. That the salt drives it out is not calculated: ${scope.other_error}.`);
     for (const i of who) warnings.push(...(roles[i].notes?.() ?? []));
     if (r) warnings.push(...sys.check(r).map(w => w.message));
+    // hardly any alcohol in the liquid, but much of it over it: a state of the strong salt alone
+    const over = Math.max(0, ...ids.map((_, i) => (roles[i].kind === "solvent" && c.l[i] > 0 && e.lnp[i] !== null ? Math.exp(e.lnp[i]) / roles[i].psat(c.T) : 0)));
+    if (r && over > 0.05 && y <= LIMIT.trace && r.ionicStrength > 1e-3) {
+      const salt = sys.model.oneLiquid?.(r.molality);
+      if (salt && r.ionicStrength > 9) throw beyond(salt, names[ids.findIndex((_, i) => roles[i].kind === "solvent" && c.l[i] > 0)].toLowerCase());
+    }
+    if (r && y > LIMIT.trace) warnings.push(...withAlcohol(e, r, alcohols, y, beyond));
     // gases: too strong for "infinitely dilute", or no numbers for how the ions act on them
     const salty = r && r.ionicStrength > 0.5 ? [] : null;
     ids.forEach((id, i) => {
@@ -116,14 +136,28 @@ export function createIonSystem(cfg) {
     const bare = sys.model.pairs(r.molality).filter(p => p.main && p.tier && !p.heat).map(p => p.ions.join(" with "));
     if (bare.length) warnings.push(`${HEAT_NOT_COMPARED(bare)}.`);
     const p = x.some((v, i) => v > 0 && electrolyte[i]) ? solutionProperties(saltsOf(liq, e, ud), c.T) : null;
-    return { warnings, aqueous: { pH: r.pH, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw), ...(p ? shownProperties(p) : {}) } };
+    return { warnings, aqueous: { pH: y > LIMIT.trace ? null : r.pH, ...(y > LIMIT.trace ? { pH_note: NO_PH } : {}), ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw), ...(p ? shownProperties(p) : {}) } };
   };
+  /** What an alcohol as a solvent beside the water changes: weak acids, bases and gases are only an estimate, there is no pH, and the liquid may split. */
+  function withAlcohol(e, r, alcohols, y, beyond) {
+    const who = alcohols.map(i => names[i].toLowerCase()).join(" and "), { sys } = e.solver, sp = sys.species, kg = 1 + sp.reduce((a, s, q) => a + (alcoholOf(s) ? r.molality[q] * speciesRecord(s).MW / 1000 : 0), 0);
+    const weak = sp.filter((s, q) => sys.charge[q] === 0 && !alcoholOf(s) && r.molality[q] / kg > 1e-3).map(s => speciesRecord(s).name);
+    if (weak.length && y > LIMIT.weak) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who}: how weak acids, bases and gases dissolve and split there is not in the data; up to ${percent(LIMIT.weak)} they are taken as in water, as an estimate. What to do: take the ${who} or the ${weak[0]} out before this unit.`);
+    const split = r.ionicStrength > 1e-3 ? splitsIn(sys, r) : 1, wrong = split > 1 ? sys.model.oneLiquid(r.molality) : null;
+    if (split > (wrong ? 1.02 : 1)) {   // a salt measured as one liquid stays one when the trial is less than 10 % better: near dry ethanol with little CaCl2
+      if (wrong) throw beyond(wrong, who);
+      throw fail("PHASE_SPLIT", `${ION_METHOD}: this liquid would split into two, one rich in salt and one rich in ${who}. Two liquids with salts are not calculated yet. What to do: less salt or less ${who} in this unit, or split it by hand with a measured composition.`);
+    }
+    const cold = y > 0.03 && y < 0.97 && r.T_K < 333.15 ? [`${ION_METHOD}: the heat of mixing water with ${who} comes from CHEPTA's NRTL pair, which was fitted to boiling points: at 25 to 50 °C it is 0.7 kJ/mol too high on average, so a mixer of cold water and ${who} comes out up to 15 °C too cold.`] : [];
+    return [...cold, ...(weak.length ? [`${ION_METHOD}: ${weak.join(", ")} beside ${percent(y)} of ${who} is taken as in water without it: an estimate.`] : [])];
+  }
   /** The crystals of an answer: are they used outside the temperatures of their measured solubilities, or only an estimate? */
   check.crystals = (c, e) => {
     const out = [];
     c.list.forEach((k, q) => {
       if (!(c.c[q] > 0)) return;
-      const { rec } = k, [lo, hi] = rec.T_K;
+      const { rec } = k, [lo, hi] = rec.T_K, beyond = c.e?.solution && c.e.solver.sys.model.crystalBeyond?.(rec.ions, c.e.solution.molality);
+      if (beyond) throw failRange("OUT_OF_RANGE", `${ION_METHOD}: how much ${rec.name.toLowerCase()} dissolves ${beyond}. What to do: less alcohol in this unit, or take the salt out before it.`);
       if (c.T < lo - 5 || c.T > hi + 5) {
         const text = `${ION_METHOD}: the solubility of ${rec.id} was compared with measured values from ${(lo - 273.15).toFixed(0)} to ${(hi - 273.15).toFixed(0)} °C; at ${(c.T - 273.15).toFixed(1)} °C it is an extrapolation`;
         if (strictRanges()) throw failRange("OUT_OF_RANGE", `${text}, and the strict range mode refuses it.`);
@@ -142,6 +176,7 @@ export function createIonSystem(cfg) {
     if (!tools.crystals) return [`${NO_SOLIDS}.`];
     const r = e.solution, sp = e.solver.sys.species, { unlisted } = tools.crystals.kit(c.l);
     const out = crystalGaps(sp, s => r.molality[sp.indexOf(s)] ?? 0, !!c.list?.some((k, q) => c.c[q] > 0)).map(t => `${t}.`);
+    if (tooMuchAlcohol(liq, e.l)) for (const k of tools.crystals.outOfPlace(e, c.l)) out.push(`${ION_METHOD}: which crystal of ${k.rec.name.replace(/ with .*$/, "").toLowerCase()} would form here beside an alcohol is not in the data, so it stays dissolved.`);
     // acids that are solids when pure: their molecules, set free from a salt by a stronger acid
     const solid = sp.filter((id, q) => r.molality[q] > 0.01 && isSolid(speciesRecord(id).component, c.T)).map(id => componentRecord(speciesRecord(id).component, ud));
     if (solid.length) out.push(`${ION_METHOD}: whether ${solid.map(q => q.name.toLowerCase()).join(", ")} falls out as a solid is not calculated: its measured solubility is that in pure water, not beside a salt. Compare the molality of its molecules with the solubility.`);
@@ -186,8 +221,17 @@ export function createIonSystem(cfg) {
   }
 
   const tools = {}, ionsOnly = ionFlash(liq, { check, phaseEntropy, solids, tools });
+  /** Methanol and ethanol without any water or salt: there are no ions, and the NRTL pair of the two is the method itself. */
+  let spirits = null;
+  const dryAlcohol = z => Array.isArray(z) && z.length === n && !(z[iw] > 0) && z.some(v => v > 0) && z.every((v, i) => v === 0 || (v > 0 && roles[i].kind === "solvent"));
+  const spiritOf = z => { const at = ids.map((_, i) => i).filter(i => roles[i].kind === "solvent"); spirits ??= createSystem({ components: at.map(i => ids[i]), model: "NRTL", userData: ud }); return { at, sys: spirits, z: at.map(i => z[i]), wide: x => ids.map((_, i) => (at.includes(i) ? x[at.indexOf(i)] : 0)) }; };
+  function dryFlash(spec, opts) {
+    const { sys, z, wide } = spiritOf(checkComposition(spec.z, n, "Feed composition")), r = moleculeFlash(sys, { ...spec, z }, opts);
+    return { ...r, phases: r.phases.map(p => ({ ...p, composition: wide(p.composition) })), sources: [] };
+  }
   /** Strong acid or caustic alone in water, above the ion model's strength: its heat from a table (src/thermo/electrolyte/strong.js). Every other flash is the ion model's. */
   function flash(spec = {}, opts = {}) {
+    if (dryAlcohol(spec?.z)) return dryFlash(spec, opts);
     const z = Array.isArray(spec?.z) && spec.z.length === n && spec.z.every(v => v >= 0 && Number.isFinite(v)) ? spec.z : null, s = z && strongPart(ids, z, MODEL);
     if (!s) try { return ionsOnly(spec, opts); } catch (e) {
       const m = z && e.code === "OUT_OF_RANGE" ? strengthWith(z) : 0;
@@ -224,6 +268,7 @@ export function createIonSystem(cfg) {
     const T = checkTemperature(T0), P = checkPressure(Pin), z = checkComposition(z0, n), kind = type === "vapor" ? "vapour" : type;
     if (kind !== "vapour" && kind !== "liquid") throw fail("BAD_INPUT", `Phase must be "liquid" or "vapour" (got ${JSON.stringify(type)}).`);
     check(z);
+    if (kind === "liquid" && dryAlcohol(z)) { const q = spiritOf(z), p = q.sys.phase("liquid", T, P, q.z, opts), lnf = p.lnFugacity ? ids.map((_, i) => (q.at.includes(i) ? p.lnFugacity[q.at.indexOf(i)] : -Infinity)) : null; return { ...p, composition: z, lnFugacity: lnf }; }
     const s = kind === "liquid" ? strongPart(ids, z, MODEL) : null;
     if (s && s.percent > strongHeat(s.id, MODEL).ion_to_percent) {
       if (opts.entropy) throw fail("NOT_AVAILABLE", `${HEAT_ONLY}, and no entropy. ${DILUTE_FIRST}.`);
@@ -250,7 +295,8 @@ export function createIonSystem(cfg) {
     const l = x.slice(), e = liq.evaluate(T, l), r = e.solution;
     if (!r) return { model: MODEL, T_K: T, pH: null, water_activity: Math.exp(e.lnaw), ionic_strength_mol_kg: 0, species: [], warnings: ["Nothing here gives ions in water."] };
     const { warnings } = check.liquid({ T, P: Infinity, l, e, type: "liquid" }, x), { sys } = e.solver, shown = v => (v < 1e-19 ? 0 : v);
-    return { model: MODEL, T_K: T, pH: r.pH, pH_convention: PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
+    const own = check.liquid({ T, P: Infinity, l, e, type: "liquid" }, x).aqueous.pH;
+    return { model: MODEL, T_K: T, pH: own, pH_convention: own === null ? NO_PH : PH_CONVENTION, ionic_strength_mol_kg: r.ionicStrength, water_activity: Math.exp(e.lnaw),
       components_mol_kg: Object.fromEntries(ids.map((id, i) => [id, l[i] / e.kg]).filter(([id, v]) => id !== "water" && v > 0)),
       species: sys.species.map((id, i) => ({ id, name: speciesRecord(id).name, charge: sys.charge[i], molality: shown(r.molality[i]), activity: shown(Math.exp(r.lnActivity[i])) })),
       // how near each crystal is: 1 is saturated
@@ -278,7 +324,7 @@ export function createIonSystem(cfg) {
    * the units add the pure liquids up as with every other method (always: also then, for the trays of a column whose liquid holds gases that react).
    */
   function solution(T, x, { always = false } = {}) {
-    if (!always && !x.some((v, i) => v > 0 && electrolyte[i])) return null;
+    if (dryAlcohol(x) || (!always && !x.some((v, i) => v > 0 && electrolyte[i]))) return null;
     const s = strongPart(ids, x, MODEL);
     if (s) return solutionProperties(saltAlone(s.id, s.percent), T);
     liq.reset();

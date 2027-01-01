@@ -55,6 +55,7 @@
       "note": "The equations of the symmetric electrolyte NRTL model (appendices), and 8 and -4 for a pair without numbers.",
       "files": [
         "src/data/enrtl.json",
+        "src/thermo/electrolyte/enrtl-alcohol.js",
         "src/thermo/electrolyte/enrtl.js"
       ]
     },
@@ -4534,6 +4535,412 @@
       "via": "the NIST TRC ThermoML Archive",
       "files": [
         "validation/data/eos/thermoml_carbon-dioxide_water_10-1021-acs-jced-7b00591.json"
+      ]
+    },
+    "mixed-solvent-acs.jced.8b00081": {
+      "title": "Solid-Liquid Phase Equilibria of the KH2PO4-KCl-H3PO4-H2O and KH2PO4-KCl-C2H5OH-H2O Systems at T = (298.15 and 313.15) K",
+      "authors": "Jing Cao, Yongsheng Ren, Jiamin Liu",
+      "published": "J. Chem. Eng. Data 63 (2018) 2065-2074",
+      "year": 2018,
+      "kind": "thermoml",
+      "doi": "10.1021/acs.jced.8b00081",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/acs.jced.8b00081.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-hashitani1968": {
+      "title": "Salt effect in vapor-liquid equilibrium and distillation with salt (three ternary systems: ethanol-, i-propanol-, n-propanol-, water-calcium chloride)",
+      "authors": "M. Hashitani, M. Hirata, Y. Hirose",
+      "published": "Kagaku Kogaku 32 (1968) 182-187",
+      "year": 1968,
+      "kind": "open-access article",
+      "doi": "10.1252/kakoronbunshu1953.32.182",
+      "url": "https://www.jstage.jst.go.jp/article/kakoronbunshu1953/32/2/32_2_182/_pdf",
+      "access": "Free to read on J-STAGE",
+      "note": "Salts in water with methanol or ethanol: Table 1, page 184; Table 4, page 185; correction: 33 (1969) 705.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.fluid.2004.07.017": {
+      "title": "Vapor liquid equilibrium in systems (water + organic solvent + salt) at low water concentrations but high ratios of salt to water: experimental results and modeling",
+      "authors": "G. Uhrig, X. Ji, G. Maurer",
+      "published": "Fluid Phase Equilib. 228-229 (2005) 5-14",
+      "year": 2005,
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2004.07.017",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2004.07.017.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.fluid.2005.07.002": {
+      "title": "Study of thermodynamic properties of binary solutions of lithium bromide or lithium chloride with methanol",
+      "authors": "J. T. Safarov",
+      "published": "Fluid Phase Equilib. 236 (2005) 87-95",
+      "year": 2005,
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2005.07.002",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2005.07.002.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.fluid.2006.02.012": {
+      "title": "Vapor pressures of lithium bromide or lithium chloride and ethanol solutions",
+      "authors": "J. T. Safarov",
+      "published": "Fluid Phase Equilib. 243 (2006) 38-44",
+      "year": 2006,
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2006.02.012",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2006.02.012.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.fluid.2014.10.025": {
+      "title": "Sodium sulfate solubility in (water + ethanol) mixed solvents in the presence of hydrochloric acid: Experimental measurements and modeling",
+      "authors": "J. C. O. Toro, I. Dobrosz-Gomez, M. A. G. Garcia",
+      "published": "Fluid Phase Equilib. 384 (2014) 106-113",
+      "year": 2014,
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2014.10.025",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2014.10.025.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.fluid.2015.12.012": {
+      "title": "Water-ethanol-sodium chloride system: The main sources of uncertainties in thermodynamic properties determined by potentiometry",
+      "authors": "M. N. Mamontov, N. M. Konstantinova, I. A. Uspenskaya",
+      "published": "Fluid Phase Equilib. 412 (2016) 62-70",
+      "year": 2016,
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2015.12.012",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2015.12.012.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.fluid.2016.08.030": {
+      "title": "Use of HS-SPME for analysis of the influence of salt concentration and temperature on the activity coefficient at infinite dilution of ethanol-water-salt systems.",
+      "authors": "B. R. Santos, A. M. Elias, G. L. V. Coelho",
+      "published": "Fluid Phase Equilib. 429 (2016) 21-26",
+      "year": 2016,
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2016.08.030",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2016.08.030.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.fluid.2017.12.034": {
+      "title": "Solubilities of six lithium salts in five non-aqueous solvents and in a few of their binary mixtures",
+      "authors": "Nan Xin, Yanjun Sun, Maogang He, Clayton J. Radke, John M. Prausnitz",
+      "published": "Fluid Phase Equilib. 461 (2018) 1-7",
+      "year": 2018,
+      "kind": "thermoml",
+      "doi": "10.1016/j.fluid.2017.12.034",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.fluid.2017.12.034.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.jct.2005.03.004": {
+      "title": "Vapor pressure of heat transfer fluids of absorption refrigeration machines and heat pumps: Binary solutions of lithium nitrate with methanol",
+      "authors": "J. T. Safarov",
+      "published": "J. Chem. Thermodyn. 37 (2005) 1261-1267",
+      "year": 2005,
+      "kind": "thermoml",
+      "doi": "10.1016/j.jct.2005.03.004",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2005.03.004.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.jct.2012.07.021": {
+      "title": "Thermodynamic investigation of the ATPSs composed of some (aliphatic alcohol + sodium carbonate + water) ternary systems",
+      "authors": "E. Nemati-Knade, H. Shekaari",
+      "published": "J. Chem. Thermodyn. 57 (2013) 541-549",
+      "year": 2013,
+      "kind": "thermoml",
+      "doi": "10.1016/j.jct.2012.07.021",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2012.07.021.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-j.tca.2013.06.008": {
+      "title": "Liquid liquid equilibria of hydrophilic alcohol + sodiumhydroxide + water systems: Experimental and correlation",
+      "authors": "J. Han, Y. Wu, Y. Xiang, Y. Wang, J. Ma, Y. Hu",
+      "published": "Thermochim. Acta 566 (2013) 261-7",
+      "year": 2013,
+      "kind": "thermoml",
+      "doi": "10.1016/j.tca.2013.06.008",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.tca.2013.06.008.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-je020173z": {
+      "title": "Compositions, Densities, and Refractive Indices of Potassium Chloride + Ethanol + Water and Sodium Chloride + Ethanol + Water Solutions at (298.15 and 313.15) K",
+      "authors": "H. R. Galleguillos, M. E. Taboada, T. A. Graber",
+      "published": "J. Chem. Eng. Data 48 (2003) 405-410",
+      "year": 2003,
+      "kind": "thermoml",
+      "doi": "10.1021/je020173z",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je020173z.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-je049782s": {
+      "title": "Solubilities of Sodium Chloride and Potassium Chloride in Water + Ethanol Mixtures from (298 to 323) K",
+      "authors": "F. Farelo, A. M. C. Lopes, M. I. Ferra",
+      "published": "J. Chem. Eng. Data 49 (2004) 1782-1788",
+      "year": 2004,
+      "kind": "thermoml",
+      "doi": "10.1021/je049782s",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je049782s.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-je049783k": {
+      "title": "Experimental Investigation of the Influence of NaCl on the Vapor-Liquid Equilibrium of CH3OH + H2O",
+      "authors": "M. Jodecke, A. P. -S. Kamps, G. Maurer",
+      "published": "J. Chem. Eng. Data 50 (2005) 138-141",
+      "year": 2005,
+      "kind": "thermoml",
+      "doi": "10.1021/je049783k",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je049783k.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-je049922y": {
+      "title": "Solubility of NaCl, NaBr, and KCl in Water, Methanol, Ethanol, and Their Mixed Solvents",
+      "authors": "S. P. Pinho, E. A. Macedo",
+      "published": "J. Chem. Eng. Data 50 (2005) 29-32",
+      "year": 2005,
+      "kind": "thermoml",
+      "doi": "10.1021/je049922y",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je049922y.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-je0502086": {
+      "title": "Vapor Pressure Measurements of Binary Solutions of CaCl2 with Methanol and Ethanol at T = (298.15 to 323.15) K Using a Static Method",
+      "authors": "J. T. Safarov",
+      "published": "J. Chem. Eng. Data 51 (2006) 360-365",
+      "year": 2006,
+      "kind": "thermoml",
+      "doi": "10.1021/je0502086",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je0502086.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-je100979d": {
+      "title": "Solubilities of Sodium, Potassium, and Copper(II) Sulfates in Ethanol-Water Solutions",
+      "authors": "S. Urrejola, A. Sanchez, M. F. Hervello",
+      "published": "J. Chem. Eng. Data 56 (2011) 2687-2691",
+      "year": 2011,
+      "kind": "thermoml",
+      "doi": "10.1021/je100979d",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je100979d.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-je400453b": {
+      "title": "Liquid Liquid Equilibrium of Various Aqueous Two-Phase Systems: Experiment and Correlation",
+      "authors": "Y. Liu, Y.-Q. Feng, Y. Zhao",
+      "published": "J. Chem. Eng. Data 58 (2013) 2775-2784",
+      "year": 2013,
+      "kind": "thermoml",
+      "doi": "10.1021/je400453b",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je400453b.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-je400625f": {
+      "title": "Solubility of Sodium Acetate in Binary Mixtures of Methanol, 1-Propanol, Acetonitrile, and Water at 298.2 K",
+      "authors": "J. Soleymani, M. Zamani-Kalajahi, B. Ghasemi, E. Kenndler, A. Jouyban",
+      "published": "J. Chem. Eng. Data 58 (2013) 3399-3404",
+      "year": 2013,
+      "kind": "thermoml",
+      "doi": "10.1021/je400625f",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je400625f.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Salts in water with methanol or ethanol: the archive's record.",
+      "files": [
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-magalhaes2014": {
+      "title": "Influence of the sodium acetate on the vapor-liquid equilibrium of the system water-ethanol at normal pressure",
+      "authors": "W. A. P. Magalhães, M. F. Mendes",
+      "published": "Blucher Chemical Engineering Proceedings (2014), COBEQ 2014",
+      "year": 2014,
+      "kind": "open-access article",
+      "doi": "10.5151/chemeng-cobeq2014-0835-23438-173549",
+      "url": "https://pdf.blucher.com.br/chemicalengineeringproceedings/cobeq2014/0835-23438-173549.pdf",
+      "access": "Open access",
+      "note": "Salts in water with methanol or ethanol: Table 1, page 5.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-matsuyama1995": {
+      "title": "Salt effect of potassium acetate on vapor-liquid equilibria of ethanol-water and methanol-ethanol systems",
+      "authors": "K. Matsuyama, K. Mishima, H. Eya, M. Sakemi, M. Nagatani, Y. Arai",
+      "published": "Kagaku Kogaku Ronbunshu 21 (1995) 230-233",
+      "year": 1995,
+      "kind": "open-access article",
+      "doi": "10.1252/kakoronbunshu.21.230",
+      "url": "https://www.jstage.jst.go.jp/article/kakoronbunshu1975/21/1/21_1_230/_pdf",
+      "access": "Free to read on J-STAGE",
+      "note": "Salts in water with methanol or ethanol: Tables 1 to 4, page 231.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-mishima1987": {
+      "title": "Measurement and correlation of vapor-liquid equilibria of ethanol-water-calcium chloride and methanol-ethanol-calcium chloride systems at 25 °C",
+      "authors": "K. Mishima, K. Matsubara, Y. Arai, M. Hongo",
+      "published": "Kagaku Kogaku Ronbunshu 13 (1987) 850-853",
+      "year": 1987,
+      "kind": "open-access article",
+      "doi": "10.1252/kakoronbunshu.13.850",
+      "url": "https://www.jstage.jst.go.jp/article/kakoronbunshu1975/13/6/13_6_850/_pdf",
+      "access": "Free to read on J-STAGE",
+      "note": "Salts in water with methanol or ethanol: Tables 1 and 2, page 851.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-ohe1971": {
+      "title": "Vapor-liquid equilibrium data of methanol-ethanol-water-calcium chloride system",
+      "authors": "S. Ohe, K. Yokoyama, S. Nakamura",
+      "published": "Kagaku Kogaku 35 (1971) 104-107",
+      "year": 1971,
+      "kind": "open-access article",
+      "doi": "10.1252/kakoronbunshu1953.35.104",
+      "url": "https://www.jstage.jst.go.jp/article/kakoronbunshu1953/35/1/35_1_104/_pdf",
+      "access": "Free to read on J-STAGE",
+      "note": "Salts in water with methanol or ethanol: Table 1, page 106.",
+      "files": [
+        "src/data/enrtl-alcohol.json",
+        "validation/data/electrolytes/salts_with_alcohol.json"
+      ]
+    },
+    "mixed-solvent-permittivity": {
+      "title": "Dielectric properties of methanol mixtures with ethanol, isomers of propanol, and butanol",
+      "authors": "A. Chmielewska, M. Zurada, K. Klimaszewski, A. Bald",
+      "published": "J. Chem. Eng. Data 54 (2009) 801-806",
+      "year": 2009,
+      "kind": "thermoml",
+      "doi": "10.1021/je800593p",
+      "url": "https://trc.nist.gov/ThermoML/10.1021/je800593p.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Relative permittivity of methanol and ethanol, 15 to 35 degC.",
+      "files": [
+        "src/data/enrtl-alcohol.json"
+      ]
+    },
+    "mixed-solvent-permittivity-water": {
+      "title": "Measurement and modelling of static dielectric constants of aqueous solutions of methanol, ethanol and acetic acid at T = 293.15 K and 91.3 kPa",
+      "authors": "M. Mohsen-Nia, H. Amiri",
+      "published": "J. Chem. Thermodyn. 57 (2013) 67-70",
+      "year": 2013,
+      "kind": "thermoml",
+      "doi": "10.1016/j.jct.2012.08.009",
+      "url": "https://trc.nist.gov/ThermoML/10.1016/j.jct.2012.08.009.html",
+      "access": "NIST TRC ThermoML Archive, open data",
+      "via": "the NIST TRC ThermoML Archive",
+      "note": "Relative permittivity of water with methanol and with ethanol at 20 degC: a check of the average by mass, not fitted.",
+      "files": [
+        "src/data/enrtl-alcohol.json"
       ]
     },
     "mohammadi2005-nitrogen-water": {

@@ -1625,7 +1625,7 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
     })() : null,
     // crystals of salts: on unless switched off
     knowsIons(fs.thermo.model) ? h("p", { class: "fa-in-hint", "data-fk": "fs-ion-model-hint" }, fs.thermo.model === "PITZER" ? "The more accurate choice for salts in water up to medium strength. For stronger acid or caustic, to 37 % HCl, 70 % HNO3, 73 % H2SO4 or 53 % NaOH and KOH, take electrolyte NRTL."
-      : "For strong acid and caustic: boiling, flashing and evaporating up to 38 % HCl, 70 % HNO3, 73 % H2SO4 and 53 % NaOH and KOH. For weaker salt solutions Pitzer is the more accurate choice.") : null,
+      : "For strong acid and caustic: boiling, flashing and evaporating up to 38 % HCl, 70 % HNO3, 73 % H2SO4 and 53 % NaOH and KOH. For weaker salt solutions Pitzer is the more accurate choice. Also for salts in water with methanol or ethanol.") : null,
     knowsIons(fs.thermo.model) ? h("div", {}, segRow("Crystals of salts", [["yes", "Fall out"], ["no", "Stay dissolved"]], fs.thermo.solids && !fs.thermo.solids.length ? "no" : "yes", v => setThermo({ solids: v === "no" ? [] : undefined }), `fs-salt-solids-${uid}`),
       h("p", { class: "fa-in-hint", "data-fk": "fs-salt-solids-hint" }, fs.thermo.solids && !fs.thermo.solids.length ? "Every salt is taken as dissolved, also above its solubility: an oversaturated solution."
         : (() => { const has = [...new Set(fs.components.flatMap(c => crystalsOfSalt(c).map(k => k.id)))]; return `Where a solution is saturated the salt falls out, in every stream, and dissolves again where it can. Looked for here: ${has.join(", ") || "none, for no salt of this flowsheet has a known solubility"}.`; })())) : null,
