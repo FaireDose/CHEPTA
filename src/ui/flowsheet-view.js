@@ -25,6 +25,8 @@ import { methodAdvice } from "../thermo/method-advice.js";
 import { componentRecord } from "../thermo/components.js";
 import { isSpecies, listSpecies } from "../thermo/electrolyte/ions.js";
 import { knowsIons } from "../thermo/method-scope.js";
+import { flowsFromPercent, inletStages, ionFold, ionRows, ionsOfStreams, percentFeeds, percentOf, phFeeds, phTargetOf, setPhTarget, useIonsButton, withoutKeys } from "./ion-screens.js";
+import { ION_MODEL_HELP, typedSalts } from "./solution-logic.js";
 import { crystalsOfSalt } from "../thermo/electrolyte/crystals.js";
 import { heatOnly } from "../thermo/electrolyte/strong.js";
 import { componentPicker } from "./component-picker.js";
@@ -52,7 +54,7 @@ import { profilePanel } from "./reactor-charts.js";
 import { extractionTernary, extractionTable } from "./extraction-view.js";
 import pkg from "../../package.json" with { type: "json" };
 import { parseP, parseT, fmtTemp, fmtP, userOverlay, calculatedFlowsheet, setsLabel } from "./app-logic.js";
-import { explainFailure, coldRun, columnStartsFor, keepColumnStarts, setSolver, phasesPatch, feedSecondLiquidPatch, FEED_SECOND_LIQUID_LIMIT } from "./design-specs-logic.js";
+import { explainFailure, removeDesignSpec, coldRun, columnStartsFor, keepColumnStarts, setSolver, phasesPatch, feedSecondLiquidPatch, FEED_SECOND_LIQUID_LIMIT } from "./design-specs-logic.js";
 import { costHistory, stepCost } from "./cost-logic.js";
 import { heatSides, heatFolds, isNet } from "./heat-panel.js";
 import { designSpecPage, failureBox, answerLine, targetText } from "./design-specs-view.js";
@@ -413,6 +415,7 @@ function numberField(label, value, onCommit, { id, uid, unit, placeholder, title
     "data-fk": `fs-field-${id}`, on: { change: ev => { if (onCommit(ev.target.value.trim()) === false) ev.target.value = value ?? ""; } } });
   return h("label", { class: "fa-field", for: inp.id }, h("span", {}, label, unit ? h("small", {}, unit) : null), inp);
 }
+const sumOf = o => Object.values(o ?? {}).reduce((a, v) => a + Number(v), 0);
 const num = t => { if (t === "") return null; const v = Number(String(t).replace(",", ".")); return Number.isFinite(v) ? v : undefined; };
 const segRow = (label, choices, current, onPick, fk) => h("div", { class: "fug-seg fa-seg", role: "group", "aria-label": label },
   ...choices.map(([v, text]) => h("button", { type: "button", "aria-pressed": String(current === v), "data-fk": `${fk}-${v}`, on: { click: () => onPick(v) } }, text)));
@@ -420,7 +423,7 @@ const segRow = (label, choices, current, onPick, fk) => h("div", { class: "fug-s
 function dofBadge(st) {
   if (!st) return null;
   if (st.ok) return h("div", { class: "fa-dof is-ok", role: "status" }, icon("check", 14), `Fully specified${st.needed ? ` (${st.given} of ${st.needed})` : ""}`);
-  return h("div", { class: "fa-dof is-bad", role: "status" }, st.message.replace(/^[^:]+: /, ""));
+  return h("div", { class: "fa-dof is-bad", role: "status" }, withoutKeys(st.message.replace(/^[^:]+: /, "")));
 }
 
 /** The sections of the Inputs panel. env: { state, set, ui, uid, inputsSection } */
@@ -448,7 +451,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
   if (!sel) { f.sel = null; return setupSections({ state, set, ui, uid, inputsSection, st }); }
   // a feed stream: the stream, then its flows and state (kept in its Feed block, which is not drawn)
   const feed = f.sel.kind === "stream" ? feedOf(fs, sel.id) : null;
-  if (f.sel.kind === "stream" && !feed) return streamSections({ fs, put, sel, f, inputsSection, back, set });
+  if (f.sel.kind === "stream" && !feed) return withPh(streamSections({ fs, put, sel, f, inputsSection, back, set }), { fs, put, sel, f, inputsSection, set, uid });
   const b = feed ?? sel, bst = st?.blocks?.[b.id];
   const [streamHead, streamActions] = feed ? streamSections({ fs, put, sel, f, inputsSection, back, set, badge: dofBadge(bst) }) : [];
   const secs = [feed ? streamHead : inputsSection(`${LABEL[b.type]} ${blockName(b)}`,
@@ -489,16 +492,25 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
     const mass = spec.flow_kg_h != null;
     const key = mass ? "flow_kg_h" : "flow_kmol_h";
     const flows = spec[key] ?? {};
+    // salts, acids and caustic are bought and measured in % by mass: a total and percentages, kept as the flows in kg/h
+    const pct = mass && f.pct?.[b.id] && percentFeeds(fs.components) ? (sumOf(flows) > 0 ? percentOf(flows) : f.pct[b.id]) : null;
+    const typed = p => { let next; try { next = flowsFromPercent(p); } catch (e) { f.note = e.message; set({}); return false; } f.pct = { ...f.pct, [b.id]: p }; setS({ flow_kg_h: next ?? {} }); };
     secs.push(inputsSection("Flows",
-      segRow("Flow unit", [["kmol_h", "kmol/h"], ["kg_h", "kg/h"]], mass ? "kg_h" : "kmol_h", v => {
+      segRow("Flow unit", [["kmol_h", "kmol/h"], ["kg_h", "kg/h"], ...(percentFeeds(fs.components) ? [["pct", "kg/h and %"]] : [])], pct ? "pct" : mass ? "kg_h" : "kmol_h", v => {
+        f.pct = { ...f.pct, [b.id]: v === "pct" ? percentOf(mass ? flows : {}) : null };
+        if (v === "pct" ? mass : pct && v === "kg_h") { set({}); return; }
+        if (v === "pct") { setS({ flow_kg_h: {}, flow_kmol_h: null }); return; }
         const to = v === "kg_h" ? "flow_kg_h" : "flow_kmol_h";
         if (to !== key) setS({ [to]: spec[key] ?? {}, [key]: null });
       }, `fs-funit-${b.id}`),
-      ...fs.components.map(c => numberField(nameOf(c), flows[c] == null ? "" : String(flows[c]), t => {
+      ...(pct ? [numberField("Total flow", pct.total == null ? "" : String(+pct.total.toPrecision(8)), t => { const v = num(t); return v === undefined || (v != null && !(v > 0)) ? false : typed({ ...pct, total: v }); }, { id: `${b.id}-total`, uid, unit: "kg/h" }),
+        ...fs.components.filter(c => c !== "water").map(c => numberField(nameOf(c), pct.percent[c] == null ? "" : String(pct.percent[c]), t => { const v = num(t); if (v === undefined || (v != null && !(v >= 0))) return false;
+          const percent = { ...pct.percent, [c]: v }; if (!v) delete percent[c]; return typed({ ...pct, percent }); }, { id: `${b.id}-w-${c}`, uid, unit: "% by mass", placeholder: "0" })),
+        h("p", { class: "fa-in-hint" }, "Water is the rest up to 100 %.")] : fs.components.map(c => numberField(nameOf(c), flows[c] == null ? "" : String(flows[c]), t => {
         const v = num(t); if (v === undefined || (v != null && v < 0)) return false;
         const next = { ...flows }; if (v == null) delete next[c]; else next[c] = v;
         setS({ [key]: next });
-      }, { id: `${b.id}-f-${c}`, uid, unit: mass ? "kg/h" : "kmol/h", placeholder: "0" }))));
+      }, { id: `${b.id}-f-${c}`, uid, unit: mass ? "kg/h" : "kmol/h", placeholder: "0" })))));
     const modes = [["T_K+P_kPa", "T, P"], ["P_kPa+H_kW", "P, H"], ["P_kPa+S_kW_K", "P, S"], ["P_kPa+VF", "P, VF"], ["T_K+VF", "T, VF"]];
     const fk = ["T_K", "P_kPa", "VF", "H_kW", "S_kW_K"];
     secs.push(inputsSection("State", modeSeg(modes, fk), ...shown(modes, fk).map(fieldFor),
@@ -548,6 +560,7 @@ function inputsFor({ state, set, ui, uid, inputsSection }) {
         if (!v.every(k => Number.isInteger(k) && k >= 1)) return false;
         setS({ feed_stage: v.length === 1 ? v[0] : v });
       }, { id: `${b.id}-feed_stage`, uid, unit: nIn > 1 ? "one per feed, in order" : "from the top", placeholder: nIn > 1 ? `1, ${spec.stages ?? "N"}` : "1" }),
+      inletList(fs, b, spec, setS, { ends: true }),
       ...(stripper ? [segRow("Reboiler", [["none", "None (stripping gas)"], ["partial", "Reboiler"]], reb ? "partial" : "none",
         v => setS(v === "partial" ? { reboiler: "partial", boilup_ratio: spec.boilup_ratio ?? 0.25 } : { reboiler: null, ...Object.fromEntries(SSPEC.map(r => [r[0], null])) }), `fs-reboiler-${b.id}`)] : []),
       ...(reb ? [selectField("Specification", SSPEC.map(r => [r[0], r[1]]), key, v => setS({ [key]: null, [v]: spec[key] ?? null }), `fs-sspec-${b.id}`, uid),
@@ -1217,6 +1230,12 @@ export function outletName(block, port) {
   return { distillate: "gas out", bottoms: "liquid out" }[port] ?? null;
 }
 
+/** Under "Feed stages": which stream enters on which stage, and a button that exchanges two (in an absorber the gas belongs at the bottom). */
+function inletList(fs, b, spec, setS, o) {
+  const list = inletStages(streamsOf(fs, b.id).in ?? [], spec, o);
+  return list ? h("div", { "data-fk": `fs-inlets-${b.id}` }, h("table", { class: "fa-kv" }, h("tbody", {}, ...list.map(q => h("tr", {}, h("th", { scope: "row" }, `${streamName(fs.streams.find(s => s.id === q.stream))} enters on stage`), h("td", { class: "fug-num" }, String(q.stage)))))),
+    list.length === 2 && list[0].stage !== list[1].stage ? h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": `fs-swap-${b.id}`, on: { click: () => setS({ feed_stage: [list[1].stage, list[0].stage] }) } }, icon("swap", 14), "Exchange the two")) : null) : null;
+}
 /** What to show of the ions on the stages (proposal 0035, step E9): nothing that changes the answer. */
 const ionsRow = (b, spec, setS) => segRow("Show on every stage", [["pH", "Show pH"], ["ions", "Show pH and ions"]], spec.stage_ions ? "ions" : "pH", v => setS({ stage_ions: v === "ions" ? true : null }), `fs-cions-${b.id}`);
 
@@ -1367,6 +1386,9 @@ function usePR(state, set) {
     on: { click: () => set({ flowsheet: { ...state.flowsheet, thermo: { ...state.flowsheet.thermo, model: "PR", vapour: "ideal" } } }) } }, icon("cubic", 15), "Use Peng–Robinson");
 }
 
+/** The button under a method problem: salts need the method for ions, light gases an equation of state. */
+const methodFix = (problem, state, set) => (/add water to the components/.test(problem) ? [] : [/Salts in water/.test(problem) ? useIonsButton(state, set) : usePR(state, set)]);
+
 /** The MHV1 rule's answer for the flowsheet's components: the engine's refusal as it is, else each pair's source. */
 function mhv1Note(fs, userData) {
   const st = mhv1Status(fs.components, fs.thermo.model, userData);
@@ -1432,6 +1454,7 @@ function setupSections({ state, set, ui, uid, inputsSection, st }) {
   const add = componentPicker({
     id: `fa-fs-addcomp-${uid}`, fk: "fs-addcomp", label: "Add a component", clearOnPick: true,
     components: all.filter(c => !fs.components.includes(c.id)),
+    more: q => typedSalts(q).filter(c => !fs.components.includes(c.id)).map(c => ({ ...c, electrolyte: true })),
     status: c => (c.electrolyte ? (ions ? {} : { note: "salt, acid or base: needs the method Salts in water" }) : ions || eos || c.activity ? {} : { note: "gas: needs Peng–Robinson or SRK" }),
     placeholder: fs.components.length ? "Add: name, formula, CAS…" : "Choose: name, formula, CAS…",
     onPick: id => { if (id) changeComps([...fs.components, id]); },
@@ -1461,14 +1484,14 @@ function setupSections({ state, set, ui, uid, inputsSection, st }) {
   // anything, people would know. only if there are errors"): the method is in the toolbar, the blocks in the palette
   secs.push(inputsSection("1. Components",
     chips.length ? h("ol", { class: "fa-chips", "aria-label": "Components of the flowsheet" }, ...chips) : null,
-    methodProblem(fs.components, fs.thermo, fs.blocks) ? warning(methodProblem(fs.components, fs.thermo, fs.blocks), { attrs: { role: "alert", "data-fk": "fs-comp-problem" }, details: /Salts in water/.test(methodProblem(fs.components, fs.thermo, fs.blocks)) ? [] : [usePR(state, set)] }) : null,
+    methodProblem(fs.components, fs.thermo, fs.blocks) ? warning(methodProblem(fs.components, fs.thermo, fs.blocks), { attrs: { role: "alert", "data-fk": "fs-comp-problem" }, open: /Salts in water/.test(methodProblem(fs.components, fs.thermo, fs.blocks)), details: methodFix(methodProblem(fs.components, fs.thermo, fs.blocks), state, set) }) : null,
     h("div", { class: "fa-add" }, add)));
   const units = fs.blocks.filter(b => b.type !== "product");
   if (fs.components.length && units.length) secs.push(inputsSection("Flowsheet status",
         h("div", {}, st ? h("div", { class: `fa-dof ${st.ready ? "is-ok" : "is-bad"}`, role: "status" }, st.message) : null,
           h("ul", { class: "fa-dof-list" }, ...(st ? [...st.structure.map(p => h("li", {}, p.message)),
             ...Object.entries(st.blocks).filter(([, b]) => !b.ok).map(([id, b]) => h("li", {}, h("button", { type: "button", class: "fa-link", "data-fk": `fs-go-${id}`,
-              on: { click: () => { f.sel = { kind: "block", id }; set({}); } } }, feedStreamOf(fs, id) ? streamName(feedStreamOf(fs, id)) : blockName(fs.blocks.find(x => x.id === id)) ?? id), ": ", b.message.replace(/^[^:]+: /, "")))] : [])))));
+              on: { click: () => { f.sel = { kind: "block", id }; set({}); } } }, feedStreamOf(fs, id) ? streamName(feedStreamOf(fs, id)) : blockName(fs.blocks.find(x => x.id === id)) ?? id), ": ", withoutKeys(b.message.replace(/^[^:]+: /, ""))))] : [])))));
   return secs;
 }
 
@@ -1607,7 +1630,7 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
     // the same drop-down lists as the workbench's Model group (model-picker.js)
     modelPicker({ model: fs.thermo.model, vapour: fs.thermo.vapour ?? "ideal", mixing: fs.thermo.mixing ?? null, id: `fs-model-${uid}`, fk: "fs-model", ions: true,
       onChange: p => setThermo(thermoPatch(p, fs.thermo)) }),
-    problem ? warning(problem, { attrs: { role: "alert", "data-fk": "fs-method-problem" }, details: /Salts in water/.test(problem) ? [] : [usePR(state, set)] }) : null,
+    problem ? warning(problem, { attrs: { role: "alert", "data-fk": "fs-method-problem" }, details: methodFix(problem, state, set) }) : null,
     // the MHV1 mixing rule: what the engine does for these components, its refusal included (proposal 0018)
     eos && fs.thermo.mixing === "MHV1" && fs.components.length > 1 ? mhv1Note(fs, userOverlay(state)) : null,
     // the pair parameter sets: the same choice as the diagrams and the flash
@@ -1624,15 +1647,14 @@ function methodSection({ state, set, fs, eos, setThermo, inputsSection, uid, pro
           : "None: no component forms a solid in the streams (the Crystallizer still makes crystals)."));
     })() : null,
     // crystals of salts: on unless switched off
-    knowsIons(fs.thermo.model) ? h("p", { class: "fa-in-hint", "data-fk": "fs-ion-model-hint" }, fs.thermo.model === "PITZER" ? "The more accurate choice for salts in water up to medium strength. For stronger acid or caustic, to 37 % HCl, 70 % HNO3, 73 % H2SO4 or 53 % NaOH and KOH, take electrolyte NRTL."
-      : "For strong acid and caustic: boiling, flashing and evaporating up to 38 % HCl, 70 % HNO3, 73 % H2SO4 and 53 % NaOH and KOH. For weaker salt solutions Pitzer is the more accurate choice. Also for salts in water with methanol or ethanol.") : null,
-    knowsIons(fs.thermo.model) ? h("div", {}, segRow("Crystals of salts", [["yes", "Fall out"], ["no", "Stay dissolved"]], fs.thermo.solids && !fs.thermo.solids.length ? "no" : "yes", v => setThermo({ solids: v === "no" ? [] : undefined }), `fs-salt-solids-${uid}`),
+    knowsIons(fs.thermo.model) ? h("p", { class: "fa-in-hint", "data-fk": "fs-ion-model-hint" }, ION_MODEL_HELP[fs.thermo.model]) : null,
+    knowsIons(fs.thermo.model) ? h("div", {}, h("p", { class: "fa-field-name" }, "Crystals of salts"), segRow("Crystals of salts", [["yes", "Fall out"], ["no", "Stay dissolved"]], fs.thermo.solids && !fs.thermo.solids.length ? "no" : "yes", v => setThermo({ solids: v === "no" ? [] : undefined }), `fs-salt-solids-${uid}`),
       h("p", { class: "fa-in-hint", "data-fk": "fs-salt-solids-hint" }, fs.thermo.solids && !fs.thermo.solids.length ? "Every salt is taken as dissolved, also above its solubility: an oversaturated solution."
         : (() => { const has = [...new Set(fs.components.flatMap(c => crystalsOfSalt(c).map(k => k.id)))]; return `Where a solution is saturated the salt falls out, in every stream, and dissolves again where it can. Looked for here: ${has.join(", ") || "none, for no salt of this flowsheet has a known solubility"}.`; })())) : null,
     // on the roadmap, for other kinds of mixture: locked, with what each is for (other models: in the lists above)
     h("div", { class: "fa-fs-later", role: "note" },
       h("div", { class: "fa-in-hint" }, "Not available yet:"),
-      ...[["Ions (electrolytes)", FUTURE_MODELS.electrolyte], ["Polymers", FUTURE_MODELS.polymer]]
+      ...[["Salts", FUTURE_MODELS.electrolyte], ["Polymers", FUTURE_MODELS.polymer]]
         .map(([cap, list]) => h("div", { class: "fa-fs-model" }, h("span", { class: "fa-in-hint" }, cap),
           h("div", { class: "fa-locked-row" }, ...list.map(m => h("span", { class: "fa-locked-chip", title: m.note, "aria-disabled": "true", "data-fk": `fs-later-${m.id}` }, icon("lock", 11), m.label)))))));
 }
@@ -1667,6 +1689,22 @@ function nameField(o, what, onCommit) {
       title: `A name to show instead of ${o.id}; empty shows ${o.id} again`,
       on: { change: ev => onCommit(ev.target.value), keydown: ev => { if (ev.key === "Enter") ev.target.blur(); } } }));
 }
+
+/** The pH target of a stream (ion-screens.js): a number and the feed whose flow changes; the design specification it makes is edited in the same field. */
+function withPh([head, ...rest], { fs, put, sel, f, inputsSection, set, uid }) {
+  const now = phTargetOf(fs, sel.id), s = f.cache?.result?.streams?.[sel.id], feeds = phFeeds(fs);
+  if (!now && !(knowsIons(s?.method?.model ?? fs.thermo.model) && feeds.length)) return [head, ...rest];
+  const draft = (f.phDraft ??= {}), feed = feeds.includes(draft.feed) ? draft.feed : feeds[0], words = blockWords(fs);
+  const say = fn => { try { put(fn()); } catch (e) { f.note = e.message; set({}); } };
+  return [head, inputsSection("pH target",
+    numberField("pH to reach", now ? String(now.spec.target.value) : draft.pH ?? "", t => { const v = num(t); if (v === undefined || (now && v == null)) return false; if (now) say(() => setPhTarget(fs, sel.id, { pH: v })); else draft.pH = t; }, { id: `ph-${sel.id}`, uid, placeholder: "7" }),
+    now ? h("p", { class: "fa-in-hint" }, `By changing the flow of ${words(now.spec.vary.block)}. Limits and tolerance: Design specs.`)
+      : selectField("By changing the flow of", feeds.map(id => [id, words(id)]), feed, v => { draft.feed = v; }, `fs-phfeed-${sel.id}`, uid),
+    h("div", { class: "fa-in-actions" }, now ? h("button", { type: "button", class: "fa-mini", "data-fk": `fs-phrm-${sel.id}`, on: { click: () => say(() => removeDesignSpec(fs, now.k)) } }, icon("trash", 14), "Remove the pH target")
+      : h("button", { type: "button", class: "fa-mini", "data-fk": `fs-phset-${sel.id}`, on: { click: () => say(() => setPhTarget(fs, sel.id, { pH: num(draft.pH || "7"), feed: feeds.includes(draft.feed) ? draft.feed : feed })) } }, icon("check", 14), "Set the pH target"))), ...rest];
+}
+/** A block as the drawing names it: a feed by its stream ("S2"), because the drawing shows no name for the feed itself. */
+const blockWords = fs => id => { const b = fs.blocks.find(x => x.id === id), s = b?.type === "feed" ? feedStreamOf(fs, id) : null; return s ? streamName(s) : id; };
 
 function streamSections({ fs, put, sel, f, inputsSection, back, set, badge }) {
   const s = sel, from = s.from.split("."), end = endOf(fs, s.id), feed = feedOf(fs, s.id);
@@ -1971,7 +2009,7 @@ export function flowsheetView(ctx) {
   if (tabs) ui.cost.sol = ui.energy.sol = sol;
   if (sol.pending) notes.append(f.pending.watch.line("fs", () => f.pending?.cancel("Stopped from the workbench.")));
   if (sol.method) notes.append(warning(sol.error, { title: summaryOf(sol.error), attrs: { role: "alert", "data-fk": "fs-canvas-method" }, open: true,
-    details: [usePR(state, set)] }));
+    details: methodFix(sol.error, state, set) }));
   else if (sol.error && sol.failure && explainFailure(sol.failure, fs)) {
     // a design specification's refusal or the time limit: in plain words, with "Use as start" where there is a best
     // point, and the engine's own message under it
@@ -2357,12 +2395,12 @@ export function flowsheetView(ctx) {
     const ext = f.sel?.kind === "block" && res.blocks?.[f.sel.id]?.type === "extraction" ? res.blocks[f.sel.id] : null;
     below.replaceChildren(...(col?.profile ? [columnTable({ fs, b: fs.blocks.find(x => x.id === f.sel.id), r: col, u })] : []),
       ...(ext?.profile ? [extractionPanel({ fs, b: fs.blocks.find(x => x.id === f.sel.id), r: ext, res })] : []),
-      streamTable({ fs, res, u, state }), ...(kin?.profile ? [toggle("Show the profiles")] : []), ...csvTools(ctx, fs, res, u));
+      streamTable({ fs, res, u, state, f, set }), ...(kin?.profile ? [toggle("Show the profiles")] : []), ...csvTools(ctx, fs, res, u, f));
   }
   // ---- the Design specs page (decision 2026-12-02-02): a main view, the canvas's own tab in the new layout, the canvas
   // itself in the classic one while its Setup button is pressed; the refusal above it stays on the canvas (notes)
   const page = () => designSpecPage({ fs, put: next => set({ flowsheet: next }), f, set, uid: ctx.uid, u, result: res ?? null, failure: null,
-    kit: { numberField, selectField, segRow }, nameOf });
+    kit: { numberField, selectField, segRow }, nameOf, blockName: blockWords(fs) });
   if (tabs?.design) tabs.design.replaceChildren(page());
   else if (!tabs && f.setup === "design" && !f.sel) { plot.replaceChildren(page()); below.replaceChildren(); }
   const it = res?.loops?.reduce((a, l) => a + l.iterations, 0);
@@ -2582,7 +2620,7 @@ export function resultsPanel({ state, f, sol, u, set }) {
       ...(z?.tubes ? [tubePanel(z.tubes, { rated: !!z.rating, open: (f.folds ??= new Set()), id: b.id })] : []),
       ...(drum?.foot ?? []).map(n => h("div", { class: "fug-foot" }, n)),
       ...(r.warnings ?? []).map(w => warning(`${w.message}${w.remedy ? ` ${w.remedy}` : ""}`)), ...r.notes.filter(n => !(r.method && /^This unit (has|calculates with) its own property method/.test(n))).map(n => warning(n)));   // (its method and its border are in the rows above)
-    } else out.push(h("div", { class: "fa-empty" }, sol.status.blocks?.[f.sel.id]?.ok === false ? sol.status.blocks[f.sel.id].message : "Not calculated yet."));
+    } else out.push(h("div", { class: "fa-empty" }, sol.status.blocks?.[f.sel.id]?.ok === false ? withoutKeys(sol.status.blocks[f.sel.id].message) : "Not calculated yet."));
   } else if (f.sel?.kind === "energy") {
     const q = res?.energy?.[f.sel.id];
     out.push(h("div", { class: "fug-eyebrow" }, `Energy stream ${f.sel.id}`));
@@ -2607,6 +2645,8 @@ export function resultsPanel({ state, f, sol, u, set }) {
         ["Mass flow", `${fmtShort(massFlowToDisplay(s.mass_kg_h, u), 5)} ${u.massFlow ?? "kg/h"}`], ["Enthalpy flow", kWText(s.H_kW, u, 5)],
         ...fs.components.map(c => [nameOf(c), `${fmtShort(flowToDisplay(s.flow_kmol_h[c], u), 5)} ${u.flow ?? "kmol/h"}`]),
       ]));
+      const fold = ionFold({ id: f.sel.id, ions: ionsOfStreams(fs, res, drawing), open: (f.folds ??= new Set()) });
+      if (fold) out.push(fold);
       const unsure = solutionOf(s)?.property_notes;
       if (unsure) out.push(warning(unsure.join(" "), { title: "Density and viscosity: partly an estimate", attrs: { role: "note", "data-fk": "fs-solution-notes" } }));
     } else out.push(h("div", { class: "fa-empty" }, "Not calculated yet."));
@@ -2634,14 +2674,15 @@ export function resultsPanel({ state, f, sol, u, set }) {
       ...heatFolds({ fs, res, to: v => dutyToDisplay(v, u), unit: u.duty ?? "kW", open: (f.folds ??= new Set()) }),
       // the design specifications: each asked, reached, and its varied value (proposal 0022)
       ...(res.designSpecs?.length ? [h("div", { class: "fug-eyebrow", "data-fk": "fs-ds-results" }, "Design specifications"),
-        ...res.designSpecs.map(d => h("p", { class: `fa-dof ${d.met === false ? "is-bad" : "is-ok"}` }, h("span", { style: "min-width:0; overflow-wrap:anywhere" }, h("strong", {}, d.id), ` ${targetText(d.target, nameOf)}: `, answerLine(d, u, nameOf))))] : []),
+        ...res.designSpecs.map(d => h("p", { class: `fa-dof ${d.met === false ? "is-bad" : "is-ok"}` }, h("span", { style: "min-width:0; overflow-wrap:anywhere" }, h("strong", {}, d.id), ` ${targetText(d.target, nameOf)}: `, answerLine(d, u, nameOf, blockWords(fs)))))] : []),
       h("div", { class: "fug-foot" }, `Model: ${modelName(fs.thermo.model)}${fs.thermo.mixing ? " + gE (MHV1)" : ""}${["PR", "SRK"].includes(fs.thermo.model) ? "" : `, ${fs.thermo.vapour} vapour`}${PAIR_MODELS.includes(fs.thermo.model) ? `; parameter sets (Library): ${setsLabel(state)}` : ""}. Model predictions, not measurements; the parameter sources are in Sources.`));
     }
   }
   return out;
 }
 
-function streamRows(fs, res, u, state) {
+/** With `ions`: also the ions of each stream, its ionic strength and the crystal nearest to falling out (ion-screens.js). */
+function streamRows(fs, res, u, state, ions = false) {
   const ids = fs.streams.map(s => s.id);
   const S = ids.map(id => res.streams[id]);
   const mass = state.basis === "mass";
@@ -2671,6 +2712,7 @@ function streamRows(fs, res, u, state) {
     ...fs.components.map(c => [`Flow ${nameOf(c)}`, u.flow ?? "kmol/h", S.map(s => flowToDisplay(s.flow_kmol_h[c], u))]),
     ...fs.components.map((c, i) => [mass ? `Mass fraction ${nameOf(c)}` : `Mole fraction ${nameOf(c)}`, mass ? "kg/kg" : "mol/mol",
       S.map(s => (s.F_kmol_h > 0 ? (mass ? s.flows[i] * molarMassOf(c) / s.mass_kg_h : s.z[i]) : null))]),
+    ...(ions ? ionRows(ids, ionsOfStreams(fs, res, drawing)) : []),
   ];
   return { ids, rows };
 }
@@ -2736,12 +2778,13 @@ export function columnTable({ fs, b, r, u }) {
     h("p", { class: "fa-in-hint" }, "Shortcut: the liquid and vapour flows by constant molar overflow; the feed stage's composition is not calculated (the rigorous column, milestone M2a, gives every stage)."));
 }
 
-function streamTable({ fs, res, u, state }) {
-  const { ids, rows } = streamRows(fs, res, u, state);
+function streamTable({ fs, res, u, state, f, set }) {
+  const salty = Object.values(res.streams).some(s => solutionOf(s) || pHOf(s) != null), { ids, rows } = streamRows(fs, res, u, state, salty && f.showIons);
   const fmt = v => (v == null || Number.isNaN(v) ? "–" : typeof v === "string" ? v : fmtShort(v, 5));
   const qs = Object.values(res.energy);
   return h("div", { class: "fs-tables" },
     h("h3", {}, "Streams"),
+    salty ? h("div", { class: "fa-in-actions" }, h("button", { type: "button", class: "fa-mini", "data-fk": "fs-show-ions", "aria-pressed": String(!!f.showIons), on: { click: () => { f.showIons = !f.showIons; set({}); } } }, icon("flask", 14), f.showIons ? "Hide the ions" : "Show the ions")) : null,
     h("div", { class: "fug-scroll" }, h("table", { class: "fa-table fa-stream" },
       h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Stream"), h("th", { scope: "col" }, "Unit"), ...ids.map(id => h("th", { scope: "col", class: "fug-num" }, streamName(fs.streams.find(s => s.id === id)))))),
       h("tbody", {}, ...rows.map(([label, unit, vals]) => h("tr", {}, h("th", { scope: "row" }, label), h("td", {}, unit), ...vals.map(v => h("td", { class: "fug-num" }, fmt(v)))))))),
@@ -2776,8 +2819,8 @@ function reactorRows(fs, res) {
     h("tbody", {}, ...rows.map(row => h("tr", {}, ...row.map((v, k) => (k === 0 ? h("th", { scope: "row" }, v) : h("td", { class: k > 2 ? "fug-num" : null }, typeof v === "number" ? fmtShort(v, 5) : v)))))))];
 }
 
-function csvTools(ctx, fs, res, u) {
-  const { ids, rows } = streamRows(fs, res, u, ctx.state), sides = heatSides(fs, res);
+function csvTools(ctx, fs, res, u, f) {
+  const { ids, rows } = streamRows(fs, res, u, ctx.state, f.showIons), sides = heatSides(fs, res);
   const q = v => (v == null || Number.isNaN(v) ? "" : typeof v === "string" ? (/[",]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v) : String(Number(v.toPrecision(10))));
   const lines = [["Stream", "Unit", ...ids.map(id => q(streamName(fs.streams.find(s => s.id === id))))].join(","), ...rows.map(([l, unit, vals]) => [q(l), q(unit), ...vals.map(q)].join(",")), "",
     "Energy stream,Block,From,To,Kind,kW", ...Object.values(res.energy).map(e => [e.id, e.block, e.from ?? "", e.to ?? "", e.kind === "work" ? "work" : e.internal ? "heat between blocks" : "heat", q(e.duty_kW)].join(",")), "",

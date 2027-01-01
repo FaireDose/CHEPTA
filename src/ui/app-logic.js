@@ -28,6 +28,7 @@ import { normalizeFlash, FLASH_DEFAULTS } from "./flash-logic.js";
 import { checkBinaryPlot } from "./binary-logic.js";
 import { normalizeHx, hxStreamSetup } from "./hx-logic.js";
 import { normalizePipe } from "./pipe-logic.js";
+import { normalizeSolution } from "./solution-logic.js";
 import { solidUnitIds } from "./solubility-units.js";
 import ENVELOPE_EXAMPLES from "../data/envelope-examples.json" with { type: "json" };
 
@@ -53,6 +54,7 @@ export const VIEWS = {
   sle: { workspace: "solubility", label: "Solid-liquid diagram" },
   properties: { workspace: "properties", label: "Property curves" },
   steam: { workspace: "steam", label: "Steam tables" },
+  solution: { workspace: "solution", label: "pH and ions" },
   // proposal 0013, step 7: P-h, T-s and h-s charts of any fluid or mixture with an equation of state
   charts: { workspace: "steam", label: "Fluid chart" },
 };
@@ -81,7 +83,7 @@ export function feedbackLinks({ version = "", setup = "", repo = REPO_URL } = {}
 }
 
 // the views CHEPTA.app takes as `start` (ai/instructions/use-chepta.md)
-const START_VIEWS = ["txy", "ternary", "azeotropes", "pxy", "envelope", "flash", "henry", "solid", "sle", "properties", "steam", "charts"];
+const START_VIEWS = ["txy", "ternary", "azeotropes", "pxy", "envelope", "flash", "henry", "solid", "sle", "properties", "steam", "charts", "solution"];
 
 /**
  * The AI assistants of the AI chat panel: where a new chat opens (`url`, with the message in the query parameter
@@ -251,6 +253,8 @@ export function viewAvailability(view, ids, model = "NRTL", ud = null) {
       return { enabled: true, use: ids.length ? [ids[0]] : ["water"] };
     case "steam":
       return { enabled: true, use: ["water"] };
+    case "solution":
+      return { enabled: true, use: [] };
     case "charts":
       if (!ids.length) return { enabled: false, use: [], reason: "Select a component or a mixture." };
       return { enabled: true, use: ids.slice(0, 6) };
@@ -276,7 +280,7 @@ export function resolveView(wanted, ids, model = "NRTL", ud = null) {
   let v = aliasOf(wanted);
   if (v === "eos") v = ids.length === 2 ? "pxy" : "envelope";
   // the flowsheet has its own components and method (state.flowsheet): a start link to it opens it as it is
-  if (v === "flowsheet" || v === "reactor" || v === "column") return v;
+  if (v === "flowsheet" || v === "reactor" || v === "column" || v === "solution") return v;
   if (!ids.length) return VIEWS[v] ? v : "txy";
   if (VIEWS[v] && viewAvailability(v, ids, model, ud).enabled) return v;
   const liq = liquids(ids, ud).length;
@@ -404,6 +408,8 @@ export function initialState(cfg = {}) {
     hx: cfg.hx == null ? null : normalizeHx(cfg.hx),
     // the Pipe workspace (proposal 0020): null until a setting is changed (pipe-logic.js PIPE_DEFAULTS)
     pipe: cfg.pipe == null ? null : normalizePipe(cfg.pipe),
+    // the workspace "pH and ions" (proposal 0035, step E10): null until something is typed (solution-logic.js)
+    solution: cfg.solution == null ? null : normalizeSolution(cfg.solution),
     title: cfg.title,
     sets: normalizeSets(cfg.sets, {}, ud),
     // the user's own data (proposal 0012), as entered (it is saved as written); userOverlay() gives it checked
@@ -440,7 +446,7 @@ export function normalizeUserData(raw) {
   if (raw == null) return null;
   checkUserData(raw);
   const out = {};
-  for (const k of ["properties", "components", "pairs", "groups"]) {
+  for (const k of ["properties", "components", "pairs", "groups", "ion_pairs"]) {
     if (raw[k] && Object.keys(raw[k]).length) out[k] = JSON.parse(JSON.stringify(raw[k]));
   }
   return Object.keys(out).length ? out : null;
@@ -592,7 +598,7 @@ export function applyPatch(state, patch = {}) {
   }
   if ("propComponent" in patch) ins.properties = [patch.propComponent ?? next.inputs.properties[0]];
   for (const [v, value] of Object.entries(ins)) {
-    if (!(v in INPUTS) || v === "steam") throw new Error(`inputs: unknown view "${v}". Views with inputs: ${Object.keys(INPUTS).filter(k => k !== "steam").join(", ")}.`);
+    if (!(v in INPUTS) || v === "steam" || v === "solution") throw new Error(`inputs: unknown view "${v}". Views with inputs: ${Object.keys(INPUTS).filter(k => k !== "steam" && k !== "solution").join(", ")}.`);
     next.inputs[v] = normalizeInputs(v, v === "henry" ? { ...next.inputs.henry, ...value } : value, ud);
     if (v in next.z) next.z[v] = null;
     if (v === "flash") next.flash = { ...next.flash, z: null };
@@ -627,6 +633,7 @@ export function applyPatch(state, patch = {}) {
   if ("hx" in patch) next.hx = patch.hx == null ? null : normalizeHx(patch.hx, next.hx ?? undefined);
   // the cost section of the project (src/cost/section.js), checked as a file's; null: none
   if ("cost" in patch) next.cost = checkCostSection(patch.cost);
+  if ("solution" in patch) next.solution = patch.solution == null ? null : normalizeSolution(patch.solution, next.solution ?? undefined);
   if ("pipe" in patch) next.pipe = patch.pipe == null ? null : normalizePipe(patch.pipe, next.pipe ?? undefined);
 
   // navigation

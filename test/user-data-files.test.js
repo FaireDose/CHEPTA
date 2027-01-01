@@ -98,7 +98,7 @@ test("a My data file saves and opens unchanged, also from a project", () => {
   const bad = [
     ["{", /not valid JSON/],
     [JSON.stringify({ user_data: {} }), /"chepta_user_data" key is missing/],
-    [JSON.stringify({ chepta_user_data: 2, user_data: {} }), /format 2.*reads format 1/],
+    [JSON.stringify({ chepta_user_data: 3, user_data: {} }), /format 3.*reads formats 1 to 2/],
     [JSON.stringify({ chepta_user_data: 1 }), /no "user_data"/],
     [JSON.stringify({ fugacity_package: 1 }), /contribution package/],
     [projectText(projectOf(initialState({ components: ["water"] }))), /holds no data of your own/],

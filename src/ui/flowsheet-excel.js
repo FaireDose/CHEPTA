@@ -51,6 +51,7 @@ import { findComponent, componentRecord, isElectrolyte } from "../thermo/compone
 import { flowsheetSystem } from "../flowsheet/document.js";
 import { columnSheet } from "./column-excel.js";
 import { heatSides } from "./heat-panel.js";
+import { ionRows, ionsOfStreams } from "./ion-screens.js";
 import { blockSystem, methodParts, methodName } from "../units/own-method.js";
 
 /** A unit's own property method in words ("PR", or "PR on the hot side"), or null. */
@@ -240,6 +241,9 @@ export function flowsheetSheets(fs, res, { version = "", names = {}, concept = f
   const unsure = salty.map(q => [...(q?.property_notes ?? []), q?.conductivity_note].filter(Boolean).join(" ") || null);
   if (unsure.some(Boolean)) S.push(["What of these is an estimate", null, ...unsure]);
   if (streams.some(s => heatOnly(res.streams[s.id]))) S.push(["Strong solution, heat only (no boiling, pH, fumes)", "% by mass", ...streams.map(s => heatOnly(res.streams[s.id])?.percent ?? null)]);
+
+  // the ions of each stream, its ionic strength and the nearest crystal: values from CHEPTA
+  for (const [label, unit, list, kind] of ionRows(streams.map(s => s.id), ionsOfStreams(fs, res, userData))) S.push([label, unit || null, ...list.map(v => (v == null ? null : kind === "text" ? v : val(v)))]);
 
   // the crystals of salts in each stream, one row per crystal: from CHEPTA
   const crystals = [...new Set(streams.flatMap(s => (res.streams[s.id].phases ?? []).filter(p => p.crystal && p.fraction > 0).map(p => p.crystal)))];

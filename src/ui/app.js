@@ -45,6 +45,8 @@ import { canOpenWindow, openDataWindow } from "./my-data-window.js";
 import { userDataList, setEntryUse } from "./user-data-file.js";
 import { hxInputs } from "./hx-view.js";
 import { pipeInputs } from "./pipe-view.js";
+import { solutionInputs } from "./solution-view.js";
+import { SOLUTION_DEFAULTS } from "./solution-logic.js";
 import { HX_DEFAULTS, HX_MODES, HX_TASKS, HX_STREAM_MAX } from "./hx-logic.js";
 import { flowsheetRibbon, flowsheetInputs, ensureUi, flowsheetKey, solveNow, dropPending, recordFlowsheet, stepFlowsheet } from "./flowsheet-view.js";
 import { RANGE_MODE_QUESTION, RANGE_MODES, rangeModeOf, rangeModePatch } from "./flowsheet-logic.js";
@@ -68,12 +70,12 @@ const PROPERTY_GLYPHS = [
   ["density", () => "ρ", "Density"], ["enthalpy", () => "h", "Enthalpy"], ["cp", () => ["c", h("sub", {}, "p")], "Heat capacity"],
   ["viscosity", () => "μ", "Viscosity"], ["conductivity", () => "k", "Conductivity"], ["vapourPressure", () => ["P", h("sup", {}, "sat")], "Vapour pressure"],
 ];
-const VIEW_ICON = { flash: "drum", hx: "hx", pipe: "pipe", reactor: "reactor", column: "column", txy: "txy", ternary: "ternary", azeotropes: "azeo", pxy: "pxy", envelope: "envelope", henry: "henry", solid: "flask", sle: "azeo", properties: "curves", steam: "dome", charts: "envelope" };
+const VIEW_ICON = { flash: "drum", hx: "hx", pipe: "pipe", solution: "flask", reactor: "reactor", column: "column", txy: "txy", ternary: "ternary", azeotropes: "azeo", pxy: "pxy", envelope: "envelope", henry: "henry", solid: "flask", sle: "azeo", properties: "curves", steam: "dome", charts: "envelope" };
 /** A label inside a sentence: "Ternary map" → "ternary map", but "T-x-y diagram" stays. */
 const lower = s => (/^[A-Z]-/.test(s) ? s : s[0].toLowerCase() + s.slice(1));
 const NEEDS_ACTIVITY = {
   txy: "Two liquids", ternary: "Three liquids", azeotropes: "Two to four liquids", pxy: "Two liquids",
-  envelope: "Two to 24 liquids", flash: "Two to six liquids", hx: "One to six liquids", pipe: "One to six liquids", henry: "A gas and a solvent", properties: "One component", steam: "Water",
+  envelope: "Two to 24 liquids", flash: "Two to six liquids", hx: "One to six liquids", pipe: "One to six liquids", henry: "A gas and a solvent", properties: "One component", steam: "Water", solution: "What is in the water",
   charts: "One to six components (an equation of state)",
   solid: "A solid and a solvent", sle: "Two components with melting data",
 };
@@ -468,6 +470,7 @@ export function app(target, cfg = {}) {
         ];
       }
       // the Pipe (proposal 0020): the method of its fluid; everything else is in Inputs
+      case "solution": return [group("Calculation", h("div", { class: "fa-stack fa-about" }, h("div", { class: "fa-theme" }, icon("flask", 18), "One solution in water"), h("div", { class: "fa-hint" }, "pH, ions, and how near salts are to crystallizing")))];
       case "pipe": return [
         group("Calculation", h("div", { class: "fa-stack fa-about" },
           h("div", { class: "fa-theme" }, icon("pipe", 18), "Single-phase pipe flow"),
@@ -676,6 +679,8 @@ export function app(target, cfg = {}) {
         // each stream's pairs with its own method (the two streams never mix: no pair across them)
         for (const [k, name] of [["hot", "Hot stream: "], ["cold", "Cold stream: "]]) { const pairs = pairRows(setups[k].ids, { model: setups[k].model, mixing: setups[k].mixing, title: name }); if (pairs) secs.push(pairs); }
       } else if (check.ok) { const pairs = pairRows(check.use); if (pairs) secs.push(pairs); }
+    } else if (state.workspace === "solution") {
+      secs.push(...solutionInputs({ state, set, uid, inputsSection, field, seg }));
     } else if (state.workspace === "pipe") {
       secs.push(...pipeInputs({ state, set, uid, inputsSection, field, seg, listInput, problemsBox, check, nameOf }));
       if (check.ok) { const pairs = pairRows(check.use); if (pairs) secs.push(pairs); }
@@ -889,6 +894,7 @@ export function app(target, cfg = {}) {
       : v === "flowsheet" ? `Flowsheet: ${state.flowsheet.thermo.model}`
       : v === "reactor" ? `Reactor: ${state.reactor.thermo.model}`
       : v === "column" ? `Column: ${state.column.thermo.model}`
+      : v === "solution" ? modelLabel({ model: (state.solution ?? SOLUTION_DEFAULTS).model })
       : modelLabel(state);
     const fs = state.flash;
     const cond = v === "flash" ? { TP: `T ${fmtTemp(fs.T_K, u)}, P ${fmtP(fs.P_kPa, u)}`, PH: `P ${fmtP(fs.P_kPa, u)}, Q ${fs.Q_J_mol} J/mol`,
@@ -1364,6 +1370,7 @@ export function app(target, cfg = {}) {
       v === "flash" ? state.flash : null,
       v === "hx" ? state.hx : null,
       v === "pipe" ? state.pipe : null,
+      v === "solution" ? state.solution : null,
       v === "flowsheet" ? [{ ...state.flowsheet, heatIntegration: undefined }, state.userData, ensureUi(ui).sel, ui.fs.auto, ui.fs.solveKey, ui.fs.zoom, ui.fs.below, ui.fs.profileVar, tabbed ? null : ui.fs.setup === "design"] : null,
       v === "reactor" ? reactorKey(state, ui) : null,
       v === "column" ? columnKey(state, ui) : null]);

@@ -101,6 +101,8 @@ function defaultSpec(type, fs) {
   // a column starts in shortcut mode with the first two components as its keys, 99 % recoveries and 1.3 times the
   // minimum reflux: starting values for the person to change
   if (type === "column") {
+    // with salts, acids or caustic there is no shortcut: stage by stage from the start, the distillate left to fill in
+    if (knowsIons(fs.thermo?.model)) return { mode: "rigorous", stages: 12, feed_stage: 6, reflux_ratio: 1, condenser: "total" };
     const [lk, hk] = fs.components;
     return { mode: "shortcut", ...(lk ? { light_key: lk } : {}), ...(hk ? { heavy_key: hk } : {}), recovery_light_key_in_distillate: 0.99,
       recovery_heavy_key_in_bottoms: 0.99, reflux_over_minimum: 1.3, condenser: "total" };

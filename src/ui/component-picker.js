@@ -17,6 +17,7 @@
  *     status(c) -> { note, disabled },   // optional: a note after the name, and whether it can be picked
  *     group(c) -> string,           // optional: heading of the component's group, shown while nothing is typed
  *                                   // (not the phase: the list is alphabetical; groups only where most entries cannot be picked)
+ *     more(query) -> components,    // optional: entries beside the list that depend on what is typed (a salt by its formula)
  *     allowClear,                   // Enter on an empty field picks null (an optional slot)
  *     disabled, invalid, describedBy, fk,
  *     onPick(id | null),
@@ -27,7 +28,7 @@ import { searchComponents } from "./app-logic.js";
 
 export function componentPicker(o) {
   const listId = `${o.id}-list`;
-  const byId = new Map(o.components.map(c => [c.id, c]));
+  const byId = new Map(o.components.map(c => [c.id, c]));   // and, with `more`, what was offered
   const shown = () => (o.value && !o.clearOnPick ? byId.get(o.value)?.name ?? o.valueLabel ?? o.value : "");
   const status = c => (o.status ? o.status(c) ?? {} : {});
 
@@ -42,11 +43,15 @@ export function componentPicker(o) {
   const box = h("div", { class: "fug-pick" + (o.invalid ? " is-bad" : "") }, input, list);
 
   let matches = [], active = -1, open = false;
+  const offered = new Set();
 
   function render(query) {
     const q = query.trim();
     // the ones that can be picked first (a stable split: the search order stays within each part)
-    const found = searchComponents(o.components, q);
+    const found = searchComponents(o.components, q), extra = q && o.more ? o.more(q).filter(c => !byId.has(c.id) || offered.has(c.id)) : [];
+    for (const c of extra) { byId.set(c.id, c); offered.add(c.id); }
+    const exact = c => [c.name, c.formula].some(v => v?.toLowerCase() === q.toLowerCase());
+    found.unshift(...extra.filter(exact)); found.push(...extra.filter(c => !exact(c)));
     // nothing typed: alphabetical by name (within the groups, if any, in the order they first appear)
     const byName = (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base", numeric: true });
     const groups = o.group ? [...new Set(found.map(o.group))] : [];
