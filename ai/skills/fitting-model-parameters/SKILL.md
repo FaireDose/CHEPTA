@@ -17,14 +17,14 @@ section each step needs.
   **fit-quality** warning, or is used **outside its data range**.
 - New open data turned up for a pair or a property that already has a set.
 
-Not this skill:
+Another place, or a card of this skill:
 
 | The question is really | Go to |
 |---|---|
 | The parameters are right, but a flash, a column or an interface gives a wrong or no answer | [building-a-process-simulator](../building-a-process-simulator/SKILL.md) |
 | The same case has been tuned again and again with nothing new learned, or several causes could explain the result | [developing-process-options](../developing-process-options/SKILL.md) |
-| Measured sets of a **pure-component** property disagree with a record or with each other | [refit-or-not.md](../chepta-contributor/cards/refit-or-not.md) |
-| A property is missing and the question is what still works without it | [missing-property.md](../chepta-contributor/cards/missing-property.md) |
+| Measured sets of a **pure-component** property disagree with a record or with each other | [refit-or-not.md](cards/refit-or-not.md) |
+| A property is missing and the question is what still works without it | [missing-property.md](cards/missing-property.md) |
 
 ## The six checks
 
@@ -196,19 +196,6 @@ data `validation/data/water_bdo_seo2024_{101,80,60,40}kPa.json` (Seo et al. 2024
   default, because the estimate misses both the isobars and the sign, and the disagreement is a known issue in
   `src/data/known-issues.json` (decision 2026-12-12-02).
 
-### 4. Hydrogen + toluene: open sets that disagree, decided by the maintainer
-
-[Decision 2026-12-09-13](../../../docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).
-
-- Near 300 K, Tsuji et al. 2005 and Aslam et al. 2016 (with Yin and Tan 2006) disagree by about 13 % in pressure.
-  DATA_RULES section 3 lets a worker choose between disagreeing sets only for a stated physical reason, or when a set
-  fails the independent checks; otherwise the sets are held for the maintainer.
-- The maintainer chose by reputation and citations (OpenAlex counts, recorded with the date read): Aslam 2016. It is
-  an explicit exception, for this pair only. The independent set, Yin and Tan (not fitted), leaned the same way.
-- The fit missed the 5 % gate (5.4 % PR, 6.4 % SRK) and was written with a fit-quality known issue. Whether Lab's
-  250 kPa liquid boils turned on this pair, so the exact missing measurement was named: hydrogen in toluene at
-  290-320 K and 1-8 MPa, from a third laboratory.
-
 ### 3. Tie lines at room temperature against a column at the boiling point
 
 [Decision 2026-11-11-06](../../../docs/decisions/2026-11-11-06-two-liquid-refit-followup.md) (1-butanol + water);
@@ -226,6 +213,19 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - The same trap in its plain form: `validation/data/two_liquids/lle/cyclohexanone_water.json` has tie lines at 298.2 K
   only. Without a point near the boiling point, a fit to them says nothing about the split in a column. Name that
   measurement (check 6) and do not trust the split there.
+
+### 4. Hydrogen + toluene: open sets that disagree, decided by the maintainer
+
+[Decision 2026-12-09-13](../../../docs/decisions/2026-12-09-13-hydrogen-aromatics-kij.md).
+
+- Near 300 K, Tsuji et al. 2005 and Aslam et al. 2016 (with Yin and Tan 2006) disagree by about 13 % in pressure.
+  DATA_RULES section 3 lets a worker choose between disagreeing sets only for a stated physical reason, or when a set
+  fails the independent checks; otherwise the sets are held for the maintainer.
+- The maintainer chose by reputation and citations (OpenAlex counts, recorded with the date read): Aslam 2016. It is
+  an explicit exception, for this pair only. The independent set, Yin and Tan (not fitted), leaned the same way.
+- The fit missed the 5 % gate (5.4 % PR, 6.4 % SRK) and was written with a fit-quality known issue. Whether Lab's
+  250 kPa liquid boils turned on this pair, so the exact missing measurement was named: hydrogen in toluene at
+  290-320 K and 1-8 MPa, from a third laboratory.
 
 ### 5. Salts of organic acids: numbers borrowed from a similar salt
 
@@ -336,3 +336,15 @@ tests `test/library.test.js` (`KEPT_NON_DEFAULT`) and `test/benchmark-columns.te
 - **Activities at infinite dilution hold the end** that neither boiling points nor heats fix.
 - **Other laboratories' heats at temperatures between the fitted ones are the best test:** 40 to 60 J/mol away here.
 - **Old tables reach where new data stop:** the heats at 0 °C are from 1907, and agree with those of 2006 where both measured.
+- **Look where the refit got worse, and write it down.** Ethanol with water improved at 1 atm, but at 13 kPa the azeotrope still stops at 91.8 mol % (measured 95 to 97), and the mixture with cyclohexane is up to 0.80 K off (0.51 before).
+- **A new default gets its own name** and the old set stays, so a saved project can go back to it.
+
+### 14. One fault found: look for its relatives before the next refit
+
+[Decision 2027-01-01-03](../../../docs/decisions/2027-01-01-03-skills-lessons.md); script `validation/heat_of_mixing_screen.mjs`.
+
+- **A fault of the method is never alone.** The boiling fits that gave ethanol and water a wrong heat were made the same way for the other pairs. A screen of all 548 took a second; 152 lie more than 1000 J/mol from a prediction.
+- **Judge the judge first.** Where heats were measured, the prediction itself is 75 to 310 J/mol off. So a distance of 200 says nothing, one of 2000 says "look here". Only a measurement says which of the two is wrong.
+- **Two models that agree to the last digit are one model.** A mistyped name gave the same model twice and a table full of zeros, which looked like good news. Let the script stop when nothing differs.
+- **Sort by harm, not by distance.** First the pairs with measured heats that are used in plants (methanol, the propanols and glycerol with water). Pairs without data get a warning, not a fit to the prediction.
+- **A pair is stored in more than one place.** The ion model with alcohol was fitted on top of a pair: refit the pair, and its salts must be fitted again.

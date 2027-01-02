@@ -435,11 +435,6 @@ records.
   a correlation with three answers, and refusals that depended on the last digit.
   [Test](../../../test/rating-speed.test.js), [decision 2026-12-30-10](../../../docs/decisions/2026-12-30-10-faster-exchanger-rating.md).
 
-## What the engine already does (0.6.3-0.6.4)
-
-Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
-"The state of an item"). Source: section 5 of [decision 2026-12-09-01](../../../docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md).
-
 ### A second solvent (step E11)
 
 - **Lesson:** where water was the only solvent, code says "strength per kg of water" and "the vapour is water" without saying so. Alcohol-rich mixtures were refused by such a shortcut although another specification of the same state calculated.
@@ -464,6 +459,32 @@ Before building, check this list: the lesson may already be in the engine. State
 - **Lesson:** random feeds find what examples do not: traces beside a buffer, slurries, a crystal that appears half way. Compare with a mixer: what it calculates, the reactor must calculate.
 - **Records:** [decision 2026-12-31-02](../../../docs/decisions/2026-12-31-02-ion-reactions.md). **Test:** [test/ion-reactions.test.js](../../../test/ion-reactions.test.js).
 
+### Columns with ions (step E9, kind 3)
+
+- **Lesson 1, choose the unknowns for the steepest place.** With caustic the pressure of an acid gas falls by ten and more decades on one stage. The logarithm of each amount can follow that; the amount itself cannot.
+- **Lesson 2, a second way that cannot get lost.** Where the fast method fails, the column is started up in time, as a real one, until nothing changes. A front that climbs slowly looks finished: make the last steps long and sharp.
+- **Lesson 3, judge a step by what matters.** The balance against the feed decides, not the relative error of a trace.
+- **Lesson 4, give every solved stage to another program** (a flash), and mix up the order of the components. Both found real faults.
+- **Lesson 5, an equilibrium stage is the best case, not the design.** CO2 reacts slowly with caustic: three stages leave nothing, 3 m of real packing took air from 400 to 250 ppm. Say so beside the result.
+- **Record:** [decision 2026-12-31-03](../../../docs/decisions/2026-12-31-03-ion-columns.md). **Test:** [test/ion-columns.test.js](../../../test/ion-columns.test.js); random columns: [validation/ion_columns_random.mjs](../../../validation/ion_columns_random.mjs).
+
+### Checking a finished change before it is merged
+
+What the second look found after the worker's own tests had passed (steps E9 to E11 and the ethanol set).
+
+- **Use other cases than the worker's.** 100 to 200 random mixtures, each with a time, and each state found again from its enthalpy.
+- **Time the refusals too.** A mixture that was refused took 83 s; the answers took less than one. Nobody had measured the "no".
+- **Ask for the plain physical sign:** a second liquid where nobody has seen one, a gas above the pressure of its own pure liquid, a heat capacity below zero, a liquid that gets heavier when heated.
+- **Compare the screen with the engine on a fresh build.** Five of five screen checks failed on an old `dist/` folder, and nothing was wrong. Run `node scripts/build.mjs` first.
+- **Look at units in the data file** before you believe a factor of 1000 (kJ and J stand side by side in the heats).
+- **Say "ready" only when the last check is green,** not when it was green a moment ago.
+- **Record:** [decision 2027-01-01-03](../../../docs/decisions/2027-01-01-03-skills-lessons.md).
+
+## What the engine already does
+
+Before building, check this list: the lesson may already be in the engine. States are kept separate (HANDOVER.md,
+"The state of an item"). Source: section 5 of [decision 2026-12-09-01](../../../docs/decisions/2026-12-09-01-scope-0.7-and-lab-requests.md).
+
 | Lesson | Rule or test on `main` | Merged | Released | Lab-observed (0.6.4) |
 |---|---|---|---|---|
 | M7: look for an out-of-range start first | [test](../../../test/mhv1-flash-m7-m8.test.js) | yes | 0.6.4 | 6 of 6 single units pass |
@@ -473,18 +494,18 @@ Before building, check this list: the lesson may already be in the engine. State
 | Non-negative recycle step; direct substitution as control | [test](../../../test/flowsheet-step-bound.test.js) | yes | 0.6.4 | the methanol plant on PR + MHV1 converges (51 iterations) |
 | Like-for-like timing | [rule](../../../docs/decisions/2026-11-26-08-column-design-specs.md) | yes | 0.6.4 | the same answer, 122 s |
 | Replay of combined changes before tagging | [rule](../../../docs/decisions/2026-12-03-01-release-replay.md) | yes | 0.6.4 | — |
-| T3-1: a state with no solution is refused with the working route | [test](../../../test/bubble-light-gases.test.js) | yes | not yet | — |
-| Column starts reject unphysical trial points | [test](../../../test/columns-noncondensables.test.js) | yes | not yet | — |
-| EOS flash at VF 0 or 1 computes only that saturation point | [test](../../../test/eos-kij-dT-enthalpy.test.js) | yes | not yet | — |
-| Shortcut column: partial condenser at the dew point; feed gases left out of the reference state | [test](../../../test/columns-shortcut-feed-gases.test.js) | yes | not yet | — |
-| Rigorous column: a start stuck too cold by gases is replaced | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
-| Design specifications walked from a solved column | [test](../../../test/columns-more-gas.test.js) | yes | not yet | — |
-| Columns with ions: solve in ln of the amounts; judge a step by the balances against the feed, not by traces; a front that climbs slowly looks converged, so solve late time steps sharply | [test](../../../test/ion-columns.test.js) | not yet | not yet | — |
-| Check every solved stage again with another algorithm (a flash), and shuffle the order of the components: both found real faults | [script](../../../validation/ion_columns_random.mjs) | not yet | not yet | — |
+| T3-1: a state with no solution is refused with the working route | [test](../../../test/bubble-light-gases.test.js) | yes | 0.7.0 | — |
+| Column starts reject unphysical trial points | [test](../../../test/columns-noncondensables.test.js) | yes | 0.7.0 | — |
+| EOS flash at VF 0 or 1 computes only that saturation point | [test](../../../test/eos-kij-dT-enthalpy.test.js) | yes | 0.7.0 | — |
+| Shortcut column: partial condenser at the dew point; feed gases left out of the reference state | [test](../../../test/columns-shortcut-feed-gases.test.js) | yes | 0.7.0 | — |
+| Rigorous column: a start stuck too cold by gases is replaced | [test](../../../test/columns-more-gas.test.js) | yes | 0.7.0 | — |
+| Design specifications walked from a solved column | [test](../../../test/columns-more-gas.test.js) | yes | 0.7.0 | — |
+| Columns with ions: solve in ln of the amounts; judge a step by the balances against the feed, not by traces; a front that climbs slowly looks converged, so solve late time steps sharply | [test](../../../test/ion-columns.test.js) | yes | not yet | — |
+| Check every solved stage again with another algorithm (a flash), and shuffle the order of the components: both found real faults | [script](../../../validation/ion_columns_random.mjs) | yes | not yet | — |
 | **L1:** the three-phase flash fails at scattered points of a grid | none | — | — | **open** |
-| **W1:** browser solves stopped at 60 s: no limit now but the typed one | [test](../../../test/solve-time.test.js) | not yet | not yet | — |
+| **W1:** browser solves stopped at 60 s: no limit now but the typed one | [test](../../../test/solve-time.test.js) | yes | not yet | — |
 
-Released: [decision 2026-12-04-02](../../../docs/decisions/2026-12-04-02-release-0.6.4.md). While L1 is open:
+Released: [0.6.4](../../../docs/decisions/2026-12-04-02-release-0.6.4.md), [0.7.0](../../../docs/decisions/2026-12-23-01-release-0.7.0.md). While L1 is open:
 
 - **L1:** before calling a phase capability done, run a grid of T and P over the user's range (not one point) and
   report the points that fail; one converged point is not an envelope.

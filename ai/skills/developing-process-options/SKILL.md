@@ -117,7 +117,26 @@ write "not stated in the source". Never fill a value in from memory.
   looked faster partly because some of its solves read recycles that had not moved. A re-run with the feed fixed at
   the value found settled it ([decision 2026-11-26-08](../../../docs/decisions/2026-11-26-08-column-design-specs.md)).
 
-## 5. Record and act
+## 5. Before you repair: collect, then order
+
+Added from the work on 0.8 ([decision 2027-01-01-03](../../../docs/decisions/2027-01-01-03-skills-lessons.md)).
+
+- **Look for relatives of the fault first.** One wrong heat of mixing (ethanol and water) led to a screen of all pairs; a list of faults costs less to repair than the same fault five times.
+- **Order the list by what depends on it.** What changes the numbers of the next plants comes before them; what only annoys comes after. Otherwise the plants are simulated twice.
+- **Say what is dropped first.** When a large job has parts, name in advance the part that goes if time is short (for the ions: the amines). Nobody has to argue about it later.
+- **One base, then the second opinion.** Two ion models were built on one shared solver. The second then cost little, and where the two differ the user sees how sure the answer is.
+- **Look at how others do it before you design,** also to find out that they do it in the same poor way: most open cost programs use the same few books
+  ([decision 2026-12-26-03](../../../docs/decisions/2026-12-26-03-how-other-simulators-price.md)).
+- **Stop a search that no longer changes the answer.** The price search ended with a rule ("calculated from size, ±60 %"), not with the last source. Write down what would open it again.
+
+**Asking the person who decides:**
+
+- One question, in everyday words, with your recommendation first and what it costs to choose the other way.
+- Translate the number into what they see: "mixes 7 °C too cold" and not "excess enthalpy off by 900 J/mol".
+- Say with what you compare, each time. "Within 60 %" means nothing until the other number has a name: paid, offered, estimated or printed in a book.
+- Their practical doubt ("is that not too high?", "why only 60 seconds?") is a test case. It has found a reactor 15 times too large and a hidden limit.
+
+## 6. Record and act
 
 Give these in plain language:
 
@@ -193,6 +212,27 @@ two-liquid state occurred at an intermediate search point, while the compressor'
 - the test [test/mhv1-flash-m7-m8.test.js](../../../test/mhv1-flash-m7-m8.test.js);
 - the reference [validation/python/reference_mhv1_m8.py](../../../validation/python/reference_mhv1_m8.py);
 - the data [validation/data/eos/king1992_carbon-dioxide_water_lle_298K.json](../../../validation/data/eos/king1992_carbon-dioxide_water_lle_298K.json).
+
+### Engine: how ions enter a flowsheet (proposal 0035)
+
+**The options.** Show every ion as a component, as the equations do; or keep whole salts in the streams and find the ions inside each liquid.
+
+**What decided it.** The user types and buys salts, not ions. Balances, prices and crystals need whole salts too, and a unit that knows nothing of ions must go on working. So streams carry salts, and the ions are shown on request.
+
+**The lesson.** Ask who reads the result before choosing the unknowns of the model: the inside and the outside need not be the same. The price of it: one mixture can be written with different salts, so every unit must give the same
+answer for each way of writing ([decision 2026-12-31-02](../../../docs/decisions/2026-12-31-02-ion-reactions.md)).
+
+**Record:** [proposal 0035](../../../proposals/0035-electrolytes-and-ionic-reactions.md).
+
+### Engine: one property method for the plant or one for each unit
+
+**The options.** Convert whole flowsheets, allow another method in columns only, or let every unit have its own.
+
+**What decided it.** The maintainer's question: why can a column do it and a drum not? The same rule everywhere was also the smaller program: one layer around all units in place of a special case in each.
+
+**The lesson.** When a user is surprised by a limit, first ask whether the limit has a reason. If it has none, take it away everywhere at once. What is kept at the border (flow, pressure, enthalpy) was decided before the code.
+
+**Record:** [decision 2026-12-30-01](../../../docs/decisions/2026-12-30-01-own-method-every-unit.md).
 
 ### Engine: a purity specification the feed already exceeds (R19, "column 15")
 

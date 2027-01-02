@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import * as CHEPTA from "../src/index.js";
 import { checkProject, runFlowsheet } from "../src/index.js";
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
@@ -49,3 +50,16 @@ for (const file of ["ai/instructions/use-chepta.md", "ai/skills/chepta/SKILL.md"
     assert.ok(md.includes("**File > Save**"));
   });
 }
+
+test("the salts section names functions that exist, and listComponents lists the salts when asked", () => {
+  for (const file of ["ai/instructions/use-chepta.md", "ai/skills/chepta/SKILL.md"]) {
+    const md = read(file);
+    const part = md.slice(md.indexOf("Salts, acids, caustic and the pH"), md.indexOf("Saving heat"));
+    const names = [...part.matchAll(/CHEPTA\.(\w+)/g)].map(m => m[1]);
+    assert.ok(names.length >= 5, file);
+    for (const n of names) assert.equal(typeof CHEPTA[n], "function", `${file}: CHEPTA.${n}`);
+  }
+  const ids = CHEPTA.listComponents({ electrolytes: true }).map(c => c.id);
+  assert.ok(ids.includes("sodium-chloride") && ids.includes("sodium-hydroxide"));
+  assert.equal(CHEPTA.listComponents().some(c => c.id === "sodium-chloride"), false, "only when asked");
+});

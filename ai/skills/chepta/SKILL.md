@@ -170,7 +170,7 @@ functions that list the saved names, return a project, keep a project under a na
 delete one (promises are fine). Only do this with storage the chat platform really offers;
 otherwise leave it out and tell the user to use File > Save or Copy.
 
-**If the user asks what a plant costs,** use CHEPTA's own estimate, never prices from memory. It is in versions after 0.7.0: check that
+**If the user asks what a plant costs,** use CHEPTA's own estimate, never prices from memory. It is in versions after 0.7.1: check that
 `CHEPTA.costFlowsheet` exists, and say so if it does not. With the tools of `chepta-mcp` call `cost_flowsheet` with
 `form: "summary"` first; on the command line `chepta cost project.chepta.json`; in code:
 
@@ -281,20 +281,28 @@ Properties: "density", "enthalpy", "cp", "viscosity", "conductivity", "vapourPre
 name in `CHEPTA.PROPERTY_NAMES`. Missing data comes back as null with a note: report it,
 don't fill it in.
 
+## Salts, acids, caustic and the pH
+
+Only in versions after 0.7.1: check that `CHEPTA.flashSolution` exists, and say so if it does not.
+
+- Type whole salts with water, never ions (NaCl, NaOH, HCl, H2SO4 ...): `CHEPTA.listComponents({ electrolytes: true })`. They also work in columns and reactors; a neutralisation needs no reaction.
+- Model `"PITZER"`; `"ENRTL"` for strong acid or caustic that boils, and for salts with methanol or ethanol.
+- One solution: `CHEPTA.solutionPH`, `CHEPTA.titrationCurve`, `CHEPTA.flashSolution`, `CHEPTA.saltCrystallisation`. A stream: `CHEPTA.streamIons`.
+- Not possible: two liquids with salts, and amines. Say so; do not leave the salt out. Pass every warning on. More: docs/models/electrolytes.md.
+
+## Saving heat
+
+The least heating and cooling a plant needs: `heat_targets`; a design of exchangers: `heat_network`. Only in versions after 0.7.1. More: docs/models/heat-exchangers.md.
+
 ## Rules
 
-- Only use components that `CHEPTA.listComponents()` returns. The current version holds 110
+- Only use components that `CHEPTA.listComponents()` returns. The current version holds about 175
   components (water, alcohols, glycols, ketones, esters, carbonates, aromatics, alkanes, light
   gases, bio-based solvents and more). Not every pair has parameters: the widget names missing pairs, and equation-of-state results carry
   `warnings` for pairs without k_ij. If the user asks for other chemicals or pairs, say
   they are not in the databank yet and point to
   https://github.com/FaireDose/CHEPTA/blob/main/CONTRIBUTING.md; do not invent parameters.
-- Salts, strong acids and caustic (NaCl, NaOH, HCl, H2SO4, KNO3 ...) are components too (`CHEPTA.listComponents({ electrolytes: true })`), with water and
-  model `"PITZER"` (to medium strength) or `"ENRTL"` (electrolyte NRTL, for strong acid and caustic: 37 % HCl, 65 % HNO3, 70 % H2SO4, 50 % NaOH): for the whole flowsheet, or as `method: { model: "PITZER" }` in the units the salt passes. Type whole salts, never ions. Boiling point or
-  flash of one solution: `CHEPTA.flashSolution`; pH and ions of a stream: `CHEPTA.streamIons`. When a solution crystallises: `CHEPTA.saltCrystallisation`. Columns refuse salts; reactors take them, with either model: a neutralisation needs no reaction (a `cstr` with `reactions: []` and `V_m3`), slow reactions get the phase `"aqueous"`, and a pH can be the target of a design specification. Heats of dilution and
-  neutralisation are calculated (a mixer gives the temperature); crystals of 14 salts fall out by themselves (NaOH and NaNO3 do not: the answer says so), and commercial
-  strengths (98 % H2SO4, 50 % NaOH, 37 % HCl, 65 % HNO3, 45 % KOH) are with `"PITZER"` (98 % H2SO4 with both) a feed alone in water, with their heat only: dilute them in a mixer or a reactor before a drum or an evaporator,
-  and look for a "near boiling" warning. Pass those notes on (docs/models/electrolytes.md).
+- Salts, strong acids and caustic: see "Salts, acids, caustic and the pH" above.
 - A missing NRTL, UNIQUAC or Wilson pair is estimated by the engine from Modified UNIFAC 2.0 (tier "predicted", set
   `estimated-mod-unifac-2`) and every result says so: pass that warning on to the user, and say the pair is a
   prediction, not data. The strict range mode (`strictRanges`) or `missingPairs: "refuse"` refuses instead, naming the

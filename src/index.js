@@ -84,7 +84,7 @@ import pkg from "../package.json" with { type: "json" };
 export const version = pkg.version;
 
 /** The databank's components, and with { userData } the user's own after them (proposal 0012). */
-const listComponents = (opts = {}) => listDatabank({ userData: checkUserData(opts?.userData) });
+const listComponents = (opts = {}) => listDatabank({ userData: checkUserData(opts?.userData), electrolytes: opts?.electrolytes === true });
 /** A component's id from its name, alias, formula or CAS number; with userData the user's own components too. */
 const findComponent = (key, userData = null) =>
   findIn(key, userData && typeof userData === "object" && !Array.isArray(userData) ? checkUserData(userData) : null);   // (map passes an index)

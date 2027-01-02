@@ -193,7 +193,7 @@ functions that list the saved names, return a project, keep a project under a na
 delete one (promises are fine). Only do this with storage the chat platform really offers;
 otherwise leave it out and tell me to use File > Save or Copy.
 
-**If I ask what a plant costs,** use CHEPTA's own estimate, never prices from memory. It is in versions after 0.7.0: check that
+**If I ask what a plant costs,** use CHEPTA's own estimate, never prices from memory. It is in versions after 0.7.1: check that
 `CHEPTA.costFlowsheet` exists, and say so if it does not. With the tools of `chepta-mcp` call `cost_flowsheet` with
 `form: "summary"` first; on the command line `chepta cost project.chepta.json`; in code:
 
@@ -241,8 +241,17 @@ it does so on my computer at no cost to this chat. So:
   or the page cannot download files here, say so in one sentence and ask me before you
   build it yourself. Missing features can be asked for with the workbench's Feedback button.
 
+**Salts, acids, caustic and the pH.** Only in versions after 0.7.1: check that `CHEPTA.flashSolution` exists, and say so if it does not.
+
+- Type whole salts with water, never ions (NaCl, NaOH, HCl, H2SO4 ...): `CHEPTA.listComponents({ electrolytes: true })`. They also work in columns and reactors; a neutralisation needs no reaction.
+- Model `"PITZER"`; `"ENRTL"` for strong acid or caustic that boils, and for salts with methanol or ethanol.
+- One solution: `CHEPTA.solutionPH`, `CHEPTA.titrationCurve`, `CHEPTA.flashSolution`, `CHEPTA.saltCrystallisation`. A stream: `CHEPTA.streamIons`.
+- Not possible: two liquids with salts, and amines. Say so; do not leave the salt out. Pass every warning on. More: docs/models/electrolytes.md.
+
+**Saving heat.** The least heating and cooling a plant needs: `heat_targets`; a design of exchangers: `heat_network`. Only in versions after 0.7.1. More: docs/models/heat-exchangers.md.
+
 **Rules**
-- The current version holds 110 components: `CHEPTA.listComponents()` lists them (water,
+- The current version holds about 175 components: `CHEPTA.listComponents()` lists them (water,
   alcohols, glycols, ketones, esters, carbonates, aromatics, alkanes, light gases, bio-based
   solvents and more). Not every
   pair has parameters; the page names missing pairs. For other chemicals, say they are not
