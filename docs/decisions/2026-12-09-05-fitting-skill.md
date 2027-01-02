@@ -35,8 +35,8 @@ question 3); a missing pair is estimated, or refused in the strict mode (DATA_RU
 | "Explain what an update changes in engineering units" | check 5 | only for a fit, refit or rejection: before and after on a request (`fit_job.py --run --request --quantity`, `chepta section --verify`), in K, purity, kmol/h, kW, stages with two liquids, against the margin that drives the plant. Solver and model changes stay with the simulator skill. |
 | "Find the exact missing measurement" | check 6 and example 2 | the fields (system with CAS, kind, conditions, composition range, why it decides) and where it was searched (gap_report.py, the ThermoML Archive, OpenAlex, fulltext_search.py, open_copy.py --all, TO_DOWNLOAD.md). |
 
-The contributor cards [refit-or-not.md](../../ai/skills/chepta-contributor/cards/refit-or-not.md) (pure-component sets
-that disagree) and [missing-property.md](../../ai/skills/chepta-contributor/cards/missing-property.md) (what works
+The contributor cards [refit-or-not.md](../../ai/skills/fitting-model-parameters/cards/refit-or-not.md) (pure-component sets
+that disagree) and [missing-property.md](../../ai/skills/fitting-model-parameters/cards/missing-property.md) (what works
 without a property) are linked from the trigger table, not repeated.
 
 The third example was asked as "a tie line at one temperature against evidence near the boiling point". The water +

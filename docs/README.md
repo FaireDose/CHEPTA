@@ -69,7 +69,7 @@ Each skill points to the passage of the guide its task needs; the guide and the 
 | Solver, model or interface: a failing or suspect result, reduced to its smallest failing operation | [building-a-process-simulator](../ai/skills/building-a-process-simulator/SKILL.md) | [METHOD_SELECTION.md](METHOD_SELECTION.md), [UI_GUIDE.md](UI_GUIDE.md) for browser behaviour; `test/`, the release replay in [HANDOVER.md](HANDOVER.md) |
 | Cost: estimate, check or explain a price, a plant or a cost per kg; test a new price rule | [estimating-process-cost](../ai/skills/estimating-process-cost/SKILL.md) | [COST_METHOD.md](COST_METHOD.md), [COST_USE.md](COST_USE.md), [DATA_RULES.md](DATA_RULES.md) section 14; `validation/data/cost/` |
 | An unclear target, or several mechanisms that could explain a result (shared with CHEPTA-Lab) | [developing-process-options](../ai/skills/developing-process-options/SKILL.md) | [decisions/](decisions/), [proposals/](../proposals/README.md) |
-| Contributing from a chat (data packages, proposals) | [chepta-contributor](../ai/skills/chepta-contributor/SKILL.md) | [../AGENTS.md](../AGENTS.md), [../ai/README.md](../ai/README.md) |
+| Contributing from a chat (data packages, proposals) | none: the rules page is enough | [../AGENTS.md](../AGENTS.md), [../ai/README.md](../ai/README.md) |
 
 ## Models, by topic
 

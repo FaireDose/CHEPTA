@@ -19,8 +19,7 @@ You need an AI assistant and a free [GitHub account](https://github.com/signup).
    a pair from the [data wanted list](docs/DATA_WANTED.md).
 2. **Paste a prompt** from [ai/START_PROMPTS.md](ai/START_PROMPTS.md) into your assistant.
    It points the assistant to AGENTS.md; if your assistant can't open links, attach that
-   file. To have the rules always loaded, install the contributor skill
-   ([how](ai/README.md#install-the-skills)).
+   file. To have the rules always loaded, add it to the files of a project in your assistant.
 3. **Work it out together**, then check the result yourself: the equations and
    references of a proposal, every number of a data package against its source.
 4. **Submit** with one of the three forms:

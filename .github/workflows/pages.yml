@@ -5,7 +5,7 @@
 #   https://fairedose.github.io/CHEPTA/use.md    instructions for using CHEPTA in a chat
 #   https://fairedose.github.io/CHEPTA/agents.md the rules for assistants and agents
 #   https://fairedose.github.io/CHEPTA/install   how to install the skill
-#   https://fairedose.github.io/CHEPTA/skill.zip the skill (contributor-skill.zip too)
+#   https://fairedose.github.io/CHEPTA/skill.zip the skill
 # One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
 # Actions are pinned to commit SHAs; each job gets only the permissions it needs.
 name: Website
@@ -41,7 +41,7 @@ jobs:
           # a new chepta.js for every commit: the page asks for chepta.js?v=<commit>, so no cached older copy is used
           sed -i "s/chepta\.js?v=dev/chepta.js?v=${GITHUB_SHA}/" _site/index.html
           grep -q "chepta.js?v=${GITHUB_SHA}" _site/index.html
-          (cd ai/skills && zip -qr ../../_site/skill.zip chepta && zip -qr ../../_site/contributor-skill.zip chepta-contributor \
+          (cd ai/skills && zip -qr ../../_site/skill.zip chepta \
             && for n in fitting-model-parameters building-a-process-simulator estimating-process-cost developing-process-options; do zip -qr "../../_site/$n.zip" "$n"; done)
           cp dist/chepta.js _site/chepta.js
           cp ai/instructions/use-chepta.md _site/use.md
