@@ -42,19 +42,6 @@ with AI assistants.
    `CHEPTA.checkPackage(pkg)` to show the package check, or `CHEPTA.mount` to compare
    the current model with the new data visually.
 
-## Working in steps that others can merge
-
-Learned while 0.8 was built by several sessions ([decision 2027-01-01-03](../../../docs/decisions/2027-01-01-03-skills-lessons.md)).
-
-- **One task, one pull request, from `main`.** When two open ones touch the same files, the second merges the first one's branch into its own, and both say in which order to merge them. No rebase and no forced push on a branch that somebody reads.
-- **Push early and often.** A session can end at any moment; what was not pushed is lost.
-- **Write the test that failed first,** then the change. Add random cases beside the examples: they find what examples do not.
-- **A new option must cost nothing to who does not use it.** Old cases give the same digits, and a test proves it.
-- **Use the same door.** Own numbers, shipped numbers, the screen, the command line and the assistants' tools all go through one check and one calculation.
-- **For a screen:** tables before text, explanations folded, what is missing stays visible. Build the task from an empty project on a phone width too. Run `node scripts/build.mjs` before a browser check.
-- **The report in the pull request is short:** what it does now, a table before and after in engineering units, what it cannot do, which printed values a person should compare with the source, and what has to be decided, each with a recommendation.
-- **End with the lesson:** one line in the skill it belongs to, with its decision and test. Change a line that turned out wrong.
-
 ## Cards
 
 Open only the card the question needs. Each has its trigger, inputs, steps, output and a

@@ -11,8 +11,8 @@ Asked by the maintainer on 2027-01-01: add to the fitting skill and the others w
 | `building-a-process-simulator` | columns with ions; how to check a finished change before it is merged; the ion cases moved to the other worked cases; the table says what 0.7.0 released |
 | `developing-process-options` (last changed 2026-12-12) | collect faults, then order them by what depends on them; how to ask the person who decides; two worked examples (ions inside the liquid, a method for every unit) |
 | `estimating-process-cost` | heat recovery, materials for salt and acid, jumps at the limit of a rule |
-| `chepta-contributor` (last changed 2026-12-09) | working in steps that others can merge; gaps in the numbers of salts |
-| `chepta`, and the same text for other assistants (`ai/instructions/use-chepta.md`) | salts, acids, caustic and the pH; saving heat; which of this is not in the published 0.7.1 |
+| `chepta-contributor` | only the pointer to the cost skill (the maintainer, 2027-01-02: salts do not belong there) |
+| `chepta`, and the same text for other assistants (`ai/instructions/use-chepta.md`) | a few lines on salts and heat recovery, and that they are not in the published 0.7.1 |
 
 **Corrected in the `chepta` skill:** "columns refuse salts" (they take them since [2026-12-31-03](2026-12-31-03-ion-columns.md)); cost is in versions after 0.7.1, not after 0.7.0; about 175 components, not 110.
 
